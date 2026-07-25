@@ -1421,11 +1421,16 @@ bool CApplication::OnAction(const CAction &action)
         appPlayer->SetPlaySpeed(1);
       return true;
     }
-    if (!appPlayer->IsPaused())
+    const bool wasPaused = appPlayer->IsPaused();
+    // FF/RW while paused is only supported for video outside of menus
+    if (!wasPaused || (appPlayer->IsPlayingVideo() && !appPlayer->IsPlayingGame() &&
+                       !appPlayer->IsInMenu()))
     {
       if (action.GetID() == ACTION_PLAYER_FORWARD || action.GetID() == ACTION_PLAYER_REWIND)
       {
         float playSpeed = appPlayer->GetPlaySpeed();
+        if (playSpeed == 0)
+          playSpeed = 1;
 
         if (action.GetID() == ACTION_PLAYER_REWIND && (playSpeed == 1)) // Enables Rewinding
           playSpeed *= -2;
@@ -1442,6 +1447,10 @@ bool CApplication::OnAction(const CAction &action)
           playSpeed = 1;
 
         appPlayer->SetPlaySpeed(playSpeed);
+
+        CGUIComponent* gui = CServiceBroker::GetGUI();
+        if (wasPaused && gui)
+          gui->GetAudioManager().Enable(appPlayer->IsPaused());
         return true;
       }
       else if ((action.GetAmount() || appPlayer->GetPlaySpeed() != 1) &&
@@ -1453,19 +1462,26 @@ bool CApplication::OnAction(const CAction &action)
         iPower = std::abs(iPower);
         // returns 0 -> MAX_FFWD_SPEED
         int iSpeed = 1 << iPower;
+        // speed 1 would unpause
+        if (iSpeed == 1 && wasPaused)
+          return false;
         if (iSpeed != 1 && action.GetID() == ACTION_ANALOG_REWIND)
           iSpeed = -iSpeed;
         appPlayer->SetPlaySpeed(static_cast<float>(iSpeed));
         if (iSpeed == 1)
           CLog::Log(LOGDEBUG,"Resetting playspeed");
+
+        CGUIComponent* gui = CServiceBroker::GetGUI();
+        if (wasPaused && gui)
+          gui->GetAudioManager().Enable(appPlayer->IsPaused());
         return true;
       }
-      else if (action.GetID() == ACTION_PLAYER_INCREASE_TEMPO)
+      else if (action.GetID() == ACTION_PLAYER_INCREASE_TEMPO && !wasPaused)
       {
         CPlayerUtils::AdvanceTempoStep(appPlayer, TempoStepChange::INCREASE);
         return true;
       }
-      else if (action.GetID() == ACTION_PLAYER_DECREASE_TEMPO)
+      else if (action.GetID() == ACTION_PLAYER_DECREASE_TEMPO && !wasPaused)
       {
         CPlayerUtils::AdvanceTempoStep(appPlayer, TempoStepChange::DECREASE);
         return true;
