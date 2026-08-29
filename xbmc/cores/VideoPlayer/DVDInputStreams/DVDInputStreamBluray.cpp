@@ -1321,6 +1321,7 @@ void CDVDInputStreamBluray::UpdatePlaylistInformation()
     m_playlistInfoValid = false;
     m_playlistInfo = {};
   }
+  m_offsetMetadata->Flush();
   m_playingAngle = bd_get_current_angle(m_bd);
 
   if (m_vfsRoot.empty() || m_playlist > MAX_PLAYLIST_ID)
@@ -1463,6 +1464,31 @@ bool CDVDInputStreamBluray::GetStereoscopicClip(unsigned int& clip,
 bool CDVDInputStreamBluray::IsBaseViewRightEye() const
 {
   return m_titleInfo && m_titleInfo->mvc_base_view_r_flag != 0;
+}
+
+int CDVDInputStreamBluray::GetSubtitleOffsetSequence(unsigned int pid) const
+{
+  // Hades: the playlist is exchanged under its lock (UpdatePlaylistInformation())
+  std::unique_lock lock(m_playlistInfoLock);
+  if (!m_playlistInfoValid || m_playlistInfo.playItems.empty())
+    return -1;
+
+  const auto& playItems{m_playlistInfo.playItems};
+  const uint32_t item{m_playItem};
+  const auto& playItem{item < playItems.size() ? playItems[item] : playItems.front()};
+
+  for (const auto& stream : playItem.presentationGraphicStreams)
+  {
+    if (stream.packetIdentifier != pid)
+      continue;
+
+    if (stream.offsetSequenceId == XFILE::NO_OFFSET_SEQUENCE)
+      return -1;
+
+    return static_cast<int>(stream.offsetSequenceId);
+  }
+
+  return -1;
 }
 
 std::shared_ptr<CDVDInputStreamBlurayFile> CDVDInputStreamBluray::OpenClipStream(

@@ -725,6 +725,10 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     m_overlays.SetVideoRect(src, dst, view);
+    // Hades: the bitmap subtitles drawn with the video (RenderHDROverlays()) are placed in depth
+    // as the others are
+    m_overlays.SetSubtitlePlaneOffset(
+        m_playerPort->GetSubtitlePlaneOffset(m_Queue[m_presentsource].pts));
 #ifdef HAVE_DVBRIDGE
     // with native Dolby Vision output these overlays go into the DV picture
     auto* dvWindow =
@@ -747,6 +751,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     m_overlays.SetVideoRect(src, dst, view);
+    m_overlays.SetSubtitlePlaneOffset(
+        m_playerPort->GetSubtitlePlaneOffset(m_Queue[m_presentsource].pts));
     m_overlays.Render(m_presentsource);
 
     if (m_renderDebug)
