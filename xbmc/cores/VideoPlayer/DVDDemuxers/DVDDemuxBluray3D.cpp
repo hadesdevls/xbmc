@@ -234,6 +234,7 @@ bool CDVDDemuxBluray3D::OpenDependentView()
   m_unopenableClip = -1;
 
   CalculatePtsOffset();
+  CalculateFrameDuration();
 
   CLog::Log(LOGINFO,
             "CDVDDemuxBluray3D - the second view of play item {} is read from clip {:05}, {} ms "
@@ -283,6 +284,9 @@ void CDVDDemuxBluray3D::CloseDependentView()
     CDVDDemuxUtils::FreeDemuxPacket(m_pendingDependent);
     m_pendingDependent = nullptr;
   }
+
+  // The offsets describe the play item being left behind.
+  m_bluray->GetOffsetMetadata()->Flush();
 
   {
     std::unique_lock lock(m_dependentSection);
@@ -335,6 +339,35 @@ bool CDVDDemuxBluray3D::MarkBaseViewStereoscopic()
             "the {} eye (by the playlist); the second view is appended to its packets",
             stream->uniqueId, m_baseViewIsRightEye ? "right" : "left");
   return true;
+}
+
+void CDVDDemuxBluray3D::CalculateFrameDuration()
+{
+  m_frameDuration = 0.0;
+
+  const auto* stream{
+      dynamic_cast<const CDemuxStreamVideo*>(m_base->GetStream(m_baseVideoStreamId))};
+  if (stream && stream->iFpsRate > 0 && stream->iFpsScale > 0)
+    m_frameDuration = DVD_TIME_BASE * static_cast<double>(stream->iFpsScale) / stream->iFpsRate;
+}
+
+void CDVDDemuxBluray3D::ReadOffsetMetadata(const DemuxPacket& dependent, double pts)
+{
+  if (m_frameDuration <= 0.0 || pts == DVD_NOPTS_VALUE)
+    return;
+
+  KODI::VIDEO::BLURAY::OffsetMetadata metadata;
+  if (!KODI::VIDEO::BLURAY::ParseOffsetMetadata(dependent.pData, dependent.iSize, metadata))
+    return;
+
+  if (!m_loggedOffsetMetadata)
+  {
+    m_loggedOffsetMetadata = true;
+    CLog::Log(LOGDEBUG, "CDVDDemuxBluray3D - dependent view carries plane offsets, {} sequences",
+              metadata.sequences);
+  }
+
+  m_bluray->GetOffsetMetadata()->Add(pts, m_frameDuration, std::move(metadata));
 }
 
 void CDVDDemuxBluray3D::CalculatePtsOffset()
@@ -464,6 +497,10 @@ DemuxPacket* CDVDDemuxBluray3D::Append(DemuxPacket* base, DemuxPacket* dependent
     KODI::MULTIVIEW::WentAlone(m_rejoin);
     return base;
   }
+
+  // Hades: the plane offsets of the pair, whether or not the second view is appended below
+  // (they place the subtitles, whatever the decoder gets)
+  ReadOffsetMetadata(*dependent, base->pts);
 
   // Hades: after pictures that went on alone, not before an anchor picture of the second
   // view, and nothing that is shown before that anchor
@@ -692,6 +729,7 @@ void CDVDDemuxBluray3D::FlushDependent()
   }
 
   m_dependentEnded = false;
+  m_bluray->GetOffsetMetadata()->Flush();
 
   if (m_dependent)
     m_dependent->Flush();
@@ -725,6 +763,7 @@ void CDVDDemuxBluray3D::PlaceDependent(double targetMs)
 
   m_dependentEnded = false;
   m_unmergedBase = 0;
+  m_bluray->GetOffsetMetadata()->Flush();
 
   if (!m_dependent)
     return;
