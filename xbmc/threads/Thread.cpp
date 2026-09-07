@@ -118,6 +118,9 @@ void CThread::Create(bool bAutoDelete)
     ++m_threadGeneration;
     m_thread = new std::thread([](CThread* pThread, std::promise<bool> promise)
     {
+      // Hades: the name of the thread, for its end by an exception (the handlers below): kept
+      // here, as an auto-deleting thread frees pThread inside the try
+      std::string threadName;
       try
       {
 
@@ -143,6 +146,7 @@ void CThread::Create(bool bAutoDelete)
 
         pThread->m_impl = IThreadImpl::CreateThreadImpl(pThread->m_thread->native_handle());
         pThread->m_impl->SetThreadInfo(pThread->m_ThreadName);
+        threadName = pThread->m_ThreadName;
 
         CLog::Log(LOGDEBUG, "Thread {} start, auto delete: {}", pThread->m_ThreadName,
                   (pThread->m_bAutoDelete ? "true" : "false"));
@@ -162,13 +166,16 @@ void CThread::Create(bool bAutoDelete)
           CLog::Log(LOGDEBUG, "Thread {} {} terminating", pThread->m_ThreadName,
                     std::this_thread::get_id());
       }
+      // Hades: an error, said in a log at its normal level: nothing starts such a thread again,
+      // and whatever waits for it waits on (a player thread that died left playback frozen and
+      // one line in a debug log)
       catch (const std::exception& e)
       {
-        CLog::Log(LOGDEBUG, "Thread Terminating with Exception: {}", e.what());
+        CLog::Log(LOGERROR, "Thread {} ended by an exception: {}", threadName, e.what());
       }
       catch (...)
       {
-        CLog::Log(LOGDEBUG,"Thread Terminating with Exception");
+        CLog::Log(LOGERROR, "Thread {} ended by an unknown exception", threadName);
       }
 
       promise.set_value(true);
