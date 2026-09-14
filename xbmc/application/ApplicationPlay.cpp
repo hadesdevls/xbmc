@@ -316,6 +316,10 @@ MenuDecision GetMenuDecisions(const CFileItem& item,
   if (isExternalPlayer || isRemotePlayer)
     return NO_ACTION;
 
+  // The playlist has just been chosen for this item, so play it as it is
+  if (item.GetProperty("playlist_chosen").asBoolean(false))
+    return NO_ACTION;
+
   // See if disc image is a Blu-ray (as an image could be a DVD as well) or if the path is a BDMV folder
   const bool isBluray{::UTILS::DISCS::IsBlurayDiscImage(item) ||
                       URIUtils::IsBDFile(item.GetDynPath())};
@@ -331,8 +335,9 @@ MenuDecision GetMenuDecisions(const CFileItem& item,
   // See if choose (new) playlist has been selected from context menu
   const bool forceSelectionAlways{item.GetProperty("force_playlist_selection").asBoolean(false)};
 
-  // If we already have a playlist but Choose Playlist has been selected on the context menu
-  if (forceSelectionAlways && isBlurayPath)
+  // Choose Playlist has been selected on the context menu, either for an already resolved
+  // playlist or for a disc (BDMV folder or ISO). This overrides the disc playback setting.
+  if (forceSelectionAlways && (isBlurayPath || isBluray))
     return SHOW_SIMPLE_MENU;
 
   // Show Disc menu
@@ -380,13 +385,29 @@ bool CApplicationPlay::GetPlaylistIfDisc()
       // Select playlist, showing simple menu if needed
       CFileItemList items;
       const std::string oldPath{m_item.GetDynPath()};
+      const int oldFileId{m_item.HasVideoInfoTag() ? m_item.GetVideoInfoTag()->m_iFileId : -1};
       if (!CDiscDirectoryHelper::GetOrShowPlaylistSelection(m_item, items, menuDecision) ||
           items.IsEmpty())
         return false; // User cancelled
       m_item = *items[0];
 
+      // A choice the user made is saved now rather than when playback finishes
+      if (menuDecision == SHOW_SIMPLE_MENU && m_item.GetDynPath() != oldPath)
+      {
+        if (KODI::VIDEO::UTILS::CanSaveDiscPlaylist(m_item))
+        {
+          if (!KODI::VIDEO::UTILS::SaveDiscPlaylist(m_item))
+            m_item.SetProperty("new_playlist_path", true); // Retried at playback end
+          // Lets a listing entry still holding the old file id match the update at playback end
+          else if (m_item.GetVideoInfoTag()->m_iFileId != oldFileId)
+            m_item.SetProperty("replaced_file_id", oldFileId);
+        }
+        else if (m_item.GetVideoContentType() == VideoDbContentType::UNKNOWN)
+          // Removable disc, saved at playback end
+          m_item.SetProperty("new_playlist_path", true);
+      }
       // A main title picked for an item still stored as its disc is saved at playback end
-      if (menuDecision == GET_MAIN_TITLE)
+      else if (menuDecision == GET_MAIN_TITLE)
         KODI::VIDEO::UTILS::FlagMainTitleToSave(m_item, oldPath);
 
       // Reset any resume state as new playlist chosen
@@ -398,6 +419,7 @@ bool CApplicationPlay::GetPlaylistIfDisc()
     case NO_ACTION:
       break;
   }
+  m_item.ClearProperty("playlist_chosen");
   return true;
 }
 

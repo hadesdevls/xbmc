@@ -10,13 +10,16 @@
 
 #include "FileItem.h"
 #include "FileItemList.h"
+#include "GUIPassword.h"
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "Util.h"
 #include "filesystem/Directory.h"
 #include "filesystem/StackDirectory.h"
+#include "media/MediaType.h"
 #include "network/NetworkFileItemClassify.h"
 #include "playlists/PlayListFileItemClassify.h"
+#include "profiles/ProfileManager.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingUtils.h"
 #include "settings/Settings.h"
@@ -528,17 +531,90 @@ std::string FindEditionInName(const std::string& name, const std::vector<std::st
   return match;
 }
 
+bool CanSaveDiscPlaylist(const CFileItem& item)
+{
+  if (!item.HasVideoInfoTag())
+    return false;
+
+  const auto profileManager{CServiceBroker::GetSettingsComponent()->GetProfileManager()};
+  if (!profileManager->GetCurrentProfile().canWriteDatabases() && !g_passwordManager.bMasterUser)
+    return false;
+
+  // The path is not a guide, as an item listed in Videos > Files carries the library's tag
+  // (see CGUIWindowVideoBase::LoadVideoInfo) but keeps its file path
+  const CVideoInfoTag* tag{item.GetVideoInfoTag()};
+  return (tag->m_type == MediaTypeMovie || tag->m_type == MediaTypeEpisode) && tag->m_iDbId > 0 &&
+         tag->m_iFileId > 0;
+}
+
+int SaveDiscPlaylistToLibrary(const CFileItem& item, CVideoDatabase& db)
+{
+  return SaveDiscPlaylistToLibrary(item, item.GetVideoContentType(),
+                                   item.GetVideoInfoTag()->m_iDbId, db);
+}
+
+int SaveDiscPlaylistToLibrary(const CFileItem& item,
+                              VideoDbContentType type,
+                              int mediaId,
+                              CVideoDatabase& db)
+{
+  const CVideoInfoTag* tag{item.GetVideoInfoTag()};
+  const int idFile{db.SetFileForMedia(item.GetDynPath(), type, mediaId,
+                                      CVideoDatabase::FileRecord{.m_idFile = tag->m_iFileId,
+                                                                 .m_playCount = tag->GetPlayCount(),
+                                                                 .m_lastPlayed = tag->m_lastPlayed,
+                                                                 .m_dateAdded = tag->m_dateAdded})};
+  if (idFile <= 0)
+  {
+    CLog::LogF(LOGERROR, "Unable to save playlist {}", CURL::GetRedacted(item.GetDynPath()));
+    return -1;
+  }
+
+  if (!db.SetStreamDetailsForFileId(tag->m_streamDetails, idFile))
+    return -1;
+
+  return idFile;
+}
+
+bool SaveDiscPlaylist(CFileItem& item)
+{
+  CVideoDatabase db;
+  if (!db.Open())
+  {
+    CLog::LogF(LOGERROR, "Failed to open video database");
+    return false;
+  }
+  // The interface waits for this, so the disc's server is not asked for the date of its file, as in
+  // CSaveFileState::DoWork(): the record that is replaced has its own
+  db.SetAskServersForDates(false);
+
+  db.BeginTransaction();
+  const int idFile{SaveDiscPlaylistToLibrary(item, db)};
+  if (idFile < 0)
+  {
+    db.RollbackTransaction();
+    return false;
+  }
+  if (!db.CommitTransaction())
+  {
+    CLog::LogF(LOGERROR, "Failed to commit playlist {}", CURL::GetRedacted(item.GetDynPath()));
+    db.RollbackTransaction();
+    return false;
+  }
+
+  // Cached library listings still hold the old path, and widgets reload on the announcement
+  CUtil::DeleteVideoDatabaseDirectoryCache();
+  CVideoDatabase::AnnounceUpdate(item.GetVideoInfoTag()->m_type, item.GetVideoInfoTag()->m_iDbId);
+
+  item.GetVideoInfoTag()->m_iFileId = idFile;
+  return true;
+}
+
 bool FlagMainTitleToSave(CFileItem& item, const std::string& pathBeforePick)
 {
   // An item already stored as a playlist keeps it, as the user may have chosen it
   if (URIUtils::IsBlurayPath(pathBeforePick) || !URIUtils::IsBlurayPath(item.GetDynPath()) ||
-      !item.HasVideoInfoTag())
-    return false;
-
-  // Only a movie or episode in the library has a record to store as the playlist
-  const CVideoInfoTag* tag{item.GetVideoInfoTag()};
-  if ((tag->m_type != MediaTypeMovie && tag->m_type != MediaTypeEpisode) || tag->m_iDbId <= 0 ||
-      tag->m_iFileId <= 0)
+      !CanSaveDiscPlaylist(item))
     return false;
 
   item.SetProperty("new_playlist_path", true);
