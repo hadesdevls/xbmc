@@ -102,13 +102,13 @@ TrayState CDiscDriveHandlerPosix::GetTrayState(const std::string& devicePath)
   return trayStatus;
 }
 
-void CDiscDriveHandlerPosix::EjectDriveTray(const std::string& devicePath)
+bool CDiscDriveHandlerPosix::EjectDriveTray(const std::string& devicePath)
 {
   const std::shared_ptr<CLibcdio> libCdio = CLibcdio::GetInstance();
   if (!libCdio)
   {
     CLog::LogF(LOGERROR, "Failed to obtain libcdio handler");
-    return;
+    return false;
   }
 
   driver_return_code_t ret{DRIVER_OP_UNINIT};
@@ -122,17 +122,21 @@ void CDiscDriveHandlerPosix::EjectDriveTray(const std::string& devicePath)
   }
   libCdio->cdio_destroy(cdio);
   if (ret != DRIVER_OP_SUCCESS)
+  {
     CLog::LogF(LOGERROR, "Ejecting tray failed for device {}: {}", devicePath,
                libCdio->cdio_driver_errmsg(ret));
+    return false;
+  }
+  return true;
 }
 
-void CDiscDriveHandlerPosix::CloseDriveTray(const std::string& devicePath)
+bool CDiscDriveHandlerPosix::CloseDriveTray(const std::string& devicePath)
 {
   const std::shared_ptr<CLibcdio> libCdio = CLibcdio::GetInstance();
   if (!libCdio)
   {
     CLog::LogF(LOGERROR, "Failed to obtain libcdio handler");
-    return;
+    return false;
   }
 
   const driver_return_code_t ret = libCdio->cdio_close_tray(devicePath.c_str(), nullptr);
@@ -140,17 +144,15 @@ void CDiscDriveHandlerPosix::CloseDriveTray(const std::string& devicePath)
   {
     CLog::LogF(LOGERROR, "Closing tray failed for device {}: {}", devicePath,
                libCdio->cdio_driver_errmsg(ret));
+    return false;
   }
+  return true;
 }
 
-void CDiscDriveHandlerPosix::ToggleDriveTray(const std::string& devicePath)
+bool CDiscDriveHandlerPosix::ToggleDriveTray(const std::string& devicePath)
 {
   if (GetDriveState(devicePath) == DriveState::OPEN)
-  {
-    CloseDriveTray(devicePath);
-  }
-  else
-  {
-    EjectDriveTray(devicePath);
-  }
+    return CloseDriveTray(devicePath);
+
+  return EjectDriveTray(devicePath);
 }

@@ -1221,9 +1221,8 @@ void CMediaManager::EjectTray(const bool bEject, const std::string& devicePath)
       [bEject](IDiscDriveHandler& handler, const std::string& path)
       {
         if (bEject)
-          handler.EjectDriveTray(path);
-        else
-          handler.CloseDriveTray(path);
+          return handler.EjectDriveTray(path);
+        return handler.CloseDriveTray(path);
       },
       bEject);
 #endif
@@ -1234,7 +1233,7 @@ void CMediaManager::CloseTray(const std::string& devicePath)
 #ifdef HAS_OPTICAL_DRIVE
   OperateTray(
       devicePath, [](IDiscDriveHandler& handler, const std::string& path)
-      { handler.CloseDriveTray(path); }, false);
+      { return handler.CloseDriveTray(path); }, false);
 #endif
 }
 
@@ -1243,7 +1242,7 @@ void CMediaManager::ToggleTray(const std::string& devicePath)
 #ifdef HAS_OPTICAL_DRIVE
   OperateTray(
       devicePath, [](IDiscDriveHandler& handler, const std::string& path)
-      { handler.ToggleDriveTray(path); }, true);
+      { return handler.ToggleDriveTray(path); }, true);
 #endif
 }
 
@@ -1266,7 +1265,7 @@ std::set<std::string> CMediaManager::GetRemovableDrivePaths() const
 #ifdef HAS_OPTICAL_DRIVE
 void CMediaManager::OperateTray(
     const std::string& devicePath,
-    const std::function<void(IDiscDriveHandler&, const std::string&)>& operation,
+    const std::function<bool(IDiscDriveHandler&, const std::string&)>& operation,
     bool mayOpen)
 {
   if (!m_platformDiscDriveHander)
@@ -1325,16 +1324,19 @@ void CMediaManager::OperateTray(
 #endif
         }
 
-        operation(*handler, trayDevicePath);
-        // Bumped on the application thread, so it cannot land between a job's generation check
-        // and the work that check guards
-        RunOnAppThread(
-            [this, trayDevicePath]()
-            {
-              BumpDiscGeneration(trayDevicePath);
-              ResetBlurayPlaylistStatus();
-            });
-        ResetDriveCaches(trayDevicePath);
+        // Only when the drive actually moved - a rejected eject leaves the disc where it was
+        if (operation(*handler, trayDevicePath))
+        {
+          // Bumped on the application thread, so it cannot land between a job's generation check
+          // and the work that check guards
+          RunOnAppThread(
+              [this, trayDevicePath]()
+              {
+                BumpDiscGeneration(trayDevicePath);
+                ResetBlurayPlaylistStatus();
+              });
+          ResetDriveCaches(trayDevicePath);
+        }
 
         std::unique_lock lock(m_muAutoSource);
         m_trayBusy.erase(trayDevicePath);
