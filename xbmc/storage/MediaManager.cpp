@@ -1272,6 +1272,17 @@ void CMediaManager::AddOpticalSource(const std::string& devicePath)
 }
 #endif
 
+namespace
+{
+/*! Elsewhere CDetectDVDMedia notices a new disc itself and raises the autorun that
+    CAutorun::HandleAutorun() executes, so the storage event must not run it as well */
+#ifdef TARGET_WINDOWS
+constexpr bool AUTORUN_FROM_STORAGE_EVENT{true};
+#else
+constexpr bool AUTORUN_FROM_STORAGE_EVENT{false};
+#endif
+} // unnamed namespace
+
 void CMediaManager::OnStorageAdded(const MEDIA_DETECT::STORAGE::StorageDevice& device)
 {
   ResetDriveCaches(device.path);
@@ -1306,7 +1317,7 @@ void CMediaManager::OnStorageAdded(const MEDIA_DETECT::STORAGE::StorageDevice& d
 
       bool processed{true};
       using enum AutoCDAction;
-      if (cdAutoAction == RIP || cdAutoAction == PLAY)
+      if (AUTORUN_FROM_STORAGE_EVENT && (cdAutoAction == RIP || cdAutoAction == PLAY))
       {
         // Will fallback to play if HAS_CDDA_RIPPER not defined
         if (!MEDIA_DETECT::CAutorun::ExecuteAutorun(device.path))
@@ -1338,7 +1349,7 @@ void CMediaManager::OnStorageAdded(const MEDIA_DETECT::STORAGE::StorageDevice& d
         CServiceBroker::GetJobManager()->AddJob(new CAutorunMediaJob(device.label, device.path),
                                                 this, CJob::PRIORITY_HIGH);
       }
-      else if (dvdAutoAction == PLAY)
+      else if (AUTORUN_FROM_STORAGE_EVENT && dvdAutoAction == PLAY)
       {
         if (!MEDIA_DETECT::CAutorun::ExecuteAutorun(device.path))
         {
