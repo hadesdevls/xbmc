@@ -1216,52 +1216,34 @@ bool CMediaManager::Eject(const std::string& mountpath)
 void CMediaManager::EjectTray(const bool bEject, const std::string& devicePath)
 {
 #ifdef HAS_OPTICAL_DRIVE
-  if (m_platformDiscDriveHander)
-  {
-#ifdef HAVE_LIBBLURAY
-    m_hasBlurayPlaylist = HasBlurayPlaylist::UNKNOWN;
-#endif
-    const std::string trayDevicePath{TranslateDevicePath(devicePath)};
-    if (bEject)
-    {
-      ReleaseDisc(trayDevicePath);
-      m_platformDiscDriveHander->EjectDriveTray(trayDevicePath);
-    }
-    else
-      m_platformDiscDriveHander->CloseDriveTray(trayDevicePath);
-    ResetDriveCaches(trayDevicePath);
-  }
+  OperateTray(
+      devicePath,
+      [bEject](IDiscDriveHandler& handler, const std::string& path)
+      {
+        if (bEject)
+          handler.EjectDriveTray(path);
+        else
+          handler.CloseDriveTray(path);
+      },
+      bEject);
 #endif
 }
 
 void CMediaManager::CloseTray(const std::string& devicePath)
 {
 #ifdef HAS_OPTICAL_DRIVE
-  if (m_platformDiscDriveHander)
-  {
-#ifdef HAVE_LIBBLURAY
-    m_hasBlurayPlaylist = HasBlurayPlaylist::UNKNOWN;
-#endif
-    const std::string trayDevicePath{TranslateDevicePath(devicePath)};
-    m_platformDiscDriveHander->CloseDriveTray(trayDevicePath);
-    ResetDriveCaches(trayDevicePath);
-  }
+  OperateTray(
+      devicePath, [](IDiscDriveHandler& handler, const std::string& path)
+      { handler.CloseDriveTray(path); }, false);
 #endif
 }
 
 void CMediaManager::ToggleTray(const std::string& devicePath)
 {
 #ifdef HAS_OPTICAL_DRIVE
-  if (m_platformDiscDriveHander)
-  {
-#ifdef HAVE_LIBBLURAY
-    m_hasBlurayPlaylist = HasBlurayPlaylist::UNKNOWN;
-#endif
-    const std::string trayDevicePath{TranslateDevicePath(devicePath)};
-    ReleaseDisc(trayDevicePath);
-    m_platformDiscDriveHander->ToggleDriveTray(trayDevicePath);
-    ResetDriveCaches(trayDevicePath);
-  }
+  OperateTray(
+      devicePath, [](IDiscDriveHandler& handler, const std::string& path)
+      { handler.ToggleDriveTray(path); }, true);
 #endif
 }
 
@@ -1282,34 +1264,82 @@ std::set<std::string> CMediaManager::GetRemovableDrivePaths() const
 #endif
 
 #ifdef HAS_OPTICAL_DRIVE
-void CMediaManager::ReleaseDisc(const std::string& translatedDevicePath)
+void CMediaManager::OperateTray(
+    const std::string& devicePath,
+    const std::function<void(IDiscDriveHandler&, const std::string&)>& operation,
+    bool mayOpen)
 {
+  if (!m_platformDiscDriveHander)
+    return;
+
   // The player has to let go of the disc before it can be unmounted, and would otherwise go on
   // reading from a drive with nothing in it. Stopping it is the application thread's to do.
-  if (CServiceBroker::GetAppMessenger()->IsProcessThread() &&
-      IsPlayingFromDrive(translatedDevicePath))
+  if (mayOpen && !CServiceBroker::GetAppMessenger()->IsProcessThread())
+  {
+    RunOnAppThread([this, devicePath, operation]() { OperateTray(devicePath, operation, true); });
+    return;
+  }
+
+  // Working a tray asks the drive what state it is in and then tells it to move. Both wait on
+  // the hardware, and a drive that is loading media does not answer for tens of seconds.
+  const std::string trayDevicePath{TranslateDevicePath(devicePath)};
+  const std::shared_ptr<IDiscDriveHandler> handler{m_platformDiscDriveHander};
+
+  // One at a time per drive. A second request while the tray is moving would see the state
+  // it was in before the first, and move it the same way instead of back
+  {
+    std::unique_lock lock(m_muAutoSource);
+    if (!m_trayBusy.insert(trayDevicePath).second)
+    {
+      CLog::LogF(LOGDEBUG, "Tray of {} is already moving, ignoring the request", trayDevicePath);
+      return;
+    }
+  }
+
+  if (mayOpen && IsPlayingFromDrive(trayDevicePath))
   {
     CLog::LogF(LOGINFO, "Stopping playback of {} before the tray of {} opens",
-               CURL::GetRedacted(g_application.CurrentUnstackedItem().GetPath()),
-               translatedDevicePath);
+               CURL::GetRedacted(g_application.CurrentUnstackedItem().GetPath()), trayDevicePath);
     g_application.StopPlaying();
   }
 
+  CServiceBroker::GetJobManager()->Submit(
+      [this, handler, trayDevicePath, operation, mayOpen]()
+      {
+        if (mayOpen)
+        {
 #if !defined(TARGET_WINDOWS) && !defined(TARGET_DARWIN)
-  // On macOS the storage provider's Eject() ejects the disc as well as unmounting it
-  for (const auto& mountPoint : GetDiscMountPoints(translatedDevicePath))
-  {
-    CLog::LogF(LOGINFO, "Unmounting {} before the tray of {} opens", mountPoint,
-               translatedDevicePath);
-    bool unmounted{false};
-    {
-      std::unique_lock lock(m_CritSecStorageProvider);
-      unmounted = m_platformStorage && m_platformStorage->Eject(mountPoint);
-    }
-    if (!unmounted)
-      CLog::LogF(LOGWARNING, "Could not unmount {}", mountPoint);
-  }
+          // On macOS the storage provider's Eject() ejects the disc as well as unmounting it
+          for (const auto& mountPoint : GetDiscMountPoints(trayDevicePath))
+          {
+            CLog::LogF(LOGINFO, "Unmounting {} before the tray of {} opens", mountPoint,
+                       trayDevicePath);
+            bool unmounted{false};
+            {
+              std::unique_lock lock(m_CritSecStorageProvider);
+              unmounted = m_platformStorage && m_platformStorage->Eject(mountPoint);
+            }
+            if (!unmounted)
+              CLog::LogF(LOGWARNING, "Could not unmount {}", mountPoint);
+          }
 #endif
+        }
+
+        operation(*handler, trayDevicePath);
+        // Bumped on the application thread, so it cannot land between a job's generation check
+        // and the work that check guards
+        RunOnAppThread(
+            [this, trayDevicePath]()
+            {
+              BumpDiscGeneration(trayDevicePath);
+              ResetBlurayPlaylistStatus();
+            });
+        ResetDriveCaches(trayDevicePath);
+
+        std::unique_lock lock(m_muAutoSource);
+        m_trayBusy.erase(trayDevicePath);
+      },
+      CJob::PRIORITY_HIGH);
 }
 
 bool CMediaManager::IsPlayingFromDrive(const std::string& translatedDevicePath)

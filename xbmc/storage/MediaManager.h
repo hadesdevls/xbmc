@@ -235,10 +235,17 @@ private:
   bool IsOpticalDrivePresent();
 
 #ifdef HAS_OPTICAL_DRIVE
-  /*! \brief Stop playback from the disc in a drive and unmount it, before the tray opens
-   * \param translatedDevicePath The optical drive path, as TranslateDevicePath() returns it
+  /*! \brief Work a drive's tray as a job
+   * Both deciding what to do and doing it wait on the drive, so neither can happen on the
+   * application thread. \sa EjectTray \sa CloseTray \sa ToggleTray
+   * \param devicePath Path of the drive, empty for the first available optical drive
+   * \param operation What to ask the handler to do
+   * \param mayOpen Whether the tray may open, so the player has to let go of the disc and the disc
+   * has to be unmounted first
    */
-  void ReleaseDisc(const std::string& translatedDevicePath);
+  void OperateTray(const std::string& devicePath,
+                   const std::function<void(IDiscDriveHandler&, const std::string&)>& operation,
+                   bool mayOpen);
 
   /*! \brief Whether the player is playing something from the disc in a drive
    * Only for the application thread, which owns the current item.
@@ -283,6 +290,8 @@ private:
   uint64_t DiscGenerationLocked(const std::string& translatedDevicePath) const;
 
   std::map<std::string, uint64_t> m_discGeneration;
+  /*! Drives whose tray a job is working, guarded by m_muAutoSource */
+  std::set<std::string> m_trayBusy;
 #endif
 
   struct DiscInfoCacheEntry
