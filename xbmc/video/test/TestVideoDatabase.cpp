@@ -31,6 +31,7 @@
 #include "video/Bookmark.h"
 #include "video/VideoDatabase.h"
 #include "video/VideoInfoScanner.h"
+#include "video/VideoDbUrl.h"
 #include "video/VideoInfoTag.h"
 #include "video/VideoManagerTypes.h"
 
@@ -450,6 +451,24 @@ TEST_F(TestVideoDatabase, ATvShowDirectorFoundBySearchListsTheirShows)
   ASSERT_TRUE(m_db.GetTvShowsByWhere(directors[0]->GetPath(), CDatabase::Filter(), shows));
   ASSERT_EQ(1, shows.Size());
   EXPECT_EQ(idShow, shows[0]->GetVideoInfoTag()->m_iDbId);
+}
+
+TEST_F(TestVideoDatabase, AMovieIsFoundByItsDirectorsName)
+{
+  CVideoInfoTag directed{Tag("/videos/directed.mkv")};
+  directed.SetDirector({"Jane Director"});
+  const int idMovie{m_db.SetDetailsForMovie(directed, KODI::ART::Artwork{})};
+  ASSERT_GT(idMovie, 0);
+  ASSERT_GT(AddMovie("/videos/undirected.mkv"), 0);
+
+  CVideoDbUrl url;
+  ASSERT_TRUE(url.FromString("videodb://movies/titles/"));
+  url.AddOption("director", "Jane Director");
+
+  CFileItemList items;
+  ASSERT_TRUE(m_db.GetMoviesByWhere(url.ToString(), CDatabase::Filter(), items));
+  ASSERT_EQ(1, items.Size());
+  EXPECT_EQ(idMovie, items[0]->GetVideoInfoTag()->m_iDbId);
 }
 
 TEST_F(TestVideoDatabase, GetPlayCountsListingInsideArchiveAcrossZipAndArchiveProtocols)
