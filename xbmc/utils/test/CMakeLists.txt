@@ -36,6 +36,7 @@ set(SOURCES TestActorProtocol.cpp
             TestLabelFormatter.cpp
             TestLangCodeExpander.cpp
             TestLanguageTag.cpp
+            TestLegacyPathTranslation.cpp
             TestLocale.cpp
             Testlog.cpp
             TestMap.cpp
