@@ -20,8 +20,27 @@
 
 #include <array>
 
+#include <string_view>
+
 using namespace ADDON;
 using namespace XFILE;
+
+namespace
+{
+//! A path with a ".." segment can leave the resources directory of the add-on.
+bool HasParentSegment(std::string_view path)
+{
+  while (true)
+  {
+    const size_t end{path.find_first_of("/\\")};
+    if (path.substr(0, end) == "..")
+      return true;
+    if (end == std::string_view::npos)
+      return false;
+    path.remove_prefix(end + 1);
+  }
+}
+} // unnamed namespace
 
 CResourceFile::CResourceFile()
   : COverrideFile(false)
@@ -47,6 +66,10 @@ bool CResourceFile::TranslatePath(const CURL &url, std::string &translatedPath)
   std::string filePath;
   if (url.GetFileName().length() > addonId.length())
     filePath = url.GetFileName().substr(addonId.size() + 1);
+
+  // No resource path resolves through a parent segment, whatever its type allows
+  if (HasParentSegment(filePath))
+    return false;
 
   if (addonId.empty())
     return false;
