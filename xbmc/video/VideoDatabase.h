@@ -1134,6 +1134,16 @@ public:
   bool IsValidVideoAssetType(int typeId, VideoDbContentType idContent, VideoAssetType asset);
   bool SetVideoVersionDefaultArt(int dbId, int idFrom, const MediaType& mediaType);
   void UpdateVideoVersionTypeTable();
+
+  /*!
+   * \brief Hades: make the kinds of extra (VIDEO_EXTRA_ID_BEGIN to VIDEO_EXTRA_ID_END) types of
+   *        extras in a library made before them, which has their rows as versions without a name.
+   *
+   * Kodi raises the version of the database for it. Here the version stays: the tables are the same,
+   * and a LibreELEC Hades of before goes on with the same library after going back to it. Called
+   * when the databases are opened at start; nothing is written where the types are right.
+   */
+  void MakeVideoExtraTypes();
   bool GetVideoVersionsNav(const std::string& strBaseDir,
                            CFileItemList& items,
                            VideoDbContentType idContent = VideoDbContentType::UNKNOWN,

@@ -89,6 +89,9 @@ bool CDatabaseManager::InitializeInternal()
     return false;
   if (CVideoDatabase db; !UpdateDatabase(db, &advancedSettings->m_databaseVideo))
     return false;
+  // Hades: a library of before the kinds of extra (CVideoDatabase::MakeVideoExtraTypes())
+  else if (db.Open())
+    db.MakeVideoExtraTypes();
   if (CPVRDatabase db; !UpdateDatabase(db, &advancedSettings->m_databaseTV))
     return false;
   if (CPVREpgDatabase db; !UpdateDatabase(db, &advancedSettings->m_databaseEpg))

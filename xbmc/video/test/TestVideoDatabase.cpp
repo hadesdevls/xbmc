@@ -8,6 +8,7 @@
 
 #include "FileItem.h"
 #include "FileItemList.h"
+#include "LangInfo.h"
 #include "MediaSource.h"
 #include "ServiceBroker.h"
 #include "URL.h"
@@ -25,6 +26,8 @@
 #endif
 #include "imagefiles/ImageFileURL.h"
 #include "interfaces/AnnouncementManager.h"
+#include "resources/LocalizeStrings.h"
+#include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/MediaSourceSettings.h"
 #include "utils/Artwork.h"
@@ -1972,4 +1975,58 @@ TEST_F(TestVideoDatabase, AnExtraFoundBySearchPlaysItsFile)
   m_db.GetMovieExtrasByName("Gag", items);
   ASSERT_EQ(items.Size(), 1);
   EXPECT_EQ(items[0]->GetDynPath(), playlist);
+}
+
+TEST_F(TestVideoDatabase, KindsOfExtraAreBuiltInExtraTypes)
+{
+  // The types were named when the database was made, before any strings were loaded
+  auto& strings{CServiceBroker::GetResourcesComponent().GetLocalizeStrings()};
+  ASSERT_TRUE(strings.Load(g_langInfo.GetLanguagePath(), "resource.language.en_gb"));
+  m_db.UpdateVideoVersionTypeTable();
+
+  const auto names{[this](VideoAssetType assetType)
+                   {
+                     CFileItemList types;
+                     m_db.GetVideoVersionTypes(VideoDbContentType::MOVIES, assetType, types);
+                     std::set<std::string> labels;
+                     for (const auto& type : types)
+                       labels.emplace(type->GetLabel());
+                     return labels;
+                   }};
+  const std::set<std::string> extras{names(VideoAssetType::EXTRA)};
+  const std::set<std::string> versions{names(VideoAssetType::VERSION)};
+
+  EXPECT_TRUE(extras.contains("Deleted scenes"));
+  EXPECT_TRUE(extras.contains("Play all"));
+  EXPECT_FALSE(versions.contains("Deleted scenes"));
+  EXPECT_TRUE(versions.contains("Standard Edition"));
+  EXPECT_FALSE(extras.contains("Deleted scene: {0:s}"));
+  EXPECT_FALSE(versions.contains("Deleted scene: {0:s}"));
+
+  // A disc's extra known only by its kind takes the built-in type
+  EXPECT_EQ(m_db.AddVideoVersionType("Behind the scenes", VideoAssetTypeOwner::AUTO,
+                                     VideoAssetType::EXTRA),
+            40506);
+
+  strings.Clear();
+}
+
+// Hades: a library of before the kinds of extra has their rows as versions without a name
+TEST_F(TestVideoDatabase, KindsOfExtraOfALibraryOfBefore)
+{
+  auto& strings{CServiceBroker::GetResourcesComponent().GetLocalizeStrings()};
+  ASSERT_TRUE(strings.Load(g_langInfo.GetLanguagePath(), "resource.language.en_gb"));
+  ASSERT_TRUE(m_db.ExecuteQuery("UPDATE videoversiontype SET name = '', itemType = 1 "
+                                "WHERE id BETWEEN 40500 AND 40699"));
+
+  m_db.MakeVideoExtraTypes();
+
+  CFileItemList extras;
+  m_db.GetVideoVersionTypes(VideoDbContentType::MOVIES, VideoAssetType::EXTRA, extras);
+  EXPECT_EQ(extras.Size(), 9);
+  EXPECT_EQ(m_db.GetSingleValueInt("SELECT COUNT(*) FROM videoversiontype WHERE itemType = 1 "
+                                   "AND id BETWEEN 40500 AND 40699"),
+            0);
+
+  strings.Clear();
 }

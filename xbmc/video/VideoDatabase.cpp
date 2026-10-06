@@ -13529,6 +13529,9 @@ void CVideoDatabase::UpdateVideoVersionTypeTable()
 
     for (int id = VIDEO_VERSION_ID_BEGIN; id <= VIDEO_VERSION_ID_END; ++id)
     {
+      if (id >= VIDEO_EXTRA_NAME_ID_BEGIN && id <= VIDEO_EXTRA_NAME_ID_END)
+        continue;
+
       const std::string& type =
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
       m_pDS->exec(PrepareSQL("UPDATE videoversiontype SET name = '%s', owner = %i WHERE id = '%i'",
@@ -13536,6 +13539,38 @@ void CVideoDatabase::UpdateVideoVersionTypeTable()
     }
 
     CommitTransaction();
+  }
+  catch (...)
+  {
+    CLog::LogF(LOGERROR, "failed");
+    RollbackTransaction();
+  }
+}
+
+void CVideoDatabase::MakeVideoExtraTypes()
+{
+  if (!m_pDB || !m_pDS ||
+      GetSingleValueInt(PrepareSQL("SELECT COUNT(*) FROM videoversiontype "
+                                   "WHERE id BETWEEN %i AND %i AND itemType <> %i",
+                                   VIDEO_EXTRA_ID_BEGIN, VIDEO_EXTRA_ID_END,
+                                   VideoAssetType::EXTRA)) == 0)
+    return;
+
+  try
+  {
+    BeginTransaction();
+
+    for (int id = VIDEO_EXTRA_ID_BEGIN; id <= VIDEO_EXTRA_ID_END; ++id)
+    {
+      const std::string& type =
+          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
+      m_pDS->exec(PrepareSQL(
+          "UPDATE videoversiontype SET name = '%s', owner = %i, itemType = %i WHERE id = %i",
+          type.c_str(), VideoAssetTypeOwner::SYSTEM, VideoAssetType::EXTRA, id));
+    }
+
+    CommitTransaction();
+    CLog::LogF(LOGINFO, "the kinds of extra are types of extras of this library now");
   }
   catch (...)
   {
