@@ -16,6 +16,7 @@
 #include "utils/RegExp.h"
 #include "utils/StreamDetails.h"
 #include "video/VideoInfoScannerArt.h"
+#include "video/VideoInfoScannerExtras.h"
 
 #include <atomic>
 #include <cstdint>
@@ -349,7 +350,6 @@ typedef struct SScanSettings
     EpisodeResult EnumerateSeriesFolder(CFileItem* item, EPISODELIST& episodeList);
     bool ProcessItemByVideoInfoTag(const CFileItem *item, EPISODELIST &episodeList);
 
-    bool AddVideoExtras(CFileItemList& items, ADDON::ContentType content, const std::string& path);
     std::pair<VersionConversionResult, int> ProcessVideoVersion(VideoDbContentType itemType,
                                                                 int dbId,
                                                                 int targetDbId = -1,
@@ -426,6 +426,7 @@ typedef struct SScanSettings
 
     //! The artwork side of the scan
     CVideoInfoScannerArt m_art;
+    CVideoInfoScannerExtras m_extras{m_database, m_art};
 
     //! The file probed last, and its own streams, which its other episodes have too
     std::optional<std::pair<std::string, CStreamDetails>> m_lastProbed;
