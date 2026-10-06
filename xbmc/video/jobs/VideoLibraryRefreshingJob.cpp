@@ -739,10 +739,12 @@ bool CVideoLibraryRefreshingJob::Work(CVideoDatabase &db)
       }
     }
 
-    // finally download the information for the item
+    // finally download the information for the item. A movie's extras are added once its old
+    // versions and extras are its own again, so that those already there are seen.
     VIDEO::CVideoInfoScanner scanner;
     scanner.UseScrapers(scrapers);
     scanner.LookUpBy(uniqueIDs);
+    scanner.DeferMovieExtras();
     if (!scanner.RetrieveVideoInfo(items, scanSettings.parent_name_root, scraper->Content(),
                                    !ignoreNfo, scraperUrl.HasUrls() ? &scraperUrl : nullptr,
                                    m_refreshAll, GetProgressDialog()))
@@ -877,6 +879,9 @@ bool CVideoLibraryRefreshingJob::Work(CVideoDatabase &db)
                      CURL::GetRedacted(versionItem.GetPath()));
       }
     }
+
+    if (scraper->Content() == ADDON::ContentType::MOVIES)
+      scanner.AddMovieDiscExtras(*items[0]);
 
     // we're finally done
     MarkFinished();

@@ -10,6 +10,7 @@ set(SOURCES TestBookmark.cpp
             TestVideoFileItemClassify.cpp
             TestVideoInfoScanner.cpp
             TestVideoInfoScannerArt.cpp
+            TestVideoInfoScannerExtras.cpp
             TestVideoInfoTag.cpp
             TestVideoItemArtworkHandler.cpp
             TestVideoStreamSelect.cpp
