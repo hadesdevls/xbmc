@@ -514,6 +514,18 @@ bool CGUIDialogVideoManagerVersions::ChoosePlaylist(const std::shared_ptr<CFileI
   const CFileItem original{*item};
   *item = chosen;
 
+  // Chosen before the transaction below, whose lock would stop a new version type being added
+  int idVideoVersion{-1};
+  if (replaceExistingFile == ReplaceExistingFile::NO)
+  {
+    idVideoVersion = ChooseVideoAsset(item, VideoAssetType::VERSION, "");
+    if (idVideoVersion < 0)
+    {
+      *item = original;
+      return false;
+    }
+  }
+
   // Add playlist file as bluray://
   bool videoDbSuccess{false};
   try
@@ -545,15 +557,6 @@ bool CGUIDialogVideoManagerVersions::ChoosePlaylist(const std::shared_ptr<CFileI
     }
     else
     {
-      // Choose a video version for the video
-      const int idVideoVersion{ChooseVideoAsset(item, VideoAssetType::VERSION, "")};
-      if (idVideoVersion < 0)
-      {
-        m_database.RollbackTransaction();
-        *item = original;
-        return false;
-      }
-
       idFile = m_database.AddFile(item->GetDynPath(), "", item->GetVideoInfoTag()->m_dateAdded);
       if (idFile > 0)
       {
