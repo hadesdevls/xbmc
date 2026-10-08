@@ -143,16 +143,19 @@ typedef struct SScanSettings
      */
     void LookUpBy(const ADDON::CScraper::UniqueIDs& uniqueIDs) { m_uniqueIDs = uniqueIDs; }
 
-    /*! \brief Leave adding the extras of the movies RetrieveVideoInfo() adds to
-     AddMovieDiscExtras(). A refresh adds a movie again before moving its old versions and extras
-     to it, and they must be its own for those already there to be seen.
+    /*! \brief Leave adding the extras of the movies RetrieveVideoInfo() adds to AddMovieExtras().
+     A refresh adds a movie again before moving its old versions and extras to it, and they must
+     be its own for those already there to be seen.
      */
     void DeferMovieExtras() { m_deferMovieExtras = true; }
 
-    /*! \brief Add the extras the discs of a movie name, as a scan does once it has added the movie.
-     \param item the movie's file or disc, as given to RetrieveVideoInfo()
+    /*! \brief Add the extras of a refreshed movie: those its discs name, and those of the extras
+     folders beside it, which a scan finds as it lists the movie's folders.
+     \param dbId the movie, once its versions and extras are its own
+     \param useFolderNames whether the movie's folder names it (the scraper's "movies are in
+     separate folders"), without which it has no extras folders
      */
-    void AddMovieDiscExtras(const CFileItem& item);
+    void AddMovieExtras(int dbId, bool useFolderNames);
 
     /*! \brief Whether to carry on after a lookup failed. A lookup with a progress dialog shows an
      error and stops; a scan in the background carries on without asking, as the failure is counted
@@ -409,7 +412,7 @@ typedef struct SScanSettings
 
     //! The ids RetrieveVideoInfo() looks movies and tv shows up by, where it would otherwise search
     ADDON::CScraper::UniqueIDs m_uniqueIDs;
-    //! Whether RetrieveVideoInfo() leaves a movie's extras to AddMovieDiscExtras()
+    //! Whether RetrieveVideoInfo() leaves a movie's extras to AddMovieExtras()
     bool m_deferMovieExtras{false};
 
     //! Whether the folder a movie is in names it (the scraper's "movies are in separate folders")
