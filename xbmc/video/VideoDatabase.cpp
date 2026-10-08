@@ -12580,7 +12580,9 @@ void CVideoDatabase::ImportFromXML(const std::string &path)
             item.AppendArt(setArt, "set");
           }
         }
-        if (lastTitle == currentTitle && item.HasVideoVersions())
+        // The export writes a movie's versions straight after it. A movie's own entry is marked as
+        // its default, so another movie of the same title after it is not taken as one.
+        if (lastTitle == currentTitle && !info.IsDefaultVideoVersion() && item.HasVideoVersions())
         {
           item.GetVideoInfoTag()->m_iDbId = lastMovieId;
           scanner.AddVideo(&item, nullptr, useFolders, true, nullptr, true,
