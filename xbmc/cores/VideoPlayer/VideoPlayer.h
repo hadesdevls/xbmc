@@ -540,6 +540,9 @@ protected:
   void EndForcedStandIn();
   //! Hades: the stream that stands in is forgotten: the one read becomes the one chosen
   void ForgetForcedStandIn();
+  //! Hades: the hidden stream \p chosen is about to be closed, with none read in its place, and
+  //! stays the one chosen. A DVD's navigator keeps the choice of its own streams.
+  void KeepHiddenChoice(const SelectionStream& chosen);
 
   enum SubtitleChange
   {
@@ -829,7 +832,9 @@ protected:
    * \brief Hades: the subtitle stream chosen while another one, in the language of the audio, is
    *        read in its place with the subtitles hidden (ReadForcedInAudioLanguage()): the one the
    *        player reports as chosen, and the one shown when the subtitles are turned on again.
-   *        Its source is STREAM_SOURCE_NONE where none stands in.
+   *        Also the one chosen where its stream was closed as it was hidden, with none read in its
+   *        place (KeepHiddenChoice()). Its source is STREAM_SOURCE_NONE where the stream open is
+   *        the one chosen.
    */
   struct
   {

@@ -1716,6 +1716,7 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
         if (!forcedRead && !visible && StreamUtils::IsCodecSupportForcedOverlay(stream.codecId) &&
             !stream.language.Matches(as.language))
         {
+          KeepHiddenChoice(stream);
           valid = false;
         }
       }
@@ -5440,6 +5441,7 @@ void CVideoPlayer::HandleMessages()
       if (!forcedRead && !isVisible && StreamUtils::IsCodecSupportForcedOverlay(chosen.codecId) &&
           !chosen.language.Matches(as.language))
       {
+        KeepHiddenChoice(chosen);
         CloseStream(m_CurrentSubtitle, false);
       }
     }
@@ -7545,6 +7547,12 @@ void CVideoPlayer::ForgetForcedStandIn()
   UpdateContentState();
 }
 
+void CVideoPlayer::KeepHiddenChoice(const SelectionStream& chosen)
+{
+  if (STREAM_SOURCE_MASK(chosen.source) != STREAM_SOURCE_NAV)
+    m_subtitleStandInFor = {chosen.source, chosen.demuxerId, chosen.id};
+}
+
 bool CVideoPlayer::OpenTeletextStream(CDVDStreamInfo& hint)
 {
   if (!m_VideoPlayerTeletext->CheckStream(hint))
@@ -9628,7 +9636,7 @@ void CVideoPlayer::UpdateContentState()
       m_SelectionStreams.TypeIndexOf(StreamType::SUBTITLE, m_CurrentSubtitle.source,
                                      m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id);
   // Hades: the stream chosen, where another one stands in for it while the subtitles are hidden
-  // (ReadForcedInAudioLanguage())
+  // (ReadForcedInAudioLanguage()) or its own is closed (KeepHiddenChoice())
   if (m_subtitleStandInFor.source != STREAM_SOURCE_NONE)
   {
     const int chosen{m_SelectionStreams.TypeIndexOf(
