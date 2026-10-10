@@ -11,8 +11,10 @@
 #include "guilib/GUIDialog.h"
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <functional>
+#include <optional>
 
 class IRunnable;
 class CEvent;
@@ -39,7 +41,28 @@ public:
    \param allowCancel whether the user can cancel the wait, defaults to true.
    \return true if the event completed, false if cancelled.
    */
-  static bool WaitOnEvent(CEvent &event, unsigned int displaytime = 100, bool allowCancel = true);
+  static bool WaitOnEvent(CEvent& event, unsigned int displaytime = 100, bool allowCancel = true);
+
+  //! \brief How a wait on an event ended.
+  enum class WaitResult
+  {
+    COMPLETED, //!< the event was set
+    CANCELLED, //!< the user cancelled the wait
+    TIMED_OUT, //!< the timeout passed first
+  };
+
+  /*! \brief Wait on an event for at most \p timeout, displaying the busy dialog as WaitOnEvent
+   does.
+   \param event the CEvent to wait on.
+   \param timeout how long to wait for the event.
+   \param displaytime the time in ms to wait prior to showing the busy dialog (defaults to 100ms)
+   \param allowCancel whether the user can cancel the wait, defaults to true.
+   \return how the wait ended.
+   */
+  static WaitResult WaitOnEventFor(CEvent& event,
+                                   std::chrono::milliseconds timeout,
+                                   unsigned int displaytime = 100,
+                                   bool allowCancel = true);
 
   /*! \brief Hades: run work on a thread of its own while the calling thread waits as
    WaitOnEvent() does (the interface drawn and taking input, the busy dialog after displaytime ms).
@@ -64,6 +87,11 @@ public:
   static void FinishDetached();
 
 private:
+  static WaitResult DoWaitOnEvent(CEvent& event,
+                                  unsigned int displaytime,
+                                  bool allowCancel,
+                                  std::optional<std::chrono::milliseconds> timeout);
+
   CGUIDialogBusy();
   ~CGUIDialogBusy() override;
 

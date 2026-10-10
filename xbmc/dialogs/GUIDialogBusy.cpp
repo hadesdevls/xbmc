@@ -16,6 +16,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/Event.h"
 #include "threads/IRunnable.h"
+#include "threads/SystemClock.h"
 #include "threads/Thread.h"
 #include "utils/log.h"
 
@@ -24,6 +25,7 @@
 #include <condition_variable>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <system_error>
 #include <thread>
 #include <utility>
@@ -84,19 +86,51 @@ bool CGUIDialogBusy::Wait(IRunnable *runnable, unsigned int displaytime, bool al
   return true;
 }
 
-bool CGUIDialogBusy::WaitOnEvent(CEvent &event, unsigned int displaytime /* = 100 */, bool allowCancel /* = true */)
+bool CGUIDialogBusy::WaitOnEvent(CEvent& event,
+                                 unsigned int displaytime /* = 100 */,
+                                 bool allowCancel /* = true */)
 {
+  return DoWaitOnEvent(event, displaytime, allowCancel, {}) == WaitResult::COMPLETED;
+}
+
+CGUIDialogBusy::WaitResult CGUIDialogBusy::WaitOnEventFor(CEvent& event,
+                                                          std::chrono::milliseconds timeout,
+                                                          unsigned int displaytime /* = 100 */,
+                                                          bool allowCancel /* = true */)
+{
+  return DoWaitOnEvent(event, displaytime, allowCancel, timeout);
+}
+
+CGUIDialogBusy::WaitResult CGUIDialogBusy::DoWaitOnEvent(
+    CEvent& event,
+    unsigned int displaytime,
+    bool allowCancel,
+    std::optional<std::chrono::milliseconds> timeout)
+{
+  XbmcThreads::EndTime<> deadline;
+  if (timeout)
+    deadline.Set(*timeout);
+
+  const auto initialWait{timeout ? std::min(std::chrono::milliseconds(displaytime), *timeout)
+                                 : std::chrono::milliseconds(displaytime)};
+
   bool cancelled = false;
+  bool timedout = false;
   bool done;
   {
     // Until the dialog shows, the application's thread lets the other threads into the interface
     // while it waits, as its frames do once it shows (ProcessRenderLoop()): the event may be set
     // by a thread that needs the interface first, such as a script that reads a window's label.
     const CFrameMoveGuardExit letOthersIn;
-    done = event.Wait(std::chrono::milliseconds(displaytime));
+    done = event.Wait(initialWait);
   }
   if (!done)
   {
+    // Nothing below can change the answer once the deadline has passed, and the dialog is not
+    // worth looking up to abandon it.
+    if (timeout && deadline.IsTimePast())
+      return WaitResult::TIMED_OUT;
+
     auto* dialog = static_cast<CGUIDialogBusy*>(
         CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_DIALOG_BUSY));
     if (dialog)
@@ -116,6 +150,11 @@ bool CGUIDialogBusy::WaitOnEvent(CEvent &event, unsigned int displaytime /* = 10
           cancelled = true;
           break;
         }
+        if (timeout && deadline.IsTimePast())
+        {
+          timedout = true;
+          break;
+        }
       }
 
       if (--dialog->m_waiters == 0)
@@ -124,8 +163,15 @@ bool CGUIDialogBusy::WaitOnEvent(CEvent &event, unsigned int displaytime /* = 10
         dialog->ProcessRenderLoop(false); // Force repaint.
       }
     }
+    else if (timeout)
+    {
+      const CFrameMoveGuardExit letOthersIn;
+      timedout = !event.Wait(deadline.GetTimeLeft());
+    }
   }
-  return !cancelled;
+  if (cancelled)
+    return WaitResult::CANCELLED;
+  return timedout ? WaitResult::TIMED_OUT : WaitResult::COMPLETED;
 }
 
 namespace
