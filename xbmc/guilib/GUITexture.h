@@ -73,6 +73,16 @@ public:
       float posX, float posY, float width, float height, const CTextureInfo& texture);
   virtual CGUITexture* Clone() const = 0;
 
+  /*! \brief Keep thin quads visible.
+   On each axis, a corner right of (or below) its diagonal opposite is pushed one pixel further
+   when both were rounded to the same pixel.
+   \param ux screen x of the quad's four corners before the rounding, in drawing order
+   \param uy screen y of the corners before the rounding
+   \param x rounded screen x of the corners, pushed in place
+   \param y rounded screen y of the corners, pushed in place
+   */
+  static void PushThinCorners(const float ux[4], const float uy[4], float x[4], float y[4]);
+
   static void DrawQuad(const CRect& coords,
                        KODI::UTILS::COLOR::Color color,
                        CTexture* texture = nullptr,

@@ -18,6 +18,7 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
+#include <array>
 #include <stdexcept>
 
 CreateGUITextureFunc CGUITexture::m_createGUITextureFunc;
@@ -290,6 +291,18 @@ void CGUITexture::Render(int32_t depthOffset, int32_t overrideDepth)
     CServiceBroker::GetWinSystem()->GetGfxContext().RestoreClipRegion();
 }
 
+void CGUITexture::PushThinCorners(const float ux[4], const float uy[4], float x[4], float y[4])
+{
+  for (int i = 0; i < 4; ++i)
+  {
+    const int opposite = (i + 2) % 4;
+    if (ux[i] > ux[opposite] && x[i] == x[opposite])
+      x[i] += 1.0f;
+    if (uy[i] > uy[opposite] && y[i] == y[opposite])
+      y[i] += 1.0f;
+  }
+}
+
 void CGUITexture::Render(float left,
                          float top,
                          float right,
@@ -322,27 +335,24 @@ void CGUITexture::Render(float left,
     OrientateTexture(diffuse, m_diffuseU, m_diffuseV, m_info.orientation);
   }
 
-  float x[4], y[4], z[4];
-
-#define ROUND_TO_PIXEL(x) static_cast<float>(MathUtils::round_int(static_cast<double>(x)))
-
-  x[0] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalXCoord(vertex.x1, vertex.y1));
-  y[0] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalYCoord(vertex.x1, vertex.y1));
-  z[0] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalZCoord(vertex.x1, vertex.y1));
-  x[1] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalXCoord(vertex.x2, vertex.y1));
-  y[1] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalYCoord(vertex.x2, vertex.y1));
-  z[1] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalZCoord(vertex.x2, vertex.y1));
-  x[2] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalXCoord(vertex.x2, vertex.y2));
-  y[2] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalYCoord(vertex.x2, vertex.y2));
-  z[2] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalZCoord(vertex.x2, vertex.y2));
-  x[3] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalXCoord(vertex.x1, vertex.y2));
-  y[3] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalYCoord(vertex.x1, vertex.y2));
-  z[3] = ROUND_TO_PIXEL(CServiceBroker::GetWinSystem()->GetGfxContext().ScaleFinalZCoord(vertex.x1, vertex.y2));
-
-  if (y[2] == y[0]) y[2] += 1.0f;
-  if (x[2] == x[0]) x[2] += 1.0f;
-  if (y[3] == y[1]) y[3] += 1.0f;
-  if (x[3] == x[1]) x[3] += 1.0f;
+  const CGraphicContext& context = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const std::array<CPoint, 4> corners{{{vertex.x1, vertex.y1},
+                                       {vertex.x2, vertex.y1},
+                                       {vertex.x2, vertex.y2},
+                                       {vertex.x1, vertex.y2}}};
+  const auto roundToPixel = [](float v)
+  { return static_cast<float>(MathUtils::round_int(static_cast<double>(v))); };
+  float ux[4], uy[4], x[4], y[4], z[4];
+  for (size_t i = 0; i < corners.size(); ++i)
+  {
+    const CPoint& c = corners[i];
+    ux[i] = context.ScaleFinalXCoord(c.x, c.y);
+    uy[i] = context.ScaleFinalYCoord(c.x, c.y);
+    x[i] = roundToPixel(ux[i]);
+    y[i] = roundToPixel(uy[i]);
+    z[i] = roundToPixel(context.ScaleFinalZCoord(c.x, c.y));
+  }
+  PushThinCorners(ux, uy, x, y);
 
   Draw(x, y, z, texture, diffuse, orientation);
 }
