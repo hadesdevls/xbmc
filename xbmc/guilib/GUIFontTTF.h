@@ -246,6 +246,7 @@ protected:
     hb_font_t* m_hbFont{nullptr};
     std::vector<uint8_t> m_memory;
     bool m_tried{false};
+    bool m_emoji{false}; // of the font of the emoji: pictures, drawn without the styles of the text
   };
   static constexpr unsigned int FALLBACK_FACE_SHIFT = 20;
   std::vector<FallbackFace> m_fallbacks;
@@ -253,6 +254,11 @@ protected:
   int m_glyphsBottom{0}; // the lowest row of the texture that a glyph reaches, since the texture was cleared
   unsigned int FaceOf(char32_t letter);
   FallbackFace* GetFallbackFace(unsigned int face);
+  bool IsEmojiGlyph(FT_UInt glyphIndex) const
+  {
+    const unsigned int face = glyphIndex >> FALLBACK_FACE_SHIFT;
+    return face > 0 && face <= m_fallbacks.size() && m_fallbacks[face - 1].m_emoji;
+  }
   // Shapes the text in runs of one script, and of one face when faces is not empty (the face of each letter),
   // adding their glyphs; returns whether a letter got no glyph (index 0: a box)
   bool ShapeRuns(std::span<const character_t> text,
