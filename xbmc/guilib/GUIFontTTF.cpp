@@ -69,6 +69,9 @@ constexpr int GLYPH_STRENGTH_BOLD = 24;
 constexpr int GLYPH_STRENGTH_LIGHT = -48;
 constexpr int TAB_SPACE_LENGTH = 4;
 constexpr const char* EMOJI_FONT = "special://xbmc/media/Fonts/fallback/TwemojiMozilla.ttf";
+// set in Character::m_glyphAndStyle for glyphs cached in their own colors: the bit between the style (16 to 18) and the
+// number of the face of the glyph (from FALLBACK_FACE_SHIFT)
+constexpr character_t COLOR_GLYPH = 1 << 19;
 
 // Code points displayed as emoji by default (Emoji_Presentation in Unicode 18.0 emoji-data.txt)
 // clang-format off
@@ -135,19 +138,67 @@ bool ShownAsEmoji(std::span<const character_t> text)
          (next != TEXT_SELECTOR && IsEmojiByItself(codepoint));
 }
 
-// Reduces a BGRA bitmap in place to its alpha channel, packed without row padding
-void ConvertToAlpha(FT_Bitmap& bitmap)
+// Converts a gray or premultiplied BGRA glyph bitmap to straight RGBA. Without color, pixels are
+// white with the coverage as alpha, so that the vertex color determines the color.
+std::vector<uint8_t> ToRGBA(const FT_Bitmap& bitmap, bool color)
 {
-  unsigned char* target = bitmap.buffer;
+  std::vector<uint8_t> rgba(static_cast<size_t>(bitmap.width) * bitmap.rows * 4, 255);
+  uint8_t* target = rgba.data();
   for (unsigned int y = 0; y < bitmap.rows; ++y)
   {
-    const unsigned char* source = bitmap.buffer + y * bitmap.pitch;
-    for (unsigned int x = 0; x < bitmap.width; ++x)
-      *target++ = source[4 * x + 3];
+    const uint8_t* source = bitmap.buffer + y * bitmap.pitch;
+    for (unsigned int x = 0; x < bitmap.width; ++x, target += 4)
+    {
+      if (bitmap.pixel_mode != FT_PIXEL_MODE_BGRA)
+      {
+        target[3] = source[x];
+        continue;
+      }
+
+      const uint8_t* pixel = source + 4 * x;
+      const uint8_t alpha = pixel[3];
+      if (color && alpha)
+      {
+        target[0] = static_cast<uint8_t>(pixel[2] * 255 / alpha);
+        target[1] = static_cast<uint8_t>(pixel[1] * 255 / alpha);
+        target[2] = static_cast<uint8_t>(pixel[0] * 255 / alpha);
+      }
+      target[3] = alpha;
+    }
   }
-  bitmap.pitch = static_cast<int>(bitmap.width);
-  bitmap.pixel_mode = FT_PIXEL_MODE_GRAY;
-  bitmap.num_grays = 256;
+  return rgba;
+}
+
+// Grows white RGBA coverage by radius pixels on every side, to border glyphs without outlines
+std::vector<uint8_t> GrowSilhouette(const std::vector<uint8_t>& rgba,
+                                    int width,
+                                    int height,
+                                    int radius)
+{
+  const int grownWidth = width + 2 * radius;
+  const int grownHeight = height + 2 * radius;
+  std::vector<uint8_t> grown(static_cast<size_t>(grownWidth) * grownHeight * 4, 255);
+  for (int y = 0; y < grownHeight; ++y)
+  {
+    for (int x = 0; x < grownWidth; ++x)
+    {
+      uint8_t alpha = 0;
+      for (int dy = -radius; dy <= radius; ++dy)
+      {
+        for (int dx = -radius; dx <= radius; ++dx)
+        {
+          const int sourceX = x - radius + dx;
+          const int sourceY = y - radius + dy;
+          if (dx * dx + dy * dy > radius * radius || sourceX < 0 || sourceY < 0 ||
+              sourceX >= width || sourceY >= height)
+            continue;
+          alpha = std::max(alpha, rgba[(static_cast<size_t>(sourceY) * width + sourceX) * 4 + 3]);
+        }
+      }
+      grown[(static_cast<size_t>(y) * grownWidth + x) * 4 + 3] = alpha;
+    }
+  }
+  return grown;
 }
 
 // \brief Check for conflicting alignments
@@ -587,6 +638,7 @@ bool CGUIFontTTF::Load(const std::string& strFilename,
     m_stroker = g_freeTypeLibrary.GetStroker();
     if (m_stroker)
       FT_Stroker_Set(m_stroker, strength, FT_STROKER_LINECAP_ROUND, FT_STROKER_LINEJOIN_ROUND, 0);
+    m_borderRadius = static_cast<int>((strength + 32) / 64);
   }
 
   // scale to pixel sizing, rounding so that maximal extent is obtained
@@ -651,7 +703,8 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
                                    bool hScrolling,
                                    bool vScrolling,
                                    float dx,
-                                   float dy)
+                                   float dy,
+                                   bool shadow)
 {
   if (text.empty())
   {
@@ -682,14 +735,14 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
   CVertexBuffer& vertexBuffer =
       hardwareClipping
           ? m_dynamicCache.Lookup(context, dynamicPos, colors, text, alignment, maxPixelWidth,
-                                  hScrolling, std::chrono::steady_clock::now(), dirtyCache)
+                                  hScrolling, shadow, std::chrono::steady_clock::now(), dirtyCache)
           : unusedVertexBuffer;
   std::shared_ptr<std::vector<SVertex>> tempVertices = std::make_shared<std::vector<SVertex>>();
   std::shared_ptr<std::vector<SVertex>>& vertices =
       hardwareClipping ? tempVertices
                        : static_cast<std::shared_ptr<std::vector<SVertex>>&>(m_staticCache.Lookup(
                              context, staticPos, colors, text, alignment, maxPixelWidth, hScrolling,
-                             std::chrono::steady_clock::now(), dirtyCache));
+                             shadow, std::chrono::steady_clock::now(), dirtyCache));
 
   // reserves vertex vector capacity, only the ones that are going to be used
   if (hardwareClipping)
@@ -763,7 +816,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
       for (auto itRGlyph = glyphs.crbegin(); itRGlyph != glyphs.crend(); ++itRGlyph)
       {
         const character_t ch = text[itRGlyph->m_glyphInfo.cluster];
-        Character* c = GetCharacter(ch, itRGlyph->m_glyphInfo.codepoint);
+        Character* c = GetCharacter(ch, itRGlyph->m_glyphInfo.codepoint, shadow);
         if (!c)
           continue;
 
@@ -791,7 +844,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
       for (const Glyph& glyph : glyphs)
       {
         const character_t ch = text[glyph.m_glyphInfo.cluster];
-        Character* c = GetCharacter(ch, glyph.m_glyphInfo.codepoint);
+        Character* c = GetCharacter(ch, glyph.m_glyphInfo.codepoint, shadow);
         if (!c)
           continue;
 
@@ -827,7 +880,8 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
       float linePixels = 0;
       for (const auto& glyph : glyphs)
       {
-        Character* ch = GetCharacter(text[glyph.m_glyphInfo.cluster], glyph.m_glyphInfo.codepoint);
+        Character* ch =
+            GetCharacter(text[glyph.m_glyphInfo.cluster], glyph.m_glyphInfo.codepoint, shadow);
         if (ch)
         {
           if ((text[glyph.m_glyphInfo.cluster] & 0xffffffff) == L' ')
@@ -856,7 +910,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
     for (auto itGlyph = glyphBegin; itGlyph != glyphs.cend(); ++itGlyph)
     {
       Character* ch =
-          GetCharacter(text[itGlyph->m_glyphInfo.cluster], itGlyph->m_glyphInfo.codepoint);
+          GetCharacter(text[itGlyph->m_glyphInfo.cluster], itGlyph->m_glyphInfo.codepoint, shadow);
       if (!ch)
       {
         Character null = {};
@@ -966,7 +1020,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
     {
       CVertexBuffer& vertexBuffer =
           m_dynamicCache.Lookup(context, dynamicPos, colors, text, rawAlignment, maxPixelWidth,
-                                hScrolling, std::chrono::steady_clock::now(), dirtyCache);
+                                hScrolling, shadow, std::chrono::steady_clock::now(), dirtyCache);
       CVertexBuffer newVertexBuffer = CreateVertexBuffer(*tempVertices);
       vertexBuffer = newVertexBuffer;
       m_vertexTrans.emplace_back(x, y, 0.0f, &vertexBuffer, context.GetClipRegion(), dx, dy);
@@ -974,7 +1028,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
     else
     {
       m_staticCache.Lookup(context, staticPos, colors, text, rawAlignment, maxPixelWidth,
-                           hScrolling, std::chrono::steady_clock::now(), dirtyCache) =
+                           hScrolling, shadow, std::chrono::steady_clock::now(), dirtyCache) =
           *static_cast<CGUIFontCacheStaticValue*>(&tempVertices);
       /* Append the new vertices to the set collected since the first Begin() call */
       m_vertex.insert(m_vertex.end(), tempVertices->begin(), tempVertices->end());
@@ -1315,7 +1369,9 @@ CGUIFontTTF::FallbackFace* CGUIFontTTF::GetFallbackFace(unsigned int face)
   return fallback.m_face ? &fallback : nullptr;
 }
 
-CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyphIndex)
+CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr,
+                                                  FT_UInt glyphIndex,
+                                                  bool shadow /* = false */)
 {
   const char32_t letter = static_cast<char32_t>(chr & 0xffffffff);
 
@@ -1335,8 +1391,11 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
     if (fallback)
       glyphIndex = (face << FALLBACK_FACE_SHIFT) | FT_Get_Char_Index(fallback->m_face, letter);
   }
-  // (an emoji is a picture: it has no styles)
-  if (IsEmojiGlyph(glyphIndex))
+  // (an emoji is a picture: it has no styles, and it is in its own colors but for shadows and borders, which are drawn in
+  // a single one)
+  const bool emoji = IsEmojiGlyph(glyphIndex);
+  const bool color = emoji && !shadow && !m_stroker;
+  if (emoji)
     style = 0;
 
   // quick access to the most frequently used glyphs
@@ -1349,7 +1408,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
   }
 
   // letters are stored based on style and glyph
-  character_t ch = (style << 16) | glyphIndex;
+  character_t ch = (color ? COLOR_GLYPH : 0) | (style << 16) | glyphIndex;
 
   // perform binary search on sorted array by m_glyphAndStyle and
   // if not found obtains position to insert the new m_char to keep sorted
@@ -1384,7 +1443,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
     End();
 
   m_char.emplace(m_char.begin() + low);
-  if (!CacheCharacter(glyphIndex, style, m_char.data() + low))
+  if (!CacheCharacter(glyphIndex, style, color, m_char.data() + low))
   { // unable to cache character - try clearing them all out and starting over
     CLog::LogF(LOGDEBUG, "Unable to cache character. Clearing character cache of {} characters",
                m_char.size());
@@ -1392,7 +1451,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
     low = 0;
     startIndex = 0;
     m_char.emplace(m_char.begin());
-    if (!CacheCharacter(glyphIndex, style, m_char.data()))
+    if (!CacheCharacter(glyphIndex, style, color, m_char.data()))
     {
       CLog::LogF(LOGERROR, "Unable to cache character (out of memory?)");
       if (nestedBeginCount)
@@ -1422,7 +1481,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
   return m_char.data() + low;
 }
 
-bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* ch)
+bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, bool color, Character* ch)
 {
   // (the face of the glyph: the font's own, or a fallback face, by the number above FALLBACK_FACE_SHIFT)
   const FallbackFace* fallback = GetFallbackFace(glyphIndex >> FALLBACK_FACE_SHIFT);
@@ -1475,10 +1534,19 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
   }
 
   FT_BitmapGlyph bitGlyph = (FT_BitmapGlyph)glyph;
-  if (bitGlyph->bitmap.pixel_mode == FT_PIXEL_MODE_BGRA)
-    ConvertToAlpha(bitGlyph->bitmap);
   FT_Bitmap bitmap = bitGlyph->bitmap;
   bool isEmptyGlyph = (bitmap.width == 0 || bitmap.rows == 0);
+
+  std::vector<uint8_t> pixels = ToRGBA(bitmap, color);
+  if (emoji && m_stroker && !isEmptyGlyph)
+  {
+    pixels = GrowSilhouette(pixels, static_cast<int>(bitmap.width), static_cast<int>(bitmap.rows),
+                            m_borderRadius);
+    bitmap.width += 2 * m_borderRadius;
+    bitmap.rows += 2 * m_borderRadius;
+    bitGlyph->left -= m_borderRadius;
+    bitGlyph->top += m_borderRadius;
+  }
 
   if (!isEmptyGlyph)
   {
@@ -1548,7 +1616,7 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
   }
 
   // set the character in our table
-  ch->m_glyphAndStyle = (style << 16) | glyphIndex;
+  ch->m_glyphAndStyle = (color ? COLOR_GLYPH : 0) | (style << 16) | glyphIndex;
   ch->m_glyphIndex = glyphIndex;
   ch->m_offsetX = static_cast<short>(bitGlyph->left);
   ch->m_offsetY = static_cast<short>(m_cellBaseLine - bitGlyph->top);
@@ -1569,7 +1637,7 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
     unsigned int y2 = std::min(y1 + bitmap.rows, m_textureHeight);
     m_maxFontHeight = std::max(m_maxFontHeight, y2);
     m_glyphsBottom = std::max(m_glyphsBottom, static_cast<int>(y2));
-    CopyCharToTexture(bitGlyph, x1, y1, x2, y2);
+    CopyCharToTexture(pixels.data(), bitmap.width * 4, x1, y1, x2, y2);
 
     m_posX += SPACING_BETWEEN_CHARACTERS_IN_TEXTURE +
               static_cast<unsigned short>(ch->m_right - ch->m_left);
@@ -1579,6 +1647,15 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
   FT_Done_Glyph(glyph);
 
   return true;
+}
+
+void CGUIFontTTF::ClearTexturePixels(uint8_t* pixels, size_t size)
+{
+  for (size_t i = 0; i + 3 < size; i += 4)
+  {
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = 255;
+    pixels[i + 3] = 0;
+  }
 }
 
 void CGUIFontTTF::RenderCharacter(CGraphicContext& context,
@@ -1614,6 +1691,9 @@ void CGUIFontTTF::RenderCharacter(CGraphicContext& context,
 
   vertices.resize(vertices.size() + VERTEX_PER_GLYPH);
   SVertex* v = &vertices[vertices.size() - VERTEX_PER_GLYPH];
+  // keep the own colors of color glyphs, only apply the alpha
+  if (ch->m_glyphAndStyle & COLOR_GLYPH)
+    color |= 0x00ffffff;
   m_color = color;
 
 #if !defined(HAS_DX)
