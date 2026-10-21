@@ -117,6 +117,7 @@ set(HEADERS ActorProtocol.h
             DolbyVisionLibrary.h
             Av1Obu.h
             DolbyVisionRpu.h
+            EmojiUtils.h
             EndianSwap.h
             EpisodeUtils.h
             EventStream.h
