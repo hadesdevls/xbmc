@@ -252,7 +252,7 @@ class CFallbackFonts
 {
 public:
   //! The number of the first file (from 1) that has a glyph for the letter, 0 if none does
-  unsigned int FileOf(wchar_t letter)
+  unsigned int FileOf(char32_t letter)
   {
     std::unique_lock lock(m_lock);
     if (!m_listed)
@@ -335,7 +335,7 @@ private:
   std::mutex m_lock;
   bool m_listed{false};
   std::vector<File> m_files;
-  std::unordered_map<wchar_t, unsigned int> m_known;
+  std::unordered_map<char32_t, unsigned int> m_known;
 };
 
 CFallbackFonts g_fallbackFonts;
@@ -654,7 +654,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
           continue;
 
         float nextWidth = textWidth;
-        if ((ch & 0xffff) == static_cast<character_t>('\t'))
+        if ((ch & 0xffffffff) == static_cast<character_t>('\t'))
           nextWidth += GetTabSpaceLength();
         else
           nextWidth += Advance(*itRGlyph, *c);
@@ -682,7 +682,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
           continue;
 
         float nextWidth = textWidth;
-        if ((ch & 0xffff) == static_cast<character_t>('\t'))
+        if ((ch & 0xffffffff) == static_cast<character_t>('\t'))
           nextWidth += GetTabSpaceLength();
         else
           nextWidth += Advance(glyph, *c);
@@ -716,7 +716,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
         Character* ch = GetCharacter(text[glyph.m_glyphInfo.cluster], glyph.m_glyphInfo.codepoint);
         if (ch)
         {
-          if ((text[glyph.m_glyphInfo.cluster] & 0xffff) == L' ')
+          if ((text[glyph.m_glyphInfo.cluster] & 0xffffffff) == L' ')
             numSpaces += 1;
           linePixels += Advance(glyph, *ch);
         }
@@ -764,7 +764,8 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
 
       cursorX += Advance(*itGlyph, *ch);
 
-      if ((alignment & XBFONT_JUSTIFIED) && (text[itGlyph->m_glyphInfo.cluster] & 0xffff) == L' ')
+      if ((alignment & XBFONT_JUSTIFIED) &&
+          (text[itGlyph->m_glyphInfo.cluster] & 0xffffffff) == L' ')
         cursorX += spacePerSpaceCharacter;
     }
 
@@ -776,7 +777,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
     {
       // If starting text on a new line, determine justification effects
       // Get the current letter in the CStdString
-      KODI::UTILS::COLOR::Color color = (text[itGlyph->m_glyphInfo.cluster] & 0xff0000) >> 16;
+      KODI::UTILS::COLOR::Color color = (text[itGlyph->m_glyphInfo.cluster] >> 32) & 0xff;
       if (color >= colors.size())
         color = 0;
       color = colors[color];
@@ -784,7 +785,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
       // grab the next character
       Character* ch = &characters.front();
 
-      if ((text[itGlyph->m_glyphInfo.cluster] & 0xffff) == static_cast<character_t>('\t'))
+      if ((text[itGlyph->m_glyphInfo.cluster] & 0xffffffff) == static_cast<character_t>('\t'))
       {
         const float tabwidth = GetTabSpaceLength();
         const float a = cursorX / tabwidth;
@@ -838,7 +839,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
                       *tempVertices);
       if (alignment & XBFONT_JUSTIFIED)
       {
-        if ((text[itGlyph->m_glyphInfo.cluster] & 0xffff) == L' ')
+        if ((text[itGlyph->m_glyphInfo.cluster] & 0xffffffff) == L' ')
           cursorX += Advance(*itGlyph, *ch) + spacePerSpaceCharacter;
         else
           cursorX += Advance(*itGlyph, *ch);
@@ -899,7 +900,7 @@ float CGUIFontTTF::GetTextWidthInternal(std::span<const character_t> text,
       // choped on the end (as render width is larger than advance then).
       if (std::next(it) == glyphs.end())
         width += std::max(c->m_right - c->m_left + c->m_offsetX, Advance(*it, *c));
-      else if ((ch & 0xffff) == static_cast<character_t>('\t'))
+      else if ((ch & 0xffffffff) == static_cast<character_t>('\t'))
         width += GetTabSpaceLength();
       else
         width += Advance(*it, *c);
@@ -923,7 +924,8 @@ size_t CGUIFontTTF::GetFittingLengthInternal(std::span<const character_t> text, 
     if (c)
     {
       advance =
-          (ch & 0xffff) == static_cast<character_t>('\t') ? GetTabSpaceLength() : Advance(*it, *c);
+          (ch & 0xffffffff) == static_cast<character_t>('\t') ? GetTabSpaceLength()
+                                                               : Advance(*it, *c);
       renderWidth = std::max(c->m_right - c->m_left + c->m_offsetX, Advance(*it, *c));
     }
 
@@ -947,7 +949,7 @@ float CGUIFontTTF::GetCharWidthInternal(character_t ch)
   Character* c = GetCharacter(ch, 0);
   if (c)
   {
-    if ((ch & 0xffff) == static_cast<character_t>('\t'))
+    if ((ch & 0xffffffff) == static_cast<character_t>('\t'))
       return GetTabSpaceLength();
     else
       return c->m_advance;
@@ -997,7 +999,8 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
   scripts.reserve(text.size());
   for (const auto& character : text)
   {
-    scripts.emplace_back(hb_unicode_script(ufuncs, static_cast<wchar_t>(0xffff & character)));
+    scripts.emplace_back(
+        hb_unicode_script(ufuncs, static_cast<hb_codepoint_t>(0xffffffff & character)));
   }
 
   // HB_SCRIPT_COMMON or HB_SCRIPT_INHERITED should be replaced with previous script
@@ -1077,7 +1080,7 @@ bool CGUIFontTTF::ShapeRuns(std::span<const character_t> text,
 
     for (unsigned int j = run.m_startOffset; j < run.m_endOffset; j++)
     {
-      hb_buffer_add(run.m_buffer, static_cast<wchar_t>(0xffff & text[j]), j);
+      hb_buffer_add(run.m_buffer, static_cast<hb_codepoint_t>(0xffffffff & text[j]), j);
     }
 
     hb_buffer_set_content_type(run.m_buffer, HB_BUFFER_CONTENT_TYPE_UNICODE);
@@ -1091,7 +1094,7 @@ bool CGUIFontTTF::ShapeRuns(std::span<const character_t> text,
     {
       // (the cluster is the index of the letter in the text, as added above)
       if (run.m_glyphInfos[k].codepoint == 0 && run.m_glyphInfos[k].cluster < text.size() &&
-          (0xffff & text[run.m_glyphInfos[k].cluster]) >= 0x20)
+          (0xffffffff & text[run.m_glyphInfos[k].cluster]) >= 0x20)
         missing = true;
       if (fallback)
         run.m_glyphInfos[k].codepoint |= run.m_face << FALLBACK_FACE_SHIFT;
@@ -1114,7 +1117,7 @@ std::vector<unsigned int> CGUIFontTTF::FacesOf(std::span<const character_t> text
   bool fallback = false;
   for (size_t i = 0; i < text.size(); ++i)
   {
-    const wchar_t letter = static_cast<wchar_t>(0xffff & text[i]);
+    const char32_t letter = static_cast<char32_t>(0xffffffff & text[i]);
     const bool own = letter < 0x20 || FT_Get_Char_Index(m_face, letter) != 0;
     faces[i] = own ? 0 : FaceOf(letter);
     const auto category = hb_unicode_general_category(ufuncs, letter);
@@ -1144,7 +1147,7 @@ float CGUIFontTTF::Advance(const Glyph& glyph, const Character& c)
       MathUtils::round_int(static_cast<double>(glyph.m_glyphPosition.x_advance) / 64));
 }
 
-unsigned int CGUIFontTTF::FaceOf(wchar_t letter)
+unsigned int CGUIFontTTF::FaceOf(char32_t letter)
 {
   const unsigned int file = g_fallbackFonts.FileOf(letter);
   return file && GetFallbackFace(file) ? file : 0;
@@ -1177,13 +1180,13 @@ CGUIFontTTF::FallbackFace* CGUIFontTTF::GetFallbackFace(unsigned int face)
 
 CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyphIndex)
 {
-  const wchar_t letter = static_cast<wchar_t>(chr & 0xffff);
+  const char32_t letter = static_cast<char32_t>(chr & 0xffffffff);
 
   // ignore linebreaks
-  if (letter == L'\r')
+  if (letter == U'\r')
     return nullptr;
 
-  const character_t style = (chr & 0x7000000) >> 24; // style = 0 - 6
+  const uint32_t style = static_cast<uint32_t>((chr >> 40) & 0x7); // style = 0 - 6
 
   if (!glyphIndex)
     glyphIndex = FT_Get_Char_Index(m_face, letter);

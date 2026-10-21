@@ -45,7 +45,7 @@ typedef struct FT_GlyphSlotRec_* FT_GlyphSlot;
 typedef struct FT_BitmapGlyphRec_* FT_BitmapGlyph;
 typedef struct FT_StrokerRec_* FT_Stroker;
 
-typedef uint32_t character_t;
+typedef uint64_t character_t;
 typedef std::vector<character_t> vecText;
 
 /*!
@@ -251,7 +251,7 @@ protected:
   std::vector<FallbackFace> m_fallbacks;
   float m_aspect{1.0f};
   int m_glyphsBottom{0}; // the lowest row of the texture that a glyph reaches, since the texture was cleared
-  unsigned int FaceOf(wchar_t letter);
+  unsigned int FaceOf(char32_t letter);
   FallbackFace* GetFallbackFace(unsigned int face);
   // Shapes the text in runs of one script, and of one face when faces is not empty (the face of each letter),
   // adding their glyphs; returns whether a letter got no glyph (index 0: a box)

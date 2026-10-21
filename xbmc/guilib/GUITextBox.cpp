@@ -352,11 +352,13 @@ const vecText& CGUITextBox::EndedLine(size_t line)
 
   // The letters are already in the order in which they are drawn, so a text of a right-to-left script
   // ends at its left.
-  const auto letter = [](character_t c) { return c & 0xffff; };
+  const auto letter = [](character_t c) { return c & 0xffffffff; };
   const auto rightToLeft = [letter](character_t c)
   {
     const character_t l = letter(c);
-    return (l >= 0x590 && l < 0x900) || (l >= 0xfb1d && l < 0xfe00) || (l >= 0xfe70 && l < 0xff00);
+    return (l >= 0x590 && l < 0x900) || (l >= 0xfb1d && l < 0xfe00) ||
+           (l >= 0xfe70 && l < 0xff00) || (l >= 0x10800 && l < 0x11000) ||
+           (l >= 0x1e800 && l < 0x1f000);
   };
   const auto space = [letter](character_t c) { return letter(c) == L' '; };
   const auto loose = [letter](character_t c)
@@ -379,7 +381,7 @@ const vecText& CGUITextBox::EndedLine(size_t line)
       m_endedText.pop_back();
 
     vecText ended = m_endedText;
-    ended.insert(ended.end(), 3, (ended.empty() ? 0 : ended.back() & 0xffff0000) | L'.');
+    ended.insert(ended.end(), 3, (ended.empty() ? 0 : ended.back() & 0xffffffff00000000) | L'.');
     const auto before = std::find_if(m_endedText.rbegin(), m_endedText.rend(), space);
     if (before == m_endedText.rend() || !m_font || m_font->GetTextWidth(ended) <= width)
     {

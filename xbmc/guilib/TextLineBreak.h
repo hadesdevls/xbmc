@@ -21,9 +21,10 @@
  * still wraps at its spaces only. So does Korean, whose syllables and jamo are left out on purpose: it puts spaces
  * between its words.
  *
- * The letters are code units of UTF-16, as the GUI keeps them. The table is that of the Unicode database 15.0
+ * The letters are code points, as the GUI keeps them. The table is that of the Unicode database 15.0
  * (Line_Break and East_Asian_Width) for the blocks of Latin-1, the combining marks, the general punctuation, the
- * letters of CJK, their compatibility forms and the half- and full-width forms; other letters have no flag.
+ * letters of CJK (those of the planes 2 and 3 too), their compatibility forms and the half- and full-width forms;
+ * other letters have no flag. An emoji has none: a word with one still wraps at its spaces.
  */
 namespace KODI::GUILIB::LINE_BREAK
 {
@@ -39,8 +40,8 @@ enum Flag : uint8_t
 
 struct Range
 {
-  char16_t first;
-  char16_t last;
+  char32_t first;
+  char32_t last;
   uint8_t flags;
 };
 
@@ -283,12 +284,14 @@ inline constexpr Range RANGES[] = {
     {0xFFE1, 0xFFE1, kCjk | kNoBreakAfter},
     {0xFFE2, 0xFFE4, kCjk},
     {0xFFE5, 0xFFE6, kCjk | kNoBreakAfter},
+    {0x20000, 0x2FFFD, kCjk},
+    {0x30000, 0x3FFFD, kCjk},
 };
 
-constexpr uint8_t FlagsOf(char16_t letter)
+constexpr uint8_t FlagsOf(char32_t letter)
 {
   const auto next = std::upper_bound(std::begin(RANGES), std::end(RANGES), letter,
-                                     [](char16_t l, const Range& range) { return l < range.first; });
+                                     [](char32_t l, const Range& range) { return l < range.first; });
   if (next == std::begin(RANGES))
     return 0;
   const Range& range = *std::prev(next);
@@ -296,7 +299,7 @@ constexpr uint8_t FlagsOf(char16_t letter)
 }
 
 //! A line may break between before and after, two letters that are not spaces
-constexpr bool CanBreakBetween(char16_t before, char16_t after)
+constexpr bool CanBreakBetween(char32_t before, char32_t after)
 {
   // no letter of Chinese or Japanese writing comes before U+2E80
   if (before < 0x2E80 && after < 0x2E80)
