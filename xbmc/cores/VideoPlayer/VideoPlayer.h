@@ -743,6 +743,7 @@ protected:
    * what it would have played (Hades: and for a file that never opened)
    */
   bool UpdateClosingItem(CFileItem& item, bool& closed);
+  void SaveInputStreamState();
   int GetPreviousChapter();
   //! Hades: the chapter before, from the one asked for while a step to it is under way
   //! (m_chapterTarget), else GetPreviousChapter()
