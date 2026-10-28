@@ -1,4 +1,5 @@
 set(SOURCES TestAEBitstreamPacker.cpp
+            TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
             TestAEStreamParser.cpp
             TestGpuClockHold.cpp)
