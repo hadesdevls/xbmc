@@ -4,6 +4,7 @@ set(SOURCES TestFFmpegImage.cpp
             TestGamesGUIInfo.cpp
             TestGUIFixedListContainer.cpp
             TestGUIFontManager.cpp
+            TestGUIFontTTF.cpp
             TestGUIImage.cpp
             TestGUIPanelContainer.cpp
             TestGUILabel.cpp

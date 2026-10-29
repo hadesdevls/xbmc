@@ -69,6 +69,7 @@ constexpr int GLYPH_STRENGTH_BOLD = 24;
 constexpr int GLYPH_STRENGTH_LIGHT = -48;
 constexpr int TAB_SPACE_LENGTH = 4;
 constexpr const char* EMOJI_FONT = "special://xbmc/media/Fonts/fallback/TwemojiMozilla.ttf";
+constexpr const char* SYMBOLS_FONT = "special://xbmc/media/Fonts/fallback/UnicodeSymbols.ttf";
 // set in Character::m_glyphAndStyle for glyphs cached in their own colors: the bit between the style (16 to 18) and the
 // number of the face of the glyph (from FALLBACK_FACE_SHIFT)
 constexpr character_t COLOR_GLYPH = 1 << 19;
@@ -382,8 +383,9 @@ namespace
  for (and the answer kept); a font makes its own face of a file, at its size, the first time it draws a letter of it.
  Nothing of this runs while every letter of a text is in its font.
 
- The last file is the one of the emoji: its glyphs are pictures, not letters, and it draws the characters that Unicode
- shows as emoji, those that the text asks for as one, and what no other file has (CGUIFontTTF::FacesOf()).
+ After those of the user comes the file of the symbols, for what is a box without it, and the last is the one of the
+ emoji: its glyphs are pictures, not letters, and it draws the characters that Unicode shows as emoji, those that the
+ text asks for as one, and what no other file has (CGUIFontTTF::FacesOf()).
  */
 class CFallbackFonts
 {
@@ -478,12 +480,14 @@ private:
         continue;
       std::vector<std::string> paths;
       for (int i = 0; i < items.Size(); ++i)
-        if (!items[i]->IsFolder() && items[i]->GetPath() != EMOJI_FONT)
+        if (!items[i]->IsFolder() && items[i]->GetPath() != SYMBOLS_FONT && items[i]->GetPath() != EMOJI_FONT)
           paths.push_back(items[i]->GetPath());
       std::sort(paths.begin(), paths.end());
       for (const auto& path : paths)
         m_files.emplace_back(path);
     }
+    if (XFILE::CFile::Exists(SYMBOLS_FONT))
+      m_files.emplace_back(SYMBOLS_FONT);
     if (XFILE::CFile::Exists(EMOJI_FONT))
     {
       m_files.emplace_back(EMOJI_FONT);
