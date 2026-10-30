@@ -801,6 +801,7 @@ TEST_F(TestVideoInfoScanner, AMovieADiscJoinsIsNotNamedByItsOtherDisc)
   EXPECT_EQ("Film", m_db.GetMovieTitle(idMovie));
 }
 
+#ifdef HAVE_LIBBLURAY
 TEST_F(TestVideoInfoScanner, ABlurayFolderRipIsOneMovie)
 {
   const std::string folder{Folder(m_root, "Film (2010)")};
@@ -812,6 +813,7 @@ TEST_F(TestVideoInfoScanner, ABlurayFolderRipIsOneMovie)
   EXPECT_EQ(1, CountMovies());
   EXPECT_GT(m_db.GetMovieId(disc), 0);
 }
+#endif
 
 #ifdef HAVE_LIBBLURAY
 // An exported nfo of a stack of a bluray and a dvd records each version on the bluray by its
