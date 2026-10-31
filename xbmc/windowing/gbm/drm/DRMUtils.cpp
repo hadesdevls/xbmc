@@ -22,14 +22,40 @@
 #include <algorithm>
 #include <cmath>
 
+#include "DRMKeepOutputs.h"
 #include "PlatformDefs.h"
+#include "filesystem/SpecialProtocol.h"
 
+#include <fstream>
+#include <set>
 #include <stdexcept>
 
 using namespace KODI::WINDOWING::GBM;
 
 namespace
 {
+
+// Hades: the outputs that the user keeps on, read once, the first time they are asked for
+const KEEP_OUTPUTS::CKeepOutputs& KeptOutputs()
+{
+  static const KEEP_OUTPUTS::CKeepOutputs kept = []
+  {
+    KEEP_OUTPUTS::CKeepOutputs list;
+    const std::string path =
+        CSpecialProtocol::TranslatePath("special://masterprofile/hades-keep-outputs");
+    std::ifstream in(path);
+    if (in)
+    {
+      list.Parse(in);
+      if (list.Any())
+        CLog::Log(LOGINFO, "GBM: outputs kept on for their sound ({}): {}", path,
+                  list.Describe());
+    }
+    return list;
+  }();
+  return kept;
+}
+
 // DRMStereo.h has the values of drm_mode.h without including it
 static_assert(STEREO::FLAG_INTERLACE == DRM_MODE_FLAG_INTERLACE);
 static_assert(STEREO::FLAG_DBLSCAN == DRM_MODE_FLAG_DBLSCAN);
@@ -1255,6 +1281,16 @@ bool CDRMUtils::RestoreOriginalMode()
   return true;
 }
 
+bool CDRMUtils::KeepsAnyOutputOn()
+{
+  return KeptOutputs().Any();
+}
+
+bool CDRMUtils::KeepsOutputOn(const std::string& node, const std::string& connector)
+{
+  return KeptOutputs().Keeps(node, connector);
+}
+
 void CDRMUtils::DisableOtherDevices()
 {
   for (const std::string& node : m_otherDeviceNodes)
@@ -1270,9 +1306,37 @@ void CDRMUtils::DisableOtherDevices()
 
     int off = 0;
     int kept = 0;
+    int byUser = 0; // Hades: outputs left on because the user keeps them on (hades-keep-outputs)
     int refused = 0; // why the driver refused, the last time it did
     if (drmModeResPtr resources = drmModeGetResources(fd))
     {
+      // Hades: the CRTCs that drive an output the user keeps on. Only asked when the user keeps
+      // any, so that nothing is read from the device otherwise: the question is of the state
+      // that the driver already has (drmModeGetConnectorCurrent() does not probe the display).
+      std::set<uint32_t> keep;
+      if (KeepsAnyOutputOn())
+      {
+        for (int i = 0; i < resources->count_connectors; i++)
+        {
+          drmModeConnectorPtr connector = drmModeGetConnectorCurrent(fd, resources->connectors[i]);
+          if (!connector)
+            continue;
+          const char* type = drmModeGetConnectorTypeName(connector->connector_type);
+          const std::string name =
+              std::string(type ? type : "unknown") + "-" + std::to_string(connector->connector_type_id);
+          if (connector->encoder_id != 0 && KeepsOutputOn(node, name))
+          {
+            if (drmModeEncoderPtr encoder = drmModeGetEncoder(fd, connector->encoder_id))
+            {
+              if (encoder->crtc_id != 0)
+                keep.insert(encoder->crtc_id);
+              drmModeFreeEncoder(encoder);
+            }
+          }
+          drmModeFreeConnector(connector);
+        }
+      }
+
       for (int i = 0; i < resources->count_crtcs; i++)
       {
         drmModeCrtcPtr crtc = drmModeGetCrtc(fd, resources->crtcs[i]);
@@ -1280,6 +1344,13 @@ void CDRMUtils::DisableOtherDevices()
         drmModeFreeCrtc(crtc);
         if (!on)
           continue;
+
+        // Hades: left as it is, lit, for the sound of its display
+        if (keep.count(resources->crtcs[i]) != 0)
+        {
+          ++byUser;
+          continue;
+        }
 
         // (a CRTC with no framebuffer and no mode drives nothing: its display goes to standby)
         if (drmModeSetCrtc(fd, resources->crtcs[i], 0, 0, 0, nullptr, 0, nullptr) == 0)
@@ -1295,12 +1366,18 @@ void CDRMUtils::DisableOtherDevices()
       drmModeFreeResources(resources);
     }
 
-    if (off > 0)
+    if (byUser > 0)
+      CLog::LogF(LOGINFO, "{}: {} output(s) stay on for their sound (hades-keep-outputs)", node,
+                 byUser);
+
+    if (off > 0 || byUser > 0)
     {
       // Held open: when the last one to have a device open closes it, the kernel puts its
       // console back on it, and the display with it. That is what happens when Kodi ends.
-      CLog::LogF(LOGINFO, "{}: turned off {} output(s) that Kodi does not use{}", node, off,
-                 kept > 0 ? "; another stays on, the driver refused" : "");
+      // (Hades: also with outputs that stay on, so that the device is in the state it was left.)
+      if (off > 0)
+        CLog::LogF(LOGINFO, "{}: turned off {} output(s) that Kodi does not use{}", node, off,
+                   kept > 0 ? "; another stays on, the driver refused" : "");
       m_otherDeviceFds.emplace_back(fd);
     }
     else
