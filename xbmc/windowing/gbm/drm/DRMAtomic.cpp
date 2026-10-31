@@ -488,11 +488,40 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
 bool CDRMAtomic::DisableOtherOutputs(int& flags)
 {
   int disabled = 0;
+  int keptOn = 0;
   for (const auto& crtc : GetCrtcs())
   {
     if (crtc.get() == m_crtc || crtc->GetPropertyValue("ACTIVE").value_or(0) == 0)
       continue;
     const uint64_t id = crtc->GetId();
+
+    // Hades: an output that the user keeps on (hades-keep-outputs) stays lit with nothing on it,
+    // black, which is how Kodi left its unused outputs before this build turned them off: the
+    // sound of a receiver or a sound bar on it goes on, which needs the output on. Its planes
+    // are detached, but not where the driver needs one to keep a CRTC on (QUIRK_NEEDSPRIMARY);
+    // its CRTC, mode and connector are not touched.
+    if (KeepsAnyOutputOn() &&
+        std::ranges::any_of(
+            GetConnectors(), [this, id](const auto& connector)
+            { return connector.get() != m_connector &&
+                     connector->GetPropertyValue("CRTC_ID").value_or(0) == id &&
+                     KeepsOutputOn(GetNode(), connector->GetName()); }))
+    {
+      if (!HasQuirk(QUIRK_NEEDSPRIMARY))
+      {
+        for (const auto& plane : m_planes)
+        {
+          if (plane->GetPropertyValue("CRTC_ID").value_or(0) == id)
+          {
+            AddProperty(plane.get(), "CRTC_ID", 0);
+            AddProperty(plane.get(), "FB_ID", 0);
+          }
+        }
+      }
+      ++keptOn;
+      continue;
+    }
+
     for (const auto& plane : m_planes)
     {
       if (plane->GetPropertyValue("CRTC_ID").value_or(0) == id)
@@ -517,6 +546,9 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags)
     flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
     CLog::LogF(LOGINFO, "turning off {} output(s) not used by Kodi", disabled);
   }
+  if (keptOn > 0)
+    CLog::LogF(LOGINFO, "{} output(s) stay on, black, for their sound (hades-keep-outputs)",
+               keptOn);
   return disabled > 0;
 }
 

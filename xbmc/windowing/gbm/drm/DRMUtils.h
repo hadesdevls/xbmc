@@ -316,6 +316,11 @@ protected:
   //! Turns the outputs of those devices off. The devices are then kept open until
   //! DestroyDrm(): the kernel turns the displays of a device on again when it is closed.
   void DisableOtherDevices();
+  //! Hades: whether the user keeps any output on (the file hades-keep-outputs, KEEP_OUTPUTS)
+  static bool KeepsAnyOutputOn();
+  //! Hades: whether the user keeps this output on for its sound. \param node the device
+  //! ("/dev/dri/card1"), \param connector the name of the output ("DP-1")
+  static bool KeepsOutputOn(const std::string& node, const std::string& connector);
 
   int m_fd{-1};
   CDRMConnector* m_connector{nullptr};
