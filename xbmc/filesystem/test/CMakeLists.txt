@@ -16,6 +16,7 @@ if(TARGET ${APP_NAME_LC}::Bluray)
                       TestBlurayDiscCache.cpp
                       TestBlurayPlaylistHints.cpp
                       TestDiscDirectoryHelperProject.cpp
+                      TestM2TSParser.cpp
                       TestProjectParser.cpp
                       TestStreamParser.cpp)
 endif()
