@@ -95,6 +95,7 @@ set(HEADERS ActorProtocol.h
             AudioPlaybackTime.h
             BackgroundReading.h
             Base64.h
+            BitReader.h
             BitstreamConverter.h
             BitstreamReader.h
             BitstreamStats.h
