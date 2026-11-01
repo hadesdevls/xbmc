@@ -6,6 +6,7 @@ set(SOURCES GUIDialogPictureInfo.cpp
             HdrGainMapHeif.cpp
             HdrPicture.cpp
             HdrStill.cpp
+            MotionPhoto.cpp
             Picture.cpp
             PictureFolderImageFileLoader.cpp
             PictureInfoLoader.cpp
@@ -25,6 +26,7 @@ set(HEADERS interfaces/ISlideShowDelegate.h
             HdrGainMapHeif.h
             HdrPicture.h
             HdrStill.h
+            MotionPhoto.h
             Picture.h
             PictureFolderImageFileLoader.h
             PictureInfoLoader.h
