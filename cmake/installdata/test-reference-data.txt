@@ -47,6 +47,7 @@ xbmc/games/addons/cheats/test/game.cht.zip
 xbmc/guilib/test/testdata/bt709-grid.heic
 xbmc/guilib/test/testdata/icc-gray-untagged.jpg
 xbmc/guilib/test/testdata/icc-gray.jpg
+xbmc/guilib/test/testdata/icc-p3-grid.heic
 xbmc/guilib/test/testdata/icc-p3.jpg
 xbmc/guilib/test/testdata/icc-srgb-lut.jpg
 xbmc/guilib/test/testdata/icc-srgb-notch.jpg
