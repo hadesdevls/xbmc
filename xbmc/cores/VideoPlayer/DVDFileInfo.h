@@ -64,13 +64,25 @@ public:
   static std::string StrmTarget(const std::string& path);
 
   /*!
-   * @brief Probe the files streams and store the info in the VideoInfoTag
+   * @brief Probe the file's streams, look for its external subtitles, and store them in its tag
+   * @param listingFlags added to the flags the video's folder is listed with to look for subtitles
+   * @param[out] probed if given, the file's own streams, without the external subtitles, which
+   * another video of the same file (eg. another episode of it) can be given by AddExternalSubtitles()
    * @param stop Hades: when it becomes true, from any thread, the open, the seek and the reads of
    *        the probe return at once, nothing is stored in the item, and the answer is false. It has
    *        to outlive the call. Null: nothing stops the probe but StopReadings()
    * @return true if the stream details have changed
    */
-  static bool GetFileStreamDetails(CFileItem* pItem, const std::atomic<bool>* stop = nullptr);
+  static bool GetFileStreamDetails(CFileItem* pItem,
+                                   int listingFlags = 0,
+                                   CStreamDetails* probed = nullptr,
+                                   const std::atomic<bool>* stop = nullptr);
+
+  /*!
+   * @brief Store streams probed already in an item's tag, with the item's own external subtitles
+   * @param streams the streams of the item's file, as GetFileStreamDetails() probed them
+   */
+  static void AddExternalSubtitles(CFileItem& item, CStreamDetails streams, int listingFlags = 0);
 
   //! @param stop as of GetFileStreamDetails()
   static bool GetFileDuration(const std::string& path,
@@ -110,5 +122,7 @@ private:
   *   \param[out] details The stream details to add the subtitles to
   *   \sa AddExternalSubtitleToDetails
   */
-  static void ProcessExternalSubtitles(const CFileItem& item, CStreamDetails& details);
+  static void ProcessExternalSubtitles(const CFileItem& item,
+                                       CStreamDetails& details,
+                                       int listingFlags = 0);
 };

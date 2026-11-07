@@ -381,7 +381,7 @@ bool CVideoThumbLoader::LoadItemLookup(CFileItem* pItem)
       // Hades: a read of the file that does not come back is stopped, with the item, when the
       // loader is (m_stopReads), and nothing of it is stored; the item is probed again when it is
       // next loaded
-      if (CDVDFileInfo::GetFileStreamDetails(pItem, &m_stopReads))
+      if (CDVDFileInfo::GetFileStreamDetails(pItem, 0, nullptr, &m_stopReads))
       {
         CVideoInfoTag* info = pItem->GetVideoInfoTag();
         m_videoDatabase->BeginTransaction();
