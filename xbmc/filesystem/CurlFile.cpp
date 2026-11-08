@@ -861,6 +861,13 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
       m_dnsCacheList = tempCache;
   }
 
+  // The user and password of every protocol go to curl as options (SetCommonOptions()). Open()
+  // replaces m_url with CURLINFO_EFFECTIVE_URL, which since curl 8.23.0 carries no credentials:
+  // read for http and https only, an FTP source with a password lost them at the first transfer
+  // started again from m_url (a seek), and the server refused the anonymous login.
+  m_username = url2.GetUserName();
+  m_password = url2.GetPassWord();
+
   if( url2.IsProtocol("ftp")
    || url2.IsProtocol("ftps") )
   {
@@ -900,8 +907,9 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
       filename += CURL::Encode(*it);
     }
 
-    /* make sure we keep slashes */
-    if(StringUtils::EndsWith(url2.GetFileName(), "/"))
+    // make sure we keep slashes, but not as a lone "/": without the credentials in m_url,
+    // ftp://host// is the root of the server to curl, not the directory of the login
+    if (!filename.empty() && StringUtils::EndsWith(url2.GetFileName(), "/"))
       filename += "/";
 
     url2.SetFileName(filename);
@@ -949,10 +957,6 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
       CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Using proxy {}, type {}", url2.GetRedacted(),
                   m_proxyhost, proxyType2CUrlProxyType.at(m_proxytype));
     }
-
-    // get username and password
-    m_username = url2.GetUserName();
-    m_password = url2.GetPassWord();
 
     // handle any protocol options
     std::map<std::string, std::string> options;
