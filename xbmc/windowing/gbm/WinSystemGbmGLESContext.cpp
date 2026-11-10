@@ -561,7 +561,8 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // that output, until the resolution is set once more (StereoWindowFailed()).
   RESOLUTION_INFO plain;
   RESOLUTION_INFO* output = &res;
-  if (res.iWidth != m_nWidth || res.iHeight != m_nHeight)
+  const bool newWindow = res.iWidth != m_nWidth || res.iHeight != m_nHeight;
+  if (newWindow)
   {
     CLog::Log(LOGDEBUG, "CWinSystemGbmGLESContext::{} - resolution changed, creating a new window",
               __FUNCTION__);
@@ -588,6 +589,18 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
     return false;
   }
 #endif
+
+  // Hades: the buffer that goes out with the change of mode is one that nothing was drawn into for
+  // it: undefined in a new window, and in the window of before an older frame, of the GUI or of a
+  // video in the colours of its output. It goes out black, finished before its commit, which has no
+  // fence of it. Not where the mode is the one on the output already: the picture goes on there.
+  if (newWindow || OtherThanOnOutput(*output))
+  {
+    CRenderSystemGLES::ResetRenderSystem(output->iWidth, output->iHeight);
+    glBindFramebuffer(GL_FRAMEBUFFER, KODI::RENDERING::OutputFramebuffer());
+    CRenderSystemGLES::ClearBuffers(KODI::UTILS::COLOR::BLACK);
+    glFinish();
+  }
 
   if (!SwapOutputBuffers())
   {
