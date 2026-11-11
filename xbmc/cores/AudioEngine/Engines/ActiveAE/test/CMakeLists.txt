@@ -1,5 +1,6 @@
 set(SOURCES TestActiveAEBufferTimes.cpp
             TestActiveAEEngineStats.cpp
+            TestActiveAEFilter.cpp
             TestActiveAEFlushRequest.cpp
             TestActiveAEResampleFFMPEG.cpp
             TestActiveAEStream.cpp

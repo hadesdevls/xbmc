@@ -61,6 +61,20 @@ bool CActiveAEFilter::SetTempo(float tempo)
   return true;
 }
 
+bool CActiveAEFilter::ChangeTempo(float tempo)
+{
+  if (!IsActive() || m_tempo == 1.0f || tempo == 1.0f)
+    return false;
+
+  const std::string arg = StringUtils::Format("{:f}", tempo);
+  if (avfilter_graph_send_command(m_pFilterGraph, "atempo", "tempo", arg.c_str(), nullptr, 0, 0) <
+      0)
+    return false;
+
+  m_tempo = tempo;
+  return true;
+}
+
 bool CActiveAEFilter::CreateFilterGraph()
 {
   const char* format = av_get_sample_fmt_name(m_sampleFormat);
@@ -185,6 +199,7 @@ void CActiveAEFilter::CloseFilter()
   m_pFilterCtxAtempo = nullptr;
   m_SamplesIn = 0;
   m_SamplesOut = 0;
+  m_samplesConsumed = 0.0;
   m_tempo = 1.0f;
   m_hasData = false;
   m_filterEof = false;
@@ -299,7 +314,10 @@ int CActiveAEFilter::ProcessFilter(uint8_t **dst_buffer, int dst_samples, uint8_
     // handed out (GetBufferedSamples()); with the pts alone, the frame in hand was counted inside
     // the filter as well, and every buffer of a stream through atempo was stamped a frame early
     // (50 ms at 48 kHz): the sync by resampling read the sound 50 ms behind where it played.
-    m_SamplesOut = outFrame->pts + outFrame->nb_samples;
+    const int64_t samplesOut = outFrame->pts + outFrame->nb_samples;
+    m_samplesConsumed +=
+        static_cast<double>(samplesOut - m_SamplesOut) * static_cast<double>(m_tempo);
+    m_SamplesOut = samplesOut;
 
     if (m_needConvert)
     {
@@ -367,7 +385,7 @@ bool CActiveAEFilter::IsActive() const
 
 int CActiveAEFilter::GetBufferedSamples() const
 {
-  int ret = m_SamplesIn - (m_SamplesOut * m_tempo);
+  int ret = static_cast<int>(static_cast<double>(m_SamplesIn) - m_samplesConsumed);
   if (m_hasData)
   {
     ret += (m_pOutFrame->nb_samples - m_sampleOffset);
