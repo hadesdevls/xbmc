@@ -3388,7 +3388,12 @@ bool CVideoPlayer::CheckPlayerInit(CCurrentStream& current)
       return true;
     }
 
-    if ((current.startpts - current.dts) > DVD_SEC_TO_TIME(20))
+    // Hades: only audio and video, which decode from their first packet on to reach the start;
+    // the other players keep their early packets, so nothing has to be decoded for them. A
+    // subtitle file seeks to its last set before the target, often more than 20 s back, and moved
+    // the start of every stream back to it (as could embedded subtitles, teletext, RDS and ID3)
+    if ((current.type == StreamType::AUDIO || current.type == StreamType::VIDEO) &&
+        (current.startpts - current.dts) > DVD_SEC_TO_TIME(20))
     {
       CLog::Log(LOGDEBUG, "{} - too far to decode before finishing seek", __FUNCTION__);
       if(m_CurrentAudio.startpts != DVD_NOPTS_VALUE)
