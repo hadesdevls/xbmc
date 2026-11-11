@@ -3821,10 +3821,12 @@ bool CActiveAE::RunStages()
       {
         AEDelayStatus status;
         m_stats.GetDelay(status);
+        // The offset and delay are output time, which covers media at the clock's speed
         // (Hades: in fractions of a ms; the offset in whole ms was up to 1 ms off in PCM)
+        const double speed = (*it)->GetForwardClockSpeed();
         double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
-                                           buf->pkt->config.sample_rate;
-        double delay = status.GetDelay() * 1000;
+                                           buf->pkt->config.sample_rate * speed;
+        double delay = status.GetDelay() * 1000 * speed;
         double playingPts = pts - delay;
         double maxError = ((*it)->m_syncState == CAESyncInfo::SYNC_INSYNC) ? 1000 : 5000;
         const double clock = (*it)->m_pClock->GetClock();
@@ -4377,8 +4379,9 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
   AEDelayStatus status;
   // (Hades: no period of the sink's own silence goes before the packet after this measure)
   m_stats.GetDelayHoldingSilence(status);
+  const double speed = stream->GetForwardClockSpeed();
   const double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
-                                           buf->pkt->config.sample_rate;
+                                           buf->pkt->config.sample_rate * speed;
   // Hades: the delay of the output is a value at a time (AEDelayStatus), and the clock of the player
   // is read at its own: both are taken at the time that the clock was read, the middle of two
   // readings of the host counter around it. A start is placed from this one measure, not from an
@@ -4398,7 +4401,7 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
     if (!error || after - before < closest)
     {
       closest = after - before;
-      error = pts - DelayAt(status, before + closest / 2) * 1000 - clock;
+      error = pts - DelayAt(status, before + closest / 2) * 1000 * speed - clock;
     }
     if (closest <= halfSample)
       break;
@@ -4499,8 +4502,10 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   }
   const double error = *measured;
   CSampleBuffer* buf = stream->m_processingBuffers->m_outputSamples.front();
+  // (the error is media time, of which a frame covers as much as the clock runs meanwhile)
   const double sampleMs = 1000.0 / buf->pkt->config.sample_rate;
-  if (fabs(error) < sampleMs)
+  const double frameMs = sampleMs * stream->GetForwardClockSpeed();
+  if (fabs(error) < frameMs)
   {
     inPlace(error, false);
     return nullptr;
@@ -4522,7 +4527,7 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
     }
     // (the error is a sample or more: one frame at least)
     silence->pkt->nb_samples =
-        std::min(silence->pkt->max_nb_samples, std::max(1, static_cast<int>(error / sampleMs)));
+        std::min(silence->pkt->max_nb_samples, std::max(1, static_cast<int>(error / frameMs)));
     silence->pkt->pause_burst_ms = 0;
     for (int i = 0; i < silence->pkt->planes; i++)
       memset(silence->pkt->data[i], 0, silence->pkt->linesize);
@@ -4540,13 +4545,13 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   }
 
   // the frames that would be late are left out, before any of the stream sounds
-  const int frames = static_cast<int>(std::lround(-error / sampleMs));
+  const int frames = static_cast<int>(std::lround(-error / frameMs));
   if (frames < buf->pkt->nb_samples)
   {
     ConsumeFrames(*buf, frames);
     stream->m_rawDropped += frames;
     // (what is left of it goes out now, measured)
-    inPlace(error + frames * sampleMs, false);
+    inPlace(error + frames * frameMs, false);
     return nullptr;
   }
   // A whole buffer is left out without going to the sink: an empty one makes it write a period of
@@ -4847,6 +4852,8 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   }
   else if (stream->m_syncState == CAESyncInfo::AESyncState::SYNC_ADJUST)
   {
+    // The error is media time, output frames cover media at the clock's speed
+    const double speed = stream->GetForwardClockSpeed();
     if (error > 0)
     {
       auto*& ret = sync.replacement;
@@ -4856,7 +4863,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
         stream->m_rawSilenceWaitSince.reset(); // (Hades)
         ret->pkt->nb_samples = 0;
         ret->pkt->pause_burst_ms = 0;
-        int framesToDelay = error / 1000 * ret->pkt->config.sample_rate;
+        int framesToDelay = error / speed / 1000 * ret->pkt->config.sample_rate;
         if (framesToDelay > ret->pkt->max_nb_samples)
           framesToDelay = ret->pkt->max_nb_samples;
         if (m_mode == MODE_TRANSCODE)
@@ -4880,8 +4887,10 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
         }
         else
         {
-          stream->m_syncError.Correction(-framesToDelay*1000/ret->pkt->config.sample_rate);
-          error -= framesToDelay*1000/ret->pkt->config.sample_rate;
+          // (Hades: in whole ms, as ever, so that nothing changes at normal speed)
+          const double delayed = framesToDelay * 1000 / ret->pkt->config.sample_rate * speed;
+          stream->m_syncError.Correction(-delayed);
+          error -= delayed;
           for(int i=0; i<ret->pkt->planes; i++)
           {
             memset(ret->pkt->data[i], 0, ret->pkt->linesize);
@@ -4924,7 +4933,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
     else
     {
       CSampleBuffer *buf = stream->m_processingBuffers->m_outputSamples.front();
-      int framesToSkip = -error / 1000 * buf->pkt->config.sample_rate;
+      int framesToSkip = -error / speed / 1000 * buf->pkt->config.sample_rate;
       if (framesToSkip > buf->pkt->nb_samples)
         framesToSkip = buf->pkt->nb_samples;
       if (m_mode == MODE_TRANSCODE)
@@ -4953,8 +4962,9 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
       else
       {
         ConsumeFrames(*buf, framesToSkip);
-        stream->m_syncError.Correction((double)framesToSkip * 1000 / buf->pkt->config.sample_rate);
-        error += (double)framesToSkip * 1000 / buf->pkt->config.sample_rate;
+        const double skipped = framesToSkip * 1000.0 / buf->pkt->config.sample_rate * speed;
+        stream->m_syncError.Correction(skipped);
+        error += skipped;
       }
     }
 
