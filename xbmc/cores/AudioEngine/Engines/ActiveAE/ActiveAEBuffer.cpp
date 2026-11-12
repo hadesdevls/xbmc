@@ -31,6 +31,18 @@ std::string SampleConfigText(const SampleConfig& config)
          std::to_string(config.channel_layout) + "), " + (format ? format : "no format") + ", " +
          std::to_string(config.sample_rate) + " Hz";
 }
+
+// Adds samples produced at speed to a buffer. A buffer filled over several calls can hold samples
+// produced at different speeds, its speed is their average weighted by the samples.
+void AddSamples(CSampleBuffer& buffer, int samples, double speed)
+{
+  if (samples <= 0)
+    return;
+
+  const int filled = buffer.pkt->nb_samples;
+  buffer.mediaSpeed = (filled * buffer.mediaSpeed + samples * speed) / (filled + samples);
+  buffer.pkt->nb_samples += samples;
+}
 } // namespace
 
 CSoundPacket::CSoundPacket(const SampleConfig& conf, int samples) : config(conf)
@@ -93,6 +105,7 @@ CSampleBuffer* CActiveAEBufferPool::GetFreeBuffer()
     buf->refCount = 1;
     buf->centerMixLevel = M_SQRT1_2;
     buf->surroundMixLevel = M_SQRT1_2;
+    buf->mediaSpeed = 1.0;
   }
   return buf;
 }
@@ -348,7 +361,7 @@ bool CActiveAEBufferPoolResample::ResampleBuffers(std::optional<double> timestam
         m_changeResampler = true;
       }
 
-      m_procSample->pkt->nb_samples += out_samples;
+      AddSamples(*m_procSample, out_samples, 1.0 / m_resampleRatio);
       busy = true;
       m_empty = (out_samples == 0);
 
@@ -667,7 +680,6 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
         m_changeFilter = true;
       }
 
-      m_procSample->pkt->nb_samples += out_samples;
       busy = true;
       m_empty = m_pTempoFilter->IsEof();
 
@@ -682,7 +694,12 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
         if (m_lastSamplePts)
           *m_lastSamplePts += static_cast<double>(in->pkt->nb_samples - in->pkt_start_offset) *
                               1000 / m_format.m_sampleRate;
+        m_inputSpeed = in->mediaSpeed;
       }
+
+      // The filter drains at its old tempo before it changes to a new one
+      AddSamples(*m_procSample, out_samples,
+                 m_inputSpeed * static_cast<double>(m_pTempoFilter->GetOutputTempo()));
 
       // calculate pts for last sample in m_procSample
       int bufferedSamples = m_pTempoFilter->GetBufferedSamples();

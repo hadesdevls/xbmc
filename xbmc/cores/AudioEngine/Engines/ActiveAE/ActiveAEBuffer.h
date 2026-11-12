@@ -64,6 +64,8 @@ public:
   bool mixTail{false}; //!< Unmixed PCM suffix at the head of a stream queue.
   double centerMixLevel;
   double surroundMixLevel; //!< Hades: of the surround channels in a downmix
+  // Media time the samples cover per output time, the speed they were produced at
+  double mediaSpeed = 1.0;
 };
 
 class CActiveAEBufferPool
@@ -169,6 +171,8 @@ protected:
   bool m_filterFailed{false};
   float m_tempo;
   std::optional<double> m_lastSamplePts;
+  // Speed the last input was produced at
+  double m_inputSpeed = 1.0;
   bool m_fillPackets;
 };
 
