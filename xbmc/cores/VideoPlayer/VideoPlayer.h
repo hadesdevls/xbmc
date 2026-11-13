@@ -582,6 +582,9 @@ protected:
   void SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int target);
 
   bool ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream);
+  //! Hades: the packets of the subtitle file while the audio and video queues are full
+  //! (queuesFull()), as long as the subtitle player takes them and no message waits
+  void ReadSubtitleFileWhileFull(const std::function<bool()>& queuesFull);
   bool IsValidStream(const CCurrentStream& stream);
   bool IsBetterStream(const CCurrentStream& current, CDemuxStream* stream);
   void CheckBetterStream(CCurrentStream& current, CDemuxStream* stream);
