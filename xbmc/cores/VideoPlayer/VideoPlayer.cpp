@@ -1600,6 +1600,40 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
   }
 }
 
+void CVideoPlayer::ReadSubtitleFileWhileFull(const std::function<bool()>& queuesFull)
+{
+  // as long as the queues stay full and no message waits (a seek, a stop, another stream)
+  while (m_pSubtitleDemuxer && !m_bAbortRequest && m_VideoPlayerSubtitle->AcceptsData() &&
+         m_messenger.IsEmpty() && queuesFull())
+  {
+    DemuxPacket* packet = m_pSubtitleDemuxer->Read();
+    if (!packet)
+      return;
+
+    UpdateCorrection(packet, m_offset_pts);
+    CDemuxStream* stream = nullptr;
+    if (packet->iStreamId >= 0)
+    {
+      stream = m_pSubtitleDemuxer->GetStream(packet->demuxerId, packet->iStreamId);
+      if (!stream)
+        CLog::Log(LOGERROR, "{} - Error demux packet doesn't belong to a valid stream",
+                  __FUNCTION__);
+    }
+    if (!stream)
+    {
+      CDVDDemuxUtils::FreeDemuxPacket(packet);
+      return;
+    }
+    if (stream->source == STREAM_SOURCE_NONE)
+    {
+      m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX_SUB);
+      m_SelectionStreams.Update(nullptr, m_pSubtitleDemuxer.get());
+      UpdateContent();
+    }
+    ProcessPacket(stream, packet);
+  }
+}
+
 bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
 {
 
@@ -2229,9 +2263,14 @@ void CVideoPlayer::Process()
 
     // If the queues are full, no need to read more, unless the full queue belongs
     // to a stream that replays: its replayed packets are dropped and never reach it
-    if ((!m_VideoPlayerAudio->AcceptsData() && m_CurrentAudio.id >= 0 &&
-         !m_CurrentAudio.replaying) ||
-        (!m_VideoPlayerVideo->AcceptsData() && m_CurrentVideo.id >= 0 && !m_CurrentVideo.replaying))
+    const auto queuesFull = [this]
+    {
+      return (!m_VideoPlayerAudio->AcceptsData() && m_CurrentAudio.id >= 0 &&
+              !m_CurrentAudio.replaying) ||
+             (!m_VideoPlayerVideo->AcceptsData() && m_CurrentVideo.id >= 0 &&
+              !m_CurrentVideo.replaying);
+    };
+    if (queuesFull())
     {
       if (m_playSpeed == DVD_PLAYSPEED_PAUSE &&
           m_demuxerSpeed != DVD_PLAYSPEED_PAUSE)
@@ -2241,6 +2280,10 @@ void CVideoPlayer::Process()
         m_demuxerSpeed = DVD_PLAYSPEED_PAUSE;
       }
       emptySince.reset();
+      // Hades: ... except a subtitle file, which is read only here (ReadPacket()) and otherwise
+      // only when the queues have room: with them full most of the time, dense PGS and VobSub fell
+      // seconds behind what was shown
+      ReadSubtitleFileWhileFull(queuesFull);
       CThread::Sleep(10ms);
       continue;
     }

@@ -76,6 +76,8 @@ public:
   int GetDataSize() const { return m_iDataSize; }
   double GetTimeSize() const;
   unsigned GetPacketCount(CDVDMsg::Message type);
+  //! Hades: no message is queued (of any priority)
+  bool IsEmpty() const;
   bool ReceivedAbortRequest() { return m_bAbortRequest; }
   void WaitUntilEmpty();
 
