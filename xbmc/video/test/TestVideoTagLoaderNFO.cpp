@@ -7,8 +7,11 @@
  */
 
 #include "FileItem.h"
+#include "NfoFile.h"
 #include "URL.h"
 #include "filesystem/Directory.h"
+#include "filesystem/File.h"
+#include "filesystem/SpecialProtocol.h"
 #include "platform/Filesystem.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -213,3 +216,19 @@ TEST_P(DiscNfoTestFixture, FindNFO)
 INSTANTIATE_TEST_SUITE_P(TestVideoTagLoaderNFO,
                          DiscNfoTestFixture,
                          testing::ValuesIn(disc_nfo_tests));
+
+// An nfo isn't read without a scraper, as when the art held in a video file is looked for, whose
+// tags can name a scraper's url
+TEST(TestVideoTagLoaderNFO, AnNfoIsNotReadWithoutAScraper)
+{
+  const std::string folder{
+      CSpecialProtocol::TranslatePath("special://temp/TestVideoTagLoaderNFO/")};
+  ASSERT_TRUE(XFILE::CDirectory::Create(folder));
+  const std::string nfo{URIUtils::AddFileToFolder(folder, "Film.nfo")};
+  std::ofstream(nfo, std::ios::out | std::ios::binary) << "<movie><title>Film</title></movie>";
+
+  CNfoFile reader;
+  EXPECT_EQ(CInfoScanner::InfoType::NONE, reader.Create(nfo, nullptr));
+
+  XFILE::CDirectory::RemoveRecursive(folder);
+}
