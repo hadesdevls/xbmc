@@ -13,6 +13,7 @@ set(SOURCES TestFFmpegImage.cpp
             TestGUITexture.cpp
             TestGUIWindowOnAction.cpp
             TestLibraryGUIInfo.cpp
+            TestGUIWindowOnMessage.cpp
             TestSkinMapManager.cpp
 )
 
