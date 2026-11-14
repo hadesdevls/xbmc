@@ -114,6 +114,8 @@ std::string ContentToMediaType(ContentType content, bool folder)
     using enum ContentType;
     case MOVIES:
       return MediaTypeMovie;
+    case MOVIE_VERSIONS:
+      return MediaTypeVideoVersion;
     case MUSICVIDEOS:
       return MediaTypeMusicVideo;
     case TVSHOWS:
