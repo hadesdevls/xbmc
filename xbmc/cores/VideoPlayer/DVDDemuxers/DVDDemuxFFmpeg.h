@@ -169,6 +169,7 @@ public:
   std::string GetStreamCodecName(int iStreamId) override;
 
   bool IsStreaming() const override;
+  bool ReportsKeyFrames() const override { return true; }
 
 #ifdef HAVE_DVBRIDGE
   void DVOutputChoiceChanged() override;

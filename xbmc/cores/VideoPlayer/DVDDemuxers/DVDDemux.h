@@ -436,6 +436,11 @@ public:
 
   virtual bool IsStreaming() const { return false; }
 
+  /*
+   * Whether the packets tell if they are keyframes, see DemuxPacket::keyFrame
+   */
+  virtual bool ReportsKeyFrames() const { return false; }
+
 #ifdef HAVE_DVBRIDGE
   /*!
    * \brief Hades: the user chose another output for the video that plays (DVBRIDGE::OutputChoice):

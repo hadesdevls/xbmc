@@ -154,6 +154,7 @@ bool CDVDFileInfo::SeekAndDecodeFirstPicture(CDVDDemux& demuxer,
 
   int videoPacketsLeft = MAX_VIDEO_PACKETS;
   int64_t bytesLeft = MAX_READ_BYTES;
+  bool keyFrameSeen = !demuxer.ReportsKeyFrames();
   while (videoPacketsLeft > 0 && bytesLeft > 0)
   {
     DemuxPacket* pPacket = demuxer.Read();
@@ -175,6 +176,14 @@ bool CDVDFileInfo::SeekAndDecodeFirstPicture(CDVDDemux& demuxer,
     }
 
     --videoPacketsLeft;
+
+    // A seek can land between keyframes, nothing before the first one can be decoded
+    keyFrameSeen = keyFrameSeen || pPacket->keyFrame;
+    if (!keyFrameSeen)
+    {
+      CDVDDemuxUtils::FreeDemuxPacket(pPacket);
+      continue;
+    }
 
     codec.AddData(*pPacket);
     CDVDDemuxUtils::FreeDemuxPacket(pPacket);
@@ -973,6 +982,7 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
 
   int videoPacketsLeft = MAX_VIDEO_PACKETS;
   int64_t bytesLeft = MAX_READ_BYTES;
+  bool keyFrameSeen = !demuxer->ReportsKeyFrames();
 
   // Hades: of a profile 7 stream, the RPU of each access unit read is read as the bridge reads it
   // before it decodes the enhancement layer (KODI::UTILS::DOLBYVISION::StreamElType())
@@ -1016,6 +1026,14 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
       dvbridge_residual_probe_packet(probe.get(), packet->pData,
                                      static_cast<size_t>(std::max(packet->iSize, 0)));
 #endif
+    // As in SeekAndDecodeFirstPicture()
+    keyFrameSeen = keyFrameSeen || packet->keyFrame;
+    if (!keyFrameSeen)
+    {
+      CDVDDemuxUtils::FreeDemuxPacket(packet);
+      continue;
+    }
+
     videoCodec->AddData(*packet);
     CDVDDemuxUtils::FreeDemuxPacket(packet);
 
