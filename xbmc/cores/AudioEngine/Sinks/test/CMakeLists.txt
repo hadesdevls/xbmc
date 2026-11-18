@@ -1,6 +1,7 @@
 set(SOURCES TestActiveAEBeyondEld.cpp
             TestActiveAEDeviceChange.cpp
             TestActiveAEDeviceChangePace.cpp
+            TestAESinkNULL.cpp
             TestActiveAEErrorRetry.cpp
             TestActiveAEFollowDisplay.cpp
             TestActiveAEKeptOutputs.cpp
