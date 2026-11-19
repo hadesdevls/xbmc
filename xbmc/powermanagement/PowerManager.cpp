@@ -39,6 +39,10 @@
 
 #include "windowing/WinSystem.h"
 
+#if defined(TARGET_POSIX) && defined(HAS_FILESYSTEM_SMB)
+#include "platform/posix/filesystem/SMBFile.h"
+#endif
+
 #if defined(TARGET_LINUX)
 #include "platform/linux/HadesFirmwareBoot.h"
 #endif
@@ -219,6 +223,10 @@ void CPowerManager::OnSleep()
   const auto appPower = components.GetComponent<CApplicationPowerHandling>();
   appPower->StopShutdownTimer();
   appPower->StopScreenSaverTimer();
+#if defined(TARGET_POSIX) && defined(HAS_FILESYSTEM_SMB)
+  // (Hades: before the shares are closed, so that none is opened again until the system wakes)
+  smb.OnSleep();
+#endif
   g_application.CloseNetworkShares();
   CServiceBroker::GetActiveAE()->Suspend();
 }
@@ -233,6 +241,10 @@ void CPowerManager::OnWake()
     winSystem->OnSystemWake();
 
   CServiceBroker::GetNetwork().WaitForNet();
+#if defined(TARGET_POSIX) && defined(HAS_FILESYSTEM_SMB)
+  // (Hades: the network is back: the shares can be opened again)
+  smb.OnWake();
+#endif
 
   // reset out timers
   auto& components = CServiceBroker::GetAppComponents();

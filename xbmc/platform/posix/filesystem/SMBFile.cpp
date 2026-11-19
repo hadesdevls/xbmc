@@ -488,7 +488,10 @@ void CSMB::Init()
 {
   std::unique_lock lock(*this);
 
-  if (!m_context)
+  // Hades: not while the system goes to sleep or sleeps: the shares are closed (Deinit()) as it
+  // goes, and a context made then, by a job or a thread that reads a share, has no network under
+  // it and outlives the sleep. The callers find no context (IsSmbValid()) and fail.
+  if (!m_context && !IsSleeping())
   {
     const std::shared_ptr<CSettings> settings =
         CServiceBroker::GetSettingsComponent()->GetSettings();
