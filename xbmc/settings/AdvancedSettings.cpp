@@ -564,8 +564,9 @@ void CAdvancedSettings::Initialize()
   m_videoExtensions += "|.pvr";
 
   m_stereoscopicregex_3d = "[-. _]3d[-. _]";
-  m_stereoscopicregex_sbs = "[-. _]h?sbs[-. _]";
-  m_stereoscopicregex_tab = "[-. _]h?tab[-. _]";
+  // (Hades: F for a full side by side or top and bottom frame, H for a half one)
+  m_stereoscopicregex_sbs = "[-. _][fh]?sbs[-. _]";
+  m_stereoscopicregex_tab = "[-. _][fh]?tab[-. _]";
 
   m_logLevelHint = m_logLevel = LOG_LEVEL_NORMAL;
 
