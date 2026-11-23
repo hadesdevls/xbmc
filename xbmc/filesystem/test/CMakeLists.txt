@@ -6,6 +6,7 @@ set(SOURCES TestAudioBookFileDirectory.cpp
             TestFileCache.cpp
             TestFileFactory.cpp
             TestVideoDatabaseFile.cpp
+            TestFTPParse.cpp
             TestCurlHttpClient.cpp
             TestZipFile.cpp
             TestZipManager.cpp)
