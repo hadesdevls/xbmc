@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <stdexcept>
 #include <tuple>
 #include <utility>
 
@@ -110,10 +111,12 @@ CRepository::CRepository(const AddonInfoPtr& addonInfo) : CAddon(addonInfo, Addo
 
   for (const auto& [_, addonExtensions] : Type(AddonType::REPOSITORY)->GetElements("dir"))
   {
-    RepositoryDirInfo dir = ParseDirConfiguration(addonExtensions);
-    if ((dir.minversion.empty() || version >= dir.minversion) &&
-        (dir.maxversion.empty() || version <= dir.maxversion))
-      m_dirs.emplace_back(std::move(dir));
+    auto dir = ParseDirConfiguration(addonExtensions);
+    if (!dir)
+      continue;
+    if ((dir->minversion.empty() || version >= dir->minversion) &&
+        (dir->maxversion.empty() || version <= dir->maxversion))
+      m_dirs.emplace_back(std::move(*dir));
   }
 
   // old (dharma compatible) way of defining the addon repository structure, is no longer supported
@@ -294,14 +297,24 @@ CRepository::FetchStatus CRepository::FetchIfChanged(std::string_view oldChecksu
   return FetchStatus::OK;
 }
 
-RepositoryDirInfo CRepository::ParseDirConfiguration(const CAddonExtensions& configuration)
+std::optional<RepositoryDirInfo> CRepository::ParseDirConfiguration(
+    const CAddonExtensions& configuration)
 {
   RepositoryDirInfo dir;
   dir.checksum = configuration.GetValue("checksum").asString();
   std::string checksumStr = configuration.GetValue("checksum@verify").asString();
   if (!checksumStr.empty())
   {
-    dir.checksumType = CDigest::TypeFromString(checksumStr);
+    try
+    {
+      dir.checksumType = CDigest::TypeFromString(checksumStr);
+    }
+    catch (const std::invalid_argument& e)
+    {
+      CLog::Log(LOGERROR, "Repository directory has invalid checksum@verify value '{}': {}",
+                checksumStr, e.what());
+      return std::nullopt;
+    }
   }
   dir.info = configuration.GetValue("info").asString();
   dir.datadir = configuration.GetValue("datadir").asString();
@@ -320,7 +333,16 @@ RepositoryDirInfo CRepository::ParseDirConfiguration(const CAddonExtensions& con
   }
   if (!hashStr.empty() && hashStr != "false")
   {
-    dir.hashType = CDigest::TypeFromString(hashStr);
+    try
+    {
+      dir.hashType = CDigest::TypeFromString(hashStr);
+    }
+    catch (const std::invalid_argument& e)
+    {
+      CLog::Log(LOGERROR, "Repository directory has invalid hashes value '{}': {}", hashStr,
+                e.what());
+      return std::nullopt;
+    }
     if (dir.hashType == CDigest::Type::MD5)
     {
       CLog::LogF(LOGWARNING, "Repository has MD5 hashes enabled - this hash function is broken and "
