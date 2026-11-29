@@ -200,6 +200,11 @@ CNfsConnection::ContextStatus CNfsConnection::getContextForExport(const std::str
     }
     else
     {
+      // A folder's listing is read from the server each time. libnfs would serve it from its cache
+      // for as long as the folder's own time is unchanged, which a file added to one of its
+      // subfolders, or one of its files growing as it is copied, doesn't change: the cached
+      // entries' times and sizes would be old.
+      nfs_set_dircache(m_pNfsContext, 0);
       struct contextTimeout tmp;
       std::unique_lock lock(openContextLock);
       setOptions(m_pNfsContext);
