@@ -512,9 +512,32 @@ CGUIViewStateMusicSmartPlaylist::CGUIViewStateMusicSmartPlaylist(const CFileItem
 
     SetViewAsControl(CViewStateSettings::GetInstance().Get("musicnavalbums")->m_viewMode);
   }
+  else if (items.GetContent() == "artists")
+  {
+    AddSortMethod(SortBy::ARTIST, sortAttribute, 557,
+                  LABEL_MASKS("%F", "", "%A", "")); // Filename, empty | Artist, empty
+    AddSortMethod(SortBy::DATE_ADDED, sortAttribute, 570,
+                  LABEL_MASKS("%F", "", "%A", "%a")); // Filename, empty | Artist, dateAdded
+
+    // The artists are listed alphabetically unless the playlist defines an order of its own that
+    // applies to artists, e.g. a random one. Otherwise that order is lost when sorting the list.
+    const SortBy playlistOrder = GetPlaylistSortBy(items);
+    if ((PLAYLIST::IsSmartPlayList(items) || items.IsLibraryFolder()) &&
+        (playlistOrder == SortBy::ARTIST || playlistOrder == SortBy::DATE_ADDED ||
+         playlistOrder == SortBy::RANDOM))
+      AddPlaylistOrder(items, LABEL_MASKS("%F", "", "%A", ""));
+    else
+    {
+      const CViewState* artistViewState = CViewStateSettings::GetInstance().Get("musicnavartists");
+      SetSortMethod(SortBy::ARTIST);
+      SetSortOrder(artistViewState->m_sortDescription.sortOrder);
+    }
+
+    SetViewAsControl(CViewStateSettings::GetInstance().Get("musicnavartists")->m_viewMode);
+  }
   else
   {
-    CLog::Log(LOGERROR,"Music Smart Playlist must be one of songs, mixed or albums");
+    CLog::Log(LOGERROR, "Music Smart Playlist must be one of songs, mixed, albums or artists");
   }
 
   LoadViewState(items.GetPath(), WINDOW_MUSIC_NAV);
@@ -522,7 +545,12 @@ CGUIViewStateMusicSmartPlaylist::CGUIViewStateMusicSmartPlaylist(const CFileItem
 
 void CGUIViewStateMusicSmartPlaylist::SaveViewState()
 {
-  SaveViewToDb(m_items.GetPath(), WINDOW_MUSIC_NAV, CViewStateSettings::GetInstance().Get("musicnavsongs"));
+  // The view state of an artist playlist is only saved for the playlist. As the global state
+  // of the artists node it would also change the view and the sort order of Library > Artists.
+  SaveViewToDb(m_items.GetPath(), WINDOW_MUSIC_NAV,
+               m_items.GetContent() == "artists"
+                   ? nullptr
+                   : CViewStateSettings::GetInstance().Get("musicnavsongs"));
 }
 
 CGUIViewStateMusicPlaylist::CGUIViewStateMusicPlaylist(const CFileItemList& items) : CGUIViewStateWindowMusic(items)

@@ -82,6 +82,9 @@ CGUIViewState* CGUIViewState::GetViewState(int windowId, const CFileItemList& it
         items.GetContent() == "albums" ||
         items.GetContent() == "mixed")
       return new CGUIViewStateMusicSmartPlaylist(items);
+    // The artists of an UPnP server are browsed like any other list of folders
+    else if (items.GetContent() == "artists" && !url.IsProtocol("upnp"))
+      return new CGUIViewStateMusicSmartPlaylist(items);
     else if (items.GetContent() == "musicvideos")
       return new CGUIViewStateVideoMusicVideos(items);
     else if (items.GetContent() == "tvshows")
@@ -569,6 +572,14 @@ void CGUIViewState::AddPlaylistOrder(const CFileItemList& items, const LABEL_MAS
 
   AddSortMethod(sortBy, sortLabel, label_masks, SortAttributeNone, sortOrder);
   SetSortMethod(sortBy, sortOrder);
+}
+
+SortBy CGUIViewState::GetPlaylistSortBy(const CFileItemList& items)
+{
+  if (!items.HasProperty(PROPERTY_SORT_ORDER))
+    return SortBy::NONE;
+
+  return static_cast<SortBy>(items.GetProperty(PROPERTY_SORT_ORDER).asInteger());
 }
 
 CGUIViewStateGeneral::CGUIViewStateGeneral(const CFileItemList& items) : CGUIViewState(items)
