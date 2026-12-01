@@ -34,6 +34,12 @@
 
 #include <fmt/format.h>
 
+extern "C"
+{
+#include <libavutil/hdr_dynamic_metadata.h>
+#include <libavutil/mem.h>
+}
+
 namespace XFILE
 {
 namespace
@@ -1625,22 +1631,40 @@ bool ParseH264SPS(const std::span<std::byte>& buffer, TSVideoStreamInfo* streamI
   return true;
 }
 
-bool ParseITUT35UserData(const std::span<std::byte>& buffer, TSVideoStreamInfo* streamInfo)
+//! Whether an ITU-T T.35 message is HDR10+ metadata that libavutil reads, as FFmpeg's decoders ask
+bool Hdr10PlusParses(const std::span<std::byte>& buffer)
 {
-  if (unsigned int length{static_cast<unsigned int>(buffer.size())}; length < 3)
+  // United States, Samsung, provider oriented code 1, application 4 (SMPTE ST 2094-40)
+  constexpr std::array<uint8_t, 6> HDR10_PLUS{0xB5, 0x00, 0x3C, 0x00, 0x01, 0x04};
+  const std::span<const uint8_t> data{reinterpret_cast<const uint8_t*>(buffer.data()),
+                                      buffer.size()};
+  if (data.size() <= HDR10_PLUS.size() ||
+      !std::ranges::equal(data.first(HDR10_PLUS.size()), HDR10_PLUS))
     return false;
 
-  unsigned int countryCode{GetByte(buffer, 0)};
-  unsigned int providerCode{GetWord(buffer, 1)};
+  AVDynamicHDRPlus* metadata{av_dynamic_hdr_plus_alloc(nullptr)};
+  const auto payload{data.subspan(HDR10_PLUS.size())};
+  const bool parses{metadata &&
+                    av_dynamic_hdr_plus_from_t35(metadata, payload.data(), payload.size()) >= 0};
+  av_free(metadata);
+  return parses;
+}
 
-  // HDR10+ detection
-  // Country code 0xB5 (USA) + provider code for HDR10+
-  if (countryCode == 0xB5 && providerCode == 0x003C)
+bool ParseITUT35UserData(const std::span<std::byte>& buffer,
+                         bool prefixSei,
+                         TSVideoStreamInfo* streamInfo)
+{
+  if (buffer.size() < 3)
+    return false;
+
+  // HDR10+ detection, as FFmpeg's decoders take it for a file: SMPTE ST 2094-40 from a prefix SEI,
+  // whose metadata libavutil reads
+  if (prefixSei && Hdr10PlusParses(buffer))
     streamInfo->hdr10Plus = true;
 
   // Dolby Vision detection via ITU-T T.35
   // Country code 0xB5 (USA) + Dolby provider codes
-  if (countryCode == 0xB5 && providerCode == 0x003B)
+  if (GetByte(buffer, 0) == 0xB5 && GetWord(buffer, 1) == 0x003B)
     streamInfo->dolbyVision = true;
 
   return true;
@@ -1672,7 +1696,7 @@ void CheckPayloadForDolbyVision(const std::span<std::byte>& buffer,
     streamInfo->dolbyVision = true;
 }
 
-bool ParseSEI(const std::span<std::byte>& buffer, TSVideoStreamInfo* streamInfo)
+bool ParseSEI(const std::span<std::byte>& buffer, bool prefixSei, TSVideoStreamInfo* streamInfo)
 {
   unsigned int length{static_cast<unsigned int>(buffer.size())};
   if (length < 2)
@@ -1715,7 +1739,8 @@ bool ParseSEI(const std::span<std::byte>& buffer, TSVideoStreamInfo* streamInfo)
       }
       case SEI_PAYLOAD_REGISTERED_ITU_T_T35:
       {
-        ParseITUT35UserData(buffer.subspan(offset), streamInfo);
+        ParseITUT35UserData(buffer.subspan(offset, std::min(payloadSize, length - offset)),
+                            prefixSei, streamInfo);
         break;
       }
       default:
@@ -1876,7 +1901,7 @@ void ProcessNALUnit(std::vector<std::byte>& unit,
           ParseH264SPS(unit, streamInfo);
           break;
         case H264_NAL_SEI:
-          ParseSEI(unit, streamInfo);
+          ParseSEI(unit, true, streamInfo);
           break;
         default:
           break;
@@ -1890,8 +1915,14 @@ void ProcessNALUnit(std::vector<std::byte>& unit,
           break;
         case H265_NAL_SEI_PREFIX:
         case H265_NAL_SEI_SUFFIX:
-          ParseSEI(unit, streamInfo);
+        {
+          // HDR10+ is taken from a prefix SEI unit FFmpeg's decoder reads, one without the
+          // forbidden bit, of a layer below 63 and a temporal id plus 1 above 0
+          const bool decoderReads{(header & 0x8000) == 0 && GetBits(header, 9, 6) != 63 &&
+                                  (header & 0x07) != 0};
+          ParseSEI(unit, nal_unit_type == H265_NAL_SEI_PREFIX && decoderReads, streamInfo);
           break;
+        }
         case DOLBY_VISION_RPU:
           if (header == DOLBY_VISION_RPU_HEADER)
             streamInfo->dolbyVision = true;
