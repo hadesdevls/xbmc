@@ -12,4 +12,8 @@ if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES TestDVPlaybackPolicyAv1.cpp)
 endif()
 
+if(TARGET ${APP_NAME_LC}::Bluray)
+  list(APPEND SOURCES TestDVDInputStreamBluray.cpp)
+endif()
+
 core_add_test_library(videoplayer_test)
