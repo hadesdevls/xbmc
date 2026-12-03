@@ -25,6 +25,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "interfaces/AnnouncementManager.h"
+#include "jobs/JobManager.h"
 #include "network/Network.h"
 #include "pvr/PVRManager.h"
 #include "resources/LocalizeStrings.h"
@@ -241,6 +242,15 @@ void CPowerManager::OnWake()
   // client (nvidia-drm): CWinSystemGbm::OnSystemWake()
   if (auto* winSystem = CServiceBroker::GetWinSystem())
     winSystem->OnSystemWake();
+
+#if defined(TARGET_POSIX) && defined(HAS_FILESYSTEM_SMB)
+  // OnSleep() closed them, but a scan may have gone on making SMB connections while the device
+  // slept, which died with the network: calls after waking get new ones rather than wait for the
+  // first call on each to time out. Before waiting for the network, as calls go on meanwhile, and
+  // on a job, as a checkout making a context holds the pool's lock while it waits for its turn
+  // behind a call, which on a connection that died lasts until the call times out.
+  CServiceBroker::GetJobManager()->Submit([] { smb.Reset(); }, CJob::PRIORITY_DEDICATED);
+#endif
 
   CServiceBroker::GetNetwork().WaitForNet();
 #if defined(TARGET_POSIX) && defined(HAS_FILESYSTEM_SMB)
