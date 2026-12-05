@@ -8,6 +8,7 @@
 
 #include "DVDInputStreamBluray.h"
 
+#include "BlurayDiscImage.h"
 #include "BlurayGraphicsImage.h"
 #include "BlurayGraphicsRange.h"
 #include "BlurayJoin.h"
@@ -222,6 +223,22 @@ bool CDVDInputStreamBluray::Open()
       if (item.IsDiscImage())
       {
         if (!OpenStream(item))
+          return false;
+
+        openStream = true;
+      }
+    }
+
+    // Hades: ... and for a playlist of an image that is AACS protected, or its menu resumed.
+    // libbluray opens a disc by a path of the system, which no image has here (disc mode, below).
+    // An image that is not protected is read through Kodi's filesystem, mounted once.
+    if (openDisc && !openStream)
+    {
+      const std::string imageRoot{KODI::VIDEO::BLURAY::GetDiscImageRoot(strPath)};
+      if (!imageRoot.empty())
+      {
+        CFileItem image(imageRoot, false);
+        if (!OpenStream(image))
           return false;
 
         openStream = true;
