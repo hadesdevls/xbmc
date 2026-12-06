@@ -5053,7 +5053,8 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   {
     if (stream->m_processingBuffers)
     {
-      stream->m_processingBuffers->SetRR(stream->CalcResampleRatio(error), m_settings.atempoThreshold);
+      stream->m_processingBuffers->SetRR(stream->CalcResampleRatio(error),
+                                         m_settings.atempoThreshold, true);
     }
   }
   else if (stream->m_processingBuffers)
