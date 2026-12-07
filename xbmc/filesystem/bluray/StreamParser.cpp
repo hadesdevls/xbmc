@@ -498,6 +498,9 @@ void CStreamParser::ConvertBlurayPlaylistInformation(const BlurayPlaylistInforma
 
 void CStreamParser::SetStreamDetails(const PlaylistInformation& p, CStreamDetails& details)
 {
+  // The playlist's details replace any there were, whether it has a video stream or not
+  details.Reset();
+
   // Video stream (first one only), as CStreamDetails::SetStreams() sets it, and with the second
   // HDR type, which CStreamDetailVideo doesn't take from a VideoStreamInfo
   if (!p.videoStreams.empty() && p.videoStreams[0].valid)
@@ -521,7 +524,6 @@ void CStreamParser::SetStreamDetails(const PlaylistInformation& p, CStreamDetail
         detail->m_strHdrDetail.clear();
     }
 
-    details.Reset();
     details.AddStream(detail.release());
     if (alternate)
       details.AddStream(alternate.release());
