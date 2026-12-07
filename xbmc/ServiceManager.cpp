@@ -160,6 +160,11 @@ bool CServiceManager::InitStageTwo(const std::string& profilesUserDataFolder)
     return false;
   }
 
+  auto& invocationManager{CScriptInvocationManager::GetInstance()};
+  m_addonMgr->Events().Subscribe(&invocationManager,
+                                 [&invocationManager](const ADDON::AddonEvent& event)
+                                 { invocationManager.OnAddonEvent(event); });
+
   m_repositoryUpdater = std::make_unique<ADDON::CRepositoryUpdater>(*m_addonMgr);
 
   m_extsMimeSupportList = std::make_unique<ADDONS::CExtsMimeSupportList>(*m_addonMgr);
@@ -301,6 +306,7 @@ void CServiceManager::DeinitStageTwo()
   m_vfsAddonCache.reset();
   m_repositoryUpdater.reset();
   m_binaryAddonManager.reset();
+  m_addonMgr->Events().Unsubscribe(&CScriptInvocationManager::GetInstance());
   m_addonMgr.reset();
   m_databaseManager.reset();
 

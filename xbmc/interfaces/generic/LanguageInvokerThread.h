@@ -55,6 +55,12 @@ public:
   virtual void Release();
 
   /*!
+   * \brief Let the thread go instead of keeping it to run its script again: at once if it waits
+   * for that, or once it has made the run it makes or was taken for.
+   */
+  void Retire();
+
+  /*!
    * \brief Wait for the thread to end.
    * \param timeout How long to wait at most.
    * \return True if the thread is not running.

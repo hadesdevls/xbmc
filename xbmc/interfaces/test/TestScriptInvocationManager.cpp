@@ -6,6 +6,10 @@
  *  See LICENSES/README.md for more information.
  */
 
+#include "addons/Addon.h"
+#include "addons/AddonEvents.h"
+#include "addons/addoninfo/AddonInfo.h"
+#include "addons/addoninfo/AddonType.h"
 #include "interfaces/generic/ILanguageInvocationHandler.h"
 #include "interfaces/generic/ILanguageInvoker.h"
 #include "interfaces/generic/ScriptInvocationManager.h"
@@ -433,4 +437,47 @@ TEST_F(TestScriptInvocationManager, KeptInvokerIsGivenBackWhenTheScriptIsGone)
   EXPECT_EQ(m_handler.m_invokers.size(), 1);
   ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
   EXPECT_EQ(invokerA->m_executeCount.load(), 2);
+}
+
+TEST_F(TestScriptInvocationManager, KeptInvokerEndsWhenItsAddonIsUpdated)
+{
+  auto& manager = CScriptInvocationManager::GetInstance();
+  const auto addon = std::make_shared<ADDON::CAddon>(
+      std::make_shared<ADDON::CAddonInfo>("plugin.test", ADDON::AddonType::UNKNOWN),
+      ADDON::AddonType::UNKNOWN);
+
+  ASSERT_GE(manager.ExecuteAsync(m_scriptA, addon, {}, true, 0), 0);
+  ASSERT_EQ(m_handler.m_invokers.size(), 1U);
+  ASSERT_TRUE(m_handler.m_invokers[0]->m_reusableCommitted.Wait(TIMEOUT));
+
+  // Another add-on's update leaves it
+  manager.OnAddonEvent(ADDON::AddonEvents::ReInstalled("plugin.other"));
+  EXPECT_FALSE(m_handler.m_invokers[0]->m_executionDone.Wait(100ms));
+
+  // Its own ends it, so that the next run starts on the new code
+  manager.OnAddonEvent(ADDON::AddonEvents::ReInstalled("plugin.test"));
+  EXPECT_TRUE(m_handler.m_invokers[0]->m_executionDone.Wait(TIMEOUT));
+  ASSERT_GE(manager.ExecuteAsync(m_scriptA, addon, {}, true, 0), 0);
+  ASSERT_EQ(m_handler.m_invokers.size(), 2U);
+  EXPECT_TRUE(m_handler.m_invokers[1]->m_executeFinished.Wait(TIMEOUT));
+}
+
+TEST_F(TestScriptInvocationManager, RunningInvokerIsNotKeptOnceItsAddonIsUpdated)
+{
+  auto& manager = CScriptInvocationManager::GetInstance();
+  const auto addon = std::make_shared<ADDON::CAddon>(
+      std::make_shared<ADDON::CAddonInfo>("plugin.test", ADDON::AddonType::UNKNOWN),
+      ADDON::AddonType::UNKNOWN);
+
+  m_handler.m_defaultBlockExecution = true;
+  ASSERT_GE(manager.ExecuteAsync(m_scriptA, addon, {}, true, 0), 0);
+  ASSERT_EQ(m_handler.m_invokers.size(), 1U);
+  ASSERT_TRUE(m_handler.m_invokers[0]->m_executeStarted.Wait(TIMEOUT));
+
+  // It ends the run it makes and nothing more
+  manager.OnAddonEvent(ADDON::AddonEvents::ReInstalled("plugin.test"));
+  EXPECT_FALSE(m_handler.m_invokers[0]->m_stopCalled);
+  m_handler.m_invokers[0]->ContinueExecution();
+  EXPECT_TRUE(m_handler.m_invokers[0]->m_executeFinished.Wait(TIMEOUT));
+  EXPECT_TRUE(m_handler.m_invokers[0]->m_executionDone.Wait(TIMEOUT));
 }

@@ -45,6 +45,18 @@ void CLanguageInvokerThread::Release()
   m_condition.notify_one();
 }
 
+void CLanguageInvokerThread::Retire()
+{
+  {
+    std::unique_lock lock(m_mutex);
+    m_reusable = false;
+    if (!m_idle || m_reserved)
+      return;
+    m_bStop = true;
+  }
+  m_condition.notify_one();
+}
+
 bool CLanguageInvokerThread::Reserve(const std::string& script)
 {
   std::unique_lock lock(m_mutex);

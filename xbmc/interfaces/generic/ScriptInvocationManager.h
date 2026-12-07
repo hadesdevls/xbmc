@@ -15,9 +15,15 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <string>
 #include <vector>
 
 class CLanguageInvokerThread;
+
+namespace ADDON
+{
+struct AddonEvent;
+} // namespace ADDON
 
 class CScriptInvocationManager
 {
@@ -38,6 +44,12 @@ public:
   * caller must make, and nobody else can take it.
   */
   int GetReusablePluginHandle(const std::string& script);
+
+  /*!
+   * \brief Lets the threads kept for an add-on's runs go when it, or an add-on it needs, is
+   * enabled, disabled, updated or uninstalled, so that its next run starts on the current code.
+   */
+  void OnAddonEvent(const ADDON::AddonEvent& event);
 
   /*!
    * \brief Executes the given script asynchronously in a separate thread.
@@ -158,6 +170,9 @@ private:
   using LanguageInvocationHandlerMap = std::map<std::string, ILanguageInvocationHandler*>;
 
   LanguageInvokerThread getInvokerThread(int scriptId) const;
+
+  //! Let the threads of an add-on, and of those that need it, go (OnAddonEvent())
+  void RetireAddon(const std::string& addonId);
 
   /*! \brief The invoker for a script: the last one if it waits to run it again and the script
    reuses it, or a new one. The one that is reused is kept for ExecuteAsync() until it's run.

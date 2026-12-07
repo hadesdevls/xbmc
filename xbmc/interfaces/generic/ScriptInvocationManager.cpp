@@ -9,6 +9,10 @@
 #include "ScriptInvocationManager.h"
 
 #include "ServiceBroker.h"
+#include "addons/AddonEvents.h"
+#include "addons/AddonManager.h"
+#include "addons/IAddon.h"
+#include "addons/addoninfo/AddonInfo.h"
 #include "interfaces/generic/ILanguageInvocationHandler.h"
 #include "interfaces/generic/ILanguageInvoker.h"
 #include "interfaces/generic/LanguageInvokerThread.h"
@@ -26,7 +30,10 @@
 #include <cerrno>
 #include <memory>
 #include <mutex>
+#include <set>
+#include <string>
 #include <tuple>
+#include <typeinfo>
 #include <utility>
 #include <vector>
 
@@ -38,6 +45,22 @@ namespace
 constexpr auto SCRIPT_STOP_TIMEOUT = 5s;
 // and for those that stop() already gave 5 s and SystemExit
 constexpr auto SCRIPT_STOP_GRACE = 1s;
+
+//! \brief Whether \p addon needs \p addonId, directly or through the add-ons it needs.
+bool DependsOn(const ADDON::IAddon& addon, const std::string& addonId, std::set<std::string>& seen)
+{
+  return std::ranges::any_of(addon.GetDependencies(),
+                             [&addonId, &seen](const ADDON::DependencyInfo& dependency)
+                             {
+                               if (dependency.id == addonId)
+                                 return true;
+                               ADDON::AddonPtr next;
+                               return seen.insert(dependency.id).second &&
+                                      CServiceBroker::GetAddonMgr().GetAddon(
+                                          dependency.id, next, ADDON::OnlyEnabled::CHOICE_NO) &&
+                                      DependsOn(*next, addonId, seen);
+                             });
+}
 } // namespace
 
 CScriptInvocationManager::~CScriptInvocationManager()
@@ -214,6 +237,41 @@ int CScriptInvocationManager::GetReusablePluginHandle(const std::string& script)
     ReleaseLastInvokerThread(script);
   }
   return -1;
+}
+
+void CScriptInvocationManager::OnAddonEvent(const ADDON::AddonEvent& event)
+{
+  if (typeid(event) == typeid(ADDON::AddonEvents::Enabled) ||
+      typeid(event) == typeid(ADDON::AddonEvents::Disabled) ||
+      typeid(event) == typeid(ADDON::AddonEvents::ReInstalled) ||
+      typeid(event) == typeid(ADDON::AddonEvents::UnInstalled))
+    RetireAddon(event.addonId);
+}
+
+void CScriptInvocationManager::RetireAddon(const std::string& addonId)
+{
+  struct Run
+  {
+    std::shared_ptr<CLanguageInvokerThread> thread;
+    ADDON::AddonPtr addon;
+  };
+  std::vector<Run> runs;
+  {
+    std::unique_lock lock(m_critSection);
+    for (const auto& [id, script] : m_scripts)
+    {
+      if (const ADDON::AddonPtr& addon = script.thread->GetAddon(); addon != nullptr && !script.done)
+        runs.emplace_back(script.thread, addon);
+    }
+  }
+
+  // without the lock, as the add-on manager has one of its own
+  for (const Run& run : runs)
+  {
+    if (std::set<std::string> seen;
+        run.addon->ID() == addonId || DependsOn(*run.addon, addonId, seen))
+      run.thread->Retire();
+  }
 }
 
 std::shared_ptr<ILanguageInvoker> CScriptInvocationManager::GetLanguageInvoker(
