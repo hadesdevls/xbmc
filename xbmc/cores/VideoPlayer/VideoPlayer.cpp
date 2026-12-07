@@ -137,6 +137,14 @@ bool IsKnownLanguage(const CLanguageTag& language)
   return !language.IsUndetermined();
 }
 
+//! A Blu-ray opened on one of its playlists, not its menu, names the title it plays. So does a
+//! playlist file opened directly, which CDVDInputStreamBluray plays as that title.
+bool IsBlurayPlaylist(const std::string& path)
+{
+  return (URIUtils::IsBlurayPath(path) && !URIUtils::IsBlurayMenuPath(path)) ||
+         URIUtils::HasExtension(path, ".mpls");
+}
+
 /*!
  * \brief Hades: one line, where a variety of a language is wanted (castellano or latino...), with
  *        the variety of the stream chosen and what decided it
@@ -4720,6 +4728,46 @@ void CVideoPlayer::SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int
     player->SendMessage(std::move(pMsg), 0);
 }
 
+void CVideoPlayer::UpdateClosingItem(CFileItem& item, bool& closed)
+{
+  UpdateFileItemStreamDetails(item, UpdateStreamDetails::UPDATE_IF_FLAGGED);
+
+  // For blurays/DVDs played through the menu, the last stream may not be the main title
+  // In which case get the main title stream details
+  // If we determine it was stopped in a menu then closed should be false (and the OnPlaybackEnded routines triggered)
+  //  and m_State can be set to show we are finished (so a bookmark isn't created) by setting time to timeMax
+  // If we decide nothing was played then the state is cleared
+  // For other input streams no action is taken (as NONE is returned by the default virtual function)
+  constexpr double STREAM_FINISHED{std::numeric_limits<double>::max()};
+  const CDVDInputStream::UpdateState updateState{
+      m_pInputStream->UpdateItemFromSavedStates(item, m_State.time, closed)};
+  switch (updateState)
+  {
+    using enum CDVDInputStream::UpdateState;
+    case FINISHED:
+      m_State.timeMax = m_State.time = STREAM_FINISHED;
+      break;
+    case NOT_PLAYED:
+      m_State.Clear();
+      break;
+    case NONE:
+      break;
+  }
+
+  // Hades: what this playback found of the HDR of its video, for the details that the library
+  // keeps of the item: where the video is the one of the item. Not of a DVD (no HDR), nor of a
+  // Blu-ray playlist other than the one kept for the item (a menu that played last)
+  bool videoOfItem = updateState != CDVDInputStream::UpdateState::NOT_PLAYED &&
+                     !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD);
+#if defined(HAVE_LIBBLURAY)
+  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
+    videoOfItem = videoOfItem && item.GetProperty("bluray_playlist").asInteger(-1) ==
+                                     static_cast<int64_t>(bluray->GetPlaylist());
+#endif
+  if (videoOfItem)
+    AttachPlayedVideo(item);
+}
+
 void CVideoPlayer::OnExit()
 {
   CLog::Log(LOGINFO, "CVideoPlayer::OnExit()");
@@ -4743,42 +4791,7 @@ void CVideoPlayer::OnExit()
     CLog::Log(LOGINFO, "VideoPlayer: eof, waiting for queues to empty");
 
   CFileItem fileItem(m_item);
-  UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
-
-  // For blurays/DVDs played through the menu, the last stream may not be the main title
-  // In which case get the main title stream details
-  // If we determine it was stopped in a menu then m_bCloseRequest should be false (and the OnPlaybackEnded routines triggered)
-  //  and m_State can be set to show we are finished (so a bookmark isn't created) by setting time to timeMax
-  // If we decide nothing was played then the state is cleared
-  // For other input streams no action is taken (as NONE is returned by the default virtual function)
-  constexpr double STREAM_FINISHED{std::numeric_limits<double>::max()};
-  const CDVDInputStream::UpdateState updateState{
-      m_pInputStream->UpdateItemFromSavedStates(fileItem, m_State.time, m_bCloseRequest)};
-  switch (updateState)
-  {
-    using enum CDVDInputStream::UpdateState;
-    case FINISHED:
-      m_State.timeMax = m_State.time = STREAM_FINISHED;
-      break;
-    case NOT_PLAYED:
-      m_State.Clear();
-      break;
-    case NONE:
-      break;
-  }
-
-  // Hades: what this playback found of the HDR of its video, for the details that the library
-  // keeps of the item: where the video is the one of the item. Not of a DVD (no HDR), nor of a
-  // Blu-ray playlist other than the one kept for the item (a menu that played last)
-  bool videoOfItem = updateState != CDVDInputStream::UpdateState::NOT_PLAYED &&
-                     !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD);
-#if defined(HAVE_LIBBLURAY)
-  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
-    videoOfItem = videoOfItem && fileItem.GetProperty("bluray_playlist").asInteger(-1) ==
-                                     static_cast<int64_t>(bluray->GetPlaylist());
-#endif
-  if (videoOfItem)
-    AttachPlayedVideo(fileItem);
+  UpdateClosingItem(fileItem, m_bCloseRequest);
 
   CloseStream(m_CurrentAudio, !m_bAbortRequest);
   // Hades: whether the file has a video stream, for the wait for its last pictures below
@@ -4908,12 +4921,15 @@ void CVideoPlayer::HandleMessages()
 
       IPlayerCallback *cb = &m_callback;
       CFileItem fileItem(m_item);
-      UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
-      // Hades: what this playback found of the HDR of its video, for the library (as in
-      // OnExit(); the playlist of a disc is not resolved here, so not of a disc)
-      if (m_pInputStream && !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD) &&
-          !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY))
-        AttachPlayedVideo(fileItem);
+      // Leaving a playlist here isn't its end, eg. a seek into another part of a disc stack, so it
+      // is saved as opened and not judged stopped or finished
+      if (!m_pInputStream || IsBlurayPlaylist(fileItem.GetDynPath()))
+        UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
+      else
+      {
+        bool closed{true};
+        UpdateClosingItem(fileItem, closed);
+      }
       CVideoSettings vs = m_processInfo->GetVideoSettings();
       m_outboundEvents->Submit([=]() {
         cb->StoreVideoSettings(fileItem, vs);
