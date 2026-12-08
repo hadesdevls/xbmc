@@ -356,9 +356,9 @@ TEST(TestStreamParser, Hdr10PlusIsReportedAsForAFile)
   EXPECT_EQ(HdrTypes(AnalysedVideo(true, true, true)),
             std::pair(HDR_TYPE_DOLBYVISION, HDR_TYPE_HDR10PLUS));
 
-  // HDR10+ metadata alone made the stream HDR10 before, and makes it HDR10+ now
-  EXPECT_EQ(HdrTypes(AnalysedVideo(false, true, false)),
-            std::pair(HDR_TYPE_HDR10PLUS, HDR_TYPE_NONE));
+  // HDR10+ metadata alone, of a stream neither PQ nor with mastering display metadata, is no HDR
+  // type, as for a file (it made the stream HDR10 before)
+  EXPECT_EQ(HdrTypes(AnalysedVideo(false, true, false)), std::pair(HDR_TYPE_NONE, HDR_TYPE_NONE));
 
   // Without it nothing changes
   EXPECT_EQ(HdrTypes(AnalysedVideo(true, false, false)), std::pair(HDR_TYPE_HDR10, HDR_TYPE_NONE));
@@ -395,6 +395,8 @@ TEST(TestStreamParser, TheTransferFunctionTellsTheHdrTypeAsForAFile)
             std::pair(HDR_TYPE_NONE, HDR_TYPE_NONE));
   EXPECT_EQ(HdrTypes(AnalysedVideo(true, false, false, 1)),
             std::pair(HDR_TYPE_HDR10, HDR_TYPE_NONE));
+  EXPECT_EQ(HdrTypes(AnalysedVideo(false, true, false, 1)),
+            std::pair(HDR_TYPE_NONE, HDR_TYPE_NONE));
 }
 
 TEST(TestStreamParser, StreamDetailsKeepTheSecondHdrType)
