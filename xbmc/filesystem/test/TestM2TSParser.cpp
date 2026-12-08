@@ -614,7 +614,8 @@ const std::vector<uint8_t> HDR10PLUS_T35 = {
 };
 // clang-format on
 
-// SEI messages: an ITU-T T.35 one, and mastering display colour volume (type 137) of 24 bytes
+// SEI messages: an ITU-T T.35 one, mastering display colour volume (type 137) of 24 bytes, and
+// content light level (type 144) of 4 bytes
 std::vector<uint8_t> T35Message(const std::vector<uint8_t>& t35)
 {
   std::vector<uint8_t> message{0x04, static_cast<uint8_t>(t35.size())};
@@ -627,18 +628,28 @@ std::vector<uint8_t> MasteringDisplayMessage()
   message.insert(message.end(), 24, 0x10);
   return message;
 }
+std::vector<uint8_t> ContentLightLevelMessage()
+{
+  return {0x90, 0x04, 0x03, 0xE8, 0x01, 0x90};
+}
 
-// Whether the parser takes an HEVC clip of one SEI unit of these messages for HDR10+
-bool IsHdr10Plus(const std::vector<uint8_t>& header,
-                 const std::vector<std::vector<uint8_t>>& messages)
+// An HEVC SEI unit of these messages
+std::vector<uint8_t> SeiUnit(const std::vector<uint8_t>& header,
+                             const std::vector<std::vector<uint8_t>>& messages)
 {
   std::vector<uint8_t> rbsp;
   for (const auto& message : messages)
     rbsp.insert(rbsp.end(), message.begin(), message.end());
   rbsp.push_back(0x80);
+  return MakeNal(header, rbsp);
+}
 
+// Whether the parser takes an HEVC clip of one SEI unit of these messages for HDR10+
+bool IsHdr10Plus(const std::vector<uint8_t>& header,
+                 const std::vector<std::vector<uint8_t>>& messages)
+{
   CClipBuilder clip({{ENCODING_TYPE::VIDEO_HEVC, VIDEO_PID}});
-  clip.AddPES(VIDEO_PID, MakeNal(header, rbsp));
+  clip.AddPES(VIDEO_PID, SeiUnit(header, messages));
 
   StreamMap streams;
   EXPECT_TRUE(CTempDisc().GetStreams(clip.Finish(), streams));
@@ -675,6 +686,38 @@ TEST(TestM2TSParser, Hdr10PlusIsTakenAsFromAFile)
   t35 = HDR10PLUS_T35;
   t35[7] = 0x00;
   EXPECT_FALSE(IsHdr10Plus(PREFIX_SEI, {T35Message(t35)}));
+}
+
+namespace
+{
+// The details the parser reads from a clip of one PES of these NAL units
+TSVideoStreamInfo VideoOf(ENCODING_TYPE type, const std::vector<std::vector<uint8_t>>& nals)
+{
+  std::vector<uint8_t> pes;
+  for (const auto& nal : nals)
+    pes.insert(pes.end(), nal.begin(), nal.end());
+
+  CClipBuilder clip({{type, VIDEO_PID}});
+  clip.AddPES(VIDEO_PID, pes);
+
+  StreamMap streams;
+  EXPECT_TRUE(CTempDisc().GetStreams(clip.Finish(), streams));
+  const auto* video{GetVideo(streams, VIDEO_PID)};
+  EXPECT_NE(video, nullptr);
+  return video ? *video : TSVideoStreamInfo{};
+}
+} // namespace
+
+TEST(TestM2TSParser, Hdr10MetadataIsAMasteringDisplayColourVolume)
+{
+  const auto isHdr10 = [](const std::vector<std::vector<uint8_t>>& messages)
+  { return VideoOf(ENCODING_TYPE::VIDEO_HEVC, {SeiUnit(PREFIX_SEI, messages)}).hdr10; };
+
+  // As the scan of the same stream in a file takes it (CDVDDemuxFFmpeg::DetermineHdrType): from a
+  // mastering display colour volume, at any position, not from a content light level alone
+  EXPECT_TRUE(isHdr10({MasteringDisplayMessage()}));
+  EXPECT_TRUE(isHdr10({ContentLightLevelMessage(), MasteringDisplayMessage()}));
+  EXPECT_FALSE(isHdr10({ContentLightLevelMessage()}));
 }
 
 namespace
