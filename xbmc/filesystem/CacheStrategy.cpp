@@ -458,6 +458,11 @@ int64_t CDoubleCache::WaitForData(uint32_t iMinAvail, std::chrono::milliseconds 
   return avail;
 }
 
+bool CDoubleCache::IsReadPositionValid()
+{
+  return Reading()->IsReadPositionValid(); // (Hades: the zone the reader reads)
+}
+
 int64_t CDoubleCache::Seek(int64_t iFilePosition)
 {
   // Hades: by turns, the reader goes by itself to the zone that holds the position: the cache thread

@@ -41,6 +41,7 @@ public:
   virtual int64_t WaitForData(uint32_t iMinAvail, std::chrono::milliseconds timeout) = 0;
 
   virtual int64_t Seek(int64_t iFilePosition) = 0;
+  virtual bool IsReadPositionValid() { return true; }
 
   /*!
    \brief Reset cache position
@@ -139,6 +140,7 @@ public:
   int64_t WaitForData(uint32_t iMinAvail, std::chrono::milliseconds timeout) override;
 
   int64_t Seek(int64_t iFilePosition) override;
+  bool IsReadPositionValid() override;
   bool Reset(int64_t iSourcePosition) override;
   void EndOfInput() override;
   bool IsEndOfInput() override;
