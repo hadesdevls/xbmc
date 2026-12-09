@@ -739,8 +739,10 @@ protected:
   /*!
    * \brief Turns the closing \p item into what is saved for it, for a disc played through its menu
    * the main title played.
+   * \return false for a Blu-ray closed in its menu before a title played, as no settings belong to
+   * what it would have played
    */
-  void UpdateClosingItem(CFileItem& item, bool& closed);
+  bool UpdateClosingItem(CFileItem& item, bool& closed);
   int GetPreviousChapter();
   //! Hades: the chapter before, from the one asked for while a step to it is under way
   //! (m_chapterTarget), else GetPreviousChapter()
