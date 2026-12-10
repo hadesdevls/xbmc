@@ -156,6 +156,11 @@ extern "C" int debug_callback(CURL_HANDLE *handle, curl_infotype info, char *out
   return 0;
 }
 
+extern "C" size_t discard_body_callback(char*, size_t size, size_t nitems, void*)
+{
+  return size * nitems;
+}
+
 /* curl calls this routine to get more data */
 extern "C" size_t write_callback(char *buffer,
                size_t size,
@@ -255,7 +260,8 @@ static CURLcode PerformInSession(CURL_HANDLE* easyHandle)
 
 static CURLcode PerformWithTransientRetries(CURL_HANDLE* easyHandle,
                                             const CURL& url,
-                                            const char* functionName)
+                                            const char* functionName,
+                                            bool retryEmptyResponse = false)
 {
   const int maxRetries =
       CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_curlretries;
@@ -264,7 +270,9 @@ static CURLcode PerformWithTransientRetries(CURL_HANDLE* easyHandle,
   for (int attempt = 0; attempt <= maxRetries; ++attempt)
   {
     result = PerformInSession(easyHandle);
-    if (!IsTransientCurlError(result) || attempt == maxRetries)
+    const bool shouldRetry =
+        IsTransientCurlError(result) || (retryEmptyResponse && result == CURLE_GOT_NOTHING);
+    if (!shouldRetry || attempt == maxRetries)
       break;
 
     // Force the next probe off the failed/reused connection.
@@ -1834,8 +1842,18 @@ bool CCurlFile::Exists(const CURL& url)
   SetCommonOptions(m_state);
   SetRequestHeaders(m_state);
   g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_TIMEOUT, CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_curlconnecttimeout);
-  g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_NOBODY, 1);
-  g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_WRITEDATA, NULL); /* will cause write failure*/
+  const bool isPropfind = StringUtils::EqualsNoCase(m_customrequest, "PROPFIND");
+  if (isPropfind)
+  {
+    // Consume the body before returning the connection to the pool.
+    g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_WRITEFUNCTION,
+                                discard_body_callback);
+  }
+  else
+  {
+    g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_NOBODY, 1);
+    g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_WRITEDATA, NULL); /* will cause write failure*/
+  }
 
   if(url2.IsProtocol("ftp") || url2.IsProtocol("ftps"))
   {
@@ -1847,7 +1865,8 @@ bool CCurlFile::Exists(const CURL& url)
       g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_FTP_FILEMETHOD, CURLFTPMETHOD_NOCWD);
   }
 
-  CURLcode result = PerformWithTransientRetries(m_state->m_easyHandle, url, __FUNCTION__);
+  CURLcode result =
+      PerformWithTransientRetries(m_state->m_easyHandle, url, __FUNCTION__, isPropfind);
 
   // Hades: where the address led a moment ago did not answer: the address itself is asked, as
   // without TakeKnownRedirect()
@@ -1863,7 +1882,7 @@ bool CCurlFile::Exists(const CURL& url)
     return exists;
   }
 
-  if (result == CURLE_WRITE_ERROR || result == CURLE_OK)
+  if (result == CURLE_OK || (!isPropfind && result == CURLE_WRITE_ERROR))
   {
     g_curlInterface.easy_release(&m_state->m_easyHandle, NULL);
     return true;
@@ -1874,7 +1893,7 @@ bool CCurlFile::Exists(const CURL& url)
     long code;
     if(g_curlInterface.easy_getinfo(m_state->m_easyHandle, CURLINFO_RESPONSE_CODE, &code) == CURLE_OK && code != 404 )
     {
-      if (code == 405)
+      if (code == 405 && !isPropfind)
       {
         // If we get a Method Not Allowed response, retry with a GET Request
         g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_NOBODY, 0);
