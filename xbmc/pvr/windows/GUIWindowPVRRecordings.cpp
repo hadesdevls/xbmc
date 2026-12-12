@@ -80,7 +80,8 @@ void CGUIWindowPVRRecordingsBase::OnInitWindow()
 
 void CGUIWindowPVRRecordingsBase::OnDeinitWindow(int nextWindowID)
 {
-  if (UTILS::HasClientAndProvider(m_vecItems->GetPath()))
+  const std::string path{m_vecItems->GetPath()};
+  if (UTILS::HasClientAndProvider(path) || CURL{path}.GetOption("unwatched") == "true")
     m_vecItems->SetPath(""); // Open default listing next time.
 
   CGUIWindowPVRBase::OnDeinitWindow(nextWindowID);
