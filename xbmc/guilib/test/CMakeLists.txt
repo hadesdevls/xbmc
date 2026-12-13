@@ -9,6 +9,7 @@ set(SOURCES TestGUIControlFactory.cpp
             TestGUIListItemLayout.cpp
             TestGUITextLayout.cpp
             TestGUIWindowOnAction.cpp
+            TestLibraryGUIInfo.cpp
             TestSkinMapManager.cpp
 )
 
