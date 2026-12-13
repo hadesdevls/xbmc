@@ -432,10 +432,15 @@ void CWSDiscoveryListenerUDP::ParseBuffer(const std::string& buffer)
 
   if (xaddrs.empty() && (action != WSD_ACT_BYE))
   {
-    // Do a resolve against address to hopefully receive an xaddrs field=
-    CLog::Log(LOGDEBUG, LOGWSDISCOVERY,
-              "CWSDiscoveryListenerUDP::ParseBuffer - Resolve Action dispatched");
-    AddCommand(WSD_ACT_RESOLVE, address);
+    // Do a resolve against address to hopefully receive an xaddrs field. A ResolveMatches is the
+    // answer to a Resolve: some devices answer every one without XAddrs, and resolving it again
+    // would repeat for as long as Kodi runs
+    if (action == WSD_ACT_HELLO || action == WSD_ACT_PROBEMATCH)
+    {
+      CLog::Log(LOGDEBUG, LOGWSDISCOVERY,
+                "CWSDiscoveryListenerUDP::ParseBuffer - Resolve Action dispatched");
+      AddCommand(WSD_ACT_RESOLVE, address);
+    }
     // Discard this message
     PrintWSDInfo(info);
     return;
