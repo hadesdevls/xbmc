@@ -435,23 +435,32 @@ void CGUIDialogFileBrowser::Update(const std::string &strDirectory)
     std::string strParentPath;
 
     // A sources or media change lists the root while this listing waits, which doesn't use the
-    // directory implementation: only the outermost listing ends the deferral
+    // directory implementation: only the outermost listing asks, releases it and ends the deferral
     const bool nested = m_listing;
     m_listing = true;
     // Hades: for a server, a cancel (Back) does not wait for the listing to end
-    const CVirtualDirectory::ListingResult listed =
-        m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, m_useFileDirectories, false);
+    // Keeps the directory implementation, which holds what it needs from the user (a login)
+    using ListingResult = CVirtualDirectory::ListingResult;
+    ListingResult listed =
+        m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, m_useFileDirectories, true);
+    // The listing runs on another thread, which can't ask, so ask here and list again until it
+    // works or the user cancels
+    while (!nested && listed == ListingResult::FAILED &&
+           CServiceBroker::GetAppMessenger()->IsProcessThread() && m_rootDir.GetDirImpl() &&
+           m_rootDir.GetDirImpl()->ProcessRequirements())
+      listed = m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, m_useFileDirectories, true);
     if (!nested)
     {
+      m_rootDir.ReleaseDirImpl();
       m_listing = false;
       ResendDeferredPathUpdates();
     }
-    if (listed == CVirtualDirectory::ListingResult::CANCELLED)
+    if (listed == ListingResult::CANCELLED)
     {
       // cancelled
       return;
     }
-    else if (listed == CVirtualDirectory::ListingResult::FAILED)
+    else if (listed == ListingResult::FAILED)
     {
       CLog::Log(LOGERROR, "CGUIDialogFileBrowser::GetDirectory({}) failed",
                 pathToUrl.GetRedacted());
