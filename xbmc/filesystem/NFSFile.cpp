@@ -910,11 +910,6 @@ ssize_t CNFSFile::Write(const void* lpBuf, size_t uiBufSize)
                                   chunkSize,
                                   const_cast<char*>((const char *)lpBuf) + numberOfBytesWritten);
 #endif
-    //decrease left bytes
-    leftBytes-= writtenBytes;
-    //increase overall written bytes
-    numberOfBytesWritten += writtenBytes;
-
     //danger - something went wrong
     if (writtenBytes < 0)
     {
@@ -925,6 +920,15 @@ ssize_t CNFSFile::Write(const void* lpBuf, size_t uiBufSize)
 
       break;
     }
+
+    // no progress; retrying would spin forever holding the context lock
+    if (writtenBytes == 0)
+      break;
+
+    //decrease left bytes
+    leftBytes -= writtenBytes;
+    //increase overall written bytes
+    numberOfBytesWritten += writtenBytes;
   }
   //return total number of written bytes
   return numberOfBytesWritten;
