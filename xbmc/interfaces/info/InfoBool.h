@@ -12,6 +12,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 class CGUIListItem;
 class CGUIInfoManager;
@@ -43,8 +44,13 @@ public:
     if (!KODI::GUILIB::GUIINFO::CGUIInfoThread::MayChange()) [[unlikely]]
       return Evaluate(contextWindow, item);
     if (item && m_listItemDependent)
+    {
+      // Per-item results must not replace the value cached for Get(ctx, nullptr)
+      const bool cached = m_value;
       Update(contextWindow, item);
-    else if (m_refreshCounter != m_parentRefreshCounter || m_refreshCounter == 0)
+      return std::exchange(m_value, cached);
+    }
+    if (m_refreshCounter != m_parentRefreshCounter || m_refreshCounter == 0)
     {
       Update(contextWindow, nullptr);
       m_refreshCounter = m_parentRefreshCounter;
