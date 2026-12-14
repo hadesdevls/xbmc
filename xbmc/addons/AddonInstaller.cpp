@@ -479,7 +479,8 @@ bool CAddonInstaller::DoInstall(const AddonPtr& addon,
 
   lock.lock();
   auto i = m_downloadJobs.find(addon->ID());
-  m_downloadJobs.erase(i);
+  if (i != m_downloadJobs.end())
+    m_downloadJobs.erase(i);
   if (m_downloadJobs.empty())
     m_idle.Set();
 
@@ -1171,7 +1172,14 @@ bool CAddonInstallJob::InstallDependencies(const RepositoryPtr& repo)
         if (CAddonInstaller::GetInstance().HasJob(addonID))
         {
           while (CAddonInstaller::GetInstance().HasJob(addonID))
+          {
+            const auto jobManager = CServiceBroker::GetJobManager();
+            if (!jobManager || !jobManager->IsRunning() ||
+                ShouldCancel(static_cast<unsigned int>(std::distance(deps.begin(), it)),
+                             totalSteps))
+              return false;
             KODI::TIME::Sleep(50ms);
+          }
 
           if (!CServiceBroker::GetAddonMgr().IsAddonInstalled(addonID))
           {
