@@ -2126,6 +2126,9 @@ bool CM2TSParser::GetStreamsFromFile(const std::string& path,
     std::string clipFile{URIUtils::AddFileToFolder(
         path, "BDMV", "STREAM",
         fmt::format("{:05}.{}", clip, ::StringUtils::ToLower(clipExtension)))};
+    // See CBlurayCallback::file_open()
+    if (URIUtils::HasExtension(clipFile, ".fmts") && !CFile::Exists(clipFile))
+      clipFile = URIUtils::ReplaceExtension(clipFile, ".m2ts");
     CFile file;
     if (!file.Open(clipFile))
     {

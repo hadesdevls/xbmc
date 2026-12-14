@@ -199,6 +199,10 @@ BD_FILE_H * CBlurayCallback::file_open(void *handle, const char *rel_path)
   }
 
   std::string strFilename = URIUtils::AddFileToFolder(*strBasePath, strRelPath);
+  // An AACS 2.1 clip is NNNNN.fmts on the disc, but backups can hold it as NNNNN.m2ts and keep
+  // the playlist that names it FMTS
+  if (URIUtils::HasExtension(strFilename, ".fmts") && !CFile::Exists(strFilename))
+    strFilename = URIUtils::ReplaceExtension(strFilename, ".m2ts");
 
   std::string strOpen;
   if (!InsideDisc(*strBasePath, strFilename, strOpen))
