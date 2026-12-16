@@ -130,7 +130,8 @@ public:
   //! legacy, display, output, range, rate or mode; empty if available. Hades: also converter (the
   //! display is on a DisplayPort output, or the driver found a converter in the path), driveredid
   //! (the driver does not take the display's Dolby Vision block), nomode (no 3840x2160 mode at 24
-  //! to 60 Hz on this output), and, in place of failed when the driver said why it refused
+  //! to 60 Hz on this output), refresh (the refresh rate is not adjusted to the video, and the one
+  //! set is not one of the transport), and, in place of failed when the driver said why it refused
   //! (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused.
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that

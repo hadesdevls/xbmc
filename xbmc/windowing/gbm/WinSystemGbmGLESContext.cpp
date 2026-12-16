@@ -2088,13 +2088,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   std::string reason = native ? "" : NativeDVOutputReason();
   // Hades: the user chose another output for this video in the video settings of the player (the
   // mode may then be one that cannot carry native output: that is not the reason)
-  if (!native && (reason.empty() || reason == "mode") &&
+  if (!native && (reason.empty() || reason == "mode" || reason == "refresh") &&
       !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()))
     reason = "choice";
   // Hades: the pictures of the stream do not come from VAAPI, which native output needs (VAAPI is
   // off in the settings, or could not decode it): the renderer cannot draw them natively, and the
-  // mode may then be one that cannot carry native output (that is not the reason either)
-  if (!native && (reason.empty() || reason == "mode"))
+  // mode may then be one that cannot carry native output, also by a refresh rate that is fixed
+  // (that is not the reason either)
+  if (!native && (reason.empty() || reason == "mode" || reason == "refresh"))
   {
     if (const char* decoder = DVBRIDGE::DecoderShortfallCode(DVBRIDGE::DecoderShortfallNow());
         *decoder)
