@@ -1,5 +1,7 @@
 list(APPEND PLATFORM_REQUIRED_DEPS GBM LibDRM>=2.4.95 LibInput Xkbcommon UDEV LibDisplayInfo)
 list(APPEND PLATFORM_OPTIONAL_DEPS VAAPI)
+# Hades: a JPEG photo with a gain map shown in HDR (xbmc/pictures/HdrGainMap.h)
+list(APPEND PLATFORM_OPTIONAL_DEPS LibUltraHDR)
 
 if(APP_RENDER_SYSTEM STREQUAL "gl")
   list(APPEND PLATFORM_REQUIRED_DEPS OpenGl EGL)
