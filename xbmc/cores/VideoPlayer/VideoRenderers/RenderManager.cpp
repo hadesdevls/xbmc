@@ -26,6 +26,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
 #include "utils/MathUtils.h"
+#include "utils/SideData.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
@@ -437,8 +438,16 @@ void CRenderManager::PreInit()
   m_initEvent.Set();
 }
 
+void CRenderManager::SideDataChosen(int idx)
+{
+  auto& sideData = KODI::UTILS::SIDEDATA::CSideData::Get();
+  if (sideData.Wanted())
+    sideData.Shown(m_Queue[idx].sideData);
+}
+
 void CRenderManager::UnInit()
 {
+  KODI::UTILS::SIDEDATA::CSideData::Get().Clear();
   if (!CServiceBroker::GetAppMessenger()->IsProcessThread())
   {
     m_initEvent.Reset();
@@ -1229,6 +1238,7 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.presentmethod = presentmethod;
   m.pts = picture.pts;
   m.serial = ++m_addSerial; // (Hades: CSeekTrace)
+  m.sideData = picture.sideData;
   m_queued.push_back(m_free.front());
   m_free.pop_front();
   m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
@@ -1500,6 +1510,7 @@ void CRenderManager::PrepareNextRender()
     m_presentstep = PRESENT_FLIP;
     m_discard.push_back(m_presentsource);
     m_presentsource = idx;
+    SideDataChosen(idx);
     m_queued.pop_front();
     m_presentpts = m_Queue[idx].pts - m_displayLatency;
 #ifdef HAVE_DVBRIDGE
@@ -1516,6 +1527,7 @@ void CRenderManager::PrepareNextRender()
     m_presentstep = PRESENT_FLIP;
     m_presentsourcePast = m_presentsource;
     m_presentsource = m_queued.front();
+    SideDataChosen(m_presentsource);
     m_queued.pop_front();
     m_presentpts = m_Queue[m_presentsource].pts - m_displayLatency - frametime / 2;
 #ifdef HAVE_DVBRIDGE

@@ -79,6 +79,7 @@ void VideoPicture::Reset()
   hasDisplayMetadata = false;
   hasLightMetadata = false;
   hdr10PlusVsif.reset();
+  sideData.reset();
 
   iWidth = 0;
   iHeight = 0;

@@ -299,12 +299,17 @@ protected:
     EFIELDSYNC     presentfield;
     EPRESENTMETHOD presentmethod;
     uint64_t serial; //!< Hades: the number it was added with (CSeekTrace)
+    //! Hades: the payloads of the picture for Player.Process(video.sidedata); null unless read
+    std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> sideData;
   } m_Queue[NUM_BUFFERS]{};
   //! Hades: the frames added so far, and the seeks whose first frame is to come (m_presentlock)
   uint64_t m_addSerial = 0;
   CSeekTrace m_seekTrace;
   //! ... the frame in the slot idx is chosen for the screen: the first after a seek ends it
   void SeekFrameChosen(int idx);
+  //! Hades: ... and Player.Process(video.sidedata) is given its payloads, only while it is read: a
+  //! relaxed load and the clock otherwise, a pointer swap under a lock of its own otherwise
+  void SideDataChosen(int idx);
   //! ... the playback of a file ends: a seek still waiting for its first frame is told
   void SeekTraceEnded();
 

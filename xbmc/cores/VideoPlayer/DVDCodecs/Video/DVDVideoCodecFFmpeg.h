@@ -14,6 +14,7 @@
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecs.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "utils/HDR10PlusVsif.h"
+#include "utils/SideData.h"
 
 #include <map>
 #include <memory>
@@ -241,6 +242,11 @@ protected:
   CDVDCodecOptions m_options;
   bool m_exportDoviRpu = false;
   std::map<int64_t, std::vector<uint8_t>> m_av1DoviRpus; // by packet pts
+  //! Hades: Player.Process(video.sidedata), made only while something reads it (utils/SideData.h):
+  //! the picture's payloads, and the last that was carried (what a picture without one holds)
+  std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> BuildSideData(const VideoPicture& picture);
+  std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> m_sideDataLast;
+  std::map<int64_t, std::vector<uint8_t>> m_av1SideRpus; // the T.35 of the Dolby Vision RPU, by packet pts
 
   //! Hades: while the two views of a stream that codes its eyes as two views (H.264 MVC) come
   //! from the decoder of both views, what makes one picture of them (see KODI::MULTIVIEW)
