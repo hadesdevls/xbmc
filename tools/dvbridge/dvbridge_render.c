@@ -2120,6 +2120,17 @@ static void display_mapping(const struct dvbridge_hdr10_mapping *m, const int *s
     *params = pl_color_map_default_params;
     params->tone_mapping_function =
         m->curve == DVBRIDGE_HDR10_CURVE_BT2390 ? &pl_tone_map_bt2390 : &pl_tone_map_spline;
+    /* Hades: the BT.2390 curve with the knee of the EETF of ITU-R BT.2390, KS = 1.5 maxLum - 0.5
+     * (DVBRIDGE_BT2390_KNEE_OFFSET): up to that knee the picture goes out as mastered, and only what is above it
+     * is compressed. With libplacebo's default offset of 1.0 (KS = 2 maxLum - 1) the roll-off began far lower:
+     * a master of 1000 cd/m2 shown on an SDR output with its white at 203 cd/m2 was compressed from 36 cd/m2 up
+     * instead of from 88, its 100 cd/m2 came out at 86.7 instead of 99.3, and one of 4000 cd/m2 was compressed
+     * from 5.8 cd/m2 up instead of from 40. The spline does not read the offset, nor does the curve of an HDR10+
+     * picture's own metadata, which takes the place of this one (map_hdr10plus()); the gamut mapping table does
+     * not depend on it (pl_color_map_gamut_table() keys the table by the gamut mapping alone), so the one made
+     * ahead (gamut_ahead_start(), the same parameters) is still the one the mapping asks for. */
+    if (m->curve == DVBRIDGE_HDR10_CURVE_BT2390)
+        params->tone_constants.knee_offset = DVBRIDGE_BT2390_KNEE_OFFSET;
     params->gamut_mapping = &pl_gamut_map_perceptual;
     params->metadata = PL_HDR_METADATA_ANY;
     params->inverse_tone_mapping = false;
