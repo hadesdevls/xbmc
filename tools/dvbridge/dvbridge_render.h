@@ -59,4 +59,20 @@ int dvbridge_render_early_mask(const struct dvbridge_renderer *renderer, bool pa
 /* Hades: whether the area outside the active picture may be written before the reconstruction
  * (the default). Turned off to measure on hardware what it saves, and by the host test. */
 void dvbridge_render_allow_early_mask(struct dvbridge_renderer *renderer, bool allow);
+/* Hades: a step down from the faithful picture, for graphics that cannot draw a frame in the time
+ * of a refresh. The planes that are scaled up to the size of the picture are scaled up bilinearly
+ * (the sampling of the GPU itself) instead of with Lanczos, more of them at each level:
+ *   0: none, the faithful picture (the default);
+ *   1: the chroma of the base layer;
+ *   2: also the chroma of the enhancement layer;
+ *   3: also the luma of the enhancement layer.
+ * Measured on three pictures of a profile 7 FEL stream on a software renderer, against level 0, in
+ * codes of 4095 of the reconstructed PQ picture: levels 1, 2 and 3 change up to 22 %, 48 % and 56 %
+ * of the pixels, most of them by one code, none by more than 7, 10 and 16 codes. Nothing else
+ * changes: the metadata, the transport, the area outside the active picture. For every render of
+ * this renderer after the call, of either kind; a level out of range counts as the nearest one,
+ * and dvbridge_renderer_reset() keeps it. */
+#define DVBRIDGE_STEP_LEVELS 4
+void dvbridge_render_set_step(struct dvbridge_renderer *renderer, int level);
+int dvbridge_render_step(const struct dvbridge_renderer *renderer);
 #endif

@@ -263,6 +263,10 @@ private:
     double gpuComposedSumMs = 0;
     //! frames without GUI elements that drew a picture standing still (see CDVStillPicture)
     unsigned int still = 0;
+    //! the lowest and the highest fidelity step-down level of the frames whose GPU time is
+    //! known (-1: none)
+    int stepLow = -1;
+    int stepHigh = -1;
     double prepareSumMs = 0;
     double prepareMaxMs = 0;
     double presentSumMs = 0;
@@ -291,6 +295,7 @@ private:
     bool layered = false; //!< the frame had an enhancement layer
     uint64_t load = 0; //!< see CDVFrameLoad
     bool playing = false; //!< its picture did not stand still, with or without GUI elements
+    int step = 0; //!< the fidelity step-down level it was drawn at (see DVStepLevel())
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
@@ -326,6 +331,14 @@ private:
   void DVAheadEnd(bool presented, const DVFlip& flip);
   //! A frame could not be presented a frame ahead, and was or will be presented the other way
   void DVAheadFailed(const char* what, bool forGood = false);
+  //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see
+  //! dvbridge_render_set_step()): the one that advancedsettings.xml forces (video/dvstepdown),
+  //! else the one that Kodi chooses, which is the faithful picture (0) for now
+  int DVStepLevel();
+  int m_dvStepLevel = 0; //!< of the last frame that was prepared
+  int m_dvStepForced = -1; //!< the settings, read for ...
+  bool m_dvStepRead = false; //!< ... this native output
+  bool m_dvStepLogged = false; //!< a forced level was told in the log
   void DVGpuTimerTag(
       bool measured, bool asked, bool direct, bool layered, uint64_t load, bool playing);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
