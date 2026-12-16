@@ -18,6 +18,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cstring>
 
 extern "C"
 {
@@ -102,6 +103,7 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
   m_trueHDTimes.Reset();
   m_trueHDParsed = 0;
   m_trueHDPts = DVD_NOPTS_VALUE;
+  m_eac3Burst.Reset();
   return true;
 }
 
@@ -213,6 +215,9 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
   }
   m_format.m_channelLayout = layout;
 
+  if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3)
+    JoinEAC3();
+
   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
   {
     if (m_trueHDBuffer.empty())
@@ -253,6 +258,47 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
   }
 
   return true;
+}
+
+void CDVDAudioCodecPassthrough::JoinEAC3()
+{
+  // Hades: each part of a burst went on as a packet of the whole burst (32 ms at 48 kHz), to be
+  // joined by the packer of the sink: the engine took a stream of one block for six times as long
+  // as it is. A burst is now one packet, of the time that it lasts and with that of its first frame.
+  const unsigned int perBurst = m_format.m_streamInfo.m_repeat;
+  m_format.m_streamInfo.m_repeat = 1;
+  const double frameTime =
+      DVD_MSEC_TO_TIME(m_format.m_streamInfo.GetDuration()) / std::max(perBurst, 1u);
+  const std::optional<double> time =
+      m_currentPts != DVD_NOPTS_VALUE ? std::optional<double>(m_currentPts) : std::nullopt;
+
+  switch (m_eac3Burst.Add(m_buffer, m_dataSize, perBurst, time, frameTime))
+  {
+    case AE::CEAC3Burst::Result::FRAME:
+      return;
+    case AE::CEAC3Burst::Result::PART:
+      break;
+    case AE::CEAC3Burst::Result::TOO_LARGE:
+      CLog::Log(LOGWARNING,
+                "CDVDAudioCodecPassthrough: {} E-AC-3 frames of {} blocks are larger than a burst "
+                "can carry ({} bytes): they are not sent",
+                perBurst, 6 / perBurst, AE::CEAC3Burst::MAX_SIZE);
+      break;
+    case AE::CEAC3Burst::Result::BURST:
+      if (m_bufferSize < m_eac3Burst.Size())
+      {
+        delete[] m_buffer;
+        m_bufferSize = m_eac3Burst.Size();
+        m_buffer = new uint8_t[m_bufferSize];
+      }
+      std::memcpy(m_buffer, m_eac3Burst.Data(), m_eac3Burst.Size());
+      m_dataSize = m_eac3Burst.Size();
+      m_currentPts = m_eac3Burst.Time().value_or(DVD_NOPTS_VALUE);
+      return;
+  }
+  // (the time that comes is that of the next frame)
+  m_dataSize = 0;
+  m_currentPts = DVD_NOPTS_VALUE;
 }
 
 void CDVDAudioCodecPassthrough::Dialnorm()
@@ -394,6 +440,7 @@ void CDVDAudioCodecPassthrough::Reset()
   m_trueHDPts = DVD_NOPTS_VALUE;
   if (m_packerMAT)
     m_packerMAT->Reset();
+  m_eac3Burst.Reset();
 }
 
 int CDVDAudioCodecPassthrough::GetBufferSize()
