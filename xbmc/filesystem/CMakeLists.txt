@@ -69,6 +69,7 @@ set(SOURCES AddonsDirectory.cpp
 set(HEADERS AddonsDirectory.h
             CacheStrategy.h
             CircularCache.h
+            CredentialOrigin.h
             CurlFile.h
             CurlHttpClient.h
             DAVCommon.h
