@@ -376,12 +376,13 @@ bool CWinSystemGbm::DestroyWindowSystem()
 
 void CWinSystemGbm::UpdateResolutions()
 {
-  MakeResolutions(std::nullopt);
+  MakeResolutions(nullptr);
 }
 
-void CWinSystemGbm::MakeResolutions(std::optional<int> desktopPlace)
+void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
 {
-  RESOLUTION_INFO current = m_DRM->GetCurrentMode();
+  // (Hades: where the modes are read again while Kodi runs, the mode a start takes: RefreshModes())
+  RESOLUTION_INFO current = desktop ? *desktop : m_DRM->GetCurrentMode();
 
   auto resolutions = m_DRM->GetModes();
   if (resolutions.empty())
@@ -405,14 +406,9 @@ void CWinSystemGbm::MakeResolutions(std::optional<int> desktopPlace)
       CServiceBroker::GetWinSystem()->GetGfxContext().ResetOverscan(res);
       CDisplaySettings::GetInstance().AddResolutionInfo(res);
 
-      // (Hades: where the modes are read again while Kodi runs, the one that the desktop
-      // resolution was found to have, by its place: RefreshModes())
-      if (desktopPlace ? res.strId == std::to_string(*desktopPlace)
-                       : current.iScreenWidth == res.iScreenWidth &&
-                             current.iScreenHeight == res.iScreenHeight &&
-                             current.iWidth == res.iWidth && current.iHeight == res.iHeight &&
-                             current.fRefreshRate == res.fRefreshRate &&
-                             current.dwFlags == res.dwFlags)
+      if (current.iScreenWidth == res.iScreenWidth && current.iScreenHeight == res.iScreenHeight &&
+          current.iWidth == res.iWidth && current.iHeight == res.iHeight &&
+          current.fRefreshRate == res.fRefreshRate && current.dwFlags == res.dwFlags)
       {
         CDisplaySettings::GetInstance().GetResolutionInfo(RES_DESKTOP) = res;
       }
@@ -2518,22 +2514,8 @@ void CWinSystemGbm::RefreshModes()
     return;
   }
 
-  // Each mode that Kodi holds is found in the new list by its timing (ModeListRefresh.h)
-  CDisplaySettings& display = CDisplaySettings::GetInstance();
-  const auto modeOf = [&before](const RESOLUTION_INFO& res) -> const drmModeModeInfo*
-  {
-    if (res.strId.empty())
-      return nullptr;
-    const int place = std::atoi(res.strId.c_str());
-    return place >= 0 && place < static_cast<int>(before.size()) ? &before[place] : nullptr;
-  };
-  const RESOLUTION gfxBefore = GetGfxContext().GetVideoResolution();
-  const RESOLUTION currentBefore = display.GetCurrentResolution();
-  const RESOLUTION_INFO desktopInfo = display.GetResolutionInfo(RES_DESKTOP);
-  const RESOLUTION_INFO currentInfo = display.GetResolutionInfo(currentBefore);
-  const RESOLUTION_INFO screenInfo = GetGfxContext().GetResInfo();
-  const MODELIST::Plan plan = MODELIST::MakePlan(before, now, drm->GetSelectedMode(),
-                                                 modeOf(desktopInfo), modeOf(currentInfo));
+  // What a start would do with the new list (ModeListRefresh.h)
+  const MODELIST::Plan plan = MODELIST::MakePlan(before, now);
   if (plan.kind == MODELIST::Plan::Kind::SAME)
   {
     drmModeFreeConnector(probed);
@@ -2544,8 +2526,8 @@ void CWinSystemGbm::RefreshModes()
   {
     drmModeFreeConnector(probed);
     CLog::Log(LOGWARNING,
-              "Modes: the display of {} has other modes ({} -> {}), which cannot be matched to "
-              "those Kodi holds ({}): the resolutions stay, and a restart takes them{}",
+              "Modes: the display of {} has other modes ({} -> {}), which cannot be taken ({}): "
+              "the resolutions stay, and a restart takes them{}",
               output, before.size(), now.size(), plan.why,
               m_modesRefusedEdid != edid ? "; the user is told" : "");
     if (m_modesRefusedEdid != edid)
@@ -2559,57 +2541,63 @@ void CWinSystemGbm::RefreshModes()
     return;
   }
 
-  // The resolutions are made again of the new list, with the desktop resolution that the plan
-  // found (its own mode, else the one the display prefers, as at a start)
-  drm->TakeConnectorModes(probed, plan.screen);
+  CDisplaySettings& display = CDisplaySettings::GetInstance();
+  const RESOLUTION gfxBefore = GetGfxContext().GetVideoResolution();
+  const RESOLUTION_INFO screenInfo = GetGfxContext().GetResInfo();
+  // What Kodi knows of the connector becomes what was read now; the mode on the screen, where it
+  // is one of the new modes, is taken there (by its timing)
+  const drmModeModeInfo* screen = drm->GetSelectedMode();
+  drm->TakeConnectorModes(probed, screen ? MODELIST::PlaceOf(now, *screen) : -1);
   m_modesEdid = edid;
   m_modesRefusedEdid.clear();
-  MakeResolutions(plan.desktop);
 
-  const auto resOf = [&display](int place)
+  // The resolutions made again, the desktop resolution that of the mode the display prefers: what
+  // a start takes where the console left no mode (FindPreferredMode()), and the console takes it
+  RESOLUTION_INFO desktop;
+  if (!drm->GetModeInfo(plan.desktop, desktop))
   {
-    const std::string id = std::to_string(place);
-    for (size_t i = RES_CUSTOM; i < display.ResolutionInfoSize(); ++i)
-    {
-      if (display.GetResolutionInfo(i).strId == id)
-        return static_cast<int>(i);
-    }
-    return -1;
-  };
-  // The current resolution: its mode, else the one a start takes (the settings, or the nearest:
-  // CApplication::CreateGUI())
-  int current =
-      MODELIST::ResolutionFor(plan.current, currentBefore == RES_DESKTOP, plan, RES_DESKTOP, resOf);
-  const bool currentKept = current >= 0;
-  if (!currentKept)
-  {
-    current = display.GetDisplayResolution();
-    if (current < RES_DESKTOP ||
-        !GetGfxContext().IsValidResolution(static_cast<RESOLUTION>(current)))
-      current = RES_DESKTOP;
+    CLog::Log(LOGERROR, "Modes: the mode the display prefers cannot be read: a restart takes the "
+                        "display's new modes");
+    return;
   }
-  display.SetCurrentResolution(static_cast<RESOLUTION>(current), false);
-  const RESOLUTION_INFO desktopNow = display.GetResolutionInfo(RES_DESKTOP);
-  const RESOLUTION_INFO currentNow = display.GetResolutionInfo(static_cast<RESOLUTION>(current));
+  MakeResolutions(&desktop);
 
-  int gfx = plan.kind == MODELIST::Plan::Kind::RENUMBER
-                ? MODELIST::ResolutionFor(plan.screen, gfxBefore == RES_DESKTOP, plan, RES_DESKTOP,
-                                          resOf)
-                : -1;
-  if (gfx >= 0)
+  // The current resolution: the one of the settings, or the nearest ("desktop" names the desktop
+  // resolution), as a start chooses it (CApplication::CreateGUI())
+  const std::string setting = CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+      CSettings::SETTING_VIDEOSCREEN_SCREENMODE);
+  RESOLUTION current = display.GetDisplayResolution();
+  if (current < RES_DESKTOP || !GetGfxContext().IsValidResolution(current))
+    current = RES_DESKTOP;
+  display.SetCurrentResolution(current, false);
+  const RESOLUTION_INFO currentNow = display.GetResolutionInfo(current);
+  const RESOLUTION_INFO desktopNow = display.GetResolutionInfo(RES_DESKTOP);
+  const char* chosenAs = setting == "DESKTOP" ? "the settings say desktop"
+                         : display.GetStringFromRes(current) == setting
+                             ? "the one of the settings"
+                             : "the nearest to the one of the settings";
+  const drmModeModeInfo* chosen = nullptr;
+  if (!currentNow.strId.empty())
   {
-    // The mode on the screen is offered: nothing changes on the screen; its resolution has another
-    // place now, which Kodi takes as it takes a mode that the system set (ApplyModeChange(): the
-    // state of the graphics context, and the interface told of its size, without a mode set)
-    if (gfx != gfxBefore)
-      GetGfxContext().ApplyModeChange(static_cast<RESOLUTION>(gfx));
+    const int place = std::atoi(currentNow.strId.c_str());
+    if (place >= 0 && place < drm->GetConnector()->GetModesCount())
+      chosen = drm->GetConnector()->GetModeForIndex(place);
+  }
+
+  if (MODELIST::ScreenStays(drm->GetSelectedMode(), chosen))
+  {
+    // Nothing changes on the screen: its resolution has another place now, which Kodi takes as it
+    // takes a mode that the system set (ApplyModeChange(): the state of the graphics context, and
+    // the interface told of its size, without a mode set)
+    if (current != gfxBefore)
+      GetGfxContext().ApplyModeChange(current);
     CLog::Log(LOGINFO,
               "Modes: the display of {} has other modes ({} -> {}): the resolutions are made again "
-              "of them. The interface stays in {} (resolution {} -> {}); the desktop resolution is "
-              "{} ({}), the current one {} ({})",
-              output, before.size(), now.size(), ModeText(screenInfo), gfxBefore, gfx,
-              ModeText(desktopNow), plan.desktopKept ? "its mode" : "the one the display prefers",
-              ModeText(currentNow), currentKept ? "its mode" : "as a start takes it");
+              "of them, as a start makes them. The interface stays in {}, the resolution a start "
+              "sets ({}; resolution {} -> {}); the desktop resolution is {}, the mode the display "
+              "prefers",
+              output, before.size(), now.size(), ModeText(currentNow), chosenAs, gfxBefore,
+              current, ModeText(desktopNow));
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Info,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220),
@@ -2617,20 +2605,19 @@ void CWinSystemGbm::RefreshModes()
     return;
   }
 
-  // The mode on the screen is not offered: the interface is set in the current resolution, as Kodi
-  // sets it for its interface (what the display shows now is no mode of it)
+  // The interface is set in the resolution a start sets
   CLog::Log(LOGINFO,
             "Modes: the display of {} has other modes ({} -> {}): the resolutions are made again "
-            "of them. The mode on the screen ({}) is not one of them: the interface is set in {}, "
-            "the current resolution ({}); the desktop resolution is {} ({})",
-            output, before.size(), now.size(), ModeText(screenInfo), ModeText(currentNow),
-            currentKept ? "its mode" : "as a start takes it", ModeText(desktopNow),
-            plan.desktopKept ? "its mode" : "the one the display prefers");
-  GetGfxContext().SetVideoResolution(static_cast<RESOLUTION>(current), true);
+            "of them, as a start makes them. The interface is set in {}, the resolution a start "
+            "sets ({}), from {}; the desktop resolution is {}, the mode the display prefers",
+            output, before.size(), now.size(), ModeText(currentNow), chosenAs,
+            ModeText(screenInfo), ModeText(desktopNow));
+  GetGfxContext().SetVideoResolution(current, true);
   if (drm->LastCommitRefused())
   {
-    CLog::Log(LOGWARNING, "Modes: the driver refused {}: a restart takes the display's new modes; "
-                          "the user is told",
+    CLog::Log(LOGWARNING,
+              "Modes: the driver refused {}: a restart takes the display's new modes; the user "
+              "is told",
               ModeText(currentNow));
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Warning,

@@ -2243,19 +2243,19 @@ msgid "not decoded"
 msgstr "no decodificada"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
-#. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the same mode (core #39955)
+#. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #39955)
 msgctxt "#31975"
 msgid "The display now offers other modes. They can be used without restarting."
 msgstr "La pantalla ahora ofrece otros modos. Se pueden usar sin reiniciar."
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
-#. Notification: when the modes of the display changed while Kodi runs and the mode of the interface is not one of them; {0} is the resolution set instead ("1920x1080 @ 60.00 Hz") (core #39956)
+#. Notification: when the modes of the display changed while Kodi runs and the interface is set in the resolution a start sets with them; {0} is that resolution ("3840x2160 @ 60.00 Hz") (core #39956)
 msgctxt "#31976"
-msgid "The display no longer offers the resolution of the interface. It now uses {0}."
-msgstr "La pantalla ya no ofrece la resolución de la interfaz. Ahora usa {0}."
+msgid "The display now offers other modes. The interface now uses {0}."
+msgstr "La pantalla ahora ofrece otros modos. La interfaz ahora usa {0}."
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
-#. Notification: when the modes of the display changed while Kodi runs and they could not be taken (or the driver refused the resolution set for them) (core #39957)
+#. Notification: when the modes of the display changed while Kodi runs and they could not be taken (or the driver refused the resolution set with them) (core #39957)
 msgctxt "#31977"
 msgid "The display's modes have changed. Restart the system to use them."
 msgstr "Los modos de la pantalla cambiaron. Reiniciá el sistema para usarlos."
