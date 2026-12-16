@@ -370,6 +370,9 @@ struct SoundDisplays
 enum class DisplayInUseChoice
 {
   NONE, //!< nothing: the configured output, or what FollowedDisplayOutput() decides
+  //! Hades: the configured output, chosen by the user and kept lit for its sound, while its display
+  //! is away: not followed away from (KeptWhileItsDisplayIsAway(), issue #43)
+  KEPT_WHILE_AWAY,
   REMEMBERED, //!< the output of the display that the setting was chosen with, under another name
   DISPLAY_IN_USE, //!< the output of the display in use, in place of one of another display
   //! the configured output, which the user chose: its own device is on it, and is not the display
@@ -557,5 +560,70 @@ inline int OutputForDisplayInUse(const std::vector<FollowCandidate>& outputs,
     return -1;
   choice = DisplayInUseChoice::DISPLAY_IN_USE;
   return inUse;
+}
+/*!
+ * rief Hades: the display of a setting taken from the other device setting, where both name the
+ *        same output and only the other was chosen by the user with its display (issue #43)
+ * \param displays of this setting (CActiveAE::DisplaysFor()); changed where it takes the other's
+ * \param device "driver:name" of the output that this setting names
+ * \param other what the other setting keeps (its RememberedDisplay); none when nothing
+ * \param otherNamesIt the other setting names the same output
+ * \param otherChosenByUser the other setting is the user's own choice (ChosenByUser())
+ * eturn whether it took it
+ *
+ * The audio output and the passthrough output keep each the display that they were chosen with
+ * (RememberedDisplay), and a setting whose value does not change keeps what it had: choosing in
+ * the settings the output that a setting already names changes nothing. Issue #43, an RX 7800 XT
+ * with an AV receiver on DEV=1 and a projector, the display in use, on DEV=3, both settings on
+ * DEV=1 and "Keep the display of the audio output on": the audio output was kept with the
+ * receiver, chosen by the user ("the device of an output that the user chose: kept lit"), and PCM
+ * went to it; the passthrough output went to DEV=3, the projector. With both displays there, the
+ * code reaches that only where the passthrough setting keeps the projector, not as the user's
+ * choice (OutputForDisplayInUse(): the display kept is followed to its output while the setting
+ * keeps the display of the audio output on). The same output is the same device for both
+ * settings: where this setting's display was not chosen by the user and the other setting names
+ * the same output with a display that the user chose, that one is this setting's too.
+ */
+inline bool TakeTheOtherSettingsChoice(SoundDisplays& displays,
+                                       const std::string& device,
+                                       const std::optional<RememberedDisplay>& other,
+                                       bool otherNamesIt,
+                                       bool otherChosenByUser)
+{
+  if (displays.rememberedChosen || !otherNamesIt || !otherChosenByUser || !other ||
+      !other->chosen || other->device != device || !other->identity.Known())
+    return false;
+  displays.remembered = other->identity;
+  displays.rememberedChosen = true;
+  displays.chosenByUser = true;
+  return true;
+}
+
+/*!
+ * rief Hades: whether a configured output keeps the sound while its display is away, rather than
+ *        FollowedDisplayOutput() taking the only other output with a display (issue #43)
+ * \param outputs the outputs of its driver
+ * \param configured the name of the configured output
+ *
+ * FollowedDisplayOutput() takes the only output with a display for a configured one whose display
+ * is away, for a TV that is switched off and for the outputs of a laptop's graphics. An output that
+ * the user chose and keeps lit for its sound ("Keep the display of the audio output on", or
+ * hades-keep-outputs) is the user's: an AV receiver whose ELD is gone for a moment (a change of its
+ * input, of the display mode, or its standby) kept its sound on the projector, the only other
+ * display. It stays the output while it is listed; one that is not there at all (a graphics chip
+ * that is off) is followed away from as before.
+ */
+inline bool KeptWhileItsDisplayIsAway(const std::vector<FollowCandidate>& outputs,
+                                      const std::string& configured,
+                                      const SoundDisplays& displays)
+{
+  if (!displays.lightOthers || !displays.chosenByUser)
+    return false;
+  for (const FollowCandidate& output : outputs)
+  {
+    if (output.name == configured)
+      return output.display == FollowCandidate::Display::ABSENT;
+  }
+  return false;
 }
 } // namespace ActiveAE::INTERNAL

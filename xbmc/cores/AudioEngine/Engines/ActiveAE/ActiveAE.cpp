@@ -4214,8 +4214,12 @@ void CActiveAE::RememberDisplays()
   }
 }
 
-INTERNAL::SoundDisplays CActiveAE::DisplaysFor(const std::string& device, bool passthrough) const
+INTERNAL::SoundDisplays CActiveAE::DisplaysFor(const std::string& device,
+                                               bool passthrough,
+                                               bool* tookOther) const
 {
+  if (tookOther)
+    *tookOther = false;
   INTERNAL::SoundDisplays displays;
   displays.driven = KODI::UTILS::CDrivenDisplay::Get();
   const auto component = CServiceBroker::GetSettingsComponent();
@@ -4243,6 +4247,27 @@ INTERNAL::SoundDisplays CActiveAE::DisplaysFor(const std::string& device, bool p
           value, settings->GetString(passthrough
                                          ? CSettings::SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE
                                          : CSettings::SETTING_AUDIOOUTPUT_HADESAUTODEVICE));
+  // Hades: the display that the user chose this output with in the other device setting, where
+  // this setting's own is not the user's (issue #43)
+  {
+    const std::string otherValue =
+        settings->GetString(passthrough ? CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE
+                                        : CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE);
+    const AESinkDevice otherDev = CAESinkFactory::ParseDevice(otherValue);
+    const bool otherNamesIt =
+        !dev.driver.empty() && otherDev.driver == dev.driver && otherDev.name == dev.name;
+    const bool otherChosen = INTERNAL::ChosenByUser(
+        otherValue, settings->GetString(
+                        passthrough ? CSettings::SETTING_AUDIOOUTPUT_HADESAUTODEVICE
+                                    : CSettings::SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE));
+    const std::optional<INTERNAL::RememberedDisplay> other = INTERNAL::ParseRemembered(
+        settings->GetString(passthrough ? CSettings::SETTING_AUDIOOUTPUT_HADESDEVICEDISPLAY
+                                        : CSettings::SETTING_AUDIOOUTPUT_HADESPASSTHROUGHDISPLAY));
+    const bool took = INTERNAL::TakeTheOtherSettingsChoice(displays, dev.driver + ':' + dev.name,
+                                                           other, otherNamesIt, otherChosen);
+    if (tookOther)
+      *tookOther = took;
+  }
   // Hades: an output that hades-keep-outputs keeps on is lit for its sound as with the setting on
   // (issue #24: its sound went to the display in use while the windowing system kept it on)
   if (!displays.lightOthers && KeptOnByUser(device, displays.remembered))
@@ -5034,6 +5059,7 @@ std::string CActiveAE::FollowDisplay(const std::string& device,
                     kind, device, displays.driven.Describe(), followed);
         break;
       case INTERNAL::DisplayInUseChoice::USER_OUTPUT:
+      case INTERNAL::DisplayInUseChoice::KEPT_WHILE_AWAY:
       case INTERNAL::DisplayInUseChoice::NONE:
         CLog::Log(LOGINFO,
                   "ActiveAE - the configured {} output '{}' {}: using '{}', the only output with "
@@ -5041,6 +5067,44 @@ std::string CActiveAE::FollowDisplay(const std::string& device,
                   kind, device, missing ? "is not there in this start" : "has no display attached",
                   followed);
         break;
+    }
+  }
+
+  // Hades: how the setting is decided, when it changes (issue #43: the passthrough output went to
+  // another output than the audio output, both settings on the same output, and the log did not
+  // say what each setting was kept with)
+  {
+    bool tookOther = false;
+    const INTERNAL::SoundDisplays displays = DisplaysFor(device, passthrough, &tookOther);
+    const std::string state =
+        device + '|' + used + '|' + displays.remembered.Describe() + '|' +
+        std::to_string(displays.rememberedChosen) + std::to_string(displays.chosenByUser) +
+        std::to_string(displays.lightOthers) + std::to_string(tookOther) + '|' +
+        std::to_string(static_cast<int>(choice)) + '|' + displays.driven.Describe();
+    std::string& told = m_followTold[passthrough ? 1 : 0];
+    if (state != told)
+    {
+      told = state;
+      CLog::Log(LOGINFO,
+                "ActiveAE - the {} output of the settings, '{}', is {}, kept with {}{}; the "
+                "display in use is {}; \"Keep the display of the audio output on\" is {}: its "
+                "sound goes to '{}'{}",
+                passthrough ? "passthrough" : "audio", device,
+                displays.chosenByUser ? "the user's choice"
+                                      : "not known to be the user's choice (put there by Hades, "
+                                        "or chosen before the displays were kept)",
+                displays.remembered.Known() ? displays.remembered.Describe()
+                                            : std::string("no display"),
+                !displays.remembered.Known() ? ""
+                : tookOther ? " (as the user chose it in the other device setting, which names the "
+                              "same output)"
+                : displays.rememberedChosen ? " (as the user chose it)"
+                                            : " (the display it had when it was first seen)",
+                displays.driven.Describe(), displays.lightOthers ? "on" : "off", used,
+                choice == INTERNAL::DisplayInUseChoice::KEPT_WHILE_AWAY
+                    ? " (its display is away at this moment; it stays the output, chosen and kept "
+                      "on for its sound)"
+                    : "");
     }
   }
 

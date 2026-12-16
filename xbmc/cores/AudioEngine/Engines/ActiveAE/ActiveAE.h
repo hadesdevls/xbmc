@@ -370,7 +370,11 @@ protected:
   //! Hades: the displays that the output of a device setting is decided by
   //! (INTERNAL::OutputForDisplayInUse()): the one remembered for that value of the setting, the
   //! one Kodi shows its picture on, and the expert setting that lights another one for its sound
-  INTERNAL::SoundDisplays DisplaysFor(const std::string& device, bool passthrough) const;
+  //! \param tookOther set, when not null, to whether this setting takes the display of the other
+  //!        device setting, which names the same output (INTERNAL::TakeTheOtherSettingsChoice())
+  INTERNAL::SoundDisplays DisplaysFor(const std::string& device,
+                                      bool passthrough,
+                                      bool* tookOther = nullptr) const;
   //! Hades: whether hades-keep-outputs keeps on the graphics output that carries the sound of a
   //! device setting (ActiveAEKeptOutputs.h): it is lit then as with "Keep the display of the audio
   //! output on" (DisplaysFor())
@@ -522,6 +526,8 @@ protected:
   //! Hades: what FollowDisplay() last logged of an output kept for the user's own device
   //! (INTERNAL::DisplayInUseChoice::USER_OUTPUT), for each of the two settings; empty when none
   mutable std::string m_userOutputTold[2];
+  //! Hades: what FollowDisplay() last logged of how each of the two settings is decided (issue #43)
+  mutable std::string m_followTold[2];
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;
