@@ -523,6 +523,19 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     }
     if (m_hdrFboActive)
     {
+      // Hades (V11): the upscaler of the video for native Dolby Vision, where it is one that the bridge takes
+      // for it (WantsNativeUpscale()); none (OFF) else, so that no upscaler of a video before is left. The
+      // window system draws the pictures with it that are drawn larger than they are (NativeUpscaler()).
+      if (window)
+      {
+        const char* nativeWhy = nullptr;
+        const bool nativeUp = WantsNativeUpscale(picture, &nativeWhy);
+        KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
+        const int method = UpscaleMethod(picture, &from);
+        m_upscaleMethodAsked = method;
+        window->TakeUpscaler(nativeUp ? method : KODI::UPSCALER::OFF, method, from, picture, false, false,
+                             nativeWhy, !m_hdr10Tunnel, true);
+      }
       LogPictureSettings(picture, true, false);
       return true;
     }
@@ -1538,12 +1551,45 @@ bool CLinuxRendererGLES::WantsMappedUpscale(const VideoPicture& picture, const c
   // Hades: ... and only with the upscalers that, measured, took its pictures no further from the
   // original than the bridge's own scaling (dvbridge_upscale_for_dolby_vision())
   else if (WantsDVConversion(picture) && !dvbridge_upscale_for_dolby_vision(method))
-    no = "measured on film, it takes Dolby Vision further from the original than the bridge's own "
-         "scaling (for Dolby Vision: RAVU lite, FSRCNNX x2 16-0-4-1 or ArtCNN C4F16)";
+    no = "measured on Dolby Vision pictures, it takes Dolby Vision further from the original than "
+         "the bridge's own scaling (for Dolby Vision: RAVU lite, FSRCNNX x2 16-0-4-1 or ArtCNN "
+         "C4F16)";
   else if (!KODI::UPSCALER::ShadersRun(method, static_cast<float>(picture.iWidth),
                                        static_cast<float>(picture.iHeight), m_upscaleDestWidth,
                                        m_upscaleDestHeight))
     no = KODI::UPSCALER::NOT_LARGE_ENOUGH;
+  else
+    return true;
+  if (why)
+    *why = no;
+  return false;
+}
+
+bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const char** why) const
+{
+  if (why)
+    *why = nullptr;
+  const int method = UpscaleMethod(picture);
+  if (method == KODI::UPSCALER::OFF)
+    return false;
+  const auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  const char* no = nullptr;
+  if (!window || !window->UpscalerUsable())
+    no = "it failed or was too slow earlier in this video";
+  // (HDR over the tunnel of Dolby Vision is mapped by the display, and the bridge draws it at its place
+  // without an upscaler)
+  else if (m_hdr10Tunnel)
+    no = "the picture is HDR sent over the tunnel of Dolby Vision";
+  // Hades: only the upscalers that, measured, took Dolby Vision no further from the original than the bridge's
+  // own scaling (dvbridge_upscale_for_dolby_vision(); for native output, in the composer's representation
+  // as the display decodes it)
+  else if (!dvbridge_upscale_for_dolby_vision(method))
+    no = "measured on Dolby Vision pictures, it takes Dolby Vision further from the original than "
+         "the bridge's own scaling (for Dolby Vision: RAVU lite, FSRCNNX x2 16-0-4-1 or ArtCNN "
+         "C4F16)";
+  else if (!picture.stereoMode.empty() && picture.stereoMode != "mono")
+    no = "the picture is 3D";
   else
     return true;
   if (why)

@@ -3034,7 +3034,8 @@ bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
   why.clear();
   if (method == m_upscaler.method)
     return true; // (loaded, or none asked for and none set)
-  if (!m_conversion || !m_renderer || !m_gl)
+  // (Hades, V11: the bridge of native output too, for native Dolby Vision)
+  if (!m_renderer || !m_gl)
   {
     why = "the bridge that draws the pictures is not set up";
     return method == DVBRIDGE_UPSCALE_OFF;

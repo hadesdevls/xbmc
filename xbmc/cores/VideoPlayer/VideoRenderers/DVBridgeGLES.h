@@ -562,7 +562,8 @@ public:
                     int height,
                     unsigned int serial);
   //! Hades: the upscaler of the pictures that PreparePlain() draws (dvbridge_upscale.h,
-  //! videoplayer.hadesupscaler*), after InitializeConversion(): its shaders loaded from Kodi's system
+  //! videoplayer.hadesupscaler*), after InitializeConversion(); (V11) or, on the bridge of native output, of
+  //! the pictures of Dolby Vision that it draws larger than they are: its shaders loaded from Kodi's system
   //! folder for this bridge's GPU, once, and kept until another one is asked for. 0 (OFF): none, and
   //! every picture is drawn as before. false: it could not be loaded (why says why), and there is none.
   bool SetUpscaler(int method, std::string& why);
@@ -576,7 +577,7 @@ public:
   bool LutApplied() const { return m_renderer && dvbridge_render_lut_applied(m_renderer); }
   //! Hades: ... a render with it failed on this GPU: the pictures are drawn without it until another one is set
   bool LutFailed() const { return m_renderer && dvbridge_render_lut_failed(m_renderer); }
-  //! Hades: the last picture of PreparePlain() was drawn with the upscaler's shaders
+  //! Hades: the last picture of PreparePlain() (V11: or of native output) was drawn with the upscaler's shaders
   bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
   //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
   bool UpscalerFailed() const { return m_renderer && dvbridge_render_upscaler_failed(m_renderer); }
@@ -765,7 +766,7 @@ private:
   std::atomic<unsigned int> m_logMessages{0}; //!< libplacebo messages of this renderer
   pl_opengl m_gl = nullptr;
   dvbridge_renderer* m_renderer = nullptr;
-  //! Hades: the upscaler of PreparePlain() (SetUpscaler()), freed before the GPU it is of
+  //! Hades: the upscaler of PreparePlain() or of native output (SetUpscaler()), freed before the GPU it is of
   dvbridge_upscaler m_upscaler{};
   //! Hades: the 3D LUT of the display (SetLut()); the caller's
   const dvbridge_lut* m_lut = nullptr;

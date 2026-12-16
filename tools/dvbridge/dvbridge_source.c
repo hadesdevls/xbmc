@@ -70,11 +70,48 @@ static void place(int parity, double shift, int weights[DVBRIDGE_SOURCE_TAPS], i
     *first += (int)base;
 }
 
-bool dvbridge_source_axis(int *table, int n, double start, double step, int stride, double centre,
-                          int sub, int a)
+/* Hades: Lanczos a widened by scale > 1, as libplacebo widens a filter that scales down (its kernel at
+ * distance d / scale): the sample at j + phase is the sum of weights[i] * c[j + first + i] / 2^14 over the
+ * samples nearer to it than a * scale, the weights summing to 2^14 exactly. False where those are more than
+ * DVBRIDGE_SOURCE_TAPS. */
+static bool filter_wide(double phase, int a, double scale, int weights[DVBRIDGE_SOURCE_TAPS], int *first,
+                        int *taps)
+{
+    memset(weights, 0, DVBRIDGE_SOURCE_TAPS * sizeof(*weights));
+    const double radius = a * scale;
+    const int lo = (int)floor(phase - radius) + 1, hi = (int)ceil(phase + radius) - 1;
+    const int n = hi - lo + 1;
+    if (a < 1 || !(scale >= 1.0) || n < 1 || n > DVBRIDGE_SOURCE_TAPS)
+        return false;
+    const int one = 1 << DVBRIDGE_SOURCE_WEIGHT_BITS;
+    double w[DVBRIDGE_SOURCE_TAPS], sum = 0.0;
+    for (int i = 0; i < n; ++i) {
+        const double d = (lo + i - phase) / scale;
+        w[i] = sinc(d) * sinc(d / a);
+        sum += w[i];
+    }
+    if (!(sum > 0.0))
+        return false;
+    int total = 0, largest = 0;
+    for (int i = 0; i < n; ++i) {
+        weights[i] = (int)lround(w[i] / sum * one);
+        total += weights[i];
+        if (w[i] > w[largest])
+            largest = i;
+    }
+    weights[largest] += one - total;
+    *first = lo;
+    *taps = n;
+    return true;
+}
+
+/* (widen: a step of more than one sample of the plane a sample, a plane made smaller, takes filter_wide()) */
+static bool axis_table(int *table, int n, double start, double step, int stride, double centre, int sub,
+                       int a, bool widen)
 {
     if (!table || n < 1 || sub < 1 || !isfinite(start) || !isfinite(step) || !isfinite(centre))
         return false;
+    const double scale = step / sub;
     for (int o = 0; o < n; ++o) {
         int *e = table + (size_t)o * DVBRIDGE_SOURCE_ENTRY;
         memset(e, 0, DVBRIDGE_SOURCE_ENTRY * sizeof(*e));
@@ -85,11 +122,27 @@ bool dvbridge_source_axis(int *table, int n, double start, double step, int stri
         /* (as place(): a position a hair below a sample is that sample) */
         const double base = floor(t + 1e-9);
         int first = 0, taps = 0;
-        dvbridge_source_filter_a(t - base, a, e + 2, &first, &taps);
+        if (widen && scale > 1.0 + 1e-6) {
+            if (!filter_wide(t - base, a, scale, e + 2, &first, &taps))
+                return false;
+        } else
+            dvbridge_source_filter_a(t - base, a, e + 2, &first, &taps);
         e[0] = first + (int)base;
         e[1] = taps;
     }
     return true;
+}
+
+bool dvbridge_source_axis(int *table, int n, double start, double step, int stride, double centre,
+                          int sub, int a)
+{
+    return axis_table(table, n, start, step, stride, centre, sub, a, false);
+}
+
+bool dvbridge_source_axis_wide(int *table, int n, double start, double step, int stride, double centre,
+                               int sub, int a)
+{
+    return axis_table(table, n, start, step, stride, centre, sub, a, true);
 }
 
 bool dvbridge_source_scale_covers(int source_width, int source_height, const float view[4],
@@ -458,6 +511,10 @@ static const char SCALE_COLUMNS[] =
     "uniform highp isampler2D table;\n"
     "uniform float code_scale;\n"
     "uniform int last_col;\n"
+    /* Hades: guard 1, a luma that the upscaler's shaders drew (dvbridge_source_scale_from()): each value
+     * within [0, code_top] codes, and one that is not a number 0 (the comparisons are false for it) */
+    "uniform int guard;\n"
+    "uniform float code_top;\n"
     "out vec4 color;\n"
     SCALE_ENTRY
     "void main()\n"
@@ -468,6 +525,10 @@ static const char SCALE_COLUMNS[] =
     "    ivec2 acc = ivec2(0);\n"
     "    for (int i = 0; i < taps; i++) {\n"
     "        vec2 v = texelFetch(plane, ivec2(clamp(first + i, 0, last_col), p.y), 0).rg;\n"
+    "        if (guard != 0) {\n"
+    "            float c = v.x * code_scale;\n"
+    "            v = vec2(c > 0.0 ? min(c, code_top) : 0.0, 0.0) / code_scale;\n"
+    "        }\n"
     "        acc += w[i] * ivec2(floor(v * code_scale + 0.5));\n"
     "    }\n"
     "    acc = (acc + (1 << 11)) >> 12;\n" /* 14 - DVBRIDGE_SOURCE_FRAC_BITS */
@@ -2055,7 +2116,7 @@ struct dvbridge_source_packer {
      * were made for (scale_of); the columns of the luma and of the chroma, and the luma scaled */
     GLuint scale_columns, scale_luma_rows, scale_chroma_rows;
     struct {
-        GLint plane, table, code_scale, last_col;
+        GLint plane, table, code_scale, last_col, guard, code_top;
     } sc_cols;
     struct {
         GLint columns, table, code_scale, last_row, code_max;
@@ -2066,7 +2127,7 @@ struct dvbridge_source_packer {
     GLuint tables[4];
     int table_rows[4];
     bool scale_made;
-    float scale_of[12];
+    float scale_of[18];
     int *table_data;
     struct texture luma_columns, chroma_columns, scaled_luma;
     /* Hades: the GUI cache (dvbridge_source_gui_cache()): asked for, its programs made (none of them
@@ -2423,7 +2484,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     /* Hades: the passes of a picture that is scaled, all three or none (then such a picture is not
      * covered: it goes converted, as before them) */
     {
-        static const char *const cols[] = {"plane", "table", "code_scale", "last_col"};
+        static const char *const cols[] = {"plane", "table", "code_scale", "last_col", "guard", "code_top"};
         static const char *const lrows[] = {"columns", "table", "code_scale", "last_row",
                                             "code_max"};
         static const char *const crows[] = {"columns", "table", "last_row", "code_max", "rows"};
@@ -2853,15 +2914,20 @@ static double table_gain(const int *table, int n)
     return most;
 }
 
-/* Hades: the tables of a scaled picture, made where they are not those of the last one */
+/* Hades: the tables of a scaled picture, made where they are not those of the last one; the luma's from
+ * drawn where it is given (the part v of the picture at drawn->rect of it) */
 static bool scale_tables(struct dvbridge_source_packer *p,
                          const struct dvbridge_source_params *params, int sw, int sh,
-                         const float v[4], int width, int height)
+                         const float v[4], int width, int height,
+                         const struct dvbridge_source_luma *drawn)
 {
-    const float key[12] = {(float)sw, (float)sh, v[0], v[1], v[2], v[3], (float)width,
+    const float key[18] = {(float)sw, (float)sh, v[0], v[1], v[2], v[3], (float)width,
                            (float)height, params->shift_x, params->shift_y,
                            (float)DVBRIDGE_SOURCE_LUMA_LANCZOS,
-                           (float)DVBRIDGE_SOURCE_SCALE_CHROMA_LANCZOS};
+                           (float)DVBRIDGE_SOURCE_SCALE_CHROMA_LANCZOS,
+                           drawn ? (float)drawn->width : 0.0f, drawn ? (float)drawn->height : 0.0f,
+                           drawn ? drawn->rect[0] : 0.0f, drawn ? drawn->rect[1] : 0.0f,
+                           drawn ? drawn->rect[2] : 0.0f, drawn ? drawn->rect[3] : 0.0f};
     if (p->scale_made && !memcmp(p->scale_of, key, sizeof(key)))
         return true;
     p->scale_made = false;
@@ -2876,8 +2942,14 @@ static bool scale_tables(struct dvbridge_source_packer *p,
         t[i] = t[i - 1] + (size_t)n[i - 1] * DVBRIDGE_SOURCE_ENTRY;
     const double sx = ((double)v[2] - (double)v[0]) / width;
     const double sy = ((double)v[3] - (double)v[1]) / height;
-    if (!dvbridge_source_axis(t[0], n[0], v[0], sx, 1, 0.0, 1, DVBRIDGE_SOURCE_LUMA_LANCZOS) ||
-        !dvbridge_source_axis(t[1], n[1], v[1], sy, 1, 0.0, 1, DVBRIDGE_SOURCE_LUMA_LANCZOS) ||
+    /* (Hades: the luma drawn by the upscaler's shaders: its own place and step, widened where it is made
+     * smaller; without it, the composed luma's, as before) */
+    const double lx = drawn ? (double)drawn->rect[0] : (double)v[0];
+    const double ly = drawn ? (double)drawn->rect[1] : (double)v[1];
+    const double lsx = drawn ? ((double)drawn->rect[2] - (double)drawn->rect[0]) / width : sx;
+    const double lsy = drawn ? ((double)drawn->rect[3] - (double)drawn->rect[1]) / height : sy;
+    if (!axis_table(t[0], n[0], lx, lsx, 1, 0.0, 1, DVBRIDGE_SOURCE_LUMA_LANCZOS, drawn != NULL) ||
+        !axis_table(t[1], n[1], ly, lsy, 1, 0.0, 1, DVBRIDGE_SOURCE_LUMA_LANCZOS, drawn != NULL) ||
         !dvbridge_source_axis(t[2], n[2], v[0], sx, 2, 0.5 + (double)params->shift_x, 2,
                               DVBRIDGE_SOURCE_SCALE_CHROMA_LANCZOS) ||
         !dvbridge_source_axis(t[3], n[3], v[1], sy, 1, 0.5 + (double)params->shift_y, 2,
@@ -2942,11 +3014,35 @@ bool dvbridge_source_scale(struct dvbridge_source_packer *p,
                            int height, int x, int y, const unsigned margins[4],
                            unsigned *scaled_luma)
 {
+    return dvbridge_source_scale_from(p, params, luma, chroma, sw, sh, view, width, height, x, y, margins,
+                                      NULL, scaled_luma);
+}
+
+bool dvbridge_source_drawn_luma_fits(const struct dvbridge_source_luma *drawn, int width, int height)
+{
+    if (!drawn)
+        return true;
+    const float *r = drawn->rect;
+    /* (the widened filter reaches at most DVBRIDGE_SOURCE_TAPS samples: a luma made at most half as large) */
+    return drawn->texture && drawn->width >= 2 && drawn->height >= 2 && drawn->width <= 8192 &&
+           drawn->height <= 8192 && isfinite(r[0]) && isfinite(r[1]) && isfinite(r[2]) && isfinite(r[3]) &&
+           r[0] >= 0.0f && r[1] >= 0.0f && r[2] <= drawn->width && r[3] <= drawn->height &&
+           r[2] - r[0] >= 1.0f && r[3] - r[1] >= 1.0f && 2.0f * width >= r[2] - r[0] - 0.01f &&
+           2.0f * height >= r[3] - r[1] - 0.01f;
+}
+
+bool dvbridge_source_scale_from(struct dvbridge_source_packer *p,
+                                const struct dvbridge_source_params *params, unsigned luma,
+                                unsigned chroma, int sw, int sh, const float view[4], int width,
+                                int height, int x, int y, const unsigned margins[4],
+                                const struct dvbridge_source_luma *drawn, unsigned *scaled_luma)
+{
     if (scaled_luma)
         *scaled_luma = 0;
     if (!picture_fits(p, params, width, height, x, y, margins) || !luma || !chroma ||
         !scaled_luma || !p->scale_columns ||
-        !dvbridge_source_scale_covers(sw, sh, view, width, height, NULL))
+        !dvbridge_source_scale_covers(sw, sh, view, width, height, NULL) ||
+        !dvbridge_source_drawn_luma_fits(drawn, width, height))
         return false;
     p->rows_made = false;
     p->rows_ipt = false;
@@ -2956,21 +3052,25 @@ bool dvbridge_source_scale(struct dvbridge_source_packer *p,
     const int scw = (sw + 1) / 2, sch = (sh + 1) / 2;
     struct dvbridge_gl_state state;
     begin(p, &state);
-    if (!scale_tables(p, params, sw, sh, v, width, height))
+    if (!scale_tables(p, params, sw, sh, v, width, height, drawn))
         return end(&state, false);
-    /* 1s: the columns of the luma (width x sh) and of the chroma (width / 2 x the chroma's rows) */
+    /* 1s: the columns of the luma (width x sh) and of the chroma (width / 2 x the chroma's rows).
+     * Hades: the luma's from the drawn one where it is given (width x its rows), through the guard */
     const float code_scale = (float)(1 << params->bits);
+    const int lw = drawn ? drawn->width : sw, lh = drawn ? drawn->height : sh;
     for (int k = 0; k < 2; ++k) {
         struct texture *into = k ? &p->chroma_columns : &p->luma_columns;
-        if (!target(into, k ? GL_RG32F : GL_R32F, k ? width / 2 : width, k ? sch : sh))
+        if (!target(into, k ? GL_RG32F : GL_R32F, k ? width / 2 : width, k ? sch : lh))
             return end(&state, false);
         glUseProgram(p->scale_columns);
-        bind(p, 0, k ? chroma : luma);
+        bind(p, 0, k ? chroma : drawn ? drawn->texture : luma);
         bind(p, 1, p->tables[k ? 2 : 0]);
         glUniform1i(p->sc_cols.plane, 0);
         glUniform1i(p->sc_cols.table, 1);
         glUniform1f(p->sc_cols.code_scale, code_scale);
-        glUniform1i(p->sc_cols.last_col, (k ? scw : sw) - 1);
+        glUniform1i(p->sc_cols.last_col, (k ? scw : lw) - 1);
+        glUniform1i(p->sc_cols.guard, !k && drawn ? 1 : 0);
+        glUniform1f(p->sc_cols.code_top, (float)params->code_max);
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
     /* 2s: the luma at its size */
@@ -2982,7 +3082,7 @@ bool dvbridge_source_scale(struct dvbridge_source_packer *p,
     glUniform1i(p->sc_luma.columns, 0);
     glUniform1i(p->sc_luma.table, 1);
     glUniform1f(p->sc_luma.code_scale, code_scale);
-    glUniform1i(p->sc_luma.last_row, sh - 1);
+    glUniform1i(p->sc_luma.last_row, lh - 1);
     glUniform1i(p->sc_luma.code_max, params->code_max);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     /* 3s: the rows of 4:2:2 chroma, two to a texel as pass 2 makes them */

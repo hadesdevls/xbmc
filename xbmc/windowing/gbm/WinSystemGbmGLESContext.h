@@ -414,7 +414,8 @@ public:
                     bool upscaled,
                     bool mapped,
                     const char* why,
-                    bool dolbyVision = false);
+                    bool dolbyVision = false,
+                    bool native = false);
   /*!
    * \brief Hades: draw a picture as it is (an SDR one, or an HDR one that goes out as HDR), with the
    *        upscaler, in the window (render thread, with the window as the framebuffer in use): as
@@ -432,6 +433,10 @@ public:
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
   //! Hades: ... not in this video (any thread)
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
+  //! Hades (V11): the upscaler of a video of native Dolby Vision (TakeUpscaler() with native) on the native
+  //! bridge, or none; one that cannot be loaded is turned off for the video. The method on the bridge
+  //! (0: none). Render thread.
+  int NativeUpscaler();
   //! Hades: Dolby Vision rebuilt as HDR10 or SDR is composed by the composer of ETSI GS CCM 001, as
   //! the settings say now (a bridge made now takes them): the upscaler's shaders can read its luma
   //! composed (any thread)
@@ -1157,6 +1162,8 @@ private:
   std::atomic<int> m_upscaleMethod{0};
   std::atomic<bool> m_upscaleDisabled{false};
   std::string m_upscaleTold;
+  //! Hades (V11): the upscaler of the video is for native Dolby Vision (TakeUpscaler()), on the native bridge
+  std::atomic<bool> m_upscaleNative{false};
   // Hades: the 3D LUT of the display (LutFor()): each kind's LUT read and converted off the render thread (CLutLoader:
   // one table of each kind, one file read at a time; made with the first LUT asked for), and the file and range of each
   // kind last asked for (the bridges let go of a table before it goes); the decision for the picture drawn last (none
@@ -1619,6 +1626,9 @@ private:
     //! stand still, and its ladder has a level below that one
     int base = 0;
     bool guiStep = false;
+    //! Hades (V11): the frame was drawn with the upscaler: its time is the upscaler's (m_upscaleStats), none
+    //! of the step-down's
+    bool upscaled = false;
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
@@ -1986,7 +1996,8 @@ private:
                      int top,
                      bool converts,
                      bool guiFree,
-                     bool guiStep);
+                     bool guiStep,
+                     bool upscaled = false);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
   void DVPathUntimed(bool measured, bool layered, uint64_t load);
   //! Log what a measurement decided for the frames of a load, if anything
