@@ -13,11 +13,18 @@
  * colour step of what it draws for a display that it maps to (dvbridge_render_set_lut()).
  *
  * The formats, each read here exactly as its file says or refused with the reason:
- *   - .cube (Adobe / Resolve): LUT_3D_SIZE, TITLE, DOMAIN_MIN 0 0 0, DOMAIN_MAX 1 1 1, LUT_3D_INPUT_RANGE 0 1;
- *     red fastest. A 1D LUT, another domain or input range, or any other keyword is refused: libplacebo's
- *     pl_lut_parse_cube() passes unknown keywords over with a warning, reads a file with both a 1D and a 3D size
- *     as one of them, scales the output values by the domain and takes a first data line that starts with a
- *     space for a header line; the values of a LUT that it reads are the same as here.
+ *   - .cube (Adobe / Resolve): LUT_3D_SIZE, LUT_1D_SIZE, TITLE, DOMAIN_MIN 0 0 0, DOMAIN_MAX 1 1 1,
+ *     LUT_3D_INPUT_RANGE 0 1, LUT_1D_INPUT_RANGE 0 1; red fastest. A 1D LUT alone (three curves) is applied as it
+ *     is; a file with both sizes is Resolve's: its 1D LUT (the values first) is a shaper applied before its 3D LUT.
+ *     Another domain or input range, or any other keyword is refused: libplacebo's pl_lut_parse_cube() passes
+ *     unknown keywords over with a warning, reads a file with both a 1D and a 3D size as one of them, scales the
+ *     output values by the domain and takes a first data line that starts with a space for a header line; the
+ *     values of a LUT that it reads are the same as here.
+ *   - .cal (ArgyllCMS's calibration of a display, as dispcal and DisplayCAL write it: the curves that it loads into
+ *     the video card's gamma table, the "videoLUT"): CGATS text whose identifier is CAL, DEVICE_CLASS "DISPLAY",
+ *     COLOR_REP "RGB", the fields RGB_I, RGB_R, RGB_G and RGB_B, RGB_I on a uniform grid from 0 to 1; its values are
+ *     those of the device in full range (TV_OUTPUT_ENCODING says how they were loaded into the hardware, not what
+ *     they are: ArgyllCMS's format never stores them encoded), applied as a 1D LUT on the signal of the display.
  *   - .3dl (Autodesk Lustre / Nuke): optional "3DMESH" and "Mesh <in bits> <out bits>", then the shaper line
  *     (the input codes of the grid) and the integer outputs, blue fastest. The shaper of a uniform grid (code
  *     i (max) / (N - 1), rounded) and the shaper of Nuke and Flame (codes i 2^bits / (N - 1), the last one the
@@ -33,6 +40,14 @@
  * points per axis, red fastest: libplacebo's pl_custom_lut, which pl_shader_custom_lut() interpolates
  * tetrahedrally from a 3D texture of 32-bit floats (on OpenGL ES 3, sh_lut() takes RGBA32F, the first float format
  * that is not emulated): at its grid points it gives the values of the file, to the bit.
+ *
+ * A 1D LUT (curve, curve_size points a channel on a uniform grid of [0, 1] of the LUT's input) is applied before the
+ * 3D table, each channel by its own curve, linearly between its points (the interpolation of a 1D LUT that Resolve,
+ * OpenColorIO and the gamma table of a video card make), read at the centres of the texels of a texture of 32-bit
+ * floats: at its points it gives the values of the file, to the bit, at its own resolution (a curve of 256 points
+ * baked into a 3D table of 65 would be 5 times further from it, of 17 points 20 times: measured).
+ * A LUT that is a 1D LUT alone has the identity of 2 points a side for its 3D table, which the tetrahedral
+ * interpolation gives back to the last places of a float (the same codes of 10 and 12 bits).
  */
 
 #include <libplacebo/shaders.h>
@@ -47,6 +62,7 @@ enum dvbridge_lut_format {
     DVBRIDGE_LUT_CUBE = 1,
     DVBRIDGE_LUT_3DL = 2,
     DVBRIDGE_LUT_MADVR = 3,
+    DVBRIDGE_LUT_CAL = 4, /* Hades: ArgyllCMS's .cal: a 1D LUT */
 };
 
 /* what a file says it was made for: its signal (UNKNOWN where it does not say: .cube and .3dl) */
@@ -75,6 +91,10 @@ struct dvbridge_lut_range {
 #define DVBRIDGE_LUT_MAX_SIZE 256
 /* the largest file that is read */
 #define DVBRIDGE_LUT_MAX_BYTES ((size_t)256 << 20)
+/* Hades: the largest 1D LUT that is read (points a curve: 65536, the largest of a .cube's LUT_1D_SIZE), and the
+ * texels a row of the texture that holds it (its points in rows of at most this many, so that it fits any GPU) */
+#define DVBRIDGE_LUT_MAX_CURVE 65536
+#define DVBRIDGE_LUT_CURVE_ROW 4096
 
 struct dvbridge_lut {
     /* the LUT as libplacebo takes it: size (N, N, N), data (N^3 RGB floats, red fastest), signature (of the
@@ -95,7 +115,27 @@ struct dvbridge_lut {
     /* the depth of the integers of a .3dl's output, or of madVR's (16); 0: floats */
     int out_bits;
     char title[128]; /* TITLE of a .cube; empty where none */
+    /* Hades: a 1D LUT applied before the 3D table (NULL, 0: none): curve_size points a channel, the red, green and
+     * blue of each point one after the other; curve_only: the file is that 1D LUT alone (a .cube of LUT_1D_SIZE
+     * alone, a .cal), and the 3D table is the identity of 2 points a side; tv_encoding: a .cal says that it was loaded
+     * into the hardware in the levels of video (for the log: its values are not encoded) */
+    float *curve;
+    int curve_size;
+    bool curve_only;
+    bool tv_encoding;
 };
+
+/*
+ * Hades: what the bridge keeps on the GPU for a LUT, the caller's (one for each renderer): the object of its 3D table
+ * (libplacebo's), and the texture of its 1D LUT with the signature of the LUT it holds. All zero: none yet;
+ * dvbridge_lut_state_destroy() lets them go.
+ */
+struct dvbridge_lut_state {
+    pl_shader_obj table;
+    pl_tex curve;
+    uint64_t curve_signature;
+};
+void dvbridge_lut_state_destroy(pl_gpu gpu, struct dvbridge_lut_state *state);
 
 /*
  * Reads a LUT from the bytes of its file. name: the file's name (its extension says the format where its bytes
@@ -115,12 +155,13 @@ const char *dvbridge_lut_gamut_name(enum dvbridge_lut_gamut gamut);
 
 /*
  * Appends the LUT to a shader whose colour is the signal in full range within [0, 1] (the output of the bridge's
- * last pass): the input taken to the LUT's range and grid (its shaper), the LUT (pl_shader_custom_lut(), with
- * state, the GPU object that holds its table: the caller's, destroyed with pl_shader_obj_destroy()), the output
- * taken back from its range and held within [0, 1]. False where the shader could not take it (nothing then is
- * to be drawn with this shader).
+ * last pass): the input taken to the LUT's range and grid (its shaper: Nuke's of a .3dl, or its 1D LUT), the LUT
+ * (pl_shader_custom_lut(), with state->table, the GPU object that holds its table), the output taken back from its
+ * range and held within [0, 1]. state: the caller's (dvbridge_lut_state_destroy()); gpu: the shader's, which makes the
+ * texture of a 1D LUT. False where the shader could not take it (nothing then is to be drawn with this shader). A LUT
+ * without a 1D LUT gives the shader of before, to the byte.
  */
-bool dvbridge_lut_shader(pl_shader sh, const struct dvbridge_lut *lut, pl_shader_obj *state);
+bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state);
 
 /* The value of the LUT at grid point (r, g, b), as the file gives it (for the tests) */
 void dvbridge_lut_point(const struct dvbridge_lut *lut, int r, int g, int b, float rgb[3]);

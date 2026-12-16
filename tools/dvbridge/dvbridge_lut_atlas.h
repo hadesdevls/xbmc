@@ -21,6 +21,10 @@
  * The values that the shader takes its input to the LUT's range and grid with, and its output back, are those of
  * dvbridge_lut_shader(): the input range of the LUT (full, or video levels), the shaper of two slopes of a .3dl of
  * Nuke's shaper, and the output range.
+ *
+ * Hades: a LUT with a 1D LUT (a .cube of LUT_1D_SIZE, alone or as Resolve's shaper, ArgyllCMS's .cal) has it in a
+ * texture of its own (curve_*), applied before the table by gles_lut3d_curve.frag, as dvbridge_lut_shader() applies
+ * it: each channel by its curve, linearly between the two points around it, read at the centres of their texels.
  */
 
 #include <stdbool.h>
@@ -39,6 +43,12 @@ struct dvbridge_lut_atlas {
     float shaper[4];   /* a .3dl of Nuke's shaper: knee, (N - 2) / knee, N - 2, 1 / (1 - knee); all 0: a uniform
                           grid */
     float out[2];      /* scale, offset: the output range of the LUT back to full (1, 0: full) */
+    /* Hades: the 1D LUT applied before the table (dvbridge_lut::curve; curve_size 0: none), a texture of its own of
+     * curve_width x curve_height texels of 3 floats: its points one after the other in rows of
+     * DVBRIDGE_LUT_CURVE_ROW at most, the last row filled as far as they go (gles_lut3d_curve.frag), and the uniform of
+     * that shader: points - 1, texels a row, 1 / width, 1 / height */
+    int curve_size, curve_width, curve_height;
+    float curve[4];
 };
 
 /*

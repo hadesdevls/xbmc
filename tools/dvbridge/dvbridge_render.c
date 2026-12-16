@@ -260,7 +260,7 @@ struct dvbridge_renderer {
      * render in hand applies it (lut_tried), the last picture drawn had it (lut_applied), and a render with it
      * failed on this GPU: the pictures are drawn without it until another one is set (lut_failed; lut_retry()) */
     const struct dvbridge_lut *lut;
-    pl_shader_obj lut_state;
+    struct dvbridge_lut_state lut_state;
     bool lut_tried, lut_applied, lut_failed;
 };
 
@@ -293,7 +293,7 @@ struct active_mask {
     /* Hades: Low-Latency: the 3D LUT of the display after that (NULL: none), the GPU object of its table, and
      * whether it was put in the shader (dvbridge_render_set_lut()) */
     const struct dvbridge_lut *lut;
-    pl_shader_obj *lut_state;
+    struct dvbridge_lut_state *lut_state;
     bool lut_called;
 };
 
@@ -661,7 +661,8 @@ static struct pl_hook_res mask_low_latency(struct active_mask *mask, const struc
                     "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w) && "
                     "dvbridge_pattern == 0u) color.rgb = vec3(0.0);",
             .description = "DV Low-Latency bars after the 3D LUT"};
-        mask->lut_called = dvbridge_lut_shader(p->sh, mask->lut, mask->lut_state) && pl_shader_custom(p->sh, &bars);
+        mask->lut_called =
+            dvbridge_lut_shader(p->gpu, p->sh, mask->lut, mask->lut_state) && pl_shader_custom(p->sh, &bars);
         mask->failed = !mask->lut_called;
     }
     return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
@@ -894,7 +895,7 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->hdr10[0]);
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->rgb);
-    pl_shader_obj_destroy(&r->lut_state);
+    dvbridge_lut_state_destroy(r->gpu, &r->lut_state);
     pl_renderer_destroy(&r->renderer);
     for (int i = 0; i < PASS_TIMERS; ++i)
         if (r->timers[i].made)
@@ -2070,20 +2071,20 @@ struct picture_clamp {
     float levels; /* 1023 */
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none) and the GPU object of its table */
     const struct dvbridge_lut *lut;
-    pl_shader_obj *lut_state;
+    struct dvbridge_lut_state *lut_state;
 };
 
 /* Hades: the 3D LUT of the display after the shader of a hook that held the picture within its range (and the
  * display's peak), and then the quantization to 10-bit codes where the picture is kept so: the LUT is the last step
  * of the colour, on the signal before it is quantized once. The variable of the levels is that of the shader before
  * it (one shader, its names declared once). */
-static bool lut_then_codes(const struct pl_hook_params *p, const struct dvbridge_lut *lut, pl_shader_obj *state,
-                           bool codes)
+static bool lut_then_codes(const struct pl_hook_params *p, const struct dvbridge_lut *lut,
+                           struct dvbridge_lut_state *state, bool codes)
 {
     static const struct pl_custom_shader quantize = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR, .body = QUANTIZE_CODES,
         .description = "the picture after the 3D LUT, as 10-bit codes"};
-    return dvbridge_lut_shader(p->sh, lut, state) && (!codes || pl_shader_custom(p->sh, &quantize));
+    return dvbridge_lut_shader(p->gpu, p->sh, lut, state) && (!codes || pl_shader_custom(p->sh, &quantize));
 }
 
 static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params *p)
@@ -2120,7 +2121,7 @@ struct display_clamp {
     float black;
     /* Hades: the 3D LUT of the display after that (NULL: none; lut_then_codes()) */
     const struct dvbridge_lut *lut;
-    pl_shader_obj *lut_state;
+    struct dvbridge_lut_state *lut_state;
 };
 
 /* Hades: the black level lift of the EETF of ITU-R BT.2390 (5.4.1: E3 = E2 + b (1 - E2)^4, b the display's
