@@ -310,6 +310,24 @@ bool CWinSystemGbmEGLContext::HasFloatOutput() const
   return IsFloatFormat(static_cast<uint32_t>(m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID)));
 }
 
+bool CWinSystemGbmEGLContext::OutputBufferDeep() const
+{
+  switch (static_cast<uint32_t>(m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID)))
+  {
+    case DRM_FORMAT_XRGB2101010:
+    case DRM_FORMAT_ARGB2101010:
+    case DRM_FORMAT_XBGR2101010:
+    case DRM_FORMAT_ABGR2101010:
+    case DRM_FORMAT_XRGB16161616F:
+    case DRM_FORMAT_ARGB16161616F:
+    case DRM_FORMAT_XBGR16161616F:
+    case DRM_FORMAT_ABGR16161616F:
+      return true;
+    default:
+      return false;
+  }
+}
+
 // A half-float buffer is chosen for video of more than 8 bits only:
 // - on nvidia-drm, known by the NV_INPUT_COLORSPACE property of its planes. With that property
 //   at "None" the plane has no input colour space, and NVKMS takes a half-float buffer without

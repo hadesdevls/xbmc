@@ -200,7 +200,9 @@ enum class OpenedOutput
 //! ... told by VideoPlayer from before the change of mode that it makes for that video to after
 //! it, with the resolution it sets (the window system may hold that change for the commit that
 //! sets up the output of the video, so that the display changes once: CModeChangeHold)
-void ModeChangeForVideo(OpenedOutput output, int resolution);
+//! (Hades: deep, the stream has more than 8 bits per component: the depth of the link that the
+//! mode carries for it, LinkDepth.h)
+void ModeChangeForVideo(OpenedOutput output, int resolution, bool deep = false);
 void ModeChangeForVideoDone();
 //! ... and what it is, by what the stream says before its decoder is open
 constexpr OpenedOutput OutputOfStream(bool nativeDV, bool hdrType, bool pqOrHlg)

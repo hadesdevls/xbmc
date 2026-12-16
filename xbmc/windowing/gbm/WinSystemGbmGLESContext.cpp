@@ -277,7 +277,11 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
     before = m_DRM->GetSelectedMode();
     if (m_DRM->SetMode(res))
     {
+      // (Hades: the depth of the link for what this mode will carry goes with the restoration:
+      // LinkDepth.h)
+      m_linkNextContent = LinkContentOfMode(res);
       const bool restored = EndDVBridge(true, true);
+      m_linkNextContent.reset();
       if (restored)
         CLog::Log(LOGINFO,
                   "DVBridge: native Dolby Vision output left with the change of mode to "
@@ -1807,7 +1811,7 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
     if (*bpc >= 10)
       CLog::Log(LOGINFO, "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC)",
                 prefix, what, *bpc, where);
-    else if (m_hdrDepthCapped)
+    else if (m_linkHeldForHdr)
       CLog::Log(LOGINFO,
                 "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC), as the "
                 "setting \"HDR output depth\" asks",
@@ -3261,6 +3265,8 @@ namespace
 // 0 none), and its resolution
 std::atomic<int> g_modeChangeOutput{0};
 std::atomic<int> g_modeChangeResolution{-1};
+// ... and whether its stream has more than 8 bits per component (the depth of the link)
+std::atomic<bool> g_modeChangeDeep{false};
 
 int64_t NowMs()
 {
@@ -3270,9 +3276,10 @@ int64_t NowMs()
 }
 } // namespace
 
-void DVBRIDGE::ModeChangeForVideo(OpenedOutput output, int resolution)
+void DVBRIDGE::ModeChangeForVideo(OpenedOutput output, int resolution, bool deep)
 {
   g_modeChangeResolution = resolution;
+  g_modeChangeDeep = deep;
   g_modeChangeOutput = static_cast<int>(output);
 }
 
@@ -3280,6 +3287,39 @@ void DVBRIDGE::ModeChangeForVideoDone()
 {
   g_modeChangeOutput = 0;
   g_modeChangeResolution = -1;
+  g_modeChangeDeep = false;
+}
+
+namespace
+{
+// Hades: the change of mode that VideoPlayer told of (its DVBRIDGE::OpenedOutput), where res is
+// that one and no other one that came meanwhile; 0 otherwise
+int OutputToldFor(const RESOLUTION_INFO& res)
+{
+  const int output = g_modeChangeOutput;
+  const int told = g_modeChangeResolution;
+  if (output == 0 || told < 0)
+    return 0;
+  const RESOLUTION_INFO& asked =
+      CDisplaySettings::GetInstance().GetResolutionInfo(static_cast<RESOLUTION>(told));
+  if (asked.strId != res.strId || asked.iScreenWidth != res.iScreenWidth ||
+      asked.iScreenHeight != res.iScreenHeight || asked.dwFlags != res.dwFlags)
+    return 0;
+  return output;
+}
+} // namespace
+
+LinkContent CWinSystemGbmGLESContext::LinkContentOfMode(const RESOLUTION_INFO& res)
+{
+  // The video that opens, by what its stream says before its decoder is open: its HDR goes out
+  // only where Kodi's HDR output sends it (SetHDR()), as HoldsModeForVideo() reads it
+  const int output = OutputToldFor(res);
+  if (output == 0)
+    return CWinSystemGbm::LinkContentOfMode(res);
+  const bool hdr = output == static_cast<int>(DVBRIDGE::OpenedOutput::HDR) &&
+                   IsHDRDisplaySettingEnabled() && IsHDRDisplay();
+  return LinkContentOfVideo(output == static_cast<int>(DVBRIDGE::OpenedOutput::NATIVE_DV), hdr,
+                            g_modeChangeDeep);
 }
 
 bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
@@ -3290,15 +3330,9 @@ bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
 
 bool CWinSystemGbmGLESContext::HoldsModeForVideo(const RESOLUTION_INFO& res)
 {
-  const int output = g_modeChangeOutput;
-  const int told = g_modeChangeResolution;
-  if (output == 0 || told < 0)
-    return false;
   // The change that VideoPlayer told of, and no other one that came meanwhile
-  const RESOLUTION_INFO& asked =
-      CDisplaySettings::GetInstance().GetResolutionInfo(static_cast<RESOLUTION>(told));
-  if (asked.strId != res.strId || asked.iScreenWidth != res.iScreenWidth ||
-      asked.iScreenHeight != res.iScreenHeight || asked.dwFlags != res.dwFlags)
+  const int output = OutputToldFor(res);
+  if (output == 0)
     return false;
   using Video = CModeChangeHold::Video;
   Video video = output == static_cast<int>(DVBRIDGE::OpenedOutput::NATIVE_DV) ? Video::NATIVE_DV

@@ -9,8 +9,8 @@
 #pragma once
 
 #include "HDR10PlusOutput.h"
-#include "HDRDepth.h"
 #include "HDRSignal.h"
+#include "LinkDepth.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
 #include "DisplayLook.h"
@@ -439,10 +439,46 @@ protected:
   //! Hades: the connector is driven by nvidia-drm with "max bpc" and NV_OUTPUT_BPC, and the setting
   //! of the depth of HDR is shown (SupportsHDRDepthChoice()); read when the output is chosen
   std::atomic<bool> m_hdrDepthChoice{false};
-  //! Hades: "max bpc" is held at 8 for HDR by that setting (HDRDepthFor())
-  bool m_hdrDepthCapped{false};
-  //! Hades: a "max bpc" at 8 that a session before left on the output Kodi takes is put back
-  void TakeHDRDepthLeftover(CDRMConnector& connector);
+  //! Hades: the depth of the link to the display (LinkDepth.h): the output, as read when Kodi
+  //! takes it (ReadLinkDepthOutput())
+  LinkDepthOutput m_linkDepth;
+  //! ... what Kodi asked for "max bpc" last (QueueLinkDepth()): queued again with what a request
+  //! that is made again carries (RequeueOutputProperties())
+  std::optional<uint64_t> m_linkBpc;
+  //! ... the link is held at 8 bits for HDR by the setting "HDR output depth"
+  bool m_linkHeldForHdr{false};
+  //! ... the next commit is the first one on this output, which sets its head again
+  bool m_linkNewOutput{true};
+  //! ... a lower depth waits for a request that sets the head again, and the log said so
+  bool m_linkWaitTold{false};
+  //! ... where native Dolby Vision ends with a change of mode, what that mode will carry (the
+  //! video that opens in it: SetFullScreen() of the GLES context)
+  std::optional<LinkContent> m_linkNextContent;
+  void ReadLinkDepthOutput(CDRMConnector& connector);
+  //! The depth of the link for content, added to the request being built where it changes
+  //! (LinkDepthFor()); where it goes up in a request that is no modeset, that request becomes one.
+  //! with: what the request is, for the log. Nothing while native Dolby Vision has the output (its
+  //! transport sets the depth), but with the end of its transport (transportEnds).
+  void QueueLinkDepth(LinkContent content,
+                      bool setsHead,
+                      const char* with,
+                      bool transportEnds = false);
+  //! ... for what a request of SetHDR() leaves on the output
+  void QueuePictureLinkDepth(const VideoPicture* picture,
+                             bool hdrSent,
+                             bool signalledBefore,
+                             bool signalledAfter);
+  //! What the output carries now: HDR where HDR metadata is queued, otherwise SDR of the depth of
+  //! the window's buffer
+  LinkContent CurrentLinkContent() const;
+  //! What a change of mode to res will carry (the GLES context: the video that opens and asked
+  //! for that mode)
+  virtual LinkContent LinkContentOfMode(const RESOLUTION_INFO& /*res*/)
+  {
+    return CurrentLinkContent();
+  }
+  //! The window's buffer has more than 8 bits per component (the EGL context)
+  virtual bool OutputBufferDeep() const { return false; }
   XbmcThreads::EndTime<> m_dispResetTimer;
   //! Hades: see LookForWake()
   DRMWAKE::CSleepWatch m_sleepWatch;

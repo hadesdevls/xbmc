@@ -72,6 +72,9 @@ public:
   //! Hades: the selected mode is the one on the output: a commit carried it, and no modeset is
   //! pending (CCommittedMode)
   bool IsSelectedModeCommitted() const { return m_committedMode.Is(m_mode, m_need_modeset); }
+  //! Hades: the selected mode is the one that a commit put on the output, whether a modeset is
+  //! pending or not: no change of mode is selected (the depth of the link, LinkDepth.h)
+  bool SelectedModeOnOutput() const { return m_committedMode.Is(m_mode, false); }
   //! Hades: the ioctls of the commits of native output that change nothing but the picture since
   //! the last call (CDVFrameTest): the tests made before them, the ones committed without a test,
   //! and the time of the commits that did not wait for their flip
