@@ -247,6 +247,13 @@ public:
    * Value of scroll
    */
   float GetValue() const { return m_scrollValue; }
+  /*!
+   * \brief Hades: where the scroll in progress ends (the value itself when there is none)
+   */
+  float GetDestination() const
+  {
+    return m_delta != 0 ? m_startPosition + m_delta : m_scrollValue;
+  }
   void SetValue(float scrollValue) { m_scrollValue = scrollValue; }
 
   bool IsScrolling() const { return m_delta != 0; }
