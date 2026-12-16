@@ -2537,6 +2537,27 @@ void CVideoPlayer::PlayLoop()
         continue;
       }
 
+      // Hades: the end of the file of the test patterns: its last pictures (the last dozen or so
+      // patterns, after a seek near the end) are in the decoder and the renderer, waiting for their
+      // time an hour apart, and the queues are empty. Ending here would show them at once and stop:
+      // the player waits for the time of the end, as it plays (a seek, a stop or another file is
+      // handled meanwhile), and then ends as any file does.
+      if (m_hadesPatterns)
+      {
+        double now = 0;
+        double end = 0;
+        {
+          std::unique_lock lock(m_StateSection);
+          now = m_State.time;
+          end = m_State.timeMax;
+        }
+        if (end > 0 && now + 100 < end)
+        {
+          AbortableWait(m_messenger.PrepareMessageWait(), 100ms);
+          continue;
+        }
+      }
+
       // check for a still frame state (Hades: SkipStillAtDeadline(), which the wait of a BD-J
       // title held at a still applies too)
       if (SkipStillAtDeadline())
