@@ -53,6 +53,10 @@ constexpr float BUFFER_LEVEL_INCREMENT = 0.0001f; // increment step for ramp-up
 constexpr double MAX_BUFFER_TIME = 0.1; // max time of a buffer in seconds;
 constexpr double MAX_LATE_START_MS = 500.0; // late start of audio left to the player's clock
 
+// Hades: the longest a passthrough stream waits for the sink to give back a pause of the silence
+// pool in the middle of a correction (SyncStream()): about the length of the pool
+constexpr std::chrono::milliseconds RAW_SILENCE_WAIT_MAX{500};
+
 // Hades: in the error state, the longest wait for a lost display to be back (DISPLAYRESET) before
 // the sink is tried again all the same. The longest change of mode measured on Hades' hardware took
 // 6.2 s (NVIDIA, leaving native Dolby Vision for a mode on FRL).
@@ -2689,6 +2693,9 @@ bool CActiveAE::RunStages()
           m_stats.UpdateStream(*it);
           if (!buffer)
           {
+            // Hades: the stream waits for a pause to come back from the sink (SyncStream())
+            if ((*it)->m_rawSilenceWait)
+              continue;
             buffer = (*it)->m_processingBuffers->m_outputSamples.front();
             (*it)->m_processingBuffers->m_outputSamples.pop_front();
           }
@@ -2749,6 +2756,7 @@ bool CActiveAE::IsTrueHDPassthrough() const
 CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 {
   CSampleBuffer *ret = NULL;
+  stream->m_rawSilenceWait = false; // (Hades)
 
   if (!stream->m_pClock)
     return ret;
@@ -2826,6 +2834,9 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       stream->m_rawAdjustSince = std::chrono::steady_clock::now();
       stream->m_rawPauseMs = 0;
       stream->m_rawDropped = 0;
+      stream->m_rawSilenceWaits = 0;
+      stream->m_rawSilenceWaitSince.reset();
+      stream->m_rawSilenceGaveUp = false;
       CLog::Log(LOGINFO,
                 "ActiveAE::SyncStream - the passthrough stream ({}) is {:.0f} ms {} the video, "
                 "more than the {:.0f} ms allowed: it is put back with {}, each a cut in the sound",
@@ -2860,6 +2871,9 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         stream->m_rawAdjustSince = std::chrono::steady_clock::now();
         stream->m_rawPauseMs = 0;
         stream->m_rawDropped = 0;
+        stream->m_rawSilenceWaits = 0;
+        stream->m_rawSilenceWaitSince.reset();
+        stream->m_rawSilenceGaveUp = false;
         if (stream->m_rawAdjusting)
           CLog::Log(LOGINFO,
                     "ActiveAE::SyncStream - the passthrough stream ({}) starts {:.0f} ms {} the "
@@ -2899,6 +2913,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       ret = m_silenceBuffers->GetFreeBuffer();
       if (ret)
       {
+        stream->m_rawSilenceWaitSince.reset(); // (Hades)
         ret->pkt->nb_samples = 0;
         ret->pkt->pause_burst_ms = 0;
         int framesToDelay = error / 1000 * ret->pkt->config.sample_rate;
@@ -2937,6 +2952,32 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         {
           ret->Return();
           ret = nullptr;
+        }
+      }
+      else if (m_mode == MODE_RAW)
+      {
+        // Hades: every pause of the silence pool is in the sink. The packet in hand is not put out
+        // in the middle of the pauses, which would cut the sound once more when they go on: the
+        // stream waits for the sink to give a pause back (RETURNSAMPLE wakes the engine), for at
+        // most about the length of the pool, and then goes on as Kodi has it.
+        const auto now = std::chrono::steady_clock::now();
+        if (!stream->m_rawSilenceWaitSince)
+        {
+          stream->m_rawSilenceWaitSince = now;
+          if (stream->m_rawSilenceWaits++ == 0)
+            CLog::Log(LOGINFO, "ActiveAE::SyncStream - every pause of the engine is in the sink: the "
+                               "passthrough stream waits for one to come back, so that its sound "
+                               "is not put in the middle of the pauses");
+        }
+        if (now - *stream->m_rawSilenceWaitSince <= RAW_SILENCE_WAIT_MAX)
+          stream->m_rawSilenceWait = true;
+        else if (!stream->m_rawSilenceGaveUp)
+        {
+          stream->m_rawSilenceGaveUp = true;
+          CLog::Log(LOGWARNING,
+                    "ActiveAE::SyncStream - no pause came back from the sink in {} ms: the "
+                    "passthrough stream goes on in the middle of the pauses",
+                    RAW_SILENCE_WAIT_MAX.count());
         }
       }
     }
@@ -2986,11 +3027,15 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         stream->m_rawAdjusting = false;
         CLog::Log(LOGINFO,
                   "ActiveAE::SyncStream - the passthrough stream is in sync with the video again "
-                  "after {} ms: {:.0f} ms of pauses, {} packets left out, {:+.0f} ms off",
+                  "after {} ms: {:.0f} ms of pauses, {} packets left out, {:+.0f} ms off{}",
                   std::chrono::duration_cast<std::chrono::milliseconds>(
                       std::chrono::steady_clock::now() - stream->m_rawAdjustSince)
                       .count(),
-                  stream->m_rawPauseMs, stream->m_rawDropped, error / scale);
+                  stream->m_rawPauseMs, stream->m_rawDropped, error / scale,
+                  stream->m_rawSilenceWaits
+                      ? StringUtils::Format(", {} wait(s) for a pause to come back from the sink",
+                                            stream->m_rawSilenceWaits)
+                      : std::string());
       }
       if (stream->m_lastSyncError > threshold * 2)
       {
