@@ -716,8 +716,13 @@ bool CDRMUtils::FindConnector()
 
   if (connectorName == "Default")
   {
-    connector = std::ranges::find_if(m_connectors, [](auto& conn)
-                                     { return conn->GetEncoderId() > 0 && conn->IsConnected(); });
+    // With several displays connected, prefer an HDMI output, where the TV normally is,
+    // over DisplayPort monitors; otherwise the first connected output, as before.
+    const auto usable = [](auto& conn) { return conn->GetEncoderId() > 0 && conn->IsConnected(); };
+    connector = std::ranges::find_if(m_connectors, [&usable](auto& conn)
+                                     { return usable(conn) && conn->GetType() == "HDMI-A"; });
+    if (connector == m_connectors.end())
+      connector = std::ranges::find_if(m_connectors, usable);
   }
 
   if (connector == m_connectors.end())
