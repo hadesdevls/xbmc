@@ -3,6 +3,7 @@
 #define DVBRIDGE_RENDER_H
 #include <libplacebo/renderer.h>
 #include "dvbridge_core.h"
+#include "dvbridge_passtime.h"
 
 struct dvbridge_renderer;
 /* log: where libplacebo reports why a render or a GPU object failed (may be NULL). */
@@ -362,4 +363,23 @@ bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,
 struct dvbridge_gl_packer;
 bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip_y, int cover);
+/* Hades: the GPU time of each pass that draws the frames, to measure on a GPU what each part of a
+ * frame costs. libplacebo's passes are timed by its own timer queries, read through the info callback
+ * of every render; it has them on OpenGL ES only where the pl_opengl was made with
+ * gles_timer_queries (libplacebo-9944) and the GL has GL_EXT_disjoint_timer_query. The bridge's own
+ * passes (the rows of 4:2:2 and the picture drawn over of the source transport, and the packing of
+ * either transport) take queries of their own, with that extension. Every time is read back when it
+ * has come, on a later frame: nothing waits for the GPU. Off, nothing of it is made or called: off is
+ * how a renderer is made. */
+#define DVBRIDGE_RENDER_PASS_TIMES 1
+void dvbridge_render_time_passes(struct dvbridge_renderer *renderer, bool on);
+/* while on: whether libplacebo's passes are timed (its GPU has timers) and the bridge's own */
+bool dvbridge_render_passes_timed(const struct dvbridge_renderer *renderer, bool *placebo, bool *own);
+/* the passes of the window since the last call, the most time first and merged by name
+ * (dvbridge_passtime_take()), up to max of them in out; the window starts again. Returns how many
+ * there were in all (0 while off). */
+unsigned dvbridge_render_take_pass_times(struct dvbridge_renderer *renderer, struct dvbridge_pass_time *out,
+                                         unsigned max);
+/* the times of the window are not to be trusted (the GL said GL_GPU_DISJOINT_EXT): dropped */
+void dvbridge_render_pass_times_lost(struct dvbridge_renderer *renderer);
 #endif
