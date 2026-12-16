@@ -1253,6 +1253,22 @@ void PAPlayer::UpdateGUIData(StreamInfo *si)
   total -= m_currentStream->m_startOffset;
   m_playerGUIData.m_totalTime = total;
 
+  // Hades: the player information of the audio (Player.Process) is of what this player plays. It
+  // set none of it, and nothing but a new format of the audio output clears it, so with music it
+  // showed the video played before: its decoder, layout, sample format, bit rate and Dolby
+  // objects. Of the bit rate, this player knows the file's average (MusicPlayer.BitRate); it has
+  // no queue of packets to fill.
+  CDataCacheCore& dataCache = CServiceBroker::GetDataCacheCore();
+  dataCache.SetAudioDecoderName(codec ? codec->m_CodecName : std::string());
+  dataCache.SetAudioChannels(si->m_audioFormat.m_channelLayout);
+  dataCache.SetAudioSampleRate(si->m_audioFormat.m_sampleRate);
+  dataCache.SetAudioBitsPerSample(m_playerGUIData.m_bitsPerSample);
+  dataCache.SetAudioLiveBitRate(codec ? codec->m_bitRate : 0);
+  dataCache.SetAudioQueueLevel(0);
+  dataCache.SetAudioQueueDataLevel(0);
+  dataCache.SetAudioPresentation({});
+  dataCache.SetAudioDialnormSent(std::nullopt);
+
   CServiceBroker::GetDataCacheCore().SignalAudioInfoChange();
 }
 

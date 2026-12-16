@@ -69,6 +69,11 @@ bool CGUIDialogMusicOSD::OnAction(const CAction &action)
     case ACTION_SHOW_OSD:
       Close();
       return true;
+    case ACTION_PLAYER_PROCESS_INFO:
+      // Hades: the player information of the music playing, over this menu (as in the visualisation)
+      CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(
+          WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+      return true;
     default:
       break;
   }
