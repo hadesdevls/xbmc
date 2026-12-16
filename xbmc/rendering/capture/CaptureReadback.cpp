@@ -50,6 +50,10 @@ bool ReadFramebufferRegion(int x,
   unsigned int rowBytes = width * 4;
 
 #if HAS_GLES == 3
+  // A floating-point framebuffer (such as the half-float output of nvidia-drm or the picture of
+  // native Dolby Vision output) cannot be read as bytes, whatever depth is asked for; as GL_FLOAT
+  // it always can. The kind of its components says it; the type the driver prefers for reading
+  // is its free choice.
   GLint componentType = GL_UNSIGNED_NORMALIZED;
   unsigned int majorVersion = 0;
   const auto* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
@@ -111,28 +115,45 @@ bool ReadFramebufferRegion(int x,
   }
 
   auto buffer = std::make_unique<uint8_t[]>(static_cast<size_t>(rowBytes) * height);
-  std::vector<float> floatPixels;
-  void* pixels = buffer.get();
   if (glType == GL_FLOAT)
   {
-    floatPixels.resize(static_cast<size_t>(width) * height * 4);
-    pixels = floatPixels.data();
-  }
-  glReadPixels(x, y, static_cast<GLsizei>(width), static_cast<GLsizei>(height), glFormat, glType,
-               pixels);
-  if (glGetError() != GL_NO_ERROR)
-  {
-    CLog::LogF(LOGWARNING, "capture readback: glReadPixels failed");
-    return false;
-  }
+    // Read in bands of rows, so that the floating-point copy stays small: a 3840x2160 picture
+    // would take 133 MB of floats at once.
+    constexpr unsigned int BAND = 64;
+    std::vector<float> floatPixels(static_cast<size_t>(width) * 4 * std::min(BAND, height));
+    uint8_t* target = buffer.get();
+    for (unsigned int row = 0; row < height; row += BAND)
+    {
+      const unsigned int rows = std::min(BAND, height - row);
+      glReadPixels(x, y + static_cast<int>(row), static_cast<GLsizei>(width),
+                   static_cast<GLsizei>(rows), glFormat, glType, floatPixels.data());
+      if (glGetError() != GL_NO_ERROR)
+      {
+        CLog::LogF(LOGWARNING, "capture readback: glReadPixels failed");
+        return false;
+      }
 
-  // FFmpeg's packed RGBA input supports normalized 16-bit channels, not 32-bit floats.
-  for (size_t i = 0; i < floatPixels.size(); ++i)
+      // FFmpeg's packed RGBA input supports normalized 16-bit channels, not 32-bit floats.
+      const size_t count = static_cast<size_t>(width) * 4 * rows;
+      for (size_t i = 0; i < count; ++i)
+      {
+        const float sample =
+            std::isnan(floatPixels[i]) ? 0.0f : std::clamp(floatPixels[i], 0.0f, 1.0f);
+        const uint16_t value = static_cast<uint16_t>(static_cast<double>(sample) * 65535.0 + 0.5);
+        *target++ = static_cast<uint8_t>(value & 0xff);
+        *target++ = static_cast<uint8_t>(value >> 8);
+      }
+    }
+  }
+  else
   {
-    const float sample = std::isnan(floatPixels[i]) ? 0.0f : std::clamp(floatPixels[i], 0.0f, 1.0f);
-    const uint16_t value = static_cast<uint16_t>(static_cast<double>(sample) * 65535.0 + 0.5);
-    buffer[2 * i] = static_cast<uint8_t>(value & 0xff);
-    buffer[2 * i + 1] = static_cast<uint8_t>(value >> 8);
+    glReadPixels(x, y, static_cast<GLsizei>(width), static_cast<GLsizei>(height), glFormat, glType,
+                 buffer.get());
+    if (glGetError() != GL_NO_ERROR)
+    {
+      CLog::LogF(LOGWARNING, "capture readback: glReadPixels failed");
+      return false;
+    }
   }
 
   out.pixels = std::move(buffer);
