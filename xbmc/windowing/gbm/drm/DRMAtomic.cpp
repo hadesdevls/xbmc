@@ -513,6 +513,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     }
     auto oldRequest = m_atomicRequestQueue.front().get();
     CDRMAtomicRequest::LogAtomicDiff(m_req, oldRequest);
+    // Hades: where the refused request changes the colour tag of the output to BT.2020, kodi.log
+    // says whether that tag is what the driver refused (TellBt2020Refused())
+    TellBt2020Refused(refused, flags);
     m_req = oldRequest;
 
     // update the old atomic request with the new fb id to avoid tearing
@@ -652,8 +655,49 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   if (modeset && !fellBack)
     m_lastModesetAt = std::chrono::steady_clock::now();
   m_dvFrameTest.Accepted(strict, modeset);
+  // Hades: a colour tag went out: a later refusal of the BT.2020 one is told again
+  if (!fellBack && m_req->Value(m_connector, "Colorspace"))
+    m_bt2020RefusalSaid = false;
   FinishRequest(true);
   return true;
+}
+
+void CDRMAtomic::TellBt2020Refused(int refused, int flags)
+{
+  if (!m_connector || m_bt2020RefusalSaid)
+    return;
+  const std::optional<uint64_t> bt2020 =
+      m_connector->GetPropertyEnumValue("Colorspace", "BT2020_RGB");
+  const std::optional<uint64_t> asked = m_req->Value(m_connector, "Colorspace");
+  const std::optional<uint64_t> now = m_connector->ReadPropertyValue("Colorspace");
+  if (!bt2020 || asked != bt2020 || now == bt2020)
+    return;
+  m_bt2020RefusalSaid = true;
+  // The same request with the tag that the output has now, tested only, on a copy: nothing changes
+  // on the display, and the refused request stays as it was. A property that a request names twice
+  // goes with the value it was added with last (drmModeAtomicCommit()).
+  const uint64_t instead =
+      now ? *now : m_connector->GetPropertyEnumValue("Colorspace", "Default").value_or(0);
+  const uint32_t property = m_connector->GetPropertyId("Colorspace");
+  std::unique_ptr<drmModeAtomicReq, AtomicReqFree> copy(drmModeAtomicDuplicate(m_req->Get()));
+  std::optional<bool> takenWithout;
+  if (copy && property &&
+      drmModeAtomicAddProperty(copy.get(), m_connector->GetId(), property, instead) >= 0)
+    takenWithout =
+        drmModeAtomicCommit(m_fd, copy.get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr) == 0;
+  CLog::LogF(
+      LOGWARNING,
+      "the driver refused a request that changes the colour tag of {} to BT.2020 (Colorspace "
+      "BT2020_RGB, for HDR or for SDR video in BT.2020 colours) ({}): {}. The request before "
+      "it goes out in its place, and the output keeps the tag {}",
+      m_connector->GetName(), strerror(refused),
+      !takenWithout ? "whether that tag is the cause could not be tested"
+      : *takenWithout
+          ? "the same request with the tag that the output has now is taken, so the BT.2020 "
+            "tag is the cause"
+          : "the same request with the tag that the output has now is refused too, so the "
+            "cause is something else in it",
+      m_connector->GetPropertyEnumName("Colorspace", instead).value_or(std::to_string(instead)));
 }
 
 void CDRMAtomic::CommitOutputOffFirst(std::optional<uint64_t> linkBefore)

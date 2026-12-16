@@ -317,6 +317,11 @@ private:
   std::optional<std::chrono::steady_clock::time_point> m_lastModesetAt; //!< Hades: LastModesetAt()
   bool m_bufferTaken = true; //!< Hades: see LastBufferTaken()
   std::optional<int> m_hdr10PlusTestError; //!< Hades: see TakeHDR10PlusTestError()
+  //! Hades: a request that changes the colour tag of the output to BT.2020 (Colorspace
+  //! BT2020_RGB), refused: kodi.log says so, and whether the same request with the tag that the
+  //! output has now is taken, once until a colour tag goes out
+  void TellBt2020Refused(int refused, int flags);
+  bool m_bt2020RefusalSaid{false};
   uint64_t m_requestGeneration = 0; //!< Hades: see RequestGeneration()
   //! Hades: a copy of the last request whose test was refused and told (TakeFlipRefused()), and
   //! the flags of its commit, for RefusedForBuffer()
