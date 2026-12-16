@@ -2850,6 +2850,26 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
     const double xy[8] = {dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY, 0.3127, 0.3290};
     for (int i = 0; i < 8; ++i)
       mapping.target_xy[i] = static_cast<float>(xy[i]);
+    // Hades: the peak and the gamut set by hand (videoscreen.hadesdvllmanual), for a display that
+    // says more or less than it does (a projector, a display measured)
+    const auto settings = SettingsNow();
+    if (BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVLLMANUAL, false))
+    {
+      const int peak = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLPEAK)
+                           ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLPEAK)
+                           : 1000;
+      const int gamut = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLGAMUT)
+                            ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLGAMUT)
+                            : 1;
+      mapping.peak = static_cast<float>(std::clamp(peak, 40, 4000));
+      mapping.gamut = gamut == 0   ? DVBRIDGE_HDR10_GAMUT_BT2020
+                      : gamut == 2 ? DVBRIDGE_HDR10_GAMUT_BT709
+                                   : DVBRIDGE_HDR10_GAMUT_P3_D65;
+      dvbridge_hdr10_gamut_xy(mapping.gamut, mapping.target_xy);
+      m_dvLowLatencyManual = true;
+    }
+    else
+      m_dvLowLatencyManual = false;
     if (picture.hasDisplayMetadata && picture.displayMetadata.has_primaries)
     {
       const auto& d = picture.displayMetadata;
@@ -2889,12 +2909,18 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
     CLog::Log(LOGINFO,
               "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
               "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
-              "{:.4f},{:.4f} {:.4f},{:.4f} of its Dolby Vision block, with the BT.2390 curve, guided by "
-              "each scene's level 1 metadata; the colours of the source within {}; its black kept",
+              "{:.4f},{:.4f} {:.4f},{:.4f} {}, with the BT.2390 curve, guided by each scene's level 1 "
+              "metadata; the colours of the source within {}; its black kept{}",
               mapping.peak, mapping.target_xy[0], mapping.target_xy[1], mapping.target_xy[2],
               mapping.target_xy[3], mapping.target_xy[4], mapping.target_xy[5],
+              m_dvLowLatencyManual ? "set in the settings (videoscreen.hadesdvllmanual)"
+                                   : "of its Dolby Vision block",
               mapping.source_known ? "the gamut of its mastering display"
-                                   : "BT.2020 (its mastering display is not known)");
+                                   : "BT.2020 (its mastering display is not known)",
+              NativeDVLowLatencyOverStandard()
+                  ? "; the display takes Dolby Vision Standard too, and Low-Latency is sent as the "
+                    "setting asks (videoscreen.hadesdvllalways)"
+                  : "");
   m_dvLowLatencyMapping = mapping;
   m_dvLowLatencyMappingSet = true;
   return mapping;

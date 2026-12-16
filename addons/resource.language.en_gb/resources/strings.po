@@ -25675,7 +25675,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31921)
 #: system/settings/settings.xml
 msgctxt "#39871"
-msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode, or a TV that has no other), sends Dolby Vision that way: LibreELEC Hades maps the picture to the display itself, as a player does for Low-Latency, with the BT.2390 curve guided by the level 1 metadata of each scene, to the peak and the colours that the display gives for it. The mapping is that of LibreELEC Hades, not that of Dolby. A display that takes Dolby Vision Standard keeps it, whatever this says. Applies from the next video."
+msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode, or a TV that has no other), sends Dolby Vision that way: LibreELEC Hades maps the picture to the display itself, as a player does for Low-Latency, with the BT.2390 curve guided by the level 1 metadata of each scene, to the peak and the colours that the display gives for it. The mapping is that of LibreELEC Hades, not that of Dolby. A display that takes Dolby Vision Standard keeps it, unless \"Low-Latency also where the TV takes Standard\" is on. Applies from the next video."
 msgstr ""
 
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the
@@ -26873,4 +26873,52 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#40965"
 msgid "Version 2.9 only"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllalways"; translated in Estuary (#32256)
+#: system/settings/settings.xml
+msgctxt "#40966"
+msgid "Low-Latency also where the TV takes Standard"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllalways"; translated in Estuary (#32257)
+#: system/settings/settings.xml
+msgctxt "#40967"
+msgid "Sends Dolby Vision Low-Latency (player-led) also to a TV input that takes Dolby Vision Standard (TV-led): LibreELEC Hades then maps the picture to the display itself, with the BT.2390 curve guided by the level 1 metadata of each scene, in place of the Dolby Vision mapping of the TV. For a projector, or a display whose own mapping is not wanted. The mapping of the TV is the one the master was made for: this changes the picture. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllmanual"; translated in Estuary (#32258)
+#: system/settings/settings.xml
+msgctxt "#40968"
+msgid "Low-Latency: peak and colours set here"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllmanual"; translated in Estuary (#32259)
+#: system/settings/settings.xml
+msgctxt "#40969"
+msgid "Maps Dolby Vision Low-Latency to the peak and the colours set below, in place of those that the display gives in its Dolby Vision block: for a display that says more or less than it does (a projector, a display measured). Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllpeak"; translated in Estuary (#32260)
+#: system/settings/settings.xml
+msgctxt "#40970"
+msgid "Low-Latency: peak of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllpeak"; translated in Estuary (#32261)
+#: system/settings/settings.xml
+msgctxt "#40971"
+msgid "The peak luminance that Dolby Vision Low-Latency is mapped to, in cd/m², as measured on the display. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllgamut"; translated in Estuary (#32262)
+#: system/settings/settings.xml
+msgctxt "#40972"
+msgid "Low-Latency: colours of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllgamut"; translated in Estuary (#32263)
+#: system/settings/settings.xml
+msgctxt "#40973"
+msgid "The gamut that Dolby Vision Low-Latency is mapped into, inside BT.2020. Applies from the next video."
 msgstr ""

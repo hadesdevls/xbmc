@@ -3460,6 +3460,98 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: Low-Latency also where the display takes Standard, and the target of its mapping set by
+           hand (a projector, a display measured): off by default, as they change the picture -->
+      <setting id="videoscreen.hadesdvllalways" type="boolean" parent="videoscreen.hadesdvlowlatency" label="40966" help="40967">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvlowlatency" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadesdvllmanual" type="boolean" parent="videoscreen.hadesdvlowlatency" label="40968" help="40969">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvlowlatency" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadesdvllpeak" type="integer" parent="videoscreen.hadesdvllmanual" label="40970" help="40971">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>1000</default>
+        <constraints>
+          <minimum>40</minimum>
+          <step>10</step>
+          <maximum>4000</maximum>
+        </constraints>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvlowlatency" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvllmanual" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="spinner" format="string">
+          <formatlabel>39838</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesdvllgamut" type="integer" parent="videoscreen.hadesdvllmanual" label="40972" help="40973">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>1</default> <!-- DCI-P3 (D65) -->
+        <constraints>
+          <options>
+            <option label="39841">0</option> <!-- BT.2020 -->
+            <option label="39842">1</option> <!-- DCI-P3 (D65) -->
+            <option label="39843">2</option> <!-- BT.709 -->
+          </options>
+        </constraints>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvlowlatency" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvllmanual" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="spinner" format="string" />
+      </setting>
       <!-- Hades: shown only where the display asks for the HDMI 1.4b signalling -->
       <setting id="videoscreen.hadesdvhdmi14b" type="boolean" label="39878" help="39879">
         <requirement>
