@@ -90,7 +90,6 @@ extern "C"
 #include "windowing/gbm/DVPlusModeStart.h"
 #include "windowing/gbm/DVPlusVBlank.h"
 #include "windowing/gbm/HotplugRelink.h"
-#include "windowing/gbm/OutputCheckVerdict.h"
 #include "windowing/gbm/drm/DRMDisplayWatch.h"
 #include "windowing/gbm/drm/NvidiaDualMode.h"
 
@@ -5592,35 +5591,6 @@ int CWinSystemGbmGLESContext::Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mod
   return answer;
 }
 
-// Hades: whether the last check of the Dolby Vision output (hades-output-check) said that the card of
-// this output changes the pixels of the tunnel, with this kernel and these parameters of its driver
-// (OutputCheckVerdict.h); kodi.log says what the report holds for when that changes
-static bool OutputCheckNotExact(int fd, CDRMConnector& connector)
-{
-  namespace OC = KODI::WINDOWING::GBM::OUTPUT_CHECK;
-  std::optional<OC::Report> report;
-  if (const auto text = OC::ReadFile(OC::RESULT_FILE))
-    report = OC::Parse(*text);
-  OC::Now now;
-  if (drmVersionPtr version = drmGetVersion(fd))
-  {
-    if (version->name)
-      now.driver = version->name;
-    drmFreeVersion(version);
-  }
-  now.output = connector.GetName();
-  if (report && report->result == "not-exact")
-    now.system = OC::SystemNow();
-  const OC::Verdict verdict =
-      OC::Judge(report, now, [](const std::string& name) { return OC::ParameterNow(name); });
-  static std::atomic<int> told{-1};
-  if (told.exchange(static_cast<int>(verdict)) != static_cast<int>(verdict) &&
-      verdict != OC::Verdict::NONE && verdict != OC::Verdict::NOT_NOT_EXACT)
-    CLog::Log(LOGINFO, "Output check: the last check of the Dolby Vision output ({}) {}",
-              OC::RESULT_FILE, OC::Says(verdict));
-  return verdict == OC::Verdict::NOT_EXACT;
-}
-
 bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
 {
   namespace T = KODI::WINDOWING::GBM::HDR10_TUNNEL;
@@ -5663,7 +5633,7 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
     in.hdmiTmds = connector->GetType().rfind("HDMI", 0) == 0;
     // Hades: ... and not where the check of the output found that this card changes its pixels
     if (in.kernelBackend && in.hasProperty)
-      in.checkNotExact = OutputCheckNotExact(m_DRM->GetFileDescriptor(), *connector);
+      in.checkNotExact = OutputCheckNotExact(*connector);
   }
   const bool pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
   const bool hlg = picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
