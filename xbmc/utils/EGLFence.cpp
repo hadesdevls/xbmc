@@ -115,6 +115,7 @@ EGLint CEGLFence::FlushFence()
     CEGLUtils::Log(LOGERROR, "failed to duplicate EGL fence fd");
 
   m_eglDestroySyncKHR(m_display, m_gpuFence);
+  m_gpuFence = EGL_NO_SYNC_KHR;
 
   return fd;
 }
@@ -134,6 +135,11 @@ void CEGLFence::WaitSyncCPU()
     return;
 
   if (m_eglClientWaitSyncKHR(m_display, m_kmsFence, 0, EGL_FOREVER_KHR) != EGL_FALSE)
+  {
     m_eglDestroySyncKHR(m_display, m_kmsFence);
+    // The handle is gone: a frame that brings no new fence must not wait on it and destroy it
+    // again. By then it can be the handle of another sync object.
+    m_kmsFence = EGL_NO_SYNC_KHR;
+  }
 }
 #endif
