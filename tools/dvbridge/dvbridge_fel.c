@@ -1517,6 +1517,16 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
                     else
                         rank_try(f);
                 }
+                /* Hades: while the layer waits by picture order for a picture to start at and no place is being
+                 * counted, the base pictures of the packets passed so far are of no further use: the layer starts
+                 * at a random-access picture of both layers, and every picture before one in decoding order is
+                 * presented before it (ITU-T H.265, 8.1). They were let go only for a packet with enhancement
+                 * units (one that the layer passes over, or one that cannot be read, below); a run of packets
+                 * without any, as in a stream whose layer starts after base pictures of its own (CB1 #208),
+                 * filled the map and started the layer again ("too many base pictures wait") every 64 packets,
+                 * and a random-access picture that came while it was full was lost for the start. */
+                if (f->synchronizing && !f->timed && !f->rank.valid)
+                    f->num_times = 0;
                 return pump(f);
             }
             goto fail;
