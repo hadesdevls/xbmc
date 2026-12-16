@@ -30273,6 +30273,24 @@ msgctxt "#63921"
 msgid "NVIDIA graphics do not tell the TV how the picture is scanned, and a TV whose overscan is automatic may then cut off the edges and enlarge the rest. On: every picture is sent as underscanned, as Intel and AMD graphics send it, so that the TV shows it whole. With Dolby Vision this is always done. Off by default: if you set Kodi's overscan for a TV that cuts the edges, you would see a black border. With this on, the screen goes black for a moment when Kodi starts and when you change it."
 msgstr ""
 
+#. Hades: label of the setting "videoscreen.hadeshdr10menus", and title of the question to keep it; translated in Estuary (#57863)
+#: system/settings/settings.xml
+msgctxt "#63922"
+msgid "HDR10 for the menus"
+msgstr ""
+
+#. Hades: help of the setting "videoscreen.hadeshdr10menus"; translated in Estuary (#57864)
+#: system/settings/settings.xml
+msgctxt "#63923"
+msgid "Keeps the TV in HDR10 while the menus are on screen, so that an HDR10 or HDR10+ video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HLG, 3D, Dolby Vision that the TV receives as Dolby Vision, or HDR10 that you chose to play as SDR) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its HDR picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. If 'Dolby Vision for the menus' is on too, the menus go out in Dolby Vision wherever they can, and in HDR10 only where they cannot. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself. Shown for a display that takes HDR, and for any display at the Expert level. Off by default."
+msgstr ""
+
+#. Hades: the question to keep "HDR10 for the menus" once it was turned on ({0}: the seconds left); translated in Estuary (#57865)
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#63924"
+msgid "HDR10 for the menus is on. If the picture is right, choose Yes to keep it. Otherwise it goes back to Off by itself in {0} seconds."
+msgstr ""
+
 #. Hades: help of setting "videoscreen.hadesdvllcurve" (its label is #59844); translated in Estuary (#64200)
 #: system/settings/settings.xml
 msgctxt "#64100"

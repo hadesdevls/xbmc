@@ -47,6 +47,7 @@
 #include "DVHdr10PlusFill.h"
 #include "DVMenus.h"
 #include "DVMenusKeep.h"
+#include "Hdr10Menus.h"
 #include "DVModeMove.h"
 #include "DVPathChoice.h"
 #include "DVPlusClock.h"
@@ -140,6 +141,13 @@ public:
   void EndGuiComposite() override;
   void CompositeGui() override;
   bool GuiPassUncomposited() const override;
+#ifdef HAVE_DVBRIDGE
+  // (Hades: HDR10 for the menus, CHdr10Menus: the HDR signalling and the colorimetry of a video take the output
+  // from them, end them, or, at the video's end, give it back to them: Hdr10MenusVideoStarts(),
+  // Hdr10MenusAfterVideo())
+  bool SetHDR(const VideoPicture* videoPicture) override;
+  void SetColorimetry(const VideoPicture* videoPicture) override;
+#endif
 #ifdef HAVE_DVBRIDGE
   // (Hades: not while native Dolby Vision has the output)
   bool VideoLayerInEachEye() const override { return !m_outputHandover.HoldsOutput(); }
@@ -698,8 +706,12 @@ protected:
   //! Hades: Dolby Vision sent as HDR10+ is on for the video (its first payload comes once its first
   //! picture is measured: CHdmiVrrOff wants to know in the commit of the mode)
   bool HDR10PlusExpected() const override { return m_dvPlusOn == 1; }
-  //! Hades: HdrAsSdr(), for SetHDR()
-  bool HdrSentAsSdr(const VideoPicture& picture) const override { return HdrAsSdr(picture); }
+  //! Hades: HdrAsSdr(), for SetHDR(); never for the picture of the menus in HDR10, whose setting decides that
+  //! (CHdr10Menus::State::asSdr, Hdr10MenusSignal())
+  bool HdrSentAsSdr(const VideoPicture& picture) const override
+  {
+    return !m_hdr10MenusSignalling && HdrAsSdr(picture);
+  }
   //! Hades: the target that TakeDVLowLatencyMapping() maps Low-Latency to (DVLowLatencyTarget()) is
   //! valid (dvbridge_hdr10_mapping_valid()). Decided once a video (the settings read with it) and a
   //! Dolby Vision block of the display; where it is not, the warning says why, once.
@@ -1610,10 +1622,60 @@ private:
   bool DVMenusBegin();
   void DVMenusEnd(const char* why, bool failed);
   void DVMenusStop(const char* why) override;
+  void Hdr10MenusLeave(const char* why) override;
   bool DVMenusPrepare();
   void PresentDVMenus(bool rendered);
   bool DVMenusAfterVideo();
   void DVMenusHandToVideo();
+  /*!
+   * Hades: HDR10 for the menus (videoscreen.hadeshdr10menus, off by default; CHdr10Menus): while no video plays,
+   * the GUI composed into PQ over black (SetGuiCompositing(), the composite of HDR video), and the display told
+   * HDR10 with the static metadata of CHdr10Menus::MetadataOf() (Hdr10MenusSignal(): SetColorimetry() and
+   * SetHDR() of CWinSystemGbm with a picture of their own). A video that goes out in HDR10 takes the output from
+   * them (Hdr10MenusVideoStarts(), from SetVideoOutput(), SetColorimetry() and SetHDR()), and its renderer that
+   * ends gives it back to them (Hdr10MenusAfterVideo(), from SetGuiCompositing(); the SetHDR() and
+   * SetColorimetry() without a picture that follow set theirs); any other video, and anything that
+   * CHdr10Menus::Stays() names, ends them (Hdr10MenusEnd()). Dolby Vision for the menus comes first
+   * (m_dvMenusLetHdr10, DVMenusUpdate()).
+   */
+  bool m_hdr10Menus = false;
+  CHdr10Menus m_hdr10MenusPolicy;
+  bool m_hdr10MenusShown = false; //!< ... a frame of them was presented since they started
+  std::chrono::steady_clock::time_point m_hdr10MenusShownAt{};
+  unsigned int m_hdr10MenusHotplugs = 0; //!< ... the hot-plug events of the device when they started
+  //! ... the hot-plug events last seen, and when that count last changed (CHdr10Menus::State::settled)
+  unsigned int m_hdr10MenusSeenHotplugs = 0;
+  std::chrono::steady_clock::time_point m_hdr10MenusHotplugAt{};
+  int m_hdr10MenusWhite = 0; //!< ... the GUI white (percent) of the metadata told, 0: none
+  std::chrono::steady_clock::time_point m_hdr10MenusAsked{}; //!< ... when CHdr10Menus::Start() was last asked
+  //! ... their picture is being told to the display (Hdr10MenusSignal(): HdrSentAsSdr())
+  bool m_hdr10MenusSignalling = false;
+  //! ... a video took the output from them and has not set up its HDR signalling yet (SetHDR())
+  bool m_hdr10MenusHanded = false;
+  //! ... a video's picture of PQ is told to the display now (SetHDR()), and the hot-plug events then
+  bool m_hdr10MenusVideoHdr = false;
+  unsigned int m_hdr10MenusVideoHotplugs = 0;
+  //! ... the renderer of that video ends and gives the output back to them: its SetHDR() without a picture,
+  //! which follows its SetGuiCompositing(), sets theirs (dropped with the next frame); and its SetColorimetry()
+  //! without a picture keeps theirs
+  bool m_hdr10MenusBackPending = false;
+  bool m_hdr10MenusBackColour = false;
+  //! ... Dolby Vision for the menus gives way to them (CHdr10Menus::GivesWay(), DVMenusUpdate())
+  bool m_dvMenusLetHdr10 = false;
+  //! ... turning the setting on is kept only if the user says so (CDVMenusKeep, with one signal)
+  CDVMenusKeep m_hdr10MenusKeep;
+  std::chrono::steady_clock::time_point m_hdr10MenusKeepAt{};
+  void Hdr10MenusUpdate();
+  CHdr10Menus::State Hdr10MenusState(bool forStart);
+  bool Hdr10MenusDisplay();
+  bool Hdr10MenusBegin();
+  void Hdr10MenusEnd(const char* why, bool failed);
+  bool Hdr10MenusSignal();
+  void Hdr10MenusVideoStarts(const VideoPicture& picture);
+  bool Hdr10MenusAfterVideo();
+  void Hdr10MenusPresented(bool rendered);
+  void Hdr10MenusKeepStep();
+  void Hdr10MenusAskKeep();
   //! Hades: what native output sets up for itself when it starts (BeginDVBridge()), and what it leaves when it
   //! ends (EndDVBridge(), after its restoration; restored: the ordinary output came back): also where the output
   //! goes from the menus to a video, and from a video back to the menus, without the transport ending

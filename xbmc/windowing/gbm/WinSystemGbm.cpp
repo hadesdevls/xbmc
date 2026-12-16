@@ -5031,7 +5031,8 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
   }
 
   // Never under something that plays, nor while the output carries more than the interface
-  if (playing || OutputMoveBlocked())
+  // (Hades: HDR10 for the menus is the interface: it leaves the output first, OutputMoveBlockedForMove())
+  if (playing || OutputMoveBlockedForMove())
     return refuse(playing);
 
   CDRMConnector* const from = m_DRM->GetConnector();
@@ -5170,7 +5171,8 @@ DRMLiveMove CWinSystemGbm::MoveForDisplayWatch(const std::string& output,
     why = "a video plays";
   else if (player && player->IsPlaying() && !asked)
     why = "something plays, and nobody said to move";
-  else if (OutputMoveBlocked())
+  // (Hades: HDR10 for the menus is the interface: it leaves the output first, OutputMoveBlockedForMove())
+  else if (OutputMoveBlockedForMove())
     why = "the output carries more than the interface";
   if (!why.empty())
     return DRMLiveMove::NOT_NOW;
@@ -5502,6 +5504,15 @@ bool CWinSystemGbm::OutputMoveBlocked() const
     return true;
 #endif
   return NativeDVOutputInUse();
+}
+
+bool CWinSystemGbm::OutputMoveBlockedForMove()
+{
+#ifdef HAVE_DVBRIDGE
+  if (OutputMoveBlocked())
+    Hdr10MenusLeave("Kodi moves to another output");
+#endif
+  return OutputMoveBlocked();
 }
 
 void CWinSystemGbm::VideoSeen()
@@ -8751,6 +8762,12 @@ bool CWinSystemGbm::DVMenusDisplayLooked() const
 {
   return (!m_displayWatch || m_displayWatch->Hotplugs() == m_lookHotplugs) && !m_displayGone &&
          !m_dvEdidUnread;
+}
+
+bool CWinSystemGbm::ModesLookDue() const
+{
+  // (as LookAtModes() finds a look due; RefreshModes() takes the count of the events that it looked for)
+  return (m_displayWatch && m_displayWatch->Hotplugs() != m_modesHotplugs) || GoneLookDue();
 }
 
 bool CWinSystemGbm::DVMenusLookAtDisplay(int64_t settleMs, bool& another)

@@ -859,6 +859,10 @@ protected:
   //! signalling, a change of mode that waits, native Dolby Vision or what is left of it): Kodi does
   //! not move to another output under it (ChangeScreen())
   virtual bool OutputMoveBlocked() const;
+  //! \brief Hades: the same, for a move to another output that nothing playing stands in the way of
+  //! (ChangeScreen(), MoveForDisplayWatch(); on the thread that draws): HDR10 for the menus, which is the
+  //! interface, leaves the output first (Hdr10MenusLeave()), and comes back by itself where it may
+  bool OutputMoveBlockedForMove();
   //! \brief Hades: Kodi moved to another output, and its display is another one
   virtual void OnOutputMoved() {}
   //! \brief Hades: the HDMI vendor InfoFrame that the driver has from here to tell the display
@@ -942,6 +946,9 @@ protected:
   //! Hades: Dolby Vision for the menus (CWinSystemGbmGLESContext, CDVMenus): ended before the output
   //! changes under them (the display put to sleep, the system woke), on the render thread
   virtual void DVMenusStop(const char* why) {}
+  //! Hades: HDR10 for the menus (CWinSystemGbmGLESContext, CHdr10Menus) leaves the output, for a move to another
+  //! one (OutputMoveBlockedForMove()), on the render thread
+  virtual void Hdr10MenusLeave(const char* why) {}
   //! ... the display is asleep (Hide() until Show()), and when the system last woke
   std::atomic<bool> m_displayAsleep{false};
   std::chrono::steady_clock::time_point m_wokeAt{};
@@ -952,6 +959,9 @@ protected:
   //! ... looked at, once settleMs have passed since the last hot-plug event (CheckDisplayChange(), under
   //! m_displayLookLock). Returns whether it was; another: it is connected again or has another EDID
   bool DVMenusLookAtDisplay(int64_t settleMs, bool& another);
+  //! Hades: a look at the modes of the display is due (LookAtModes()): HDR10 for the menus, whose composite
+  //! stands in its way while they go out (OutputMoveBlocked()), waits for it before it starts
+  bool ModesLookDue() const;
   //! The last look at the display found it disconnected.
   bool DisplayDisconnected() const { return m_displayGone.load(); }
   mutable std::mutex m_dvOutputStatusLock;

@@ -410,6 +410,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoplayer.hadesbrightnessgraph",
     // System > HDR
     "videoscreen.hadeshdrassdr",
+    "videoscreen.hadeshdr10menus",
     "videoscreen.hadesdvsdrtarget",
     "videoscreen.hadesdvsdrwhite",
     "videoscreen.hadesdvsdrgamma",
