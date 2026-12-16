@@ -1034,10 +1034,6 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM, $INFO[Window(Home).Property(hades.audio.channels)] x $INFO[Window(Home).Property(hades.audio.rate),, kHz], $LOCALIZE[31823]</value>
 		<value>PCM, $INFO[Window(Home).Property(hades.audio.channels)] x $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits),$COMMA , bits]</value>
 	</variable>
-	<variable name="HadesPlayerInfoSubVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.path))">$INFO[Window(Home).Property(hades.out.mode),, · ]$VAR[HadesAudioOutVar]</value>
-		<value>$INFO[Window(Home).Property(hades.out.mode)]</value>
-	</variable>
 	<variable name="HadesDVL2Var">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l2),0)">$LOCALIZE[31838]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.l2)]$INFO[Window(Home).Property(hades.dv.l2targets),: , nits]</value>
