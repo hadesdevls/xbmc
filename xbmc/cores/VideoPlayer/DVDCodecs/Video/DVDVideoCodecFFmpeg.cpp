@@ -535,6 +535,10 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvPending.clear();
   m_dvFel.reset();
   m_dvFailed = false;
+  m_dvPrerollDropped = 0;
+  m_dvOrderLogged = false;
+  m_dvOrdinary = false;
+  m_dvMissingRpu = 0;
   m_dvNativeOutput = false;
 #endif
   av_frame_free(&m_pFrame);
@@ -732,13 +736,124 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
   return true;
 }
 
+#ifdef HAVE_DVBRIDGE
+namespace
+{
+// Consecutive Dolby Vision pictures without their RPU after which the stream leaves native output
+// (a single one is not drawn; many would end in DisableNativeDVOutput() for the whole session).
+constexpr unsigned int DV_MISSING_RPU_MAX = 12;
+
+// Whether dvbridge needs the enhancement layer for this picture: the same test as nlq_active in
+// libplacebo's pl_map_avdovi_metadata(). dvbridge refuses such a picture without its layer; a
+// MEL picture (trivial NLQ, empty residual) is exact without it.
+bool DVNeedsEnhancementLayer(const VideoPicture& picture)
+{
+  const size_t size = picture.doviMetadata.Size();
+  if (size < sizeof(AVDOVIMetadata))
+    return false;
+  const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(picture.doviMetadata.Data());
+  if (dovi->header_offset + sizeof(AVDOVIRpuDataHeader) > size ||
+      dovi->mapping_offset + sizeof(AVDOVIDataMapping) > size)
+    return false;
+  const AVDOVIRpuDataHeader* header = av_dovi_get_header(dovi);
+  const AVDOVIDataMapping* mapping = av_dovi_get_mapping(dovi);
+  if (header->disable_residual_flag || mapping->nlq_method_idc != AV_DOVI_NLQ_LINEAR_DZ)
+    return false;
+  for (const AVDOVINLQParams& nlq : mapping->nlq)
+    if (nlq.nlq_offset != 0 || nlq.vdr_in_max != (1ULL << header->coef_log2_denom) ||
+        nlq.linear_deadzone_slope != 0 || nlq.linear_deadzone_threshold != 0)
+      return true;
+  return false;
+}
+} // namespace
+
+void CDVDVideoCodecFFmpeg::AbandonDVEnhancement(const char* reason)
+{
+  // Never pair a base picture with a wrong enhancement surface and never stop the video: the
+  // base layer continues. CheckNativeDVPicture() sends the stream to the ordinary output at its
+  // first picture that needs the enhancement layer (FEL); MEL pictures stay in Dolby Vision.
+  CLog::Log(LOGWARNING,
+            "DV FEL: giving up the enhancement layer for this stream ({}); the base layer "
+            "continues, {} queued pictures",
+            reason, m_dvPending.size());
+  m_dvFel.reset();
+  m_dvFailed = false;
+  m_dvPrerollDropped = 0;
+}
+
+void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
+{
+  if (picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return;
+  // A FEL picture without its enhancement layer can never be shown natively, even when native
+  // output was not selected when the stream opened (the display mode can change afterwards);
+  // missing metadata only matters to native output.
+  const char* reason = nullptr;
+  if (m_dvOrdinary)
+    ;
+  else if (!picture->doviMetadata.Data())
+  {
+    if (m_dvNativeOutput && ++m_dvMissingRpu == DV_MISSING_RPU_MAX)
+      reason = "12 consecutive pictures came without Dolby Vision metadata (RPU)";
+  }
+  else
+  {
+    m_dvMissingRpu = 0;
+    if (!picture->doviEnhancement && DVNeedsEnhancementLayer(*picture))
+      reason = "a full enhancement layer (FEL) picture has no enhancement layer";
+  }
+  if (reason)
+  {
+    // Only this stream: native output stays available for the next playback.
+    CLog::Log(m_dvNativeOutput ? LOGWARNING : LOGINFO,
+              "DV: this stream continues on the ordinary output until playback restarts: {}",
+              reason);
+    m_dvOrdinary = true;
+  }
+  if (!m_dvOrdinary)
+    return;
+  // The Dolby Vision metadata goes, and the changed hdrType makes RenderManager reconfigure the
+  // renderer, which then selects the ordinary output of the base layer.
+  picture->doviMetadata.Reset();
+  picture->doviEnhancement.reset();
+  if (picture->color_transfer == AVCOL_TRC_SMPTE2084)
+    picture->hdrType = StreamHdrType::HDR_TYPE_HDR10;
+  else if (picture->color_transfer == AVCOL_TRC_ARIB_STD_B67)
+    picture->hdrType = StreamHdrType::HDR_TYPE_HLG;
+  else
+    picture->hdrType = StreamHdrType::HDR_TYPE_NONE;
+}
+#endif
+
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPicture)
 {
 #ifdef HAVE_DVBRIDGE
+  VCReturn result = GetPairedPicture(pVideoPicture);
+  if (result == VC_PICTURE)
+    CheckNativeDVPicture(pVideoPicture);
+  return result;
+#else
+  return GetBasePicture(pVideoPicture);
+#endif
+}
+
+#ifdef HAVE_DVBRIDGE
+CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pVideoPicture)
+{
+  // Base pictures queued before the enhancement layer was given up go out without it.
+  if (!m_dvFel && !m_dvPending.empty())
+  {
+    pVideoPicture->CopyRef(*m_dvPending.front());
+    m_dvPending.pop_front();
+    return VC_PICTURE;
+  }
   if (m_dvFel)
   {
     if (m_dvFailed || dvbridge_fel_failed(m_dvFel.get()))
-      return VC_ERROR;
+    {
+      AbandonDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
+      return GetPairedPicture(pVideoPicture);
+    }
     auto emit = [&]() -> VCReturn
     {
       if (m_dvPending.empty())
@@ -751,6 +866,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
                                      &enhancement);
       if (result == 2)
       {
+        ++m_dvPrerollDropped;
         m_dvPending.pop_front();
         return VC_BUFFER;
       }
@@ -764,10 +880,31 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
           m_dvPending.clear();
           return VC_EOF;
         }
-        return VC_ERROR;
+        // A missing pair would otherwise return VC_ERROR on every call: give the layer up.
+        AbandonDVEnhancement(dvbridge_fel_failed(m_dvFel.get())
+                                 ? dvbridge_fel_reason(m_dvFel.get())
+                                 : "an enhancement picture is missing");
+        return GetPairedPicture(pVideoPicture);
       }
       if (!result)
         return VC_NONE;
+      if (m_dvPrerollDropped)
+      {
+        CLog::Log(LOGINFO,
+                  "DV FEL: paired with the enhancement layer after discarding {} base pictures "
+                  "before a common random-access point ({} enhancement packets)",
+                  m_dvPrerollDropped, dvbridge_fel_preroll_packets(m_dvFel.get()));
+        m_dvPrerollDropped = 0;
+      }
+      int64_t firstMismatch = 0;
+      if (!m_dvOrderLogged && dvbridge_fel_order_mismatches(m_dvFel.get(), &firstMismatch))
+      {
+        m_dvOrderLogged = true;
+        CLog::Log(LOGINFO,
+                  "DV FEL: the base and enhancement layers are coded in different picture order "
+                  "(first at {:.3f} s); frames are paired by picture order count",
+                  static_cast<double>(firstMismatch) / AV_TIME_BASE);
+      }
       base->doviEnhancement = {enhancement, [](AVFrame* f) { av_frame_free(&f); }};
       pVideoPicture->CopyRef(*base);
       m_dvPending.pop_front();
@@ -799,9 +936,9 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
       return VC_ERROR;
     return result == VC_PICTURE ? VC_BUFFER : result;
   }
-#endif
   return GetBasePicture(pVideoPicture);
 }
+#endif
 
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVideoPicture)
 {
@@ -1106,6 +1243,7 @@ void CDVDVideoCodecFFmpeg::Reset()
   m_dvPending.clear();
   dvbridge_fel_reset(m_dvFel.get());
   m_dvFailed = false;
+  m_dvMissingRpu = 0;
 #endif
   m_started = false;
   m_startedInput = false;

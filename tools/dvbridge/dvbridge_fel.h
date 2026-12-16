@@ -17,4 +17,11 @@ int dvbridge_fel_take(struct dvbridge_fel *fel, int64_t pts, AVFrame **frame);
 bool dvbridge_fel_failed(const struct dvbridge_fel *fel);
 /* Decoder reached EOF and no enhancement surface remains to pair. */
 bool dvbridge_fel_exhausted(const struct dvbridge_fel *fel);
+/* Why the enhancement layer failed (static string), for the log. */
+const char *dvbridge_fel_reason(const struct dvbridge_fel *fel);
+/* Enhancement packets discarded while waiting for a random-access point since the last reset. */
+unsigned dvbridge_fel_preroll_packets(const struct dvbridge_fel *fel);
+/* Enhancement pictures whose picture order differed from the base picture carrying them, and
+ * the time of the first one (stream time base of the codec). */
+unsigned dvbridge_fel_order_mismatches(const struct dvbridge_fel *fel, int64_t *first_pts);
 #endif
