@@ -680,8 +680,10 @@ constexpr int HlgTransferOf(int vuiTransfer, int alternativeTransfer)
 /*!
  * \brief Hades: whether the stream is one that can be sent as Dolby Vision from its HLG: coded as
  *        BT.2100 HLG says (the ARIB STD-B67 transfer, BT.2020 primaries and the BT.2020 matrix for
- *        non-constant luminance), in 10 bits and 4:2:0, in limited range, a single layer that is
- *        not interlaced (the measurement and the conversion are written for exactly that)
+ *        non-constant luminance), in 10 bits or in 8 bits and 4:2:0, in limited range, a single
+ *        layer that is not interlaced (the measurement and the conversion are written for a 10-bit
+ *        picture of exactly that; an 8-bit one is given to them as the same picture in 10 bits,
+ *        each code v as v << 2: dvbridge_gl_widen.h)
  * \param aribB67 the transfer characteristic of the stream is ARIB STD-B67 (18), as the decoder
  *        gives it (HlgTransferOf(): the VUI's, or the SEI's that says HLG for a VUI of BT.2020
  *        10-bit).
@@ -696,8 +698,8 @@ constexpr bool HlgDolbyVisionEligible(bool aribB67,
                                       bool fullRange,
                                       bool progressive)
 {
-  return aribB67 && bt2020Primaries && bt2020Ncl && bitDepth == 10 && chroma420 && !fullRange &&
-         progressive;
+  return aribB67 && bt2020Primaries && bt2020Ncl && (bitDepth == 10 || bitDepth == 8) &&
+         chroma420 && !fullRange && progressive;
 }
 
 /*!
@@ -712,8 +714,8 @@ constexpr const char* HlgDolbyVisionIneligibility(
 {
   if (bitDepth == 0)
     return nullptr;
-  if (bitDepth != 10)
-    return bitDepth == 8 ? "it is coded in 8 bits" : "its samples are not of 10 bits";
+  if (bitDepth != 10 && bitDepth != 8)
+    return "its samples are neither of 8 nor of 10 bits";
   if (chromaW != 1 || chromaH != 1)
     return chromaW == 1 && chromaH == 0   ? "its chroma is 4:2:2"
            : chromaW == 0 && chromaH == 0 ? "its chroma is 4:4:4"

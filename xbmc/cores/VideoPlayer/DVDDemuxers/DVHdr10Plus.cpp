@@ -158,14 +158,14 @@ bool CDVHdr10Plus::HlgMeasurable(const AccessUnit& unit, const AVCodecParameters
     return false;
   const AVPixFmtDescriptor* desc =
       av_pix_fmt_desc_get(static_cast<AVPixelFormat>(parameters->format));
-  const bool tenBits420 = desc && !(desc->flags & AV_PIX_FMT_FLAG_RGB) &&
-                          desc->nb_components == 3 && desc->comp[0].depth == 10 &&
-                          desc->log2_chroma_w == 1 && desc->log2_chroma_h == 1;
+  // (Hades: 10 or 8 bits, 4:2:0: an 8-bit picture goes to the bridge as the same picture in 10 bits)
+  const bool yuv = desc && !(desc->flags & AV_PIX_FMT_FLAG_RGB) && desc->nb_components == 3;
+  const bool chroma420 = yuv && desc->log2_chroma_w == 1 && desc->log2_chroma_h == 1;
   return DVBRIDGE::HlgDolbyVisionEligible(
       DVBRIDGE::HlgTransferOf(parameters->color_trc, unit.alternativeTransfer) ==
           AVCOL_TRC_ARIB_STD_B67,
       parameters->color_primaries == AVCOL_PRI_BT2020,
-      parameters->color_space == AVCOL_SPC_BT2020_NCL, tenBits420 ? 10 : 0, tenBits420,
+      parameters->color_space == AVCOL_SPC_BT2020_NCL, yuv ? desc->comp[0].depth : 0, chroma420,
       parameters->color_range == AVCOL_RANGE_JPEG,
       parameters->field_order == AV_FIELD_PROGRESSIVE ||
           parameters->field_order == AV_FIELD_UNKNOWN);
