@@ -597,6 +597,9 @@ public:
   //!        its own place is within them, and the rest of them is made black. They differ only for
   //!        a picture kept from another place (shown again for one that could not be
   //!        reconstructed). nullptr: the place of the picture.
+  //! \param shiftX, shiftY Hades: the picture is copied this many pixels to the right and down from
+  //!        its place (the right eye of a window split between the eyes, where it was placed in the
+  //!        left one: CWinSystemGbmGLESContext::PlainPictureEye()); area is where it goes, moved
   //! Hades: the stage of the last thing it could not do (Fail()), for the line of kodi.log where
   //! the reconstruction of a video is given up (CWinSystemGbmGLESContext::DVConversionWhy())
   const std::string& LastFailure() const { return m_lastFailure; }
@@ -604,7 +607,9 @@ public:
                       int width,
                       int height,
                       bool limited,
-                      const dvbridge_gl_rect* area = nullptr);
+                      const dvbridge_gl_rect* area = nullptr,
+                      int shiftX = 0,
+                      int shiftY = 0);
   //! What was reconstructed with this bridge, for the log
   void LogConversion() const;
   //! Hades: the framebuffer that CopyConversion() copies the pictures that follow to, and the range

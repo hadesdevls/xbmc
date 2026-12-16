@@ -6089,10 +6089,19 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
         });
   if (layer.stereo == 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
     StereoPartsLetGo();
+  // Hades: a picture of a 2D video in a window split between the eyes, in the eye that Kodi draws
+  // now (PlainPictureEye()); a view of a 3D picture is already in its eye (RenderStereoParts())
+  CRect from = source;
+  CRect to = dest;
+  int shiftX = 0;
+  int shiftY = 0;
+  if (m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE &&
+      !PlainPictureEye(from, to, shiftX, shiftY))
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   // Where the picture goes: the part of the source that Kodi shows, at the place Kodi gives it.
   const DVBRIDGE::ConversionPlace place =
-      DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
-                                dest.x2, dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+      DVBRIDGE::PlaceConversion(from.x1, from.y1, from.x2, from.y2, to.x1, to.y1, to.x2, to.y2,
+                                layer.width, layer.height, m_nWidth, m_nHeight);
   // (Hades: no part of the picture in the window: nothing failed, DVBRIDGE::CONVERSION_NOT_ASKED)
   if (!place.valid)
     return DVBRIDGE::CONVERSION_NOT_ASKED;
@@ -6166,13 +6175,15 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // may be of another place (the view changed in between): it is cut to this one, and what of this
   // one it does not cover is made black. It was copied at its own place: over the bars where that
   // place was the larger, and with what the buffer held before around it where it was the smaller.
-  const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
+  // (Hades: in the eye that Kodi draws now, the picture moved there: PlainPictureEye())
+  const dvbridge_gl_rect area{place.dstX + shiftX, place.dstY + shiftY, place.dstWidth,
+                              place.dstHeight};
   // (Hades: never for a view of a 3D picture: the picture before may be of the other eye)
   if ((!reconstructed &&
        (m_stereoRole != KODI::UTILS::STEREO3D::Role::NONE ||
         !DVBRIDGE::ConversionRepeats(m_dvConvertBridge->ConvertedEpoch() == epoch, showsBase))) ||
       !m_dvConvertBridge->CopyConversion(KODI::RENDERING::OutputFramebuffer(), m_nWidth,
-                                         m_nHeight, UseLimitedColor(), &area))
+                                         m_nHeight, UseLimitedColor(), &area, shiftX, shiftY))
   {
     if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
       ConvTimerMark(false);
@@ -6271,10 +6282,18 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   if (layer.stereo == 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
     StereoPartsLetGo();
   // As a reconstructed picture is drawn (RenderDVConversion()): the part of the source that Kodi
-  // shows, at the place Kodi gives it, into the window alone
+  // shows, at the place Kodi gives it, into the window alone (Hades: in the eye that Kodi draws
+  // now where the window is split between the eyes, PlainPictureEye())
+  CRect from = source;
+  CRect to = dest;
+  int shiftX = 0;
+  int shiftY = 0;
+  if (m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE &&
+      !PlainPictureEye(from, to, shiftX, shiftY))
+    return -1;
   const DVBRIDGE::ConversionPlace place =
-      DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
-                                dest.x2, dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+      DVBRIDGE::PlaceConversion(from.x1, from.y1, from.x2, from.y2, to.x1, to.y1, to.x2, to.y2,
+                                layer.width, layer.height, m_nWidth, m_nHeight);
   if (!place.valid)
     return -1;
   dvbridge_view view{};
@@ -6332,11 +6351,12 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   LutDrawn(mapped, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)
   // (Hades: never the one before for a view of a 3D picture: it may be of the other eye)
-  const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
+  const dvbridge_gl_rect area{place.dstX + shiftX, place.dstY + shiftY, place.dstWidth,
+                              place.dstHeight};
   const bool copied =
       (mapped || m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE) &&
       m_dvConvertBridge->CopyConversion(KODI::RENDERING::OutputFramebuffer(), m_nWidth,
-                                        m_nHeight, UseLimitedColor(), &area);
+                                        m_nHeight, UseLimitedColor(), &area, shiftX, shiftY);
   if (adapted)
   {
     Hdr10AdaptTimerMark(false);
@@ -6472,9 +6492,17 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   // upscaler of the video
   if (!UpscalerUsable() || m_upscaleMethod.load(std::memory_order_relaxed) == 0)
     return -1;
+  // (Hades: in the eye that Kodi draws now where the window is split between the eyes:
+  // PlainPictureEye())
+  CRect from = source;
+  CRect to = dest;
+  int shiftX = 0;
+  int shiftY = 0;
+  if (!PlainPictureEye(from, to, shiftX, shiftY))
+    return -1;
   const DVBRIDGE::ConversionPlace place =
-      DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
-                                dest.x2, dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+      DVBRIDGE::PlaceConversion(from.x1, from.y1, from.x2, from.y2, to.x1, to.y1, to.x2, to.y2,
+                                layer.width, layer.height, m_nWidth, m_nHeight);
   if (!place.valid)
     return -1;
   dvbridge_view view{};
@@ -6513,10 +6541,11 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(drawn, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, drawn whole, where this one could not be (none: Kodi draws it)
-  const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
+  const dvbridge_gl_rect area{place.dstX + shiftX, place.dstY + shiftY, place.dstWidth,
+                              place.dstHeight};
   const bool copied =
       m_dvConvertBridge->CopyConversion(KODI::RENDERING::OutputFramebuffer(), m_nWidth,
-                                        m_nHeight, UseLimitedColor(), &area);
+                                        m_nHeight, UseLimitedColor(), &area, shiftX, shiftY);
   Hdr10AdaptTimerMark(false);
   ++(!copied ? m_upscaleStats.notMapped : drawn ? m_upscaleStats.mapped : m_upscaleStats.kept);
   // its shaders failed on this GPU: the bridge drew the picture without them; the renderer goes on in

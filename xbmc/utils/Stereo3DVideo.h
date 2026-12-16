@@ -409,6 +409,44 @@ inline bool EyePlace(
   return true;
 }
 
+/*!
+ * \brief The place of a picture of a 2D video where Kodi splits the window between the eyes
+ *        (SplitsEyes(): the GUI side by side or top and bottom, as for AR glasses) and draws the
+ *        picture once for each eye: cut to that eye in the eye's own coordinates (EyePlace() with
+ *        no origin), and the shift that takes it to where that eye lies in the window (originX,
+ *        originY: CGraphicContext::StereoCorrection() of the eye's corner)
+ * \return false where nothing of it is within the eye; true, with nothing changed and no shift,
+ *         where the window is not split or no eye is being drawn
+ *
+ * The bridge places a picture in the window's pixels (DVBRIDGE::PlaceConversion()) and copies it
+ * where it was placed. Kodi gives the same destination for both eyes, in the coordinates of the
+ * eye, and moves the right one through its viewport, which the bridge does not draw through: placed
+ * as given, the right eye's picture went into the left eye again and the right eye stayed black.
+ * Placed in the eye's coordinates and moved as it is copied, the picture is drawn once (the right
+ * eye asks for the same place again) and shown in both.
+ */
+inline bool PlainEyePlace(RenderStereoMode mode,
+                          RenderStereoView view,
+                          Rect& source,
+                          Rect& dest,
+                          float eyeWidth,
+                          float eyeHeight,
+                          float originX,
+                          float originY,
+                          float& shiftX,
+                          float& shiftY)
+{
+  shiftX = 0.0f;
+  shiftY = 0.0f;
+  if (!SplitsEyes(mode) || view == RenderStereoView::OFF)
+    return true;
+  if (!EyePlace(source, dest, eyeWidth, eyeHeight, 0.0f, 0.0f))
+    return false;
+  shiftX = originX;
+  shiftY = originY;
+  return true;
+}
+
 //! What one draw of the bridge is of a frame, for the GPU timer of a picture rebuilt from Dolby
 //! Vision (CDVConvertStep): a picture of a 3D video is drawn in two or more draws (an eye each),
 //! and the frame's time is that of all of them

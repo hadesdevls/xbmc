@@ -1071,6 +1071,12 @@ private:
       const std::function<int(const CDVBridgeGLES::Layer&, const CRect&, const CRect&)>& draw);
   bool PartCopyAvailable() const;
   void StereoPartsLetGo();
+  //! Hades: a picture of a 2D video in a window split between the eyes (the GUI side by side or top
+  //! and bottom, as for AR glasses): its source and destination cut to the eye that Kodi draws now,
+  //! in that eye's coordinates, and the shift of its copy to where that eye lies in the window
+  //! (KODI::UTILS::STEREO3D::PlainEyePlace()); nothing changed where the window is not split.
+  //! \return false where nothing of the picture is within the eye
+  bool PlainPictureEye(CRect& source, CRect& dest, int& shiftX, int& shiftY);
   dvbridge_gl_part m_stereoParts[2]{};
   bool m_stereoPartsHeld{false};
   bool m_stereoPartFailTold{false};

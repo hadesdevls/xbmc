@@ -237,6 +237,8 @@ bool dvbridge_gl_packer_gui(const struct dvbridge_gl_packer *p)
 struct dvbridge_gl_copier {
     GLuint program, vao, sampler;
     GLint picture, flip_height, levels, limited;
+    /* Hades: where the picture is moved to (dvbridge_gl_copy_moved()) */
+    GLint shift;
     /* Hades: the thresholds of the dither into 255 levels (dvbridge_gl_blue_noise()); 0: none, rounded */
     GLuint noise;
     GLint noise_unit, dither;
@@ -343,12 +345,14 @@ static const char COPY_FRAGMENT[] =
     "uniform int limited;\n"
     "uniform highp sampler2D noise;\n"
     "uniform int dither;\n"
+    "uniform ivec2 shift;\n"
     "out vec4 color;\n"
     "void main()\n"
     "{\n"
     "    ivec2 p = ivec2(gl_FragCoord.xy);\n"
     "    if (flip_height > 0)\n"
     "        p.y = flip_height - 1 - p.y;\n"
+    "    p -= shift;\n"
     "    vec3 c = clamp(texelFetch(picture, p, 0).rgb, 0.0, 1.0);\n"
     "    float step8 = (levels + 1.0) / 256.0;\n"
     "    if (limited != 0 && levels > 0.0 && levels != 1023.0)\n"
@@ -388,8 +392,9 @@ struct dvbridge_gl_copier *dvbridge_gl_copier_create(void)
     c->limited = glGetUniformLocation(c->program, "limited");
     c->noise_unit = glGetUniformLocation(c->program, "noise");
     c->dither = glGetUniformLocation(c->program, "dither");
+    c->shift = glGetUniformLocation(c->program, "shift");
     if (!linked || c->picture < 0 || c->flip_height < 0 || c->levels < 0 || c->limited < 0 ||
-        c->noise_unit < 0 || c->dither < 0 || !make_objects(&c->vao, &c->sampler)) {
+        c->noise_unit < 0 || c->dither < 0 || c->shift < 0 || !make_objects(&c->vao, &c->sampler)) {
         dvbridge_gl_copier_destroy(c);
         return NULL;
     }
@@ -559,8 +564,22 @@ bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *c, unsigned texture, unsig
                           int width, int height, const struct dvbridge_gl_rect *picture,
                           const struct dvbridge_gl_rect *area, bool flip, bool limited)
 {
-    if (!c || !texture || width < 1 || height < 1 || !rect_within(picture, width, height) ||
+    return dvbridge_gl_copy_moved(c, texture, framebuffer, width, height, picture, area, 0, 0, flip,
+                                  limited);
+}
+
+bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
+                           int width, int height, const struct dvbridge_gl_rect *from,
+                           const struct dvbridge_gl_rect *area, int dx, int dy, bool flip,
+                           bool limited)
+{
+    if (!c || !texture || width < 1 || height < 1 || !rect_within(from, width, height) ||
         !rect_within(area, width, height))
+        return false;
+    /* Hades: where the picture goes, moved (dx, dy) from its place in the texture */
+    const struct dvbridge_gl_rect moved = {from->x + dx, from->y + dy, from->width, from->height};
+    const struct dvbridge_gl_rect *picture = &moved;
+    if (!rect_within(picture, width, height))
         return false;
     /* the part of the picture within the area, and the bands of the area around it (above and
      * below it across the area, then left and right of it) */
@@ -626,6 +645,9 @@ bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *c, unsigned texture, unsig
         glUniform1i(c->flip_height, flip ? height : 0);
         glUniform1f(c->levels, levels);
         glUniform1i(c->limited, limited);
+        /* Hades: the texel of each pixel, from where the picture was moved (from the top left: down
+         * is up in a flipped framebuffer, as the picture's rows are read there) */
+        glUniform2i(c->shift, dx, dy);
         /* Hades: the dither into 255 levels, with the thresholds on unit 1 (read with texelFetch) */
         const bool dither = held == 255 && c->noise;
         glUniform1i(c->dither, dither);
