@@ -12,6 +12,7 @@ set(HEADERS GraphicContext.h
             WindowSystemFactory.h
             WinSystem.h
             XBMC_events.h
+            VideoModeChange.h
             VideoSync.h)
 
 core_add_library(windowing)

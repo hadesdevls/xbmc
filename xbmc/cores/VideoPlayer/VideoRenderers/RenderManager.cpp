@@ -30,6 +30,7 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/VideoModeChange.h"
 #include "windowing/WinSystem.h"
 
 #include <memory>
@@ -994,7 +995,12 @@ void CRenderManager::UpdateResolution()
             res = current;
           }
         }
-        gfx.SetVideoResolution(res, false);
+        {
+          // Hades: the player sets the mode of its video (a window does not take it for its own:
+          // CSettingsWindowResize)
+          const KODI::WINDOWING::CVideoModeChange::CScope playerSetsMode;
+          gfx.SetVideoResolution(res, false);
+        }
         m_fileModeChosen = true;
         UpdateLatencyTweak();
         if (m_pRenderer)
@@ -1024,7 +1030,10 @@ void CRenderManager::UpdateResolution()
         const RESOLUTION res = CResolutionUtils::ChooseDVResolutionWithoutAdjustment(intent > 0);
         if (res != gfx.GetVideoResolution())
         {
-          gfx.SetVideoResolution(res, false);
+          {
+            const KODI::WINDOWING::CVideoModeChange::CScope playerSetsMode; // (Hades: as above)
+            gfx.SetVideoResolution(res, false);
+          }
           UpdateLatencyTweak();
           if (m_pRenderer)
             m_pRenderer->Update();
