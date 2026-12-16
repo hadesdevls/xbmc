@@ -189,6 +189,21 @@ inline DisplayAudio KeepWhileAway(const DisplayAudio& read, bool displayThere, D
   return kept;
 }
 
+/*!
+ * \brief Whether Kodi's own "Enable Dolby Digital transcoding" (audiooutput.ac3transcode) acts
+ *
+ * Kodi shows it, and acts on it, where "Number of channels" is 2.0 (or less, or the output is
+ * S/PDIF, which the engine takes as 2.0). Set there once, it stays on, hidden, when the setting is
+ * raised to 7.1, where Kodi never transcoded. With the channels limited to the display, the
+ * engine's layout became 2.0 again and that hidden setting acted, whatever "Surround as Dolby when
+ * the display takes only stereo PCM" said. It now counts only where the user's own setting is 2.0.
+ * \param setting "Number of channels" before it is limited to the display (2.0 for S/PDIF)
+ */
+constexpr bool KodiTranscodeCounts(int setting, bool ac3transcode)
+{
+  return ac3transcode && ChannelsOfLayout(setting) > 0 && ChannelsOfLayout(setting) <= 2;
+}
+
 //! What decoded multichannel sound goes out as, for a display that takes stereo PCM only
 enum class DolbyEncode
 {

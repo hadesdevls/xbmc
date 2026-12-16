@@ -286,6 +286,20 @@ TEST(TestAEPcmChannels, SurroundAsDolbyOnlyWhereTheOutputTakesIt)
   EXPECT_TRUE(Is(DolbyForStereoDisplay(c, true, true), DolbyEncode::NONE, DolbyWhy::NO_DOLBY));
 }
 
+TEST(TestAEPcmChannels, KodisOwnTranscodeOnlyAtTwoChannels)
+{
+  // "Enable Dolby Digital transcoding" left on from an earlier 2.0, hidden at 7.1: Kodi never acted
+  // on it there, and with the channels limited to the display it does not either
+  EXPECT_FALSE(KodiTranscodeCounts(L7_1, true));
+  EXPECT_FALSE(KodiTranscodeCounts(L5_1, true));
+  // at 2.0 (and for S/PDIF, taken as 2.0), and in mono, as in Kodi
+  EXPECT_TRUE(KodiTranscodeCounts(L2_0, true));
+  EXPECT_TRUE(KodiTranscodeCounts(0, true));
+  EXPECT_FALSE(KodiTranscodeCounts(L2_0, false));
+  // a value that is no layout: no
+  EXPECT_FALSE(KodiTranscodeCounts(42, true));
+}
+
 TEST(TestAEPcmChannels, NothingChangesWhereTheDisplayTakesTheChannels)
 {
   // the TV with its sound bar's audio data (PCM in 8), the bar, a display of 5.1 PCM: PCM
