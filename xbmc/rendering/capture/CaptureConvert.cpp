@@ -277,11 +277,10 @@ double CaptureSourcePeak(const CaptureResult& result, bool* assumed)
     *assumed = false;
   if (result.color.transfer != AVCOL_TRC_SMPTE2084)
     return 0.0;
-  const double mastering =
-      result.hasDisplayMetadata && result.displayMetadata.has_luminance &&
-              result.displayMetadata.max_luminance.den > 0
-          ? av_q2d(result.displayMetadata.max_luminance)
-          : 0.0;
+  const double mastering = result.hasDisplayMetadata && result.displayMetadata.has_luminance &&
+                                   result.displayMetadata.max_luminance.den > 0
+                               ? av_q2d(result.displayMetadata.max_luminance)
+                               : 0.0;
   const double maxCll = result.hasLightMetadata && result.lightMetadata.MaxCLL >= 100
                             ? static_cast<double>(result.lightMetadata.MaxCLL)
                             : 0.0;

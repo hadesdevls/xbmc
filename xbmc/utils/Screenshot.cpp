@@ -92,8 +92,8 @@ void WriteSdrCopy(const KODI::RENDERING::CAPTURE::CaptureResult& result,
   srgb.range = AVCOL_RANGE_JPEG;
   if (!CaptureToSdrCopy(result, pixels.data()) ||
       !CPicture::CreateThumbnailFromSurface(pixels.data(), result.width, result.height,
-                                            result.width * 4, copy,
-                                            XB_FMT_A8R8G8B8 | XB_FMT_OPAQUE, srgb))
+                                            result.width * 4, copy, XB_FMT_A8R8G8B8 | XB_FMT_OPAQUE,
+                                            srgb))
   {
     CLog::Log(LOGERROR, "Screenshot: the SDR copy of {} could not be written",
               CURL::GetRedacted(filename));
@@ -102,16 +102,16 @@ void WriteSdrCopy(const KODI::RENDERING::CAPTURE::CaptureResult& result,
   const bool pq = result.color.transfer == AVCOL_TRC_SMPTE2084;
   bool assumed = false;
   const double peak = CaptureSourcePeak(result, &assumed);
-  CLog::Log(LOGINFO,
-            "Screenshot: {} is HDR as the display gets it ({}, {} primaries, tagged so with "
-            "cICP); its SDR copy, tone mapped {} and tagged sRGB, is {}",
-            CURL::GetRedacted(filename), pq ? "PQ" : "HLG",
-            result.color.primaries == AVCOL_PRI_BT2020 ? "BT.2020" : "BT.709",
-            !pq ? std::string("from HLG")
-                : StringUtils::Format("from a peak of {:.0f} cd/m2{}", peak,
-                                      assumed ? " (the picture's is not known: 1000 is taken)"
-                                              : ""),
-            CURL::GetRedacted(copy));
+  CLog::Log(
+      LOGINFO,
+      "Screenshot: {} is HDR as the display gets it ({}, {} primaries, tagged so with "
+      "cICP); its SDR copy, tone mapped {} and tagged sRGB, is {}",
+      CURL::GetRedacted(filename), pq ? "PQ" : "HLG",
+      result.color.primaries == AVCOL_PRI_BT2020 ? "BT.2020" : "BT.709",
+      !pq ? std::string("from HLG")
+          : StringUtils::Format("from a peak of {:.0f} cd/m2{}", peak,
+                                assumed ? " (the picture's is not known: 1000 is taken)" : ""),
+      CURL::GetRedacted(copy));
 }
 
 // Encode a delivered capture to the destination file; runs on the capture
