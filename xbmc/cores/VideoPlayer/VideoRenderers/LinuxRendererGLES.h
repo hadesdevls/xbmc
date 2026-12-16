@@ -180,6 +180,18 @@ protected:
   unsigned int m_dvConvertFailedSerial = 0;
   //! The window system's count of late output restorations when this renderer was configured.
   unsigned int m_dvOutputRestores = 0;
+  /*!
+   * \brief Hades: draw a picture that is not reconstructed (HDR10, HLG) mapped to SDR by the bridge
+   * \return as RenderDVConversion(): 1 this picture, 0 the one before it, -1 nothing
+   */
+  virtual int RenderPlainMapping(int idx) { return -1; }
+  //! The picture is one that the bridge maps to SDR where the method of the video is that of a
+  //! reference display (DVBRIDGE::WantsPlainMapping()), and this renderer can draw it so
+  bool WantsPlainMapping(const VideoPicture& picture) const;
+  std::atomic<bool> m_plainMap{false};
+  //! pictures in a row that could not be mapped, and the last of them
+  unsigned int m_plainFailures = 0;
+  unsigned int m_plainFailedSerial = 0;
 #endif
   virtual void AfterRenderHook(int idx) {}
 

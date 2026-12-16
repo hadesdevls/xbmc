@@ -265,6 +265,16 @@ public:
                          unsigned int serial,
                          bool layerNotDecoded = false,
                          uintptr_t epoch = 0);
+  //! Hades: a picture that is not reconstructed (HDR10, HLG), of the colour given, mapped as
+  //! SetConversionMapping() says (dvbridge_render_plain()) into the picture that CopyConversion()
+  //! copies, as PrepareConversion() does with a reconstructed one: false when it could not be
+  //! drawn, the picture before it still there
+  bool PreparePlain(const Layer& base,
+                    const dvbridge_plain& plain,
+                    dvbridge_view view,
+                    int width,
+                    int height,
+                    unsigned int serial);
   //! Hades: the run of the stream of the last picture that was reconstructed (PrepareConversion())
   uintptr_t ConvertedEpoch() const { return m_convertEpoch; }
   //! Hades: nothing reconstructed is in the frame that goes out next (its base layer, or no
@@ -395,4 +405,6 @@ private:
   //! Hades: a mapping to SDR was asked for and the renderer did not take it: nothing is drawn
   bool m_convertSdrRefused = false;
   unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
+  unsigned int m_plainMapped = 0; //!< Hades: pictures not reconstructed, mapped (PreparePlain())
+  unsigned int m_plainFailed = 0; //!< ... that could not be
 };

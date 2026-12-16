@@ -138,6 +138,10 @@ public:
   //! a laptop, a TV without HDR, or Kodi's HDR output turned off), as it was when the video
   //! started, and nothing has failed (any thread): DVBRIDGE::ConversionTarget::SDR
   bool SupportsDVConversionToSdr() const { return m_dvConvertSdr && !m_dvConvertDisabled; }
+  //! Hades: a picture that is not reconstructed (HDR10, HLG) can be mapped to SDR by the bridge in
+  //! this video: the output takes no HDR, as it was when the video started, and nothing has failed
+  //! (any thread): DVBRIDGE::PlainMappingEligible()
+  bool SupportsPlainMapping() const { return m_dvConvertSdr && !m_plainDisabled; }
   /*!
    * \brief Hades: reconstruct a Dolby Vision picture and draw it in the window, for output as
    *        HDR10 (render thread, with the window as the framebuffer in use)
@@ -161,10 +165,25 @@ public:
                          bool layerNotDecoded = false,
                          uintptr_t epoch = 0,
                          bool showsBase = false);
+  /*!
+   * \brief Hades: map a picture that is not reconstructed (HDR10, HLG) to SDR and draw it in the
+   *        window (render thread, with the window as the framebuffer in use), with the mapping
+   *        taken when the renderer was configured (TakeDVConversionMapping(..., plain))
+   * \param plain the colour of the picture (dvbridge_render_plain())
+   * \return 1: this picture; 0: it could not be mapped, and the one before it is in its place;
+   *         -1: nothing was drawn (the caller draws it its own way)
+   */
+  int RenderPlainMapping(const CDVBridgeGLES::Layer& layer,
+                         const dvbridge_plain& plain,
+                         const CRect& source,
+                         const CRect& dest,
+                         unsigned int serial);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread)
   void DisableDVConversion(const char* reason);
+  //! Hades: the mapping of pictures that are not reconstructed failed: not used again in this video
+  void DisablePlainMapping(const char* reason);
   //! A new video starts (VideoPlayer, after DVNewVideo() has looked at the display)
   void DVConversionNewVideo();
   /*!
@@ -180,7 +199,10 @@ public:
    *        mapped, to its SDR signal (dvbridge_sdr_mapping()), whatever the settings of the
    *        mapping to an HDR10 display say
    */
-  dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture, bool sdr = false);
+  //! \param plain Hades: for a picture that is not reconstructed (RenderPlainMapping()), with sdr
+  dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture,
+                                                bool sdr = false,
+                                                bool plain = false);
   /*!
    * \brief Hades: the mapping of Dolby Vision Low-Latency to the display (NativeDVLowLatency()), taken
    * when a renderer that draws natively is configured: the BT.2390 curve guided by each scene's level 1
@@ -298,6 +320,8 @@ private:
   //! and whether one was taken yet; render thread
   dvbridge_hdr10_mapping m_dvConvertMapping{};
   bool m_dvConvertMappingSet = false;
+  bool m_dvConvertMappingPlain = false; //!< ... for a picture that is not reconstructed
+  std::atomic<bool> m_plainDisabled{false}; //!< see SupportsPlainMapping()
   //! Hades: the mapping of Dolby Vision Low-Latency (TakeDVLowLatencyMapping()), and whether one was
   //! taken yet; render thread
   dvbridge_hdr10_mapping m_dvLowLatencyMapping{};
