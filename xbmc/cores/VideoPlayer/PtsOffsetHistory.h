@@ -132,6 +132,7 @@ public:
   {
     m_history.Reset(0.0);
     m_known = false;
+    m_told = false;
   }
 
   //! A video packet of the player's time `dts`, whose title is `shift` later; under a
@@ -142,6 +143,7 @@ public:
     {
       m_history.Reset(shift);
       m_known = true;
+      m_told = true;
       m_last = shift;
       return;
     }
@@ -155,9 +157,13 @@ public:
   //! input that knows its title's time)
   double At(double pts) const { return m_history.At(pts); }
 
+  //! Whether a packet of this file told a shift (a Blu-ray): Forget() undoes it, Anew() does not
+  bool Told() const { return m_told; }
+
 private:
   CHistory m_history;
   bool m_known{false};
+  bool m_told{false};
   double m_last{0.0};
 };
 

@@ -63,6 +63,16 @@ public:
    */
   void AllowSeekMemory(bool allow) { m_seekMemoryAllowed = allow; }
   /*!
+   * \brief Hades: whether the stream opened next is a subtitle file (STREAM_SOURCE_DEMUX_SUB): its
+   *        lines are kept on the file's time (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME)
+   */
+  void SetFromFile(bool fromFile);
+  /*!
+   * \brief Hades: the subtitle file is read again from elsewhere: its lines kept, and what the codec
+   *        and the search after a seek hold of them, are dropped
+   */
+  void ReadFileAgain();
+  /*!
    * \brief Hades: whether a search after a seek (SubtitleSeekSearch.h) may give lines of the stream
    *        that is open: a text codec that decodes the demuxer's packets (SubRip, text, ASS, WebVTT)
    */
@@ -102,6 +112,7 @@ private:
   // Hades: what was decoded since the flush, for the lines a search after a seek finds
   CSubtitleSeekSeen m_seen;
   bool m_searchable{false};
+  bool m_fromFile{false}; // Hades: SetFromFile()
 
   CCriticalSection    m_section;
   unsigned int m_subtitleStream{0};

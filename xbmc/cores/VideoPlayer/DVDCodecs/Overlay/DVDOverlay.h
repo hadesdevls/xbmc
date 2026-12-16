@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "cores/VideoPlayer/Interface/TimingConstants.h"
+
 #include <memory>
 #include <stdexcept>
 #include <vector>
@@ -65,6 +67,8 @@ public:
     m_stereoView = src.m_stereoView;
     m_isBitmapSubtitle = src.m_isBitmapSubtitle;
     m_subtitleStream = src.m_subtitleStream;
+    m_fileTime = src.m_fileTime;
+    m_fileOffset = src.m_fileOffset;
   }
 
   virtual ~CDVDOverlay() = default;
@@ -141,6 +145,32 @@ public:
   /*! \brief Which opening of a subtitle stream the overlay came from */
   unsigned int GetSubtitleStream() const { return m_subtitleStream; }
 
+  /*!
+   * \brief Hades: a line of a subtitle file, put on the file's time: its times were the file's less
+   *        offset, which the player took off its packet (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME)
+   */
+  void ToFileTime(double offset)
+  {
+    iPTSStartTime += offset;
+    if (iPTSStopTime != 0.0 && iPTSStopTime != DVD_NOPTS_VALUE)
+      iPTSStopTime += offset;
+    m_fileTime = true;
+    m_fileOffset = offset;
+  }
+
+  /*! \brief Hades: a group takes the time of its first overlay, on the file's time or not */
+  void TakeFileTime(const CDVDOverlay& first)
+  {
+    m_fileTime = first.m_fileTime;
+    m_fileOffset = first.m_fileOffset;
+  }
+
+  /*! \brief Hades: whether the overlay is a line of a subtitle file, on the file's time */
+  bool OnFileTime() const { return m_fileTime; }
+
+  /*! \brief Hades: what the player took off the times of the packet of a line of a file */
+  double FileOffset() const { return m_fileOffset; }
+
   double iPTSStartTime;
   double iPTSStopTime;
   bool bForced; // display, no matter what
@@ -156,6 +186,8 @@ protected:
   bool m_discMenu;
   bool m_isBitmapSubtitle;
   unsigned int m_subtitleStream;
+  bool m_fileTime{false}; //!< Hades: ToFileTime()
+  double m_fileOffset{0.0}; //!< Hades: ToFileTime()
 };
 
 using VecOverlays = std::vector<std::shared_ptr<CDVDOverlay>>;
