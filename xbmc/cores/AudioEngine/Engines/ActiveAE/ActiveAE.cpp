@@ -1887,7 +1887,8 @@ CActiveAEStream* CActiveAE::CreateStream(MsgStreamNew *streamMsg)
   if (streamMsg->options & AESTREAM_FORCE_RESAMPLE)
     stream->m_forceResampler = true;
 
-  stream->m_pClock = streamMsg->clock;
+  if (streamMsg->clock)
+    stream->m_pClock = std::make_unique<CActiveAEStreamClock>(streamMsg->clock);
 
   m_streams.push_back(stream);
   m_stats.AddStream(stream->m_id);
@@ -5691,6 +5692,11 @@ IAE::StreamPtr CActiveAE::MakeStream(AEAudioFormat& audioFormat,
 
 bool CActiveAE::FreeStream(IAEStream *stream, bool finish)
 {
+  // Hades: the stream is freed when the engine reads this, which may be after the return; the
+  // player that gave its clock may be gone by then (CActiveAEStreamClock)
+  if (const auto* aeStream = static_cast<CActiveAEStream*>(stream); aeStream && aeStream->m_pClock)
+    aeStream->m_pClock->Release();
+
   MsgStreamFree msg;
   msg.stream = static_cast<CActiveAEStream*>(stream);
   msg.finish = finish;
