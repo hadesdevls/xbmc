@@ -3179,6 +3179,23 @@
           </constraints>
           <control type="spinner" format="string" />
         </setting>
+        <!-- Hades: HDMI VRR left to the driver (on, the default, as before) or left off in every mode set that
+             Kodi makes (off), where nvidia-drm offers NV_HDMI_VRR_OFF (xbmc/windowing/gbm/HdmiVrrOff.h). Kodi
+             never flips with VRR; read with each mode set -->
+        <setting id="videoscreen.hadeshdmivrr" type="boolean" label="42140" help="42141">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="visible" on="property" name="supportshdmivrroff"/>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <setting id="videoscreen.10bitsurfaces" type="integer" label="36098" help="36578">
         <requirement>HAS_DX</requirement>
           <level>3</level>

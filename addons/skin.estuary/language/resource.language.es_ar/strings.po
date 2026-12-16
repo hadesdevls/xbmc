@@ -4427,3 +4427,15 @@ msgstr "Chino, caracteres simplificados"
 msgctxt "#34050"
 msgid "Chinese, traditional characters"
 msgstr "Chino, caracteres tradicionales"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdmivrr" (core #42140)
+msgctxt "#34140"
+msgid "HDMI variable refresh rate (VRR)"
+msgstr "Frecuencia de actualización variable por HDMI (VRR)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdmivrr" (core #42141)
+msgctxt "#34141"
+msgid "Kodi never changes the refresh rate from one frame to the next, so it has no use for VRR (G-SYNC, FreeSync). NVIDIA graphics still tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers. On (the default): the driver decides, as before. Off: Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. Dolby Vision always goes out with VRR off. Applies with the next change of mode."
+msgstr "Kodi nunca cambia la frecuencia de actualización de un fotograma al siguiente, así que no usa el VRR (G-SYNC, FreeSync). Las tarjetas gráficas NVIDIA aun así le dicen a una tele por HDMI que declara VRR que está activado, en los modos de 50 Hz o más que cubre su rango de VRR. Activado (por defecto): decide el controlador, como hasta ahora. Desactivado: Kodi pide al controlador que deje el VRR apagado en cada cambio de modo, así que la tele recibe que está apagado; la imagen que envía Kodi no cambia. Dolby Vision siempre sale con el VRR apagado. Se aplica en el siguiente cambio de modo."

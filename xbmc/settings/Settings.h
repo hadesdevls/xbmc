@@ -561,6 +561,9 @@ public:
   //! side, the display is given the mode that says so, or is told by the vendor InfoFrame
   //! (0: never, 1: where the display and the driver have it). See DRMStereo.h.
   static constexpr auto SETTING_VIDEOSCREEN_HADES3DOUTPUT = "videoscreen.hades3doutput";
+  //! Hades: HDMI VRR left to the driver (true, the default) or left off in every mode set that
+  //! Kodi makes (false), where nvidia-drm has NV_HDMI_VRR_OFF (windowing/gbm/HdmiVrrOff.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDMIVRR = "videoscreen.hadeshdmivrr";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

@@ -4252,9 +4252,19 @@ enum HDR10PlusTold : unsigned int
 };
 } // namespace
 
+bool CWinSystemGbm::HdmiVrrAllowedBySetting() const
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  // (on, the default, where the setting cannot be read: the driver decides, as before)
+  return !settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR) ||
+         settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR);
+}
+
 void CWinSystemGbm::StageHdmiVrrOff()
 {
   m_hdmiVrrOffStaged.reset();
+  m_hdmiVrrOffBySetting = false;
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector || !connector->SupportsProperty(CHdmiVrrOff::PROPERTY))
@@ -4262,16 +4272,25 @@ void CWinSystemGbm::StageHdmiVrrOff()
     m_hdmiVrrOffWanted = false;
     return;
   }
+  // (a change of it needs a mode set: without one there is nothing to stage, nor a setting to read)
+  if (!drm->ModesetPending())
+    return;
+  // the setting holds for every mode set that Kodi makes; HDR10+ for the commit of its video's mode
+  const auto why = CHdmiVrrOff::Reason(HdmiVrrAllowedBySetting(), m_hdmiVrrOffWanted);
   const auto value =
-      CHdmiVrrOff::Stage(drm->ModesetPending(), m_hdmiVrrOffWanted,
+      CHdmiVrrOff::Stage(true, why != CHdmiVrrOff::Why::NONE,
                          connector->GetPropertyValue(CHdmiVrrOff::PROPERTY), NativeDVOutputInUse());
   if (value && drm->AddProperty(connector, CHdmiVrrOff::PROPERTY, *value))
+  {
     m_hdmiVrrOffStaged = value;
+    m_hdmiVrrOffBySetting = why == CHdmiVrrOff::Why::SETTING;
+  }
 }
 
 void CWinSystemGbm::HdmiVrrOffCommitted()
 {
   const bool wanted = std::exchange(m_hdmiVrrOffWanted, false);
+  const bool bySetting = std::exchange(m_hdmiVrrOffBySetting, false);
   const auto staged = std::exchange(m_hdmiVrrOffStaged, std::nullopt);
   CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   if (!staged || !connector)
@@ -4281,12 +4300,25 @@ void CWinSystemGbm::HdmiVrrOffCommitted()
   const double refresh = mode && mode->htotal && mode->vtotal
                              ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal)
                              : 0;
-  if (*staged == 1 && kernel == 1u)
+  if (*staged == 1 && kernel == 1u && bySetting)
+    CLog::Log(
+        LOGINFO,
+        "HDMI VRR: left off in this mode set ({}x{} at {:.3f} Hz, {} 1): \"HDMI variable "
+        "refresh rate (VRR)\" is off in System > Display; Kodi does not flip with VRR, so the "
+        "picture is the same, and the display is told that VRR is off",
+        mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, refresh, CHdmiVrrOff::PROPERTY);
+  else if (*staged == 1 && kernel == 1u)
     CLog::Log(LOGINFO,
               "HDR10+: HDMI VRR is left off in the mode set of this video ({}x{} at {:.3f} Hz, "
-              "{} 1), so that HDR10+ has the InfoFrame slot that the EMP of HDMI VRR would take; "
-              "Kodi does not flip with VRR, and the next mode set allows it again",
+              "{} 1): on Turing and Ampere the EMP of HDMI VRR would take the InfoFrame slot of "
+              "HDR10+; Kodi does not flip with VRR, and the next mode set allows it again",
               mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, refresh, CHdmiVrrOff::PROPERTY);
+  else if (*staged == 1 && bySetting)
+    CLog::Log(LOGWARNING,
+              "HDMI VRR: the driver refused HDMI VRR off in this mode set ({} 1, at {:.3f} Hz): "
+              "the mode goes out as the driver sets it, with HDMI VRR where it turns it on ({})",
+              CHdmiVrrOff::PROPERTY, refresh,
+              wanted ? "the commit fell back" : "the request changed meanwhile");
   else if (*staged == 1)
     CLog::Log(LOGWARNING,
               "HDR10+: the driver refused HDMI VRR off in the mode set of this video ({} 1, at "
@@ -4294,7 +4326,9 @@ void CWinSystemGbm::HdmiVrrOffCommitted()
               CHdmiVrrOff::PROPERTY, refresh,
               wanted ? "the commit fell back" : "the request changed meanwhile");
   else if (kernel == 0u)
-    CLog::Log(LOGINFO, "HDR10+: HDMI VRR is allowed again with this mode set ({} 0)",
+    CLog::Log(LOGINFO,
+              "HDMI VRR: allowed again with this mode set ({} 0): the driver turns it on where the "
+              "display declares it, from 50 Hz up",
               CHdmiVrrOff::PROPERTY);
 }
 
@@ -4620,8 +4654,9 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   output.withMode = m_hdr10Plus.WithMode(drm->ModesetPending(),
                                          drm->RequestValue(connector, "HDR_OUTPUT_METADATA"));
 
-  // Hades: HDMI VRR left off in that commit where its EMP would take the slot of HDR10+ (Turing
-  // and Ampere: CHdmiVrrOff), for a video that sends HDR10+ to this display
+  // Hades: HDMI VRR left off in that commit, where its EMP would take the slot of HDR10+ (Turing
+  // and Ampere; on Ada and Blackwell it changes nothing for HDR10+: CHdmiVrrOff), for a video that
+  // sends HDR10+ to this display
   if (output.withMode && connector->SupportsProperty(CHdmiVrrOff::PROPERTY))
   {
     const auto* mode = drm->GetSelectedMode();
@@ -5149,6 +5184,20 @@ void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
         name ? std::string(", the connector has \"") + *name + "\"" : std::string(),
         m_maxBitsChoice ? "there" : "not there", limits ? limits->first : 0,
         limits ? limits->second : 0);
+  }
+  // Hades: Kodi can leave HDMI VRR off on this connector by the user's choice (CHdmiVrrOff): the
+  // setting for it is shown
+  m_hdmiVrrChoice = connector.SupportsProperty(CHdmiVrrOff::PROPERTY);
+  if (m_hdmiVrrChoice)
+  {
+    const bool allowed = HdmiVrrAllowedBySetting();
+    CLog::Log(
+        LOGINFO,
+        "HDMI VRR: {} has {}: Kodi never flips with VRR; \"HDMI variable refresh rate (VRR)\" "
+        "(System > Display) is {}: {}; Dolby Vision always leaves it off",
+        connector.GetName(), CHdmiVrrOff::PROPERTY, allowed ? "on" : "off",
+        allowed ? "the driver turns it on where the display declares it, from 50 Hz up"
+                : "every mode set that Kodi makes leaves it off");
   }
 }
 
