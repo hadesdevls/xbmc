@@ -11,6 +11,7 @@
 #include "AEPcmChannels.h"
 #include "AEUtil.h"
 
+#include <iterator>
 #include <sstream>
 
 CAEDeviceInfo::operator std::string()
@@ -29,6 +30,19 @@ CAEDeviceInfo::operator std::string()
     ss << "m_maxPcmBits      : " << m_maxPcmBits << " (the display's audio data"
        << (AE::PCM::PcmIn16Bits(m_maxPcmBits) ? ": no format of more than 16 bits is offered" : "")
        << ")" << '\n';
+  if (m_maxPcmRates > 0)
+  {
+    ss << "m_maxPcmRates     : ";
+    bool first = true;
+    for (size_t i = 0; i < std::size(AE::PCM::SAD_RATES); ++i)
+    {
+      if (!(m_maxPcmRates & (1u << i)))
+        continue;
+      ss << (first ? "" : ",") << AE::PCM::SAD_RATES[i];
+      first = false;
+    }
+    ss << " (the display's audio data, for LPCM)" << '\n';
+  }
   if (m_maxAc3Channels > 0 || m_maxEac3Channels > 0)
     ss << "m_maxDolby        : AC-3 " << m_maxAc3Channels << ", E-AC-3 " << m_maxEac3Channels
        << " channels (the display's audio data)" << '\n';

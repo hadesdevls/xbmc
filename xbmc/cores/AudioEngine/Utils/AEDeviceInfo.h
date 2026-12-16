@@ -66,6 +66,9 @@ public:
   //! Hades: the most bits per sample of linear PCM that it declares (AE::PCM::MaxBitsOfSads()); 0
   //! when not known
   unsigned int m_maxPcmBits{0};
+  //! Hades: the sample rates of linear PCM that it declares (AE::PCM::PcmRatesOfSads(): the bits of
+  //! AE::PCM::SAD_RATES); 0 when not known
+  unsigned int m_maxPcmRates{0};
   //! Hades: who the display of an HDMI or DisplayPort output is, by its audio data (ELD:
   //! KODI::UTILS::IdentityOfEld()); maker 0 when not known
   KODI::UTILS::DisplayIdentity m_displayIdentity;

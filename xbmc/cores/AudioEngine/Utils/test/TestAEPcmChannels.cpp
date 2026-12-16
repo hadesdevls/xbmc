@@ -183,16 +183,17 @@ TEST(TestAEPcmChannels, TheAudioDataOfTheEldsOfTheReports)
     const std::vector<uint8_t> eld = Eld("TV", sads);
     return DisplayAudioOfEld(eld.data(), eld.size());
   };
-  // the LG C5 with its own audio (2026-10-15 and 2026-10-21): PCM 2, AC-3 6, E-AC-3 8
-  EXPECT_TRUE((of(LG_2) == DisplayAudio{2, 6, 8, 24}));
+  // the LG C5 with its own audio (2026-10-15 and 2026-10-21): PCM 2, AC-3 6, E-AC-3 8 (and the rates
+  // of LPCM, as the bits of SAD_RATES)
+  EXPECT_TRUE((of(LG_2) == DisplayAudio{2, 6, 8, 24, 0x57}));
   // the same TV with its sound bar's audio data, and the bar
-  EXPECT_TRUE((of(LG_8) == DisplayAudio{8, 6, 8, 24}));
-  EXPECT_TRUE((of(BAR) == DisplayAudio{8, 6, 8, 24}));
-  EXPECT_TRUE((of(HISENSE) == DisplayAudio{2, 6, 8, 24}));
+  EXPECT_TRUE((of(LG_8) == DisplayAudio{8, 6, 8, 24, 0x7f}));
+  EXPECT_TRUE((of(BAR) == DisplayAudio{8, 6, 8, 24, 0x7f}));
+  EXPECT_TRUE((of(HISENSE) == DisplayAudio{2, 6, 8, 24, 0x07}));
   // PCM only (a monitor): no Dolby
-  EXPECT_TRUE((of({0x09, 0x07, 0x07}) == DisplayAudio{2, 0, 0, 24}));
+  EXPECT_TRUE((of({0x09, 0x07, 0x07}) == DisplayAudio{2, 0, 0, 24, 0x07}));
   // the Philips TV of issue #23: 16 and 20 bits
-  EXPECT_TRUE((of(PHILIPS_23) == DisplayAudio{2, 6, 0, 20}));
+  EXPECT_TRUE((of(PHILIPS_23) == DisplayAudio{2, 6, 0, 20, 0x07}));
   // an ELD of another version: nothing
   std::vector<uint8_t> other = Eld("TV", LG_2);
   other[0] = 1 << 3;
@@ -421,6 +422,72 @@ TEST(TestAEPcmChannels, TheBitsKeptWhileTheDisplayIsAway)
   const std::vector<uint8_t> lg = Eld("LG TV SSCR2", LG_C5_32);
   EXPECT_FALSE(
       PcmIn16Bits(KeepWhileAway(DisplayAudioOfEld(lg.data(), lg.size()), true, kept).pcmBits));
+}
+
+TEST(TestAEPcmChannels, TheRatesOfTheLpcmDescriptors)
+{
+  // the Hisense TV: LPCM at 32, 44.1 and 48 kHz; its MLP (48 kHz) and DTS-HD (44.1 to 192 kHz),
+  // which the HDA HDMI codec offers to PCM too, are not counted
+  EXPECT_EQ(0x07u, PcmRatesOfSads(HISENSE.data(), HISENSE.size() / 3));
+  // the LG C5: LPCM at 32 to 192 kHz
+  EXPECT_EQ(0x7fu, PcmRatesOfSads(LG_C5_32.data(), LG_C5_32.size() / 3));
+  EXPECT_EQ(0x7fu, PcmRatesOfSads(LG_8.data(), LG_8.size() / 3));
+  // the same TV declaring 2 channels: 32, 44.1, 48, 96 and 192 kHz
+  EXPECT_EQ(0x57u, PcmRatesOfSads(LG_2.data(), LG_2.size() / 3));
+  // no LPCM descriptor: basic audio, 32, 44.1 and 48 kHz
+  const std::vector<uint8_t> compressed = {0x15, 0x07, 0x50, 0x57, 0x7f, 0x03};
+  EXPECT_EQ(BASIC_AUDIO_RATES, PcmRatesOfSads(compressed.data(), 2));
+  // an LPCM descriptor of 96 kHz alone still has basic audio
+  const std::vector<uint8_t> only96 = {0x09, 0x10, 0x07};
+  EXPECT_EQ(0x17u, PcmRatesOfSads(only96.data(), 1));
+  // the reserved bit 7 is not a rate
+  const std::vector<uint8_t> reserved = {0x09, 0x87, 0x07};
+  EXPECT_EQ(0x07u, PcmRatesOfSads(reserved.data(), 1));
+  // not known
+  EXPECT_EQ(0u, PcmRatesOfSads(nullptr, 2));
+  EXPECT_EQ(0u, PcmRatesOfSads(HISENSE.data(), 0));
+  const std::vector<uint8_t> none = Eld("TV", {});
+  EXPECT_EQ(0u, DisplayAudioOfEld(none.data(), none.size()).pcmRates);
+  const std::vector<uint8_t> hisense = Eld("HISENSE", HISENSE);
+  EXPECT_EQ(0x07u, DisplayAudioOfEld(hisense.data(), hisense.size()).pcmRates);
+}
+
+TEST(TestAEPcmChannels, PcmAtARateThatTheDisplayDeclares)
+{
+  // the Hisense TV: 32, 44.1 and 48 kHz
+  constexpr unsigned int hisense = 0x07;
+  EXPECT_EQ(48000u, PcmRateForDisplay(96000, hisense));
+  EXPECT_EQ(48000u, PcmRateForDisplay(192000, hisense));
+  EXPECT_EQ(48000u, PcmRateForDisplay(88200, hisense));
+  EXPECT_EQ(48000u, PcmRateForDisplay(176400, hisense));
+  EXPECT_EQ(44100u, PcmRateForDisplay(44100, hisense));
+  EXPECT_EQ(48000u, PcmRateForDisplay(48000, hisense));
+  EXPECT_EQ(32000u, PcmRateForDisplay(32000, hisense));
+  // below the rates it declares: the lowest, as the device picked among them before
+  EXPECT_EQ(32000u, PcmRateForDisplay(22050, hisense));
+  EXPECT_EQ(32000u, PcmRateForDisplay(8000, hisense));
+  // 32, 44.1, 48, 96 and 192 kHz: the nearest
+  constexpr unsigned int lg2 = 0x57;
+  EXPECT_EQ(96000u, PcmRateForDisplay(88200, lg2));
+  EXPECT_EQ(192000u, PcmRateForDisplay(176400, lg2));
+  EXPECT_EQ(96000u, PcmRateForDisplay(96000, lg2));
+  EXPECT_EQ(192000u, PcmRateForDisplay(384000, lg2));
+  // of two as near, the lower
+  EXPECT_EQ(44100u, PcmRateForDisplay(46050, 0x06));
+  // every rate declared: as it is
+  for (const unsigned int rate : SAD_RATES)
+    EXPECT_EQ(rate, PcmRateForDisplay(rate, 0x7f));
+  // not known: as it is
+  EXPECT_EQ(96000u, PcmRateForDisplay(96000, 0));
+  EXPECT_EQ(0u, PcmRateForDisplay(0, hisense));
+}
+
+TEST(TestAEPcmChannels, TheRatesKeptWhileTheDisplayIsAway)
+{
+  DisplayAudio kept;
+  const std::vector<uint8_t> eld = Eld("HISENSE", HISENSE);
+  KeepWhileAway(DisplayAudioOfEld(eld.data(), eld.size()), true, kept);
+  EXPECT_EQ(0x07u, KeepWhileAway({}, false, kept).pcmRates);
 }
 
 TEST(TestAEPcmChannels, ChannelsOfTheLayouts)
