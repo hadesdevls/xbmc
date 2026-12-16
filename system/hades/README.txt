@@ -16,3 +16,6 @@ licence (https://creativecommons.org/licenses/by-sa/4.0/), and so are these copi
 HadesIncludes.xml and DialogHadesPlayerInfo.xml are made of Estuary's code, which is licensed under the GNU General
 Public License, version 2.0, and they are under that licence; what the script adds to them is Copyright (C) 2026
 Hades. Estuary's licence: addons/skin.estuary/LICENSE.txt of Kodi's source.
+
+The folder upscalers is not made by the script: the mpv shaders of the upscalers of the Dolby Vision bridge,
+unmodified, with where they come from and their licences (upscalers/SOURCES.md).
