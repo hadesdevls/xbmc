@@ -12,6 +12,7 @@
 #include "LinuxRendererGLES.h"
 #include "OverlayRenderer.h"
 #include "OverlayRendererUtil.h"
+#include "OverlayWholeScale.h"
 #include "RenderManager.h"
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayImage.h"
@@ -149,6 +150,8 @@ std::shared_ptr<COverlay> COverlay::Create(const CDVDOverlayImage& o, CRect& rSo
 COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSource)
 {
   m_isHDROverlay = o.m_isHDROverlay;
+  m_pixelsWidth = o.width;
+  m_pixelsHeight = o.height;
 
   glGenTextures(1, &m_texture);
   glBindTexture(GL_TEXTURE_2D, m_texture);
@@ -526,9 +529,6 @@ void COverlayTextureGLES::Render(SRenderState& state)
 
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-
   CRect rd;
   if (m_pos == POSITION_RELATIVE)
   {
@@ -539,6 +539,7 @@ void COverlayTextureGLES::Render(SRenderState& state)
 
     rd.SetRect(left, top, right, bottom);
   }
+
   else
   {
     float top = state.y;
@@ -548,6 +549,15 @@ void COverlayTextureGLES::Render(SRenderState& state)
 
     rd.SetRect(left, top, right, bottom);
   }
+
+  // Hades: what the disc draws, at a whole number of times its size, is not mixed
+  // (OverlayWholeScale.h)
+  const GLint filter = OVERLAY::ScaleWithoutMixing(m_isDiscMenu, m_pixelsWidth, m_pixelsHeight,
+                                                   rd.Width(), rd.Height())
+                           ? GL_NEAREST
+                           : GL_LINEAR;
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
 
   CRenderSystemGLES* renderSystem =
       dynamic_cast<CRenderSystemGLES*>(CServiceBroker::GetRenderSystem());
