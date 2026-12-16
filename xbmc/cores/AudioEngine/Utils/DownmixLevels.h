@@ -54,21 +54,24 @@ inline std::string Describe(std::optional<double> trackLevel,
                             double settingDb,
                             double level)
 {
-  const auto db = [](double gain) { return gain > 0 ? 20 * log10(gain) : -std::numeric_limits<double>::infinity(); };
+  const auto db = [](double gain)
+  { return gain > 0 ? 20 * log10(gain) : -std::numeric_limits<double>::infinity(); };
   char from[160];
   if (!trackLevel)
     std::snprintf(from, sizeof(from), "-3.0 dB (the track asks for none)");
   else if (useTrackLevel)
     std::snprintf(from, sizeof(from), "%.1f dB, the track's", db(*trackLevel));
   else
-    std::snprintf(from, sizeof(from),
-                  "-3.0 dB (the track's %.1f dB set aside: setting \"audiooutput.hadesdownmixlevels\")",
-                  db(*trackLevel));
+    std::snprintf(
+        from, sizeof(from),
+        "-3.0 dB (the track's %.1f dB set aside: setting \"audiooutput.hadesdownmixlevels\")",
+        db(*trackLevel));
   char line[400];
-  std::snprintf(line, sizeof(line),
-                "in a downmix, the centre is mixed at %.1f dB: %s, %+d dB of the video, %+.1f dB of "
-                "the setting \"audiooutput.hadescentrelevel\"",
-                db(level), from, videoDb, settingDb);
+  std::snprintf(
+      line, sizeof(line),
+      "in a downmix, the centre is mixed at %.1f dB: %s, %+d dB of the video, %+.1f dB of "
+      "the setting \"audiooutput.hadescentrelevel\"",
+      db(level), from, videoDb, settingDb);
   return line;
 }
 

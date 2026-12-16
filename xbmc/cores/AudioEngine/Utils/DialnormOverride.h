@@ -70,7 +70,7 @@ enum class Skip
   BAD_CRC, //!< a syncframe that fails its own CRC
   ATMOS, //!< E-AC-3 with Dolby Atmos (joint object coding, or object audio metadata)
   DTS_FORM, //!< DTS that is not a core frame of 16-bit big-endian words (14-bit, little-endian,
-            //!< or DTS-HD without a core)
+  //!< or DTS-HD without a core)
   DTS_HEADER_CRC, //!< DTS core with a header CRC (CPF = 1)
   DTS_VERSION_6, //!< DTS core with VERNUM 6: its field cannot say 0 dB
   DTS_NO_DIALNORM, //!< DTS core with a VERNUM other than 6 and 7: the field says nothing
@@ -337,8 +337,8 @@ inline SAC3Fields ReadAC3Fields(const uint8_t* data, size_t size)
     if (bits.Flag())
       bits.Skip(8);
   }
-  f.parsed = ReadEAC3ExtensionTypeA(bits, strmtyp, acmod, lfeon, numblks, reducedRate,
-                                    &f.extensionTypeA);
+  f.parsed =
+      ReadEAC3ExtensionTypeA(bits, strmtyp, acmod, lfeon, numblks, reducedRate, &f.extensionTypeA);
   return f;
 }
 
@@ -437,8 +437,9 @@ private:
       if (f.bytes == 0)
       {
         // the syncword is there: a frame of a size that fits that fails its CRC, or no frame
-        result.skip = (size - at >= 8 && data[at] == 0x0B && data[at + 1] == 0x77) ? Skip::BAD_CRC
-                                                                                   : Skip::NOT_A_FRAME;
+        result.skip = (size - at >= 8 && data[at] == 0x0B && data[at + 1] == 0x77)
+                          ? Skip::BAD_CRC
+                          : Skip::NOT_A_FRAME;
         return result;
       }
       if (!f.parsed)
@@ -448,7 +449,8 @@ private:
       }
       if (f.eac3)
         result.codec = Codec::EAC3;
-      if (f.extensionTypeA || (f.eac3 && KODI::AE::PRESENTATION::DETAIL::FindOAMD(data + at, f.bytes)))
+      if (f.extensionTypeA ||
+          (f.eac3 && KODI::AE::PRESENTATION::DETAIL::FindOAMD(data + at, f.bytes)))
       {
         result.skip = Skip::ATMOS;
         return result;
@@ -524,9 +526,8 @@ private:
         if (frame[i] == old[i])
           continue;
         const bool crc = f.eac3 ? i >= f.bytes - 3 : (i == 2 || i == 3);
-        const bool field =
-            (i == f.dialnorm / 8 || i == (f.dialnorm + 4) / 8) ||
-            (f.dialnorm2 && (i == f.dialnorm2 / 8 || i == (f.dialnorm2 + 4) / 8));
+        const bool field = (i == f.dialnorm / 8 || i == (f.dialnorm + 4) / 8) ||
+                           (f.dialnorm2 && (i == f.dialnorm2 / 8 || i == (f.dialnorm2 + 4) / 8));
         if (!crc && !field)
           return false;
         if (f.eac3 && i == f.bytes - 3 && ((frame[i] ^ old[i]) & 0xFE) && !field)
@@ -689,7 +690,8 @@ public:
       return {};
     if (r.skip != Skip::NONE)
     {
-      const std::string key = std::string(CodecName(r.codec)) + std::to_string(static_cast<int>(r.skip));
+      const std::string key =
+          std::string(CodecName(r.codec)) + std::to_string(static_cast<int>(r.skip));
       for (const auto& said : m_said)
         if (said == key)
           return {};
@@ -708,10 +710,11 @@ public:
     if (r.codec == Codec::DTS)
       return std::string(CodecName(r.codec)) + " passed through: dialogue normalisation gain -" +
              std::to_string(r.attenuation) + " dB, sent as 0 dB";
-    const std::string level =
-        r.reservedCode ? std::string("in the reserved code 0 (reproduced as -31 dBFS)")
-                       : std::to_string(r.dialogueLevel) + " dBFS (the receiver lowers the sound by " +
-                             std::to_string(r.attenuation) + " dB)";
+    const std::string level = r.reservedCode
+                                  ? std::string("in the reserved code 0 (reproduced as -31 dBFS)")
+                                  : std::to_string(r.dialogueLevel) +
+                                        " dBFS (the receiver lowers the sound by " +
+                                        std::to_string(r.attenuation) + " dB)";
     return std::string(CodecName(r.codec)) + " passed through: dialogue level " + level +
            ", sent as -31 dBFS (no attenuation)";
   }

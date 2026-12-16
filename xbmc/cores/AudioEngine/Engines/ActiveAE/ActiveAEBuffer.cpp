@@ -365,8 +365,7 @@ void CActiveAEBufferPoolResample::ConfigureResampler(bool normalizelevels,
   // m_resampler->Init(); see AudioSettingsLive.h)
   if (LIVEAUDIO::SETTINGS::RemakeResampler(m_resampler != nullptr, m_normalize != normalize,
                                            m_resampleQuality != quality,
-                                           m_stereoUpmix != stereoupmix,
-                                           m_mixSubLevel != sublevel))
+                                           m_stereoUpmix != stereoupmix, m_mixSubLevel != sublevel))
   {
     m_changeResampler = true;
   }

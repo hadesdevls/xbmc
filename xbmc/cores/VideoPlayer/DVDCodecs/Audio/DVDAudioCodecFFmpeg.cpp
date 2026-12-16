@@ -174,8 +174,8 @@ bool CDVDAudioCodecFFmpeg::UpdateDecoderSettings()
   // frame is lost, as one would be with a decoder opened again. FFmpeg 9.0.2 lets an option be set
   // on a decoder that is open (libavcodec keeps no AV_CLASS_STATE_INITIALIZED); if a later one does
   // not, the set fails, and the decoder is opened again as before.
-  if (!m_pCodecContext ||
-      (m_pCodecContext->codec_id != AV_CODEC_ID_AC3 && m_pCodecContext->codec_id != AV_CODEC_ID_EAC3))
+  if (!m_pCodecContext || (m_pCodecContext->codec_id != AV_CODEC_ID_AC3 &&
+                           m_pCodecContext->codec_id != AV_CODEC_ID_EAC3))
     return false;
   // <applydrc> in advancedsettings.xml takes priority: the setting changes nothing
   if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_audioApplyDrc >= 0.0f)

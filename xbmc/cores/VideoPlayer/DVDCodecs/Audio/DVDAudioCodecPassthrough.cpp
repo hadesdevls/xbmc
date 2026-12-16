@@ -90,7 +90,8 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
   // Hades: a new stream for the dialogue normalisation (DialnormOverride.h); its demuxer's profile
   // says whether it is E-AC-3 with Dolby Atmos
   m_dialnorm.Reset();
-  m_dialnorm.SetAtmos(hints.codec == AV_CODEC_ID_EAC3 && hints.profile == AV_PROFILE_EAC3_DDP_ATMOS);
+  m_dialnorm.SetAtmos(hints.codec == AV_CODEC_ID_EAC3 &&
+                      hints.profile == AV_PROFILE_EAC3_DDP_ATMOS);
   m_dialnormOn.reset();
 
   m_dataSize = 0;
@@ -241,11 +242,12 @@ void CDVDAudioCodecPassthrough::Dialnorm()
   {
     // (said when it is on, and when it changes; not for a stream that starts with it off)
     if (on || m_dialnormOn.has_value())
-      CLog::Log(LOGINFO,
-                "CDVDAudioCodecPassthrough: the dialogue normalisation of the stream passed through "
-                "({}) is {} (setting \"{}\")",
-                m_codecName, on ? "sent as 0 dB where its form allows it" : "left as the stream says",
-                CSettings::SETTING_AUDIOOUTPUT_HADESDIALNORM);
+      CLog::Log(
+          LOGINFO,
+          "CDVDAudioCodecPassthrough: the dialogue normalisation of the stream passed through "
+          "({}) is {} (setting \"{}\")",
+          m_codecName, on ? "sent as 0 dB where its form allows it" : "left as the stream says",
+          CSettings::SETTING_AUDIOOUTPUT_HADESDIALNORM);
     if (on && trueHD)
       CLog::Log(LOGINFO, "CDVDAudioCodecPassthrough: TrueHD passed through: dialogue normalisation "
                          "left as the stream says: nothing public describes its dialogue norm");
@@ -269,10 +271,11 @@ void CDVDAudioCodecPassthrough::PublishDialnormSent(std::optional<int> sent)
 void CDVDAudioCodecPassthrough::DialnormSummary()
 {
   if (m_dialnorm.Frames())
-    CLog::Log(LOGINFO,
-              "CDVDAudioCodecPassthrough: dialogue normalisation sent as 0 dB in {} of the {} frames "
-              "passed through with the setting on",
-              m_dialnorm.Rewritten(), m_dialnorm.Frames());
+    CLog::Log(
+        LOGINFO,
+        "CDVDAudioCodecPassthrough: dialogue normalisation sent as 0 dB in {} of the {} frames "
+        "passed through with the setting on",
+        m_dialnorm.Rewritten(), m_dialnorm.Frames());
   m_dialnorm.Reset();
   m_dialnormOn.reset();
   PublishDialnormSent(std::nullopt);
