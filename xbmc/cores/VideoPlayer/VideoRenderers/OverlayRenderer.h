@@ -129,6 +129,13 @@ namespace OVERLAY {
     void Notify(const Observable& obs, const ObservableMessage msg) override;
 
     void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts, int index);
+    /*!
+     * \brief Hades: the overlays drawn with the picture of the slot index, each with the time it
+     *        is drawn at, in place of those it had (a pause: OverlaySelection.h); false where
+     *        they are the same, at the same times
+     */
+    bool SetOverlays(int index,
+                     const std::vector<std::pair<std::shared_ptr<CDVDOverlay>, double>>& overlays);
 
     /*!
      * \brief Hades: the slot of what is drawn while no picture is presented (a BD-J screen

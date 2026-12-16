@@ -54,6 +54,7 @@ void CDVDOverlayContainer::ProcessAndAddOverlayIfValid(const std::shared_ptr<CDV
     position =
         std::ranges::find_if(m_overlays, [](const auto& overlay) { return overlay->IsDiscMenu(); });
   m_overlays.insert(position, pOverlay);
+  ++m_changes; // (Hades: Changes())
 }
 
 VecOverlays* CDVDOverlayContainer::GetOverlays()
@@ -64,6 +65,7 @@ VecOverlays* CDVDOverlayContainer::GetOverlays()
 VecOverlays::iterator CDVDOverlayContainer::Remove(VecOverlays::iterator itOverlay)
 {
   std::unique_lock lock(*this);
+  ++m_changes; // (Hades: Changes())
   return m_overlays.erase(itOverlay);
 }
 
@@ -132,6 +134,7 @@ void CDVDOverlayContainer::ClearFileLines()
 {
   std::unique_lock lock(*this);
   std::erase_if(m_overlays, [](const auto& overlay) { return overlay->OnFileTime(); });
+  NewGeneration(); // (Hades)
 }
 
 void CDVDOverlayContainer::Flush()
@@ -144,12 +147,14 @@ void CDVDOverlayContainer::Flush()
                                     return ov->IsOverlayContainerFlushable();
                                   }),
                    m_overlays.end());
+  NewGeneration(); // (Hades)
 }
 
 void CDVDOverlayContainer::Clear()
 {
   std::unique_lock lock(*this);
   m_overlays.clear();
+  NewGeneration(); // (Hades)
 }
 
 void CDVDOverlayContainer::ClearSubtitles()
@@ -157,6 +162,7 @@ void CDVDOverlayContainer::ClearSubtitles()
   std::unique_lock lock(*this);
   std::erase_if(m_overlays,
                 [](const std::shared_ptr<CDVDOverlay>& ov) { return !ov->IsDiscMenu(); });
+  NewGeneration(); // (Hades)
 }
 
 size_t CDVDOverlayContainer::GetSize()
@@ -223,6 +229,7 @@ void CDVDOverlayContainer::UpdateOverlayInfo(
         {
           pOverlaySpu = std::make_shared<CDVDOverlaySpu>(*pOverlaySpu);
           (*it) = pOverlaySpu;
+          NewGeneration(); // (Hades: the button drawn anew in another overlay)
         }
 
         if (pStream->GetCurrentButtonInfo(*pOverlaySpu, pSpu, iAction))

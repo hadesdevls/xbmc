@@ -153,6 +153,30 @@ void CRenderer::AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts, int index
   m_buffers[index].push_back(e);
 }
 
+bool CRenderer::SetOverlays(
+    int index, const std::vector<std::pair<std::shared_ptr<CDVDOverlay>, double>>& overlays)
+{
+  std::unique_lock lock(m_section);
+  if (index < 0 || index >= NUM_BUFFERS)
+    return false;
+
+  std::vector<SElement>& buffer{m_buffers[index]};
+  if (std::equal(buffer.begin(), buffer.end(), overlays.begin(), overlays.end(),
+                 [](const SElement& e, const std::pair<std::shared_ptr<CDVDOverlay>, double>& o)
+                 { return e.overlay_dvd == o.first && e.pts == o.second; }))
+    return false;
+
+  Release(buffer);
+  for (const auto& [overlay, pts] : overlays)
+  {
+    SElement e;
+    e.pts = pts;
+    e.overlay_dvd = overlay;
+    buffer.push_back(e);
+  }
+  return true;
+}
+
 bool CRenderer::SetNoPicture(const std::shared_ptr<CDVDOverlay>& group)
 {
   std::unique_lock lock(m_section);
