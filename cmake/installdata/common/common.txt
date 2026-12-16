@@ -6,6 +6,7 @@ system/dialogcolors.xml
 system/hades/*
 system/keyboardlayouts/*
 system/keymaps/*
+system/language-overlay/*
 system/language-subtag-registry.txt
 system/library/*
 system/peripherals.xml
