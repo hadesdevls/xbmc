@@ -1951,12 +1951,17 @@ int CCurlFile::Stat(const CURL& url, struct __stat64* buffer)
   SetCorrectHeaders(m_state);
 
   // Hades: where the address led, for the stream factory of the player, which would otherwise
-  // open the address once more to find it (CHttpSourceMemory)
+  // open the address once more to find it (CHttpSourceMemory); and that it led nowhere else, which
+  // spares that request too
   if (url2.IsProtocol("http") || url2.IsProtocol("https"))
   {
-    if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL);
-        !efurl.empty() && CHttpSourceMemory::Key(efurl) != CHttpSourceMemory::Key(m_url))
-      CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
+    if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL); !efurl.empty())
+    {
+      if (CHttpSourceMemory::Key(efurl) != CHttpSourceMemory::Key(m_url))
+        CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
+      else
+        CHttpSourceMemory::RememberDirect(m_url, m_state->m_httpheader.GetMimeType());
+    }
   }
 
   if (buffer)

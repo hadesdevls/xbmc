@@ -19,6 +19,7 @@ namespace
 {
 std::mutex g_lock;
 std::deque<CHttpSourceMemory::Redirect> g_redirects; // newest last
+std::deque<CHttpSourceMemory::Redirect> g_direct; // reached as they are, newest last
 std::deque<std::string> g_discImages;
 std::deque<std::string> g_oneConnection;
 
@@ -88,6 +89,17 @@ void CHttpSourceMemory::RememberRedirect(const std::string& origin,
   Bound(g_redirects, MAX_REDIRECTS);
 }
 
+void CHttpSourceMemory::RememberDirect(const std::string& url, const std::string& mimeType)
+{
+  if (url.empty())
+    return;
+  const std::string key = Key(url);
+  std::lock_guard lock(g_lock);
+  std::erase_if(g_direct, [&](const Redirect& r) { return r.origin == key; });
+  g_direct.push_back({key, key, mimeType, std::chrono::steady_clock::now()});
+  Bound(g_direct, MAX_DIRECT);
+}
+
 std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByTarget(
     const std::string& target)
 {
@@ -107,16 +119,23 @@ std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByOrigin(
   const std::string key = Key(origin);
   const auto now = std::chrono::steady_clock::now();
   std::lock_guard lock(g_lock);
-  for (auto it = g_redirects.rbegin(); it != g_redirects.rend(); ++it)
+  // the latest of what was learned of the address: where it redirected to, or that it did not
+  const Redirect* latest = nullptr;
+  for (const auto* list : {&g_redirects, &g_direct})
   {
-    if (it->origin == key)
+    for (auto it = list->rbegin(); it != list->rend(); ++it)
     {
-      if (now - it->at > maxAge)
-        return std::nullopt;
-      return *it;
+      if (it->origin == key)
+      {
+        if (!latest || it->at > latest->at)
+          latest = &*it;
+        break;
+      }
     }
   }
-  return std::nullopt;
+  if (!latest || now - latest->at > maxAge)
+    return std::nullopt;
+  return *latest;
 }
 
 void CHttpSourceMemory::RememberDiscImage(const std::string& url)

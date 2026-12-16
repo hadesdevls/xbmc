@@ -162,11 +162,17 @@ std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVide
         finalFileitem.SetDynPath(finalUrl.Get());
         if (finalFileitem.GetMimeType().empty() && !resolved->mimeType.empty())
           finalFileitem.SetMimeType(resolved->mimeType);
-        CLog::Log(LOGINFO,
-                  "CDVDFactoryInputStream - {} leads to {}, as it was asked a moment ago: not "
-                  "asked again",
-                  XFILE::CHttpSourceMemory::ShortForLog(origUrl.Get()),
-                  XFILE::CHttpSourceMemory::ShortForLog(resolved->target));
+        if (resolved->target == resolved->origin)
+          CLog::Log(LOGINFO,
+                    "CDVDFactoryInputStream - {} was reached as it is a moment ago (no redirect): "
+                    "not asked again",
+                    XFILE::CHttpSourceMemory::ShortForLog(origUrl.Get()));
+        else
+          CLog::Log(LOGINFO,
+                    "CDVDFactoryInputStream - {} leads to {}, as it was asked a moment ago: not "
+                    "asked again",
+                    XFILE::CHttpSourceMemory::ShortForLog(origUrl.Get()),
+                    XFILE::CHttpSourceMemory::ShortForLog(resolved->target));
       }
       else
       {
