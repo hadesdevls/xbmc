@@ -10,6 +10,7 @@
 
 #include "DVDVideoCodec.h"
 #include "ServiceBroker.h"
+#include "VAAPIStreamFormat.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
@@ -578,17 +579,14 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
   m_vaapiConfig.surfaceWidth = avctx->coded_width;
   m_vaapiConfig.surfaceHeight = avctx->coded_height;
   m_vaapiConfig.aspect = avctx->sample_aspect_ratio;
-  m_vaapiConfig.bitDepth = avctx->bits_per_raw_sample;
-  // ffmpeg's HEVC, VP9, and AV1 decoders do not set bits_per_raw_sample,
-  // but they do set pix_fmt correctly (e.g. yuv420p10le for 10-bit).
-  // Derive bit depth from the pixel format when bits_per_raw_sample is 0,
-  // otherwise ConfigVAAPI creates NV12 surfaces for 10-bit content.
-  if (m_vaapiConfig.bitDepth == 0)
-  {
-    const AVPixFmtDescriptor* desc = av_pix_fmt_desc_get(avctx->pix_fmt);
-    if (desc)
-      m_vaapiConfig.bitDepth = desc->comp[0].depth;
-  }
+  // Hades: the depth of the format that get_format() offers, not that of the stream's hints, which
+  // say 8 bits for a stream whose parameters the demuxer never saw (a live transport stream): a
+  // Main 10 stream then got NV12 surfaces from ConfigVAAPI() and no picture (see
+  // VAAPIStreamFormat.h).
+  m_vaapiConfig.bitDepth = VAAPI::StreamBitDepth(*avctx);
+  if (avctx->bits_per_raw_sample != 0 && avctx->bits_per_raw_sample != m_vaapiConfig.bitDepth)
+    CLog::Log(LOGINFO, "VAAPI - the stream decodes to {} bits, its hints said {}",
+              m_vaapiConfig.bitDepth, avctx->bits_per_raw_sample);
   m_DisplayState = VAAPI_OPEN;
   m_vaapiConfigured = false;
   m_presentPicture = nullptr;
