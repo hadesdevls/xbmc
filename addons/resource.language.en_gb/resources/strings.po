@@ -25346,6 +25346,30 @@ msgstr ""
 
 #empty strings from id 39232 to 39819
 
+#. Hades: label of the setting that asks which edition of a Matroska file to play
+#: system/settings/settings.xml
+msgctxt "#39805"
+msgid "Ask which edition when a file has several"
+msgstr ""
+
+#. Hades: help of the setting #39805
+#: system/settings/settings.xml
+msgctxt "#39806"
+msgid "Some Matroska files hold several editions of the film, such as the theatrical cut and the extended cut. When a file has two or more that can be played, ask which one when it starts. An edition that leaves parts of the file out skips them with a jump, as an edit list does. Off, or if the question is closed without a choice, the file plays from start to end, as it is stored."
+msgstr ""
+
+#. Hades: heading of the question which edition of a Matroska file to play
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+msgctxt "#39807"
+msgid "Choose the edition"
+msgstr ""
+
+#. Hades: name of an edition of a Matroska file that has none; {0:d} is its number in the file
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+msgctxt "#39808"
+msgid "Edition {0:d}"
+msgstr ""
+
 #. Hades: setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (System > Display, the whitelist); translated in Estuary (#32265)
 #: system/settings/settings.xml
 msgctxt "#39815"

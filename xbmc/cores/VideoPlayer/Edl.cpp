@@ -55,6 +55,15 @@ void CEdl::Clear()
   m_lastEditTime = std::nullopt;
 }
 
+size_t CEdl::AddCuts(const std::vector<Edit>& cuts)
+{
+  size_t added = 0;
+  for (const Edit& cut : cuts)
+    if (cut.action == Action::CUT && AddEdit(cut))
+      added++;
+  return added;
+}
+
 bool CEdl::ReadEditDecisionLists(const CFileItem& fileItem,
                                  float fps,
                                  std::chrono::milliseconds duration)

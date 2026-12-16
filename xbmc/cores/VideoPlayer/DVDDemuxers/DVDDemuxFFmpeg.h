@@ -12,6 +12,7 @@
 #include "DVDDemux.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVLayerMerge.h"
+#include "MatroskaEditions.h"
 #endif
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
@@ -138,10 +139,18 @@ public:
     return m_offsetMetadata;
   }
 
+  /*!
+   * \brief Hades: the editions of a Matroska file and their chapters, as FFmpeg's matroska demuxer
+   *        exports them (ffmpeg-9940); empty for any other file.
+   */
+  const MKV_EDITIONS::File& GetMatroskaEditions() const { return m_mkvEditions; }
+
   AVFormatContext* m_pFormatContext;
   std::shared_ptr<CDVDInputStream> m_pInput;
 
 protected:
+  MKV_EDITIONS::File m_mkvEditions;
+
   friend class CDemuxStreamAudioFFmpeg;
   friend class CDemuxStreamVideoFFmpeg;
   friend class CDemuxStreamSubtitleFFmpeg;

@@ -51,6 +51,7 @@
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/FFmpeg.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
+#include "cores/VideoPlayer/MatroskaEditionChoice.h"
 #include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogCache.h"
 #include "dialogs/GUIDialogKaiToast.h"
@@ -2397,7 +2398,11 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
       dMsgCount > 0)
     CLog::LogF(LOGDEBUG, "Ignored {} playback thread messages", dMsgCount);
 
-  appPlayer->OpenFile(resolvedItem, appPlay.GetPlayerOptions(),
+  // Hades: which edition of a Matroska file, asked here on the application thread before the
+  // player opens it (only with "Ask which edition when a file has several" on)
+  const std::optional<CFileItem> withEdition{
+      bRestart ? std::nullopt : MKV_EDITIONS::AskBeforePlayback(resolvedItem)};
+  appPlayer->OpenFile(withEdition ? *withEdition : resolvedItem, appPlay.GetPlayerOptions(),
                       m_ServiceManager->GetPlayerCoreFactory(), appPlay.GetResolvedPlayer(), *this);
 
   const auto appVolume{GetComponent<CApplicationVolumeHandling>()};

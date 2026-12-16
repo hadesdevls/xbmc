@@ -14,6 +14,7 @@ set(SOURCES AudioSinkAE.cpp
             Edl/EdlParsers/MultipleEpisodeEdlParser.cpp
             Edl/EdlParsers/PvrEdlParser.cpp
             Edl/EdlParsers/VideoReDoParser.cpp
+            MatroskaEditionChoice.cpp
             MultiviewDisc.cpp
             PTSTracker.cpp
             VideoPlayer.cpp
@@ -46,6 +47,7 @@ set(HEADERS AudioSinkAE.h
             Edl/EdlParsers/VideoReDoParser.h
             IVideoPlayer.h
             LivePassthrough.h
+            MatroskaEditionChoice.h
             MultiviewChoice.h
             MultiviewDisc.h
             PTSTracker.h

@@ -763,5 +763,7 @@ protected:
   /*! Blu-ray 3D: the plane offsets of the title being played, filled in by the demuxer as
       the dependent view is read. Asked for by the render thread, so guarded. */
   std::shared_ptr<KODI::VIDEO::BLURAY::COffsetMetadataStore> m_offsetMetadata;
+  //! Hades: the cuts of the Matroska edition chosen before playback (MatroskaEditionChoice)
+  std::vector<EDL::Edit> m_editionCuts;
   mutable CCriticalSection m_offsetMetadataSection;
 };
