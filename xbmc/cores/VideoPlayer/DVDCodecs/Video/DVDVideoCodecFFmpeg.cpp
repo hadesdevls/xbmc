@@ -2204,6 +2204,15 @@ void CDVDVideoCodecFFmpeg::SetCodecControl(int flags)
     else
       m_requestSkipDeint = false;
 
+    // Hades: the decoder of both views is never asked to skip pictures. A packet may hold the
+    // second view of one access unit and the base view of the next (some Matroska files have
+    // them so), and the request holds for a packet: one view of an access unit is skipped
+    // without the other, and the decoder then gives a second view with the base view of
+    // another time, under the time of that one. A player that is late drops pictures after
+    // they are decoded instead.
+    if (m_multiview)
+      bDrop = false;
+
     if (bDrop)
     {
       m_pCodecContext->skip_frame = AVDISCARD_NONREF;
