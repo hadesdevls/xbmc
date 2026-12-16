@@ -52,6 +52,20 @@
  * ms_weight is reserved in TS 103 572 (a decoder ignores it; the streams at hand carry 2048 there,
  * not the -1 that its text says).
  *
+ * Hades: level 8 (content mapping v4.0). Where no level 2 block is for the display's peak, a level 8 block
+ * for it gives the pass instead: its target is the target display that its target_display_index names, from
+ * the level 10 block of that index in the same metadata (target_max_PQ, as a level 2 block has it), or else
+ * from the target displays that Dolby predefines, of which only those published with their peak are used
+ * (dvbridge_trim_l8_preset_nits(): the target displays listed in the Dolby Vision metadata of an open test
+ * film under CC BY 4.0, the one measured below: 1, 100 cd/m2; 27, 600; 37 and 38, 2000; 48 and 49, 1000); a block of another
+ * index is left out. Its trim_slope, trim_offset, trim_power, trim_chroma_weight and trim_saturation_gain are
+ * read as those of level 2 (12-bit codes, 2048 the trim of no change, as FFmpeg and dovi_tool carry them) and
+ * drawn by the same equations. No public document defines level 8: that its five trims mean what those of
+ * level 2 mean is not verified. Its other values (ms_weight, target_mid_contrast, clip_trim and the six
+ * saturation and six hue vectors) have no public definition at all and are not applied. A level 2 block for
+ * the display goes first: level 2 is what the tools of content mapping v4.0 write for a display management
+ * of ST 2094-10's kind (FFmpeg: "usually derived from level 8"), the kind this pass is.
+ *
  * Off by default (dvbridge_hdr10_mapping_set_trims(): drawn only where the user asks for it,
  * videoscreen.hadesdvtrimpass). The normative text does not say on what signal the trim acts:
  * ST 2094-10 6.2.1 gives equation (1), y = (min(max(0, (x * S) + O), 1))^P, with x "input value",
@@ -91,8 +105,11 @@
 struct dvbridge_trim {
     bool active;          /* a pass to draw (a block was found, and it is not the identity) */
     bool found;           /* a block of this display's target was found */
-    unsigned blocks;      /* the level 2 blocks of the metadata */
+    unsigned blocks;      /* the level 2 blocks of the metadata (Hades: and the level 8 ones whose target is known) */
     unsigned targets[8];  /* ... the target_max_PQ of the first eight of them, for the log */
+    /* Hades: the level of the block found: 2, or 8 (content mapping v4.0) where no level 2 block is for the
+     * display (dvbridge_trim_select() says why); 0 where none was found */
+    unsigned level;
     unsigned target_pq;   /* 12-bit PQ code of the block's target_max_PQ */
     unsigned code[5];     /* slope, offset, power, chroma weight, saturation gain: as in the block */
     float target_nits;    /* y3: the block's target_max_PQ as luminance */
@@ -119,6 +136,21 @@ static inline double dvbridge_trim_nits_to_pq(double nits)
 static inline unsigned dvbridge_trim_pq12(double nits)
 {
     return (unsigned)floor(dvbridge_trim_nits_to_pq(nits) * 4095.0 + 0.5);
+}
+
+/* Hades: the peak of a target display that Dolby predefines, by its index (target_display_index of a level 8
+ * block), as the Dolby Vision metadata of an open test film (CC BY 4.0) list them; 0: not one of those */
+static inline double dvbridge_trim_l8_preset_nits(unsigned index)
+{
+    switch (index) {
+    case 1: return 100.0;   /* 100-nit, Rec. 709, BT.1886 */
+    case 27: return 600.0;  /* 600-nit, P3/D65, ST.2084 */
+    case 37: return 2000.0; /* 2000-nit, P3/D65, ST.2084 */
+    case 38: return 2000.0; /* 2000-nit, Rec. 2020, ST.2084 */
+    case 48: return 1000.0; /* 1000-nit, P3/D65, ST.2084 */
+    case 49: return 1000.0; /* 1000-nit, Rec. 2020, ST.2084 */
+    default: return 0.0;
+    }
 }
 
 /* The meaning of the codes of one block (TS 103 572 (4) to (8) turned round). false: a code over 12
