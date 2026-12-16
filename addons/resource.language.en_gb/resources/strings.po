@@ -25339,7 +25339,19 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39998
+#empty strings from id 39950 to 39996
+
+#. Hades: label of setting "videoscreen.hadesguiwhite"; translated in Estuary (#31690)
+#: system/settings/settings.xml
+msgctxt "#39997"
+msgid "GUI and subtitle brightness in HDR"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesguiwhite"; translated in Estuary (#31691)
+#: system/settings/settings.xml
+msgctxt "#39998"
+msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
+msgstr ""
 
 #. Hades: notification when the TV input offers Dolby Vision only in its low-latency (game) mode;
 #. translated in Estuary (#31689)

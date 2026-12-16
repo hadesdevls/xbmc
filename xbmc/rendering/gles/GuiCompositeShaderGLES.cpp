@@ -138,13 +138,15 @@ GLuint CGuiCompositeShaderGLES::CreateLUTTexture(const std::vector<float>& data)
   return texId;
 }
 
-std::vector<float> CGuiCompositeShaderGLES::GenerateDegammaLUT()
+std::vector<float> CGuiCompositeShaderGLES::GenerateDegammaLUT(float scale)
 {
   std::vector<float> lut(LUT_SIZE);
   for (int i = 0; i < LUT_SIZE; i++)
   {
     float x = static_cast<float>(i) / (LUT_SIZE - 1);
     lut[i] = SRGBToLinear(x);
+    if (scale != 1.0f)
+      lut[i] *= scale;
   }
   return lut;
 }
@@ -164,38 +166,54 @@ std::vector<float> CGuiCompositeShaderGLES::GeneratePQLUT(float sdrPeak)
   return lut;
 }
 
-bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer)
+bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
 {
-  if (m_lutDegammaTexId)
-    glDeleteTextures(1, &m_lutDegammaTexId);
-  if (m_lutTFTexId)
-    glDeleteTextures(1, &m_lutTFTexId);
+  // GUI white relative to the BT.2408 reference white (203 nits); 1.0 gives Kodi's LUTs bit for bit
+  const float white = static_cast<float>(referenceWhite) / 100.0f;
 
-  m_lutDegammaTexId = CreateLUTTexture(GenerateDegammaLUT());
-  if (!m_lutDegammaTexId)
-  {
-    CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create degamma LUT");
-    return false;
-  }
-
+  // The new LUTs are created aside and replace the ones in use only when all of them exist, so
+  // that a failed rebuild during compositing keeps a working GUI.
+  GLuint degamma = 0;
+  GLuint tf = 0;
+  float ootfGamma = 0.0f;
   if (colorTransfer == AVCOL_TRC_SMPTE2084)
   {
-    m_lutTFTexId = CreateLUTTexture(GeneratePQLUT(m_sdrPeak));
-    if (!m_lutTFTexId)
+    // PQ is absolute: the TF LUT covers [0, white * 203 nits]
+    degamma = CreateLUTTexture(GenerateDegammaLUT(1.0f));
+    if (!degamma)
     {
-      CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create PQ LUT");
+      CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create degamma LUT");
       return false;
     }
-    m_ootfGamma = 0.0f;
-    CLog::Log(LOGDEBUG, "CGuiCompositeShaderGLES::CreateLUTs - created PQ LUT ({} entries)",
-              LUT_SIZE);
+    tf = CreateLUTTexture(GeneratePQLUT(203.0f * white / 10000.0f));
+    if (!tf)
+    {
+      CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create PQ LUT");
+      glDeleteTextures(1, &degamma);
+      return false;
+    }
+    CLog::Log(LOGDEBUG,
+              "CGuiCompositeShaderGLES::CreateLUTs - created PQ LUT ({} entries), GUI white "
+              "{:.0f} nits",
+              LUT_SIZE, 203.0f * white);
   }
   else if (colorTransfer == AVCOL_TRC_ARIB_STD_B67)
   {
     // HLG: no TF LUT needed, shader computes OETF + inverse OOTF directly.
     // BT.2100: gamma = 1.2 + 0.42 * log10(Lw/1000). For 1000-nit ref: 1.2.
-    m_ootfGamma = 1.2f;
-    CLog::Log(LOGDEBUG, "CGuiCompositeShaderGLES::CreateLUTs - HLG mode (gamma {})", m_ootfGamma);
+    // HLG is relative to its 1000-nit reference display, where the shader puts linear 1.0 at
+    // 203 nits: the linear GUI light itself is scaled.
+    degamma = CreateLUTTexture(GenerateDegammaLUT(white));
+    if (!degamma)
+    {
+      CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create degamma LUT");
+      return false;
+    }
+    ootfGamma = 1.2f;
+    CLog::Log(LOGDEBUG,
+              "CGuiCompositeShaderGLES::CreateLUTs - HLG mode (gamma {}), GUI white {:.0f} nits "
+              "on the 1000-nit reference display",
+              ootfGamma, 203.0f * white);
   }
   else
   {
@@ -203,5 +221,14 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer)
               colorTransfer);
     return false;
   }
+
+  if (m_lutDegammaTexId)
+    glDeleteTextures(1, &m_lutDegammaTexId);
+  if (m_lutTFTexId)
+    glDeleteTextures(1, &m_lutTFTexId);
+  m_lutDegammaTexId = degamma;
+  m_lutTFTexId = tf;
+  m_ootfGamma = ootfGamma;
+  m_referenceWhite = referenceWhite;
   return true;
 }

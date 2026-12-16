@@ -21,7 +21,11 @@ public:
 
   void SetProjection(const GLfloat* proj) { m_proj = proj; }
 
-  bool CreateLUTs(int colorTransfer);
+  //! referenceWhite: GUI white in percent of the BT.2408 reference white (203 nits), 100 for Kodi's
+  //! output. The new LUTs replace the ones in use only when all of them are created: after a
+  //! failure the previous ones stay.
+  bool CreateLUTs(int colorTransfer, int referenceWhite = 100);
+  int GetReferenceWhite() const { return m_referenceWhite; }
 
   GLint GetPosLoc() { return m_hPos; }
   GLint GetTexLoc() { return m_hTex; }
@@ -35,11 +39,11 @@ private:
   static constexpr int LUT_SIZE = 256;
 
   GLuint CreateLUTTexture(const std::vector<float>& data);
-  static std::vector<float> GenerateDegammaLUT();
+  static std::vector<float> GenerateDegammaLUT(float scale);
   static std::vector<float> GeneratePQLUT(float sdrPeak);
 
   const GLfloat* m_proj{nullptr};
-  float m_sdrPeak{203.0f / 10000.0f};
+  int m_referenceWhite{100};
 
   GLuint m_lutDegammaTexId{0};
   GLuint m_lutTFTexId{0};

@@ -120,6 +120,11 @@ private:
   std::unique_ptr<CGuiCompositeShaderGLES> m_compositeShader;
   int m_guiColorTransfer{0};
   bool m_compositeShaderLimited{false};
+  //! The transfer function the composite LUTs were created for (SetGuiCompositing())
+  int m_compositeTransfer{0};
+  //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
+  //! to the value in use
+  int m_compositeWhiteFailed{0};
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   CDVBridgeState m_dvState;

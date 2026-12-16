@@ -21,6 +21,7 @@
 #include "guilib/GUISettingsSliderControl.h"
 #include "guilib/GUISpinControlEx.h"
 #include "guilib/GUIToggleButtonControl.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
@@ -548,6 +549,11 @@ void CGUIDialogSettingsBase::OnSettingPropertyChanged(
 
 std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
 {
+  // The setting of Hades has English core strings, translated in Estuary (CGUIUtils::GetHadesString)
+  if (labelId == 39997)
+    return CGUIUtils::GetHadesString(39997, 31690);
+  if (labelId == 39998)
+    return CGUIUtils::GetHadesString(39998, 31691);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 
