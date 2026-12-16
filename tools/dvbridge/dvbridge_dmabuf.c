@@ -9,6 +9,7 @@
  *  See LICENSES/README.md for more information.
  */
 /* Import validated VAAPI DMA-BUF planes without copying decoded video to the CPU. */
+#include "dvbridge_limits.h"
 #include "dvbridge_dmabuf.h"
 #include "dvbridge_fel.h"
 #include "dvbridge_gl_pack.h"
@@ -62,8 +63,8 @@ static void describe_layout(const AVDRMFrameDescriptor *desc)
  * the fork's first version. Written as two numbers each, they looked like two limits for the same
  * picture. The images are made at the picture's size (make_planes()), not the surface's: what of the
  * surface is outside the picture is not part of any texture. */
-#define DVBRIDGE_DMABUF_PICTURE_MAX_WIDTH 3840
-#define DVBRIDGE_DMABUF_PICTURE_MAX_HEIGHT 2160
+#define DVBRIDGE_DMABUF_PICTURE_MAX_WIDTH DVBRIDGE_SOURCE_MAX_WIDTH
+#define DVBRIDGE_DMABUF_PICTURE_MAX_HEIGHT DVBRIDGE_SOURCE_MAX_HEIGHT
 #define DVBRIDGE_DMABUF_SURFACE_MAX_WIDTH 4096
 #define DVBRIDGE_DMABUF_SURFACE_MAX_HEIGHT 2304
 

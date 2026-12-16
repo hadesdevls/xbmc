@@ -9,6 +9,7 @@
  *  See LICENSES/README.md for more information.
  */
 /* Own frame metadata and commit serializer state only after a successful presentation. */
+#include "dvbridge_limits.h"
 #include "dvbridge_core.h"
 #include "dvbridge_metadata.h"
 
@@ -159,12 +160,12 @@ struct dvbridge_candidate *dvbridge_prepare_why(
         *why = "no metadata, or metadata out of their alignment";
         return NULL;
     }
-    if (geometry.source_width <= 0 || geometry.source_width > 3840 ||
-        geometry.source_height <= 0 || geometry.source_height > 2160 ||
+    if (geometry.source_width <= 0 || geometry.source_width > DVBRIDGE_SOURCE_MAX_WIDTH ||
+        geometry.source_height <= 0 || geometry.source_height > DVBRIDGE_SOURCE_MAX_HEIGHT ||
         geometry.x < 0 || geometry.x > 3840 || geometry.y < 0 || geometry.y > 2160 ||
         geometry.width <= 0 || geometry.width > 3840 ||
         geometry.height <= 0 || geometry.height > 2160) {
-        *why = "the picture, or its place, is not on the 3840x2160 raster";
+        *why = "the picture is larger than 4096x2304, or its place is not on the 3840x2160 raster";
         return NULL;
     }
     const AVDOVIMetadata *m = metadata;

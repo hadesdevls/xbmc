@@ -11,6 +11,7 @@
 #ifndef MPV_DVBRIDGE_DV_H
 #define MPV_DVBRIDGE_DV_H
 #include "dvbridge_ipt.h"
+#include "dvbridge_limits.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -203,7 +204,8 @@ static inline bool dvbridge_dv_readable(const AVDOVIMetadata *m, size_t bytes)
 static inline bool dvbridge_dv_geometry_view(struct dvbridge_dv *d, int w, int h,
                               int x, int y, int dw, int dh, const float view[4])
 {
-    DV_REFUSE(w > 0 && h > 0 && w <= 3840 && h <= 2160, "the picture is larger than 3840x2160");
+    DV_REFUSE(w > 0 && h > 0 && w <= DVBRIDGE_SOURCE_MAX_WIDTH && h <= DVBRIDGE_SOURCE_MAX_HEIGHT,
+              "the picture is larger than 4096x2304");
     DV_REFUSE(dw > 0 && dh > 0 && x >= 0 && y >= 0 && x+dw <= 3840 && y+dh <= 2160,
               "the picture is drawn outside the 3840x2160 raster");
     DV_REFUSE(!(x & 1) && !(dw & 1), "the picture is drawn at an odd column or an odd width");

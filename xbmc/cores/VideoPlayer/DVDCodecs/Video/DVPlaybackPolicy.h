@@ -21,6 +21,12 @@ constexpr bool Eligible(bool standardDVDisplay, bool transportAvailable,
          !softwareProbe && !interlaced && !stereo && fitsRaster;
 }
 
+//! Hades: the largest picture the bridge takes in (tools/dvbridge/dvbridge_limits.h): a source larger
+//! than the 3840x2160 raster of the transport is scaled down to its place on it (a 4096-wide cinema
+//! picture, a surface of the decoder's pool at most 4096x2304)
+constexpr int SOURCE_MAX_WIDTH = 4096;
+constexpr int SOURCE_MAX_HEIGHT = 2304;
+
 /*!
  * \brief Hades: whether a picture of this size can go out natively: the transport is the
  *        3840x2160 raster, and the bridge imports a picture only up to that size
@@ -35,7 +41,7 @@ constexpr bool Eligible(bool standardDVDisplay, bool transportAvailable,
  */
 constexpr bool SourceFitsRaster(int width, int height)
 {
-  return width <= 3840 && height <= 2160;
+  return width <= SOURCE_MAX_WIDTH && height <= SOURCE_MAX_HEIGHT;
 }
 
 /*!

@@ -9,6 +9,7 @@
  *  See LICENSES/README.md for more information.
  */
 /* Map native decoded planes to renderer textures while preserving layout and bit depth. */
+#include "dvbridge_limits.h"
 #include "dvbridge_gl_frame.h"
 #include <GLES3/gl3.h>
 #include <libplacebo/utils/libav.h>
@@ -28,7 +29,8 @@ bool dvbridge_gl_frame_import(struct dvbridge_gl_frame *out, pl_gpu gpu,
                              const struct dvbridge_gl_plane planes[3],
                              enum AVChromaLocation chroma_location)
 {
-    if (!out || !gpu || !planes || width <= 0 || width > 3840 || height <= 0 || height > 2160)
+    if (!out || !gpu || !planes || width <= 0 || width > DVBRIDGE_SOURCE_MAX_WIDTH ||
+        height <= 0 || height > DVBRIDGE_SOURCE_MAX_HEIGHT)
         return false;
     /* Refuse to overwrite live wrappers. Initialize to zero before first import. */
     if (out->gpu)
