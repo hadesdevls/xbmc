@@ -92,6 +92,11 @@ public:
     m_lastError += correction;
   }
 
+  //! Hades: a passthrough packet left out for the sync moves the error by exactly its frame: the
+  //! readings summed so far for the next average, each taken before it, are moved as much
+  //! (CActiveAE::SyncStream())
+  void MoveReadings(double correction) { m_buffer += correction * m_count; }
+
   //! Hades: the time that the average under way still has (a pause of passthrough keeps it)
   std::chrono::milliseconds GetTimeLeft() const { return m_timer.GetTimeLeft(); }
 

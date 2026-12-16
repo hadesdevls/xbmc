@@ -3453,6 +3453,11 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         if (-error > stream->m_format.m_streamInfo.GetDuration() * scale / 2)
         {
           stream->m_syncError.Correction(stream->m_format.m_streamInfo.GetDuration() * scale);
+          // Hades: the readings summed so far for the next average were taken before the packet was
+          // left out, which moves the error by exactly its frame: they are moved too, or a run of
+          // packets left out at once brings the error from before them back and goes past it. (A
+          // pause moves it by what the packer makes of it, which the readings after it measure.)
+          stream->m_syncError.MoveReadings(stream->m_format.m_streamInfo.GetDuration() * scale);
           error += stream->m_format.m_streamInfo.GetDuration() * scale;
           buf->pkt->nb_samples = 0;
           stream->m_rawDropped++; // (Hades)
