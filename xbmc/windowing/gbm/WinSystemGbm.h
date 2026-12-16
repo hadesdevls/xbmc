@@ -408,6 +408,9 @@ protected:
   mutable std::mutex m_dvOutputStatusLock;
   mutable std::string m_dvOutputStatus;
   mutable std::string m_dvOutputReason;
+  //! Hades: the shape of the EDID last written to the log where native output did not take the
+  //! display for it, "display" or "invalid" (CDisplayInfo::EdidShape(); under m_dvOutputStatusLock)
+  mutable std::string m_dvEdidShapeLogged;
   //! Hades: the reason code of the failure that disabled native output, from what the driver
   //! said of its refusal (DisableNativeDVOutput()); empty when it said nothing (under
   //! m_dvOutputStatusLock)
@@ -514,6 +517,9 @@ protected:
   //! Hades: the hot-plug events of the device that the last look at the display had heard of
   //! (CDRMDisplayWatch::Hotplugs()); only DVNewVideo (VideoPlayer)
   unsigned int m_lookHotplugs{0};
+  //! Hades: the EDID with a copy of its block 0 (CDisplayInfo::BaseBlockCopy()) for which the
+  //! output was probed again, once (CheckDisplayChange()); only DVNewVideo (VideoPlayer)
+  std::vector<uint8_t> m_baseCopyProbedEdid;
   std::atomic<bool> m_displayGone{false};
   //! Counts the changes of what native output depends on in the display information (m_dvInfo)
   std::atomic<unsigned int> m_dvDisplayGeneration{0};
