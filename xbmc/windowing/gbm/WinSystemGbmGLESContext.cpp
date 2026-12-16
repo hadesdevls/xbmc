@@ -35,6 +35,7 @@
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIMEGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "drm/DRMAtomic.h"
 #include "guilib/GUIComponent.h"
@@ -78,6 +79,7 @@ extern "C"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/Temperature.h"
+#include "utils/TimeUtils.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
@@ -7168,6 +7170,37 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       published = value;
     }
   }
+  AnnouncePlaybackMode(info);
+}
+
+void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, std::string>& info)
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const bool playing = player && player->IsPlayingVideo();
+  // (the announcer is fed while the setting is off too, so that turning it on during a video does
+  // not tell about a video that began long ago: it has decided by then)
+  const bool on = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESPLAYBACKMODE, false);
+  const auto value = [&info](const char* key) {
+    const auto it = info.find(key);
+    return it == info.end() ? std::string() : it->second;
+  };
+  KODI::UTILS::PlaybackModeInfo mode;
+  mode.source = value("hades.src.hdrtype");
+  mode.output = value("hades.out.hdrtype");
+  mode.layers = value("hades.dv.layers");
+  if (const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+      selected && selected->htotal && selected->vtotal)
+    mode.mode = StringUtils::Format(
+        "{}x{} @ {:.3f} Hz", selected->hdisplay, selected->vdisplay,
+        selected->clock * 1000.0 / (static_cast<double>(selected->htotal) * selected->vtotal));
+  const std::string text = m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing, mode);
+  if (text.empty() || !on)
+    return;
+  CLog::Log(LOGINFO, "Playback mode: {}", text);
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info,
+                                        CGUIUtils::GetHadesString(41103, 32504), text, 5000);
 }
 
 void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)

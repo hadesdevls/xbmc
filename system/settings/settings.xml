@@ -3688,6 +3688,17 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesplaybackmode" type="boolean" label="41101" help="41102">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvmenus" type="boolean" label="40990" help="40991">
         <requirement>
           <and>

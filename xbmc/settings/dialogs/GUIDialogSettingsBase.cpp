@@ -613,6 +613,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 32250 + (labelId - 40960));
   if (labelId == 40978)
     return CGUIUtils::GetHadesString(40978, 32274);
+  // the notice of the playback mode (label, help, heading of the notice) and the headings of the
+  // groups of the Dolby Vision settings (System > Display)
+  if (labelId >= 41101 && labelId <= 41106)
+    return CGUIUtils::GetHadesString(labelId, 32502 + (labelId - 41101));
   // HDR10 and HDR10+ adapted to the display (System > Display): label, help
   if (labelId == 40984 || labelId == 40985)
     return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 40984));

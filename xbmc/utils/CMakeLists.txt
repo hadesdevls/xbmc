@@ -161,6 +161,7 @@ set(HEADERS ActorProtocol.h
             Observer.h
             params_check_macros.h
             POUtils.h
+            PlaybackMode.h
             PlayerUtils.h
             ProductName.h
             ProgressiveVideo.h
