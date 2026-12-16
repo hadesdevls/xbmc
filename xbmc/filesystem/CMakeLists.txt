@@ -110,6 +110,7 @@ set(HEADERS AddonsDirectory.h
             MusicDatabaseFile.h
             MusicFileDirectory.h
             MusicSearchDirectory.h
+            OptionHeaders.h
             OverrideDirectory.h
             OverrideFile.h
             PVRDirectory.h
