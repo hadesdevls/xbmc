@@ -493,6 +493,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
 #ifdef HAVE_DVBRIDGE
   GLint previousFramebuffer = 0;
   GLint previousViewport[4]{};
+  GLboolean previousScissor = GL_FALSE;
   const bool dvComposite = m_dvState.Captured();
   if (dvComposite)
   {
@@ -506,6 +507,9 @@ void CWinSystemGbmGLESContext::CompositeGui()
     }
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
     glGetIntegerv(GL_VIEWPORT, previousViewport);
+    // The GUI covers the whole picture, black bars included, whatever scissor rectangle is set.
+    previousScissor = glIsEnabled(GL_SCISSOR_TEST);
+    glDisable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, target);
     glViewport(0, 0, 3840, 2160);
   }
@@ -570,6 +574,8 @@ void CWinSystemGbmGLESContext::CompositeGui()
   {
     glBindFramebuffer(GL_FRAMEBUFFER, previousFramebuffer);
     glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+    if (previousScissor)
+      glEnable(GL_SCISSOR_TEST);
   }
 #endif
 }
@@ -765,8 +771,14 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
     if (!m_eglContext.TrySwapBuffers() || !FlipDVBridgePage(m_dvState, true))
     {
       CLog::Log(LOGERROR, "DVBridge: output restoration failed; retaining scanout state");
+      glEnable(GL_SCISSOR_TEST);
       return false;
     }
+    // The next back buffer can still hold a packed transport frame: the ordinary output starts
+    // from black, never from tunnel pixels. Kodi's GUI relies on the scissor test staying on
+    // (only ResetRenderSystem() and ApplyStateBlock() turn it on again).
+    glClear(GL_COLOR_BUFFER_BIT);
+    glEnable(GL_SCISSOR_TEST);
   }
   DVGpuTimerReset();
   if (m_dvSignalling)

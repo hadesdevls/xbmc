@@ -86,8 +86,10 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned f
     for (unsigned i = 0; i < count * 128; ++i)
         if (packets[i] > 255)
             return false;
-    if (glGetError() != GL_NO_ERROR)
-        return false;
+    /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that the
+     * checks below see only what the pack raised. */
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
     GLint program, vao, draw, read, viewport[4], active, binding, sampler;
     GLboolean mask[4];
     glGetIntegerv(GL_CURRENT_PROGRAM, &program);
