@@ -87,8 +87,13 @@ struct dvbridge_shader_cache *dvbridge_shader_cache_open(const char *path, size_
         return NULL;
     c->path = strdup(path ? path : "");
     c->max_bytes = max_bytes;
+    /* Hades: no object of more than a quarter of it: libplacebo keeps its tables in the cache too
+     * (the gamut table of the mapping to a display, 24 MiB at the bridge's size), and one that
+     * large took the room of the programs (the oldest objects make room) and was written to the
+     * file with them; a second one, for another source or display, would push the first out
+     * again in every video. Such a table is made again for each video instead. */
     c->cache = pl_cache_create(pl_cache_params(.log = log, .max_total_size = max_bytes,
-                                               .max_object_size = max_bytes));
+                                               .max_object_size = max_bytes / 4));
     if (!c->path || !c->cache) {
         dvbridge_shader_cache_close(c);
         return NULL;

@@ -21,8 +21,10 @@ struct dvbridge_shader_cache;
  * against the file before anything of it is taken, and libplacebo checks the checksum of each
  * entry as it takes it (an entry that does not match is left out, with the ones after it). A file
  * that does not hold is deleted. A missing or bad file is no failure: the cache starts empty.
- * max_bytes bounds what the cache holds (the oldest entries make room) and what is read.
+ * max_bytes bounds what the cache holds (the oldest entries make room) and what is read; Hades:
+ * an entry of more than a quarter of it is not kept (DVBRIDGE_SHADER_CACHE_OBJECT_QUARTER).
  * Returns NULL only when there is no memory. */
+#define DVBRIDGE_SHADER_CACHE_OBJECT_QUARTER 1
 struct dvbridge_shader_cache *dvbridge_shader_cache_open(const char *path, size_t max_bytes, pl_log log);
 /* Without saving it. The pl_cache goes with it. */
 void dvbridge_shader_cache_close(struct dvbridge_shader_cache *cache);
