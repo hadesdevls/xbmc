@@ -15,6 +15,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/StereoOutputChoice.h"
+#include "guilib/StereoscopicsManager.h"
 #include "guilib/TextureManager.h"
 #include "guilib/gui3d.h"
 #include "input/InputManager.h"
@@ -388,14 +389,24 @@ void CGraphicContext::SetFullScreenVideo(bool bOnOff)
       // layout), and turning 3D off set the mode once more: two mode sets where one does, each a
       // switch of the display into 3D and out of it, which a projector takes seconds to follow.
       // The manager finds 3D off then, and sets nothing.
-      if (!appPlayer->IsPlayingVideo() && m_nextStereoMode != RenderStereoMode::OFF &&
+      // Hades: ... off as the manager draws it (STEREO_OUTPUT::MenusAfterStop()): side by side on a
+      // display that shows two pictures (AR glasses in 3D), where the menus were drawn so before the
+      // playback; off set here left them across the whole frame, and the manager, side by side
+      // still, set nothing for them or for the next 3D video (issue #47)
+      CGUIComponent* gui = CServiceBroker::GetGUI();
+      const RenderStereoMode menus = KODI::GUILIB::STEREO_OUTPUT::MenusAfterStop(
+          gui && gui->GetStereoscopicsManager().TwoPicturesFollowed());
+      if (!appPlayer->IsPlayingVideo() && m_nextStereoMode != menus &&
           CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
               CSettings::SETTING_VIDEOPLAYER_QUITSTEREOMODEONSTOP))
       {
-        CLog::Log(LOGINFO, "3D: the playback stopped: the menus go back to their resolution with "
-                           "3D off, in one change of mode");
-        m_stereoMode = RenderStereoMode::OFF;
-        m_nextStereoMode = RenderStereoMode::OFF;
+        CLog::Log(LOGINFO, "3D: the playback stopped: the menus go back to their resolution {}, in "
+                           "one change of mode",
+                  menus == RenderStereoMode::OFF
+                      ? "with 3D off"
+                      : "side by side, as the display shows two pictures (AR glasses in 3D)");
+        m_stereoMode = menus;
+        m_nextStereoMode = menus;
         // (forced, as a change of the stereo mode is in Flip(): the sizes of the
         // view are those of an eye until the resolution is set again, and the menus' resolution is
         // often the one the video played in, 2160p60 for a film of 48 frames a second, which a

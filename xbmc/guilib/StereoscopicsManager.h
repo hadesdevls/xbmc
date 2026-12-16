@@ -52,6 +52,10 @@ public:
   std::string GetLabelOfModeInUse() const;
   //! Hades: side by side in use goes out with each eye whole (LabelOfOutput() names it so)
   bool WholeEyesShown() const { return m_wholeEyesShown; }
+  //! Hades: the display shows two pictures side by side (CWinSystem::ShowsTwoPictures(): AR glasses
+  //! in 3D), and the setting lets the interface follow it (videoscreen.hadestwopictures); the menus
+  //! after a playback are drawn for it (CGraphicContext::SetFullScreenVideo(), issue #47)
+  bool TwoPicturesFollowed() const;
 
   void SetStereoMode(const RenderStereoMode mode);
 
@@ -94,9 +98,6 @@ private:
   //! "Same as movie", for a video of the layout movie, with the mode in use mode
   std::string LabelOfAutomatic(RenderStereoMode movie, bool inUse, RenderStereoMode mode) const;
   void OnPlaybackStopped(void);
-  //! Hades: the display shows two pictures side by side (CWinSystem::ShowsTwoPictures(): AR glasses
-  //! in 3D), and the setting lets the interface follow it (videoscreen.hadestwopictures)
-  bool TwoPicturesFollowed() const;
   //! Hades: side by side set, or left, as such a display comes or goes (on the GUI thread)
   void FollowTwoPictures();
 
