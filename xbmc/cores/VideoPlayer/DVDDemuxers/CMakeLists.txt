@@ -40,6 +40,7 @@ set(HEADERS BlurayOffsetMetadata.h
             MatroskaHeaderRead.h
             MatroskaSubtitlePacket.h
             MatroskaSubtitleSeek.h
+            Mpeg2SoftTelecine.h
             DVDDemuxUtils.h
             DVDDemuxVobsub.h
             DVDFactoryDemuxer.h)

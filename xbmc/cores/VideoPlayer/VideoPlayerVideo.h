@@ -13,6 +13,7 @@
 #include "DVDMessageQueue.h"
 #include "DVDOverlayContainer.h"
 #include "DVDStreamInfo.h"
+#include "FilmTimer.h"
 #include "DeclaredFrameRate.h"
 #include "IVideoPlayer.h"
 #include "PTSTracker.h"
@@ -147,6 +148,10 @@ protected:
   CDVDStreamInfo m_hints;
   std::unique_ptr<CDVDVideoCodec> m_pVideoCodec;
   CPtsTracker m_ptsTracker;
+  //! Hades: the stream is a film with soft telecine (CDemuxStreamVideo::softTelecine): each of its
+  //! pictures is shown once, at the times that FilmTimer.h gives
+  bool m_softTelecine{false};
+  KODI::VIDEOPLAYER::CFilmTimer m_filmTimer;
   CDeclaredFrameRate m_declaredFrameRate; //!< Hades: see TakeDeclaredFrameRate()
   std::list<DVDMessageListItem> m_packets;
   CDroppingStats m_droppingStats;
