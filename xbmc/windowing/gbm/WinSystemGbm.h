@@ -400,6 +400,10 @@ public:
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
   RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) override;
   bool HasStereoDisplay() override { return m_stereoDisplay.load(); }
+  //! Hades: the 3D output as it is, for the player information (STEREO::ShownOf()): the layout of
+  //! the mode that the output was last seen in, the InfoFrame that the driver has from Kodi, and how
+  //! the eyes are drawn. Only on the thread that draws, which keeps all three.
+  STEREO::Shown StereoOutputShown();
 
 protected:
   void OnLostDevice();

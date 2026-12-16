@@ -304,7 +304,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FFB6BDC9</textcolor>
-						<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+						<label>$VAR[HadesOvModeVar]</label>
 					</control>
 					<control type="label">
 						<left>1200</left>
@@ -721,7 +721,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FFB6BDC9</textcolor>
-						<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+						<label>$VAR[HadesOvModeVar]</label>
 					</control>
 					<control type="label">
 						<left>1200</left>
@@ -1171,6 +1171,22 @@
 						<param name="valuewidth" value="380"/>
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
+					</include>
+					<!-- Hades: the 3D output, where there is one (hades.out.stereo, STEREO::ShownOf()): frame packing, a half layout
+					     that the display is told of, or the eyes drawn split and not told, which is what is left where the
+					     driver did not take a 3D mode -->
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 54350]"/>
+						<param name="value" value="$VAR[HadesOutStereoVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.stereo))"/>
+						<param name="font" value="font10"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="150"/>
+						<param name="valuewidth" value="380"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51667]"/>
