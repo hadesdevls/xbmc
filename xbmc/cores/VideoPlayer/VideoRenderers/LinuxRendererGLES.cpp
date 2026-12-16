@@ -17,6 +17,7 @@
 #include "cores/IPlayer.h"
 #include "guilib/Texture.h"
 #include "network/ProjectorFeed.h"
+#include "rendering/OutputFramebuffer.h"
 #include "rendering/GLExtensions.h"
 #include "rendering/MatrixGL.h"
 #include "rendering/capture/CaptureOwnSize.h"
@@ -1575,7 +1576,8 @@ void CLinuxRendererGLES::Lut3dTake()
   // as the bridges draw none there (they draw into the window alone), and nothing is said of it
   GLint target = 0;
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
-  if (!window || target != 0)
+  // (the window: the framebuffer that stands for it, KODI::RENDERING::OutputFramebuffer())
+  if (!window || target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
   {
     m_lut3d.SetSignal(!m_fullRange, false);
     return;
@@ -3020,7 +3022,7 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     {
       GLint target = 0;
       glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
-      if (target == 0)
+      if (target == static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
       {
         CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
         m_dvPlusQueued = false;
