@@ -346,6 +346,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesvrrvideomode",
     "videoscreen.hadescontenttype",
     "videoscreen.hadeswholemultiple",
+    "videoscreen.hadestry48hz",
     "videoscreen.hades3doutput",
     "videoscreen.hades3dcolour",
     "videoscreen.hadestwopictures",
@@ -475,6 +476,7 @@ constexpr std::string_view HADES_RESET[] = {
     "audiooutput.hadesgpuhold",
     "audiooutput.hadesdialnorm",
     "audiooutput.hadesbeyondeld",
+    "audiooutput.hadeslipsync",
     // added by other changes of 1.3: skipped where this build does not have them
     "audiooutput.hadesplacestart",
     "audiooutput.hadeswakereceiver",
