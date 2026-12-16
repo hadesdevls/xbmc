@@ -1385,16 +1385,6 @@ bool CCurlFile::Open(const CURL& url)
                 __FUNCTION__, redactPath);
       m_multisession = false;
     }
-    // Hades: a server that refused a second connection to a file before (Seek()) has its files
-    // read over one connection
-    else if (CHttpSourceMemory::AllowsOneConnection(url2.GetHostName()))
-    {
-      CLog::Log(LOGINFO,
-                "CCurlFile::Open - {}: the server refused a second connection to a file before, "
-                "so this file is read over one connection",
-                CHttpSourceMemory::ShortForLog(m_url));
-      m_multisession = false;
-    }
   }
 
   if(StringUtils::EqualsNoCase(m_state->m_httpheader.GetValue("Transfer-Encoding"), "chunked"))
@@ -1427,6 +1417,19 @@ bool CCurlFile::Open(const CURL& url)
       CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
     }
     m_url = efurl;
+  }
+
+  // Hades: a server that refused a second connection to a file before (Seek()) has its files
+  // read over one connection. It is the server the file is read from, known only now: a redirect
+  // (an add-on's or a library's resolver that sends to its CDN) gives the file another server, the
+  // one Seek() connects to again and the one AfterRefusal() remembers.
+  if (m_multisession && CHttpSourceMemory::AllowsOneConnection(HostOf(m_url)))
+  {
+    CLog::Log(LOGINFO,
+              "CCurlFile::Open - {}: the server refused a second connection to a file before, "
+              "so this file is read over one connection",
+              CHttpSourceMemory::ShortForLog(m_url));
+    m_multisession = false;
   }
 
   // Hades: an address that is itself where a redirect of another file sent to
