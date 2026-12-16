@@ -48,7 +48,16 @@ bool CTextureCacheJob::HasCachedFile() const
          XFILE::CFile::Exists(CTextureCache::GetCachedPath(m_oldDetails.file));
 }
 
-CTextureCacheJob::~CTextureCacheJob() = default;
+CTextureCacheJob::~CTextureCacheJob()
+{
+  // One that was cancelled while it ran, and so was never told complete, gives back the image that
+  // it reserved: whoever else asks for it waits until then
+  if (m_holdsProcessingClaim)
+  {
+    if (const auto textureCache{CServiceBroker::GetTextureCache()})
+      textureCache->EndCacheImage(m_url);
+  }
+}
 
 bool CTextureCacheJob::Equals(const CJob* job) const
 {
