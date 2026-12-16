@@ -238,8 +238,7 @@ bool dvbridge_measure_submit(struct dvbridge_measure *m, unsigned luma, unsigned
     glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack);
     GLint pack_alignment = 4;
     glGetIntegerv(GL_PACK_ALIGNMENT, &pack_alignment);
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i) {
-    }
+    dvbridge_gl_drain_errors();
     bool ok = slot_make(s, bw, bh);
     if (ok) {
         glDisable(GL_BLEND);

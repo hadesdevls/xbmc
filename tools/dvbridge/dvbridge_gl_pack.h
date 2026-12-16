@@ -36,6 +36,10 @@ bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *packer, unsigned pq
  * 16 to 235 of 255), as those of Kodi's video do when its output is set to that. The GL state is
  * put back. */
 #define DVBRIDGE_GL_COPY_LIMITED_AT_DEPTH 1
+/* Hades: reads the errors that earlier GL work left, which are not the caller's: libplacebo takes one pending
+ * when it makes its first GL object as its own, and a check after a pass would take it for the pass's. One flag
+ * per kind of error, so a few reads at most (16 bounds it). */
+void dvbridge_gl_drain_errors(void);
 struct dvbridge_gl_copier;
 struct dvbridge_gl_copier *dvbridge_gl_copier_create(void);
 void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);

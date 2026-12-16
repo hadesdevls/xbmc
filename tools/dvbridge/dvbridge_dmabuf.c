@@ -2,6 +2,7 @@
 /* Import validated VAAPI DMA-BUF planes without copying decoded video to the CPU. */
 #include "dvbridge_dmabuf.h"
 #include "dvbridge_fel.h"
+#include "dvbridge_gl_pack.h"
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 #include <GLES2/gl2ext.h>
@@ -153,8 +154,7 @@ static bool make_planes(const struct egl_entry *egl, const AVDRMFrameDescriptor 
         }
         /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that
          * the check below sees only what this import raised. */
-        for (int e = 0; e < 16 && glGetError() != GL_NO_ERROR; ++e)
-            ;
+        dvbridge_gl_drain_errors();
         GLint previous;
         glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
         glGenTextures(1, &planes[i].texture);

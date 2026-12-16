@@ -1488,8 +1488,7 @@ static bool rows_of(const struct dvbridge_source_packer *p, int width, int heigh
 
 static void begin(struct dvbridge_source_packer *p, struct dvbridge_gl_state *state)
 {
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     dvbridge_gl_state_save(state);
     for (unsigned i = 0; i < COUNT(CAPS); ++i)
         glDisable(CAPS[i]);
@@ -1886,8 +1885,7 @@ static bool second_target(unsigned framebuffer, struct texture *second, GLenum f
              glGetError() == GL_NO_ERROR;
     }
     if (!ok) {
-        for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-            ;
+        dvbridge_gl_drain_errors();
         glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     }
     glViewport(0, 0, 3840, 2160);
@@ -1982,8 +1980,8 @@ bool dvbridge_source_picture(struct dvbridge_source_packer *p,
      * the picture's) */
     const int how = make_tiles(p) ? 1 : 0;
     p->gui = 0;
-    for (int i = 0; !how && i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    if (!how)
+        dvbridge_gl_drain_errors();
     int level = 0;
     const bool drawn = draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, how,
                                     p->gui_level, &level);
@@ -2097,8 +2095,8 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
             if (pairs && ((level == 2 && p->pairs_simple) || (level == 1 && p->pairs_corr)))
                 p->drawn_level = level;
         }
-        for (int i = 0; !pairs && i < 16 && glGetError() != GL_NO_ERROR; ++i)
-            ;
+        if (!pairs)
+            dvbridge_gl_drain_errors();
         glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     }
     p->pairs_missed = layer && !params->affine && !pairs;

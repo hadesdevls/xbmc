@@ -620,6 +620,32 @@ static void step_down(struct pl_render_params *params, int level)
     params->dovi_ccm_plane_upscaler = level >= 3 ? &pl_filter_bilinear : faithful;
 }
 
+static enum pl_color_transfer base_transfer(const struct dvbridge_renderer *r);
+
+/* Hades: the parameters that every render of a picture here starts from: libplacebo's defaults without
+ * what would make a picture depend on the frames before it or add to it (peak detection, dithering, the
+ * frame mixer, the cache of a single frame) and without a border (PL_CLEAR_SKIP: each render writes the
+ * area around its picture itself, where it has to); the composer of ETSI GS CCM 001 as the renderer
+ * has it, with the transfer of the base layer and the MMR table; whether it composed the picture, into
+ * *composed; and the filters of the step-down level (step_down()). Each render adds its own. */
+static struct pl_render_params base_params(const struct dvbridge_renderer *r, bool *composed, int level)
+{
+    struct pl_render_params params = pl_render_default_params;
+    params.peak_detect_params = NULL;
+    params.dither_params = NULL;
+    params.frame_mixer = NULL;
+    params.skip_caching_single_frame = true;
+    params.border = PL_CLEAR_SKIP;
+    params.dovi_ccm = !r->legacy_composer;
+    params.dovi_ccm_bl_transfer = base_transfer(r);
+#ifdef PL_DOVI_CCM_MMR_TABLE
+    params.dovi_ccm_mmr_table = r->mmr_table;
+#endif
+    params.dovi_ccm_composed = composed;
+    step_down(&params, level);
+    return params;
+}
+
 /* Hades: the chroma of an enhancement layer on the chroma grid of the base layer. ETSI GS CCM 001
  * composes the two layers sample by sample at the resolution and in the chroma format of the base
  * layer: each plane of the enhancement layer is resampled onto the base layer's plane of the same
@@ -657,6 +683,29 @@ static void align_layer_chroma(const struct pl_frame *image, struct pl_frame *el
         plane->shift_x = (1.0f + bl_chroma->shift_x - kx - layer_x) / kx;
         plane->shift_y = bl_chroma->shift_y / ky;
     }
+}
+
+/* Hades: the picture as libplacebo is given it, the same for every render: the source's planes with the
+ * colour that the metadata map them to (mapped, which takes the bit depth and alpha of the planes), no ICC
+ * profile or LUT of its own, and its enhancement layer, copied into *layer with its chroma on the base layer's
+ * chroma grid (align_layer_chroma()) */
+static struct pl_frame frame_for_render(const struct pl_frame *source, struct dvbridge_color *mapped,
+                                        struct pl_frame *layer)
+{
+    struct pl_frame image = *source;
+    if (source->enhancement_layer) {
+        *layer = *source->enhancement_layer;
+        align_layer_chroma(source, layer);
+        image.enhancement_layer = layer;
+    }
+    mapped->repr.bits = source->repr.bits;
+    mapped->repr.alpha = source->repr.alpha;
+    image.repr = mapped->repr;
+    image.color = mapped->color;
+    image.profile = (struct pl_icc_profile){0};
+    image.icc = NULL;
+    image.lut = NULL;
+    return image;
 }
 
 /* Hades: what the reading of the metadata of the candidate noted (dvbridge_render_take_notes()) */
@@ -908,19 +957,8 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins))
         return false;
-    struct pl_frame image = *source, layer;
-    if (source->enhancement_layer) {
-        layer = *source->enhancement_layer;
-        align_layer_chroma(source, &layer);
-        image.enhancement_layer = &layer;
-    }
-    mapped.repr.bits = source->repr.bits;
-    mapped.repr.alpha = source->repr.alpha;
-    image.repr = mapped.repr;
-    image.color = mapped.color;
-    image.profile = (struct pl_icc_profile){0};
-    image.icc = NULL;
-    image.lut = NULL;
+    struct pl_frame layer;
+    const struct pl_frame image = frame_for_render(source, &mapped, &layer);
     struct pl_frame frame = {
         .num_planes = 1,
         .planes = {{.texture = target ? target : r->rgb, .components = 4,
@@ -929,22 +967,11 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         .color = mapped.color,
         .crop = {geometry.x, geometry.y, geometry.x + geometry.width, geometry.y + geometry.height},
     };
-    struct pl_render_params params = pl_render_default_params;
-    params.peak_detect_params = NULL;
-    params.dither_params = NULL;
-    params.frame_mixer = NULL;
-    params.skip_caching_single_frame = true;
-    params.border = PL_CLEAR_SKIP;
+    struct pl_render_params params = base_params(r, composed, r->step);
     params.dovi_ccm = true;
     params.dovi_ccm_only = true;
     params.dovi_ccm_planes[0] = r->planes[0];
     params.dovi_ccm_planes[1] = r->planes[1];
-    params.dovi_ccm_composed = composed;
-    params.dovi_ccm_bl_transfer = base_transfer(r);
-#ifdef PL_DOVI_CCM_MMR_TABLE
-    params.dovi_ccm_mmr_table = r->mmr_table;
-#endif
-    step_down(&params, r->step);
     /* the rows of the bars are not composed: the packer writes them black without reading them,
      * and its filter reads at most 6 chroma rows beyond the active ones, which the composer
      * composes (dvbridge_source.h) */
@@ -1088,8 +1115,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
         errors.errors &= ~PL_RENDER_ERR_DOVI_COMPOSER;
         pl_renderer_reset_errors(r->renderer, &errors);
-        for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-            ;
+        dvbridge_gl_drain_errors();
     }
     /* the converted transport's direct way packs a whole raster with quad operations */
     if (packed && (!r->fragment_quad || geometry.x || geometry.y || geometry.width != 3840 ||
@@ -1104,19 +1130,8 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!r->pending)
         return false;
     note_reading(r);
-    struct pl_frame image = *source, layer;
-    if (el) {
-        layer = *el;
-        align_layer_chroma(source, &layer);
-        image.enhancement_layer = &layer;
-    }
-    mapped.repr.bits = source->repr.bits;
-    mapped.repr.alpha = source->repr.alpha;
-    image.repr = mapped.repr;
-    image.color = mapped.color;
-    image.profile = (struct pl_icc_profile){0};
-    image.icc = NULL;
-    image.lut = NULL;
+    struct pl_frame layer;
+    struct pl_frame image = frame_for_render(source, &mapped, &layer);
     /* Hades: the part of the picture drawn, where it is not all of it (zoom, a shift out of the
      * raster, stretching: libplacebo scales that part to the place) */
     if (!dvbridge_geometry_whole(&geometry)) {
@@ -1132,23 +1147,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         .color = mapped.color,
         .crop = {geometry.x, geometry.y, geometry.x + geometry.width, geometry.y + geometry.height},
     };
-    struct pl_render_params params = pl_render_default_params;
-    params.min_fbo_precision = 32;
-    params.peak_detect_params = NULL;
-    params.dither_params = NULL;
-    params.frame_mixer = NULL;
-    params.skip_caching_single_frame = true;
-    // Own exact PQ-zero borders below. Do not translate an sRGB clear color
-    // through the output transfer function or clear a full-raster frame twice.
-    params.border = PL_CLEAR_SKIP;
-    params.dovi_ccm = !r->legacy_composer;
-    params.dovi_ccm_bl_transfer = base_transfer(r);
-#ifdef PL_DOVI_CCM_MMR_TABLE
-    params.dovi_ccm_mmr_table = r->mmr_table;
-#endif
+    // Own exact PQ-zero borders below (base_params(): PL_CLEAR_SKIP). Do not translate an sRGB clear
+    // color through the output transfer function or clear a full-raster frame twice.
     bool ccm_composed = false;
-    params.dovi_ccm_composed = &ccm_composed;
-    step_down(&params, r->step);
+    struct pl_render_params params = base_params(r, &ccm_composed, r->step);
+    params.min_fbo_precision = 32;
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins))
         return false;
@@ -1258,8 +1261,7 @@ static bool render_bars_first(struct dvbridge_renderer *r, const struct pl_frame
     if (ok || !r->early_mask)
         return ok;
     pl_renderer_reset_errors(r->renderer, NULL);
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     ok = render(r, source, metadata, bytes, pts, el_pts, geometry, packed, flip, false);
     if (ok && ++r->early_failures[kind] >= 2)
         r->early_unusable[kind] = true;
@@ -1272,8 +1274,7 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
 {
     /* Hades: errors left by earlier, unrelated GL work are not ours, as in
      * dvbridge_render_packed(): the first GL object that libplacebo makes fails on one. */
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = r && fine_gamut_table(r, true);
@@ -1315,8 +1316,7 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
     // Transport bytes must not inherit GUI blending, dithering or write masks (saved_gl_state).
     // Errors left by earlier, unrelated GL work are not ours: clear them, so that the check
     // after rendering sees only what this pass raised (bounded: one flag per error kind).
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, true);
@@ -1558,8 +1558,7 @@ static bool gamut_table_retry(struct dvbridge_renderer *r, bool fine, bool ok)
         return false;
     r->gamut_fine_failed = true;
     pl_renderer_reset_errors(r->renderer, NULL);
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     return true;
 }
 
@@ -1710,19 +1709,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         into = !r->hdr10_shown;
     if (!hdr10_texture(r, fmt, &r->hdr10[into], width, height))
         return false;
-    struct pl_frame image = *source, layer;
-    if (el) {
-        layer = *el;
-        align_layer_chroma(source, &layer);
-        image.enhancement_layer = &layer;
-    }
-    mapped.repr.bits = source->repr.bits;
-    mapped.repr.alpha = source->repr.alpha;
-    image.repr = mapped.repr;
-    image.color = mapped.color;
-    image.profile = (struct pl_icc_profile){0};
-    image.icc = NULL;
-    image.lut = NULL;
+    struct pl_frame layer;
+    struct pl_frame image = frame_for_render(source, &mapped, &layer);
     image.crop = (pl_rect2df){view.src_x0, view.src_y0, view.src_x1, view.src_y1};
     /* The same colour space on both sides: the picture is reconstructed and not mapped (unless it
      * is mapped to the display, below). */
@@ -1733,23 +1721,13 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         .color = mapped.color,
         .crop = {view.dst_x, view.dst_y, view.dst_x + view.dst_width, view.dst_y + view.dst_height},
     };
-    struct pl_render_params params = pl_render_default_params;
-    params.min_fbo_precision = 32;
-    params.peak_detect_params = NULL;
-    params.dither_params = NULL;
-    params.frame_mixer = NULL;
-    params.skip_caching_single_frame = true;
-    params.border = PL_CLEAR_SKIP;
-    params.dovi_ccm = !r->legacy_composer;
-    /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
-    params.dovi_ccm_bl_transfer = plain ? PL_COLOR_TRC_UNKNOWN : base_transfer(r);
-#ifdef PL_DOVI_CCM_MMR_TABLE
-    params.dovi_ccm_mmr_table = r->mmr_table;
-#endif
-    bool ccm_composed = false;
-    params.dovi_ccm_composed = &ccm_composed;
     /* (the levels step down the reconstruction: a plain picture has none) */
-    step_down(&params, plain ? 0 : r->step);
+    bool ccm_composed = false;
+    struct pl_render_params params = base_params(r, &ccm_composed, plain ? 0 : r->step);
+    params.min_fbo_precision = 32;
+    /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
+    if (plain)
+        params.dovi_ccm_bl_transfer = PL_COLOR_TRC_UNKNOWN;
     struct picture_clamp clamped = {.codes = r->hdr10_codes, .levels = 1023.0f};
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
@@ -1820,8 +1798,7 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
     r->residual_omitted = false;
     r->residual_drawn = false;
     /* errors left by earlier, unrelated GL work are not ours, as in dvbridge_render_rgb() */
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, false);
@@ -1846,8 +1823,7 @@ bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *s
     r->hdr10_ready = false;
     r->residual_omitted = false;
     r->residual_drawn = false;
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, false);
@@ -2047,8 +2023,7 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     /* (and the gamut table of its mapping, which changes the picture on purpose) */
     ref->gamut_asked = main->gamut_asked;
     ref->gamut_fine_failed = main->gamut_fine_failed;
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     bool ok;
@@ -2166,8 +2141,7 @@ static void give_back_state(struct dvbridge_renderer *r, const struct kept_state
     r->rgb_clean = false;
     /* a render of these that failed leaves nothing turned off for the frames */
     pl_renderer_reset_errors(r->renderer, NULL);
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
 }
 
 static double now_ms(void)

@@ -127,8 +127,7 @@ struct dvbridge_verifier *dvbridge_verifier_create(pl_gpu gpu, pl_log log, const
     if (!v)
         return NULL;
     v->gpu = gpu;
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     dvbridge_gl_state_save(&state);
     GLint pack = 0;
@@ -235,8 +234,7 @@ bool dvbridge_verify_keep(struct dvbridge_verifier *v, unsigned framebuffer)
 {
     if (!v)
         return false;
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     dvbridge_gl_state_save(&state);
     glDisable(GL_SCISSOR_TEST);
@@ -254,8 +252,7 @@ bool dvbridge_verify_compare(struct dvbridge_verifier *v, unsigned tag)
     if (!v || !v->drawn || !v->kept || v->waiting >= DVBRIDGE_VERIFY_SLOTS)
         return false;
     struct slot *s = &v->slots[(v->first + v->waiting) % DVBRIDGE_VERIFY_SLOTS];
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     dvbridge_gl_state_save(&state);
     GLint pack = 0, alignment = 4;
