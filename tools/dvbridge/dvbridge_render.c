@@ -1036,7 +1036,11 @@ bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *r,
  * cd/m2). The display's black is not known, and the picture's black is to go out as mastered:
  * both sides are given PQ black (PL_COLOR_HDR_BLACK, "infinite contrast"). The rest is
  * libplacebo's defaults: no measurement of the picture (the renderer is given none), no inverse
- * tone mapping, no expansion of the gamut. */
+ * tone mapping, no expansion of the gamut.
+ * Hades: to an SDR output (DVBRIDGE_HDR10_TARGET_SDR) the target is the signal of every SDR
+ * picture there instead: BT.709, the BT.1886 EOTF with its white at the peak, black at zero
+ * (the same "infinite contrast": BT.1886 is then a pure 2.4 power). The same curve and gamut
+ * mapping take the picture into it. */
 static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_color_space *source,
                            struct pl_color_space *target, struct pl_color_map_params *params)
 {
@@ -1047,9 +1051,10 @@ static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_col
     source->hdr.min_luma = PL_COLOR_HDR_BLACK;
     float xy[8];
     dvbridge_hdr10_gamut_xy(m->gamut, xy);
+    const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
     *target = (struct pl_color_space){
-        .primaries = PL_COLOR_PRIM_BT_2020,
-        .transfer = PL_COLOR_TRC_PQ,
+        .primaries = sdr ? PL_COLOR_PRIM_BT_709 : PL_COLOR_PRIM_BT_2020,
+        .transfer = sdr ? PL_COLOR_TRC_BT_1886 : PL_COLOR_TRC_PQ,
         .hdr = {.min_luma = PL_COLOR_HDR_BLACK, .max_luma = m->peak,
                 .prim = {.red = {xy[0], xy[1]}, .green = {xy[2], xy[3]}, .blue = {xy[4], xy[5]},
                          .white = {xy[6], xy[7]}}},
@@ -1154,16 +1159,21 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.hooks = hooks;
     params.num_hooks = 1;
     /* Hades: or mapped to the display, where that is asked for (dvbridge_render_hdr10_mapping()),
-     * and then held within its peak */
+     * and then held within its peak (in an SDR signal the peak is 1.0, which the clamp to [0, 1]
+     * holds it within) */
     struct pl_color_map_params mapping;
     struct display_clamp to_display = {0};
     const struct pl_hook display_hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &to_display,
         .hook = clamp_to_display, .signature = 0x4456424844523131ULL};
     const struct pl_hook *display_hooks[] = {&display_hook};
+    const bool peak_hook =
+        r->hdr10_mapping.enabled && r->hdr10_mapping.target != DVBRIDGE_HDR10_TARGET_SDR;
     if (r->hdr10_mapping.enabled) {
         map_to_display(&r->hdr10_mapping, &image.color, &target.color, &mapping);
         params.color_map_params = &mapping;
+    }
+    if (peak_hook) {
         to_display.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->hdr10_mapping.peak);
         params.hooks = display_hooks;
     }
@@ -1172,7 +1182,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (into == r->hdr10_shown)
         r->hdr10_whole = false;
     bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
-              (r->hdr10_mapping.enabled ? to_display.called : clamped);
+              (peak_hook ? to_display.called : clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
     if (ok) {

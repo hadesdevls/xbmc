@@ -81,7 +81,9 @@ struct dvbridge_renderer *dvbridge_renderer_create_hdr10(pl_gpu gpu, pl_log log)
 /* Hades: the mapping of the following dvbridge_render_hdr10() pictures to the display
  * (struct dvbridge_hdr10_mapping, dvbridge_placebo.h). A renderer starts with it off, which draws
  * the picture as it always has. NULL turns it off. A mapping that is not valid is not taken: it
- * turns it off, and the call returns false. */
+ * turns it off, and the call returns false. Hades: a mapping to an SDR output
+ * (DVBRIDGE_HDR10_TARGET_SDR) makes the texture of dvbridge_render_hdr10() hold that signal,
+ * BT.709 with the BT.1886 EOTF, instead of PQ in BT.2020. */
 #define DVBRIDGE_HDR10_MAPPING 1
 struct dvbridge_hdr10_mapping;
 bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *renderer,
