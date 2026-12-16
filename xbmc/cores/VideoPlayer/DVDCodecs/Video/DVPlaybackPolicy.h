@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <initializer_list>
 #include <string>
@@ -54,18 +56,38 @@ constexpr bool SourceFitsRaster(int width, int height)
  * \brief Hades: whether the Dolby Vision metadata that FFmpeg attached to a picture may be that
  *        of an earlier picture, because the access unit of this one carried none
  * \param hevc the stream is HEVC
- * \param codedRpu the picture also came with its RPU as coded (AV_FRAME_DATA_DOVI_RPU_BUFFER)
+ * \param codedRpu the picture also came with its RPU as coded (AV_FRAME_DATA_DOVI_RPU_BUFFER),
+ *        one that FFmpeg read (CodedRpuRead())
  *
  * FFmpeg's HEVC decoder attaches the last RPU it parsed to every picture, and the RPU as coded
  * only to the picture whose access unit carried one. Its AV1 decoders attach what they parsed
  * from the metadata OBU of the picture's own temporal unit and nothing to a picture without
  * one, and no decoder but the HEVC one attaches the RPU as coded: there the metadata of a
  * picture is its own. (But for a payload of a kind that FFmpeg does not parse: either decoder
- * then attaches what it has from before, the HEVC one with the RPU as coded.)
+ * then attaches what it has from before, the HEVC one with the RPU as coded, which
+ * CodedRpuRead() tells apart.)
  */
 constexpr bool RpuRepeated(bool hevc, bool codedRpu)
 {
   return hevc && !codedRpu;
+}
+
+/*!
+ * \brief Hades: whether FFmpeg read the RPU that came with a picture as coded
+ *        (AV_FRAME_DATA_DOVI_RPU_BUFFER: the RPU of an HEVC access unit, after its NAL header)
+ *
+ * Its parser reads an RPU of type 2 after the prefix 25 of an RPU in a NAL unit, the only type
+ * that Dolby Vision defines (ff_dovi_rpu_parse()). An RPU of another type it passes over with a
+ * warning and no error, so the HEVC decoder attaches it as coded with the metadata of the last
+ * RPU it read: those are not the picture's own, as for an access unit without an RPU, and the
+ * picture counts as one without (RpuRepeated()). Otherwise new bytes went with old metadata, and
+ * a stream of such RPUs kept the metadata of one scene on native output without end. The module
+ * of the enhancement layer reads it so too (dvbridge_rpu_nlq_read(): DVBRIDGE_RPU_NONE). The two
+ * bytes read here hold no emulation prevention byte: the one before them is not 0.
+ */
+constexpr bool CodedRpuRead(const uint8_t* rpu, size_t size)
+{
+  return rpu != nullptr && size >= 2 && rpu[0] == 25 && (rpu[1] >> 2) == 2;
 }
 
 /*!
