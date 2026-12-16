@@ -91,8 +91,12 @@ void CGUIVideoControl::Render()
 
     KODI::UTILS::COLOR::Color alpha =
         CServiceBroker::GetWinSystem()->GetGfxContext().MergeAlpha(0xFF000000) >> 24;
-    // The HDR composite also draws the video behind the GUI, so it needs the same hole.
-    if (appPlayer->IsRenderingVideoLayer() || CServiceBroker::GetWinSystem()->IsHdrComposite())
+    // The HDR composite also draws the video behind the GUI, so it needs the same hole. (Hades: so
+    // does the composite into SDR of BT.2020, IsGuiComposite(): a video of BT.2020 primaries sent
+    // as it is, HDR mapped to SDR in BT.2020, and a 3D HDR video sent as SDR in BT.2020 by the
+    // choice for 3D video, Automatic by default. Without the hole the video in a window was drawn
+    // behind the GUI's opaque background, and did not show.)
+    if (appPlayer->IsRenderingVideoLayer() || CServiceBroker::GetWinSystem()->IsGuiComposite())
     {
       CRect old = CServiceBroker::GetWinSystem()->GetGfxContext().GetScissors();
       CRect region = GetRenderRegion();
