@@ -68,6 +68,10 @@ public:
   //! Hades: the last commit did not go out as it was asked: the driver refused it, or its test
   //! (the frame then went out with the request before it), or there was no framebuffer
   bool LastCommitRefused() const { return m_lastCommitRefused; }
+  //! Hades: which request what is added now goes in: one more each time a request is finished
+  //! (it went out, or the driver refused it or its test and it was dropped). A change that was
+  //! added to the request of an earlier generation has gone out, or not, by now.
+  uint64_t RequestGeneration() const { return m_requestGeneration; }
 
   // Probe whether any DRM device supports atomic modesetting, with no
   // connector required. Used to decide atomic-vs-legacy before falling back.
@@ -128,6 +132,7 @@ private:
   bool m_flipRefused = false;
   bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
   bool m_lastCommitRefused = false; //!< Hades: see LastCommitRefused()
+  uint64_t m_requestGeneration = 0; //!< Hades: see RequestGeneration()
   //! Hades: a copy of the last request whose test was refused and told (TakeFlipRefused()), and
   //! the flags of its commit, for RefusedForBuffer()
   struct AtomicReqFree

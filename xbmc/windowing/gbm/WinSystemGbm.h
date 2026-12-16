@@ -217,6 +217,11 @@ protected:
   //! \brief Queue again the colorimetry and the HDR metadata that were queued last: the driver
   //! takes them with a flip, and they are dropped with a flip that it refuses.
   void RequeueOutputProperties();
+  //! \brief Hades: once the request that carried a change of the HDR signalling is finished, the
+  //! state (GetEotf(), the blob, what a modeset queues again) is what the kernel took
+  //! (CHDRSignal::Settle()): a commit that the driver refused left the output as it was. From the
+  //! thread that draws.
+  void SettleHDR();
   //! \brief A video is being set up, the output is being put back after one, or its mode is
   //! being set: the outputs are not looked at for a while after it (CDRMDisplayWatch). From
   //! the thread that draws.
@@ -462,6 +467,8 @@ private:
   KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
   //! Hades: the reason written last for an HDR picture without HDR signalling
   std::optional<CHDRSignal::Reason> m_hdrTold;
+  //! Hades: the state before a change of it that is not known to have gone out (SettleHDR())
+  std::optional<CHDRSignal::Before<CDRMPropertyBlob>> m_hdrBefore;
   KODI::UTILS::Colorimetry m_colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 
   //! The display information from its EDID at Kodi's start, as in Kodi: HDR and colorimetry

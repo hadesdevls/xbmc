@@ -352,6 +352,7 @@ void CDRMAtomic::FinishRequest(bool accepted)
   // Hades: the request that went out stays the one to fall back to, also when it was a fallback
   // itself (FinishAtomicRequest())
   FinishAtomicRequest(m_atomicRequestQueue, m_req, accepted);
+  ++m_requestGeneration;
 
   if (m_inFenceFd != -1)
   {
