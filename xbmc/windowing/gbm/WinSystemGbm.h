@@ -10,6 +10,7 @@
 
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
+#include "DisplayLook.h"
 #include "ModeChangeHold.h"
 #endif
 #include "drm/DRMObject.h"
@@ -115,8 +116,8 @@ public:
   //! again and, when it changed, native output disabled by a failure is tried with this video. Only
   //! here and in DVVideoOpened(), so that whether native output is possible never changes in the
   //! middle of a video, whose decoder is set up for it or not when the video opens.
-  //! \return whether the display is connected again or has another EDID. Never for a display
-  //!         that is not looked at again (see CheckDisplayChange()).
+  //! \return whether the display is connected again or has another EDID (see
+  //!         CheckDisplayChange(), which looks at every display)
   bool DVNewVideo();
   //! The video opened (its input and demuxer, before its streams): after a failure, it counts
   //! towards trying native output again. A video that does not open does not count.
@@ -241,11 +242,14 @@ protected:
   bool m_dvRestoreRequeue = false;
   std::atomic<bool> m_limitedInputPending{false}; //!< see NotifyLimitedInput()
 #ifdef HAVE_DVBRIDGE
-  //! Looks at the display again (DVNewVideo), once a display that offers Dolby Vision has been seen
-  //! in this session or after a failure, so that nothing changes for other displays: the connector
-  //! is probed (nvidia-drm and i915 read the display's state and EDID again; amdgpu reports what its
-  //! hotplug handling found). A changed EDID replaces the display information of the Dolby Vision
-  //! decisions (DVDisplayInfo); one that cannot be read blocks native output for this video only.
+  //! Looks at the display again (DVNewVideo), every display, as CDisplayLook decides: probed (the
+  //! connector: nvidia-drm and i915 read the display's state and EDID again; amdgpu reports
+  //! what its hotplug handling found) once a display that offers Dolby Vision has been seen in
+  //! this session, after a failure, or after a hot-plug event of the device since the last look;
+  //! otherwise by the EDID that the kernel has now, without a probe. Another EDID that can be
+  //! read replaces the display information of the Dolby Vision decisions (DVDisplayInfo) and of
+  //! HDR (DisplayInfo); none, or one that cannot be read, replaces nothing, and blocks native
+  //! output for this video only where the display was probed.
   //! True when the display is connected again or what native output depends on changed.
   //! \param[out] another the display is connected again or has another EDID, whatever changed
   //!             in it
@@ -305,6 +309,9 @@ protected:
   unsigned int m_dvRetryWait{0}; //!< videos still to start before native output is tried again
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
   std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)
+  //! Hades: the hot-plug events of the device that the last look at the display had heard of
+  //! (CDRMDisplayWatch::Hotplugs()); only DVNewVideo (VideoPlayer)
+  unsigned int m_lookHotplugs{0};
   std::atomic<bool> m_displayGone{false};
   //! Counts the changes of what native output depends on in the display information (m_dvInfo)
   std::atomic<unsigned int> m_dvDisplayGeneration{0};
@@ -390,7 +397,7 @@ private:
   //! connector as they were when the resolutions were made of them (UpdateResolutions(): the
   //! place of a mode among them is the strId of its resolution), and the 3D part of its
   //! EDID, read when Kodi started on the display and again whenever that EDID is found
-  //! changed (CheckDisplayChange(), which looks only at a display that has Dolby Vision).
+  //! changed (CheckDisplayChange(), when a video starts).
   std::vector<STEREO::Mode> m_stereoModes;
   STEREO::Edid3D m_stereoEdid;
   //! \return whether what follows from it (m_stereoDisplay) changed
@@ -414,7 +421,9 @@ private:
   KODI::UTILS::Colorimetry m_colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 
   //! The display information from its EDID at Kodi's start, as in Kodi: HDR and colorimetry
-  //! decisions. Read through DisplayInfo().
+  //! decisions. Hades: replaced, with the one of the Dolby Vision decisions, when a video starts
+  //! and the display has another EDID that can be read (CheckDisplayChange(); never by none, or
+  //! by one that cannot be read). Read through DisplayInfo(), from any thread.
   std::shared_ptr<const UTILS::CDisplayInfo> DisplayInfo() const;
   //! The display information for the Dolby Vision decisions: the one of Kodi's start, replaced when
   //! a video starts and the display's EDID changed (CheckDisplayChange). Read through
