@@ -485,7 +485,7 @@ bool CMusicGUIInfo::GetLabel(std::string& value,
     }
     case MUSICPLAYER_BITRATE:
     {
-      int iBitrate = m_audioInfo.bitrate;
+      int iBitrate = ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.bitrate; });
       if (iBitrate > 0)
       {
         value = std::to_string(std::lrint(static_cast<double>(iBitrate) / 1000.0));
@@ -495,8 +495,8 @@ bool CMusicGUIInfo::GetLabel(std::string& value,
     }
     case MUSICPLAYER_CHANNELS:
     {
-      const auto formatted{
-          CGUIInfoUtils::FormatAudioChannels(info.GetData3(), m_audioInfo.channels)};
+      const auto formatted{CGUIInfoUtils::FormatAudioChannels(
+          info.GetData3(), ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.channels; }))};
 
       if (formatted.has_value())
       {
@@ -507,7 +507,7 @@ bool CMusicGUIInfo::GetLabel(std::string& value,
     }
     case MUSICPLAYER_BITSPERSAMPLE:
     {
-      int iBPS = m_audioInfo.bitspersample;
+      int iBPS = ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.bitspersample; });
       if (iBPS > 0)
       {
         value = std::to_string(iBPS);
@@ -517,7 +517,7 @@ bool CMusicGUIInfo::GetLabel(std::string& value,
     }
     case MUSICPLAYER_SAMPLERATE:
     {
-      int iSamplerate = m_audioInfo.samplerate;
+      int iSamplerate = ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.samplerate; });
       if (iSamplerate > 0)
       {
         value = StringUtils::Format("{:.5}", static_cast<double>(iSamplerate) / 1000.0);
@@ -526,7 +526,7 @@ bool CMusicGUIInfo::GetLabel(std::string& value,
       break;
     }
     case MUSICPLAYER_CODEC:
-      value = m_audioInfo.codecName;
+      ReadAVInfo([&value](const AVStreamsInfo& av) { value = av.audio.codecName; });
       return true;
     default:
       break;
