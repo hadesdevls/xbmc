@@ -17,6 +17,12 @@ struct dvbridge_renderer {
     bool ready;
     bool packed, fragment_quad;
     bool residual_omitted; /* Hades: last prepared FEL picture drawn without its residual */
+    /* Hades: the area outside the active picture was written before the reconstruction in the
+     * last render (see skip_inactive_area()). That is left out while it is turned off
+     * (dvbridge_render_allow_early_mask()), and by the packed render [1] or the other one [0]
+     * once it has failed with it and not without it in two frames in a row. */
+    bool early_mask, early_off, early_unusable[2];
+    unsigned char early_failures[2];
 };
 
 struct active_mask {
@@ -24,7 +30,68 @@ struct active_mask {
     bool called, failed;
     const uint32_t *packets;
     uint32_t count, flip;
+    bool early_mask, early_called;
 };
+
+/* Hades: the area outside the active picture is written at the start of the shader, which a
+ * return then leaves, so that those pixels are not reconstructed (reshaping, the enhancement
+ * layer, the colour conversion) to be overwritten afterwards. They get the value they got
+ * afterwards:
+ *  - packed: black with the metadata bit of the pixel, luma 256 and chroma 2048, whose bits
+ *    have even parity, so the bit goes in as it is. That is what pack_active_area() makes of a
+ *    pair of black pixels. A pair that the edge of the active picture divides is left to it:
+ *    its chroma takes both pixels;
+ *  - not packed: black, as mask_active_area() writes it.
+ * The packed form is the "Opt1" change of the Intel Dolby Vision LibreELEC fork (commit
+ * d5976b3338). */
+static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
+                                             const struct pl_hook_params *p, bool packed)
+{
+    mask->early_called = true;
+    struct pl_shader_var vars[] = {
+        {.var=pl_var_vec4("early_area"), .data=mask->rect, .dynamic=true},
+        {.var={.name="early_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
+         .data=mask->packets, .dynamic=true},
+        {.var=pl_var_uint("early_count"), .data=&mask->count, .dynamic=true},
+        {.var=pl_var_uint("early_flip"), .data=&mask->flip, .dynamic=true}};
+    struct pl_custom_shader shader = {
+        .prelude="#define DVBRIDGE_BARS_WRITTEN 1\n", /* see bars_written_in_this_shader() */
+        .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
+        .description="Skip reconstruction outside the DV active picture",
+        .variables=vars, .num_variables=packed ? 4 : 1,
+        .body=packed ?
+        "ivec2 ep=ivec2(gl_FragCoord.xy); if(early_flip!=0u) ep.y=2159-ep.y;\n"
+        // Keep boundary pairs together: their chroma also uses the active neighbor.
+        "int ex=ep.x&~1;\n"
+        "if(float(ex+1)<early_area.x || float(ex)>=early_area.z || float(ep.y)<early_area.y || float(ep.y)>=early_area.w){\n"
+        "uint ei=uint(ep.y*3840+ep.x), ek=ei/3072u, ev=0u;\n"
+        "if(ek<early_count){uint eb=ei%1024u, ew=ek*128u+eb/8u;\n"
+        "ev=(early_words[ew/4u][int(ew%4u)]>>(7u-eb%8u))&1u;}\n"
+        "return vec4(128.0,16.0,float(ev*16u),255.0)/255.0;}\n"
+        :
+        "if(gl_FragCoord.x < early_area.x || gl_FragCoord.x >= early_area.z || "
+        "gl_FragCoord.y < early_area.y || gl_FragCoord.y >= early_area.w) "
+        "return vec4(0.0, 0.0, 0.0, 1.0);\n"};
+    mask->failed = pl_shader_is_compute(p->sh) || !pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res){.failed=mask->failed, .output=PL_HOOK_SIG_NONE};
+}
+
+/* Hades: the return of skip_inactive_area() has to leave the shader that writes the target. In
+ * a shader before that one it would hand its value on as if it were picture. The two hooks
+ * cannot tell by the shader they are given, because libplacebo hands the same object out again
+ * after a pass. So the first hook defines a name, and the second one adds a line that only
+ * compiles where that name is defined: in any other shader the render fails, and is made again
+ * without the first hook (render_bars_first()). */
+static bool bars_written_in_this_shader(const struct active_mask *mask,
+                                        const struct pl_hook_params *p)
+{
+    static const struct pl_custom_shader check = {
+        .prelude="#ifndef DVBRIDGE_BARS_WRITTEN\n"
+                 "#error dvbridge bars written in another shader\n"
+                 "#endif\n",
+        .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR};
+    return !mask->early_mask || (mask->early_called && pl_shader_custom(p->sh, &check));
+}
 
 /* Same arithmetic/packing as pack_gles300.frag. Subgroup exchange replaces
  * only the full-precision intermediate texture fetch of the adjacent pixel.
@@ -32,6 +99,8 @@ struct active_mask {
 static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_params *p)
 {
     struct active_mask *mask = priv;
+    if (p->stage == PL_HOOK_NATIVE)
+        return skip_inactive_area(mask, p, true);
     mask->called = true;
     struct pl_shader_var vars[] = {
         {.var = pl_var_vec4("active_area"), .data = mask->rect, .dynamic = true},
@@ -66,14 +135,16 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         "uint value=(metadata_words[byte_index/4u][int(byte_index%4u)]>>(7u-bit%8u))&1u;\n"
         "uint parity=uint(bitCount(c>>1u)+bitCount(y))&1u; c=(c&4094u)|(value^parity); }\n"
         "color=vec4(float(c>>4u),float(y>>4u),float((y&15u)|((c&15u)<<4u)),255.0)/255.0;\n"};
-    mask->failed = p->stage != PL_HOOK_OUTPUT || pl_shader_is_compute(p->sh) ||
-                   !pl_shader_custom(p->sh, &shader);
+    mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT || pl_shader_is_compute(p->sh) ||
+                   !bars_written_in_this_shader(mask, p) || !pl_shader_custom(p->sh, &shader);
     return (struct pl_hook_res){.failed=mask->failed, .output=PL_HOOK_SIG_NONE};
 }
 
 static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_params *p)
 {
     struct active_mask *mask = priv;
+    if (p->stage == PL_HOOK_NATIVE)
+        return skip_inactive_area(mask, p, false);
     mask->called = true;
     struct pl_shader_var variable = {
         .var = pl_var_vec4("dvbridge_active"), .data = mask->rect, .dynamic = true};
@@ -89,7 +160,8 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
                 "color = clamp(color, 0.0, 1.0);",
         .variables = &variable, .num_variables = 1,
         .description = "DV active picture blanking before target overlays"};
-    mask->failed = p->stage != PL_HOOK_OUTPUT || !pl_shader_custom(p->sh, &shader);
+    mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT ||
+                   !bars_written_in_this_shader(mask, p) || !pl_shader_custom(p->sh, &shader);
     return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
 }
 
@@ -193,11 +265,13 @@ static void restore_gl_state(const struct saved_gl_state *s)
 
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
-                        struct dvbridge_geometry geometry, pl_tex packed, bool flip)
+                        struct dvbridge_geometry geometry, pl_tex packed, bool flip,
+                        bool early)
 {
     if (!r)
         return false;
     r->ready = false;
+    r->early_mask = false;
     r->residual_omitted = false;
     r->packed = packed != NULL;
     dvbridge_candidate_destroy(r->pending);
@@ -259,9 +333,19 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                                        3840 - margins[1], 2160 - margins[3]}};
     mask.flip = flip;
     mask.packets = dvbridge_packets(r->pending, &mask.count);
-    const struct pl_hook hook = {.stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR,
+    /* Only a picture that is not scaled is one shader from its planes to the target. */
+    mask.early_mask = early &&
+                      geometry.source_width == 3840 && geometry.source_height == 2160 &&
+                      !geometry.x && !geometry.y &&
+                      geometry.width == 3840 && geometry.height == 2160 &&
+                      (margins[0] || margins[1] || margins[2] || margins[3]);
+    /* libplacebo disables a hook that failed by its signature: each form has its own. */
+    const struct pl_hook hook = {
+        .stages = PL_HOOK_OUTPUT | (mask.early_mask ? PL_HOOK_NATIVE : 0),
+        .input = PL_HOOK_SIG_COLOR,
         .priv = &mask, .hook = packed ? pack_active_area : mask_active_area,
-        .signature = packed ? 0x4456425246555301ULL : 0x445642524c350001ULL};
+        .signature = packed ? (mask.early_mask ? 0x4456425246555302ULL : 0x4456425246555301ULL)
+                            : (mask.early_mask ? 0x445642524c350002ULL : 0x445642524c350001ULL)};
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
@@ -271,6 +355,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. */
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     r->ready = r->ready && !errors.errors && !errors.num_disabled_hooks;
+    r->early_mask = mask.early_mask;
     if (!r->ready) {
         dvbridge_candidate_destroy(r->pending);
         r->pending = NULL;
@@ -278,13 +363,48 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     return r->ready;
 }
 
+/* Hades: a render that wrote the bars first (skip_inactive_area()) and failed is made again
+ * without that. When the second one succeeds, the first hook was what failed; after two such
+ * frames in a row this kind of render no longer uses it (a single one may have had a cause
+ * that the second render did not meet again). In a row: with no frame between them whose
+ * render succeeded with the hook; a frame whose render did not use it (a picture without
+ * bars) counts neither way. When the second one fails as well, the reason is another one and
+ * nothing is concluded. libplacebo keeps a failed hook disabled until its errors are reset,
+ * and the first render may have left GL errors. The second one writes the whole target
+ * again. */
+static bool render_bars_first(struct dvbridge_renderer *r, const struct pl_frame *source,
+                              const void *metadata, size_t bytes, double pts, double el_pts,
+                              struct dvbridge_geometry geometry, pl_tex packed, bool flip)
+{
+    if (!r)
+        return false;
+    const int kind = packed != NULL;
+    bool ok = render(r, source, metadata, bytes, pts, el_pts, geometry, packed, flip,
+                     !r->early_off && !r->early_unusable[kind]);
+    if (ok && r->early_mask)
+        r->early_failures[kind] = 0;
+    if (ok || !r->early_mask)
+        return ok;
+    pl_renderer_reset_errors(r->renderer, NULL);
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    ok = render(r, source, metadata, bytes, pts, el_pts, geometry, packed, flip, false);
+    if (ok && ++r->early_failures[kind] >= 2)
+        r->early_unusable[kind] = true;
+    return ok;
+}
+
 bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry)
 {
+    /* Hades: errors left by earlier, unrelated GL work are not ours, as in
+     * dvbridge_render_packed(): the first GL object that libplacebo makes fails on one. */
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
     struct saved_gl_state state;
     save_gl_state(&state);
-    bool ok = render(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
+    bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
     restore_gl_state(&state);
     return ok;
 }
@@ -312,7 +432,7 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
         ;
     struct saved_gl_state state;
     save_gl_state(&state);
-    bool ok = render(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
+    bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
     ok = glGetError() == GL_NO_ERROR && ok;
     restore_gl_state(&state);
     r->ready = ok && glGetError() == GL_NO_ERROR;
@@ -337,4 +457,19 @@ bool dvbridge_render_commit(struct dvbridge_renderer *r)
 bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *r)
 {
     return r && r->residual_omitted;
+}
+
+int dvbridge_render_early_mask(const struct dvbridge_renderer *r, bool packed)
+{
+    if (!r || r->early_off)
+        return 0;
+    if (r->early_unusable[packed])
+        return 2;
+    return r->ready && r->packed == packed && r->early_mask;
+}
+
+void dvbridge_render_allow_early_mask(struct dvbridge_renderer *r, bool allow)
+{
+    if (r)
+        r->early_off = !allow;
 }

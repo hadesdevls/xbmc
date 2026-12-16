@@ -164,6 +164,9 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     float m_videoAudioDelayRange;
     float m_videoAudioDelayStep;
     bool m_videoUseTimeSeeking;
+    //! Hades: the Dolby Vision renderer writes the bars of a letterboxed picture before it
+    //! reconstructs the picture (video/dvearlymask). Off for a measurement of what that saves
+    bool m_videoDVEarlyMask;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;
