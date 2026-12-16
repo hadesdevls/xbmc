@@ -2168,6 +2168,9 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 
 void CWinSystemGbmGLESContext::EndGuiComposite()
 {
+  // Hades: what the GUI pass drew into the FBO, before RenderEx() draws onto the window's buffer
+  // (CompositeGui())
+  m_guiPassElements = m_guiWillRender ? GetGUIElementCount() : 0;
   if (m_guiWillRender)
     m_guiFbo.EndRender();
 
@@ -2212,7 +2215,11 @@ void CWinSystemGbmGLESContext::CompositeGui()
   //   D2P:          "FBO is empty/clean AND back buffer cache is invalid"
   if (m_guiWillRender)
   {
-    const bool guiEmpty = (GetGUIElementCount() == 0);
+    // Hades: the elements of the GUI pass, which is what the FBO holds (EndGuiComposite()), not
+    // those of the whole frame: a bitmap subtitle of an HDR video is drawn by RenderEx() onto the
+    // window's buffer and counted as well, so that a subtitle on screen had the FBO, empty, cleared
+    // and composited over the whole window in every frame
+    const bool guiEmpty = (m_guiPassElements == 0);
     m_guiFboClean = guiEmpty;
     m_guiSeen = true; // (Hades: the FBO holds what this frame drew, and says if it is empty)
     if (guiEmpty)
