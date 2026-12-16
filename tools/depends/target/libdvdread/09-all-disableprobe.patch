@@ -1,0 +1,25 @@
+--- a/src/dvd_reader.c
++++ b/src/dvd_reader.c
+@@ -753,6 +753,14 @@ DVDOpen_error:
+ static dvd_type_t DVDProbeType( const char *ppath, void *stream,
+                                 dvd_reader_stream_cb *stream_cb  )
+ {
++#if defined(_XBMC)
++  /* Kodi: every disc is read as DVD-Video, the only kind libdvdnav plays,
++   * and is not opened a first time to look for DVD-Audio or DVD-VR */
++  (void)ppath;
++  (void)stream;
++  (void)stream_cb;
++  return DVD_V;
++#else
+   /* set DVD_V as the fallback */
+   dvd_type_t ret =  DVD_V;
+   int have_css;
+@@ -798,6 +806,7 @@ static dvd_type_t DVDProbeType( const char *ppath, void *stream,
+   DVDClose(ctx);
+ 
+   return ret;
++#endif /* _XBMC */
+ }
+ 
+ dvd_reader_t *DVDOpen( const char *ppath )
