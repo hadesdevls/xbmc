@@ -56,6 +56,7 @@ void VideoPicture::Reset()
   doviSourceTimed = false;
   doviSourceEpoch = 0;
   doviConvert = false;
+  doviNoNative = false;
   doviEnhancement.reset();
   doviRpuRepeated = false;
   doviRpu.Reset();

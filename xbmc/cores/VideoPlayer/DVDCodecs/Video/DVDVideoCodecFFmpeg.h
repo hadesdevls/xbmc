@@ -96,6 +96,8 @@ protected:
   bool m_dvNativeOutput{false};
   //! Hades: the stream is reconstructed and sent as HDR10 where it is not sent natively
   bool m_dvConvert{false};
+  //! Hades: the user chose another output than native for the video (VideoPicture::doviNoNative)
+  bool m_dvNoNative{false};
   //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
   std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
   std::optional<AVContentLightMetadata> m_dvLightMetadata;

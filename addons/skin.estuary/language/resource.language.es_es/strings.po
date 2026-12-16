@@ -1321,6 +1321,54 @@ msgctxt "#31760"
 msgid "turned off in the settings"
 msgstr "desactivado en los ajustes"
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: another output was chosen for this video in its video settings
+msgctxt "#31761"
+msgid "another output was chosen for this video"
+msgstr "se eligió otra salida para este vídeo"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Video settings of the player: label and heading of the choice of the output of the Dolby Vision video that plays, for that video only (core #39820)
+msgctxt "#31762"
+msgid "Dolby Vision output (this video)"
+msgstr "Salida Dolby Vision (este vídeo)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of #31762 where the display takes native Dolby Vision (core #39821)
+msgctxt "#31763"
+msgid "Native Dolby Vision"
+msgstr "Dolby Vision nativo"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of #31762 where the display does not take native Dolby Vision (core #39822)
+msgctxt "#31764"
+msgid "As the settings say"
+msgstr "Como dicen los ajustes"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of #31762 (core #39823)
+msgctxt "#31765"
+msgid "Dolby Vision as HDR10"
+msgstr "Dolby Vision como HDR10"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of #31762 while Dolby Vision as HDR10 is mapped to the display; {} is its peak (core #39824)
+msgctxt "#31766"
+msgid "Dolby Vision as HDR10 ({} cd/m²)"
+msgstr "Dolby Vision como HDR10 ({} cd/m²)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of #31762; not offered where the base layer is no picture by itself (profile 5) (core #39825)
+msgctxt "#31767"
+msgid "Without Dolby Vision (as Kodi plays it)"
+msgstr "Sin Dolby Vision (como lo reproduce Kodi)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Notification: the output chosen in #31762 cannot be had now (core #39826)
+msgctxt "#31768"
+msgid "Not possible for this video now"
+msgstr "Ahora no es posible en este vídeo"
+
 #: system/settings/settings.xml
 #. Setting label: native Dolby Vision output at all (core #39830)
 msgctxt "#31770"
@@ -1330,8 +1378,8 @@ msgstr "Salida Dolby Vision nativa"
 #: system/settings/settings.xml
 #. Setting help of #31770 (core #39831)
 msgctxt "#31771"
-msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. Applies from the next video."
-msgstr "Envía Dolby Vision como tal a una pantalla que lo admite (Dolby Vision Standard por HDMI). Desactivado: los vídeos Dolby Vision se reproducen como en una pantalla sin él: reconstruidos y enviados como HDR10 donde «Dolby Vision como HDR10 cuando hace falta» lo indica y, si no, con su imagen HDR10, como los reproduce Kodi; la página Dolby Vision de la información del reproductor dice que está desactivado. Se aplica desde el siguiente vídeo."
+msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. For one video, the video settings of the player have the same choice. Applies from the next video."
+msgstr "Envía Dolby Vision como tal a una pantalla que lo admite (Dolby Vision Standard por HDMI). Desactivado: los vídeos Dolby Vision se reproducen como en una pantalla sin él: reconstruidos y enviados como HDR10 donde «Dolby Vision como HDR10 cuando hace falta» lo indica y, si no, con su imagen HDR10, como los reproduce Kodi; la página Dolby Vision de la información del reproductor dice que está desactivado. Para un solo vídeo, los ajustes de vídeo del reproductor tienen la misma elección. Se aplica desde el siguiente vídeo."
 
 #: system/settings/settings.xml
 #. Setting label: Dolby Vision sent as HDR10 is mapped to the display (projectors) (core #39832)
@@ -1342,8 +1390,8 @@ msgstr "Dolby Vision como HDR10: ajustar a la pantalla"
 #: system/settings/settings.xml
 #. Setting help of #31772 (core #39833)
 msgctxt "#31773"
-msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
-msgstr "Para proyectores y pantallas HDR10 que adaptan mal el HDR10. Desactivado: la imagen se envía tal como se masterizó y la pantalla la adapta, como antes. A esta pantalla: la imagen reconstruida con sus datos Dolby Vision se adapta aquí al pico y a los colores de la pantalla indicados abajo, plano a plano con los datos de brillo de cada plano (nivel 1 de Dolby Vision), con el mapeo de tonos y de gama de libplacebo, y a la pantalla se le indica que la imagen ya le cabe. Mientras «Dolby Vision como HDR10 cuando hace falta» está activado, todo vídeo Dolby Vision que no se envía de forma nativa se envía así, sea del tipo que sea. Desactive el mapeo de tonos dinámico propio de la pantalla para HDR10. Los ajustes creativos de Dolby Vision (niveles 2 y 8) no se aplican. Se aplica desde el siguiente vídeo."
+msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind; a video for which \"Dolby Vision as HDR10\" is chosen in the player is mapped too. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
+msgstr "Para proyectores y pantallas HDR10 que adaptan mal el HDR10. Desactivado: la imagen se envía tal como se masterizó y la pantalla la adapta, como antes. A esta pantalla: la imagen reconstruida con sus datos Dolby Vision se adapta aquí al pico y a los colores de la pantalla indicados abajo, plano a plano con los datos de brillo de cada plano (nivel 1 de Dolby Vision), con el mapeo de tonos y de gama de libplacebo, y a la pantalla se le indica que la imagen ya le cabe. Mientras «Dolby Vision como HDR10 cuando hace falta» está activado, todo vídeo Dolby Vision que no se envía de forma nativa se envía así, sea del tipo que sea; un vídeo para el que se elige «Dolby Vision como HDR10» en el reproductor también se ajusta. Desactive el mapeo de tonos dinámico propio de la pantalla para HDR10. Los ajustes creativos de Dolby Vision (niveles 2 y 8) no se aplican. Se aplica desde el siguiente vídeo."
 
 #: system/settings/settings.xml
 #. Value of #31772: off, the picture as it was mastered (core #39834)

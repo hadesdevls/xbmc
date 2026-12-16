@@ -4812,6 +4812,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     // file that is opened while another still plays, which reuses the open video stream
     // (m_CurrentVideo.id >= 0).
     m_dvNewFile = false;
+    // (what can be chosen for its output in the video settings depends on its profile)
+    DVBRIDGE::VideoStreamOpened(hint);
     nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);
     m_renderManager.SetNativeDVStream(nativeDV);
     if (!nativeDV && hint.dovi.dv_profile != 0)

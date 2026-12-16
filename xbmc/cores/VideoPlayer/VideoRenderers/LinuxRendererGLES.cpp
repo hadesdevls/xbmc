@@ -369,7 +369,10 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   if (!m_dvRequested)
     return WantsDVBridge(picture) || WantsDVConversion(picture) != m_dvConvert ||
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
-  return !window || !window->SupportsNativeDVOutput() || !CanRenderDVBridge(picture);
+  // Hades: and when the first picture comes for which the user chose another output for the
+  // video (VideoPicture::doviNoNative: the video stream was opened again for it)
+  return !window || !window->SupportsNativeDVOutput() || picture.doviNoNative ||
+         !CanRenderDVBridge(picture);
 }
 
 bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
@@ -386,7 +389,9 @@ bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
   // native output comes, as the base layer of any other stream is shown until then.)
   const auto* window =
       dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  return window && !(window->SupportsNativeDVOutput() && CanRenderDVBridge(picture));
+  // (never natively when the user chose another output for the video: VideoPicture::doviNoNative)
+  return window && !(window->SupportsNativeDVOutput() && !picture.doviNoNative &&
+                     CanRenderDVBridge(picture));
 }
 #endif
 

@@ -25288,7 +25288,51 @@ msgctxt "#39219"
 msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
 msgstr ""
 
-#empty strings from id 39220 to 39829
+#empty strings from id 39220 to 39819
+
+#. Hades: label and heading of the choice of the output of the Dolby Vision video that plays, for that video only; translated in Estuary (#31762)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39820"
+msgid "Dolby Vision output (this video)"
+msgstr ""
+
+#. Hades: value of #39820 where the display takes native Dolby Vision (what the settings then give); translated in Estuary (#31763)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39821"
+msgid "Native Dolby Vision"
+msgstr ""
+
+#. Hades: value of #39820 where the display does not take native Dolby Vision; translated in Estuary (#31764)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39822"
+msgid "As the settings say"
+msgstr ""
+
+#. Hades: value of #39820; translated in Estuary (#31765)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39823"
+msgid "Dolby Vision as HDR10"
+msgstr ""
+
+#. Hades: value of #39820 while Dolby Vision as HDR10 is mapped to the display; {} is its peak; translated in Estuary (#31766)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39824"
+msgid "Dolby Vision as HDR10 ({} cd/m²)"
+msgstr ""
+
+#. Hades: value of #39820, not offered where the base layer is no picture by itself (profile 5); translated in Estuary (#31767)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39825"
+msgid "Without Dolby Vision (as Kodi plays it)"
+msgstr ""
+
+#. Hades: notification when the output chosen in #39820 cannot be had; translated in Estuary (#31768)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39826"
+msgid "Not possible for this video now"
+msgstr ""
+
+#empty strings from id 39827 to 39829
 
 #. Hades: label of setting "videoscreen.hadesdvnative"; translated in Estuary (#31770)
 #: system/settings/settings.xml
@@ -25299,7 +25343,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvnative"; translated in Estuary (#31771)
 #: system/settings/settings.xml
 msgctxt "#39831"
-msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. Applies from the next video."
+msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. For one video, the video settings of the player have the same choice. Applies from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31772)
@@ -25311,7 +25355,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31773)
 #: system/settings/settings.xml
 msgctxt "#39833"
-msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
+msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind; a video for which \"Dolby Vision as HDR10\" is chosen in the player is mapped too. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31774)
