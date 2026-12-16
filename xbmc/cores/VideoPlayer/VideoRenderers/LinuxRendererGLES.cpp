@@ -438,6 +438,22 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
+  // Hades: the display is told the colours as they are drawn (KODI::UTILS::DrawnColorSpace()). The
+  // colorimetry set above is that of the matrix of the picture; without HDR passthrough the shaders
+  // draw a BT.2020 picture in BT.709 (an SDR one in BT.2020, an HLG one, a PQ one with the tone
+  // mapping off), and the display was told BT.2020 for it.
+  {
+    const VideoPicture& told = convert || plain ? hdr10 : picture;
+    if (!m_passthroughHDR && (told.color_space == AVCOL_SPC_BT2020_NCL ||
+                              told.color_space == AVCOL_SPC_BT2020_CL))
+    {
+      VideoPicture drawn{};
+      drawn.color_space = KODI::UTILS::DrawnColorSpace(told.color_space, m_passthroughHDR);
+      drawn.iWidth = told.iWidth;
+      drawn.iHeight = told.iHeight;
+      CServiceBroker::GetWinSystem()->SetColorimetry(&drawn);
+    }
+  }
   // Hades: the player information tells what the video says of itself, which SetHDR() took from the
   // picture made for the output (HDR10 or SDR of BT.709 for Dolby Vision reconstructed, SDR for an
   // HDR10 or HLG picture mapped to SDR, the peak told for one adapted to the display): it is told of
@@ -3123,7 +3139,10 @@ void CLinuxRendererGLES::CheckVideoParameters(int index)
     if (toneMap != m_toneMap)
     {
       VideoPicture tmp{};
-      tmp.color_space = toneMap ? AVCOL_SPC_UNSPECIFIED : buf.m_srcColSpace;
+      // (Hades: and without tone mapping, the colours as they are drawn: BT.709 where the HDR is
+      // not passed through, KODI::UTILS::DrawnColorSpace(); before, the picture's BT.2020 again)
+      tmp.color_space = toneMap ? AVCOL_SPC_UNSPECIFIED
+                                : KODI::UTILS::DrawnColorSpace(buf.m_srcColSpace, m_passthroughHDR);
       tmp.iWidth = m_sourceWidth;
       tmp.iHeight = m_sourceHeight;
       CServiceBroker::GetWinSystem()->SetColorimetry(&tmp);
