@@ -14,7 +14,6 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
-#include "cores/AudioEngine/Utils/TrueHDSyncScale.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
@@ -114,10 +113,8 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
       m_syncErrorTime = info.errortime;
       m_syncError = info.error / 1000 * DVD_TIME_BASE;
       m_resampleRatio = info.rr;
-      // Hades: where the sound is against the clock, in its own unit, for the A/V line
-      m_heardError = m_bPassthrough && m_dataType == CAEStreamInfo::STREAM_TYPE_TRUEHD
-                         ? m_syncError / AE::TRUEHD_SYNC_ERROR_SCALE
-                         : m_syncError;
+      // Hades: where the sound is against the clock, for the A/V line
+      m_heardError = m_syncError;
       TellSyncError(true);
     }
   }
