@@ -33,6 +33,11 @@ public:
   void OnResetDisplay() override;
 
 private:
+  //! Hades: the vblanks of Kodi's clock at the times of the flips of a video at its own rate with
+  //! VRR, where Kodi times them (CWinSystemGbm::VrrClockSlots(), windowing/gbm/VrrVideo.h)
+  void RunVrrSlots(CEvent& stopEvent, int64_t first, double period);
+
+private:
   int m_fd = -1;
   uint32_t m_crtcId = 0;
   uint64_t m_sequence = 0;

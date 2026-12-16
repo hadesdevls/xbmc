@@ -332,6 +332,14 @@ void CGraphicContext::SetFullScreenVideo(bool bOnOff)
 
   m_bFullScreenVideo = bOnOff;
 
+  // Hades: a video at its own rate with VRR ends with the full-screen video; the next one is chosen
+  // again (windowing/gbm/VrrVideo.h)
+  if (!bOnOff)
+  {
+    if (auto* winSystem = CServiceBroker::GetWinSystem())
+      winSystem->EndVideoAtOwnRate();
+  }
+
   if (m_bFullScreenRoot)
   {
     bool bTriggerUpdateRes = false;
@@ -1049,6 +1057,13 @@ int CGraphicContext::GetHeight() const
 
 float CGraphicContext::GetFPS() const
 {
+  // Hades: a video at its own rate with VRR goes out at its rate in the mode of the menus
+  // (windowing/gbm/VrrVideo.h)
+  if (const auto* winSystem = CServiceBroker::GetWinSystem())
+  {
+    if (const float own = winSystem->VideoRefreshOverride(); own > 0.0f)
+      return own;
+  }
   if (m_Resolution != RES_INVALID)
   {
     RESOLUTION_INFO info = GetResInfo();

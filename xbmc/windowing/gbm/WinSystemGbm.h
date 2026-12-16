@@ -28,11 +28,12 @@
 #include "drm/DRMWake.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/lib/ISettingCallback.h"
-#include "windowing/WholeMultiple.h"
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
 #include "utils/DisplayInfo.h"
+#include "windowing/WholeMultiple.h"
 #include "windowing/WinSystem.h"
+#include "windowing/gbm/VrrVideo.h"
 
 #include "platform/linux/input/LibInputHandler.h"
 
@@ -41,8 +42,8 @@
 #include <chrono>
 #include <map>
 #include <memory>
-#include <optional>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -288,6 +289,19 @@ public:
   bool SupportsHdr10TunnelChoice() const override { return m_hdr10TunnelProperty; }
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
   bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
+  bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }
+  bool TakeVideoAtOwnRate(float fps,
+                          bool is3D,
+                          bool nativeDV,
+                          bool progressive,
+                          KODI::WINDOWING::WholeMultipleVideo video,
+                          RESOLUTION& gui) override;
+  void EndVideoAtOwnRate() override;
+  float VideoRefreshOverride() const override { return m_vrrRefresh.load(); }
+  //! Hades: the times of the flips of a video at its own rate, where Kodi times them
+  //! (VRR_VIDEO::Pacing FLIP_TIME and TIMER): slot n is at first + n * period ns of CLOCK_MONOTONIC.
+  //! CVideoSyncGbm makes them the vblanks of Kodi's clock. False otherwise. Any thread.
+  bool VrrClockSlots(int64_t& first, double& period) const;
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
@@ -489,6 +503,53 @@ protected:
   bool m_hdmiVrrChoice = false;
   //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
   bool HdmiVrrAllowedBySetting() const;
+  //! Hades: "Video at its own rate with VRR" (VrrVideo.h). What TakeVideoAtOwnRate() decided (any
+  //! thread, under m_vrrLock), and the presentation on the thread of the window (PaceVrrVideo(),
+  //! VrrVideoFlipped()): the rate, how its time is kept, the times of the flips, and how exact they
+  //! came out
+  struct VrrWanted
+  {
+    bool use = false;
+    double rate = 0.0;
+    float fps = 0.0f;
+    int multiple = 0;
+    KODI::WINDOWING::GBM::VRR_VIDEO::Pacing pacing = KODI::WINDOWING::GBM::VRR_VIDEO::Pacing::NONE;
+    unsigned int mediaTarget = 0;
+  };
+  mutable std::mutex m_vrrLock;
+  VrrWanted m_vrrWanted;
+  std::string m_vrrToldKey;
+  bool m_vrrVideoChoice = false; //!< the output offers VRR: the setting is shown
+  bool m_vrrActive = false;
+  VrrWanted m_vrrNow;
+  KODI::WINDOWING::GBM::VRR_VIDEO::Pacing m_vrrPacing =
+      KODI::WINDOWING::GBM::VRR_VIDEO::Pacing::NONE;
+  KODI::WINDOWING::GBM::VRR_VIDEO::CSchedule m_vrrSchedule;
+  KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrRecent;
+  KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrAll;
+  //! the time of the vblank of each flip against the time asked for it (not with Media VRR)
+  KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrOffsetRecent;
+  KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrOffsetAll;
+  uint64_t m_vrrFlips = 0;
+  uint64_t m_vrrLate = 0;
+  int64_t m_vrrLastAsked = 0; //!< the time asked of the last flip measured (0: none yet)
+  int64_t m_vrrLastNs = 0;
+  uint64_t m_vrrLastSeq = 0;
+  std::chrono::steady_clock::time_point m_vrrLastLog;
+  std::atomic<float> m_vrrRefresh{0.0f};
+  std::atomic<int64_t> m_vrrSlotFirst{0};
+  std::atomic<double> m_vrrSlotPeriod{0.0};
+  //! the time asked of this frame's flip (CLOCK_MONOTONIC ns; 0 with Media VRR), or nothing where
+  //! the frame is not paced
+  std::optional<int64_t> PaceVrrVideo(bool videoLayer);
+  void VrrVideoFlipped(std::optional<int64_t> asked);
+  void StartVrrVideo(const VrrWanted& wanted);
+  void StopVrrVideo(const char* why);
+  void LogVrrIntervals(const KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals& intervals,
+                       const KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals& offsets,
+                       const char* what) const;
+  //! NV_VRR_MEDIA in the mode sets that Kodi makes, by the setting (Media VRR of Blackwell)
+  void StageVrrMediaMode();
   void StageHdmiVrrOff();
   void HdmiVrrOffCommitted();
   //! Hades: Kodi's limited range made by the driver where the connector has "Broadcast RGB"

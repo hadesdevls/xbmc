@@ -183,6 +183,15 @@ bool SupportsMaxBitsChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsMaxBitsChoice();
 }
 
+// Hades: "Video at its own rate with VRR", where the output offers VRR
+bool SupportsVrrVideoChoice(const std::string& /*condition*/,
+                            const std::string& /*value*/,
+                            const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsVrrVideoChoice();
+}
+
 // Hades: the setting of HDMI VRR in Kodi's mode sets, where the connector has NV_HDMI_VRR_OFF
 bool SupportsHdmiVrrChoice(const std::string& /*condition*/,
                            const std::string& /*value*/,
@@ -638,6 +647,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportshdr10tunnel", SupportsHdr10TunnelChoice);
   m_complexConditions.try_emplace("supportsmaxbits", SupportsMaxBitsChoice);
   m_complexConditions.try_emplace("supportshdmivrroff", SupportsHdmiVrrChoice);
+  m_complexConditions.try_emplace("supportsvrrvideo", SupportsVrrVideoChoice);
   m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("supportsdv", SupportsDVDisplay);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);

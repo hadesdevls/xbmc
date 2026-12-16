@@ -564,6 +564,9 @@ public:
   //! Hades: HDMI VRR left to the driver (true, the default) or left off in every mode set that
   //! Kodi makes (false), where nvidia-drm has NV_HDMI_VRR_OFF (windowing/gbm/HdmiVrrOff.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDMIVRR = "videoscreen.hadeshdmivrr";
+  //! Hades: a video at its own rate with VRR in the mode of the menus, without a change of mode
+  //! (windowing/gbm/VrrVideo.h); off by default
+  static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEO = "videoscreen.hadesvrrvideo";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

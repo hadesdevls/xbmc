@@ -4631,5 +4631,17 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdmivrr" (core #42141)
 msgctxt "#34141"
-msgid "Kodi never changes the refresh rate from one frame to the next, so it has no use for VRR (G-SYNC, FreeSync). NVIDIA graphics still tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers. On (the default): the driver decides, as before. Off: Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. Dolby Vision always goes out with VRR off. Applies with the next change of mode."
+msgid "Kodi does not change the refresh rate from one frame to the next, except for \"Video at its own rate with VRR\", so otherwise it has no use for VRR (G-SYNC, FreeSync). NVIDIA graphics still tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers. On (the default): the driver decides, as before. Off: Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. Dolby Vision always goes out with VRR off. Applies with the next change of mode."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesvrrvideo" (core #42142)
+msgctxt "#34142"
+msgid "Video at its own rate with VRR (no change of mode)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesvrrvideo" (core #42143)
+msgctxt "#34143"
+msgid "Plays a video at its own frame rate with the TV's variable refresh rate (VRR), in the mode of the menus: the screen does not go black when a video starts or stops. Each picture is shown at its own time; where the frame rate is under the lowest rate of the TV's VRR, each picture is shown two or more times. Only SDR and HDR10 videos: Dolby Vision, HDR10+, HLG, 3D and any video that this cannot show exactly change the mode as before. Needs \"Adjust display refresh rate\", and VRR turned on in the TV (on an LG TV: VRR & G-Sync for NVIDIA graphics, AMD FreeSync Premium for AMD graphics); on NVIDIA, \"HDMI variable refresh rate (VRR)\" must be on. kodi.log says what was chosen for each video and how exact its pictures were. Not tried on a TV yet. Off by default."
 msgstr ""
