@@ -5175,9 +5175,9 @@ msgid "Checking"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, system page of the player information, VRR of a video at its own rate: the refresh of the output follows the video (measured); the display may show the refresh rate of the mode in its own information
+#. Hades, system page of the player information, VRR of a video at its own rate: the refresh of the output follows the video (measured); the TV or monitor may say another refresh rate, that of the mode, in its own information (one line)
 msgctxt "#54301"
-msgid "On: follows the video (the display may show the mode's Hz)"
+msgid "Follows the video; TV may say other Hz"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
