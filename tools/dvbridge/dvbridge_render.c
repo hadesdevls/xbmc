@@ -1314,8 +1314,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (packed && r->low_latency)
         return false;
     struct dvbridge_color mapped;
-    if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
+    if (!map_layers(r, &mapped, source, metadata, bytes, &paired)) {
+        /* Hades: why, for the log (a base layer of another depth is a note of its own) */
+        r->refused = dvbridge_map_color_refused(metadata, bytes);
         return false;
+    }
     r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* Hades: the transport of this picture: the source transport (the composer's picture), where that
      * covers the picture (render_source()); else converted to BT.2020, below (always so for
