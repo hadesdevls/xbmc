@@ -31,6 +31,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <deque>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -549,6 +550,15 @@ protected:
   void CheckMenuOnlyStart(bool noPlaylist);
   //! Hades: playback has started (fullscreen video window, OnAVStarted)
   void SignalStreamsReady();
+  /*!
+   * \brief Hades: BD-J presentation timing, the player's side: release what libbluray held
+   *        for the application up to where the picture is.
+   * \param waitingInRead the input stream waits inside a read for it: paused or filling the
+   *        buffers, the picture does not move, so everything is released (as without it)
+   */
+  void ReleaseBdjPresented(bool waitingInRead);
+  //! Hades: a flush, a seek or a new stream: everything held goes to the application now
+  void ReleaseAllBdjPresented();
   void CloseDemuxer();
   void OpenDefaultStreams(bool reset = true);
   void UpdateHasVideoAudio();
@@ -772,6 +782,16 @@ protected:
       the remote. Read from the GUI thread. */
   std::atomic<bool> m_discMenuOnly{false};
   std::chrono::steady_clock::time_point m_menuOnlyCandidateSince{};
+
+  /*! Hades: BD-J presentation timing - each newly held sequence number of libbluray, stamped
+      with the time of the read it was held at (the last packet handed on), released when the
+      clock gets there. Player thread. */
+  struct SBdjStamp
+  {
+    double pts;
+    uint32_t seq;
+  };
+  std::deque<SBdjStamp> m_bdjStamps;
 
   double m_messageQueueTimeSize{0.0};
 

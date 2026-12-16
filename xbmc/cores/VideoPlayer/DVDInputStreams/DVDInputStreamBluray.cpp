@@ -441,6 +441,17 @@ bool CDVDInputStreamBluray::Open()
     bd_register_argb_overlay_proc (m_bd, this, bluray_overlay_argb_cb, nullptr);
 #endif
 
+#if defined(BD_BDJ_PRESENTATION_TIMING)
+    // Hades: the BD-J application hears of what the reader passed (marks, playitems, chapters,
+    // the end of a playlist) when the picture gets there, not up to the depth of the player's
+    // buffers earlier. Before the first title starts, so nothing of it is told early; libbluray
+    // applies it to BD-J titles alone, so the HDMV titles of the disc are as before.
+    bd_bdj_set_presentation_timing(m_bd, 1);
+    m_bdjTiming = true;
+    m_bdjStampedSeq = 0;
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - BD-J presentation timing enabled");
+#endif
+
     if(bd_play(m_bd) <= 0)
     {
       CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - failed play disk {}",
@@ -797,6 +808,9 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
         return result;
       }
 
+      // Hades: what libbluray held for the BD-J application during this read is stamped with
+      // where the read is, before a holding event can return
+      StampBdjPending();
       // Before the holding events, as a read crossing a clip boundary returns data with one
       if (result > 0)
         m_readErrors = 0;
@@ -827,9 +841,20 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
       }
 
       if(result > 0)
+      {
         m_hold = HOLD_NONE;
+        m_bdjWaitSince = {};
+      }
 
+      const uint32_t event = m_event.event;
       ProcessEvent();
+
+      // Hades: nothing read and nothing happened: the reader waits for the BD-J application
+      // (the end of a playlist), which with presentation timing hears of it only when the
+      // picture gets there - and this thread is the one that tells libbluray so
+      if (result == 0 &&
+          (event == BD_EVENT_NONE || event == BD_EVENT_END_OF_TITLE || event == BD_EVENT_IDLE))
+        WaitForBdjPresentation();
 
     } while(result == 0);
 
@@ -1640,6 +1665,78 @@ int CDVDInputStreamBluray::GetBdjWaitState(bool drain)
   return state;
 #else
   return 0;
+#endif
+}
+
+void CDVDInputStreamBluray::StampBdjPending()
+{
+#if defined(BD_BDJ_PRESENTATION_TIMING)
+  if (!m_bdjTiming || !IsBdjTitle())
+    return;
+  uint32_t seq = bd_bdj_pending_seq(m_bd);
+  if (seq == 0)
+  {
+    m_bdjWaitSince = {};
+    return;
+  }
+  if (seq == m_bdjStampedSeq)
+    return;
+  m_bdjStampedSeq = seq;
+  // the player thread, inside the demuxer's read: the player stamps it with where it is
+  m_player->OnDiscNavResult(&seq, BD_EVENT_BDJ_PRESENTATION_STAMP);
+#endif
+}
+
+void CDVDInputStreamBluray::WaitForBdjPresentation()
+{
+#if defined(BD_BDJ_PRESENTATION_TIMING)
+  if (!m_bdjTiming || !IsBdjTitle() || bd_bdj_pending_seq(m_bd) == 0)
+  {
+    m_bdjWaitSince = {};
+    return;
+  }
+
+  // the player releases what its clock reached; paused or filling its buffers, it releases all
+  m_player->OnDiscNavResult(nullptr, BD_EVENT_BDJ_PRESENTATION_STAMP);
+  if (bd_bdj_pending_seq(m_bd) == 0)
+  {
+    m_bdjWaitSince = {};
+    return;
+  }
+
+  // Fail-safe: a picture that does not get there (a stalled decoder, a clock that does not run)
+  // must not keep this thread here. Past what any buffer holds, hand everything over, as
+  // without presentation timing.
+  constexpr auto BDJ_WAIT_LIMIT = 20s;
+  const auto now = std::chrono::steady_clock::now();
+  if (m_bdjWaitSince == std::chrono::steady_clock::time_point{})
+    m_bdjWaitSince = now;
+  else if (now - m_bdjWaitSince > BDJ_WAIT_LIMIT)
+  {
+    CLog::Log(LOGWARNING, "CDVDInputStreamBluray - the picture did not reach what the BD-J "
+                          "application waits for in {} s: handing everything over",
+              std::chrono::duration_cast<std::chrono::seconds>(BDJ_WAIT_LIMIT).count());
+    bd_bdj_release_all(m_bd);
+    m_bdjWaitSince = {};
+    return;
+  }
+  KODI::TIME::Sleep(5ms);
+#endif
+}
+
+void CDVDInputStreamBluray::ReleaseBdjEvents(uint32_t seq)
+{
+#if defined(BD_BDJ_PRESENTATION_TIMING)
+  if (m_bd && m_bdjTiming)
+    bd_bdj_release(m_bd, seq);
+#endif
+}
+
+void CDVDInputStreamBluray::ReleaseAllBdjEvents()
+{
+#if defined(BD_BDJ_PRESENTATION_TIMING)
+  if (m_bd && m_bdjTiming)
+    bd_bdj_release_all(m_bd);
 #endif
 }
 
