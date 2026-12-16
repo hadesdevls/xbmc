@@ -61,7 +61,7 @@ if(ENABLE_DVBRIDGE)
   file(READ "${DVBRIDGE_SOURCE_DIR}/pack_gles300.frag" DVBRIDGE_FRAGMENT_SOURCE)
   configure_file(DVBridgeShaders.h.in DVBridgeShaders.h @ONLY)
   list(APPEND SOURCES DVBridgeGLES.cpp)
-  list(APPEND HEADERS DVBridgeGLES.h)
+  list(APPEND HEADERS DVBridgeGLES.h DVBridgeLayers.h)
 endif()
 
 core_add_library(videorenderers)

@@ -5163,9 +5163,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   else
     m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);
-  m_dvFrame = m_dvBridge->PrepareHardware(layer, layerWithoutResidual ? nullptr : enhancement,
-                                          metadata, geometry, overlayFree && direct,
-                                          layerWithoutResidual, !enhancement && layered);
+  // (Hades: a layer without residual is set aside by the bridge, which tells the log of it)
+  m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
+                                          overlayFree && direct, layerWithoutResidual,
+                                          !enhancement && layered);
   // (a frame drawn another way than its reference, or without the residual that its reference
   // has: nothing to compare it with)
   if (m_dvVerifyPending &&

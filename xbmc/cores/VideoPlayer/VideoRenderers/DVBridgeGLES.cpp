@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "DVBridgeGLES.h"
 
+#include "DVBridgeLayers.h"
+
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -32,7 +34,9 @@ extern "C"
 #include "dvbridge_graphics.h"
 #include "dvbridge_hdr10plus.h"
 #include "dvbridge_placebo.h"
+#include <libavutil/hwcontext.h>
 #include <libavutil/mem.h>
+#include <libavutil/pixdesc.h>
 }
 
 #include <EGL/egl.h>
@@ -1246,11 +1250,19 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
 {
   m_prepared = m_packed = false;
   Cm40Video(false);
+  // Hades: a layer whose RPU says that it carries no residual is left aside, as before; it comes for
+  // the log alone (ReportLayers())
+  const AVFrame* aside = layerWithoutResidual ? enhancement : nullptr;
+  if (layerWithoutResidual)
+    enhancement = nullptr;
   m_layerWithoutResidual = !enhancement && layerWithoutResidual;
   m_layerNotDecoded = m_layerWithoutResidual && layerNotDecoded;
   if (!enhancement)
   {
+    const bool notDecoded = m_layerNotDecoded;
     const bool result = Prepare(base, nullptr, metadata, geometry, allowPacked);
+    if (result)
+      ReportLayers(base, nullptr, aside, nullptr, notDecoded, aside != nullptr, metadata);
     m_layerWithoutResidual = m_layerNotDecoded = false;
     return result;
   }
@@ -1266,7 +1278,10 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
     const std::string stage =
         std::string("enhancement-dmabuf-import ") + dvbridge_dmabuf_last_error();
     Fail(stage.c_str());
-    return Prepare(base, nullptr, metadata, geometry, allowPacked);
+    const bool result = Prepare(base, nullptr, metadata, geometry, allowPacked);
+    if (result)
+      ReportLayers(base, nullptr, enhancement, nullptr, false, false, metadata);
+    return result;
   }
   Layer layer{};
   layer.layout = imported.layout;
@@ -1277,6 +1292,8 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
   for (int i = 0; i < 3; ++i)
     layer.planes[i] = imported.planes[i];
   bool result = Prepare(base, &layer, metadata, geometry, allowPacked);
+  if (result)
+    ReportLayers(base, &layer, enhancement, imported.mapping, false, false, metadata);
   dvbridge_dmabuf_release(&imported);
   return result;
 }
@@ -1659,6 +1676,115 @@ void CDVBridgeGLES::ContentMappingNewVideo()
   ++g_cm40Video;
 }
 
+// (DVBridgeLayers.h names the layouts of dvbridge_gl_layout in this order)
+static_assert(DVBRIDGE_NV12 == 0 && DVBRIDGE_P010 == 1 && DVBRIDGE_P012 == 2 && DVBRIDGE_P016 == 3 &&
+              DVBRIDGE_YUV420P10 == 4 && DVBRIDGE_YUV444P10 == 5);
+
+namespace
+{
+// Hades: the video whose layers the log was last told of (ReportLayers()), for both bridges
+std::atomic<unsigned int> g_layersVideo{std::numeric_limits<unsigned int>::max()};
+
+DVBRIDGE_LAYERS::Shape ShapeOf(const CDVBridgeGLES::Layer& layer)
+{
+  DVBRIDGE_LAYERS::Shape shape;
+  shape.width = layer.width;
+  shape.height = layer.height;
+  shape.layout = static_cast<int>(layer.layout);
+  for (int p = 0; p < 2; ++p)
+  {
+    shape.textureWidth[p] = layer.planes[p].width;
+    shape.textureHeight[p] = layer.planes[p].height;
+  }
+  shape.chroma = layer.chroma;
+  return shape;
+}
+
+// (a layer that was not imported: its size and chroma, and the layout of its surfaces' format)
+DVBRIDGE_LAYERS::Shape ShapeOf(const AVFrame& frame)
+{
+  DVBRIDGE_LAYERS::Shape shape;
+  shape.width = frame.width;
+  shape.height = frame.height;
+  shape.chroma = frame.chroma_location;
+  if (frame.hw_frames_ctx && frame.hw_frames_ctx->data)
+  {
+    switch (reinterpret_cast<const AVHWFramesContext*>(frame.hw_frames_ctx->data)->sw_format)
+    {
+      case AV_PIX_FMT_NV12: shape.layout = DVBRIDGE_NV12; break;
+      case AV_PIX_FMT_P010: shape.layout = DVBRIDGE_P010; break;
+      case AV_PIX_FMT_P012: shape.layout = DVBRIDGE_P012; break;
+      case AV_PIX_FMT_P016: shape.layout = DVBRIDGE_P016; break;
+      default: break;
+    }
+  }
+  return shape;
+}
+
+DVBRIDGE_LAYERS::Surface SurfaceOf(const AVFrame& frame, const AVFrame* mapping)
+{
+  DVBRIDGE_LAYERS::Surface surface;
+  if (frame.hw_frames_ctx && frame.hw_frames_ctx->data)
+  {
+    const auto* pool = reinterpret_cast<const AVHWFramesContext*>(frame.hw_frames_ctx->data);
+    surface.poolWidth = pool->width;
+    surface.poolHeight = pool->height;
+    surface.poolFormat = av_get_pix_fmt_name(pool->sw_format);
+  }
+  const auto* descriptor = mapping && mapping->format == AV_PIX_FMT_DRM_PRIME
+                               ? reinterpret_cast<const AVDRMFrameDescriptor*>(mapping->data[0])
+                               : nullptr;
+  if (!descriptor || descriptor->nb_layers < 2 || descriptor->nb_objects < 1 ||
+      descriptor->nb_objects > AV_DRM_MAX_PLANES)
+    return surface;
+  for (int i = 0; i < 2; ++i)
+  {
+    const AVDRMLayerDescriptor& layer = descriptor->layers[i];
+    if (layer.nb_planes < 1)
+      return surface;
+    const AVDRMPlaneDescriptor& plane = layer.planes[0];
+    surface.fourcc[i] = layer.format;
+    surface.pitch[i] = static_cast<long long>(plane.pitch);
+    surface.modifier[i] = plane.object_index >= 0 && plane.object_index < descriptor->nb_objects
+                              ? descriptor->objects[plane.object_index].format_modifier
+                              : DVBRIDGE_LAYERS::MOD_INVALID;
+  }
+  surface.objects = descriptor->nb_objects;
+  surface.planes = descriptor->nb_layers;
+  return surface;
+}
+} // namespace
+
+void CDVBridgeGLES::ReportLayers(const Layer& base,
+                                 const Layer* layer,
+                                 const AVFrame* layerFrame,
+                                 const AVFrame* layerMapping,
+                                 bool layerNotDecoded,
+                                 bool layerSetAside,
+                                 const CDVMetadataBuffer& metadata)
+{
+  // Hades: once a video, in the log without debugging (an idea from CroqueMr's build): what each layer
+  // of it is as the bridge has it and what the decoder made of the enhancement layer, with what the RPU
+  // of its first picture drawn says of how the picture is composed
+  if (!DVBRIDGE_LAYERS::FirstOfVideo(g_layersVideo, g_cm40Video.load()))
+    return;
+  DVBRIDGE_LAYERS::Shape enhancement;
+  if (layer)
+    enhancement = ShapeOf(*layer);
+  else if (layerFrame)
+    enhancement = ShapeOf(*layerFrame);
+  DVBRIDGE_LAYERS::Surface surface;
+  if (layerFrame)
+    surface = SurfaceOf(*layerFrame, layerMapping);
+  const DVBRIDGE_LAYERS::Without without = layerNotDecoded ? DVBRIDGE_LAYERS::Without::NOT_DECODED
+                                           : layerSetAside ? DVBRIDGE_LAYERS::Without::SET_ASIDE
+                                                            : DVBRIDGE_LAYERS::Without::NONE;
+  CLog::Log(LOGINFO, "DVBridge: the layers of this video, as its first picture drawn brings them: {}",
+            DVBRIDGE_LAYERS::Describe(ShapeOf(base), layer || layerFrame ? &enhancement : nullptr,
+                                      layerFrame ? &surface : nullptr, without, metadata.Data(),
+                                      metadata.Size()));
+}
+
 void CDVBridgeGLES::Cm40Video(bool menus)
 {
   if (!m_renderer)
@@ -1858,6 +1984,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   const bool unused = enhancement && dvbridge_map_color(&residual, metadata.Data(), metadata.Size(),
                                                         true, nullptr) &&
                       !residual.dovi.nlq_active;
+  // (Hades: for the log, the layer as it was given, also one set aside: ReportLayers())
+  const AVFrame* given = enhancement;
   if (unused)
     enhancement = nullptr;
   dvbridge_dmabuf imported{};
@@ -1910,6 +2038,18 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
         m_convertMapping.enabled && m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR;
     m_convertInfo = (sdr ? CDVPlaybackInfo::SDR : CDVPlaybackInfo::HDR10) |
                     (fel ? CDVPlaybackInfo::FEL : 0u);
+    Layer importedLayer{};
+    if (mapped)
+    {
+      importedLayer.layout = imported.layout;
+      importedLayer.width = given->width;
+      importedLayer.height = given->height;
+      importedLayer.chroma = given->chroma_location;
+      for (int i = 0; i < 3; ++i)
+        importedLayer.planes[i] = imported.planes[i];
+    }
+    ReportLayers(base, mapped ? &importedLayer : nullptr, given, mapped ? imported.mapping : nullptr,
+                 !given && layerNotDecoded, unused, metadata);
     if (!m_converted++)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision reconstructed for output {}: base {}x{}{}, {}, into "
