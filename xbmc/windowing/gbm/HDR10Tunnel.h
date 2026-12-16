@@ -28,8 +28,11 @@ namespace KODI::WINDOWING::GBM
  * as good or better and the tunnel is not used.
  *
  * Fail closed: the format of the ordinary output must be known (DVBRIDGE_LINK_FORMAT, asked with a
- * test commit) and worse than the tunnel's; anything not known is "no". The rule is this header
- * alone, so that a test runs it on the host.
+ * test commit) and worse than the tunnel's; anything not known is "no". Not on an output whose card
+ * the last check of the Dolby Vision output found to change the pixels of the tunnel
+ * (OutputCheckVerdict.h): an RX 550 (DCE 11.2, issue 20) showed HLG over the tunnel green, and its
+ * check said "not-exact", while the ordinary output (YCbCr 4:2:0) showed it right. The rule is this
+ * header alone, so that a test runs it on the host.
  *
  * What is NOT here: the engine that makes the picture for the tunnel (it is the one of native Dolby
  * Vision, which takes Dolby Vision streams only: DVBRIDGE::Eligible()). See docs.
@@ -59,6 +62,9 @@ struct Input
   bool formatChosen = false; //!< the user chose a colour format, or RGB at 8 bits for HDR: theirs
   bool kernelBackend = false; //!< the connector has DVBRIDGE_DV_STANDARD_LAB (i915, xe, amdgpu)
   bool hasProperty = false; //!< ... and DVBRIDGE_HDR10_TUNNEL_LAB
+  //! the last check of the Dolby Vision output said that this card changes the pixels of the
+  //! tunnel on this output, with this kernel and these parameters (OutputCheckVerdict.h)
+  bool checkNotExact = false;
   bool hdmiTmds = false; //!< an HDMI connector that the driver drives as TMDS (no FRL)
   bool displayYcbcr422 =
       false; //!< the EDID declares YCbCr 4:2:2 (CDisplayInfo::SupportsYCbCr422())
@@ -84,6 +90,7 @@ enum class Why
   SLOW, //!< its frames did not keep up in this mode; not tried again for it in this session
   CHOICE, //!< the user chose the colour format (or RGB at 8 bits for HDR)
   DRIVER, //!< no kernel backend, or a kernel without the property
+  CHECK, //!< the check of the output found that the card changes the pixels of the tunnel here
   LINK, //!< not HDMI over TMDS
   DISPLAY, //!< no 4:2:2 or no HDR in the EDID
   PICTURE, //!< not HDR
@@ -146,6 +153,8 @@ constexpr Why Decide(const Input& in)
     return Why::CHOICE;
   if (!in.kernelBackend || !in.hasProperty)
     return Why::DRIVER;
+  if (in.checkNotExact)
+    return Why::CHECK;
   if (!in.hdmiTmds)
     return Why::LINK;
   if (!in.displayYcbcr422 || !in.displayHdr)
@@ -193,6 +202,8 @@ constexpr const char* Code(Why why)
       return "choice";
     case Why::DRIVER:
       return "driver";
+    case Why::CHECK:
+      return "check";
     case Why::LINK:
       return "link";
     case Why::DISPLAY:
