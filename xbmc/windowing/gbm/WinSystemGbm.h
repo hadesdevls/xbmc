@@ -35,6 +35,7 @@
 #include "utils/DisplayInfo.h"
 #include "windowing/WholeMultiple.h"
 #include "windowing/WinSystem.h"
+#include "windowing/gbm/DisplayModeMemory.h"
 #include "windowing/gbm/VrrVideo.h"
 
 #include "platform/linux/input/LibInputHandler.h"
@@ -307,6 +308,8 @@ public:
                           RESOLUTION& gui,
                           bool automatic) override;
   void EndVideoAtOwnRate() override;
+  std::string ScreenModeFor(const std::string& setting) override;
+  void ScreenModeChosen(const std::string& mode) override;
   float VideoRefreshOverride() const override { return m_vrrRefresh.load(); }
   //! Hades: the times of the flips of a video at its own rate, where Kodi times them
   //! (VRR_VIDEO::Pacing FLIP_TIME and TIMER): slot n is at first + n * period ns of CLOCK_MONOTONIC.
@@ -538,6 +541,13 @@ protected:
   bool m_hdmiVrrChoice = false;
   //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
   bool HdmiVrrAllowedBySetting() const;
+  //! Hades: the mode of the menus of each display (DisplayModeMemory.h), read once; what was said
+  std::mutex m_displayModesLock;
+  KODI::WINDOWING::GBM::DISPLAY_MODES::CDisplayModeMemory m_displayModes;
+  bool m_displayModesRead = false;
+  std::string m_displayModesTold;
+  std::string DisplayModeKey() const;
+  void WriteDisplayModes();
   //! Hades: the refresh rates of all the modes of the display, progressive and 2D
   std::vector<double> DisplayRefreshes() const;
   //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use

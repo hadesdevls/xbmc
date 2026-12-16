@@ -133,6 +133,12 @@ public:
   }
   //! \brief Hades: ... and its end (CGraphicContext::SetFullScreenVideo())
   virtual void EndVideoAtOwnRate() {}
+  //! \brief Hades: the mode of the menus for the display in use, from the mode of the settings
+  //! (videoscreen.screenmode): the one this display had (windowing/gbm/DisplayModeMemory.h); as it
+  //! is where the window system keeps none (CDisplaySettings::GetDisplayResolution())
+  virtual std::string ScreenModeFor(const std::string& setting) { return setting; }
+  //! \brief Hades: the mode of the settings was set while the display in use shows Kodi
+  virtual void ScreenModeChosen(const std::string& mode) {}
   //! \brief Hades: the refresh rate of a video at its own rate while it goes out, 0 otherwise
   //! (CGraphicContext::GetFPS()). Any thread.
   virtual float VideoRefreshOverride() const { return 0.0f; }

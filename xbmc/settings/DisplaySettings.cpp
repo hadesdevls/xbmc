@@ -462,6 +462,13 @@ void CDisplaySettings::OnSettingChanged(const std::shared_ptr<const CSetting>& s
   const std::string& settingId = setting->GetId();
   if (settingId == CSettings::SETTING_VIDEOSCREEN_WHITELIST)
     CResolutionUtils::PrintWhitelist();
+  // Hades: the mode of the menus of the display in use (CWinSystemBase::ScreenModeChosen())
+  else if (settingId == CSettings::SETTING_VIDEOSCREEN_SCREENMODE)
+  {
+    if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem())
+      winSystem->ScreenModeChosen(
+          std::static_pointer_cast<const CSettingString>(setting)->GetValue());
+  }
 }
 
 void CDisplaySettings::SetMonitor(const std::string& monitor)
@@ -505,7 +512,13 @@ void CDisplaySettings::SetCurrentResolution(RESOLUTION resolution, bool save /* 
 
 RESOLUTION CDisplaySettings::GetDisplayResolution() const
 {
-  return GetResolutionFromString(CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(CSettings::SETTING_VIDEOSCREEN_SCREENMODE));
+  std::string mode = CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+      CSettings::SETTING_VIDEOSCREEN_SCREENMODE);
+  // Hades: the mode of the menus of the display in use, where the settings hold another display's
+  // (CWinSystemBase::ScreenModeFor())
+  if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem())
+    mode = winSystem->ScreenModeFor(mode);
+  return GetResolutionFromString(mode);
 }
 
 const RESOLUTION_INFO& CDisplaySettings::GetResolutionInfo(size_t index) const

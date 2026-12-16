@@ -501,6 +501,13 @@ bool CApplication::CreateGUI()
   // Retrieve the matching resolution based on GUI settings
   bool sav_res = false;
   CDisplaySettings::GetInstance().SetCurrentResolution(CDisplaySettings::GetInstance().GetDisplayResolution());
+  // Hades: the mode of the menus of this display, where the settings hold another display's
+  // (CWinSystemBase::ScreenModeFor()): saved in the settings once the window is up
+  const std::string screenmodeSetting =
+      CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+          CSettings::SETTING_VIDEOSCREEN_SCREENMODE);
+  const bool savDisplayMode =
+      CServiceBroker::GetWinSystem()->ScreenModeFor(screenmodeSetting) != screenmodeSetting;
   CLog::Log(LOGINFO, "Checking resolution {}",
             CDisplaySettings::GetInstance().GetCurrentResolution());
   if (!CServiceBroker::GetWinSystem()->GetGfxContext().IsValidResolution(CDisplaySettings::GetInstance().GetCurrentResolution()))
@@ -550,6 +557,10 @@ bool CApplication::CreateGUI()
 
   if (sav_res)
     CDisplaySettings::GetInstance().SetCurrentResolution(RES_DESKTOP, true);
+  // (Hades: the resolution set above, the current one: saving it asks nothing)
+  else if (savDisplayMode)
+    CDisplaySettings::GetInstance().SetCurrentResolution(
+        CDisplaySettings::GetInstance().GetCurrentResolution(), true);
 
   m_pGUI = std::make_unique<CGUIComponent>();
   m_pGUI->Init();
