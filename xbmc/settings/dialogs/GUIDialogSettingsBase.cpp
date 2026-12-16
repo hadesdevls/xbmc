@@ -676,6 +676,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31923 + (labelId - 39878));
   if (labelId >= 39848 && labelId <= 39851)
     return CGUIUtils::GetHadesString(labelId, 31980 + (labelId - 39848));
+  // Hades: Dolby Vision through the converter of the board: label, help, values
+  if (labelId >= 41300 && labelId <= 41304)
+    return CGUIUtils::GetHadesString(labelId, 32900 + (labelId - 41300));
   // the depth of HDR on the link (NVIDIA): label, help, values
   if (labelId >= 39873 && labelId <= 39876)
     return CGUIUtils::GetHadesString(labelId, 32114 + (labelId - 39873));

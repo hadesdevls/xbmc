@@ -27299,3 +27299,33 @@ msgstr ""
 msgctxt "#41154"
 msgid "Off"
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvconverter"; translated in Estuary (#32900)
+#: system/settings/settings.xml
+msgctxt "#41300"
+msgid "Dolby Vision through a display converter"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvconverter"; translated in Estuary (#32901)
+#: system/settings/settings.xml
+msgctxt "#41301"
+msgid "Some boards have a DisplayPort to HDMI converter between the graphics port and the HDMI socket (many mini PCs and NUCs with Intel graphics of the 11th generation and later), which Linux treats as a DisplayPort output. A converter turns what the graphics send into HDMI in its own way, and one that does not carry the Dolby Vision signal leaves the TV without Dolby Vision, or without a picture. Automatic offers Dolby Vision through it only on the boards where it was seen working. On offers it through any converter that the driver takes: try it if your TV shows no Dolby Vision from the HDMI socket of your board, and set it back if the picture goes. Off never uses it. It is not used on a native HDMI output. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvconverter"; translated in Estuary (#32902)
+#: system/settings/settings.xml
+msgctxt "#41302"
+msgid "Automatic (boards where it was seen working)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvconverter"; translated in Estuary (#32903)
+#: system/settings/settings.xml
+msgctxt "#41303"
+msgid "On (try it on any board)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvconverter"; translated in Estuary (#32904)
+#: system/settings/settings.xml
+msgctxt "#41304"
+msgid "Off"
+msgstr ""

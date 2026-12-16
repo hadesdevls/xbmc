@@ -6,6 +6,7 @@
 #include "DRMAtomic.h"
 #include "DRMConnector.h"
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 
@@ -27,10 +28,41 @@ constexpr uint8_t DOLBY_VSIF_PAYLOAD_LOW_LATENCY[27] = {0x46, 0xD0, 0x00, 0x03};
 constexpr uint64_t NV_S31_32_ONE = uint64_t{1} << 32;
 } // namespace
 
+namespace
+{
+std::atomic<int> g_converterUse{0};
+} // namespace
+
+void CDVBridgeState::SetConverterUse(DV_CONVERTER::Use use)
+{
+  g_converterUse = static_cast<int>(use);
+}
+
+std::optional<uint64_t> CDVBridgeState::ConverterVerdict(CDRMConnector& connector)
+{
+  if (connector.GetType() != "DP" || !connector.SupportsProperty(DV_CONVERTER::PROPERTY))
+    return std::nullopt;
+  // (read from the kernel: detect writes it when the display is found, after the connector was
+  // read)
+  return connector.ReadPropertyValue(DV_CONVERTER::PROPERTY);
+}
+
+DV_CONVERTER::Offer CDVBridgeState::ConverterOffer(CDRMConnector& connector)
+{
+  return DV_CONVERTER::Decide(DV_CONVERTER::UseOf(g_converterUse), connector.GetType() == "DP",
+                              ConverterVerdict(connector));
+}
+
 CDVBridgeState::Backend CDVBridgeState::GetBackend(CDRMConnector& connector)
 {
   if (connector.SupportsProperty("DVBRIDGE_DV_STANDARD_LAB"))
-    return Backend::KERNEL;
+  {
+    // Hades: a DisplayPort connector that carries the tunnel through the converter of its board
+    // (DVBRIDGE_DV_CONVERTER): only where the policy offers it (a board where it was seen working,
+    // or the user asked for it). A kernel without that property: as before.
+    const auto offer = ConverterOffer(connector);
+    return !offer.applies || offer.offered ? Backend::KERNEL : Backend::NONE;
+  }
   // Hades: an HDMI connector, or a dual-mode DisplayPort one that the card drives as HDMI now
   // (NvidiaDualMode.h): its value is read from the kernel, which sets it on detection
   const std::string type = connector.GetType();

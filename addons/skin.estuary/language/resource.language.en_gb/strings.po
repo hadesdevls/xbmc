@@ -3410,3 +3410,45 @@ msgstr ""
 msgctxt "#32635"
 msgid "Off"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: Dolby Vision through the converter of the board (core #41300)
+msgctxt "#32900"
+msgid "Dolby Vision through a display converter"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: Dolby Vision through the converter of the board (core #41301)
+msgctxt "#32901"
+msgid "Some boards have a DisplayPort to HDMI converter between the graphics port and the HDMI socket (many mini PCs and NUCs with Intel graphics of the 11th generation and later), which Linux treats as a DisplayPort output. A converter turns what the graphics send into HDMI in its own way, and one that does not carry the Dolby Vision signal leaves the TV without Dolby Vision, or without a picture. Automatic offers Dolby Vision through it only on the boards where it was seen working. On offers it through any converter that the driver takes: try it if your TV shows no Dolby Vision from the HDMI socket of your board, and set it back if the picture goes. Off never uses it. It is not used on a native HDMI output. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: Dolby Vision through the converter of the board (core #41302)
+msgctxt "#32902"
+msgid "Automatic (boards where it was seen working)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: Dolby Vision through the converter of the board (core #41303)
+msgctxt "#32903"
+msgid "On (try it on any board)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: Dolby Vision through the converter of the board (core #41304)
+msgctxt "#32904"
+msgid "Off"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information (converteroff)
+msgctxt "#32905"
+msgid "the converter of the board is turned off in the settings"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information (converterunlisted)
+msgctxt "#32906"
+msgid "the converter of the board is not on the list of those seen working with Dolby Vision (set \"Dolby Vision through a display converter\" to On to try it)"
+msgstr ""

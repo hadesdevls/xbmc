@@ -105,6 +105,9 @@ public:
   //! InfoFrame, which native output sends only where the user turns it on: the setting for it is
   //! shown.
   virtual bool SupportsDVHdmi14bChoice() const { return false; }
+  //! \brief Hades: the output is a DisplayPort connector that can carry Dolby Vision through the
+  //! converter of its board (DVBRIDGE_DV_CONVERTER): the setting for it is shown.
+  virtual bool SupportsDVConverterChoice() const { return false; }
   //! \brief Hades: the display takes Dolby Vision Standard and the GUI is at 3840x2160: the setting of
   //! Dolby Vision for the menus is shown.
   virtual bool SupportsDVMenusChoice() const { return false; }

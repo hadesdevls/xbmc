@@ -268,6 +268,9 @@ public:
   //! Hades: where the display asks for the HDMI 1.4b Dolby Vision signalling
   //! (DV_DISPLAY::OffersHdmi14b(), of the display information of the Dolby Vision decisions)
   bool SupportsDVHdmi14bChoice() const override;
+  //! Hades: the connector has DVBRIDGE_DV_CONVERTER (a port that can carry the tunnel through the
+  //! converter of its board; read when the output is chosen)
+  bool SupportsDVConverterChoice() const override { return m_dvConverterChoice; }
   //! Hades: the setting of Dolby Vision for the menus is shown: the display takes Dolby Vision Standard
   //! (as the Dolby Vision decisions read it) and the resolution of the GUI is 3840x2160
   bool SupportsDVMenusChoice() const override;
@@ -598,6 +601,14 @@ protected:
   //! Hades: the connector is driven by nvidia-drm with "max bpc" and NV_OUTPUT_BPC, and the setting
   //! of the depth of HDR is shown (SupportsHDRDepthChoice()); read when the output is chosen
   std::atomic<bool> m_hdrDepthChoice{false};
+  //! Hades: the connector has DVBRIDGE_DV_CONVERTER, and the setting for it is shown
+  //! (SupportsDVConverterChoice()); read when the output is chosen (ReadDVConverterOutput())
+  std::atomic<bool> m_dvConverterChoice{false};
+  void ReadDVConverterOutput(CDRMConnector& connector);
+  //! Hades: videoscreen.hadesdvconverter (DV_CONVERTER::Use), read as m_dvTurnedOff is: -1 not read
+  //! yet; it also tells CDVBridgeState, whose backend follows it
+  mutable std::atomic<int> m_dvConverterUse{-1};
+  int DVConverterUse() const;
   //! Hades: the depth of the link with HDR10 on in the modes of this display, as its driver said
   //! it (WholeMultiple.h); m_edidHash is the display (its EDID, SetStereoEdid())
   KODI::WINDOWING::WholeMultipleDepthKey HdrDepthKey(uint32_t clock,
