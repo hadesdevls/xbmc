@@ -788,6 +788,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // SDR videos of BT.2020 sent as they are (System > Display): label, help
   if (labelId == 62120 || labelId == 62121)
     return CGUIUtils::GetHadesString(labelId, 54120 + (labelId - 62120));
+  // Hades: the gamut of the SDR output of HDR mapped to SDR (System > Display): label, help (Estuary: the core id
+  // less 8000)
+  if (labelId == 62470 || labelId == 62471)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // the zoom to the active area of a Dolby Vision video (Player > Videos): label, help (Estuary:
   // the core id less 8000)
   if (labelId == 62260 || labelId == 62261)

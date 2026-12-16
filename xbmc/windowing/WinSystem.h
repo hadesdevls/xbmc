@@ -504,9 +504,24 @@ public:
   // Hades: an SDR video of BT.2020 primaries goes out in BT.2020 as it is, the display told so and
   // the GUI composited over it in BT.2020 (KODI::UTILS::SDRWIDE). With a picture: sets that up and
   // returns an empty string, or changes nothing and returns why not. With none: ends it.
-  virtual std::string SetSdrWide(const VideoPicture* picture)
+  // Hades: ... or an HDR picture mapped to SDR (mapped), sent in the container that
+  // videoscreen.hadessdrhdrgamut asks for (container: 1 BT.2020, 2 DCI-P3 (D65), as
+  // KODI::UTILS::SDRWIDE::Container; an SDR video of BT.2020 is always 1)
+  virtual std::string SetSdrWide(const VideoPicture* picture,
+                                 int container = 1,
+                                 bool mapped = false)
   {
+    (void)container;
+    (void)mapped;
     return picture ? "the window system cannot send it" : std::string();
+  }
+  // Hades: the container an HDR picture mapped to SDR would go out in now (asked before the picture is mapped:
+  // the bridge maps into it): 1 BT.2020, 2 DCI-P3 (D65), or 0, BT.709 as Kodi, with *why where the setting asks for
+  // a wider one that the display, the driver or the output does not take
+  virtual int SdrMappedContainer(std::string* why) const
+  {
+    (void)why;
+    return 0;
   }
   // Hades: ... and whether it is set up (the composite into SDR of BT.2020 is on)
   virtual bool IsSdrWide() const { return false; }

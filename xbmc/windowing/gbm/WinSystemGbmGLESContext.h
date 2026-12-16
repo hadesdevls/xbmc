@@ -16,6 +16,7 @@
 #include "rendering/gles/RenderSystemGLES.h"
 #include "utils/EGLUtils.h"
 #include "utils/PlayerInfoPublishing.h"
+#include "utils/SdrWide.h"
 
 #include <array>
 #include <atomic>
@@ -129,7 +130,10 @@ public:
   // (Hades: the composite into SDR of BT.2020 is none of HDR: IsGuiComposite(), IsSdrWide())
   bool IsHdrComposite() const override { return m_guiCompositing && !m_compositeSdrWide; }
   bool IsGuiComposite() const override { return m_guiCompositing; }
-  std::string SetSdrWide(const VideoPicture* picture) override;
+  std::string SetSdrWide(const VideoPicture* picture,
+                         int container = 1,
+                         bool mapped = false) override;
+  int SdrMappedContainer(std::string* why) const override;
   bool IsSdrWide() const override { return m_guiCompositing && m_compositeSdrWide; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
@@ -433,10 +437,13 @@ public:
   //! \param plain Hades: for a picture that is not reconstructed (RenderPlainMapping()), with sdr
   //! \param libplaceboKnee Hades: to SDR, with the BT.2390 curve of libplacebo's knee (the tone
   //!        mapping method of the video is VS_TONEMAPMETHOD_BT2390_LIBPLACEBO)
+  //! \param sdrContainer Hades: to SDR, the container of the SDR output (SdrMappedContainer(): 1 BT.2020,
+  //!        2 DCI-P3 (D65)); 0, BT.709
   dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture,
-                                                bool sdr = false,
-                                                bool plain = false,
-                                                bool libplaceboKnee = false);
+                                                 bool sdr = false,
+                                                 bool plain = false,
+                                                 bool libplaceboKnee = false,
+                                                 int sdrContainer = 0);
   /*!
    * \brief Hades: the mapping of Dolby Vision Low-Latency to the display (NativeDVLowLatency()), taken
    * when a renderer that draws natively is configured: the BT.2390 curve guided by each scene's level 1
@@ -723,6 +730,9 @@ private:
   //! Hades: the composite is into SDR of BT.2020 primaries (SetSdrWide(); the transfer
   //! CGuiCompositeShaderGLES::SDR_BT2020)
   bool m_compositeSdrWide{false};
+  //! Hades: what an SDR picture in a wide container is sent with: the settings, the EDID, the connector, the output
+  //! (SetSdrWide(), SdrMappedContainer())
+  KODI::UTILS::SDRWIDE::Facts SdrWideFacts(bool mapped, int container) const;
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
   //! to the value in use
   int m_compositeWhiteFailed{0};

@@ -5471,3 +5471,15 @@ msgstr "Para un video 3D que no trae profundidad para sus subtítulos: MV-HEVC (
 msgctxt "#54392"
 msgid "Fixed"
 msgstr "Fija"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadessdrhdrgamut" (core #62470)
+msgctxt "#54470"
+msgid "HDR to SDR: gamut of the output"
+msgstr "HDR a SDR: gama de la salida"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadessdrhdrgamut" (core #62471)
+msgctxt "#54471"
+msgid "When an HDR video is converted to SDR (Dolby Vision, HDR10, HDR10+ or HLG, on a display without HDR or with \"Play HDR videos as SDR\"), the SDR picture goes out in the ordinary colours of BT.709 (the default), as every SDR picture. Some projectors and TVs take SDR in a wider gamut, and then show more of the colours of the video: choose BT.2020 or DCI-P3 if your display is set to take SDR in it. The video is mapped into that gamut, the display is told so, and the menus and subtitles are converted to match. Only on a display whose EDID says it takes that gamut, and where the graphics driver can tell it (not every driver offers DCI-P3); elsewhere, and in 3D, it goes out in BT.709, and kodi.log says why. The white and the gamma are those of \"HDR to SDR: the display it is made for\". Applies from the next video."
+msgstr "Cuando un video HDR se convierte a SDR (Dolby Vision, HDR10, HDR10+ o HLG, en una pantalla sin HDR o con \"Reproducir videos HDR como SDR\"), la imagen SDR sale con los colores habituales de BT.709 (lo predeterminado), como toda imagen SDR. Algunos proyectores y teles admiten SDR en una gama más amplia y así muestran más colores del video: elegí BT.2020 o DCI-P3 si tu pantalla está ajustada para recibir SDR en ella. El video se mapea a esa gama, se le indica a la pantalla y los menús y los subtítulos se convierten para que coincidan. Solo en una pantalla cuya EDID dice que admite esa gama y donde el controlador gráfico puede indicarla (no todos los controladores ofrecen DCI-P3); en las demás, y en 3D, sale en BT.709, y kodi.log dice por qué. El blanco y la gamma son los de \"HDR a SDR: la pantalla para la que se hace\". Se aplica desde el siguiente video."
