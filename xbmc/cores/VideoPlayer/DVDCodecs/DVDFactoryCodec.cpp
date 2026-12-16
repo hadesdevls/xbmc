@@ -89,6 +89,15 @@ std::unique_ptr<CDVDVideoCodec> CDVDFactoryCodec::CreateVideoCodec(CDVDStreamInf
     pCodec.reset();
   }
 #endif
+  // Hades: a stream that is marked as two views (KODI::MULTIVIEW) was announced as one picture
+  // of both eyes. Only this decoder keeps that word: it gives such a picture or, where the
+  // second view cannot be had, pictures that say that they are not one. No other decoder is
+  // tried for it: one that gave the base view alone would have a half of it taken for each eye.
+  if (hint.multiview)
+  {
+    pCodec = std::make_unique<CDVDVideoCodecFFmpeg>(processInfo);
+    return pCodec->Open(hint, options) ? std::move(pCodec) : nullptr;
+  }
   // platform specific video decoders
   if (!(hint.codecOptions & CODEC_FORCE_SOFTWARE))
   {
