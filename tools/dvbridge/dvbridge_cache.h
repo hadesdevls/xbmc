@@ -22,14 +22,20 @@
  * Not thread safe beyond what pl_cache is; the cache must outlive every pl_gpu that uses it. */
 struct dvbridge_shader_cache;
 
+/* The most that a cache holds, whatever is asked: then its file, with the headers of its entries,
+ * is less than 64 MiB, which is the most that is read of one. */
+#define DVBRIDGE_SHADER_CACHE_MOST ((size_t)42 * 1024 * 1024)
+
 /* Takes what the file at path holds when it is a whole file of the format that
  * dvbridge_shader_cache_save() writes: its header and the size of every entry are checked
  * against the file before anything of it is taken, and libplacebo checks the checksum of each
- * entry as it takes it (an entry that does not match is left out, with the ones after it). A file
- * that does not hold is deleted. A missing or bad file is no failure: the cache starts empty.
- * max_bytes bounds what the cache holds (the oldest entries make room) and what is read; Hades:
- * an entry of more than a quarter of it is not kept (DVBRIDGE_SHADER_CACHE_OBJECT_QUARTER).
- * Returns NULL only when there is no memory. */
+ * entry as it takes it (an entry that does not match is left out, with the ones after it). Only a
+ * regular file is read, of at most what the cache may hold and its headers, and no link is
+ * followed. A file that does not hold, or anything else there (a link, a FIFO), is deleted. A
+ * missing or bad file is no failure: the cache starts empty. max_bytes, of at most
+ * DVBRIDGE_SHADER_CACHE_MOST, bounds what the cache holds (the oldest entries make room) and what
+ * is read; Hades: an entry of more than a quarter of it is not kept
+ * (DVBRIDGE_SHADER_CACHE_OBJECT_QUARTER). Returns NULL only when there is no memory. */
 #define DVBRIDGE_SHADER_CACHE_OBJECT_QUARTER 1
 struct dvbridge_shader_cache *dvbridge_shader_cache_open(const char *path, size_t max_bytes, pl_log log);
 /* Without saving it. The pl_cache goes with it. */
@@ -39,7 +45,8 @@ pl_cache dvbridge_shader_cache_get(const struct dvbridge_shader_cache *cache);
 int dvbridge_shader_cache_loaded(const struct dvbridge_shader_cache *cache);
 /* Writes the file when what the cache holds is not what the file holds (it has been loaded or
  * written with other entries): into a file beside it, which then takes its name, so that a file
- * is whole or not there. 1 written, 0 nothing to write, -1 it could not be written. */
+ * is whole or not there. That file is made with a name that nothing has, which ends in ".tmp", for
+ * its owner only. 1 written, 0 nothing to write, -1 it could not be written. */
 int dvbridge_shader_cache_save(struct dvbridge_shader_cache *cache);
 /* What the cache holds: entries and bytes. */
 void dvbridge_shader_cache_size(const struct dvbridge_shader_cache *cache, int *entries, size_t *bytes);
