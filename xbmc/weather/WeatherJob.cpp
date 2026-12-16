@@ -15,6 +15,7 @@
 #include "addons/AddonManager.h"
 #include "addons/IAddon.h"
 #include "addons/addoninfo/AddonType.h"
+#include "application/Application.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "interfaces/generic/ScriptInvocationManager.h"
@@ -68,10 +69,12 @@ bool CWeatherJob::DoWork()
   int scriptId = -1;
   if ((scriptId = CScriptInvocationManager::GetInstance().ExecuteAsync(argv[0], addon, argv)) >= 0)
   {
-    while (true)
+    // Kodi waits for this job before it stops the scripts: the job stops waiting once Kodi stops
+    auto& scripts = CScriptInvocationManager::GetInstance();
+    while (scripts.IsRunning(scriptId))
     {
-      if (!CScriptInvocationManager::GetInstance().IsRunning(scriptId))
-        break;
+      if (g_application.IsStopping())
+        return false;
 
       KODI::TIME::Sleep(100ms);
     }
