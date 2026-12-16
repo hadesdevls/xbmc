@@ -432,6 +432,8 @@ public:
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
   RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted, bool automatic) override;
+  bool StereoFramePackingRefused() const override { return m_stereoRefusedFramePacking; }
+  bool RetryRefusedStereoOutput() override;
   bool OffersStereoWholeEyes() const override { return true; }
   bool SetStereoWholeEyes(bool asked) override;
   //! Hades: where the facts of STEREO::InPlace() say so
