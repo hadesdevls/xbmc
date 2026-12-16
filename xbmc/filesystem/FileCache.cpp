@@ -358,7 +358,14 @@ void CFileCache::Process()
       bool sourceSeekFailed = false;
       if (!cacheReachEOF || !m_sourcePositionValid)
       {
+        // Hades: a seek of the source, and how long the cache waited for it (SCacheStatus)
+        const auto seekStart = std::chrono::steady_clock::now();
         const int64_t sourceSeekResult = m_source->Seek(cacheMaxPos, SEEK_SET);
+        m_sourceSeeks.fetch_add(1);
+        m_sourceWaitUs.fetch_add(static_cast<uint64_t>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - seekStart)
+                .count()));
         const DWORD sourceSeekError = GetLastError();
         // a seek that StopThread() ended is no error (OnExit() releases whoever waits for it)
         if (m_bStop)
@@ -467,7 +474,17 @@ void CFileCache::Process()
 
     ssize_t iRead = 0;
     if (maxSourceRead > 0)
+    {
+      // Hades: what the source sends, and how long the cache waits for it (SCacheStatus)
+      const auto readStart = std::chrono::steady_clock::now();
       iRead = m_source->Read(buffer.get(), maxSourceRead);
+      m_sourceWaitUs.fetch_add(static_cast<uint64_t>(
+          std::chrono::duration_cast<std::chrono::microseconds>(
+              std::chrono::steady_clock::now() - readStart)
+              .count()));
+      if (iRead > 0)
+        m_sourceBytes.fetch_add(static_cast<uint64_t>(iRead));
+    }
     if (iRead <= 0)
     {
       // A read that StopThread() ended is no end of the file and no error of the source
@@ -1017,6 +1034,10 @@ int CFileCache::IoControl(IOControl request, void* param)
     status->currate = m_writeRateActual;
     status->lowrate = m_writeRateLowSpeed;
     m_writeRateLowSpeed = 0; // Reset low speed condition
+    status->sourceBytes = m_sourceBytes.load();
+    status->sourceWaitMs = m_sourceWaitUs.load() / 1000;
+    status->sourceSeeks = m_sourceSeeks.load();
+    status->sourceCounted = true;
     return 0;
   }
 

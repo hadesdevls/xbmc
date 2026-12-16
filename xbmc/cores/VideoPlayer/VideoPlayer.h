@@ -860,7 +860,12 @@ protected:
   struct BufferingState
   {
     std::optional<std::chrono::steady_clock::time_point> since; // its first pass
-    int64_t startBytes{-1}; // where the input was, and what the cache held ahead of it, then
+    // what the cache had taken from its source then (or, for a cache that does not count it, where
+    // the input was and what the cache held ahead of it), how long it had waited for it, its seeks
+    int64_t startBytes{-1};
+    int64_t startWaitMs{0};
+    uint32_t startSeeks{0};
+    bool counted{false};
     bool told{false}; // the user was told that the source is slower than the video (once a file)
   } m_buffering;
   //! Hades: on each pass of a buffering (ends: false), and as it ends (true)
