@@ -401,18 +401,40 @@ inline constexpr unsigned int ALONE_UNTIL_GIVEN_UP = 240;
 //! Packets in a row that the decoder refused, after which it is taken not to work on the stream
 inline constexpr unsigned int REFUSED_UNTIL_GIVEN_UP = 48;
 
+//! Pictures in a row that came without the name of their view, with none ever paired, after
+//! which the decoder is taken to give one view of the stream only (two seconds of film: a
+//! stream of three views or more, or one whose second view the decoder never learnt of)
+inline constexpr unsigned int UNNAMED_UNTIL_GIVEN_UP = 48;
+
+//! Pictures in a row from the decoder of which none went out, after which what it gives is
+//! taken to be nothing that can be shown (second views alone: the video would stand still
+//! for as long as they come)
+inline constexpr unsigned int UNSHOWN_UNTIL_GIVEN_UP = 48;
+
 /*!
  * \brief Whether the stream goes back to the decoder of every other stream, for its base view
  *
  * Not for a second view that is missing for a while once it has been there (a damaged part, the
  * pictures after a seek that wait for the next one that starts from nothing): then the base
  * view goes out alone and the second one is taken again when it comes. Only when it never came,
- * or when the decoder takes nothing: such a stream plays as it did before, with what that
- * decoder has (hardware decoding).
+ * or when the decoder takes nothing, or gives nothing that can be shown: such a stream plays
+ * as it did before, with what that decoder has (hardware decoding).
+ *
+ * \param paired pictures of two views that went out
+ * \param alone base views that went out alone
+ * \param refusedInARow packets in a row that the decoder refused
+ * \param unnamedInARow pictures in a row that came without the name of their view
+ * \param unshownInARow pictures in a row from the decoder of which none went out
  */
-inline bool GiveUp(uint64_t paired, uint64_t alone, unsigned int refusedInARow)
+inline bool GiveUp(uint64_t paired,
+                   uint64_t alone,
+                   unsigned int refusedInARow,
+                   unsigned int unnamedInARow = 0,
+                   unsigned int unshownInARow = 0)
 {
-  return (paired == 0 && alone >= ALONE_UNTIL_GIVEN_UP) || refusedInARow >= REFUSED_UNTIL_GIVEN_UP;
+  return (paired == 0 &&
+          (alone >= ALONE_UNTIL_GIVEN_UP || unnamedInARow >= UNNAMED_UNTIL_GIVEN_UP)) ||
+         refusedInARow >= REFUSED_UNTIL_GIVEN_UP || unshownInARow >= UNSHOWN_UNTIL_GIVEN_UP;
 }
 
 //! @}

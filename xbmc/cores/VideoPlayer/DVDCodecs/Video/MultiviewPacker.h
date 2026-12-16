@@ -92,5 +92,7 @@ private:
   uint64_t m_alone{0}; //!< base views gone out alone
   uint64_t m_unshown{0}; //!< second views that came without their base view
   unsigned int m_refused{0}; //!< packets in a row that the decoder refused
+  unsigned int m_unnamed{0}; //!< pictures in a row that came without the name of their view
+  unsigned int m_withoutPicture{0}; //!< pictures in a row from the decoder of which none went out
   const char* m_failure{nullptr};
 };

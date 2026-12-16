@@ -162,6 +162,7 @@ CMultiviewPacker::Result CMultiviewPacker::Out(AVFrame* frame, bool packed, bool
     ++m_paired;
   else
     ++m_alone;
+  m_withoutPicture = 0;
   return Result::PICTURE;
 }
 
@@ -177,6 +178,9 @@ CMultiviewPacker::Result CMultiviewPacker::Add(AVFrame* frame)
               "view, which is the {} eye",
               *m_baseId, BaseOnLeft(m_baseEye) ? "left" : "right");
   }
+  // what the stream is given up by (KODI::MULTIVIEW::GiveUp())
+  m_unnamed = view.hasId ? 0 : m_unnamed + 1;
+  ++m_withoutPicture;
   const int baseId = m_baseId.value_or(0);
 
   switch (Take(m_waitingView, view, baseId))
@@ -226,6 +230,7 @@ void CMultiviewPacker::Reset()
   Forget();
   av_frame_unref(m_packed);
   m_refused = 0;
+  m_withoutPicture = 0;
 }
 
 void CMultiviewPacker::Sent(bool refused)
@@ -241,7 +246,7 @@ void CMultiviewPacker::Fail(const char* reason)
 
 bool CMultiviewPacker::GivenUp() const
 {
-  return m_failure || GiveUp(m_paired, m_alone, m_refused);
+  return m_failure || GiveUp(m_paired, m_alone, m_refused, m_unnamed, m_withoutPicture);
 }
 
 const char* CMultiviewPacker::Reason() const
@@ -250,5 +255,9 @@ const char* CMultiviewPacker::Reason() const
     return m_failure;
   if (m_refused >= REFUSED_UNTIL_GIVEN_UP)
     return "the decoder refuses its packets";
+  if (m_withoutPicture >= UNSHOWN_UNTIL_GIVEN_UP)
+    return "pictures come from the decoder and none of them can be shown";
+  if (m_paired == 0 && m_unnamed >= UNNAMED_UNTIL_GIVEN_UP)
+    return "the decoder gives one view of it only";
   return "its second view does not come";
 }
