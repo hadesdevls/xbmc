@@ -2457,8 +2457,11 @@ KODI::UTILS::SDRWIDE::Facts CWinSystemGbmGLESContext::SdrWideFacts(bool mapped, 
 #ifdef HAVE_DVBRIDGE
   f.nativeDV = m_outputHandover.HoldsOutput() || m_dvMenus;
 #endif
-  f.stereo = const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode() !=
-             RenderStereoMode::OFF;
+  // (Hades: a 3D output that puts both eyes into one picture: anaglyph, interlaced, checkerboard. The eyes of a 3D
+  // output split side by side or one above the other, and 2D of a 3D video, are drawn into BT.2020 or DCI-P3 as a
+  // 2D picture is: the composite of the GUI covers the whole frame, and each eye has its own view, WholeBuffer.h)
+  f.stereo = KODI::UTILS::STEREO3D::MixesEyes(
+      const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode());
   return f;
 }
 

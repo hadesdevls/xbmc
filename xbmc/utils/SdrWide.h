@@ -189,7 +189,7 @@ enum class Why
   NONE, //!< it goes out in BT.2020 (Hades: or in the container asked for)
   SETTING, //!< the setting is off
   DOLBY_VISION, //!< native Dolby Vision output, or its menus, hold the output
-  STEREO, //!< a 3D output
+  STEREO, //!< a 3D output that puts both eyes into one picture (Hades: anaglyph, interlaced, checkerboard)
   DISPLAY, //!< the EDID does not declare BT2020_RGB
   DRIVER, //!< the connector has no Colorspace property with BT2020_RGB
   DISPLAY_P3, //!< Hades: the EDID does not declare DCI-P3 RGB (SMPTE ST 2113 RGB)
@@ -214,7 +214,9 @@ struct Facts
   bool display = false; //!< the EDID declares BT2020_RGB (its CTA colorimetry data block)
   bool driver = false; //!< the connector has Colorspace, with the value BT2020_RGB
   bool nativeDV = false; //!< native Dolby Vision output, or its menus, hold the output
-  bool stereo = false; //!< the output is in a 3D mode
+  //! the output is in a 3D mode that puts both eyes into one picture (Hades: anaglyph, interlaced, checkerboard;
+  //! the eyes split side by side or one above the other, as a 2D picture: KODI::UTILS::STEREO3D::MixesEyes())
+  bool stereo = false;
 };
 
 constexpr Why Check(const Facts& f)
@@ -249,7 +251,8 @@ constexpr const char* Text(Why why, bool mapped = false)
     case Why::DOLBY_VISION:
       return "native Dolby Vision output holds the output";
     case Why::STEREO:
-      return "the output is in a 3D mode";
+      return "the output is in a 3D mode that puts both eyes into one picture (anaglyph, "
+             "interlaced or checkerboard)";
     case Why::DISPLAY:
       return "the display does not declare BT.2020 RGB in its EDID (CTA colorimetry data block)";
     case Why::DRIVER:

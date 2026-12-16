@@ -4089,9 +4089,12 @@ void CLinuxRendererGLES::CheckVideoParameters(int index)
       SdrWideEnd("the primaries or the transfer of the video changed", buf.m_srcColSpace);
     else if (!CServiceBroker::GetWinSystem()->IsSdrWide())
       SdrWideEnd("the GUI composite into BT.2020 is not on any more", buf.m_srcColSpace);
-    else if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode() !=
-             RenderStereoMode::OFF)
-      SdrWideEnd("the output went into a 3D mode", buf.m_srcColSpace);
+    // (Hades: a 3D mode that puts both eyes into one picture; the eyes split side by side or one above the
+    // other are drawn into it as a 2D picture is: SDRWIDE::Facts::stereo)
+    else if (KODI::UTILS::STEREO3D::MixesEyes(
+                 CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()))
+      SdrWideEnd("the output went into a 3D mode that puts both eyes into one picture",
+                 buf.m_srcColSpace);
   }
 
   if (buf.m_srcPrimaries != m_srcPrimaries)
