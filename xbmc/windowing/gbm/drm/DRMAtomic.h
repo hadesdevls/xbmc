@@ -187,6 +187,9 @@ public:
     std::unique_lock lock(m_dvRefusedLock);
     m_dvRefused.clear();
   }
+  //! A transport commit was refused: what the driver said of it is kept for DVRefused() (Hades:
+  //! also a commit of the output as it is that native output had, CWinSystemGbm::LookAtLinkStatus())
+  void KeepDVRefused();
   enum class PropertyTest
   {
     ACCEPTED,
@@ -303,8 +306,6 @@ private:
   //! Hades: says what became of the outputs the user keeps on, when it is not what it said last
   void LogKeptOutputs(const OtherOutputsOff& done, KEEP_OUTPUTS::KeepMode mode, int refusedError);
   void LogDVFailure(const char* stage, int error);
-  //! A transport commit was refused: what the driver said of it is kept for DVRefused()
-  void KeepDVRefused();
   DVBRIDGE::DiagnosticFailures m_dvFailures;
   bool m_dvCommitReported{false};
   mutable std::mutex m_dvRefusedLock;

@@ -4102,13 +4102,13 @@ void CWinSystemGbm::LookAtModes()
   PostModesLook();
 }
 
-void CWinSystemGbm::LookAtLinkStatus()
+bool CWinSystemGbm::LookAtLinkStatus()
 {
   using namespace LINK_STATUS;
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector)
-    return;
+    return false;
   // What the connector's property is, once for each connector Kodi drives: where it has none, or
   // not with Good and Bad, nothing more is ever done here
   const uint32_t id = connector->GetId();
@@ -4124,7 +4124,7 @@ void CWinSystemGbm::LookAtLinkStatus()
     m_linkModesetLook.reset();
   }
   if (!m_linkValues || !m_linkProperty)
-    return;
+    return false;
 
   // (a count and a time compared for each frame while nothing is due)
   const auto now = std::chrono::steady_clock::now();
@@ -4143,7 +4143,7 @@ void CWinSystemGbm::LookAtLinkStatus()
   const bool event = hotplugs != m_linkHotplugs;
   const bool afterModeset = m_linkModesetLook && now >= *m_linkModesetLook;
   if (!m_linkRetrain.Due(nowMs, event, afterModeset))
-    return;
+    return false;
   m_linkHotplugs = hotplugs;
   if (afterModeset)
     m_linkModesetLook.reset();
@@ -4188,6 +4188,19 @@ void CWinSystemGbm::LookAtLinkStatus()
                          : "",
           mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, mode ? mode->vrefresh : 0,
           look.attempt, ATTEMPTS, result);
+      // Refused while native output has the output: that output is what the driver no longer
+      // takes (i915: the level-shifter mode of an MCDP2800 that did not settle, after which the
+      // output is DisplayPort, where it refuses the tunnel). Kept, the display would stay without
+      // a picture until the video ends: native output ends now, with what the driver said of it,
+      // and the caller gives the output back to the ordinary one; a later look sets the link Good
+      // on that one (one is due BACKOFF_MS[0] after a refused commit)
+      if (EndsNativeOutput(look, NativeDVOutputInUse()))
+      {
+        drm->KeepDVRefused();
+        DisableNativeDVOutput("the driver refused to set up its output again after it marked the "
+                              "link Bad (link-status)");
+        return true;
+      }
       break;
     }
     case Verdict::GOOD_AGAIN:
@@ -4224,6 +4237,7 @@ void CWinSystemGbm::LookAtLinkStatus()
     default:
       break;
   }
+  return false;
 }
 
 void CWinSystemGbm::RefreshModes()
