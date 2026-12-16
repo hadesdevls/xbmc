@@ -8,6 +8,7 @@
 
 #include "DisplayInfo.h"
 
+#include "utils/EdidHdr10Plus.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -249,6 +250,8 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   m_dolbyVideo = ScanDolbyVideo(edid);
   m_dolbyVision = m_dolbyVideo.valid;
   m_uhd420Only = ScanUhd420Only(edid);
+  // Hades: the HDR10+ block of any application version, 0 too (HDR10PlusVersion())
+  m_hdr10PlusVersion = Hdr10PlusBlockVersion(edid);
 }
 
 CDisplayInfo::~CDisplayInfo() = default;
@@ -319,10 +322,24 @@ void CDisplayInfo::Parse()
             }
             case DI_CTA_DATA_BLOCK_HDR10PLUS:
             {
-              // Hades: the highest application version that a block declares (SupportsHDR10Plus())
+              // Hades: the highest application version that a block declares (SupportsHDR10Plus());
+              // the raw EDID gave it already, version 0 too (the constructor)
               const auto* hdr10Plus = di_cta_data_block_get_hdr10plus(block);
               if (hdr10Plus && hdr10Plus->version > m_hdr10PlusVersion)
                 m_hdr10PlusVersion = hdr10Plus->version;
+              break;
+            }
+            case DI_CTA_DATA_BLOCK_VENDOR_HDMI_FORUM:
+            {
+              // Hades: HDMI VRR (SupportsHdmiVrr())
+              const auto* hf = di_cta_data_block_get_vendor_hdmi_forum(block);
+              m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
+              break;
+            }
+            case DI_CTA_DATA_BLOCK_HDMI_SINK_CAP:
+            {
+              const auto* hf = di_cta_data_block_get_hdmi_sink_cap(block);
+              m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
               break;
             }
             case DI_CTA_DATA_BLOCK_VIDEO_CAP:
@@ -396,6 +413,13 @@ void CDisplayInfo::LogInfo() const
               dv.backlightControl ? StringUtils::Format("yes, from {} cd/m2", dv.backlightMinNits)
                                   : std::string("no"));
   }
+
+  // Hades: HDR10+ and HDMI VRR, as the output reads them
+  if (m_hdr10PlusVersion >= 0)
+    CLog::Log(LOGINFO, "[display-info] hdr10+: application version {}{}", m_hdr10PlusVersion,
+              m_hdr10PlusVersion == 0 ? " (only metadata of version 0 go out to it)" : "");
+  if (m_hdmiVrr)
+    CLog::Log(LOGINFO, "[display-info] hdmi vrr: declared");
 
   if (m_hdr_static_metadata)
   {
