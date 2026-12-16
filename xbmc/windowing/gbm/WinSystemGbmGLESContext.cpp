@@ -6761,9 +6761,15 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate(bool dolbyVision)
                            m_hdrTiles.begin() + static_cast<size_t>(rows - 1 - y) * columns);
       }
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
-      const int n = usable ? dvbridge_tiles_merge(m_hdrTiles.data(), columns, rows,
-                                                  m_tilesRects.data(), DVBRIDGE_TILE_RECTS_MAX, 50)
-                           : -1;
+      int n = usable ? dvbridge_tiles_merge(m_hdrTiles.data(), columns, rows, m_tilesRects.data(),
+                                            DVBRIDGE_TILE_RECTS_MAX, 50)
+                     : -1;
+      // Hades: more rectangles than the composite takes, over HDR10 or HLG (a subtitle: its words, a
+      // tile or more apart, in rows of tiles that its letters fill unevenly): the one rectangle that
+      // bounds the marked tiles, the same bytes as the whole quad over the band of the subtitle
+      // (dvbridge_tiles_bounds()). The composite of the Dolby Vision frames keeps the whole quad.
+      if (n < 0 && usable && !m_hdrMaskDv)
+        n = dvbridge_tiles_bounds(m_hdrTiles.data(), columns, rows, m_tilesRects.data(), 50);
       m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
       m_tilesUse = n > 0;
       m_tilesGen = serial;
