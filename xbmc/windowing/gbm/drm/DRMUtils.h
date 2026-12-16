@@ -159,6 +159,24 @@ public:
   //! the last commit of a mode left there, whether the driver took that commit or not
   //! \return whether the output has a mode
   bool GetOutputModeFlags(uint32_t& flags) const;
+  /*!
+   * \brief What the driver asks of the buffer that is shown in the selected mode, where that
+   *        mode is frame packed and the driver is nvidia-drm
+   *
+   * nvidia-drm makes the two eyes of a frame-packed frame out of the lines of the one buffer
+   * (STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT in DRMStereo.h tells how), and refuses the commit
+   * of a buffer it cannot do that with. Nothing is asked in any other mode or by any other
+   * driver.
+   *
+   * \param format of the buffer
+   * \param[in,out] width the width of the mode; made the width to create the buffer with
+   * \return whether something is asked: the buffer is then also to be created with
+   *         DRM_FORMAT_MOD_LINEAR and nothing else
+   */
+  bool FramePackedBufferDemands(uint32_t format, int& width) const;
+  //! \brief Whether a buffer that was made meets it; true where nothing is asked
+  //! \param[out] wrong what does not, for the log
+  bool FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) const;
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
   int TakeOutFenceFd()
@@ -206,6 +224,9 @@ protected:
   std::vector<std::unique_ptr<CDRMPlane>> m_planes;
 
 private:
+  //! The selected mode is frame packed, and the driver makes the eyes out of the lines of the
+  //! one buffer (see FramePackedBufferDemands())
+  bool FramePackedByOffsets() const;
   bool FindConnector();
   bool FindEncoder();
   bool FindCrtc();
