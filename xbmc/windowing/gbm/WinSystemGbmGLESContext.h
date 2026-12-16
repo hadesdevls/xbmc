@@ -693,8 +693,6 @@ private:
   void DVGuiReuseTell();
 
   std::unique_ptr<CGuiCompositeShaderGLES> m_compositeShader;
-  int m_guiColorTransfer{0};
-  bool m_compositeShaderLimited{false};
   //! Hades: a new value whenever the program or the tables of the GUI composite are made: the key
   //! of the composite for the Dolby Vision bridge's GUI cache (CDVBridgeGLES::SetDrawnOver())
   uint64_t m_compositeRevision{1};
@@ -722,6 +720,9 @@ private:
   //! Hades: what the GUI goes out as in HDR (PQ or HLG, its white, its tone curve), told in the log when
   //! it is not what was told last (TellGuiComposite(), from SetGuiCompositing() and BeginGuiComposite())
   void TellGuiComposite();
+  //! Hades: the composite shader is made with KODI_LIMITED_RANGE: Kodi compresses the range
+  //! (UseLimitedColor()), and native Dolby Vision does not hold the output
+  bool CompositeLimited();
   int m_compositeToldPQ{-1};
   int m_compositeToldWhite{-1};
   float m_compositeToldGamma{-1.0f};
