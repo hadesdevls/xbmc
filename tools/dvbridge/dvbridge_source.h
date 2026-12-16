@@ -150,9 +150,10 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void);
  * (PAIR_CODES in dvbridge_source.c), as it was before: the reference of a check of the bytes
  * (dvbridge_render_reference()), and a renderer made to measure on hardware what that saves
  * (dvbridge_renderer_create_plain()). dvbridge_source_quad(): which forms of pass 4 this packer made
- * with quad operations (bit 0: PACK, the picture of pass 3 with what was composited over it; bit 1:
- * PACK_GUI, the GUI read in place); 0 where fragment shaders have none (dvbridge_gl_fragment_quad()),
- * for a plain packer, and for none. The same bytes either way. */
+ * with quad operations: bit 1, PACK_GUI (the GUI read in place); bit 0, PACK (the picture of pass 3
+ * with what was composited over it), is never set: it is made as written. 0 where fragment shaders
+ * have none (dvbridge_gl_fragment_quad()), for a plain packer, and for none. The same bytes either
+ * way. */
 #define DVBRIDGE_SOURCE_PACKER_PLAIN 1
 struct dvbridge_source_packer *dvbridge_source_packer_create_plain(void);
 unsigned dvbridge_source_quad(const struct dvbridge_source_packer *packer);
