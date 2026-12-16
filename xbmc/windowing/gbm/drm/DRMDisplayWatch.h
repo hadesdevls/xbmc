@@ -92,7 +92,12 @@ public:
   void VideoSeen() { m_videoSeen.store(Now(), std::memory_order_relaxed); }
   //! Hades: the hot-plug events of the device in use heard so far (from any thread): one since
   //! the last look at the display has it probed when the next video starts (CDisplayLook)
-  unsigned int Hotplugs() const { return m_hotplugs.load(std::memory_order_relaxed); }
+  unsigned int Hotplugs() const { return m_hotplugs.load(std::memory_order_acquire); }
+  //! Hades: how long ago, in milliseconds, the last of those events was heard, and a video was
+  //! last set up, played or ended (VideoSeen()): what a look at the modes of the display waits
+  //! for (CWinSystemGbm::LookAtModes(); from any thread)
+  int64_t SinceHotplugMs() const { return Now() - m_lastHotplug.load(std::memory_order_relaxed); }
+  int64_t SinceVideoMs() const { return Now() - m_videoSeen.load(std::memory_order_relaxed); }
   //! Hades: the display in use was looked at again (a video started), and does or does not take
   //! Dolby Vision Standard now: the rank of the output in use is that of what it has (from any
   //! thread; taken before the next look at the outputs)
@@ -160,6 +165,7 @@ private:
   DRMOutput m_movedTo;
   std::atomic<int64_t> m_videoSeen;
   std::atomic<unsigned int> m_hotplugs{0}; //!< see Hotplugs()
+  std::atomic<int64_t> m_lastHotplug{0}; //!< see SinceHotplugMs()
   std::atomic<int> m_inUseDolbyVision{-1}; //!< see SetInUseDolbyVision(); -1: nothing new
 };
 

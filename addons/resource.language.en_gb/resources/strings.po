@@ -25778,7 +25778,25 @@ msgctxt "#39952"
 msgid "Hades: no video decoder of this build decodes to DRM PRIME in hardware: with this on, videos are decoded by the processor, but for those of more than 8 bits (HDR), which cannot be decoded that way and are decoded as with it off. Dolby Vision videos that are sent natively or rebuilt as HDR10 are decoded with VAAPI either way."
 msgstr ""
 
-#empty strings from id 39953 to 39957
+#empty strings from id 39953 to 39954
+
+#. Hades: notification when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the same mode; translated in Estuary (#31975)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39955"
+msgid "The display now offers other modes. They can be used without restarting."
+msgstr ""
+
+#. Hades: notification when the modes of the display changed while Kodi runs and the mode of the interface is not one of them; {0} is the resolution set instead ("1920x1080 @ 60.00 Hz"); translated in Estuary (#31976)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39956"
+msgid "The display no longer offers the resolution of the interface. It now uses {0}."
+msgstr ""
+
+#. Hades: notification when the modes of the display changed while Kodi runs and they could not be taken (or the driver refused the resolution set for them); translated in Estuary (#31977)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39957"
+msgid "The display's modes have changed. Restart the system to use them."
+msgstr ""
 
 #. Hades: name of the page of the system information that says what this build is; translated in Estuary (#31719)
 #: xbmc/windows/GUIWindowSystemInfo.cpp

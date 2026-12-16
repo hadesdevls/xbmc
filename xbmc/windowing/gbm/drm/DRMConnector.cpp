@@ -83,11 +83,20 @@ bool CDRMConnector::Refresh()
   if (!now)
     return false;
 
+  Adopt(now.release());
+  return true;
+}
+
+void CDRMConnector::Adopt(drmModeConnector* connector)
+{
+  std::unique_ptr<drmModeConnector, DrmModeConnectorDeleter> now(connector);
+  if (!now)
+    return;
+
   // (the one read before is kept: m_connector is never empty for another thread that reads it)
   m_connector.swap(now);
   m_before.emplace_back(std::move(now));
   RefreshPropertyValues();
-  return true;
 }
 
 std::string CDRMConnector::GetType()

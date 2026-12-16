@@ -55,6 +55,10 @@ public:
    * not freed: a mode of it, or a field, may still be read by another thread that asked before.
    */
   bool Refresh();
+  //! Hades: ... the same with the connector read already (drmModeGetConnector()), which this
+  //! takes: what was read before is kept, as there (CWinSystemGbm::RefreshModes(), for the output
+  //! in use)
+  void Adopt(drmModeConnector* connector);
 
 private:
   struct DrmModeConnectorDeleter

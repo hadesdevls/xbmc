@@ -2432,6 +2432,24 @@ msgctxt "#31962"
 msgid "not decoded"
 msgstr ""
 
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the same mode (core #39955)
+msgctxt "#31975"
+msgid "The display now offers other modes. They can be used without restarting."
+msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: when the modes of the display changed while Kodi runs and the mode of the interface is not one of them; {0} is the resolution set instead ("1920x1080 @ 60.00 Hz") (core #39956)
+msgctxt "#31976"
+msgid "The display no longer offers the resolution of the interface. It now uses {0}."
+msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: when the modes of the display changed while Kodi runs and they could not be taken (or the driver refused the resolution set for them) (core #39957)
+msgctxt "#31977"
+msgid "The display's modes have changed. Restart the system to use them."
+msgstr ""
+
 #: system/settings/settings.xml
 #. Setting label: HDR in YCbCr 4:2:0 at 10 bits where RGB would be 8 bits (core #39848)
 msgctxt "#31980"

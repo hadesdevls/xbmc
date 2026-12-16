@@ -1149,7 +1149,11 @@ void CDRMDisplayWatch::Watch()
           // Hades: of the device in use, for the look at its display when a video starts
           const char* node = udev_device_get_devnode(device);
           if (!node || m_node == node)
-            m_hotplugs.fetch_add(1, std::memory_order_relaxed);
+          {
+            // (its time first: whoever sees the event counted sees when it came)
+            m_lastHotplug.store(Now(), std::memory_order_relaxed);
+            m_hotplugs.fetch_add(1, std::memory_order_release);
+          }
         }
         udev_device_unref(device);
       }
