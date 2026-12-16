@@ -1,7 +1,8 @@
 set(SOURCES PosixDirectory.cpp
             PosixFile.cpp)
 
-set(HEADERS PosixDirectory.h
+set(HEADERS DirEntry.h
+            PosixDirectory.h
             PosixFile.h)
 
 if(TARGET ${APP_NAME_LC}::SmbClient)

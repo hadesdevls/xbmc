@@ -3552,4 +3552,9 @@ msgstr ""
 msgctxt "#32951"
 msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Kodi decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Kodi closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
 
+#: xbmc/platform/posix/filesystem/PosixDirectory.cpp
+#. Hades: translated copy of core string #41800
+msgctxt "#33800"
+msgid "The list of this folder could not be read to its end ({}). Some of its files may be missing, so nothing is shown. This usually means that the disk or its file system is damaged: check the disk."
+
 msgstr ""
