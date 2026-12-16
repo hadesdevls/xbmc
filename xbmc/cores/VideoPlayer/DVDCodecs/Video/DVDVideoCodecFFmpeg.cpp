@@ -825,6 +825,20 @@ void CDVDVideoCodecFFmpeg::Dispose()
               skip.decoded, skip.not_decoded, skip.not_needed, skip.wanted, skip.stops,
               skip.resumes, skip.kept ? "; it is decoded for good in this stream: " : "",
               skip.kept ? skip.kept : "");
+  // Hades: the RPUs of the stream: those whose metadata depends on earlier ones (which the decoder of the layer may not
+  // have seen), the paired pictures that took the base decoder's reading of the RPU of their access unit because their
+  // own decoder gave none, those whose RPU the two decoders read differently, and the RPUs that the base decoder could
+  // not read
+  dvbridge_fel_rpus rpus{};
+  dvbridge_fel_rpu_counts(m_dvFel.get(), &rpus);
+  if (rpus.read)
+    CLog::Log(LOGINFO,
+              "DV FEL: {} RPUs read, {} of them using a mapping an earlier one sent and {} with compressed "
+              "metadata; {} paired pictures took the base decoder's reading of the RPU of their enhancement access "
+              "unit (its decoder gave none) and {} could not; {} were read differently by the two decoders; {} "
+              "RPUs the base decoder could not read",
+              rpus.read, rpus.use_prev, rpus.compressed, rpus.layer_from_base, rpus.layer_none,
+              rpus.layer_differ, rpus.lost);
   // Hades: the surfaces of the enhancement layer: the most that its decoder, the module's queue and the pictures on
   // their way to the screen held at once, of what pool, and how many pictures of the layer found none free (each
   // time the layer started again, and the line of the resynchronization says why)
@@ -1490,8 +1504,11 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       // Hades: that it came (a picture that waits for the RPU it brought waits no longer than that),
       // and its RPU and metadata, for a picture whose enhancement access unit brought the same RPU
       // and was not decoded (MEL), or whose enhancement picture does not come
-      if (base->doviSourceTimed)
+      // (Hades: and whether it came with its coded RPU, which FFmpeg attaches only with an RPU it read)
+      if (base->doviSourceTimed && m_dvSoftware)
         dvbridge_fel_base_picture(m_dvFel.get(), base->doviSourcePts);
+      else if (base->doviSourceTimed)
+        dvbridge_fel_base_picture_rpu(m_dvFel.get(), base->doviSourcePts, base->doviRpu.Size() > 0);
       if (base->doviRpu.Size() && base->doviMetadata.Data())
         dvbridge_fel_base_metadata(m_dvFel.get(), base->doviRpu.Data(), base->doviRpu.Size(),
                                    base->doviMetadata.Data(), base->doviMetadata.Size());

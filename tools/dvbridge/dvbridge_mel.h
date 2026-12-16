@@ -82,6 +82,11 @@ struct dvbridge_rpu_nlq {
         uint16_t offset[3];
         uint64_t vdr_in_max[3], slope[3], threshold[3];
     } mapping[DVBRIDGE_RPU_IDS];
+    /* Hades, for the log: the RPUs read (as far as their compression), those of them that use a mapping an earlier
+     * one sent (use_prev_vdr_rpu_flag) and those with compressed metadata: what makes the metadata of a picture
+     * depend on RPUs before it, which a decoder that did not see them (the enhancement layer's, after it starts
+     * again) parses otherwise. dvbridge_rpu_nlq_forget() leaves them. */
+    unsigned read, use_prev, compressed;
 };
 
 /* For a test that rewrites an RPU: where, in bits of what dvbridge_rpu_nlq_read() was given, its
@@ -152,7 +157,7 @@ static inline void dvbridge_rpu_se_coef(struct dvbridge_rpu_bits *b, bool fixed,
  * that fails there, and a flush of the base decoder) */
 static inline void dvbridge_rpu_nlq_forget(struct dvbridge_rpu_nlq *s)
 {
-    memset(s, 0, sizeof(*s));
+    memset(s->mapping, 0, sizeof(s->mapping));
 }
 
 /* The reading failed where ff_dovi_rpu_parse() forgets the mappings (VALIDATE and the other
@@ -224,10 +229,15 @@ static inline enum dvbridge_rpu_residual dvbridge_rpu_nlq_read(struct dvbridge_r
     w.disable_bit = b.bit;
     const bool disabled = dvbridge_rpu_bits_get(&b, 1);
     w.dm_present = dvbridge_rpu_bits_get(&b, 1);
+    if (!b.over) {
+        ++s->read;
+        s->compressed += dm_compression != 0;
+    }
     /* (FFmpeg gives up without forgetting the mappings) */
     if (b.over || dm_compression > 1 || (dm_compression && !w.dm_present))
         return DVBRIDGE_RPU_UNREAD;
     const bool use_prev = dvbridge_rpu_bits_get(&b, 1);
+    s->use_prev += use_prev && !b.over;
     const struct dvbridge_rpu_mapping *mapping;
     if (use_prev) {
         uint64_t id = dvbridge_rpu_bits_ue(&b);

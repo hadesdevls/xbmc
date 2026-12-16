@@ -150,6 +150,26 @@ void dvbridge_fel_base_metadata(struct dvbridge_fel *fel, const uint8_t *coded, 
  * dvbridge_fel_base_metadata() for it): the base decoder gives its pictures in the order they are
  * presented, so the module knows which base pictures are still to come. */
 void dvbridge_fel_base_picture(struct dvbridge_fel *fel, int64_t pts);
+/* Hades: the same, saying whether the base picture came with its coded RPU (AV_FRAME_DATA_DOVI_RPU_BUFFER, which
+ * FFmpeg attaches only with an RPU it read). One whose packet brought an RPU that the module read as far as its NLQ,
+ * and that came without it, says that FFmpeg could not read the rest of that RPU, and forgot every mapping it had:
+ * the module's reader forgets them too, and the layer is decoded for good in that stream (dvbridge_mel.h). */
+void dvbridge_fel_base_picture_rpu(struct dvbridge_fel *fel, int64_t pts, bool coded);
+/* Hades: an enhancement picture that comes without the coded RPU of its access unit (its decoder could not read it,
+ * or did not see the earlier RPU whose mapping it uses) takes the base decoder's reading of that RPU
+ * (dvbridge_fel_base_metadata()), and dvbridge_fel_take() waits (0) while the base picture that brought it is still
+ * to come. For the log: */
+#define DVBRIDGE_FEL_RPUS 1
+struct dvbridge_fel_rpus {
+    unsigned read;            /* RPUs of the base packets that the module read */
+    unsigned use_prev;        /* of them, those that use a mapping an earlier one sent */
+    unsigned compressed;      /* and those with compressed metadata */
+    unsigned layer_from_base; /* paired enhancement pictures that took the base decoder's reading of their RPU */
+    unsigned layer_none;      /* ... that could not (it had none): they keep the RPU carried with their base picture */
+    unsigned layer_differ;    /* paired pictures whose RPU the two decoders read differently */
+    unsigned lost;            /* RPUs that the module read and the base decoder could not */
+};
+void dvbridge_fel_rpu_counts(const struct dvbridge_fel *fel, struct dvbridge_fel_rpus *out);
 /* Hades: for a base picture that goes out without its enhancement picture for a reason of the
  * caller (it is late, the base layer ended, the layer starts again): 1, with a frame such as an
  * answer 4 of dvbridge_fel_take() carries, when the module knows the enhancement access unit of
