@@ -3164,7 +3164,8 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     }
     else
       DVBRIDGE::ConversionFailed("the output did not take HDR10, and this stream is not rebuilt "
-                                 "for SDR");
+                                 "for SDR",
+                                 DVBRIDGE::ConversionGiveUpCause::OUTPUT);
   }
   pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;

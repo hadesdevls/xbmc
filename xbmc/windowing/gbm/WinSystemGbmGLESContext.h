@@ -60,6 +60,7 @@
 #include "PresentLag.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/OutputHandover.h"
@@ -467,8 +468,12 @@ public:
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread). Hades: where the base layer of the stream
-  //! is no picture by itself, it is kept and the video stops (DVBRIDGE::ConversionGivenUpOf())
-  void DisableDVConversion(const char* reason);
+  //! is no picture by itself, it is kept and the video stops (DVBRIDGE::ConversionGivenUpOf()),
+  //! saying why (cause)
+  void DisableDVConversion(const char* reason, DVBRIDGE::ConversionGiveUpCause cause);
+  //! Hades: what the last picture that RenderDVConversion() did not draw rebuilt ran into, for the
+  //! line of kodi.log where it is given up (render thread)
+  std::string DVConversionWhy() const { return m_dvConvertWhy; }
   //! Hades: ... that happened in this video (DVBRIDGE::ConversionWithheld())
   bool DVConversionWithheld() const { return m_dvConvertWithheld; }
   //! Hades: the output did not take HDR10 for a picture rebuilt for it: the pictures that follow are
@@ -982,6 +987,7 @@ private:
   CDVBridgeGLES* ConversionBridge(bool dolbyVision);
   std::atomic<bool> m_dvConvertDisabled{false};
   std::atomic<bool> m_dvConvertWithheld{false}; //!< see DisableDVConversion()
+  std::string m_dvConvertWhy; //!< see DVConversionWhy()
   std::atomic<bool> m_dvConvertHdr10Refused{false}; //!< see RefuseDVConversionHdr10()
   std::atomic<bool> m_dvConvertDisplay{false}; //!< see SupportsDVConversion()
   std::atomic<bool> m_dvConvertSdr{false}; //!< see SupportsDVConversionToSdr()

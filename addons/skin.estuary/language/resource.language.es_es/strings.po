@@ -7085,3 +7085,13 @@ msgstr "Dolby Vision se reproduce aquí como HDR10: la última comprobación de 
 msgctxt "#55841"
 msgid "This Dolby Vision video was stopped: its picture could not be rebuilt on this output, and without that its colours would be wrong. The details are in the log."
 msgstr "Este vídeo Dolby Vision se ha detenido: su imagen no se pudo reconstruir en esta salida y, sin eso, sus colores serían incorrectos. Los detalles están en el registro."
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#55842"
+msgid "This Dolby Vision video was stopped: this output did not take the signal its rebuilt picture needs, and without that its colours would be wrong. The details are in the log."
+msgstr "Este vídeo Dolby Vision se ha detenido: esta salida no aceptó la señal que necesita su imagen reconstruida y, sin eso, sus colores serían incorrectos. Los detalles están en el registro."
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#55843"
+msgid "This Dolby Vision video was stopped: this graphics driver cannot run what rebuilds its picture, and without that its colours would be wrong. The details are in the log."
+msgstr "Este vídeo Dolby Vision se ha detenido: este controlador gráfico no puede ejecutar lo que reconstruye su imagen y, sin eso, sus colores serían incorrectos. Los detalles están en el registro."

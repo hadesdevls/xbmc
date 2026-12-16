@@ -552,7 +552,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     // next pictures on, where that can be: a base layer that is no picture by itself would else be
     // drawn by Kodi's shaders in false colours for the rest of the video)
     if (sdr)
-      DVBRIDGE::ConversionFailed("the output took HDR signalling for a picture mapped to SDR");
+      DVBRIDGE::ConversionFailed("the output took HDR signalling for a picture mapped to SDR",
+                                 DVBRIDGE::ConversionGiveUpCause::OUTPUT);
     else
       DVBRIDGE::ConversionHdr10Refused("the output did not take HDR10");
     convert = false;
@@ -1017,6 +1018,21 @@ bool CLinuxRendererGLES::DVConversionShowsBase(int idx) const
                                        buf.m_srcPrimaries == AVCOL_PRI_BT2020, m_dvConvertMapped,
                                        m_dvConvertBaseMapped);
 }
+
+std::string CLinuxRendererGLES::DVConversionFailure(bool field) const
+{
+  if (field)
+    return DVBRIDGE::RendererFailureReason(true, "");
+  std::string why = "its pictures could not be reconstructed";
+  std::string last = m_dvConvertWhy ? m_dvConvertWhy : "";
+  if (last.empty())
+    if (const auto* window = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem()))
+      last = window->DVConversionWhy();
+  if (!last.empty())
+    why += " (" + last + ")";
+  return why;
+}
 #endif
 
 #ifdef HAVE_DVBRIDGE
@@ -1215,7 +1231,10 @@ int CLinuxRendererGLES::RenderDVConversion(int idx)
       dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   CDVBridgeGLES::Layer layer{};
   if (!window || !DVCpuPlanes(idx, layer.planes))
+  {
+    m_dvConvertWhy = "its decoded picture could not be given to the bridge";
     return -1;
+  }
   auto& buffer = m_buffers[idx];
   layer.layout = DVBRIDGE_YUV420P10;
   layer.width = m_sourceWidth;
@@ -3018,6 +3037,7 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // DVBRIDGE::ConversionDrawsWhole())
     const bool whole = DVBRIDGE::ConversionDrawsWhole(m_currentField != FIELD_FULL,
                                                       m_buffers[index].doviBaseIsPicture);
+    m_dvConvertWhy = nullptr;
     const int drawn = whole ? RenderDVConversion(index) : -1;
     // Hades: a frame of the window that shows no picture rebuilt for it goes out without the HDR10+
     // metadata decided for that picture (RenderUpdate()); not for a capture, drawn elsewhere
@@ -3032,8 +3052,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
       }
     }
     if (m_dvConvertGiveUp.Drawn(drawn, m_buffers[index].doviSerial))
-      DVBRIDGE::ConversionFailed(
-          DVBRIDGE::RendererFailureReason(!whole, "its pictures could not be reconstructed"));
+      DVBRIDGE::ConversionFailed(DVConversionFailure(!whole).c_str(),
+                                 DVBRIDGE::ConversionGiveUpCause::PICTURES);
     if (drawn >= 0 || !DVConversionShowsBase(index))
     {
       AfterRenderHook(index);
