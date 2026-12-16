@@ -28,6 +28,7 @@ public:
 
   static CDiscSettings& GetInstance();
   void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
+  void OnSettingAction(const std::shared_ptr<const CSetting>& setting) override;
 
 private:
   CDiscSettings() = default;

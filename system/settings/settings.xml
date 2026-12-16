@@ -719,6 +719,12 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: what discs with BD-Live keep from one time they are played to the next, deleted
+             (xbmc/filesystem/BlurayJava.h); there with BD-Live off too, for what was kept before -->
+        <setting id="bluray.hadesbdliveclear" type="action" parent="bluray.hadesbdlive" label="65700" help="65701">
+          <level>3</level>
+          <control type="button" format="action" />
+        </setting>
         <setting id="bluray.hadessimulate3d" type="boolean" label="59892" help="59893">
           <level>3</level>
           <default>false</default>

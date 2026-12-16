@@ -26637,7 +26637,7 @@ msgstr ""
 #. Hades: help of setting "bluray.hadesbdlive"; translated in Estuary (#52300)
 #: system/settings/settings.xml
 msgctxt "#59887"
-msgid "Some Blu-ray discs have extras that load from the Internet, such as trailers or updates (BD-Live). When this is on, the disc menus can reach the Internet, only at public IPv4 addresses and never this system or your home network. Off by default: the disc has no network at all. kodi.log lists each connection that was allowed or refused."
+msgid "Some Blu-ray discs have extras that load from the Internet, such as trailers or updates (BD-Live). When this is on, the disc menus can reach the Internet, only at public IPv4 addresses and never this system or your home network. Off by default: the disc has no network at all. kodi.log lists each connection that was allowed or refused. What a disc downloads is kept for the next time it is played, up to 1 GB (Delete what BD-Live discs keep, below)."
 msgstr ""
 
 #. Hades: heading of the notifications of a video whose network source stopped sending; translated in Estuary (#51616)
@@ -29707,4 +29707,46 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#65001"
 msgid "For experts, with passthrough (AC-3, E-AC-3, DTS, TrueHD). Off (the default, as in Kodi): when passthrough sound starts on an audio output that was stopped (the first video, or after a while without sound), the receiver or sound bar gets about a fifth of a second of silence as plain zeros before the first sound, and some take that for the end of a stream. On: that silence goes out as pause signals of the format that is coming (IEC 61937 pause bursts), as Kodi already sends during a pause, so a receiver that misses the first moment of the sound can lock on to the stream before it. It adds no wait and changes nothing else. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "bluray.hadesbdliveclear", and the heading of its messages; translated in Estuary (#65700)
+#: system/settings/settings.xml
+msgctxt "#65700"
+msgid "Delete what BD-Live discs keep"
+msgstr ""
+
+#. Hades: help of setting "bluray.hadesbdliveclear"; translated in Estuary (#65701)
+#: system/settings/settings.xml
+msgctxt "#65701"
+msgid "Discs with BD-Live keep the files they download for themselves on this system from one time they are played to the next: up to 1 GB, in a place of its own where nothing can run as a program. This deletes them; a disc downloads again what it needs."
+msgstr ""
+
+#. Hades: "Delete what BD-Live discs keep": nothing is kept; translated in Estuary (#65702)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#65702"
+msgid "Discs with BD-Live keep nothing on this system."
+msgstr ""
+
+#. Hades: "Delete what BD-Live discs keep": the question; {0} is the size, as "230.5 MB"; translated in Estuary (#65703)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#65703"
+msgid "Discs with BD-Live keep {0} on this system (1 GB at most). Delete it? A disc downloads again what it needs."
+msgstr ""
+
+#. Hades: "Delete what BD-Live discs keep": refused while such a disc plays; translated in Estuary (#65704)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#65704"
+msgid "A disc with BD-Live is playing. Stop it and try again."
+msgstr ""
+
+#. Hades: "Delete what BD-Live discs keep": done; translated in Estuary (#65705)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#65705"
+msgid "Deleted what discs with BD-Live kept."
+msgstr ""
+
+#. Hades: "Delete what BD-Live discs keep": it failed; translated in Estuary (#65706)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#65706"
+msgid "It could not be deleted. kodi.log says why."
 msgstr ""

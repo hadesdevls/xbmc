@@ -807,6 +807,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // BD-Live (Player > Discs, Blu-ray): label, help
   if (labelId == 59886 || labelId == 59887)
     return CGUIUtils::GetHadesString(labelId, 52299 + (labelId - 59886));
+  // what discs with BD-Live keep, deleted (Player > Discs, Blu-ray): label, help
+  if (labelId == 65700 || labelId == 65701)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   // "Simulate a 3D display" (Player > Discs, Blu-ray): label, help
   if (labelId == 59892 || labelId == 59893)
     return CGUIUtils::GetHadesString(labelId, 52340 + (labelId - 59892));

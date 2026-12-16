@@ -497,6 +497,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "videoscreen.hadesreset",
     // (the test patterns: an action too, it has no value)
     "videoscreen.hadespatterns",
+    // (deleting what discs with BD-Live keep: an action too)
+    "bluray.hadesbdliveclear",
     // (the settings of LibreELEC are in its own add-on, with its own reset)
 };
 

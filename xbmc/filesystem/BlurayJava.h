@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -50,6 +51,18 @@ inline constexpr std::string_view SERVICE_SOCKET_ENV = "LIBBLURAY_BDJ_HOST_SOCKE
 inline constexpr std::string_view JAR_FOLDER = "/usr/share/java";
 //! The setting of BD-Live, the Internet for the Java of a disc (off by default)
 inline constexpr std::string_view BDLIVE_SETTING = "bluray.hadesbdlive";
+/*!
+ * \brief What discs with BD-Live keep from one time they are played to the next (their binding
+ *        unit data area: what they download, and files of their own): a file system of 1 GiB at
+ *        most in this file, which hades-bdj-buda.service mounts for the BD-J service with BD-Live
+ *        (noexec), sparse: it takes on /storage about what was written. Without it, nothing is kept.
+ */
+inline constexpr std::string_view BDLIVE_KEPT_FILE = "/storage/.cache/hades-bdlive/buda.img";
+//! The program that makes, mounts and deletes it: "clear" exits 0 when it deleted it, 2 when a
+//! disc with BD-Live is open (nothing deleted)
+inline constexpr std::string_view BDLIVE_KEPT_PROGRAM = "/usr/lib/hades-bdj/hades-bdj-buda";
+//! The setting (an action) that deletes it
+inline constexpr std::string_view BDLIVE_CLEAR_SETTING = "bluray.hadesbdliveclear";
 //! The Java runtime add-on of LibreELEC's repository, no longer used
 inline constexpr std::string_view JRE_ADDON_ID = "tools.jre.zulu";
 /*!
@@ -192,6 +205,15 @@ void NotifyBdj(const BdjReport& report);
  *        the menus can run becomes START_FAILED; one that said why not is told as it is.
  */
 void ReportBdjError(const BdjReport& opened, std::string_view where);
+
+//! The space that what discs with BD-Live keep takes on /storage, in bytes; 0 when nothing is kept
+uint64_t BDLiveKeptBytes();
+
+/*!
+ * \brief "Delete what BD-Live discs keep" (BDLIVE_CLEAR_SETTING): says how much is kept, asks, and
+ *        deletes it with BDLIVE_KEPT_PROGRAM, which refuses while a disc with BD-Live is open
+ */
+void ClearBDLiveKept();
 
 } // namespace BLURAYJAVA
 } // namespace KODI
