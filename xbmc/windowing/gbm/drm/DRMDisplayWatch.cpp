@@ -10,6 +10,7 @@
 
 #include "DRMMonitorConfirm.h"
 #include "DRMUtils.h"
+#include "DetectedProperty.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -1153,6 +1154,9 @@ void CDRMDisplayWatch::Watch()
             // (its time first: whoever sees the event counted sees when it came)
             m_lastHotplug.store(Now(), std::memory_order_relaxed);
             m_hotplugs.fetch_add(1, std::memory_order_release);
+            // (the kernel looked at the display before it sent the event: what it wrote then of
+            // the converter behind the port is read again when it is asked next)
+            CDetectedProperty::DisplayLooked();
           }
         }
         udev_device_unref(device);
