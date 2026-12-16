@@ -1251,6 +1251,8 @@ bool CDRMUtils::FindCrtc()
     m_crtc = m_orig_crtc;
     // (Hades: the output that it drives, which the end of Kodi gives it back with its mode)
     m_origConnectorId = *m_connector->GetConnectorId();
+    // (Hades: and the picture that it showed, see RestoreOriginalMode())
+    m_origFb = DescribeFb(m_orig_crtc->GetBufferId());
     // Hades: an output that was left in a mode with a 3D layout (by a Kodi that ended while it
     // showed 3D) is not taken to be in a mode: Kodi starts in the preferred one, which is one
     // of its list, as where the output has no mode (FindPreferredMode()).
@@ -1278,11 +1280,49 @@ bool CDRMUtils::FindCrtc()
   return false;
 }
 
+CDRMUtils::OrigFb CDRMUtils::DescribeFb(uint32_t id) const
+{
+  OrigFb fb;
+  drmModeFBPtr info = id ? drmModeGetFB(m_fd, id) : nullptr;
+  if (info)
+  {
+    fb = {info->fb_id, info->width, info->height, info->pitch, info->bpp};
+    if (info->handle)
+    {
+      // (GETFB gives a privileged caller a handle of the buffer, which is not wanted here)
+      drm_gem_close close{};
+      close.handle = info->handle;
+      drmIoctl(m_fd, DRM_IOCTL_GEM_CLOSE, &close);
+    }
+    drmModeFreeFB(info);
+  }
+  return fb;
+}
+
 bool CDRMUtils::RestoreOriginalMode()
 {
   if (!m_orig_crtc)
   {
     return false;
+  }
+
+  // Hades: the picture that the output showed when Kodi started may be gone. hades-picture shows the picture of the
+  // start, or a notice, on each display in a buffer of its own until Kodi has put its own in its place, and then
+  // frees it; its number may belong to another frame buffer by now. The console's own picture comes back when Kodi
+  // closes the device (drm_lastclose()), so nothing is put back here (before, this asked for a frame buffer that was
+  // no more, and logged an error).
+  if (m_origFb.id != 0)
+  {
+    const OrigFb now = DescribeFb(m_origFb.id);
+    if (now.id != m_origFb.id || now.width != m_origFb.width || now.height != m_origFb.height ||
+        now.pitch != m_origFb.pitch || now.bpp != m_origFb.bpp)
+    {
+      CLog::LogF(LOGINFO,
+                 "the picture that the output showed when Kodi started ({}x{}, frame buffer {}) is gone: it "
+                 "is not put back, the console shows its own when Kodi closes the display",
+                 m_origFb.width, m_origFb.height, m_origFb.id);
+      return false;
+    }
   }
 
   // Hades: an output that Kodi found in a mode with a 3D layout (see FindCrtc()) is not put

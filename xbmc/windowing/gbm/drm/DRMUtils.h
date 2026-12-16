@@ -501,6 +501,18 @@ private:
   //! Hades: the output that Kodi took over when it started, which the end of Kodi puts back in the
   //! mode it was in (RestoreOriginalMode()), also after a move to another output
   uint32_t m_origConnectorId{0};
+  //! Hades: the picture that output showed when Kodi took it over (its frame buffer, as GETFB described it then),
+  //! which RestoreOriginalMode() puts back only while that frame buffer is still the same one
+  struct OrigFb
+  {
+    uint32_t id{0};
+    uint32_t width{0};
+    uint32_t height{0};
+    uint32_t pitch{0};
+    uint32_t bpp{0};
+  } m_origFb;
+  //! Hades: m_origFb as GETFB describes the frame buffer of that id now (nothing where there is none)
+  OrigFb DescribeFb(uint32_t id) const;
   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;
