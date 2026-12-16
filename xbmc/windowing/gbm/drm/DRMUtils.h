@@ -317,6 +317,22 @@ public:
   //!        size, pitch, modifier and where the second eye begins; empty where nothing is asked
   //!        (FramePackedBufferDemands())
   std::string DescribeFramePackedBuffer(struct gbm_bo* bo) const;
+  //! \brief The selected mode is frame packed, and the driver makes the eyes out of the lines of
+  //!        the one buffer (nvidia-drm; see FramePackedBufferDemands()). The mode is looked at
+  //!        first: no other mode asks the driver for its name.
+  bool FramePackedByOffsets() const;
+  /*!
+   * \brief Hades: whether the driver takes this buffer in the selected frame-packed mode
+   *        (FramePackedByOffsets()), asked in a test commit of that mode with what the next
+   *        commit carries; nothing changes on the output (issue #33, FramePackedOwn.h)
+   * \param[out] why what the driver answered, where it refused it
+   * \return nothing where it cannot be asked: another mode or driver, an output that is off,
+   *         no atomic modesetting
+   */
+  virtual std::optional<bool> TestFramePacked(struct gbm_bo* bo, std::string& why)
+  {
+    return std::nullopt;
+  }
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
   //! Hades: the out-fence of the last commit, still Kodi's (TakeOutFenceFd() takes it); -1: none
@@ -467,9 +483,6 @@ protected:
   std::optional<bool> m_moveResult;
 
 private:
-  //! The selected mode is frame packed, and the driver makes the eyes out of the lines of the
-  //! one buffer (see FramePackedBufferDemands())
-  bool FramePackedByOffsets() const;
   bool FindConnector();
   bool FindEncoder();
   bool FindCrtc();

@@ -1233,6 +1233,66 @@ bool CDRMAtomic::TestFramebuffer(struct gbm_bo* bo)
   return true;
 }
 
+std::optional<bool> CDRMAtomic::TestFramePacked(struct gbm_bo* bo, std::string& why)
+{
+  // Hades: (issue #33, FramePackedOwn.h) only a frame-packed mode of nvidia-drm is asked, and only
+  // while the output is meant to be on: a mode that is not lit shows no buffer
+  CDRMPlane* plane = m_gui_plane ? m_gui_plane : m_video_plane;
+  if (!FramePackedByOffsets() || !bo || !plane || !m_crtc || !m_connector || !m_mode || !m_active)
+    return std::nullopt;
+  struct drm_fb* fb = DrmFbGetFromBo(bo);
+  if (!fb)
+  {
+    why = std::string("no framebuffer of the kernel could be made of it: ") + strerror(errno);
+    return false;
+  }
+  CDRMPropertyBlob mode(m_fd, m_mode, sizeof(*m_mode));
+  if (!mode.IsValid())
+    return std::nullopt;
+
+  // What the next commit carries (the request that is being made, which a commit of the mode takes
+  // with it: CDRMAtomic::DrmAtomicCommit()), on a copy, with the mode and the buffer as that commit
+  // sets them; a property that a request names twice goes with the value it was added with last
+  // (drmModeAtomicCommit()). No fence: those are of a commit, not of a test.
+  std::unique_ptr<drmModeAtomicReq, AtomicReqFree> request(
+      m_req ? drmModeAtomicDuplicate(m_req->Get()) : drmModeAtomicAlloc());
+  if (!request)
+    return std::nullopt;
+  bool made = true;
+  const auto add = [&](CDRMObject* object, const char* name, uint64_t value)
+  {
+    const uint32_t id = object->GetPropertyId(name);
+    made = made && id && drmModeAtomicAddProperty(request.get(), object->GetId(), id, value) >= 0;
+  };
+  add(m_connector, "CRTC_ID", m_crtc->GetCrtcId());
+  add(m_crtc, "MODE_ID", mode.Get());
+  add(m_crtc, "ACTIVE", 1);
+  add(plane, "FB_ID", fb->fb_id);
+  add(plane, "CRTC_ID", m_crtc->GetCrtcId());
+  add(plane, "SRC_X", 0);
+  add(plane, "SRC_Y", 0);
+  add(plane, "SRC_W", static_cast<uint64_t>(m_width) << 16);
+  add(plane, "SRC_H", static_cast<uint64_t>(m_height) << 16);
+  add(plane, "CRTC_X", 0);
+  add(plane, "CRTC_Y", 0);
+  add(plane, "CRTC_W", m_mode->hdisplay);
+  add(plane, "CRTC_H", ScanoutHeight());
+  if (m_reflectSaid && plane->SupportsProperty("rotation"))
+    add(plane, "rotation", PlaneRotation());
+  if (plane->SupportsProperty("IN_FENCE_FD"))
+    add(plane, "IN_FENCE_FD", static_cast<uint64_t>(-1));
+  if (m_crtc->SupportsProperty("OUT_FENCE_PTR"))
+    add(m_crtc, "OUT_FENCE_PTR", 0);
+  if (!made)
+    return std::nullopt;
+
+  if (drmModeAtomicCommit(m_fd, request.get(),
+                          DRM_MODE_ATOMIC_TEST_ONLY | DRM_MODE_ATOMIC_ALLOW_MODESET, nullptr) == 0)
+    return true;
+  why = strerror(errno);
+  return false;
+}
+
 bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::string& why)
 {
   struct drm_fb* fb = bo ? DrmFbGetFromBo(bo) : nullptr;
