@@ -40,12 +40,14 @@ namespace KODI::WINDOWING::GBM
  * list.
  *
  * The kernel also gives who the converter is (DVBRIDGE_DV_CONVERTER_ID: where it is, its maker's
- * OUI, its device identification, its hardware and firmware revisions). Where nobody has seen a
- * converter carry the vendor InfoFrame, the user can test it (videoscreen.hadesdvconvertertest): a
- * Dolby Vision test pattern goes through it, and a question that goes away by itself after 15
- * seconds asks whether it shows. Only a Yes counts. The answer is kept by that identity and the
- * display's EDID, and Automatic then offers the tunnel through that converter to that display:
- * another firmware, or another display, is another test.
+ * OUI, its device identification, its hardware and firmware revisions, and the capabilities that
+ * the DPCD of the port declares, which tell apart two converters that say the same of themselves,
+ * or nothing: linux-9887). Where nobody has seen a converter carry the vendor InfoFrame, the user
+ * can test it (videoscreen.hadesdvconvertertest): a Dolby Vision test pattern goes through it, and a
+ * question that goes away by itself after 15 seconds asks whether it shows. Only a Yes counts. The
+ * answer is kept by that identity and the display's EDID, and Automatic then offers the tunnel
+ * through that converter to that display: another chip, another firmware, or another display, is
+ * another test.
  *
  * Nothing of DRM is here: a test runs it on the host.
  */
@@ -53,11 +55,13 @@ namespace DV_CONVERTER
 {
 
 constexpr std::string_view PROPERTY = "DVBRIDGE_DV_CONVERTER";
-//! Who the converter is: a blob of ID_SIZE bytes, read only (drm_dvbridge_pcon.h of linux-9830)
+//! Who the converter is: a blob of ID_SIZE bytes, read only (drm_dvbridge_pcon.h of linux-9830,
+//! with the capabilities of linux-9887)
 constexpr std::string_view ID_PROPERTY = "DVBRIDGE_DV_CONVERTER_ID";
-constexpr size_t ID_SIZE = 16;
-//! The format of those bytes that this reads (their first byte)
-constexpr uint8_t ID_FORMAT = 1;
+constexpr size_t ID_SIZE = 47;
+//! The format of those bytes that this reads (their first byte): 2, with the capabilities. The
+//! first one, 16 bytes without them, is not read: nothing is kept or found by it
+constexpr uint8_t ID_FORMAT = 2;
 
 //! The setting videoscreen.hadesdvconverter
 enum class Use
@@ -221,7 +225,7 @@ struct Identity
   uint8_t firmwareMinor = 0;
   //! the firmware's tables say that the port is an HDMI one: the converter is on the board
   bool onBoard = false;
-  //! the 16 bytes in hexadecimal: what a test is kept by
+  //! the ID_SIZE bytes in hexadecimal, the capabilities with them: what a test is kept by
   std::string key;
 };
 
@@ -321,7 +325,7 @@ constexpr size_t KEPT_LIMIT = 32;
 //! A test that is kept
 struct Kept
 {
-  std::string key; //!< Identity::key: 32 hexadecimal digits
+  std::string key; //!< Identity::key: 2 * ID_SIZE hexadecimal digits
   std::string display; //!< the display: the first 16 hexadecimal digits of the SHA-256 of its EDID
   bool works = false;
   int64_t when = 0; //!< seconds since 1970, as the clock had it
