@@ -50,6 +50,9 @@ struct Input
 {
   bool setting = false; //!< the user allows HDR over the tunnel
   bool disabled = false; //!< a tunnel of this display failed earlier in this session (until it changes)
+  //! the frames of the tunnel in this mode did not keep up earlier in this session (CHdr10TunnelGuard): not
+  //! tried again for the mode
+  bool tooSlow = false;
   bool formatChosen = false; //!< the user chose a colour format, or RGB at 8 bits for HDR: theirs
   bool kernelBackend = false; //!< the connector has DVBRIDGE_DV_STANDARD_LAB (i915, xe, amdgpu)
   bool hasProperty = false; //!< ... and DVBRIDGE_HDR10_TUNNEL_LAB
@@ -72,6 +75,7 @@ enum class Why
   USE,
   SETTING,
   DISABLED, //!< a tunnel failed on this display; not tried again until it changes
+  SLOW, //!< its frames did not keep up in this mode; not tried again for it in this session
   CHOICE, //!< the user chose the colour format (or RGB at 8 bits for HDR)
   DRIVER, //!< no kernel backend, or a kernel without the property
   LINK, //!< not HDMI over TMDS
@@ -126,6 +130,8 @@ constexpr Why Decide(const Input& in)
     return Why::SETTING;
   if (in.disabled)
     return Why::DISABLED;
+  if (in.tooSlow)
+    return Why::SLOW;
   if (in.formatChosen)
     return Why::CHOICE;
   if (!in.kernelBackend || !in.hasProperty)
@@ -158,6 +164,8 @@ constexpr const char* Code(Why why)
       return "setting";
     case Why::DISABLED:
       return "disabled";
+    case Why::SLOW:
+      return "slow";
     case Why::CHOICE:
       return "choice";
     case Why::DRIVER:

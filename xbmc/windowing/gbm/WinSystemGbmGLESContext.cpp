@@ -4850,13 +4850,51 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelOwnsOutput() const
 // Hades: what the ordinary output sends of HDR10 in a mode, asked once for each mode with a TEST_ONLY commit of
 // what a video of HDR10 would set (as ProbeHdr10DepthAhead() does for its depth): the answer of the driver
 // (DVBRIDGE_LINK_FORMAT) as the link that HDR10Tunnel.h knows, or "not known" (a "no": fail closed)
+namespace
+{
+// Hades: a mode, for what is remembered of the tunnel in it
+uint64_t Hdr10TunnelModeKey(const drmModeModeInfo& mode)
+{
+  return (static_cast<uint64_t>(mode.hdisplay) << 48) ^ (static_cast<uint64_t>(mode.vdisplay) << 36) ^
+         (static_cast<uint64_t>(mode.clock) << 12) ^ mode.htotal ^
+         (static_cast<uint64_t>(mode.vtotal) << 24) ^ 1;
+}
+} // namespace
+
+// Hades: what the frames of the tunnel cost (CHdr10TunnelGuard): where they do not keep up with the refresh, the
+// mode is given up for the tunnel for the rest of the session, with the numbers in the log; the renderer then
+// goes back to the ordinary output (Hdr10TunnelWanted() says no: DVBridgeConfigChanged())
+void CWinSystemGbmGLESContext::Hdr10TunnelGuardFrame(double gpuMs, bool missed)
+{
+  const double period = DVRefreshPeriodMs();
+  const bool trip = missed ? m_hdr10TunnelGuard.Missed(period) : m_hdr10TunnelGuard.Frame(gpuMs, period);
+  if (!trip || m_hdr10TunnelSlowTold)
+    return;
+  m_hdr10TunnelSlowTold = true;
+  const drmModeModeInfo* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  if (mode)
+  {
+    std::unique_lock lock(m_hdr10TunnelLock);
+    m_hdr10TunnelSlow.insert(Hdr10TunnelModeKey(*mode));
+  }
+  const auto& n = m_hdr10TunnelGuard.Last();
+  CLog::Log(LOGWARNING,
+            "DVBridge: HDR over the tunnel does not keep up with this display in {}x{} @ {:.3f} Hz: in the last "
+            "{} frames the GPU took {:.1f} ms on average and {:.1f} ms at most for a refresh of {:.1f} ms, and {} "
+            "of them took more than {:.0f} % of it (or were not shown); the video goes back to the ordinary "
+            "output, and the tunnel is not tried again in this mode in this session",
+            mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0,
+            mode && mode->htotal && mode->vtotal
+                ? mode->clock * 1000.0 / (static_cast<double>(mode->htotal) * mode->vtotal)
+                : 0.0,
+            KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelGuard::WINDOW, n.avgMs, n.maxMs, n.periodMs,
+            n.late, 100.0 * KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelGuard::BUDGET);
+}
+
 int CWinSystemGbmGLESContext::Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mode)
 {
   namespace T = KODI::WINDOWING::GBM::HDR10_TUNNEL;
-  const uint64_t key = (static_cast<uint64_t>(mode.hdisplay) << 48) ^
-                       (static_cast<uint64_t>(mode.vdisplay) << 36) ^
-                       (static_cast<uint64_t>(mode.clock) << 12) ^ mode.htotal ^
-                       (static_cast<uint64_t>(mode.vtotal) << 24) ^ 1;
+  const uint64_t key = Hdr10TunnelModeKey(mode);
   std::unique_lock lock(m_hdr10TunnelLock);
   if (m_hdr10TunnelLinkKey == key)
     return m_hdr10TunnelLink;
@@ -4942,6 +4980,12 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
   T::Input in;
   in.setting = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESHDR10TUNNEL, true);
   in.disabled = Hdr10TunnelDisabled();
+  // (the modes where the frames of the tunnel did not keep up: not again in this session)
+  if (m_DRM && m_DRM->GetSelectedMode())
+  {
+    std::unique_lock lock(m_hdr10TunnelLock);
+    in.tooSlow = m_hdr10TunnelSlow.count(Hdr10TunnelModeKey(*m_DRM->GetSelectedMode())) != 0;
+  }
   // (a choice of the user's for this output is theirs: the colour format, RGB at 8 bits for HDR, the HDR10
   // picture adapted to the display; the tunnel carries the picture as it is)
   in.formatChosen =
@@ -5042,7 +5086,18 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
   view.dst_y = place.dstY;
   view.dst_width = place.dstWidth;
   view.dst_height = place.dstHeight;
+  // Hades: the GPU time of the frame (the timer of native output; the guard reads it, DVGpuTimerCollect())
+  DVGpuTimerCollect();
+  DVGpuTimerMark(true);
+  if (!m_hdr10TunnelNoTimerTold && m_dvGpuTimerChecked && !m_dvGpuTimers[0].begin)
+  {
+    m_hdr10TunnelNoTimerTold = true;
+    CLog::Log(LOGINFO, "DVBridge: the frames of HDR over the tunnel cannot be timed here (no "
+                       "GL_EXT_disjoint_timer_query): the tunnel is kept while its frames are shown, and "
+                       "turned off only if they are not");
+  }
   m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view);
+  DVGpuTimerTag(false, false, false, false, false, 0, true, false, 0, false, 0, false, false);
   if (!m_dvFrame)
   {
     m_dvShown = {};
@@ -5061,6 +5116,8 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
   // native output
   m_dvShown = {};
   m_dvRepeatFlipPending = false;
+  m_hdr10TunnelGuard.Reset();
+  m_hdr10TunnelSlowTold = false;
   DVEngineRead();
   // Hades: what of the metadata the display reads, from its Dolby Vision block
   m_dvBridge->UseDisplayManagement(DisplayDolbyVisionDmVersion());
@@ -8370,6 +8427,9 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
       }
       m_dvAheadSeeksSeen = seeks;
       m_dvAheadGui = gui;
+      // Hades: HDR over the tunnel: does it keep up (CHdr10TunnelGuard)
+      if (m_dvState.CapturedHdr10Tunnel())
+        Hdr10TunnelGuardFrame(ms, false);
       const auto change = m_dvAhead.Measured(ms, period);
       if (change != CDVAhead::Change::NONE && m_dvAheadModeRead &&
           m_dvAheadMode == CDVAhead::Mode::NEEDED)
@@ -9240,6 +9300,8 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
   if (pts != DVD_NOPTS_VALUE && pts == m_dvLastFailedPts)
     return;
   m_dvLastFailedPts = pts;
+  if (m_dvState.CapturedHdr10Tunnel())
+    Hdr10TunnelGuardFrame(0.0, true);
   const auto now = std::chrono::steady_clock::now();
   if (m_dvFailedFrames++ == 0)
     m_dvFirstFailedFrame = now;
