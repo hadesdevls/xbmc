@@ -24,6 +24,7 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
+#include <array>
 #include <cassert>
 #include <memory>
 
@@ -125,12 +126,6 @@ bool CGUIFontTTFGLES::FirstBegin()
     m_textureStatus = TEXTURE_READY;
   }
 
-  // Accumulate coverage; the HDR composite shader squares it to compensate for blending in PQ/HLG.
-  glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_DST_ALPHA, GL_ONE);
-  glEnable(GL_BLEND);
-  glActiveTexture(GL_TEXTURE0);
-  glBindTexture(GL_TEXTURE_2D, m_nTexture);
-
   return true;
 }
 
@@ -146,6 +141,19 @@ void CGUIFontTTFGLES::LastEnd()
   CRenderSystemGLES* renderSystem =
       dynamic_cast<CRenderSystemGLES*>(CServiceBroker::GetRenderSystem());
 
+  // End() calls this even when Begin() skipped FirstBegin(), for a font that hasn't cached a glyph
+  // yet, and other draws may have run since, so set up the batch's shader, texture and blending.
+  // (The attribute locations below were otherwise those of whatever shader was current: the
+  // default one after a texture, which has no colour or texture coordinate inputs.)
+  renderSystem->EnableGUIShader(m_scissorClip ? ShaderMethodGLES::SM_FONTS
+                                              : ShaderMethodGLES::SM_FONTS_SHADER_CLIP);
+
+  // Accumulate coverage; the HDR composite shader squares it to compensate for blending in PQ/HLG.
+  glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_DST_ALPHA, GL_ONE);
+  glEnable(GL_BLEND);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, m_nTexture);
+
   GLint posLoc = renderSystem->GUIShaderGetPos();
   GLint colLoc = renderSystem->GUIShaderGetCol();
   GLint tex0Loc = renderSystem->GUIShaderGetCoord0();
@@ -156,10 +164,14 @@ void CGUIFontTTFGLES::LastEnd()
 
   CreateStaticVertexBuffers();
 
-  // Enable the attributes used by this shader
-  glEnableVertexAttribArray(posLoc);
-  glEnableVertexAttribArray(colLoc);
-  glEnableVertexAttribArray(tex0Loc);
+  // Enable the attributes used by this shader. An input that the shader's compiler left out has
+  // no location (-1), and -1 given to the attribute calls is GL_INVALID_VALUE: it is skipped.
+  const std::array<GLint, 3> attributes{posLoc, colLoc, tex0Loc};
+  for (const GLint location : attributes)
+  {
+    if (location >= 0)
+      glEnableVertexAttribArray(location);
+  }
 
   if (!m_vertexTrans.empty())
   {
@@ -256,15 +268,18 @@ void CGUIFontTTFGLES::LastEnd()
 
         // Set up the offsets of the various vertex attributes within the buffer
         // object bound to GL_ARRAY_BUFFER
-        glVertexAttribPointer(
-            posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(SVertex),
-            reinterpret_cast<GLvoid*>(character * sizeof(SVertex) * 4 + offsetof(SVertex, x)));
-        glVertexAttribPointer(
-            colLoc, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(SVertex),
-            reinterpret_cast<GLvoid*>(character * sizeof(SVertex) * 4 + offsetof(SVertex, r)));
-        glVertexAttribPointer(
-            tex0Loc, 2, GL_FLOAT, GL_FALSE, sizeof(SVertex),
-            reinterpret_cast<GLvoid*>(character * sizeof(SVertex) * 4 + offsetof(SVertex, u)));
+        if (posLoc >= 0)
+          glVertexAttribPointer(
+              posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(SVertex),
+              reinterpret_cast<GLvoid*>(character * sizeof(SVertex) * 4 + offsetof(SVertex, x)));
+        if (colLoc >= 0)
+          glVertexAttribPointer(
+              colLoc, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(SVertex),
+              reinterpret_cast<GLvoid*>(character * sizeof(SVertex) * 4 + offsetof(SVertex, r)));
+        if (tex0Loc >= 0)
+          glVertexAttribPointer(
+              tex0Loc, 2, GL_FLOAT, GL_FALSE, sizeof(SVertex),
+              reinterpret_cast<GLvoid*>(character * sizeof(SVertex) * 4 + offsetof(SVertex, u)));
 
         glDrawElements(GL_TRIANGLES, 6 * count, GL_UNSIGNED_SHORT, 0);
         CRenderSystemBase::m_GUIElementCount++;
@@ -279,9 +294,11 @@ void CGUIFontTTFGLES::LastEnd()
   }
 
   // Disable the attributes used by this shader
-  glDisableVertexAttribArray(posLoc);
-  glDisableVertexAttribArray(colLoc);
-  glDisableVertexAttribArray(tex0Loc);
+  for (const GLint location : attributes)
+  {
+    if (location >= 0)
+      glDisableVertexAttribArray(location);
+  }
 
   renderSystem->DisableGUIShader();
 }
