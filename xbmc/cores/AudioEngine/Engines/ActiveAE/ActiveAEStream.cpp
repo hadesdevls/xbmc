@@ -200,7 +200,8 @@ void CActiveAEStream::RemapBuffer()
       CLog::Log(LOGERROR, "CActiveAEStream::{} - error remapping", __FUNCTION__);
     }
 
-    // swap sound packets
+    // swap sound packets (Hades: under the lock that CEngineStats::UpdateStream() reads them with)
+    std::unique_lock lock(m_statsLock);
     std::swap(m_currentBuffer->pkt, m_remapBuffer);
   }
 }
@@ -370,7 +371,12 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
         m_currentBuffer = *((CSampleBuffer**)msg->data);
         m_currentBuffer->timestamp.reset();
         m_currentBuffer->pkt_start_offset = 0;
-        m_currentBuffer->pkt->nb_samples = 0;
+        {
+          // Hades: the engine counts what each buffer that it gave holds, this one too
+          // (CEngineStats::UpdateStream()), under this lock
+          std::unique_lock lock(m_statsLock);
+          m_currentBuffer->pkt->nb_samples = 0;
+        }
         m_currentBuffer->pkt->pause_burst_ms = 0;
         msg->Release();
         DecFreeBuffers();
