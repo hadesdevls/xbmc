@@ -60,6 +60,14 @@ public:
   //! layer ("FEL" or "MEL"): "FEL" as soon as one picture says it, and for the rest of the stream
   void NoteVideoDVELType(const std::string& elType);
   std::string GetVideoDVELType() const;
+  //! Hades: a decoded picture of the stream carried HDR10+ metadata (for the details that are
+  //! kept of it; from the first picture that does, for the rest of the stream)
+  void NoteVideoHdr10Plus();
+  bool GetVideoHdr10Plus() const;
+  //! Hades: the transfer function of the first decoded picture of the stream (AVCOL_TRC_*; -1
+  //! before one), which names the HDR of a stream that says none itself
+  void NoteVideoTransfer(int transfer);
+  int GetVideoTransfer() const;
   virtual EINTERLACEMETHOD GetFallbackDeintMethod();
   virtual void SetSwDeinterlacingMethods();
   void UpdateDeinterlacingMethods(std::list<EINTERLACEMETHOD> &methods);
@@ -165,6 +173,8 @@ protected:
   int m_videoQueueDataLevel = 0;
   bool m_videoIsInterlaced;
   std::string m_videoDVELType;
+  bool m_videoHdr10Plus = false;
+  int m_videoTransfer = -1;
   std::list<EINTERLACEMETHOD> m_deintMethods;
   EINTERLACEMETHOD m_deintMethodDefault;
   mutable CCriticalSection m_videoCodecSection;

@@ -148,6 +148,7 @@ set(HEADERS ActorProtocol.h
             LangCodeExpander.h
             LanguageTag.h
             LegacyPathTranslation.h
+            LibraryHdr.h
             Locale.h
             LockInfo.h
             log.h

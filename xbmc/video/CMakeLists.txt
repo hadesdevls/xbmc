@@ -29,6 +29,7 @@ set(HEADERS Bookmark.h
             Episode.h
             FilenameAttributes.h
             GUIViewStateVideo.h
+            PlayedVideoHdr.h
             PlayerController.h
             PlayerControllerActions.h
             SetInfoTag.h

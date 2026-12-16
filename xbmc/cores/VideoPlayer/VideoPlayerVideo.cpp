@@ -870,6 +870,11 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
     // Hades: the layer of a Dolby Vision profile 7 stream, for the details that are kept of it
     if (!m_picture.strDVELType.empty())
       m_processInfo.NoteVideoDVELType(m_picture.strDVELType);
+    // ... and whether its pictures carry HDR10+, and the transfer function of the first one
+    if (m_picture.hdrType == StreamHdrType::HDR_TYPE_HDR10PLUS ||
+        m_picture.hdrTypeAlt == StreamHdrType::HDR_TYPE_HDR10PLUS)
+      m_processInfo.NoteVideoHdr10Plus();
+    m_processInfo.NoteVideoTransfer(static_cast<int>(m_picture.color_transfer));
 
     // Hades: a picture of a film with soft telecine is shown once, at the pace of the film,
     // whatever its repeated field says (the stream is at 23.976 Hz, see CFilmTimer). A picture of
