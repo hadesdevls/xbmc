@@ -12,6 +12,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 #include <vector>
 
 namespace KODI
@@ -177,6 +178,49 @@ inline Found Of(bool connected, bool edidRead, bool sameEdid, bool sameModes)
   if (sameEdid && sameModes)
     return Found::SAME_EDID;
   return sameModes ? Found::SAME_MODES : Found::OTHER_MODES;
+}
+
+/*!
+ * \brief Whether the driver holds the port of an output whose display went, while the output is
+ *        on: i915 and xe, on a DisplayPort connector (their USB-C ports are such connectors)
+ *
+ * i915 and xe hold a USB-C port in its DisplayPort mode while a picture goes out of it. When the
+ * display goes, the kernel puts the port in its Thunderbolt mode 2 s later
+ * (intel_tc_port_link_reset(): "TypeC DP-alt sink disconnected, resetting link") and holds it
+ * there while the output stays on: a display connected to it again in DisplayPort mode is not seen
+ * (intel_tc_port_connected() looks only at the mode the port is held in), and no hot-plug event
+ * comes. A desktop turns such an output off when its display goes; Kodi kept it on. AR glasses
+ * switched to 3D, or back to 2D, go and come back as another display: they stayed dark, and so did
+ * the panel of the laptop, which Kodi had turned off for them, until the PC was switched off.
+ *
+ * On such an output, Kodi turns the output off as it does when it puts its display to sleep, once
+ * a look finds the display gone (Found::NOT_CONNECTED), and looks at it again (LookAgainMs()): the
+ * probe of a look runs the kernel's detect, which takes the port in the mode of what is behind it.
+ * Once the display is there with an EDID, the output is turned on again (TakesBack()), in the
+ * display's new modes where it has others.
+ */
+inline bool HoldsGonePort(std::string_view driver, bool displayPort)
+{
+  return displayPort && (driver == "i915" || driver == "xe");
+}
+
+//! After the output was turned off for a display that went, how long until the next look, with
+//! that many looks taken since: 0.5 s, 1 s, then every 2 s for about a minute; -1 after that, when
+//! only a hot-plug event brings a look
+inline int64_t LookAgainMs(unsigned int looks)
+{
+  if (looks == 0)
+    return 500;
+  if (looks == 1)
+    return 1000;
+  return looks < 32 ? 2000 : -1;
+}
+
+//! Whether the output that was turned off for a display that went is turned on again after a look
+//! that found this
+inline bool TakesBack(bool released, Found found)
+{
+  return released && found != Found::NOT_CONNECTED && found != Found::NO_EDID;
 }
 
 //! Two modes are one where they are the same timing (what the output sends)
