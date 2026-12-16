@@ -12,11 +12,13 @@
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Overlay/DVDOverlayCodec.h"
 #include "DVDCodecs/Overlay/DVDOverlaySpu.h"
+#include "DVDDemuxers/DVDDemuxUtils.h"
 #include "DVDSubtitles/DVDSubtitleParser.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "utils/log.h"
 
+#include <cstring>
 #include <mutex>
 
 CVideoPlayerSubtitle::CVideoPlayerSubtitle(CDVDOverlayContainer* pOverlayContainer, CProcessInfo &processInfo)
@@ -50,6 +52,27 @@ std::shared_ptr<CDVDOverlayGroup> InitialiseNewOverlayGroup(std::shared_ptr<CDVD
   group->m_overlays.emplace_back(overlay);
   return group;
 }
+
+// Hades: the codecs whose Flush() drops every line they were given (CSubtitlesAdapter), so a line
+// read before a seek is lost. The ASS codec keeps its libass track on a flush (its Flush() does not
+// flush the events, and libass drops a packet read again by its ReadOrder): it does not need this.
+// Image subtitles (PGS, VobSub) are not text: a display set can depend on the ones before it.
+bool KeepsLinesForSeek(const CDVDStreamInfo& hints)
+{
+  switch (hints.codec)
+  {
+    case AV_CODEC_ID_SUBRIP:
+    case AV_CODEC_ID_TEXT:
+    case AV_CODEC_ID_MOV_TEXT:
+      return true;
+    case AV_CODEC_ID_WEBVTT:
+      // the cues of FFmpeg's demuxer (it alone sets the flag), timed by their packet; not WebVTT
+      // that an add-on sends as one file or as segments (its own timing, maybe never flushed)
+      return (hints.flags & FLAG_WEBVTT_DATA_PACKETS) != 0;
+    default:
+      return false;
+  }
+}
 } // namespace
 
 void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority)
@@ -63,28 +86,16 @@ void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priori
 
     if (m_pOverlayCodec)
     {
-      OverlayMessage result = m_pOverlayCodec->Decode(pPacket);
-
-      if (result == OverlayMessage::OC_OVERLAY)
+      if (m_seekMemoryOn)
       {
-        if (std::shared_ptr<CDVDOverlay> overlay{m_pOverlayCodec->GetOverlay()}; overlay != nullptr)
-        {
-          overlay->SetSubtitleStream(m_subtitleStream);
-          auto group{InitialiseNewOverlayGroup(overlay)};
-          while ((overlay = m_pOverlayCodec->GetOverlay()) != nullptr)
-          {
-            overlay->SetSubtitleStream(m_subtitleStream);
-            if (*group->m_overlays.back() == *overlay)
-              group->m_overlays.emplace_back(overlay);
-            else
-            {
-              m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
-              group = InitialiseNewOverlayGroup(overlay);
-            }
-          }
-          m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
-        }
+        // given back after the seek already: read again from the file, it is the same line
+        if (m_seekMemory.TakeRecalled(pPacket->pts, pPacket->dts, pPacket->duration,
+                                      pPacket->pData, static_cast<size_t>(pPacket->iSize)))
+          return;
+        m_seekMemory.Remember(pPacket->pts, pPacket->dts, pPacket->duration, pPacket->m_ptsOffset,
+                              pPacket->pData, static_cast<size_t>(pPacket->iSize));
       }
+      DecodePacket(pPacket);
     }
     else if (m_streaminfo.codec == AV_CODEC_ID_DVD_SUBTITLE)
     {
@@ -130,6 +141,10 @@ void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priori
     if (m_pSubtitleFileParser)
       m_pSubtitleFileParser->Reset();
 
+    // the lines read are kept for RecallAfterSeek(); what the last one gave back is no longer
+    // expected from the demuxer
+    m_seekMemory.EndRecall();
+
     if (m_pOverlayCodec)
       m_pOverlayCodec->Flush();
 
@@ -150,6 +165,8 @@ bool CVideoPlayerSubtitle::OpenStream(CDVDStreamInfo &hints, std::string &filena
   CloseStream(false);
   m_streaminfo = hints;
   ++m_subtitleStream;
+  m_seekMemory.Clear();
+  m_seekMemoryOn = false;
 
   // okey check if this is a filesubtitle
   if (!filename.empty() && filename != "dvd")
@@ -184,6 +201,7 @@ bool CVideoPlayerSubtitle::OpenStream(CDVDStreamInfo &hints, std::string &filena
     const std::string& name = m_pOverlayCodec->GetName();
     CLog::Log(LOGDEBUG, "Created subtitles overlay codec: {}", name);
     m_processInfo.SetSubtitleDecoderName(name);
+    m_seekMemoryOn = m_seekMemoryAllowed && KeepsLinesForSeek(hints);
     return true;
   }
 
@@ -197,6 +215,8 @@ void CVideoPlayerSubtitle::CloseStream(bool bWaitForBuffers)
 
   m_pSubtitleFileParser.reset();
   m_pOverlayCodec.reset();
+  m_seekMemory.Clear();
+  m_seekMemoryOn = false;
 
   m_dvdspus.FlushCurrentPacket();
 
@@ -236,6 +256,64 @@ void CVideoPlayerSubtitle::Process(double pts, double offset)
 
     m_lastPts = pts;
   }
+}
+
+void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
+{
+  OverlayMessage result = m_pOverlayCodec->Decode(pPacket);
+
+  if (result == OverlayMessage::OC_OVERLAY)
+  {
+    if (std::shared_ptr<CDVDOverlay> overlay{m_pOverlayCodec->GetOverlay()}; overlay != nullptr)
+    {
+      overlay->SetSubtitleStream(m_subtitleStream);
+      auto group{InitialiseNewOverlayGroup(overlay)};
+      while ((overlay = m_pOverlayCodec->GetOverlay()) != nullptr)
+      {
+        overlay->SetSubtitleStream(m_subtitleStream);
+        if (*group->m_overlays.back() == *overlay)
+          group->m_overlays.emplace_back(overlay);
+        else
+        {
+          m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
+          group = InitialiseNewOverlayGroup(overlay);
+        }
+      }
+      m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
+    }
+  }
+}
+
+void CVideoPlayerSubtitle::RecallAfterSeek(double pts)
+{
+  std::unique_lock lock(m_section);
+
+  if (!m_pOverlayCodec || !m_seekMemoryOn || pts == DVD_NOPTS_VALUE)
+    return;
+
+  const std::vector<CSubtitleSeekMemory::Packet> packets{m_seekMemory.Recall(pts)};
+  if (packets.empty())
+    return;
+
+  for (const CSubtitleSeekMemory::Packet& packet : packets)
+  {
+    DemuxPacket* pkt = CDVDDemuxUtils::AllocateDemuxPacket(static_cast<int>(packet.data.size()));
+    if (!pkt)
+      break;
+    std::memcpy(pkt->pData, packet.data.data(), packet.data.size());
+    pkt->iSize = static_cast<int>(packet.data.size());
+    pkt->pts = packet.pts;
+    pkt->dts = packet.dts;
+    pkt->duration = packet.duration;
+    DecodePacket(pkt);
+    CDVDDemuxUtils::FreeDemuxPacket(pkt);
+  }
+
+  CLog::Log(LOGINFO,
+            "CVideoPlayerSubtitle: after the seek to {:.3f} s, {} subtitle packet(s) read before "
+            "it given back (they start from {:.3f} s to {:.3f} s; {} kept, {} bytes)",
+            pts / DVD_TIME_BASE, packets.size(), packets.front().Start() / DVD_TIME_BASE,
+            packets.back().Start() / DVD_TIME_BASE, m_seekMemory.Size(), m_seekMemory.Bytes());
 }
 
 bool CVideoPlayerSubtitle::AcceptsData() const

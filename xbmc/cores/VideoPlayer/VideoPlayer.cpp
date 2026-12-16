@@ -5343,6 +5343,9 @@ bool CVideoPlayer::OpenSubtitleStream(const CDVDStreamInfo& hint)
   if(m_CurrentSubtitle.id < 0 ||
      m_CurrentSubtitle.hint != hint)
   {
+    // Hades: a text stream of a source that is not realtime remembers its lines, to give back
+    // after a seek those read before it (CSubtitleSeekMemory)
+    m_VideoPlayerSubtitle->AllowSeekMemory(m_pInputStream && !m_pInputStream->IsRealtime());
     if (!player->OpenStream(hint))
       return false;
   }
@@ -5527,6 +5530,10 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
   m_VideoPlayerAudio->Flush(sync);
   m_VideoPlayerVideo->Flush(sync);
   m_VideoPlayerSubtitle->Flush();
+  // Hades: the text lines read before the seek that are on screen at its target; the demuxer only
+  // reads again from the video keyframe, and the text codecs dropped them all in the flush
+  if (pts != DVD_NOPTS_VALUE)
+    m_VideoPlayerSubtitle->RecallAfterSeek(pts - m_VideoPlayerVideo->GetSubtitleDelay());
   m_VideoPlayerTeletext->Flush();
   m_VideoPlayerRadioRDS->Flush();
   m_VideoPlayerAudioID3->Flush();
