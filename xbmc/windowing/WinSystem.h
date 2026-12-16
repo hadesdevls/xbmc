@@ -590,6 +590,13 @@ public:
     (void)stereo;
     return 0;
   }
+  // Hades: ... and the container an SDR video would go out in now (videoscreen.hadessdrgamut): 1 BT.2020, or 0, BT.709
+  // as Kodi, with *why where the setting asks for BT.2020 and the display, the driver or the output does not take it
+  virtual int SdrVideoContainer(std::string* why) const
+  {
+    (void)why;
+    return 0;
+  }
   // Hades: whether a Dolby Vision 3D film whose base layer is no picture by itself (profile 20 with
   // compatibility 0) can be rebuilt in 3D here, a view at a time by the bridge (KODI::UTILS::STEREO3D):
   // both of its views are decoded then; else its base view alone, in 2D (KODI::MULTIVIEW::KeptToOneView())

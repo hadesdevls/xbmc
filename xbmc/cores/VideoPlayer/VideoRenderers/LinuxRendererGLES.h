@@ -111,10 +111,13 @@ public:
                            std::string& how) override;
 
   // Hades: the gamut of its SDR picture, where it is drawn into a wide one (SdrWideConfigure()): an
-  // SDR video of BT.2020 in BT.2020, an HDR one mapped to SDR in the container asked for
+  // SDR video of BT.2020 in BT.2020, an HDR one mapped to SDR in the container asked for (and an SDR
+  // video in the one that videoscreen.hadessdrgamut asks for)
   int SdrGamutOut() const override
   {
-    return m_passthroughHDR || !m_sdrWide ? 0 : m_sdrWideMapped ? m_sdrContainer : 1;
+    return m_passthroughHDR || !m_sdrWide            ? 0
+           : m_sdrWideMapped || m_sdrWidePlain ? m_sdrContainer
+                                                     : 1;
   }
 
 protected:
@@ -602,20 +605,24 @@ protected:
   //! Hades: ... or an HDR picture mapped to SDR (by the bridge or by Kodi's tone mapping) sent in a wider container
   //! (videoscreen.hadessdrhdrgamut), which m_sdrContainer is (KODI::UTILS::SDRWIDE::Container)
   bool m_sdrWideMapped{false};
+  //! Hades: ... or an SDR video drawn into the container that videoscreen.hadessdrgamut asks for (m_sdrContainer)
+  bool m_sdrWidePlain{false};
   int m_sdrContainer{0};
   //! Hades: the primaries that the shaders draw the picture in: its own where its HDR is passed
   //! through or it goes out in BT.2020 as it is, the container where an HDR picture mapped to SDR goes out in one,
-  //! BT.709 elsewhere (LoadShaders())
+  //! or an SDR video in the one asked for, BT.709 elsewhere (LoadShaders())
   AVColorPrimaries DrawnPrimaries() const;
   //! Hades: SDR in BT.2020 for the picture of a configuration whose output is the ordinary one
   //! (Configure(); wasOn: it was on before): set up, or not with the reason in the log, or ended.
   //! Hades: or, for an HDR picture mapped to SDR (mapped: by the bridge, or by Kodi's tone mapping), the container
-  //! that SdrMappedContainer() gave (mappedContainer, 0: none); false where that container could not be set up
+  //! that SdrMappedContainer() gave (mappedContainer, 0: none); false where that container could not be set up.
+  //! Hades: and, for an SDR video, the container that SdrVideoContainer() gave (plainContainer, 0: none)
   bool SdrWideConfigure(const VideoPicture& picture,
                         bool ordinary,
                         bool wasOn,
                         bool mapped = false,
-                        int mappedContainer = 0);
+                        int mappedContainer = 0,
+                        int plainContainer = 0);
   //! Hades: ... ended during the video, with why: drawn in BT.709 from the next frame
   void SdrWideEnd(const char* why, AVColorSpace colSpace);
 

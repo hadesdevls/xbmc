@@ -3009,6 +3009,29 @@ int CWinSystemGbmGLESContext::SdrMappedContainer(std::string* why, bool stereo) 
   return 0;
 }
 
+int CWinSystemGbmGLESContext::SdrVideoContainer(std::string* why) const
+{
+  // Hades: an SDR video in the container that videoscreen.hadessdrgamut asks for (KODI::UTILS::SDRWIDE): checked as
+  // that of an HDR picture mapped to SDR is, with the same facts (the display, the driver, native Dolby Vision, a 3D
+  // mode that puts both eyes into one picture)
+  namespace SDRWIDE = KODI::UTILS::SDRWIDE;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const SDRWIDE::Container asked = SDRWIDE::PlainContainerOfSetting(
+      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESSDRGAMUT)
+          ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESSDRGAMUT)
+          : 0);
+  if (asked == SDRWIDE::Container::BT709)
+    return 0;
+  const SDRWIDE::Why w = SDRWIDE::Check(SdrWideFacts(true, static_cast<int>(asked)));
+  if (w == SDRWIDE::Why::NONE)
+    return static_cast<int>(asked);
+  if (why)
+    *why = StringUtils::Format("{} was asked for (videoscreen.hadessdrgamut), and {}",
+                               SDRWIDE::ContainerName(asked), SDRWIDE::Text(w, true));
+  return 0;
+}
+
 std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture,
                                                  int container,
                                                  bool mapped)

@@ -878,9 +878,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 54120 + (labelId - 62120));
   // Hades: the gamut of the SDR output of HDR mapped to SDR (System > Display): label, help (Estuary: the core id
   // less 8000)
-  // (2.0) the groups of System > HDR (SDR output, menus and subtitles in HDR, HDR10 and HDR10+ for your display): the
-  // same numbers in Estuary
-  if (labelId >= 64551 && labelId <= 64553)
+  // (2.0) the groups of System > HDR (SDR output, menus and subtitles in HDR, HDR10 and HDR10+ for your display) and the
+  // gamut of the SDR output of an SDR video: the same numbers in Estuary
+  if (labelId >= 64551 && labelId <= 64555)
     return CGUIUtils::GetHadesString(labelId, labelId);
   if (labelId == 62470 || labelId == 62471)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);

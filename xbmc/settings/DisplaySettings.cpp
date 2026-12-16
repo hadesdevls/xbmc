@@ -398,6 +398,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvsdrwhite",
     "videoscreen.hadesdvsdrgamma",
     "videoscreen.hadessdrhdrgamut",
+    "videoscreen.hadessdrgamut",
     "videoscreen.hadessdrbt2020",
     "videoscreen.hadesguiwhite",
     "videoscreen.hadesguicurve",

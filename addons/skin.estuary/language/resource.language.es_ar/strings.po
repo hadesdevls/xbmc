@@ -5914,8 +5914,8 @@ msgstr "Modo de imagen para SDR en BT.2020"
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: help of videoscreen.hadesprojectormodesdr2020 (core #62744)
 msgctxt "#54744"
-msgid "The picture mode for a video that goes out as SDR in BT.2020: HDR that Hades maps to SDR in BT.2020 (\"HDR to SDR: gamut of the output\" at BT.2020), and an SDR video of BT.2020 sent as it is (\"Keep the wide colours of SDR videos (BT.2020)\"). For example a user mode with the BT.2020 colour profile. As for SDR video: the mode for SDR video (the default). Leave it as it is: Hades does not touch it. A model refuses a mode it does not have, and kodi.log says so."
-msgstr "El modo de imagen para un video que sale como SDR en BT.2020: el HDR que Hades mapea a SDR en BT.2020 (\"HDR a SDR: gama de la salida\" en BT.2020), y un video SDR de BT.2020 enviado tal cual (\"Mantener los colores amplios de los videos SDR (BT.2020)\"). Por ejemplo un modo de usuario con el perfil de color BT.2020. Como para video SDR: el modo para video SDR (lo predeterminado). Dejar como está: Hades no lo toca. Un modelo rechaza un modo que no tiene, y kodi.log lo dice."
+msgid "The picture mode for a video that goes out as SDR in BT.2020: HDR that Hades maps to SDR in BT.2020 (\"HDR to SDR: gamut of the output\" at BT.2020), an SDR video of BT.2020 sent as it is (\"Keep the wide colours of SDR videos (BT.2020)\"), and every SDR video with \"SDR videos: gamut of the output\" at BT.2020. For example a user mode with the BT.2020 colour profile. As for SDR video: the mode for SDR video (the default). Leave it as it is: Hades does not touch it. A model refuses a mode it does not have, and kodi.log says so."
+msgstr "El modo de imagen para un video que sale como SDR en BT.2020: el HDR que Hades mapea a SDR en BT.2020 (\"HDR a SDR: gama de la salida\" en BT.2020), un video SDR de BT.2020 enviado tal cual (\"Mantener los colores amplios de los videos SDR (BT.2020)\") y todo video SDR con \"Videos SDR: gama de la salida\" en BT.2020. Por ejemplo un modo de usuario con el perfil de color BT.2020. Como para video SDR: el modo para video SDR (lo predeterminado). Dejar como está: Hades no lo toca. Un modelo rechaza un modo que no tiene, y kodi.log lo dice."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: value of the picture modes of the menus and of SDR in a wide gamut: the mode for SDR video (core #62745)
@@ -7208,3 +7208,15 @@ msgstr "Menús y subtítulos en HDR"
 msgctxt "#64553"
 msgid "HDR10 and HDR10+ for your display"
 msgstr "HDR10 y HDR10+ para tu pantalla"
+
+#. Hades (2.0): Setting label: the gamut of the SDR output of an SDR video (videoscreen.hadessdrgamut) (core #64554)
+#: system/settings/settings.xml
+msgctxt "#64554"
+msgid "SDR videos: gamut of the output"
+msgstr "Videos SDR: gama de la salida"
+
+#. Hades (2.0): Setting help: videoscreen.hadessdrgamut (core #64555)
+#: system/settings/settings.xml
+msgctxt "#64555"
+msgid "For a projector or a TV set to take SDR in BT.2020, so that it keeps one picture mode for SDR videos and for HDR videos converted to SDR in BT.2020 (\"HDR to SDR: gamut of the output\"). BT.709 (the default): SDR videos go out as Kodi sends them. BT.2020: they go out in BT.2020 and the display is told so; their colours are placed as they are inside it, so the picture is the same and only the signal changes, and the menus and subtitles over the video are converted to match. Videos made in BT.2020 keep their colours. With 8 bits per colour on the cable, a smooth gradient of a strong colour can show a little more banding than in BT.709. Only on a display whose EDID says it takes BT.2020, where the graphics driver can tell it; elsewhere, while Dolby Vision is sent, and in a 3D mode that puts both eyes into one picture (anaglyph, interlaced or checkerboard), they go out in BT.709, and kodi.log says why. The menus without a video stay in BT.709. Applies from the next video."
+msgstr "Para un proyector o una tele configurados para recibir SDR en BT.2020, de modo que mantengan un solo modo de imagen para los videos SDR y para los videos HDR convertidos a SDR en BT.2020 (\"HDR a SDR: gama de la salida\"). BT.709 (lo predeterminado): los videos SDR salen como los envía Kodi. BT.2020: salen en BT.2020 y se le avisa a la pantalla; sus colores se ubican tal cual dentro de esa gama, así que la imagen es la misma y solo cambia la señal, y los menús y subtítulos sobre el video se convierten para que coincidan. Los videos hechos en BT.2020 conservan sus colores. Con 8 bits por color en el cable, un degradado suave de un color intenso puede mostrar algo más de bandas que en BT.709. Solo en una pantalla cuyo EDID dice que admite BT.2020 y donde el controlador gráfico puede indicarlo; si no, mientras se envía Dolby Vision y en un modo 3D que junta los dos ojos en una imagen (anaglifo, entrelazado o tablero de ajedrez), salen en BT.709, y kodi.log dice por qué. Los menús sin video siguen en BT.709. Se aplica desde el siguiente video."

@@ -153,6 +153,7 @@ public:
                          int container = 1,
                          bool mapped = false) override;
   int SdrMappedContainer(std::string* why, bool stereo = false) const override;
+  int SdrVideoContainer(std::string* why) const override;
   //! Hades: the choice for 3D video (videoscreen.hades3dcolour) as it was when the video started
   //! (KODI::UTILS::STEREO3D), and the setting now (Stereo3DChoiceSetting())
   KODI::UTILS::STEREO3D::Choice Stereo3DChoice() const;
