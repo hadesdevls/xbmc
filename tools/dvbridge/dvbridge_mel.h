@@ -345,10 +345,17 @@ static inline void dvbridge_rpu_units(const uint8_t *data, size_t size, int leng
         return;
     }
     /* a unit runs from after a start code to the next one; the zero bytes before that are not
-     * its own (trailing_zero_8bits, and the first byte of a start code of four) */
+     * its own (trailing_zero_8bits, and the first byte of a start code of four). Hades: the
+     * start codes are found by their last byte (memchr(), which looks at many bytes at a time),
+     * the same ones and in the same order as a look at every byte would find them: no start code
+     * ends before the first 1 from p + 2 on. */
     const uint8_t *unit = NULL;
     for (const uint8_t *p = data; p + 3 <= end;) {
-        if (p[0] || p[1] || p[2] != 1) {
+        const uint8_t *one = memchr(p + 2, 1, (size_t)(end - (p + 2)));
+        if (!one)
+            break;
+        p = one - 2;
+        if (p[0] || p[1]) {
             ++p;
             continue;
         }

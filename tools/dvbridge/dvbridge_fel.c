@@ -120,11 +120,18 @@ static bool has_layer_unit(const AVPacket *packet, int length_size)
         }
         return false;
     }
-    /* The filter writes 00 00 00 01 before every unit, and no unit contains that. */
-    for (; end - data >= 5; ++data)
-        if (!data[0] && !data[1] && !data[2] && data[3] == 1 &&
-            (data[4] >> 1 & 0x3f) != RPU_UNIT)
+    /* The filter writes 00 00 00 01 before every unit, and no unit contains that. Hades: found by
+     * its 1 (memchr(), as dvbridge_rpu_units()), with a byte after it, at the places a look at
+     * every byte finds it. */
+    while (end - data >= 5) {
+        const uint8_t *one = memchr(data + 3, 1, (size_t)(end - 1 - (data + 3)));
+        if (!one)
+            return false;
+        data = one - 3;
+        if (!data[0] && !data[1] && !data[2] && (data[4] >> 1 & 0x3f) != RPU_UNIT)
             return true;
+        ++data;
+    }
     return false;
 }
 
