@@ -240,8 +240,9 @@ int CWinSystemGbmGLESContext::RenderStereoParts(
   const int count = S::Parts(static_cast<S::Packing>(layer.stereo), layer.width, layer.height,
                              {source.x1, source.y1, source.x2, source.y2},
                              {dest.x1, dest.y1, dest.x2, dest.y2}, parts);
+  // (Hades: no part of the picture in the window: nothing failed, DVBRIDGE::CONVERSION_NOT_ASKED)
   if (count == 0)
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   // (the right eye where the eyes are mixed: the left one was drawn whole, in 2D: BridgeTakes())
   if (S::RoleOf(mode, view, 0, count) == S::Role::SKIPPED)
     return 1;
@@ -280,9 +281,10 @@ int CWinSystemGbmGLESContext::RenderStereoParts(
     const int drawn =
         draw(part, CRect(from.x1, from.y1, from.x2, from.y2), CRect(to.x1, to.y1, to.x2, to.y2));
     m_stereoRole = S::Role::NONE;
+    // (Hades: as the view says it: nothing drawn, or nothing to draw, DVBRIDGE::CONVERSION_NOT_ASKED)
     if (drawn < 0)
     {
-      result = -1;
+      result = drawn;
       break;
     }
     result = std::min(result, drawn);

@@ -6082,8 +6082,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   const DVBRIDGE::ConversionPlace place =
       DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
                                 dest.x2, dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+  // (Hades: no part of the picture in the window: nothing failed, DVBRIDGE::CONVERSION_NOT_ASKED)
   if (!place.valid)
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   dvbridge_view view{};
   view.src_x0 = place.srcX0;
   view.src_y0 = place.srcY0;
@@ -6099,8 +6100,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // COwnScanout), not a capture's.
   GLint target = 0;
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+  // (Hades: a capture's: nothing failed, DVBRIDGE::CONVERSION_NOT_ASKED)
   if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   if (!ConversionBridge(true))
     return -1;
   // Hades: the GPU time of its passes (ConversionPassTimes()), and the state that says whether the

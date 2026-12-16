@@ -625,8 +625,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   m_dvConvert = convert;
   m_dvConvertSdr = convert && sdr;
   m_dvLibplaceboKnee = LibplaceboKneeWanted();
-  m_dvConvertFailures = 0;
-  m_dvConvertFailedSerial = 0;
+  m_dvConvertGiveUp.Reset();
   const int transfer = convert ? hdr10.color_transfer : picture.color_transfer;
 #else
   const int transfer = picture.color_transfer;
@@ -3013,8 +3012,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // Kodi's own way.)
     // After two seconds of film of those, this video plays as Kodi plays it
     // (ConfigChanged() then has the renderer configured for that). The same picture drawn again
-    // (paused) is tried again, and counts once.
-    constexpr unsigned int FAILURES = 48;
+    // (paused) is tried again, and counts once. (Hades: a frame with nothing to draw into the
+    // window, DVBRIDGE::CONVERSION_NOT_ASKED, does not count: DVBRIDGE::ConversionGiveUpCount.)
     const int drawn = m_currentField == FIELD_FULL ? RenderDVConversion(index) : -1;
     // Hades: a frame of the window that shows no picture rebuilt for it goes out without the HDR10+
     // metadata decided for that picture (RenderUpdate()); not for a capture, drawn elsewhere
@@ -3028,19 +3027,9 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
         m_dvPlusQueued = false;
       }
     }
-    const unsigned int serial = m_buffers[index].doviSerial;
-    if (drawn == 1)
-    {
-      m_dvConvertFailures = 0;
-      m_dvConvertFailedSerial = 0;
-    }
-    else if (serial != m_dvConvertFailedSerial)
-    {
-      m_dvConvertFailedSerial = serial;
-      if (++m_dvConvertFailures == FAILURES)
-        DVBRIDGE::ConversionFailed(DVBRIDGE::RendererFailureReason(
-            m_currentField != FIELD_FULL, "its pictures could not be reconstructed"));
-    }
+    if (m_dvConvertGiveUp.Drawn(drawn, m_buffers[index].doviSerial))
+      DVBRIDGE::ConversionFailed(DVBRIDGE::RendererFailureReason(
+          m_currentField != FIELD_FULL, "its pictures could not be reconstructed"));
     if (drawn >= 0 || !DVConversionShowsBase(index))
     {
       AfterRenderHook(index);
