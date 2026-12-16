@@ -333,6 +333,10 @@ public:
    */
   int GetSubtitleOffsetSequence(unsigned int pid, const char*& why) const;
 
+  //! Hades: the play item that is read (its stereoscopic table names the offset sequence of each
+  //! subtitle stream: GetSubtitleOffsetSequence())
+  uint32_t GetPlayItem() const { return m_playItem; }
+
   /*!
    * \brief Open a clip that libbluray is not itself playing.
    *

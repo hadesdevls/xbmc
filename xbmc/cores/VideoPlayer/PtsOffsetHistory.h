@@ -81,6 +81,35 @@ private:
 };
 
 /*!
+ * \brief Hades: the plane offset sequence that the subtitle stream follows, for each part of the
+ *        player's time
+ *
+ * A 3D Blu-ray's playlist names the sequence of each subtitle stream for each of its play items
+ * (its stereoscopic table), and the next play item may name another: the dependent view of its
+ * clip carries sequences of its own. The player reads the next play item seconds before its
+ * pictures are shown, and joins it without opening its streams again: what is shown until then is
+ * of the play item before, and follows the sequence it named.
+ */
+class CSequenceHistory
+{
+public:
+  CSequenceHistory() { m_history.Reset(-1); }
+
+  //! Every picture from now on follows this sequence (-1: none)
+  void Reset(int sequence) { m_history.Reset(sequence); }
+
+  //! The pictures from the player's time from on follow this sequence (the first packet read of a
+  //! play item)
+  void Changed(double from, int sequence) { m_history.Changed(from, sequence); }
+
+  //! The sequence that a picture of this time, in the player's time, follows (-1: none)
+  int At(double pts) const { return static_cast<int>(m_history.At(pts)); }
+
+private:
+  CHistory m_history;
+};
+
+/*!
  * \brief Hades: the time of the title less the player's time, of the pictures from each time of the
  *        player on (DemuxPacket::titleShift of the video packets, with the offset the player took
  *        off them): the lines of a subtitle file are timed to the title
