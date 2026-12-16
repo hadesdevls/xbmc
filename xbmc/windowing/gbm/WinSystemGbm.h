@@ -363,6 +363,11 @@ public:
 
 protected:
   void OnLostDevice();
+  //! Hades: the EDID of the display declares BT.2020 RGB (its CTA colorimetry data block), and the
+  //! connector has the Colorspace property with the value BT2020_RGB: what an SDR video of BT.2020
+  //! sent as it is needs (KODI::UTILS::SDRWIDE)
+  bool DisplayDeclaresBt2020Rgb() const;
+  bool ConnectorOffersBt2020Rgb() const;
   //! Hades: a change of mode that the driver kept refusing was given up (CModesetRetry)
   void AnnounceModesetGivenUp();
   void OnResetDisplay();

@@ -182,6 +182,7 @@ set(HEADERS ActorProtocol.h
             ScraperParser.h
             ScraperUrl.h
             Screenshot.h
+            SdrWide.h
             Set.h
             SortUtils.h
             SoundOutputs.h

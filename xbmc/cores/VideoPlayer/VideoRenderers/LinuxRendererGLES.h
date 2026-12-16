@@ -455,6 +455,19 @@ protected:
   // video renders separately from GUI via RenderUpdateVideo()
   bool m_hdrFboActive{false};
 
+  //! Hades: an SDR video of BT.2020 primaries drawn and sent in BT.2020 as it is, with the window
+  //! system compositing the GUI over it in BT.2020 (KODI::UTILS::SDRWIDE): IsGuiLayer() is false
+  //! then too
+  bool m_sdrWide{false};
+  //! Hades: the primaries that the shaders draw the picture in: its own where its HDR is passed
+  //! through or it goes out in BT.2020 as it is, BT.709 elsewhere (LoadShaders())
+  AVColorPrimaries DrawnPrimaries() const;
+  //! Hades: SDR in BT.2020 for the picture of a configuration whose output is the ordinary one
+  //! (Configure(); wasOn: it was on before): set up, or not with the reason in the log, or ended
+  void SdrWideConfigure(const VideoPicture& picture, bool ordinary, bool wasOn);
+  //! Hades: ... ended during the video, with why: drawn in BT.709 from the next frame
+  void SdrWideEnd(const char* why, AVColorSpace colSpace);
+
 private:
   void ClearBackBuffer();
   void ClearBackBufferQuad();
