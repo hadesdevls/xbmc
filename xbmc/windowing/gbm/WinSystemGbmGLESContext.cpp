@@ -2114,6 +2114,8 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
 #endif
   m_guiColorTransfer = colorTransfer;
   m_guiCompositing = (colorTransfer != 0);
+  // (Hades: told again below where the composite is set up into SDR of BT.2020)
+  m_compositeSdrWide = false;
 
   if (m_guiCompositing)
   {
@@ -2152,6 +2154,7 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
       m_guiCompositing = false;
       return false;
     }
+    m_compositeSdrWide = colorTransfer == CGuiCompositeShaderGLES::SDR_BT2020;
   }
   else
   {
@@ -2200,7 +2203,8 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 
   // A change of the GUI white setting applies from this frame. LUTs that cannot be created leave
   // the ones in use, and that value is not tried again until the setting changes.
-  if (m_compositeShader)
+  // (Hades: not into SDR of BT.2020, whose GUI white is the code of white)
+  if (m_compositeShader && !m_compositeSdrWide)
   {
     const int white = GuiReferenceWhite();
     if (white == m_compositeShader->GetReferenceWhite())
@@ -2306,7 +2310,9 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     else if (now - m_guiHdrLogAt >= std::chrono::seconds(10))
     {
       m_guiHdrLogAt = now;
-      if (const std::string line = m_dvGuiReuse.HdrLine(); !line.empty())
+      if (const std::string line =
+              m_dvGuiReuse.HdrLine(m_compositeSdrWide ? "SDR BT.2020 GUI" : "HDR GUI");
+          !line.empty())
         CLog::Log(LOGINFO, "{}", line);
     }
   }
@@ -2369,7 +2375,10 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
   // never called. Without this clear, letterbox areas retain stale content
   // from the swap chain when the display resolution doesn't change between
   // GUI and video playback.
-  glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+  // (Hades: SDR of BT.2020 in limited range, single plane: the black of that range, as Kodi draws
+  // the bars of SDR video there, DrawBlackBars(); the HDR composite is left as it was)
+  const float black = m_compositeSdrWide && m_compositeLimited && !isD2P ? 16.0f / 255.0f : 0.0f;
+  glClearColor(black, black, black, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 }
 
@@ -6340,7 +6349,8 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
     m_dvEndDeferred = false;
     m_dvHandOver = false;
     // (the GUI is composed into the picture again: the renderer that went turned that off)
-    if (!m_guiCompositing || !m_compositeShader)
+    // (Hades: and into PQ, never as the SDR of BT.2020 of another video)
+    if (!m_guiCompositing || !m_compositeShader || m_compositeSdrWide)
     {
       m_compositeShader.reset();
       SetGuiCompositing(AVCOL_TRC_SMPTE2084);
@@ -8287,7 +8297,8 @@ void CWinSystemGbmGLESContext::DVMenusHandToVideo()
   // what native output sets up for itself when it starts, for the video's (BeginDVBridge(), which the renderer
   // calls next, finds the output captured)
   DVNativeOutputBegins();
-  if (!m_guiCompositing || !m_compositeShader)
+  // (Hades: into PQ, never as the SDR of BT.2020 of another video)
+  if (!m_guiCompositing || !m_compositeShader || m_compositeSdrWide)
   {
     m_compositeShader.reset();
     SetGuiCompositing(AVCOL_TRC_SMPTE2084);

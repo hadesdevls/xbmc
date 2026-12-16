@@ -33,6 +33,9 @@ uniform float u_ootfGamma;      // HLG: OOTF gamma (1.2 for BT.2100 1000-nit ref
 // against the reference white (what the degamma LUT has baked in)
 uniform float u_pqPeak;
 uniform float u_hlgWhite;
+// Hades: 1.0: the composite is into SDR of BT.2020 primaries, not into PQ or HLG (an SDR video of
+// BT.2020 sent as it is: KODI::UTILS::SDRWIDE)
+uniform float u_sdrWide;
 #endif
 
 // BT.709 -> BT.2020 color space conversion matrix (applied in linear light)
@@ -83,6 +86,20 @@ void main()
     discard;
 
 #if defined(KODI_GUI_EXACT)
+  // Hades: SDR of BT.2020 primaries (ITU-R BT.2087 case #1): the colour of the GUI, which the FBO
+  // holds premultiplied by its coverage, to linear light by the EOTF of ITU-R BT.1886 (2.40), to
+  // BT.2020, and back; mixed over the picture by its coverage, as Kodi mixes the GUI in SDR
+  if (u_sdrWide > 0.5)
+  {
+    vec3 colour = clamp(gui.rgb / gui.a, 0.0, 1.0);
+    vec3 wide = pow(max(bt709_to_bt2020 * pow(colour, vec3(2.4)), vec3(0.0)), vec3(1.0 / 2.4));
+#ifdef KODI_LIMITED_RANGE
+    wide = wide * ((235.0 - 16.0) / 255.0) + (16.0 / 255.0);
+#endif
+    gl_FragColor = vec4(wide, gui.a);
+    return;
+  }
+
   vec3 linear = srgbToLinear(clamp(gui.rgb, 0.0, 1.0));
   if (u_ootfGamma > 0.0)
     linear *= u_hlgWhite;

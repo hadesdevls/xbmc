@@ -238,12 +238,13 @@ public:
   //! the rectangles of the tile mask); a frame whose FBO holds nothing draws nothing
   void HdrDrawn() { ++m_hdrDrawn; }
 
-  //! ... and the line of a span of it (empty where there were no frames)
-  std::string HdrLine()
+  //! ... and the line of a span of it (empty where there were no frames), headed by what is
+  //! composited (Hades: "HDR GUI", or "SDR BT.2020 GUI" for SDR of BT.2020 sent as it is)
+  std::string HdrLine(const char* what = "HDR GUI")
   {
     if (!m_hdrFrames)
       return std::string();
-    std::string s = "HDR GUI: last span: " + std::to_string(m_hdrFrames) +
+    std::string s = std::string(what) + ": last span: " + std::to_string(m_hdrFrames) +
                     " frames with the GUI composited over the picture, the GUI pass of " +
                     std::to_string(m_hdrSkipped) + " of them left out (video/dvguireuse), " +
                     "the GUI drawn over the picture in " + std::to_string(m_hdrDrawn) +

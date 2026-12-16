@@ -287,7 +287,8 @@ void CGUITextureGLES::DrawQuad(const CRect& rect,
 
   if (blending)
   {
-    if (CServiceBroker::GetWinSystem()->IsHdrComposite())
+    // (Hades: also into SDR of BT.2020, IsGuiComposite())
+    if (CServiceBroker::GetWinSystem()->IsGuiComposite())
       glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_DST_ALPHA, GL_ONE);
     else
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

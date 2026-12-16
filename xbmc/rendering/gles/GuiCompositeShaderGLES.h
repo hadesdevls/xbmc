@@ -21,16 +21,22 @@ public:
 
   void SetProjection(const GLfloat* proj) { m_proj = proj; }
 
+  //! Hades: the "transfer" of CreateLUTs() for the composite into SDR of BT.2020 primaries (not one
+  //! of FFmpeg's: KODI::UTILS::SDRWIDE). Only where the shader converts exactly (IsExact()).
+  static constexpr int SDR_BT2020 = -1;
+
   //! referenceWhite: GUI white in percent of the BT.2408 reference white (203 nits), 100 for Kodi's
   //! output. The new LUTs replace the ones in use only when all of them are created: after a
   //! failure the previous ones stay.
   bool CreateLUTs(int colorTransfer, int referenceWhite = 100);
   int GetReferenceWhite() const { return m_referenceWhite; }
   //! Hades: the GUI white of the exact conversion to PQ (u_pqPeak, units of 10000 cd/m2), and whether
-  //! the composite is to PQ (not HLG): for the packer of native Dolby Vision output, which composites
-  //! the GUI itself with the same arithmetic (dvbridge_render_set_gui_in_place())
+  //! the composite is to PQ (not HLG, not SDR): for the packer of native Dolby Vision output, which
+  //! composites the GUI itself with the same arithmetic (dvbridge_render_set_gui_in_place())
   float GetPQPeak() const { return m_pqPeak; }
-  bool IsPQ() const { return m_ootfGamma <= 0.0f; }
+  bool IsPQ() const { return !m_sdrWide && m_ootfGamma <= 0.0f; }
+  //! Hades: the composite is into SDR of BT.2020 primaries (CreateLUTs(SDR_BT2020))
+  bool IsSdrWide() const { return m_sdrWide; }
   //! Hades: the shader converts exactly, in highp (KODI_GUI_EXACT: it has u_pqPeak), not with the LUTs
   bool IsExact() const { return m_hPqPeak >= 0; }
 
@@ -60,6 +66,8 @@ private:
   //! reference white (HLG); taken with the LUTs, so that a failed rebuild keeps both
   float m_pqPeak{0.0203f};
   float m_hlgWhite{1.0f};
+  //! Hades: the composite is into SDR of BT.2020 primaries (u_sdrWide)
+  bool m_sdrWide{false};
 
   GLint m_hPos{-1};
   GLint m_hTex{-1};
@@ -70,4 +78,5 @@ private:
   GLint m_hOotfGamma{-1};
   GLint m_hPqPeak{-1};
   GLint m_hHlgWhite{-1};
+  GLint m_hSdrWide{-1};
 };

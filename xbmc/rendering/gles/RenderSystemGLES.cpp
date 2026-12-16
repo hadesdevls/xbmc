@@ -178,8 +178,9 @@ bool CRenderSystemGLES::BeginRender()
 
   m_GUIElementCount = 0;
 
+  // (Hades: the composite encodes the range, also that into SDR of BT.2020: IsGuiComposite())
   const bool useLimited = CServiceBroker::GetWinSystem()->UseLimitedColor() &&
-                          !CServiceBroker::GetWinSystem()->IsHdrComposite();
+                          !CServiceBroker::GetWinSystem()->IsGuiComposite();
   const bool usePQ = CServiceBroker::GetWinSystem()->GetGfxContext().IsTransferPQ();
 
   if (m_limitedColorRange != useLimited || m_transferPQ != usePQ)
@@ -449,7 +450,7 @@ void CRenderSystemGLES::InitialiseShaders()
 {
   std::string defines;
   m_limitedColorRange = CServiceBroker::GetWinSystem()->UseLimitedColor() &&
-                        !CServiceBroker::GetWinSystem()->IsHdrComposite();
+                        !CServiceBroker::GetWinSystem()->IsGuiComposite();
   if (m_limitedColorRange)
   {
     defines += "#define KODI_LIMITED_RANGE 1\n";
