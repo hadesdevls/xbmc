@@ -29,6 +29,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       OwnScanout.cpp
                       StereoRowInterleave.cpp)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
+                      AddonDraw.h
                       OwnScanout.h
                       StereoGap.h
                       StereoRowInterleave.h

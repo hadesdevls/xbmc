@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "AddonDraw.h" // (Hades)
 #include "FlipStallRecovery.h"
 #include "HDR10TunnelGuard.h"
 #include "HotplugRelink.h"
@@ -144,6 +145,10 @@ public:
   // (Hades: the composite into SDR of BT.2020 or DCI-P3 is none of HDR: IsGuiComposite(), IsSdrWide())
   bool IsHdrComposite() const override { return m_guiCompositing && !m_compositeSdrWide; }
   bool IsGuiComposite() const override { return m_guiCompositing; }
+  //! Hades: what an add-on draws (a visualisation, a screensaver) while the GUI is drawn into the FBO
+  //! of the composite reaches that FBO, and counts as GUI drawn (KODI::WINDOWING::GBM::CAddonDraw)
+  void CaptureStateBlock() override;
+  void ApplyStateBlock() override;
   std::string SetSdrWide(const VideoPicture* picture,
                          int container = 1,
                          bool mapped = false) override;
@@ -798,6 +803,11 @@ private:
 
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
+  //! Hades: the GUI pass is drawing into m_guiFbo (BeginGuiComposite() to EndGuiComposite()), and
+  //! what add-ons draw in it (CaptureStateBlock(), ApplyStateBlock())
+  bool m_guiFboDrawing{false};
+  KODI::WINDOWING::GBM::CAddonDraw m_addonDraw;
+  bool m_addonCarriedTold{false};
   int m_guiFboWidth{0};
   int m_guiFboHeight{0};
   //! Whether the GUI FBO has a depth buffer (front-to-back rendering); a change makes it again
