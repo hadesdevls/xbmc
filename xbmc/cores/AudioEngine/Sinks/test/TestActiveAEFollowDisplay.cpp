@@ -575,7 +575,9 @@ TEST(TestActiveAEFollowDisplay, ANumberThatIsAnotherDisplayTodayFollowsTheDispla
 TEST(TestActiveAEFollowDisplay, AReceiverOnItsOwnOutputOnlyWithTheExpertSetting)
 {
   DisplayInUseChoice choice = DisplayInUseChoice::NONE;
-  // A receiver on DEV=1 of the card, chosen in the settings; the picture on the TV on DEV=0
+  // A receiver on DEV=1 of the card, in a setting that the user did not choose (Hades: a setting
+  // the user chose keeps it, AChosenReceiverOnItsOwnOutputKeepsItsSound); the picture on the TV
+  // on DEV=0
   const std::vector<FollowCandidate> outputs = {
       Hdmi("hdmi:CARD=NVidia,DEV=0", PRESENT, LG_C5),
       Hdmi("hdmi:CARD=NVidia,DEV=1", PRESENT, RECEIVER)};
@@ -656,10 +658,225 @@ TEST(TestActiveAEFollowDisplay, TheRememberedDisplayIsKeptAsText)
   r.identity.model = "";
   EXPECT_EQ(r.device, ParseRemembered(RememberedText(r))->device);
   EXPECT_EQ(std::string(""), ParseRemembered(RememberedText(r))->identity.model);
+  // kept as the user chose it: a "+" first; the text from before is not
+  EXPECT_FALSE(back->chosen);
+  r.identity.model = "LG TV SSCR2";
+  r.chosen = true;
+  EXPECT_EQ(std::string("+1E6D 83CD 11 LG TV SSCR2ALSA:hdmi:CARD=NVidia,DEV=2"), RememberedText(r));
+  const auto chosen = ParseRemembered(RememberedText(r));
+  ASSERT_TRUE(chosen.has_value());
+  EXPECT_TRUE(chosen->chosen);
+  EXPECT_EQ(r.device, chosen->device);
+  EXPECT_TRUE(chosen->identity == LG_C5);
+  EXPECT_FALSE(ParseRemembered("+").has_value());
+  EXPECT_FALSE(ParseRemembered("++1E6D 83CD 11 LG TV SSCR2ALSA:x").has_value());
   // what is not of that form names nothing
   EXPECT_FALSE(ParseRemembered("").has_value());
   EXPECT_FALSE(ParseRemembered("ALSA:hdmi:CARD=NVidia,DEV=2").has_value());
   EXPECT_FALSE(ParseRemembered("0000 83CD 0 ALSA:x").has_value());
   EXPECT_FALSE(ParseRemembered("1E6D 83CD 40 LG TV SSCR2").has_value());
   EXPECT_FALSE(ParseRemembered("1E6D 83CD 11 LG TV SSCR2").has_value());
+}
+
+// Hades: what the user chose wins while its device is there (issue #24, a report of 2026-11-26):
+// the PC of that issue, an Intel board (its HDMI audio "HDA Intel PCH") with an AV receiver on
+// its DisplayPort output, and an RTX 3050 with the LG TV. The audio setting names the Intel
+// output; it was chosen when the TV was on that output, and the TV is on the NVIDIA card now.
+
+namespace
+{
+using ActiveAE::INTERNAL::ChosenPortHasItsOwnDevice;
+using ActiveAE::INTERNAL::OnlyOutputWith;
+using ActiveAE::INTERNAL::RelearnedDisplay;
+
+const DisplayIdentity PIONEER = Display("PIO", 0x1097, "AV Receiver");
+const DisplayIdentity LG_B7 = Display("GSM", 0x0001, "LG TV");
+
+FollowCandidate Card(const char* name,
+                     const char* family,
+                     FollowCandidate::Display display,
+                     const DisplayIdentity& identity = {})
+{
+  FollowCandidate c = Output(name, display);
+  c.family = family;
+  c.identity = display == PRESENT ? identity : DisplayIdentity{};
+  return c;
+}
+
+// The ALSA outputs of that PC as its kodi.log lists them (20:33:23), the analog ones left out
+std::vector<FollowCandidate> Issue24(FollowCandidate::Display receiver = PRESENT)
+{
+  return {Card("hdmi:CARD=PCH,DEV=0", "hdmi:PCH", receiver, PIONEER),
+          Card("hdmi:CARD=PCH,DEV=1", "hdmi:PCH", ABSENT),
+          Card("hdmi:CARD=PCH,DEV=2", "hdmi:PCH", ABSENT),
+          Card("hdmi:CARD=NVidia,DEV=0", "hdmi:NVidia", PRESENT, LG_B7),
+          Card("hdmi:CARD=NVidia,DEV=1", "hdmi:NVidia", ABSENT),
+          Card("hdmi:CARD=NVidia,DEV=2", "hdmi:NVidia", ABSENT),
+          Card("hdmi:CARD=NVidia,DEV=3", "hdmi:NVidia", ABSENT)};
+}
+
+// A setting that the user chose; remembered kept when the user chose it (deliberate), or kept for
+// a setting from before, the display its number had when it was first seen
+int User(const std::vector<FollowCandidate>& outputs,
+         const char* configured,
+         const DisplayIdentity& remembered,
+         const DisplayIdentity& driven,
+         DisplayInUseChoice& choice,
+         bool lightOthers = false,
+         bool deliberate = true)
+{
+  return OutputForDisplayInUse(outputs, configured, true, remembered, driven, lightOthers, choice,
+                               true, deliberate);
+}
+} // namespace
+
+TEST(TestActiveAEFollowDisplay, Issue24TheChosenIntelOutputKeepsTheReceiver)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // 1.2.2: chosen with the TV, which is on the NVIDIA card now: the sound went to the TV
+  EXPECT_EQ(-1, User(Issue24(), "hdmi:CARD=PCH,DEV=0", LG_B7, LG_B7, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::USER_OUTPUT);
+  // ... the same where the TV was kept for a setting from before
+  EXPECT_EQ(-1, User(Issue24(), "hdmi:CARD=PCH,DEV=0", LG_B7, LG_B7, choice, false, false));
+  EXPECT_TRUE(choice == DisplayInUseChoice::USER_OUTPUT);
+  // ... as it still does for a setting that the user did not choose
+  EXPECT_EQ(3, OutputForDisplayInUse(Issue24(), "hdmi:CARD=PCH,DEV=0", true, LG_B7, LG_B7, false,
+                                     choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::REMEMBERED);
+  // the setting is kept with the receiver from now on, and then the receiver keeps it
+  const auto relearned = RelearnedDisplay(Issue24(), "hdmi:CARD=PCH,DEV=0", LG_B7);
+  ASSERT_TRUE(relearned.has_value());
+  EXPECT_TRUE(KODI::UTILS::SameDisplay(*relearned, PIONEER));
+  EXPECT_EQ(-1, User(Issue24(), "hdmi:CARD=PCH,DEV=0", PIONEER, LG_B7, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::USER_OUTPUT);
+  // the Expert setting on: the same output (the windowing system lights it for that setting)
+  EXPECT_EQ(-1, User(Issue24(), "hdmi:CARD=PCH,DEV=0", PIONEER, LG_B7, choice, true));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+}
+
+TEST(TestActiveAEFollowDisplay, Issue24ThePassthroughSettingKeepsTheTv)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // the passthrough setting names the NVIDIA output, chosen when the receiver was on it: the TV
+  // is there now, and it is the display in use
+  EXPECT_EQ(-1, User(Issue24(), "hdmi:CARD=NVidia,DEV=0", PIONEER, LG_B7, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+  const auto relearned = RelearnedDisplay(Issue24(), "hdmi:CARD=NVidia,DEV=0", PIONEER);
+  ASSERT_TRUE(relearned.has_value());
+  EXPECT_TRUE(KODI::UTILS::SameDisplay(*relearned, LG_B7));
+}
+
+TEST(TestActiveAEFollowDisplay, AChosenDeviceThatIsNotThereFollowsTheDisplayInUse)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // the receiver is off, or the output of the Intel card is off (no ELD): the TV's output, until
+  // the receiver is there again
+  EXPECT_EQ(3, User(Issue24(ABSENT), "hdmi:CARD=PCH,DEV=0", PIONEER, LG_B7, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::DISPLAY_IN_USE);
+  // ... nothing is relearned without a device on the chosen output
+  EXPECT_FALSE(RelearnedDisplay(Issue24(ABSENT), "hdmi:CARD=PCH,DEV=0", LG_B7).has_value());
+  // ... and the display it was chosen with, alone on another card, is followed to (a laptop
+  // started with its dedicated graphics only)
+  EXPECT_EQ(3, User(Issue24(ABSENT), "hdmi:CARD=PCH,DEV=0", LG_B7, LG_B7, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::REMEMBERED);
+  // the Expert setting on: the chosen output stays meanwhile
+  EXPECT_EQ(-1, User(Issue24(ABSENT), "hdmi:CARD=PCH,DEV=0", PIONEER, LG_B7, choice, true));
+}
+
+TEST(TestActiveAEFollowDisplay, AnotherNumberOfTheSameCardIsStillTheDisplayFollowed)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // the numbers of one card are given in the order the displays came: the user's choice is the
+  // display, not the number (the session of 2026-11-12)
+  const std::vector<FollowCandidate> outputs = {Hdmi("hdmi:CARD=NVidia,DEV=0", PRESENT, ODYSSEY),
+                                                Hdmi("hdmi:CARD=NVidia,DEV=1", ABSENT),
+                                                Hdmi("hdmi:CARD=NVidia,DEV=2", PRESENT, LG_C5)};
+  EXPECT_EQ(2, User(outputs, "hdmi:CARD=NVidia,DEV=0", LG_C5, LG_C5, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::REMEMBERED);
+  EXPECT_FALSE(RelearnedDisplay(outputs, "hdmi:CARD=NVidia,DEV=0", LG_C5).has_value());
+  // ... also where that display is not the one in use: it is the user's choice
+  EXPECT_EQ(2, User(outputs, "hdmi:CARD=NVidia,DEV=0", LG_C5, ODYSSEY, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::REMEMBERED);
+  // ... but a display kept for a setting from before, not the one in use, is not known to be the
+  // user's: as before (the display in use is the Odyssey on the configured number)
+  EXPECT_EQ(-1, User(outputs, "hdmi:CARD=NVidia,DEV=0", LG_C5, ODYSSEY, choice, false, false));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+}
+
+TEST(TestActiveAEFollowDisplay, ASettingFromBeforeKeptWithAMonitorStaysWithTheDisplayInUse)
+{
+  // the session of 2026-11-12, with the setting the user's: kept with the Odyssey (its number when
+  // it was first seen), chosen for the TV. The sound goes to the TV, the display in use, and the
+  // Odyssey is not lit for it
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  const std::vector<FollowCandidate> start = {Hdmi("hdmi:CARD=NVidia,DEV=0", PRESENT, ODYSSEY),
+                                              Hdmi("hdmi:CARD=NVidia,DEV=1", PRESENT, ULTRAGEAR),
+                                              Hdmi("hdmi:CARD=NVidia,DEV=2", PRESENT, LG_C5),
+                                              Hdmi("hdmi:CARD=NVidia,DEV=3", ABSENT)};
+  EXPECT_EQ(2, User(start, "hdmi:CARD=NVidia,DEV=0", ODYSSEY, LG_C5, choice, false, false));
+  EXPECT_TRUE(choice == DisplayInUseChoice::DISPLAY_IN_USE);
+  // chosen so by the user since (the output chosen again): the Odyssey keeps it
+  EXPECT_EQ(-1, User(start, "hdmi:CARD=NVidia,DEV=0", ODYSSEY, LG_C5, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::USER_OUTPUT);
+}
+
+TEST(TestActiveAEFollowDisplay, AChosenReceiverOnItsOwnOutputKeepsItsSound)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // as AReceiverOnItsOwnOutputOnlyWithTheExpertSetting, chosen by the user: the receiver keeps
+  // the sound with the Expert setting off too
+  const std::vector<FollowCandidate> outputs = {Hdmi("hdmi:CARD=NVidia,DEV=0", PRESENT, LG_C5),
+                                                Hdmi("hdmi:CARD=NVidia,DEV=1", PRESENT, RECEIVER)};
+  EXPECT_EQ(-1, User(outputs, "hdmi:CARD=NVidia,DEV=1", RECEIVER, LG_C5, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::USER_OUTPUT);
+  // ... kept for a setting from before: as before, until the output is chosen again
+  EXPECT_EQ(0, User(outputs, "hdmi:CARD=NVidia,DEV=1", RECEIVER, LG_C5, choice, false, false));
+  EXPECT_TRUE(choice == DisplayInUseChoice::DISPLAY_IN_USE);
+  // ... under another number now: that number
+  const std::vector<FollowCandidate> swapped = {Hdmi("hdmi:CARD=NVidia,DEV=0", PRESENT, RECEIVER),
+                                                Hdmi("hdmi:CARD=NVidia,DEV=1", PRESENT, LG_C5)};
+  EXPECT_EQ(0, User(swapped, "hdmi:CARD=NVidia,DEV=1", RECEIVER, LG_C5, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::REMEMBERED);
+  // the chosen display is the one in use: nothing to say
+  EXPECT_EQ(-1, User(outputs, "hdmi:CARD=NVidia,DEV=0", LG_C5, LG_C5, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+}
+
+TEST(TestActiveAEFollowDisplay, ThePortOfTheUserIsJudgedOnlyWhereItIsKnown)
+{
+  const std::vector<FollowCandidate> outputs = Issue24();
+  const int tv = OnlyOutputWith(outputs, LG_B7);
+  EXPECT_EQ(3, tv);
+  EXPECT_TRUE(ChosenPortHasItsOwnDevice(outputs, 0, tv));
+  // the same card: another number of the same port
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(outputs, 0, 1));
+  // the configured output not there, or the display not found, or the same output
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(outputs, -1, tv));
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(outputs, 0, -1));
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(outputs, 3, 3));
+  // a family that is not known, a display not known, an output that cannot be used
+  std::vector<FollowCandidate> unknown = outputs;
+  unknown[0].family.clear();
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(unknown, 0, tv));
+  unknown = outputs;
+  unknown[3].family.clear();
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(unknown, 0, tv));
+  unknown = outputs;
+  unknown[0].identity = DisplayIdentity{};
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(unknown, 0, tv));
+  unknown = outputs;
+  unknown[0].usable = false;
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(unknown, 0, tv));
+  unknown = outputs;
+  unknown[0].display = UNKNOWN;
+  EXPECT_FALSE(ChosenPortHasItsOwnDevice(unknown, 0, tv));
+  // two TVs of one model: neither is the one it was chosen with
+  std::vector<FollowCandidate> twins = outputs;
+  twins[4] = Card("hdmi:CARD=NVidia,DEV=1", "hdmi:NVidia", PRESENT, LG_B7);
+  EXPECT_EQ(-1, OnlyOutputWith(twins, LG_B7));
+  EXPECT_FALSE(RelearnedDisplay(twins, "hdmi:CARD=PCH,DEV=0", LG_B7).has_value());
+  // nothing remembered, or the output has the display it was chosen with: nothing relearned
+  EXPECT_FALSE(RelearnedDisplay(outputs, "hdmi:CARD=PCH,DEV=0", {}).has_value());
+  EXPECT_FALSE(RelearnedDisplay(outputs, "hdmi:CARD=PCH,DEV=0", PIONEER).has_value());
+  EXPECT_FALSE(RelearnedDisplay(outputs, "hdmi:CARD=PCH,DEV=7", LG_B7).has_value());
 }

@@ -153,6 +153,13 @@ public:
   //! Hades: the device is not listed in this start, but other outputs of its family are: a port
   //! that could not be opened when the outputs were listed (see FollowDisplay())
   bool IsMissingBesideItsFamily(const std::string& device) const;
+  //! Hades: the display of a configured output that a setting is kept with from now on, in place
+  //! of the one it was chosen with, which went to an output of another card
+  //! (INTERNAL::RelearnedDisplay(), issue #24); none where that is not the case
+  std::optional<KODI::UTILS::DisplayIdentity> OwnDeviceOfChosenPort(
+      const std::string& device,
+      const KODI::UTILS::DisplayIdentity& remembered,
+      bool passthrough) const;
   //! Hades: the output that OpenSink() opens when the one asked for cannot be opened: the first
   //! output of the list, or the output with the display in its place; empty when none
   std::string FallbackOutput(bool passthrough) const;

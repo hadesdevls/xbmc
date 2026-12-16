@@ -27682,7 +27682,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "audiooutput.hadeslightforsound"; translated in Estuary (#52953)
 msgctxt "#61853"
-msgid "Hades lights only the display that shows the picture (System > Display > Monitor), and the sound goes to the audio output of that display, whatever number that output has today. Turn this on only if the sound goes to a device on another output of the graphics card, such as an AV receiver on its own HDMI output: the display of the audio output chosen above is then kept on, black, for its sound, and if it was off, it comes on with the next video that changes the display mode. Off by default."
+msgid "The audio output chosen above keeps its sound while its device is there, also on another output than the picture, such as an AV receiver on its own HDMI output: that output is kept on, black, for its sound. Otherwise Hades lights only the display that shows the picture (System > Display > Monitor), and the sound goes to the audio output of that display, whatever number that output has today. Turn this on to keep the chosen output, and its display on, also while its device is off or not there: if it was off, it comes on with the next video that changes the display mode. Off by default."
 msgstr ""
 
 #. Hades: value of "Dolby Vision output (this video)" (#59820) and "HDR output (this video)" (#61942): the video goes out as SDR, without HDR signalling, on a display that takes HDR; translated in Estuary (#53940)
