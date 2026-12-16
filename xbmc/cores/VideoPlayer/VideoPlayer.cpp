@@ -53,8 +53,10 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/StereoscopicsManager.h"
+#include "input/InputManager.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
+#include "input/keyboard/Key.h"
 #include "interfaces/AnnouncementManager.h"
 #include "jobs/JobQueue.h"
 #include "messaging/ApplicationMessenger.h"
@@ -7471,6 +7473,33 @@ bool CVideoPlayer::OnAction(const CAction &action)
           pMenus->ActivateButton();
         }
         break;
+        case ACTION_TELETEXT_RED:
+        case ACTION_TELETEXT_GREEN:
+        case ACTION_TELETEXT_YELLOW:
+        case ACTION_TELETEXT_BLUE:
+        {
+          // Hades: in a disc menu the colour keys of the remote are "Red", "Green", "Yellow" and
+          // "Blue" (the VideoMenu keymap). They go to a disc that uses them (a BD-J title, whose
+          // application may ask for them); any other disc menu leaves them to what they did there
+          // before: the action of the global keymap for the same button, decided here, before the
+          // key goes to the thread that plays
+#if defined(HAVE_LIBBLURAY)
+          const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
+          if (bluray && bluray->TakesColourKeys())
+          {
+            THREAD_ACTION(action);
+            bluray->ColourKey(action.GetID() - ACTION_TELETEXT_RED);
+            return true;
+          }
+#endif
+          const CAction global = CServiceBroker::GetInputManager().GetAction(
+              -1, CKey(action.GetButtonCode(), 0u), false);
+          if (global.GetID() == ACTION_NONE)
+            return false;
+          CServiceBroker::GetAppMessenger()->PostMsg(TMSG_GUI_ACTION, WINDOW_INVALID, -1,
+                                                     static_cast<void*>(new CAction(global)));
+          return true;
+        }
       case REMOTE_0:
       case REMOTE_1:
       case REMOTE_2:

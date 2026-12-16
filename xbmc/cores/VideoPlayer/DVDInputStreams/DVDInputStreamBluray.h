@@ -129,6 +129,13 @@ public:
 
 
   void UserInput(bd_vk_key_e vk);
+  //! Hades: whether the colour keys of the remote are for the disc now: a disc in navigation mode
+  //! playing a BD-J title (its application may listen for them). The menus of HDMV have no use for
+  //! them: libbluray's graphics controller ignores them.
+  bool TakesColourKeys() const;
+  //! Hades: a colour key (0 red, 1 green, 2 yellow, 3 blue) to the disc, if it takes them now
+  //! (TakesColourKeys()); false if it was not given to it
+  bool ColourKey(int colour);
   bool MouseMove(const CPoint &point);
   bool MouseClick(const CPoint &point);
 

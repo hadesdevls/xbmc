@@ -371,6 +371,10 @@
       <play>Select</play>
       <pageplus>SkipNext</pageplus>
       <pageminus>SkipPrevious</pageminus>
+      <red>Red</red>
+      <green>Green</green>
+      <yellow>Yellow</yellow>
+      <blue>Blue</blue>
     </remote>
   </VideoMenu>
   <OSDVideoSettings>

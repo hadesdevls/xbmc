@@ -672,6 +672,10 @@
       <pagedown>SkipPrevious</pagedown>
       <channel_up>SkipNext</channel_up>
       <channel_down>SkipPrevious</channel_down>
+      <red>Red</red>
+      <green>Green</green>
+      <yellow>Yellow</yellow>
+      <blue>Blue</blue>
     </keyboard>
   </VideoMenu>
   <OSDVideoSettings>
