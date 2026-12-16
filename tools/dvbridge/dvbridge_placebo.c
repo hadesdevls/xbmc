@@ -108,6 +108,203 @@ static void nearest_on_edges(const float t[6], float px, float py, float *qx, fl
     }
 }
 
+/* Hades: the spectral locus of the CIE 1931 2-degree standard observer (CIE 015, the chromaticities of
+ * monochromatic light, 380 to 700 nm), and the line of purples back to 380 nm: the colours that light can have. The
+ * primaries of BT.2020 are on it (630, 532 and 467 nm), as the host test checks. */
+static const float LOCUS[][2] = {
+    {0.1741f, 0.0050f}, {0.1733f, 0.0048f}, {0.1714f, 0.0051f}, {0.1689f, 0.0069f}, {0.1644f, 0.0109f},
+    {0.1566f, 0.0177f}, {0.1440f, 0.0297f}, {0.1355f, 0.0399f}, {0.1241f, 0.0578f}, {0.1096f, 0.0868f},
+    {0.0913f, 0.1327f}, {0.0687f, 0.2007f}, {0.0454f, 0.2950f}, {0.0235f, 0.4127f}, {0.0082f, 0.5384f},
+    {0.0039f, 0.6548f}, {0.0139f, 0.7502f}, {0.0389f, 0.8120f}, {0.0743f, 0.8338f}, {0.1142f, 0.8262f},
+    {0.1547f, 0.8059f}, {0.1929f, 0.7816f}, {0.2296f, 0.7543f}, {0.3016f, 0.6923f}, {0.3731f, 0.6245f},
+    {0.4441f, 0.5547f}, {0.5125f, 0.4866f}, {0.5752f, 0.4242f}, {0.6270f, 0.3725f}, {0.6658f, 0.3340f},
+    {0.6915f, 0.3083f}, {0.7079f, 0.2920f}, {0.7190f, 0.2809f}, {0.7260f, 0.2740f}, {0.7300f, 0.2700f},
+    {0.7334f, 0.2666f}, {0.7347f, 0.2653f},
+};
+
+float dvbridge_xy_outside_locus(float x, float y)
+{
+    const int n = (int)(sizeof(LOCUS) / sizeof(LOCUS[0]));
+    double area = 0;
+    for (int i = 0; i < n; ++i)
+        area += (double)LOCUS[i][0] * LOCUS[(i + 1) % n][1] - (double)LOCUS[(i + 1) % n][0] * LOCUS[i][1];
+    float worst = 0;
+    for (int i = 0; i < n; ++i) {
+        const float ax = LOCUS[i][0], ay = LOCUS[i][1], bx = LOCUS[(i + 1) % n][0], by = LOCUS[(i + 1) % n][1];
+        const float len = hypotf(bx - ax, by - ay);
+        if (len <= 0)
+            continue;
+        float d = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / len;
+        if (area < 0)
+            d = -d;
+        if (-d > worst)
+            worst = -d;
+    }
+    return worst;
+}
+
+float dvbridge_hdr10_xy_onto_bt2020(float xy[6])
+{
+    if (!xy)
+        return 0.0f;
+    const struct pl_raw_primaries *bt = pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020);
+    const float t[6] = {bt->red.x, bt->red.y, bt->green.x, bt->green.y, bt->blue.x, bt->blue.y};
+    float moved = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        const float px = xy[2 * i], py = xy[2 * i + 1];
+        if (!(outside_triangle(t, px, py) > 0))
+            continue;
+        float qx = px, qy = py;
+        nearest_on_edges(t, px, py, &qx, &qy);
+        const float d = hypotf(px - qx, py - qy);
+        if (d > moved)
+            moved = d;
+        xy[2 * i] = qx;
+        xy[2 * i + 1] = qy;
+    }
+    return moved;
+}
+
+/* Hades: polygons in xy, counter-clockwise */
+struct xy_poly {
+    int n;
+    float p[16][2];
+};
+
+static float poly_area(const struct xy_poly *a)
+{
+    float s = 0;
+    for (int i = 0; i < a->n; ++i)
+        s += a->p[i][0] * a->p[(i + 1) % a->n][1] - a->p[(i + 1) % a->n][0] * a->p[i][1];
+    return s / 2;
+}
+
+static struct xy_poly tri_ccw(const float t[6])
+{
+    struct xy_poly a = {3, {{t[0], t[1]}, {t[2], t[3]}, {t[4], t[5]}}};
+    if (poly_area(&a) < 0) {
+        a.p[1][0] = t[4];
+        a.p[1][1] = t[5];
+        a.p[2][0] = t[2];
+        a.p[2][1] = t[3];
+    }
+    return a;
+}
+
+/* (Sutherland-Hodgman: a clipped by the convex b) */
+static struct xy_poly poly_clip(struct xy_poly a, const struct xy_poly *b)
+{
+    for (int e = 0; e < b->n && a.n; ++e) {
+        const float ax = b->p[e][0], ay = b->p[e][1];
+        const float bx = b->p[(e + 1) % b->n][0], by = b->p[(e + 1) % b->n][1];
+        struct xy_poly out = {0};
+        for (int i = 0; i < a.n && out.n < 15; ++i) {
+            const float *p = a.p[i], *q = a.p[(i + 1) % a.n];
+            const float dp = (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax);
+            const float dq = (bx - ax) * (q[1] - ay) - (by - ay) * (q[0] - ax);
+            if (dp >= 0) {
+                out.p[out.n][0] = p[0];
+                out.p[out.n][1] = p[1];
+                out.n++;
+            }
+            if ((dp >= 0) != (dq >= 0) && out.n < 15) {
+                const float k = dp / (dp - dq);
+                out.p[out.n][0] = p[0] + k * (q[0] - p[0]);
+                out.p[out.n][1] = p[1] + k * (q[1] - p[1]);
+                out.n++;
+            }
+        }
+        a = out;
+    }
+    return a;
+}
+
+enum dvbridge_ll_gamut dvbridge_ll_gamut_of(const float given[6], float out[6], const char **why)
+{
+    const char *unused;
+    if (!why)
+        why = &unused;
+    *why = NULL;
+    if (!given || !out)
+        return DVBRIDGE_LL_GAMUT_REFUSED;
+    memcpy(out, given, 6 * sizeof(float));
+    const struct pl_raw_primaries *bt = pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020);
+    const float t[6] = {bt->red.x, bt->red.y, bt->green.x, bt->green.y, bt->blue.x, bt->blue.y};
+    bool past = false;
+    float farthest = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        if (!(given[2 * i] > 0.0f && given[2 * i] < 1.0f && given[2 * i + 1] > 0.0f && given[2 * i + 1] < 1.0f)) {
+            *why = "a primary that is no colour";
+            return DVBRIDGE_LL_GAMUT_REFUSED;
+        }
+        const float out_bt = outside_triangle(t, given[2 * i], given[2 * i + 1]);
+        past = past || out_bt > DVBRIDGE_CUSTOM_SLACK;
+        if (out_bt > farthest)
+            farthest = out_bt;
+    }
+    /* (within BT.2020 and the rounding of the block: as before, dvbridge_hdr10_custom_xy()) */
+    if (!past)
+        return DVBRIDGE_LL_GAMUT_AS_GIVEN;
+    /* What no display has is refused, as before. The bounds are those of the blocks at hand: Hades' EDID corpus (224
+     * unique Dolby VSVDBs) gives primaries past BT.2020 by 0.017 in xy at the most (63 of them past the rounding), and
+     * past the spectral locus by 0.017 at the most (eight LG TVs and receivers that pass their EDID on, whose red and
+     * blue are rounded past it: no light has those colours, but the displays are real); issue #25's laser projector,
+     * past BT.2020 by 0.050 (its green), within the locus. So: a primary farther past BT.2020 than
+     * DVBRIDGE_LL_MAX_PAST (1.5 times issue #25's: a version 2 block of zeros has its green 0.154 past it) or past
+     * the locus by more than DVBRIDGE_LL_LOCUS_SLACK (the corpus's 0.017 and two steps of the block's 1/256);
+     * primaries out of the order of red, green and blue; a white outside them or no triangle; and a gamut of which
+     * less than DVBRIDGE_LL_MIN_AREA of BT.2020 is inside it. */
+    if (farthest > DVBRIDGE_LL_MAX_PAST) {
+        *why = "a primary farther past BT.2020 than any display's";
+        return DVBRIDGE_LL_GAMUT_REFUSED;
+    }
+    for (int i = 0; i < 3; ++i)
+        if (dvbridge_xy_outside_locus(given[2 * i], given[2 * i + 1]) > DVBRIDGE_LL_LOCUS_SLACK) {
+            *why = "a primary past the spectral locus: no light has that colour";
+            return DVBRIDGE_LL_GAMUT_REFUSED;
+        }
+    const struct pl_raw_primaries d = {.red = {given[0], given[1]}, .green = {given[2], given[3]},
+                                       .blue = {given[4], given[5]}, .white = {0.3127f, 0.3290f}};
+    if (!pl_primaries_compatible(&d, bt)) {
+        *why = "primaries out of the order of red, green and blue";
+        return DVBRIDGE_LL_GAMUT_REFUSED;
+    }
+    if (!pl_primaries_valid(&d)) {
+        *why = "primaries whose triangle has no white (D65) inside it";
+        return DVBRIDGE_LL_GAMUT_REFUSED;
+    }
+    const struct xy_poly bt_p = tri_ccw(t), disp = tri_ccw(given);
+    const struct xy_poly inter = poly_clip(disp, &bt_p);
+    if (inter.n < 3 || poly_area(&inter) < DVBRIDGE_LL_MIN_AREA * poly_area(&bt_p)) {
+        *why = "a triangle of which too little is inside BT.2020 to be a display's";
+        return DVBRIDGE_LL_GAMUT_REFUSED;
+    }
+    /* The triangle, chosen by measurement (the software bridge; Delta E ITP, ITU-R BT.2124, of what the display shows,
+     * its own RGB clipped, against the picture with each colour that it cannot show brought in by the least chroma at
+     * its intensity and hue; issue #25's projector, five blocks of the corpus and three made-up laser greens, on a
+     * colour chart and three frames of the test videos, on a bench made for it): each primary past BT.2020
+     * taken to the nearest point of BT.2020's edge, against the largest triangle inside the intersection of the
+     * display's and BT.2020's (all of it a display can show; libplacebo's pl_primaries_clip() makes the same, to
+     * within 0.001). The edge alters what
+     * the display can show less (issue #25's: Delta E ITP 1.0 against 2.7 on those colours, 4.2 against 5.3 on the
+     * whole picture, as libplacebo's perceptual mapping compresses more of what is inside a smaller target), and what it
+     * cannot show is lost either way: the display clips the sliver of the target past its own edges (2.9 % of it for
+     * issue #25's) where the intersection maps it in (the largest error of the two within 1.3 of each other). Over the
+     * 24 cases of real blocks: a mean of 13.4 against 13.6, the 99th percentile 54.5 against 54.9. */
+    float edge[6];
+    memcpy(edge, given, sizeof(edge));
+    dvbridge_hdr10_xy_onto_bt2020(edge);
+    const struct pl_raw_primaries e = {.red = {edge[0], edge[1]}, .green = {edge[2], edge[3]},
+                                       .blue = {edge[4], edge[5]}, .white = {0.3127f, 0.3290f}};
+    if (!pl_primaries_valid(&e) || !pl_primaries_compatible(&e, bt)) {
+        *why = "primaries that taken to BT.2020's edge make no triangle with the white inside it";
+        return DVBRIDGE_LL_GAMUT_REFUSED;
+    }
+    memcpy(out, edge, sizeof(edge));
+    *why = "each primary past BT.2020 taken to the nearest point of its edge";
+    return DVBRIDGE_LL_GAMUT_EDGE;
+}
+
 bool dvbridge_hdr10_custom_xy(const struct dvbridge_hdr10_mapping *m, float xy[8])
 {
     if (!m || !xy || m->gamut != DVBRIDGE_HDR10_GAMUT_CUSTOM)

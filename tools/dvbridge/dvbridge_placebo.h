@@ -246,6 +246,33 @@ enum pl_color_transfer dvbridge_sdr_transfer(const struct dvbridge_hdr10_mapping
  * a primary farther out, a white outside BT.2020, or primaries that are no gamut. */
 #define DVBRIDGE_CUSTOM_SLACK 0.006f
 bool dvbridge_hdr10_custom_xy(const struct dvbridge_hdr10_mapping *m, float xy[8]);
+/* Hades: the target of Dolby Vision Low-Latency of a display whose Dolby VSVDB gives primaries past BT.2020 by more
+ * than DVBRIDGE_CUSTOM_SLACK (the signal is BT.2020 and cannot carry colours past it). What the display shows and the
+ * signal carries is the intersection of its triangle and BT.2020's; the mapping takes a triangle, and the one that
+ * measured best (dvbridge_ll_gamut_of(), in dvbridge_placebo.c) takes each primary past BT.2020 to the nearest point of
+ * its edge (dvbridge_hdr10_xy_onto_bt2020()). What no display can have is refused, as before. given: the primaries
+ * of the block (red, green, blue xy); out: the primaries to map to; returns how they were made, and *why (a fixed
+ * text, for the log) the way they were made or refused. */
+enum dvbridge_ll_gamut {
+    DVBRIDGE_LL_GAMUT_AS_GIVEN, /* within BT.2020 and its rounding: as before (dvbridge_hdr10_custom_xy()) */
+    DVBRIDGE_LL_GAMUT_EDGE,     /* primaries past BT.2020 taken to the nearest point of its edge */
+    DVBRIDGE_LL_GAMUT_REFUSED,  /* no gamut a display can have: refused, as a target past BT.2020 was */
+};
+#define DVBRIDGE_LL_GAMUT 1
+/* ... a primary may be past BT.2020 by up to (issue #25's laser projector: 0.050; Hades' EDID corpus: 0.017) */
+#define DVBRIDGE_LL_MAX_PAST 0.075f
+/* ... and past the spectral locus by up to (the corpus: 0.017, LG TVs whose red is rounded past it; the block's
+ * fields are in steps of 1/256) */
+#define DVBRIDGE_LL_LOCUS_SLACK 0.025f
+/* ... and the intersection must be at least this part of BT.2020 (BT.709 is 0.53 of it; Hades' EDID corpus: 0.53 at
+ * the least) */
+#define DVBRIDGE_LL_MIN_AREA 0.40f
+enum dvbridge_ll_gamut dvbridge_ll_gamut_of(const float given[6], float out[6], const char **why);
+/* Hades: how far the point is outside the spectral locus of the CIE 1931 standard observer (0 inside) */
+float dvbridge_xy_outside_locus(float x, float y);
+/* Hades: the primaries xy (red, green, blue) that are outside BT.2020, each taken onto the nearest point of BT.2020's
+ * edge (dvbridge_hdr10_custom_xy() does so within DVBRIDGE_CUSTOM_SLACK); returns how far the farthest moved */
+float dvbridge_hdr10_xy_onto_bt2020(float xy[6]);
 bool dvbridge_hdr10_gamut_xy(enum dvbridge_hdr10_gamut gamut, float xy[8]);
 /* What an HDR10 output is told of a picture mapped to the display (m on): the display's peak as
  * the maximum of the mastering display and as MaxCLL (nothing brighter is sent), the black of the
