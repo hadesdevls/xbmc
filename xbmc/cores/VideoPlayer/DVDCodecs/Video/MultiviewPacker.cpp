@@ -527,13 +527,22 @@ void CMultiviewPacker::Paced(bool late, bool judged, double busyMs, double fps)
   const bool slow = KODI::MULTIVIEW::Worked(m_work, busyMs, fps, judged);
   // Hades: how fast the decoder of both views is, said now and then (where its base view comes
   // from the graphics card too: KODI::MULTIVIEW::HybridBase)
+  // (Hades: as the time that the player waited a picture, which is what is measured: SayWork())
   if (inWindow + 1 == KODI::MULTIVIEW::WORK_WINDOW && m_work.inWindow == 0 &&
       (++m_workWindows <= 3 || m_workWindows % 30 == 0))
+  {
+    const KODI::MULTIVIEW::WorkSaid said = KODI::MULTIVIEW::SayWork(m_work, fps);
     CLog::Log(LOGINFO,
-              "CMultiviewPacker: the decoder of both views gives {:.1f} pictures of two views a "
-              "second of its work (window {} of {} pictures since the start or a seek); the "
-              "video has {:.3f}",
-              m_work.rate, m_workWindows, KODI::MULTIVIEW::WORK_WINDOW, fps);
+              "CMultiviewPacker: the player waited {:.2f} ms a picture for the decoder of both "
+              "views (window {} of {} pictures since the start or a seek), against {:.2f} ms a "
+              "picture of the video ({:.3f} a second): {}",
+              said.waitedMs, m_workWindows, KODI::MULTIVIEW::WORK_WINDOW, said.pictureMs, fps,
+              said.holdsBack
+                  ? "the decoder holds the playback back"
+                  : "the decoder keeps ahead (its threads, and the graphics card where it decodes "
+                    "the base view, work while the player waits for other things: this is the "
+                    "time it waited, not the time a picture takes to decode)");
+  }
   if (slow)
   {
     m_slow = true;
