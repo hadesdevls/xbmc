@@ -23,6 +23,7 @@
 #include "network/upnp/UPnPSettings.h"
 
 #include <mutex>
+#include <vector>
 #if defined(TARGET_DARWIN_TVOS)
 #include "platform/darwin/tvos/TVOSSettingsHandler.h"
 #endif // defined(TARGET_DARWIN_TVOS)
@@ -53,10 +54,17 @@
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
 #include "view/ViewStateSettings.h"
-#ifdef HAVE_DVBRIDGE
+#if defined(HAVE_DVBRIDGE) || defined(HAVE_GBM)
+#define HADES_SETTING_TAKE_OVERS 1
+#include "settings/SettingTakeOver.h"
 #include "settings/lib/ISettingCallback.h"
 #include "settings/lib/Setting.h"
+#endif
+#ifdef HAVE_DVBRIDGE
 #include "windowing/gbm/DVEngineSettings.h"
+#endif
+#ifdef HAVE_GBM
+#include "windowing/gbm/VrrVideo.h"
 #endif
 
 #define SETTINGS_XML_FOLDER "special://xbmc/system/settings/"
@@ -64,48 +72,62 @@
 using namespace KODI;
 using namespace XFILE;
 
-#ifdef HAVE_DVBRIDGE
+#ifdef HADES_SETTING_TAKE_OVERS
 namespace
 {
-using KODI::WINDOWING::GBM::CDVEngineSettings;
-
-// Hades: two settings of native Dolby Vision output that were booleans were taken over by settings
-// with more values (CDVEngineSettings::Migrate()), whose booleans stay, hidden, as earlier builds
-// read them
-struct DVEngineMigration
+// Hades: settings that were booleans, taken over by settings with more values
+// (settings/SettingTakeOver.h), whose booleans stay, hidden, as earlier builds read them: two of
+// native Dolby Vision output, and "Video at its own rate with VRR"
+struct HadesTakeOver
 {
   const char* mode;
   const char* old;
   int (*fromOld)(bool);
   bool (*toOld)(int);
 };
-constexpr DVEngineMigration DV_ENGINE_MIGRATIONS[] = {
-    {CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE, CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD,
-     CDVEngineSettings::AheadFromOld, CDVEngineSettings::AheadToOld},
-    {CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE, CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPDOWN,
-     CDVEngineSettings::StepFromOld, CDVEngineSettings::StepToOld},
-};
+std::vector<HadesTakeOver> HadesTakeOvers()
+{
+  std::vector<HadesTakeOver> takeOvers;
+#ifdef HAVE_DVBRIDGE
+  using KODI::WINDOWING::GBM::CDVEngineSettings;
+  takeOvers.push_back({CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE,
+                       CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD, CDVEngineSettings::AheadFromOld,
+                       CDVEngineSettings::AheadToOld});
+  takeOvers.push_back({CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE,
+                       CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPDOWN,
+                       CDVEngineSettings::StepFromOld, CDVEngineSettings::StepToOld});
+#endif
+#ifdef HAVE_GBM
+  // (the boolean of the 1.1 test builds: on was "Always", off was off)
+  takeOvers.push_back({CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE,
+                       CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO,
+                       KODI::WINDOWING::GBM::VRR_VIDEO::ModeFromOld,
+                       KODI::WINDOWING::GBM::VRR_VIDEO::ModeToOld});
+#endif
+  return takeOvers;
+}
 
 // When the settings are loaded, before they count as loaded (nothing is told of what changes):
 // what a user chose in an earlier build is taken over, and the booleans are what the new settings
 // say. Returns whether anything changed (then the settings are saved at once).
-bool MigrateDVEngine(CSettingsManager& manager)
+bool MigrateHadesSettings(CSettingsManager& manager)
 {
   bool changed = false;
-  for (const auto& m : DV_ENGINE_MIGRATIONS)
+  for (const auto& m : HadesTakeOvers())
   {
     const auto mode = std::dynamic_pointer_cast<CSettingInt>(manager.GetSetting(m.mode));
     const auto old = std::dynamic_pointer_cast<CSettingBool>(manager.GetSetting(m.old));
     if (!mode || !old)
       continue;
-    const auto step = CDVEngineSettings::Migrate(mode->GetValue(), mode->GetDefault(),
-                                                 old->GetValue(), m.fromOld, m.toOld);
+    const bool oldValue = old->GetValue();
+    const auto step = KODI::SETTINGS::HADES::Migrate(mode->GetValue(), mode->GetDefault(), oldValue,
+                                                     m.fromOld, m.toOld);
     if (step.modeChanged && mode->SetValue(step.mode))
     {
       changed = true;
       CLog::Log(LOGINFO,
-                "CSettings: \"{}\" takes over \"{}\" (off), which an earlier build saved: {}",
-                m.mode, m.old, step.mode);
+                "CSettings: \"{}\" takes over \"{}\" ({}), which an earlier build saved: {}",
+                m.mode, m.old, oldValue ? "on" : "off", step.mode);
     }
     if (step.oldChanged && old->SetValue(step.old))
       changed = true;
@@ -114,7 +136,7 @@ bool MigrateDVEngine(CSettingsManager& manager)
 }
 
 // ... and while Kodi runs, a boolean follows its new setting
-class CDVEngineSettingsSync : public ISettingCallback
+class CHadesTakeOverSync : public ISettingCallback
 {
 public:
   void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override
@@ -126,15 +148,23 @@ public:
     const auto mode = std::dynamic_pointer_cast<const CSettingInt>(setting);
     if (!settings || !mode)
       return;
-    for (const auto& m : DV_ENGINE_MIGRATIONS)
+    for (const auto& m : HadesTakeOvers())
     {
       if (setting->GetId() == m.mode && settings->GetSetting(m.old) &&
           settings->GetBool(m.old) != m.toOld(mode->GetValue()))
         settings->SetBool(m.old, m.toOld(mode->GetValue()));
     }
   }
+  //! the new settings it follows
+  static SettingsContainer Modes()
+  {
+    SettingsContainer modes;
+    for (const auto& m : HadesTakeOvers())
+      modes.insert(m.mode);
+    return modes;
+  }
 };
-CDVEngineSettingsSync g_dvEngineSettingsSync;
+CHadesTakeOverSync g_hadesTakeOverSync;
 } // namespace
 #endif
 
@@ -293,8 +323,8 @@ bool CSettings::Load(const TiXmlElement* root, bool& updated)
 
   if (!CSettingsBase::LoadValuesFromXml(root, updated))
     return false;
-#ifdef HAVE_DVBRIDGE
-  if (MigrateDVEngine(*GetSettingsManager()))
+#ifdef HADES_SETTING_TAKE_OVERS
+  if (MigrateHadesSettings(*GetSettingsManager()))
     updated = true;
 #endif
 
@@ -738,10 +768,8 @@ void CSettings::InitializeISettingCallbacks()
   GetSettingsManager()->RegisterCallback(&CDiscSettings::GetInstance(),
                                          {CSettings::SETTING_DISC_PLAYBACK});
 #endif
-#ifdef HAVE_DVBRIDGE
-  GetSettingsManager()->RegisterCallback(&g_dvEngineSettingsSync,
-                                         {CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE,
-                                          CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE});
+#ifdef HADES_SETTING_TAKE_OVERS
+  GetSettingsManager()->RegisterCallback(&g_hadesTakeOverSync, CHadesTakeOverSync::Modes());
 #endif
 }
 
@@ -757,8 +785,8 @@ void CSettings::UninitializeISettingCallbacks()
 #ifdef HAVE_LIBBLURAY
   GetSettingsManager()->UnregisterCallback(&CDiscSettings::GetInstance());
 #endif
-#ifdef HAVE_DVBRIDGE
-  GetSettingsManager()->UnregisterCallback(&g_dvEngineSettingsSync);
+#ifdef HADES_SETTING_TAKE_OVERS
+  GetSettingsManager()->UnregisterCallback(&g_hadesTakeOverSync);
 #endif
 }
 

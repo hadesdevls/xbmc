@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "settings/SettingTakeOver.h"
+
 #include <array>
 #include <string>
 
@@ -240,22 +242,12 @@ struct CDVEngineSettings
   static int StepFromOld(bool on) { return static_cast<int>(on ? Step::AUTOMATIC : Step::NEVER); }
   static bool StepToOld(int mode) { return mode != static_cast<int>(Step::NEVER); }
 
-  struct Migration
-  {
-    int mode = 0; //!< the new setting
-    bool old = true; //!< the boolean
-    bool modeChanged = false;
-    bool oldChanged = false;
-  };
+  //! (the rule of every setting of Hades that took over a boolean: settings/SettingTakeOver.h)
+  using Migration = KODI::SETTINGS::HADES::TakeOver;
   //! When the settings are loaded: what the two are to be. \param deflt the default of the new one
   static Migration Migrate(int mode, int deflt, bool old, int (*fromOld)(bool), bool (*toOld)(int))
   {
-    Migration m;
-    m.mode = mode == deflt && old != toOld(deflt) ? fromOld(old) : mode;
-    m.old = toOld(m.mode);
-    m.modeChanged = m.mode != mode;
-    m.oldChanged = m.old != old;
-    return m;
+    return KODI::SETTINGS::HADES::Migrate(mode, deflt, old, fromOld, toOld);
   }
 };
 

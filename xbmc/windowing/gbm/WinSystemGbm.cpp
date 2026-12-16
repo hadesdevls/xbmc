@@ -4384,19 +4384,21 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                                        bool automatic)
 {
   using namespace VRR_VIDEO;
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
+  const Mode mode = VrrVideoMode();
   Query q;
-  q.setting = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO) &&
-              settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO);
-  // (only after Kodi's own choice, and only with the setting on: Automatic(). Before Kodi's choice
-  // nothing is taken: where the display has a mode at the video's rate, its change of mode wins)
-  if (!automatic || !q.setting)
+  // "Always" asks before Kodi's choice of a mode (and has answered once that one comes: Resolution.cpp
+  // asks after it only where the first said no); "Where the display has no mode at the video's
+  // rate" only after it (Automatic()); "Off", the default: nothing
+  if (automatic ? mode != Mode::NO_MODE : !TakesBeforeKodi(mode))
   {
-    std::unique_lock lock(m_vrrLock);
-    m_vrrWanted = {};
+    if (!automatic || mode == Mode::OFF)
+    {
+      std::unique_lock lock(m_vrrLock);
+      m_vrrWanted = {};
+    }
     return false;
   }
+  q.setting = true;
   // VRR did not come on in the first second of this video (JudgeVrrStart()): its mode is chosen as
   // without the setting, until its playback ends
   bool refused = false;
@@ -4419,7 +4421,9 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                 "VRR video: {:.3f} fps {}: VRR did not come on in the first second of this video "
                 "(the line \"VRR video: VRR did not come on\" above says why); the next video "
                 "tries it again",
-                fps, "plays in the mode that Kodi chose");
+                fps,
+                automatic ? "plays in the mode that Kodi chose"
+                          : "changes the mode as Kodi chooses it without VRR");
     return false;
   }
   q.fps = fps;
@@ -4460,11 +4464,12 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
     menus = CDisplaySettings::GetInstance().GetCurrentResolution();
   const RESOLUTION_INFO menusInfo = GetGfxContext().GetResInfo(menus);
-  // Hades: only where Kodi's choice stays in the mode of the menus, that mode does not show the
-  // video evenly, and the display has no mode at the video's rate at any resolution (Automatic())
+  // Hades: "Where the display has no mode at the video's rate": only where Kodi's choice stays in
+  // the mode of the menus, that mode does not show the video evenly, and the display has no mode at
+  // the video's rate at any resolution (Automatic()); "Always" takes any display (Decide())
   const std::vector<double> refreshes = DisplayRefreshes();
   const bool hasMode = DisplayHasModeFor(refreshes, fps);
-  if (!Automatic(q.setting, gui == menus, menusInfo.fRefreshRate, fps, hasMode))
+  if (automatic && !Automatic(true, gui == menus, menusInfo.fRefreshRate, fps, hasMode))
   {
     bool tellMode = false;
     {
@@ -4506,21 +4511,29 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     tell = key != m_vrrToldKey;
     m_vrrToldKey = key;
   }
-  const std::string by = StringUtils::Format(
-      " (the display has no mode at its rate or twice it at any resolution, and the {:.3f} Hz of "
-      "the menus is no whole multiple of it)",
-      menusInfo.fRefreshRate);
+  const std::string by =
+      automatic ? StringUtils::Format(" (\"Where the display has no mode at the video's rate\": "
+                                      "the display has no mode at its rate or twice it at any "
+                                      "resolution, and the {:.3f} Hz of the menus is no whole "
+                                      "multiple of it)",
+                                      menusInfo.fRefreshRate)
+                : std::string(" (\"Always\")");
   if (tell && v.use)
     CLog::Log(
         LOGINFO,
         "VRR video: {:.3f} fps goes at its own rate with VRR in the mode of the menus ({}){}: "
         "each picture {} time(s), at {:.3f} Hz, in the display's VRR range of {} to {} Hz; {}",
         fps, menusInfo.strMode, by, v.multiple, v.rate, q.vrrMin, q.vrrMax, PacingName(v.pacing));
-  else if (tell)
+  else if (tell && automatic)
     CLog::Log(LOGINFO,
               "VRR video: {:.3f} fps has no mode at its rate on this display, and cannot go at its "
               "own rate with VRR either ({}): it plays at {:.3f} Hz, as Kodi chose",
               fps, v.why ? v.why : "not chosen", menusInfo.fRefreshRate);
+  else if (tell)
+    CLog::Log(LOGINFO,
+              "VRR video: {:.3f} fps cannot go at its own rate with VRR (\"Always\": {}): the mode "
+              "is chosen as without VRR",
+              fps, v.why ? v.why : "not chosen");
   if (tell && v.use && video == WholeMultipleVideo::HDR10PLUS)
     CLog::Log(
         LOGINFO,
@@ -4568,13 +4581,9 @@ void CWinSystemGbm::StageVrrMediaMode()
   CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
   if (!crtc || !drm->ModesetPending() || !crtc->SupportsProperty(VRR_VIDEO::VRR_MEDIA))
     return;
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
-  const uint64_t want =
-      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO) &&
-              settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO)
-          ? 1
-          : 0;
+  // (where "Video at its own rate with VRR" takes this display: VrrVideoInModeSets(); never with
+  // it off, the default)
+  const uint64_t want = VrrVideoInModeSets() ? 1 : 0;
   if (crtc->GetPropertyValue(VRR_VIDEO::VRR_MEDIA) == want)
     return;
   if (drm->AddProperty(crtc, VRR_VIDEO::VRR_MEDIA, want))
@@ -5009,10 +5018,11 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
                         ? "neither the vblanks of the output nor the out-fences of the flips could "
                           "be read, so it could not be told (not taken as on)"
                         : "the refreshes of the output stayed at the refresh rate of the mode";
-  CLog::Log(LOGINFO,
-            "VRR video: VRR did not come on: {} ({}). The video plays in the mode that Kodi chose, "
-            "as without VRR (the next video tries VRR again)",
-            why, measured);
+  CLog::Log(
+      LOGINFO,
+      "VRR video: VRR did not come on: {} ({}). The video plays in the mode that Kodi chooses "
+      "without VRR (the next video tries VRR again)",
+      why, measured);
   {
     std::unique_lock lock(m_vrrLock);
     m_vrrRefused = true;
@@ -5124,11 +5134,32 @@ bool CWinSystemGbm::HdmiVrrAllowedBySetting() const
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  // ("HDMI variable refresh rate (VRR)", off by default; and "Video with VRR where the display has
-  // no mode at its rate", on by default, on a display that it takes: AutoVrrDisplay())
+  // ("HDMI variable refresh rate (VRR)", off by default; and "Video at its own rate with VRR", off
+  // by default, where it takes this display: VrrVideoInModeSets())
   const auto on = [&settings](const char* id)
   { return settings && settings->GetSetting(id) && settings->GetBool(id); };
-  return CHdmiVrrOff::Allowed(on(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR), AutoVrrDisplay());
+  return CHdmiVrrOff::Allowed(on(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR),
+                              VrrVideoInModeSets());
+}
+
+KODI::WINDOWING::GBM::VRR_VIDEO::Mode CWinSystemGbm::VrrVideoMode() const
+{
+  // (off, the default, where it cannot be read)
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE))
+    return VRR_VIDEO::Mode::OFF;
+  return VRR_VIDEO::ModeOf(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE));
+}
+
+bool CWinSystemGbm::VrrVideoInModeSets() const
+{
+  const VRR_VIDEO::Mode mode = VrrVideoMode();
+  if (mode == VRR_VIDEO::Mode::OFF)
+    return false;
+  const auto info = DisplayInfo();
+  const bool vrr = info && (info->HdmiVrrMin() > 0 || info->FreeSyncMin() > 0);
+  return VRR_VIDEO::VrrInModeSets(mode, vrr, DisplayRefreshes());
 }
 
 std::vector<double> CWinSystemGbm::DisplayRefreshes() const
@@ -5149,14 +5180,10 @@ std::vector<double> CWinSystemGbm::DisplayRefreshes() const
 
 bool CWinSystemGbm::AutoVrrDisplay() const
 {
-  // (Hades: "Video with VRR where the display has no mode at its rate" is on, the display declares
-  // VRR, and it has no mode of the rate of films or twice it: VRR_VIDEO::AutoForDisplay(); NVKMS
-  // takes the VRR of an HDMI display from its HDMI Forum block)
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
-  const bool setting = settings &&
-                       settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO) &&
-                       settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO);
+  // (Hades: "Video at its own rate with VRR" is "Where the display has no mode at the video's
+  // rate", the display declares VRR, and it has no mode of the rate of films or twice it:
+  // VRR_VIDEO::AutoForDisplay(); NVKMS takes the VRR of an HDMI display from its HDMI Forum block)
+  const bool setting = VrrVideoMode() == VRR_VIDEO::Mode::NO_MODE;
   const auto info = DisplayInfo();
   if (!setting || !info)
     return false;
@@ -5233,10 +5260,12 @@ void CWinSystemGbm::HdmiVrrOffCommitted()
               "HDMI VRR: allowed again with this mode set ({} 0): the driver turns it on where the "
               "display declares it, from 50 Hz up{}",
               CHdmiVrrOff::PROPERTY,
-              AutoVrrDisplay() ? " (the display has no mode of 23.976 Hz or twice it at any "
-                                 "resolution: a video of a rate it has no mode of goes at its own "
-                                 "rate with VRR)"
-                               : "");
+              VrrVideoMode() == VRR_VIDEO::Mode::ALWAYS
+                  ? " (\"Video at its own rate with VRR\" is \"Always\")"
+              : AutoVrrDisplay() ? " (the display has no mode of 23.976 Hz or twice it at any "
+                                   "resolution: a video of a rate it has no mode of goes at its "
+                                   "own rate with VRR)"
+                                 : "");
 }
 
 void CWinSystemGbm::ReadRgbRangeOutput()

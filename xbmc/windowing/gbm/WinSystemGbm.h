@@ -539,7 +539,8 @@ protected:
   std::string m_frlKeepMenus;
   //! ... the connector has NV_HDMI_VRR_OFF: the setting is shown (ReadOutputFormat())
   bool m_hdmiVrrChoice = false;
-  //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
+  //! ... the settings: true leaves HDMI VRR to the driver ("HDMI variable refresh rate (VRR)" on, or
+  //! "Video at its own rate with VRR" where it takes this display); both off by default
   bool HdmiVrrAllowedBySetting() const;
   //! Hades: the mode of the menus of each display (DisplayModeMemory.h), read once; what was said
   std::mutex m_displayModesLock;
@@ -552,6 +553,12 @@ protected:
   std::vector<double> DisplayRefreshes() const;
   //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use
   bool AutoVrrDisplay() const;
+  //! Hades: "Video at its own rate with VRR" (videoscreen.hadesvrrvideomode; off where it cannot be
+  //! read)
+  KODI::WINDOWING::GBM::VRR_VIDEO::Mode VrrVideoMode() const;
+  //! Hades: VRR_VIDEO::VrrInModeSets() of the display in use: Kodi's mode sets leave HDMI VRR to the
+  //! driver for it (CHdmiVrrOff::Allowed(), Media VRR in the mode sets of the menus)
+  bool VrrVideoInModeSets() const;
   //! Hades: "Video at its own rate with VRR" (VrrVideo.h). What TakeVideoAtOwnRate() decided (any
   //! thread, under m_vrrLock), and the presentation on the thread of the window (PaceVrrVideo(),
   //! VrrVideoFlipped()): the rate, how its time is kept, the times of the flips, and how exact they

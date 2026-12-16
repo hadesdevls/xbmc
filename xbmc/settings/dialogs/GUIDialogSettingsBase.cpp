@@ -699,8 +699,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: HDMI VRR left to the driver or left off in Kodi's mode sets (System > Display): label, help
   if (labelId == 62140 || labelId == 62141)
     return CGUIUtils::GetHadesString(labelId, 54140 + (labelId - 62140));
-  // Hades: a video at its own rate with VRR (System > Display): label, help
-  if (labelId == 62142 || labelId == 62143)
+  // Hades: a video at its own rate with VRR (System > Display): label, help, and the value "where
+  // the display has no mode at the video's rate" (the others are Kodi's: Off, Always)
+  if (labelId >= 62142 && labelId <= 62144)
     return CGUIUtils::GetHadesString(labelId, 54142 + (labelId - 62142));
   // Hades: the tone curve of the GUI in HDR (System > Display): label, help, options
   if (labelId >= 62190 && labelId <= 62194)

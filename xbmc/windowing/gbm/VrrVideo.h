@@ -21,8 +21,8 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
 
 /*!
  * \brief Hades: a video at its own rate with the display's variable refresh rate, in the mode of the
- *        menus, where the display has no mode at the video's rate (System > Display, "Video with
- *        VRR where the display has no mode at its rate": videoscreen.hadesvrrvideo, on by default)
+ *        menus (System > Display, "Video at its own rate with VRR": videoscreen.hadesvrrvideomode,
+ *        Mode: off by default; where the display has no mode at the video's rate; always)
  *
  * Kodi changes the mode of the display to the frame rate of a video ("Adjust display refresh rate"),
  * and the display goes black for that change, when the video starts and when it stops. A display
@@ -46,16 +46,25 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
  * second of the video (CStartCheck): where the refreshes stay at the mode's rate, the video plays in
  * the mode Kodi chose, as without this setting.
  *
- * Only where the display leaves no other way (Automatic()): Kodi's own choice of a mode (its
- * whitelist, the user's or its default) stays in the mode of the menus, whose refresh is no whole
- * multiple of the frame rate, and no mode of the display, at any resolution, is at the frame rate or
- * twice it (DisplayHasModeFor()). Whether a display applies the VRR that the source sends cannot be
- * known: HDMI gives the sink no register for it (its SCDC has none), and its EDID declares VRR whether
- * its own VRR setting is on or not (the LG C5). So a display with a mode at the video's rate (the LG
- * C5 at 3840x2160 and 23.976 Hz) always gets its change of mode, which shows the video exactly
- * without it; the 1.1 builds that took VRR there played at 120 Hz on the LG C5 of the test of
- * 2026-11-18 as far as the TV said. AutoForDisplay() leaves VRR to the driver in the mode sets of the
- * menus of a display without such modes.
+ * The setting has three values (Mode):
+ *  - OFF, the default: nothing of this; every mode set of Kodi as without it (and, on NVIDIA, HDMI VRR
+ *    left off in all of them while "HDMI variable refresh rate (VRR)" is off: CHdmiVrrOff);
+ *  - NO_MODE, only where the display leaves no other way (Automatic()): Kodi's own choice of a mode
+ *    (its whitelist, the user's or its default) stays in the mode of the menus, whose refresh is no
+ *    whole multiple of the frame rate, and no mode of the display, at any resolution, is at the frame
+ *    rate or twice it (DisplayHasModeFor()). A display with a mode at the video's rate (the LG C5 at
+ *    3840x2160 and 23.976 Hz) gets its change of mode, which shows the video exactly without VRR.
+ *    AutoForDisplay() leaves VRR to the driver in the mode sets of the menus of a display without
+ *    such modes;
+ *  - ALWAYS, asked before Kodi's choice (TakesBeforeKodi()): on any display, wherever Decide() says
+ *    yes, the mode of the menus stays and the screen does not go black when a video starts or stops;
+ *    every mode set leaves VRR to the driver (VrrInModeSets()).
+ * Whether a display applies the VRR that the source sends cannot be known: HDMI gives the sink no
+ * register for it (its SCDC has none), and its EDID declares VRR whether its own VRR setting is on or
+ * not (the LG C5). A display shows in its own information the refresh rate of the mode it gets (the
+ * LG C5 said 120 Hz and the Samsung Odyssey G60SD 359.999 Hz in the test of 2026-11-18 while the
+ * out-fences of the flips followed a video at 47.952 Hz); what the source sends is measured here
+ * (CStartCheck).
  *
  * HDR10+ only where the driver sends its InfoFrame in a slot that the VRR packet does not take
  * (NV_HDR10PLUS_WITH_VRR of nvidia-drm, nvidia-open-kernel-modules-9082: Ada and Blackwell; on
@@ -66,7 +75,43 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
  * runs it on the host.
  */
 
-constexpr const char* SETTING = "videoscreen.hadesvrrvideo";
+constexpr const char* SETTING = "videoscreen.hadesvrrvideomode";
+//! The boolean that it took over (1.1 test builds: on was ALWAYS), kept hidden for those builds
+constexpr const char* OLD_SETTING = "videoscreen.hadesvrrvideo";
+
+//! The values of the setting (videoscreen.hadesvrrvideomode)
+enum class Mode
+{
+  OFF = 0, //!< the default: nothing of this
+  NO_MODE = 1, //!< where the display has no mode at the video's rate (Automatic())
+  ALWAYS = 2, //!< wherever Decide() takes it, before Kodi's choice of a mode
+};
+
+//! The value of the setting (one that is none of the options is OFF)
+constexpr Mode ModeOf(int value)
+{
+  return value == static_cast<int>(Mode::NO_MODE)  ? Mode::NO_MODE
+         : value == static_cast<int>(Mode::ALWAYS) ? Mode::ALWAYS
+                                                   : Mode::OFF;
+}
+
+//! The boolean of the builds before the setting had three values: on was "always", off was off
+//! (TakeOver() of settings/SettingTakeOver.h, when the settings are loaded)
+inline int ModeFromOld(bool on)
+{
+  return static_cast<int>(on ? Mode::ALWAYS : Mode::OFF);
+}
+inline bool ModeToOld(int mode)
+{
+  return ModeOf(mode) == Mode::ALWAYS;
+}
+
+//! The video is asked for before Kodi's choice of a mode: only with ALWAYS (with NO_MODE only after
+//! it, Automatic())
+constexpr bool TakesBeforeKodi(Mode mode)
+{
+  return mode == Mode::ALWAYS;
+}
 //! nvidia-drm: the time of a flip, in ns of CLOCK_MONOTONIC_RAW (nvidia-open-kernel-modules-9076)
 constexpr const char* FLIP_TIME_RAW_NS = "NV_FLIP_TIME_RAW_NS";
 //! nvidia-drm: Media VRR for the mode set of the head, where the GPU has it (same patch)
@@ -170,8 +215,9 @@ bool DisplayHasModeFor(const Rates& refreshes, double fps)
 }
 
 /*!
- * \brief Whether a video goes at its own rate with VRR: "Video with VRR where the display has no mode
- *        at its rate" is on (setting), Kodi's own choice of a mode stays in the mode of the menus
+ * \brief Whether a video goes at its own rate with VRR after Kodi's choice: "Video at its own rate
+ *        with VRR" is "Where the display has no mode at the video's rate" (setting: Mode::NO_MODE),
+ *        Kodi's own choice of a mode stays in the mode of the menus
  *        (kodiStays), whose refresh rate is no whole multiple of the frame rate, and the display has
  *        no mode at the frame rate or twice it at any resolution (hasMode: DisplayHasModeFor()).
  *        The Samsung Odyssey G60SD of the tests has no mode of 24, 48 or 72 Hz: 23.976 fps went at a
@@ -187,9 +233,9 @@ inline bool Automatic(bool setting, bool kodiStays, double menusRefresh, double 
 
 /*!
  * \brief Whether the mode sets of the menus leave VRR to the driver for it (CHdmiVrrOff::Allowed()):
- *        the setting is on, the display declares VRR, and it has no mode at the rate of films or
- *        twice it at any resolution (the refreshes of all its modes). A TV with modes of 24 Hz (the
- *        LG C5) has them: its mode sets stay as they are.
+ *        the setting is Mode::NO_MODE, the display declares VRR, and it has no mode at the rate of
+ *        films or twice it at any resolution (the refreshes of all its modes). A TV with modes of 24
+ *        Hz (the LG C5) has them: its mode sets stay as they are.
  */
 template<typename Rates>
 bool AutoForDisplay(bool setting, bool displayVrr, const Rates& refreshes)
@@ -197,10 +243,24 @@ bool AutoForDisplay(bool setting, bool displayVrr, const Rates& refreshes)
   return setting && displayVrr && !DisplayHasModeFor(refreshes, FILM_FPS);
 }
 
+/*!
+ * \brief Whether Kodi's mode sets leave HDMI VRR to the driver for a video at its own rate
+ *        (CHdmiVrrOff::Allowed(), and Media VRR in the mode sets of the menus on Blackwell): every
+ *        one with ALWAYS, as the 1.1 test builds did with their setting on; with NO_MODE only on a
+ *        display where it applies (AutoForDisplay()); never with OFF, the default, so that every mode
+ *        set is as without the setting.
+ */
+template<typename Rates>
+bool VrrInModeSets(Mode mode, bool displayVrr, const Rates& refreshes)
+{
+  return mode == Mode::ALWAYS ||
+         (mode == Mode::NO_MODE && AutoForDisplay(true, displayVrr, refreshes));
+}
+
 //! What Decide() is told
 struct Query
 {
-  //! Automatic(): the setting is on and the display has no mode at the video's rate
+  //! the setting takes this video: ALWAYS, or NO_MODE where Automatic() says so
   bool setting = false;
   float fps = 0.0f; //!< the frame rate that Kodi chooses the mode for
   bool progressive = false; //!< CDVDStreamInfo::progressive, as the render manager keeps it
@@ -279,7 +339,7 @@ inline Verdict Decide(const Query& q)
     v.why = "\"HDMI variable refresh rate (VRR)\" is off in System > Display";
   else if (q.nvidia && q.hdmiVrrOffInMode)
     v.why = "the mode of the menus was set with HDMI VRR off (before \"Video at its own rate with "
-            "VRR\" was turned on): the next change of mode allows it";
+            "VRR\" took this display): the next change of mode allows it";
   else if (q.nvidia && (q.guiLines < NVIDIA_VRR_MIN_LINES ||
                         static_cast<double>(q.guiRefresh) < NVIDIA_VRR_MIN_REFRESH ||
                         static_cast<double>(q.guiRefresh) < NVIDIA_VRR_MIN_FACTOR * q.vrrMin))
@@ -568,7 +628,7 @@ public:
     m_started = true;
   }
   /*!
-   * rief An interval between the out-fences of two flips that went out (the kernel's time of each
+   * \brief An interval between the out-fences of two flips that went out (the kernel's time of each
    *        flip's completion), against the interval between the times asked for them
    */
   void FenceInterval(int64_t errorNs)
@@ -582,7 +642,7 @@ public:
       ++m_fenceOff;
   }
   /*!
-   * rief The share of intervals that a fixed refresh at the mode's rate puts off the ones asked
+   * \brief The share of intervals that a fixed refresh at the mode's rate puts off the ones asked
    *        for by more than OFF_NS: a flip waits for the next refresh, so the intervals are whole
    *        numbers of refreshes, the shorter one off by f and the longer one by (1 - f) refreshes,
    *        where f is the fraction of a refresh in the interval asked for, the longer one a share f
