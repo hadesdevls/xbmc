@@ -144,6 +144,10 @@ protected:
   //! Native output starts or ends with this picture: the renderer is configured again.
   bool DVBridgeConfigChanged(const VideoPicture& picture) const;
   std::atomic<bool> m_dvRequested{false};
+  //! Hades: the last picture asked for native Dolby Vision output and the output takes it,
+  //! whatever this renderer can draw. With a view setting that keeps the picture on the
+  //! ordinary output, that is the reason the player information gives.
+  mutable std::atomic<bool> m_dvAsked{false};
   /*!
    * \brief Hades: draw a Dolby Vision picture reconstructed, for output as HDR10
    * \return 1: this picture; 0: it could not be reconstructed, and the one before it is shown
