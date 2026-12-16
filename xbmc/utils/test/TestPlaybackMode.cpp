@@ -17,19 +17,43 @@ TEST(TestPlaybackMode, Describe)
   EXPECT_EQ("", DescribePlaybackMode({}));
   EXPECT_EQ("", DescribePlaybackMode({"hdr10", "", "", "3840x2160 @ 24.000 Hz"}));
   EXPECT_EQ("HDR10", DescribePlaybackMode({"hdr10", "hdr10", "", ""}));
-  EXPECT_EQ("Dolby Vision \xC2\xB7 FEL \xC2\xB7 3840x2160 @ 23.976 Hz",
+  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz",
             DescribePlaybackMode({"dolbyvision", "dolbyvision", "FEL", "3840x2160 @ 23.976 Hz"}));
-  EXPECT_EQ("Dolby Vision \xC2\xB7 MEL",
+  EXPECT_EQ("Dolby Vision, MEL",
             DescribePlaybackMode({"dolbyvision", "dolbyvision", "MEL", ""}));
   // layers that are not an enhancement layer that is used are not told
   EXPECT_EQ("Dolby Vision", DescribePlaybackMode({"dolbyvision", "dolbyvision", "BL", ""}));
   EXPECT_EQ("Dolby Vision", DescribePlaybackMode({"dolbyvision", "dolbyvision", "FELGAP", ""}));
   // converted: the two, and no layers (they belong to Dolby Vision sent as such)
-  EXPECT_EQ("Dolby Vision \xE2\x86\x92 HDR10",
+  EXPECT_EQ("Dolby Vision to HDR10",
             DescribePlaybackMode({"dolbyvision", "hdr10", "FEL", ""}));
-  EXPECT_EQ("HDR10 \xE2\x86\x92 Dolby Vision",
+  EXPECT_EQ("HDR10 to Dolby Vision",
             DescribePlaybackMode({"hdr10", "dolbyvision", "", ""}));
   EXPECT_EQ("HLG", DescribePlaybackMode({"", "hlg", "", ""}));
+}
+
+// the notice is written in plain characters, as the public texts of the project: commas and a word
+// between the parts, never a middle dot, an arrow or any other character outside ASCII
+TEST(TestPlaybackMode, PlainCharacters)
+{
+  const char* kinds[] = {"", "dolbyvision", "hdr10", "hdr10plus", "hlg", "sdr", "other"};
+  const char* layers[] = {"", "FEL", "MEL", "BL", "FELGAP"};
+  const char* modes[] = {"", "3840x2160 @ 23.976 Hz", "1920x1080i @ 50.000 Hz"};
+  int told = 0;
+  for (const char* source : kinds)
+    for (const char* output : kinds)
+      for (const char* layer : layers)
+        for (const char* mode : modes)
+        {
+          const std::string text = DescribePlaybackMode({source, output, layer, mode});
+          if (!text.empty())
+            told++;
+          for (const unsigned char c : text)
+            EXPECT_TRUE(c >= 0x20 && c < 0x7F) << "'" << text << "' (" << source << ", " << output
+                                               << ", " << layer << ", " << mode << ")";
+        }
+  // every combination with an output that has a name is told: 5 outputs, 7 sources, 5 layers, 3 modes
+  EXPECT_EQ(5 * 7 * 5 * 3, told);
 }
 
 TEST(TestPlaybackMode, ModeText)
@@ -66,7 +90,7 @@ TEST(TestPlaybackMode, TellsOnceAfterTheOutputSettles)
   now += 1000;
   EXPECT_EQ("", announcer.Update(now, true, 1, hdr10));
   now += 500;
-  EXPECT_EQ("HDR10 \xC2\xB7 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 1, hdr10));
+  EXPECT_EQ("HDR10, 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 1, hdr10));
   // once
   now += 500;
   EXPECT_EQ("", announcer.Update(now, true, 1, hdr10));
@@ -79,7 +103,7 @@ TEST(TestPlaybackMode, TellsOnceAfterTheOutputSettles)
   now += 100;
   EXPECT_EQ("", announcer.Update(now, true, 2, hdr10));
   now += 1500;
-  EXPECT_EQ("HDR10 \xC2\xB7 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 2, hdr10));
+  EXPECT_EQ("HDR10, 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 2, hdr10));
 }
 
 // the next video of a playlist: the player opens it without stopping, and a video plays all along
@@ -91,19 +115,19 @@ TEST(TestPlaybackMode, TheNextVideoOfAPlaylistIsTold)
   uint32_t now = 100;
   EXPECT_EQ("", announcer.Update(now, true, 1, first));
   now += 1500;
-  EXPECT_EQ("HDR10 \xC2\xB7 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 1, first));
+  EXPECT_EQ("HDR10, 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 1, first));
   now += 30000;
   EXPECT_EQ("", announcer.Update(now, true, 1, first));
   // the next one begins
   EXPECT_EQ("", announcer.Update(now, true, 2, next));
   now += 1500;
-  EXPECT_EQ("Dolby Vision \xC2\xB7 FEL \xC2\xB7 3840x2160 @ 23.976 Hz",
+  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz",
             announcer.Update(now, true, 2, next));
   // even where it plays in the same mode as the one before
   now += 30000;
   EXPECT_EQ("", announcer.Update(now, true, 3, next));
   now += 1500;
-  EXPECT_EQ("Dolby Vision \xC2\xB7 FEL \xC2\xB7 3840x2160 @ 23.976 Hz",
+  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz",
             announcer.Update(now, true, 3, next));
 }
 
@@ -138,7 +162,7 @@ TEST(TestPlaybackMode, ATextThatChangesRestartsTheWait)
   now += 1000;
   EXPECT_EQ("", announcer.Update(now, true, 1, dv));
   now += 600;
-  EXPECT_EQ("Dolby Vision \xC2\xB7 FEL", announcer.Update(now, true, 1, dv));
+  EXPECT_EQ("Dolby Vision, FEL", announcer.Update(now, true, 1, dv));
 }
 
 TEST(TestPlaybackMode, GivesUpWhenTheOutputIsNeverKnown)

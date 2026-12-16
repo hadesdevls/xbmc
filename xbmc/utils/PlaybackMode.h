@@ -84,22 +84,22 @@ inline std::string ModeText(uint32_t width,
   return text;
 }
 
-//! \brief One line that says in which mode the video plays: "Dolby Vision · FEL · 3840x2160 @
-//!        23.976 Hz"; "Dolby Vision → HDR10" where a Dolby Vision video is sent as HDR10. Empty
-//!        while the output is not known.
+//! \brief One line that says in which mode the video plays: "Dolby Vision, FEL, 3840x2160 @
+//!        23.976 Hz"; "Dolby Vision to HDR10" where a Dolby Vision video is sent as HDR10. Empty
+//!        while the output is not known. Plain characters, as the public texts of the project
+//!        write (commas and a word, no middle dots or arrows). The word between two formats is
+//!        English, as the names of the formats are: the notice has no string of its own for it.
 inline std::string DescribePlaybackMode(const PlaybackModeInfo& info)
 {
-  static const std::string DOT = "\xC2\xB7";
-  static const std::string ARROW = "\xE2\x86\x92";
   const std::string out = PlaybackModeFormatName(info.output);
   if (out.empty())
     return {};
   const std::string src = PlaybackModeFormatName(info.source);
-  std::string text = !src.empty() && src != out ? src + " " + ARROW + " " + out : out;
+  std::string text = !src.empty() && src != out ? src + " to " + out : out;
   if (info.output == "dolbyvision" && (info.layers == "FEL" || info.layers == "MEL"))
-    text += " " + DOT + " " + info.layers;
+    text += ", " + info.layers;
   if (!info.mode.empty())
-    text += " " + DOT + " " + info.mode;
+    text += ", " + info.mode;
   return text;
 }
 
