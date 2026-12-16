@@ -112,6 +112,11 @@ bool CVideoPlayerVideo::OpenStream(CDVDStreamInfo hint)
 {
   if (hint.flags & AV_DISPOSITION_ATTACHED_PIC)
     return false;
+  // Hades: a film whose pictures are put back together from its fields (FieldCadence.h) is
+  // decoded by FFmpeg on the processor, where its filters have the fields of every frame; a
+  // hardware decoder deinterlaces in its own way (the display mode is the film's already)
+  if (hint.filmCadence != KODI::FIELDCADENCE::Cadence::UNKNOWN)
+    hint.codecOptions |= CODEC_FORCE_SOFTWARE;
   if (!hint.extradata)
   {
     // codecs which require extradata
@@ -195,11 +200,19 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
   m_ptsTracker.ResetVFRDetection();
   ResetFrameRateCalc();
   m_softTelecine = hint.softTelecine;
+  // (Hades: a film put back together from its fields, FieldCadence.h: the decoder marks the
+  // pictures it put back together, DVP_FLAG_FILM)
+  m_filmCadence = hint.filmCadence != KODI::FIELDCADENCE::Cadence::UNKNOWN && hint.fpsrate > 0 &&
+                  hint.fpsscale > 0 && hint.codedFpsRate > 0 && hint.codedFpsScale > 0;
   m_filmTimer.Reset();
   // (Hades: the film is at the rate that the stream says: 24000/1001, or 24 in a sequence at 30)
   m_filmTimer.SetDuration(hint.softTelecine && hint.fpsrate > 0 && hint.fpsscale > 0
                               ? static_cast<double>(DVD_TIME_BASE) * hint.fpsscale / hint.fpsrate
                               : KODI::VIDEOPLAYER::CFilmTimer::DURATION);
+  if (m_filmCadence)
+    m_filmTimer.SetFilmPace(static_cast<double>(DVD_TIME_BASE) * hint.fpsscale / hint.fpsrate,
+                            static_cast<double>(DVD_TIME_BASE) * hint.codedFpsScale /
+                                hint.codedFpsRate);
 
   m_iDroppedRequest = 0;
   m_iLateFrames = 0;
@@ -863,11 +876,15 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
     // it that is interlaced (credits in video), or at another speed, goes as it was: a picture of
     // the stream as coded. In any stream, the repeated field of a picture lengthens it; it does
     // not move its start (FilmTimer.h, PictureTimeOf())
+    // (Hades: in a film put back together from its fields, FieldCadence.h, the pictures that the
+    // decoder put back together go at the pace of the film; any other, as coded)
     bool asFilm = false;
+    const bool atFilmPace =
+        m_speed == DVD_PLAYSPEED_NORMAL && (m_filmCadence ? (m_picture.iFlags & DVP_FLAG_FILM) != 0
+                                                          : !(m_picture.iFlags & DVP_FLAG_INTERLACED));
     const auto timing = KODI::VIDEOPLAYER::PictureTimeOf(
-        m_filmTimer, m_softTelecine,
-        m_speed == DVD_PLAYSPEED_NORMAL && !(m_picture.iFlags & DVP_FLAG_INTERLACED), pts,
-        hasTimestamp, m_picture.iDuration, m_picture.iRepeatPicture, asFilm);
+        m_filmTimer, m_softTelecine || m_filmCadence, atFilmPace, pts, hasTimestamp,
+        m_picture.iDuration, m_picture.iRepeatPicture, asFilm);
     m_picture.pts = timing.pts;
     m_picture.iDuration = timing.duration;
     if (asFilm)
@@ -994,7 +1011,9 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
   }
 
   double config_framerate = m_bFpsInvalid ? 0.0 : m_fFrameRate;
-  if (m_processInfo.GetVideoInterlaced())
+  // (Hades: not for a film put back together from its fields, FieldCadence.h: its mode was chosen
+  // for the film, once for the whole stream, whatever a frame of it says)
+  if (m_processInfo.GetVideoInterlaced() && !m_filmCadence)
   {
     if (MathUtils::FloatEquals(config_framerate, 25.0, 0.02))
       config_framerate = 50.0;
@@ -1007,13 +1026,15 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
                                  : m_hints.orientation;
 
   // A picture marked as interlaced, by any decoder, makes the stream not progressive: the render
-  // manager keeps that for the rest of the file
+  // manager keeps that for the rest of the file (Hades: but for a film put back together from its
+  // fields, which its stream says is progressive for the whole of it, FieldCadence.h)
   if (!m_renderManager.Configure(*pPicture,
                                 static_cast<float>(config_framerate),
                                 orientation,
                                 m_pVideoCodec->GetAllowedReferences(),
-                                m_hints.progressive && !m_processInfo.GetVideoInterlaced() &&
-                                    !(pPicture->iFlags & DVP_FLAG_INTERLACED)))
+                                m_hints.progressive &&
+                                    (m_filmCadence || (!m_processInfo.GetVideoInterlaced() &&
+                                                       !(pPicture->iFlags & DVP_FLAG_INTERLACED)))))
   {
     CLog::Log(LOGERROR, "{} - failed to configure renderer", __FUNCTION__);
     return OUTPUT_ABORT;
@@ -1242,7 +1263,7 @@ void CVideoPlayerVideo::CalcFrameRate()
       //store the calculated framerate if it differs too much from m_fFrameRate
       // (Hades: never in a film with soft telecine, whose rate is the film's for the whole stream:
       // FilmTimer.h, MeasuredRateReplaces())
-      if (KODI::VIDEOPLAYER::MeasuredRateReplaces(m_softTelecine, m_fFrameRate,
+      if (KODI::VIDEOPLAYER::MeasuredRateReplaces(m_softTelecine || m_filmCadence, m_fFrameRate,
                                                   m_fStableFrameRate / m_iFrameRateCount,
                                                   m_bFpsInvalid, MAXFRAMERATEDIFF))
       {

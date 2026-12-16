@@ -21,6 +21,7 @@ extern "C"
 #include <libavcodec/bsf.h>
 }
 
+#include <cstring>
 #include <map>
 #include <mutex>
 
@@ -80,11 +81,19 @@ void ff_flush_avutil_log_buffers(void)
 
 void ff_avutil_log(void* ptr, int level, const char* format, va_list va)
 {
+  AVClass* avc= ptr ? *(AVClass**)ptr : NULL;
+
+  // Hades: fieldmatch warns of every frame that no weave of its fields makes whole. In a film put
+  // back together from its fields (FieldCadence.h) that is every frame of a stretch of video, 30
+  // lines a second in a log at debug level; the decoder says where the film's cadence stops and
+  // where it comes back instead (CDVDVideoCodecFFmpeg::WatchFilmCadence()).
+  if (level == AV_LOG_WARNING && avc && avc->category == AV_CLASS_CATEGORY_FILTER && format &&
+      std::strstr(format, "is still interlaced") != nullptr)
+    return;
+
   std::unique_lock lock(m_logSection);
   const CThread* threadId = CThread::GetCurrentThread();
   std::string &buffer = g_logbuffer[threadId];
-
-  AVClass* avc= ptr ? *(AVClass**)ptr : NULL;
 
   int maxLevel = AV_LOG_WARNING;
   if (CFFmpegLog::GetLogLevel() > 0)

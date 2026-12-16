@@ -1058,6 +1058,16 @@ void CDVDVideoCodecFFmpeg::SetFilters()
     if (filters & FILTER_DEINTERLACE_FLAGGED)
       m_filters_next += ":1";
   }
+
+  // Hades: a film whose pictures are in the fields of interlaced video, or repeated in its frames
+  // (FieldCadence.h, told by the demuxer before playback): its graph puts each picture back
+  // together, for the whole stream (whatever each frame says), and deinterlaces only a frame whose
+  // fields no weave makes whole. Not where the deinterlacing is off for this video.
+  const std::string film = KODI::FIELDCADENCE::GraphOf(m_hints.filmCadence);
+  if (!film.empty() && mInt != VS_INTERLACEMETHOD_NONE)
+    m_filters_next = m_filters_next.empty() || (filters & FILTER_DEINTERLACE_BWDIF)
+                         ? film
+                         : film + "," + m_filters_next;
 }
 
 void CDVDVideoCodecFFmpeg::UpdateName()
@@ -2247,6 +2257,9 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
 
     if (m_pFilterGraph && !m_filterEof)
     {
+      // (Hades: whether the film's cadence holds, for the log: FieldCadence.h)
+      if (m_filmGraph)
+        WatchFilmCadence(*m_pDecodedFrame);
       CDVDVideoCodec::VCReturn ret = FilterProcess(m_pDecodedFrame);
       if (ret != VC_PICTURE)
         return VC_NONE;
@@ -2279,6 +2292,10 @@ bool CDVDVideoCodecFFmpeg::SetPictureParams(VideoPicture* pVideoPicture)
                                pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
 #endif
   pVideoPicture->iFlags |= m_pFrame->data[0] ? 0 : DVP_FLAG_DROPPED;
+  // Hades: a picture of a film that its graph put back together (FieldCadence.h): it goes at the
+  // pace of the film (VideoPlayerVideo)
+  if (m_filmGraph && m_pFilterGraph)
+    pVideoPicture->iFlags |= DVP_FLAG_FILM;
 
   if (pVideoPicture->videoBuffer)
     pVideoPicture->videoBuffer->Release();
@@ -2854,6 +2871,14 @@ int CDVDVideoCodecFFmpeg::FilterOpen(const std::string& filters, bool scale)
       m_pCodecContext->time_base.num ? m_pCodecContext->time_base.den : 1,
       m_pCodecContext->sample_aspect_ratio.num != 0 ? m_pCodecContext->sample_aspect_ratio.num : 1,
       m_pCodecContext->sample_aspect_ratio.num != 0 ? m_pCodecContext->sample_aspect_ratio.den : 1);
+  // Hades: the graph of a film in its fields (SetFilters()) also takes the rate of the coded
+  // frames, which decimate needs; the pictures that come out of it are the film's
+  const std::string film = KODI::FIELDCADENCE::GraphOf(m_hints.filmCadence);
+  m_filmGraph = !film.empty() && filters.starts_with(film);
+  if (m_filmGraph)
+    args += KODI::FIELDCADENCE::FrameRateArgument(
+        m_hints.codedFpsRate > 0 ? m_hints.codedFpsRate : m_pCodecContext->framerate.num,
+        m_hints.codedFpsRate > 0 ? m_hints.codedFpsScale : m_pCodecContext->framerate.den);
 
   if (!((m_pFilterOut = avfilter_graph_alloc_filter(m_pFilterGraph, outFilter, "out"))))
   {
@@ -2916,6 +2941,18 @@ int CDVDVideoCodecFFmpeg::FilterOpen(const std::string& filters, bool scale)
     {
       m_processInfo.SetVideoDeintMethod(filters);
     }
+    else if (m_filmGraph)
+    {
+      // (Hades: what the player information shows, and the log says once)
+      m_processInfo.SetVideoDeintMethod(KODI::FIELDCADENCE::MethodOf(m_hints.filmCadence));
+      m_filmWatch = std::make_unique<KODI::FIELDCADENCE::CCadenceWatch>(m_hints.filmCadence);
+      m_filmBefore.clear();
+      m_filmWatchLines = 0;
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg::FilterOpen - a {}: its pictures are put back together "
+                "({}), with the arguments {}",
+                KODI::FIELDCADENCE::NameOf(m_hints.filmCadence), filters, args);
+    }
     else
     {
       m_processInfo.SetVideoDeintMethod("none");
@@ -2957,6 +2994,22 @@ void CDVDVideoCodecFFmpeg::FilterClose()
   if (m_pFilterGraph)
   {
     CLog::Log(LOGDEBUG, LOGVIDEO, "CDVDVideoCodecFFmpeg::FilterClose - Freeing filter graph");
+    // (Hades: what the graph of a film in its fields did: 4 pictures out of 5 frames in 3:2, 5 out
+    // of 6 for 25 in 30, as many as went in for 2:2; and in how many windows of 2 s the cadence
+    // was not there)
+    if (m_filmGraph && m_filmIn > 0)
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg::FilterClose - the graph of a {}: {} coded frames in, {} "
+                "pictures of the film out; the cadence missing in {} of {} windows of {} frames",
+                KODI::FIELDCADENCE::NameOf(m_hints.filmCadence), m_filmIn, m_filmOut,
+                m_filmWatch ? m_filmWatch->WindowsAgainst() : 0,
+                m_filmWatch ? m_filmWatch->Windows() : 0,
+                KODI::FIELDCADENCE::CCadenceWatch::WINDOW);
+    m_filmIn = 0;
+    m_filmOut = 0;
+    m_filmGraph = false;
+    m_filmWatch.reset();
+    m_filmBefore.clear();
     avfilter_graph_free(&m_pFilterGraph);
 
     // Disposed by above code
@@ -2971,6 +3024,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::FilterProcess(AVFrame* frame)
 
   if (frame || (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN))
   {
+    m_filmIn += frame != nullptr;
     result = av_buffersrc_add_frame(m_pFilterIn, frame);
     if (result < 0)
     {
@@ -2998,8 +3052,54 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::FilterProcess(AVFrame* frame)
 
   av_frame_unref(m_pFrame);
   av_frame_move_ref(m_pFrame, m_pFilterFrame);
+  ++m_filmOut;
 
   return VC_PICTURE;
+}
+
+// Hades: the picture that goes into the graph of a film in its fields, against the one before it
+// (KODI::FIELDCADENCE::CCadenceWatch): where the film's cadence breaks for longer than a cut (video
+// in the title) and where it comes back is said in the log, the first 20 times
+void CDVDVideoCodecFFmpeg::WatchFilmCadence(const AVFrame& frame)
+{
+  using namespace KODI::FIELDCADENCE;
+  static constexpr int MAX_LINES = 20;
+  if (!m_filmWatch || !frame.data[0] || frame.width < 16 || frame.height < 16 ||
+      av_pix_fmt_desc_get(static_cast<AVPixelFormat>(frame.format)) == nullptr ||
+      av_pix_fmt_desc_get(static_cast<AVPixelFormat>(frame.format))->comp[0].depth != 8)
+    return;
+  const size_t size = static_cast<size_t>(frame.width) * frame.height;
+  const bool interlaced = (frame.flags & AV_FRAME_FLAG_INTERLACED) != 0;
+  const bool topFirst = !interlaced || (frame.flags & AV_FRAME_FLAG_TOP_FIELD_FIRST) != 0;
+  if (m_filmBefore.size() == size)
+  {
+    const Plane before{m_filmBefore.data(), frame.width, frame.width, frame.height};
+    const Plane now{frame.data[0], frame.linesize[0], frame.width, frame.height};
+    const int change = m_filmWatch->Add(LabelOf(Measure(before, now, topFirst), interlaced));
+    if (change != 0 && m_filmWatchLines < MAX_LINES)
+    {
+      ++m_filmWatchLines;
+      const double seconds = frame.best_effort_timestamp != AV_NOPTS_VALUE
+                                 ? static_cast<double>(frame.best_effort_timestamp) / AV_TIME_BASE
+                                 : -1.0;
+      if (change < 0)
+        CLog::Log(LOGINFO,
+                  "CDVDVideoCodecFFmpeg - the cadence of the {} stopped at {:.1f} s (video, or a "
+                  "stretch edited as video): its frames are deinterlaced one by one, at the "
+                  "film's rate",
+                  NameOf(m_hints.filmCadence), seconds);
+      else
+        CLog::Log(LOGINFO,
+                  "CDVDVideoCodecFFmpeg - the cadence of the {} is back at {:.1f} s: its pictures "
+                  "are put back together again",
+                  NameOf(m_hints.filmCadence), seconds);
+    }
+  }
+  m_filmBefore.resize(size);
+  for (int y = 0; y < frame.height; ++y)
+    std::copy(frame.data[0] + static_cast<ptrdiff_t>(y) * frame.linesize[0],
+              frame.data[0] + static_cast<ptrdiff_t>(y) * frame.linesize[0] + frame.width,
+              m_filmBefore.data() + static_cast<size_t>(y) * frame.width);
 }
 
 unsigned CDVDVideoCodecFFmpeg::GetConvergeCount()

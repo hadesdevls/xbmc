@@ -10,6 +10,7 @@
 
 #include "Interface/StreamInfo.h"
 #include "cores/FFmpeg.h"
+#include "cores/VideoPlayer/FieldCadence.h"
 #include "utils/LanguageTag.h"
 
 #include <chrono>
@@ -162,6 +163,15 @@ public:
   //! (VideoPlayerVideo, FilmTimer.h). iFpsRate and iFpsScale say 24000/1001 and interlaced is
   //! false.
   bool softTelecine = false;
+  //! Hades: a film whose pictures are in the fields of interlaced video (3:2 pulldown, 2:2) or
+  //! repeated in its frames (25 in 30), which the demuxer found out by decoding places of it before
+  //! playback (KODI::FIELDCADENCE): the decoder puts each picture back together and shows it once,
+  //! at the pace of the film (CDVDVideoCodecFFmpeg, VideoPlayerVideo). iFpsRate and iFpsScale say
+  //! the rate of the film, and interlaced is false.
+  KODI::FIELDCADENCE::Cadence filmCadence = KODI::FIELDCADENCE::Cadence::UNKNOWN;
+  //! Hades: the rate of the coded frames of such a film (iFpsRate and iFpsScale before)
+  int codedFpsRate = 0;
+  int codedFpsScale = 0;
   int iHeight = 0; // height of the stream reported by the demuxer
   int iWidth = 0; // width of the stream reported by the demuxer
   double fAspect = 0; // display aspect of stream

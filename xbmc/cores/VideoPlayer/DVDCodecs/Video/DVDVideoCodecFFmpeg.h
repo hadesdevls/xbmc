@@ -225,6 +225,17 @@ protected:
   AVFilterContext* m_pFilterOut = nullptr;;
   AVFrame* m_pFilterFrame = nullptr;;
   bool m_filterEof = false;
+  //! Hades: the graph is the one of a film in its fields (FieldCadence.h): what comes out of it is
+  //! a picture of the film (DVP_FLAG_FILM); and how many frames went in, and pictures out, since
+  //! it was set up (said in the log when it closes)
+  bool m_filmGraph = false;
+  uint64_t m_filmIn = 0;
+  uint64_t m_filmOut = 0;
+  //! ... whether its cadence holds (WatchFilmCadence()): the watch, the luma of the frame before
+  std::unique_ptr<KODI::FIELDCADENCE::CCadenceWatch> m_filmWatch;
+  std::vector<uint8_t> m_filmBefore;
+  int m_filmWatchLines = 0;
+  void WatchFilmCadence(const AVFrame& frame);
   bool m_eof = false;
 
   std::unique_ptr<IDVDVideoPP> m_postProc;

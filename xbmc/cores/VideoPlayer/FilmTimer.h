@@ -43,15 +43,41 @@ public:
   void Reset() { m_anchored = false; }
 
   //! \brief The duration of a picture of the film (DURATION, or 1/24 s for a film at 24); one that
-  //!        is no duration of a film between 20 and 30 pictures a second gives DURATION
+  //!        is no duration of a film between 20 and 30 pictures a second gives DURATION. A film
+  //!        with soft telecine has four pictures in five coded frames, and the times of its
+  //!        stream stay within TOLERANCE of the pace.
   void SetDuration(double duration)
   {
     m_duration = duration >= 1000000.0 / 30.0 && duration <= 1000000.0 / 20.0 ? duration : DURATION;
+    m_coded = m_duration * 4.0 / 5.0;
+    m_tolerance = TOLERANCE;
     m_anchored = false;
   }
-  //! \brief ... of a picture of the film, and of one of the stream as it is coded (four fifths)
+
+  /*!
+   * \brief (Hades) The pace of a film put back together from its fields (FieldCadence.h): the
+   *        duration of a picture of the film and of a coded frame (one of them out of range gives
+   *        the soft telecine's, SetDuration())
+   *
+   * Each picture of such a film comes out of the filters with the time of a coded frame that it
+   * was taken from: in 3:2 pulldown the four pictures of a cycle of five frames are up to a coded
+   * frame and a half off the pace (8.3 ms early to 16.7 ms late against the first field of each
+   * picture), and up to a coded frame in a film at 25 in 30. The times start again from the
+   * stream only where it is off by more than a picture of the film: a jump, not the cadence.
+   */
+  void SetFilmPace(double duration, double coded)
+  {
+    SetDuration(duration);
+    if (m_duration != duration || coded < 1000000.0 / 60.0 || coded > m_duration)
+      return;
+    m_coded = coded;
+    m_tolerance = m_duration;
+  }
+
+  //! \brief ... of a picture of the film, and of one of the stream as it is coded
   double Duration() const { return m_duration; }
-  double CodedDuration() const { return m_duration * 4.0 / 5.0; }
+  double CodedDuration() const { return m_coded; }
+  double Tolerance() const { return m_tolerance; }
 
   /*!
    * \brief The time of the next film picture
@@ -62,7 +88,7 @@ public:
   double Next(double pts, bool hasTimestamp)
   {
     if (m_anchored && hasTimestamp &&
-        std::fabs(pts - (m_anchor + static_cast<double>(m_count) * m_duration)) > TOLERANCE)
+        std::fabs(pts - (m_anchor + static_cast<double>(m_count) * m_duration)) > m_tolerance)
       m_anchored = false;
     if (!m_anchored)
     {
@@ -75,6 +101,8 @@ public:
 
 private:
   double m_duration = DURATION;
+  double m_coded = CODED_DURATION;
+  double m_tolerance = TOLERANCE;
   bool m_anchored = false;
   double m_anchor = 0.0;
   int64_t m_count = 0;
