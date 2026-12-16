@@ -287,6 +287,13 @@ protected:
   //! with the next commit, and the other subsystems are told of it then (m_modeAnnounce). False,
   //! with nothing done, where res cannot be chosen (the change is then made as always).
   bool HoldModeChange(RESOLUTION_INFO& res);
+  //! ... a frame of the GUI that was drawn while a START hold lasts: shown alone, in the mode on
+  //! the screen (CModeChangeHold::GuiGoesOn()). False when it is not (nothing then is committed):
+  //! after a refusal, for the rest of that hold
+  bool FlipHeldGui();
+  bool m_heldGuiFlips = true;
+  unsigned int m_heldGuiShown = 0; //!< ... in this hold, for the log
+
   //! Hades: when the other subsystems are told of a change of mode that was held
   CHeldModeAnnouncement m_modeAnnounce;
   //! ... a commit is about to be made (transport: a frame of native Dolby Vision output): where it

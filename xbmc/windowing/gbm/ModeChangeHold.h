@@ -126,6 +126,13 @@ public:
 
   Kind Holding() const { return m_kind; }
 
+  //! Hades: while this hold lasts, a frame of the GUI goes out alone, in the mode on the screen
+  //! (a commit of its own that changes nothing but the picture), and what is held stays for the
+  //! commit that ends the hold. START only: the GUI frames of the video that opens (its
+  //! "loading", the information of a stream) froze for up to START_MS. Not STOP: the screen has
+  //! the HDR signalling of the video then, which the GUI is not drawn for.
+  bool GuiGoesOn() const { return m_kind == Kind::START; }
+
   //! A commit of the ordinary output would be made now: false while a hold lasts. At its deadline
   //! the hold ends (End::DEADLINE) and the commit goes.
   bool Commits(int64_t nowMs)

@@ -472,6 +472,32 @@ bool CDRMAtomic::TestFramebuffer(struct gbm_bo* bo)
   return true;
 }
 
+bool CDRMAtomic::FlipPageAlone(struct gbm_bo* bo)
+{
+  CDRMPlane* plane = m_gui_plane ? m_gui_plane : m_video_plane;
+  struct drm_fb* fb = bo ? DrmFbGetFromBo(bo) : nullptr;
+  if (!fb || !plane || !m_crtc || !m_mode || !m_active)
+    return false;
+  // (what every frame sets on the output plane: DrmAtomicCommit())
+  CDRMAtomicRequest request;
+  if (!request.AddProperty(plane, "FB_ID", fb->fb_id) ||
+      !request.AddProperty(plane, "CRTC_ID", m_crtc->GetCrtcId()) ||
+      !request.AddProperty(plane, "SRC_X", 0) || !request.AddProperty(plane, "SRC_Y", 0) ||
+      !request.AddProperty(plane, "SRC_W", static_cast<uint64_t>(m_width) << 16) ||
+      !request.AddProperty(plane, "SRC_H", static_cast<uint64_t>(m_height) << 16) ||
+      !request.AddProperty(plane, "CRTC_X", 0) || !request.AddProperty(plane, "CRTC_Y", 0) ||
+      !request.AddProperty(plane, "CRTC_W", m_mode->hdisplay) ||
+      !request.AddProperty(plane, "CRTC_H", ScanoutHeight()))
+    return false;
+  if (drmModeAtomicCommit(m_fd, request.Get(), 0, nullptr) != 0)
+  {
+    CLog::LogF(LOGWARNING, "the driver refused a frame alone: {}", strerror(errno));
+    return false;
+  }
+  request.CacheProperties();
+  return true;
+}
+
 void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, bool async)
 {
   struct drm_fb* drm_fb = nullptr;
