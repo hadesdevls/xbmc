@@ -734,6 +734,11 @@ private:
   KODI::UTILS::PLAYERINFO::CPolledFlag m_checkRunning;
   std::chrono::steady_clock::time_point m_playerInfoTime{};
   std::map<std::string, std::string> m_playerInfoPublished;
+  //! Hades: what the player said of the sound named no speaker since (with the page open), in the
+  //! video of that number (DVBRIDGE::VideoNumber()); kodi.log says so once a video, after 3 s
+  std::chrono::steady_clock::time_point m_speakersUnknownSince{};
+  unsigned int m_speakersUnknownVideo{0};
+  bool m_speakersUnknownSaid{false};
   //! Hades: the values of the player information that changed a moment ago (lit for 750 ms of the
   //! two beats a second that publish them), from both publications
   KODI::UTILS::PLAYERINFO::CChangeFlash m_infoFlash;

@@ -11764,6 +11764,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.sum.vbadge", ""},
       {"hades.sum.abadge", ""},
       {"hades.audio.spk", ""},
+      {"hades.audio.spkfrom", ""},
       {"hades.video.color", ""},
       {"hades.video.colorkind", ""},
       {"hades.video.matrix", ""},
@@ -12280,9 +12281,41 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     // is lit, not the channels of its core) and its badge
     const auto presentation = cache.GetAudioPresentation();
     const std::string bed = presentation.objects ? presentation.bedName : "";
-    info["hades.audio.spk"] = Speakers(cache.GetAudioChannels(), bed);
+    const std::string channels = cache.GetAudioChannels();
     AudioStreamInfo audio;
     player->GetAudioStreamInfo(player->GetAudioStream(), audio);
+    // (Hades: where what the player said names no speaker, the usual layout of the stream's number
+    // of channels, and the page says that it is that: SpeakersOrUsual())
+    const SpeakersShown speakers = SpeakersOrUsual(channels, bed, audio.channels);
+    info["hades.audio.spk"] = speakers.lit;
+    info["hades.audio.spkfrom"] = speakers.fromCount ? "count" : "";
+    // ... and kodi.log says what the player said, once a video, where that named no speaker for 3 s
+    // of the page open with a stream of sound playing
+    if (Speakers(channels, bed).empty() && player->GetAudioStream() >= 0)
+    {
+      const unsigned int video = DVBRIDGE::VideoNumber();
+      if (m_speakersUnknownVideo != video)
+      {
+        m_speakersUnknownVideo = video;
+        m_speakersUnknownSaid = false;
+        m_speakersUnknownSince = {};
+      }
+      if (m_speakersUnknownSince == std::chrono::steady_clock::time_point{})
+        m_speakersUnknownSince = now;
+      else if (!m_speakersUnknownSaid && now - m_speakersUnknownSince >= std::chrono::seconds(3))
+      {
+        m_speakersUnknownSaid = true;
+        CLog::Log(LOGINFO,
+                  "Player information: what the player said of the sound names no speaker: its "
+                  "layout \"{}\", the bed \"{}\", the stream {} with {} channel(s), {} kb/s; {}",
+                  channels, bed, audio.codecName, audio.channels, audio.bitrate / 1000,
+                  speakers.fromCount ? "the plane shows the usual layout of that number of "
+                                       "channels, and says that it is that"
+                                     : "the plane says that the speakers are not known");
+      }
+    }
+    else
+      m_speakersUnknownSince = {};
     info["hades.sum.abadge"] = AudioBadge(audio.codecName, bed, audio.channels);
     // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
     // to the display is told where the sink is opened

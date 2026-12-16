@@ -262,7 +262,9 @@ void CDVDAudioCodecPassthrough::Dialnorm()
 
 void CDVDAudioCodecPassthrough::PublishDialnormSent(std::optional<int> sent)
 {
-  if (sent == m_dialnormSent)
+  // (told again where the audio engine cleared it when its format changed: ActiveAE::Configure(),
+  // CDataCacheCore::ResetAudioCache())
+  if (sent == m_dialnormSent && CServiceBroker::GetDataCacheCore().GetAudioDialnormSent() == sent)
     return;
   m_dialnormSent = sent;
   CServiceBroker::GetDataCacheCore().SetAudioDialnormSent(sent);

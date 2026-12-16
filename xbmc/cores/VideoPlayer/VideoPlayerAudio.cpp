@@ -22,6 +22,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/SettingsManager.h"
+#include "utils/HadesPlayerInfo.h"
 #include "utils/MathUtils.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
@@ -327,6 +328,8 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
   m_centreLevelSaid = -1.0;
 
   m_processInfo.ResetAudioCodecInfo();
+  m_streamInfoSaid = false;
+  m_streamInfoSaidAgain = false;
 
   /* store our stream hints */
   m_streaminfo = hints;
@@ -460,6 +463,8 @@ void CVideoPlayerAudio::UpdatePlayerInfo()
   m_processInfo.SetAudioLiveBitRate(m_audioStats.GetBitrate());
   m_processInfo.SetAudioQueueLevel(std::min(99, m_messageQueue.GetLevel()));
   m_processInfo.SetAudioQueueDataLevel(std::min(99, m_messageQueue.GetLevel(true)));
+  // (Hades: what the stream is, told again where the audio engine cleared it)
+  KeepStreamInfo();
 }
 
 void CVideoPlayerAudio::Process()
@@ -960,21 +965,62 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
           (audioframe.hasTimestamp || m_hasAudioTimestamp) ? audioframe.pts : DVD_NOPTS_VALUE;
       m_messageParent.Put(std::make_shared<CDVDMsgType<SStartMsg>>(CDVDMsg::PLAYER_STARTED, msg));
 
-      m_streaminfo.channels = audioframe.format.m_channelLayout.Count();
-      // Hades: passed through, the sink's layout is that of the IEC 61937 carrier ("RAW"): the
-      // player information's "Layout" gives the stream's own, as its demuxer says it
-      if (audioframe.format.m_dataFormat == AE_FMT_RAW && m_streaminfo.channellayout)
-        m_processInfo.SetAudioChannels(CAEUtil::GetAEChannelLayout(m_streaminfo.channellayout));
-      else
-        m_processInfo.SetAudioChannels(audioframe.format.m_channelLayout);
-      m_processInfo.SetAudioSampleRate(audioframe.format.m_sampleRate);
-      m_processInfo.SetAudioBitsPerSample(audioframe.bits_per_sample);
-      m_processInfo.SetAudioDecoderName(m_pAudioCodec->GetName());
-      m_messageParent.Put(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_AVCHANGE));
+      PublishStreamInfo(audioframe);
     }
+  }
+  // Hades: a stream that the player synchronised while it was still starting (GENERAL_RESYNC in
+  // SYNC_STARTING, as when its output was not there yet) never takes the step above: what it is
+  // is told with its first frame that the output takes
+  else if (!m_streamInfoSaid && !drop && framesOutput > 0)
+  {
+    CLog::Log(LOGINFO, "CVideoPlayerAudio: the stream was synchronised before its output had "
+                       "started: what it is is told to the player information with its first "
+                       "frame played");
+    PublishStreamInfo(audioframe);
   }
 
   return true;
+}
+
+void CVideoPlayerAudio::PublishStreamInfo(const DVDAudioFrame& audioframe)
+{
+  m_streaminfo.channels = audioframe.format.m_channelLayout.Count();
+  // Hades: passed through, the sink's layout is that of the IEC 61937 carrier ("RAW"): the
+  // player information's "Layout" gives the stream's own, as its demuxer says it
+  if (audioframe.format.m_dataFormat == AE_FMT_RAW && m_streaminfo.channellayout)
+    m_processInfo.SetAudioChannels(CAEUtil::GetAEChannelLayout(m_streaminfo.channellayout));
+  else
+    m_processInfo.SetAudioChannels(audioframe.format.m_channelLayout);
+  m_processInfo.SetAudioSampleRate(audioframe.format.m_sampleRate);
+  m_processInfo.SetAudioBitsPerSample(audioframe.bits_per_sample);
+  m_processInfo.SetAudioDecoderName(m_pAudioCodec->GetName());
+  m_streamInfoSaid = true;
+  m_messageParent.Put(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_AVCHANGE));
+}
+
+void CVideoPlayerAudio::KeepStreamInfo()
+{
+  if (!KODI::UTILS::PLAYERINFO::StreamInfoCleared(
+          m_streamInfoSaid, CServiceBroker::GetDataCacheCore().GetAudioChannels()))
+    return;
+  // The engine changed its own format and cleared what this player had told of the stream: its
+  // layout, rate, bits and decoder, and its presentation (the bed of Dolby Atmos). Without them
+  // the player information said that the speakers were not known, for the rest of the video.
+  // This player's own copies (CProcessInfo, m_presentation) are told again.
+  const std::string channels = m_processInfo.GetAudioChannels();
+  m_processInfo.SetAudioChannels(channels);
+  m_processInfo.SetAudioSampleRate(m_processInfo.GetAudioSampleRate());
+  m_processInfo.SetAudioBitsPerSample(m_processInfo.GetAudioBitsPerSample());
+  m_processInfo.SetAudioDecoderName(m_processInfo.GetAudioDecoderName());
+  PublishPresentation(m_presentation.Get());
+  if (!m_streamInfoSaidAgain)
+  {
+    m_streamInfoSaidAgain = true;
+    CLog::Log(LOGINFO,
+              "CVideoPlayerAudio: the audio engine changed its format and cleared what the player "
+              "information said of the stream ({}): told again",
+              channels);
+  }
 }
 
 void CVideoPlayerAudio::SetupOutput(const DVDAudioFrame& audioframe)

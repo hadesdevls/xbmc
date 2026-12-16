@@ -97,6 +97,10 @@ protected:
   bool OutputRetryDue() const;
   //! \brief The output could not be created, or the engine has no sink for it.
   void OutputNotWorking();
+  //! Hades: tells the player information what the stream is (its layout, rate, bits, decoder)
+  void PublishStreamInfo(const DVDAudioFrame& audioframe);
+  //! Hades: tells it again where the audio engine cleared it (see m_streamInfoSaid)
+  void KeepStreamInfo();
 
   CDVDMessageQueue m_messageQueue;
   CDVDMessageQueue& m_messageParent;
@@ -145,6 +149,13 @@ protected:
   LIVEAUDIO::SETTINGS::SGenerations m_settingsSeen;
   //! Hades: the centre level of a downmix that kodi.log said last for this stream (DownmixLevels.h)
   double m_centreLevelSaid = -1.0;
+  //! Hades: what the stream is was told to the player information (PublishStreamInfo()). The
+  //! audio engine clears it whenever its own format changes (ActiveAE::Configure(),
+  //! CDataCacheCore::ResetAudioCache()): as it opens its sink again for a stream that it could not
+  //! open at once, which is what a change of the display's mode for a video does. It is then told
+  //! again (KeepStreamInfo()), and kodi.log says so once for the stream (m_streamInfoSaidAgain).
+  bool m_streamInfoSaid = false;
+  bool m_streamInfoSaidAgain = false;
 
   // Without an output the frame in hand could never go: it was offered again and again, the queue
   // of this player filled up, the demuxer stopped reading (it does while a queue is full) and
