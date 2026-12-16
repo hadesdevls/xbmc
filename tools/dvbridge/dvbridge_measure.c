@@ -26,13 +26,34 @@ static const char VERTEX[] = "#version 300 es\n"
 /* The block (2x2 pixels) of block column c and block row r: the means of its R'G'B' (BT.2020, from 10-bit limited
  * range YCbCr, each pixel's components clamped to [0, 1] before the mean, as l1stats.py and framestats.c), max and
  * min of them. P010: the 10 bits are the top of 16. The chroma sample of a 4:2:0 block is the block's own. */
+/* Hades: an HLG picture sent as Dolby Vision (dvbridge_measure_submit_ex()) is measured as the picture that goes
+ * out: the HLG signal of a pixel taken to ST 2084 as libplacebo does it for a display of 1000 cd/m2 whose black
+ * is below PL_COLOR_HDR_BLACK (pl_shader_linearize() for HLG: the inverse OETF of BT.2100 / ARIB STD-B67 and
+ * the OOTF, the system gamma 1.2 at that peak; pl_shader_delinearize() for PQ). A signal that is not HLG is
+ * used as it is. */
+#define HLG_TO_PQ                                                                                              \
+    "float hlg_e(float s) {\n"                                                                                \
+    "  return s > 0.5 ? (exp((s - 0.55991073) / 0.17883277) + 0.28466892) / 12.0 : s * s / 3.0;\n"            \
+    "}\n"                                                                                                     \
+    "vec3 pq_of(vec3 nits) {\n"                                                                               \
+    "  vec3 y = pow(nits / 10000.0, vec3(0.1593017578125));\n"                                                \
+    "  return pow((vec3(0.8359375) + 18.8515625 * y) / (vec3(1.0) + 18.6875 * y), vec3(78.84375));\n"         \
+    "}\n"                                                                                                     \
+    "vec3 hlg_to_pq(vec3 s) {\n"                                                                              \
+    "  vec3 e = vec3(hlg_e(s.r), hlg_e(s.g), hlg_e(s.b));\n"                                                  \
+    "  float ys = dot(vec3(0.2627, 0.6780, 0.0593), e);\n"                                                    \
+    "  return pq_of(1000.0 * pow(max(ys, 0.0), 0.2) * e);\n"                                                  \
+    "}\n"
+
 #define BLOCK                                                                                                  \
+    HLG_TO_PQ                                                                                                  \
     "float code(float v) { return floor(v * 65535.0 / 64.0 + 0.5); }\n"                                      \
     "vec3 rgb(float y, vec2 c) {\n"                                                                           \
     "  float yn = (y - 64.0) / 876.0;\n"                                                                      \
     "  vec2 p = (c - 512.0) / 896.0;\n"                                                                       \
-    "  return clamp(vec3(yn + 1.4746 * p.y, yn - (0.0593 * 1.8814 / 0.6780) * p.x - (0.2627 * 1.4746 / 0.6780) " \
+    "  vec3 s = clamp(vec3(yn + 1.4746 * p.y, yn - (0.0593 * 1.8814 / 0.6780) * p.x - (0.2627 * 1.4746 / 0.6780) " \
     "* p.y, yn + 1.8814 * p.x), 0.0, 1.0);\n"                                                                 \
+    "  return hlg != 0 ? hlg_to_pq(s) : s;\n"                                                                 \
     "}\n"                                                                                                     \
     "vec2 block(int c, int r) {\n"                                                                            \
     "  vec2 ch = texelFetch(chroma, ivec2(c, r), 0).rg;\n"                                                    \
@@ -53,6 +74,7 @@ static const char VERTEX[] = "#version 300 es\n"
     "uniform sampler2D luma;\n"                                                                               \
     "uniform sampler2D chroma;\n"                                                                             \
     "uniform ivec4 geo; /* blocks_w, blocks_h, the window's first and end block columns */\n"                 \
+    "uniform int hlg; /* the picture is HLG, measured as ST 2084 (HLG sent as Dolby Vision) */\n"             \
     "out vec4 o;\n"
 
 /* rows: fragment (band b, block row r) */
@@ -94,7 +116,7 @@ struct slot {
 
 struct dvbridge_measure {
     GLuint programs[2], vertex_array;
-    GLint geo[2], luma[2], chroma[2];
+    GLint geo[2], luma[2], chroma[2], hlg[2];
     struct slot slots[SLOTS];
     unsigned next_order;
     float *columns; /* (the column values in the order dvbridge_measured_raw has them) */
@@ -162,6 +184,7 @@ struct dvbridge_measure *dvbridge_measure_create(void)
             m->geo[i] = glGetUniformLocation(m->programs[i], "geo");
             m->luma[i] = glGetUniformLocation(m->programs[i], "luma");
             m->chroma[i] = glGetUniformLocation(m->programs[i], "chroma");
+            m->hlg[i] = glGetUniformLocation(m->programs[i], "hlg");
         }
     glGenVertexArrays(1, &m->vertex_array);
     dvbridge_gl_state_restore(&state);
@@ -228,6 +251,12 @@ static bool slot_make(struct slot *s, int bw, int bh)
 bool dvbridge_measure_submit(struct dvbridge_measure *m, unsigned luma, unsigned chroma, int width, int height,
                              const int window[2], double pts, uint64_t tag)
 {
+    return dvbridge_measure_submit_ex(m, luma, chroma, width, height, window, pts, tag, false);
+}
+
+bool dvbridge_measure_submit_ex(struct dvbridge_measure *m, unsigned luma, unsigned chroma, int width, int height,
+                                const int window[2], double pts, uint64_t tag, bool hlg)
+{
     if (!m || !luma || !chroma || width < 2 * DVBRIDGE_MEASURED_BANDS || height < 2 * DVBRIDGE_MEASURED_ROW_GROUPS ||
         width > 4096 || height > 2304 || !window || window[0] < 0 || window[1] > width / 2 || window[0] >= window[1])
         return false;
@@ -269,6 +298,7 @@ bool dvbridge_measure_submit(struct dvbridge_measure *m, unsigned luma, unsigned
             glUniform1i(m->luma[i], 0);
             glUniform1i(m->chroma[i], 1);
             glUniform4i(m->geo[i], bw, bh, window[0], window[1]);
+            glUniform1i(m->hlg[i], hlg ? 1 : 0);
             glBindFramebuffer(GL_FRAMEBUFFER, s->framebuffers[i]);
             glViewport(0, 0, size[i][0], size[i][1]);
             glDrawArrays(GL_TRIANGLES, 0, 3);
