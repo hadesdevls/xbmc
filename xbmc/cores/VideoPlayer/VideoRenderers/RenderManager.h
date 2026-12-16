@@ -14,6 +14,7 @@
 #include "cores/VideoPlayer/SeekTrace.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 #include "cores/VideoPlayer/VideoRenderers/OverlayRenderer.h"
+#include "cores/VideoPlayer/VideoRenderers/VsyncPhase.h"
 #include "cores/VideoSettings.h"
 #include "threads/CriticalSection.h"
 #include "threads/Event.h"
@@ -344,8 +345,8 @@ protected:
   struct CClockSync
   {
     void Reset();
-    double m_error;
-    int m_errCount;
+    //! Hades: the offset of the frames from the refreshes, from its samples on one branch
+    KODI::RENDERQUEUE::CVsyncPhase m_phase;
     double m_syncOffset;
     bool m_enabled;
   };

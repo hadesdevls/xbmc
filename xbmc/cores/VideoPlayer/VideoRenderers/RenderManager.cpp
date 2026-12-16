@@ -45,8 +45,7 @@ using namespace std::chrono_literals;
 
 void CRenderManager::CClockSync::Reset()
 {
-  m_error = 0;
-  m_errCount = 0;
+  m_phase.Reset();
   m_syncOffset = 0;
   m_enabled = false;
 }
@@ -1434,16 +1433,14 @@ void CRenderManager::PrepareNextRender()
 
   if (m_clockSync.m_enabled)
   {
-    double err = fmod(renderPts - nextFramePts, frametime);
-    m_clockSync.m_error += err;
-    m_clockSync.m_errCount ++;
-    if (m_clockSync.m_errCount > 30)
+    // Hades: the samples taken on one branch, so that their mean is the offset of the frames from
+    // the refreshes and not a mixture of two branches a period apart (CVsyncPhase); none while the
+    // clock stands, when the latency is not in renderPts and the offset is not shown
+    double average = 0.0;
+    if (!isPaused &&
+        m_clockSync.m_phase.Add(fmod(renderPts - nextFramePts, frametime), frametime, average))
     {
-      const double average = m_clockSync.m_error / m_clockSync.m_errCount;
       m_clockSync.m_syncOffset = average;
-      m_clockSync.m_error = 0;
-      m_clockSync.m_errCount = 0;
-
       m_dvdClock.SetVsyncAdjust(-average);
     }
     if (!isPaused)
