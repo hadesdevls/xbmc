@@ -270,7 +270,8 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     bool m_videoDVMmrTable;
     //! Hades: the rows of 4:2:2 chroma of the source transport made by a compute shader that reads each
     //! row of 4:2:0 once for a tile of 8 of them (video/dvcomputerows; dvbridge_render_use_compute_rows():
-    //! the same bytes, fewer texture fetches; OpenGL ES 3.1). Off to measure what it saves
+    //! the same bytes, fewer texture fetches; OpenGL ES 3.1). Off to measure what it saves. It also
+    //! takes the conversion of the IPT tunnel to its compute pass (dvbridge_render_compute_ipt_usable())
     bool m_videoDVComputeRows;
     //! Hades: a frame whose RPU has no content mapping v4.0 part is sent to the display with the one that
     //! dovi_tool adds as its "safe" default (levels 3, 9, 11 and 254, no level 8 trims;
