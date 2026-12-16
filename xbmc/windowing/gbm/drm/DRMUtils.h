@@ -349,6 +349,12 @@ protected:
   //! Hades: whether the turning off of the outputs that Kodi does not use waits a while more for
   //! the audio engine to say which audio outputs it uses (5 s each time, six times at most)
   bool WaitsForSoundOutputs();
+  static constexpr int SOUND_WAITS = 6; //!< see WaitsForSoundOutputs()
+  //! Hades: a move to another output (PlanOutputMove()) follows the outputs that carry the sound in
+  //! use as the turning off does: decided now when the audio engine has said them and nothing was
+  //! turned off yet (with the file alone while the turning off would still wait for the engine)
+  void DecideSoundBeforeMove();
+  bool m_moveBeforeSoundTold{false}; //!< Hades: see DecideSoundBeforeMove()
   //! Hades: turns off the outputs of another device that are not kept on, with that device open on
   //! fd, which is held when anything was turned off or is kept on, and closed otherwise
   void TurnOffOtherDevice(const std::string& node, int fd);

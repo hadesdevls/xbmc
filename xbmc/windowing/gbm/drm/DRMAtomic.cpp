@@ -199,9 +199,16 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                m_connector->GetName());
   }
 
+  // Hades: in the commit of a move, the output that Kodi leaves stays on, black, on the CRTC it had,
+  // where it is kept on for its sound and Kodi moves to another CRTC, as TestOutputMove() found
+  // that the driver takes it (KEEP_OUTPUTS::LeftOutputStays())
+  const bool leftStays = moving && KEEP_OUTPUTS::LeftOutputStays(
+                                       m_moveLeftKept, true,
+                                       m_moveKeepMode.value_or(KEEP_OUTPUTS::KeepMode::UNTOUCHED));
+
   if (m_old_crtc != nullptr)
   {
-    if (m_old_crtc->GetId() != m_crtc->GetId())
+    if (m_old_crtc->GetId() != m_crtc->GetId() && !leftStays)
     {
       AddProperty(m_old_crtc, "ACTIVE", 0);
       AddProperty(m_old_crtc, "MODE_ID", 0);
@@ -245,13 +252,14 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // on the CRTC of the move, every plane but the one that shows Kodi, and every output but the
     // one it moves to, that CRTC being one that fed another display (MoveCrtc()), which would
     // show Kodi too: TestOutputMove() asked the driver for the same)
-    if (m_moveFrom != m_connector)
+    if (m_moveFrom != m_connector && !leftStays)
       AddProperty(m_moveFrom, "CRTC_ID", 0);
     // (Hades: an output that the user keeps on, as TestOutputMove() found that the driver takes
     // it; as it was where nothing asked, which is no more than the move asks without it)
     DisableOtherOutputs(flags, m_moveKeepMode.value_or(KEEP_OUTPUTS::KeepMode::UNTOUCHED));
     m_moveKeepMode.reset();
     m_moveKeepError = 0;
+    m_moveLeftKept = false;
     for (const auto& plane : m_planes)
     {
       if (plane.get() != m_gui_plane && plane.get() != m_video_plane &&
@@ -523,7 +531,8 @@ CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& ad
                                                            const CDRMCrtc* except,
                                                            const CDRMConnector* exceptConnector,
                                                            const CDRMConnector* leaving,
-                                                           KEEP_OUTPUTS::KeepMode mode) const
+                                                           KEEP_OUTPUTS::KeepMode mode,
+                                                           bool leavingKept) const
 {
   using KEEP_OUTPUTS::KeepMode;
   OtherOutputsOff result;
@@ -536,18 +545,31 @@ CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& ad
     // Hades: an output that the user keeps on (hades-keep-outputs) stays lit, for the sound of a
     // receiver or a sound bar on it, which needs the output on: with nothing on it, black, which
     // is how Kodi left its unused outputs before this build turned them off; or, where the driver
-    // does not take that, as it was. Its CRTC, mode and connector are not touched.
+    // does not take that, as it was. Its CRTC, mode and connector are not touched. (Hades: so does
+    // the output that Kodi leaves in a move, only black: KEEP_OUTPUTS::LeftOutputStays().)
     std::vector<std::string> kept;
-    if (KeepsAnyOutputOn())
+    std::string leftOff;
+    if (KeepsAnyOutputOn() || leavingKept)
     {
       for (const auto& connector : GetConnectors())
       {
-        if (connector.get() != exceptConnector && connector.get() != leaving &&
-            connector->GetPropertyValue("CRTC_ID").value_or(0) == id &&
-            KeepsOutputOn(GetNode(), connector->GetName()))
+        if (connector.get() == exceptConnector ||
+            connector->GetPropertyValue("CRTC_ID").value_or(0) != id)
+          continue;
+        if (connector.get() == leaving)
+        {
+          if (KEEP_OUTPUTS::LeftOutputStays(leavingKept, true, mode))
+            kept.emplace_back(connector->GetName());
+          else if (leavingKept)
+            leftOff = connector->GetName();
+          continue;
+        }
+        if (KeepsOutputOn(GetNode(), connector->GetName()))
           kept.emplace_back(connector->GetName());
       }
     }
+    if (!leftOff.empty() && (kept.empty() || mode == KeepMode::OFF))
+      result.leftOff = leftOff;
     if (!kept.empty() && mode != KeepMode::OFF)
     {
       if (mode == KeepMode::DETACHED)
@@ -650,9 +672,10 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::Kee
     }
   }
 
-  const OtherOutputsOff done = AddOtherOutputsOff(
-      [this](CDRMObject* object, const char* name, uint64_t value)
-      { AddProperty(object, name, value); }, m_crtc, m_connector, leaving, *mode);
+  const OtherOutputsOff done =
+      AddOtherOutputsOff([this](CDRMObject* object, const char* name, uint64_t value)
+                         { AddProperty(object, name, value); }, m_crtc, m_connector, leaving, *mode,
+                         inMove && m_moveLeftKept);
   if (done.off > 0)
   {
     flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
@@ -695,10 +718,26 @@ void CDRMAtomic::LogKeptOutputs(const OtherOutputsOff& done,
                         text.empty() ? "" : "; ", StringUtils::Join(done.keptOff, ", "),
                         KeptBy(GetNode(), done.keptOff),
                         refusedError != 0 ? strerror(refusedError) : "no other way was asked");
+  // (Hades: the output that Kodi leaves in a move, kept on for its sound, stays on black only:
+  // KEEP_OUTPUTS::LeftOutputStays())
+  if (!done.leftOff.empty())
+    text += fmt::format(
+        "{}{}, which Kodi leaves, goes off with the move although it is kept on for its sound "
+        "({}): {}",
+        text.empty() ? "" : "; ", done.leftOff, KeptBy(GetNode(), {done.leftOff}),
+        mode == KeepMode::OFF
+            ? std::string("the driver would take the move only so (") +
+                  (refusedError != 0 ? strerror(refusedError) : "no other way was asked") + ")"
+            : (HasQuirk(QUIRK_NEEDSPRIMARY)
+                   ? std::string("the driver needs a plane on a CRTC that is on")
+                   : std::string("the driver did not take it on with nothing on it (") +
+                         (refusedError != 0 ? strerror(refusedError) : "refused") + ")") +
+                  ", and as it was it would show the buffer that Kodi showed on it last, which "
+                  "Kodi goes on drawing into");
   if (text.empty() || text == m_keptLogged)
     return;
   m_keptLogged = text;
-  CLog::LogF(done.keptOff.empty() ? LOGINFO : LOGWARNING, "{}", text);
+  CLog::LogF(done.keptOff.empty() && done.leftOff.empty() ? LOGINFO : LOGWARNING, "{}", text);
 }
 
 void CDRMAtomic::OtherOutputsOffRefused(int error)
@@ -879,11 +918,15 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
   // file where the driver takes the move only so.)
   using KEEP_OUTPUTS::KeepMode;
   const auto nothing = [](CDRMObject*, const char*, uint64_t) {};
-  const bool keeps =
-      !AddOtherOutputsOff(nothing, move.crtc, move.connector, m_connector, KeepMode::UNTOUCHED)
-           .kept.empty();
+  // (Hades: the output that Kodi leaves, where it is kept on for its sound and Kodi moves to
+  // another CRTC (PlanOutputMove()), is asked black on the CRTC it has: KEEP_OUTPUTS::LeftOutputStays())
+  const bool leftKept = move.crtc != m_crtc && KeepsOutputOn(GetNode(), m_connector->GetName());
+  const bool keeps = leftKept || !AddOtherOutputsOff(nothing, move.crtc, move.connector,
+                                                     m_connector, KeepMode::UNTOUCHED)
+                                      .kept.empty();
   m_moveKeepMode.reset();
   m_moveKeepError = 0;
+  m_moveLeftKept = false;
   int refused = 0;
   const auto asks = [&](KeepMode way) -> bool
   {
@@ -892,10 +935,12 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
     const auto add = [&request, &made](CDRMObject* object, const char* name, uint64_t value)
     { made = made && request.AddProperty(object, name, value); };
     // every other CRTC that is on goes off, with its planes and its outputs (DisableOtherOutputs())
-    AddOtherOutputsOff(add, move.crtc, move.connector, m_connector, way);
-    // the output in use leaves its CRTC, and the planes of the CRTC of the move but its own go off,
-    // and the outputs that it feeds but the one Kodi moves to (one that fed another display)
-    add(m_connector, "CRTC_ID", 0);
+    AddOtherOutputsOff(add, move.crtc, move.connector, m_connector, way, leftKept);
+    // the output in use leaves its CRTC (Hades: unless it stays on it, black), and the planes of the
+    // CRTC of the move but its own go off, and the outputs that it feeds but the one Kodi moves to
+    // (one that fed another display)
+    if (!KEEP_OUTPUTS::LeftOutputStays(leftKept, true, way))
+      add(m_connector, "CRTC_ID", 0);
     for (const auto& plane : m_planes)
     {
       if (plane.get() != move.plane &&
@@ -951,6 +996,7 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
   // (what the driver said of the ways before the one it took, for the log of the move)
   m_moveKeepMode = way;
   m_moveKeepError = refused;
+  m_moveLeftKept = leftKept;
   return true;
 }
 
