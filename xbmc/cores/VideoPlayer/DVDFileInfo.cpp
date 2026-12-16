@@ -41,10 +41,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -57,6 +59,7 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/mastering_display_metadata.h>
+#include <libavutil/pixdesc.h>
 #include <libswscale/swscale.h>
 }
 
@@ -176,6 +179,95 @@ bool CDVDFileInfo::SeekAndDecodeFirstPicture(CDVDDemux& demuxer,
 
 namespace
 {
+#if LIBSWSCALE_BUILD >= AV_VERSION_INT(9, 0, 100)
+//! Hades: a swscale context kept from one thumbnail to the next. A context that maps the colours of
+//! a picture (primaries other than BT.709, or HDR to SDR) generates a 3D LUT when it is set up, and
+//! a new context did that for every thumbnail: for a DVD (BT.470 system B/G primaries) about 0.4 s
+//! with 32 threads, 1.4 s on 4 cores and 3.7 s on one. A kept context generates it again only when
+//! the next picture differs in size, format, colour tags or mastering display. One thumbnail uses
+//! it at a time; one that finds it in use takes a context of its own, as before. It is never freed,
+//! so that a thumbnail still converting while Kodi exits cannot lose it.
+struct KeptSwsContext
+{
+  std::mutex inUse;
+  SwsContext* context{nullptr};
+};
+
+//! The kept context when it is free, else a new context for this conversion only
+class CThumbnailSws
+{
+public:
+  explicit CThumbnailSws(KeptSwsContext* kept)
+  {
+    if (kept)
+    {
+      m_lock = std::unique_lock(kept->inUse, std::try_to_lock);
+      if (m_lock.owns_lock())
+      {
+        if (!kept->context)
+          kept->context = sws_alloc_context();
+        m_kept = kept;
+        m_context = kept->context;
+        return;
+      }
+    }
+    m_context = sws_alloc_context();
+  }
+
+  ~CThumbnailSws()
+  {
+    if (!m_kept)
+      sws_free_context(&m_context);
+  }
+
+  CThumbnailSws(const CThumbnailSws&) = delete;
+  CThumbnailSws& operator=(const CThumbnailSws&) = delete;
+
+  SwsContext* Get() const { return m_context; }
+  bool IsKept() const { return m_kept != nullptr; }
+
+  //! After a failure the next thumbnail starts with a new context
+  void Drop()
+  {
+    if (!m_kept)
+      return;
+    sws_free_context(&m_kept->context);
+    m_context = nullptr;
+  }
+
+private:
+  std::unique_lock<std::mutex> m_lock;
+  KeptSwsContext* m_kept{nullptr};
+  SwsContext* m_context{nullptr};
+};
+
+//! The context of a picture up to this size is kept: what it holds, its LUT and the picture in
+//! RGBA64 twice, is a few MB
+constexpr unsigned int KEPT_PICTURE_PIXELS = 1024 * 576;
+
+KeptSwsContext* KeptSmallPictureContext()
+{
+  static auto* const kept = new KeptSwsContext;
+  return kept;
+}
+
+//! The picture to the thumbnail in one swscale context, the kept one if `keep`
+int ConvertInOnePass(const AVFrame* picture, AVFrame* thumbnail, bool keep, bool& kept)
+{
+  CThumbnailSws sws(keep ? KeptSmallPictureContext() : nullptr);
+  kept = sws.IsKept();
+  if (!sws.Get())
+    return AVERROR(ENOMEM);
+
+  sws.Get()->flags = SWS_BILINEAR;
+  sws.Get()->intent = SWS_INTENT_PERCEPTUAL;
+  const int res = sws_scale_frame(sws.Get(), thumbnail, picture);
+  if (res < 0)
+    sws.Drop();
+  return res;
+}
+#endif
+
 // The tone curve is ln(1 + k * nits) / ln(1 + k * peak) with
 // k = TONE_MAP_HIGHLIGHT_COMPRESSION / TONE_MAP_REFERENCE_WHITE. It is almost linear in the shadows
 // and logarithmic above, so the highlights keep their detail and the peak ends at white.
@@ -373,31 +465,15 @@ std::unique_ptr<CTexture> PictureToTexture(const VideoPicture& picture, const CD
     converted = ToneMapToTexture(picture, planes, stride, *result);
 
 #if LIBSWSCALE_BUILD >= AV_VERSION_INT(9, 0, 100)
-  // color management builds a 3D LUT per call, which takes seconds on ARM, so keep it for
-  // PQ, HLG and gamuts other than BT.709 and BT.601 that the tone mapping above did not convert
-  bool colorManaged = picture.color_transfer == AVCOL_TRC_SMPTE2084 ||
-                      picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
-  switch (picture.color_primaries)
+  // Hades: every picture that the tone mapping above did not convert keeps the colour management,
+  // BT.601 and BT.470 system B/G primaries (DVD, SD) among them: without it they are farther from
+  // the picture. Its 3D LUT is built once for a run of small pictures (KeptSmallPictureContext()).
+  if (!converted)
   {
-    case AVCOL_PRI_RESERVED0:
-    case AVCOL_PRI_BT709:
-    case AVCOL_PRI_UNSPECIFIED:
-    case AVCOL_PRI_RESERVED:
-    case AVCOL_PRI_BT470BG:
-    case AVCOL_PRI_SMPTE170M:
-    case AVCOL_PRI_SMPTE240M:
-      break;
-    default:
-      colorManaged = true;
-      break;
-  }
-
-  if (!converted && colorManaged)
-  {
+    const auto start = std::chrono::steady_clock::now();
     AVFrame* srcFrame = av_frame_alloc();
     AVFrame* dstFrame = av_frame_alloc();
-    SwsContext* sws = sws_alloc_context();
-    if (srcFrame && dstFrame && sws)
+    if (srcFrame && dstFrame)
     {
       srcFrame->width = static_cast<int>(picture.iWidth);
       srcFrame->height = static_cast<int>(picture.iHeight);
@@ -436,16 +512,23 @@ std::unique_ptr<CTexture> PictureToTexture(const VideoPicture& picture, const CD
       dstFrame->color_primaries = AVCOL_PRI_BT709;
       dstFrame->color_trc = AVCOL_TRC_BT709;
 
-      sws->flags = SWS_BILINEAR;
-      sws->intent = SWS_INTENT_PERCEPTUAL;
-
-      const int res = sws_scale_frame(sws, dstFrame, srcFrame);
+      bool kept = false;
+      const int res = ConvertInOnePass(
+          srcFrame, dstFrame, picture.iWidth * picture.iHeight <= KEPT_PICTURE_PIXELS, kept);
       if (res < 0)
         CLog::LogF(LOGWARNING, "sws_scale_frame failed ({}), using legacy conversion", res);
       else
+      {
         converted = true;
+        const char* transfer = av_color_transfer_name(picture.color_transfer);
+        CLog::LogF(LOGDEBUG, "{}x{} picture ({}) to {}x{}: one pass, {} context, {} ms",
+                   picture.iWidth, picture.iHeight, transfer ? transfer : "unknown", nWidth,
+                   nHeight, kept ? "kept" : "new",
+                   std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now() - start)
+                       .count());
+      }
     }
-    sws_free_context(&sws);
     av_frame_free(&srcFrame);
     av_frame_free(&dstFrame);
   }
