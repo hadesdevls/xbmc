@@ -430,6 +430,23 @@ void dvbridge_render_allow_early_mask(struct dvbridge_renderer *renderer, bool a
 #define DVBRIDGE_RENDER_IDENTITY_PLANES 1
 void dvbridge_render_allow_identity_planes(struct dvbridge_renderer *renderer, bool allow);
 bool dvbridge_render_identity_planes(const struct dvbridge_renderer *renderer);
+/* Hades: a render of a frame with something drawn over it (dvbridge_render_set_drawn()) that draws
+ * the picture of the render before it again, the same way (the same GL textures of its planes and of
+ * its layer, the same times, metadata, place, part of the picture, active area, settings and
+ * target), takes what that render made instead of making it again: in
+ * the source transport its composed planes, their rows of 4:2:2 and the codes of the IPT tunnel
+ * (the picture under the GUI is made again from them, and packed); converted (Low-Latency too),
+ * its picture, as that render left it where nothing was drawn into it since, else from a copy of it
+ * that the first render of the same picture again keeps (132 MB at 3840x2160, until the stream
+ * ends). The same inputs, the same bytes: a pause with the OSD or a menu over it, and a picture
+ * shown for more than one refresh with something over it, no longer compose and convert the
+ * picture at every refresh. reuse (the default): allowed; turned off to measure what it saves, and
+ * by the host test, to compare. reused: the last render took it (such a frame costs less than the
+ * render of a picture, and is not one to measure the cost of a picture by). The caller tells the
+ * renderer when it draws into the picture (dvbridge_render_texture_drawn()). */
+#define DVBRIDGE_RENDER_REUSE 1
+void dvbridge_render_allow_reuse(struct dvbridge_renderer *renderer, bool allow);
+bool dvbridge_render_reused(const struct dvbridge_renderer *renderer);
 /* Hades: a step down from the faithful picture, for graphics that cannot draw a frame in the time
  * of a refresh. With libplacebo's reshaping (dvbridge_render_use_ccm_composer(), false), the
  * planes that are scaled up to the size of the picture are scaled up bilinearly (the sampling of

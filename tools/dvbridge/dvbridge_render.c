@@ -89,6 +89,39 @@ struct gamut_ahead {
     double asked_at; /* now_ms() when it was asked for */
 };
 
+/* Hades: everything that a render of render() draws from (reuse_key_of()): the GL textures of the
+ * planes of the picture and of its layer, with their offsets and depth, the times of both, the size
+ * of the metadata (whose bytes are compared apart), the place and the part of the picture drawn,
+ * the target of the direct way, and every setting of the renderer that render() reads to make the
+ * composed planes, their rows, the codes of the IPT tunnel or the converted picture. Made whole with
+ * memset, so that two keys of the same values compare equal byte for byte. */
+struct reuse_key {
+    double pts, el_pts;
+    unsigned textures[8];
+    float shifts[16];
+    int planes, el_planes;
+    struct pl_bit_encoding bits, el_bits;
+    int comps[8];
+    int mapping[8][4];
+    struct dvbridge_geometry geometry;
+    unsigned margins[4]; /* the active area of the prepared metadata (render() fills it in) */
+    size_t bytes;
+    uintptr_t target;
+    int step, base_transfer, gui_level, gamut_asked;
+    bool el_known, flip, early, legacy, mmr, identity_off, all_rows, ipt_wanted, source_wanted,
+        compute, ipt_compute, serializer, tunnel, low_latency, ll_pattern, ll_curve_failed,
+        trim_failed, lut_failed, gamut_fine_failed;
+    uintptr_t lut;
+    uint64_t lut_signature;
+    struct dvbridge_hdr10_mapping ll_mapping;
+    struct dvbridge_plain_hdr10plus ll_hdr10plus;
+};
+
+/* Hades: what the last render left that a render of the same picture takes (dvbridge_render_reused()):
+ * nothing; the composed planes with their rows and the codes of the IPT tunnel (the source
+ * transport); or the converted picture (rgb) */
+enum { REUSE_NONE, REUSE_SOURCE, REUSE_CONVERTED };
+
 struct dvbridge_renderer {
     pl_gpu gpu;
     pl_renderer renderer;
@@ -262,6 +295,27 @@ struct dvbridge_renderer {
     const struct dvbridge_lut *lut;
     struct dvbridge_lut_state lut_state;
     bool lut_tried, lut_applied, lut_failed;
+    /* Hades: a render that draws the picture of the render before it again, the same way (a pause
+     * with the OSD or a menu over it, a picture shown for more than one refresh with subtitles),
+     * takes what that render made instead of making it again: the same inputs give the same bytes.
+     * reuse_kind: what the last render left (REUSE_*), drawn from reuse_key and the reuse_bytes of
+     * metadata in reuse_meta (of reuse_meta_size); reuse_luma, reuse_w, reuse_h: the luma that its
+     * transport took and its size (render_source()). rgb_drawn: the caller drew into rgb since the
+     * last render (the GUI composited over a converted picture, dvbridge_render_texture_drawn()):
+     * the converted picture is then taken from rgb_kept, a copy of it made by the first render
+     * that drew it again (rgb_kept_valid: it holds the picture of reuse_key). reused: the last
+     * render took it. reuse_off: dvbridge_render_allow_reuse() */
+    struct reuse_key reuse_key;
+    void *reuse_meta;
+    size_t reuse_meta_size;
+    int reuse_kind;
+    unsigned reuse_luma;
+    int reuse_w, reuse_h;
+    bool rgb_drawn;
+    pl_tex rgb_kept;
+    bool rgb_kept_valid;
+    bool reused, reuse_off;
+    bool reuse_ccm; /* (the converted render that left it composed as ETSI GS CCM 001 does) */
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -768,7 +822,7 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
                              PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
     if (fmt && transport)
         r->rgb = pl_tex_create(gpu, pl_tex_params(.w = 3840, .h = 2160, .format = fmt,
-            .sampleable = true, .renderable = true, .blit_dst = true));
+            .sampleable = true, .renderable = true, .blit_dst = true, .blit_src = true));
     if (!r->renderer || !r->context || (transport ? !r->rgb : !fmt)) {
         dvbridge_renderer_destroy(r);
         return NULL;
@@ -796,6 +850,10 @@ void dvbridge_renderer_recover(struct dvbridge_renderer *r)
     r->hdr10_ready = false;
     r->tunnel_frame = false;
     r->ll_gui = 0;
+    /* Hades: nothing of the render before is taken by the next one (render()) */
+    r->reuse_kind = REUSE_NONE;
+    r->rgb_kept_valid = false;
+    r->reused = false;
     if (r->renderer)
         pl_renderer_reset_errors(r->renderer, NULL);
 }
@@ -805,6 +863,8 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
     if (!r)
         return;
     dvbridge_renderer_recover(r);
+    /* Hades: (and the copy of a converted picture, made again where a picture is drawn again) */
+    pl_tex_destroy(r->gpu, &r->rgb_kept);
     if (r->renderer)
         pl_renderer_flush_cache(r->renderer);
     dvbridge_reset(r->context);
@@ -829,8 +889,11 @@ void dvbridge_render_set_display_management(struct dvbridge_renderer *r, unsigne
 
 void dvbridge_render_texture_drawn(struct dvbridge_renderer *r)
 {
-    if (r)
+    if (r) {
         r->rgb_clean = false;
+        /* Hades: (and the converted picture in it is no longer the one its render made) */
+        r->rgb_drawn = true;
+    }
 }
 
 bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_render_notes *notes)
@@ -895,6 +958,8 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->hdr10[0]);
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->rgb);
+    pl_tex_destroy(r->gpu, &r->rgb_kept);
+    free(r->reuse_meta);
     dvbridge_lut_state_destroy(r->gpu, &r->lut_state);
     pl_renderer_destroy(&r->renderer);
     for (int i = 0; i < PASS_TIMERS; ++i)
@@ -1421,6 +1486,112 @@ static bool identity_planes(const struct dvbridge_renderer *r, const struct pl_f
     return true;
 }
 
+/* Hades: the key of a render of render() (struct reuse_key), but its margins, which render() takes
+ * from the metadata it prepares. false where a texture of the picture is not a GL one: then nothing
+ * of the render before is taken. */
+static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_frame *source,
+                         size_t bytes, double pts, double el_pts, struct dvbridge_geometry geometry,
+                         pl_tex packed, bool flip, bool early, struct reuse_key *k)
+{
+    memset(k, 0, sizeof(*k));
+    const struct pl_frame *frames[2] = {source, source->enhancement_layer};
+    for (int f = 0; f < 2; ++f) {
+        const struct pl_frame *fr = frames[f];
+        if (!fr)
+            continue;
+        if (f) {
+            k->el_planes = fr->num_planes;
+            k->el_bits = fr->repr.bits;
+        } else {
+            k->planes = fr->num_planes;
+            k->bits = fr->repr.bits;
+        }
+        for (int p = 0; p < fr->num_planes && p < 4; ++p) {
+            const struct pl_plane *plane = &fr->planes[p];
+            const int i = 4 * f + p;
+            k->textures[i] = pl_opengl_unwrap(r->gpu, plane->texture, NULL, NULL, NULL);
+            if (!k->textures[i])
+                return false;
+            k->shifts[2 * i] = plane->shift_x;
+            k->shifts[2 * i + 1] = plane->shift_y;
+            k->comps[i] = plane->components;
+            for (int c = 0; c < 4; ++c)
+                k->mapping[i][c] = plane->component_mapping[c];
+        }
+    }
+    k->pts = pts;
+    k->el_known = isfinite(el_pts);
+    k->el_pts = k->el_known ? el_pts : 0.0;
+    k->geometry = geometry;
+    k->bytes = bytes;
+    k->target = (uintptr_t)packed;
+    k->flip = flip;
+    k->early = early;
+    k->step = r->step;
+    k->base_transfer = r->base_transfer;
+    k->gui_level = r->gui_level;
+    k->gamut_asked = r->gamut_asked;
+    k->legacy = r->legacy_composer;
+    k->mmr = r->mmr_table;
+    k->identity_off = r->identity_off;
+    k->all_rows = r->all_rows;
+    k->ipt_wanted = r->ipt_wanted;
+    k->source_wanted = r->source_wanted;
+    k->compute = dvbridge_source_compute_rows_usable(r->source_packer);
+    k->ipt_compute = dvbridge_source_ipt_compute_usable(r->source_packer);
+    k->serializer = r->serializer != NULL;
+    k->tunnel = r->tunnel;
+    k->low_latency = r->low_latency;
+    k->ll_pattern = r->ll_pattern;
+    k->ll_curve_failed = r->ll_curve_failed;
+    k->trim_failed = r->trim_failed;
+    k->lut_failed = r->lut_failed;
+    k->gamut_fine_failed = r->gamut_fine_failed;
+    k->lut = (uintptr_t)r->lut;
+    k->lut_signature = r->lut ? r->lut->pl.signature : 0;
+    k->ll_mapping = r->ll_mapping;
+    k->ll_hdr10plus = r->ll_hdr10plus;
+    return true;
+}
+
+/* Hades: what the render before left (left, REUSE_*) is of the picture that this render draws, the
+ * same way: the same key (its margins filled in) and the same bytes of metadata */
+static bool reuse_same(const struct dvbridge_renderer *r, int left, int kind,
+                       const struct reuse_key *key, const void *metadata, size_t bytes)
+{
+    return left == kind && key && r->reuse_meta && r->reuse_meta_size == bytes && metadata &&
+           !memcmp(key, &r->reuse_key, sizeof(*key)) && !memcmp(metadata, r->reuse_meta, bytes);
+}
+
+/* Hades: this render left kind (REUSE_*) for the next one, from key and the metadata (nothing where
+ * they cannot be kept) */
+static void reuse_leave(struct dvbridge_renderer *r, int kind, const struct reuse_key *key,
+                        const void *metadata, size_t bytes)
+{
+    r->reuse_kind = REUSE_NONE;
+    if (!key || !metadata || !bytes)
+        return;
+    if (r->reuse_meta_size != bytes) {
+        void *m = realloc(r->reuse_meta, bytes);
+        if (!m)
+            return;
+        r->reuse_meta = m;
+        r->reuse_meta_size = bytes;
+    }
+    memcpy(r->reuse_meta, metadata, bytes);
+    r->reuse_key = *key;
+    r->reuse_kind = kind;
+}
+
+/* Hades: nothing of the last render is taken by the next one (another kind of render drew into what
+ * it left) */
+static void reuse_forget(struct dvbridge_renderer *r)
+{
+    r->reuse_kind = REUSE_NONE;
+    r->rgb_kept_valid = false;
+    r->reused = false;
+}
+
 /* Hades: the source transport (dvbridge_source.h). libplacebo composes the planes into ours and
  * draws nothing else (pl_render_params.dovi_ccm_only: no scaling of the chroma to 4:4:4, no
  * decoding, nothing written to the target), with the filters of the step-down level (step_down():
@@ -1432,7 +1603,8 @@ static bool identity_planes(const struct dvbridge_renderer *r, const struct pl_f
 static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *source,
                           const void *metadata, size_t bytes, double pts,
                           struct dvbridge_geometry geometry, struct dvbridge_color mapped,
-                          pl_tex target, bool flip, bool active_rows, bool *composed)
+                          pl_tex target, bool flip, bool active_rows, bool *composed,
+                          struct reuse_key *key, int left)
 {
     *composed = false;
     const char *why = NULL;
@@ -1482,8 +1654,20 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     }
     /* Hades: the decoder's planes where they are the composer's (identity_planes()) */
     r->identity_taken = identity_planes(r, source, metadata, bytes, geometry);
+    /* Hades: the picture that the render before composed, the same way (a pause with the OSD over
+     * it, a picture drawn again for another refresh): its composed planes, their rows of 4:2:2 and
+     * the codes of the IPT tunnel are as it left them (the GUI is composited into rgb, which pass 3
+     * makes again below), so they are not made again: the same inputs, the same bytes */
+    if (key)
+        memcpy(key->margins, margins, sizeof(key->margins));
+    const bool reuse = reuse_same(r, left, REUSE_SOURCE, key, metadata, bytes);
     bool ok;
-    if (r->identity_taken) {
+    if (reuse) {
+        *composed = true;
+        if (r->identity_taken)
+            r->early_mask = false;
+        ok = true;
+    } else if (r->identity_taken) {
         /* (no rows are left out: the decoder's planes hold every row) */
         *composed = true;
         r->early_mask = false;
@@ -1506,13 +1690,19 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     r->pack_luma = 0;
     r->pack_w = geometry.source_width;
     r->pack_h = geometry.source_height;
-    if (composed_luma && chroma)
+    if (composed_luma && chroma && !reuse)
         timer_begin(r, TIMER_ROWS);
     /* Hades: a picture that is scaled is scaled here, in the composer's representation: its luma
      * at the size it is drawn at, and its rows of 4:2:2 chroma at that size, every one of them */
     unsigned luma = composed_luma;
     float view[4];
-    if (composed_luma && chroma && scaled(geometry)) {
+    if (reuse) {
+        /* (the luma that the transport took, at the size it took it: render before) */
+        luma = r->reuse_luma;
+        r->pack_w = r->reuse_w;
+        r->pack_h = r->reuse_h;
+        ok = ok && luma;
+    } else if (composed_luma && chroma && scaled(geometry)) {
         ok = dvbridge_source_scale(r->source_packer, &r->source_params, composed_luma, chroma,
                                    geometry.source_width, geometry.source_height,
                                    view_of(&geometry, view), geometry.width, geometry.height,
@@ -1525,7 +1715,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
                                   geometry.source_width, geometry.source_height, geometry.x,
                                   geometry.y, margins, r->all_rows);
     /* Hades: the codes of the IPT tunnel (pass 9 of dvbridge_source.c), timed with the rows */
-    if (ok && r->ipt) {
+    if (ok && r->ipt && !reuse) {
         unsigned ipt_luma = 0;
         ok = dvbridge_source_to_ipt(r->source_packer, &r->source_params, luma, r->pack_w,
                                     r->pack_h, geometry.x, geometry.y, margins, &ipt_luma);
@@ -1534,8 +1724,13 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
             r->source_why = "the codes of the IPT tunnel could not be made";
     }
     timer_end(r, TIMER_ROWS);
-    if (ok)
+    if (ok) {
         r->pack_luma = luma;
+        r->reuse_luma = luma;
+        r->reuse_w = r->pack_w;
+        r->reuse_h = r->pack_h;
+    }
+    r->reused = ok && reuse;
     unsigned fbo = 0;
     if (ok && target) {
         /* the framebuffer of the target. Hades: the window, the default framebuffer that Kodi wraps
@@ -1568,6 +1763,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         /* it writes the whole raster, and outside the place of the picture the alpha is 2: not
          * the black that a converted picture at that place leaves */
         r->rgb_clean = false;
+        r->rgb_drawn = true;
     }
     if (!ok && !r->source_why)
         r->source_why = !*composed ? "the picture was not composed as ETSI GS CCM 001 composes it"
@@ -1642,6 +1838,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     /* Hades: the picture that a composed render of the source transport made in the tiles of what
      * was drawn over it is another frame's */
     dvbridge_source_forget(r->source_packer);
+    /* Hades: what the render before left (struct reuse_key): taken where this one draws the same
+     * picture the same way, and left again only by a render that succeeds */
+    const int left = r->reuse_kind;
+    r->reuse_kind = REUSE_NONE;
+    r->reused = false;
     if (!source || !isfinite(pts) || source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
         source->crop.x0 != 0 || source->crop.y0 != 0 ||
         source->crop.x1 != geometry.source_width || source->crop.y1 != geometry.source_height) {
@@ -1665,6 +1866,16 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                 return false;
             }
     }
+    /* (Hades: only for a frame with something drawn over it, the GUI or subtitles (the caller said
+     * so: dvbridge_render_set_drawn()). A frame with nothing over it that draws the same picture
+     * again is kept on the screen by the caller, and where it is not, it is drawn whole as before:
+     * the caller measures the time of such frames as that of a picture) */
+    struct reuse_key key_store;
+    struct reuse_key *key = !r->reuse_off && r->drawn_gui &&
+                                    reuse_key_of(r, source, bytes, pts, el_pts, geometry, packed,
+                                                 flip, early, &key_store)
+                                ? &key_store
+                                : NULL;
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     /* Hades: HLG sent as Dolby Vision is a single layer: one with an enhancement layer is not drawn
         */
@@ -1698,11 +1909,13 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         !gui_converts(r, packed) && source_planes(r, source)) {
         bool composed = false;
         if (render_source(r, source, metadata, bytes, pts, geometry, mapped, packed, flip, early,
-                          &composed)) {
+                          &composed, key, left)) {
             r->source = true;
             r->ready = true;
+            reuse_leave(r, REUSE_SOURCE, key, metadata, bytes);
             return true;
         }
+        r->reused = false;
         /* converted then, as without the source transport: what that composition left goes, but
          * a failure of the composer, which stays until a reset as libplacebo has it (the converted
          * picture is then composed by its reshaping) */
@@ -1857,16 +2070,45 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
      * texture by the caller (the GUI and the subtitles: dvbridge_render_texture_drawn()). It was
      * cleared for every frame, 132 MB written for each. */
     const bool whole = !geometry.x && !geometry.y && geometry.width == 3840 && geometry.height == 2160;
-    if (!packed && !whole && (!r->rgb_clean || !same_place(r->clean_place, geometry))) {
-        pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 2});
-        r->rgb_clean = true;
-        r->clean_place[0] = geometry.x;
-        r->clean_place[1] = geometry.y;
-        r->clean_place[2] = geometry.width;
-        r->clean_place[3] = geometry.height;
+    /* Hades: the converted picture of the render before, where this one draws the same picture the
+     * same way (a pause with the OSD over it, a picture drawn again for another refresh): rgb as that
+     * render left it, where nothing was drawn into it since; else the copy of it that the first render
+     * of the same picture again kept (rgb_kept), where the caller composited the GUI into it. The
+     * same inputs, the same bytes: it is not drawn again. */
+    if (key)
+        memcpy(key->margins, margins, sizeof(key->margins));
+    const bool repeat = !packed && reuse_same(r, left, REUSE_CONVERTED, key, metadata, bytes);
+    bool rendered = false, reused = false;
+    if (repeat && !r->rgb_drawn) {
+        reused = rendered = true;
+    } else if (repeat && r->rgb_kept && r->rgb_kept_valid) {
+        dvbridge_gl_drain_errors();
+        pl_tex_blit(r->gpu, pl_tex_blit_params(.src = r->rgb_kept, .dst = r->rgb));
+        reused = rendered = glGetError() == GL_NO_ERROR;
+        /* (as the render left it: black around a picture that does not fill the raster) */
+        r->rgb_clean = reused && !whole;
+        memcpy(r->clean_place, (int[4]){geometry.x, geometry.y, geometry.width, geometry.height},
+               sizeof(r->clean_place));
     }
-    time_render(r, &params);
-    const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
+    if (reused) {
+        /* (what the hooks of that render found, which it succeeded with) */
+        mask.called = true;
+        mask.early_called = mask.early_mask;
+        mask.lut_called = mask.lut != NULL;
+        trim.called = trim.on;
+        ccm_composed = r->reuse_ccm;
+    } else {
+        if (!packed && !whole && (!r->rgb_clean || !same_place(r->clean_place, geometry))) {
+            pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 2});
+            r->rgb_clean = true;
+            r->clean_place[0] = geometry.x;
+            r->clean_place[1] = geometry.y;
+            r->clean_place[2] = geometry.width;
+            r->clean_place[3] = geometry.height;
+        }
+        time_render(r, &params);
+        rendered = pl_render_image(r->renderer, &image, &target, &params);
+    }
     r->ready = rendered && mask.called && !mask.failed && (!trim.on || trim.called) && (!mask.lut || mask.lut_called);
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
@@ -1898,6 +2140,30 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!r->ready) {
         dvbridge_candidate_destroy(r->pending);
         r->pending = NULL;
+    }
+    /* Hades: what this render leaves for the next one (above). The first render of a picture drawn
+     * again, into which the caller had drawn, keeps a copy of what it drew (132 MB at 3840x2160, made
+     * once, until the stream ends: dvbridge_renderer_reset()); a picture of another key leaves no copy
+     * of it. Where the copy cannot be made, such a picture is drawn again each time, as before. */
+    if (r->ready && !packed) {
+        if (repeat && !reused) {
+            if (!r->rgb_kept)
+                r->rgb_kept = pl_tex_create(r->gpu, pl_tex_params(.w = r->rgb->params.w,
+                    .h = r->rgb->params.h, .format = r->rgb->params.format, .sampleable = true,
+                    .renderable = true, .blit_src = true, .blit_dst = true));
+            r->rgb_kept_valid = false;
+            if (r->rgb_kept) {
+                dvbridge_gl_drain_errors();
+                pl_tex_blit(r->gpu, pl_tex_blit_params(.src = r->rgb, .dst = r->rgb_kept));
+                r->rgb_kept_valid = glGetError() == GL_NO_ERROR;
+            }
+        } else if (!repeat) {
+            r->rgb_kept_valid = false;
+        }
+        r->rgb_drawn = false;
+        r->reuse_ccm = ccm_composed;
+        r->reused = reused;
+        reuse_leave(r, REUSE_CONVERTED, key, metadata, bytes);
     }
     return r->ready;
 }
@@ -3033,6 +3299,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* Hades: (why nothing is drawn, for the log: dvbridge_render_refused(), dvbridge_render_not_drawn()) */
     r->refused = NULL;
     r->not_drawn = NULL;
+    /* (Hades: it may draw into rgb: nothing of render() is taken after it) */
+    reuse_forget(r);
     /* (HDR over the tunnel: a picture that is not drawn leaves no frame to pack) */
     if (r->tunnel) {
         r->tunnel_frame = false;
@@ -3482,6 +3750,22 @@ bool dvbridge_render_identity_planes(const struct dvbridge_renderer *r)
     return r && r->ready && r->source && r->identity_taken;
 }
 
+void dvbridge_render_allow_reuse(struct dvbridge_renderer *r, bool allow)
+{
+    if (!r)
+        return;
+    r->reuse_off = !allow;
+    if (!allow) {
+        reuse_forget(r);
+        pl_tex_destroy(r->gpu, &r->rgb_kept);
+    }
+}
+
+bool dvbridge_render_reused(const struct dvbridge_renderer *r)
+{
+    return r && r->ready && r->reused;
+}
+
 void dvbridge_render_set_step(struct dvbridge_renderer *r, int level)
 {
     if (r)
@@ -3756,6 +4040,8 @@ static void give_back_state(struct dvbridge_renderer *r, const struct kept_state
     /* the picture was drawn into: what is outside the place of the next one is not known to be
      * black (it is cleared then, which writes the same bytes) */
     r->rgb_clean = false;
+    /* (Hades: and what these left is not taken by the frames: render()) */
+    reuse_forget(r);
     /* a render of these that failed leaves nothing turned off for the frames */
     pl_renderer_reset_errors(r->renderer, NULL);
     dvbridge_gl_drain_errors();
@@ -4106,6 +4392,7 @@ bool dvbridge_render_complete(struct dvbridge_renderer *r)
     if (!r->pending || !dvbridge_active_area(r->pending, margins))
         return false;
     pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
+    r->rgb_drawn = true;
     /* (Hades: the luma at the size it is packed at, render_source()) */
     return fbo && r->pack_luma &&
            dvbridge_source_complete(r->source_packer, transport_params(r), r->pack_luma,
@@ -4259,6 +4546,7 @@ bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata,
     r->ready = false;
     r->ll_gui = 0;
     r->tunnel_frame = false;
+    reuse_forget(r); /* (Hades: it draws into rgb) */
     r->refused = NULL;
     r->not_drawn = NULL;
     r->early_mask = false;
@@ -4330,6 +4618,7 @@ bool dvbridge_render_set_tunnel(struct dvbridge_renderer *r, bool tunnel)
         /* (what is outside a place is not known: the other kind of frame drew into the same
            texture) */
         r->rgb_clean = false;
+        reuse_forget(r);
     }
     return true;
 }

@@ -115,6 +115,10 @@ public:
   bool Composable() const { return m_prepared && !m_direct; }
   //! The prepared frame was drawn directly into the output
   bool Direct() const { return m_prepared && m_direct; }
+  //! Hades: the prepared frame, with something drawn over it, took the picture of the frame before
+  //! it as that one made it (the same picture drawn the same way: dvbridge_render_reused()). It
+  //! costs less than a picture, and its time is not taken for one.
+  bool Reused() const { return m_prepared && !m_direct && dvbridge_render_reused(m_renderer); }
   //! Hades: a frame of this geometry that is allowed to be drawn directly will be tried so
   //! (Prepare()): what a check of it before it is drawn takes it to be drawn as
   bool TriesDirect(const dvbridge_geometry& geometry) const
@@ -757,6 +761,9 @@ private:
   bool m_computeRowsSaid = false;
   //! Hades: and that the conversion of the IPT tunnel is made by its compute pass
   bool m_computeIptSaid = false;
+  //! Hades: a prepared frame took the picture of the frame before it (Reused()), and the log said
+  //! so in this video (Prepare(); Reset() forgets it)
+  bool m_reusedSaid = false;
   unsigned m_guiCacheFrames = 0;
   unsigned long long m_guiCacheTiles[3] = {0, 0, 0};
   bool m_guiCacheDiffered = false;

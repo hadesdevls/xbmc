@@ -175,6 +175,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! did not change, instead of converting it again (video/dvguicache; the same bytes). Off for a
     //! measurement of what that saves; video/dvguicachecheck packs those again and compares them
     bool m_videoDVGuiCache;
+    //! Hades: a frame with something drawn over it that draws the picture of the frame before it
+    //! again takes what that frame made of it, instead of composing and converting it again
+    //! (video/dvreuse; the same bytes). Off for a measurement of what that saves
+    bool m_videoDVReuse;
     //! Hades: amdgpu's COMPUTE power profile while the Dolby Vision bridge draws, where the driver
     //! has power profiles (video/dvgpuprofile; the same bytes, at a higher clock). Off for a
     //! measurement of what it gives
