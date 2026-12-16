@@ -1556,7 +1556,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     // sync error measurements are off by the whole sink delay.
     if (totalFrames == 0)
       m_sink->GetDelay(status);
-    m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
+    // (Hades: a packet left out for the sync was not counted by the engine, CActiveAE::RunStages())
+    const bool counted{samples->pool &&
+                       (samples->pkt->nb_samples > 0 || samples->pkt->pause_burst_ms > 0)};
+    m_stats->UpdateSinkDelay(status, counted ? 1 : 0);
   }
 
   // Hades: a sound (anything but the sink's own silence) went to the device: the output is played

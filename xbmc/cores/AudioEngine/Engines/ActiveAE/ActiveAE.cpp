@@ -2692,7 +2692,12 @@ bool CActiveAE::RunStages()
             buffer = (*it)->m_processingBuffers->m_outputSamples.front();
             (*it)->m_processingBuffers->m_outputSamples.pop_front();
           }
-          m_stats.AddSamples(1, m_streams);
+          // Hades: a packet left out for the sync (SyncStream()) holds nothing: counted as a frame
+          // of the stream until the sink has it, it hid its own correction from the measurements
+          // meanwhile, and a correction went on past the error (CActiveAESink::OutputSamples() does
+          // not count it either)
+          const bool counted{buffer->pkt->nb_samples > 0 || buffer->pkt->pause_burst_ms > 0};
+          m_stats.AddSamples(counted ? 1 : 0, m_streams);
           m_sinkBuffers->m_inputSamples.push_back(buffer);
         }
       }
