@@ -152,6 +152,17 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
  * (it could not be made on this GPU, or not drawn): the transport converted them as before. */
 bool dvbridge_source_pairs_missed(const struct dvbridge_source_packer *packer);
 
+/* Hades: the simplified rounding under the GUI (dvbridge_source.c, PICTURE_FLAG and PAIRS_SIMPLE),
+ * which a caller asks for where frames with GUI elements of a profile 5 picture do not keep up:
+ * the pixels drawn over a picture whose decoding is not affine are converted without the
+ * correction of the round trip of the picture under them, which changes a code by one in values
+ * close to a half. Asked for from the next dvbridge_source_picture() on, until asked otherwise;
+ * nothing else is drawn another way. can_simplify: its programs were made (else the rounding is
+ * the exact one whatever is asked); simplified: the last dvbridge_source_pack() drew it. */
+void dvbridge_source_simplify(struct dvbridge_source_packer *packer, bool simplify);
+bool dvbridge_source_can_simplify(const struct dvbridge_source_packer *packer);
+bool dvbridge_source_simplified(const struct dvbridge_source_packer *packer);
+
 /* The edges of the active picture beyond which something was drawn over a picture of the composed
  * way (layer: its alpha is 2 where nothing was), as a mask: 1 left, 2 right, 4 top, 8 bottom (the
  * order of margins, which give the active picture in the 3840x2160 raster). Measured on the GPU and

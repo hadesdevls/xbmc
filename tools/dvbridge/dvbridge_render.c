@@ -1840,6 +1840,23 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *r, unsigned t
     return textures[0] && textures[1];
 }
 
+void dvbridge_render_simplify_gui(struct dvbridge_renderer *r, bool simplify)
+{
+    if (r)
+        dvbridge_source_simplify(r->source_packer, simplify);
+}
+
+bool dvbridge_render_gui_simplifiable(const struct dvbridge_renderer *r)
+{
+    return r && r->ready && r->source && !r->source_params.affine &&
+           dvbridge_source_can_simplify(r->source_packer);
+}
+
+bool dvbridge_render_gui_simplified(const struct dvbridge_renderer *r)
+{
+    return r && r->source_packer && dvbridge_source_simplified(r->source_packer);
+}
+
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
 {
     /* (Hades: Low-Latency is drawn the composed way only) */
