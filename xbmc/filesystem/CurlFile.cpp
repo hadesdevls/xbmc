@@ -10,6 +10,7 @@
 
 #include "CredentialOrigin.h"
 #include "File.h"
+#include "HttpAddress.h"
 #include "HttpSourceMemory.h"
 #include "ServiceBroker.h"
 #include "URL.h"
@@ -1144,6 +1145,10 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
     m_url = url2.GetWithoutUserDetails();
   else
     m_url = url2.Get();
+
+  // Hades: an address of HTTP written with a space, or a letter outside ASCII in its path, as
+  // libcurl takes it (HttpAddress.h): libcurl refuses a space, and reports the letters encoded
+  m_url = HTTP_ADDRESS::Encoded(m_url);
 }
 
 bool CCurlFile::Post(const std::string& strURL, const std::string& strPostData, std::string& strHTML)

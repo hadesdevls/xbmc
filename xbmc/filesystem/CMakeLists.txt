@@ -92,6 +92,7 @@ set(HEADERS AddonsDirectory.h
             FileCache.h
             FileDirectoryFactory.h
             FileFactory.h
+            HttpAddress.h
             HttpClientFactory.h
             HTTPDirectory.h
             HttpSourceMemory.h
