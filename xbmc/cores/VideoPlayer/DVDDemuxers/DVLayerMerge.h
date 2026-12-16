@@ -119,8 +119,9 @@ public:
     //! does not
     bool decodingTimes = true;
     //! What the container says is enough. False: two Matroska tracks that libavformat does not
-    //! group (no record, or records that do not tell which is which); they are a pair only once
-    //! their packets show it (Verification()), and the record is made for that case.
+    //! group (no record, or records that do not tell which is which), or (Hades) two tracks of a
+    //! transport stream at the stream numbers of a disc that it does not group; they are a pair
+    //! only once their packets show it (Verification()), and the record is made for that case.
     bool verified = true;
     //! when not joined: why, in words for the log (a static string; empty when the stream has no
     //! second video track to speak of)
@@ -149,6 +150,12 @@ public:
    * "enhancement" track is the larger one: libavformat takes the track with the record as the
    * enhancement layer, and some files have the record on the base track alone (a one-track
    * Dolby Vision file with a second HEVC track is grouped alike, and its packets refuse it).
+   * (Hades) So is a transport stream with exactly two HEVC tracks at the stream numbers that the
+   * Blu-ray format gives to the base layer (0x1011) and to its enhancement layer (0x1015), the
+   * second of the size of an enhancement layer of the first, both with start codes and no record
+   * that speaks against it, which libavformat does not group: a remux of a disc that kept the
+   * numbers of its tracks but not its program (no HDMV registration), without a Dolby Vision
+   * descriptor.
    * \param program index of the program that plays; any other value: all streams play
    */
   static Layers Find(AVFormatContext* context, unsigned int program);

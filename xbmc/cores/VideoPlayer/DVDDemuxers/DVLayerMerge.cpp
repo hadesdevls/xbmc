@@ -45,6 +45,10 @@ constexpr unsigned int NAL_IRAP_LAST = 23;
 // the most an hvcC record of an enhancement track is taken to be (as Kodi's demuxer takes the one
 // of a one-track stream)
 constexpr int RECORD_MAX = 1024 * 1024;
+// Hades: the stream numbers that the Blu-ray format gives to the base layer of the primary video
+// and to its Dolby Vision enhancement layer
+constexpr int DISC_BASE_LAYER = 0x1011;
+constexpr int DISC_ENHANCEMENT_LAYER = 0x1015;
 
 // The position of the next 00 00 01 at or after from, or size when there is none.
 size_t FindStartCode(const uint8_t* data, size_t size, size_t from)
@@ -386,22 +390,24 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
 
   // Matroska files that libavformat does not group (see the comment of Find() in the header):
   // only where it made no Dolby Vision group at all (Hades: or only ones of two Matroska tracks
-  // the wrong way round).
+  // the wrong way round). Hades: and transport streams with two tracks at the stream numbers of
+  // a disc, which libavformat groups only in a Blu-ray program.
   if (refused.result != Layers::Result::NONE)
     return refused;
   if (groups > reversed)
     return refused;
-  if (container != Container::MATROSKA)
+  if (container == Container::MP4)
   {
-    refused.reason = container == Container::MP4
-                         ? "no Dolby Vision group of libavformat (in MP4: the 'vdep' reference "
-                           "of an enhancement track with its record, in a Dolby Vision sample "
-                           "entry, or in an HEVC one with a reference to one track only)"
-                         : "no Dolby Vision group of libavformat (in a transport stream: the "
-                           "Dolby Vision descriptor of the enhancement track, or the stream "
-                           "numbers of a Blu-ray program)";
+    refused.reason = "no Dolby Vision group of libavformat (in MP4: the 'vdep' reference of an "
+                     "enhancement track with its record, in a Dolby Vision sample entry, or in an "
+                     "HEVC one with a reference to one track only)";
     return refused;
   }
+  const bool transport = container == Container::TRANSPORT_STREAM;
+  const char* const notInTransport =
+      "no Dolby Vision group of libavformat (in a transport stream: the Dolby Vision descriptor "
+      "of the enhancement track, the stream numbers of a Blu-ray program, or two HEVC tracks at "
+      "the stream numbers of a disc whose first packets show the pair)";
   AVStream* tracks[2] = {};
   unsigned int hevc = 0;
   for (unsigned int i = 0; i < context->nb_streams; ++i)
@@ -417,18 +423,42 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   }
   if (hevc != 2)
   {
-    refused.reason = hevc > 2 ? "no Dolby Vision group of libavformat, and more than two HEVC "
-                                "video tracks"
-                              : "no Dolby Vision group of libavformat";
+    refused.reason = transport  ? notInTransport
+                     : hevc > 2 ? "no Dolby Vision group of libavformat, and more than two HEVC "
+                                  "video tracks"
+                                : "no Dolby Vision group of libavformat";
     return refused;
   }
-  const auto area = [](const AVStream* s)
-  { return static_cast<int64_t>(s->codecpar->width) * s->codecpar->height; };
-  AVStream* base = area(tracks[0]) >= area(tracks[1]) ? tracks[0] : tracks[1];
-  AVStream* enhancement = base == tracks[0] ? tracks[1] : tracks[0];
+  AVStream* base = nullptr;
+  AVStream* enhancement = nullptr;
+  if (transport)
+  {
+    // a remux of a disc that kept the stream numbers of its two layers but not its program (no
+    // HDMV registration), without a Dolby Vision descriptor: the numbers say which is which
+    for (AVStream* track : tracks)
+    {
+      if (track->id == DISC_BASE_LAYER)
+        base = track;
+      else if (track->id == DISC_ENHANCEMENT_LAYER)
+        enhancement = track;
+    }
+    if (!base || !enhancement)
+    {
+      refused.reason = notInTransport;
+      return refused;
+    }
+  }
+  else
+  {
+    const auto area = [](const AVStream* s)
+    { return static_cast<int64_t>(s->codecpar->width) * s->codecpar->height; };
+    base = area(tracks[0]) >= area(tracks[1]) ? tracks[0] : tracks[1];
+    enhancement = base == tracks[0] ? tracks[1] : tracks[0];
+  }
   const AVCodecParameters* b = base->codecpar;
   const AVCodecParameters* e = enhancement->codecpar;
-  // sizes that are known, and that are the ones of a pair; a length before each unit
+  // sizes that are known, and that are the ones of a pair; units framed as the container frames
+  // them (a length before each unit; start codes in a transport stream)
   if (b->width <= 0 || b->height <= 0 || e->width <= 0 || e->height <= 0 ||
       !EnhancementSize(b->width, b->height, e->width, e->height))
   {
@@ -436,9 +466,12 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
                      "the sizes of a base layer and its enhancement layer";
     return refused;
   }
-  if (!LengthSize(b) || !LengthSize(e))
+  if (transport ? LengthSize(b) != 0 || LengthSize(e) != 0 : !LengthSize(b) || !LengthSize(e))
   {
-    refused.reason = "no Dolby Vision group of libavformat, and a track without an hvcC record";
+    refused.reason = transport ? "no Dolby Vision group of libavformat, and a track of the "
+                                 "transport stream without start codes"
+                               : "no Dolby Vision group of libavformat, and a track without an "
+                                 "hvcC record";
     return refused;
   }
   // what records the tracks have must not speak against it: the first one says it has a base
@@ -473,7 +506,8 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     layers.rate = AVRational{0, 1};
   layers.baseLengthSize = LengthSize(b);
   layers.enhancementLengthSize = LengthSize(e);
-  layers.decodingTimes = false;
+  // (a transport stream gives the packets their decoding times; Matroska does not)
+  layers.decodingTimes = transport;
   layers.verified = false;
   // the record of the one-track form of the two tracks of a disc
   layers.record.dv_version_major = 1;
