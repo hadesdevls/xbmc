@@ -210,6 +210,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVKeepRepeats = true;
   m_videoDVKeepByCommit = false;
   m_videoDVVerify = 0;
+  m_videoDVPassTimes = false;
   m_videoDVWarmup = true;
   m_videoSmoothPercentToTimeSeeking = true;
   m_videoTimeSeekForward = 30;
@@ -725,6 +726,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvkeeprepeats", m_videoDVKeepRepeats);
     XMLUtils::GetBoolean(pElement, "dvkeepbycommit", m_videoDVKeepByCommit);
     XMLUtils::GetInt(pElement, "dvverify", m_videoDVVerify, 0, 1000000);
+    XMLUtils::GetBoolean(pElement, "dvpasstimes", m_videoDVPassTimes);
     XMLUtils::GetBoolean(pElement, "dvwarmup", m_videoDVWarmup);
     XMLUtils::GetBoolean(pElement, "smoothpercenttotimeseeking", m_videoSmoothPercentToTimeSeeking);
     XMLUtils::GetInt(pElement, "timeseekforward", m_videoTimeSeekForward, 0, 6000);

@@ -84,6 +84,7 @@ extern "C"
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 #ifdef HAVE_DVBRIDGE
+#include "DVPassTimes.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "drm/DVBridgeRefused.h"
@@ -3276,7 +3277,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""},
       {"hades.dv.fel", ""}, {"hades.dv.gpu", ""}, {"hades.dv.headroom", ""},
       {"hades.dv.path", ""}, {"hades.dv.ahead", ""}, {"hades.dv.step", ""},
-      {"hades.dv.guiround", ""},
+      {"hades.dv.guiround", ""}, {"hades.dv.passes", ""},
       // Hades: for the overview page of the player information
       {"hades.dv.l1pq", ""}, {"hades.dv.source", ""}, {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
@@ -3410,6 +3411,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       if (m_dvLastWindow.gpuMs >= 0)
       {
         info["hades.dv.gpu"] = StringUtils::Format("{:.1f}", m_dvLastWindow.gpuMs);
+        // Hades: and the passes that took the most of it, where they are timed (dvpasstimes)
+        info["hades.dv.passes"] = m_dvLastWindow.passes;
         if (m_dvLastWindow.periodMs > 0)
         {
           const double headroom = m_dvLastWindow.periodMs - m_dvLastWindow.gpuMs;
@@ -3908,6 +3911,9 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
   // reading the disjoint state also clears it; a disjoint period invalidates pending results
   GLint disjoint = 0;
   glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  // Hades: ... and so are those of the passes, where they are timed (dvpasstimes)
+  if (disjoint && m_dvBridge)
+    m_dvBridge->PassTimesLost();
   // In the order of the frames: the timer that the next frame takes is that of the oldest one.
   for (size_t n = 0; n < m_dvGpuTimers.size(); ++n)
   {
@@ -4605,6 +4611,10 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   if (const std::string lag = m_dvLag.Text(LagLatencyMs()); !lag.empty())
     ioctls += "; " + lag;
   m_dvLag.Reset();
+  // Hades: the GPU time of each pass, where advancedsettings.xml asks for it (dvpasstimes)
+  std::vector<dvbridge_pass_time> passes;
+  if (m_dvBridge)
+    passes = m_dvBridge->TakePassTimes(CDVPassTimes::LOGGED);
   CLog::Log(LOGINFO,
             "DVBridge: {}: {} frames shown ({} of them keeping the picture on the screen, which "
             "was not drawn again), {} not shown, {} composed with GUI elements; "
@@ -4618,7 +4628,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
             "presentations, {} FEL presentations without it (enhancement layer resynchronizing); "
-            "{} pictures that were on the screen drawn again{}{}",
+            "{} pictures that were on the screen drawn again{}{}{}",
             period, m_dvStats.shown, m_dvStats.kept, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
@@ -4638,8 +4648,9 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                 ? StringUtils::Format("; {} of the pictures kept were committed again",
                                       m_dvStats.keptByCommit)
                 : std::string(),
-            ioctls);
+            ioctls, CDVPassTimes::Line(passes));
   m_dvLastWindow.valid = true;
+  m_dvLastWindow.passes = CDVPassTimes::Compact(passes);
   m_dvLastWindow.shown = m_dvStats.shown;
   m_dvLastWindow.notShown = m_dvStats.notShown;
   m_dvLastWindow.gapMaxMs = m_dvStats.gapMaxMs;

@@ -836,6 +836,8 @@ private:
     unsigned int felWithoutLayer = 0;
     double gpuMs = -1; //!< average GPU time of a frame (-1: none was timed)
     double periodMs = 0; //!< the refresh period then
+    //! Hades: the passes that took the most GPU time, where they are timed (CDVPassTimes::Compact())
+    std::string passes;
   } m_dvLastWindow;
   //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
   //! window (read by the player information dialog), at most twice a second unless forced.
