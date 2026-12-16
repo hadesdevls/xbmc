@@ -119,11 +119,12 @@ struct dvbridge_hdr10_mapping {
     /* Hades: with DVBRIDGE_HDR10_GAMUT_CUSTOM, the gamut of the display: CIE 1931 xy of red,
      * green, blue and white, inside BT.2020 (of an HDR10 target only; see dvbridge_hdr10_custom_xy()) */
     float target_xy[8];
-    /* Hades: the black of the display, cd/m2, of an HDR10 target, for Dolby Vision Low-Latency: the black of the
-     * source is taken to it with the black level lift of ITU-R BT.2390, so that what is just above black does
-     * not sink into the display's own black (mask_low_latency() in dvbridge_render.c). 0: the black of the
-     * source kept, as before, bit for bit. At most DVBRIDGE_HDR10_BLACK_MAX. A mapping of a picture for output
-     * as HDR10 (dvbridge_render_hdr10_mapping()) does not apply it. */
+    /* Hades: the black of the display, cd/m2, of an HDR10 target: the black of the source is taken to it with
+     * the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the display's
+     * own black: for Dolby Vision Low-Latency (mask_low_latency() in dvbridge_render.c) and, Hades, for a picture
+     * mapped for output as HDR10 (dvbridge_render_hdr10_mapping(): Dolby Vision as HDR10 mapped to the display,
+     * HDR10 adapted to the display; clamp_to_display()). 0: the black of the source kept, as before, bit for
+     * bit. At most DVBRIDGE_HDR10_BLACK_MAX. */
     float black;
     /* Hades: an SDR target with the pure 2.2 power as its EOTF, not BT.1886's 2.4
        (dvbridge_sdr_mapping_for()).

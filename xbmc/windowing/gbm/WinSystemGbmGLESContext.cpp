@@ -3487,6 +3487,28 @@ bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
 
 namespace
 {
+//! Hades: the black of the display for a picture mapped to it as HDR10 (videoscreen.hadesdvhdr10black), within
+//! what the mapping takes (dvbridge_hdr10_mapping::black: 0 to 0.5 here, as the setting); 0 without it
+template<typename Settings>
+float Hdr10MappingBlack(const Settings& settings)
+{
+  const double black =
+      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10BLACK)
+          ? settings->GetNumber(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10BLACK)
+          : 0.0;
+  return std::isfinite(black) ? static_cast<float>(std::clamp(black, 0.0, 0.5)) : 0.0f;
+}
+
+//! ... for the log
+std::string BlackText(float black)
+{
+  return black > 0.0f
+             ? StringUtils::Format("the black of the source lifted to the display's, {:.4f} cd/m2 "
+                                   "(the black level lift of BT.2390)",
+                                   black)
+             : std::string("the black of the source kept");
+}
+
 //! Hades: the EOTF of an SDR target, for the log
 std::string SdrEotfText(const dvbridge_hdr10_mapping& m)
 {
@@ -3525,6 +3547,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
     if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) &&
         settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) != 1)
       mapping.curve = DVBRIDGE_HDR10_CURVE_SPLINE;
+    // Hades: and its black (videoscreen.hadesdvhdr10black)
+    mapping.black = Hdr10MappingBlack(settings);
   }
   if (picture.hasDisplayMetadata && picture.displayMetadata.has_primaries)
   {
@@ -3549,7 +3573,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
   if (mapping.enabled)
     CLog::Log(LOGINFO,
               "DVBridge: an {} picture is adapted to the display: to {:.0f} cd/m2 and {}, with the "
-              "{} curve, guided by {}; the colours of the source within {}",
+              "{} curve, guided by {}; the colours of the source within {}; {}",
               picture.hdr10PlusDynamic ? "HDR10+" : "HDR10", mapping.peak, gamuts[mapping.gamut],
               mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
               picture.hdr10PlusDynamic
@@ -3557,7 +3581,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
                     "that can be used, the next lines say)"
                   : "the stream's HDR10 metadata",
               mapping.source_known ? "the gamut of its mastering display"
-                                   : "BT.2020 (its mastering display is not known)");
+                                   : "BT.2020 (its mastering display is not known)",
+              BlackText(mapping.black));
   m_dvConvertMapping = mapping;
   m_dvConvertMappingSet = true;
   m_dvConvertMappingPlain = true;
@@ -4844,6 +4869,9 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     mapping.curve = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) == 1
                         ? DVBRIDGE_HDR10_CURVE_BT2390
                         : DVBRIDGE_HDR10_CURVE_SPLINE;
+    // Hades: the black of the display (videoscreen.hadesdvhdr10black; 0: the black of the source kept, as
+    // before), within what the mapping takes (dvbridge_hdr10_mapping::black)
+    mapping.black = Hdr10MappingBlack(settings);
     // where the colours of the picture can be: the gamut of its mastering display, which the
     // stream's HDR10 metadata gives (red, green, blue in that order, as FFmpeg gives them)
     mapping.source_known = false;
@@ -4905,11 +4933,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision as HDR10 is mapped to a display of {} cd/m2 and {}, with "
                 "the {} curve, guided by each scene's level 1 metadata; the colours of the source "
-                "within {}",
+                "within {}; {}",
                 mapping.peak, gamuts[mapping.gamut],
                 mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
                 mapping.source_known ? "the gamut of its mastering display"
-                                     : "BT.2020 (its mastering display is not known)");
+                                     : "BT.2020 (its mastering display is not known)",
+                BlackText(mapping.black));
     // (Hades: and the trim pass of the metadata of a picture of Dolby Vision that is mapped; the
     // picture sent as mastered is told only where it is not mapped)
     if (mapping.enabled)

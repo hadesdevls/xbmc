@@ -642,6 +642,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // and the gamma of a custom one: labels, help
   if (labelId >= 41130 && labelId <= 41139)
     return CGUIUtils::GetHadesString(labelId, 32610 + (labelId - 41130));
+  // the black of the display for the pictures mapped to it as HDR10 (System > Display): label, help
+  if (labelId == 41141 || labelId == 41142)
+    return CGUIUtils::GetHadesString(labelId, 32621 + (labelId - 41141));
   // the peak of the content mapping v4.0 set by hand (System > Display): labels, help
   if (labelId >= 41120 && labelId <= 41123)
     return CGUIUtils::GetHadesString(labelId, 32600 + (labelId - 41120));
