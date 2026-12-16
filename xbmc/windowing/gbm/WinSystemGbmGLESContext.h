@@ -92,6 +92,8 @@ private:
   CDVBridgeState m_dvState;
   bool m_dvFrame = false;
   bool m_dvOverlays = true;
+  //! A Dolby Vision frame has reached the display since the output was last restored
+  bool m_dvSignalling = false;
 #endif
 };
 

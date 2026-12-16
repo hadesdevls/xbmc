@@ -167,6 +167,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       if (m_eglContext.TrySwapBuffers())
       {
         presented = FlipDVBridgePage(m_dvState, false);
+        if (presented && !m_dvSignalling)
+        {
+          m_dvSignalling = true;
+          CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output started");
+        }
       }
     }
     if (m_dvBridge)
@@ -610,6 +615,11 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
       CLog::Log(LOGERROR, "DVBridge: output restoration failed; retaining scanout state");
       return false;
     }
+  }
+  if (m_dvSignalling)
+  {
+    m_dvSignalling = false;
+    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output ended, normal output restored");
   }
   if (m_dvBridge)
     m_dvBridge->Reset();
