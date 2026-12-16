@@ -4209,10 +4209,28 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
-      <!-- Hades: the trim pass (level 2 or 8) of the player where it maps Dolby Vision to the display itself (HDR10
-           adapted to it, SDR, Low-Latency): off by default, because the trims are drawn on the player's own curve, not
-           on that of the licensed decoder they are made for (tools/dvbridge/dvbridge_trims.h);
-           nothing where the trims are left out (videoscreen.hadesdvnotrims). Native output is not changed by it -->
+      <!-- Hades: the trim pass (level 2 or 8) of the player where it maps Dolby Vision to an HDR display itself (HDR10
+           adapted to it, Low-Latency): on by default, measured closer to a studio's own grade with it
+           (DVBRIDGE_TRIM_PASS_HDR_DEFAULT in tools/dvbridge/dvbridge_placebo.h); nothing where the trims are left out
+           (videoscreen.hadesdvnotrims). Native output is not changed by it -->
+      <setting id="videoscreen.hadesdvtrimpasshdr" type="boolean" label="60350" help="60351">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>true</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnotrims" operator="is">false</dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: ... and where it maps Dolby Vision to SDR: off by default, measured further from studios' own SDR
+           grades with it (DVBRIDGE_TRIM_PASS_SDR_DEFAULT); before LibreELEC Hades 2.0 it was for every output that the
+           player maps, and a value set then stays the user's, for SDR. Nothing where the trims are left out
+           (videoscreen.hadesdvnotrims) -->
       <setting id="videoscreen.hadesdvtrimpass" type="boolean" label="61461" help="61462">
         <requirement>
           <and>

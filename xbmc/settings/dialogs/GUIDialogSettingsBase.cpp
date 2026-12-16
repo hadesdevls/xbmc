@@ -755,6 +755,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the colour range of Kodi's b4fd1ce (System > Display): label, values, help
   if (labelId >= 36922 && labelId <= 36925)
     return CGUIUtils::GetHadesString(labelId, 54922 + (labelId - 36922));
+  // the trim pass where Dolby Vision is mapped to an HDR display (System > Dolby Vision) and the curve of
+  // Dolby Vision mapped to SDR (System > HDR): labels, help (Estuary has them under the same ids)
+  if (labelId >= 60350 && labelId <= 60359)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   // the dialogue normalisation in passthrough (System > Audio): label, help
   if (labelId == 59760 || labelId == 59761)
     return CGUIUtils::GetHadesString(labelId, 52360 + (labelId - 59760));

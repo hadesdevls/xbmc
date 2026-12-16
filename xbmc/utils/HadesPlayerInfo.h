@@ -1163,7 +1163,8 @@ enum class LevelPath
  *        are in the RPU, converted for the tunnel; L255 is the encoder's own data.
  * \param trims the trims are on for this way out: sent to the display (native output,
  *        videoscreen.hadesdvnotrims off), or their trim pass drawn where Hades maps the picture
- *        (dvbridge_hdr10_mapping::trims: videoscreen.hadesdvtrimpass on, and not left out)
+ *        (dvbridge_hdr10_mapping::trims: videoscreen.hadesdvtrimpasshdr, or videoscreen.hadesdvtrimpass
+ *        for SDR, on, and not left out)
  */
 inline bool LevelUsed(int level, LevelPath path, bool trims)
 {
