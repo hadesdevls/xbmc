@@ -4087,7 +4087,9 @@
         <control type="spinner" format="string" />
       </setting>
       <!-- Hades: HDR at more than 8 bits on NVIDIA graphics where the driver would send it over HDMI in
-           RGB at 8 bits (HdrMoreBits.h): YCbCr 4:2:2 at the clock of RGB at 8 bits -->
+           RGB at 8 bits (HdrMoreBits.h): YCbCr 4:2:2 at the clock of RGB at 8 bits, on by default (seen
+           at 10 bits on a GeForce GTX 1060 with an LG OLED65C8, issue 17), where the display locks onto
+           it: a mode that it does not lock onto goes back to RGB at 8 bits for the session -->
       <setting id="videoscreen.hadeshdrmorebits" type="boolean" label="41011" help="41012">
         <requirement>
           <and>
@@ -4099,7 +4101,7 @@
           <dependency type="visible" on="property" name="supportshdrmorebits"/>
         </dependencies>
         <level>3</level>
-        <default>false</default>
+        <default>true</default>
         <control type="toggle" />
       </setting>
       <!-- Hades: ... and RGB at 12 bits first where it fits, on GeForce GTX 16 and RTX 20 (driver 620):
