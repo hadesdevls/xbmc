@@ -4000,10 +4000,12 @@ bool CDiscDirectoryHelper::GetOrShowPlaylistSelection(const CFileItem& item,
 
   // Get items
   CFileItemList sourceItems;
-  if (!GetItems(sourceItems, directoryDuration, silent))
+  bool cancelled{false};
+  if (!GetItems(sourceItems, directoryDuration, silent, &cancelled))
   {
-    // No main movie or episode playlist found
-    if (silent)
+    // No main movie or episode playlist found, or the wait for it cancelled (Back): then the
+    // server is asked nothing more
+    if (silent || cancelled)
       return false;
 
     // Not silent so fallback to all titles
@@ -4212,10 +4214,13 @@ bool CDiscDirectoryHelper::ReadEpisodePlaylist(CFileItem& item)
   return true;
 }
 
-bool CDiscDirectoryHelper::GetItems(CFileItemList& items, const std::string& directory, bool silent)
+bool CDiscDirectoryHelper::GetItems(CFileItemList& items,
+                                    const std::string& directory,
+                                    bool silent,
+                                    bool* cancelled)
 {
   items.Clear();
-  if (!GetDirectoryItems(directory, items, CDirectory::CHints(), silent))
+  if (!GetDirectoryItems(directory, items, CDirectory::CHints(), silent, cancelled))
   {
     CLog::LogF(LOGERROR, "Failed to get play directory for {}", directory);
     return false;
@@ -4233,7 +4238,8 @@ bool CDiscDirectoryHelper::GetItems(CFileItemList& items, const std::string& dir
 bool CDiscDirectoryHelper::GetDirectoryItems(const std::string& path,
                                              CFileItemList& items,
                                              const CDirectory::CHints& hints,
-                                             bool silent)
+                                             bool silent,
+                                             bool* cancelled)
 {
   if (silent)
   {
@@ -4246,6 +4252,8 @@ bool CDiscDirectoryHelper::GetDirectoryItems(const std::string& path,
     CGetDirectoryItems getItems(path, items, hints);
     if (!CGUIDialogBusy::Wait(&getItems, 100, true))
     {
+      if (cancelled)
+        *cancelled = true;
       return false;
     }
     return getItems.m_result;
@@ -4287,6 +4295,8 @@ bool CDiscDirectoryHelper::GetDirectoryItems(const std::string& path,
                "the playlists of {} are not listed: the wait for its server was cancelled after {} "
                "ms",
                CURL::GetRedacted(path), ms);
+    if (cancelled)
+      *cancelled = true;
     return false;
   }
   // the listing has ended and let go of them

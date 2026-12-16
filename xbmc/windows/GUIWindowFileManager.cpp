@@ -457,6 +457,12 @@ bool CGUIWindowFileManager::Update(int iList, const std::string &strDirectory)
   CFileItemList items;
   if (!GetDirectory(iList, m_Directory[iList]->GetPath(), items))
   {
+    // Hades: a listing cancelled (Back) asks nothing more of its server: the folder shown stays
+    if (m_listingCancelled && strDirectory != strOldDirectory)
+    {
+      m_Directory[iList]->SetPath(strOldDirectory);
+      return false;
+    }
     if (strDirectory != strOldDirectory && GetDirectory(iList, strOldDirectory, items))
       m_Directory[iList]->SetPath(strOldDirectory); // Fallback to old (previous) path)
     else
@@ -609,7 +615,7 @@ void CGUIWindowFileManager::OnClick(int iList, int iItem)
       if (!HaveDiscOrConnection(strPath, pItem->GetDriveType()))
         return ;
     }
-    if (!Update(iList, strPath))
+    if (!Update(iList, strPath) && !m_listingCancelled)
       ShowShareErrorMessage(pItem.get());
   }
   else if (pItem->IsZIP() || pItem->IsCBZ()) // mount zip archive
@@ -932,8 +938,11 @@ bool CGUIWindowFileManager::GetDirectory(int iList, const std::string &strDirect
   CURL pathToUrl(strDirectory);
 
   // Hades: for a server, a cancel (Back) does not wait for the listing to end
-  return m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, false, false) ==
-         XFILE::CVirtualDirectory::ListingResult::LISTED;
+  using ListingResult = XFILE::CVirtualDirectory::ListingResult;
+  const ListingResult listed =
+      m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, false, false);
+  m_listingCancelled = listed == ListingResult::CANCELLED;
+  return listed == ListingResult::LISTED;
 }
 
 bool CGUIWindowFileManager::CanRename(int iList)

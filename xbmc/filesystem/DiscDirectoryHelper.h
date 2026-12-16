@@ -393,7 +393,8 @@ protected:
   static bool GetDirectoryItems(const std::string& path,
                                 CFileItemList& items,
                                 const CDirectory::CHints& hints,
-                                bool silent = false);
+                                bool silent = false,
+                                bool* cancelled = nullptr);
 
 private:
   void Reset();
@@ -539,6 +540,9 @@ private:
   std::vector<unsigned int> m_candidateSpecials; // Longest first
   std::vector<CandidatePlaylistInformation> m_nthLongestPlaylists;
 
-  static bool GetItems(CFileItemList& items, const std::string& directory, bool silent = false);
+  static bool GetItems(CFileItemList& items,
+                       const std::string& directory,
+                       bool silent = false,
+                       bool* cancelled = nullptr);
 };
 } // namespace XFILE

@@ -227,4 +227,6 @@ protected:
   std::string m_libraryFilterNodePath;
   std::string m_libraryFilterDbPath;
   bool m_backgroundLoad = false;
+  // the last listing was cancelled (Back): nothing more is asked of its server
+  bool m_listingCancelled = false;
 };
