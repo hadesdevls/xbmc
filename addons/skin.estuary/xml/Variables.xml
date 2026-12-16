@@ -370,6 +370,7 @@
 		<value condition="Control.HasFocus(70046)">$LOCALIZE[13392]</value>
 		<value condition="Control.HasFocus(70047)">$LOCALIZE[36501]</value>
 		<value condition="Control.HasFocus(70048)">$LOCALIZE[5]</value>
+		<value condition="Control.HasFocus(70049)">$LOCALIZE[31682]</value>
 		<value condition="Control.HasFocus(70050)">$LOCALIZE[29900]</value>
 		<value condition="Control.HasFocus(70051)">$LOCALIZE[31066]</value>
 		<value condition="Control.HasFocus(70052)">$LOCALIZE[31033]$INFO[MusicPlayer.UserRating, : ]</value>
@@ -787,12 +788,15 @@
 	</variable>
 	<variable name="HadesDVOutputVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$LOCALIZE[31652]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31653]: $LOCALIZE[31654]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31653]: $LOCALIZE[31655]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),output)">$LOCALIZE[31653]: $LOCALIZE[31656]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),range)">$LOCALIZE[31653]: $LOCALIZE[31657]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),mode)">$LOCALIZE[31653]: $LOCALIZE[31658]</value>
-		<value>$LOCALIZE[31653]: $LOCALIZE[31659]</value>
+		<value>$LOCALIZE[31653]</value>
+	</variable>
+	<variable name="HadesDVReasonVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31654]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31655]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),output)">$LOCALIZE[31656]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),range)">$LOCALIZE[31657]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),mode)">$LOCALIZE[31658]</value>
+		<value>$LOCALIZE[31659]</value>
 	</variable>
 	<variable name="HadesDVLayersVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FEL)">BL + EL (FEL)</value>

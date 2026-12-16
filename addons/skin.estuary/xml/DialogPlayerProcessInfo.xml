@@ -285,10 +285,18 @@
 				<control type="label">
 					<width>885</width>
 					<height>50</height>
-					<label>$INFO[Player.CacheLevel,[COLOR button_focus]$LOCALIZE[31598]:[/COLOR] ,%  ]$INFO[Player.Process(videoqueuelevel),[COLOR button_focus]$LOCALIZE[31677]:[/COLOR] ,%]$INFO[Player.Process(audioqueuelevel),  [COLOR button_focus]$LOCALIZE[31678]:[/COLOR] ,%]</label>
+					<label>$INFO[Player.CacheLevel,[COLOR button_focus]$LOCALIZE[31598]:[/COLOR] ,%]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
-					<visible>!String.IsEmpty(Player.CacheLevel) | !String.IsEmpty(Player.Process(videoqueuelevel))</visible>
+					<visible>!String.IsEmpty(Player.CacheLevel)</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<label>$INFO[Player.Process(videoqueuelevel),[COLOR button_focus]$LOCALIZE[31677]:[/COLOR] ,%]$INFO[Player.Process(audioqueuelevel),  [COLOR button_focus]$LOCALIZE[31678]:[/COLOR] ,%]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Player.Process(videoqueuelevel)) | !String.IsEmpty(Player.Process(audioqueuelevel))</visible>
 				</control>
 			</control>
 			<control type="grouplist">
@@ -421,6 +429,15 @@
 					<width>885</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[31681]:[/COLOR] $VAR[HadesDVReasonVar]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEqual(Window(Home).Property(hades.dv.state),native)</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
 					<label>$INFO[VideoPlayer.HdrDetail,[COLOR button_focus]$LOCALIZE[31661]:[/COLOR] P]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
@@ -430,10 +447,19 @@
 					<width>885</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>[COLOR button_focus]$LOCALIZE[31660]:[/COLOR] $VAR[HadesDVLayersVar]$INFO[Window(Home).Property(hades.dv.fel),  [COLOR button_focus]$LOCALIZE[31679]:[/COLOR] ]</label>
+					<label>[COLOR button_focus]$LOCALIZE[31660]:[/COLOR] $VAR[HadesDVLayersVar]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),native) + !String.IsEmpty(Window(Home).Property(hades.dv.layers))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>$INFO[Window(Home).Property(hades.dv.fel),[COLOR button_focus]$LOCALIZE[31679]:[/COLOR] ]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.fel))</visible>
 				</control>
 				<control type="label">
 					<width>885</width>
@@ -488,7 +514,7 @@
 					<width>885</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.shown),[COLOR button_focus]$LOCALIZE[31671]:[/COLOR] , $LOCALIZE[31672]$COMMA ]$INFO[Window(Home).Property(hades.dv.notshown),, $LOCALIZE[31673]$COMMA ]$INFO[Window(Home).Property(hades.dv.gap),$LOCALIZE[31674] , ms]</label>
+					<label>$INFO[Window(Home).Property(hades.dv.shown),[COLOR button_focus]$LOCALIZE[31671]:[/COLOR] , $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $LOCALIZE[31673]]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.shown))</visible>
@@ -496,10 +522,19 @@
 				<control type="label">
 					<width>885</width>
 					<height>50</height>
-					<label>$INFO[Window(Home).Property(hades.dv.l5),[COLOR button_focus]L5:[/COLOR] , · ]$INFO[Window(Home).Property(hades.dv.l1changes),[COLOR button_focus]$LOCALIZE[31675] (10 s):[/COLOR] ]</label>
+					<aligny>bottom</aligny>
+					<label>$INFO[Window(Home).Property(hades.dv.gap),[COLOR button_focus]$LOCALIZE[31674]:[/COLOR] , ms]$INFO[Window(Home).Property(hades.dv.l1changes),  ·  [COLOR button_focus]$LOCALIZE[31675]:[/COLOR] ]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l5)) | !String.IsEmpty(Window(Home).Property(hades.dv.l1changes))</visible>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.gap)) | !String.IsEmpty(Window(Home).Property(hades.dv.l1changes))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<label>$INFO[Window(Home).Property(hades.dv.l5),[COLOR button_focus]L5:[/COLOR] ]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l5))</visible>
 				</control>
 			</control>
 			<control type="grouplist" id="5550">
