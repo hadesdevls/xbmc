@@ -6,6 +6,7 @@ set(SOURCES GUIControlSettings.cpp
 set(HEADERS GUIControlSettings.h
             GUIWindowSettings.h
             GUIWindowSettingsCategory.h
-            GUIWindowSettingsScreenCalibration.h)
+            GUIWindowSettingsScreenCalibration.h
+            SettingsWindowResize.h)
 
 core_add_library(settings_windows)
