@@ -24,7 +24,7 @@ public:
   ~CAEBitstreamPacker();
 
   void Pack(CAEStreamInfo &info, uint8_t* data, int size);
-  bool PackPause(CAEStreamInfo &info, unsigned int millis, bool iecBursts);
+  bool PackPause(CAEStreamInfo& info, double millis, bool iecBursts);
   void Reset();
   uint8_t* GetBuffer();
   unsigned int GetSize() const;
@@ -39,6 +39,6 @@ private:
 
   unsigned int  m_dataSize = 0;
   uint8_t       m_packedBuffer[MAX_IEC61937_PACKET];
-  unsigned int m_pauseDuration = 0;
+  double m_pauseDuration = 0;
 };
 

@@ -1630,12 +1630,14 @@ void CActiveAESink::OutputResumeGap()
              leftMs, gap.aheadMs, sinceMs, deviceMs);
 
   // in pauses of a frame of the stream at most, as a correction of the sync has them
-  const int silence = m_sampleOfSilence.pkt->pause_burst_ms;
-  const int frameMs = static_cast<int>(m_sinkFormat.m_streamInfo.GetDuration());
-  std::vector<int> pieces;
-  int gapMs = 0;
-  for (int piece = AE::PTPAUSE::GapPiece(leftMs, frameMs); piece > 0;
-       piece = AE::PTPAUSE::GapPiece(leftMs, frameMs))
+  const double silence = m_sampleOfSilence.pkt->pause_burst_ms;
+  const double frameMs = m_sinkFormat.m_streamInfo.GetDuration();
+  const double outputFrameMs =
+      m_sinkFormat.m_sampleRate > 0 ? 1000.0 / m_sinkFormat.m_sampleRate : frameMs;
+  std::vector<double> pieces;
+  double gapMs = 0;
+  for (double piece = AE::PTPAUSE::GapPiece(leftMs, frameMs, outputFrameMs); piece > 0;
+       piece = AE::PTPAUSE::GapPiece(leftMs, frameMs, outputFrameMs))
   {
     pieces.push_back(piece);
     gapMs += piece;
@@ -1716,7 +1718,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     {
       if (samples->pkt->pause_burst_ms > 0)
       {
-        m_sink->AddPause(samples->pkt->pause_burst_ms);
+        m_sink->AddPause(static_cast<unsigned int>(std::lround(samples->pkt->pause_burst_ms)));
         m_sink->GetDelay(status);
         m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
         // Hades: (as below: what the engine sent is played out when the output is closed)

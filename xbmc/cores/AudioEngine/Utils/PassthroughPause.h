@@ -122,7 +122,7 @@ enum class Kept
 //! \param ofSilence it is of the pool of pauses of the engine
 //! \param frames its bytes (nb_samples of a passthrough packet)
 //! \param pauseMs the pause it is (pause_burst_ms)
-inline Kept Classify(bool ofStream, bool ofSilence, int frames, int pauseMs)
+inline Kept Classify(bool ofStream, bool ofSilence, int frames, double pauseMs)
 {
   if (ofStream)
     return frames > 0 ? Kept::SOUND : (pauseMs > 0 ? Kept::PAUSE : Kept::NOTHING);
@@ -141,14 +141,14 @@ inline double GapMs(double aheadMs, double sinceResumeMs, double deviceMs)
   return std::max(0.0, aheadMs - sinceResumeMs - deviceMs);
 }
 
-//! The next piece of a pause of leftMs (rounded to whole ms), each at most frameMs, as a correction
-//! of the sync puts its pauses (CActiveAE::SyncStream()); 0 when nothing is left
-inline int GapPiece(double leftMs, int frameMs)
+//! The next piece of a pause of leftMs, each at most frameMs, as a correction of the sync puts its
+//! pauses (CActiveAE::SyncStream()); 0 when less than half a frame of the output (outputFrameMs)
+//! is left, which the packer would write as nothing (each piece is written to the frame)
+inline double GapPiece(double leftMs, double frameMs, double outputFrameMs)
 {
-  const double whole = std::floor(leftMs + 0.5);
-  if (whole < 1.0 || frameMs < 1)
-    return 0;
-  return static_cast<int>(std::min(whole, static_cast<double>(frameMs)));
+  if (leftMs < outputFrameMs / 2 || frameMs <= 0.0)
+    return 0.0;
+  return std::min(leftMs, frameMs);
 }
 
 //! While a pause keeps the sound, the sink feeds the device its silence (pause bursts) no fuller

@@ -189,3 +189,65 @@ TEST(TestAEPackIEC61937, AnOddSizedAc3FrameIsReadNoFurtherThanItsEnd)
   EXPECT_EQ(0x00u, dest[IEC61937_DATA_OFFSET + SIZE - 1]);
   EXPECT_EQ(0x33u, dest[IEC61937_DATA_OFFSET + SIZE]);
 }
+
+// Hades: the pauses
+namespace
+{
+// a pause as the packer makes it (2 channels of 16 bits)
+std::vector<uint8_t> Pause(double ms,
+                           unsigned int rate,
+                           unsigned int repPeriod,
+                           unsigned int encodedRate)
+{
+  std::vector<uint8_t> out(MAX_IEC61937_PACKET + 64, 0xAA);
+  const int size = CAEPackIEC61937::PackPause(out.data(), ms, 4, rate, repPeriod, encodedRate);
+  out.resize(size);
+  return out;
+}
+
+bool BurstAt(const std::vector<uint8_t>& data, size_t at)
+{
+  return at + 8 <= data.size() && data[at] == 0x72 && data[at + 1] == 0xF8 &&
+         data[at + 2] == 0x1F && data[at + 3] == 0x4E && (data[at + 4] & 0x1F) == 3;
+}
+} // namespace
+
+// A pause is as long as it is asked, to the frame of the output: a frame of DTS (512 samples at
+// 48 kHz, 10.667 ms) is paused for 512 frames
+TEST(TestAEPackIEC61937, PauseOfAFrameOfDts)
+{
+  const auto pause = Pause(512.0 * 1000 / 48000, 48000, 3, 48000);
+  EXPECT_EQ(512u * 4, pause.size());
+  // 170 bursts of 3 frames, and the 2 frames left over are zeros
+  for (size_t at = 0; at < 170 * 12; at += 12)
+    EXPECT_TRUE(BurstAt(pause, at)) << at;
+  for (size_t i = 170 * 12; i < pause.size(); ++i)
+    EXPECT_EQ(0, pause[i]) << i;
+}
+
+// What was already whole stays as it was: AC-3 at 48 kHz and E-AC-3 at 192 kHz, 32 ms
+TEST(TestAEPackIEC61937, WholePausesAsBefore)
+{
+  const auto ac3 = Pause(32, 48000, 3, 48000);
+  ASSERT_EQ(1536u * 4, ac3.size());
+  for (size_t at = 0; at < ac3.size(); at += 12)
+    EXPECT_TRUE(BurstAt(ac3, at)) << at;
+  // the gap, in the first burst: 1536 samples of the stream
+  EXPECT_EQ(1536, ac3[8] | ac3[9] << 8);
+  EXPECT_EQ(0, ac3[12 + 8] | ac3[12 + 9] << 8);
+
+  const auto eac3 = Pause(32, 192000, 4, 48000);
+  ASSERT_EQ(6144u * 4, eac3.size());
+  for (size_t at = 0; at < eac3.size(); at += 16)
+    EXPECT_TRUE(BurstAt(eac3, at)) << at;
+}
+
+// Less than a burst is zeros only; nothing is nothing
+TEST(TestAEPackIEC61937, ShortPauses)
+{
+  const auto two = Pause(2.0 * 1000 / 48000, 48000, 3, 48000);
+  ASSERT_EQ(8u, two.size());
+  for (uint8_t b : two)
+    EXPECT_EQ(0, b);
+  EXPECT_TRUE(Pause(0, 48000, 3, 48000).empty());
+}
