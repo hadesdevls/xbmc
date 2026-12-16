@@ -54,6 +54,7 @@ void VideoPicture::Reset()
   doviSourcePts = AV_NOPTS_VALUE;
 #ifdef HAVE_DVBRIDGE
   doviEnhancement.reset();
+  doviRpuRepeated = false;
 #endif
 
   hasDisplayMetadata = false;

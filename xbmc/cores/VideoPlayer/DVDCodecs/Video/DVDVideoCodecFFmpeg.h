@@ -71,6 +71,8 @@ protected:
   bool m_dvOrdinary{false}; //!< RPU missing: ordinary output until the metadata is back
   unsigned int m_dvMissingRpu{0}; //!< consecutive DV pictures without their RPU
   unsigned int m_dvPresentRpu{0}; //!< consecutive DV pictures with their RPU, while ordinary
+  unsigned int m_dvRpuBack{48}; //!< pictures with their RPU needed to return to native output
+  unsigned int m_dvRpuReturns{0}; //!< returns to native output after the RPU was missing
   unsigned int m_dvLate{0}; //!< base pictures whose enhancement picture was late or missing
   unsigned int m_dvLateInRow{0}; //!< the same, in a row
   bool m_dvSoftware{false}; //!< the base layer is decoded in software: no enhancement layer
