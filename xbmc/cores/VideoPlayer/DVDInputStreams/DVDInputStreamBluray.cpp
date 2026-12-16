@@ -1469,16 +1469,29 @@ int CDVDInputStreamBluray::ReadBlocks(uint8_t* buf, int lba, int num_blocks)
   CDVDInputStreamFile* lpstream = m_pstream.get();
   if (!lpstream)
     return -1;
-  int result = -1;
   int64_t offset = static_cast<int64_t>(lba) * 2048;
   std::unique_lock lock(m_readBlocksLock);
-  if (lpstream->Seek(offset, SEEK_SET) >= 0)
+  if (lpstream->Seek(offset, SEEK_SET) < 0)
+    return -1;
+  const int64_t size = static_cast<int64_t>(num_blocks) * 2048;
+  if (size > std::numeric_limits<int>::max())
+    return -1;
+  // Hades: the image is opened with READ_TRUNCATED (OpenStream()), so a read returns what its stream
+  // holds: over HTTP, what curl has delivered so far, which at the start of a transfer can be less
+  // than a block, and one such read was 0 blocks, which libudfread takes for an error (the disc then
+  // failed to open, or its reading stopped). Read on until the blocks asked for are complete or the
+  // image ends (a read that gives nothing); a read that fails is an error
+  int64_t done = 0;
+  while (done < size)
   {
-    int64_t size = static_cast<int64_t>(num_blocks) * 2048;
-    if (size <= std::numeric_limits<int>::max())
-      result = lpstream->Read(buf, static_cast<int>(size)) / 2048;
+    const int got = lpstream->Read(buf + done, static_cast<int>(size - done));
+    if (got < 0)
+      return -1;
+    if (got == 0)
+      break;
+    done += got;
   }
-  return result;
+  return static_cast<int>(done / 2048);
 }
 
 void CDVDInputStreamBluray::UpdateGraphicsRange()
