@@ -9,16 +9,14 @@
 #include "SettingsBase.h"
 
 #include "ServiceBroker.h"
+#include "application/FrameMoveGuardLock.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/SettingUtils.h"
 #include "settings/SettingsValueXmlSerializer.h"
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingsManager.h"
-#include "threads/SingleLock.h"
 #include "utils/Variant.h"
 #include "utils/XBMCTinyXML.h"
-#include "windowing/GraphicContext.h"
-#include "windowing/WinSystem.h"
 
 #include <chrono>
 #include <mutex>
@@ -33,7 +31,9 @@ constexpr const char* SETTINGS_XML_ROOT = "settings";
 // A change of a setting made on another thread holds the setting's writer lock until its callbacks
 // have run, and the callbacks of the display wait for the main thread: they send it a message and
 // wait for it. The main thread, if it writes the same setting meanwhile, runs the messages sent to
-// it while it waits for the lock, as it does while a dialog is shown; other threads wait plainly.
+// it while it waits for the lock, as it does while a dialog is shown, and between them lets other
+// threads into the interface, as a dialog's frames do (a callback may be waiting for the frame move
+// guard: CFrameMoveGuardExit); other threads wait plainly.
 void WaitForWriter(const std::function<bool()>& tryLock)
 {
   const auto messenger = CServiceBroker::GetAppMessenger();
@@ -44,14 +44,10 @@ void WaitForWriter(const std::function<bool()>& tryLock)
   {
     messenger->ProcessMessages();
 
-    // without the graphics lock, as any other wait for another thread (SendMsg())
-    if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem(); winSystem)
-    {
-      CSingleExit exit(winSystem->GetGfxContext());
-      std::this_thread::sleep_for(1ms);
-    }
-    else
-      std::this_thread::sleep_for(1ms);
+    // without the graphics lock, as any other wait for another thread (SendMsg()), and without the
+    // frame move guard
+    const CFrameMoveGuardExit letOthersIn;
+    std::this_thread::sleep_for(1ms);
   }
 }
 } // unnamed namespace

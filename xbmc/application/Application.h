@@ -316,6 +316,7 @@ private:
 
   mutable CCriticalSection m_critSection; /*!< critical section for all changes to this class, except for changes to triggers */
 
+  friend class CFrameMoveGuardExit; //!< Hades: lets the guard go while the main thread waits
   CCriticalSection m_frameMoveGuard;              /*!< critical section for synchronizing GUI actions from inside and outside (python) */
   bool m_frameMoveGuardReleased{false}; /*!< StopServiceAddons() has released m_frameMoveGuard */
   std::atomic_uint m_WaitingExternalCalls;        /*!< counts threads which are waiting to be processed in FrameMove */

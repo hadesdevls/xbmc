@@ -1643,6 +1643,31 @@ void CFrameMoveGuardLock::Unlock()
   m_languageHook = nullptr;
 }
 
+CFrameMoveGuardExit::CFrameMoveGuardExit()
+{
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  if (!messenger || !messenger->IsProcessThread())
+    return;
+  m_active = true;
+  // as UnlockFrameMoveGuard() lets them go: the graphics context, then the guard
+  if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem(); winSystem)
+    m_gfx = winSystem->GetGfxContext().exit();
+  m_guard = g_application.m_frameMoveGuard.exit();
+  // FrameMove() and Process() let go of the guard only when they hold it
+  m_wasReleased = std::exchange(g_application.m_frameMoveGuardReleased, true);
+}
+
+CFrameMoveGuardExit::~CFrameMoveGuardExit()
+{
+  if (!m_active)
+    return;
+  // as LockFrameMoveGuard() takes them: the guard, then the graphics context
+  g_application.m_frameMoveGuard.restore(m_guard);
+  if (m_gfx)
+    CServiceBroker::GetWinSystem()->GetGfxContext().restore(m_gfx);
+  g_application.m_frameMoveGuardReleased = m_wasReleased;
+}
+
 void CApplication::FrameMove(bool processEvents, bool processGUI)
 {
   const auto appPlayer = GetComponent<CApplicationPlayer>();
