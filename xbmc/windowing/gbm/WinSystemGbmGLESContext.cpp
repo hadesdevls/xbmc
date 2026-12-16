@@ -271,9 +271,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
     before = m_DRM->GetSelectedMode();
     if (m_DRM->SetMode(res))
     {
-      m_dvRestoreWithMode = true;
-      const bool restored = EndDVBridge();
-      m_dvRestoreWithMode = false;
+      const bool restored = EndDVBridge(true, true);
       if (restored)
         CLog::Log(LOGINFO,
                   "DVBridge: native Dolby Vision output left with the change of mode to "
@@ -3033,7 +3031,7 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   return CWinSystemGbmEGLContext::DestroyWindow();
 }
 
-bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
+bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
 {
   // (Any restoration ends the wait of EndDVBridgeAfterVideo(). One that ends it puts back, after the
   // output state of before the video, what Kodi has asked for since: the renderer that went cleared
@@ -3080,14 +3078,12 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
     // Hades: leaving the transport is a full modeset with every backend: told as a change of mode
     // (CHeldModeAnnouncement::Modeset()), unless the change of mode that it goes with tells of
     // itself, it is made again after a refusal, or the window goes
-    const bool joinedByCaller = m_dvRestoreWithMode;
-    if (tellModeset && m_dvState.TransportLive() && !joinedByCaller && !m_dvRestoreFailures)
+    if (tellModeset && m_dvState.TransportLive() && !withMode && !m_dvRestoreFailures)
       m_modeAnnounce.Modeset();
     // Hades: a mode that native output moved into, and that no frame of it carried (CDVModeMove),
     // goes with this restoration, in one commit
-    m_dvRestoreWithMode = joinedByCaller || m_dvMovePending;
-    const bool restored = m_eglContext.TrySwapBuffers() && FlipDVBridgePage(m_dvState, true);
-    m_dvRestoreWithMode = joinedByCaller;
+    const bool restored = m_eglContext.TrySwapBuffers() &&
+                          FlipDVBridgePage(m_dvState, true, nullptr, withMode || m_dvMovePending);
     if (!restored)
     {
       // Retried once a second while the display refuses it (switched off): logged sparingly.
