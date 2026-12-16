@@ -180,6 +180,8 @@ public:
 
   bool CheckCondition();
   void UpdateCondition(const CGUIListItem *item = NULL);
+  //! Hades: whether the condition has changed since UpdateCondition() last looked at it (nothing is changed)
+  bool ConditionChanged() const;
   void SetInitialCondition();
 
 private:

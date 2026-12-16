@@ -27,6 +27,10 @@
  * Now()), and in every frame while something of it moves by itself (busy: its window opening or
  * closing, a text that scrolls), so that what it shows moves as before.
  *
+ * Hades: and in every frame while a control of it animates, or is about to (Animates()): Kodi runs the
+ * animation of a control only in the frames that process it, so that the animations of a skin's own panel
+ * (a fade when a row shows or hides, a focus, a conditional one) would run at four frames a second.
+ *
  * Only the thread of the GUI calls it. This header only decides and counts; a test builds it on the
  * host (tools/regress/kodi-host).
  */
@@ -58,6 +62,36 @@ public:
 
   //! the panel opens: its first frame is processed, and the counts begin again
   void Reset() { *this = CPlayerInfoRefresh(); }
+
+  /*!
+   * \brief Hades: whether a control of a group animates, or is about to (busy for Due())
+   *
+   * An animation of a control runs (types: every type of animation, Kodi's ANIMATION_TYPE but none), or a condition of
+   * a control has changed since it was last processed, so that one starts as soon as it is (its visibility, the
+   * condition of a conditional animation: Control::ConditionsChanged()). Only the controls that a processed frame
+   * would process are looked at: those of a group that is shown, as Kodi processes them (a group that is not shown has
+   * its own animations and conditions looked at, not those of its controls).
+   * Group: Children() (pointers to Control); Control: IsAnimating(type), ConditionsChanged(), IsVisible(), IsGroup();
+   * a control that IsGroup() is a Group (Kodi: CGUIControlGroup, CGUIControl).
+   */
+  template<typename Group, typename Control, typename Types>
+  static bool Animates(const Group& group, const Types& types)
+  {
+    for (Control* control : group.Children())
+    {
+      if (!control)
+        continue;
+      for (const auto type : types)
+        if (control->IsAnimating(type))
+          return true;
+      if (control->ConditionsChanged())
+        return true;
+      if (control->IsGroup() && control->IsVisible() &&
+          Animates<Group, Control>(*static_cast<const Group*>(control), types))
+        return true;
+    }
+    return false;
+  }
 
 private:
   bool m_now = true;

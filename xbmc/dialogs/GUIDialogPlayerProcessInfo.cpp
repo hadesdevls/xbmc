@@ -29,6 +29,18 @@
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
 
+#include <array>
+
+namespace
+{
+// Hades: the animations that keep the panel processed in every frame while they run: every type of Kodi's
+// (VisibleEffect.h) but none, which Kodi runs only in the frames that process their control
+constexpr std::array<ANIMATION_TYPE, 7> ANIMATIONS = {ANIM_TYPE_WINDOW_OPEN, ANIM_TYPE_WINDOW_CLOSE,
+                                                      ANIM_TYPE_VISIBLE,     ANIM_TYPE_HIDDEN,
+                                                      ANIM_TYPE_FOCUS,       ANIM_TYPE_UNFOCUS,
+                                                      ANIM_TYPE_CONDITIONAL};
+} // namespace
+
 CGUIDialogPlayerProcessInfo::CGUIDialogPlayerProcessInfo(void)
     : CGUIDialog(WINDOW_DIALOG_PLAYER_PROCESS_INFO, "DialogPlayerProcessInfo.xml")
 {
@@ -119,7 +131,12 @@ void CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(std::string_view xml)
 bool CGUIDialogPlayerProcessInfo::ProcessDue(unsigned int currentTime)
 {
   return m_refresh.Due(currentTime, m_moves || m_closing || IsAnimating(ANIM_TYPE_WINDOW_OPEN) ||
-                                        IsAnimating(ANIM_TYPE_WINDOW_CLOSE));
+                                        IsAnimating(ANIM_TYPE_WINDOW_CLOSE) || Animates(*this));
+}
+
+bool CGUIDialogPlayerProcessInfo::Animates(const CGUIControlGroup& group)
+{
+  return CPlayerInfoRefresh::Animates<CGUIControlGroup, CGUIControl>(group, ANIMATIONS);
 }
 
 void CGUIDialogPlayerProcessInfo::DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions)

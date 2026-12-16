@@ -645,6 +645,11 @@ void CAnimation::UpdateCondition(const CGUIListItem *item)
   m_lastCondition = condition;
 }
 
+bool CAnimation::ConditionChanged() const
+{
+  return m_condition && m_condition->Get(INFO::DEFAULT_CONTEXT) != m_lastCondition;
+}
+
 void CAnimation::SetInitialCondition()
 {
   m_lastCondition = m_condition ? m_condition->Get(INFO::DEFAULT_CONTEXT) : false;
