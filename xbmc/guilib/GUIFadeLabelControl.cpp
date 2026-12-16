@@ -258,6 +258,8 @@ void CGUIFadeLabelControl::AssignDepth()
 {
   CGUIControl::AssignDepth();
   m_fadeDepth = m_cachedTransform.depth;
+  // the matrix that Render() draws with was made in Process(), before the depths of this pass
+  m_fadeMatrix.depth = m_fadeDepth;
 }
 
 std::string CGUIFadeLabelControl::GetDescription() const
