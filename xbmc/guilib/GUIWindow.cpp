@@ -664,6 +664,10 @@ void CGUIWindow::OnInitWindow()
   m_hasProcessed = false;
   m_closing = false;
   m_active = true;
+  // CGUIWindowManager::DeInitialize() turns them off to close every window at once, and a window
+  // without a skin file isn't loaded again, which would turn them back on: its close animation then
+  // never ends, and the window stays open
+  m_animationsEnabled = true;
   ResetAnimations();  // we need to reset our animations as those windows that don't dynamically allocate
                       // need their anims reset. An alternative solution is turning off all non-dynamic
                       // allocation (which in some respects may be nicer, but it kills hdd spindown and the like)
