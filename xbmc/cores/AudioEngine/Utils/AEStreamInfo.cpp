@@ -11,6 +11,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <iterator>
 #include <string.h>
 
 #define DTS_PREAMBLE_14BE 0x1FFFE800
@@ -601,6 +602,12 @@ unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
     }
 
     if (sfreq == 0 || sfreq >= DTS_SFREQ_COUNT)
+      continue;
+
+    // Hades: AMODE has six bits, and only its first 16 values have a channel arrangement
+    // (DTSChannels[]); the others are user defined, and a false sync is likelier than a stream
+    // that uses one: a header with one is no DTS header
+    if (amode >= std::size(DTSChannels))
       continue;
 
     // make sure the framesize is sane
