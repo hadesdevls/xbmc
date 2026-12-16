@@ -4888,6 +4888,110 @@
         <control type="list" format="string" />
       </setting>
       </group>
+      <!-- Hades: the 3D LUT of a display (windowing/gbm/DisplayLut.h, tools/dvbridge/dvbridge_lut.h): the last step of
+           the colour of what Hades maps to the display (HDR and Dolby Vision mapped to SDR, HDR10 adapted to the
+           display, Dolby Vision as HDR10 mapped to it, Dolby Vision Low-Latency) and of the SDR videos that the bridge
+           draws with an upscaler; never native Dolby Vision that the TV maps, nor HDR that the display maps itself. A
+           LUT for SDR and one for HDR for each display (special://profile/hades-display-luts.txt): the settings show
+           those of the display in use. Off by default: a LUT that is not the display's spoils the picture. Kodi's own
+           color management (videoscreen.cmsenabled and the rest) is of its desktop OpenGL renderer: one madVR LUT for
+           every video and display, which this build does not draw with. -->
+      <group id="12" label="62800">
+      <setting id="videoscreen.hadeslut3d" type="boolean" label="62801" help="62802">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadeslut3dsdr" type="path" parent="videoscreen.hadeslut3d" label="62803" help="62804">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeslut3d" operator="is">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+          <writable>false</writable>
+          <masking>.cube|.3dl|.3dlut</masking>
+        </constraints>
+        <control type="button" format="file">
+          <heading>62803</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeslut3dhdr" type="path" parent="videoscreen.hadeslut3d" label="62805" help="62806">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeslut3d" operator="is">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+          <writable>false</writable>
+          <masking>.cube|.3dl|.3dlut</masking>
+        </constraints>
+        <control type="button" format="file">
+          <heading>62805</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeslut3drange" type="integer" parent="videoscreen.hadeslut3d" label="62807" help="62808">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeslut3d" operator="is">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="62809">0</option> <!-- full range, 0 to 255 -->
+            <option label="62810">1</option> <!-- video levels, 16 to 235 -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      <setting id="videoscreen.hadeslut3dsdrgamut" type="integer" parent="videoscreen.hadeslut3d" label="62811" help="62812">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeslut3d" operator="is">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="59843">0</option> <!-- BT.709 -->
+            <option label="59841">1</option> <!-- BT.2020 -->
+            <option label="59842">2</option> <!-- DCI-P3 (D65) -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      </group>
       <group id="9" label="61105">
       <!-- Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits (HDR10Tunnel.h), where the display takes it and
            the ordinary output would send 4:2:0 or RGB at 8 bits: on, because it is measured to carry the

@@ -6102,3 +6102,123 @@ msgstr "volumen"
 msgctxt "#54659"
 msgid "delays"
 msgstr "retardos"
+
+#: system/settings/settings.xml
+#. Hades: heading of the group of the 3D LUT (System > Display) (core #62800)
+msgctxt "#54800"
+msgid "3D LUT (display calibration)"
+msgstr "LUT 3D (calibración de la pantalla)"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeslut3d" (core #62801)
+msgctxt "#54801"
+msgid "Correct the picture with a 3D LUT"
+msgstr "Corregir la imagen con una LUT 3D"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeslut3d" (core #62802)
+msgctxt "#54802"
+msgid "A 3D LUT made by a calibration program (Calman, ColourSpace, DisplayCAL, madVR) for this display corrects its colours: Hades applies it as the last step of the picture that it maps to the display itself. A LUT for SDR goes on HDR, HDR10+, HLG and Dolby Vision videos converted to SDR (a projector, a display without HDR, \"Play HDR videos as SDR\") and on SDR videos drawn with an upscaler; a LUT for HDR goes on HDR10 and Dolby Vision adapted to the display (\"HDR10 and HDR10+ adapted to the display\", \"Adapt Dolby Vision to my display (projectors)\") and on Dolby Vision Low-Latency. It is never applied to Dolby Vision that the TV maps itself, to HDR that the display maps itself (its own tone mapping comes after the LUT), nor to SDR videos that Kodi draws itself: the player information says so. The menus and subtitles are not corrected. Each display keeps its own LUTs. A LUT that is wrong for the display spoils the picture: off by default. Applies from the next picture."
+msgstr "Una LUT 3D hecha por un programa de calibración (Calman, ColourSpace, DisplayCAL, madVR) para esta pantalla corrige sus colores: Hades la aplica como último paso de la imagen que él mismo adapta a la pantalla. Una LUT para SDR se aplica a los videos HDR, HDR10+, HLG y Dolby Vision convertidos a SDR (un proyector, una pantalla sin HDR, \"Reproducir videos HDR como SDR\") y a los videos SDR dibujados con un escalador; una LUT para HDR, a HDR10 y Dolby Vision adaptados a la pantalla (\"HDR10 y HDR10+ adaptados a la pantalla\", \"Adaptar Dolby Vision a mi pantalla (proyectores)\") y a Dolby Vision Low-Latency. Nunca se aplica al Dolby Vision que adapta la propia tele, al HDR que adapta la propia pantalla (su propio mapeo de tonos va después de la LUT) ni a los videos SDR que dibuja el propio Kodi: la información del reproductor lo dice. Los menús y los subtítulos no se corrigen. Cada pantalla guarda sus propias LUT. Una LUT que no es la de la pantalla arruina la imagen: desactivado por defecto. Se aplica desde la siguiente imagen."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeslut3dsdr" (core #62803)
+msgctxt "#54803"
+msgid "LUT for SDR on this display"
+msgstr "LUT para SDR en esta pantalla"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeslut3dsdr" (core #62804)
+msgctxt "#54804"
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "La LUT 3D para las imágenes SDR en la pantalla en la que Kodi se ve ahora: un archivo .cube, .3dl (Autodesk, Nuke) o .3dlut (madVR), hecho para SDR en BT.709 o en la gama de \"LUT de SDR hecha para\". Un archivo que dice que está hecho para HDR no se aplica. Para quitarla, seleccionala y apretá la tecla de borrar, o desactivá la LUT 3D."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeslut3dhdr" (core #62805)
+msgctxt "#54805"
+msgid "LUT for HDR on this display"
+msgstr "LUT para HDR en esta pantalla"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeslut3dhdr" (core #62806)
+msgctxt "#54806"
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "La LUT 3D para las imágenes HDR en la pantalla en la que Kodi se ve ahora: un archivo .cube, .3dl o .3dlut hecho para HDR10 (PQ en BT.2020), con la pantalla en el modo en que no adapta ella misma la imagen (como con HGIG): el modo en que salen las imágenes adaptadas a ella y Dolby Vision Low-Latency. Un archivo que dice que está hecho para SDR no se aplica. Para quitarla, seleccionala y apretá la tecla de borrar, o desactivá la LUT 3D."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeslut3drange" (core #62807)
+msgctxt "#54807"
+msgid "Range of a .cube or .3dl LUT"
+msgstr "Rango de una LUT .cube o .3dl"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeslut3drange" (core #62808)
+msgctxt "#54808"
+msgid "The values that a .cube or .3dl file was made for, which the file does not say: full range (0-255, the usual one of a .cube) or video levels (16-235, a LUT made in video levels with a pattern generator). A madVR .3dlut says its own. If the picture looks washed out or too dark with the LUT, this one is likely wrong."
+msgstr "Los valores para los que se hizo un archivo .cube o .3dl, que el archivo no dice: rango completo (0-255, el habitual de un .cube) o niveles de video (16-235, una LUT hecha en niveles de video con un generador de patrones). Un .3dlut de madVR dice el suyo. Si con la LUT la imagen se ve lavada o demasiado oscura, probablemente este ajuste no es el correcto."
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeslut3drange": full range (core #62809)
+msgctxt "#54809"
+msgid "Full (0-255)"
+msgstr "Completo (0-255)"
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeslut3drange": video levels (core #62810)
+msgctxt "#54810"
+msgid "Video levels (16-235)"
+msgstr "Niveles de video (16-235)"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeslut3dsdrgamut" (core #62811)
+msgctxt "#54811"
+msgid "SDR LUT made for"
+msgstr "LUT de SDR hecha para"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeslut3dsdrgamut" (core #62812)
+msgctxt "#54812"
+msgid "The gamut of the SDR picture that the LUT for SDR was made for, which a .cube or .3dl file does not say: BT.709 (the usual one) or a wider one that the display is set to take (\"HDR to SDR: gamut of the output\"). Where the SDR picture goes out in another gamut, the LUT is not applied, and the player information says so. A madVR .3dlut says its own."
+msgstr "La gama de la imagen SDR para la que se hizo la LUT para SDR, que un archivo .cube o .3dl no dice: BT.709 (la habitual) o una más amplia que la pantalla está ajustada para recibir (\"HDR a SDR: gama de la salida\"). Donde la imagen SDR sale en otra gama, la LUT no se aplica, y la información del reproductor lo dice. Un .3dlut de madVR dice la suya."
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information (Video page) and the heading of its notices (core #62813)
+msgctxt "#54813"
+msgid "3D LUT"
+msgstr "LUT 3D"
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: why it is not applied (core #62814)
+msgctxt "#54814"
+msgid "not applied: TV-led Dolby Vision"
+msgstr "sin aplicar: Dolby Vision de la tele"
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: why it is not applied (core #62815)
+msgctxt "#54815"
+msgid "not applied: the display maps it"
+msgstr "sin aplicar: lo adapta la pantalla"
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: why it is not applied (core #62816)
+msgctxt "#54816"
+msgid "not applied: drawn by Kodi"
+msgstr "sin aplicar: lo dibuja Kodi"
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: why it is not applied (core #62817)
+msgctxt "#54817"
+msgid "not applied: for other pictures"
+msgstr "sin aplicar: es para otras imágenes"
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: why it is not applied (core #62818)
+msgctxt "#54818"
+msgid "not applied: file not readable"
+msgstr "sin aplicar: archivo ilegible"
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: why it is not applied (core #62819)
+msgctxt "#54819"
+msgid "not applied: fails on this GPU"
+msgstr "sin aplicar: falla en esta GPU"

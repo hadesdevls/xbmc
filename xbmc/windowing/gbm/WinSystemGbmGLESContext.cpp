@@ -73,6 +73,7 @@ extern "C"
 #include "dvbridge_dvplus_gl.h"
 #include "dvbridge_hdr10plus.h"
 #include "dvbridge_l5area.h"
+#include "dvbridge_lut.h"
 #include "dvbridge_measure.h"
 #include "dvbridge_measured.h"
 #include "dvbridge_scene_map.h"
@@ -5296,9 +5297,13 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
       static_cast<int>(layer.width), static_cast<int>(layer.height), -1, -1, -1, -1, layerAsked);
   const int stepLevel = ConvStepLevel(format, m_dvConvertBridge->StepLevels(layerAsked));
   m_dvConvertBridge->SetStepLevel(stepLevel);
+  // Hades: the 3D LUT of the display for what the picture goes out as (DisplayLut.h): mapped to SDR, the LUT for SDR;
+  // mapped to the display as HDR10, the LUT for HDR; HDR10 not mapped (the display maps it), none
+  m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()));
   ConvTimerMark(true);
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
       layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded, epoch);
+  LutDrawn(reconstructed, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, when this one could not be reconstructed and that one is
   // still whole: in the same run of the stream, or where the caller cannot show this one's base
   // layer instead (Hades: DVBRIDGE::ConversionRepeats())
@@ -5439,8 +5444,11 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   // (Hades: mapped to SDR without the upscaler: no timer of Kodi reads the state of the GPU's times)
   if (!adapted && !upscaling)
     ConversionTimesDisjoint();
+  // Hades: the 3D LUT of the display for what the picture goes out as (DisplayLut.h)
+  m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()));
   const bool mapped =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
+  LutDrawn(mapped, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)
   const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
   const bool copied =
@@ -5608,8 +5616,13 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
     return -1;
   Hdr10AdaptTimerCollect(m_upscaleStats);
   Hdr10AdaptTimerMark(true);
+  // Hades: the 3D LUT of the display (DisplayLut.h): an SDR picture drawn as it is (in BT.709) takes the LUT for SDR;
+  // an HDR one goes out for the display to map, and takes none
+  m_dvConvertBridge->SetLut(LutFor(plain.sdr != DVBRIDGE_PLAIN_HDR ? DISPLAY_LUT::Output::SDR_AS_IS
+                                                                   : DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
   const bool drawn =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
+  LutDrawn(drawn, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, drawn whole, where this one could not be (none: Kodi draws it)
   const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
   const bool copied =
@@ -5629,6 +5642,263 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
     m_gpuPower->Drawn(GPUPOWER::Drawing::MAPPING);
   }
   return drawn ? 1 : 0;
+}
+
+// Hades: the 3D LUT of the display (DisplayLut.h)
+void CWinSystemGbmGLESContext::LutFree::operator()(dvbridge_lut* lut) const
+{
+  dvbridge_lut_free(&lut);
+}
+
+DISPLAY_LUT::Output CWinSystemGbmGLESContext::ConversionLutOutput() const
+{
+  // what the conversion bridge draws now goes out as: mapped to SDR, mapped to the display as HDR10, or HDR10 that
+  // the display maps itself (m_dvConvertMapping, as the output was told when the renderer was configured)
+  if (!m_dvConvertMapping.enabled)
+    return DISPLAY_LUT::Output::HDR_DISPLAY_MAPS;
+  return m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_SDR ? DISPLAY_LUT::Output::SDR_MAPPED
+                                                                : DISPLAY_LUT::Output::HDR_MAPPED;
+}
+
+DISPLAY_LUT::Gamut CWinSystemGbmGLESContext::ConversionSdrGamut() const
+{
+  // (the container of HDR mapped to SDR: videoscreen.hadessdrhdrgamut, as the mapping took it)
+  switch (m_dvConvertMapping.gamut)
+  {
+    case DVBRIDGE_HDR10_GAMUT_BT2020:
+      return DISPLAY_LUT::GAMUT_BT2020;
+    case DVBRIDGE_HDR10_GAMUT_P3_D65:
+      return DISPLAY_LUT::GAMUT_P3_D65;
+    default:
+      return DISPLAY_LUT::GAMUT_BT709;
+  }
+}
+
+void CWinSystemGbmGLESContext::LoadLut(LoadedLut& l, const std::string& path, int range)
+{
+  // (the bridges let go of the LUT that is replaced: they are given the new one, or none, as they draw)
+  if (m_dvBridge)
+    m_dvBridge->SetLut(nullptr);
+  if (m_dvConvertBridge)
+    m_dvConvertBridge->SetLut(nullptr);
+  l.lut.reset();
+  l.path = path;
+  l.range = range;
+  l.why.clear();
+  const auto start = std::chrono::steady_clock::now();
+  XFILE::CFile file;
+  std::vector<uint8_t> data;
+  struct __stat64 st{};
+  if (XFILE::CFile::Stat(path, &st) != 0 || st.st_size <= 0)
+    l.why = "the file is not there, or is empty";
+  else if (static_cast<uint64_t>(st.st_size) > DVBRIDGE_LUT_MAX_BYTES)
+    l.why = StringUtils::Format("the file is larger than {} MB", DVBRIDGE_LUT_MAX_BYTES >> 20);
+  else if (file.LoadFile(path, data) < 0 || data.empty())
+    l.why = "the file could not be read";
+  else
+  {
+    char why[256] = {};
+    const dvbridge_lut_range values = range == 1 ? dvbridge_lut_range{16.0f, 235.0f} : dvbridge_lut_range{0.0f, 255.0f};
+    l.lut.reset(dvbridge_lut_parse(data.data(), data.size(), path.c_str(), values, why, sizeof(why)));
+    if (!l.lut)
+      l.why = why;
+  }
+  const double ms =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  if (!l.lut)
+  {
+    CLog::Log(LOGWARNING, "3D LUT: {} could not be read: {}", path, l.why);
+    return;
+  }
+  const dvbridge_lut& lut = *l.lut;
+  CLog::Log(LOGINFO,
+            "3D LUT: {} read in {:.0f} ms: {}, {} points a side{}{}, input {:.0f}-{:.0f}{}, output {:.0f}-{:.0f}, "
+            "made for {} in {}{}",
+            path, ms, dvbridge_lut_format_name(lut.format), lut.size,
+            lut.title[0] ? StringUtils::Format(", '{}'", lut.title) : std::string(),
+            lut.shaper_two ? ", Nuke's shaper" : "", lut.in.lo, lut.in.hi,
+            lut.range_declared ? " (as the file says)" : (range == 1 ? " (the setting: video levels)" : " (the setting: full)"),
+            lut.out.lo, lut.out.hi, dvbridge_lut_signal_name(lut.signal), dvbridge_lut_gamut_name(lut.gamut),
+            lut.signal == DVBRIDGE_LUT_SIGNAL_UNKNOWN ? " (the file does not say: the kind it is chosen for)" : "");
+}
+
+const dvbridge_lut* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output output, DISPLAY_LUT::Gamut sdrOutput)
+{
+  using namespace DISPLAY_LUT;
+  const auto now = std::chrono::steady_clock::now();
+  {
+    // (decided again twice a second at most for the same output: the settings and the display are read then)
+    std::unique_lock lock(m_lutLock);
+    if (m_lutNow.made && m_lutNow.output == output && now - m_lutNow.when < std::chrono::milliseconds(500))
+    {
+      if (m_lutNow.why != Reason::APPLIED && m_lutNow.why != Reason::GPU_FAILED)
+        return nullptr;
+      const LoadedLut& l = m_luts[static_cast<int>(TakeOf(output).kind)];
+      return l.path == m_lutNow.path ? l.lut.get() : nullptr;
+    }
+  }
+  const Take take = TakeOf(output);
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  LutDecision d;
+  d.made = true;
+  d.output = output;
+  d.when = now;
+  d.key = DisplayLutKey();
+  const bool on = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D) &&
+                  settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D);
+  if (on && output != Output::NONE)
+    d.path = DisplayLutPath(take.kind, settings->GetString(take.kind == Kind::SDR
+                                                               ? CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR
+                                                               : CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR));
+  const dvbridge_lut* lut = nullptr;
+  // (the LUTs read are let go while the setting is off: a madVR LUT is 200 MB of floats)
+  if (!on && (m_luts[0].lut || m_luts[1].lut))
+  {
+    if (m_dvBridge)
+      m_dvBridge->SetLut(nullptr);
+    if (m_dvConvertBridge)
+      m_dvConvertBridge->SetLut(nullptr);
+    for (LoadedLut& l : m_luts)
+      l = {};
+    CLog::Log(LOGINFO, "3D LUT: turned off; the LUTs read are let go");
+  }
+  if (!on || d.path.empty() || output == Output::NONE)
+    d.why = Reason::OFF;
+  else if (!take.lut)
+    d.why = take.why;
+  else
+  {
+    LoadedLut& l = m_luts[static_cast<int>(take.kind)];
+    const int range = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DRANGE);
+    if (l.path != d.path || l.range != range)
+      LoadLut(l, d.path, range);
+    if (!l.lut)
+    {
+      d.why = Reason::UNREADABLE;
+      d.detail = l.why;
+    }
+    else
+    {
+      d.why = Fits(take.kind, l.lut->signal, l.lut->gamut,
+                   GamutOfSetting(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT)), sdrOutput,
+                   &d.detail);
+      if (d.why == Reason::NONE)
+      {
+        d.why = Reason::APPLIED;
+        lut = l.lut.get();
+      }
+    }
+  }
+  std::unique_lock lock(m_lutLock);
+  m_lutNow = d;
+  return lut;
+}
+
+void CWinSystemGbmGLESContext::LutDrawn(bool drawn, bool applied, bool failed)
+{
+  using DISPLAY_LUT::Reason;
+  LutDecision d;
+  {
+    std::unique_lock lock(m_lutLock);
+    if (!drawn || !m_lutNow.made)
+      return;
+    // (a LUT that the bridge did not apply is never said to be: a GPU that could not draw it, or a bridge that did
+    // not take it)
+    if (m_lutNow.why == Reason::APPLIED && (failed || !applied))
+    {
+      m_lutNow.why = Reason::GPU_FAILED;
+      m_lutNow.detail = failed ? "a render with it failed on this GPU; the picture is drawn without it"
+                               : "the bridge did not apply it";
+    }
+    d = m_lutNow;
+  }
+  LutSay(d);
+}
+
+std::string CWinSystemGbmGLESContext::LutWords(DISPLAY_LUT::Reason why)
+{
+  using DISPLAY_LUT::Reason;
+  switch (why)
+  {
+    case Reason::TV_LED:
+      return CGUIUtils::GetHadesString(62814, 54814);
+    case Reason::DISPLAY_MAPS:
+      return CGUIUtils::GetHadesString(62815, 54815);
+    case Reason::KODI_RENDERER:
+      return CGUIUtils::GetHadesString(62816, 54816);
+    case Reason::OTHER_KIND:
+      return CGUIUtils::GetHadesString(62817, 54817);
+    case Reason::UNREADABLE:
+      return CGUIUtils::GetHadesString(62818, 54818);
+    case Reason::GPU_FAILED:
+      return CGUIUtils::GetHadesString(62819, 54819);
+    default:
+      return {};
+  }
+}
+
+void CWinSystemGbmGLESContext::LutSay(const LutDecision& d)
+{
+  using namespace DISPLAY_LUT;
+  if (d.why == Reason::OFF || d.why == Reason::NONE)
+  {
+    m_lutTold.clear();
+    return;
+  }
+  static const char* const outputs[] = {"no video", "HDR or Dolby Vision mapped to SDR", "an SDR video drawn by the bridge",
+                                        "HDR mapped to the display", "Dolby Vision Low-Latency",
+                                        "native Dolby Vision (TV-led)", "HDR that the display maps itself",
+                                        "an SDR video drawn by Kodi's renderer", "an HDR video drawn by Kodi's renderer"};
+  static const char* const reasons[] = {"", "applied", "off", "native Dolby Vision is mapped by the TV, and its tunnel is bit-exact",
+                                        "the display maps this HDR itself, after anything the player does",
+                                        "Kodi's own renderer draws it", "the file was made for another kind of picture",
+                                        "the file could not be read", "this GPU could not draw it"};
+  const std::string told = StringUtils::Format("{}|{}|{}|{}", d.path, static_cast<int>(d.why),
+                                               static_cast<int>(d.output), d.key);
+  if (told == m_lutTold)
+    return;
+  m_lutTold = told;
+  const Kind kind = TakeOf(d.output).kind;
+  if (d.why == Reason::APPLIED)
+    CLog::Log(LOGINFO, "3D LUT: {} applied, the display's LUT for {} ({}), to {}", d.path,
+              kind == Kind::SDR ? "SDR" : "HDR", d.key.empty() ? "a display not known by its EDID" : d.key,
+              outputs[static_cast<int>(d.output)]);
+  else
+    CLog::Log(d.why == Reason::OTHER_KIND || d.why == Reason::UNREADABLE || d.why == Reason::GPU_FAILED ? LOGWARNING
+                                                                                                        : LOGINFO,
+              "3D LUT: {}, the display's LUT for {} ({}), not applied to {}: {}{}{}", d.path,
+              kind == Kind::SDR ? "SDR" : "HDR", d.key.empty() ? "a display not known by its EDID" : d.key,
+              outputs[static_cast<int>(d.output)], reasons[static_cast<int>(d.why)], d.detail.empty() ? "" : ": ",
+              d.detail);
+  // a LUT that is chosen and cannot be applied for a fault (not by design): said on the screen, once
+  if ((d.why == Reason::OTHER_KIND || d.why == Reason::UNREADABLE || d.why == Reason::GPU_FAILED) &&
+      m_lutNoticed.insert(d.path + '|' + std::to_string(static_cast<int>(d.why))).second)
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, CGUIUtils::GetHadesString(62813, 54813),
+                                          FileName(d.path) + ": " + LutWords(d.why), 8000, false);
+}
+
+std::string CWinSystemGbmGLESContext::LutLine(const std::string& signal)
+{
+  using namespace DISPLAY_LUT;
+  LutDecision d;
+  {
+    std::unique_lock lock(m_lutLock);
+    d = m_lutNow;
+  }
+  if (d.made)
+    return Line(d.path, d.why, LutWords(d.why));
+  // no bridge drew a picture of this video: Kodi's own renderer draws it; said where a LUT of its kind is chosen
+  if (signal.empty())
+    return {};
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D) ||
+      !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D))
+    return {};
+  const Kind kind = signal == "sdr" ? Kind::SDR : Kind::HDR;
+  const std::string path = DisplayLutPath(
+      kind, settings->GetString(kind == Kind::SDR ? CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR
+                                                  : CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR));
+  return Line(path, Reason::KODI_RENDERER, LutWords(Reason::KODI_RENDERER));
 }
 
 void CWinSystemGbmGLESContext::ConversionPassTimes(bool end)
@@ -6667,7 +6937,11 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
               "GL_EXT_disjoint_timer_query): the tunnel is kept while its frames are shown, and "
               "turned off only if they are not");
   }
+  // Hades: the 3D LUT of the display: none for HDR that the display maps itself (DisplayLut.h)
+  if (m_dvBridge)
+    m_dvBridge->SetLut(LutFor(DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
   m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view);
+  LutDrawn(m_dvFrame, false, false);
   DVGpuTimerTag(false, false, false, false, false, 0, true, false, 0, false, 0, false, false, false);
   if (!m_dvFrame)
   {
@@ -6882,6 +7156,11 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
             picture != nullptr, DVBridgeRequested(picture), m_outputHandover.HoldsOutput());
   // Hades: whether the output of a video is set up (CDVStartSignal)
   m_videoOutputUp = picture != nullptr;
+  // Hades: no bridge has decided on a 3D LUT for this video yet (a video that none draws is Kodi's renderer's)
+  {
+    std::unique_lock lock(m_lutLock);
+    m_lutNow = {};
+  }
   // Hades: the output of a video goes (its renderer ends): the end of its HDR signalling may wait
   // for the change of mode that follows (CModeChangeHold, STOP)
   if (!picture)
@@ -7747,10 +8026,15 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   else
     m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);
+  // Hades: the 3D LUT of the display (DisplayLut.h): Low-Latency, which the bridge maps to the display, takes the
+  // display's LUT for HDR; native Dolby Vision that the TV maps takes none (the bridge never applies one to it)
+  m_dvBridge->SetLut(LutFor(m_dvBridge->LowLatency() ? DISPLAY_LUT::Output::DV_LOW_LATENCY
+                                                     : DISPLAY_LUT::Output::DV_TV_LED));
   // (Hades: a layer without residual is set aside by the bridge, which tells the log of it)
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
                                           overlayFree && direct, layerWithoutResidual,
                                           !enhancement && layered);
+  LutDrawn(m_dvFrame, m_dvBridge->LutApplied(), m_dvBridge->LutFailed());
   // (a frame drawn another way than its reference, or without the residual that its reference
   // has: nothing to compare it with)
   if (m_dvVerifyPending &&
@@ -12391,6 +12675,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.video.area", ""},
       {"hades.video.zoom", ""},
       {"hades.video.projector", ""},
+      {"hades.video.lut", ""},
       {"hades.video.decoding", ""},
       {"hades.video.api", ""},
       // Hades: the settings that change the picture from the film (settings/PictureDefaults.h): their
@@ -12944,6 +13229,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     // Hades: the control of a projector over the network, while it is on: what it selected, or what
     // stands in the way (network/ProjectorControl.h)
     info["hades.video.projector"] = PROJECTOR::PlayerInfoText();
+#ifdef HAVE_DVBRIDGE
+    // Hades: the 3D LUT of the display: its file where it is applied, or why it is not (DisplayLut.h)
+    info["hades.video.lut"] = LutLine(info["hades.out.signal"]);
+#endif
     // the sound: the speakers that its layout lights (the bed of an object-based stream says what
     // is lit, not the channels of its core) and its badge
     const auto presentation = cache.GetAudioPresentation();

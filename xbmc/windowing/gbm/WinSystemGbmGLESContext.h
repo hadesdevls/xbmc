@@ -31,6 +31,7 @@
 #include <vector>
 #ifdef HAVE_DVBRIDGE
 #include "DVAhead.h"
+#include "DisplayLut.h"
 #include "DVConvertStep.h"
 #include "DVEngineSettings.h"
 #include "DVGuiLevel.h"
@@ -373,6 +374,18 @@ public:
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
   //! Hades: ... not in this video (any thread)
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
+  /*!
+   * \brief Hades: the 3D LUT of the display (DisplayLut.h, videoscreen.hadeslut3d*) for a picture that goes out as
+   *        output (render thread): the LUT of its kind chosen for the display in use, read from its file (once, and
+   *        again where the file or its range changes) and checked against what the picture goes out as; nullptr
+   *        where none is to be applied, and the reason kept for the player information and kodi.log (LutDrawn())
+   * \param sdrOutput the gamut of an SDR output (the container of HDR mapped to SDR; BT.709 for any other SDR)
+   */
+  const dvbridge_lut* LutFor(DISPLAY_LUT::Output output, DISPLAY_LUT::Gamut sdrOutput = DISPLAY_LUT::GAMUT_BT709);
+  //! Hades: ... after the picture is drawn (drawn: a picture went out): whether the bridge applied the LUT, and whether
+  //! it failed on this GPU; said in kodi.log, and on the screen where a LUT that is chosen cannot be applied (a file
+  //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each
+  void LutDrawn(bool drawn, bool applied, bool failed);
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
@@ -928,6 +941,47 @@ private:
   std::atomic<int> m_upscaleMethod{0};
   std::atomic<bool> m_upscaleDisabled{false};
   std::string m_upscaleTold;
+  // Hades: the 3D LUT of the display (LutFor()): each kind's LUT as read (its file, the range it was read with, the
+  // LUT, or why it could not be read); the decision for the picture drawn last (none since the output of this video
+  // was set up: Kodi's own renderer draws it, SetVideoOutput()); what was said of it in kodi.log, and the notices
+  // shown (once for each file and reason)
+  struct LutFree
+  {
+    void operator()(dvbridge_lut* lut) const;
+  };
+  struct LoadedLut
+  {
+    std::string path;
+    int range = -1;
+    std::unique_ptr<dvbridge_lut, LutFree> lut;
+    std::string why;
+  };
+  LoadedLut m_luts[2];
+  struct LutDecision
+  {
+    bool made = false; //!< a bridge decided, for a picture of this video
+    std::string path;
+    std::string key; //!< the display (DisplayLutKey())
+    DISPLAY_LUT::Output output = DISPLAY_LUT::Output::NONE;
+    DISPLAY_LUT::Reason why = DISPLAY_LUT::Reason::NONE;
+    std::string detail; //!< (OTHER_KIND, UNREADABLE: why, in English)
+    std::chrono::steady_clock::time_point when;
+  };
+  mutable std::mutex m_lutLock; //!< m_lutNow: decided on the render thread, read by the player information
+  LutDecision m_lutNow;
+  std::string m_lutTold;
+  std::set<std::string> m_lutNoticed;
+  //! the file of a kind read into l (render thread)
+  void LoadLut(LoadedLut& l, const std::string& path, int range);
+  //! what kodi.log and the screen are told of the decision of now, where it changed
+  void LutSay(const LutDecision& d);
+  //! the line of the player information (hades.video.lut); signal: hades.out.signal, for a video that no bridge drew
+  std::string LutLine(const std::string& signal);
+  //! what the conversion bridge draws now goes out as (m_dvConvertMapping), and the gamut of an SDR output of it
+  DISPLAY_LUT::Output ConversionLutOutput() const;
+  DISPLAY_LUT::Gamut ConversionSdrGamut() const;
+  //! the words of a reason, in the language of the interface
+  static std::string LutWords(DISPLAY_LUT::Reason why);
   Hdr10AdaptStats m_upscaleStats{};
   //! the upscaler of the video on the bridge that draws it (false: it could not be loaded, and it is
   //! turned off for the video)
