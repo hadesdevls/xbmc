@@ -38,6 +38,16 @@ namespace GBM
  * output in which it happened. From then on the pictures are drawn again every refresh, as in
  * 1.0 RC1, unless a commit keeps them.
  *
+ * Hades: where the device has no vblank at all (EOPNOTSUPP), a commit keeps them without being
+ * asked for: nvidia-drm marks the surface of every flip as changed "so that we always get a flip
+ * event: a DRM client may flip with the same surface and wait for a flip event"
+ * (nvidia-drm-crtc.c), and a commit that waits returns when its flip has come
+ * (nvidia-drm-modeset.c, at most 3 s). The pictures drawn again for "no vblank" were 6 543 of
+ * 29 035 shown in a log of issue #4 (Quadro RTX 4000), and 184 of 8 131 and 225 of 3 553 in two of
+ * an RTX 4080 SUPER. Only after a frame presented the way that waits; one presented a frame ahead
+ * is still drawn again. A commit that is refused, or that comes back in less than a quarter of a
+ * refresh three times in a row (it paced nothing), ends it for that native output.
+ *
  * This class only decides.
  */
 class CDVRepeatKeep
@@ -71,16 +81,35 @@ public:
   {
     m_vblankFailedHere = false;
     m_byCommit = byCommit;
+    m_commitFailedHere = false;
+    m_quickCommits = 0;
   }
 
   //! \param ahead the frame on the screen was presented a frame ahead
   Pace Way(bool ahead) const
   {
-    if (m_byCommit && !ahead)
+    // (Hades: also where the device has no vblank, until a commit fails in this native output)
+    if ((m_byCommit || m_noVBlank) && !ahead && !m_commitFailedHere)
       return Pace::COMMIT;
     if (!m_noVBlank && !m_vblankFailedHere)
       return Pace::VBLANK;
     return Pace::NONE;
+  }
+
+  //! Hades: a commit kept the picture, and took ms of a refresh of periodMs. True when commits no
+  //! longer keep pictures in this native output: the third in a row that came back in less than a
+  //! quarter of the refresh (it paced nothing)
+  bool CommitTook(double ms, double periodMs)
+  {
+    if (!(periodMs > 0.0) || ms >= QUICK * periodMs)
+    {
+      m_quickCommits = 0;
+      return false;
+    }
+    if (++m_quickCommits < QUICK_COMMITS)
+      return false;
+    CommitFailed();
+    return true;
   }
 
   //! The vblank of the CRTC could not be waited for, with this error (errno). True when the log
@@ -103,8 +132,14 @@ public:
   bool DeviceHasNoVBlank() const { return m_noVBlank; }
 
   //! The commit that kept a picture was refused: the vblanks pace the rest of this native output
-  void CommitFailed() { m_byCommit = false; }
-  bool ByCommit() const { return m_byCommit; }
+  //! (Hades: where there are some; else the pictures are drawn again)
+  void CommitFailed()
+  {
+    m_byCommit = false;
+    m_commitFailedHere = true;
+  }
+  //! (asked for in advancedsettings.xml, or kept by commits because the device has no vblank)
+  bool ByCommit() const { return (m_byCommit || m_noVBlank) && !m_commitFailedHere; }
 
   static constexpr const char* Name(Reason reason)
   {
@@ -145,9 +180,13 @@ public:
   }
 
 private:
+  static constexpr double QUICK = 0.25; //!< Hades: of a refresh: a commit that paced nothing
+  static constexpr unsigned int QUICK_COMMITS = 3;
   bool m_noVBlank = false;
   bool m_vblankFailedHere = false;
   bool m_byCommit = false;
+  bool m_commitFailedHere = false; //!< Hades: a commit failed to keep a picture in this output
+  unsigned int m_quickCommits = 0;
   unsigned int m_othersTold = 0;
 };
 
