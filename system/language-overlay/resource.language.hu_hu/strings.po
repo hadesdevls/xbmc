@@ -1,0 +1,40 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: hu_hu\n"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR-ügyfélspecifikus műveletek"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Ügyfélspecifikus beállítások"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Egyik aktív PVR ügyfél sem biztosít ügyfélspecifikus beállításokat."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Amikor szöveget kell beírnod, a Kodi virtuális billentyűzete jelenik meg a beépített tvOS billentyűzet helyett"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "A mentési állapot csak a következővel tölthető be: „{0:s}”. Törlöd a mentési állapotot, és folytatod?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Mentési állapot törlése"
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Ez a beállítás a PVR háttérkiszolgálód egyedi beállításaihoz visz, ha a PVR kiegészítő és a háttérkiszolgáló támogatja azokat."
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Videóextrák szkennelési műveletének kiválasztása az „extras” mappában.[CR][Engedélyezve] Videóextrák átvizsgálása, mint a hagyományos videóké.[CR][Letiltva] Videóextrák hozzáadása a médiatárhoz a kapcsolódó videókhoz."
