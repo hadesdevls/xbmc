@@ -6108,7 +6108,13 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
       pts = m_CurrentVideo.dts;
     if(pts == DVD_NOPTS_VALUE)
       pts = 0;
-    pts += m_offset_pts;
+    // Hades: with the offset that the picture shown was read with: the player reads seconds ahead,
+    // and across a jump of the times m_offset_pts is already the one after it
+    // (KODI::VIDEOPLAYER::PTS_OFFSET)
+    {
+      std::unique_lock lock(m_offsetMetadataSection);
+      pts += m_offsetRead.At(pts);
+    }
     if (!subtitleDemuxer->SeekTime((int)(1000.0 * pts / (double)DVD_TIME_BASE)))
       CLog::Log(LOGDEBUG, "{} - failed to start subtitle demuxing from: {:f}", __FUNCTION__, pts);
     stream = subtitleDemuxer->GetStream(demuxerId, iStream);
