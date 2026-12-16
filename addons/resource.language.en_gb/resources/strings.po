@@ -25327,7 +25327,7 @@ msgstr ""
 #. Help text for setting "Bitmap subtitle brightness" of label #39225 (Hades)
 #: system/settings/settings.xml
 msgctxt "#39226"
-msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
+msgid "Makes picture-based subtitles (the kind on Blu-ray discs: PGS and VobSub) dimmer, if they are too bright for you. 100 % leaves them exactly as they were made; 50 % gives them half the light. It works the same in SDR, HDR10 and Dolby Vision. Disc menus are not changed."
 msgstr ""
 
 #empty strings from id 39227 to 39229
@@ -25341,7 +25341,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvgamutfine"; translated in Estuary (#31756)
 #: system/settings/settings.xml
 msgctxt "#39231"
-msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine in brightness and in saturation, closer to the mapping computed exactly (in test pictures the errors of 99.9 % of the pixels are about a third as large, the largest about half), which takes about 201 MB of the graphics card's memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which one is in use. Applies from the next video."
+msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine, closer to the exactly computed mapping (in test pictures the errors of 99.9 % of the pixels are about a third as large), which takes about 201 MB of graphics memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which. Takes effect from the next video."
 msgstr ""
 
 #empty strings from id 39232 to 39759
@@ -25355,7 +25355,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadesdialnorm"; translated in Estuary (#32361)
 #: system/settings/settings.xml
 msgctxt "#39761"
-msgid "Off (as Kodi): the receiver lowers the sound by as much as the dialogue normalisation of the stream says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. It is not what the stream asks for: the volume is set on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects), TrueHD (nothing public describes its dialogue normalisation), and DTS whose encoder version cannot say 0 dB. Applies at once; the log says what was changed."
+msgid "Off (the default, as in Kodi): your receiver lowers the sound by as much as the stream's dialogue normalisation says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. This is not what the stream asks for: set the volume on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects), TrueHD, and DTS whose encoder version cannot say 0 dB. Takes effect at once; the log says what was changed."
 msgstr ""
 
 #. Hades: label of setting "audiooutput.hadesdrc"; translated in Estuary (#32362)
@@ -25367,7 +25367,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadesdrc"; translated in Estuary (#32363)
 #: system/settings/settings.xml
 msgctxt "#39763"
-msgid "How much of the dynamic range compression that AC-3 and E-AC-3 tracks ask for is applied when Kodi decodes them: 100 % (as Kodi) applies all of it, which brings loud passages down and quiet ones up; 0 % applies none, the full range of the mix. Not for sound that is passed through: there the receiver applies its own. Applies at once. <applydrc> in advancedsettings.xml, where it is set, takes priority."
+msgid "How much of the volume levelling that Dolby Digital tracks (AC-3 and E-AC-3) ask for is applied when Hades decodes them. 100 % (the default, as in Kodi): all of it, which brings loud passages down and quiet ones up. 0 %: none, the full range of the mix. Not for sound that is passed through: there your receiver applies its own. Takes effect at once. <applydrc> in advancedsettings.xml, where it is set, takes priority."
 msgstr ""
 
 #. Hades: label of setting "audiooutput.hadescentrelevel"; translated in Estuary (#32366)
@@ -25379,7 +25379,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadescentrelevel"; translated in Estuary (#32367)
 #: system/settings/settings.xml
 msgctxt "#39765"
-msgid "How loud the centre channel (the dialogue) is mixed into the front speakers when a track plays on fewer speakers than it has (5.1 or 7.1 on a TV, a stereo sound bar or headphones), in steps of 0.5 dB. It is added to the level that the track asks for and to that of each video (the audio settings of the video, in steps of 1 dB). 0.0 dB (as Kodi) changes nothing. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Applies at once."
+msgid "Makes the dialogue louder or quieter when a 5.1 or 7.1 track plays on fewer speakers (a TV, a stereo sound bar, headphones), in steps of 0.5 dB. 0.0 dB (the default, as in Kodi) changes nothing. It is added to the level the track asks for and to that of each video (in its audio settings). Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Takes effect at once."
 msgstr ""
 
 #. Hades: label of setting "audiooutput.hadesdownmixlevels"; translated in Estuary (#32368)
@@ -25391,7 +25391,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadesdownmixlevels"; translated in Estuary (#32369)
 #: system/settings/settings.xml
 msgctxt "#39767"
-msgid "On (as Kodi): when a track plays on fewer speakers than it has, the centre channel is mixed at the level that the track asks for (AC-3 and E-AC-3 tracks carry one). Off: at -3 dB, as for a track that asks for none. In both, the level of the video and \"Centre channel level when downmixing\" are added to it. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Applies at once."
+msgid "On (the default, as in Kodi): when a track plays on fewer speakers than it has, the centre channel (the dialogue) is mixed in at the level the track asks for (AC-3 and E-AC-3 tracks carry one). Off: at -3 dB, as for a track that asks for none. In both, the level of the video and 'Centre channel level when downmixing' are added to it. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Takes effect at once."
 msgstr ""
 
 #. Hades: value of setting "audiooutput.mixsublevel"; translated in Estuary (#32370)
@@ -25423,7 +25423,7 @@ msgstr ""
 #. Hades: help of the setting #39805; translated in Estuary (#32287)
 #: system/settings/settings.xml
 msgctxt "#39806"
-msgid "Some Matroska files hold several editions of the film, such as the theatrical cut and the extended cut. When a file has two or more that can be played, ask which one when it starts. An edition that leaves parts of the file out skips them with a jump, as an edit list does. Off, or if the question is closed without a choice, the file plays from start to end, as it is stored."
+msgid "Some film files hold more than one edition, such as the theatrical cut and the extended cut. When this is on, Hades asks which one you want each time you start such a file. If you close the question without choosing, the file plays from the start, as it is stored. Off by default."
 msgstr ""
 
 #. Hades: heading of the question which edition of a Matroska file to play; translated in Estuary (#32288)
@@ -25449,7 +25449,7 @@ msgstr ""
 #. Hades: setting help of #39815; translated in Estuary (#32246)
 #: system/settings/settings.xml
 msgctxt "#39816"
-msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
+msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in its current mode if that mode is on the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): every picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
 msgstr ""
 
 #empty strings from id 39817 to 39819
@@ -25529,19 +25529,19 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvnative"; translated in Estuary (#31771)
 #: system/settings/settings.xml
 msgctxt "#39831"
-msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. For one video, the video settings of the player have the same choice. Applies from the next video."
+msgid "Sends Dolby Vision videos to a TV that supports Dolby Vision (Standard, over HDMI), so the TV shows them in its Dolby Vision mode. On by default. Turn it off to play them as on a TV without Dolby Vision: rebuilt and sent as HDR10 where 'Show Dolby Vision as HDR10 when the display cannot' says so, otherwise with their HDR10 picture, as Kodi plays them. For a single video you can choose in the video settings of the player. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31772)
 #: system/settings/settings.xml
 msgctxt "#39832"
-msgid "Dolby Vision as HDR10: map to the display"
+msgid "Adapt Dolby Vision to my display (projectors)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31773)
 #: system/settings/settings.xml
 msgctxt "#39833"
-msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind, and while it is off, a profile 5 one, which is always rebuilt; a video for which \"Dolby Vision as HDR10\" is chosen in the player is mapped too. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
+msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off (the default): the picture is sent as it was mastered and the display adapts it. To this display: Hades adapts the picture itself, shot by shot, to the peak brightness and colours set below, and tells the display that the picture now fits it. While 'Show Dolby Vision as HDR10 when the display cannot' is on, every Dolby Vision video that is not sent natively is then sent this way. Turn off the display's own dynamic tone mapping for HDR10. The studio's trims are not applied. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31774)
@@ -25565,7 +25565,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvhdr10peak"; translated in Estuary (#31777)
 #: system/settings/settings.xml
 msgctxt "#39837"
-msgid "The brightest white the display shows in its HDR mode, in cd/m² (nits), as measured or as its specification gives it: about 50 to 300 for a projector, 400 to 4000 for a TV. Nothing brighter is sent."
+msgid "The brightest white your display shows in HDR, in nits (cd/m²), as measured or as its specification says: about 50 to 300 for a projector, 400 to 4000 for a TV. Nothing brighter is sent."
 msgstr ""
 
 #. Hades: format of the value of setting "videoscreen.hadesdvhdr10peak"; translated in Estuary (#31778)
@@ -25583,7 +25583,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31780)
 #: system/settings/settings.xml
 msgctxt "#39840"
-msgid "The colours the display can show. Colours of the picture outside them are brought inside gently (perceptual gamut mapping) instead of being clipped. DCI-P3 (D65) suits most HDR projectors and TVs."
+msgid "The colours your display can show. Colours of the picture outside them are brought inside gently (perceptual gamut mapping) instead of being clipped. DCI-P3 (D65) suits most HDR projectors and TVs."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31781)
@@ -25613,7 +25613,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#31785)
 #: system/settings/settings.xml
 msgctxt "#39845"
-msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones and the shadows of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
+msgid "How the brightest parts are squeezed to fit your display. BT.2390: keeps what is well below the display's peak nearly as mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#31786)
@@ -25637,7 +25637,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr420"; translated in Estuary (#31981)
 #: system/settings/settings.xml
 msgctxt "#39849"
-msgid "At 3840x2160 above 30 Hz, an HDMI 2.0 link, and an HDMI 2.1 one that the graphics card drives without FRL, carries RGB at 8 bits only, and HDR10 and HLG then lose two bits. In YCbCr the same link carries 10 bits or more: on AMD graphics in 4:2:2 at 12 bits where both the graphics and the TV take it, which keeps the colour of every line; otherwise in 4:2:0 where the TV takes that mode in 4:2:0 with deep colour, as on Intel graphics. The video is 4:2:0 already, so nothing of it is lost: only what is drawn over it (menus, subtitles) has less colour resolution. Dolby Vision is not affected. Applies from the next video."
+msgid "At 4K above 30 Hz, HDMI 2.0 links (and HDMI 2.1 ones that the graphics card drives without full speed) carry only RGB at 8 bits, so HDR10 and HLG lose two bits. This sends HDR in a format that carries 10 bits or more (YCbCr): on AMD graphics in 4:2:2 at 12 bits where the card and the TV both take it, otherwise in 4:2:0 where the TV takes that. The video is 4:2:0 already, so nothing of it is lost; only menus and subtitles drawn over it have less colour detail. Dolby Vision is not affected. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadeshdr420"; translated in Estuary (#31982)
@@ -25661,7 +25661,7 @@ msgstr ""
 #. Hades: help of the setting of the depth of the link for HDR10 and HLG (NVIDIA)
 #: system/settings/settings.xml
 msgctxt "#39874"
-msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Automatic: as many as the TV and the mode take, 10 or 12. 8 bits: never more than 8. Some TVs with an 8-bit panel show less banding with 8 bits at their input than with 10 or 12. The picture is drawn as before, and the graphics card brings it down to 8 bits as it does where the link takes no more. SDR and native Dolby Vision are not affected. Applies from the next video."
+msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Automatic (the default): as many as the TV and the picture mode allow, 10 or 12. 8 bits: never more than 8; some TVs with an 8-bit panel show less banding that way. SDR and native Dolby Vision are not affected. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of the setting of the depth of HDR: as many bits as the display and the mode take
@@ -25763,37 +25763,37 @@ msgstr ""
 #. Hades: why Blu-ray Java (BD-J) menus cannot run: the system has no BD-J service; translated in Estuary (#32119)
 #: xbmc/filesystem/BlurayJava.cpp
 msgctxt "#39866"
-msgid "This system does not have the BD-J service that runs the Java menus of Blu-ray discs, so they cannot run here."
+msgid "The Java menus of Blu-ray discs cannot run on this system: the part that runs them is not installed."
 msgstr ""
 
 #. Hades: why Blu-ray Java (BD-J) menus cannot run: the BD-J service is installed and not running; translated in Estuary (#32120)
 #: xbmc/filesystem/BlurayJava.cpp
 msgctxt "#39867"
-msgid "The BD-J service that runs the Java menus of Blu-ray discs is not running. Restarting the system starts it again."
+msgid "The part that runs the Java menus of Blu-ray discs is not running. Restarting the system starts it again."
 msgstr ""
 
 #. Hades: why Blu-ray Java (BD-J) menus cannot run: the BD-J service is there and libbluray cannot use it; translated in Estuary (#32121)
 #: xbmc/filesystem/BlurayJava.cpp
 msgctxt "#39868"
-msgid "The BD-J service that runs the Java menus of Blu-ray discs could not be used. kodi.log says what libbluray reported."
+msgid "The part that runs the Java menus of Blu-ray discs could not be used. kodi.log has the details."
 msgstr ""
 
 #. Hades: why Blu-ray Java (BD-J) menus cannot run: the Java part of this libbluray is missing ("{0}" is the version of libbluray); translated in Estuary (#32122)
 #: xbmc/filesystem/BlurayJava.cpp
 msgctxt "#39869"
-msgid "The Java part of libbluray {0} (libbluray-j2se-{0}.jar), which the Java menus of Blu-ray discs need, is missing from this system."
+msgid "A file that the Java menus of Blu-ray discs need is missing from this system (libbluray-j2se-{0}.jar)."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31920)
 #: system/settings/settings.xml
 msgctxt "#39870"
-msgid "Dolby Vision Low-Latency (player-led)"
+msgid "Dolby Vision for TVs in game mode (Low-Latency)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31921)
 #: system/settings/settings.xml
 msgctxt "#39871"
-msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode, or a TV that has no other), sends Dolby Vision that way: LibreELEC Hades maps the picture to the display itself, as a player does for Low-Latency, with the BT.2390 curve guided by the level 1 metadata of each scene, to the peak and the colours that the display gives for it. The mapping is that of LibreELEC Hades, not that of Dolby. A display that takes Dolby Vision Standard keeps it, unless \"Low-Latency also where the TV takes Standard\" is on. Applies from the next video."
+msgid "Some TV inputs offer Dolby Vision only as Low-Latency (their game mode). With this on, Hades sends Dolby Vision that way and does the tone mapping to your display itself, with its own method and not Dolby's. Off by default: such an input then plays the video as HDR10, and Hades shows a notice. On some TVs, turning off the game mode brings back Dolby Vision Standard. A TV input that takes Standard keeps it. Takes effect from the next video."
 msgstr ""
 
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the
@@ -25806,13 +25806,13 @@ msgstr ""
 #. Hades: label of setting "videoscreen.hadesdvhdmi14b"; translated in Estuary (#31923)
 #: system/settings/settings.xml
 msgctxt "#39878"
-msgid "Dolby Vision with the older signalling (HDMI 1.4b)"
+msgid "Dolby Vision for older TVs (HDMI 1.4b)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvhdmi14b"; translated in Estuary (#31924)
 #: system/settings/settings.xml
 msgctxt "#39879"
-msgid "Sends Dolby Vision, in place of HDR10, to this TV with the older HDMI 1.4b signalling that TVs of 2016 (LG OLED among them) and some later ones ask for. Whether the TV takes it cannot be checked from here: if the picture comes out with wrong colours, turn this off. Shown only for a display that asks for that signalling. Applies from the next video."
+msgid "Some TVs from 2016 (LG OLED among them) and a few later ones ask for an older way of signalling Dolby Vision. With this on, Hades sends Dolby Vision to this TV that way instead of HDR10. Whether your TV accepts it cannot be checked from here: if the colours look wrong, turn this off. Shown only for a TV that asks for that signalling. Off by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32110)
@@ -25824,7 +25824,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32111)
 #: system/settings/settings.xml
 msgctxt "#39881"
-msgid "On: sound that Kodi decodes goes out in no more channels of PCM than the display says it takes in its audio data (from its EDID), whatever \"Number of channels\" says: a TV that declares PCM in 2 channels gets stereo, and one that declares 6 gets 5.1. Off: decoded sound follows \"Number of channels\" alone, for a display that takes more channels of PCM than it declares. A display that does not take them gives no sound with the multichannel tracks that Kodi decodes. Passthrough is not affected."
+msgid "On (the default): sound that Hades decodes goes out in no more channels of PCM than your display says it takes (read from its EDID), whatever 'Number of channels' says. A TV that declares stereo gets stereo, and one that declares 6 channels gets 5.1. This avoids silence from multichannel tracks that the display cannot take. Off: decoded sound follows 'Number of channels' alone, for a display that takes more channels than it declares. Passthrough is not affected."
 msgstr ""
 
 #. Hades: label of setting "audiooutput.hadessurroundtodolby"; translated in Estuary (#32112)
@@ -25836,7 +25836,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadessurroundtodolby"; translated in Estuary (#32113)
 #: system/settings/settings.xml
 msgctxt "#39883"
-msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus, its passthrough is off or the output does not take its rate (192 kHz), and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off, or where neither can be sent: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
+msgid "For a display that declares PCM in 2 channels only, but takes Dolby Digital Plus or Dolby Digital in more. A surround track that Hades decodes (DTS where the display does not take it, or any track whose passthrough is off) is then encoded to Dolby Digital Plus 5.1 (Dolby Digital 5.1 where the display does not declare Dolby Digital Plus, its passthrough is off or the output does not take its rate) and passed through, so the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed down to 5.1. Off, or where neither can be sent: it is mixed down to stereo. Needs passthrough and Dolby Digital passthrough on."
 msgstr ""
 
 #empty string with id 39884
@@ -25844,7 +25844,7 @@ msgstr ""
 #. Hades: Notification: the BD-J service was given the disc, and its menus did not start; translated in Estuary (#32298)
 #: xbmc/filesystem/BlurayJava.cpp
 msgctxt "#39885"
-msgid "The Java menus of this Blu-ray could not start in the BD-J service. kodi.log says what libbluray reported."
+msgid "The Java menus of this Blu-ray could not start. kodi.log has the details."
 msgstr ""
 
 #. Hades: label of setting "bluray.hadesbdlive"; translated in Estuary (#32299)
@@ -25856,7 +25856,7 @@ msgstr ""
 #. Hades: help of setting "bluray.hadesbdlive"; translated in Estuary (#32300)
 #: system/settings/settings.xml
 msgctxt "#39887"
-msgid "Lets the Java menus of a Blu-ray reach the Internet, as BD-Live discs do for trailers, extras or updates. Only addresses of the Internet over IPv4: never this system, your home network, other local addresses or IPv6, and names are resolved by Kodi. The menus run apart from Kodi in either case. Off: the disc has no network at all. kodi.log lists each connection allowed or refused."
+msgid "Some Blu-ray discs have extras that load from the Internet, such as trailers or updates (BD-Live). When this is on, the disc menus can reach the Internet, only at public IPv4 addresses and never this system or your home network. Off by default: the disc has no network at all. kodi.log lists each connection that was allowed or refused."
 msgstr ""
 
 #empty strings from id 39888 to 39889
@@ -25870,7 +25870,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadeslivepassthrough"; translated in Estuary (#31961)
 #: system/settings/settings.xml
 msgctxt "#39891"
-msgid "On: the sound of live TV and of live streams is passed through as that of any other video, Dolby Atmos included. Kodi follows the clock of a live source by slowing its own clock a little, and decoded sound with it, which it cannot do with sound that is passed through: when the clock of the source runs slower than that of this device, playback stops now and then for about a second to fill its buffer again. Off: the sound of live sources is decoded to PCM, as Kodi does it, without Atmos. Applies from the next video."
+msgid "On (the default): the sound of live TV and live streams is passed through like that of any other video, Dolby Atmos included. Hades follows the clock of a live source by slowing its own a little, and decoded sound with it, which it cannot do with sound that is passed through: when the clock of the source runs slower than that of your device, playback may stop now and then for about a second to refill its buffer. Off: the sound of live sources is decoded to PCM, as Kodi does it, without Atmos. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "bluray.hadessimulate3d"; translated in Estuary (#32340)
@@ -25882,7 +25882,7 @@ msgstr ""
 #. Hades: help of setting "bluray.hadessimulate3d"; translated in Estuary (#32341)
 #: system/settings/settings.xml
 msgctxt "#39893"
-msgid "For Blu-ray 3D discs that do not start, or stay on a black screen, on a display without 3D. The disc is told that the player and the display show 3D, and plays in 2D (one eye), as a 3D film plays here on such a display. A disc that would choose its 2D version may then choose the 3D one, whose menus can look different. Off: every disc is told what the display says. Where both views of 3D Blu-ray video are decoded, a disc is told so already."
+msgid "Turn this on only if a Blu-ray 3D disc does not start, or stays on a black screen, on a display without 3D. The disc is told that a 3D display is connected, and it plays in 2D (one eye). A disc that would have chosen its 2D version may then open its 3D menus, which can look different. Off by default."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvtransport" (group "Dolby Vision engine"), also on the Dolby Vision page of the player information; translated in Estuary (#32000)
@@ -25894,7 +25894,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvtransport"; translated in Estuary (#32001)
 #: system/settings/settings.xml
 msgctxt "#39895"
-msgid "For experts. How native Dolby Vision is sent to the TV. As licensed players send (IPT), the default: the picture that the composer of ETSI GS CCM 001 builds, converted to IPT-PQ-c2 for profiles 7 and 8, as licensed players are reported to send every profile (profile 5 is IPT already), with metadata that describe it; where a graphics chip cannot keep up, the automatic fidelity step-down sends it as composed at its last level. As composed: that picture as it is, in the colour representation that the video describes (YCbCr, or IPT for profile 5), as clause 6 of that specification allows. Converted to BT.2020: the picture is rebuilt in RGB and converted to BT.2020 YCbCr, as earlier builds sent it, to compare on a display. Where menus or subtitles are drawn over the video, those pixels are converted into the representation that is sent. What the fidelity step-down finds is not kept while Converted to BT.2020 is chosen. Applies from the next video."
+msgid "For experts. How native Dolby Vision is sent to the TV. As licensed players send (IPT), the default: the picture the composer of ETSI GS CCM 001 builds, converted to IPT-PQ-c2 for profiles 7 and 8, as licensed players are reported to send every profile (profile 5 is IPT already); where a graphics chip cannot keep up, the automatic fidelity step-down sends it as composed at its last level. As composed: that picture as it is, in the colour representation the video describes (YCbCr, or IPT for profile 5). Converted to BT.2020: the picture is rebuilt in RGB and converted to BT.2020 YCbCr, as earlier builds sent it, to compare on a display. Menus or subtitles drawn over the video are converted into the representation that is sent. What the step-down finds is not kept while Converted to BT.2020 is chosen. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvtransport": the composer's picture as it is, as clause 6 of ETSI GS CCM 001 describes (the default); also on the Dolby Vision page of the player information; translated in Estuary (#32002)
@@ -25969,7 +25969,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvkeeprepeats"; translated in Estuary (#31914)
 #: system/settings/settings.xml
 msgctxt "#39950"
-msgid "For experts. While a native Dolby Vision picture stays on the screen for more than one refresh (film at 60 Hz, a paused video), it is kept there instead of being drawn and sent again: the display gets the same bytes, and the graphics card does less work. Off: every refresh is drawn again (dvkeeprepeats set to false in advancedsettings.xml turns it off too). Applies from the next video."
+msgid "For experts. While a native Dolby Vision picture stays on the screen for more than one refresh (film at 60 Hz, a paused video), it is kept there instead of being drawn and sent again: the display gets the same bytes, and the graphics card does less work. Off: every refresh is drawn again (dvkeeprepeats set to false in advancedsettings.xml turns it off too). Takes effect from the next video."
 msgstr ""
 
 #. Hades: what Hades adds to the help of setting "videoplayer.usevaapi" (#36156); translated in Estuary (#31915)
@@ -26025,7 +26025,7 @@ msgstr ""
 #. Hades: help of setting "videoplayer.hades3dmvc"; translated in Estuary (#31722)
 #: system/settings/settings.xml
 msgctxt "#39961"
-msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC). Hades decodes both from a disc, an image of one or a folder of one, and from a Matroska (MKV) file made of such a disc. Automatic: both views are decoded, by the processor, where the display says that it takes 3D (it has to be on when Hades starts), and the video is then shown as a stereoscopic one; on any other display the video plays in 2D as before, with hardware decoding. Always: both views on any display, for anaglyph glasses or for a 3D display that does not say what it is. Off: never. Where the second view cannot be decoded the video plays in 2D. Applies from the next video."
+msgid "A 3D Blu-ray stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor. The display must be on when Hades starts. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvstepmode"; translated in Estuary (#31747)
@@ -26037,7 +26037,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvstepmode"; translated in Estuary (#31748)
 #: system/settings/settings.xml
 msgctxt "#39963"
-msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture can be rebuilt a little less precisely: some of its planes are scaled up with a simpler filter. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16 before the last step, which can move a few pixels at edges of strong colour further. Automatic: one step at a time and only as far as the video needs to play smoothly; graphics that keep up always show the exact picture, and what is found is kept for this graphics card and build. Never: always the exact picture, even if the video stutters. Level 1, 2, 3: that level for every frame, to measure what it saves. A level changes only the frames that the renderer says it changes (with the composer of the specification, levels 1 and 2 only those that rebuild the residual of a full enhancement layer, FEL; with libplacebo's reshaping, levels 2 and 3; a picture scaled to the screen, such as a 1080p video, goes out converted to BT.2020 from level 1 on, as earlier builds sent it), and a frame that it does not change is drawn at the highest level under it that changes it, or exactly, as the player information then says. While a level is set nothing that is measured is kept. A level set in advancedsettings.xml (dvstepdown) comes first. Applies from the next video."
+msgid "For experts. Where the graphics card cannot prepare a Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (typically an integrated one with 4K Blu-ray video that has an enhancement layer), the picture can be rebuilt slightly less precisely, with a simpler filter on some planes. In test pictures most changed pixels differ by the smallest step of a 12-bit picture. Automatic (the default): one step at a time and only as far as the video needs to play smoothly; graphics that keep up always show the exact picture, and what is found is kept for this card and build. Never: always the exact picture, even if the video stutters. Level 1, 2, 3: that level on every frame, to measure what it saves; nothing measured is kept meanwhile. A level set in advancedsettings.xml (dvstepdown) comes first. Takes effect from the next video."
 msgstr ""
 
 #. Hades: group of settings "Dolby Vision engine" (System > Display); translated in Estuary (#31900)
@@ -26055,7 +26055,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvpathmode"; translated in Estuary (#31902)
 #: system/settings/settings.xml
 msgctxt "#39966"
-msgid "For experts. A native Dolby Vision frame without GUI elements is drawn directly into the output, or composed into a full-precision picture that is then packed: the same picture both ways (measured: one code of 4096 apart in under 0.1 % of the pixels). Automatic: each picture format is measured on this graphics card and drawn the faster way, and what is found is kept for this graphics card and build. Always direct, Always composed: to measure each way; meanwhile the way is not measured, and nothing that is measured is kept. Frames with subtitles, the player bar or other GUI elements, and pictures that do not fill the screen, are always composed. Applies from the next video."
+msgid "For experts. How a Dolby Vision frame without menus or subtitles is drawn: directly into the output, or composed first into a full-precision picture and then packed. Both give the same picture (measured: one code of 4096 apart in under 0.1 % of the pixels). Automatic (the default): Hades measures each picture format on your graphics card and uses the faster way, and remembers what it found for this card and build. Always direct, Always composed: to measure each way; nothing measured is kept meanwhile. Frames with subtitles, the player bar or other elements, and pictures that do not fill the screen, are always composed. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvpathmode"; translated in Estuary (#31903)
@@ -26103,7 +26103,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvcomposer"; translated in Estuary (#31910)
 #: system/settings/settings.xml
 msgctxt "#39974"
-msgid "For experts. How the picture is rebuilt from its layers and metadata. As the specification: as the composer of ETSI GS CCM 001 does it. libplacebo's reshaping: as libplacebo does it by itself, to compare the two on a display (dvccmcomposer set to false in advancedsettings.xml chooses it too). A picture outside what the specification covers is rebuilt by libplacebo's reshaping either way. Nothing that is measured is kept while libplacebo's reshaping is chosen. Applies from the next video."
+msgid "For experts. How the picture is rebuilt from its layers and metadata. As the specification (the default): as the composer of ETSI GS CCM 001 does it. libplacebo's reshaping: as libplacebo does it by itself, to compare the two on a display (dvccmcomposer set to false in advancedsettings.xml chooses it too). A picture outside what the specification covers is rebuilt by libplacebo's reshaping either way. Nothing measured is kept while libplacebo's reshaping is chosen. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvcomposer"; translated in Estuary (#31911)
@@ -26127,7 +26127,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hades3doutput"; translated in Estuary (#31712)
 #: system/settings/settings.xml
 msgctxt "#39978"
-msgid "For a 3D TV or projector. While Hades draws in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Hades then draws over/under, also for a side-by-side video); else the half format that is drawn. The refresh rate is the one the video gets anyway: for a film in frame packing, turn on the adjustment of the display's refresh rate to the video, because HDMI has frame packing for 1080p at 24 Hz only. Where the display has no 3D mode at the refresh rate of a video, as for a 30p one, the 3D mode at twice that rate is used where the display has it: each picture is then shown twice. The display has to be on when Hades starts. Expect one more change of display mode when a 3D video starts and when it stops. Off: the two halves go out as an ordinary 2D picture and the display is switched to 3D by hand. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies the next time the display mode is set."
+msgid "For a 3D TV or projector. While Hades draws in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Hades then draws over/under, also for a side-by-side video); otherwise the half format that is drawn. For a film in frame packing, turn on the adjustment of the display's refresh rate to the video, because HDMI has frame packing for 1080p at 24 Hz only. Where the display has no 3D mode at the refresh rate of a video (a 30p one, say), the 3D mode at twice that rate is used and each picture is shown twice. The display has to be on when Hades starts. Expect one more change of display mode when a 3D video starts and when it stops. Off: the two halves go out as an ordinary 2D picture and you switch the display to 3D by hand. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies the next time the display mode is set."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hades3doutput"; translated in Estuary (#31711)
@@ -26192,19 +26192,19 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvaheadmode"; translated in Estuary (#31702)
 #: system/settings/settings.xml
 msgctxt "#39988"
-msgid "Where the graphics card needs most of the time of a frame to prepare a native Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. When needed: only where the frames take half of a refresh or more. Always: wherever it can be done, to try it on any graphics card (as dvaheadalways in advancedsettings.xml, which turns When needed into Always). Never: if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
+msgid "For experts. Where the graphics card needs most of the time of a frame to prepare a Dolby Vision picture (typically an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. When needed (the default): only where frames take half of a refresh or more. Always: wherever it can be done, to try it on any card. Never: if Dolby Vision video stutters or shows a broken picture with it. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvashdr10"; translated in Estuary (#31696)
 #: system/settings/settings.xml
 msgctxt "#39989"
-msgid "Dolby Vision as HDR10 when needed"
+msgid "Show Dolby Vision as HDR10 when the display cannot"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvashdr10"; translated in Estuary (#31697)
 #: system/settings/settings.xml
 msgctxt "#39990"
-msgid "When Dolby Vision cannot be sent as such (a display without it, or a TV input in its game mode), a Dolby Vision video whose base layer is no picture by itself (profile 5, as streaming services use it) is always rebuilt from its Dolby Vision data and sent as HDR10, whatever this setting says: played as it is, its colours would be wrong. This setting is for the other Dolby Vision videos (such as profiles 7 and 8), which play their own base picture, as before: while it is on, the settings below can have them rebuilt too and have what is rebuilt sent as HDR10+, and \"map to the display\" rebuilds every Dolby Vision video; while it is off, they always play their base picture. Where rebuilding fails, the video plays as Kodi plays it. Applies from the next video."
+msgid "When Dolby Vision cannot be sent as such (a display without it, or a TV input in its game mode), Hades rebuilds the video from its Dolby Vision data and sends it as HDR10. A Dolby Vision video whose base layer is no picture by itself (profile 5, as streaming services use) is always rebuilt, whatever this says: played as it is, its colours would be wrong. This setting is for the other Dolby Vision videos (profiles 7 and 8): while it is on, the settings below can have them rebuilt too; while it is off, they play their own HDR10 base picture. Where rebuilding fails, the video plays as Kodi plays it. On by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvashdr10fel"; translated in Estuary (#31698)
@@ -26216,7 +26216,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvashdr10fel"; translated in Estuary (#31699)
 #: system/settings/settings.xml
 msgctxt "#39992"
-msgid "When Dolby Vision cannot be sent as such: also rebuild Dolby Vision videos that have an enhancement layer (profile 7, from UHD Blu-ray) and send them as HDR10, instead of playing their HDR10 picture. What is sent is the Dolby Vision master, which the display then adapts as plain HDR10: it is not always better than the HDR10 version of the disc, and it asks more of the graphics card. Applies from the next video."
+msgid "Also rebuild Dolby Vision videos that have an enhancement layer (profile 7, from UHD Blu-ray) and send them as HDR10, instead of playing their HDR10 picture. What is sent is the Dolby Vision master, which the display then adapts as plain HDR10: it is not always better than the HDR10 version of the disc, and it asks more of the graphics card. Off by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesfloatoutput"; translated in Estuary (#31694)
@@ -26228,7 +26228,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesfloatoutput"; translated in Estuary (#31695)
 #: system/settings/settings.xml
 msgctxt "#39994"
-msgid "NVIDIA graphics cards give Hades no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
+msgid "NVIDIA cards give Hades no 10-bit output, only 8-bit and 16-bit floating point. On (the default): HDR10, HLG and other 10-bit video go out through the 16-bit path, which avoids the visible banding of 8 bits in smooth gradients. Turn it off if such video shows wrong colours or a black screen: it then goes out at 8 bits. Dolby Vision is not affected. Takes effect from the next video."
 msgstr ""
 
 #. Hades: notification when an HDR TV input is in its HDMI 1.4 compatibility mode; translated in Estuary (#31693)
@@ -26252,7 +26252,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesguiwhite"; translated in Estuary (#31691)
 #: system/settings/settings.xml
 msgctxt "#39998"
-msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
+msgid "How bright the menus, the on-screen controls and the text subtitles are while the TV is in HDR or Dolby Vision. 100 % is the standard level (white at 203 nits). Lower it if they look too bright on your TV. The video itself never changes, and image subtitles made for HDR keep their own levels."
 msgstr ""
 
 #. Hades: notification when the display offers Dolby Vision only in its low-latency form and native output
@@ -26918,37 +26918,37 @@ msgstr ""
 #. Hades: label of setting "videoscreen.hadesdvnotrims" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#40920"
-msgid "Dolby Vision: leave out the trims"
+msgid "Dolby Vision: ignore the studio's fine-tuning (trims)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvnotrims"
 #: system/settings/settings.xml
 msgctxt "#40921"
-msgid "Dolby Vision metadata carries the trims of the film: how the colourist mapped each scene to displays of a few given peak brightnesses (levels 2 and 8 of the metadata). The display is sent them unless this is on. Turn it on only for a display that shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone, as it does with metadata that has no trims. The picture that is sent does not change. Applies from the next video."
+msgid "Dolby Vision data include the colourist's fine-tuning (trims): how each scene was adjusted for displays of a few given peak brightnesses. They are sent to your display unless this is on. Turn it on only if your display shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone. The picture that is sent does not change. Off by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvfromhdr10plus" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#40922"
-msgid "HDR10+ as Dolby Vision"
+msgid "Play HDR10+ videos as Dolby Vision"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvfromhdr10plus"
 #: system/settings/settings.xml
 msgctxt "#40923"
-msgid "For a display that takes Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ metadata, scene by scene: the peak and the average brightness of each scene. The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; the darkest level is taken as black, and the average is worked out from the brightness distribution that HDR10+ gives. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Applies from the next video."
+msgid "For a TV that supports Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Off by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvfromhdr10" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#40924"
-msgid "HDR10 as Dolby Vision, measured"
+msgid "Make HDR10 videos Dolby Vision (measured)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvfromhdr10"
 #: system/settings/settings.xml
 msgctxt "#40925"
-msgid "For a display that takes Dolby Vision. An HDR10 video, which has no dynamic metadata of its own, is sent as Dolby Vision with metadata that Hades measures from the picture as it plays: the peak, the average and the darkest level of each scene, and the black bars. These metadata are not the studio's: the studio made no Dolby Vision metadata for the video, and nothing of a colourist's grade (trims) is added. The picture is the same HDR10 picture. Scene cuts are found from the picture: a few are missed, a few are found where there is none, and some are found a picture late. Dolby Vision and HDR10+ videos are not affected. Applies from the next video."
+msgid "For a TV that supports Dolby Vision. An HDR10 video has no Dolby Vision data of its own, so Hades measures the picture as it plays (the peak, the average and the darkest level of each scene, and the black bars) and sends that as Dolby Vision metadata. These are not the studio's data: nothing of a colourist's grade (trims) is added. Scene cuts are found from the picture: a few are missed, a few are found where there is none, and some are found a picture late. The picture itself is the same HDR10 picture. Dolby Vision and HDR10+ videos are not affected. Off by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvashdr10plus"
@@ -26960,7 +26960,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvashdr10plus"
 #: system/settings/settings.xml
 msgctxt "#40927"
-msgid "For a display that takes HDR10+ and not Dolby Vision, as many Samsung TVs. A Dolby Vision video rebuilt as HDR10 is sent as HDR10+: with each scene, dynamic metadata that Hades measures from the rebuilt picture (the average and the distribution of its brightness), so that the display adapts each scene as it adapts an HDR10+ film. The scenes are those of the Dolby Vision metadata. These metadata are not the studio's, and no tone curve is sent: the display makes its own. Profile 8.1 is then rebuilt too; profile 7 as the setting above says. The first picture of a scene waits for its own measurement where it comes before the next refresh, else it goes out with the metadata of the scene before; the display may show a scene otherwise than as plain HDR10. Not while the picture is mapped to the display. For one video, the video settings of the player can send it as plain HDR10 or as HDR10+, whatever this setting says. Applies from the next video."
+msgid "For a display that takes HDR10+ but not Dolby Vision, as many Samsung TVs. A Dolby Vision video rebuilt as HDR10 is sent as HDR10+, with scene-by-scene metadata that Hades measures from the rebuilt picture, so that the display adapts each scene as it does with an HDR10+ film. These data are not the studio's and no tone curve is sent: the display makes its own, and may show a scene differently from plain HDR10. Profile 8.1 is then rebuilt too. Not used while the picture is mapped to the display. For one video, the video settings of the player can send it as plain HDR10 or as HDR10+. Off by default. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvmenus"
@@ -26972,7 +26972,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvmenus"
 #: system/settings/settings.xml
 msgctxt "#40991"
-msgid "Keeps the TV in Dolby Vision while the menus are shown: a Dolby Vision video then starts without the TV changing its picture mode, and goes back to the menus the same way. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV change its mode once more at its start and once more at its end. The menus are sent with fixed metadata, at the white of \"GUI and subtitle brightness in HDR\" (203 cd/m² at 100 %), and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each of their frames. Shown only for a display that takes Dolby Vision, with the menus at 3840x2160. If the TV shows a black or broken picture, turn this off."
+msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown only for a TV that takes Dolby Vision, with the menus at 3840x2160. If the TV shows a black or broken picture, turn this off. Off by default."
 msgstr ""
 
 #. Hades: text of the question that follows turning on "videoscreen.hadesdvmenus"; translated in Estuary (#32196). {0}: seconds
@@ -26984,13 +26984,13 @@ msgstr ""
 #. Hades: label of setting "videoscreen.hadesdvcm40"; translated in Estuary (#32250)
 #: system/settings/settings.xml
 msgctxt "#40960"
-msgid "Dolby Vision content mapping v4.0"
+msgid "Dolby Vision: new tone mapping (v4.0)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvcm40"; translated in Estuary (#32251)
 #: system/settings/settings.xml
 msgctxt "#40961"
-msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV, which then has to compress it. Automatic 2: the same, decided once per video, only for a video whose metadata carry no trims of the colourist (no level 2 blocks), so that no trim is set aside. With either one, if the video later brings what it was decided without (a v4.0 part of its own, or with Automatic 2 trims), it goes on as it is from there. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
+msgid "Dolby Vision data has an older (2.9) and a newer (4.0) tone-mapping part, and TVs with newer processing (display management 4) use the 4.0 part. As in the video (the default): sends exactly what the studio made. Add v4.0 where the video has none: adds a neutral 4.0 part, so that a newer TV maps with its newer method; this changes the picture, which is then no longer the one the film was graded for. Automatic: the same, decided once per video, only for a video that has no 4.0 part and was mastered brighter than your TV. Automatic 2: the same, only for a video with no studio trims. With either, if the video later brings what it was decided without, it goes on as it is. Version 2.9 only: leaves the 4.0 part out, for a TV that shows a black or wrong picture with it. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvcm40": the content mapping as the video has it; translated in Estuary (#32252)
@@ -27008,7 +27008,7 @@ msgstr ""
 #. Hades: value of setting "videoscreen.hadesdvcm40": added where there is none and the master is brighter than the TV, decided once per video; translated in Estuary (#32254)
 #: system/settings/settings.xml
 msgctxt "#40964"
-msgid "Automatic, once per video"
+msgid "Automatic: add v4.0 for bright masters"
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvcm40": the v4.0 part left out; translated in Estuary (#32255)
@@ -27026,7 +27026,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllalways"; translated in Estuary (#32257)
 #: system/settings/settings.xml
 msgctxt "#40967"
-msgid "Sends Dolby Vision Low-Latency (player-led) also to a TV input that takes Dolby Vision Standard (TV-led): LibreELEC Hades then maps the picture to the display itself, with the BT.2390 curve guided by the level 1 metadata of each scene, in place of the Dolby Vision mapping of the TV. For a projector, or a display whose own mapping is not wanted. The mapping of the TV is the one the master was made for: this changes the picture. Applies from the next video."
+msgid "Sends Low-Latency also to TV inputs that accept Dolby Vision Standard, so that Hades does the tone mapping instead of the TV. For a projector, or a display whose own Dolby Vision mapping you do not want. This changes the picture: the TV's mapping is the one the film was graded for. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvllmanual"; translated in Estuary (#32258)
@@ -27038,7 +27038,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllmanual"; translated in Estuary (#32259)
 #: system/settings/settings.xml
 msgctxt "#40969"
-msgid "Maps Dolby Vision Low-Latency to the peak and the colours set below, in place of those that the display gives in its Dolby Vision block: for a display that says more or less than it does (a projector, a display measured). Applies from the next video."
+msgid "Maps Low-Latency video to the peak brightness and colours set below instead of the ones your display announces. For a display that announces more or less than it really shows, such as a projector or a display you have measured. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvllpeak"; translated in Estuary (#32260)
@@ -27050,7 +27050,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllpeak"; translated in Estuary (#32261)
 #: system/settings/settings.xml
 msgctxt "#40971"
-msgid "The peak luminance that Dolby Vision Low-Latency is mapped to, in cd/m², as measured on the display. Applies from the next video."
+msgid "The peak brightness, in nits (cd/m²), that Low-Latency Dolby Vision is mapped to, as measured on your display. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvllgamut"; translated in Estuary (#32262)
@@ -27062,7 +27062,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllgamut"; translated in Estuary (#32263)
 #: system/settings/settings.xml
 msgctxt "#40973"
-msgid "The gamut that Dolby Vision Low-Latency is mapped into, inside BT.2020. Applies from the next video."
+msgid "The range of colours (inside BT.2020) that Low-Latency Dolby Vision is mapped into. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadeshdr10limiton"; translated in Estuary (#32264)
@@ -27074,7 +27074,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr10limiton"; translated in Estuary (#32265)
 #: system/settings/settings.xml
 msgctxt "#40975"
-msgid "Tells the display at most the luminance set below as the peak of the mastering display, MaxCLL and MaxFALL of an HDR10 video, in place of those of the video: a projector, or a display that adapts its picture to those values, then maps less of it away. The picture sent does not change, only what is said of it; the dynamic metadata of HDR10+ go as they are. Off by default: the values of the video are what the master was made with. Applies from the next video."
+msgid "Tells the display a lower peak brightness for HDR10 videos than the video declares. Useful for a projector, or a TV that adapts its picture to those numbers: it then has less to squeeze. Only what is said about the picture changes, not the picture itself. Off by default: the values the film was mastered with are used. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadeshdr10limit"; translated in Estuary (#32266)
@@ -27086,7 +27086,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr10limit"; translated in Estuary (#32267)
 #: system/settings/settings.xml
 msgctxt "#40977"
-msgid "The highest luminance, in cd/m², that the HDR10 InfoFrame tells the display (the peak of the display, measured, for a projector). Applies from the next video."
+msgid "The highest brightness, in nits (cd/m²), that Hades tells the display for HDR10 video. For a projector, use the peak you measured. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvllblack"; translated in Estuary (#32276)
@@ -27098,7 +27098,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllblack"; translated in Estuary (#32277)
 #: system/settings/settings.xml
 msgctxt "#40981"
-msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+msgid "The real black level of your display, in nits (cd/m²), as measured. Hades then lifts the darkest parts of the film so that they are not crushed into the black of the display: the darkest parts rise the most, brighter ones less, and the highlights not at all. A value that is too high greys the blacks. 0 (the default) keeps the black of the film. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadeshdr10adapt"; translated in Estuary (#32280)
@@ -27110,25 +27110,25 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr10adapt"; translated in Estuary (#32281)
 #: system/settings/settings.xml
 msgctxt "#40985"
-msgid "Maps an HDR10 or HDR10+ video to the peak luminance of the display in the player, with the BT.2390 curve guided by its HDR10 metadata and the perceptual gamut mapping, and sends it as HDR10 told that peak: for a projector, or a display that maps less well than the player does. Never: the video as it was mastered, and the display maps it (the default). Always: every HDR10 and HDR10+ video that gives its peak. Automatic: only a video whose MaxCLL (where it gives none, the peak of its mastering display) is above the peak of the display, decided once per video. The peak of the display is the one set for the mapping of Dolby Vision to the display where that is on (with its gamut and its curve), else the one its EDID gives. The dynamic metadata of HDR10+ are not sent with a mapped picture. It costs GPU time: kodi.log gives it every 10 seconds. Applies from the next video."
+msgid "Lets Hades adapt HDR10 and HDR10+ pictures to your display's peak brightness itself, instead of leaving it to the display. Useful for projectors and TVs that do this poorly; it uses graphics power. Never (the default): the picture goes out as mastered and the display adapts it. Always: every HDR10 or HDR10+ video that states its peak. Automatic: only videos brighter than your display, decided once per video. The peak of your display is the one set for Dolby Vision as HDR10 where that is on, else the one in its EDID. kodi.log gives the cost every 10 seconds. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvcm40": added where the video has neither a v4.0 part nor trims (level 2), decided once per video; translated in Estuary (#32274)
 #: system/settings/settings.xml
 msgctxt "#40978"
-msgid "Automatic 2: no trims in the video"
+msgid "Automatic: add v4.0 where there are no trims"
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdualhdr"; translated in Estuary (#32420)
 #: system/settings/settings.xml
 msgctxt "#40994"
-msgid "With Dolby Vision and HDR10+ in one video"
+msgid "Videos with both Dolby Vision and HDR10+"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdualhdr"; translated in Estuary (#32421)
 #: system/settings/settings.xml
 msgctxt "#40995"
-msgid "For a video that has both Dolby Vision and HDR10+ metadata of its own, on a display that takes both. Dolby Vision (the default) plays it as before. HDR10+ sends its base layer, the HDR10 picture, with its own HDR10+ metadata, picture by picture; its Dolby Vision is left aside, the enhancement layer of a profile 7 video too. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1). On a display that does not take both, nothing changes. Applies from the next video; for one video, \"Dolby Vision output (this video)\" in its video settings can choose either."
+msgid "For a video that carries both Dolby Vision and HDR10+ data, on a display that takes both. Dolby Vision (the default): plays it as Dolby Vision. HDR10+: sends its HDR10 picture with its HDR10+ data, picture by picture, and leaves its Dolby Vision aside, including the enhancement layer of a profile 7 video. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1). On a display that does not take both, nothing changes. For one video, 'Dolby Vision output (this video)' in its video settings can choose either. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdualhdr": Dolby Vision, as before; translated in Estuary (#32422)
@@ -27158,7 +27158,7 @@ msgstr ""
 #. Hades: notification when the audio output in use is on an output of the graphics card that Kodi draws on, which Kodi turned off when it started; {} is the display on it; translated in Estuary (#32440)
 #: xbmc/windowing/gbm/drm/DRMUtils.cpp
 msgctxt "#41010"
-msgid "The sound of {} comes back with the next video that changes the display mode, or after restarting Kodi"
+msgid "The sound of {} comes back with the next video that changes the display mode, or after restarting Hades"
 msgstr ""
 
 #. Hades: label of the setting of HDR at more than 8 bits where the graphics send RGB at 8 bits at most (NVIDIA)
@@ -27170,5 +27170,42 @@ msgstr ""
 #. Hades: help of the setting of HDR at more than 8 bits where the graphics send RGB at 8 bits at most
 #: system/settings/settings.xml
 msgctxt "#41012"
-msgid "For NVIDIA graphics that send RGB at 8 bits at most over HDMI, whatever the TV takes. On GeForce GTX 10 cards and the TITAN V, HDR goes out in YCbCr 4:2:2 at 10 bits; on GeForce GTX 16 and RTX 20 graphics, at 12 bits where the mode fits (3840x2160 up to 30 Hz on HDMI 2.0). Where the TV or the mode does not take it, HDR goes out as before. Dolby Vision and SDR are not affected, nor graphics that send RGB at more than 8 bits. Off until it is confirmed on those cards. Applies from the next video."
+msgid "For older NVIDIA cards (GeForce GTX 10 and GTX 16, RTX 20, TITAN V) that send RGB at only 8 bits over HDMI. On: HDR goes out in a format that carries 10 or 12 bits (YCbCr 4:2:2) where the TV and the picture mode allow it, which reduces banding. Where they do not, HDR goes out as before. Dolby Vision and SDR are not affected. Off until this is confirmed on those cards. Takes effect from the next video."
+msgstr ""
+
+
+#: system/settings/settings.xml
+#. label of setting "videoscreen.hadesplaybackmode"
+msgctxt "#41101"
+msgid "Show the playback mode when a video starts"
+msgstr ""
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesplaybackmode"
+msgctxt "#41102"
+msgid "Shows a short notice a moment after a video starts, with the mode it plays in: for example 'Dolby Vision · FEL · 3840x2160 @ 23.976 Hz', or 'Dolby Vision → HDR10' where a Dolby Vision video is sent as HDR10. It is shown once per video. Off by default. The player information shows every detail."
+msgstr ""
+
+#: system/settings/settings.xml
+#. heading of the notice of the playback mode
+msgctxt "#41103"
+msgid "Playback mode"
+msgstr ""
+
+#: system/settings/settings.xml
+#. heading of the group of the Dolby Vision settings (System > Display)
+msgctxt "#41104"
+msgid "Dolby Vision"
+msgstr ""
+
+#: system/settings/settings.xml
+#. heading of the group of the HDR colour depth settings (System > Display)
+msgctxt "#41105"
+msgid "HDR colour depth and format (advanced)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. heading of the group of the settings for displays without Dolby Vision (System > Display)
+msgctxt "#41106"
+msgid "HDR on displays without Dolby Vision, and projectors"
 msgstr ""
