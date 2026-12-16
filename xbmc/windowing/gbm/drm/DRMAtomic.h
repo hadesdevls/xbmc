@@ -75,6 +75,9 @@ public:
   //! Hades: the selected mode is the one that a commit put on the output, whether a modeset is
   //! pending or not: no change of mode is selected (the depth of the link, LinkDepth.h)
   bool SelectedModeOnOutput() const { return m_committedMode.Is(m_mode, false); }
+  //! Hades: the mode that Kodi's commits put on the output (CCommittedMode); nullptr where that is
+  //! not known
+  const drmModeModeInfo* ModeOnOutput() const { return m_committedMode.Known(); }
   //! Hades: what the kernel has now: whether the CRTC is active and its MODE_ID is the selected
   //! mode, by timing (CCommittedMode::SameTiming()); nullopt where that could not be read. Read
   //! from the kernel, as any commit, however made, left it

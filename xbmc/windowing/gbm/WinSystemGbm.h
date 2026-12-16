@@ -481,6 +481,9 @@ protected:
   bool ModeAfterVideo(RESOLUTION_INFO& res) const;
   //! The mode of res differs from the mode selected (the one on the screen)
   bool OtherTiming(const RESOLUTION_INFO& res) const;
+  //! Hades: ... from the mode on the output (CCommittedMode::Differs()): asked after a new window
+  //! may have selected the mode of res already (ModeChangeRestarts())
+  bool OtherThanOnOutput(const RESOLUTION_INFO& res) const;
   //! Hades: the mode of res carries the transport of native Dolby Vision, at a rate that the
   //! display takes for it (CDVModeMove)
   bool DVTransportModeOf(const RESOLUTION_INFO& res) const;
