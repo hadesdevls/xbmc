@@ -2495,7 +2495,17 @@ void CActiveAE::ApplySettingsToFormat(AEAudioFormat& format,
           int bestMatch = format.m_channelLayout.BestMatch(alts);
           stdLayout = alts[bestMatch];
         }
+        // Hades: the back centre of a 6.1 or 6.0 track goes to the back centre speaker that the
+        // output declares, instead of into the two back speakers (AEBackCentre.h)
+        const CAEChannelInfo track = format.m_channelLayout;
+        CAEChannelInfo wanted;
+        if (m_channelsSetting > AE_CH_LAYOUT_INVALID && m_channelsSetting < AE_CH_LAYOUT_MAX)
+          wanted = static_cast<AEStdChLayout>(m_channelsSetting);
+        AE::PCM::BackCentre backCentre;
+        stdLayout = AE::PCM::SpeakersForBackCentre(
+            track, stdLayout, wanted, m_sink.GetDeviceChannels(settings.device), backCentre);
         format.m_channelLayout.ResolveChannels(stdLayout);
+        SayBackCentre(backCentre, track, format.m_channelLayout, settings.device);
       }
     }
     // don't change from multi to stereo in AUTO mode
@@ -2535,6 +2545,26 @@ void CActiveAE::ApplySettingsToFormat(AEAudioFormat& format,
       format.m_channelLayout = AE_CH_LAYOUT_2_0;
     }
   }
+}
+
+void CActiveAE::SayBackCentre(AE::PCM::BackCentre why,
+                              const CAEChannelInfo& track,
+                              const CAEChannelInfo& sent,
+                              const std::string& device)
+{
+  const std::string told = why == AE::PCM::BackCentre::NOT_THE_CASE
+                               ? std::string()
+                               : device + '|' + std::string(track) + '|' + std::string(sent) + '|' +
+                                     std::to_string(static_cast<int>(why));
+  if (told == m_backCentreTold)
+    return;
+  m_backCentreTold = told;
+  if (!told.empty())
+    CLog::Log(LOGINFO,
+              "ActiveAE - the back centre of a track in {} channels ({}) {} ('{}'): it goes out in "
+              "{} channels ({})",
+              track.Count(), std::string(track), AE::PCM::BackCentreText(why), device, sent.Count(),
+              std::string(sent));
 }
 
 bool CActiveAE::NeedReconfigureBuffers()

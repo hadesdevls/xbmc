@@ -12,6 +12,7 @@
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 #include "cores/AudioEngine/Interfaces/AESound.h"
 #include "cores/AudioEngine/Interfaces/AEStream.h"
+#include "cores/AudioEngine/Utils/AEBackCentre.h"
 #include "guilib/DispResource.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -402,6 +403,12 @@ protected:
   void ApplySettingsToFormat(AEAudioFormat& format,
                              const AudioSettings& settings,
                              int* mode = NULL);
+  //! Hades: says in the log what was done with the back centre of a track (AEBackCentre.h), when
+  //! it changes
+  void SayBackCentre(AE::PCM::BackCentre why,
+                     const CAEChannelInfo& track,
+                     const CAEChannelInfo& sent,
+                     const std::string& device);
   void Configure(AEAudioFormat *desiredFmt = NULL);
   AEAudioFormat GetInputFormat(AEAudioFormat *desiredFmt = NULL);
   CActiveAEStream* CreateStream(MsgStreamNew *streamMsg);
@@ -476,6 +483,8 @@ protected:
   int m_channelsSetting{AE_CH_LAYOUT_2_0};
   //! What DolbyForDisplay() last logged, empty when it was not the case
   std::string m_dolbyForDisplayTold;
+  //! What SayBackCentre() last logged, empty when it was not the case
+  std::string m_backCentreTold;
   //! EncoderOpens(), by format
   std::map<int, bool> m_encoderOpens;
   //! The passthrough device that LoadSettings() took, for SupportsRaw(), which other threads

@@ -42,6 +42,7 @@ set(HEADERS AEResampleFactory.h
             Interfaces/ThreadedAE.h
             Sinks/AESinkNULL.h
             Utils/AEAudioFormat.h
+            Utils/AEBackCentre.h
             Utils/AEBitstreamPacker.h
             Utils/AEChannelData.h
             Utils/AEChannelInfo.h

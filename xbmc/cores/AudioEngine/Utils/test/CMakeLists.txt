@@ -1,4 +1,5 @@
-set(SOURCES TestAEBitstreamPacker.cpp
+set(SOURCES TestAEBackCentre.cpp
+            TestAEBitstreamPacker.cpp
             TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
             TestAEStreamParser.cpp
