@@ -10,6 +10,7 @@
 
 #include "DVPlusModeStart.h"
 #include "HDR10PlusOutput.h"
+#include "HDROutputRead.h"
 #include "HDRSignal.h"
 #include "LinkDepth.h"
 #include "VideoLayerBridge.h"
@@ -319,6 +320,12 @@ protected:
   //! (CHDRSignal::Settle()): a commit that the driver refused left the output as it was. From the
   //! thread that draws.
   void SettleHDR();
+  //! rief Hades: what the output signals as its transfer function, as the driver holds it: the
+  //! EOTF of the blob of HDR_OUTPUT_METADATA, read once for each id of the blob (CHDROutputRead),
+  //! not what Kodi asked for (GetEotf()). From the thread that draws.
+  CHDROutputRead::Eotf ReadOutputEotf();
+  //! ... of the blob that has this id (none: the connector has no such property)
+  CHDROutputRead::Eotf ReadOutputEotfOf(std::optional<uint64_t> id);
   //! Hades: the end of the HDR signalling that the driver refused, asked for again with the frame
   //! that is about to be committed, where CHDRSignal::EndRetry says so. From the thread that draws.
   void AskHDREndAgain();
@@ -801,6 +808,8 @@ private:
   KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
   //! Hades: the reason written last for an HDR picture without HDR signalling
   std::optional<CHDRSignal::Reason> m_hdrTold;
+  //! Hades: the EOTF of the blob that the kernel holds, for the labels of what the display is sent
+  CHDROutputRead m_outputEotf;
   //! Hades: the state before a change of it that is not known to have gone out (SettleHDR())
   std::optional<CHDRSignal::Before<CDRMPropertyBlob>> m_hdrBefore;
   //! Hades: ... and the end of the HDR signalling, followed until the kernel has it, and asked for

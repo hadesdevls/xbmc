@@ -7110,21 +7110,10 @@ void CWinSystemGbmGLESContext::TellHdmi14bStart() const
                 : "made by the kernel");
 }
 
-std::string CWinSystemGbmGLESContext::OutputHDRType(bool nativeDV, bool convertedPlus) const
+std::string CWinSystemGbmGLESContext::OutputHDRType(bool nativeDV, bool convertedPlus)
 {
-  if (nativeDV)
-    return "dolbyvision";
-  switch (GetEotf())
-  {
-    case KODI::UTILS::Eotf::PQ:
-      return HDR10PlusQueued() || convertedPlus ? "hdr10plus" : "hdr10";
-    case KODI::UTILS::Eotf::HLG:
-      return "hlg";
-    case KODI::UTILS::Eotf::TRADITIONAL_SDR:
-      return "sdr";
-    default:
-      return "";
-  }
+  return CHDROutputRead::HdrType(nativeDV, ReadOutputEotf(),
+                                 HDR10PlusQueued() || convertedPlus);
 }
 
 void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
@@ -7208,9 +7197,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // (Player.Process(video.dovi.profile)... guilib/guiinfo/CoreELECLabels.h)
       {"hades.src.hdrtype", ""}, {"hades.src.dv", ""},
       // Hades: what the display is sent, for skins (Player.Process(videooutputhdrtype)): native
-      // Dolby Vision, or the EOTF of the HDR metadata that Kodi gives the output (SetHDR()), with
-      // HDR10+ where its metadata go with it; Kodi's own word for it, not read back from the driver
-      {"hades.out.hdrtype", OutputHDRType(native, converted && !convertedSdr && m_dvPlusSending)}};
+      // Dolby Vision, or the EOTF of the HDR metadata that the driver holds for the output (the
+      // blob of HDR_OUTPUT_METADATA, read once for each id: ReadOutputEotf()), with HDR10+ where
+      // its metadata go with it; and that EOTF as it is (Player.Process(videooutputeotf): sdr,
+      // hdrgamma, pq, hlg; empty where the driver does not say)
+      {"hades.out.hdrtype", OutputHDRType(native, converted && !convertedSdr && m_dvPlusSending)},
+      {"hades.out.eotf", CHDROutputRead::Label(ReadOutputEotf())}};
   // Hades: what the video stream is (COREELEC::StreamHdrName()), and its Dolby Vision configuration
   // record where that is its own, not made by Hades of its HDR10+ metadata or measured from its
   // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened
