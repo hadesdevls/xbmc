@@ -185,9 +185,9 @@ inline const char* CauseText(Cause cause)
     case Cause::BUFFER:
       return "the driver refused the window's buffer itself, and takes one in video memory";
     case Cause::NOT_BUFFER:
-      return "the driver refuses Kodi's own buffer as well: what it refuses is not where the "
-             "buffer is (the kernel log says why, in its lines \"Hades: HDMI 3D frame packing "
-             "refused\")";
+      return "the driver refuses Kodi's own buffers in video memory as well: it refuses something "
+             "else of the mode than the buffer's memory (the kernel log says what, for each test, "
+             "in its lines \"Hades: HDMI 3D frame packing refused\")";
     case Cause::NOT_KNOWN:
       return "Kodi's own buffers could not be made or asked: what the driver refuses is not known "
              "here (the kernel log says why, in its lines \"Hades: HDMI 3D frame packing "
