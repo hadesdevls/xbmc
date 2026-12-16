@@ -5,6 +5,7 @@ set(SOURCES GraphicContext.cpp
             WinSystem.cpp)
 
 set(HEADERS GraphicContext.h
+            MonitorChoice.h
             OSScreenSaver.h
             Resolution.h
             WinEvents.h

@@ -2990,7 +2990,9 @@
               <!-- Hades: AND, as Kodi PR 29073 has it: with one monitor there is nothing to choose -->
               <and>
                 <condition on="property" name="SupportsScreenMove" />
-                <condition on="property" name="HasMultipleMonitors" />
+                <!-- Hades: with the setting, which it reads (a monitor named that is not connected keeps it
+                     enabled: MonitorChoice.h) -->
+                <condition on="property" name="HasMultipleMonitors" setting="videoscreen.monitor" />
               </and>
             </dependency>
             <dependency type="update" setting="videoscreen.screenmode" />
