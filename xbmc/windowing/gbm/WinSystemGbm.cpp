@@ -216,14 +216,7 @@ bool CWinSystemGbm::InitWindowSystem()
 
 #ifdef HAVE_DVBRIDGE
   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
-  {
     CDVBridgeState::ClearLeftover(*drm);
-    if (drmVersionPtr version = drmGetVersion(drm->GetFileDescriptor()))
-    {
-      m_dvKernelAmdgpu = strcmp(version->name, "amdgpu") == 0;
-      drmFreeVersion(version);
-    }
-  }
 #endif
 
   CDRMConnector* connector = m_DRM->GetConnector();
@@ -265,7 +258,6 @@ bool CWinSystemGbm::InitWindowSystem()
       m_displayEdid.clear();
       m_dvInfo.reset();
       m_dvDisplaySeen = false;
-      m_dvKernelAmdgpu = false;
 #endif
       // This function and no override of it: the caller (InitWindowSystemEGL() of the class that
       // was started) goes on with EGL when this returns, once.
@@ -1149,8 +1141,6 @@ auto DVCapabilities(const KODI::UTILS::CDisplayInfo* info)
   return std::make_tuple(info != nullptr, info && info->SupportsDolbyVision(),
                          info && info->SupportsStandardDolbyVision(),
                          info ? info->StandardDolbyVisionVersion() : 0u,
-                         info && info->StandardDolbyVisionBlockIs12Bytes(),
-                         info && info->EdidExtendedByEEODB(),
                          info && info->SupportsStandardDolbyVision2160p60(),
                          info && info->SupportsRGBQuantizationSelection());
 }
@@ -1229,14 +1219,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     code = "output";
     reason = "the output driver has no Dolby Vision backend";
   }
-  else if (backend == CDVBridgeState::Backend::KERNEL && !m_dvKernelAmdgpu &&
-           (info->StandardDolbyVisionVersion() != 2 || !info->StandardDolbyVisionBlockIs12Bytes() ||
-            info->EdidExtendedByEEODB()))
-  {
-    code = "driveredid";
-    reason = "the driver's Dolby Vision backend takes 12-byte version 2 Dolby Vision blocks only, "
-             "in an EDID without an extension override (EEODB)";
-  }
+  // (Hades: i915/xe take the Dolby Vision blocks of the rule of SupportsStandardDolbyVision() since
+  // linux-9965, as amdgpu does: no more "driveredid" here for them. The code still comes from
+  // the driver when it refuses for its EDID: DVBRIDGE::REFUSED::Code().)
   else if (backend == CDVBridgeState::Backend::NVIDIA &&
            !info->SupportsRGBQuantizationSelection())
   {

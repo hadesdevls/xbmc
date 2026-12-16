@@ -63,7 +63,6 @@ struct DolbyVideoBlock
   unsigned int dmVersion = 0; //!< display management version (version 1 and 2 blocks)
   bool standard = false; //!< Dolby Vision Standard with the Dolby vendor InfoFrame
   bool at2160p60 = false;
-  bool eeodb = false; //!< the EDID is longer than its extension count (HDMI Forum EEODB)
 };
 
 class CDisplayInfo
@@ -79,24 +78,17 @@ public:
   bool SupportsEOTF(Eotf eotf) const;
 
   bool SupportsDolbyVision() const { return m_dolbyVision; }
-  //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the amdgpu
-  //! kernel backend: exactly one Dolby VSVDB in valid EDID blocks, of version 2 with the Standard
-  //! interface, or of version 1 in its 12-byte form with the low-latency field 1 and display
-  //! management version 4 or later (the metadata sent is the one of that version).
+  //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the kernel
+  //! backends (amdgpu, and i915/xe since linux-9965: the same one): exactly one Dolby VSVDB in
+  //! valid EDID blocks, of version 2 with the Standard interface, or of version 1 in its 12-byte
+  //! form with the low-latency field 1 and display management version 4 or later (the metadata
+  //! sent is the one of that version).
   bool SupportsStandardDolbyVision() const { return m_dolbyVideo.standard; }
   //! The version of the block that advertises Dolby Vision Standard: 1 or 2, 0 without it.
   unsigned int StandardDolbyVisionVersion() const
   {
     return m_dolbyVideo.standard ? m_dolbyVideo.version : 0;
   }
-  //! Dolby Vision Standard from a 12-byte block (the only form the i915/xe backend takes).
-  bool StandardDolbyVisionBlockIs12Bytes() const
-  {
-    return m_dolbyVideo.standard && m_dolbyVideo.length == 11;
-  }
-  //! The EDID is longer than its base block's extension count (an HDMI Forum EEODB), which the
-  //! i915/xe backend does not take.
-  bool EdidExtendedByEEODB() const { return m_dolbyVideo.eeodb; }
   //! The EDID has a Dolby Vision block that the rule above does not read: in an EDID block that is
   //! not valid, or with several Dolby Vision blocks.
   bool DolbyVisionBlockInvalid() const { return m_dolbyVision && !m_dolbyVideo.valid; }
