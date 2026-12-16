@@ -1136,12 +1136,19 @@ public:
     std::vector<Change> changes;
     std::vector<uint32_t> blobs; //!< made for the changes: to be kept until they are committed
     std::vector<std::string> skipped; //!< not as the transport left it: somebody else's now
+    //! settings that depend on the mode or the display (Part::MODE_SETTING): left at the
+    //! transport's value, for the first change of mode of Kodi to set its own
+    std::vector<std::string> toKodi;
   };
 
   /*!
    * \brief The changes that give an output back that a Kodi left with the transport set: of each
    *        property that is still what the transport made it, what it was. One that is not (the
-   *        user, or another Kodi, changed it since) is not touched.
+   *        user, or another Kodi, changed it since) is not touched. The settings that depend on
+   *        the mode or the display are not put back either: what was found is of the mode of a
+   *        video, which the first commit of this Kodi, in the mode of its menus, may not take
+   *        (and that commit carries the end of the signals); Kodi sets its own with it (the colour
+   *        format of its setting, with its fallback; no HDR metadata).
    */
   static LeftoverPlan PlanLeftover(const Leftover& left, IKms& kms)
   {
@@ -1150,6 +1157,11 @@ public:
     for (const auto& item : left.items)
     {
       const std::string label = std::string(RoleName(item.role)) + " \"" + item.name + "\"";
+      if (PartOf(item.role, item.name) == Part::MODE_SETTING)
+      {
+        plan.toKodi.push_back(label);
+        continue;
+      }
       const auto& values = Values(kms, reads, item.role, item.object);
       std::optional<uint64_t> now;
       if (values)
