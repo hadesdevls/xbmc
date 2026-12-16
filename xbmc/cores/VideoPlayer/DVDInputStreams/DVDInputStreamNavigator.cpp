@@ -327,11 +327,42 @@ bool CDVDInputStreamNavigator::Open()
   // For playlist/chapter watch time
   m_startWatchTime = std::chrono::steady_clock::now();
 
+  // Hades: which titles are soft telecined film, read apart from the playing
+  // (not a disc in a drive: a second reader would move the head of the drive against the player's)
+  if (URIUtils::IsDVD(path) || StringUtils::StartsWith(path, "/dev/"))
+  {
+    CLog::Log(LOGDEBUG, "CDVDInputStreamNavigator: the titles of a disc in a drive are not read ahead");
+  }
+  else
+  {
+    m_softTelecineScan =
+        std::make_unique<CDiscSoftTelecineScan>(m_item, path, m_item.IsDiscImage());
+    m_softTelecineScan->Start();
+  }
+
   return true;
+}
+
+int CDVDInputStreamNavigator::GetSoftTelecine(unsigned int& generation,
+                                              std::chrono::milliseconds wait)
+{
+  generation = m_softTelecineGeneration;
+  if (!m_softTelecineScan || m_iTitle <= 0 || m_bInMenu)
+    return 0;
+  switch (m_softTelecineScan->Get(m_iTitle, wait))
+  {
+    case CDiscSoftTelecineScan::State::FILM:
+      return 1;
+    case CDiscSoftTelecineScan::State::NOT_FILM:
+      return 0;
+    default:
+      return -1;
+  }
 }
 
 void CDVDInputStreamNavigator::Close()
 {
+  m_softTelecineScan.reset();
   if (!m_dvdnav) return;
 
   // finish off by closing the dvdnav device
@@ -523,6 +554,7 @@ int CDVDInputStreamNavigator::ProcessBlock(uint8_t* dest_buffer, int* read)
         if(m_holdmode == HOLDMODE_NONE)
         {
           CLog::Log(LOGDEBUG, " - DVDNAV_VTS_CHANGE (HOLDING)");
+          ++m_softTelecineGeneration;
           m_holdmode = HOLDMODE_HELD;
           iNavresult = NAVRESULT_HOLD;
         }
@@ -548,7 +580,10 @@ int CDVDInputStreamNavigator::ProcessBlock(uint8_t* dest_buffer, int* read)
         uint32_t pos = 0;
         uint32_t len = 0;
 
+        const int titleBefore = m_iTitle;
         m_dll.dvdnav_current_title_info(m_dvdnav, &m_iTitle, &m_iPart);
+        if (m_iTitle != titleBefore)
+          ++m_softTelecineGeneration;
         m_dll.dvdnav_get_number_of_titles(m_dvdnav, &m_iTitleCount);
         if(m_iTitle > 0)
           m_dll.dvdnav_get_number_of_parts(m_dvdnav, m_iTitle, &m_iPartCount);

@@ -300,6 +300,17 @@ protected:
   //! (PrefetchForSoftTelecine()); ReadFrame() gives them first, as if they had not been read
   std::deque<AVPacket*> m_prefetched;
   void PrefetchForSoftTelecine();
+  //! Hades: a DVD title that was read before it was played (CDiscSoftTelecineScan): what the stream
+  //! says of itself changes as the title does
+  void ApplyDiscSoftTelecine(CDemuxStream* stream);
+  unsigned int m_discSoftTelecineGeneration = 0xFFFFFFFFu;
+  struct
+  {
+    bool saved = false;
+    int fpsRate = 0;
+    int fpsScale = 0;
+    bool interlaced = false;
+  } m_discStream;
   void ClearPrefetched();
   //! Hades: says that the source of the file stopped delivering data (ReadInternal())
   void LogReadTimeout() const;
