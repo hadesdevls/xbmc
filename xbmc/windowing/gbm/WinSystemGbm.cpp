@@ -1478,18 +1478,31 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
 
   // Hades: nvidia-drm refuses a mode with a 3D layout while the connector holds a vendor InfoFrame
   // of anyone, which would take the place of the one it tells the display of that layout with
-  // (nv_drm_crtc_atomic_check_frame_packed(), issue #33). Kodi's own 3D one is taken away by the
-  // step below; one that is not Kodi's own (left there by a Dolby Vision output, or by a Kodi
-  // before this one) goes with this commit too.
+  // (nv_drm_crtc_atomic_check_frame_packed(), issue #33): Kodi's own 3D one, one that is not Kodi's
+  // own (left there by a Dolby Vision output, or by a Kodi before this one) and HDR10+ metadata go
+  // with this commit, by the decision that the tests of this mode take too
+  // (CDRMAtomic::AddLayoutModeInfoFramesOff(), AskFramePacked()). (Kodi's own one is also taken
+  // away by the step below, which keeps what the driver has from here.)
   if (!plain && m_DRM->GetSelectedMode())
   {
     const uint64_t held = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0);
-    if (STEREO::TakeAwayHeldInfoFrame(true, held,
-                                      m_stereoInfoFrame.IsValid() ? m_stereoInfoFrame.Get() : 0) &&
-        drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0))
-      CLog::Log(LOGINFO, "3D output: the HDMI vendor InfoFrame that the driver holds, which is not "
-                         "Kodi's own 3D one, is taken away with the mode of a 3D layout: the "
-                         "driver tells the display of that layout itself");
+    const bool notOwn = STEREO::TakeAwayHeldInfoFrame(
+        true, held, m_stereoInfoFrame.IsValid() ? m_stereoInfoFrame.Get() : 0);
+    for (const std::string_view name : drm->AddLayoutModeInfoFramesOff(
+             *m_DRM->GetSelectedMode(),
+             [&drm](CDRMObject* object, const char* property, uint64_t value)
+             { return drm->AddProperty(object, property, value); }))
+    {
+      if (name != STEREO::NVIDIA_VENDOR_INFOFRAMES[0])
+        CLog::Log(LOGINFO, "3D output: the HDR10+ metadata that the driver holds ({}) are taken "
+                           "away with the mode of a 3D layout: the driver tells the display of "
+                           "that layout itself, and takes no other vendor InfoFrame in it",
+                  name);
+      else if (notOwn)
+        CLog::Log(LOGINFO, "3D output: the HDMI vendor InfoFrame that the driver holds, which is "
+                           "not Kodi's own 3D one, is taken away with the mode of a 3D layout: "
+                           "the driver tells the display of that layout itself");
+    }
   }
   const STEREO::Layout wanted = InfoFrameLayoutFor(res, drawn, split, plain);
 
@@ -5093,6 +5106,7 @@ enum HDR10PlusTold : unsigned int
   TOLD_NO_DRIVER = 2,
   TOLD_MISSING = 4,
   TOLD_VERSION = 8,
+  TOLD_LAYOUT_MODE = 16,
 };
 } // namespace
 
@@ -6831,6 +6845,26 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector)
     return;
+
+  // Hades: (issue #33) not in a mode of a 3D layout on nvidia-drm, which refuses that mode with
+  // HDR10+ metadata on the connector (STEREO::RefusesVendorInfoFrames()); the commit of the mode
+  // took them away (CDRMAtomic::AddLayoutModeInfoFramesOff()). Queued there, each commit was
+  // refused and made again without them.
+  if (const drmModeModeInfo* selected = drm->GetSelectedMode();
+      payload && selected &&
+      STEREO::RefusesVendorInfoFrames(STEREO::LayoutOf(selected->flags) != STEREO::Layout::NONE,
+                                      connector->SupportsProperty("NV_HDMI_VSIF_METADATA")))
+  {
+    payload.reset();
+    if (!(m_hdr10PlusTold & TOLD_LAYOUT_MODE))
+    {
+      m_hdr10PlusTold |= TOLD_LAYOUT_MODE | TOLD_MISSING;
+      CLog::Log(LOGINFO, "HDR10+: the dynamic metadata of this video are not sent in a mode of a 3D "
+                         "layout (frame packing): the driver tells the display of the layout with "
+                         "a vendor InfoFrame of its own, which theirs would take the place of; "
+                         "the video goes out as HDR10");
+    }
+  }
 
   const auto info = DisplayInfo();
   CHDR10PlusOutput::Output output;

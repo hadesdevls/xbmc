@@ -1382,6 +1382,15 @@ std::optional<bool> CDRMAtomic::AskFramePacked(const drmModeModeInfo& asked,
     add(plane, "IN_FENCE_FD", static_cast<uint64_t>(-1));
   if (m_crtc->SupportsProperty("OUT_FENCE_PTR"))
     add(m_crtc, "OUT_FENCE_PTR", 0);
+  // Hades: (issue #33) the vendor InfoFrames that the commit of this mode empties, emptied here by
+  // the same decision: the "no 3D" one that an ended frame packing leaves is on the connector until
+  // that commit, which this test comes before
+  AddLayoutModeInfoFramesOff(asked,
+                             [&](CDRMObject* object, const char* name, uint64_t value)
+                             {
+                               add(object, name, value);
+                               return made;
+                             });
   if (!made)
     return std::nullopt;
 
@@ -1390,6 +1399,28 @@ std::optional<bool> CDRMAtomic::AskFramePacked(const drmModeModeInfo& asked,
     return true;
   why = strerror(errno);
   return false;
+}
+
+std::vector<const char*> CDRMAtomic::AddLayoutModeInfoFramesOff(
+    const drmModeModeInfo& mode,
+    const std::function<bool(CDRMObject*, const char*, uint64_t)>& add) const
+{
+  std::vector<const char*> emptied;
+  if (!m_connector)
+    return emptied;
+  const bool layoutMode = STEREO::LayoutOf(mode.flags) != STEREO::Layout::NONE;
+  const bool nvidiaDrm = m_connector->SupportsProperty(STEREO::NVIDIA_VENDOR_INFOFRAMES[0]);
+  for (const char* name : STEREO::NVIDIA_VENDOR_INFOFRAMES)
+  {
+    if (!m_connector->SupportsProperty(name))
+      continue;
+    // (what the commit would carry: the request's value, else what the kernel keeps)
+    const uint64_t value =
+        RequestValue(m_connector, name).value_or(m_connector->GetPropertyValue(name).value_or(0));
+    if (STEREO::EmptiedWithMode(layoutMode, nvidiaDrm, value) && add(m_connector, name, 0))
+      emptied.push_back(name);
+  }
+  return emptied;
 }
 
 bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::string& why)
