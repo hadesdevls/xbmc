@@ -23,6 +23,7 @@
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "rendering/MatrixGL.h"
 #include "rendering/gles/GuiCompositeShaderGLES.h"
 #include "rendering/gles/ScreenshotSurfaceGLES.h"
 
@@ -661,6 +662,46 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     m_dvStats.withGui++;
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   return m_dvFrame;
+}
+
+bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
+{
+  // Kodi draws PQ bitmap subtitles (overlays with m_isHDROverlay, e.g. the PGS of a PQ stream)
+  // onto the window framebuffer right after the video, outside the GUI pass. With native DV
+  // output PresentRender() packs the PQ picture into that framebuffer and overwrites whatever
+  // was drawn there, so the subtitles never reached the TV. Draw them into the PQ picture
+  // instead: after the video and before CompositeGui(), the same order as the ordinary HDR
+  // path, so the OSD still covers them. The palette is already PQ (the destination counts as
+  // PQ while the GUI is composited), as is the picture.
+  if (!m_dvState.Captured() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
+    return false;
+  const auto target = m_dvBridge->GetPQFramebuffer();
+  if (!target)
+    return false;
+  glGetIntegerv(GL_FRAMEBUFFER_BINDING, &m_dvOverlayFramebuffer);
+  glGetIntegerv(GL_VIEWPORT, m_dvOverlayViewport);
+  m_dvOverlayScissor = glIsEnabled(GL_SCISSOR_TEST);
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  glViewport(0, 0, 3840, 2160);
+  glDisable(GL_SCISSOR_TEST);
+  // The PQ texture stores the logical top at row zero (see CompositeGui()): flip the clip-space
+  // Y of the current projection, leaving the screen coordinates of the overlays unchanged.
+  glMatrixProject.Push();
+  CMatrixGL flipped{1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+  flipped.MultMatrixf(glMatrixProject.Get());
+  glMatrixProject.Get() = flipped;
+  glMatrixProject.Load();
+  return true;
+}
+
+void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays()
+{
+  glMatrixProject.PopLoad();
+  glBindFramebuffer(GL_FRAMEBUFFER, m_dvOverlayFramebuffer);
+  glViewport(m_dvOverlayViewport[0], m_dvOverlayViewport[1], m_dvOverlayViewport[2],
+             m_dvOverlayViewport[3]);
+  if (m_dvOverlayScissor)
+    glEnable(GL_SCISSOR_TEST);
 }
 
 bool CWinSystemGbmGLESContext::EndDVBridge()

@@ -667,7 +667,18 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     m_overlays.SetVideoRect(src, dst, view);
+#ifdef HAVE_DVBRIDGE
+    // with native Dolby Vision output these overlays go into the DV picture
+    auto* dvWindow =
+        dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+    const bool dvOverlays = dvWindow && m_overlays.HasVisibleOverlay(m_presentsource) &&
+                            dvWindow->BeginDVBridgeHDROverlays();
+#endif
     m_overlays.RenderHDROverlays(m_presentsource);
+#ifdef HAVE_DVBRIDGE
+    if (dvOverlays)
+      dvWindow->EndDVBridgeHDROverlays();
+#endif
   }
 
   if (gui)
