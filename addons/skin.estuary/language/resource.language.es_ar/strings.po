@@ -2039,6 +2039,12 @@ msgctxt "#31961"
 msgid "On: the sound of live TV and of live streams is passed through as that of any other video, Dolby Atmos included. Kodi follows the clock of a live source by slowing its own clock a little, and decoded sound with it, which it cannot do with sound that is passed through: when the clock of the source runs slower than that of this device, playback stops now and then for about a second to fill its buffer again. Off: the sound of live sources is decoded to PCM, as Kodi does it, without Atmos. Applies from the next video."
 msgstr "Activado: el sonido de la TV y de las emisiones en directo pasa directo como el de cualquier otro video, con Dolby Atmos. Kodi sigue el reloj de una fuente en directo ralentizando un poco su propio reloj, y con él el sonido decodificado, y eso no puede hacerlo con el sonido que pasa directo: cuando el reloj de la fuente va más lento que el de este equipo, la reproducción se detiene de vez en cuando cerca de un segundo para volver a llenar su búfer. Desactivado: el sonido de las fuentes en directo se decodifica a PCM, como lo hace Kodi, sin Atmos. Se aplica desde el siguiente video."
 
+#: /xml/Variables.xml
+#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+msgctxt "#31962"
+msgid "not decoded"
+msgstr "no decodificada"
+
 #: system/settings/settings.xml
 #. Setting label: HDR in YCbCr 4:2:0 at 10 bits where RGB would be 8 bits (core #39848)
 msgctxt "#31980"

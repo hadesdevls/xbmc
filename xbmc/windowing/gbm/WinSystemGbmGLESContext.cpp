@@ -1556,7 +1556,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                                                  const CDVMetadataBuffer& metadata,
                                                  const CRect& source,
                                                  const CRect& dest,
-                                                 unsigned int serial)
+                                                 unsigned int serial,
+                                                 bool layerNotDecoded)
 {
   // Where the picture goes: the part of the source that Kodi shows, at the place Kodi gives it.
   const DVBRIDGE::ConversionPlace place =
@@ -1590,7 +1591,7 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // mapped to the display as the output was told when the renderer was configured
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
-      layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial);
+      layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded);
   // ... or the picture before it, when this one could not be reconstructed and that one is
   // still whole
   if (!m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor()))
@@ -1879,7 +1880,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             const AVFrame* enhancement,
                                             const CDVMetadataBuffer& metadata,
                                             dvbridge_geometry geometry,
-                                            unsigned int serial)
+                                            unsigned int serial,
+                                            bool layerNotDecoded)
 {
   m_dvFrame = false;
   m_dvRepeat = false;
@@ -1911,14 +1913,24 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // of the checks that are back
   const bool verifying = DVVerifyOn();
   DVVerifyCollect(0);
-  const bool layered = enhancement != nullptr;
+  // Hades: a picture whose enhancement picture was not decoded because the RPUs of the stream say
+  // that the layer carries no residual (MEL) is a picture with a layer that is not drawn: as when
+  // that layer was decoded, its way of drawing, step-down level and check are those of a frame
+  // with a layer (layerWithoutResidual below), and the frame is the same to the bit. Its metadata
+  // says so; one whose metadata does reconstruct a residual is a picture without its layer.
+  bool layered = enhancement != nullptr || layerNotDecoded;
   // How a frame without GUI elements is drawn goes by its load, which its metadata tells before
   // it is drawn: all but whether its enhancement picture can be used, which is taken to be as
   // it was for the frame before.
   int l5[4];
   bool residual = false;
   uint64_t foreseen = 0;
-  const bool foresaw = CDVBridgeGLES::Foresee(metadata, layered, l5, residual);
+  bool foresaw = CDVBridgeGLES::Foresee(metadata, layered, l5, residual);
+  if (!enhancement && layered && (!foresaw || residual))
+  {
+    layered = false;
+    foresaw = CDVBridgeGLES::Foresee(metadata, false, l5, residual);
+  }
   if (foresaw)
     foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
                                                                  l5[1], l5[2], l5[3], residual),
@@ -2048,7 +2060,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   DVGpuTimerMark(true);
   m_dvFrame = m_dvBridge->PrepareHardware(layer, layerWithoutResidual ? nullptr : enhancement,
                                           metadata, geometry, overlayFree && direct,
-                                          layerWithoutResidual);
+                                          layerWithoutResidual, !enhancement && layered);
   // (a frame drawn another way than its reference, or without the residual that its reference
   // has: nothing to compare it with)
   if (m_dvVerifyPending &&
@@ -2528,10 +2540,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
   {
     const auto& d = m_dvBridge->GetPresentedDetail();
-    info["hades.dv.layers"] = d.fel               ? "FEL"
-                              : d.felWithoutLayer ? "FELGAP"
-                              : d.enhancement     ? "MEL"
-                                                  : "BL";
+    info["hades.dv.layers"] = d.fel                ? "FEL"
+                              : d.felWithoutLayer  ? "FELGAP"
+                              : d.layerNotDecoded  ? "MELSKIP"
+                              : d.enhancement      ? "MEL"
+                                                   : "BL";
     info["hades.dv.cm"] = d.cm4 ? "4.0" : "2.9";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),

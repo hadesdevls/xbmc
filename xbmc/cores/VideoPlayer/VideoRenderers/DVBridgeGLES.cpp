@@ -597,6 +597,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     m_pendingDetail = {};
     m_pendingDetail.valid = true;
     m_pendingDetail.enhancement = layered;
+    m_pendingDetail.layerNotDecoded = !enhancement && m_layerNotDecoded;
     m_pendingDetail.fel = fel;
     m_pendingDetail.felWithoutLayer = omitted;
     // Hades: how it goes out; why it goes out converted where the other is asked for, once for each
@@ -670,6 +671,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                 base.width, base.height, static_cast<int>(base.layout),
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
+                : !enhancement && m_layerNotDecoded
+                    ? "with an enhancement layer that carries no residual and is not decoded"
                 : layered ? "with an enhancement layer that carries no residual"
                           : "no enhancement layer",
                 (m_pendingInfo & CDVPlaybackInfo::CM4) ? "v4.0" : "v2.9",
@@ -936,14 +939,15 @@ bool CDVBridgeGLES::Foresee(const CDVMetadataBuffer& metadata,
 
 bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancement,
                                   const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked,
-                                  bool layerWithoutResidual)
+                                  bool layerWithoutResidual, bool layerNotDecoded)
 {
   m_prepared = m_packed = false;
   m_layerWithoutResidual = !enhancement && layerWithoutResidual;
+  m_layerNotDecoded = m_layerWithoutResidual && layerNotDecoded;
   if (!enhancement)
   {
     const bool result = Prepare(base, nullptr, metadata, geometry, allowPacked);
-    m_layerWithoutResidual = false;
+    m_layerWithoutResidual = m_layerNotDecoded = false;
     return result;
   }
   // (the import of the layer clears them too, without a word)
@@ -1102,7 +1106,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                                       dvbridge_view view,
                                       int width,
                                       int height,
-                                      unsigned int serial)
+                                      unsigned int serial,
+                                      bool layerNotDecoded)
 {
   // The same picture for the same place again: the texture holds it. One that could not be
   // reconstructed is tried again (what failed may have passed), and counts once.
@@ -1176,7 +1181,12 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     m_convertWidth = width;
     m_convertHeight = height;
     m_convertedFel += fel ? 1 : 0;
-    m_convertLayers = fel ? "FEL" : omitted ? "FELGAP" : layered || unused ? "MEL" : "BL";
+    // (Hades: a MEL layer that was not decoded, VideoPicture::doviLayerNotDecoded: "MELSKIP")
+    m_convertLayers = fel                          ? "FEL"
+                      : omitted                    ? "FELGAP"
+                      : !layered && layerNotDecoded ? "MELSKIP"
+                      : layered || unused          ? "MEL"
+                                                   : "BL";
     m_convertInfo = CDVPlaybackInfo::HDR10 | (fel ? CDVPlaybackInfo::FEL : 0u);
     if (!m_converted++)
       CLog::Log(LOGINFO,
@@ -1185,6 +1195,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                 base.width, base.height,
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
+                : !layered && layerNotDecoded
+                    ? "with an enhancement layer that carries no residual and is not decoded"
                 : layered || unused ? "with an enhancement layer that carries no residual"
                                     : "no enhancement layer",
                 view.dst_width, view.dst_height, width, height,

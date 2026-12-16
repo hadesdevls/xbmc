@@ -313,7 +313,7 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
   }
   return window->RenderDVConversion(layer, timed ? buffer.doviEnhancement.get() : nullptr,
                                     buffer.doviMetadata, m_sourceRect, m_destRect,
-                                    buffer.doviSerial);
+                                    buffer.doviSerial, timed && buffer.doviLayerNotDecoded);
 }
 
 void CRendererVAAPIGLES::ManageRenderArea()
@@ -369,8 +369,9 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   dvbridge_geometry geometry{};
   if (!DVGeometry(geometry))
     return DVFrameRejected("geometry");
-  const bool prepared = window->RenderDVBridge(layer, buffer.doviEnhancement.get(),
-                                               buffer.doviMetadata, geometry, buffer.doviSerial);
+  const bool prepared =
+      window->RenderDVBridge(layer, buffer.doviEnhancement.get(), buffer.doviMetadata, geometry,
+                             buffer.doviSerial, buffer.doviLayerNotDecoded);
   if (prepared && m_dvRejected.Count())
     m_dvRejected.Reset();
   return prepared;

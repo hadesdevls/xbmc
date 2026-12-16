@@ -14,7 +14,17 @@ void dvbridge_fel_reset(struct dvbridge_fel *fel);
 bool dvbridge_fel_device(struct dvbridge_fel *fel, AVBufferRef *device, bool picture);
 bool dvbridge_fel_submit(struct dvbridge_fel *fel, const AVPacket *packet);
 bool dvbridge_fel_drain(struct dvbridge_fel *fel);
-/* 1: exact pair, 0: need input, 2: discard preroll, -1: missing pair / failure.
+/* 1: exact pair, 0: need input, 2: discard preroll, -1: missing pair / failure,
+ * 3 (Hades): the enhancement access unit of this base picture was not decoded because its RPU says
+ * that the layer carries no residual (MEL, dvbridge_mel.h): the picture goes out without the layer,
+ * and nothing of it changes. The frame has no picture; it carries, as side data, what the decoder
+ * would have attached to the enhancement picture: the RPU of its access unit as coded, with the
+ * metadata of that RPU (from the base picture that brought it, dvbridge_fel_base_metadata()), for
+ * dvbridge_fel_layer_metadata(). 0 is also the answer while that base picture is still to come.
+ * 4 (Hades): such a frame for a base picture that needs its layer, whose enhancement access unit
+ * was not decoded: its RPU can carry a residual and the layer, not decoded, waited for its next
+ * random-access picture to start at again, or it is a leading picture of the one it started at,
+ * whose picture does not come. It goes out without the layer, as with 2, with that metadata.
  * Hades: exact to the unit of the time base; in a stream that gives the times of its
  * enhancement pictures (DVBRIDGE_FEL_LAYER_TIME), to the half millisecond that a time may lose
  * on its way here. In such a stream 2 is also the answer for a base picture whose enhancement
@@ -83,4 +93,22 @@ void dvbridge_fel_base_flushed(struct dvbridge_fel *fel);
  * times: because their enhancement picture was not decoded (the count returned), and because
  * their time was the one that stands for 0 and another base packet had it too (*ambiguous). */
 unsigned dvbridge_fel_passed(const struct dvbridge_fel *fel, unsigned *ambiguous);
+/* Hades: the enhancement layer is not decoded while the RPUs of the stream say that it carries no
+ * residual (MEL; dvbridge_mel.h says when). */
+struct dvbridge_fel_layer_skip {
+    unsigned not_needed;      /* base pictures that dvbridge_fel_take() answered with 3 */
+    unsigned wanted;          /* and with 2, their RPU being one that can carry a residual */
+    unsigned decoded;         /* enhancement access units given to the decoder */
+    unsigned not_decoded;     /* and not */
+    unsigned stops, resumes;  /* times the layer stopped being decoded, and started again */
+    const char *kept;         /* why the layer is decoded for good in this stream, or NULL */
+};
+void dvbridge_fel_layer_skip_counts(const struct dvbridge_fel *fel,
+                                    struct dvbridge_fel_layer_skip *out);
+/* Hades: a base picture came out of the base decoder with this RPU (as coded: the side data
+ * AV_FRAME_DATA_DOVI_RPU_BUFFER) and this metadata parsed from it (AV_FRAME_DATA_DOVI_METADATA):
+ * kept for the pictures whose enhancement access unit brought the same RPU and was not decoded
+ * (dvbridge_fel_take()). */
+void dvbridge_fel_base_metadata(struct dvbridge_fel *fel, const uint8_t *coded, size_t coded_size,
+                                const uint8_t *parsed, size_t parsed_size);
 #endif

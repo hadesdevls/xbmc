@@ -58,6 +58,7 @@ void VideoPicture::Reset()
   doviConvert = false;
   doviNoNative = false;
   doviEnhancement.reset();
+  doviLayerNotDecoded = false;
   doviRpuRepeated = false;
   doviRpu.Reset();
 #endif

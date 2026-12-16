@@ -760,6 +760,22 @@ void CDVDVideoCodecFFmpeg::Dispose()
               "layer because their enhancement picture was not decoded, and {} because they "
               "are presented before the start time of the file",
               missing, ambiguous);
+  // Hades: the enhancement layer not decoded while the RPUs said that it carries no residual (MEL)
+  dvbridge_fel_layer_skip skip{};
+  dvbridge_fel_layer_skip_counts(m_dvFel.get(), &skip);
+  if (skip.not_decoded || skip.kept)
+    CLog::Log(LOGINFO,
+              "DV FEL: {} enhancement access units were decoded and {} were not; {} pictures "
+              "went out without their enhancement picture, whose RPU says that it carries no "
+              "residual (MEL), and {} without it though their RPU can carry one, while the layer "
+              "waited for a random-access picture to start at again; the layer stopped {} times "
+              "and started again {} times{}{}",
+              skip.decoded, skip.not_decoded, skip.not_needed, skip.wanted, skip.stops,
+              skip.resumes, skip.kept ? "; it is decoded for good in this stream: " : "",
+              skip.kept ? skip.kept : "");
+  m_dvNotDecoded = 0;
+  m_dvNotDecodedLogged = false;
+  m_dvDecodedAgain = 0;
   m_dvPaired = 0;
   m_dvLayerRpu = 0;
   m_dvLayerOwnRpu = 0;
@@ -1036,14 +1052,19 @@ void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
   m_dvLateInRow = 0;
 }
 
-void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement)
+void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
+                                              const AVFrame* enhancement,
+                                              bool decoded)
 {
   // An RPU travels in the access unit of an enhancement picture and is the metadata of that
   // picture. FFmpeg's base-layer decoder attaches it to the base picture of the same packet,
   // which is another picture when the two layers are coded in different picture order: then the
   // metadata of this picture is the one its enhancement picture brings. The rule is
   // dvbridge_fel_layer_metadata(), which a host test runs on a real stream.
-  ++m_dvPaired;
+  // (Hades: also when that enhancement picture was not decoded, decoded false: the module gives
+  // what it would have brought.)
+  if (decoded)
+    ++m_dvPaired;
   const AVFrameSideData* coded = nullptr;
   const AVFrameSideData* parsed = nullptr;
   const bool take = dvbridge_fel_layer_metadata(enhancement, base.doviRpu.Data(),
@@ -1127,6 +1148,7 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   // renderer, which then selects the ordinary output of the base layer.
   picture->doviMetadata.Reset();
   picture->doviEnhancement.reset();
+  picture->doviLayerNotDecoded = false;
   if (picture->color_transfer == AVCOL_TRC_SMPTE2084)
     picture->hdrType = StreamHdrType::HDR_TYPE_HDR10;
   else if (picture->color_transfer == AVCOL_TRC_ARIB_STD_B67)
@@ -1178,6 +1200,43 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                             base->doviSourceTimed && (!timed || base->doviSourceEpoch == m_dvEpoch);
       int result =
           pairable ? dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts, &enhancement) : 2;
+      if (result == 3)
+      {
+        // Hades: its enhancement picture was not decoded: the RPUs of the stream say that the
+        // layer carries no residual (MEL), and the picture is the same without it
+        // (dvbridge_mel.h). It goes out without it, marked so for the renderer, which draws it as
+        // a picture whose layer is not drawn, and for the player information; with the metadata
+        // that its enhancement picture would have brought (the frame carries it).
+        if (!m_dvNotDecodedLogged)
+        {
+          m_dvNotDecodedLogged = true;
+          CLog::Log(LOGINFO,
+                    "DV FEL: enhancement layer not decoded: MEL (from {:.3f} s its RPUs say that "
+                    "it carries no residual; it is decoded again from its next random-access "
+                    "picture when one says that it can)",
+                    static_cast<double>(base->doviSourcePts) / AV_TIME_BASE);
+        }
+        ++m_dvNotDecoded;
+        m_dvLateInRow = 0;
+        m_dvWithoutLayer = 0;
+        UseLayerDVMetadata(*base, enhancement, false);
+        av_frame_free(&enhancement);
+        base->doviLayerNotDecoded = true;
+        pVideoPicture->CopyRef(*base);
+        m_dvPending.pop_front();
+        return VC_PICTURE;
+      }
+      if (result == 4)
+      {
+        // Hades: its enhancement access unit was not decoded though its RPU can carry a residual:
+        // the layer, not decoded, waited for a random-access picture to start at again, or this
+        // is a leading picture of the one it started at (dvbridge_mel.h). It goes out without the
+        // layer, as one whose enhancement picture is missing, with the metadata that picture
+        // would have brought.
+        UseLayerDVMetadata(*base, enhancement, false);
+        av_frame_free(&enhancement);
+        result = 2;
+      }
       if (result == 0 && baseEnded)
         result = 2;
       else if (result == 0 && m_dvPending.size() >= DV_EL_LATE_PENDING)
@@ -1232,6 +1291,16 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       if (!result)
         return VC_NONE;
       m_dvLateInRow = 0;
+      if (m_dvNotDecoded)
+      {
+        // Hades: the layer is decoded again (an RPU said that it can carry a residual)
+        if (++m_dvDecodedAgain <= 5 || m_dvDecodedAgain % 100 == 0)
+          CLog::Log(LOGINFO,
+                    "DV FEL: the enhancement layer is decoded again after {} pictures for which it "
+                    "was not (MEL); {} so far",
+                    m_dvNotDecoded, m_dvDecodedAgain);
+        m_dvNotDecoded = 0;
+      }
       if (m_dvWithoutLayer)
       {
         CLog::Log(LOGINFO,
@@ -1271,6 +1340,11 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                               "layer needs VAAPI and is not decoded");
         m_dvSoftware = true;
       }
+      // Hades: its RPU and metadata, for a picture whose enhancement access unit brought the same
+      // RPU and was not decoded (MEL)
+      if (base->doviRpu.Size() && base->doviMetadata.Data())
+        dvbridge_fel_base_metadata(m_dvFel.get(), base->doviRpu.Data(), base->doviRpu.Size(),
+                                   base->doviMetadata.Data(), base->doviMetadata.Size());
       m_dvPending.push_back(std::move(base));
     }
     // The base picture is kept whatever happens to the enhancement decoder: a failure only

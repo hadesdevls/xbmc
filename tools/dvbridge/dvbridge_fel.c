@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Split and hardware-decode the enhancement layer; pair surfaces by exact presentation time. */
 #include "dvbridge_fel.h"
+#include "dvbridge_mel.h"
 #include <libavcodec/bsf.h>
 #include <libavutil/dict.h>
 #include <libavutil/hwcontext.h>
@@ -66,6 +67,16 @@ static bool picture_identity(struct picture_order *order, const AVPacket *packet
 
 /* HEVC unit type of a Dolby Vision RPU */
 #define RPU_UNIT 62
+
+/* Hades: an RPU as coded, without its unit header and the zero bytes after it (rpu_length()) */
+struct dvbridge_fel_rpu {
+    uint8_t *data;
+    size_t size;
+};
+/* the base pictures whose metadata is kept for a picture whose enhancement access unit is not
+ * decoded (dvbridge_fel_base_metadata()): more than the base decoder holds back, and than the
+ * pictures between an access unit and the base picture it is presented with */
+#define RING_MAX 32
 
 /* As dovi_split frames what it gives: a length of this many bytes before every unit when the
  * enhancement layer has an hvcC configuration, start codes (0) otherwise. */
@@ -168,6 +179,31 @@ struct dvbridge_fel {
     int64_t first_mismatch_pts;
     AVRational time_base;
     unsigned open_wait; /* base pictures to wait before opening the decoder again */
+    /* Hades: the layer is not decoded while the RPUs say that it carries no residual (MEL;
+     * dvbridge_mel.h). The RPU of each base packet is read as the base decoder reads it
+     * (base_length_size: its framing, as unit_length_size()), and each enhancement access unit
+     * that is queued has a verdict (packet_need) and the RPU that the enhancement decoder would
+     * attach to its picture, as coded (packet_rpu). One that is not decoded leaves a mark of its
+     * time with that RPU (skipped), which answers for its base picture (dvbridge_fel_take()) with
+     * what the base decoder made of the same RPU (ring: the RPUs of the last base pictures, as
+     * coded, with their metadata; dvbridge_fel_base_metadata()). */
+    int base_length_size;
+    struct dvbridge_rpu_nlq rpu;
+    struct dvbridge_layer_need need;
+    uint8_t packet_need[QUEUE_MAX];
+    struct dvbridge_fel_rpu packet_rpu[QUEUE_MAX];
+    struct { int64_t pts; uint8_t need; struct dvbridge_fel_rpu rpu; } skipped[MAP_MAX];
+    unsigned num_skipped;
+    struct { struct dvbridge_fel_rpu coded; AVBufferRef *parsed; } ring[RING_MAX];
+    unsigned next_ring;
+    /* fed: the decoder was given access units since it was opened or flushed; stopping: it was
+     * given its end, so that it gives what it holds before the layer stops being decoded;
+     * stopped: and it has given it all; resume: the next access unit that is decoded starts the
+     * layer again */
+    bool fed, stopping, stopped, resume;
+    bool marked; /* a mark was made since the layer last started */
+    unsigned not_needed, wanted;  /* base pictures that went out with a mark, by its kind */
+    unsigned decoded, not_decoded; /* enhancement access units given to the decoder, and not */
 };
 
 /* Hades: whether two times are the same but for what a time may lose on its way here. */
@@ -301,10 +337,25 @@ static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixe
     return AV_PIX_FMT_VAAPI;
 }
 
+/* Hades: the metadata of the last base pictures, forgotten */
+static void forget_ring(struct dvbridge_fel *f)
+{
+    for (unsigned i = 0; i < RING_MAX; ++i) {
+        av_freep(&f->ring[i].coded.data);
+        f->ring[i].coded.size = 0;
+        av_buffer_unref(&f->ring[i].parsed);
+    }
+    f->next_ring = 0;
+}
+
 static void clear_queues(struct dvbridge_fel *f)
 {
-    for (unsigned i = 0; i < f->num_packets; ++i)
+    for (unsigned i = 0; i < f->num_packets; ++i) {
         av_packet_free(&f->packets[i]);
+        av_freep(&f->packet_rpu[i].data);
+    }
+    for (unsigned i = 0; i < f->num_skipped; ++i)
+        av_freep(&f->skipped[i].rpu.data);
     for (unsigned i = 0; i < f->num_frames; ++i)
         av_frame_free(&f->frames[i]);
     f->num_packets = f->num_frames = 0;
@@ -312,6 +363,8 @@ static void clear_queues(struct dvbridge_fel *f)
     f->failed = f->draining = f->sent_eof = f->eof = false;
     f->num_times = 0;
     f->reason = NULL;
+    f->num_skipped = 0;
+    f->fed = f->stopping = f->stopped = f->resume = f->marked = false;
 }
 
 void dvbridge_fel_reset(struct dvbridge_fel *f)
@@ -323,6 +376,8 @@ void dvbridge_fel_reset(struct dvbridge_fel *f)
     f->anchor_pts = AV_NOPTS_VALUE;
     f->preroll_packets = 0;
     forget_base_times(f, false);
+    /* Hades: the layer starts again at a random-access picture, decoded or not by its RPU */
+    dvbridge_layer_need_restart(&f->need);
     struct picture_order *orders[] = {&f->base_order, &f->enhancement_order};
     for (unsigned i = 0; i < 2; ++i) {
         struct picture_order *order = orders[i];
@@ -346,6 +401,7 @@ void dvbridge_fel_destroy(struct dvbridge_fel *f)
     if (!f)
         return;
     clear_queues(f);
+    forget_ring(f);
     av_parser_close(f->base_order.parser);
     av_parser_close(f->enhancement_order.parser);
     avcodec_free_context(&f->base_order.context);
@@ -384,6 +440,9 @@ struct dvbridge_fel *dvbridge_fel_create(const AVCodecParameters *p, AVRational 
         goto fail;
     f->layer_length_size = unit_length_size(f->split->par_out->extradata,
                                            f->split->par_out->extradata_size);
+    /* Hades: the framing of the base packets, which the filter and the base decoder read from
+     * the same configuration */
+    f->base_length_size = unit_length_size(p->extradata, p->extradata_size);
     f->decoder = avcodec_alloc_context3(codec);
     if (!f->decoder || avcodec_parameters_to_context(f->decoder, f->split->par_out) < 0)
         goto fail;
@@ -415,7 +474,11 @@ static bool receive_frames(struct dvbridge_fel *f)
         int result = avcodec_receive_frame(f->decoder, frame);
         if (result < 0) {
             av_frame_free(&frame);
-            if (result == AVERROR_EOF)
+            /* Hades: the end that was given because the layer stops being decoded is not the
+             * end of the layer */
+            if (result == AVERROR_EOF && f->stopping)
+                f->stopped = true;
+            else if (result == AVERROR_EOF)
                 f->eof = true;
             return result == AVERROR(EAGAIN) || result == AVERROR_EOF;
         }
@@ -438,6 +501,21 @@ static bool receive_frames(struct dvbridge_fel *f)
         f->frames[f->num_frames++] = frame;
     }
     return true;
+}
+
+/* Hades: a mark of the time pts for an access unit that is not decoded, which takes its RPU */
+static void add_mark(struct dvbridge_fel *f, int64_t pts, uint8_t need,
+                     struct dvbridge_fel_rpu *rpu)
+{
+    if (f->num_skipped == MAP_MAX) {
+        av_freep(&f->skipped[0].rpu.data);
+        --f->num_skipped;
+        memmove(f->skipped, f->skipped + 1, f->num_skipped * sizeof(*f->skipped));
+    }
+    f->skipped[f->num_skipped].pts = pts;
+    f->skipped[f->num_skipped].need = need;
+    f->skipped[f->num_skipped++].rpu = *rpu;
+    *rpu = (struct dvbridge_fel_rpu){0};
 }
 
 static bool pump(struct dvbridge_fel *f)
@@ -463,13 +541,70 @@ static bool pump(struct dvbridge_fel *f)
             }
             break; /* A reference EL picture can precede its corresponding BL. */
         }
-        packet->pts = timed ? f->packet_time[0] : f->times[match].pts;
-        packet->dts = AV_NOPTS_VALUE;
-        int result = avcodec_send_packet(f->decoder, packet);
-        if (result == AVERROR(EAGAIN))
-            break;
-        if (result < 0)
-            goto fail;
+        const int64_t pts = timed ? f->packet_time[0] : f->times[match].pts;
+        if (f->packet_need[0] != DVBRIDGE_LAYER_DECODE) {
+            /* Hades: not decoded (dvbridge_mel.h). What the decoder holds comes out first: it
+             * was given access units that come before this random-access picture in decoding
+             * order, whose pictures are presented before it, and nothing else will make it give
+             * them. Then the access unit leaves the mark of its time. */
+            if (f->fed && !f->stopped) {
+                if (!f->stopping) {
+                    int result = avcodec_send_packet(f->decoder, NULL);
+                    if (result == AVERROR(EAGAIN))
+                        break;
+                    if (result < 0 && result != AVERROR_EOF)
+                        goto fail;
+                    f->stopping = true;
+                }
+                if (!receive_frames(f))
+                    goto fail;
+                if (!f->stopped)
+                    break; /* its pictures fill the queue: once they are taken */
+            }
+            add_mark(f, pts, f->packet_need[0], &f->packet_rpu[0]);
+            f->resume = true;
+            f->marked = true;
+            ++f->not_decoded;
+        } else {
+            if (f->resume) {
+                /* Hades: the layer is decoded again from this random-access picture on. The
+                 * decoder starts again (it gave all it held), and a base picture presented before
+                 * this one that has no mark of its own goes out without the layer, as before
+                 * the picture that a layer starts at after a seek: its leading pictures, which a
+                 * decoder that starts at it does not give. */
+                if (f->stopping && !f->stopped) {
+                    if (!receive_frames(f))
+                        goto fail;
+                    if (!f->stopped)
+                        break;
+                }
+                if (f->stopping)
+                    avcodec_flush_buffers(f->decoder);
+                f->fed = f->stopping = f->stopped = f->resume = false;
+                f->anchor_pts = timed && pts >= INT64_MIN + f->tolerance ? pts - f->tolerance : pts;
+            } else if (f->marked && f->anchor_pts != AV_NOPTS_VALUE && pts < f->anchor_pts &&
+                       f->packet_rpu[0].size) {
+                /* Hades: a leading picture of the random-access picture that the layer started
+                 * again at: it refers to pictures that were not decoded, so its picture does not
+                 * come (as after a seek) and it goes out without the layer; with the metadata of
+                 * its own access unit (a mark, which answers before that). */
+                struct dvbridge_fel_rpu copy = {av_memdup(f->packet_rpu[0].data,
+                                                          f->packet_rpu[0].size),
+                                                f->packet_rpu[0].size};
+                if (copy.data)
+                    add_mark(f, pts, DVBRIDGE_LAYER_WANTED, &copy);
+            }
+            packet->pts = pts;
+            packet->dts = AV_NOPTS_VALUE;
+            int result = avcodec_send_packet(f->decoder, packet);
+            if (result == AVERROR(EAGAIN))
+                break;
+            if (result < 0)
+                goto fail;
+            f->fed = true;
+            ++f->decoded;
+            av_freep(&f->packet_rpu[0].data);
+        }
         if (!timed) {
             --f->num_times;
             memmove(f->times + match, f->times + match + 1,
@@ -481,6 +616,8 @@ static bool pump(struct dvbridge_fel *f)
         memmove(f->packets, f->packets + 1, f->num_packets * sizeof(*f->packets));
         memmove(f->packet_order, f->packet_order + 1, f->num_packets * sizeof(*f->packet_order));
         memmove(f->packet_time, f->packet_time + 1, f->num_packets * sizeof(*f->packet_time));
+        memmove(f->packet_need, f->packet_need + 1, f->num_packets * sizeof(*f->packet_need));
+        memmove(f->packet_rpu, f->packet_rpu + 1, f->num_packets * sizeof(*f->packet_rpu));
         if (!receive_frames(f))
             goto fail;
     }
@@ -555,6 +692,10 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
      * has failed and waits to be started again, is being drained, or fails with this packet):
      * its picture comes out of the base decoder all the same. */
     const bool again = note_base_time(f, packet->pts);
+    /* Hades: and so is its RPU read, as the base decoder reads it: what it says of the residual of
+     * the enhancement access unit of this packet, with the mappings that earlier RPUs sent */
+    const enum dvbridge_rpu_residual rpu =
+        dvbridge_rpu_nlq_packet(&f->rpu, packet->data, (size_t)packet->size, f->base_length_size);
     if (f->failed || f->draining)
         return false;
     /* By picture order every base packet needs its time, which an enhancement picture takes.
@@ -718,6 +859,24 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             if (!f->order_mismatches++)
                 f->first_mismatch_pts = packet->pts;
         }
+        /* Hades: whether the access unit is decoded, by its RPU (dvbridge_mel.h); and the RPU that
+         * the enhancement decoder takes from it, as FFmpeg's HEVC decoder takes one, for its
+         * picture should it not be decoded */
+        f->packet_need[f->num_packets] = (uint8_t)dvbridge_layer_need_take(
+            &f->need, rpu, f->enhancement_order.parser->key_frame == 1);
+        struct dvbridge_rpu_find find = {0};
+        dvbridge_rpu_units(copy->data, (size_t)copy->size, f->layer_length_size,
+                           dvbridge_rpu_find_unit, &find);
+        f->packet_rpu[f->num_packets] = (struct dvbridge_fel_rpu){0};
+        if (find.rpu) {
+            const size_t size = rpu_length(find.rpu + 2, find.size - 2);
+            f->packet_rpu[f->num_packets].data = av_memdup(find.rpu + 2, size);
+            if (size && !f->packet_rpu[f->num_packets].data) {
+                av_packet_free(&copy);
+                goto fail;
+            }
+            f->packet_rpu[f->num_packets].size = size;
+        }
         f->packet_time[f->num_packets] = time;
         f->packet_bytes += copy->size;
         f->packets[f->num_packets++] = copy;
@@ -741,18 +900,109 @@ bool dvbridge_fel_drain(struct dvbridge_fel *f)
     return pump(f);
 }
 
+/* Hades: the answer of the mark i for the base picture of time pts, with a frame that carries what
+ * the enhancement decoder would have attached to its picture (the RPU of its access unit as coded,
+ * and the metadata that the base decoder made of the same RPU, when the access unit had one): 3 for
+ * a picture that does not need its layer, 4 for one that does (it goes out without it, as one whose
+ * enhancement picture is missing); 0 while that base picture is still to come; -1 for a frame that
+ * cannot be made (the mark is dropped, and the picture is asked for as any other). The mark is
+ * removed with an answer of 3 or 4. */
+static int take_mark(struct dvbridge_fel *f, unsigned i, int64_t pts, AVFrame **frame)
+{
+    const bool wanted = f->skipped[i].need == DVBRIDGE_LAYER_WANTED;
+    const struct dvbridge_fel_rpu *rpu = &f->skipped[i].rpu;
+    const AVBufferRef *parsed = NULL;
+    for (unsigned k = 0; rpu->size && k < RING_MAX && !parsed; ++k)
+        if (f->ring[k].parsed && f->ring[k].coded.size == rpu->size &&
+            !memcmp(f->ring[k].coded.data, rpu->data, rpu->size))
+            parsed = f->ring[k].parsed;
+    if (rpu->size && !parsed)
+        return 0;
+    AVFrame *mark = av_frame_alloc();
+    if (!mark)
+        return -1;
+    mark->pts = pts;
+    if (parsed) {
+        AVBufferRef *metadata = av_buffer_ref(parsed);
+        AVFrameSideData *coded = av_frame_new_side_data(mark, AV_FRAME_DATA_DOVI_RPU_BUFFER,
+                                                        rpu->size);
+        if (!metadata || !coded ||
+            !av_frame_new_side_data_from_buf(mark, AV_FRAME_DATA_DOVI_METADATA, metadata)) {
+            av_buffer_unref(&metadata);
+            av_frame_free(&mark);
+            return -1;
+        }
+        memcpy(coded->data, rpu->data, rpu->size);
+    }
+    ++*(wanted ? &f->wanted : &f->not_needed);
+    *frame = mark;
+    av_freep(&f->skipped[i].rpu.data);
+    --f->num_skipped;
+    memmove(f->skipped + i, f->skipped + i + 1, (f->num_skipped - i) * sizeof(*f->skipped));
+    return wanted ? 4 : 3;
+}
+
+void dvbridge_fel_base_metadata(struct dvbridge_fel *f, const uint8_t *coded, size_t coded_size,
+                                const uint8_t *parsed, size_t parsed_size)
+{
+    if (!f || !coded || !parsed || !parsed_size)
+        return;
+    const size_t size = rpu_length(coded, coded_size);
+    if (!size)
+        return;
+    /* (the same RPU again: its metadata is there) */
+    for (unsigned k = 0; k < RING_MAX; ++k)
+        if (f->ring[k].parsed && f->ring[k].coded.size == size &&
+            !memcmp(f->ring[k].coded.data, coded, size))
+            return;
+    const unsigned k = f->next_ring++ % RING_MAX;
+    av_freep(&f->ring[k].coded.data);
+    av_buffer_unref(&f->ring[k].parsed);
+    f->ring[k].coded.size = 0;
+    uint8_t *copy = av_memdup(coded, size);
+    AVBufferRef *metadata = av_buffer_alloc(parsed_size);
+    if (!copy || !metadata) {
+        av_free(copy);
+        av_buffer_unref(&metadata);
+        return;
+    }
+    memcpy(metadata->data, parsed, parsed_size);
+    f->ring[k].coded = (struct dvbridge_fel_rpu){copy, size};
+    f->ring[k].parsed = metadata;
+}
+
 int dvbridge_fel_take(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
 {
     if (!f || !frame || *frame || pts == AV_NOPTS_VALUE || !pump(f))
         return -1;
-    if (f->synchronizing || (f->anchor_pts != AV_NOPTS_VALUE && pts < f->anchor_pts))
-        return 2; /* Preroll before a recoverable EL picture, not a substitute. */
     /* Hades: a time that the stream gave was converted on its way here, and so was the time of
      * the base picture, each rounded on its own. Pictures are much farther apart than that. The
      * time that stands for 0, when two base packets had it, is not the time of one picture:
      * what the layer has for it is dropped. */
     const int64_t slack = f->timed ? f->tolerance : 0;
     const bool ambiguous = f->timed && f->zero_twice && same_time(pts, f->zero, f->tolerance);
+    /* Hades: the enhancement access unit of this picture was not decoded (dvbridge_mel.h): its
+     * mark answers. Base pictures are asked for in the order they are presented, so a mark of an
+     * earlier time is one whose picture is not asked for (it could not be paired): dropped. */
+    for (unsigned i = 0; !ambiguous && i < f->num_skipped;) {
+        const bool same = same_time(f->skipped[i].pts, pts, slack);
+        if (!same && f->skipped[i].pts > pts) {
+            ++i;
+            continue;
+        }
+        if (same) {
+            const int answer = take_mark(f, i, pts, frame);
+            if (answer == 0)
+                return 0; /* the base picture that brought its RPU is still to come */
+            if (answer > 0)
+                return answer;
+        }
+        av_freep(&f->skipped[i].rpu.data);
+        --f->num_skipped;
+        memmove(f->skipped + i, f->skipped + i + 1, (f->num_skipped - i) * sizeof(*f->skipped));
+    }
+    if (f->synchronizing || (f->anchor_pts != AV_NOPTS_VALUE && pts < f->anchor_pts))
+        return 2; /* Preroll before a recoverable EL picture, not a substitute. */
     for (unsigned i = 0; i < f->num_frames;) {
         AVFrame *candidate = f->frames[i];
         if (candidate->pts > pts && candidate->pts - pts > slack) {
@@ -780,7 +1030,9 @@ int dvbridge_fel_take(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
         ++f->passed_ambiguous;
         return 2;
     }
-    if (f->timed && f->num_frames) {
+    /* Hades: so does a mark of a later time, left by an access unit that came after this one's
+     * in the order they are given (the decoder had given all it held before any mark was made) */
+    if (f->timed && (f->num_frames || f->num_skipped)) {
         ++f->passed_missing;
         return 2;
     }
@@ -827,8 +1079,30 @@ void dvbridge_fel_time_zero(struct dvbridge_fel *f, int64_t zero)
 
 void dvbridge_fel_base_flushed(struct dvbridge_fel *f)
 {
-    if (f)
-        forget_base_times(f, true);
+    if (!f)
+        return;
+    forget_base_times(f, true);
+    /* Hades: a flushed base decoder forgets the mappings of the RPUs (ff_dovi_ctx_flush()); and
+     * the metadata of its pictures is no picture's any more */
+    dvbridge_rpu_nlq_forget(&f->rpu);
+    forget_ring(f);
+}
+
+void dvbridge_fel_layer_skip_counts(const struct dvbridge_fel *f,
+                                    struct dvbridge_fel_layer_skip *out)
+{
+    if (!out)
+        return;
+    *out = (struct dvbridge_fel_layer_skip){0};
+    if (!f)
+        return;
+    out->not_needed = f->not_needed;
+    out->wanted = f->wanted;
+    out->decoded = f->decoded;
+    out->not_decoded = f->not_decoded;
+    out->stops = f->need.stops;
+    out->resumes = f->need.resumes;
+    out->kept = f->need.kept ? f->need.kept_why : NULL;
 }
 
 unsigned dvbridge_fel_passed(const struct dvbridge_fel *f, unsigned *ambiguous)
