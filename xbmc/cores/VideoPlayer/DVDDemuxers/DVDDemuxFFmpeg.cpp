@@ -1511,16 +1511,27 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
     return;
   const CDVHdr10Plus::Verdict verdict =
       CDVHdr10Plus::Judge(unit, avStream->codecpar, containerMastering);
+  bool withoutStatistics = false;
   if (verdict != CDVHdr10Plus::Verdict::HDR10PLUS)
   {
+    if (CDVHdr10Plus::WithoutStatistics(unit, avStream->codecpar, containerMastering))
+      ++m_dvWithoutStatistics[streamIdx];
+    // Hades: HDR10+ metadata that bring no statistics in any access unit looked at (they never did
+    // in this stream so far): sent as Dolby Vision all the same, measured from the picture where
+    // they give no level 1 block (CDVHdr10PlusFill), where that is on (<video><dvhdr10plusfill>)
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const bool fill = !component || component->GetAdvancedSettings()->m_videoDVHdr10PlusFill;
+    withoutStatistics = verdict == CDVHdr10Plus::Verdict::NOT_YET && probed >= done && fill &&
+                        m_dvWithoutStatistics[streamIdx] > 0;
     // (the last access unit looked at, or one that says that it never will be: said once)
-    if (verdict != CDVHdr10Plus::Verdict::NOT_YET || probed >= done)
+    if (!withoutStatistics && (verdict != CDVHdr10Plus::Verdict::NOT_YET || probed >= done))
     {
       probed = done;
       CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg: stream {} has HDR10+ metadata; not as Dolby Vision: {}",
                 streamIdx, CDVHdr10Plus::Why(unit, avStream->codecpar, containerMastering));
     }
-    return;
+    if (!withoutStatistics)
+      return;
   }
   probed = done;
   if (!DVBRIDGE::Hdr10PlusAsDolbyVision())
@@ -1536,10 +1547,18 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
       av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
   if (!CDVHdr10Plus::Record(avStream->codecpar, rate, record))
     return;
-  CLog::Log(LOGINFO,
-            "CDVDDemuxFFmpeg: stream {} is HDR10+ without Dolby Vision: it is Dolby Vision profile 8.1 "
-            "from here on, with metadata made from its HDR10+ metadata (HDR10+ as Dolby Vision)",
-            streamIdx);
+  if (withoutStatistics)
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: stream {} is HDR10+ without Dolby Vision, and its HDR10+ metadata give "
+              "no statistics in the {} access units of them looked at: it is Dolby Vision profile 8.1 "
+              "from here on, with metadata measured from the picture where its HDR10+ give none "
+              "(HDR10+ as Dolby Vision)",
+              streamIdx, m_dvWithoutStatistics[streamIdx]);
+  else
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: stream {} is HDR10+ without Dolby Vision: it is Dolby Vision profile "
+              "8.1 from here on, with metadata made from its HDR10+ metadata (HDR10+ as Dolby Vision)",
+              streamIdx);
   m_dvPromoted[streamIdx] = record;
   m_dvFromHdr10Plus[streamIdx] = true;
   video->doviFromHdr10Plus = true;
