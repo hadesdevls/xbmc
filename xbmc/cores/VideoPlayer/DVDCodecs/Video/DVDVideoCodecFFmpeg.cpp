@@ -436,6 +436,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   }
   dvbridge_hdr10plus_scene_reset(m_dvHdr10PlusScene);
   m_dvDecoderTold = false;
+  m_dvBaseTold = false;
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
   // Hades: what the stream says it is, in the log without debugging, with the metadata of its
@@ -1350,6 +1351,41 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
 }
 
 #ifdef HAVE_DVBRIDGE
+void CDVDVideoCodecFFmpeg::CheckDVBaseLayer(VideoPicture* picture,
+                                            const AVDOVIRpuDataHeader& header,
+                                            const AVDOVIColorMetadata& color)
+{
+  const bool pq = DVBRIDGE::RpuDeclaresPq(color.signal_eotf, color.signal_eotf_param0,
+                                          color.signal_eotf_param1, color.signal_eotf_param2,
+                                          color.signal_bit_depth, header.vdr_bit_depth);
+  picture->doviBaseRefused = !DVBRIDGE::BaseLayerComposable(picture->doviBaseTransfer, pq);
+  if (picture->doviBaseRefused)
+    DVBRIDGE::BaseLayerRefused();
+  // what the RPU of the stream declares, in the log without debugging: once each time the stream
+  // opens, and again when it changes from one to the other
+  if (m_dvBaseTold && m_dvBaseDeclaredPq == pq)
+    return;
+  m_dvBaseTold = true;
+  m_dvBaseDeclaredPq = pq;
+  if (pq)
+    CLog::Log(LOGINFO,
+              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4), and its "
+              "RPU declares its HDR picture in SMPTE ST 2084 at {} bits: it is composed as ETSI GS "
+              "CCM 001 composes a base layer in ST 2084 (the reshaping of the RPU takes the HLG signal "
+              "there)",
+              static_cast<int>(header.vdr_bit_depth));
+  else
+    CLog::Log(LOGWARNING,
+              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4), and its "
+              "RPU does not declare its HDR picture in SMPTE ST 2084 (signal_eotf {} with parameters "
+              "{} {} {}, signal_bit_depth {}, vdr_bit_depth {}): ETSI GS CCM 001 does not say how such "
+              "a picture is composed, so it is neither sent as native Dolby Vision nor reconstructed "
+              "for output as HDR10; it plays as Kodi plays HLG",
+              color.signal_eotf, color.signal_eotf_param0, color.signal_eotf_param1,
+              color.signal_eotf_param2, static_cast<int>(color.signal_bit_depth),
+              static_cast<int>(header.vdr_bit_depth));
+}
+
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pVideoPicture)
 {
   if (m_dvFel)
@@ -2221,8 +2257,9 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviConvert = m_dvConvert;
   pVideoPicture->doviBaseIsPicture = DVBRIDGE::BaseLayerIsKnownPicture(
       m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
-  pVideoPicture->doviBaseSdr = DVBRIDGE::BaseLayerIsSdr(
+  pVideoPicture->doviBaseTransfer = DVBRIDGE::BaseLayerTransferOf(
       m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
+  pVideoPicture->doviBaseRefused = false;
   pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->doviRpuRepeated = false;
@@ -2283,6 +2320,12 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
       AVDOVIMetadata* dovi = (AVDOVIMetadata*)sd->data;
       const AVDOVIRpuDataHeader* hdr = av_dovi_get_header(dovi);
       const AVDOVIDataMapping* mapping = av_dovi_get_mapping(dovi);
+#ifdef HAVE_DVBRIDGE
+      // Hades: a base layer in HLG (profile 8.4) is composed where this picture's RPU declares its
+      // HDR picture in SMPTE ST 2084, and refused otherwise (DVBRIDGE::BaseLayerComposable())
+      if (pVideoPicture->doviBaseTransfer == DVBRIDGE::BASE_LAYER_HLG && hdr)
+        CheckDVBaseLayer(pVideoPicture, *hdr, *av_dovi_get_color(dovi));
+#endif
 
       if (hdr != nullptr && hdr->el_spatial_resampling_filter_flag == 1 &&
           hdr->disable_residual_flag == 0)

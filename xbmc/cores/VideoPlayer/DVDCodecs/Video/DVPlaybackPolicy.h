@@ -414,19 +414,67 @@ constexpr bool BaseLayerIsKnownPicture(int profile, int compatibility)
   return profile > 0 && !BaseLayerIsNoPicture(profile, compatibility);
 }
 
+//! Hades: the transfers of a base layer (BaseLayerTransferOf()), the values of DVBRIDGE_BASE_* of
+//! the bridge (tools/dvbridge/dvbridge_render.h)
+constexpr int BASE_LAYER_PQ = 0;
+constexpr int BASE_LAYER_SDR = 1;
+constexpr int BASE_LAYER_HLG = 2;
+
 /*!
- * \brief Hades: whether the base layer of a Dolby Vision stream is SDR, in Recommendation ITU-R
- *        BT.1886: the record of the stream says that its base layer signal compatibility is 2
- *        (profiles 8.2, 9.2 and 10.2)
+ * \brief Hades: the transfer of the base layer of a Dolby Vision stream, as the record of the
+ *        stream says it: SDR, in Recommendation ITU-R BT.1886, where its base layer signal
+ *        compatibility is 2 (profiles 8.2, 9.2 and 10.2); HLG where it is 4 (profiles 8.4 and
+ *        10.4); otherwise SMPTE ST 2084, or what the compatibility does not say
  *
- * ETSI GS CCM 001 composes such a base layer at 14 bits and converts the picture to SMPTE ST 2084
- * (clause 5.5); without that, the picture would come out as if the base layer were in PQ. The
- * bridge has libplacebo compose it so (pl_render_params.dovi_ccm_bl_transfer) or not at all. A
- * stream whose profile is not known (0) is not taken to be one.
+ * ETSI GS CCM 001 composes a base layer in BT.1886 at 14 bits and converts the picture to SMPTE ST
+ * 2084 (clause 5.5). It does not name one in HLG: the bridge composes that as one in ST 2084 where
+ * the RPU of the picture declares its HDR picture in ST 2084 (RpuDeclaresPq()), and no other
+ * (BaseLayerComposable()). Without this, either would come out as if the base layer were in PQ:
+ * the bridge has libplacebo compose them so (pl_render_params.dovi_ccm_bl_transfer) or not at all.
+ * A stream whose profile is not known (0) is not taken to be either.
  */
-constexpr bool BaseLayerIsSdr(int profile, int compatibility)
+constexpr int BaseLayerTransferOf(int profile, int compatibility)
 {
-  return profile > 0 && compatibility == 2;
+  return profile <= 0         ? BASE_LAYER_PQ
+         : compatibility == 2 ? BASE_LAYER_SDR
+         : compatibility == 4 ? BASE_LAYER_HLG
+                              : BASE_LAYER_PQ;
+}
+
+/*!
+ * \brief Hades: whether the RPU of a picture declares its HDR picture in SMPTE ST 2084 at
+ *        hdr_bit_depth, as ETSI GS CCM 001 sends one: signal_eotf 0xFFFF with its three
+ *        parameters 0 (the values that table 3 of the clause gives those bytes) and
+ *        signal_bit_depth equal to hdr_bit_depth (vdr_bit_depth of the RPU; clause 6.2.2)
+ *
+ * Read with FFmpeg's RPU parser, the RPU of Dolby's profile 8.4 sample and the static profile 8.4
+ * RPU of dovi_tool (that of the iPhone 13) both declare so; the SDR-compatible profile 4 RPU of
+ * dovi_tool's tests declares a gamma signal at 14 bits instead (signal_eotf 39322 with parameters).
+ */
+constexpr bool RpuDeclaresPq(unsigned int eotf,
+                             unsigned int param0,
+                             unsigned int param1,
+                             unsigned long param2,
+                             unsigned int signalBits,
+                             unsigned int hdrBits)
+{
+  return eotf == 0xFFFF && param0 == 0 && param1 == 0 && param2 == 0 && signalBits == hdrBits;
+}
+
+/*!
+ * \brief Hades: whether a picture of a stream whose base layer has that transfer
+ *        (BaseLayerTransferOf()) can be composed: its base layer is not in HLG, or its RPU
+ *        declares its HDR picture in SMPTE ST 2084 (RpuDeclaresPq())
+ *
+ * The reshaping of an RPU over a base layer in HLG takes the HLG signal to the HDR picture that the
+ * RPU's metadata describe; where that is one in ST 2084 the picture is composed as one over a base
+ * layer in ST 2084 (clause 5.4: the samples at hdr_bit_depth, nothing converted after them). Of any
+ * other, nothing says how it is composed: such a picture is never drawn natively nor reconstructed
+ * for output as HDR10, and Kodi plays it from its base layer, as HLG (VideoPicture::doviBaseRefused).
+ */
+constexpr bool BaseLayerComposable(int transfer, bool declaresPq)
+{
+  return transfer != BASE_LAYER_HLG || declaresPq;
 }
 
 /*!
@@ -798,6 +846,11 @@ constexpr const char* DecoderShortfallCode(DecoderShortfall shortfall)
 //! for the player information until the next video
 void DecoderTook(bool hardware, const CDVDStreamInfo& stream);
 DecoderShortfall DecoderShortfallNow();
+//! Hades: the decoder of the video that plays refused a picture for its base layer
+//! (VideoPicture::doviBaseRefused, BaseLayerComposable()): for the player information until the
+//! next video (NewVideo())
+void BaseLayerRefused();
+bool BaseLayerRefusedNow();
 
 /*!
  * \brief Hades: whether Kodi's DRM PRIME decoder can decode a stream that no decoder of this build

@@ -37,10 +37,11 @@ public:
     double duration;
     //! Hades: where the chroma samples of the picture are (dvbridge_gl_frame_import())
     AVChromaLocation chroma = AVCHROMA_LOC_UNSPECIFIED;
-    //! Hades: the base layer of the stream is SDR, in BT.1886 (VideoPicture::doviBaseSdr):
-    //! composed as ETSI GS CCM 001 clause 5.5 says, or not at all
-    //! (dvbridge_render_set_base_sdr())
-    bool baseSdr = false;
+    //! Hades: the transfer of the base layer of the stream (VideoPicture::doviBaseTransfer,
+    //! DVBRIDGE_BASE_*): SDR in BT.1886 composed as ETSI GS CCM 001 clause 5.5 says, HLG composed as
+    //! one in SMPTE ST 2084 where its RPU declares that, or not at all
+    //! (dvbridge_render_set_base_transfer())
+    int baseTransfer = DVBRIDGE_BASE_PQ;
   };
 
   CDVBridgeGLES() = default;
@@ -55,9 +56,10 @@ public:
   //! another surface: the direct way is used only into an 8-bit one, as Initialize() checks.
   void UpdateScanout();
   void Reset();
-  //! Hades: the base layer of the last picture prepared is SDR (BT.1886, profile 8.2) and its
-  //! picture could not be composed as ETSI GS CCM 001 clause 5.5 says: the code of that reason for
-  //! the player information when native output is given up ("sdrbase"), or nullptr
+  //! Hades: the base layer of the last picture prepared is not in PQ and its picture could not be
+  //! composed: SDR (BT.1886, profile 8.2) not as ETSI GS CCM 001 clause 5.5 says ("sdrbase"), HLG
+  //! (profile 8.4) not as a base layer in SMPTE ST 2084 ("hlgbase"); the code of that reason for the
+  //! player information when native output is given up, or nullptr
   const char* RefusalCode() const;
   bool Prepare(const Layer& base, const Layer* enhancement,
                const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false);

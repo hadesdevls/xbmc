@@ -810,6 +810,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),rate)">$LOCALIZE[31685]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),view)">$LOCALIZE[31710]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sdrbase)">$LOCALIZE[31874]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hlgbase)">$LOCALIZE[31875]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converter)">$LOCALIZE[31890]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sink)">$LOCALIZE[31891]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),frl)">$LOCALIZE[31892]</value>

@@ -9,6 +9,7 @@
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "filesystem/SpecialProtocol.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
@@ -566,8 +567,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     return Fail("renderer-or-metadata-missing");
   TakeStaleGLErrors("a picture is prepared");
   // Hades: a base layer in BT.1886 (profile 8.2): composed as ETSI GS CCM 001 clause 5.5 says, or
-  // not drawn (libplacebo says why)
-  dvbridge_render_set_base_sdr(m_renderer, base.baseSdr);
+  // not drawn (libplacebo says why); one in HLG (profile 8.4): as one in SMPTE ST 2084 where its RPU
+  // declares that, or not drawn
+  dvbridge_render_set_base_transfer(m_renderer, base.baseTransfer);
   // Hades: a gap of more than 1.5 frames between presented frames refreshes the scene (a frame that
   // was not shown may have started one)
   dvbridge_render_set_frame_period(m_renderer, base.duration);
@@ -728,9 +730,13 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                 "DVBridge: the first picture of this stream: base {}x{} (layout {}{}), {}, content "
                 "mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} render, sent {}",
                 base.width, base.height, static_cast<int>(base.layout),
-                base.baseSdr ? "; SDR in BT.1886, composed at 14 bits and converted to SMPTE ST 2084 "
-                               "as ETSI GS CCM 001 clause 5.5 says"
-                             : "",
+                base.baseTransfer == DVBRIDGE_BASE_SDR
+                    ? "; SDR in BT.1886, composed at 14 bits and converted to SMPTE ST 2084 as ETSI GS "
+                      "CCM 001 clause 5.5 says"
+                : base.baseTransfer == DVBRIDGE_BASE_HLG
+                    ? "; HLG, its RPU declaring its HDR picture in SMPTE ST 2084, composed as ETSI GS CCM "
+                      "001 composes a base layer in ST 2084"
+                    : "",
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
                 : !enhancement && m_layerNotDecoded
@@ -767,9 +773,17 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   return m_prepared;
 }
 
+// (Hades: the transfers of the policy are those of the bridge)
+static_assert(DVBRIDGE::BASE_LAYER_PQ == DVBRIDGE_BASE_PQ &&
+              DVBRIDGE::BASE_LAYER_SDR == DVBRIDGE_BASE_SDR &&
+              DVBRIDGE::BASE_LAYER_HLG == DVBRIDGE_BASE_HLG);
+
 const char* CDVBridgeGLES::RefusalCode() const
 {
-  return m_renderer && dvbridge_render_base_sdr_refused(m_renderer) ? "sdrbase" : nullptr;
+  const int refused = m_renderer ? dvbridge_render_base_refused(m_renderer) : DVBRIDGE_BASE_PQ;
+  return refused == DVBRIDGE_BASE_SDR   ? "sdrbase"
+         : refused == DVBRIDGE_BASE_HLG ? "hlgbase"
+                                        : nullptr;
 }
 
 void CDVBridgeGLES::LogRefusal(const char* why)
@@ -969,8 +983,9 @@ void CDVBridgeGLES::Warm(const Layer& base,
   if (!m_renderer || !metadata.Data())
     return;
   TakeStaleGLErrors("the ways of drawing are made ready");
-  // (Hades: drawn as the frames will be: a base layer in BT.1886 with clause 5.5)
-  dvbridge_render_set_base_sdr(m_renderer, base.baseSdr);
+  // (Hades: drawn as the frames will be: a base layer in BT.1886 with clause 5.5, one in HLG as the
+  // frames are)
+  dvbridge_render_set_base_transfer(m_renderer, base.baseTransfer);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
@@ -1428,8 +1443,10 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   const CKeptGLState kept;
   TakeStaleGLErrors("a picture is reconstructed");
   // Hades: a base layer in BT.1886 (profile 8.2): reconstructed as ETSI GS CCM 001 clause 5.5 says,
-  // or not at all (after 48 such pictures the video goes the way Kodi plays it, from its base layer)
-  dvbridge_render_set_base_sdr(m_renderer, base.baseSdr);
+  // or not at all (after 48 such pictures the video goes the way Kodi plays it, from its base layer);
+  // one in HLG (profile 8.4) as one in SMPTE ST 2084 where its RPU declares that (one whose RPU does
+  // not never comes here: VideoPicture::doviBaseRefused)
+  dvbridge_render_set_base_transfer(m_renderer, base.baseTransfer);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))

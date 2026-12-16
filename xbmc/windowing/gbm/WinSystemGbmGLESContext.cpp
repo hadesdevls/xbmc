@@ -1375,6 +1375,8 @@ std::atomic<int> g_dvStreamCompatibility{0};
 // ... and what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata
 // (CDVDStreamInfo::doviFromHdr10Plus), 2 the picture, measured (CDVDStreamInfo::doviMeasured)
 std::atomic<int> g_dvStreamOrigin{0};
+// Hades: a picture of it was refused for its base layer (DVBRIDGE::BaseLayerRefused())
+std::atomic<bool> g_dvBaseRefused{false};
 
 bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 {
@@ -1394,8 +1396,9 @@ bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 
 bool PictureEligible(const VideoPicture* picture, bool anyMode)
 {
-  // (not one that the user chose another output for: VideoPicture::doviNoNative)
-  return picture && !picture->doviNoNative &&
+  // (not one that the user chose another output for: VideoPicture::doviNoNative; Hades: nor one
+  // whose base layer cannot be composed, VideoPicture::doviBaseRefused)
+  return picture && !picture->doviNoNative && !picture->doviBaseRefused &&
          NativeDVEligible(picture->doviMetadata.Data() != nullptr, false,
                           (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
                           !picture->stereoMode.empty(), anyMode);
@@ -1438,6 +1441,7 @@ void DVBRIDGE::NewVideo()
   g_dvStreamCompatibility = 0;
   g_dvStreamOrigin = 0;
   g_dvDecoderShortfall = static_cast<int>(DecoderShortfall::NONE);
+  g_dvBaseRefused = false;
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
   {
     window->VideoStarted(window->DVNewVideo());
@@ -1472,6 +1476,16 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
   g_dvStreamOrigin = stream.doviMeasured ? 2 : stream.doviFromHdr10Plus ? 1 : 0;
+}
+
+void DVBRIDGE::BaseLayerRefused()
+{
+  g_dvBaseRefused = true;
+}
+
+bool DVBRIDGE::BaseLayerRefusedNow()
+{
+  return g_dvBaseRefused;
 }
 
 void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
@@ -1664,7 +1678,8 @@ bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
   // its hdrType. (Hades: and only for what it was decoded for, HDR10 or SDR, while the output
   // still takes that; to SDR, by the tone mapping method of the video now: SdrConversionHolds())
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  return window && picture && picture->doviConvert &&
+  // (Hades: nor a picture whose base layer cannot be composed: VideoPicture::doviBaseRefused)
+  return window && picture && picture->doviConvert && !picture->doviBaseRefused &&
          picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION &&
          !(picture->iFlags & DVP_FLAG_INTERLACED) && picture->stereoMode.empty() &&
          (picture->doviConvertSdr
@@ -3674,6 +3689,13 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
         *decoder)
       reason = decoder;
   }
+  // Hades: its base layer is in HLG and the RPU of its pictures does not declare its HDR picture in
+  // SMPTE ST 2084: nothing says how such a picture is composed, and it plays as Kodi plays HLG
+  // (VideoPicture::doviBaseRefused; the mode may be one that cannot carry native output: that is
+  // not the reason)
+  if (!native && (reason.empty() || reason == "mode" || reason == "refresh") &&
+      DVBRIDGE::BaseLayerRefusedNow())
+    reason = "hlgbase";
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
   std::map<std::string, std::string> info{
@@ -5266,12 +5288,18 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
   // (Hades: with the code of the bridge's reason, where it has one: a base layer in BT.1886 whose
-  // picture could not be composed as ETSI GS CCM 001 clause 5.5 says)
+  // picture could not be composed as ETSI GS CCM 001 clause 5.5 says, or one in HLG whose picture
+  // could not be composed as one in SMPTE ST 2084)
   const char* code = m_dvBridge ? m_dvBridge->RefusalCode() : nullptr;
-  DisableNativeDVOutput(code ? "Dolby Vision frames could not be shown for two seconds: their base "
-                               "layer is SDR (BT.1886), and their pictures could not be composed as "
-                               "ETSI GS CCM 001 clause 5.5 says (the libplacebo lines above say why)"
-                             : "Dolby Vision frames could not be shown for two seconds",
+  const bool hlg = code && std::string_view(code) == "hlgbase";
+  DisableNativeDVOutput(!code ? "Dolby Vision frames could not be shown for two seconds"
+                        : hlg ? "Dolby Vision frames could not be shown for two seconds: their base "
+                                "layer is in HLG, and their pictures could not be composed as ETSI "
+                                "GS CCM 001 composes a base layer in SMPTE ST 2084 (the libplacebo "
+                                "lines above say why)"
+                              : "Dolby Vision frames could not be shown for two seconds: their base "
+                                "layer is SDR (BT.1886), and their pictures could not be composed as "
+                                "ETSI GS CCM 001 clause 5.5 says (the libplacebo lines above say why)",
                         code);
   // Restore the ordinary output now; the renderer is reconfigured with the next picture.
   if (m_dvState.Captured())

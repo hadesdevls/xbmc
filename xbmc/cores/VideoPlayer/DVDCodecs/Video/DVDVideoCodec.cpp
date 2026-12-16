@@ -57,7 +57,8 @@ void VideoPicture::Reset()
   doviSourceEpoch = 0;
   doviConvert = false;
   doviBaseIsPicture = false;
-  doviBaseSdr = false;
+  doviBaseTransfer = 0;
+  doviBaseRefused = false;
   doviConvertSdr = false;
   doviNoNative = false;
   doviEnhancement.reset();
