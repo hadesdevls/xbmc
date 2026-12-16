@@ -10,6 +10,7 @@
 
 #include <array>
 #include <atomic>
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -23,6 +24,7 @@
 #include "guilib/Shader.h"
 #include "RenderFlags.h"
 #include "RenderInfo.h"
+#include "VideoShaders/Lut3dGLES.h"
 #include "windowing/GraphicContext.h"
 
 extern "C" {
@@ -319,6 +321,34 @@ protected:
   //! pictures in a row that could not be drawn so, and the last of them
   unsigned int m_upscaleFailures = 0;
   unsigned int m_upscaleFailedSerial = 0;
+  // Hades: the 3D LUT of the display (windowing/gbm/DisplayLut.h, VideoShaders/Lut3dGLES.h) for the pictures that this
+  // renderer draws itself into the window, as the last step of their colour in the shader that writes them there
+  //! Before a picture is drawn (and before the shaders are made): the LUT that the window system gives for what it
+  //! goes out as (none for HDR passed through to the display), its table on the GPU, and the shaders made again where
+  //! the LUT comes or goes. A picture drawn elsewhere than into the window (a capture) takes none and says nothing.
+  void Lut3dTake();
+  //! After it is drawn: whether the shader that wrote it to the window applied the LUT, to the window system
+  //! (CWinSystemGbmGLESContext::LutDrawn(): kodi.log and the player information)
+  void Lut3dDrawn();
+  //! The LUT that the shaders are made with now; nullptr: none
+  const Shaders::GLES::CLut3dGLES* Lut3dShaders() const;
+  //! A shader with the LUT could not be made on this GPU, and was made without it (which: what it is, for the log): the
+  //! LUT is not tried again for this video until another one is chosen
+  void Lut3dShaderFailed(const char* which);
+  Shaders::GLES::CLut3dGLES m_lut3d;
+  //! the LUT of the window system whose table m_lut3d holds (compared, never read: the window system keeps it), and the
+  //! signature of its file
+  const void* m_lut3dOf = nullptr;
+  uint64_t m_lut3dSig = 0;
+  //! ... and the one that this GPU did not take
+  const void* m_lut3dFailedOf = nullptr;
+  uint64_t m_lut3dFailedSig = 0;
+  //! the shaders are made with it
+  bool m_lut3dShaders = false;
+  //! the picture in hand is drawn into the window (Lut3dTake() asked the window system), and the LUT it gave was
+  //! refused by this GPU
+  bool m_lut3dTaken = false;
+  bool m_lut3dRefused = false;
 #endif
   // Hades: the chroma of the 4:2:0 pictures that this renderer draws itself (ChromaStepDown.h,
   // gles_yuv2rgb_chroma.frag): where the video places its samples, with Lanczos 3, a level down

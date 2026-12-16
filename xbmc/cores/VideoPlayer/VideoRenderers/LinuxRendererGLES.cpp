@@ -37,11 +37,18 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_hdr10plus.h"
 #include "utils/HDR10PlusVsif.h"
+#include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+
+extern "C"
+{
+#include "dvbridge_lut.h"
+#include "dvbridge_lut_atlas.h"
+}
 #endif
 
 #include <algorithm>
@@ -205,6 +212,11 @@ bool CLinuxRendererGLES::ValidateRenderTarget()
     // trigger update of video filters
     m_scalingMethodGui = VS_SCALINGMETHOD_MAX;
 
+#ifdef HAVE_DVBRIDGE
+    // Hades: the 3D LUT of the display taken before the shaders are made, so that they are made once, with it or
+    // without it (Lut3dTake())
+    Lut3dTake();
+#endif
     // create the yuv textures
     UpdateVideoFilter();
     LoadShaders();
@@ -1461,6 +1473,153 @@ int CLinuxRendererGLES::RenderUpscaled(int idx)
   UpscaleColourOf(idx, plain);
   return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
 }
+
+// Hades: the 3D LUT of the display for the pictures that this renderer draws itself (windowing/gbm/DisplayLut.h,
+// VideoShaders/Lut3dGLES.h)
+void CLinuxRendererGLES::Lut3dTake()
+{
+  m_lut3dTaken = false;
+  m_lut3dRefused = false;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  // a picture drawn elsewhere than into the window (a capture: a screenshot, a measure of the picture) takes no LUT,
+  // as the bridges draw none there (they draw into the window alone), and nothing is said of it
+  GLint target = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+  if (!window || target != 0)
+  {
+    m_lut3d.SetSignal(!m_fullRange, false);
+    return;
+  }
+  m_lut3dTaken = true;
+  // what the picture goes out as: HDR passed through to the display, which maps it (none); anything else that this
+  // renderer draws goes out as SDR (an SDR video, HDR tone mapped by Kodi's shaders, HLG drawn as SDR), in the
+  // primaries that the shaders draw it in (BT.709, or the BT.2020 or wider container of an SDR output)
+  namespace LUT = KODI::WINDOWING::GBM::DISPLAY_LUT;
+  LUT::Gamut gamut = LUT::GAMUT_BT709;
+  switch (DrawnPrimaries())
+  {
+    case AVCOL_PRI_BT2020:
+      gamut = LUT::GAMUT_BT2020;
+      break;
+    case AVCOL_PRI_SMPTE432:
+      gamut = LUT::GAMUT_P3_D65;
+      break;
+    default:
+      break;
+  }
+  const dvbridge_lut* lut =
+      window->LutFor(m_passthroughHDR ? LUT::Output::KODI_HDR : LUT::Output::KODI_SDR, gamut);
+  // (one that this GPU did not take is not tried again until another one is chosen: drawn without it, and said)
+  if (lut && lut == m_lut3dFailedOf && lut->pl.signature == m_lut3dFailedSig)
+  {
+    m_lut3dRefused = true;
+    lut = nullptr;
+  }
+  // its table on the GPU, once for each LUT
+  if (lut && !(m_lut3d.Valid() && lut == m_lut3dOf && lut->pl.signature == m_lut3dSig))
+  {
+    const auto start = std::chrono::steady_clock::now();
+    GLint maxSize = 0;
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
+    dvbridge_lut_atlas atlas{};
+    char atlasWhy[256] = {};
+    std::string why;
+    if (!dvbridge_lut_atlas_make(lut, maxSize, &atlas, atlasWhy, sizeof(atlasWhy)))
+      why = atlasWhy;
+    else if (m_lut3d.Upload(atlas.rgb, atlas.width, atlas.height, why))
+    {
+      std::copy(std::begin(atlas.grid), std::end(atlas.grid), m_lut3d.m_grid);
+      std::copy(std::begin(atlas.in), std::end(atlas.in), m_lut3d.m_in);
+      std::copy(std::begin(atlas.shaper), std::end(atlas.shaper), m_lut3d.m_shaper);
+      std::copy(std::begin(atlas.out), std::end(atlas.out), m_lut3d.m_out);
+      m_lut3dOf = lut;
+      m_lut3dSig = lut->pl.signature;
+      CLog::Log(LOGINFO,
+                "3D LUT: the table of {} points a side on the GPU for Kodi's renderer in {:.0f} ms: {}x{} texels of "
+                "32-bit floats ({} MB), {} slices a row",
+                atlas.size,
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count(),
+                atlas.width, atlas.height, m_lut3d.Bytes() >> 20, atlas.cols);
+    }
+    dvbridge_lut_atlas_free(&atlas);
+    if (!m_lut3d.Valid())
+    {
+      CLog::Log(LOGWARNING, "3D LUT: Kodi's renderer cannot apply it: {}; the pictures are drawn without it", why);
+      m_lut3dFailedOf = lut;
+      m_lut3dFailedSig = lut->pl.signature;
+      m_lut3dRefused = true;
+      lut = nullptr;
+    }
+  }
+  const bool want = lut != nullptr;
+  if (!want && m_lut3d.Valid())
+  {
+    m_lut3d.Release();
+    m_lut3dOf = nullptr;
+    m_lut3dSig = 0;
+  }
+  // the shaders made again with it or without it where it comes or goes (the setting, the LUT of another display, the
+  // video going out as HDR), the scaler of a second pass too: once, as for a change of the scaling method
+  if (want != m_lut3dShaders)
+  {
+    m_lut3dShaders = want;
+    m_reloadShaders = true;
+    m_scalingMethodGui = VS_SCALINGMETHOD_MAX;
+    CLog::Log(LOGDEBUG, "3D LUT: the shaders of Kodi's renderer are made again {} it", want ? "with" : "without");
+  }
+  m_lut3d.SetSignal(!m_fullRange, want);
+}
+
+void CLinuxRendererGLES::Lut3dDrawn()
+{
+  if (!m_lut3dTaken)
+    return;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return;
+  // the shader that wrote the picture to the window: the scaler of a second pass, or the YUV shader of the picture
+  // or of its field
+  bool applied = false;
+  if (m_lut3dShaders && m_lut3d.Valid())
+  {
+    if (m_renderQuality == RQ_MULTIPASS)
+      applied = m_pVideoFilterShader && m_pVideoFilterShader->HasLut3d();
+    else
+    {
+      const BaseYUV2RGBGLSLShader* shader =
+          m_currentField == FIELD_FULL ? m_pYUVProgShader : m_pYUVBobShader;
+      applied = shader && shader->HasLut3d();
+    }
+  }
+  // (a LUT that the window system gave and that is not applied: this GPU did not take it)
+  bool failed = m_lut3dRefused;
+  if (m_lut3dShaders && !applied && !failed)
+  {
+    Lut3dShaderFailed("the shader that drew the picture");
+    failed = true;
+  }
+  window->LutDrawn(true, applied, failed);
+}
+
+const CLut3dGLES* CLinuxRendererGLES::Lut3dShaders() const
+{
+  return m_lut3dShaders && m_lut3d.Valid() ? &m_lut3d : nullptr;
+}
+
+void CLinuxRendererGLES::Lut3dShaderFailed(const char* which)
+{
+  // once for each LUT: drawn without it from the next picture on, until another one is chosen (Lut3dTake())
+  if (m_lut3dFailedOf == m_lut3dOf && m_lut3dFailedSig == m_lut3dSig)
+    return;
+  m_lut3dFailedOf = m_lut3dOf;
+  m_lut3dFailedSig = m_lut3dSig;
+  CLog::Log(LOGWARNING,
+            "3D LUT: {} could not be made with it on this GPU (the log of the shader is above): the pictures are "
+            "drawn without it",
+            which);
+}
 #endif
 
 int CLinuxRendererGLES::NextYUVTexture()
@@ -2156,8 +2315,26 @@ void CLinuxRendererGLES::UpdateVideoFilter()
 
     // TODO: GL also passes m_nonLinStretch, m_intermediateGammaCorrection.
     // Add when non-linear stretch and gamma correction are ported to GLES.
+#ifdef HAVE_DVBRIDGE
+    // Hades: the scaler of the second pass writes the picture to the window: the 3D LUT of the display goes there
+    // (Lut3dTake()); made again without it where the GPU does not make it with it
+    const CLut3dGLES* lut3d = Lut3dShaders();
+    m_pVideoFilterShader = new ConvolutionFilterShader(m_scalingMethod, m_useDithering, lut3d);
+    bool filterMade = m_pVideoFilterShader->CompileAndLink();
+    if (!filterMade && lut3d)
+    {
+      delete m_pVideoFilterShader;
+      m_pVideoFilterShader = new ConvolutionFilterShader(m_scalingMethod, m_useDithering);
+      filterMade = m_pVideoFilterShader->CompileAndLink();
+      // (where it is made without the LUT, the LUT was why)
+      if (filterMade)
+        Lut3dShaderFailed("the scaler of the second pass");
+    }
+#else
     m_pVideoFilterShader = new ConvolutionFilterShader(m_scalingMethod, m_useDithering);
-    if (!m_pVideoFilterShader->CompileAndLink())
+    const bool filterMade = m_pVideoFilterShader->CompileAndLink();
+#endif
+    if (!filterMade)
     {
       CLog::Log(LOGERROR, "GLES: Error compiling and linking video filter shader");
       break;
@@ -2277,21 +2454,47 @@ void CLinuxRendererGLES::LoadShaders(int field)
           // Hades: the chroma filter of this video's progressive pictures (the bob shader of
           // interlaced fields keeps Kodi's own sampling)
           const KODI::CHROMA::Filter chroma = ChromaFilter();
+          // Hades: the 3D LUT of the display (Lut3dTake()), in the shader that writes the picture to the window: the
+          // YUV shader where the picture is drawn in one pass (a second pass, Kodi's scalers but the fast ones of
+          // GLES 3.1, has it in its own shader: UpdateVideoFilter()). A shader that the GPU makes only without it is
+          // made without it, and the LUT is not tried again (Lut3dShaderFailed()): never a video without a picture
+          const CLut3dGLES* lut3d = nullptr;
+#ifdef HAVE_DVBRIDGE
+          if (m_renderQuality != RQ_MULTIPASS)
+            lut3d = Lut3dShaders();
+#endif
 
           // Try single-pass filter shader for FAST scalers on GLES 3.1+
           if (m_renderQuality == RQ_SINGLEPASS &&
               (m_scalingMethod == VS_SCALINGMETHOD_LANCZOS3_FAST ||
                m_scalingMethod == VS_SCALINGMETHOD_SPLINE36_FAST))
           {
-            m_pYUVProgShader =
-                new YUV2RGBFilterShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries, m_toneMap,
-                                        m_toneMapMethod, m_scalingMethod, m_useDithering, chroma);
+            m_pYUVProgShader = new YUV2RGBFilterShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
+                                                       m_toneMap, m_toneMapMethod, m_scalingMethod,
+                                                       m_useDithering, chroma, lut3d);
             // TODO: GL gates this on !m_cmsOn. Add when CMS is ported to GLES.
             m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
 
             CLog::Log(LOGINFO, "GLES: Selecting YUV 2 RGB shader with filter");
 
-            if (m_pYUVProgShader->CompileAndLink())
+            bool filterMade = m_pYUVProgShader->CompileAndLink();
+#ifdef HAVE_DVBRIDGE
+            if (!filterMade && lut3d)
+            {
+              delete m_pYUVProgShader;
+              m_pYUVProgShader =
+                  new YUV2RGBFilterShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries, m_toneMap,
+                                          m_toneMapMethod, m_scalingMethod, m_useDithering, chroma);
+              m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
+              filterMade = m_pYUVProgShader->CompileAndLink();
+              if (filterMade)
+              {
+                Lut3dShaderFailed("the YUV shader with the fast scaler of GLES 3.1");
+                lut3d = nullptr;
+              }
+            }
+#endif
+            if (filterMade)
             {
               if (m_useDithering && m_ditherTex)
                 m_pYUVProgShader->SetDitherUniforms(ditherActive, m_ditherTex, effectiveDitherDepth,
@@ -2312,9 +2515,27 @@ void CLinuxRendererGLES::LoadShaders(int field)
           // Fall back to regular progressive shader
           m_pYUVProgShader =
               new YUV2RGBProgressiveShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
-                                           m_toneMap, m_toneMapMethod, m_useDithering, chroma);
+                                           m_toneMap, m_toneMapMethod, m_useDithering, chroma, lut3d);
           m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
           bool progressiveMade = m_pYUVProgShader->CompileAndLink();
+#ifdef HAVE_DVBRIDGE
+          // Hades: ... made without the 3D LUT where it is not made with it (before the chroma is stepped down: a
+          // LUT that the GPU does not take is no reason to draw the chroma another way)
+          if (!progressiveMade && lut3d)
+          {
+            delete m_pYUVProgShader;
+            m_pYUVProgShader =
+                new YUV2RGBProgressiveShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
+                                             m_toneMap, m_toneMapMethod, m_useDithering, chroma);
+            m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
+            progressiveMade = m_pYUVProgShader->CompileAndLink();
+            if (progressiveMade)
+            {
+              Lut3dShaderFailed("the YUV shader");
+              lut3d = nullptr;
+            }
+          }
+#endif
           // Hades: a chroma filter that this GPU's compiler does not take leaves the video with the
           // samples where the video places them (or, failing that, Kodi's own way): never without a
           // picture, and from then on that level for the video
@@ -2332,7 +2553,7 @@ void CLinuxRendererGLES::LoadShaders(int field)
             delete m_pYUVProgShader;
             m_pYUVProgShader =
                 new YUV2RGBProgressiveShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
-                                             m_toneMap, m_toneMapMethod, m_useDithering, fewer);
+                                             m_toneMap, m_toneMapMethod, m_useDithering, fewer, lut3d);
             m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
             progressiveMade = m_pYUVProgShader->CompileAndLink();
             m_chroma.Start(static_cast<int>(fewer));
@@ -2344,10 +2565,24 @@ void CLinuxRendererGLES::LoadShaders(int field)
             TellChroma(m_pYUVProgShader->ChromaFilter());
 
           m_pYUVBobShader = new YUV2RGBBobShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
-                                                 m_toneMap, m_toneMapMethod, m_useDithering);
+                                                 m_toneMap, m_toneMapMethod, m_useDithering, lut3d);
           m_pYUVBobShader->SetConvertFullColorRange(m_fullRange);
+          bool bobMade = progressiveMade && m_pYUVBobShader->CompileAndLink();
+#ifdef HAVE_DVBRIDGE
+          // Hades: ... the fields of an interlaced video likewise
+          if (progressiveMade && !bobMade && lut3d)
+          {
+            delete m_pYUVBobShader;
+            m_pYUVBobShader = new YUV2RGBBobShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
+                                                   m_toneMap, m_toneMapMethod, m_useDithering);
+            m_pYUVBobShader->SetConvertFullColorRange(m_fullRange);
+            bobMade = m_pYUVBobShader->CompileAndLink();
+            if (bobMade)
+              Lut3dShaderFailed("the YUV shader of the fields of an interlaced video");
+          }
+#endif
 
-          if (progressiveMade && (m_pYUVBobShader && m_pYUVBobShader->CompileAndLink()))
+          if (bobMade)
           {
             if (m_useDithering && m_ditherTex)
             {
@@ -2431,6 +2666,11 @@ void CLinuxRendererGLES::UnInit()
   m_dvConvert = false;
   m_dvConvertSdr = false;
   m_plainMap = false;
+  // Hades: the table of the 3D LUT let go (the shaders are made again when the renderer is validated again)
+  m_lut3d.Release();
+  m_lut3dShaders = false;
+  m_lut3dOf = nullptr;
+  m_lut3dSig = 0;
 #endif
 
   // YUV textures
@@ -2675,6 +2915,11 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   }
   else if (m_renderMethod & RENDER_GLSL)
   {
+#ifdef HAVE_DVBRIDGE
+    // Hades: the 3D LUT of the display for this picture, and the shaders with it or without it (before the scaler of
+    // a second pass is made: it may be the shader that applies it)
+    Lut3dTake();
+#endif
     UpdateVideoFilter();
     // Hades: the GPU time of a progressive picture drawn with a chroma filter of more than one
     // sample, for its step-down (what came back of the pictures before it, first)
@@ -2704,6 +2949,10 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     }
     if (chromaTimed)
       ChromaTimerMark(false);
+#ifdef HAVE_DVBRIDGE
+    // Hades: ... and whether it was applied, for kodi.log and the player information
+    Lut3dDrawn();
+#endif
   }
   else
   {

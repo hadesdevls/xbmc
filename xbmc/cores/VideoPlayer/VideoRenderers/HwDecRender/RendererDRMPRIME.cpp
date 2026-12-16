@@ -24,6 +24,9 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/gbm/WinSystemGbm.h"
 #include "windowing/gbm/drm/DRMAtomic.h"
+#ifdef HAVE_DVBRIDGE
+#include "windowing/gbm/WinSystemGbmGLESContext.h"
+#endif
 
 using namespace KODI::WINDOWING::GBM;
 
@@ -246,6 +249,16 @@ void CRendererDRMPRIME::RenderUpdate(
   CServiceBroker::GetWinSystem()->SetHDR10Plus(
       m_hdr10PlusPassthrough && index >= 0 && index < NUM_BUFFERS ? m_buffers[index].hdr10PlusVsif
                                                                   : std::nullopt);
+#ifdef HAVE_DVBRIDGE
+  // Hades: the 3D LUT of the display (DisplayLut.h) is applied by Kodi's own video shaders, and this picture goes on a
+  // plane of the display with no pass of them: none is applied, and the window system says so (and offers to turn
+  // the DRM PRIME decoder off); HDR passed through is the display's to map
+  if (auto* gbm = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+  {
+    gbm->LutFor(m_hdr10PlusPassthrough ? DISPLAY_LUT::Output::HDR_DISPLAY_MAPS : DISPLAY_LUT::Output::PRIME);
+    gbm->LutDrawn(true, false, false);
+  }
+#endif
 
   if (m_iLastRenderBuffer == index && m_videoLayerBridge)
   {

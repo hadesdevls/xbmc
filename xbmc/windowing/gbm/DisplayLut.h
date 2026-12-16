@@ -23,17 +23,21 @@
  * and model of its EDID (DISPLAY_MODES::Key()), in special://profile/hades-display-luts.txt (CDisplayLutMemory). The
  * settings show the LUTs of the display that Kodi shows on; a LUT chosen there is that display's.
  *
- * The bridge applies the LUT as the last step of the colour of what Hades maps to the display, where the signal that
- * goes out is the one the LUT corrects (dvbridge_render_set_lut()):
+ * The LUT is applied as the last step of the colour of a picture, where the signal that goes out is the one the LUT
+ * corrects: by the bridge for what it maps or draws (dvbridge_render_set_lut()), and by the video shaders of Kodi's own
+ * renderer for the pictures that it draws itself into the window (CLinuxRendererGLES, VideoShaders/Lut3dGLES.h):
  *   - SDR: HDR10, HDR10+, HLG and Dolby Vision mapped to SDR (a projector, a display without HDR, "Play HDR videos as
- *     SDR"), and the SDR videos that the bridge draws with an upscaler;
+ *     SDR"), the SDR videos that the bridge draws with an upscaler, and every SDR picture that Kodi's renderer draws
+ *     (an SDR video, decoded by the processor or by VAAPI; HDR tone mapped to SDR by Kodi's own shaders);
  *   - HDR: HDR10 and HDR10+ adapted to the display, Dolby Vision as HDR10 mapped to the display (both the projector's
  *     way), and Dolby Vision Low-Latency (the player maps it to the display).
  * Never: native Dolby Vision that the TV maps (TV-led: the tunnel is bit-exact and the TV's own processing comes after
- * it), HDR that goes out for the display to map itself (passthrough, Dolby Vision as HDR10 not mapped, HDR over the
- * tunnel: the display's tone mapping comes after the LUT and changes with each film's metadata, so that no LUT made for
- * the display holds there; "adapt to my display" is the way for a calibrated HDR display), and the pictures that
- * Kodi's own renderer draws (SDR videos without an upscaler): each is said, never passed over in silence.
+ * it), HDR that goes out for the display to map itself (passthrough, also by Kodi's renderer, Dolby Vision as HDR10 not
+ * mapped, HDR over the tunnel: the display's tone mapping comes after the LUT and changes with each film's metadata, so
+ * that no LUT made for the display holds there; "adapt to my display" is the way for a calibrated HDR display), and
+ * the videos of the DRM PRIME decoder (videoplayer.useprimedecoder, off and hidden here), drawn on a plane of the
+ * display or by a renderer of their own, with no pass of Kodi's video shaders: each is said, never passed over in
+ * silence, and the last is offered to be turned off.
  *
  * A LUT whose file says what it was made for (madVR's: its transfer and primaries) is refused for another kind of
  * picture (a LUT of PQ for SDR, of SDR for HDR; SDR of another gamut than the SDR output's); a .cube or .3dl, which
@@ -66,8 +70,9 @@ enum class Output
   DV_LOW_LATENCY, //!< Dolby Vision Low-Latency (the bridge maps it to the display)
   DV_TV_LED, //!< native Dolby Vision that the TV maps
   HDR_DISPLAY_MAPS, //!< HDR that the display maps itself (passthrough, not mapped, over the tunnel)
-  KODI_SDR, //!< an SDR video drawn by Kodi's own renderer
-  KODI_HDR, //!< an HDR video drawn by Kodi's own renderer (passthrough or Kodi's tone mapping)
+  KODI_SDR, //!< an SDR picture drawn by Kodi's own renderer (an SDR video; HDR tone mapped to SDR by its shaders)
+  KODI_HDR, //!< HDR that Kodi's own renderer passes through to the display, which maps it
+  PRIME, //!< a video of the DRM PRIME decoder (a plane of the display, or its own renderer: no pass for a LUT)
 };
 
 //! Why a LUT is not applied (NONE: it is, or there is nothing to say)
@@ -78,7 +83,7 @@ enum class Reason
   OFF, //!< the setting is off, or no LUT of this kind is chosen for this display (nothing is said on screen)
   TV_LED, //!< native Dolby Vision that the TV maps
   DISPLAY_MAPS, //!< HDR that the display maps itself
-  KODI_RENDERER, //!< drawn by Kodi's own renderer
+  PRIME_DECODER, //!< a video of the DRM PRIME decoder, which no pass of Kodi's video shaders draws
   OTHER_KIND, //!< the file says it was made for another kind of picture (or the SDR LUT for another gamut)
   UNREADABLE, //!< the file could not be read (its reason in kodi.log)
   GPU_FAILED, //!< this GPU could not draw it
@@ -98,6 +103,7 @@ inline Take TakeOf(Output output)
   {
     case Output::SDR_MAPPED:
     case Output::SDR_AS_IS:
+    case Output::KODI_SDR:
       return {true, Kind::SDR, Reason::NONE};
     case Output::HDR_MAPPED:
     case Output::DV_LOW_LATENCY:
@@ -105,11 +111,10 @@ inline Take TakeOf(Output output)
     case Output::DV_TV_LED:
       return {false, Kind::HDR, Reason::TV_LED};
     case Output::HDR_DISPLAY_MAPS:
-      return {false, Kind::HDR, Reason::DISPLAY_MAPS};
-    case Output::KODI_SDR:
-      return {false, Kind::SDR, Reason::KODI_RENDERER};
     case Output::KODI_HDR:
-      return {false, Kind::HDR, Reason::KODI_RENDERER};
+      return {false, Kind::HDR, Reason::DISPLAY_MAPS};
+    case Output::PRIME:
+      return {false, Kind::SDR, Reason::PRIME_DECODER};
     case Output::NONE:
     default:
       return {false, Kind::SDR, Reason::NONE};
