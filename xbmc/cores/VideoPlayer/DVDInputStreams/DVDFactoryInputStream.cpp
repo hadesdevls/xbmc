@@ -150,9 +150,10 @@ std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVide
       CURL origUrl(finalFileitem.GetDynURL());
       // Hades: where the address leads was asked a moment ago (CApplicationPlay asks an address
       // that says nothing of what it is): not asked again, which was one more request to the
-      // add-on's resolver and one more transfer from the CDN, for a source that may allow one
-      if (const auto resolved =
-              XFILE::CHttpSourceMemory::FindByOrigin(finalFileitem.GetDynPath(), 30s);
+      // add-on's resolver and one more transfer from the CDN, for a source that may allow one;
+      // asked with the same credentials (another session's address may lead elsewhere)
+      if (const auto resolved = XFILE::CHttpSourceMemory::FindByOrigin(
+              finalFileitem.GetDynPath(), 30s, XFILE::CREDENTIALS::FingerprintOf(origUrl));
           resolved.has_value())
       {
         CURL finalUrl(resolved->target);

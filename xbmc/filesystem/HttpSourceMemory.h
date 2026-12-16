@@ -37,8 +37,16 @@ namespace XFILE
  *  - The address whose credentials were left out of the address it led to on another server
  *    (CREDENTIALS::CarryOver()), for that address: the request that asks it again sends them.
  *
+ * What is learned of an address is kept with the credentials it was asked with (a user and a
+ * password, the headers Authorization and Cookie) as a fingerprint of them (Fingerprint()), never
+ * as the credentials, and only a request with the same credentials finds it: a request made with
+ * other credentials (another account, another session) never takes where the address led for the
+ * first one, nor the credentials kept for it. A request without credentials finds what was learned
+ * without credentials, as before.
+ *
  * Bounded (the latest of each), thread safe; an address is kept without the options Kodi adds after
- * '|', and is never logged whole (its token is in it): see ShortForLog().
+ * '|', and is never logged whole (its token is in it): see ShortForLog(). A fingerprint is never
+ * logged either.
  */
 class CHttpSourceMemory
 {
@@ -48,6 +56,8 @@ public:
     std::string origin; //!< the address that was asked
     std::string target; //!< where it sent to, in the end
     std::string mimeType; //!< the type the server gave the file there, if any
+    //! the fingerprint of the credentials the address was asked with (Fingerprint()); empty: none
+    std::string fingerprint;
     std::chrono::steady_clock::time_point at;
   };
 
@@ -57,22 +67,36 @@ public:
   static constexpr std::size_t MAX_ONE_CONNECTION_HOSTS = 32;
   static constexpr std::size_t MAX_CREDENTIALS = 16;
 
+  //! The address origin, asked with the credentials of this fingerprint (Fingerprint()), led to
+  //! target
   static void RememberRedirect(const std::string& origin,
                                const std::string& target,
-                               const std::string& mimeType);
+                               const std::string& mimeType,
+                               const std::string& fingerprint);
   //! That this address was reached as it is (no redirect), with the type the server gave it; kept
   //! apart from the redirects, which FindByTarget() looks through
-  static void RememberDirect(const std::string& url, const std::string& mimeType);
-  //! The latest redirect that ended at this address
-  static std::optional<Redirect> FindByTarget(const std::string& target);
-  //! The latest redirect of this address, or that it was reached as it is (its target is then the
-  //! address itself), if that is not older than maxAge
+  static void RememberDirect(const std::string& url,
+                             const std::string& mimeType,
+                             const std::string& fingerprint);
+  //! The latest redirect that ended at this address, for a request with the credentials of this
+  //! fingerprint: one asked with them. For a request without credentials (the address a redirect
+  //! led to is opened without the credentials of the first address when it is on another server,
+  //! CREDENTIALS::CarryOver()), the latest one, unless redirects asked with other credentials
+  //! ended there too: then none (it cannot be told whose it is).
+  static std::optional<Redirect> FindByTarget(const std::string& target,
+                                              const std::string& fingerprint);
+  //! The latest redirect of this address asked with the credentials of this fingerprint, or that
+  //! it was reached as it is with them (its target is then the address itself), if that is not
+  //! older than maxAge
   static std::optional<Redirect> FindByOrigin(const std::string& origin,
-                                              std::chrono::steady_clock::duration maxAge);
-  //! The latest of what was learned of this address, if it is a redirect (not that the address
-  //! was reached as it is) and not older than maxAge; finding it does not make it newer
+                                              std::chrono::steady_clock::duration maxAge,
+                                              const std::string& fingerprint);
+  //! The latest of what was learned of this address with the credentials of this fingerprint, if
+  //! it is a redirect (not that the address was reached as it is) and not older than maxAge;
+  //! finding it does not make it newer
   static std::optional<Redirect> FindRecentRedirect(const std::string& origin,
-                                                    std::chrono::steady_clock::duration maxAge);
+                                                    std::chrono::steady_clock::duration maxAge,
+                                                    const std::string& fingerprint);
 
   //! An address whose file is a disc image, though it has not the extension of one
   static void RememberDiscImage(const std::string& url);
@@ -85,11 +109,20 @@ public:
   static bool AllowsOneConnectionFor(const std::string& url);
 
   //! An address that carries credentials (url, with its options), kept for that address as
-  //! CCurlFile asks for it (CREDENTIALS::AddressAsAsked(); compared as Key()), and for no other
-  //! address of its server. Never logged.
-  static void RememberCredentials(const std::string& address, const std::string& url);
-  //! The address with credentials kept for this address, if any
-  static std::optional<std::string> FindCredentials(const std::string& address);
+  //! CCurlFile asks for it (CREDENTIALS::AddressAsAsked(); compared as Key()) and the fingerprint
+  //! of those credentials, and for no other address of its server. Never logged.
+  static void RememberCredentials(const std::string& address,
+                                  const std::string& fingerprint,
+                                  const std::string& url);
+  //! The address with credentials kept for this address and the credentials of this fingerprint,
+  //! if any (none for no credentials)
+  static std::optional<std::string> FindCredentials(const std::string& address,
+                                                    const std::string& fingerprint);
+
+  //! A fingerprint of credentials (written as CREDENTIALS::CredentialsOf() writes them): their
+  //! SHA-256, after a key made at random for this run of Kodi, in hexadecimal; empty for none.
+  //! What the memory keeps and compares in place of the credentials. Never logged.
+  static std::string Fingerprint(std::string_view credentials);
 
   //! The MIME types servers give a disc image (ISO 9660 or UDF)
   static bool IsDiscImageMimeType(std::string_view mimeType);

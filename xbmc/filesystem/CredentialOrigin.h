@@ -17,6 +17,7 @@
 #include <cctype>
 #include <string>
 #include <string_view>
+#include <vector>
 
 /*!
  * \brief The credentials of an address go to its own server only.
@@ -34,7 +35,10 @@
  * when it is on another server (CarryOver()), and CCurlFile sends the credentials of an address to
  * the server of that address only; they are kept for that address (CHttpSourceMemory), for the
  * request that asks it again when the server it sent to refuses the address later (a token that
- * ran out). Another address of the same server, with credentials of its own, never gets them.
+ * ran out). Another address of the same server, with credentials of its own, never gets them; nor
+ * does a request for the same address with other credentials (another session): what the memory
+ * learns of an address is kept with a fingerprint of the credentials it was asked with
+ * (FingerprintOf()).
  */
 namespace XFILE::CREDENTIALS
 {
@@ -87,35 +91,37 @@ inline bool IsCredential(std::string_view name)
   return is("authorization") || is("cookie");
 }
 
+//! A name or a value of the options of an address, decoded as in an address
+inline std::string DecodedOption(std::string_view text)
+{
+  std::string out;
+  for (std::size_t i = 0; i < text.size(); i++)
+  {
+    const bool escaped = text[i] == '%' && i + 2 < text.size() &&
+                         std::isxdigit(static_cast<unsigned char>(text[i + 1])) &&
+                         std::isxdigit(static_cast<unsigned char>(text[i + 2]));
+    if (escaped)
+    {
+      out += static_cast<char>(std::stoi(std::string(text.substr(i + 1, 2)), nullptr, 16));
+      i += 2;
+    }
+    else
+      out += text[i] == '+' ? ' ' : text[i];
+  }
+  return out;
+}
+
 //! The options of an address (what follows its '|': name=value pairs joined by '&', each name
 //! encoded as in an address) without those that carry credentials
 inline std::string WithoutCredentials(std::string_view options)
 {
-  auto decoded = [](std::string_view text)
-  {
-    std::string out;
-    for (std::size_t i = 0; i < text.size(); i++)
-    {
-      const bool escaped = text[i] == '%' && i + 2 < text.size() &&
-                           std::isxdigit(static_cast<unsigned char>(text[i + 1])) &&
-                           std::isxdigit(static_cast<unsigned char>(text[i + 2]));
-      if (escaped)
-      {
-        out += static_cast<char>(std::stoi(std::string(text.substr(i + 1, 2)), nullptr, 16));
-        i += 2;
-      }
-      else
-        out += text[i] == '+' ? ' ' : text[i];
-    }
-    return out;
-  };
   std::string kept;
   std::size_t at = 0;
   while (at <= options.size())
   {
     const std::size_t end = std::min(options.find('&', at), options.size());
     const std::string_view pair = options.substr(at, end - at);
-    if (!pair.empty() && !IsCredential(decoded(pair.substr(0, pair.find('=')))))
+    if (!pair.empty() && !IsCredential(DecodedOption(pair.substr(0, pair.find('=')))))
     {
       if (!kept.empty())
         kept += '&';
@@ -134,11 +140,69 @@ inline bool CarriesCredentials(const CURL& url)
          WithoutCredentials(url.GetProtocolOptions()) != url.GetProtocolOptions();
 }
 
+//! One credential as CredentialsOf() writes it: its kind, then its value after its length (no
+//! two lists of credentials are written alike)
+inline std::string Credential(std::string_view kind, std::string_view value)
+{
+  std::string out{kind};
+  out += ':';
+  out += std::to_string(value.size());
+  out += ':';
+  out += value;
+  out += '\n';
+  return out;
+}
+
+//! The credentials an address carries, written for CHttpSourceMemory::Fingerprint(): its user, its
+//! password and its options that IsCredential() (by name in lower case, without the '!', and the
+//! value decoded), each a Credential(), in order; empty without any. The same for the same
+//! credentials however the address and its other options are written.
+inline std::string CredentialsOf(const CURL& url)
+{
+  std::vector<std::string> list;
+  if (!url.GetUserName().empty())
+    list.push_back(Credential("user", url.GetUserName()));
+  if (!url.GetPassWord().empty())
+    list.push_back(Credential("password", url.GetPassWord()));
+  const std::string_view options{url.GetProtocolOptions()};
+  std::size_t at = 0;
+  while (at <= options.size())
+  {
+    const std::size_t end = std::min(options.find('&', at), options.size());
+    const std::string_view pair = options.substr(at, end - at);
+    const std::size_t equals = pair.find('=');
+    std::string name = DecodedOption(pair.substr(0, equals));
+    if (!pair.empty() && IsCredential(name))
+    {
+      if (name.front() == '!')
+        name.erase(0, 1);
+      std::ranges::transform(name, name.begin(), [](unsigned char c)
+                             { return static_cast<char>(std::tolower(c)); });
+      list.push_back(Credential(
+          name, equals == std::string_view::npos ? "" : DecodedOption(pair.substr(equals + 1))));
+    }
+    at = end + 1;
+  }
+  std::ranges::sort(list);
+  std::string out;
+  for (const std::string& credential : list)
+    out += credential;
+  return out;
+}
+
+//! The fingerprint of the credentials an address carries (CHttpSourceMemory::Fingerprint()):
+//! empty without any
+inline std::string FingerprintOf(const CURL& url)
+{
+  return CHttpSourceMemory::Fingerprint(CredentialsOf(url));
+}
+
 /*!
  * \brief The options and credentials of an address given to the address it led to (a redirect):
  * all of them on the same server; on another, the options without the credentials, which libcurl
  * did not send there either. Credentials left out are kept for the first address, as CCurlFile
- * asks for it (CHttpSourceMemory::RememberCredentials(), AddressAsAsked()).
+ * asks for it, and their fingerprint (CHttpSourceMemory::RememberCredentials(), AddressAsAsked(),
+ * FingerprintOf()).
  * \return true when credentials were left out
  */
 inline bool CarryOver(const CURL& from, CURL& to)
@@ -153,7 +217,7 @@ inline bool CarryOver(const CURL& from, CURL& to)
   to.SetProtocolOptions(WithoutCredentials(from.GetProtocolOptions()));
   if (!CarriesCredentials(from))
     return false;
-  CHttpSourceMemory::RememberCredentials(AddressAsAsked(from), from.Get());
+  CHttpSourceMemory::RememberCredentials(AddressAsAsked(from), FingerprintOf(from), from.Get());
   CLog::Log(LOGINFO,
             "CREDENTIALS: {} leads to another server, {}: the credentials of the address are kept "
             "for it, on its own server",

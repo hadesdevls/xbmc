@@ -172,13 +172,15 @@ namespace XFILE
       //! and Cookie) go to m_url: only on the server of the address they came with
       //! (CREDENTIALS)
       bool CredentialsGoToUrl();
-      //! Hades: the credentials kept for the server of this address (CHttpSourceMemory), taken for
-      //! the request that asks it again
-      void TakeCredentialsFor(const std::string& url);
+      //! Hades: the credentials kept for this address and the credentials of this fingerprint
+      //! (those it was asked with before; CHttpSourceMemory), taken for the request that asks it
+      //! again
+      void TakeCredentialsFor(const std::string& url, const std::string& fingerprint);
       //! Hades: for a disc image, the address its address redirected to a moment ago
-      //! (CHttpSourceMemory::FindRecentRedirect()) made m_url, so that the image is read there
-      //! without asking its address again: Kodi opens an image again each time it reads its volume
-      //! after a pause, and the address of an add-on's image is its resolver, asked each time.
+      //! with the same credentials (CHttpSourceMemory::FindRecentRedirect()) made m_url, so that
+      //! the image is read there without asking its address again: Kodi opens an image again each
+      //! time it reads its volume after a pause, and the address of an add-on's image is its
+      //! resolver, asked each time.
       //! Open(), Stat() and Exists() ask the address itself, as before, where that fails. The
       //! credentials of the address stay with its own server (CredentialsGoToUrl()). True if made.
       bool TakeKnownRedirect(const CURL& url);
@@ -201,6 +203,11 @@ namespace XFILE
       std::string m_url;
       //! Hades: the address a redirect came from, to ask again when the one it sent to is refused
       std::string m_origUrl;
+      //! Hades: the fingerprint of the credentials m_origUrl was asked with (CHttpSourceMemory)
+      std::string m_origFingerprint;
+      //! Hades: the fingerprint of the credentials m_url is asked with (ParseAndCorrectUrl(),
+      //! TakeCredentialsFor(); CHttpSourceMemory::Fingerprint()); empty: none
+      std::string m_fingerprint;
       std::string m_credentialsOrigin; //!< Hades: CredentialsGoToUrl()
       //! Hades: the headers that the options of the address set, undone at the next address
       COptionHeaders m_optionHeaders;
