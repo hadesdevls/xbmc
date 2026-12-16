@@ -27902,7 +27902,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdmivrr"; translated in Estuary (#34141)
 msgctxt "#42141"
-msgid "Kodi does not change the refresh rate from one frame to the next, except for \"Video at its own rate with VRR\", so otherwise it has no use for VRR (G-SYNC, FreeSync), and some TVs go to their game mode while VRR is on. NVIDIA graphics tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers, unless Kodi asks them not to. Off (the default): Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. On: the driver decides. \"Video at its own rate with VRR\" turns it on by itself while it is on. Dolby Vision always goes out with VRR off. Applies with the next change of mode."
+msgid "Kodi does not change the refresh rate from one frame to the next, except for \"Video at its own rate with VRR\", so otherwise it has no use for VRR (G-SYNC, FreeSync), and some TVs go to their game mode while VRR is on. NVIDIA graphics tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers, unless Kodi asks them not to. Off (the default): Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. On: the driver decides. \"Video at its own rate with VRR\" turns it on by itself while it is on. Dolby Vision always goes out with VRR off. Applies from the next change of mode, for example when the next video starts and changes the refresh rate."
 msgstr ""
 
 #: system/settings/settings.xml
