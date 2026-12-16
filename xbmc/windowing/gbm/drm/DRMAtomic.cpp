@@ -8,12 +8,8 @@
 
 #include "DRMAtomic.h"
 
-#include "windowing/gbm/RgbRange.h"
-
 #include "DRMRequestQueue.h"
 #include "DVBridgeRefused.h"
-#include "windowing/gbm/HDR10PlusOutput.h"
-#include "windowing/gbm/HdmiVrrOff.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -24,16 +20,23 @@
 #include "utils/ModeChangeTime.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
+#include "windowing/gbm/HDR10PlusOutput.h"
+#include "windowing/gbm/HdmiVrrOff.h"
+#include "windowing/gbm/RgbRange.h"
 
-#include <chrono>
 #include <algorithm>
+#include <chrono>
+#include <cstring>
 #include <errno.h>
+#include <optional>
 #include <string.h>
 #include <thread>
+#include <tuple>
 
 #include <drm_fourcc.h>
 #include <drm_mode.h>
 #include <fcntl.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 using namespace KODI::WINDOWING::GBM;
@@ -153,6 +156,10 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       CLog::LogF(LOGWARNING, "the driver refused the move from {} to {} ({}): nothing changed",
                  m_moveFrom->GetName(), m_connector ? m_connector->GetName() : "none",
                  strerror(error));
+    // (Hades: the output left, kept on for its sound, that went off with the move: BringBack())
+    if (taken && m_moveLeftOff && BringsBackOutputs())
+      QueueSoundBringBack(*m_moveLeftOff, "it went off with the move of Kodi to another output");
+    m_moveLeftOff = nullptr;
     m_moveFrom = nullptr;
     m_moveResult = taken;
   };
@@ -341,6 +348,14 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     AddProperty(m_gui_plane, "CRTC_ID", 0);
   }
 
+  // Hades: an output of this device whose sound is in use now, which Kodi turned off before, is lit
+  // again in a commit that changes a mode anyway, never in one of its own: not one of native Dolby
+  // Vision (strict), nor a move, nor one whose request could not be made whole
+  m_bringingBack.clear();
+  if ((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) && !strict && !moving && !m_propertyFailure &&
+      !m_soundBringBack.empty())
+    BringBack(flags);
+
   if (CServiceBroker::GetLogging().CanLogComponent(LOGWINDOWING))
     m_req->LogAtomicRequest();
 
@@ -427,6 +442,13 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // (Hades: the outputs that it turned off stay on: asked for again later)
     if (othersOff)
       OtherOutputsOffRefused(refused);
+    // (Hades: ... and those that it lit again stay off: BringBack())
+    if (!m_bringingBack.empty())
+      CLog::LogF(LOGWARNING,
+                 "the change of mode that lit {} again for the sound in use was refused ({}): it "
+                 "stays off; its sound comes back when Kodi starts again",
+                 StringUtils::Join(m_bringingBack, ", "), strerror(refused));
+    m_bringingBack.clear();
 
     m_flipRefused = m_flipRefused || tells;
     m_flipDropped = m_flipDropped || m_active;
@@ -494,6 +516,13 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       // (Hades: the outputs that it turned off stay on: asked for again later)
       if (othersOff)
         OtherOutputsOffRefused(error);
+      // (Hades: ... and those that it lit again stay off: BringBack())
+      if (!m_bringingBack.empty())
+        CLog::LogF(LOGWARNING,
+                   "the change of mode that lit {} again for the sound in use was refused ({}): "
+                   "it stays off; its sound comes back when Kodi starts again",
+                   StringUtils::Join(m_bringingBack, ", "), strerror(error));
+      m_bringingBack.clear();
       // not when the driver was only busy with the commit before this one
       if (error != EBUSY && tells)
       {
@@ -519,6 +548,11 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                m_connector->GetName());
     moved(true, 0);
   }
+  // Hades: the outputs that this commit lit again for the sound in use (BringBack())
+  if (!m_bringingBack.empty())
+    CLog::LogF(LOGINFO, "{} lit again, for the sound in use, with this change of mode",
+               StringUtils::Join(m_bringingBack, ", "));
+  m_bringingBack.clear();
   // Hades: the request assembled with a modeset carried the selected mode in MODE_ID; the one
   // before it, which a refused test fell back to, left the mode as it was
   m_committedMode.Accepted((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0 && !fellBack, m_mode);
@@ -601,7 +635,10 @@ CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& ad
     {
       if (connector.get() != exceptConnector &&
           connector->GetPropertyValue("CRTC_ID").value_or(0) == id)
+      {
         add(connector.get(), "CRTC_ID", 0);
+        result.offOutputs.emplace_back(connector->GetName(), crtc.get());
+      }
     }
     add(crtc.get(), "ACTIVE", 0);
     add(crtc.get(), "MODE_ID", 0);
@@ -676,6 +713,25 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::Kee
       AddOtherOutputsOff([this](CDRMObject* object, const char* name, uint64_t value)
                          { AddProperty(object, name, value); }, m_crtc, m_connector, leaving, *mode,
                          inMove && m_moveLeftKept);
+  // Hades: the CRTC and the mode of each output that goes off, for when its sound is in use later
+  // (BringBack()); the blob of the mode is there until this commit is taken
+  for (const auto& [name, crtc] : done.offOutputs)
+  {
+    OffOutput& off = m_offOutputs[name];
+    off = {};
+    off.crtcId = crtc->GetCrtcId();
+    const uint64_t blobId = crtc->GetPropertyValue("MODE_ID").value_or(0);
+    if (drmModePropertyBlobPtr blob =
+            blobId ? drmModeGetPropertyBlob(m_fd, static_cast<uint32_t>(blobId)) : nullptr)
+    {
+      if (blob->length == sizeof(drmModeModeInfo))
+      {
+        std::memcpy(&off.mode, blob->data, sizeof(drmModeModeInfo));
+        off.hasMode = true;
+      }
+      drmModeFreePropertyBlob(blob);
+    }
+  }
   if (done.off > 0)
   {
     flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
@@ -684,6 +740,13 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::Kee
   if (done.changes)
     flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
   LogKeptOutputs(done, *mode, refusedError);
+  // Hades: the output that Kodi leaves in a move, kept on for its sound, that goes off all the same:
+  // lit again later, once the move is taken (BringBack())
+  m_moveLeftOff = nullptr;
+  if (inMove && m_moveFrom && m_moveFrom != m_connector &&
+      KeepsOutputOn(GetNode(), m_moveFrom->GetName()) &&
+      !KEEP_OUTPUTS::LeftOutputStays(m_moveLeftKept, true, *mode))
+    m_moveLeftOff = m_moveFrom;
   return done.changes;
 }
 
@@ -1151,7 +1214,273 @@ bool CDRMAtomic::InitDrm()
 
 void CDRMAtomic::DestroyDrm()
 {
+  // Hades: the black pictures of the outputs lit again for their sound (BringBack()), before the
+  // device is closed; the console has the device back when it is
+  for (auto& [name, lit] : m_litAgain)
+  {
+    if (lit.black.fb)
+      drmModeRmFB(m_fd, lit.black.fb);
+    if (lit.black.handle)
+    {
+      drm_mode_destroy_dumb destroy{};
+      destroy.handle = lit.black.handle;
+      drmIoctl(m_fd, DRM_IOCTL_MODE_DESTROY_DUMB, &destroy);
+    }
+  }
+  m_litAgain.clear();
+  m_soundBringBack.clear();
   CDRMUtils::DestroyDrm();
+}
+
+bool CDRMAtomic::MakeBlackPicture(BlackPicture& picture, uint32_t width, uint32_t height) const
+{
+  drm_mode_create_dumb create{};
+  create.width = width;
+  create.height = height;
+  create.bpp = 32;
+  if (drmIoctl(m_fd, DRM_IOCTL_MODE_CREATE_DUMB, &create) != 0)
+    return false;
+  const auto destroy = [this, &create]
+  {
+    drm_mode_destroy_dumb d{};
+    d.handle = create.handle;
+    drmIoctl(m_fd, DRM_IOCTL_MODE_DESTROY_DUMB, &d);
+  };
+  // (black: XRGB8888 of zeros, written here rather than taken from the driver)
+  drm_mode_map_dumb map{};
+  map.handle = create.handle;
+  if (drmIoctl(m_fd, DRM_IOCTL_MODE_MAP_DUMB, &map) != 0)
+  {
+    destroy();
+    return false;
+  }
+  void* pixels = mmap(nullptr, create.size, PROT_WRITE, MAP_SHARED, m_fd, map.offset);
+  if (pixels == MAP_FAILED)
+  {
+    destroy();
+    return false;
+  }
+  std::memset(pixels, 0, create.size);
+  munmap(pixels, create.size);
+  uint32_t handles[4] = {create.handle, 0, 0, 0};
+  uint32_t pitches[4] = {create.pitch, 0, 0, 0};
+  uint32_t offsets[4] = {0, 0, 0, 0};
+  uint32_t fb = 0;
+  if (drmModeAddFB2(m_fd, width, height, DRM_FORMAT_XRGB8888, handles, pitches, offsets, &fb, 0) !=
+      0)
+  {
+    destroy();
+    return false;
+  }
+  picture.handle = create.handle;
+  picture.fb = fb;
+  picture.size = create.size;
+  return true;
+}
+
+bool CDRMAtomic::BringBack(int flags)
+{
+  using KEEP_OUTPUTS::BringBackResult;
+  using KEEP_OUTPUTS::BringBackWay;
+  std::vector<std::string> pending;
+  pending.swap(m_soundBringBack); // (what is to be asked again goes back in)
+  for (const std::string& name : pending)
+  {
+    const auto it = std::ranges::find_if(GetConnectors(),
+                                         [&name](const auto& c) { return c->GetName() == name; });
+    CDRMConnector* connector = it != GetConnectors().end() ? it->get() : nullptr;
+    if (!connector || connector == m_connector)
+      continue;
+    if (connector->GetPropertyValue("CRTC_ID").value_or(0) != 0)
+    {
+      CLog::LogF(LOGINFO, "{} drives a CRTC again: nothing to light for the sound in use", name);
+      continue;
+    }
+    if (!connector->IsConnected())
+    {
+      CLog::LogF(LOGINFO, "{}: nothing is connected to it now: it is not lit again", name);
+      continue;
+    }
+
+    // its mode: the one it had when Kodi turned it off, else the one its display prefers (of its
+    // modes without a 3D layout), else the largest (PlanOutputMove())
+    drmModeModeInfo mode{};
+    bool hasMode = false;
+    const auto off = m_offOutputs.find(name);
+    if (off != m_offOutputs.end() && off->second.hasMode)
+    {
+      mode = off->second.mode;
+      hasMode = true;
+    }
+    for (int i = 0, area = 0; !hasMode && i < connector->GetModesCount(); i++)
+    {
+      const drmModeModeInfo* m = connector->GetModeForIndex(i);
+      if (m->flags & DRM_MODE_FLAG_3D_MASK)
+        continue;
+      if (m->type & DRM_MODE_TYPE_PREFERRED || m->hdisplay * m->vdisplay > area)
+      {
+        mode = *m;
+        area = m->hdisplay * m->vdisplay;
+        if (m->type & DRM_MODE_TYPE_PREFERRED)
+          hasMode = true;
+      }
+    }
+    if (!hasMode && mode.hdisplay == 0)
+    {
+      CLog::LogF(LOGWARNING, "{}: its display has no mode: it is not lit again", name);
+      continue;
+    }
+
+    // its CRTC: the one it had, where that is free, else a free one that can drive it
+    uint32_t possible = 0;
+    const std::vector<uint32_t> encoders = connector->GetEncoderIds();
+    for (const auto& encoder : GetEncoders())
+    {
+      if (std::ranges::find(encoders, encoder->GetEncoderId()) != encoders.end())
+        possible |= encoder->GetPossibleCrtcsMask();
+    }
+    uint32_t busy = 0;
+    int had = -1;
+    const auto& crtcs = GetCrtcs();
+    for (std::size_t i = 0; i < crtcs.size() && i < 32; ++i)
+    {
+      const uint64_t id = crtcs[i]->GetId();
+      const bool named = std::ranges::any_of(GetConnectors(), [id](const auto& c)
+                                             { return c->GetPropertyValue("CRTC_ID") == id; }) ||
+                         m_req->Value(crtcs[i].get(), "ACTIVE").value_or(0) != 0;
+      if (crtcs[i]->GetPropertyValue("ACTIVE").value_or(0) != 0 || named)
+        busy |= uint32_t{1} << i;
+      if (off != m_offOutputs.end() && crtcs[i]->GetCrtcId() == off->second.crtcId)
+        had = static_cast<int>(i);
+    }
+    const int at = KEEP_OUTPUTS::BringBackCrtc(
+        possible, busy, had, static_cast<int>(m_crtc->GetOffset()), static_cast<int>(crtcs.size()));
+    if (at < 0)
+    {
+      CLog::LogF(LOGWARNING,
+                 "{} carries the sound in use, but no CRTC that is off can drive it: it stays off; "
+                 "its sound comes back when Kodi starts again",
+                 name);
+      continue;
+    }
+    CDRMCrtc* crtc = crtcs[at].get();
+    LitAgain& lit = m_litAgain[name];
+    // (the blob of an earlier try lives on: a request that the driver took may name it)
+    if (lit.mode.IsValid())
+      lit.before.push_back(std::move(lit.mode));
+    lit.mode = CDRMPropertyBlob(m_fd, &mode, sizeof(mode));
+    if (!lit.mode.IsValid())
+    {
+      CLog::LogF(LOGWARNING, "{}: its mode could not be given to the driver: it stays off", name);
+      continue;
+    }
+
+    using Property = std::tuple<CDRMObject*, const char*, uint64_t>;
+    std::optional<std::vector<Property>> taken;
+    std::string how;
+    int error = 0;
+    for (const BringBackWay way : KEEP_OUTPUTS::BringBackWays(HasQuirk(QUIRK_NEEDSPRIMARY)))
+    {
+      std::vector<Property> properties{{connector, "CRTC_ID", crtc->GetCrtcId()},
+                                       {crtc, "MODE_ID", lit.mode.Get()},
+                                       {crtc, "ACTIVE", 1}};
+      if (way == BringBackWay::BLACK_PICTURE)
+      {
+        // a primary plane of that CRTC that shows nothing now, and a black picture of the size of
+        // the mode, made once
+        CDRMPlane* plane = nullptr;
+        for (const auto& p : m_planes)
+        {
+          if (p.get() == m_gui_plane || p.get() == m_video_plane ||
+              p->GetPropertyValue("CRTC_ID").value_or(0) != 0)
+            continue;
+          if (p->Check(mode.hdisplay, mode.vdisplay, DRM_FORMAT_XRGB8888, DRM_FORMAT_MOD_LINEAR,
+                       crtc, PLANE_TYPE_PRIMARY) ||
+              p->Check(mode.hdisplay, mode.vdisplay, DRM_FORMAT_XRGB8888, DRM_FORMAT_MOD_INVALID,
+                       crtc, PLANE_TYPE_PRIMARY))
+          {
+            plane = p.get();
+            break;
+          }
+        }
+        if (!plane)
+        {
+          how = "no primary plane of its CRTC is free";
+          continue;
+        }
+        if (!lit.black.fb && !MakeBlackPicture(lit.black, mode.hdisplay, mode.vdisplay))
+        {
+          how = "no black picture could be made for it";
+          continue;
+        }
+        properties.insert(properties.end(), {{plane, "FB_ID", lit.black.fb},
+                                             {plane, "CRTC_ID", crtc->GetCrtcId()},
+                                             {plane, "SRC_X", 0},
+                                             {plane, "SRC_Y", 0},
+                                             {plane, "SRC_W", uint64_t{mode.hdisplay} << 16},
+                                             {plane, "SRC_H", uint64_t{mode.vdisplay} << 16},
+                                             {plane, "CRTC_X", 0},
+                                             {plane, "CRTC_Y", 0},
+                                             {plane, "CRTC_W", mode.hdisplay},
+                                             {plane, "CRTC_H", mode.vdisplay}});
+      }
+
+      // the whole commit with it, asked first (TEST_ONLY)
+      drmModeAtomicReqPtr test = drmModeAtomicDuplicate(m_req->Get());
+      bool made = test != nullptr;
+      for (const auto& [object, property, value] : properties)
+      {
+        const uint32_t id = object->GetPropertyId(property);
+        made = made && id != 0 && drmModeAtomicAddProperty(test, object->GetId(), id, value) >= 0;
+      }
+      const bool ok = made && drmModeAtomicCommit(m_fd, test,
+                                                  flags | DRM_MODE_ATOMIC_TEST_ONLY |
+                                                      DRM_MODE_ATOMIC_ALLOW_MODESET,
+                                                  nullptr) == 0;
+      error = made ? errno : EINVAL;
+      if (test)
+        drmModeAtomicFree(test);
+      if (ok)
+      {
+        taken = std::move(properties);
+        how = way == BringBackWay::BLACK ? "black, with nothing on it"
+                                         : "black, with a black picture of its own";
+        break;
+      }
+      how = std::string("the driver would not take it ") +
+            (way == BringBackWay::BLACK ? "with nothing on it" : "with a black picture") + " (" +
+            strerror(error) + ")";
+    }
+
+    const bool without =
+        !taken &&
+        drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr) == 0;
+    switch (KEEP_OUTPUTS::BringBackVerdict(taken.has_value(), without))
+    {
+      case BringBackResult::TAKEN:
+        for (const auto& [object, property, value] : *taken)
+          AddProperty(object, property, value);
+        m_bringingBack.push_back(name);
+        CLog::LogF(LOGINFO,
+                   "{} carries the sound in use: it is lit again in this change of mode, on CRTC "
+                   "{} in {}x{} @ {} Hz, {}",
+                   name, crtc->GetCrtcId(), mode.hdisplay, mode.vdisplay, mode.vrefresh, how);
+        break;
+      case BringBackResult::REFUSED:
+        CLog::LogF(LOGWARNING,
+                   "{} carries the sound in use, but the driver takes this change of mode only "
+                   "without it lit again ({}): it stays off; its sound comes back when Kodi starts "
+                   "again",
+                   name, how);
+        break;
+      case BringBackResult::LATER:
+        // (the driver does not take this commit even without it: nothing is known of it)
+        m_soundBringBack.push_back(name);
+        CLog::LogF(LOGDEBUG, "{}: the commit is refused on its own: asked with the next one", name);
+        break;
+    }
+  }
+  return !m_bringingBack.empty();
 }
 
 bool CDRMAtomic::SupportsAtomicModesetting()

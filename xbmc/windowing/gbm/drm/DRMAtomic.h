@@ -193,7 +193,42 @@ private:
     //! Hades: the output that Kodi leaves in a move, kept on for its sound, when it goes off all
     //! the same (KEEP_OUTPUTS::LeftOutputStays()); empty otherwise
     std::string leftOff;
+    //! Hades: the outputs that go off, with the CRTC each was on (for BringBack())
+    std::vector<std::pair<std::string, const CDRMCrtc*>> offOutputs;
   };
+  //! Hades: lights again, in this commit, which changes a mode, the outputs of this device whose
+  //! sound is in use now and which Kodi turned off before (m_soundBringBack), as the driver takes
+  //! it with the rest of the commit (TEST_ONLY first, KEEP_OUTPUTS::BringBackWays()); whether it
+  //! added anything
+  bool BringBack(int flags);
+  bool BringsBackOutputs() const override { return true; }
+  //! Hades: a black picture for such an output, where the driver needs a plane on a CRTC that is on
+  struct BlackPicture
+  {
+    uint32_t handle{0};
+    uint32_t fb{0};
+    uint64_t size{0};
+  };
+  bool MakeBlackPicture(BlackPicture& picture, uint32_t width, uint32_t height) const;
+  //! Hades: of an output lit again, the blob of its mode and its black picture: kept until Kodi
+  //! ends, as a request that the driver took may be committed again (FinishRequest())
+  struct LitAgain
+  {
+    CDRMPropertyBlob mode;
+    BlackPicture black;
+    std::vector<CDRMPropertyBlob> before; //!< the blobs of earlier tries
+  };
+  std::map<std::string, LitAgain> m_litAgain;
+  //! Hades: the outputs that this commit lights again, said when it is taken or refused
+  std::vector<std::string> m_bringingBack;
+  //! Hades: of each output of this device that Kodi turned off, the CRTC and the mode it had
+  struct OffOutput
+  {
+    uint32_t crtcId{0};
+    drmModeModeInfo mode{};
+    bool hasMode{false};
+  };
+  std::map<std::string, OffOutput> m_offOutputs;
   using AddFunction = std::function<void(CDRMObject*, const char*, uint64_t)>;
   /*!
    * \brief Hades: gives add what turns off the outputs that Kodi does not use: every CRTC that is
@@ -262,6 +297,9 @@ private:
   //! Hades: the output that the next move leaves is kept on for its sound and keeps its own CRTC
   //! (TestOutputMove(); it stays on as KEEP_OUTPUTS::LeftOutputStays() says)
   bool m_moveLeftKept{false};
+  //! Hades: the output that the move in this commit leaves, kept on for its sound, which goes off
+  //! all the same (DisableOtherOutputs()): lit again later once the move is taken (BringBack())
+  CDRMConnector* m_moveLeftOff{nullptr};
   //! Hades: what LogKeptOutputs() said last
   std::string m_keptLogged;
 

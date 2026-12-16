@@ -3101,3 +3101,9 @@ msgstr "200 %"
 msgctxt "#32372"
 msgid "300%"
 msgstr "300 %"
+
+#: xbmc/windowing/gbm/drm/DRMUtils.cpp
+#. Hades: notification when the audio output in use is on an output of the graphics card that Kodi draws on, which Kodi turned off when it started; {} is the display on it (core #41010)
+msgctxt "#32440"
+msgid "The sound of {} comes back with the next video that changes the display mode, or after restarting Kodi"
+msgstr "El sonido de {} vuelve con el próximo video que cambie el modo de la pantalla, o al reiniciar Kodi"

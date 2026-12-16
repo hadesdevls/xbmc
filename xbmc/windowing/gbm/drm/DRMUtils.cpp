@@ -8,9 +8,14 @@
 
 #include "DRMUtils.h"
 
+#include "DRMKeepOutputs.h"
 #include "FbModifiers.h"
-
 #include "ServiceBroker.h"
+#include "dialogs/GUIDialogKaiToast.h"
+#include "filesystem/SpecialProtocol.h"
+#include "guilib/GUIUtils.h"
+#include "resources/LocalizeStrings.h"
+#include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/DRMHelpers.h"
@@ -21,16 +26,13 @@
 
 #include <algorithm>
 #include <cmath>
-
-#include "DRMKeepOutputs.h"
-#include "PlatformDefs.h"
-#include "filesystem/SpecialProtocol.h"
-
 #include <cstring>
 #include <fstream>
 #include <map>
 #include <set>
 #include <stdexcept>
+
+#include "PlatformDefs.h"
 
 using namespace KODI::WINDOWING::GBM;
 
@@ -1526,6 +1528,25 @@ void CDRMUtils::DecideSoundBeforeMove()
   DecideSoundOutputs(others);
 }
 
+void CDRMUtils::QueueSoundBringBack(CDRMConnector& connector, const char* why)
+{
+  const std::string output = connector.GetName();
+  if (std::ranges::find(m_soundBringBack, output) != m_soundBringBack.end())
+    return;
+  m_soundBringBack.push_back(output);
+  CLog::LogF(LOGINFO,
+             "{}: {} carries the sound in use, but {}: it is lit again in the next commit that "
+             "changes a display mode anyway (a video that changes it), or when Kodi starts again; "
+             "the user is told",
+             m_node, output, why);
+  const std::string display =
+      connector.IsConnected() ? IdentityOf(connector.GetEDID(), output).Describe() : output;
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Info,
+      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(292),
+      StringUtils::Format(CGUIUtils::GetHadesString(41010, 32440), display), 10000);
+}
+
 void CDRMUtils::ReconsiderSoundOutputs()
 {
   // The other devices as they are now where Kodi holds them (it turned outputs off there), else
@@ -1548,20 +1569,26 @@ void CDRMUtils::ReconsiderSoundOutputs()
     if (node == m_node)
     {
       // An output of this device that Kodi turned off has no mode and nothing on it any more.
-      // Lighting it again is a mode set of another CRTC in the commit of Kodi's frame, which can
-      // change the mode of Kodi's own output too (where the two share a clock or the bandwidth of
-      // the device), and on amdgpu needs a picture on it that Kodi does not have: that is not done
-      // under a video. It is on again when Kodi starts again (the console lights it when Kodi
-      // ends, and its sound is in use then).
+      // Lighting it again is a mode set of another CRTC, which can change the mode of Kodi's own
+      // output too (where the two share a clock or the bandwidth of the device): it is done only
+      // in a commit that changes a mode anyway (CDRMAtomic::BringBack()), never in one of its own.
+      // Until then the user is told, once. Without that (legacy modesetting) it is on again when
+      // Kodi starts again (the console lights it when Kodi ends, and its sound is in use then).
       const auto connector = std::ranges::find_if(m_connectors, [&output](const auto& c)
                                                   { return c->GetName() == output; });
-      if (connector != m_connectors.end() &&
-          (*connector)->GetPropertyValue("CRTC_ID").value_or(0) == 0)
+      if (connector == m_connectors.end() ||
+          (*connector)->GetPropertyValue("CRTC_ID").value_or(0) != 0)
+        continue;
+      if (!BringsBackOutputs())
+      {
         CLog::LogF(LOGWARNING,
                    "{}: {} carries the sound in use now, but it was turned off when Kodi came up "
-                   "and is not lit again under Kodi's picture: it is on again, and kept on, once "
-                   "Kodi starts again",
+                   "and this device is not driven with atomic modesetting: it is on again, and "
+                   "kept on, once Kodi starts again",
                    node, output);
+        continue;
+      }
+      QueueSoundBringBack(*connector->get(), "it was turned off when Kodi came up");
       continue;
     }
     // (only where Kodi holds the device, and the output drives nothing now)
