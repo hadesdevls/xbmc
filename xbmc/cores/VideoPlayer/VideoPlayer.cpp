@@ -67,6 +67,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -2080,9 +2081,13 @@ void CVideoPlayer::Prepare()
   // Hades: and the output chosen for this file before, if any, is chosen again (the video settings
   // of the player; it is checked when its video stream opens); for a film or an episode that keeps
   // its settings by what it is, the one chosen for it from any source (FilmMemoryItem.h)
-  DVBRIDGE::FileOpened(m_film.identity ? KODI::FILMMEMORY::OutputMemoryKey(*m_film.identity)
-                       : m_item.GetPath().empty() ? m_item.GetDynPath()
-                                                  : m_item.GetPath());
+  const std::string keptBy = m_film.identity ? KODI::FILMMEMORY::OutputMemoryKey(*m_film.identity)
+                             : m_item.GetPath().empty() ? m_item.GetDynPath()
+                                                        : m_item.GetPath();
+  DVBRIDGE::FileOpened(keptBy);
+  // ... and the picture profile chosen for it by hand before, if any, by the same key
+  // (settings/HadesProfilesKodi.h)
+  KODI::SETTINGS::PROFILES::FileOpened(keptBy);
   m_dvNewFile = true;
   // Hades: and whether it is animation, by its genres or by the folder of animation of the settings
   // (2.0), for the upscaler of animation (videoplayer.hadesupscaleranime, UpscalerChoice.h)

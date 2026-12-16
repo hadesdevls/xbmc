@@ -814,6 +814,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // what discs with BD-Live keep, deleted (Player > Discs, Blu-ray): label, help
   if (labelId == 65700 || labelId == 65701)
     return CGUIUtils::GetHadesString(labelId, labelId);
+  // Hades (2.0): the picture profile chosen by hand for a video (the video settings of the player): its
+  // label and values (Estuary: the same id)
+  if (labelId >= 60800 && labelId <= 60869)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   // "Simulate a 3D display" (Player > Discs, Blu-ray): label, help
   if (labelId == 59892 || labelId == 59893)
     return CGUIUtils::GetHadesString(labelId, 52340 + (labelId - 59892));

@@ -30,6 +30,8 @@
 #include "settings/dialogs/GUIDialogSettingsBase.h"
 #include "settings/lib/Setting.h"
 #include "storage/MediaManager.h"
+#include "filesystem/File.h"
+#include "utils/Digest.h"
 #include "utils/DisplayIdentity.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
@@ -53,8 +55,60 @@ struct Kept
 {
   unsigned int video = 0;
   std::shared_ptr<const Decision> decision;
+  Facts facts; //!< what the video is, to decide it again when a profile is chosen for it by hand
 };
 Kept g_kept[2];
+
+// The profiles chosen by hand for films (CChosenMemory), read once, under their own lock (their file is
+// read and written under it, never under g_lock, which the window system takes for each picture)
+constexpr const char* CHOSEN_MEMORY = "special://profile/hades-picture-profile.txt";
+std::mutex g_memoryLock;
+CChosenMemory g_chosenMemory;
+bool g_chosenRead = false;
+// (under g_lock) the key of the file that plays, and what was chosen for it
+std::string g_fileKey;
+std::optional<Chosen> g_chosen;
+unsigned int g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
+bool g_fileDecided = false; //!< a video of the file that plays was decided (g_kept[0] is of it)
+
+void ReadChosen()
+{
+  if (g_chosenRead)
+    return;
+  g_chosenRead = true;
+  XFILE::CFile file;
+  std::vector<uint8_t> data;
+  // (a file of LIMIT lines of the longest names is about 190 kB; anything much larger is not this file)
+  if (!XFILE::CFile::Exists(CHOSEN_MEMORY, false) || file.LoadFile(CHOSEN_MEMORY, data) < 0 ||
+      data.size() > 1024 * 1024)
+    return;
+  g_chosenMemory.Parse(std::string(data.begin(), data.end()));
+}
+
+void WriteChosen()
+{
+  const std::string text = g_chosenMemory.Text();
+  const std::string temporary = std::string(CHOSEN_MEMORY) + ".new";
+  XFILE::CFile file;
+  if (!file.OpenForWrite(temporary, true) ||
+      file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
+  {
+    CLog::Log(LOGWARNING, "Picture profiles: the profiles chosen for films could not be written ({})",
+              CHOSEN_MEMORY);
+    return;
+  }
+  file.Close();
+  if (!XFILE::CFile::Rename(temporary, CHOSEN_MEMORY))
+    CLog::Log(LOGWARNING, "Picture profiles: the profiles chosen for films could not be written ({})",
+              CHOSEN_MEMORY);
+}
+
+std::string ChosenText(const std::optional<Chosen>& chosen)
+{
+  return !chosen ? std::string("by the conditions of the profiles")
+         : chosen->none ? std::string("no profile")
+                        : "the profile \"" + chosen->name + "\"";
+}
 
 std::shared_ptr<CSettings> SettingsNow()
 {
@@ -108,18 +162,118 @@ void DecideFor(unsigned int video, const Facts& facts)
   const std::vector<Profile> profiles = Saved(*settings, &why);
   if (!why.empty())
     CLog::Log(LOGWARNING, "Picture profiles: the profiles saved are not read ({}): none is used", why);
-  auto decision = std::make_shared<const Decision>(Decide(
-      facts, profiles, on,
-      [&settings](const std::string& id, int value) { return ValidFor(*settings, id, value); },
-      [&settings](const std::string& id) { return CurrentOf(*settings, id); }));
+  std::shared_ptr<const Decision> decision;
+  for (;;)
   {
+    // the profile chosen by hand for the file that plays, if any (FileOpened(), ChooseForFile())
+    std::optional<Chosen> chosen;
+    unsigned int generation = 0;
+    {
+      std::unique_lock lock(g_lock);
+      chosen = g_chosen;
+      generation = g_chosenGeneration;
+    }
+    std::string gone;
+    const int forced = on ? ForcedOf(chosen, profiles, &gone) : -1;
+    if (!gone.empty())
+      CLog::Log(LOGINFO, "Picture profiles: {}", gone);
+    decision = std::make_shared<const Decision>(Decide(
+        facts, profiles, on,
+        [&settings](const std::string& id, int value) { return ValidFor(*settings, id, value); },
+        [&settings](const std::string& id) { return CurrentOf(*settings, id); }, forced));
     std::unique_lock lock(g_lock);
-    g_kept[1] = std::move(g_kept[0]);
-    g_kept[0] = {video, decision};
+    // (chosen by hand again meanwhile: decided again with it)
+    if (generation != g_chosenGeneration)
+      continue;
+    // (a video decided again, for a profile chosen for it by hand: in its place)
+    if (g_kept[1].decision && g_kept[1].video == video)
+      g_kept[1] = {video, decision, facts};
+    else
+    {
+      if (!g_kept[0].decision || g_kept[0].video != video)
+        g_kept[1] = std::move(g_kept[0]);
+      g_kept[0] = {video, decision, facts};
+    }
+    g_fileDecided = true;
+    break;
   }
   // (said where they are used or where there are some: a build without profiles says nothing)
   if (on || !profiles.empty())
     CLog::Log(LOGINFO, "{}", LogLine(facts, *decision));
+}
+
+void FileOpened(const std::string& path)
+{
+  if (path.empty())
+    return;
+  const std::string key =
+      KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, path);
+  std::optional<Chosen> chosen;
+  {
+    std::unique_lock lock(g_memoryLock);
+    ReadChosen();
+    chosen = g_chosenMemory.Find(key);
+  }
+  {
+    std::unique_lock lock(g_lock);
+    g_fileKey = key;
+    g_chosen = chosen;
+    ++g_chosenGeneration;
+    g_fileDecided = false;
+  }
+  if (chosen)
+    CLog::Log(LOGINFO, "Picture profiles: chosen for this file by hand before: {} (kept in {})",
+              ChosenText(chosen), CHOSEN_MEMORY);
+}
+
+std::optional<Chosen> ChosenForFile()
+{
+  std::unique_lock lock(g_lock);
+  return g_chosen;
+}
+
+void ChooseForFile(const std::optional<Chosen>& chosen)
+{
+  unsigned int video = 0;
+  Facts facts;
+  bool again = false;
+  std::string key;
+  {
+    std::unique_lock lock(g_lock);
+    if (g_fileKey.empty())
+      return;
+    key = g_fileKey;
+    g_chosen = chosen;
+    ++g_chosenGeneration;
+    // (only a video of this file: before its first picture, it is decided with it then)
+    if (g_fileDecided && g_kept[0].decision)
+    {
+      video = g_kept[0].video;
+      facts = g_kept[0].facts;
+      again = true;
+    }
+  }
+  {
+    std::unique_lock lock(g_memoryLock);
+    ReadChosen();
+    if (g_chosenMemory.Keep(key, chosen))
+      WriteChosen();
+  }
+  CLog::Log(LOGINFO, "Picture profiles: the user chose for this file: {}", ChosenText(chosen));
+  // the video that plays, decided again with it
+  if (again)
+    DecideFor(video, facts);
+}
+
+std::vector<std::string> NamesInUse()
+{
+  std::vector<std::string> names;
+  const auto settings = SettingsNow();
+  if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
+    return names;
+  for (const Profile& p : Saved(*settings, nullptr))
+    names.push_back(p.name);
+  return names;
 }
 
 std::shared_ptr<const Decision> DecisionOf(unsigned int video)

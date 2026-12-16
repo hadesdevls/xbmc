@@ -3886,6 +3886,12 @@ unsigned int DVBRIDGE::VideoNumber()
   return CDVBridgeGLES::ContentMappingVideo();
 }
 
+void DVBRIDGE::PictureProfileChanged()
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DVProfileChanged();
+}
+
 void DVBRIDGE::NewVideo()
 {
   // what the user chose for the video before is not for this one (Hades: a choice kept for the
@@ -4344,6 +4350,16 @@ bool ProfileBool(const std::shared_ptr<CSettings>& settings,
   if (const std::optional<int> value = KODI::SETTINGS::PROFILES::Override(id, video))
     return *value != 0;
   return BoolSetting(settings, id, absent);
+}
+
+// Hades: what of the engine of native output the picture profile of the video of now gives (the trims
+// sent, the black lifted): read when native output starts (DVEngineRead()), and again when a profile is
+// chosen by hand for the video (DVProfileReread())
+void DVProfileEngineRead(const std::shared_ptr<CSettings>& settings, CDVEngineSettings::Read& read)
+{
+  const unsigned int video = DVBRIDGE::VideoNumber();
+  read.trims = !ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, video, false);
+  read.blackLift = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT, video, 0);
 }
 
 // Hades: Dolby Vision rebuilt as HDR10 is sent as HDR10+ (videoscreen.hadesdvashdr10plus) only
@@ -8080,6 +8096,10 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
   {
     if (!m_dvBridge || !m_guiCompositing || !m_compositeShader)
       return DVBridgeBeginRejected("gui-compositing");
+    // Hades: a picture profile chosen by hand for the video of now: what this output read of it
+    // when it started is read again, with this frame
+    if (m_dvProfileChanged.exchange(false))
+      DVProfileReread();
     // Hades: Low-Latency that goes on from the video before or from the menus
     // (CDVModeMove::HandsOver()): this video's pictures are mapped by its own mapping
     // (TakeDVLowLatencyMapping(): the gamut of its mastering display, and the settings of
@@ -8515,11 +8535,56 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
   m_dvRepeatFlipPending = false;
   m_hdr10TunnelGuard.Reset();
   m_hdr10TunnelSlowTold = false;
+  // (a picture profile chosen by hand for the video before now is in what is read here)
+  m_dvProfileChanged = false;
   DVEngineRead();
   // Hades: what of the metadata the display reads, from its Dolby Vision block
   m_dvBridge->UseDisplayManagement(DisplayDolbyVisionDmVersion());
-  // Hades: ... and the content mapping v4.0 setting, with the peak of the display that its automatic
-  // choice is made against (videoscreen.hadesdvcm40)
+  // Hades: ... and the content mapping v4.0 setting
+  DVContentMappingRead();
+  // Hades: whether its frames reach the display is found for this native output
+  m_dvPresentStall.Reset();
+  // (and a frame that cannot take the GUI is told again in it)
+  m_dvGuiTargetSaid = false;
+  // Hades: the warm-up and the check of the bytes, for this native output (its first frame)
+  m_dvWarmed = false;
+  m_dvExtraWork = false;
+  m_dvVerifyRead = false;
+  m_dvVerifyPending = false;
+  m_dvVerifyShownCopied = false;
+}
+
+void CWinSystemGbmGLESContext::DVProfileChanged()
+{
+  m_dvProfileChanged = true;
+}
+
+void CWinSystemGbmGLESContext::DVProfileReread()
+{
+  // What native output reads of the picture profile of the video when it starts (DVEngineRead() and
+  // DVContentMappingRead()), read again: the trims sent and the black lifted, as CDVEngineSettings
+  // resolves them, and the content mapping v4.0. The rest of the engine is not of a profile.
+  CDVEngineSettings::Read read;
+  DVProfileEngineRead(SettingsNow(), read);
+  const CDVEngineSettings resolved = CDVEngineSettings::Resolve(read, CDVEngineSettings::Advanced{});
+  m_dvEngine.trims = resolved.trims;
+  m_dvEngine.blackLift = resolved.blackLift;
+  if (m_dvBridge)
+  {
+    m_dvBridge->SendTrims(m_dvEngine.trims);
+    m_dvBridge->SetBlackLift(m_dvEngine.blackLift);
+  }
+  DVContentMappingRead();
+  CLog::Log(LOGINFO,
+            "DVBridge: a picture profile was chosen for this video: read again, the trims {} and the "
+            "black lifted by {}",
+            m_dvEngine.trims ? "sent" : "not sent", m_dvEngine.blackLift);
+}
+
+void CWinSystemGbmGLESContext::DVContentMappingRead()
+{
+  // Hades: the content mapping v4.0 setting, with the peak of the display that its automatic choice
+  // is made against (videoscreen.hadesdvcm40)
   {
     const auto settings = SettingsNow();
     // (or as the picture profile of the video of now gives it)
@@ -8553,16 +8618,6 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
     }
     m_dvBridge->UseContentMapping(mode, peak, declaredPeak);
   }
-  // Hades: whether its frames reach the display is found for this native output
-  m_dvPresentStall.Reset();
-  // (and a frame that cannot take the GUI is told again in it)
-  m_dvGuiTargetSaid = false;
-  // Hades: the warm-up and the check of the bytes, for this native output (its first frame)
-  m_dvWarmed = false;
-  m_dvExtraWork = false;
-  m_dvVerifyRead = false;
-  m_dvVerifyPending = false;
-  m_dvVerifyShownCopied = false;
 }
 
 void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
@@ -8635,10 +8690,9 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.keepRepeats = !settings ||
                      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
                      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);
-  // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings)
-  // (Hades: the trims and the black lifted, below, as the picture profile of the video of now gives them)
-  const unsigned int video = DVBRIDGE::VideoNumber();
-  read.trims = !ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, video, false);
+  // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings), and the
+  // black lifted: as the picture profile of the video of now gives them
+  DVProfileEngineRead(settings, read);
   read.fineGamut = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
   // Hades: the form of the metadata sent (to compare with licensed players)
   read.l5Form = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVL5FORM);
@@ -8646,7 +8700,6 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.l254Zero = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL254ZERO, false);
   read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
   read.blackStep = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKSTEP);
-  read.blackLift = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT, video, 0);
   read.brighter = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER);
   read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
   CDVEngineSettings::Advanced fromFile;

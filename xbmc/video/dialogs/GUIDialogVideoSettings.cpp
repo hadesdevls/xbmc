@@ -42,6 +42,7 @@
 #include "dialogs/GUIDialogSelect.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/GUIWindow.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/PictureDefaultsSetting.h"
 #endif
 
@@ -78,6 +79,8 @@
 #ifdef HAVE_DVBRIDGE
 // Hades: the output of the Dolby Vision video that plays, for that video only (DVBRIDGE::OutputChoice)
 #define SETTING_VIDEO_HADES_DV_OUTPUT     "video.hadesdvoutput"
+// Hades: the picture profile of the video that plays (settings/HadesProfilesKodi.h)
+#define SETTING_VIDEO_HADES_PICTURE_PROFILE "video.hadespictureprofile"
 #endif
 
 CGUIDialogVideoSettings::CGUIDialogVideoSettings()
@@ -124,6 +127,12 @@ void CGUIDialogVideoSettings::OnSettingChanged(const std::shared_ptr<const CSett
     const int value = std::static_pointer_cast<const CSettingInt>(setting)->GetValue();
     if (value != m_dvOutput)
       ChooseDVOutput(value);
+  }
+  else if (settingId == SETTING_VIDEO_HADES_PICTURE_PROFILE)
+  {
+    const int value = std::static_pointer_cast<const CSettingInt>(setting)->GetValue();
+    if (value != m_pictureProfile)
+      ChoosePictureProfile(value);
   }
 #endif
   else if (settingId == SETTING_VIDEO_VIEW_MODE)
@@ -435,6 +444,7 @@ void CGUIDialogVideoSettings::InitializeSettings()
   AddVideoStreams(groupVideoStream, SETTING_VIDEO_STREAM);
 #ifdef HAVE_DVBRIDGE
   AddDVOutput(groupVideoStream);
+  AddPictureProfile(groupVideoStream);
 #endif
 
   if (appPlayer->Supports(RENDERFEATURE_STRETCH) || appPlayer->Supports(RENDERFEATURE_PIXEL_RATIO))
@@ -642,6 +652,65 @@ void CGUIDialogVideoSettings::AddDVOutput(const std::shared_ptr<CSettingGroup>& 
   const int label = DVOutputLabel();
   AddList(group, SETTING_VIDEO_HADES_DV_OUTPUT, label, SettingLevel::Basic, m_dvOutput,
           DVOutputFiller, label);
+}
+
+namespace
+{
+// Hades: the values of "Picture profile (this video)": the profiles by their place in the list, and
+constexpr int PROFILE_AUTOMATIC = -1; // by the conditions of the profiles
+constexpr int PROFILE_NONE = -2; // none
+} // namespace
+
+void CGUIDialogVideoSettings::AddPictureProfile(const std::shared_ptr<CSettingGroup>& group)
+{
+  // Only while a video plays, with the picture profiles used and some kept (Settings > System > Dolby
+  // Vision, expert level)
+  auto& components = CServiceBroker::GetAppComponents();
+  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  if (!group || !appPlayer || !appPlayer->IsPlayingVideo())
+    return;
+  m_pictureProfileNames = KODI::SETTINGS::PROFILES::NamesInUse();
+  if (m_pictureProfileNames.empty())
+    return;
+  const auto chosen = KODI::SETTINGS::PROFILES::ChosenForFile();
+  m_pictureProfile = PROFILE_AUTOMATIC;
+  if (chosen && chosen->none)
+    m_pictureProfile = PROFILE_NONE;
+  else if (chosen)
+  {
+    for (size_t i = 0; i < m_pictureProfileNames.size(); ++i)
+      if (m_pictureProfileNames[i] == chosen->name)
+        m_pictureProfile = static_cast<int>(i);
+  }
+  AddList(group, SETTING_VIDEO_HADES_PICTURE_PROFILE, 60800, SettingLevel::Basic, m_pictureProfile,
+          PictureProfileFiller, 60800);
+}
+
+void CGUIDialogVideoSettings::PictureProfileFiller(const std::shared_ptr<const CSetting>& /*setting*/,
+                                                   std::vector<IntegerSettingOption>& list,
+                                                   int& /*current*/)
+{
+  // (the strings of Hades are translated in Estuary: CGUIUtils::GetHadesString())
+  list.emplace_back(CGUIUtils::GetHadesString(60801, 60801), PROFILE_AUTOMATIC);
+  const std::vector<std::string> names = KODI::SETTINGS::PROFILES::NamesInUse();
+  for (size_t i = 0; i < names.size(); ++i)
+    list.emplace_back(names[i], static_cast<int>(i));
+  list.emplace_back(CGUIUtils::GetHadesString(60802, 60802), PROFILE_NONE);
+}
+
+void CGUIDialogVideoSettings::ChoosePictureProfile(int value)
+{
+  using KODI::SETTINGS::PROFILES::Chosen;
+  std::optional<Chosen> chosen;
+  if (value == PROFILE_NONE)
+    chosen = Chosen{true, {}};
+  else if (value >= 0 && static_cast<size_t>(value) < m_pictureProfileNames.size())
+    chosen = Chosen{false, m_pictureProfileNames[static_cast<size_t>(value)]};
+  m_pictureProfile = value;
+  // kept for the file, and the video that plays decided again with it: what is read for each picture
+  // takes it from the next one, and what native Dolby Vision output read when it started is read again
+  KODI::SETTINGS::PROFILES::ChooseForFile(chosen);
+  DVBRIDGE::PictureProfileChanged();
 }
 
 void CGUIDialogVideoSettings::DVOutputFiller(const std::shared_ptr<const CSetting>& /*setting*/,
