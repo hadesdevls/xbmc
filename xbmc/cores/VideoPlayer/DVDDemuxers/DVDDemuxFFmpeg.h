@@ -396,6 +396,8 @@ protected:
   //! converted
   //! to PQ (ProbeHlg(), videoscreen.hadeshlgasdv): given back as HLG, not as HDR10
   std::map<int, bool> m_dvMeasuredHlg;
+  //! Hades: the HLG streams that kodi.log was told stay HLG (CDVHdr10Plus::HlgIneligibility())
+  std::map<int, bool> m_hlgIneligibleTold;
   void ProbeHlg(CDemuxStream* stream, int streamIdx, bool measurable, bool dolbyVision);
   //! Hades: the access units of a stream looked at whose HDR10+ metadata give no level 1 block, of
   //! one that is otherwise HDR10+ to be sent as Dolby Vision (CDVHdr10Plus::WithoutStatistics())

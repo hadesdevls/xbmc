@@ -701,6 +701,33 @@ constexpr bool HlgDolbyVisionEligible(bool aribB67,
 }
 
 /*!
+ * \brief Hades: why an HLG stream (the ARIB STD-B67 transfer in BT.2020) is not one that
+ *        HlgDolbyVisionEligible() takes, for kodi.log: nullptr when it is one, and when its pixel
+ *        format is not known yet (bitDepth 0), so that nothing is said before it is
+ * \param bitDepth the depth of its luma samples, 0 while the pixel format is not known
+ * \param chromaW, chromaH log2 of the horizontal and vertical subsampling of its chroma
+ */
+constexpr const char* HlgDolbyVisionIneligibility(
+    bool bt2020Ncl, int bitDepth, int chromaW, int chromaH, bool fullRange, bool progressive)
+{
+  if (bitDepth == 0)
+    return nullptr;
+  if (bitDepth != 10)
+    return bitDepth == 8 ? "it is coded in 8 bits" : "its samples are not of 10 bits";
+  if (chromaW != 1 || chromaH != 1)
+    return chromaW == 1 && chromaH == 0   ? "its chroma is 4:2:2"
+           : chromaW == 0 && chromaH == 0 ? "its chroma is 4:4:4"
+                                          : "its chroma is not 4:2:0";
+  if (!bt2020Ncl)
+    return "its matrix is not BT.2020 for non-constant luminance";
+  if (fullRange)
+    return "it is in full range";
+  if (!progressive)
+    return "it is interlaced";
+  return nullptr;
+}
+
+/*!
  * \brief The setting of the conversion (videoscreen.hadesdvashdr10, videoscreen.hadesdvashdr10fel)
  *        and of the mapping to the display (videoscreen.hadesdvhdr10map), as one
  *

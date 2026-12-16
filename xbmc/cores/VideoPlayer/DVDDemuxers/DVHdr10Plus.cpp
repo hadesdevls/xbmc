@@ -171,6 +171,21 @@ bool CDVHdr10Plus::HlgMeasurable(const AccessUnit& unit, const AVCodecParameters
           parameters->field_order == AV_FIELD_UNKNOWN);
 }
 
+const char* CDVHdr10Plus::HlgIneligibility(const AVCodecParameters* parameters)
+{
+  const AVPixFmtDescriptor* desc =
+      parameters ? av_pix_fmt_desc_get(static_cast<AVPixelFormat>(parameters->format)) : nullptr;
+  if (!desc)
+    return nullptr;
+  if ((desc->flags & AV_PIX_FMT_FLAG_RGB) || desc->nb_components != 3)
+    return "its pictures are not YCbCr";
+  return DVBRIDGE::HlgDolbyVisionIneligibility(
+      parameters->color_space == AVCOL_SPC_BT2020_NCL, desc->comp[0].depth, desc->log2_chroma_w,
+      desc->log2_chroma_h, parameters->color_range == AVCOL_RANGE_JPEG,
+      parameters->field_order == AV_FIELD_PROGRESSIVE ||
+          parameters->field_order == AV_FIELD_UNKNOWN);
+}
+
 bool CDVHdr10Plus::HlgRecord(const AVCodecParameters* parameters,
                              AVRational rate,
                              AVDOVIDecoderConfigurationRecord& record)
