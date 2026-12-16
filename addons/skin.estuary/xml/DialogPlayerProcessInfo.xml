@@ -323,6 +323,22 @@
 					<param name="value" value="$VAR[HadesOutCllVar]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
 				</include>
+				<!-- Hades: the HDR10+ metadata of the last frame sent, as its InfoFrame codes them -->
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32060]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.out.hdr10plus.average)] / $INFO[Window(Home).Property(hades.out.hdr10plus.p99),, nits]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32061]"/>
+					<param name="value" value="$VAR[HadesOutHdr10PlusTargetVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32062]"/>
+					<param name="value" value="$VAR[HadesOutHdr10PlusCurveVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
+				</include>
 				<include content="HadesInfoHeading">
 					<param name="label" value="HDR"/>
 					<param name="visible" value="!String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEmpty(Window(Home).Property(hades.out.cll))"/>

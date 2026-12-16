@@ -2957,10 +2957,20 @@ void CWinSystemGbm::ResetHDR10Plus()
     drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0);
   m_hdr10Plus.NewVideo();
   m_hdr10PlusTold = 0;
+  m_hdr10PlusInVideo = false;
+}
+
+std::optional<std::array<uint8_t, 27>> CWinSystemGbm::HDR10PlusSent() const
+{
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (!connector || !connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
+    return std::nullopt;
+  return m_hdr10Plus.Sent(connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY));
 }
 
 void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& ownPayload)
 {
+  m_hdr10PlusInVideo = ownPayload.has_value(); // (Hades: for the player information)
   // Hades: the graphics overlay flag of HDR10+, while Kodi composes its GUI (OSD, dialogs, menus)
   // over the video; subtitles are no GUI controls (CGUIWindowManager::HasVisibleControls())
   std::optional<std::array<uint8_t, 27>> payload = ownPayload;

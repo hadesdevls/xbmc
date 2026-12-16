@@ -862,17 +862,30 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),none)">$LOCALIZE[31670]</value>
 	</variable>
 	<!-- Hades: the overview page of the player information (fed by WinSystemGbmGLESContext) -->
+	<!-- (Hades: an HDR10 stream whose frames carry HDR10+ metadata, hades.video.hdr10plus, is HDR10+:
+	     VideoPlayer.HdrType is the stream's, as the demuxer says it) -->
 	<variable name="HadesSourceFormatVar">
+		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10) + String.IsEqual(Window(Home).Property(hades.video.hdr10plus),yes)">HDR10+</value>
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[DefaultHdrMap, VideoPlayer.HdrType]</value>
 		<value>SDR</value>
 	</variable>
 	<variable name="HadesOutSignalVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[31652]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">HDR10+ (PQ)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">HDR10 (PQ)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">HLG</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">HDR (gamma)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">SDR</value>
 		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<!-- (Hades: the HDR10+ metadata of the last frame sent, hades.out.hdr10plus.*) -->
+	<variable name="HadesOutHdr10PlusTargetVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.hdr10plus.target),0)">$LOCALIZE[31834]</value>
+		<value>$INFO[Window(Home).Property(hades.out.hdr10plus.target),, nits]</value>
+	</variable>
+	<variable name="HadesOutHdr10PlusCurveVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.hdr10plus.anchors),0)">$LOCALIZE[31838]</value>
+		<value>$INFO[Window(Home).Property(hades.out.hdr10plus.anchors)] $LOCALIZE[32063]</value>
 	</variable>
 	<variable name="HadesOutDisplayVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.display))">$INFO[Window(Home).Property(hades.out.display)]</value>
