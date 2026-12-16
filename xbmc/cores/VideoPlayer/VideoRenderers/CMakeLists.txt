@@ -6,7 +6,8 @@ set(SOURCES ActiveAreaZoom.cpp
             RenderFactory.cpp
             RenderFlags.cpp
             RenderManager.cpp
-            DebugRenderer.cpp)
+            DebugRenderer.cpp
+            StereoDepth.cpp)
 
 set(HEADERS ActiveAreaZoom.h
             BaseRenderer.h
@@ -24,7 +25,8 @@ set(HEADERS ActiveAreaZoom.h
             VsyncPhase.h
             RenderInfo.h
             RenderManager.h
-            DebugRenderer.h)
+            DebugRenderer.h
+            StereoDepth.h)
 
 if(CORE_SYSTEM_NAME STREQUAL windows OR CORE_SYSTEM_NAME STREQUAL windowsstore)
   list(APPEND SOURCES WinRenderer.cpp
