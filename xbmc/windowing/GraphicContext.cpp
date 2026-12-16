@@ -863,6 +863,8 @@ void CGraphicContext::SetRenderingResolution(const RESOLUTION_INFO &res, bool ne
 void CGraphicContext::SetStereoView(RenderStereoView view)
 {
   m_stereoView = view;
+  // Hades: each eye's pass begins with what is drawn under the video and the video itself
+  m_guiDepthApplied = false;
 
   while(!m_viewStack.empty())
     m_viewStack.pop();
@@ -875,6 +877,15 @@ void CGraphicContext::SetStereoView(RenderStereoView view)
   CServiceBroker::GetRenderSystem()->SetStereoMode(m_stereoMode, m_stereoView);
   CServiceBroker::GetRenderSystem()->SetViewPort(viewport);
   CServiceBroker::GetRenderSystem()->SetScissors(viewport);
+}
+
+void CGraphicContext::ApplyGuiDepthOverVideo(bool apply)
+{
+  if (m_guiDepthApplied == apply)
+    return;
+  m_guiDepthApplied = apply;
+  if (m_guiDepthOverVideo != 0.0f && !m_cameras.empty() && !m_stereoFactors.empty())
+    UpdateCameraPosition(m_cameras.top(), m_stereoFactors.top());
 }
 
 void CGraphicContext::InvertFinalCoords(float &x, float &y) const
@@ -1010,7 +1021,11 @@ void CGraphicContext::UpdateCameraPosition(const CPoint &camera, const float &fa
     RESOLUTION_INFO desktop = GetResInfo(RES_DESKTOP);
     float scaleRes = (static_cast<float>(res.iWidth) / static_cast<float>(desktop.iWidth));
     float scaleX = static_cast<float>(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_LOOKANDFEEL_STEREOSTRENGTH)) * scaleRes;
-    stereoFactor = factor * (m_stereoView == RenderStereoView::LEFT ? scaleX : -scaleX);
+    // Hades: over a 3D video, the depth that puts the interface in front of what the picture
+    // shows (SetGuiDepthOverVideo()), the skin's depth of each control on top of it
+    const float overVideo = m_guiDepthApplied ? m_guiDepthOverVideo : 0.0f;
+    stereoFactor =
+        (factor * scaleX + overVideo) * (m_stereoView == RenderStereoView::LEFT ? 1.0f : -1.0f);
   }
   CServiceBroker::GetRenderSystem()->SetCameraPosition(camera, m_iScreenWidth, m_iScreenHeight, stereoFactor);
 }

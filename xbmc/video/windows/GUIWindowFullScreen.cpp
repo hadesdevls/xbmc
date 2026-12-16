@@ -407,10 +407,21 @@ void CGUIWindowFullScreen::Render()
     const auto appPlayer = components.GetComponent<CApplicationPlayer>();
     // FIXME: remove clearing pass from renderer, it should be its own, dedicated function.
     bool clear = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiGeometryClear;
+    // Hades: the video and its subtitles are not moved with the interface over them (below)
+    CServiceBroker::GetWinSystem()->GetGfxContext().ApplyGuiDepthOverVideo(false);
     appPlayer->Render(clear, 255);
     CServiceBroker::GetWinSystem()->GetGfxContext().SetRenderingResolution(m_coordsRes,
                                                                            m_needsScaling);
   }
+  // Hades: what is drawn from here on in this eye's pass (the controls of this window, and the
+  // dialogs over it) is over the video, and is placed in front of what a 3D video shows
+  // (CGraphicContext::SetGuiDepthOverVideo()); whether any of it is shown chooses that depth
+  CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  gfx.ApplyGuiDepthOverVideo(true);
+  if (gfx.GetStereoView() != RenderStereoView::RIGHT)
+    gfx.NoteGuiOverVideo(HasVisibleControls() ||
+                         CServiceBroker::GetGUI()->GetWindowManager().GetTopmostDialog() !=
+                             WINDOW_INVALID);
   CGUIWindow::Render();
 }
 

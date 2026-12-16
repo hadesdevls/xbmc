@@ -151,6 +151,26 @@ namespace OVERLAY {
      * follows no such sequence, which is what leaves the setting in charge.
      */
     void SetSubtitlePlaneOffset(std::optional<int> offset) { m_subtitlePlaneOffset = offset; }
+
+    /*!
+     * rief Hades: the depth the subtitles get where the disc gives them none, measured from the
+     *        picture (KODI::STEREODEPTH::CStereoDepthMeter): a crossed disparity, as a share of the
+     *        width of the picture (more is nearer). Nothing leaves the setting in charge; the disc's
+     *        offsets, where there are any, come first.
+     */
+    void SetMeasuredSubtitleDepth(std::optional<float> depth) { m_measuredDepth = depth; }
+
+    //! Hades: what subtitles are on the screen, for their depth to be chosen once for each one
+    struct SubtitleEvent
+    {
+      bool visible{false};
+      //! a new value for each subtitle that appears or changes (a line of text, a set of bitmaps)
+      uint64_t event{0};
+      //! where the last ones were drawn (their visible pixels), in pixels of the screen
+      std::optional<CRect> area;
+    };
+    //! Valid after PrepareOverlays() of the frame
+    SubtitleEvent GetSubtitleEvent() const;
     virtual void Render(int idx, float depth = 0.0f);
 
     // render overlays already in HDR (not sRGB)
@@ -342,6 +362,13 @@ namespace OVERLAY {
     //! What the disc asks the subtitle plane to be shifted by, in the video's own pixels,
     //! or nothing where the title places its subtitles in depth no differently frame to frame.
     std::optional<int> m_subtitlePlaneOffset;
+    //! Hades: the depth measured from the picture (SetMeasuredSubtitleDepth())
+    std::optional<float> m_measuredDepth;
+    //! Hades: the subtitles on screen (GetSubtitleEvent()): set by PrepareOverlays(), and their
+    //! place by the drawing of the left eye (or of the one picture)
+    bool m_subtitleVisible{false};
+    uint64_t m_subtitleEventCount{0};
+    std::optional<CRect> m_subtitleArea;
     // Current subtitle position
     int m_subtitlePosition{0};
     // The calibration line for MANUAL alignment and the frame height otherwise,

@@ -421,6 +421,49 @@ void CRenderManager::FrameMove()
   // to use during the render pass. PrepareOverlays MarkDirty's on libass
   // changes and on PGS/DVB/SPU arrival/disappearance.
   m_overlays.PrepareOverlays(m_presentsource);
+
+  StereoDepthFrame();
+}
+
+void CRenderManager::StereoDepthFrame()
+{
+  using namespace KODI::STEREODEPTH;
+
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  if (!m_pRenderer)
+  {
+    gfx.SetGuiDepthOverVideo(0.0f);
+    return;
+  }
+
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  CStereoDepthMeter::Facts facts;
+  facts.automatic = settings->GetInt(CSettings::SETTING_SUBTITLES_HADESSTEREODEPTH) ==
+                    CSettings::HADES_STEREO_DEPTH_AUTOMATIC;
+  facts.fixedPixels = settings->GetInt(CSettings::SETTING_SUBTITLES_STEREOSCOPICDEPTH);
+  facts.mode = gfx.GetStereoMode();
+  facts.stereoVideo = !m_picture.stereoMode.empty() && m_picture.stereoMode != "mono";
+  // the video of a renderer that composites the interface over it (HDR) is drawn once, under the
+  // interface, not in each eye's pass: there is no eye of it to copy
+  facts.drawnInGuiPass = m_pRenderer->IsGuiLayer();
+  facts.fullscreen = gfx.IsFullScreenVideo();
+  facts.discDepth = m_playerPort->SubtitleDepthFromDisc();
+  facts.discOffset = m_playerPort->GetSubtitlePlaneOffset(m_Queue[m_presentsource].pts);
+  CRect src;
+  CRect dst;
+  CRect view;
+  m_pRenderer->GetVideoRect(src, dst, view);
+  facts.sourceWidth = src.Width();
+  facts.destWidth = dst.Width();
+  const OVERLAY::CRenderer::SubtitleEvent subtitles = m_overlays.GetSubtitleEvent();
+  facts.subtitleVisible = subtitles.visible;
+  facts.subtitleEvent = subtitles.event;
+  facts.subtitleArea = subtitles.area;
+  facts.guiShown = gfx.GuiOverVideo();
+
+  const CStereoDepthMeter::Depths depths = m_stereoDepth.Frame(facts);
+  m_overlays.SetMeasuredSubtitleDepth(depths.subtitles);
+  gfx.SetGuiDepthOverVideo(depths.guiPixels);
 }
 
 void CRenderManager::PreInit()
@@ -486,6 +529,9 @@ void CRenderManager::UnInit()
   m_debugRenderer.Dispose();
 
   m_captureBlit.reset();
+  m_stereoDepth.Release();
+  m_overlays.SetMeasuredSubtitleDepth(std::nullopt);
+  CServiceBroker::GetWinSystem()->GetGfxContext().SetGuiDepthOverVideo(0.0f);
   DeleteRenderer();
 
   m_renderState = STATE_UNCONFIGURED;
@@ -522,6 +568,8 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
     {
       m_overlays.Flush();
       m_debugRenderer.Flush();
+      // Hades: what was measured of the depth of a 3D video is of pictures no longer shown
+      m_stereoDepth.Flush();
       // Hades: the renderer flushed: the first picture after it is zoomed to its own area
       // (ActiveAreaZoom.h)
       m_activeArea.Reset();
@@ -827,6 +875,19 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
   // the just-presented region is video-only: OSD, GUI and subtitles come later
   if (presented)
     ServiceVideoCaptures();
+
+  // Hades: ... which is where the eye of a 3D video drawn in this pass is copied to measure its
+  // depth (CStereoDepthMeter)
+  if (presented && gui)
+  {
+    CRect src;
+    CRect dst;
+    CRect view;
+    m_pRenderer->GetVideoRect(src, dst, view);
+    auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+    m_stereoDepth.AfterVideo(gfx.GetStereoView(), dst, gfx.GetWidth(), gfx.GetHeight(),
+                             m_Queue[m_presentsource].pts);
+  }
 
   if (presented && !gui)
   {
