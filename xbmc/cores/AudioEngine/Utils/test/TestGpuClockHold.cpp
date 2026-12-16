@@ -388,3 +388,54 @@ TEST(TestGpuClockHold, AStaleLockIsLetGo)
   EXPECT_NE(std::string::npos, said->find("earlier run"));
   std::remove(marker.c_str());
 }
+
+TEST(TestGpuClockHold, AStaleLockIsLetGoOnTheThreadOfTheHoldFirst)
+{
+  char name[] = "/tmp/gpuholdrXXXXXX";
+  const int fd = mkstemp(name);
+  ASSERT_GE(fd, 0);
+  close(fd);
+  const std::string marker = name;
+  EXPECT_FALSE(StaleLockMarked(marker)); // an empty file is no marker
+  Touch(marker, "0000:01:00.0");
+  EXPECT_TRUE(StaleLockMarked(marker));
+
+  CEvents events;
+  std::atomic<int> told{0};
+  {
+    // a driver that takes its time to let go
+    CAsyncHold hold([&events](const std::string& pci)
+                    { return std::unique_ptr<IClocks>(new CCardClocks(pci, events, 300)); },
+                    [&told](const std::string& said)
+                    {
+                      if (said.find("earlier run") != std::string::npos)
+                        ++told;
+                    });
+    const auto start = std::chrono::steady_clock::now();
+    hold.Recover(marker); // the start of the audio engine
+    hold.Set("0000:01:00.0", true); // and HD audio right away, on the same card
+    EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::milliseconds(100));
+    EXPECT_TRUE(Eventually([&] { return events.Get().size() == 2; }));
+  }
+  // the stale lock went first: the new one is not let go by it
+  const std::vector<std::string> expected{"unlock 0000:01:00.0", "lock 0000:01:00.0",
+                                          "unlock 0000:01:00.0"};
+  EXPECT_EQ(expected, events.Get());
+  EXPECT_EQ(1, told);
+  std::remove(marker.c_str());
+}
+
+TEST(TestGpuClockHold, NoMarkerNoRecovery)
+{
+  CEvents events;
+  {
+    CAsyncHold hold([&events](const std::string& pci)
+                    { return std::unique_ptr<IClocks>(new CCardClocks(pci, events)); },
+                    [](const std::string&) {});
+    hold.Recover("/nonexistent/hades-gpu-clock-hold");
+    hold.Set("0000:01:00.0", true);
+    EXPECT_TRUE(Eventually([&] { return events.Get().size() == 1; }));
+  }
+  const std::vector<std::string> expected{"lock 0000:01:00.0", "unlock 0000:01:00.0"};
+  EXPECT_EQ(expected, events.Get());
+}

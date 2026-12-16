@@ -209,8 +209,10 @@ protected:
   std::shared_ptr<const SinkInfoList> SinkInfo() const;
   std::unique_ptr<IAESink> m_sink;
   //! Hades: the clocks of an NVIDIA card held while HD audio plays through it (GpuClockHold.h);
-  //! made when the setting is first on, on the thread of the sink
+  //! made when the setting is first on, on the thread of the sink, or by Start() before that thread
+  //! is made, where a crash left a lock to let go
   std::unique_ptr<AE::GPUHOLD::CAsyncHold> m_gpuHold;
+  AE::GPUHOLD::CAsyncHold& GpuHold();
   //! OpenSink() is closing the sink to open it again: the clocks stay as they are meanwhile
   bool m_reopening{false};
   //! Hades: asks for the clocks held, or let go, for the stream that the sink just opened

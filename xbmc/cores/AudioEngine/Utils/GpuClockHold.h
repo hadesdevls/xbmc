@@ -29,8 +29,8 @@
 //
 // A lock outlives the process that made it ("After system reboot or driver reload GPU clocks go
 // back to their default value", nvml.h), so a marker file in /run says that this made one, and the
-// next start of Kodi lets it go if a crash left it. With the setting off, nothing of this runs
-// but that check of the marker.
+// next start of Kodi lets it go if a crash left it, on the thread of the hold as every call to
+// NVML. With the setting off, nothing of this runs but that check of the marker.
 //
 // Nothing of Kodi is included: the policy and the sysfs lookups are tested on the host
 // (TestGpuClockHold.cpp).
@@ -485,9 +485,17 @@ private:
   bool m_memoryLocked{false};
 };
 
+//! Whether a lock that a crash of Kodi left is marked (the marker file is there): the one check
+//! that runs at the start whatever the setting says, a read of a file that is normally not there
+inline bool StaleLockMarked(const std::string& marker)
+{
+  return DETAIL::ReadLine(marker).has_value();
+}
+
 /*!
- * \brief A lock that a crash of Kodi left (the marker file is there): let it go. Called once at the
- * start, whatever the setting says. Nothing is done when there is no marker.
+ * \brief A lock that a crash of Kodi left (the marker file is there): let it go. Done once at the
+ * start, whatever the setting says, on the thread of the hold (CAsyncHold::Recover()). Nothing is
+ * done when there is no marker.
  * \return what was said, or nothing
  */
 inline std::optional<std::string> RecoverStale(const std::string& marker, IClocks* clocks = nullptr)
@@ -543,6 +551,22 @@ public:
   //! wanted.
   void Set(const std::string& pci, bool wanted) { Request(pci, wanted, false); }
 
+  /*!
+   * \brief Let go a lock of the clocks that a crash of Kodi left (RecoverStale(): \a marker is
+   *        there), on the thread of the hold and before anything that is asked after this, with
+   *        the clocks that make gives for the card that the marker names. Returns at once: NVML is
+   *        not called on the thread that asks (the thread of the audio engine, at the start)
+   */
+  void Recover(const std::string& marker)
+  {
+    {
+      std::lock_guard<std::mutex> lock(m_state->mutex);
+      m_state->recover = marker;
+      StartLocked();
+    }
+    m_state->cv.notify_all();
+  }
+
 private:
   struct State
   {
@@ -551,11 +575,22 @@ private:
     std::mutex mutex;
     std::condition_variable cv;
     std::string pci; //!< the card that is wanted held
+    std::string recover; //!< the marker of a lock that a crash left (Recover()), "" for none
     bool wanted{false};
     bool stop{false};
     bool finished{false};
     bool running{false};
   };
+
+  //! The thread of the hold, if it is not running yet (m_state->mutex held)
+  void StartLocked()
+  {
+    if (!m_state->running)
+    {
+      m_state->running = true;
+      std::thread([state = m_state] { Work(state); }).detach();
+    }
+  }
 
   void Request(const std::string& pci, bool wanted, bool stop)
   {
@@ -565,13 +600,22 @@ private:
         m_state->pci = pci;
       m_state->wanted = wanted && !stop;
       m_state->stop = stop;
-      if (!m_state->running)
-      {
-        m_state->running = true;
-        std::thread([state = m_state] { Work(state); }).detach();
-      }
+      StartLocked();
     }
     m_state->cv.notify_all();
+  }
+
+  //! A lock that a crash left, let go with the clocks of its card (Recover())
+  static void LetGoStale(const State& state, const std::string& marker)
+  {
+    const auto stale = DETAIL::ReadLine(marker);
+    if (!stale)
+      return;
+    const std::unique_ptr<IClocks> staleClocks = state.make(*stale);
+    if (!staleClocks)
+      return;
+    if (const auto said = RecoverStale(marker, staleClocks.get()))
+      state.say(*said);
   }
 
   static void Work(const std::shared_ptr<State>& state)
@@ -583,14 +627,26 @@ private:
     std::unique_lock<std::mutex> lock(state->mutex);
     for (;;)
     {
+      // a lock that a crash left goes first: what is asked after it may lock the same card again
+      if (!state->recover.empty())
+      {
+        std::string marker;
+        marker.swap(state->recover);
+        lock.unlock();
+        LetGoStale(*state, marker);
+        lock.lock();
+        continue;
+      }
       // (another card, asked for while the hold is of one, wakes it too: the clocks of the first
       // are let go and those of the other held; the same "wanted" alone would leave the first held)
       state->cv.wait(lock,
                      [&]
                      {
-                       return state->stop || state->wanted != applied ||
+                       return state->stop || !state->recover.empty() || state->wanted != applied ||
                               (state->wanted && state->pci != pci);
                      });
+      if (!state->recover.empty())
+        continue;
       const bool stop = state->stop;
       const bool wanted = state->wanted && !stop;
       const std::string want = state->pci;
