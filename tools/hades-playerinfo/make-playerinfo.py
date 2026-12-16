@@ -6,8 +6,8 @@
 #  SPDX-License-Identifier: GPL-2.0-or-later
 #  See LICENSES/README.md for more information.
 #
-# Makes the player information of Hades (the overview page and the Dolby Vision page that Estuary shows in its
-# DialogPlayerProcessInfo.xml) available to every skin, from Estuary's own files, so that there is one source:
+# Makes the player information of Hades (the pages that Estuary shows in its DialogPlayerProcessInfo.xml: overview,
+# video, Dolby Vision, audio and system, with the tabs that choose them) available to every skin, from Estuary's own files, so that there is one source:
 #
 #   system/hades/HadesIncludes.xml          the variables and maps that those pages use, and their row includes,
 #                                           loaded after the includes of every skin (CSkinInfo::LoadIncludes(): a
@@ -221,28 +221,23 @@ def apply_defaults(e):
 dialog_src = parse(os.path.join(SKIN, "xml", "DialogPlayerProcessInfo.xml"))
 controls = dialog_src.find("controls")
 groups = controls.findall("control")
-overview = groups[0]
-kodi_pages = groups[1]
-if "5556" not in (overview.findtext("visible") or ""):
-    fail("the first group of DialogPlayerProcessInfo.xml is not the overview page any more")
-# of Kodi's pages: the background, the Dolby Vision page (5555) and its tab with the overview's
-DV_PAGES = ("5555",)
-pages = copy.deepcopy(kodi_pages)
-for c in list(pages):
-    vis = c.findtext("visible") or ""
-    keep = c.tag != "control" or (c.get("type") == "image") or any(p in vis for p in DV_PAGES) or \
-        c.get("id") == "5550"
-    if not keep:
-        pages.remove(c)
-tabs = [c for c in pages if c.get("id") == "5550"]
+if len(groups) != 1 or groups[0].get("type") != "group":
+    fail("DialogPlayerProcessInfo.xml is not one panel (a group) any more")
+panel = copy.deepcopy(groups[0])
+# of the pages of Estuary's panel, the page of live TV (5551) is Kodi's own (PVR): it and its tab stay out,
+# for a skin whose player has none; every other page, and the tabs, are the same as in Estuary
+tabs = [c for c in panel if c.get("id") == "5550"]
 if len(tabs) != 1:
     fail("the tabs of DialogPlayerProcessInfo.xml are not where they were")
+for page in list(panel):
+    if page.tag == "control" and page.get("type") == "group" and \
+            "PlayerInfoDialogFocus),5551)" in (page.findtext("visible") or ""):
+        panel.remove(page)
 for b in list(tabs[0]):
-    if b.tag == "control" and b.get("id") not in ("5556",) + DV_PAGES:
+    if b.tag == "control" and b.get("id") == "5551":
         tabs[0].remove(b)
-if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556"] + list(DV_PAGES):
-    fail("the overview and Dolby Vision tabs are not where they were")
-# (the tab buttons go up and down to close the dialog, as in Estuary)
+if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556", "5557", "5555", "5558", "5559"]:
+    fail("the tabs of the pages are not the five of Estuary's panel")
 
 window = ET.Element("window")
 ET.SubElement(window, "depth").text = CONSTANTS.get("DepthOSD", "0.40")
@@ -253,8 +248,7 @@ for a in dialog_src.findall("animation"):
 ET.SubElement(window, "onload").text = "SetProperty(%s,5556,Home)" % PAGE_PROPERTY[1]
 ET.SubElement(window, "onunload").text = "ClearProperty(%s,Home)" % PAGE_PROPERTY[1]
 out_controls = ET.SubElement(window, "controls")
-out_controls.append(copy.deepcopy(overview))
-out_controls.append(pages)
+out_controls.append(panel)
 expand_includes(out_controls)
 apply_defaults(out_controls)
 rewrite(window)
