@@ -1271,6 +1271,15 @@
 						<param name="valuewidth" value="280"/>
 						<param name="height" value="32"/>
 					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="RPU"/>
+						<param name="value" value="$ADDON[skin.estuary 32632]"/>
+						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredhlg)"/>
+						<param name="font" value="font10"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
+					</include>
 				</control>
 				<!-- the last 10 s, and the output of this video -->
 				<control type="image">
