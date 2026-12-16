@@ -30,6 +30,7 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "utils/SideData.h"
@@ -63,6 +64,8 @@ bool PlayingVideo()
 // Hades: a property of the Home window, where the window system publishes the player information
 std::string HadesProperty(const char* key)
 {
+  // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+  const CGUIInfoWindowsLock windowsLock;
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   return home ? home->GetProperty(key).asString() : std::string();
@@ -82,6 +85,8 @@ std::string CoreELECLabel(uint32_t info)
 {
   if (!PlayingVideo())
     return {};
+  // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+  const CGUIInfoWindowsLock windowsLock;
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)
@@ -733,6 +738,8 @@ bool CPlayerGUIInfo::GetBool(bool& value,
       return true;
     case PLAYER_SEEKBAR:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       const CGUIDialog* seekBar{
           CServiceBroker::GetGUI()->GetWindowManager().GetDialog(WINDOW_DIALOG_SEEK_BAR)};
       value = seekBar ? seekBar->IsDialogRunning() : false;
@@ -770,9 +777,13 @@ bool CPlayerGUIInfo::GetBool(bool& value,
       value = (m_appPlayer->GetProgramsCount() > 1) ? true : false;
       return true;
     case PLAYER_HAS_RESOLUTIONS:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value = CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenRoot() &&
               CResolutionUtils::HasWhitelist();
       return true;
+    }
     case PLAYER_HASDURATION:
       value = g_application.GetTotalTime() > 0;
       return true;

@@ -18,6 +18,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "pvr/PVRItem.h"
 #include "pvr/PVRManager.h"
 #include "pvr/PVRPlaybackState.h"
@@ -471,10 +472,14 @@ bool CPVRGUIInfo::GetListItemAndPlayerLabel(const CFileItem* item,
         strValue = timer->Title();
         return true;
       case LISTITEM_COMMENT:
+      {
+        // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+        const CGUIInfoWindowsLock windowsLock;
         strValue =
             timer->GetStatus(CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() ==
                              WINDOW_RADIO_TIMER_RULES);
         return true;
+      }
       case LISTITEM_TIMERTYPE:
         strValue = timer->GetTypeAsString();
         return true;

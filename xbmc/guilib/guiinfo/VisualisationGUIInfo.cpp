@@ -17,6 +17,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/URIUtils.h"
@@ -41,6 +42,8 @@ bool CVisualisationGUIInfo::GetLabel(std::string& value,
     ///////////////////////////////////////////////////////////////////////////////////////////////
     case VISUALISATION_PRESET:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       CGUIMessage msg(GUI_MSG_GET_VISUALISATION, 0, 0);
       CServiceBroker::GetGUI()->GetWindowManager().SendMessage(msg);
       if (msg.GetPointer())
@@ -92,6 +95,8 @@ bool CVisualisationGUIInfo::GetBool(bool& value,
     ///////////////////////////////////////////////////////////////////////////////////////////////
     case VISUALISATION_LOCKED:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       CGUIMessage msg(GUI_MSG_GET_VISUALISATION, 0, 0);
       CServiceBroker::GetGUI()->GetWindowManager().SendMessage(msg);
       if (msg.GetPointer())
@@ -112,6 +117,8 @@ bool CVisualisationGUIInfo::GetBool(bool& value,
     }
     case VISUALISATION_HAS_PRESETS:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       CGUIMessage msg(GUI_MSG_GET_VISUALISATION, 0, 0);
       CServiceBroker::GetGUI()->GetWindowManager().SendMessage(msg);
       if (msg.GetPointer())

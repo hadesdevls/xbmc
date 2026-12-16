@@ -30,6 +30,7 @@
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "guilib/guiinfo/GUIInfoUtils.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "network/NetworkFileItemClassify.h"
 #include "playlists/PlayList.h"
 #include "resources/LocalizeStrings.h"
@@ -1018,11 +1019,15 @@ bool CVideoGUIInfo::GetBool(bool& value,
                    CSettings::SETTING_VIDEOPLAYER_RENDERMETHOD) == RENDER_OVERLAYS);
       return true;
     case VIDEOPLAYER_ISFULLSCREEN:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value =
           CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() ==
               WINDOW_FULLSCREEN_VIDEO ||
           CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_GAME;
       return true;
+    }
     case VIDEOPLAYER_HASMENU:
       value = m_appPlayer->GetSupportedMenuType() != MenuType::NONE;
       return true;

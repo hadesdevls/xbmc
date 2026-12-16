@@ -22,6 +22,7 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "music/dialogs/GUIDialogMusicInfo.h"
 #include "music/dialogs/GUIDialogSongInfo.h"
 #include "music/tags/MusicInfoTag.h"
@@ -38,6 +39,96 @@
 
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
+
+namespace
+{
+/*!
+ * \brief Hades: whether an info is one that this provider gives (GetLabel(), GetInt(), GetBool()).
+ * Each of them reads the windows, the dialogs or the controls of the interface (and one,
+ * System.StartupWindow, a setting: one rule for all of them). Every case of those functions is
+ * here, which tools/regress/kodi-host checks: another thread reads none that is missing from here,
+ * rather than read it without the windows held.
+ */
+bool IsWindowsInfo(int info)
+{
+  switch (info)
+  {
+    case CONTAINER_FOLDERPATH:
+    case CONTAINER_FOLDERNAME:
+    case CONTAINER_PLUGINNAME:
+    case CONTAINER_VIEWCOUNT:
+    case CONTAINER_VIEWMODE:
+    case CONTAINER_SORT_METHOD:
+    case CONTAINER_SORT_ORDER:
+    case CONTAINER_PROPERTY:
+    case CONTAINER_ART:
+    case CONTAINER_CONTENT:
+    case CONTAINER_SHOWPLOT:
+    case CONTAINER_SHOWTITLE:
+    case CONTAINER_PLUGINCATEGORY:
+    case CONTAINER_TOTALTIME:
+    case CONTAINER_TOTALWATCHED:
+    case CONTAINER_TOTALUNWATCHED:
+    case CONTAINER_NUM_PAGES:
+    case CONTAINER_CURRENT_PAGE:
+    case CONTAINER_NUM_ITEMS:
+    case CONTAINER_POSITION:
+    case CONTAINER_ROW:
+    case CONTAINER_COLUMN:
+    case CONTAINER_CURRENT_ITEM:
+    case CONTAINER_NUM_ALL_ITEMS:
+    case CONTAINER_NUM_NONFOLDER_ITEMS:
+    case CONTAINER_HASFILES:
+    case CONTAINER_HASFOLDERS:
+    case CONTAINER_STACKED:
+    case CONTAINER_HAS_THUMB:
+    case CONTAINER_CAN_FILTER:
+    case CONTAINER_CAN_FILTERADVANCED:
+    case CONTAINER_FILTERED:
+    case CONTAINER_SORT_DIRECTION:
+    case CONTAINER_HAS_NEXT:
+    case CONTAINER_HAS_PREVIOUS:
+    case CONTAINER_SCROLLING:
+    case CONTAINER_SUBITEM:
+    case CONTAINER_ISUPDATING:
+    case CONTAINER_HAS_PARENT_ITEM:
+    case CONTAINER_HAS_FOCUS:
+    case CONTAINER_SCROLL_PREVIOUS:
+    case CONTAINER_MOVE_PREVIOUS:
+    case CONTAINER_MOVE_NEXT:
+    case CONTAINER_SCROLL_NEXT:
+    case CONTROL_GET_LABEL:
+    case CONTROL_IS_VISIBLE:
+    case CONTROL_IS_ENABLED:
+    case CONTROL_HAS_FOCUS:
+    case CONTROL_GROUP_HAS_FOCUS:
+    case WINDOW_PROPERTY:
+    case WINDOW_IS_MEDIA:
+    case WINDOW_IS:
+    case WINDOW_IS_VISIBLE:
+    case WINDOW_IS_ACTIVE:
+    case WINDOW_IS_DIALOG_TOPMOST:
+    case WINDOW_IS_MODAL_DIALOG_TOPMOST:
+    case WINDOW_NEXT:
+    case WINDOW_PREVIOUS:
+    case SYSTEM_CURRENT_WINDOW:
+    case SYSTEM_STARTUP_WINDOW:
+    case SYSTEM_CURRENT_CONTROL:
+    case SYSTEM_CURRENT_CONTROL_ID:
+    case SYSTEM_PROGRESS_BAR:
+    case SYSTEM_HAS_ACTIVE_MODAL_DIALOG:
+    case SYSTEM_HAS_VISIBLE_MODAL_DIALOG:
+    case SYSTEM_HAS_INPUT_HIDDEN:
+    case FANART_COLOR1:
+    case FANART_COLOR2:
+    case FANART_COLOR3:
+    case FANART_IMAGE:
+      return true;
+    default:
+      return false;
+  }
+}
+} // unnamed namespace
 
 void CGUIControlsGUIInfo::SetContainerMoving(int id, bool next, bool scrolling)
 {
@@ -61,6 +152,13 @@ bool CGUIControlsGUIInfo::GetLabel(std::string& value,
                                    const CGUIInfo& info,
                                    std::string* fallback) const
 {
+  // Hades: another thread reads only the infos of this provider, with the windows held
+  // (CGUIInfoWindowsLock); any other it passes on at once, as the switch below does
+  const bool otherThread = CGUIInfoWindowsLock::Needed();
+  if (otherThread && !IsWindowsInfo(info.GetInfo()))
+    return false;
+  const CGUIInfoWindowsLock windowsLock(otherThread);
+
   switch (info.GetInfo())
   {
     ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -414,6 +512,13 @@ bool CGUIControlsGUIInfo::GetInt(int& value,
                                  int contextWindow,
                                  const CGUIInfo& info) const
 {
+  // Hades: another thread reads only the infos of this provider, with the windows held
+  // (CGUIInfoWindowsLock); any other it passes on at once, as the switch below does
+  const bool otherThread = CGUIInfoWindowsLock::Needed();
+  if (otherThread && !IsWindowsInfo(info.GetInfo()))
+    return false;
+  const CGUIInfoWindowsLock windowsLock(otherThread);
+
   switch (info.GetInfo())
   {
     ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -440,6 +545,13 @@ bool CGUIControlsGUIInfo::GetBool(bool& value,
                                   int contextWindow,
                                   const CGUIInfo& info) const
 {
+  // Hades: another thread reads only the infos of this provider, with the windows held
+  // (CGUIInfoWindowsLock); any other it passes on at once, as the switch below does
+  const bool otherThread = CGUIInfoWindowsLock::Needed();
+  if (otherThread && !IsWindowsInfo(info.GetInfo()))
+    return false;
+  const CGUIInfoWindowsLock windowsLock(otherThread);
+
   switch (info.GetInfo())
   {
     ///////////////////////////////////////////////////////////////////////////////////////////////

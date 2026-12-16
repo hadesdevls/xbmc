@@ -29,6 +29,7 @@ set(HEADERS CoreELECLabels.h
             GUIInfoColor.h
             GUIInfoUtils.h
             GUIInfoValue.h
+            GUIInfoWindowsLock.h
             IGUIInfoProvider.h
             AddonsGUIInfo.h
             GamesGUIInfo.h
