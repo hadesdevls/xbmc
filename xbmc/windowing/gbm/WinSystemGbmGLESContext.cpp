@@ -12096,7 +12096,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // Hades: what the video stream is (COREELEC::StreamHdrName()), and its Dolby Vision configuration
   // record where that is its own, not made by Hades of its HDR10+ metadata or measured from its
   // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened. (Hades: and,
-  // where the stream says nothing of HDR, what its decoded picture is: SourceHdrType())
+  // where the stream says nothing of HDR, what its decoded picture is: SourceHdrType()). Hades: while
+  // a video plays: after it, what it was is no value of now, and a skin could not tell whose it is
+  // (the playback summary says whose its own values are: PublishPlaybackSummary())
+  if (const auto videoPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+      videoPlayer && videoPlayer->IsPlayingVideo())
   {
     const int decodedTransfer = GetSourceColour().transfer;
     std::unique_lock lock(g_dvStreamLabelsLock);
@@ -12364,6 +12368,132 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                           StringUtils::Format("{}x{}@{:.3f}", m_nWidth, m_nHeight, m_fRefreshRate));
   }
   AnnouncePlaybackMode(info);
+  // Hades: the playback summary, looked at with these values (twice a second at most, and at once
+  // where a change of the output forces them)
+  PublishPlaybackSummary(info, now);
+}
+
+void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string, std::string>& info,
+                                                      std::chrono::steady_clock::time_point now)
+{
+  namespace SUM = KODI::UTILS::PLAYBACK_SUMMARY;
+  auto* gui = CServiceBroker::GetGUI();
+  CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
+  if (!home)
+    return;
+  const auto value = [&info](const char* key)
+  {
+    const auto it = info.find(key);
+    return it == info.end() ? std::string() : it->second;
+  };
+  // What the summary is decided on: what is held in memory, nothing asked of the kernel or the card.
+  // The picture: its badge (the layers as the badge names them, so that a FEL whose layer is missing
+  // for a moment changes nothing), what the display is sent and how, the mode as it is set (not the
+  // rate of the flips that VRR measures) and the 3D output; and what settles by itself after the
+  // video has begun, with none of that changing (below). The sound: what the sink of the audio
+  // engine was opened with, and the stream that plays, as its decoder says it.
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  SUM::Facts facts;
+  facts.playing = player && player->IsPlayingVideo();
+  if (facts.playing)
+  {
+    facts.video = DVBRIDGE::VideoNumber();
+    int profile = 0, level = 0, compat = 0;
+    std::sscanf(value("hades.src.dv").c_str(), "%d %d %d", &profile, &level, &compat);
+    std::string mode;
+    if (const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr)
+      mode = StringUtils::Format("{}x{} {} {}x{} {}", selected->hdisplay, selected->vdisplay,
+                                 selected->clock, selected->htotal, selected->vtotal,
+                                 selected->flags);
+    facts.picture = SUM::Join(
+        KODI::UTILS::PLAYERINFO::VideoBadge(value("hades.src.hdrtype"), HDR10PlusInVideo(),
+                                            profile, compat, value("hades.dv.layers")),
+        value("hades.out.hdrtype"), value("hades.out.eotf"), value("hades.dv.state"), mode,
+        std::to_string(static_cast<int>(GetGfxContext().GetStereoMode())));
+    // (... and what settles by itself once the video has begun, each a value of the summary: what
+    // became of VRR, which the first seconds of the video at its own rate measure (up to 5 s,
+    // VRR_VIDEO::CStartCheck) and whose measured rate the mode row then says; HDR10 adapted to the
+    // display, its decision and whether a picture of it was drawn in the last second (the "no" of
+    // hades.out.adapt); the HDR10+ of the frames; what the 3D output goes out as, which the renderer
+    // says; and the size of the video, which a stream can change)
+    auto& cache = CServiceBroker::GetDataCacheCore();
+    std::string adapt;
+    if (const HDR10_ADAPT::CState::Snapshot snapshot = m_hdr10Adapt.Read(); snapshot.ready)
+    {
+      const int64_t nowNs =
+          std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+      const bool drawn = snapshot.decision.verdict != HDR10_ADAPT::Verdict::ADAPTED ||
+                         nowNs - m_hdr10AdaptShownNs.load(std::memory_order_relaxed) <= 1000000000;
+      adapt = StringUtils::Format("{} {} {} {:.0f} {:.0f}",
+                                  static_cast<int>(snapshot.decision.verdict),
+                                  static_cast<int>(snapshot.mode), drawn,
+                                  snapshot.decision.sourcePeak, snapshot.decision.displayPeak);
+    }
+    facts.picture += SUM::Join(
+        std::to_string(static_cast<int>(VrrVideoApplied())), std::to_string(VrrVideoMultiple()),
+        VrrVideoMeasuredHz() > 0.0 ? "measured" : "", VrrVideoRefusedFps() > 0.0 ? "refused" : "",
+        adapt, HDR10PlusInVideo() ? "hdr10plus" : "",
+        m_stereo3dSignal.load(std::memory_order_relaxed),
+        m_stereo3dBy.load(std::memory_order_relaxed),
+        StringUtils::Format("{}x{}", cache.GetVideoWidth(), cache.GetVideoHeight()));
+    std::string sink = "unknown";
+    if (IAE* ae = CServiceBroker::GetActiveAE())
+    {
+      AEAudioFormat format;
+      if (ae->HasNoSink())
+        sink = "none";
+      else if (ae->GetCurrentSinkFormat(format))
+        sink = StringUtils::Format("{} {} {} {}", static_cast<int>(format.m_dataFormat),
+                                   format.m_channelLayout.Count(), format.m_sampleRate,
+                                   static_cast<int>(format.m_streamInfo.m_type));
+    }
+    AudioStreamInfo audio;
+    player->GetAudioStreamInfo(player->GetAudioStream(), audio);
+    const auto presentation = cache.GetAudioPresentation();
+    facts.sound = SUM::Join(sink, std::to_string(player->GetAudioStream()), audio.codecName,
+                            std::to_string(audio.channels), cache.GetAudioChannels(),
+                            presentation.objects ? presentation.bedName : "");
+  }
+  const auto nowMs = static_cast<uint32_t>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+  const SUM::Step step = m_playSummary.Update(nowMs, facts);
+  // the values of a video that ended, or of the one before the video that began, go first
+  if (step.clear)
+    for (const std::string_view key : SUM::KEYS)
+    {
+      auto& published = m_playerInfoPublished[std::string(key)];
+      if (!published.empty())
+      {
+        home->SetProperty(std::string(key), "");
+        published.clear();
+      }
+    }
+  // ... the values, once, from the code of the player information (the same values as its page)
+  if (step.publish)
+    PublishPlayerInfo(true);
+  // ... and then the video and the state that say whose they are
+  const std::string id = step.state == SUM::State::NONE ? "" : std::to_string(facts.video);
+  if (id != m_playIdPublished)
+  {
+    home->SetProperty(SUM::ID_PROPERTY, id);
+    m_playIdPublished = id;
+  }
+  const std::string state = SUM::StateName(step.state);
+  if (state != m_playStatePublished)
+  {
+    home->SetProperty(SUM::STATE_PROPERTY, state);
+    m_playStatePublished = state;
+    if (step.state == SUM::State::READY)
+    {
+      const auto published = [this](const char* key) { return m_playerInfoPublished[key]; };
+      CLog::Log(LOGINFO,
+                "Playback summary of video {}: {}; the display is sent {} ({} bits); the sound "
+                "{}, {} {}",
+                id, published("hades.sum.vbadge"), published("hades.out.signal"),
+                published("hades.out.depth"), published("hades.sum.abadge"),
+                published("hades.audio.path"), published("hades.audio.format"));
+    }
+  }
 }
 
 void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, std::string>& info)
@@ -14859,7 +14989,7 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
 }
 } // namespace
 
-void CWinSystemGbmGLESContext::PublishPlayerInfo()
+void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
 {
   auto* gui = CServiceBroker::GetGUI();
   if (!gui)
@@ -14880,18 +15010,25 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
   });
   const KODI::UTILS::PLAYERINFO::Publishing publishing =
       KODI::UTILS::PLAYERINFO::PublishingFor(page, checking);
-  const bool shown = publishing.values;
+  // Hades: the values are worked out for the page (or the check), and once for the playback summary
+  // (PublishPlaybackSummary()), the page closed or not
+  const bool shown = publishing.values || summary;
   m_playerInfoPage = page;
-  if (!shown && !m_playerInfoShown)
+  if (!summary && !publishing.values && !m_playerInfoShown)
     return;
-  if (shown && m_playerInfoShown && now - m_playerInfoTime < std::chrono::milliseconds(500))
+  if (!summary && publishing.values && m_playerInfoShown &&
+      now - m_playerInfoTime < std::chrono::milliseconds(500))
     return;
   // Hades: the first publication after the page opened runs on the thread that presents the
   // frames, right after the page's first frame (which kodi.log times on its own, CGUIWindow): it
   // is timed too, and said at INFO the first time and wherever it took a refresh or more
-  const bool opening = shown && !m_playerInfoShown;
-  m_playerInfoShown = shown;
-  m_playerInfoTime = now;
+  const bool opening = publishing.values && !m_playerInfoShown;
+  // (Hades: a pass for the summary alone, the page closed, is not the page's)
+  if (publishing.values || !summary)
+  {
+    m_playerInfoShown = publishing.values;
+    m_playerInfoTime = now;
+  }
   CGUIWindow* home = windows.GetWindow(WINDOW_HOME);
   if (!home)
     return;
@@ -15599,7 +15736,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     info["hades.audio.spkfrom"] = speakers.fromCount ? "count" : "";
     // ... and kodi.log says what the player said, once a video, where that named no speaker for 3 s
     // of the page open with a stream of sound playing
-    if (Speakers(channels, bed).empty() && player->GetAudioStream() >= 0)
+    if (publishing.values && Speakers(channels, bed).empty() && player->GetAudioStream() >= 0)
     {
       const unsigned int video = DVBRIDGE::VideoNumber();
       if (m_speakersUnknownVideo != video)
@@ -15670,7 +15807,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     input.failed = std::atoi(dv("hades.dv.notshown").c_str());
     // Hades: the frames that Kodi lost in steady playback, sustained (CLostFrames): not around a
     // start, a new mode, a seek, a chapter or a change of stream (the renderer's queue emptied), a
-    // pause or another speed; what is lost while the player buffers is counted apart
+    // pause or another speed; what is lost while the player buffers is counted apart. Hades: with the
+    // passes of the page (or the check), not those of the playback summary alone
+    if (publishing.values)
     {
       const double t = std::chrono::duration<double>(now.time_since_epoch()).count();
       const unsigned int outputs = m_videoOutputs.load(std::memory_order_relaxed);
@@ -15758,8 +15897,20 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       info["hades.pic.profile"] = decision && decision->profile >= 0 ? decision->name : "";
     }
   }
+  // Hades: the keys of the playback summary (utils/PlaybackSummary.h) are the video's while one
+  // plays: where only the page closes they keep what they say (PublishPlaybackSummary() empties them
+  // when the video ends), and a pass for the summary alone, the page closed, publishes them and
+  // nothing else
+  const bool summaryKept =
+      m_playSummary.GetState() != KODI::UTILS::PLAYBACK_SUMMARY::State::NONE;
   for (const auto& [key, value] : info)
   {
+    if (!publishing.values)
+    {
+      const bool ofSummary = KODI::UTILS::PLAYBACK_SUMMARY::IsKey(key);
+      if (summary ? !ofSummary : (ofSummary && summaryKept))
+        continue;
+    }
     auto& published = m_playerInfoPublished[key];
     if (published != value)
     {
@@ -15788,6 +15939,18 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
               "the frames, as it opened{}",
               ms, page ? "" : " (for \"Check this setup\")");
     said = true;
+  }
+  // Hades: ... and a pass for the playback summary alone (once a video, and once each change)
+  if (summary && !publishing.values)
+  {
+    static bool summarySaid = false; // (the thread that presents the frames only)
+    const double ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - now).count();
+    CLog::Log(!summarySaid || ms >= 12.0 ? LOGINFO : LOGDEBUG,
+              "Playback summary: its values published in {:.1f} ms of the thread that presents the "
+              "frames, the player information closed",
+              ms);
+    summarySaid = true;
   }
 }
 

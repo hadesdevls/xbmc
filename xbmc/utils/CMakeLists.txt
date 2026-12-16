@@ -168,6 +168,7 @@ set(HEADERS ActorProtocol.h
             params_check_macros.h
             POUtils.h
             PlaybackMode.h
+            PlaybackSummary.h
             PlayerInfoPublishing.h
             PlayerUtils.h
             ProductName.h
