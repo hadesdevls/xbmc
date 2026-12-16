@@ -187,8 +187,10 @@
 						<onclick>Dialog.Close(VideoOSD)</onclick>
 						<onclick>ActivateWindow(playerprocessinfo)</onclick>
 					</control>
-					<!-- Hades: "Dolby Vision output (this video)", where there is more than one to choose from -->
-					<control type="radiobutton" id="70050">
+					<!-- Hades: "Dolby Vision output (this video)", where there is more than one to choose from.
+					     (70056: no other control of Estuary has it; 70050 is the RDS button of MusicOSD.xml, and
+					     OSDHelpTextVar, which both OSDs show, names that one) -->
+					<control type="radiobutton" id="70056">
 						<include content="OSDButton">
 							<param name="texture" value="osd/fullscreen/buttons/dvoutput.png"/>
 						</include>
