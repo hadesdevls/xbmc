@@ -88,7 +88,9 @@ protected:
   std::vector<CFileItemPtr> m_vecItems; // FileItemList would delete the items and we only want to keep a reference.
   CCriticalSection m_lock;
 
-  volatile bool m_bIsLoading{false};
+  //! Hades: atomic, as the loader thread clears it (Reset()) while another thread reads it
+  //! (IsLoading())
+  std::atomic<bool> m_bIsLoading{false};
   //! Hades: atomic, as StopAsync() sets it from one thread while the loader thread reads it
   std::atomic<bool> m_bStop{true};
   /*!
