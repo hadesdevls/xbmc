@@ -79,7 +79,9 @@ protected:
 
   bool ProcessDecoderOutput(DVDAudioFrame &audioframe);
   void UpdatePlayerInfo();
-  void OpenStream(CDVDStreamInfo& hints, std::unique_ptr<CDVDAudioCodec> codec);
+  void OpenStream(CDVDStreamInfo& hints,
+                  std::unique_ptr<CDVDAudioCodec> codec,
+                  bool livePassthrough);
   //! Switch codec if needed. Called when the sample rate gotten from the
   //! codec changes, in which case we may want to switch passthrough on/off.
   bool SwitchCodecIfNeeded();
@@ -113,6 +115,8 @@ protected:
 
   int m_synctype;
   int m_prevsynctype;
+  //! Hades: the setting audiooutput.hadeslivepassthrough, as it was when the stream opened
+  bool m_livePassthrough{true};
 
   bool   m_prevskipped;
   double m_maxspeedadjust;

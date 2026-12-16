@@ -4036,6 +4036,20 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: passthrough for realtime (live) streams; read when a stream opens -->
+        <setting id="audiooutput.hadeslivepassthrough" type="boolean" label="39890" help="39891">
+          <level>2</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="visible">
+              <and>
+                <condition setting="audiooutput.passthrough" operator="is">true</condition>
+                <condition on="property" name="aesettingvisible" setting="audiooutput.config">audiooutput.passthrough</condition>
+              </and>
+            </dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
       </group>
     </category>
     <category id="input" label="14125" help="36374">

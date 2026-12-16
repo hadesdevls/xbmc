@@ -44,6 +44,7 @@ set(HEADERS AudioSinkAE.h
             Edl/EdlParsers/PvrEdlParser.h
             Edl/EdlParsers/VideoReDoParser.h
             IVideoPlayer.h
+            LivePassthrough.h
             MultiviewChoice.h
             MultiviewDisc.h
             PTSTracker.h

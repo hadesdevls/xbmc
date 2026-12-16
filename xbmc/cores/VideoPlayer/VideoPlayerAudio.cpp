@@ -10,6 +10,7 @@
 
 #include "DVDCodecs/Audio/DVDAudioCodec.h"
 #include "DVDCodecs/DVDFactoryCodec.h"
+#include "LivePassthrough.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
@@ -50,13 +51,19 @@ constexpr double DROP_FAR = DVD_MSEC_TO_TIME(10000);
 class CDVDMsgAudioCodecChange : public CDVDMsg
 {
 public:
-  CDVDMsgAudioCodecChange(const CDVDStreamInfo& hints, std::unique_ptr<CDVDAudioCodec> codec)
-    : CDVDMsg(GENERAL_STREAMCHANGE), m_codec(std::move(codec)), m_hints(hints)
+  CDVDMsgAudioCodecChange(const CDVDStreamInfo& hints,
+                          std::unique_ptr<CDVDAudioCodec> codec,
+                          bool livePassthrough)
+    : CDVDMsg(GENERAL_STREAMCHANGE),
+      m_codec(std::move(codec)),
+      m_hints(hints),
+      m_livePassthrough(livePassthrough)
   {}
   ~CDVDMsgAudioCodecChange() override = default;
 
   std::unique_ptr<CDVDAudioCodec> m_codec;
   CDVDStreamInfo  m_hints;
+  bool m_livePassthrough; //!< Hades: see CVideoPlayerAudio::m_livePassthrough
 };
 
 CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
@@ -98,9 +105,16 @@ CVideoPlayerAudio::~CVideoPlayerAudio()
 bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
 {
   CLog::Log(LOGINFO, "Finding audio codec for: {}", hints.codec);
-  bool allowpassthrough = !CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
-  if (m_processInfo.IsRealtimeStream())
-    allowpassthrough = false;
+  // Hades: whether the audio of a realtime (live) stream may pass through, read once for the
+  // stream (see LivePassthrough.h)
+  const bool livePassthrough = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      CSettings::SETTING_AUDIOOUTPUT_HADESLIVEPASSTHROUGH);
+  CLog::Log(LOGINFO, "CVideoPlayerAudio: the audio of a live stream {}",
+            livePassthrough ? "may pass through" : "is decoded (no passthrough on live streams)");
+  const bool syncToDisplay = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
+  bool allowpassthrough = LIVEAUDIO::MayPassThrough(syncToDisplay, livePassthrough,
+                                                    m_processInfo.IsRealtimeStream(), false);
 
   CAEStreamInfo::DataType streamType =
       m_audioSink.GetPassthroughStreamType(hints.codec, hints.samplerate, hints.profile);
@@ -118,11 +132,12 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
       std::unique_lock lock(m_reportLock);
       m_streamChange = true;
     }
-    m_messageQueue.Put(std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec)), 0);
+    m_messageQueue.Put(
+        std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec), livePassthrough), 0);
   }
   else
   {
-    OpenStream(hints, std::move(codec));
+    OpenStream(hints, std::move(codec), livePassthrough);
     m_messageQueue.Init();
     CLog::Log(LOGINFO, "Creating audio thread");
     Create();
@@ -130,9 +145,12 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
   return true;
 }
 
-void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints, std::unique_ptr<CDVDAudioCodec> codec)
+void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
+                                   std::unique_ptr<CDVDAudioCodec> codec,
+                                   bool livePassthrough)
 {
   m_pAudioCodec = std::move(codec);
+  m_livePassthrough = livePassthrough;
 
   m_processInfo.ResetAudioCodecInfo();
 
@@ -166,9 +184,10 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints, std::unique_ptr<CDVDAu
 
   m_prevsynctype = -1;
   m_synctype = SYNC_DISCON;
-  if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK))
-    m_synctype = SYNC_RESAMPLE;
-  else if (m_processInfo.IsRealtimeStream())
+  const bool syncToDisplay = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
+  if (LIVEAUDIO::ResampleAtOpen(syncToDisplay, m_livePassthrough, m_processInfo.IsRealtimeStream(),
+                                m_pAudioCodec->NeedPassthrough()))
     m_synctype = SYNC_RESAMPLE;
 
   if (m_synctype == SYNC_DISCON)
@@ -432,7 +451,7 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_STREAMCHANGE))
     {
       auto msg = std::static_pointer_cast<CDVDMsgAudioCodecChange>(pMsg);
-      OpenStream(msg->m_hints, std::move(msg->m_codec));
+      OpenStream(msg->m_hints, std::move(msg->m_codec), msg->m_livePassthrough);
       msg->m_codec = NULL;
     }
     else if (pMsg->IsType(CDVDMsg::GENERAL_PAUSE))
@@ -537,10 +556,13 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
 
     // if stream switches to realtime, disable pass through
     // or switch to resample
-    if (m_processInfo.IsRealtimeStream() && m_synctype != SYNC_RESAMPLE)
+    // (Hades: VideoPlayer says so once its streams are open. Where passthrough is allowed on
+    // live streams, decoded audio is resampled and passthrough stays: see LivePassthrough.h)
+    if (m_processInfo.IsRealtimeStream() && m_synctype != SYNC_RESAMPLE &&
+        LIVEAUDIO::ResampleWhenRealtime(m_livePassthrough, m_pAudioCodec->NeedPassthrough()))
     {
       m_synctype = SYNC_RESAMPLE;
-      if (SwitchCodecIfNeeded())
+      if (LIVEAUDIO::RemakeCodecWhenRealtime(m_livePassthrough) && SwitchCodecIfNeeded())
       {
         audioframe.nb_frames = 0;
         return false;
@@ -849,9 +871,12 @@ bool CVideoPlayerAudio::SwitchCodecIfNeeded()
 
   m_displayReset = false;
 
-  bool allowpassthrough = !CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
-  if (m_processInfo.IsRealtimeStream() || m_synctype == SYNC_RESAMPLE)
-    allowpassthrough = false;
+  // (Hades: see LivePassthrough.h)
+  const bool syncToDisplay = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
+  bool allowpassthrough =
+      LIVEAUDIO::MayPassThrough(syncToDisplay, m_livePassthrough, m_processInfo.IsRealtimeStream(),
+                                m_synctype == SYNC_RESAMPLE);
 
   CAEStreamInfo::DataType streamType = m_audioSink.GetPassthroughStreamType(
       m_streaminfo.codec, m_streaminfo.samplerate, m_streaminfo.profile);
