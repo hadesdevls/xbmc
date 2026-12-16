@@ -260,6 +260,21 @@ bool CFile::Open(const CURL& file, const unsigned int flags)
     }
   }
 
+  // A file that could not be opened leaves this CFile as it was: closed. Kept, the implementation
+  // of the attempt that failed made every later Open() of this CFile fail as "already open" (a
+  // disc image read over the network, which its reader opens again after a failure, could not be
+  // read again for the rest of the playback)
+  if (OpenImplementation(file, flags))
+    return true;
+
+  m_pBuffer.reset();
+  m_bitStreamStats.reset();
+  m_pFile.reset();
+  return false;
+}
+
+bool CFile::OpenImplementation(const CURL& file, const unsigned int flags)
+{
   m_flags = flags;
   try
   {

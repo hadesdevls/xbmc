@@ -205,6 +205,12 @@ private:
    */
   bool ShouldUseStreamBuffer(const CURL& url);
 
+  /*!
+   * \brief The work of Open() on a CFile that is not open: the implementation of the file is
+   * chosen and opened. It stays in m_pFile also when it could not be opened: Open() releases it.
+   */
+  bool OpenImplementation(const CURL& file, const unsigned int flags);
+
   unsigned int m_flags = 0;
   CURL                m_curl;
   std::unique_ptr<IFile> m_pFile;
