@@ -108,6 +108,10 @@ public:
   //! \brief Hades: the display takes Dolby Vision Standard and the GUI is at 3840x2160: the setting of
   //! Dolby Vision for the menus is shown.
   virtual bool SupportsDVMenusChoice() const { return false; }
+  //! \brief Hades: the display declares Dolby Vision at all (any of its signallings): the settings
+  //! that are about what is sent to such a display are shown; a display that does not have it
+  //! never sees them.
+  virtual bool SupportsDVDisplay() const { return false; }
   /*!
    * \brief Whether the picture that is presented is somewhere else than in the window framebuffer
    *
