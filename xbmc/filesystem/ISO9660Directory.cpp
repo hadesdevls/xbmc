@@ -42,8 +42,9 @@ bool CISO9660Directory::GetDirectory(const CURL& url, CFileItemList& items)
 
   if (iso->readdir(strSub.c_str(), isoFiles))
   {
-    for (const auto file : isoFiles)
+    for (auto* entry : isoFiles)
     {
+      const std::unique_ptr<ISO9660::Stat> file{entry};
       std::string filename(file->p_stat->filename);
 
       if (file->p_stat->type == 2)
@@ -63,7 +64,7 @@ bool CISO9660Directory::GetDirectory(const CURL& url, CFileItemList& items)
         CFileItemPtr pItem(new CFileItem(filename));
         pItem->SetPath(strRoot + filename);
         pItem->SetFolder(false);
-        pItem->SetSize(file->p_stat->size);
+        pItem->SetSize(file->p_stat->total_size);
         items.Add(pItem);
       }
     }

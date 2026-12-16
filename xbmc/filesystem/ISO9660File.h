@@ -10,6 +10,7 @@
 
 #include "IFile.h"
 
+#include <cstdint>
 #include <memory>
 
 #include <cdio++/iso9660.hpp>
@@ -42,8 +43,8 @@ private:
   std::unique_ptr<ISO9660::IFS> m_iso;
   std::unique_ptr<ISO9660::Stat> m_stat;
 
-  int32_t m_start;
-  int32_t m_current;
+  lsn_t m_start{0};
+  int64_t m_position{0}; //!< in bytes
 };
 
 } // namespace XFILE
