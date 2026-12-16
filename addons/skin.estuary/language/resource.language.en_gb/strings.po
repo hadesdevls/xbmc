@@ -6583,3 +6583,15 @@ msgstr ""
 msgctxt "#54927"
 msgid "Dolby Vision is not sent in 3D: each view is rebuilt"
 msgstr ""
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Hades: heading of a notification while a video buffers: its network source sends less than the video takes (core #62869)
+msgctxt "#54928"
+msgid "The source is slower than this video"
+msgstr ""
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Hades: notification while a video buffers: what the source sends and what the video takes on average, in Mbit/s (core #62870)
+msgctxt "#54929"
+msgid "It sends {} Mbit/s; this video takes {} Mbit/s. Playback stops now and then to wait for it."
+msgstr ""

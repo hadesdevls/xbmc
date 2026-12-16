@@ -16,6 +16,7 @@
 #include "IVideoPlayer.h"
 #include "SeekLeftOut.h"
 #include "SeekPending.h"
+#include "SourceRate.h"
 #include "SubtitleSeekSearch.h"
 #include "VideoOnlyReopen.h"
 #include "VideoPlayerAudioID3.h"
@@ -854,6 +855,16 @@ protected:
     std::chrono::milliseconds waited{0};
     std::optional<std::chrono::milliseconds> toldAt; // the notification, last at this wait
   } m_inputWait;
+
+  //! Hades: a buffering of a cached input, and what its source sent meanwhile (SourceRate.h)
+  struct BufferingState
+  {
+    std::optional<std::chrono::steady_clock::time_point> since; // its first pass
+    int64_t startBytes{-1}; // where the input was, and what the cache held ahead of it, then
+    bool told{false}; // the user was told that the source is slower than the video (once a file)
+  } m_buffering;
+  //! Hades: on each pass of a buffering (ends: false), and as it ends (true)
+  void WatchBuffering(bool ends);
 
   //! Hades: SupersedeHeldFile(). A read of a packet takes milliseconds; one that has lasted this
   //! long waits for its drive or its source.

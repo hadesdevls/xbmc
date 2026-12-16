@@ -64,6 +64,7 @@ set(HEADERS AudioSinkAE.h
             PTSTracker.h
             RepeatedField.h
             SeekLeftOut.h
+            SourceRate.h
             StereoEyeSize.h
             SubtitleSeekMemory.h
             SubtitleSeekSearch.h
