@@ -331,6 +331,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
         !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "dithering mode", 0, true, false, "off") ||
+        // Hades: the tunnel is RGB: NVIDIA's colour format (driver 620) is "auto" with it, and what the
+        // user chose, or another program left, is put back with its end
+        !save(connector, OUTPUT_FORMAT::PROPERTY_NVIDIA, 0, false, false, "auto") ||
         !save(connector, "Colorspace", 0, true, false, "Default") ||
         !save(crtc, "NV_CRTC_REGAMMA_TF", 0, false, false, "Default") ||
         !save(crtc, "NV_CRTC_REGAMMA_LUT", 0, false, true) ||
