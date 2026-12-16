@@ -184,10 +184,15 @@ bool CDRMPlane::MoveOnTopOf(CDRMPlane* other)
 
   if (!other_zpos_immutable && zpos_immutable && zpos > other_zpos_min)
   {
-    other->SetProperty("zpos", other_zpos_min);
-    CLog::LogF(LOGDEBUG, "moving down plane {}, zpos [{}->{}] under plane {} zpos {}",
-               other->GetId(), other_zpos, other_zpos_min, GetId(), zpos);
-    return true;
+    // Hades: only where the other plane did go down (this branch is taken since an immutable zpos
+    // is told as one: CDRMObject::IsPropertyImmutable()), as the one that moves this plane up
+    if (other->SetProperty("zpos", other_zpos_min))
+    {
+      CLog::LogF(LOGDEBUG, "moving down plane {}, zpos [{}->{}] under plane {} zpos {}",
+                 other->GetId(), other_zpos, other_zpos_min, GetId(), zpos);
+      return true;
+    }
+    return false;
   }
 
   if (other_zpos_immutable && !zpos_immutable && zpos_max > other_zpos)
