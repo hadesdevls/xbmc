@@ -99,6 +99,9 @@ extern "C"
 #include "settings/DisplaySettings.h"
 #include "rendering/capture/CaptureService.h"
 #include "settings/lib/Setting.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "guilib/IDirtyRegionSolver.h"
 
 #include <linux/sync_file.h>
 #include <poll.h>
@@ -276,7 +279,9 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   const drmModeModeInfo* before = nullptr;
   // (Hades: also the output set up with the Dolby Vision signal for a video that has not taken it,
   // CDVStartSignal: the player stopped, and Kodi sets the mode of the GUI)
-  if ((m_dvEndDeferred || m_dvMovePending || m_dvStartWaits) &&
+  // (Hades: also the menus in Dolby Vision, for a mode they cannot go on into or a video that does not
+  // go out natively: CDVModeMove::Moves())
+  if ((m_dvEndDeferred || m_dvMovePending || m_dvStartWaits || m_dvMenus) &&
       DVModeChangeJoins(m_dvState, res))
   {
     // Hades: the frame that marks the end of the signal (video/dveos, off by default) goes first,
@@ -397,6 +402,13 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   if (m_passSeekNs > 0)
     m_lagFrameNs = 0;
   PublishDVInfo(false);
+  // Hades: the menus in Dolby Vision (CDVMenus)
+  if (m_dvMenus)
+  {
+    PresentDVMenus(rendered);
+    SendDisplayReset();
+    return;
+  }
   if (m_dvState.Captured() && m_dvRepeat)
   {
     // Hades: the picture on the screen is the one this frame would draw (RenderDVBridge())
@@ -1144,6 +1156,12 @@ void CWinSystemGbmGLESContext::FlipOutputOn()
 
 bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: the menus in Dolby Vision draw their GUI the composed way: the renderer of a video that ends
+  // and hands the output back to them turns it off (its teardown), and they keep it
+  if (m_dvMenus && colorTransfer == 0)
+    return m_guiCompositing;
+#endif
   m_guiColorTransfer = colorTransfer;
   m_guiCompositing = (colorTransfer != 0);
 
@@ -1195,6 +1213,10 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
 
 bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: the menus in Dolby Vision start, go on or end, before the GUI of this frame is drawn
+  DVMenusUpdate();
+#endif
   if (!m_guiCompositing)
     return false;
 
@@ -1300,6 +1322,10 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     m_guiFboClean = true;
   }
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: (the GUI of this frame goes into the FBO, from which a frame of the menus is made)
+  m_dvMenusTarget = m_dvMenus;
+#endif
   return true;
 }
 
@@ -1367,6 +1393,9 @@ void CWinSystemGbmGLESContext::CompositeGui()
   const bool dvComposite = m_dvState.Captured();
   if (dvComposite)
   {
+    // Hades: a frame of the menus in Dolby Vision: the black picture that the GUI is drawn into
+    if (m_dvMenus && !m_dvFrame)
+      DVMenusPrepare();
     if (!m_dvFrame || !m_dvBridge)
       return;
     const auto target = m_dvBridge->GetPQFramebuffer();
@@ -1846,6 +1875,9 @@ void DVBRIDGE::PlainMappingFailed(const char* reason)
 
 void CWinSystemGbmGLESContext::DVConversionNewVideo()
 {
+  // Hades: (a new video: what the player information says of the menus is of this one)
+  if (!m_dvMenus)
+    m_dvMenusVideo = 0;
   // The display as Kodi's own HDR output takes it, which is the output the picture goes through:
   // by the setting, and by what Kodi read of the display when it started (that is not read again
   // for a video; only what the display says of Dolby Vision is).
@@ -2741,6 +2773,12 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
     return DVBridgeBeginRejected("gui-compositing-setup");
   if (m_dvBeginFailures.Count())
     m_dvBeginFailures.Reset();
+  DVNativeOutputBegins();
+  return true;
+}
+
+void CWinSystemGbmGLESContext::DVNativeOutputBegins()
+{
   // Hades: nothing of this output is on the screen yet; the settings of the engine (whether a
   // picture that is there is kept instead of being drawn again among them) are read for each
   // native output
@@ -2757,7 +2795,52 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   m_dvVerifyRead = false;
   m_dvVerifyPending = false;
   m_dvVerifyShownCopied = false;
-  return true;
+}
+
+void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
+{
+  // Hades: the targets of the levels of the conversion under the GUI (CDVGuiLevel) freed: made again
+  // when a frame needs them
+  if (m_dvBridge)
+    m_dvBridge->ReleaseGui();
+  DVGpuTimerReset();
+  m_dvPresentStall.Reset();
+  // (the restoration is a commit that waits)
+  m_dvAheadPending = false;
+  m_dvRepeatFlipPending = false;
+  m_dvAheadLost = false;
+  DVAheadForgetFlip();
+  m_dvAheadShown = false;
+  m_dvAheadLatencyMs = 0.0f;
+  m_dvLagAheadNs = 0; // (Hades: CPresentLag)
+  m_dvAheadModeRead = false;
+  m_dvAheadGui = -1;
+  m_dvStepRead = false;
+  m_dvStepFrame = {};
+  m_dvStepFlipFrame = {};
+  m_dvPlainDirect = -1;
+  if (m_dvAhead.Ended())
+    CLog::Log(LOGWARNING,
+              "DVBridge: frames could not be presented a frame ahead in several videos in a row: "
+              "not tried again until Kodi is started again");
+  if (m_dvSignalling)
+  {
+    LogDVStats("until the end");
+    m_dvSignalling = false;
+    if (restored)
+      CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output ended, normal output restored");
+    else
+      CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output of the video ended; the menus go on in "
+                         "Dolby Vision");
+  }
+  PublishDVInfo(true);
+  // Hades: the warm-up is made again with the first frame of the next native output
+  m_dvWarmed = false;
+  m_dvExtraWork = false;
+  // Hades: the results of the checks of this native output, and what they took given back
+  DVVerifyEnd();
+  if (m_dvBridge)
+    m_dvBridge->Reset();
 }
 
 void CWinSystemGbmGLESContext::DVEngineRead()
@@ -2850,6 +2933,17 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // for the change of mode that follows (CModeChangeHold, STOP)
   if (!picture)
     HoldEndOfVideo();
+  // Hades: the menus in Dolby Vision (CDVMenus): a video whose renderer draws natively, in the surface of the
+  // menus, in the Standard mode that they go out in, takes the output over from them: nothing is restored, and
+  // the TV keeps its picture mode
+  if (picture && m_dvMenus && !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b() &&
+      !NativeDVLowLatency() && !NativeDVHdmi14b() &&
+      CDVModeMove::HandsOver(m_dvState.Captured(), true, m_dvRendererNative,
+                             VideoOutputKeepsSurface(picture), true))
+  {
+    DVMenusHandToVideo();
+    return CWinSystemGbmEGLContext::SetVideoOutput(picture);
+  }
   // Hades: the renderer of the next video, configured while native output keeps the output
   // (the end of the video before waits for a change of mode, or a move kept it for this video):
   // where it draws natively in the same output surface, its frames go on in the transport, and
@@ -2900,8 +2994,11 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // Restore with the current surface before EGL replaces its buffers. (Hades: not when a video has
   // stopped and its restoration waits for the change of mode that follows, while the window keeps
   // its surface: see EndDVBridgeAfterVideo().)
+  // (Hades: nor when the output went back to the menus in Dolby Vision at the end of the video:
+  // DVMenusAfterVideo())
   if (m_dvState.Captured() &&
-      !(m_dvEndDeferred && !picture && VideoOutputKeepsSurface(picture)) && !EndDVBridge())
+      !((m_dvEndDeferred || m_dvMenus) && !picture && VideoOutputKeepsSurface(picture)) &&
+      !EndDVBridge())
     return false;
   return CWinSystemGbmEGLContext::SetVideoOutput(picture);
 }
@@ -3399,6 +3496,9 @@ void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays()
 
 bool CWinSystemGbmGLESContext::EndDVBridgeAfterVideo()
 {
+  // Hades: the output goes back to the menus in Dolby Vision, where they go on (CDVMenus::AfterVideo())
+  if (m_dvState.Captured() && DVMenusAfterVideo())
+    return true;
   if (m_dvState.Captured() && DVEndWaitsForMode(m_dvState))
   {
     m_dvEndDeferredUntil = std::chrono::steady_clock::now() + DV_END_WAIT;
@@ -3664,6 +3764,9 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   state.endWaits = m_dvEndDeferred;
   state.nativeOpens = nativeOpens;
   state.linkFromScratch = m_dvState.CapturedLinkFromScratch();
+  // Hades: the menus in Dolby Vision (CDVMenus), and whether a video opens with this change
+  state.menus = m_dvMenus;
+  state.videoOpens = OutputToldFor(res) != 0;
   if (!CDVModeMove::Moves(state))
     return false;
   // As HoldModeChange() chooses a mode: selected, and the next commit carries it (a modeset
@@ -3685,6 +3788,19 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   }
   ResetOutputDepth();
   CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+  // Hades: the next frame of the menus carries it: one is drawn now
+  if (m_dvMenus)
+  {
+    if (auto* gui = CServiceBroker::GetGUI())
+      gui->GetWindowManager().MarkDirty();
+    CLog::Log(LOGINFO,
+              "DVBridge: the menus in Dolby Vision go on into the mode {}x{} @ {:.3f} Hz{}: their next "
+              "frame carries the change of mode, in one commit",
+              res.iScreenWidth, res.iScreenHeight, res.fRefreshRate,
+              nativeOpens ? ", of the native Dolby Vision video that opens and takes the output from them"
+                          : "");
+    return true;
+  }
   CLog::Log(LOGINFO,
             "DVBridge: native Dolby Vision output goes on into the mode {}x{} @ {:.3f} Hz of the "
             "video that takes it{}: its next frame carries the change of mode, in one commit",
@@ -3747,6 +3863,392 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   return CWinSystemGbmEGLContext::DestroyWindow();
 }
 
+// Hades: Dolby Vision for the menus (videoscreen.hadesdvmenus; CDVMenus, dvbridge_graphics.h)
+namespace
+{
+bool DVMenusSetting()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVMENUS, false);
+}
+
+// native output turned off in the settings, as they say now (CWinSystemGbm::DVTurnedOff() is read for each
+// video, and is that of the last one)
+bool DVNativeSettingOff()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return !BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNATIVE, true);
+}
+
+// advancedsettings.xml asks for partial redraws of the GUI: the GUI's FBO, cleared for each frame, would hold
+// only what changed, and a frame of the menus is made of all of it
+bool DVMenusPartialRedraws()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  return advanced && (advanced->m_guiAlgorithmDirtyRegions == DIRTYREGION_SOLVER_UNION ||
+                      advanced->m_guiAlgorithmDirtyRegions == DIRTYREGION_SOLVER_COST_REDUCTION);
+}
+
+// a reason that lasts is told as information; one that passes on its own (a video, what a video left, the
+// display asleep or looked at again), only for debugging
+bool DVMenusReasonLasts(CDVMenus::Why why)
+{
+  using Why = CDVMenus::Why;
+  return why != Why::NONE && why != Why::SETTING && why != Why::VIDEO && why != Why::BUSY &&
+         why != Why::ASLEEP && why != Why::LOOK;
+}
+
+// how long a display that sent a hot-plug event is left to settle before it is looked at for the menus
+constexpr int64_t DV_MENUS_SETTLE_MS = 3000;
+// how long after a wake from a suspend the menus wait
+constexpr auto DV_MENUS_AFTER_WAKE = std::chrono::seconds(5);
+} // namespace
+
+CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
+{
+  CDVMenus::State s;
+  s.setting = DVMenusSetting();
+  s.nativeOff = DVNativeSettingOff();
+  s.disabled = NativeDVOutputDisabled();
+  const auto now = std::chrono::steady_clock::now();
+  s.asleep = m_displayAsleep ||
+             (m_wokeAt != std::chrono::steady_clock::time_point{} && now - m_wokeAt < DV_MENUS_AFTER_WAKE);
+  s.stereo = GetGfxContext().GetStereoMode() != RenderStereoMode::OFF;
+  s.regions = DVMenusPartialRedraws();
+  if (!forStart)
+    return s;
+  const auto& components = CServiceBroker::GetAppComponents();
+  const auto player = components.GetComponent<CApplicationPlayer>();
+  s.video = (player && (player->IsPlayingVideo() || player->IsPlayingGame())) || m_dvRendererNative ||
+            g_modeChangeOutput != 0;
+  // (what is left of a video on the output, a change of mode held, an output that a flip that did not come
+  // turned off; and the composition of the GUI over HDR, which the renderer of an HDR video has on)
+  s.busy = CWinSystemGbm::OutputMoveBlocked() || m_dvEndDeferred || m_dvMovePending || m_dvHandOver ||
+           m_flipOutputOff || m_guiCompositing;
+  s.looked = DVMenusDisplayLooked();
+  s.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
+             GetOutputBitDepth() == 8 && m_renderableType == EGL_OPENGL_ES3_BIT;
+  s.standard = NativeDVSignal() == DV_DISPLAY::Signal::STANDARD;
+  // (asked last, by DVMenusUpdate(): SupportsNativeDVOutput() logs what changes in it)
+  s.possible = true;
+  return s;
+}
+
+void CWinSystemGbmGLESContext::DVMenusUpdate()
+{
+  m_dvMenusTarget = false;
+  if (m_dvMenus)
+  {
+    const auto& components = CServiceBroker::GetAppComponents();
+    const auto player = components.GetComponent<CApplicationPlayer>();
+    const auto why = CDVMenus::Stays(DVMenusState(false), DVMenusHotplugs() != m_dvMenusHotplugs,
+                                     player && player->IsPlayingGame());
+    if (why != CDVMenus::Why::NONE)
+      DVMenusEnd(CDVMenus::Text(why), false);
+    return;
+  }
+  // (while they are off, asked twice a second at most; nothing at all while the setting is off, which is the
+  // default, but that turning it off and on again forgives what failed)
+  const auto now = std::chrono::steady_clock::now();
+  if (now - m_dvMenusAsked < std::chrono::milliseconds(500))
+    return;
+  m_dvMenusAsked = now;
+  if (!DVMenusSetting())
+  {
+    if (m_dvMenusPolicy.Failures())
+      m_dvMenusPolicy.Forgive();
+    m_dvMenusPolicy.TellAgain();
+    return;
+  }
+  CDVMenus::State s = DVMenusState(true);
+  // a display that sent a hot-plug event is looked at once it has settled, while nothing plays (as a video
+  // that starts looks at it): it may have dropped Dolby Vision, or be another one
+  if (!s.looked && !s.video)
+  {
+    bool another = false;
+    if (DVMenusLookAtDisplay(DV_MENUS_SETTLE_MS, another))
+    {
+      s.looked = DVMenusDisplayLooked();
+      if (another && m_dvMenusPolicy.Failures())
+      {
+        m_dvMenusPolicy.Forgive();
+        CLog::Log(LOGINFO, "DVBridge: the display changed: the menus in Dolby Vision are tried again");
+      }
+    }
+  }
+  const auto nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+  const bool waiting = m_dvMenusPolicy.Waiting(nowMs);
+  auto why = CDVMenus::Start(s, waiting);
+  if (why == CDVMenus::Why::NONE)
+  {
+    s.possible = SupportsNativeDVOutput();
+    why = CDVMenus::Start(s, waiting);
+  }
+  if (why == CDVMenus::Why::NONE)
+  {
+    if (!DVMenusBegin())
+    {
+      m_dvMenusPolicy.Failed(nowMs);
+      m_dvMenusPolicy.TellAgain();
+      CLog::Log(LOGWARNING,
+                "DVBridge: the menus could not go out in Dolby Vision (native output did not start: the "
+                "line above says why); they stay as they are, and are tried again later");
+    }
+    return;
+  }
+  if (m_dvMenusPolicy.Tell(why))
+    CLog::Log(DVMenusReasonLasts(why) ? LOGINFO : LOGDEBUG,
+              "DVBridge: the menus do not go out in Dolby Vision: {}", CDVMenus::Text(why));
+}
+
+bool CWinSystemGbmGLESContext::DVMenusBegin()
+{
+  if (!BeginDVBridge())
+  {
+    // (a capture made before what failed after it is given back)
+    if (m_dvState.Captured())
+      EndDVBridge();
+    return false;
+  }
+  m_dvMenus = true;
+  m_dvMenusShown = false;
+  m_dvMenusFrames = 0;
+  m_dvMenusWhite = 0;
+  m_dvMenusPrepareFailed = false;
+  m_dvMenusHotplugs = DVMenusHotplugs();
+  m_dvMenusVideo = 0;
+  m_dvFromMenus = false;
+  m_dvMenusPolicy.Tell(CDVMenus::Why::NONE);
+  // a frame now, which starts the transport
+  if (auto* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
+  CLog::Log(LOGINFO, "DVBridge: the menus go out in Dolby Vision from the next frame (Dolby Vision for the "
+                     "menus is on)");
+  return true;
+}
+
+void CWinSystemGbmGLESContext::DVMenusEnd(const char* why, bool failed)
+{
+  if (!m_dvMenus)
+    return;
+  const auto nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                         std::chrono::steady_clock::now().time_since_epoch())
+                         .count();
+  if (failed)
+    m_dvMenusPolicy.Failed(nowMs);
+  m_dvMenusPolicy.TellAgain();
+  CLog::Log(failed ? LOGWARNING : LOGINFO,
+            "DVBridge: the menus leave Dolby Vision ({} frames sent): {}{}", m_dvMenusFrames, why,
+            failed ? (m_dvMenusPolicy.Failures() >= 3
+                          ? "; not tried again until the display changes, the setting is turned off and "
+                            "on, or Kodi starts again"
+                          : "; tried again later")
+                   : "");
+  // (the ordinary output comes back; where the driver refuses the restoration, it is made again once a
+  // second, as after a video: PresentRender())
+  if (!EndDVBridge())
+    CLog::Log(LOGWARNING, "DVBridge: the ordinary output could not be restored at once for the menus: "
+                          "tried again");
+  m_dvMenusVideo = 0;
+}
+
+void CWinSystemGbmGLESContext::DVMenusStop(const char* why)
+{
+  if (m_dvMenus)
+    DVMenusEnd(why, false);
+}
+
+bool CWinSystemGbmGLESContext::DVMenusPrepare()
+{
+  if (!m_dvBridge || !m_compositeShader)
+  {
+    m_dvMenusPrepareFailed = true;
+    return false;
+  }
+  // the white of the LUTs that compose the GUI now (videoscreen.hadesguiwhite, which applies at once)
+  const int white = m_compositeShader->GetReferenceWhite();
+  if (!m_dvBridge->PrepareGraphics(white, white != m_dvMenusWhite))
+  {
+    m_dvMenusPrepareFailed = true;
+    return false;
+  }
+  if (white != m_dvMenusWhite)
+  {
+    dvbridge_graphics_range range{};
+    if (CDVBridgeGLES::GraphicsRange(white, range))
+      CLog::Log(LOGINFO,
+                "DVBridge: the menus go out in Dolby Vision with the GUI's white at {:.1f} cd/m2 ({} % of "
+                "203); metadata: the source display {} to {} and level 1 {}, {}, {} (minimum, maximum, "
+                "average; 12-bit PQ codes), level 5 the whole raster, no trims",
+                2.03 * white, white, range.source_min, range.source_max, range.min, range.max,
+                range.avg);
+  }
+  m_dvMenusWhite = white;
+  m_dvFrame = true;
+  return true;
+}
+
+void CWinSystemGbmGLESContext::PresentDVMenus(bool rendered)
+{
+  m_dvDrawnOver = false;
+  if (!rendered)
+  {
+    // Nothing new was drawn: the display keeps the last frame, metadata and all. (A frame that was prepared
+    // for a GUI that did not draw is dropped.)
+    if (m_dvFrame && m_dvBridge)
+      m_dvBridge->Presented(false);
+    m_dvFrame = false;
+    m_dvMenusPrepareFailed = false;
+    KODI::TIME::Sleep(10ms);
+    return;
+  }
+  // a GUI that drew nothing over the black (CompositeGui() prepared no frame): a black frame of the menus
+  if (m_dvMenusTarget && !m_dvFrame && !m_dvMenusPrepareFailed)
+    DVMenusPrepare();
+  if (!m_dvMenusTarget || !m_dvFrame || !m_dvBridge)
+  {
+    m_dvFrame = false;
+    DVMenusEnd(!m_dvMenusTarget ? "the GUI could not be drawn for them (no GUI target)"
+                                : "a frame of them could not be prepared (the line above says why)",
+               true);
+    m_dvMenusPrepareFailed = false;
+    return;
+  }
+  const auto presentStart = std::chrono::steady_clock::now();
+  bool presented = false;
+  bool plainFrame = false;
+  // EGL's window framebuffer has a bottom-left origin; the transport is indexed from the top left (as for
+  // the frames of a video)
+  if (m_dvBridge->Pack(0, m_nWidth, m_nHeight, true, CDVBridgeGLES::Cover::NONE))
+  {
+    // the way that waits: the GPU work of the frame finished, then a commit that waits for its flip
+    const bool swapped = m_eglContext.TrySwapBuffers();
+    if (swapped)
+    {
+      glFinish();
+      DVFlip flip;
+      const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+      plainFrame = m_dvState.TransportLive() && atomic && !atomic->HasPendingRequest();
+      // the frame that sets up the transport is a full modeset, told as a change of mode; a change of mode
+      // that was held (a move into another mode, CDVModeMove) is told with the commit that makes it
+      if (!m_dvState.TransportLive())
+        m_modeAnnounce.Modeset();
+      AnnounceHeldModeChange(true);
+      presented = FlipDVBridgePage(m_dvState, false, &flip);
+      if (presented)
+        m_dvMovePending = false;
+      HeldModeChangeCommitted(presented, true);
+    }
+  }
+  m_dvBridge->Presented(presented);
+  m_dvFrame = false;
+  m_dvMenusPrepareFailed = false;
+  const double presentMs =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - presentStart).count();
+  if (!presented)
+  {
+    DVMenusEnd("a frame of them could not be packed or was refused by the driver", true);
+    return;
+  }
+  // their frames reach the display (CDVPresentStall), as those of a video must
+  if (m_dvPresentStall.Presented(plainFrame, presentMs, false) == CDVPresentStall::Verdict::GIVE_UP)
+  {
+    DVMenusEnd("their frames do not reach the display (their flips do not come)", true);
+    return;
+  }
+  m_dvMenusFrames++;
+  if (!m_dvMenusShown)
+  {
+    m_dvMenusShown = true;
+    CLog::Log(LOGINFO, "DVBridge: the first frame of the menus in Dolby Vision went out ({:.0f} ms)",
+              presentMs);
+  }
+}
+
+bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
+{
+  const auto s = DVMenusState(false);
+  CDVMenus::After a;
+  a.setting = s.setting;
+  a.nativeOff = s.nativeOff;
+  a.asleep = s.asleep;
+  a.regions = s.regions;
+  a.standard = !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b();
+  a.live = m_dvState.TransportLive() && m_dvSignalling;
+  a.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
+             m_renderableType == EGL_OPENGL_ES3_BIT && !s.stereo;
+  // the mode that Kodi goes back to, where it sets one (else the mode of the video stays, which carries the
+  // transport); a change to it then moves the transport with the menus (DVModeMoves())
+  RESOLUTION_INFO target;
+  a.modeAfter = !ModeAfterVideo(target) ||
+                (target.iScreenWidth == DVBRIDGE::TRANSPORT_WIDTH &&
+                 target.iScreenHeight == DVBRIDGE::TRANSPORT_HEIGHT && DVTransportModeOf(target));
+  a.hotplug = !DVMenusDisplayLooked();
+  const auto nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                         std::chrono::steady_clock::now().time_since_epoch())
+                         .count();
+  if (!CDVMenus::AfterVideo(a, m_dvMenusPolicy.Waiting(nowMs)))
+    return false;
+  // What ends with the video's native output, as EndDVBridge() ends it; the transport stays for the menus
+  m_dvEndDeferred = false;
+  m_dvHandOver = false;
+  m_dvFrame = false;
+  m_dvMeasureRestart = true;
+  m_dvShown = {};
+  m_dvPrepared = {};
+  m_dvRepeat = false;
+  m_dvVerifyPending = false;
+  m_dvVerifyShownCopied = false;
+  m_dvFailedFrames = 0;
+  m_dvShownTime = {};
+  m_dvLastShownPts = DVD_NOPTS_VALUE;
+  m_dvWorked = false;
+  // (the flip of the video's last frame, when its commit did not wait for it: the menus' first frame waits
+  // for it as a commit that waits would)
+  WaitDVBridgeFlip();
+  DVNativeOutputEnds(false);
+  // what Kodi asks of the output meanwhile (the renderer that goes clears the HDR metadata and the
+  // colorimetry) goes back after the restoration that ends the menus, as after a restoration that waited
+  m_dvRestoreRequeue = true;
+  m_dvFromMenus = false;
+  m_dvMenus = true;
+  m_dvMenusShown = false;
+  m_dvMenusFrames = 0;
+  m_dvMenusWhite = 0;
+  m_dvMenusPrepareFailed = false;
+  m_dvMenusHotplugs = DVMenusHotplugs();
+  if (auto* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
+  CLog::Log(LOGINFO, "DVBridge: the video ended; the menus go on in Dolby Vision, and the TV keeps its "
+                     "picture mode");
+  return true;
+}
+
+void CWinSystemGbmGLESContext::DVMenusHandToVideo()
+{
+  m_dvMenus = false;
+  m_dvFrame = false;
+  m_dvMenusPrepareFailed = false;
+  m_dvFromMenus = true;
+  m_dvMenusVideo = 1;
+  // what native output sets up for itself when it starts, for the video's (BeginDVBridge(), which the renderer
+  // calls next, finds the output captured)
+  DVNativeOutputBegins();
+  if (!m_guiCompositing || !m_compositeShader)
+  {
+    m_compositeShader.reset();
+    SetGuiCompositing(AVCOL_TRC_SMPTE2084);
+  }
+  CLog::Log(LOGINFO,
+            "DVBridge: the video takes native Dolby Vision output over from the menus ({} frames of them "
+            "sent): the TV keeps its picture mode{}",
+            m_dvMenusFrames,
+            m_dvMovePending ? ", and the next frame carries the change of mode" : "");
+}
+
 bool CWinSystemGbmGLESContext::DVEndOfStreamWanted() const
 {
   const auto component = CServiceBroker::GetSettingsComponent();
@@ -3791,6 +4293,11 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
 
 bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
 {
+  // Hades: whatever ends native output ends the menus in Dolby Vision (for a video, unless that hands it
+  // over: m_dvMenusVideo, for the player information)
+  if (std::exchange(m_dvMenus, false))
+    m_dvMenusVideo = 2;
+  m_dvFromMenus = false;
   // (Any restoration ends the wait of EndDVBridgeAfterVideo(). One that ends it puts back, after the
   // output state of before the video, what Kodi has asked for since: the renderer that went cleared
   // the HDR metadata and the colorimetry while it waited.)
@@ -3872,44 +4379,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_SCISSOR_TEST);
   }
-  // Hades: the targets of the levels of the conversion under the GUI (CDVGuiLevel) freed: made again
-  // when a frame needs them
-  if (m_dvBridge)
-    m_dvBridge->ReleaseGui();
-  DVGpuTimerReset();
-  m_dvPresentStall.Reset();
-  // (the restoration is a commit that waits)
-  m_dvAheadPending = false;
-  m_dvRepeatFlipPending = false;
-  m_dvAheadLost = false;
-  DVAheadForgetFlip();
-  m_dvAheadShown = false;
-  m_dvAheadLatencyMs = 0.0f;
-  m_dvLagAheadNs = 0; // (Hades: CPresentLag)
-  m_dvAheadModeRead = false;
-  m_dvAheadGui = -1;
-  m_dvStepRead = false;
-  m_dvStepFrame = {};
-  m_dvStepFlipFrame = {};
-  m_dvPlainDirect = -1;
-  if (m_dvAhead.Ended())
-    CLog::Log(LOGWARNING,
-              "DVBridge: frames could not be presented a frame ahead in several videos in a row: "
-              "not tried again until Kodi is started again");
-  if (m_dvSignalling)
-  {
-    LogDVStats("until the end");
-    m_dvSignalling = false;
-    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output ended, normal output restored");
-  }
-  PublishDVInfo(true);
-  // Hades: the warm-up is made again with the first frame of the next native output
-  m_dvWarmed = false;
-  m_dvExtraWork = false;
-  // Hades: the results of the checks of this native output, and what they took given back
-  DVVerifyEnd();
-  if (m_dvBridge)
-    m_dvBridge->Reset();
+  DVNativeOutputEnds(true);
   SetGuiCompositing(0);
   CLog::Log(LOGDEBUG, "DVBridge: ordinary display state restored");
   return true;
@@ -4074,7 +4544,15 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     reason = "hlgbase";
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
+  // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), they were in
+  // Dolby Vision before it and it goes out in its own format (own), or they were not (sdr); nothing while
+  // the setting is off
+  const std::string menus = !DVMenusSetting()                                  ? ""
+                            : native && m_dvFromMenus                          ? "dv"
+                            : !native && m_dvMenusVideo.load() == 2            ? "own"
+                                                                               : "sdr";
   std::map<std::string, std::string> info{
+      {"hades.dv.menus", menus},
       {"hades.dv.state", native ? "native" : convertedSdr ? "sdr" : converted ? "hdr10" : ""},
       {"hades.dv.reason", reason},
       {"hades.dv.display", DisplayDolbyVisionSupport()},

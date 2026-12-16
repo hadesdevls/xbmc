@@ -605,6 +605,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   if (labelId >= 40920 && labelId <= 40927)
     return CGUIUtils::GetHadesString(labelId, 32094 + (labelId - 40920));
   // HDR where RGB would be 8 bits: label, help, values
+  // Hades: Dolby Vision for the menus: label, help
+  if (labelId == 40990 || labelId == 40991)
+    return CGUIUtils::GetHadesString(labelId, 32190 + (labelId - 40990));
   // Hades: Dolby Vision Low-Latency
   if (labelId == 39870 || labelId == 39871)
     return CGUIUtils::GetHadesString(labelId, 31920 + (labelId - 39870));

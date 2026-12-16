@@ -174,6 +174,16 @@ bool SupportsDVHdmi14bChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsDVHdmi14bChoice();
 }
 
+// Hades: the setting of Dolby Vision for the menus, where the display takes Dolby Vision Standard and the GUI
+// is at 3840x2160
+bool SupportsDVMenusChoice(const std::string& /*condition*/,
+                           const std::string& /*value*/,
+                           const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsDVMenusChoice();
+}
+
 // Hades: the setting of the depth of HDR on the link, where the output has the choice
 bool SupportsHDRDepthChoice(const std::string& /*condition*/,
                             const std::string& /*value*/,
@@ -518,6 +528,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportshdrycbcr420", SupportsHDRYCbCr420Choice);
   m_complexConditions.try_emplace("supportshdrdepthchoice", SupportsHDRDepthChoice);
   m_complexConditions.try_emplace("supportsdvhdmi14b", SupportsDVHdmi14bChoice);
+  m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);
   m_complexConditions.try_emplace("hassubtitlesfontextensions", HasSubtitlesFontExtensions);
   m_complexConditions.try_emplace("profilecanwritedatabase", ProfileCanWriteDatabase);

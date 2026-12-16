@@ -141,6 +141,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$ADDON[skin.estuary 32003] ($ADDON[skin.estuary 31912])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$ADDON[skin.estuary 32003]</value>
 	</variable>
+	<!-- Hades: Dolby Vision for the menus (hades.dv.menus): this video took the output from the menus in
+	     Dolby Vision (dv), they were in it and this video goes out in its own format (own), or they were not
+	     (sdr); nothing while the setting is off -->
+	<variable name="HadesInfoDVMenusVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$ADDON[skin.estuary 32193]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$ADDON[skin.estuary 32194]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$ADDON[skin.estuary 32195]</value>
+	</variable>
 	<variable name="HadesInfoDVStepVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)] · $INFO[Window(Home).Property(hades.dv.guistep)] $ADDON[skin.estuary 31788]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31865] · $ADDON[skin.estuary 31873]</value>

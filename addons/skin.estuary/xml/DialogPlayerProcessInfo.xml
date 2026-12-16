@@ -437,6 +437,11 @@
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.step))"/>
 				</include>
 				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32192]"/>
+					<param name="value" value="$VAR[HadesInfoDVMenusVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.menus))"/>
+				</include>
+				<include content="HadesInfoRow">
 					<param name="name" value="CPU"/>
 					<param name="value" value="$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature, · ,]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))"/>

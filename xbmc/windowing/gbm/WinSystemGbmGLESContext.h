@@ -28,6 +28,7 @@
 #include "PresentLag.h"
 #include "DVGuiLevel.h"
 #include "DVGuiStep.h"
+#include "DVMenus.h"
 #include "DVModeMove.h"
 #include "DVStartSignal.h"
 #include "DVPathChoice.h"
@@ -529,6 +530,46 @@ private:
   //! Hades: the output of a video is set up: SetVideoOutput() with a picture, and none without one
   //! since (CDVStartSignal)
   bool m_videoOutputUp = false;
+  /*!
+   * Hades: Dolby Vision for the menus (videoscreen.hadesdvmenus, off by default; CDVMenus): while no video
+   * plays, each frame that Kodi draws of its GUI goes out in the transport of native output, made PQ at the
+   * GUI's white in HDR by the LUTs that compose it over HDR video (CompositeGui()), over black, with static
+   * metadata (CDVBridgeGLES::PrepareGraphics(), dvbridge_graphics.h): PresentDVMenus(). The output is captured
+   * for them (m_dvState) and no renderer draws natively. A native Dolby Vision video takes it over
+   * (SetVideoOutput(), DVMenusHandToVideo(); a change of mode for it moves the transport, DVModeMoves()) and
+   * gives it back at its end (EndDVBridgeAfterVideo(), DVMenusAfterVideo()); any other video, a change to a
+   * mode that cannot carry them, and anything that CDVMenus::Stays() names, end them with a restoration of the
+   * ordinary output (EndDVBridge(), which ends them whatever ends native output). Fail closed: a frame that
+   * cannot be prepared, packed or committed, or whose flips do not come, ends them, and they are tried again
+   * after CDVMenus's wait.
+   */
+  bool m_dvMenus = false;
+  CDVMenus m_dvMenusPolicy;
+  bool m_dvMenusShown = false; //!< ... a frame of them reached the display since they started
+  unsigned int m_dvMenusFrames = 0; //!< ... frames of them sent, for the log
+  unsigned int m_dvMenusHotplugs = 0; //!< ... the hot-plug events of the device when they started
+  int m_dvMenusWhite = 0; //!< ... the GUI white (percent) of the metadata of the last frame, 0: none yet
+  bool m_dvMenusTarget = false; //!< ... the GUI of this frame is drawn into the GUI's FBO for them
+  bool m_dvMenusPrepareFailed = false; //!< ... the frame of this pass could not be prepared
+  std::chrono::steady_clock::time_point m_dvMenusAsked{}; //!< ... when CDVMenus::Start() was last asked
+  //! ... for the player information: the native video took the output from them (m_dvFromMenus); and they
+  //! were in Dolby Vision before the video that plays and it took the output (1) or ended them (2), 0 not
+  bool m_dvFromMenus = false;
+  std::atomic<int> m_dvMenusVideo{0};
+  void DVMenusUpdate();
+  CDVMenus::State DVMenusState(bool forStart);
+  bool DVMenusBegin();
+  void DVMenusEnd(const char* why, bool failed);
+  void DVMenusStop(const char* why) override;
+  bool DVMenusPrepare();
+  void PresentDVMenus(bool rendered);
+  bool DVMenusAfterVideo();
+  void DVMenusHandToVideo();
+  //! Hades: what native output sets up for itself when it starts (BeginDVBridge()), and what it leaves when it
+  //! ends (EndDVBridge(), after its restoration; restored: the ordinary output came back): also where the output
+  //! goes from the menus to a video, and from a video back to the menus, without the transport ending
+  void DVNativeOutputBegins();
+  void DVNativeOutputEnds(bool restored);
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change
   bool HoldsModeForVideo(const RESOLUTION_INFO& res);

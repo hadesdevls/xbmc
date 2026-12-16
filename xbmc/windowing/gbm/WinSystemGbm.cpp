@@ -552,6 +552,12 @@ void CWinSystemGbm::LookForWake()
 
 void CWinSystemGbm::OnSystemWake()
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: the menus in Dolby Vision end: the output is looked at as at a start, and they start again a
+  // few seconds later (CDVMenus, ASLEEP)
+  DVMenusStop("the system woke from a suspend");
+  m_wokeAt = std::chrono::steady_clock::now();
+#endif
   // Hades: (a wake handled here is not handled again by the output: LookForWake())
   if (const int64_t asleep = AsleepNs(); asleep >= 0)
     m_sleepWatch.Look(asleep);
@@ -1729,7 +1735,13 @@ bool CWinSystemGbm::DVNewVideo()
   }
   // what native output does not depend on may have changed too, which the caller is told
   bool another = false;
-  if (!CheckDisplayChange(another))
+  bool changed = false;
+  {
+    // (Hades: the menus in Dolby Vision look at the display too, from the render thread)
+    std::unique_lock lookLock(m_displayLookLock);
+    changed = CheckDisplayChange(another);
+  }
+  if (!changed)
     return another;
   std::unique_lock lock(m_dvRetryLock);
   m_dvRetryBackoff = 0;
@@ -2847,6 +2859,9 @@ bool CWinSystemGbm::UseLimitedColor()
 bool CWinSystemGbm::Hide()
 {
 #ifdef HAVE_DVBRIDGE
+  // Hades: the menus in Dolby Vision end first: the display goes to sleep on the ordinary output
+  DVMenusStop("the display is put to sleep");
+  m_displayAsleep = true;
   WaitDVBridgeFlip();
   // Hades: this commit carries what a hold of the output kept back (CModeChangeHold), and a change
   // of mode that was held is told with it
@@ -2865,6 +2880,7 @@ bool CWinSystemGbm::Hide()
 bool CWinSystemGbm::Show(bool raise)
 {
 #ifdef HAVE_DVBRIDGE
+  m_displayAsleep = false;
   WaitDVBridgeFlip();
   if (m_modeHold.Cancel())
     TellModeHoldEnd();
@@ -4033,6 +4049,43 @@ std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DVDisplayInfo() 
 {
   std::unique_lock lock(m_infoLock);
   return m_dvInfo;
+}
+
+unsigned int CWinSystemGbm::DVMenusHotplugs() const
+{
+  return m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+}
+
+bool CWinSystemGbm::DVMenusDisplayLooked() const
+{
+  return (!m_displayWatch || m_displayWatch->Hotplugs() == m_lookHotplugs) && !m_displayGone &&
+         !m_dvEdidUnread;
+}
+
+bool CWinSystemGbm::DVMenusLookAtDisplay(int64_t settleMs, bool& another)
+{
+  another = false;
+  if (!m_displayWatch || m_displayWatch->SinceHotplugMs() < settleMs)
+    return false;
+  std::unique_lock lock(m_displayLookLock);
+  CheckDisplayChange(another);
+  CLog::Log(LOGINFO,
+            "DVBridge: the display was looked at again after a hot-plug event, for the menus in Dolby "
+            "Vision{}",
+            another ? ": it is connected again, or has another EDID" : "");
+  return true;
+}
+
+bool CWinSystemGbm::SupportsDVMenusChoice() const
+{
+#ifdef HAVE_DVBRIDGE
+  const auto info = DVDisplayInfo();
+  const RESOLUTION_INFO& gui = CDisplaySettings::GetInstance().GetCurrentResolutionInfo();
+  return info && info->SupportsStandardDolbyVision() && gui.iScreenWidth == 3840 &&
+         gui.iScreenHeight == 2160;
+#else
+  return false;
+#endif
 }
 
 bool CWinSystemGbm::SupportsDVHdmi14bChoice() const

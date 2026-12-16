@@ -41,6 +41,10 @@ namespace GBM
  * move: the output is not restored when that renderer draws natively and keeps the output
  * surface (the 8-bit buffers of the transport). Its frames go on in the transport.
  *
+ * Hades: the menus in Dolby Vision (CDVMenus) move the same way, into a mode of the menus or into the mode
+ * of a video that opens and goes out natively, which then takes the output over from them (HandsOver(),
+ * with waiting). A video that opens and does not go out natively ends their transport with its change.
+ *
  * Anything else ends native output as before. A frame that carries the mode and that the driver
  * refuses counts as any refused frame: the ordinary output comes back after them, in the new
  * mode, in one commit with it.
@@ -64,13 +68,20 @@ public:
     //! DisplayPort connector of nvidia-drm, NVIDIA_DUAL_MODE::LinkFromScratch()): the transport
     //! does not go on into another mode; it ends, the mode goes out, and it enters again
     bool linkFromScratch = false;
+    //! Hades: the menus go out in the transport (CDVMenus), and no renderer draws natively
+    bool menus = false;
+    //! ... VideoPlayer told of this change for a video that opens (whatever its output)
+    bool videoOpens = false;
   };
 
   static bool Moves(const State& s)
   {
     return s.captured && s.transportLive && !s.disabled && s.joins && s.transportMode &&
            !s.linkFromScratch &&
-           ((s.rendererNative && !s.endWaits) || (s.endWaits && s.nativeOpens));
+           ((s.rendererNative && !s.endWaits) || (s.endWaits && s.nativeOpens) ||
+            // Hades: the menus in Dolby Vision go on into a mode of the menus, or into the mode of a
+            // video that opens and goes out natively; not into that of another video
+            (s.menus && !s.rendererNative && !s.endWaits && (s.nativeOpens || !s.videoOpens)));
   }
 
   //! \param waiting the end of the video before waits for a change of mode, or a move keeps the

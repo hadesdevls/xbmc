@@ -250,6 +250,9 @@ public:
   //! Hades: where the display asks for the HDMI 1.4b Dolby Vision signalling
   //! (DV_DISPLAY::OffersHdmi14b(), of the display information of the Dolby Vision decisions)
   bool SupportsDVHdmi14bChoice() const override;
+  //! Hades: the setting of Dolby Vision for the menus is shown: the display takes Dolby Vision Standard
+  //! (as the Dolby Vision decisions read it) and the resolution of the GUI is 3840x2160
+  bool SupportsDVMenusChoice() const override;
 
   // holding the returned reference defers video plane teardown until it is released
   std::shared_ptr<CVideoLayerBridge> GetVideoLayerBridge() const { return m_videoLayerBridge; }
@@ -364,6 +367,22 @@ protected:
   //! \param[out] another the display is connected again or has another EDID, whatever changed
   //!             in it
   bool CheckDisplayChange(bool& another);
+  //! Hades: held around CheckDisplayChange(): by DVNewVideo() (VideoPlayer) and by the menus' own look
+  //! (DVMenusLookAtDisplay(), render thread)
+  std::mutex m_displayLookLock;
+  //! Hades: Dolby Vision for the menus (CWinSystemGbmGLESContext, CDVMenus): ended before the output
+  //! changes under them (the display put to sleep, the system woke), on the render thread
+  virtual void DVMenusStop(const char* why) {}
+  //! ... the display is asleep (Hide() until Show()), and when the system last woke
+  std::atomic<bool> m_displayAsleep{false};
+  std::chrono::steady_clock::time_point m_wokeAt{};
+  //! ... the hot-plug events of the device so far; whether the display was looked at since the last one
+  //! (m_lookHotplugs), connected and with an EDID that could be read
+  unsigned int DVMenusHotplugs() const;
+  bool DVMenusDisplayLooked() const;
+  //! ... looked at, once settleMs have passed since the last hot-plug event (CheckDisplayChange(), under
+  //! m_displayLookLock). Returns whether it was; another: it is connected again or has another EDID
+  bool DVMenusLookAtDisplay(int64_t settleMs, bool& another);
   //! The last look at the display found it disconnected.
   bool DisplayDisconnected() const { return m_displayGone.load(); }
   mutable std::mutex m_dvOutputStatusLock;
