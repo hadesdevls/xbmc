@@ -334,6 +334,10 @@ protected:
   //! Hades: ... or measured from the picture (HDR10 measured as Dolby Vision): the streams made so,
   //! which the probe goes on looking at (their HDR10+ metadata or Dolby Vision give them back)
   std::map<int, bool> m_dvMeasured;
+  //! Hades: ... of which the streams that are HLG, sent as Dolby Vision with their picture converted
+  //! to PQ (ProbeHlg(), videoscreen.hadeshlgasdv): given back as HLG, not as HDR10
+  std::map<int, bool> m_dvMeasuredHlg;
+  void ProbeHlg(CDemuxStream* stream, int streamIdx, bool measurable, bool dolbyVision);
   //! Hades: the access units of a stream looked at whose HDR10+ metadata give no level 1 block, of
   //! one that is otherwise HDR10+ to be sent as Dolby Vision (CDVHdr10Plus::WithoutStatistics())
   std::map<int, unsigned int> m_dvWithoutStatistics;

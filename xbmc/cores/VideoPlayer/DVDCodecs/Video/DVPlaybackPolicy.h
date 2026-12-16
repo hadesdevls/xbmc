@@ -413,14 +413,17 @@ enum class ChoiceSource
  * \brief Hades: what the video that plays is, for the choice of its output
  * \param profile the Dolby Vision profile of its video stream (0: none)
  * \param origin what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata,
- *        2 the picture, measured (CDVDStreamInfo::doviFromHdr10Plus, doviMeasured)
+ *        2 the picture, measured (CDVDStreamInfo::doviFromHdr10Plus, doviMeasured); Hades: 3 an HLG
+ *        picture, converted to PQ and measured (CDVDStreamInfo::doviFromHlg): of no choice, an HLG
+ *        video has none (HLG sent as Dolby Vision is the setting's alone)
  * \param pq the stream is coded with the PQ transfer, or its HDR type is HDR10 or HDR10+, as the
  *        demuxer says it when the stream opens
  * \param hdr10Plus HDR10+ metadata were found in its packets (CDVDDemuxFFmpeg::ProbeHdr10Plus())
  */
 constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr10Plus)
 {
-  return origin == 1               ? ChoiceSource::HDR10PLUS
+  return origin == 3               ? ChoiceSource::NONE
+         : origin == 1             ? ChoiceSource::HDR10PLUS
          : origin == 2             ? (hdr10Plus ? ChoiceSource::HDR10PLUS : ChoiceSource::HDR10)
          : profile > 0             ? ChoiceSource::DOLBY_VISION
          : hdr10Plus               ? ChoiceSource::HDR10PLUS
@@ -437,6 +440,43 @@ constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr
 constexpr bool Hdr10AsDolbyVisionFor(bool setting, OutputChoice choice, bool native)
 {
   return native && (choice == OutputChoice::MEASURED || (choice == OutputChoice::AUTOMATIC && setting));
+}
+
+/*!
+ * \brief Hades: whether an HLG stream is sent as native Dolby Vision (DVBRIDGE::HlgAsDolbyVision(),
+ *        videoscreen.hadeshlgasdv), by the setting and the choice for the video
+ * \param setting videoscreen.hadeshlgasdv (off by default)
+ * \param native the display takes native Dolby Vision in a mode that carries it
+ *
+ * Only the setting turns it on, and only where the user has chosen nothing else for the video
+ * (AUTOMATIC: any other choice, Kodi's own output included, keeps the HLG as it is). An HLG video
+ * has no choice of its own to make (ChoiceSourceOf(): NONE), so for it the choice is AUTOMATIC.
+ */
+constexpr bool HlgAsDolbyVisionFor(bool setting, OutputChoice choice, bool native)
+{
+  return setting && native && choice == OutputChoice::AUTOMATIC;
+}
+
+/*!
+ * \brief Hades: whether the stream is one that can be sent as Dolby Vision from its HLG: coded as
+ *        BT.2100 HLG says (the ARIB STD-B67 transfer, BT.2020 primaries and the BT.2020 matrix for
+ *        non-constant luminance), in 10 bits and 4:2:0, in limited range, a single layer that is
+ *        not interlaced (the measurement and the conversion are written for exactly that)
+ * \param aribB67 the transfer characteristic of the stream is ARIB STD-B67 (18). Not BT.2020 10
+ *        (14) with the HLG compatibility in an SEI, nor PQ, nor unspecified: fail-closed, they stay
+ *        as they are
+ * \param progressive the stream says nothing against it (not interlaced, not two views)
+ */
+constexpr bool HlgDolbyVisionEligible(bool aribB67,
+                                      bool bt2020Primaries,
+                                      bool bt2020Ncl,
+                                      int bitDepth,
+                                      bool chroma420,
+                                      bool fullRange,
+                                      bool progressive)
+{
+  return aribB67 && bt2020Primaries && bt2020Ncl && bitDepth == 10 && chroma420 && !fullRange &&
+         progressive;
 }
 
 /*!
@@ -845,6 +885,9 @@ constexpr bool BaseLayerIsKnownPicture(int profile, int compatibility)
 constexpr int BASE_LAYER_PQ = 0;
 constexpr int BASE_LAYER_SDR = 1;
 constexpr int BASE_LAYER_HLG = 2;
+//! Hades: an HLG picture sent as Dolby Vision (HlgAsDolbyVisionFor()): drawn to ST 2084 by the
+//! bridge, with an RPU of profile 8.1 (DVBRIDGE_BASE_HLG_TO_PQ)
+constexpr int BASE_LAYER_HLG_TO_PQ = 3;
 
 /*!
  * \brief Hades: the transfer of the base layer of a Dolby Vision stream, as the record of the
@@ -1255,6 +1298,11 @@ inline bool Hdr10PlusAsDolbyVisionFor(bool settingOn,
 //! (videoscreen.hadesdvfromhdr10, dvbridge_measured.h): the setting is on, the user chose no other
 //! output for the video, and the display takes native Dolby Vision in a mode that carries it.
 bool Hdr10AsDolbyVision();
+//! Hades: whether an HLG stream is sent as native Dolby Vision, converted to PQ and measured from the
+//! picture (videoscreen.hadeshlgasdv, off by default): the setting is on, the user chose no other
+//! output for the video, and the display takes native Dolby Vision in a mode that carries it
+//! (HlgAsDolbyVisionFor()). Said once in the log, with the reason, when it is.
+bool HlgAsDolbyVision();
 //! Hades: the measurement of pictures on the GPU (dvbridge_measure.h) could not be set up
 //! (CWinSystemGbmGLESContext::DVMeasureReady(), render thread); it stays so until Kodi starts again
 void MeasurementFailed();

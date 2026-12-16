@@ -85,4 +85,20 @@ public:
   static bool Measurable(const AccessUnit& unit,
                          const AVCodecParameters* parameters,
                          bool containerMastering);
+
+  //! Hades: the stream is coded as an HLG video: the ARIB STD-B67 transfer in BT.2020 (whether or not
+  //! it is one that can be sent as Dolby Vision, HlgMeasurable())
+  static bool Hlg(const AVCodecParameters* parameters);
+
+  //! Hades: HLG sent as Dolby Vision (videoscreen.hadeshlgasdv): an access unit with a picture and
+  //! nothing of Dolby Vision or HDR10+, of a stream that DVBRIDGE::HlgDolbyVisionEligible() takes
+  //! (HLG as BT.2100 says, BT.2020 NCL, 10 bits 4:2:0, limited range, progressive). The probe goes on
+  //! over the next packets: one that has Dolby Vision gives the stream back as it was.
+  static bool HlgMeasurable(const AccessUnit& unit, const AVCodecParameters* parameters);
+
+  //! The record of such a stream: profile 8.1 (its picture goes out in ST 2084), the level from its
+  //! size and rate (CDVLayerMerge::Level())
+  static bool HlgRecord(const AVCodecParameters* parameters,
+                        AVRational rate,
+                        AVDOVIDecoderConfigurationRecord& record);
 };

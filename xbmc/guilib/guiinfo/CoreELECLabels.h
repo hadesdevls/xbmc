@@ -210,6 +210,9 @@ inline std::string StreamHdrName(StreamHdr hint, int origin, bool hdr10PlusNow)
     return "hdr10plus";
   if (origin == 2)
     return hdr10PlusNow ? "hdr10plus" : "hdr10";
+  // (Hades: 3, an HLG stream sent as Dolby Vision, with its picture converted to PQ: it is HLG)
+  if (origin == 3)
+    return "hlg";
   switch (hint)
   {
     case StreamHdr::NONE:

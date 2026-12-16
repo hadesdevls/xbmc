@@ -633,6 +633,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(16300) + " " +
            CGUIUtils::GetHadesString(41140, 32620);
 #endif
+  // HLG sent as Dolby Vision (System > Display): label, help
+  if (labelId >= 41150 && labelId <= 41151)
+    return CGUIUtils::GetHadesString(labelId, 32630 + (labelId - 41150));
   // the display that Dolby Vision mapped to SDR is made for (System > Display): label, help, values
   if (labelId >= 41130 && labelId <= 41134)
     return CGUIUtils::GetHadesString(labelId, 32610 + (labelId - 41130));

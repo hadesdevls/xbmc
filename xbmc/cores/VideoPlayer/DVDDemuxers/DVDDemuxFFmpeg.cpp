@@ -880,6 +880,7 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvFromHdr10Plus.clear();
   m_dvHdrBefore.clear();
   m_dvMeasured.clear();
+  m_dvMeasuredHlg.clear();
   m_dvWithoutStatistics.clear(); // (Hades: as the other maps of ProbeHdr10Plus())
   m_dvNotJoined.clear();
 #endif
@@ -1641,6 +1642,14 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   auto* video = static_cast<CDemuxStreamVideo*>(stream);
   const bool containerMastering =
       video->masteringMetaData && video->masteringMetaData->has_luminance;
+  // Hades: an HLG stream (BT.2020, ARIB STD-B67): no HDR10 or HDR10+ in it; it is sent as Dolby Vision
+  // where the setting says so (ProbeHlg())
+  if (CDVHdr10Plus::Hlg(avStream->codecpar))
+  {
+    ProbeHlg(stream, streamIdx, CDVHdr10Plus::HlgMeasurable(unit, avStream->codecpar),
+             unit.dolbyVision);
+    return;
+  }
   // Hades: HDR10 measured as Dolby Vision: the first access unit that can be measured makes it so;
   // the stream goes on being looked at, and its HDR10+ metadata or Dolby Vision give it back
   if (m_dvMeasured.count(streamIdx))
@@ -1735,23 +1744,67 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   PromoteDolbyVision(stream, record, nullptr);
 }
 
+// Hades: an HLG stream that no Dolby Vision declares, whose packets bring no RPU, sent as Dolby Vision
+// where the setting says (DVBRIDGE::HlgAsDolbyVision(), videoscreen.hadeshlgasdv: off by default): the
+// first access unit that can be measured (CDVHdr10Plus::HlgMeasurable()) makes it Dolby Vision of profile
+// 8.1 from here on, its picture converted to PQ by the bridge and its metadata measured from that
+// picture. Anything else, and every doubt, leaves it HLG as it is: the stream is looked at over the
+// packets that follow, and units of Dolby Vision give it back.
+void CDVDDemuxFFmpeg::ProbeHlg(CDemuxStream* stream,
+                               int streamIdx,
+                               bool measurable,
+                               bool dolbyVision)
+{
+  const AVStream* avStream = m_pFormatContext->streams[streamIdx];
+  auto* video = static_cast<CDemuxStreamVideo*>(stream);
+  if (m_dvMeasuredHlg.count(streamIdx))
+  {
+    if (dolbyVision)
+      UnmakeMeasured(stream, streamIdx, "it has units of Dolby Vision");
+    return;
+  }
+  if (!measurable || !DVBRIDGE::HlgAsDolbyVision())
+    return;
+  AVDOVIDecoderConfigurationRecord record{};
+  const AVRational rate =
+      av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
+  if (!CDVHdr10Plus::HlgRecord(avStream->codecpar, rate, record))
+    return;
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, 10 bits, limited range): it is Dolby Vision "
+            "profile 8.1 from here on (HLG as Dolby Vision, videoscreen.hadeshlgasdv is on and the "
+            "display takes Dolby Vision): its picture is converted to PQ as the reference display of "
+            "BT.2100 shows HLG (1000 cd/m2, system gamma 1.2) and its metadata are measured from that "
+            "picture. This changes the picture on purpose",
+            streamIdx);
+  m_dvPromoted[streamIdx] = record;
+  m_dvMeasured[streamIdx] = true;
+  m_dvMeasuredHlg[streamIdx] = true;
+  video->doviMeasured = true;
+  video->doviFromHlg = true;
+  PromoteDolbyVision(stream, record, nullptr);
+}
+
 // Hades: a stream made Dolby Vision measured from the picture that turns out to have HDR10+ metadata
 // or Dolby Vision of its own: given back as it was (VideoPlayer opens its codec again), so that its
 // own metadata are never replaced by measured ones
 void CDVDDemuxFFmpeg::UnmakeMeasured(CDemuxStream* stream, int streamIdx, const char* why)
 {
+  const bool hlg = m_dvMeasuredHlg.erase(streamIdx) != 0;
   m_dvMeasured.erase(streamIdx);
   m_dvPromoted.erase(streamIdx);
   auto* video = dynamic_cast<CDemuxStreamVideo*>(stream);
   if (!video)
     return;
+  video->doviFromHlg = false;
   CLog::Log(LOGINFO,
             "CDVDDemuxFFmpeg: stream {} is not measured as Dolby Vision after all: {}; it plays as "
             "it is",
             streamIdx, why);
   video->doviMeasured = false;
   video->dovi = {};
-  video->hdr_type = StreamHdrType::HDR_TYPE_HDR10;
+  // (an HLG stream goes back to HLG: never to HDR10)
+  video->hdr_type = hlg ? StreamHdrType::HDR_TYPE_HLG : StreamHdrType::HDR_TYPE_HDR10;
   video->changes++;
 }
 
@@ -1787,6 +1840,7 @@ void CDVDDemuxFFmpeg::DVOutputChoiceChanged()
     return;
   const bool measured = DVBRIDGE::Hdr10AsDolbyVision();
   const bool fromHdr10Plus = DVBRIDGE::Hdr10PlusAsDolbyVision();
+  const bool fromHlg = DVBRIDGE::HlgAsDolbyVision();
   for (unsigned int i = 0; i < m_pFormatContext->nb_streams; ++i)
   {
     const int streamIdx = static_cast<int>(i);
@@ -1802,7 +1856,8 @@ void CDVDDemuxFFmpeg::DVOutputChoiceChanged()
     }
     if (m_dvMeasured.count(streamIdx))
     {
-      if (!measured)
+      // (Hades: an HLG stream is sent as Dolby Vision for HLG as Dolby Vision, not for HDR10 measured)
+      if (!(m_dvMeasuredHlg.count(streamIdx) ? fromHlg : measured))
       {
         UnmakeMeasured(stream, streamIdx, "the user chose another output for this video");
         // (looked at no more: the choice says no, and its own HDR10+ or Dolby Vision would have
@@ -1825,7 +1880,7 @@ void CDVDDemuxFFmpeg::DVOutputChoiceChanged()
         stream->codec != AV_CODEC_ID_HEVC || streamIdx == m_dvBaseIndex ||
         streamIdx == m_dvEnhancementIndex)
       continue;
-    if (measured || fromHdr10Plus)
+    if (measured || fromHdr10Plus || fromHlg)
     {
       m_dvProbed[streamIdx] = 0;
       CLog::Log(LOGINFO,
@@ -3000,6 +3055,7 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           st->dovi = promoted->second;
           st->doviFromHdr10Plus = m_dvFromHdr10Plus.count(streamIdx) != 0;
           st->doviMeasured = m_dvMeasured.count(streamIdx) != 0;
+          st->doviFromHlg = m_dvMeasuredHlg.count(streamIdx) != 0;
         }
         // (an unverified pair is no Dolby Vision stream until its packets show it: CheckDVLayers())
         if (streamIdx == m_dvBaseIndex && m_dvVerified)

@@ -325,6 +325,11 @@
 					<param name="value" value="$LOCALIZE[32273]"/>
 					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredauto)"/>
 				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="RPU"/>
+					<param name="value" value="$LOCALIZE[32632]"/>
+					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredhlg)"/>
+				</include>
 				<include content="HadesInfoHeading">
 					<param name="label" value="$LOCALIZE[31803]"/>
 					<param name="top" value="14"/>

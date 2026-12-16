@@ -192,6 +192,9 @@ public:
   //! Hades: the stream was HDR10 and is Dolby Vision with metadata measured from the picture
   //! (CDVHdr10Plus, DVBRIDGE::Hdr10AsDolbyVision())
   bool doviMeasured = false;
+  //! Hades: ... and the stream is HLG, sent as Dolby Vision profile 8.1 with its picture converted to PQ
+  //! (with doviMeasured; CDVHdr10Plus::HlgMeasurable(), DVBRIDGE::HlgAsDolbyVision(), videoscreen.hadeshlgasdv)
+  bool doviFromHlg = false;
   //! Hades: Dolby Vision of its own whose packets carry HDR10+ metadata of their own too
   //! (CDVDDemuxFFmpeg::ProbeDualHdr10Plus()); and sent as that HDR10+ (DVBRIDGE::DualVerdictOf(),
   //! videoscreen.hadesdualhdr): its base layer with its HDR10+ metadata, its Dolby Vision left aside

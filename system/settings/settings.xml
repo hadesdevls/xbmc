@@ -3683,6 +3683,23 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: an HLG video is sent as Dolby Vision (converted to PQ, measured from the picture); off by
+           default: HLG plays as HLG -->
+      <setting id="videoscreen.hadeshlgasdv" type="boolean" label="41150" help="41151">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdualhdr" type="integer" label="40994" help="40995">
         <requirement>
           <and>

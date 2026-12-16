@@ -471,6 +471,9 @@ public:
   //! Hades: an HDR10 video (without HDR10+ or Dolby Vision) is sent as native Dolby Vision, with
   //! metadata that Hades measures from the picture as it plays (DVBRIDGE::Hdr10AsDolbyVision())
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVFROMHDR10 = "videoscreen.hadesdvfromhdr10";
+  //! Hades: an HLG video is sent as native Dolby Vision, converted to PQ with metadata that Hades
+  //! measures from the picture as it plays (DVBRIDGE::HlgAsDolbyVision()); off by default
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHLGASDV = "videoscreen.hadeshlgasdv";
   //! Hades: Dolby Vision sent as HDR10 is mapped to the display (0: no, as mastered; 1: to the
   //! peak and gamut below), for displays that map HDR10 poorly (dvbridge_hdr10_mapping)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10MAP = "videoscreen.hadesdvhdr10map";
