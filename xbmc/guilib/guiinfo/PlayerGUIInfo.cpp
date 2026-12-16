@@ -33,6 +33,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "utils/StringUtils.h"
+#include "utils/TimeUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
@@ -473,27 +474,43 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     case PLAYER_PROCESS_SUBTITLEDECODER:
       value = CServiceBroker::GetDataCacheCore().GetSubtitleDecoderName();
       return true;
+    // Hades: the fill of the queues and the live bit rates change with every packet of the
+    // stream, which marks the label that shows one dirty on almost every frame, and with the
+    // whole GUI redrawn on each of them the player information costs a frame's worth of drawing
+    // every frame while it is open. They are read twice a second (CSampledValues).
     case PLAYER_PROCESS_AUDIO_LIVE_BITRATE:
-      value = StringUtils::FormatNumber(CServiceBroker::GetDataCacheCore().GetAudioLiveBitRate() /
-                                        1024);
-      value += " " + CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(25019);
+      value = m_sampled.Get(info.GetInfo(), CTimeUtils::GetFrameTime(), [] {
+        std::string text = StringUtils::FormatNumber(
+            CServiceBroker::GetDataCacheCore().GetAudioLiveBitRate() / 1024);
+        return text + " " + CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(25019);
+      });
       return true;
     case PLAYER_PROCESS_AUDIO_QUEUE_LEVEL:
-      value = std::to_string(CServiceBroker::GetDataCacheCore().GetAudioQueueLevel());
+      value = m_sampled.Get(info.GetInfo(), CTimeUtils::GetFrameTime(), [] {
+        return std::to_string(CServiceBroker::GetDataCacheCore().GetAudioQueueLevel());
+      });
       return true;
     case PLAYER_PROCESS_AUDIO_QUEUE_DATA_LEVEL:
-      value = std::to_string(CServiceBroker::GetDataCacheCore().GetAudioQueueDataLevel());
+      value = m_sampled.Get(info.GetInfo(), CTimeUtils::GetFrameTime(), [] {
+        return std::to_string(CServiceBroker::GetDataCacheCore().GetAudioQueueDataLevel());
+      });
       return true;
     case PLAYER_PROCESS_VIDEO_LIVE_BITRATE:
-      value = StringUtils::Format(
-          "{:.1f}", CServiceBroker::GetDataCacheCore().GetVideoLiveBitRate() / 1048576.0);
-      value += " " + CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(25020);
+      value = m_sampled.Get(info.GetInfo(), CTimeUtils::GetFrameTime(), [] {
+        std::string text = StringUtils::Format(
+            "{:.1f}", CServiceBroker::GetDataCacheCore().GetVideoLiveBitRate() / 1048576.0);
+        return text + " " + CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(25020);
+      });
       return true;
     case PLAYER_PROCESS_VIDEO_QUEUE_LEVEL:
-      value = std::to_string(CServiceBroker::GetDataCacheCore().GetVideoQueueLevel());
+      value = m_sampled.Get(info.GetInfo(), CTimeUtils::GetFrameTime(), [] {
+        return std::to_string(CServiceBroker::GetDataCacheCore().GetVideoQueueLevel());
+      });
       return true;
     case PLAYER_PROCESS_VIDEO_QUEUE_DATA_LEVEL:
-      value = std::to_string(CServiceBroker::GetDataCacheCore().GetVideoQueueDataLevel());
+      value = m_sampled.Get(info.GetInfo(), CTimeUtils::GetFrameTime(), [] {
+        return std::to_string(CServiceBroker::GetDataCacheCore().GetVideoQueueDataLevel());
+      });
       return true;
     // Hades: the Dolby Vision video and the HDR signal of the output, as the player information of
     // Hades shows them, for any skin: what the window system publishes for that page (the

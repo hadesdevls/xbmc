@@ -3066,7 +3066,7 @@
 						<font>font12</font>
 						<textcolor>FFF0F0F0</textcolor>
 						<shadowcolor>FF000000</shadowcolor>
-						<label>$INFO[System.Memory(used.percent)]$INFO[Window(Home).Property(hades.sys.memory), · , MB]</label>
+						<label>$INFO[Window(Home).Property(hades.sys.memorypct),,%]$INFO[Window(Home).Property(hades.sys.memory), · , MB]</label>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
 						<scroll>false</scroll>
