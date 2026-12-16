@@ -16,7 +16,6 @@
 #include "cores/AudioEngine/Utils/AudioPresentation.h"
 #include "cores/AudioEngine/Utils/AudioSettingsLive.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
-#include "settings/lib/ISettingCallback.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
 #include "utils/BitstreamStats.h"
@@ -33,7 +32,7 @@ class CVideoPlayer;
 class CDVDAudioCodec;
 class CDVDAudioCodec;
 
-class CVideoPlayerAudio : public CThread, public IDVDStreamPlayerAudio, public ISettingCallback
+class CVideoPlayerAudio : public CThread, public IDVDStreamPlayerAudio
 {
 public:
   CVideoPlayerAudio(CDVDClock* pClock,
@@ -74,10 +73,6 @@ public:
   bool IsStalled() const override { return m_stalled;  }
   bool IsPassthrough() const override;
 
-  //! Hades: an audio setting that decides how the stream is played changed (on the thread that
-  //! changed it): the choice is made again at the next frame, not for the next video
-  void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
-
 protected:
 
   void OnStartup() override;
@@ -88,7 +83,8 @@ protected:
   void UpdatePlayerInfo();
   void OpenStream(CDVDStreamInfo& hints,
                   std::unique_ptr<CDVDAudioCodec> codec,
-                  bool livePassthrough);
+                  bool livePassthrough,
+                  const LIVEAUDIO::SETTINGS::SGenerations& settings);
   //! Switch codec if needed. Called when the sample rate gotten from the
   //! codec changes, in which case we may want to switch passthrough on/off.
   //! (Hades: and when a setting changes during playback: AudioSettingsLive.h)
@@ -144,9 +140,9 @@ protected:
   SInfo            m_info;
 
   bool m_displayReset = false;
-  //! Hades: set by OnSettingChanged(), taken by the thread of this player
-  std::atomic<bool> m_passthroughSettingChanged{false};
-  std::atomic<bool> m_decoderSettingChanged{false};
+  //! Hades: the counts of the audio settings that the stream follows, as the codec in use was
+  //! made with them (AudioSettingsWatch.h); read and written on the thread of this player
+  LIVEAUDIO::SETTINGS::SGenerations m_settingsSeen;
 
   // Without an output the frame in hand could never go: it was offered again and again, the queue
   // of this player filled up, the demuxer stopped reading (it does while a queue is full) and

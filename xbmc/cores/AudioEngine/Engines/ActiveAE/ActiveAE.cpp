@@ -3680,8 +3680,8 @@ void CActiveAE::OnSettingsChange()
 bool CActiveAE::SupportsRaw(AEAudioFormat &format)
 {
   // Hades: the settings as they are now, not as the engine last loaded them (m_settings, written
-  // by the engine's thread): a player that asks right after a change during playback
-  // (CVideoPlayerAudio::OnSettingChanged()) gets the new answer, whichever thread runs first
+  // by the engine's thread): a player that asks right after a change during playback (it learns of
+  // it from AudioSettingsWatch.h) gets the new answer, whichever thread runs first
   const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
 
   // check if passthrough is enabled

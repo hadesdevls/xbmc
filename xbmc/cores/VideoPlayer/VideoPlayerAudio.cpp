@@ -14,12 +14,12 @@
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/AudioEngine/Utils/AudioSettingsWatch.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "settings/lib/Setting.h"
 #include "settings/lib/SettingsManager.h"
 #include "utils/StringUtils.h"
 #include "utils/MathUtils.h"
@@ -100,17 +100,20 @@ class CDVDMsgAudioCodecChange : public CDVDMsg
 public:
   CDVDMsgAudioCodecChange(const CDVDStreamInfo& hints,
                           std::unique_ptr<CDVDAudioCodec> codec,
-                          bool livePassthrough)
+                          bool livePassthrough,
+                          const LIVEAUDIO::SETTINGS::SGenerations& settings)
     : CDVDMsg(GENERAL_STREAMCHANGE),
       m_codec(std::move(codec)),
       m_hints(hints),
-      m_livePassthrough(livePassthrough)
+      m_livePassthrough(livePassthrough),
+      m_settings(settings)
   {}
   ~CDVDMsgAudioCodecChange() override = default;
 
   std::unique_ptr<CDVDAudioCodec> m_codec;
   CDVDStreamInfo  m_hints;
   bool m_livePassthrough; //!< Hades: see CVideoPlayerAudio::m_livePassthrough
+  LIVEAUDIO::SETTINGS::SGenerations m_settings; //!< Hades: see CVideoPlayerAudio::m_settingsSeen
 };
 
 CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
@@ -141,16 +144,11 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
   m_disconAdjustTimeMs = processInfo.GetMaxPassthroughOffSyncDuration();
 
   // Hades: the settings that decide whether and how the stream passes through, and how it is
-  // decoded (OnSettingChanged())
+  // decoded, are counted by one listener for the whole process (AudioSettingsWatch.h). This player
+  // is not a callback of the settings manager: one that is destroyed while a setting changes on
+  // another thread would be called all the same.
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(
-      this, {CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH, CSettings::SETTING_AUDIOOUTPUT_CONFIG,
-             CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH,
-             CSettings::SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH,
-             CSettings::SETTING_AUDIOOUTPUT_DTSPASSTHROUGH,
-             CSettings::SETTING_AUDIOOUTPUT_DTSHDPASSTHROUGH,
-             CSettings::SETTING_AUDIOOUTPUT_TRUEHDPASSTHROUGH,
-             CSettings::SETTING_AUDIOOUTPUT_DTSHDCOREFALLBACK,
-             CSettings::SETTING_AUDIOOUTPUT_HADESDRC});
+      &LIVEAUDIO::SETTINGS::CWatch::Get(), LIVEAUDIO::SETTINGS::CWatch::Settings());
 }
 
 namespace
@@ -171,9 +169,6 @@ bool LIVEAUDIO::SyncToDisplayKeepsPassthroughNow()
 
 CVideoPlayerAudio::~CVideoPlayerAudio()
 {
-  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->UnregisterCallback(
-      this);
-
   StopThread();
 
   // close the stream, and don't wait for the audio to be finished
@@ -247,19 +242,13 @@ std::string PassthroughRefusal(AVCodecID codec, int profile)
 }
 } // namespace
 
-void CVideoPlayerAudio::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
-{
-  if (!setting)
-    return;
-  if (setting->GetId() == CSettings::SETTING_AUDIOOUTPUT_HADESDRC)
-    m_decoderSettingChanged = true;
-  else
-    m_passthroughSettingChanged = true;
-}
-
 bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
 {
   CLog::Log(LOGINFO, "Finding audio codec for: {}", hints.codec);
+  // Hades: the counts of the audio settings that the stream follows, before any of them is read
+  // for the codec: a setting changed before this (between two files of a list) is in the codec,
+  // and is not applied to it again at its first frame
+  const LIVEAUDIO::SETTINGS::SGenerations settings = LIVEAUDIO::SETTINGS::CWatch::Get().Now();
   // Hades: whether the audio of a realtime (live) stream may pass through, read once for the
   // stream (see LivePassthrough.h)
   const bool livePassthrough = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
@@ -312,12 +301,13 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
       std::unique_lock lock(m_reportLock);
       m_streamChange = true;
     }
-    m_messageQueue.Put(
-        std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec), livePassthrough), 0);
+    m_messageQueue.Put(std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec),
+                                                                 livePassthrough, settings),
+                       0);
   }
   else
   {
-    OpenStream(hints, std::move(codec), livePassthrough);
+    OpenStream(hints, std::move(codec), livePassthrough, settings);
     m_messageQueue.Init();
     CLog::Log(LOGINFO, "Creating audio thread");
     Create();
@@ -327,10 +317,12 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
 
 void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
                                    std::unique_ptr<CDVDAudioCodec> codec,
-                                   bool livePassthrough)
+                                   bool livePassthrough,
+                                   const LIVEAUDIO::SETTINGS::SGenerations& settings)
 {
   m_pAudioCodec = std::move(codec);
   m_livePassthrough = livePassthrough;
+  m_settingsSeen = settings;
 
   m_processInfo.ResetAudioCodecInfo();
 
@@ -635,7 +627,7 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_STREAMCHANGE))
     {
       auto msg = std::static_pointer_cast<CDVDMsgAudioCodecChange>(pMsg);
-      OpenStream(msg->m_hints, std::move(msg->m_codec), msg->m_livePassthrough);
+      OpenStream(msg->m_hints, std::move(msg->m_codec), msg->m_livePassthrough, msg->m_settings);
       msg->m_codec = NULL;
     }
     else if (pMsg->IsType(CDVDMsg::GENERAL_PAUSE))
@@ -768,11 +760,14 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
 
     // Hades: a setting of passthrough, or of the decoder, changed during playback: it applies now
     // (the frame in hand is the last one of the codec that goes, as when the display is reset)
-    const bool passthroughSetting = m_passthroughSettingChanged.exchange(false);
+    bool passthroughSetting = false;
+    bool decoderSetting = false;
+    LIVEAUDIO::SETTINGS::Since(m_settingsSeen, LIVEAUDIO::SETTINGS::CWatch::Get().Now(),
+                               passthroughSetting, decoderSetting);
     // (a compression set in advancedsettings.xml takes priority: the setting then changes nothing)
-    const bool decoderSetting =
-        m_decoderSettingChanged.exchange(false) &&
-        CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_audioApplyDrc < 0.0f;
+    decoderSetting = decoderSetting && CServiceBroker::GetSettingsComponent()
+                                               ->GetAdvancedSettings()
+                                               ->m_audioApplyDrc < 0.0f;
     using LIVEAUDIO::SETTINGS::CodecCheck;
     CodecCheck check;
     if (LIVEAUDIO::SETTINGS::CheckFor(passthroughSetting, decoderSetting,

@@ -14,8 +14,12 @@
 // change of those settings while it plays reached the audio engine (which reloads them) but not
 // the stream: it kept passing through after passthrough was turned off for its format, and stayed
 // decoded after it was turned on, until the next video. Now the player looks again at the next
-// frame (CVideoPlayerAudio::OnSettingChanged()), as it does when the display is reset, and the
-// engine answers with the settings as they are (CActiveAE::SupportsRaw()).
+// frame, as it does when the display is reset, and the engine answers with the settings as they
+// are (CActiveAE::SupportsRaw()). The player learns of a change from counts that one listener for
+// the whole process keeps (AudioSettingsWatch.h), never as a callback of the settings manager: a
+// callback is called after the manager has let go of its lock, and a player that is destroyed in
+// the meantime would be called all the same. It compares the counts with what it saw when its
+// codec was made, so a change made before (between two files of a list) is not applied twice.
 //
 // The settings, and what each one needs:
 // - passthrough, its device's mode (audiooutput.config: fixed has none), each format's passthrough
@@ -31,6 +35,8 @@
 // formats the new one takes is known only once the engine has opened it), passthrough of live
 // streams (it decides how the player follows the clock of the source: see LivePassthrough.h).
 
+#include <atomic>
+#include <cstdint>
 #include <string>
 
 namespace LIVEAUDIO::SETTINGS
@@ -88,6 +94,41 @@ inline bool RemakeResampler(bool hasResampler,
                             bool subLevelChanged)
 {
   return normalizeChanged || qualityChanged || (hasResampler && (upmixChanged || subLevelChanged));
+}
+
+//! How many times the settings of each kind changed in this process
+struct SGenerations
+{
+  uint64_t passthrough = 0; //!< passthrough, its formats, its device's mode, the core of DTS-HD
+  uint64_t decoder = 0; //!< the compression of Dolby Digital
+  bool operator==(const SGenerations&) const = default;
+};
+
+//! The counts: raised on the thread that changed a setting, read on the players' threads
+class CCounts
+{
+public:
+  void Changed(bool decoder)
+  {
+    (decoder ? m_decoder : m_passthrough).fetch_add(1, std::memory_order_release);
+  }
+  SGenerations Now() const
+  {
+    return {m_passthrough.load(std::memory_order_acquire),
+            m_decoder.load(std::memory_order_acquire)};
+  }
+
+private:
+  std::atomic<uint64_t> m_passthrough{0};
+  std::atomic<uint64_t> m_decoder{0};
+};
+
+//! What changed since a player last looked; it has then seen the counts as they are
+inline void Since(SGenerations& seen, const SGenerations& now, bool& passthrough, bool& decoder)
+{
+  passthrough = now.passthrough != seen.passthrough;
+  decoder = now.decoder != seen.decoder;
+  seen = now;
 }
 
 } // namespace LIVEAUDIO::SETTINGS

@@ -53,6 +53,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEUtil.h
             Utils/AudioPresentation.h
             Utils/AudioSettingsLive.h
+            Utils/AudioSettingsWatch.h
             Utils/DialnormOverride.h
             Utils/PackerMAT.h)
 
