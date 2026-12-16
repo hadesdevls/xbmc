@@ -288,12 +288,18 @@ void CGUIDialogHadesScopes::Words(const Shown& shown)
         profile = shown.profile.empty()
                       ? Text(60779)
                       : StringUtils::Format(Text(60778), shown.profile, shown.profileSettings);
-      status = StringUtils::Format(Text(60773), shown.intervalMs, shown.samples);
-      status += "  ·  " + (shown.gpuMs >= 0.0
-                               ? StringUtils::Format(Text(60774), StringUtils::Format("{:.2f}", shown.gpuMs),
-                                                     StringUtils::Format("{:.2f}", shown.cpuMs))
-                               : StringUtils::Format(Text(60775),
-                                                     StringUtils::Format("{:.2f}", shown.cpuMs)));
+      // (frames late for more than a second hold the passes off: what is shown is from before them)
+      if (shown.late)
+        status = CGUIUtils::GetHadesString(63100, 57750);
+      else
+      {
+        status = StringUtils::Format(Text(60773), shown.intervalMs, shown.samples);
+        status += "  ·  " + (shown.gpuMs >= 0.0
+                                 ? StringUtils::Format(Text(60774), StringUtils::Format("{:.2f}", shown.gpuMs),
+                                                       StringUtils::Format("{:.2f}", shown.cpuMs))
+                                 : StringUtils::Format(Text(60775),
+                                                       StringUtils::Format("{:.2f}", shown.cpuMs)));
+      }
       break;
     }
   }

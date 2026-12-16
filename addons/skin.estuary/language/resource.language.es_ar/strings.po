@@ -3804,6 +3804,12 @@ msgctxt "#57712"
 msgid "Dolby Vision did not go out through this converter (the reason that the player information gives: {0}). Nothing was kept; the log says more."
 msgstr "Dolby Vision no salió a través de este conversor (el motivo que da la información del reproductor: {0}). No se guardó nada; el registro dice más."
 
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: frames late for more than a second hold its passes off (core #63100)
+msgctxt "#57750"
+msgid "Waiting: frames are late, so nothing is measured; what is shown is from before."
+msgstr "Esperando: llegan fotogramas tarde, así que no se mide nada; lo que se ve es de antes."
+
 #: xbmc/settings/HadesProfilesKodi.cpp
 #. Hades (2.0): the name of a picture profile with [ or ] (core #63101)
 msgctxt "#57751"

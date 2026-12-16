@@ -86,6 +86,7 @@ public:
     if (m_thread.joinable())
       return;
     m_stop = false;
+    m_late = false;
     m_history.Clear();
     m_last.reset();
     m_thread = std::thread([this] { Run(); });
@@ -103,6 +104,7 @@ public:
     std::unique_lock lock(m_mutex);
     m_last.reset();
     m_shown = Shown{};
+    m_late = false;
   }
   void Post(std::unique_ptr<std::pair<Pass, Context>> pass)
   {
@@ -128,6 +130,17 @@ public:
       return;
     m_shown.state = state;
     m_shown.why = why;
+    m_shown.generation++;
+  }
+  //! Frames late for more than a second (Cadence::Late()), or no longer: what is shown is said to be
+  //! from before them, until a pass is drawn
+  void Late(bool late)
+  {
+    std::unique_lock lock(m_mutex);
+    m_late = late;
+    if (m_shown.late == late)
+      return;
+    m_shown.late = late;
     m_shown.generation++;
   }
   bool Take(Shown& shown, uint64_t generation)
@@ -232,6 +245,7 @@ private:
     s.profile = c.profile;
     s.profileSettings = c.profileSettings;
     std::unique_lock lock(m_mutex);
+    s.late = m_late;
     s.generation = m_shown.generation + 1;
     m_shown = std::move(s);
   }
@@ -241,6 +255,7 @@ private:
   std::thread m_thread;
   bool m_stop = false;
   bool m_redraw = false;
+  bool m_late = false; //!< Late()
   std::unique_ptr<std::pair<Pass, Context>> m_queue;
   std::unique_ptr<std::pair<Pass, Context>> m_last; //!< (the drawing thread's own)
   History m_history;
@@ -256,6 +271,7 @@ struct Service
   std::string why;
   Cadence cadence;
   bool decided = false; //!< this frame asked the cadence
+  bool saidLate = false; //!< the drawer was told that frames are late (CDrawer::Late())
   bool due = false;
   bool inputMeasured = false;
   int64_t frameStart = 0; //!< the time of the render thread spent on this frame's pass
@@ -307,8 +323,9 @@ bool Decide(Service& s)
   s.due = false;
   if (!s.engine || s.failed)
     return false;
+  const int64_t now = NowUs();
   const Cadence::Skip skip =
-      s.cadence.Frame(NowUs(), PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready());
+      s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready());
   if (!s.engine->Initialised())
   {
     // (a program that did not link: Ready() let everything go)
@@ -320,6 +337,12 @@ bool Decide(Service& s)
   }
   if (skip == Cadence::Skip::STOPPED)
     s.drawer.Say(State::STOPPED, "");
+  // frames late for more than a second: the dialog says that what it shows is from before them
+  if (s.cadence.Late(now) != s.saidLate)
+  {
+    s.saidLate = !s.saidLate;
+    s.drawer.Late(s.saidLate);
+  }
   s.due = skip == Cadence::Skip::NONE;
   return s.due;
 }
@@ -374,6 +397,7 @@ void Open(WaveMode mode)
   if (s.open)
     return;
   s.cadence = Cadence();
+  s.saidLate = false;
   s.failed = false;
   s.why.clear();
   s.contexts.clear();

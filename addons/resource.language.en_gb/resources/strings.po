@@ -27642,6 +27642,12 @@ msgctxt "#60799"
 msgid "There are no profiles to export."
 msgstr ""
 
+#. Hades (2.0): the analyser: frames late for more than a second hold its passes off; translated in Estuary (#57750)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63100"
+msgid "Waiting: frames are late, so nothing is measured; what is shown is from before."
+msgstr ""
+
 #. Hades (2.0): the name of a picture profile with [ or ]; translated in Estuary (#57751)
 #: xbmc/settings/HadesProfilesKodi.cpp
 msgctxt "#63101"
