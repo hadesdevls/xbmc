@@ -4351,6 +4351,12 @@ void CVideoPlayer::HandleMessages()
         FlushBuffers(start, true, true);
         if (start != DVD_NOPTS_VALUE)
         {
+          // a subtitle file is sought with the video, as a seek in time does: else it stays where
+          // it was read to, without its subtitles after a jump back, and with the old ones of
+          // the chapters jumped over decoded (and flashed) after a jump forward
+          if (m_pSubtitleDemuxer &&
+              !m_pSubtitleDemuxer->SeekTime(DVD_TIME_TO_MSEC(start), true))
+            CLog::Log(LOGDEBUG, "failed to seek the subtitle demuxer to chapter {}", newChapter);
           const int64_t targetTime{
               m_Edl.GetTimeWithoutCuts(std::chrono::milliseconds(DVD_TIME_TO_MSEC(start))).count()};
           offset = targetTime - beforeSeek;
