@@ -1865,6 +1865,26 @@ bool dvbridge_render_commit(struct dvbridge_renderer *r)
     return r && r->ready && r->pending && dvbridge_commit(r->context, r->pending);
 }
 
+bool dvbridge_render_signal(struct dvbridge_renderer *r, const void *metadata, size_t bytes,
+                            const char **why)
+{
+    if (why)
+        *why = NULL;
+    if (!r || !metadata) {
+        if (why)
+            *why = "no renderer, or no metadata";
+        return false;
+    }
+    dvbridge_renderer_recover(r);
+    const struct dvbridge_geometry whole = {3840, 2160, 0, 0, 3840, 2160, {0, 0, 0, 0}};
+    r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata, bytes,
+                                      0.0, whole, false, false, why);
+    r->ready = r->pending != NULL;
+    /* (no picture: as for a frame drawn into its target, dvbridge_render_texture() gives none) */
+    r->packed = r->ready;
+    return r->ready;
+}
+
 bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *r)
 {
     return r && r->residual_omitted;
