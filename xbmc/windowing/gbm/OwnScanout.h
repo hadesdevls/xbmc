@@ -251,7 +251,8 @@ public:
    * \param[out] failed which step failed, in plain words
    * \param memory (Hades) what the buffers are made of; Memory::DUMB needs \p drmFd, the DRM file
    * of \p device, flipOnGpu and a format of 8 bits, and is linear whatever \p linear says;
-   * Memory::GBM_EYES needs \p framePacked, flipOnGpu and a format of 8 bits: \p height is then that
+   * Memory::GBM_EYES needs \p framePacked, flipOnGpu and a format of 8 or 10 bits (4 bytes a pixel,
+   * FP_OWN::EyesBits()): \p height is then that
    * of the frame (STEREO::ScanoutHeight()), the buffers are STEREO::BlockLinearBufferHeight() lines
    * high and made with the block-linear ones of \p modifiers only
    * \return nullptr when a step failed; nothing is left of what was made
@@ -281,7 +282,8 @@ public:
       unsigned int source, unsigned int target, int width, int frameHeight, const EyeRows& eyes);
   /*!
    * \brief (Hades) EyesBlit() checked: the first and the last line of each eye of \p frame (four
-   *        pixels each, 8-bit values that differ from line to line) are read back from the rows of
+   *        pixels each, values of \p bits that differ from line to line; of 10 bits, codes that 8
+   *        bits do not keep: 1.3) are read back from the rows of
    *        \p target where the display engine reads them, and the first line between the eyes and
    *        the one before the right eye stay black. \p target is then black. The GL state that it
    *        touches is put back.
@@ -291,7 +293,8 @@ public:
                         int width,
                         int frameHeight,
                         const EyeRows& eyes,
-                        std::string& failed);
+                        std::string& failed,
+                        int bits = 8);
   //! (Hades) The eyes of Memory::GBM_EYES; eye 0 for any other
   const EyeRows& Eyes() const { return m_eyes; }
 

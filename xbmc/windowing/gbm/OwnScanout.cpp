@@ -8,6 +8,7 @@
 
 #include "OwnScanout.h"
 
+#include "FramePackedOwn.h"
 #include "drm/DRMFramebuffer.h"
 #include "drm/DRMStereo.h"
 #include "rendering/OutputFramebuffer.h"
@@ -587,12 +588,18 @@ bool COwnScanout::EyesProbe(unsigned int frame,
                             int width,
                             int frameHeight,
                             const EyeRows& eyes,
-                            std::string& failed)
+                            std::string& failed,
+                            int bits)
 {
   if (eyes.eye <= 0 || eyes.frameRight < eyes.eye || eyes.frameRight + eyes.eye != frameHeight ||
       eyes.bufferRight < eyes.eye || width < 4)
   {
     failed = "the lines of the eyes do not fit the frame";
+    return false;
+  }
+  if (!FP_OWN::EyesBits(bits))
+  {
+    failed = "the eyes are checked in buffers of 8 or 10 bits only";
     return false;
   }
   GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
@@ -627,7 +634,8 @@ bool COwnScanout::EyesProbe(unsigned int frame,
                          {0, eyes.bufferRight + eyes.eye - 1, "the last line of the right eye"}};
 
   // Black in both, then four pixels in each of those lines, of values that differ from line to
-  // line (a line that came out in the place of another is seen)
+  // line (a line that came out in the place of another is seen), in the depth of the buffers (10
+  // bits: codes that 8 bits do not keep, so that a buffer that kept fewer is seen too)
   glDisable(GL_SCISSOR_TEST);
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
   glBindFramebuffer(GL_FRAMEBUFFER, target);
@@ -639,7 +647,7 @@ bool COwnScanout::EyesProbe(unsigned int frame,
     for (int pixel = 0; pixel < 4; ++pixel)
     {
       glScissor(pixel, lines[l].frameRow, 1, 1);
-      ProbeColour((pixel + l) % 4, 8);
+      ProbeColour((pixel + l) % 4, bits);
       glClear(GL_COLOR_BUFFER_BIT);
     }
   glDisable(GL_SCISSOR_TEST);
@@ -662,25 +670,43 @@ bool COwnScanout::EyesProbe(unsigned int frame,
     // (and two lines that stay black: the first one between the eyes, and the one before the
     // right eye)
     const int row = l < 4 ? lines[l].bufferRow : (l == 4 ? eyes.eye : eyes.bufferRight - 1);
-    uint8_t bytes[16]{};
-    glReadPixels(0, row, 4, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
+    // (8 bits read as bytes; 10 bits as packed words, which OpenGL ES reads of RGB10_A2 alone)
+    unsigned int got[4][3]{};
+    if (bits == 10)
+    {
+      GLuint packed[4]{};
+      glReadPixels(0, row, 4, 1, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, packed);
+      for (int pixel = 0; pixel < 4; ++pixel)
+        for (int c = 0; c < 3; ++c)
+          got[pixel][c] = (packed[pixel] >> (10 * c)) & 0x3ff;
+    }
+    else
+    {
+      uint8_t bytes[16]{};
+      glReadPixels(0, row, 4, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
+      for (int pixel = 0; pixel < 4; ++pixel)
+        for (int c = 0; c < 3; ++c)
+          got[pixel][c] = bytes[pixel * 4 + c];
+    }
     if (glGetError() != GL_NO_ERROR)
     {
-      failed = "the buffer cannot be read back as 8-bit values";
+      failed = bits == 10 ? "the buffer cannot be read back as 10-bit values"
+                          : "the buffer cannot be read back as 8-bit values";
       same = false;
       break;
     }
     for (int pixel = 0; same && pixel < 4; ++pixel)
       for (int c = 0; c < 3; ++c)
       {
-        const unsigned int expected = l < 4 ? PROBE_BYTES[(pixel + l) % 4][c] : 0;
-        if (bytes[pixel * 4 + c] != expected)
+        const unsigned int expected =
+            l < 4 ? (bits == 10 ? PROBE_CODES : PROBE_BYTES)[(pixel + l) % 4][c] : 0;
+        if (got[pixel][c] != expected)
         {
           snprintf(text, sizeof(text),
                    "the GPU's eyes of a frame did not give the values written (%u for %u in row %d "
                    "of the buffer, %s, pixel %d component %d)",
-                   bytes[pixel * 4 + c], expected, row,
-                   l < 4 ? lines[l].name : "a line between the eyes", pixel, c);
+                   got[pixel][c], expected, row, l < 4 ? lines[l].name : "a line between the eyes",
+                   pixel, c);
           failed = text;
           same = false;
           break;
@@ -1053,11 +1079,12 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
   if (memory == Memory::GBM_EYES)
   {
     const auto rows = framePacked ? STEREO::ScanoutHeight(*framePacked) : 0;
-    if (!framePacked || !flipOnGpu || bits != 8 || rows != height ||
+    // (Hades, 1.3: of 8 or 10 bits, 4 bytes a pixel: FP_OWN::EyesBits())
+    if (!framePacked || !flipOnGpu || !FP_OWN::EyesBits(bits) || rows != height ||
         STEREO::BlockLinearBufferHeight(*framePacked) <= height)
     {
-      failed = "block-linear buffers of a frame-packed mode are made only of 8 bits, for the "
-               "frame of the mode, flipped by the GPU";
+      failed = "block-linear buffers of a frame-packed mode are made only of 8 or 10 bits, for "
+               "the frame of the mode, flipped by the GPU";
       return nullptr;
     }
     for (uint64_t modifier : modifiers)
@@ -1304,7 +1331,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     if (memory == Memory::GBM_EYES)
     {
       for (const Buffer& buffer : own->m_buffers)
-        if (!EyesProbe(fb, buffer.framebuffer, width, height, own->m_eyes, failed))
+        if (!EyesProbe(fb, buffer.framebuffer, width, height, own->m_eyes, failed, bits))
           return nullptr;
       return own;
     }

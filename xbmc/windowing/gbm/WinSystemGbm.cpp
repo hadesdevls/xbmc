@@ -7088,7 +7088,10 @@ void CWinSystemGbm::QueuePictureLinkDepth(const VideoPicture* picture,
   // (more than 8 bits: the picture, or the buffer it is drawn in; where a video of 10 bits is drawn
   // in a buffer of 8, its link keeps the drivers' choice all the same, which loses nothing)
   const bool deep = picture && (picture->colorBits > 8 || OutputBufferDeep());
-  QueueLinkDepth(LinkContentOfPicture(picture != nullptr, hdrSent, deep),
+  const LinkContent content = LinkContentOfPicture(picture != nullptr, hdrSent, deep);
+  // (Hades, 1.3: what a change of mode during the video carries too, LinkContentOfMode())
+  m_pictureLinkContent = picture ? std::optional<LinkContent>(content) : std::nullopt;
+  QueueLinkDepth(content,
                  HDRRequestSetsHead(signalledBefore, signalledAfter, !drm->SelectedModeOnOutput()),
                  picture ? "with the output of the video" : "as the video goes");
 }

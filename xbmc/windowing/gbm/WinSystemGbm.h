@@ -1115,6 +1115,9 @@ protected:
   //! ... where native Dolby Vision ends with a change of mode, what that mode will carry (the
   //! video that opens in it: SetFullScreen() of the GLES context)
   std::optional<LinkContent> m_linkNextContent;
+  //! ... (1.3) what the picture of the video asked for last (QueuePictureLinkDepth()); nothing once
+  //! the video goes (a request without a picture)
+  std::optional<LinkContent> m_pictureLinkContent;
   //! Hades: the modes (OutputModeKey()) whose deep colour above 340 MHz the display did not lock
   //! onto in this session: 8 bits there (DeepColourLock.h)
   std::set<std::string> m_deepCapped;
@@ -1147,7 +1150,8 @@ protected:
   //! for that mode)
   virtual LinkContent LinkContentOfMode(const RESOLUTION_INFO& /*res*/)
   {
-    return CurrentLinkContent();
+    // (Hades, 1.3: during a video, what its picture asks for: ModeChangeContent())
+    return ModeChangeContent(m_pictureLinkContent, CurrentLinkContent());
   }
   //! The window's buffer has more than 8 bits per component (the EGL context)
   virtual bool OutputBufferDeep() const { return false; }

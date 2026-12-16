@@ -10,7 +10,12 @@
 
 #include "drm/DRMStereo.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <optional>
+#include <vector>
+
+#include <drm_fourcc.h>
 
 /*!
  * \brief Hades: the frame of an HDMI 3D frame-packed mode of nvidia-drm in buffers that Kodi
@@ -191,6 +196,46 @@ inline const char* CauseText(Cause cause)
     default:
       return "nothing was refused";
   }
+}
+
+//! (Hades, 1.3) The buffers of a frame-packed mode that the GPU puts each eye into (COwnScanout,
+//! Memory::GBM_EYES) can be of this depth: 4 bytes a pixel, so that their lines, their pitch and the
+//! block row of the right eye are those of the buffers of 8 bits, and values that EyesProbe() reads
+//! back as they were written
+constexpr bool EyesBits(int bits)
+{
+  return bits == 8 || bits == 10;
+}
+
+/*!
+ * \brief (Hades, 1.3, issue #33) The formats of 10 bits that the plane of the output takes, in the
+ *        order of its list, for Kodi's own buffers of a frame-packed mode where the video has more
+ *        than 8 bits (CWinSystemGbmEGLContext::FramePackedDeepStart())
+ *
+ * A video of HDR10 went out at 8 bits in a frame-packed mode: its window, and Kodi's own buffers in
+ * its place, had 8 bits. These are 4 bytes a pixel, as those of 8 bits (EyesBits()). Half floats (8
+ * bytes a pixel) are not among them: 10 bits are the depth of HDR10 itself, and Kodi's own buffers of
+ * a video of more than 8 bits in a 2D mode take them first too (OwnScanoutStart()).
+ * \param active the formats that the plane takes (outputformat::drm of the active ones)
+ */
+inline std::vector<uint32_t> DeepEyesFormats(const std::vector<uint32_t>& active)
+{
+  std::vector<uint32_t> deep;
+  for (const uint32_t format : active)
+    if ((format == DRM_FORMAT_ABGR2101010 || format == DRM_FORMAT_XBGR2101010 ||
+         format == DRM_FORMAT_ARGB2101010 || format == DRM_FORMAT_XRGB2101010) &&
+        std::find(deep.begin(), deep.end(), format) == deep.end())
+      deep.push_back(format);
+  return deep;
+}
+
+//! (Hades, 1.3) A video of \p videoBits in a frame-packed mode is offered Kodi's own buffers of 10
+//! bits (DeepEyesFormats()): with OpenGL ES, where the driver makes the eyes of the one buffer
+//! (CDRMUtils::FramePackedByOffsets()), for a video of more than 8 bits, and where the driver did not
+//! refuse a commit of that mode with them on this display before (\p refusedBefore)
+constexpr bool TryDeep(bool framePackedByOffsets, bool gles, int videoBits, bool refusedBefore)
+{
+  return framePackedByOffsets && gles && videoBits > 8 && !refusedBefore;
 }
 
 } // namespace KODI::WINDOWING::GBM::FP_OWN

@@ -155,6 +155,17 @@ protected:
   //! Nothing in any other mode or with any other driver.
   //! \param window the window's buffer, of its first swap
   void FramePackedOwnStart(struct gbm_bo* window);
+  //! \brief Hades (1.3, issue #33): ... before anything of 8 bits, where the video has more than 8
+  //! bits (m_framePackedDepth), Kodi's own block-linear buffers of 10 bits (FP_OWN::DeepEyesFormats()),
+  //! made, checked and asked in a test commit of the mode as those of 8 bits are, and put in place of
+  //! the window's where the driver takes them
+  //! \return they are in use
+  bool FramePackedDeepStart(struct gbm_bo* window);
+  //! \brief Hades: Kodi's own buffers of a frame-packed mode put in place of the window's
+  bool FramePackedOwnUse(const std::shared_ptr<COwnScanout>& own);
+  //! \brief Hades (1.3): the mode and the display, for a refusal of a commit of a frame-packed mode
+  //! with Kodi's own buffers of 10 bits (m_ownFailedKeys)
+  std::string FramePackedDeepKey() const;
   //! \brief Hades: the modifiers that the plane of the output takes for a format (none where it
   //! takes none, or the format is not active)
   std::vector<uint64_t> PlaneModifiersOf(uint32_t format) const;
@@ -186,8 +197,11 @@ protected:
   //! anew for another mode during that video has them made again for it (CreateNewWindow())
   int m_ownDepth{0};
   //! Hades: Kodi's own buffers in use are those of a frame-packed mode (FramePackedOwnStart()), of
-  //! 8 bits: they stay with that mode and go with its window
+  //! 8 bits, or of 10 (1.3, FramePackedDeepStart()): they stay with that mode and go with its window
   bool m_ownFramePacked{false};
+  //! Hades (1.3): the depth that the window of a frame-packed mode of nvidia-drm would have had for
+  //! the video (CreateNewWindow(), which makes it of 8 bits); 0 in any other mode
+  int m_framePackedDepth{0};
   //! ... and a refusal of a commit with them was told (once for each time they are made)
   bool m_ownFramePackedRefused{false};
 
