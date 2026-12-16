@@ -264,6 +264,34 @@ protected:
   unsigned int m_passesUnreported = 0;
   std::unique_ptr<CGUIStallWatch> m_stallWatch; //!< says where this thread is when it makes no pass
 
+  /*!
+   * \brief Hades diagnostics: how the interface went in the last minute, logged when it was slow
+   *
+   * The lines of BeginPass() and EndPass() are only for waits of 300 ms or more, and the pointer
+   * of Kodi is drawn by the interface, so waits shorter than that, which make the pointer and the
+   * interface stutter, left nothing in the log. Once a minute, when there were any, one line says
+   * how many passes took 50 ms or more with no video playing (a video paces the loop itself and
+   * has its own figures), how long the interface let add-ons call into it in FrameMove() (Python
+   * calls that touch the interface wait for that, and the interface waits for them), and how many
+   * motions of the mouse were left for the one after them (MouseMotionMerge.h).
+   * Used by the thread of the main loop only.
+   */
+  struct Fluency
+  {
+    std::chrono::steady_clock::time_point since; //!< the start of the minute
+    unsigned int slowPasses = 0; //!< passes or gaps of 50 ms or more, no video playing
+    unsigned int verySlowPasses = 0; //!< of them, those of 100 ms or more
+    long long longestMs = 0;
+    std::string longestWindows;
+    unsigned int addonEntries = 0; //!< times FrameMove() let calls of add-ons in
+    long long addonMs = 0; //!< the time the interface waited for them there
+    long long addonLongestMs = 0;
+  };
+  Fluency m_fluency;
+  void CountPassForFluency(std::chrono::steady_clock::time_point now,
+                           std::chrono::steady_clock::duration took);
+  void ReportFluency(std::chrono::steady_clock::time_point now);
+
   std::unique_ptr<MUSIC_INFO::CMusicInfoScanner> m_musicInfoScanner;
 
   std::unique_ptr<CInertialScrollingHandler> m_pInertialScrollingHandler;
