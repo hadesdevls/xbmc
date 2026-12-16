@@ -186,9 +186,13 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   //Notify other subsystems that we change resolution
   OnLostDevice();
 
-  // Hades: Kodi's own buffers are of the size of the window that goes: the new one is the window's
-  // own (of the EGL config in use, 8 bits), until the output of a video asks for them again
-  if (OwnScanoutOn())
+  // Hades: Kodi's own buffers are of the size of the window that goes: they go with it, and are
+  // made again for the new one below, for the video they were made for. Nothing else asks for them
+  // again during that video: the renderer is configured (SetVideoOutput()) before the mode of the
+  // video is chosen (CRenderManager::UpdateResolution(), which only updates the renderer), and the
+  // GUI resolution set during a video changes the window too.
+  const int ownDepth = OwnScanoutOn() ? m_ownDepth : 0;
+  if (ownDepth)
     OwnScanoutStop("the window is made again, for another mode", false);
 
   if (!DestroyWindow())
@@ -295,7 +299,36 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   m_nHeight = res.iHeight;
   m_fRefreshRate = res.fRefreshRate;
   CLog::Log(LOGDEBUG, "CWinSystemGbmEGLContext::{} - initialized GBM", __FUNCTION__);
+  if (ownDepth)
+    OwnScanoutFollow(ownDepth);
   return true;
+}
+
+void CWinSystemGbmEGLContext::OwnScanoutFollow(int bitDepth)
+{
+  // Hades: the video that went out through Kodi's own buffers goes on in this window: they are made
+  // for it, checked again (another size, mode or display: another key) and put in place of the
+  // window's, on a plane that takes their format, as SetVideoOutput() puts them. Where that fails,
+  // the window's buffers, which are in place, take the video, at 8 bits, as before.
+  if (!m_DRM->GetCrtc() || !OwnScanoutStart(bitDepth))
+  {
+    CLog::LogF(LOGWARNING, "HDR output: Kodi's own buffers could not be made again for the new "
+                           "window ({}x{} @ {:.3f} Hz): the video goes on at 8 bits",
+               m_nWidth, m_nHeight, m_fRefreshRate);
+    return;
+  }
+  const uint32_t format = m_ownScanout->Format();
+  const uint64_t modifier = m_ownScanout->Modifier();
+  if (!m_DRM->FindGuiPlane(format, modifier))
+  {
+    OwnScanoutStop("no plane takes them in the new mode", true);
+    // (the plane of the window's buffers again; it was found for them above)
+    m_DRM->FindGuiPlane(m_ownWindowFormat, m_ownWindowModifier);
+    return;
+  }
+  CLog::LogF(LOGINFO, "HDR output: Kodi's own buffers made again for the new window ({}x{} @ "
+                      "{:.3f} Hz): the video goes on at more than 8 bits",
+             m_nWidth, m_nHeight, m_fRefreshRate);
 }
 
 bool CWinSystemGbmEGLContext::DestroyWindow()
@@ -818,7 +851,12 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     // A frame-packed (3D) mode of nvidia-drm wants a buffer of its own kind
     // (FramePackedBufferDemands()): not one of these
     if (int width = m_nWidth; m_DRM->FramePackedBufferDemands(format->drm, width))
+    {
+      if (m_ownFailedKeys.insert("frame-packed").second)
+        CLog::LogF(LOGINFO, "HDR output: not through Kodi's own buffers in a frame-packed (3D) "
+                            "mode: video of more than 8 bits goes out at 8 bits in it");
       return false;
+    }
     const std::string key =
         StringUtils::Format("{}x{}@{:.3f} display {} {}", m_nWidth, m_nHeight, m_fRefreshRate,
                             m_displayChanges.load(), DRMHELPERS::FourCCToString(format->drm));
@@ -854,6 +892,7 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     m_ownScanout = own;
     m_ownFloat = own->Floating();
     m_ownBits = own->OutputBits();
+    m_ownDepth = bitDepth;
     plane->SetFormat(own->Format());
     plane->SetModifier(own->Modifier());
     BindOwnBack();
@@ -893,6 +932,7 @@ void CWinSystemGbmEGLContext::OwnScanoutStop(const std::string& why, bool failed
   m_ownRetiredFlips = 0;
   m_ownBits = 0;
   m_ownFloat = false;
+  m_ownDepth = 0;
   m_ownFullFrames = COwnScanout::BUFFERS + 1;
   COwnScanout::UnbindAll();
   if (CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane())
