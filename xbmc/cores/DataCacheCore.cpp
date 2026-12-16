@@ -195,6 +195,20 @@ int CDataCacheCore::GetVideoLiveBitRate()
   return m_playerVideoInfo.liveBitRate;
 }
 
+void CDataCacheCore::SetFileBitRate(int64_t bitRate)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  m_playerVideoInfo.fileBitRate = bitRate;
+}
+
+int64_t CDataCacheCore::GetFileBitRate()
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  return m_playerVideoInfo.fileBitRate;
+}
+
 void CDataCacheCore::SetVideoQueueLevel(int level)
 {
   std::unique_lock lock(m_videoPlayerSection);

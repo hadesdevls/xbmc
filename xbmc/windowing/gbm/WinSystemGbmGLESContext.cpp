@@ -10597,7 +10597,8 @@ bool InfoFlashKey(const std::string& key)
       "hades.dv.reason", "hades.dv.transport", "hades.dv.signal", "hades.dv.display",
       "hades.out.",      "hades.audio.",    "hades.video.",    "hades.src."};
   if (key == "hades.dv.l1changes" || key == "hades.audio.bitrate" || key == "hades.video.bitrate" ||
-      key == "hades.audio.srcrate" || key == "hades.audio.srcbits")
+      key == "hades.video.avgbitrate" || key == "hades.audio.srcrate" ||
+      key == "hades.audio.srcbits")
     return false;
   for (const char* prefix : prefixes)
     if (key.compare(0, std::strlen(prefix), prefix) == 0)
@@ -13588,6 +13589,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.audio.bitrate", ""},
       {"hades.video.size", ""},
       {"hades.video.bitrate", ""},
+      {"hades.video.avgbitrate", ""},
       {"hades.sys.cpu", ""},
       {"hades.sys.memory", ""},
       {"hades.sys.memorypct", ""},
@@ -14036,6 +14038,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       info["hades.audio.bitrate"] = std::to_string(bitrate / 1000); // kb/s, as Kodi's own
     if (const int bitrate = cache.GetVideoLiveBitRate(); bitrate > 0)
       info["hades.video.bitrate"] = StringUtils::Format("{:.1f}", bitrate / 1000000.0); // Mb/s
+    // Hades: ... and the average of the whole file, where it is known (FileBitRate())
+    if (const int64_t bitrate = cache.GetFileBitRate(); bitrate > 0)
+      info["hades.video.avgbitrate"] = StringUtils::Format("{:.1f}", bitrate / 1000000.0); // Mb/s
 
     // Hades: the versions, for the system page, read once: Hades' own (BUILDER_NAME and
     // BUILDER_VERSION of /etc/os-release, which the image writes; the name only where it is not
