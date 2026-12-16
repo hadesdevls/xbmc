@@ -11,6 +11,7 @@
 
 #include "ActiveAreaZoom.h"
 #include "OverlayRendererUtil.h"
+#include "OverlayShape.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -358,11 +359,15 @@ void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
       // Align to screen by keeping aspect ratio to fit into the screen area
       float source_width = o->m_source_width > 0 ? o->m_source_width : m_rs.Width();
       float source_height = o->m_source_height > 0 ? o->m_source_height : m_rs.Height();
-      float ratio = std::min<float>(m_rv.Width() / source_width, m_rv.Height() / source_height);
+      // Hades: ... as the screen is shown: the pixels of each eye of a 3D output are shown twice as
+      // wide side by side, twice as tall top and bottom (OverlayShape.h)
+      const ScreenArScale fit = FitShownScale(
+          m_rv.Width(), m_rv.Height(), source_width, source_height,
+          CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo().fPixelRatio);
       scale_x = m_rv.Width();
       scale_y = m_rv.Height();
-      scale_w = ratio;
-      scale_h = ratio;
+      scale_w = fit.width;
+      scale_h = fit.height;
     }
     else if (align == COverlay::ALIGN_VIDEO)
     {
