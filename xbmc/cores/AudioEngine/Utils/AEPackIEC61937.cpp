@@ -22,6 +22,22 @@ inline void SwapEndian(uint16_t *dst, uint16_t *src, unsigned int size)
     *dst = ((*src & 0xFF00) >> 8) | ((*src & 0x00FF) << 8);
 }
 
+// Hades: byte-swaps the 16-bit words of a frame of `size` bytes into dst (which may be src) and
+// returns the size written, rounded up to a whole word. A frame of an odd size ends in half a word:
+// its last byte is swapped with a zero, as the byte after the frame is not the frame's to read.
+inline unsigned int SwapEndianFrame(uint8_t* dst, uint8_t* src, unsigned int size)
+{
+  const uint8_t last = (size & 0x1) ? src[size - 1] : 0;
+  SwapEndian(reinterpret_cast<uint16_t*>(dst), reinterpret_cast<uint16_t*>(src), size >> 1);
+  if (size & 0x1)
+  {
+    dst[size - 1] = 0;
+    dst[size] = last;
+    ++size;
+  }
+  return size;
+}
+
 int CAEPackIEC61937::PackAC3(uint8_t *data, unsigned int size, uint8_t *dest)
 {
   assert(size <= OUT_FRAMESTOBYTES(AC3_FRAME_SIZE));
@@ -156,8 +172,7 @@ int CAEPackIEC61937::PackDTSHD(uint8_t *data, unsigned int size, uint8_t *dest, 
   else
     memcpy(packet->m_data, data, size);
 #else
-  size += size & 0x1;
-  SwapEndian((uint16_t*)packet->m_data, (uint16_t*)data, size >> 1);
+  size = SwapEndianFrame(packet->m_data, data, size);
 #endif
 
   memset(packet->m_data + size, 0, burstsize - IEC61937_DATA_OFFSET - size);
@@ -207,10 +222,7 @@ int CAEPackIEC61937::PackDTS(uint8_t *data, unsigned int size, uint8_t *dest, bo
     memcpy(dataTo, data, size);
 
   if (byteSwapNeeded)
-  {
-    size += size & 0x1;
-    SwapEndian((uint16_t*)dataTo, (uint16_t*)data, size >> 1);
-  }
+    size = SwapEndianFrame(dataTo, data, size);
 
   if (size != frameSize)
     memset(packet->m_data + size, 0, frameSize - IEC61937_DATA_OFFSET - size);
