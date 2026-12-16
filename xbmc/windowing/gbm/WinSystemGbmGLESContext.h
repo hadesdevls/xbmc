@@ -445,6 +445,8 @@ private:
   //! by then, or had no time to wait (no vblank to tell it)
   double m_dvPlusStartPts = DVD_NOPTS_VALUE;
   unsigned int m_dvPlusStartsWaited = 0, m_dvPlusStartsLate = 0, m_dvPlusStartsNoTime = 0;
+  //! Hades: first pictures of a scene that came while the output changed mode (DVPlusMeasure())
+  unsigned int m_dvPlusStartsModeChange = 0;
   bool m_dvPlusNoVBlankTold = false;
   //! ... of those that did, how many by the vblank and how many by the last flip (m_dvPlusClock)
   unsigned int m_dvPlusStartsByVBlank = 0, m_dvPlusStartsByFlip = 0;
