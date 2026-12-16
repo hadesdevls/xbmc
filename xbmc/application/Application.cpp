@@ -191,6 +191,8 @@
 #include <cmath>
 #include <condition_variable>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -2198,9 +2200,42 @@ private:
           LOGWARNING, "Stopping the application: still at '{}', for {} s", step,
           std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - since)
               .count());
+      if (step != logged)
+        LogThreads();
       logged = step;
       next += STEP_LOGGED_EVERY;
     }
+  }
+
+  //! The threads of Kodi, once for each step that takes long: their names, their states and where
+  //! the kernel holds them, so that the log of a stop that never ends tells which ones wait
+  static void LogThreads()
+  {
+#if defined(TARGET_LINUX)
+    const auto firstLine = [](const std::string& path)
+    {
+      std::ifstream file(path);
+      std::string line;
+      std::getline(file, line);
+      return line;
+    };
+    std::string threads;
+    std::error_code error;
+    for (const auto& task : std::filesystem::directory_iterator("/proc/self/task", error))
+    {
+      const std::string dir{task.path().string()};
+      // "<id> (<name>) <state> ..."
+      const std::string stat{firstLine(dir + "/stat")};
+      const size_t close{stat.rfind(')')};
+      const char state{close != std::string::npos && close + 2 < stat.size() ? stat[close + 2]
+                                                                             : '?'};
+      const std::string wchan{firstLine(dir + "/wchan")};
+      threads += fmt::format(" {}:{}:{}:{}", task.path().filename().string(),
+                             firstLine(dir + "/comm"), state, wchan.empty() ? "-" : wchan);
+    }
+    CLog::Log(LOGWARNING, "Stopping the application: the threads (id:name:state:waiting in):{}",
+              threads);
+#endif
   }
 
   std::mutex m_mutex;
@@ -2332,6 +2367,7 @@ bool CApplication::Stop(int exitCode)
     // and the scans of the titles of a disc for soft telecine (3 s at most, at once with none)
     CDiscSoftTelecineScan::StopAll();
 
+    steps.Step("messages");
     CServiceBroker::GetAppMessenger()->Cleanup();
 
     steps.Step("network services");
