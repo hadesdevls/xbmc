@@ -69,6 +69,9 @@ struct AlignOptions
   int onsetGapFrames{50};
   int onsetSearchFrames{150};
   int minOnsets{6};
+  //! one shift smaller than this (ms), at the film's frame rate, leaves the file as it is: subtitles
+  //! start up to a few tenths before or after the speech by how they are timed
+  double inStepMs{120.0};
 };
 
 //! a part of the film with one shift: from the line that starts at fileStartMs in the file

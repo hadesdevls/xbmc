@@ -571,6 +571,11 @@ Alignment Align(const std::vector<int8_t>& speech,
   // 3. each part to the frame, on the starts of speech
   for (Run& r : runs)
     r.offset = Refine(sums, f, r.from, r.to, r.offset, options);
+  // a file that is already in step (one part, the film's frame rate, a shift smaller than what the
+  // match can tell from how subtitles are timed) is left as it is
+  if (runs.size() == 1 && std::fabs(best.scale - 1.0) < 1e-9 &&
+      std::llabs(runs.front().offset) * FRAME_MS < static_cast<int64_t>(options.inStepMs))
+    runs.front().offset = 0;
 
   result.scale = best.scale;
   result.confidence = std::numeric_limits<double>::infinity();
@@ -609,7 +614,10 @@ Alignment Align(const std::vector<int8_t>& speech,
 
   result.sure = true;
   const auto byOffset = [](const Part& a, const Part& b) { return a.offsetMs < b.offsetMs; };
-  if (result.parts.size() == 1)
+  const bool rateIsOne = std::fabs(result.scale - 1.0) < 1e-9;
+  if (result.parts.size() == 1 && result.parts.front().offsetMs == 0.0 && rateIsOne)
+    result.reason = "in step with the speech already";
+  else if (result.parts.size() == 1)
     result.reason = Format("one shift of %+.2f s", result.parts.front().offsetMs / 1000.0);
   else
     result.reason = Format(
