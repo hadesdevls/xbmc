@@ -1929,6 +1929,7 @@ void CVideoPlayer::TellDiscDefaultStreams()
 
 void CVideoPlayer::Prepare()
 {
+  m_chapterTarget.Forget(); // (Hades: a step to a chapter is of the file before)
   // Hades: while the file opens, another one asked for ends its open (SupersedeHeldFile())
   m_preparing = true;
   struct PreparingEnds
@@ -4401,6 +4402,7 @@ void CVideoPlayer::HandleMessages()
         m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK_CHAPTER) == 0)
     {
       CDVDMsgPlayerSeek& msg(*std::static_pointer_cast<CDVDMsgPlayerSeek>(pMsg));
+      m_chapterTarget.Forget(); // (Hades: a seek in time ends a step to a chapter)
 
       // Hades: what the seek takes, for its line in the log (CSeekTrace; not the seeks of trick
       // play, which come with every step of it)
@@ -4654,6 +4656,10 @@ void CVideoPlayer::HandleMessages()
           }
         }
       }
+      m_chapterTarget.Landed(std::max(1, msg.GetChapter()), seekDone ? newChapter : 0,
+                             std::chrono::duration_cast<std::chrono::milliseconds>(
+                                 std::chrono::steady_clock::now().time_since_epoch())
+                                 .count());
     }
     else if (pMsg->IsType(CDVDMsg::DEMUXER_RESET))
     {
@@ -5479,7 +5485,9 @@ std::optional<CVideoPlayer::SeekCandidate> CVideoPlayer::GetChapterSeekCandidate
   if (!hasValidChapters)
     return std::nullopt;
 
-  const int targetChapter = direction == Direction::BACKWARD ? GetPreviousChapter() : chapter + 1;
+  // (Hades: from the chapter asked for while a step to it is under way, m_chapterTarget)
+  const int targetChapter = direction == Direction::BACKWARD ? PreviousChapterOfStep()
+                                                             : m_chapterTarget.From(chapter) + 1;
   const std::optional<std::chrono::milliseconds> tsChapter = GetChapterPosMs(targetChapter);
 
   if (!tsChapter.has_value())
@@ -7467,8 +7475,13 @@ bool CVideoPlayer::OnAction(const CAction &action)
       case ACTION_NEXT_ITEM:
         THREAD_ACTION(action);
         CLog::Log(LOGDEBUG, " - pushed next in menu, stream will decide");
-        if (pMenus->CanSeek() && GetChapterCount() > 0 && GetChapter() < GetChapterCount())
-          m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(GetChapter() + 1));
+        // (Hades: from the chapter asked for while a step to it is under way, m_chapterTarget)
+        if (const int from = m_chapterTarget.From(GetChapter());
+            pMenus->CanSeek() && GetChapterCount() > 0 && from < GetChapterCount())
+        {
+          m_chapterTarget.Asked(from + 1);
+          m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(from + 1));
+        }
         else
           pMenus->OnNext();
 
@@ -7478,7 +7491,11 @@ bool CVideoPlayer::OnAction(const CAction &action)
         THREAD_ACTION(action);
         CLog::Log(LOGDEBUG, " - pushed prev in menu, stream will decide");
         if (pMenus->CanSeek() && GetChapterCount() > 0 && GetChapter() > 0)
-          m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(GetPreviousChapter()));
+        {
+          const int previous = PreviousChapterOfStep();
+          m_chapterTarget.Asked(previous);
+          m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(previous));
+        }
         else
           pMenus->OnPrevious();
 
@@ -7619,9 +7636,13 @@ bool CVideoPlayer::OnAction(const CAction &action)
   switch (action.GetID())
   {
     case ACTION_NEXT_ITEM:
-      if (GetChapter() > 0 && GetChapter() < GetChapterCount())
+      // (Hades: from the chapter asked for while a step to it is under way, m_chapterTarget: two
+      // presses in a row went to the same chapter)
+      if (const int from = m_chapterTarget.From(GetChapter());
+          GetChapter() > 0 && from < GetChapterCount())
       {
-        m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(GetChapter() + 1));
+        m_chapterTarget.Asked(from + 1);
+        m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(from + 1));
         m_processInfo->SeekFinished(0);
         return true;
       }
@@ -7632,7 +7653,9 @@ bool CVideoPlayer::OnAction(const CAction &action)
     case ACTION_PREV_ITEM:
       if (GetChapter() > 0)
       {
-        m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(GetPreviousChapter()));
+        const int previous = PreviousChapterOfStep();
+        m_chapterTarget.Asked(previous);
+        m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(previous));
         m_processInfo->SeekFinished(0);
         return true;
       }
@@ -7731,6 +7754,7 @@ int CVideoPlayer::SeekChapter(int iChapter)
       return 0;
 
     // Seek to the chapter.
+    m_chapterTarget.Asked(std::max(1, iChapter)); // (Hades)
     m_messenger.Put(std::make_shared<CDVDMsgPlayerSeekChapter>(iChapter));
     SynchronizeDemuxer();
   }
@@ -7764,6 +7788,13 @@ int CVideoPlayer::ToRawChapter(int visibleChapter) const
     return m_State.rawChapters[visibleChapter - 1];
 
   return visibleChapter;
+}
+
+int CVideoPlayer::PreviousChapterOfStep()
+{
+  // (at the start of the chapter asked for, within the 5 seconds of GetPreviousChapter())
+  const int asked = m_chapterTarget.From(0);
+  return asked > 0 ? std::max(1, asked - 1) : std::max(1, GetPreviousChapter());
 }
 
 int CVideoPlayer::GetPreviousChapter()
@@ -8299,6 +8330,10 @@ void CVideoPlayer::UpdatePlayState(double timeout)
 
   std::unique_lock lock(m_StateSection);
   m_State = state;
+  // (Hades: a step to a chapter is over when the state says that chapter plays)
+  m_chapterTarget.Reached(state.chapter, std::chrono::duration_cast<std::chrono::milliseconds>(
+                                             std::chrono::steady_clock::now().time_since_epoch())
+                                             .count());
   m_stateClock = GetCaughtUpClock();
 }
 

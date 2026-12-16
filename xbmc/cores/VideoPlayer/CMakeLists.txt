@@ -30,6 +30,7 @@ set(SOURCES AudioSinkAE.cpp
             VideoReferenceClock.cpp)
 
 set(HEADERS AudioSinkAE.h
+            ChapterTarget.h
             DVDClock.h
             DVDDemuxSPU.h
             DVDFileInfo.h
