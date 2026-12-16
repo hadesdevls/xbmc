@@ -85,6 +85,13 @@ public:
     bool refused = false;
   };
   bool FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip = nullptr);
+  //! Hades: nvidia-drm can leave native Dolby Vision with res, the mode that Kodi sets next, in
+  //! one commit (see FlipDVBridgePage()): the output is captured for native output by that driver
+  //! and on, and res is another mode of the size of the window, not a 3D output
+  bool DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const;
+  //! Hades: ... and the resolution that Kodi goes back to when a video stops
+  //! (CGraphicContext::SetFullScreenVideo()) is such a mode
+  bool DVEndWaitsForMode(const CDVBridgeState& state) const;
   //! Wait for the GPU work of the frame: before a commit that carries no fence for it
   virtual void FinishDVBridgeRendering() {}
   //! Wait for the flip of the last transport frame, if its commit did not: before a commit
@@ -211,6 +218,15 @@ protected:
   std::vector<IDispResource*> m_resources;
 
   bool m_dispReset = false;
+  //! Hades: SetFullScreen() has told the other subsystems of this change of mode already
+  bool m_displayLostSent = false;
+  //! Hades: FlipDVBridgePage() restores the ordinary output with the mode that is set for it, in
+  //! the same commit, instead of turning the output off and on in the mode of the video
+  bool m_dvRestoreWithMode = false;
+  //! Hades: the restoration ends a wait after a video (see the GLES context): FlipDVBridgePage()
+  //! queues again, after the output state of before the video, the colorimetry and the HDR
+  //! metadata that Kodi asked for last, which the renderer that went cleared meanwhile
+  bool m_dvRestoreRequeue = false;
   std::atomic<bool> m_limitedInputPending{false}; //!< see NotifyLimitedInput()
 #ifdef HAVE_DVBRIDGE
   //! Looks at the display again (DVNewVideo), once a display that offers Dolby Vision has been seen
