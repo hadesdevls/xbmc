@@ -2637,3 +2637,45 @@ msgstr "Dejados por el formato de este video"
 msgctxt "#32195"
 msgid "Not in use (kodi.log says why)"
 msgstr "No en uso (kodi.log dice por qué)"
+
+#: system/settings/settings.xml
+#. Hades: Title of the setting "subtitles.bitmapzoom" (core #39220)
+msgctxt "#32280"
+msgid "Bitmap subtitle zoom"
+msgstr "Tamaño de los subtítulos de imagen"
+
+#: system/settings/settings.xml
+#. Hades: Help of the setting "subtitles.bitmapzoom" (core #39221)
+msgctxt "#32281"
+msgid "Resize picture-based subtitles such as PGS (Blu-ray) and VobSub. 100% is the authored size."
+msgstr "Cambia el tamaño de los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub. 100 % es el tamaño con que se hicieron."
+
+#: system/settings/settings.xml
+#. Hades: Title of the setting "subtitles.bitmapposition" (core #39222)
+msgctxt "#32282"
+msgid "Apply position to bitmap subtitles"
+msgstr "Aplicar la posición a los subtítulos de imagen"
+
+#: system/settings/settings.xml
+#. Hades: Help of the setting "subtitles.bitmapposition" (core #39223)
+msgctxt "#32283"
+msgid "Move picture-based subtitles such as PGS (Blu-ray) and VobSub to the position set by \"Position on screen\" and \"Vertical margin\"."
+msgstr "Lleva los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub, a la posición que fijan «Posición en pantalla» y «Margen vertical»."
+
+#: system/settings/settings.xml
+#. Hades: Group of the settings of image based subtitles (core #39224)
+msgctxt "#32284"
+msgid "Image based subtitles"
+msgstr "Subtítulos de imagen"
+
+#: system/settings/settings.xml
+#. Hades: Title of the setting "subtitles.hadesbitmapbrightness" (core #39225)
+msgctxt "#32285"
+msgid "Bitmap subtitle brightness"
+msgstr "Brillo de los subtítulos de imagen"
+
+#: system/settings/settings.xml
+#. Hades: Help of the setting "subtitles.hadesbitmapbrightness" (core #39226)
+msgctxt "#32286"
+msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
+msgstr "Atenúa los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub. Se escala su luz misma, igual en una salida SDR, HDR10 o Dolby Vision: 50 % da la mitad de la luz. 100 % los deja exactamente como se hicieron. Los menús de los discos no cambian."

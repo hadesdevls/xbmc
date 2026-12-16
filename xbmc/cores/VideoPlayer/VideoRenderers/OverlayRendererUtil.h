@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <vector>
 
+class CDVDOverlay;
 class CDVDOverlayImage;
 class CDVDOverlaySpu;
 class CDVDOverlaySSA;
@@ -47,6 +48,17 @@ bool ShouldConvertPQPaletteToSRGB(bool isHDROverlay);
 //! untouched.
 void ConvertPQPaletteToSRGB(std::vector<uint32_t>& palette);
 
+//! Hades: the share of its light that a bitmap subtitle is drawn with (the setting
+//! subtitles.hadesbitmapbrightness): 1 for anything that is not a bitmap subtitle (disc menus,
+//! DVD highlights, DVB, text), and 1 at 100 %, which leaves its pixels as they are.
+float BitmapSubtitleLight(const CDVDOverlay& o);
+
+//! Hades: scale the light of a PIXEL_A/R/G/BSHIFT-packed colour, not premultiplied, by factor
+//! (0 to 1): decoded with the sRGB curve, or ST 2084 (PQ) where pq, scaled, and encoded again.
+//! Alpha is untouched.
+uint32_t ScaleLight(uint32_t colour, float factor, bool pq);
+void ScaleLight(std::vector<uint32_t>& palette, float factor, bool pq);
+
 //! paletteOverride, when non-null, is used in place of o.palette - e.g.
 //! a palette already converted by ConvertPQPaletteToSRGB() above. o.pixels
 //! (the per-pixel palette indices) is always taken from o itself either way.
@@ -54,13 +66,15 @@ void convert_rgba(const CDVDOverlayImage& o,
                   bool mergealpha,
                   std::vector<uint32_t>& rgba,
                   const std::vector<uint32_t>* paletteOverride = nullptr);
+//! light (Hades): the share of their light the colours are drawn with, see ScaleLight()
 void convert_rgba(const CDVDOverlaySpu& o,
                   bool mergealpha,
                   int& min_x,
                   int& max_x,
                   int& min_y,
                   int& max_y,
-                  std::vector<uint32_t>& rgba);
+                  std::vector<uint32_t>& rgba,
+                  float light = 1.0f);
 bool convert_quad(ASS_Image* images, SQuads& quads, int max_x);
 // GPU-bounded atlas pages in libass drawing order.
 bool convert_quad_pages(ASS_Image* images, std::vector<SQuads>& pages, int maxTextureSize);

@@ -589,6 +589,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the finer gamut mapping table (System > Display, "Dolby Vision engine"): label, help
   if (labelId == 39230 || labelId == 39231)
     return CGUIUtils::GetHadesString(labelId, 31755 + (labelId - 39230));
+  // the image based subtitles (Player > Subtitles): the group, labels, help
+  if (labelId >= 39220 && labelId <= 39226)
+    return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 39220));
   // the help of the Monitor setting (System > Display), in place of Kodi's #40803
   if (labelId == 39853)
     return CGUIUtils::GetHadesString(39853, 31724);
