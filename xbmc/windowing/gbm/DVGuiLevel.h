@@ -35,8 +35,20 @@ namespace GBM
  * is measured not to keep up either, level 2, the simplified rounding (a code apart in values
  * close to a half, under what is drawn over only).
  *
+ * Hades: a picture that the source transport carries in YCbCr without the residual of an
+ * enhancement layer drawn (HDR10 and HDR10+ sent as Dolby Vision, profile 8, profile 7 whose layer
+ * is not drawn), at its own size and not in the IPT tunnel, has level 1 only: its frames with GUI
+ * elements go out converted to BT.2020 (dvbridge_render_gui_converts()). Those frames cost more in
+ * the source transport than converted (the picture the GUI is drawn over, and what is drawn over it
+ * converted back), the frames without GUI elements less: only the frames with GUI elements go so,
+ * and only where they are measured not to keep up, as here. What it changes and saves, measured: see
+ * gui_converts() in dvbridge_render.c (on ten HDR10+ pictures the luma the same in 99.95 % of the
+ * pixels; with a panel over half of the raster 34 % less time on a software renderer). A picture
+ * with the residual drawn steps those frames down its ladder instead (CDVGuiStep).
+ *
  * The frames measured are those with GUI elements whose picture the bridge can draw above level 0
- * (profile 5 in the source transport, the programs of a level made: top), while the video plays.
+ * (profile 5 in the source transport, the programs of a level made; Hades: or a picture of level 1
+ * only, above: top), while the video plays.
  * Each picture format (CDVFrameLoad) at each fidelity step-down level (CDVStepDown: the frames of
  * another level are other work) and refresh period has a state of its own, at level 0 until its
  * frames are found not to keep up. Its frames are measured in windows of WINDOW frames of one
