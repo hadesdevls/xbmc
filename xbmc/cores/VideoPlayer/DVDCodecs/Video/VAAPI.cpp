@@ -610,6 +610,8 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
   // Main 10 stream then got NV12 surfaces from ConfigVAAPI() and no picture (see
   // VAAPIStreamFormat.h).
   m_vaapiConfig.bitDepth = VAAPI::StreamBitDepth(*avctx);
+  // Hades: ... with the chroma, for Reuse()
+  m_streamKind = VAAPI::StreamSurfaceKind(*avctx);
   if (avctx->bits_per_raw_sample != 0 && avctx->bits_per_raw_sample != m_vaapiConfig.bitDepth)
     CLog::Log(LOGINFO, "VAAPI - the stream decodes to {} bits, its hints said {}",
               m_vaapiConfig.bitDepth, avctx->bits_per_raw_sample);
@@ -931,6 +933,19 @@ bool CDecoder::Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt)
       avctx->width != m_vaapiConfig.vidWidth || avctx->height != m_vaapiConfig.vidHeight ||
       av_cmp_q(avctx->sample_aspect_ratio, m_vaapiConfig.aspect) != 0)
     return false;
+
+  // Hades: ... nor where the new sequence decodes to another depth or chroma than the one the
+  // decoder was opened for (its surfaces are made for that one): the profile does not say it, nor
+  // pix_fmt in every decoder (VAAPIStreamFormat.h)
+  if (const VAAPI::SurfaceKind kind = VAAPI::StreamSurfaceKind(*avctx); kind != m_streamKind)
+  {
+    CLog::Log(LOGINFO,
+              "VAAPI: the new sequence decodes to {} bits, chroma {}; the decoder was opened for {} "
+              "bits, chroma {}: it is opened again",
+              kind.depth, VAAPI::ChromaName(kind), m_streamKind.depth,
+              VAAPI::ChromaName(m_streamKind));
+    return false;
+  }
 
   // Hades: a pool sized from the level of the stream (Open()) is kept while the new sequence gives
   // it the same size, and until a pool so sized ran out of surfaces in this session
