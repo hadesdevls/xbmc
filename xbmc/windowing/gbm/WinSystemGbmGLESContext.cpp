@@ -423,18 +423,20 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // (CHeldModeAnnouncement), which flushes the renderer: its GPU work is finished first
       if (m_modeAnnounce.Pending() == CHeldModeAnnouncement::Step::BEFORE_NEXT)
         ahead = false;
-      if (!ahead)
-        glFinish();
       const bool swapped = m_eglContext.TrySwapBuffers();
       // The fence is made after the swap, so that it also stands for what the swap itself has
       // the GPU do with the buffer.
       const bool fenced = ahead && swapped && DVAheadFence();
       if (ahead && !fenced)
-      {
         ahead = false;
-        if (swapped)
-          glFinish();
-      }
+      // Hades: the way that waits finishes the GPU work of the frame after the swap too, as the
+      // fence of a frame ahead stands for it, and as FinishDVBridgeRendering() and the frame of the
+      // GUI alone (FlipHeldGui()) do: the commit that follows has no in-fence, and the kernel would
+      // wait only for a fence that the driver attaches to the buffer itself, which egl-gbm on
+      // NVIDIA may not. (It finished the work before the swap, as the fork had it, and what the
+      // swap has the GPU do with the buffer was not waited for.)
+      if (!ahead && swapped)
+        glFinish();
       // Hades: the refresh with which the commit of the last picture kept on the screen in place
       // of a frame presented a frame ahead would have been flipped (KeepDVBridgeFrame()): waited
       // for here, as that flip would be. (Not the same as the flip of a frame, below: then there
