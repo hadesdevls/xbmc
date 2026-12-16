@@ -2784,7 +2784,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvmenus" (core #60991)
 msgctxt "#52191"
-msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown for a TV that takes Dolby Vision, with the menus at 3840x2160, and for any display at the Expert level. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. Off by default."
+msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown for a TV that takes Dolby Vision, with the menus at 3840x2160, and for any display at the Expert level. They go out in the form of Dolby Vision that a video would go out in: standard, Low-Latency (without metadata, never brighter than the peak your TV gives for it) or the older HDMI 1.4b signalling. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. The first time the menus go out in another of these forms (for example, a TV input switched to its game mode), you are asked again; unless you answer Yes, they stay out of Dolby Vision in that form only. Off by default."
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2875,6 +2875,24 @@ msgstr ""
 #. Value of the row of Dolby Vision for the menus: an SDR video that goes out in Dolby Vision with them, expanded to HDR (SDR videos expanded to HDR)
 msgctxt "#60439"
 msgid "Yes: SDR to HDR (not the most faithful)"
+msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades: text of the question when the menus go out in standard Dolby Vision for the first time since "Dolby Vision for the menus" was turned on (core #60440). {0}: the seconds before they leave it
+msgctxt "#60440"
+msgid "The menus now go out in standard Dolby Vision for the first time. If the picture is right, choose Yes to keep them in Dolby Vision here too. Otherwise, by themselves in {0} seconds, they go back to SDR whenever standard Dolby Vision is sent, and stay in Dolby Vision in the other forms."
+msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades: text of the question when the menus go out in Dolby Vision Low-Latency for the first time since "Dolby Vision for the menus" was turned on (core #60441). {0}: the seconds before they leave it
+msgctxt "#60441"
+msgid "The menus now go out in Dolby Vision Low-Latency for the first time (a TV input in its game mode, or a display that takes only that form). If the picture is right, choose Yes to keep them in Dolby Vision here too. Otherwise, by themselves in {0} seconds, they go back to SDR whenever Low-Latency is sent, and stay in Dolby Vision in the other forms."
+msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades: text of the question when the menus go out in Dolby Vision with the HDMI 1.4b signalling for the first time since "Dolby Vision for the menus" was turned on (core #60442). {0}: the seconds before they leave it
+msgctxt "#60442"
+msgid "The menus now go out in Dolby Vision with the older HDMI 1.4b signalling for the first time. If the picture is right, choose Yes to keep them in Dolby Vision here too. Otherwise, by themselves in {0} seconds, they go back to SDR whenever that signalling is sent, and stay in Dolby Vision in the other forms."
 msgstr ""
 
 #: system/settings/settings.xml

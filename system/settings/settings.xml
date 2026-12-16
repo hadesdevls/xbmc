@@ -3925,6 +3925,18 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the Dolby Vision signals that the user kept the menus in (1 Standard, 2 Low-Latency, 4 the
+           HDMI 1.4b signalling) and, times 16, those that they did not (xbmc/windowing/gbm/DVMenusKeep.h;
+           never shown). 1: Standard, the only signal that they went out in before -->
+      <setting id="videoscreen.hadesdvmenuskept" type="integer">
+        <requirement>HAVE_GBM</requirement>
+        <level>4</level>
+        <default>1</default>
+        <constraints>
+          <minimum>0</minimum>
+          <maximum>119</maximum>
+        </constraints>
+      </setting>
       <!-- Hades: an SDR video goes out in Dolby Vision with the menus (xbmc/windowing/gbm/DVMenus.h,
            CDVMenus::CarriesSdr()); Expert, off by default -->
       <setting id="videoscreen.hadesdvsdrvideo" type="boolean" label="60430" help="60431">

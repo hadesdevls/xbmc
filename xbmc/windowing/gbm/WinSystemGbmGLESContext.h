@@ -1515,6 +1515,16 @@ private:
   std::chrono::steady_clock::time_point m_dvMenusKeepAt{};
   void DVMenusKeepStep();
   void DVMenusAskKeep();
+  //! Hades: the signal that the question is put for, and whether it is for a new signal
+  //! (CDVMenusKeep::NewSignal()): DVMenusKeepStep() sets them before it posts DVMenusAskKeep()
+  int m_dvMenusKeepSignal = 0;
+  bool m_dvMenusKeepForSignal = false;
+  //! Hades: videoscreen.hadesdvmenuskept (CDVMenusKeep::Kept(), Refused()), and set (and saved)
+  int DVMenusKeptMask() const;
+  void DVMenusSetKept(int mask);
+  //! Hades: the signal that native output holds the output in, as a bit of CDVMenusKeep (0: none, or
+  //! HDR over the tunnel)
+  int DVMenusHeldSignalBit() const;
   void DVMenusUpdate();
   CDVMenus::State DVMenusState(bool forStart);
   //! Hades: the mapping of Low-Latency for the menus: the display's target (DVLowLatencyTarget()), with the

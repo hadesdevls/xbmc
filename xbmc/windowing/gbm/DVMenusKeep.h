@@ -36,6 +36,14 @@ namespace GBM
  * before, and say why in the log. A setting that is on when Kodi starts is not asked about: it was
  * kept before, or set by hand in guisettings.xml.
  *
+ * Hades: the menus go out in the Dolby Vision signal that a video would (Standard, Low-Latency, the
+ * HDMI 1.4b signalling: CDVMenus), and a display that takes one well may take another badly (a TV
+ * input switched to its game mode takes only Low-Latency). So the answer is kept for the signal that
+ * it was given in (videoscreen.hadesdvmenuskept: Kept(), Refused()); the first time the menus go out
+ * in a signal that has no answer, the same question is asked for it (NewSignal()), and anything but
+ * a yes keeps them out of that signal only: the setting stays on for the others. Turning the setting
+ * on starts from no answer at all, which also clears a signal that they were not kept in.
+ *
  * Only what is decided is here, with nothing of Kodi in it, so that it can be tested by itself.
  */
 class CDVMenusKeep
@@ -51,6 +59,50 @@ public:
   static constexpr int64_t NOT_SHOWN_MAX_MS = 90 * 1000;
   //! the countdown of the question, as that of Kodi's own for the resolution is 15 s
   static constexpr unsigned int ASK_SECONDS = 15;
+
+  //! Hades: the bits of videoscreen.hadesdvmenuskept: the signals that the menus were kept in, and,
+  //! shifted by REFUSED_SHIFT, those that they were not. The default, STANDARD: the only signal that
+  //! they went out in before, where a setting that is on was kept.
+  static constexpr int STANDARD = 1;
+  static constexpr int LOW_LATENCY = 2;
+  static constexpr int HDMI14B = 4;
+  static constexpr int REFUSED_SHIFT = 4;
+  //! the largest value of the setting (every signal kept and not kept)
+  static constexpr int MASK_MAX = (STANDARD | LOW_LATENCY | HDMI14B) * ((1 << REFUSED_SHIFT) + 1);
+
+  //! the user kept them in this signal (one of the bits above; 0, no signal: never)
+  static bool Kept(int mask, int signal) { return signal && (mask & signal) == signal; }
+  //! ... did not keep them in it: they do not go out in it (CDVMenus::Why::NOT_KEPT)
+  static bool Refused(int mask, int signal)
+  {
+    return signal && ((mask >> REFUSED_SHIFT) & signal) == signal;
+  }
+  //! they go out in this signal, and it has no answer yet: the question is asked for it
+  static bool Asks(int mask, int signal)
+  {
+    return signal && !Kept(mask, signal) && !Refused(mask, signal);
+  }
+  //! The bits after an answer given in this signal. For the setting turned on, a yes keeps them in
+  //! this signal alone (anything else turns the setting off, and the bits stay); for a new signal, a
+  //! yes adds it to those kept, and anything else to those not kept.
+  static int AfterAnswer(int mask, int signal, bool forSignal, bool yes)
+  {
+    if (!signal)
+      return mask;
+    if (!forSignal)
+      return yes ? signal : mask;
+    // (the bits of the signals only: a value with others in it, written by hand, still gives one that
+    // the setting takes)
+    const int refused = signal << REFUSED_SHIFT;
+    return (yes ? (mask | signal) & ~refused : (mask & ~signal) | refused) & MASK_MAX;
+  }
+  //! for the log
+  static const char* SignalName(int signal)
+  {
+    return signal == LOW_LATENCY ? "Dolby Vision Low-Latency"
+           : signal == HDMI14B   ? "Dolby Vision with the HDMI 1.4b signalling"
+                                 : "standard Dolby Vision";
+  }
 
   enum class Step
   {
@@ -90,6 +142,7 @@ public:
       if (m_state == State::IDLE)
       {
         m_state = State::ARMED;
+        m_forSignal = false;
         m_armedAt = nowMs;
         m_notShownSince = 0;
         m_hasNotShown = false;
@@ -98,8 +151,24 @@ public:
     // (turned off while the question is up: the question goes on, and what it comes to is moot)
   }
 
+  //! Hades: the menus went out, and a frame of them reached the display, in a signal that has no
+  //! answer (Asks()): armed as when the setting is turned on, for that signal. Nothing changes while
+  //! a question is armed or asked: that of the setting turned on is for the same signal.
+  void NewSignal(int64_t nowMs)
+  {
+    if (m_state != State::IDLE)
+      return;
+    m_state = State::ARMED;
+    m_forSignal = true;
+    m_armedAt = nowMs;
+    m_notShownSince = 0;
+    m_hasNotShown = false;
+  }
+
   bool Armed() const { return m_state == State::ARMED; }
   bool Asking() const { return m_state == State::ASKING; }
+  //! Hades: what is armed or asked is for a new signal (NewSignal()), not for the setting turned on
+  bool ForSignal() const { return m_forSignal; }
 
   Step Next(const Input& in)
   {
@@ -180,6 +249,7 @@ private:
   State m_state = State::IDLE;
   bool m_known = false;
   bool m_setting = false;
+  bool m_forSignal = false;
   int64_t m_armedAt = 0;
   bool m_hasNotShown = false;
   int64_t m_notShownSince = 0;

@@ -10462,8 +10462,13 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
   s.regions = DVMenusPartialRedraws();
   s.sdrVideo = m_dvMenusSdr;
   s.sdrSetting = DVMenusSdrSetting();
+  // Hades: ... and whether the user did not keep them in the signal that they hold the output in
+  // (CDVMenusKeep::Refused())
   if (!forStart)
+  {
+    s.refused = CDVMenusKeep::Refused(DVMenusKeptMask(), DVMenusHeldSignalBit());
     return s;
+  }
   const auto& components = CServiceBroker::GetAppComponents();
   const auto player = components.GetComponent<CApplicationPlayer>();
   s.video = (player && (player->IsPlayingVideo() || player->IsPlayingGame())) || m_dvRendererNative ||
@@ -10479,7 +10484,13 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
              GetOutputBitDepth() == 8 && m_renderableType == EGL_OPENGL_ES3_BIT;
   // Hades: in the signal that a video would go out in now: Standard and the HDMI 1.4b signalling with metadata,
   // Low-Latency without, where its target can be used for them
-  s.signal = NativeDVSignal() != DV_DISPLAY::Signal::LOW_LATENCY || DVMenusLowLatencyMapping(nullptr);
+  const DV_DISPLAY::Signal signal = NativeDVSignal();
+  s.signal = signal != DV_DISPLAY::Signal::LOW_LATENCY || DVMenusLowLatencyMapping(nullptr);
+  // ... and whether the user did not keep them in it
+  s.refused = CDVMenusKeep::Refused(DVMenusKeptMask(),
+                                    signal == DV_DISPLAY::Signal::LOW_LATENCY ? CDVMenusKeep::LOW_LATENCY
+                                    : signal == DV_DISPLAY::Signal::HDMI14B   ? CDVMenusKeep::HDMI14B
+                                                                              : CDVMenusKeep::STANDARD);
   // (asked last, by DVMenusUpdate(): SupportsNativeDVOutput() logs what changes in it)
   s.possible = true;
   return s;
@@ -10585,17 +10596,34 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
   const bool setting = DVMenusSetting();
   const bool wasArmed = m_dvMenusKeep.Armed();
   m_dvMenusKeep.Observe(setting, nowMs);
+  // Hades: the signal that the menus hold the output in (CDVMenusKeep: each signal is kept on its own)
+  const int signal = m_dvMenus ? DVMenusHeldSignalBit() : 0;
   if (!wasArmed && m_dvMenusKeep.Armed())
+  {
     CLog::Log(
         LOGINFO,
         "DVBridge: Dolby Vision for the menus was turned on: once the menus go out, the user is "
         "asked to keep it, and it goes back to off unless they say yes");
+    // (Hades: from no answer: kept in no signal, and not kept in none)
+    DVMenusSetKept(0);
+  }
+  // Hades: ... or the menus went out in a signal that has no answer (a display or a setting changed since
+  // the setting was turned on): the question is asked for that signal
+  else if (setting && signal && m_dvMenusShown && !m_dvMenusKeep.Armed() &&
+           CDVMenusKeep::Asks(DVMenusKeptMask(), signal))
+  {
+    m_dvMenusKeep.NewSignal(nowMs);
+    CLog::Log(LOGINFO,
+              "DVBridge: the menus go out in {}, which they were not kept in yet: once they have shown "
+              "for a moment, the user is asked to keep them in it, and they leave it unless they say yes",
+              CDVMenusKeep::SignalName(signal));
+  }
   if (!m_dvMenusKeep.Armed())
     return;
 
   CDVMenusKeep::Input in;
   in.setting = setting;
-  in.live = m_dvMenus && m_dvMenusShown;
+  in.live = m_dvMenus && m_dvMenusShown && CDVMenusKeep::Asks(DVMenusKeptMask(), signal);
   in.liveForMs =
       in.live
           ? std::chrono::duration_cast<std::chrono::milliseconds>(now - m_dvMenusShownAt).count()
@@ -10623,6 +10651,17 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
           CDVMenusKeep::ARMED_MAX_MS / 60000);
       return;
     case CDVMenusKeep::Step::REVERT_NOT_SHOWN:
+      // Hades: for a new signal, they are not kept in it; the setting stays on for the others
+      if (m_dvMenusKeep.ForSignal())
+      {
+        CLog::Log(LOGWARNING,
+                  "DVBridge: the menus are not kept in {}: the question could not be shown for {} s "
+                  "(another dialog stayed open); they leave it, and go on in Dolby Vision in the signals "
+                  "that they were kept in",
+                  CDVMenusKeep::SignalName(signal), CDVMenusKeep::NOT_SHOWN_MAX_MS / 1000);
+        DVMenusSetKept(CDVMenusKeep::AfterAnswer(DVMenusKeptMask(), signal, true, false));
+        return;
+      }
       CLog::Log(LOGWARNING,
                 "DVBridge: Dolby Vision for the menus is not kept: the question could not be shown "
                 "for {} "
@@ -10637,6 +10676,9 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
       }
       return;
     case CDVMenusKeep::Step::ASK:
+      // (Hades: the signal that it is put for: DVMenusAskKeep())
+      m_dvMenusKeepSignal = signal;
+      m_dvMenusKeepForSignal = m_dvMenusKeep.ForSignal();
       break;
   }
 
@@ -10687,9 +10729,17 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
     return;
   }
 
-  std::string text = CGUIUtils::GetHadesString(60992, 52196);
+  // Hades: for a signal that they were not kept in yet, the question names it (DVMenusKeepStep())
+  const int signal = m_dvMenusKeepSignal;
+  const bool forSignal = m_dvMenusKeepForSignal;
+  const int forSignalText = signal == CDVMenusKeep::LOW_LATENCY ? 60441
+                            : signal == CDVMenusKeep::HDMI14B   ? 60442
+                                                                : 60440;
+  std::string text = forSignal ? CGUIUtils::GetHadesString(forSignalText, forSignalText)
+                               : CGUIUtils::GetHadesString(60992, 52196);
   StringUtils::Replace(text, "{0}", std::to_string(CDVMenusKeep::ASK_SECONDS));
-  CLog::Log(LOGINFO, "DVBridge: the user is asked to keep Dolby Vision for the menus ({} s)",
+  CLog::Log(LOGINFO, "DVBridge: the user is asked to keep Dolby Vision for the menus{} ({} s)",
+            forSignal ? StringUtils::Format(" in {}", CDVMenusKeep::SignalName(signal)) : std::string(),
             CDVMenusKeep::ASK_SECONDS);
   // (the default button is "No": a dialog that something else closes answers no, and only a press
   // of "Yes" keeps the setting)
@@ -10711,8 +10761,34 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
                      : answer == HELPERS::DialogResponse::CHOICE_NO
                          ? "no, Back, or the time ran out"
                          : "no answer: the dialog was closed by something else";
+  // Hades: for a new signal, a yes keeps them in it too, and anything else keeps them out of it only
+  // (CDVMenusKeep::AfterAnswer()); the setting stays as it is
+  if (forSignal)
+  {
+    if (!on)
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision for the menus was turned off meanwhile ({}): nothing to keep",
+                what);
+    else if (yes)
+      CLog::Log(LOGINFO, "DVBridge: the menus are kept in {} too: the user said yes",
+                CDVMenusKeep::SignalName(signal));
+    else
+      CLog::Log(LOGWARNING,
+                "DVBridge: the menus are not kept in {} ({}): they leave it, and go out in SDR whenever "
+                "it is sent; in the signals that they were kept in they go on in Dolby Vision (turning "
+                "the setting off and on asks again)",
+                CDVMenusKeep::SignalName(signal), what);
+    if (on)
+      DVMenusSetKept(CDVMenusKeep::AfterAnswer(DVMenusKeptMask(), signal, true, yes));
+    return;
+  }
   if (yes)
+  {
     CLog::Log(LOGINFO, "DVBridge: Dolby Vision for the menus is kept: the user said yes");
+    // (Hades: in the signal that it was asked in; the first time that they go out in another one, the
+    // user is asked again)
+    DVMenusSetKept(CDVMenusKeep::AfterAnswer(DVMenusKeptMask(), signal, false, true));
+  }
   else if (off)
   {
     CLog::Log(
@@ -10730,6 +10806,38 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
         LOGINFO,
         "DVBridge: Dolby Vision for the menus was turned off meanwhile ({}): nothing to revert",
         what);
+}
+
+int CWinSystemGbmGLESContext::DVMenusKeptMask() const
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVMENUSKEPT)
+             ? std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVMENUSKEPT), 0,
+                          CDVMenusKeep::MASK_MAX)
+             : CDVMenusKeep::STANDARD;
+}
+
+void CWinSystemGbmGLESContext::DVMenusSetKept(int mask)
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVMENUSKEPT) ||
+      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVMENUSKEPT) == mask)
+    return;
+  settings->SetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVMENUSKEPT, mask);
+  if (!settings->Save())
+    CLog::Log(LOGWARNING, "DVBridge: the settings could not be saved with the signals that the menus "
+                          "are kept in");
+}
+
+int CWinSystemGbmGLESContext::DVMenusHeldSignalBit() const
+{
+  if (!m_outputHandover.HoldsOutput() || m_outputHandover.HeldHdr10Tunnel())
+    return 0;
+  return m_outputHandover.HeldLowLatency() ? CDVMenusKeep::LOW_LATENCY
+         : m_outputHandover.HeldHdmi14b()  ? CDVMenusKeep::HDMI14B
+                                           : CDVMenusKeep::STANDARD;
 }
 
 bool CWinSystemGbmGLESContext::DVMenusLowLatencyMapping(dvbridge_hdr10_mapping* mapping,
@@ -10993,6 +11101,7 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
   a.nativeOff = s.nativeOff;
   a.asleep = s.asleep;
   a.regions = s.regions;
+  a.refused = s.refused; // (Hades: the video's signal, which they hold the output in)
   // Hades: in the signal of the video, where it is the one that the menus go out in now (Low-Latency: with a
   // target that can be used for them)
   a.signal = !m_outputHandover.HeldHdr10Tunnel() && HeldSignalIsNow() &&
