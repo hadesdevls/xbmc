@@ -1042,3 +1042,33 @@ msgstr "Motivo"
 msgctxt "#31682"
 msgid "Player process info"
 msgstr "Información del reproductor"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. The TV offers Dolby Vision Standard only in an older version
+msgctxt "#31683"
+msgid "Dolby Vision Standard, older version"
+msgstr "Dolby Vision Standard, versión antigua"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the display offers Dolby Vision only in an older version
+msgctxt "#31684"
+msgid "older Dolby Vision version, not supported"
+msgstr "versión de Dolby Vision antigua, no soportada"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the display offers Dolby Vision at 2160p up to 30 Hz, the output mode is faster
+msgctxt "#31685"
+msgid "the display takes it at 2160p up to 30 Hz only"
+msgstr "la pantalla solo lo admite a 2160p hasta 30 Hz"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. The TV has a Dolby Vision block that is not read (invalid EDID block, or several)
+msgctxt "#31686"
+msgid "Dolby Vision, data not valid"
+msgstr "Dolby Vision, datos no válidos"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the TV's Dolby Vision block is not read (invalid EDID block, or several)
+msgctxt "#31687"
+msgid "the TV's Dolby Vision data is not valid"
+msgstr "los datos Dolby Vision de la TV no son válidos"

@@ -794,9 +794,12 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$LOCALIZE[31688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31655]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),legacy)">$LOCALIZE[31684]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),invalid)">$LOCALIZE[31687]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),output)">$LOCALIZE[31656]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),range)">$LOCALIZE[31657]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),mode)">$LOCALIZE[31658]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),rate)">$LOCALIZE[31685]</value>
 		<value>$LOCALIZE[31659]</value>
 	</variable>
 	<variable name="HadesDVLayersVar">
@@ -807,6 +810,8 @@
 	</variable>
 	<variable name="HadesDVDisplayVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),standard)">$LOCALIZE[31668]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),legacy)">$LOCALIZE[31683]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),invalid)">$LOCALIZE[31686]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),lowlatency)">$LOCALIZE[31669]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),none)">$LOCALIZE[31670]</value>
 	</variable>

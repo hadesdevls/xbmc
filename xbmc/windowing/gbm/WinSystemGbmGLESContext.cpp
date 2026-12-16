@@ -669,6 +669,12 @@ bool DVBRIDGE::WantsNativeOutputMode(const VideoPicture* picture)
   return PictureEligible(picture, true);
 }
 
+bool DVBRIDGE::DisplayTakesRate(double refresh)
+{
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return !window || window->NativeDVTakesRate(refresh);
+}
+
 void DVBRIDGE::NewVideo()
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))

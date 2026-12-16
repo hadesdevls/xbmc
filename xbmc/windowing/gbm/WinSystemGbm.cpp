@@ -40,6 +40,8 @@
 #include <string.h>
 #include <tuple>
 
+#include <xf86drm.h>
+
 #ifndef HAVE_HDR_OUTPUT_METADATA
 // HDR structs is copied from linux include/linux/hdmi.h
 struct hdr_metadata_infoframe
@@ -183,7 +185,14 @@ bool CWinSystemGbm::InitWindowSystem()
 
 #ifdef HAVE_DVBRIDGE
   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+  {
     CDVBridgeState::ClearLeftover(*drm);
+    if (drmVersionPtr version = drmGetVersion(drm->GetFileDescriptor()))
+    {
+      m_dvKernelAmdgpu = strcmp(version->name, "amdgpu") == 0;
+      drmFreeVersion(version);
+    }
+  }
 #endif
 
   CDRMConnector* connector = m_DRM->GetConnector();
@@ -409,13 +418,25 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
 #ifdef HAVE_DVBRIDGE
 namespace
 {
+double ModeRate(const drmModeModeInfo& mode)
+{
+  return mode.htotal && mode.vtotal ? mode.clock * 1000.0 / mode.htotal / mode.vtotal : 0.0;
+}
+
 bool IsDVTransportMode(const drmModeModeInfo& mode)
 {
-  const double rate =
-      mode.htotal && mode.vtotal ? mode.clock * 1000.0 / mode.htotal / mode.vtotal : 0.0;
   return DVBRIDGE::IsTransportMode(
-      mode.hdisplay, mode.vdisplay, rate,
+      mode.hdisplay, mode.vdisplay, ModeRate(mode),
       (mode.flags & (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN)) != 0);
+}
+
+// The refresh rate is not adjusted to the video: the output keeps the current one.
+bool RefreshRateFixed()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return settings && settings->GetInt(CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) ==
+                         ADJUST_REFRESHRATE_OFF;
 }
 
 // What native Dolby Vision output depends on in the display information.
@@ -423,6 +444,10 @@ auto DVCapabilities(const KODI::UTILS::CDisplayInfo* info)
 {
   return std::make_tuple(info != nullptr, info && info->SupportsDolbyVision(),
                          info && info->SupportsStandardDolbyVision(),
+                         info ? info->StandardDolbyVisionVersion() : 0u,
+                         info && info->StandardDolbyVisionBlockIs12Bytes(),
+                         info && info->EdidExtendedByEEODB(),
+                         info && info->SupportsStandardDolbyVision2160p60(),
                          info && info->SupportsRGBQuantizationSelection());
 }
 } // namespace
@@ -446,10 +471,23 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     code = "edid";
     reason = "the display's EDID could not be read when this video started";
   }
+  else if (info && info->DolbyVisionBlockInvalid())
+  {
+    code = "invalid";
+    reason = "the display's Dolby Vision block is in an EDID block that is not valid, or there are "
+             "several (see [display-info] above)";
+  }
+  else if (info && info->SupportsLegacyDolbyVisionOnly())
+  {
+    code = "legacy";
+    reason = "the display advertises Dolby Vision only in an older version (a version 0 block, or "
+             "a version 1 block for the HDMI 1.4b vendor InfoFrame or with display management "
+             "before version 4), which native output does not implement";
+  }
   else if (!info || !info->SupportsStandardDolbyVision())
   {
     code = "display";
-    reason = "the display does not advertise Dolby Vision Standard (VSVDB v2)";
+    reason = "the display does not advertise Dolby Vision Standard";
   }
   else if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
   {
@@ -467,11 +505,28 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     code = "output";
     reason = "the output driver has no Dolby Vision backend";
   }
+  else if (backend == CDVBridgeState::Backend::KERNEL && !m_dvKernelAmdgpu &&
+           (info->StandardDolbyVisionVersion() != 2 || !info->StandardDolbyVisionBlockIs12Bytes() ||
+            info->EdidExtendedByEEODB()))
+  {
+    code = "output";
+    reason = "the driver's Dolby Vision backend takes 12-byte version 2 Dolby Vision blocks only, "
+             "in an EDID without an extension override (EEODB)";
+  }
   else if (backend == CDVBridgeState::Backend::NVIDIA &&
            !info->SupportsRGBQuantizationSelection())
   {
     code = "range";
     reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
+  }
+  else if (!info->SupportsStandardDolbyVision2160p60() && mode &&
+           DVBRIDGE::TransportRateNeeds2160p60(ModeRate(*mode)) && (!anyMode || RefreshRateFixed()))
+  {
+    // Also when the mode is another one for this reason (no 3840x2160 mode is chosen above 30 Hz
+    // for such a display), and before a video when the refresh rate is not adjusted to it.
+    code = "rate";
+    reason = "the display takes Dolby Vision at 2160p up to 30 Hz only (its version 1 block does "
+             "not advertise 2160p60)";
   }
   else if (!anyMode && (!mode || !IsDVTransportMode(*mode)))
   {
@@ -514,7 +569,18 @@ std::string CWinSystemGbm::DisplayDolbyVisionSupport() const
     return "";
   if (info->SupportsStandardDolbyVision())
     return "standard";
+  if (info->DolbyVisionBlockInvalid())
+    return "invalid";
+  if (info->SupportsLegacyDolbyVisionOnly())
+    return "legacy";
   return info->SupportsDolbyVision() ? "lowlatency" : "none";
+}
+
+bool CWinSystemGbm::NativeDVTakesRate(double refresh) const
+{
+  const auto info = DVDisplayInfo();
+  return !info || info->SupportsStandardDolbyVision2160p60() ||
+         !DVBRIDGE::TransportRateNeeds2160p60(refresh);
 }
 
 void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
