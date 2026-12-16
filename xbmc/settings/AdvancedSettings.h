@@ -196,6 +196,13 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: native Dolby Vision frames are presented a frame ahead wherever that can be done,
     //! not only where the GPU needs it (video/dvaheadalways). To try it on a fast GPU
     bool m_videoDVAheadAlways;
+    //! Hades: HDR of more than 8 bits goes out through buffers that Kodi allocates itself where the
+    //! planes take such buffers and the EGL of the driver offers no window of them (nvidia-drm with
+    //! the 580 driver; COwnScanout, video/hdrownbuffers). Off: such video goes out at 8 bits there
+    bool m_videoHdrOwnBuffers;
+    //! Hades: ... also where EGL offers such a window, and with any driver
+    //! (video/hdrownbuffersalways). To try that way on a GPU whose EGL has a deeper window
+    bool m_videoHdrOwnBuffersAlways;
     //! Hades: the fidelity step-down level of native Dolby Vision frames, 0 to 3, forced for every
     //! frame (video/dvstepdown; dvbridge_render_set_step()). To measure on a GPU what each level
     //! saves. -1, when it is not there: Kodi chooses, only where the GPU cannot keep up

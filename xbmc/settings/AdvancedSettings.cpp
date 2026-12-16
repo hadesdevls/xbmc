@@ -213,6 +213,8 @@ void CAdvancedSettings::Initialize()
   m_videoDVLLPattern = false;
   m_videoDVCCMComposer = true;
   m_videoDVAheadAlways = false;
+  m_videoHdrOwnBuffers = true;
+  m_videoHdrOwnBuffersAlways = false;
   m_videoDVStepDown = -1;
   m_videoDVKeepRepeats = true;
   m_videoDVKeepByCommit = false;
@@ -744,6 +746,8 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvllpattern", m_videoDVLLPattern);
     XMLUtils::GetBoolean(pElement, "dvccmcomposer", m_videoDVCCMComposer);
     XMLUtils::GetBoolean(pElement, "dvaheadalways", m_videoDVAheadAlways);
+    XMLUtils::GetBoolean(pElement, "hdrownbuffers", m_videoHdrOwnBuffers);
+    XMLUtils::GetBoolean(pElement, "hdrownbuffersalways", m_videoHdrOwnBuffersAlways);
     XMLUtils::GetInt(pElement, "dvstepdown", m_videoDVStepDown, 0, 3);
     XMLUtils::GetBoolean(pElement, "dvkeeprepeats", m_videoDVKeepRepeats);
     XMLUtils::GetBoolean(pElement, "dvkeepbycommit", m_videoDVKeepByCommit);
