@@ -756,6 +756,11 @@ void CDVDVideoCodecFFmpeg::Dispose()
               "picture, {} of them with the metadata of their own enhancement access unit and the "
               "others with the one carried with their base picture",
               m_dvLayerRpu, m_dvPaired, m_dvUnpaired, ownRpu);
+  if (const unsigned int ranked = dvbridge_fel_ranked(m_dvFel.get()))
+    CLog::Log(LOGINFO,
+              "DV FEL: by picture order, the layer started {} times at a random-access picture of "
+              "its own, whose place was counted from one of the base layer",
+              ranked);
   if (const unsigned int untimed = dvbridge_fel_untimed(m_dvFel.get()))
     CLog::Log(LOGINFO,
               "DV FEL: {} enhancement access units came without their presentation time in a "
@@ -1297,11 +1302,19 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         // instead of stopping the video. dvbridge draws it without the FEL residual, counted.
         constexpr unsigned int WITHOUT_LAYER_LOGGED = 240;
         if (++m_dvWithoutLayer == WITHOUT_LAYER_LOGGED)
+        {
+          // Hades: and what the layer met meanwhile, which says why it did not start
+          dvbridge_fel_wait wait{};
+          dvbridge_fel_wait_counts(m_dvFel.get(), &wait);
           CLog::Log(LOGINFO,
                     "DV FEL: {} base pictures in a row without their enhancement picture ({} "
                     "enhancement packets passed over while the layer waited for a picture it "
-                    "can start at)",
-                    WITHOUT_LAYER_LOGGED, dvbridge_fel_preroll_packets(m_dvFel.get()));
+                    "can start at: {} could not be read, {} were random-access pictures of the "
+                    "layer; {} random-access pictures of the base layer came, {} pictures of the "
+                    "layer were placed by counting from one and {} of those counts given up)",
+                    WITHOUT_LAYER_LOGGED, dvbridge_fel_preroll_packets(m_dvFel.get()),
+                    wait.unreadable, wait.layer_keys, wait.base_keys, wait.counted, wait.given_up);
+        }
         // Hades: one that goes out without it for a reason of its own here (late, the base layer
         // ended, the layer starts again) takes the metadata of its own enhancement access unit too,
         // when the module knows it; otherwise it keeps the one carried with it, as before. Not one
