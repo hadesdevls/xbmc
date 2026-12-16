@@ -49,7 +49,9 @@
  * - where the link is neither scrambled nor trained (TMDS at 340 MHz or less, a mode in YCbCr
  *   4:2:0 counted at its own rate: the sink needs nothing written), or is DisplayPort;
  * - where the display kept the setup (TMDS_Config with scrambling and the 1/40 ratio on; over FRL,
- *   an FRL_Rate other than 0);
+ *   an FRL_Rate other than 0) and, over TMDS, locks onto the link: a display whose TMDS_Config has
+ *   the setup while its Status_Flags_0 says no clock, or a channel not locked, does not read the
+ *   link, and is set up again (SinkOf(); issue #24 below);
  * - where the event is explained by another output of the device, which changed (connected,
  *   disconnected, or another EDID) while the one in use did not, unless the display in use is
  *   known to have lost the setup;
@@ -58,7 +60,18 @@
  * - while native Dolby Vision is on (leaving it turns the output off and on, or sets the mode of
  *   the menus, either of which sets the link up again);
  * - with video/hotplugrelink off in advancedsettings.xml.
- * Pure: a test builds it on the host.
+ * Pure: a test builds it on the host (tools/regress/kodi-host/output/presfix/relink_test.cpp).
+ *
+ * Issue #24 (2026-11-13, the RTX 3050 and LG B7 of issue #11): the "No Signal" after the TV was turned
+ * off and on came back with 1.0. What decides here is as it was in 1.0 RC6, which fixed it for that
+ * TV; the NVIDIA driver is what changed on the way (620.70.06 in 1.0, 615.78.08 in RC6 to RC8). A
+ * driver that writes TMDS_Config again by itself after the pulse, without the display locking onto
+ * the link, made the verdict SINK_KEPT and nothing was done: whether 620 does is not known (its SCDC
+ * writes are in the closed part). So the display's Status_Flags_0, which Kodi reads already (for the
+ * log, and for HDR of more than 8 bits: HDR_MORE_BITS::LockOf()), decides too: a display that has
+ * the setup and has no clock, or a channel not locked, on a scrambled link (HDMI 2.0 has the sink
+ * fill them in there) is NOT_LOCKED, and the output is set up again as for one that lost it. A
+ * display that shows the picture has the clock and the three channels locked: nothing changes there.
  */
 namespace HOTPLUG_RELINK
 {
@@ -181,9 +194,16 @@ inline int64_t TmdsKHz(int64_t clockKHz, int bpc, std::optional<Format> format =
 enum class Sink
 {
   UNKNOWN, //!< it could not be read
-  KEPT, //!< the display has the setup that the source wrote
+  KEPT, //!< the display has the setup that the source wrote (and, over TMDS, locks onto the link)
   LOST, //!< it has not (a sink that was switched off and on has 0)
+  NOT_LOCKED, //!< it has the setup of a scrambled TMDS link, but no clock, or a channel not locked
 };
+
+//! Whether the display does not read the link as the source sends it (LOST or NOT_LOCKED)
+inline bool SinkLost(Sink sink)
+{
+  return sink == Sink::LOST || sink == Sink::NOT_LOCKED;
+}
 
 /*!
  * \brief What the SCDC says: over FRL, FRL_Rate (Config_1, bits 3:0), which is 0 for TMDS and is
@@ -191,9 +211,14 @@ enum class Sink
  *        Scrambling_Enable and TMDS_Bit_Clock_Ratio both on (as i915 compares it:
  *        intel_hdmi_reset_link()). TMDS_Config says nothing of an FRL link. Where the link is not
  *        said, an FRL_Rate other than 0 is an FRL link that the display kept, and TMDS_Config is
- *        read as for TMDS.
+ *        read as for TMDS. Over TMDS, a display with the setup is NOT_LOCKED where its
+ *        Status_Flags_0 (statusFlags, where it was read) has Clock_Detected or a Chn_Locked off: it
+ *        is asked only of a scrambled link, where HDMI 2.0 has the sink fill them in.
  */
-inline Sink SinkOf(Link link, std::optional<uint8_t> tmdsConfig, std::optional<uint8_t> frlRate)
+inline Sink SinkOf(Link link,
+                   std::optional<uint8_t> tmdsConfig,
+                   std::optional<uint8_t> frlRate,
+                   std::optional<uint8_t> statusFlags = std::nullopt)
 {
   if (link == Link::FRL)
   {
@@ -205,7 +230,13 @@ inline Sink SinkOf(Link link, std::optional<uint8_t> tmdsConfig, std::optional<u
     return Sink::KEPT;
   if (!tmdsConfig)
     return Sink::UNKNOWN;
-  return (*tmdsConfig & 0x03) == 0x03 ? Sink::KEPT : Sink::LOST;
+  if ((*tmdsConfig & 0x03) != 0x03)
+    return Sink::LOST;
+  // (Status_Flags_0: bit 0 Clock_Detected, bits 1 to 3 Ch0 to Ch2_Locked; not asked of a link
+  // that the driver says is not scrambled, where a display need not fill them in)
+  if (link != Link::TMDS && statusFlags && (*statusFlags & 0x0f) != 0x0f)
+    return Sink::NOT_LOCKED;
+  return Sink::KEPT;
 }
 
 /*!
@@ -312,7 +343,7 @@ inline Verdict Decide(const Facts& f)
     return Verdict::SINK_KEPT;
   if (f.sinceRelinkMs >= 0 && f.sinceRelinkMs < AFTER_OWN_MS)
     return Verdict::ECHO;
-  if (f.otherOutputChanged && f.sink != Sink::LOST)
+  if (f.otherOutputChanged && !SinkLost(f.sink))
     return Verdict::OTHER_OUTPUT;
   if (f.sinceRelinkMs >= 0 && f.sinceRelinkMs < SPACING_MS)
     return Verdict::TOO_SOON;
