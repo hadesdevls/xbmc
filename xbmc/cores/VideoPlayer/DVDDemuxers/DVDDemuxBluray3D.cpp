@@ -163,7 +163,10 @@ bool CDVDDemuxBluray3D::OpenDependentView()
   unsigned int clip{0};
   std::string codec;
   std::chrono::milliseconds inTime{0};
-  if (!m_bluray->GetStereoscopicClip(clip, codec, inTime))
+  unsigned int playItem{0};
+  bool baseViewIsRightEye{false};
+  const char* why{nullptr};
+  if (!m_bluray->GetStereoscopicClip(clip, codec, inTime, playItem, baseViewIsRightEye, why))
     return false;
 
   // A clip that will not open is not going to open on the next access unit either, and
@@ -515,7 +518,10 @@ void CDVDDemuxBluray3D::CheckDependentView()
   unsigned int clip{0};
   std::string codec;
   std::chrono::milliseconds inTime{0};
-  if (!m_bluray->GetStereoscopicClip(clip, codec, inTime))
+  unsigned int playItem{0};
+  bool baseViewIsRightEye{false};
+  const char* why{nullptr};
+  if (!m_bluray->GetStereoscopicClip(clip, codec, inTime, playItem, baseViewIsRightEye, why))
   {
     // The play item now being read has no second eye of its own.
     if (m_dependent)
