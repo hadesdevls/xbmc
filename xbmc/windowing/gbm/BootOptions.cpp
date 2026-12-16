@@ -22,6 +22,7 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/gbm/drm/DRMConnector.h"
+#include "windowing/gbm/drm/DVDualMode.h"
 
 #include <cerrno>
 #include <cstring>
@@ -167,6 +168,23 @@ void CBootOptions::Read(CDRMConnector& connector)
           LOGDEBUG,
           "BootOption: {} names no kernel option of the boot menus ({}): no setting is offered",
           connector.GetName(), BO::PROPERTY);
+    return;
+  }
+
+  // Hades: ... on a DisplayPort connector, only behind a passive adaptor that says HDMI (OfferedOn())
+  const bool displayPort = connector.GetType() == "DP";
+  const std::optional<uint64_t> dualMode =
+      displayPort && connector.SupportsProperty(DV_DUAL_MODE::PROPERTY)
+          ? connector.ReadPropertyValue(DV_DUAL_MODE::PROPERTY)
+          : std::nullopt;
+  if (!BO::OfferedOn(*named, displayPort, dualMode))
+  {
+    m_offered = nullptr;
+    CLog::Log(LOGINFO,
+              "BootOption: {} names {} ({}), but no passive dual-mode adaptor that says HDMI is "
+              "behind this DisplayPort output now ({} {}): the setting \"{}\" is not offered here",
+              connector.GetName(), named->kernel, BO::PROPERTY, DV_DUAL_MODE::PROPERTY,
+              dualMode ? std::to_string(*dualMode) : std::string("not readable"), named->setting);
     return;
   }
 
