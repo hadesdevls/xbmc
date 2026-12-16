@@ -348,11 +348,10 @@ ASS_Image* CDVDSubtitlesLibass::RenderImage(double pts,
     m_appliedStyle = subStyle;
   }
 
-  // Reversed par value
-  // from: >1 tighter pixels, <1 wider pixels
-  // to: <1 tighter pixels, >1 wider pixels
-  float par = (opts.m_par - 2.0f) * -1;
-  ass_set_pixel_aspect(m_renderer, static_cast<double>(par));
+  // Hades: the pixel aspect ratio as Kodi has it, which libass takes as it is: turned around as
+  // 2 - ratio, the subtitles of a 3D output side by side went out twice as wide, and those of top
+  // and bottom stretched (LibassPixelAspect())
+  ass_set_pixel_aspect(m_renderer, LibassPixelAspect(opts.m_par));
 
   ass_set_frame_size(m_renderer, static_cast<int>(opts.frameWidth),
                      static_cast<int>(opts.frameHeight));
