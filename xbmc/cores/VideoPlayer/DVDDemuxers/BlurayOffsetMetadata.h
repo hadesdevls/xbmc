@@ -92,8 +92,15 @@ public:
   //!        frame shown, which in an open GOP is a leading frame decoded after the carrier.
   void NoteFrame(double pts);
 
-  //! \brief The offset a sequence asks for at \p pts, or 0 when nothing describes it.
-  int GetOffset(double pts, unsigned int sequence) const;
+  /*!
+   * \brief The offset a sequence asks for at \p pts.
+   *
+   * No value when no block kept describes that frame, or when the newest block that does
+   * carries no such sequence: the title then says nothing about the frame, and the subtitles
+   * are placed as for a title that says nothing (the subtitles.stereoscopicdepth setting).
+   * An offset of 0 that a block gives is an answer like any other.
+   */
+  std::optional<int> GetOffset(double pts, unsigned int sequence) const;
 
   void Flush();
 
