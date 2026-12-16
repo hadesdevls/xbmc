@@ -649,6 +649,27 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
         g.rect.y1 += offset;
         g.rect.y2 += offset;
         inBar = i;
+        // (Hades: raised inside the picture where nothing is stacked: the groups above that it would
+        // now cover go up as much as clears them, ClearAbove(); with the position of picture
+        // subtitles on, the stacking below does it)
+        if (offset < 0.0f && !m_bitmapPosition && i > 0)
+        {
+          std::vector<SUBTITLES::BARS::Span> above;
+          for (size_t n = 0; n < i; ++n)
+            above.push_back({groups[n].rect.y1, groups[n].rect.y2});
+          const std::vector<float> clear = SUBTITLES::BARS::ClearAbove(
+              above, g.rect.y1, picture.Height() * 0.02f, m_rv.y1);
+          for (size_t n = 0; n < i; ++n)
+          {
+            if (clear[n] == 0.0f)
+              continue;
+            SGroup& up = groups[n];
+            for (size_t k = up.first; k <= up.last; ++k)
+              items[subs[k].first].state.y += clear[n];
+            up.rect.y1 += clear[n];
+            up.rect.y2 += clear[n];
+          }
+        }
       }
       break;
     }
