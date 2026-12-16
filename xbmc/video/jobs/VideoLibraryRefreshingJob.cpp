@@ -103,6 +103,7 @@ CVideoLibraryRefreshingJob::CVideoLibraryRefreshingJob(std::shared_ptr<CFileItem
                                                        const std::string& searchTitle /* = "" */)
   : CVideoLibraryProgressJob(nullptr),
     m_item(std::move(item)),
+    m_path(m_item ? m_item->GetPath() : ""),
     m_forceRefresh(forceRefresh),
     m_refreshAll(refreshAll),
     m_ignoreNfo(ignoreNfo),
@@ -120,7 +121,7 @@ bool CVideoLibraryRefreshingJob::Equals(const CJob* job) const
   if (refreshingJob == nullptr)
     return false;
 
-  return m_item->GetPath() == refreshingJob->m_item->GetPath();
+  return m_path == refreshingJob->m_path;
 }
 
 bool CVideoLibraryRefreshingJob::Work(CVideoDatabase &db)

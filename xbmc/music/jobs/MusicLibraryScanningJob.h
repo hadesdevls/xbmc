@@ -31,6 +31,8 @@ public:
   CMusicLibraryScanningJob(const std::string& directory, int flags, bool showProgress = true);
   ~CMusicLibraryScanningJob() override;
 
+  bool HasStarted() const { return m_started; }
+
   // specialization of CMusicLibraryJob
   bool CanBeCancelled() const override { return true; }
   bool Cancel() override;
@@ -46,6 +48,7 @@ protected:
 private:
   MUSIC_INFO::CMusicInfoScanner m_scanner;
   std::atomic<bool> m_cancelled{false};
+  std::atomic<bool> m_started{false};
   std::string m_directory;
   bool m_showProgress;
   int m_flags;

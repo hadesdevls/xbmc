@@ -54,6 +54,8 @@ bool CVideoLibraryQueue::IsScanningLibrary() const
   if (m_cleaning)
     return true;
 
+  std::unique_lock lock(m_critical);
+
   // check if the library is being scanned asynchronously
   VideoLibraryJobMap::const_iterator scanningJobs = m_jobs.find("VideoLibraryScanningJob");
   if (scanningJobs != m_jobs.end() && !scanningJobs->second.empty())
@@ -301,13 +303,23 @@ void CVideoLibraryQueue::OnJobComplete(unsigned int jobID, bool success, CJob *j
       Refresh();
   }
 
-  {
-    std::unique_lock lock(m_critical);
-    // remove the job from our list of queued/running jobs
-    VideoLibraryJobMap::iterator jobsIt = m_jobs.find(job->GetType());
-    if (jobsIt != m_jobs.end())
-      jobsIt->second.erase(static_cast<CVideoLibraryJob*>(job));
-  }
+  ForgetJob(job);
 
   return CJobQueue::OnJobComplete(jobID, success, job);
+}
+
+void CVideoLibraryQueue::OnJobAbort(unsigned int jobID, CJob* job)
+{
+  ForgetJob(job);
+
+  CJobQueue::OnJobAbort(jobID, job);
+}
+
+void CVideoLibraryQueue::ForgetJob(CJob* job)
+{
+  std::unique_lock lock(m_critical);
+  // remove the job from our list of queued/running jobs
+  VideoLibraryJobMap::iterator jobsIt = m_jobs.find(job->GetType());
+  if (jobsIt != m_jobs.end())
+    jobsIt->second.erase(static_cast<CVideoLibraryJob*>(job));
 }

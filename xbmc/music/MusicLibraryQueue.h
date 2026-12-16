@@ -107,6 +107,7 @@ public:
 protected:
   // implementation of IJobCallback
   void OnJobComplete(unsigned int jobID, bool success, CJob *job) override;
+  void OnJobAbort(unsigned int jobID, CJob* job) override;
 
   /*!
    \brief Notifies all to refresh the current listings.
@@ -114,6 +115,11 @@ protected:
   void Refresh();
 
 private:
+  /*!
+   \brief Remove a job that has ended from the list of jobs.
+   */
+  void ForgetJob(CJob* job);
+
   CMusicLibraryQueue();
   CMusicLibraryQueue(const CMusicLibraryQueue&);
   CMusicLibraryQueue const& operator=(CMusicLibraryQueue const&);
@@ -121,7 +127,7 @@ private:
   typedef std::set<CMusicLibraryJob*> MusicLibraryJobs;
   typedef std::map<std::string, MusicLibraryJobs> MusicLibraryJobMap;
   MusicLibraryJobMap m_jobs;
-  CCriticalSection m_critical;
+  mutable CCriticalSection m_critical;
 
   bool m_modal = false;
   bool m_cleaning = false;
