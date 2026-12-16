@@ -16,6 +16,7 @@
 #include "cores/AudioEngine/Interfaces/AESink.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/GpuClockHold.h"
+#include "cores/AudioEngine/Utils/PcmPause.h"
 #include "threads/Event.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -62,6 +63,19 @@ struct SinkResumeGap
   std::chrono::steady_clock::time_point at;
 };
 
+//! Hades: a PCM stream is paused with its sound kept (HOLDPCM, PcmPause.h): the answer of the sink,
+//! followed by `frames` frames of `frameSize` bytes in the format of the sink, in their order: those
+//! that the device gave back, then what was left of a packet whose write the pause stopped
+struct SinkHeldPcm
+{
+  AEDelayStatus device; //!< what the device holds after it gave them back (it plays out)
+  std::chrono::steady_clock::time_point at; //!< when it gave them back
+  unsigned int frames{0};
+  unsigned int frameSize{0};
+  unsigned int tookBack{0}; //!< the frames that the device gave back, its own silence among them
+  bool canTakeBack{false}; //!< whether it can give back (IAESink::TakeBack()); else it plays out
+};
+
 class CSinkControlProtocol : public Protocol
 {
 public:
@@ -90,6 +104,10 @@ public:
     //! Hades: what the engine kept at the pause was let go (a seek, a stop, the output opened
     //! again): the silence goes out as after a pause that keeps nothing
     HOLDDROPPED,
+    //! Hades: a PCM stream is paused with its sound kept (CActiveAE::HoldPcmStream()): the device
+    //! gives back what it has not played, the packets not written go back unwritten
+    //! (RETURNUNWRITTEN), in order; the answer is SinkHeldPcm and the frames given back
+    HOLDPCM,
   };
   enum InSignal
   {
@@ -191,6 +209,13 @@ public:
   bool SupportsFormat(const std::string &device, AEAudioFormat &format);
   bool DeviceExist(std::string driver, const std::string& device);
   bool NeedIecPack() const { return m_needIecPack; }
+  //! Hades: the engine is about to pause a PCM stream with its sound kept (HOLDPCM): the sink stops
+  //! waiting for room in the device, and writes nothing more of the engine's until then (any
+  //! thread; PcmPause.h)
+  void WantHold();
+  //! Hades: the engine is about to give an order (RESUMEGAP): the sink stops waiting for room to
+  //! write its own silence (any thread)
+  void WakeForOrder();
   CSinkControlProtocol m_controlPort;
   CSinkDataProtocol m_dataPort;
 
@@ -217,6 +242,16 @@ protected:
   //! Hades: while a pause keeps the sound, how long the silence that keeps the device alive waits
   //! before its next frame (PassthroughPause.h, HeldSilenceWaitMs()); nullopt: now
   std::optional<std::chrono::milliseconds> HeldSilenceWait();
+  //! Hades: HOLDPCM (PcmPause.h)
+  void HoldPcm(Message* msg);
+  //! Hades: the silence before the first frame of a PCM stream that resumed from a pause that kept
+  //! its sound, or the silence of the device taken back (m_resumeGap, PcmPause.h)
+  void OutputResumeGapPcm();
+  //! Hades: waits for room in the device to write frames more; false when an order stopped the
+  //! wait: a pause (WantHold()), or any order while the sink writes its own silence
+  bool WaitForRoom(unsigned int frames, bool own);
+  //! Hades: what a pause of PCM kept in the sink is let go
+  void LetHeldPcmGo();
   //! Hades: while a placed start waits for its packet, how long the period of the sink's own
   //! silence waits (CEngineStats::SinkSilenceMayStart()); nullopt: now, counted
   std::optional<std::chrono::milliseconds> PlacedStartWait();
@@ -249,6 +284,17 @@ protected:
   //! Hades: of the gap before a resumed stream, what is left to write after the piece being
   //! written (s, OutputResumeGap(); CEngineStats::SinkWrites())
   double m_ownAfter{0.0};
+  //! Hades: a pause of PCM that keeps its sound (PcmPause.h): the newest frames written, for what
+  //! the device gives back; whether the device can give back (IAESink::TakeBack()); what is left of
+  //! a packet whose write a pause stopped; what the device held of sound when it could not give it
+  //! back, which played out (ms)
+  AE::PCMPAUSE::CWrittenTail m_written;
+  bool m_canTakeBack{false};
+  std::vector<uint8_t> m_unwrittenHead;
+  std::optional<double> m_heldPcmMs;
+  //! Hades: set by the engine (WantHold(), WakeForOrder())
+  std::atomic<bool> m_holdWanted{false};
+  CEvent m_orderWake;
   bool m_extReserved{false};
   std::chrono::duration<double> m_reservedCacheTotal{};
   std::chrono::duration<double> m_reservedLatency{};

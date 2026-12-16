@@ -21,6 +21,7 @@
 #include "settings/SettingsComponent.h"
 #include "utils/EndianSwap.h"
 #include "utils/MemUtils.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
 
 #include <algorithm>
@@ -352,6 +353,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_extStreaming = false;
           m_extHeldPause = false; // (Hades)
           m_resumeGap.reset();
+          LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
           OpenSink();
 
@@ -386,6 +388,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         case CSinkControlProtocol::UNCONFIGURE:
           m_extHeldPause = false; // (Hades)
           m_resumeGap.reset();
+          LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
           CloseSink();
           m_state = S_TOP_UNCONFIGURED;
@@ -395,6 +398,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         case CSinkControlProtocol::FLUSH:
           m_extHeldPause = false; // (Hades)
           m_resumeGap.reset();
+          LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
           // Only discards device audio when asked to, as on a stream flush or pause.
           if (m_sink && *reinterpret_cast<const bool*>(msg->data))
@@ -423,9 +427,15 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           return;
         }
 
+        // Hades: a PCM stream is paused with its sound kept (CActiveAE::HoldPcmStream(), PcmPause.h)
+        case CSinkControlProtocol::HOLDPCM:
+          HoldPcm(msg);
+          return;
+
         // Hades: it resumes: the pause that goes before the next packet written
         case CSinkControlProtocol::RESUMEGAP:
         {
+          m_orderWake.Reset(); // (WakeForOrder() for it)
           SinkResumeGap gap;
           if (msg->data)
           {
@@ -441,6 +451,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         case CSinkControlProtocol::HOLDDROPPED:
           m_extHeldPause = false;
           m_resumeGap.reset();
+          LetHeldPcmGo();
           return;
 
         case CSinkControlProtocol::APPFOCUSED:
@@ -580,10 +591,22 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           CSampleBuffer *samples;
           unsigned int delay;
           samples = *((CSampleBuffer**)msg->data);
-          // Hades: the first packet after a passthrough stream resumed from a pause that kept its
-          // sound: the pause before it that puts it where the picture is
+          // Hades: a PCM stream is being paused with its sound kept (HOLDPCM comes next): nothing
+          // more is written, and this goes back unwritten, in its order (PcmPause.h)
+          if (m_holdWanted && m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+          {
+            msg->Reply(CSinkDataProtocol::RETURNUNWRITTEN, &samples, sizeof(CSampleBuffer*));
+            return;
+          }
+          // Hades: the first packet after a stream resumed from a pause that kept its sound: the
+          // pause (passthrough) or the silence (PCM) before it that puts it where the picture is
           if (m_resumeGap)
-            OutputResumeGap();
+          {
+            if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)
+              OutputResumeGap();
+            else
+              OutputResumeGapPcm();
+          }
           delay = OutputSamples(samples);
           msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
           if (m_extError)
@@ -1539,6 +1562,18 @@ void CActiveAESink::OpenSink()
   }
 
   m_swapState = CHECK_SWAP;
+
+  // Hades: what the device can give back of what was written to it (PcmPause.h): the newest frames
+  // written are kept, as many as it holds and a period more
+  m_canTakeBack = !passthrough && m_sinkFormat.m_sampleRate > 0 && m_sinkFormat.m_frameSize > 0 &&
+                  m_sink->CanTakeBack();
+  if (m_canTakeBack)
+    m_written.Reset(
+        m_sinkFormat.m_frameSize,
+        static_cast<unsigned int>(std::ceil(m_sink->GetCacheTotal() * m_sinkFormat.m_sampleRate)) +
+            m_sinkFormat.m_frames);
+  else
+    m_written.Reset(0, 0);
 }
 
 void CActiveAESink::CloseSink(const bool drain)
@@ -1645,6 +1680,19 @@ void CActiveAESink::SetStreaming(bool streaming)
 
 std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
 {
+  // Hades: PCM on an output that could not give back what it held (PcmPause.h)
+  if (m_extHeldPause && m_sink && m_requestedFormat.m_dataFormat != AE_FMT_RAW && m_heldPcmMs &&
+      m_sinkFormat.m_sampleRate > 0 && m_sampleOfSilence.pkt)
+  {
+    AEDelayStatus status;
+    m_sink->GetDelay(status);
+    const auto wait = AE::PCMPAUSE::HeldSilenceWaitMs(status.GetDelay() * 1000, *m_heldPcmMs,
+                                                      1000.0 * m_sampleOfSilence.pkt->nb_samples /
+                                                          m_sinkFormat.m_sampleRate);
+    if (!wait)
+      return std::nullopt;
+    return std::chrono::milliseconds(static_cast<int>(std::ceil(*wait)));
+  }
   if (!m_extHeldPause || !m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
     return std::nullopt;
   AEDelayStatus status;
@@ -1740,6 +1788,173 @@ void CActiveAESink::OutputResumeGap()
   m_sampleOfSilence.pkt->pause_burst_ms = silence;
 }
 
+void CActiveAESink::WantHold()
+{
+  m_holdWanted = true;
+  m_orderWake.Set();
+}
+
+void CActiveAESink::WakeForOrder()
+{
+  m_orderWake.Set();
+}
+
+void CActiveAESink::LetHeldPcmGo()
+{
+  m_unwrittenHead.clear();
+  m_heldPcmMs.reset();
+}
+
+// Hades: a PCM stream is paused with its sound kept (PcmPause.h). The device gives back what it has
+// not played (the newest frames written, m_written), and what was not written goes back as it is,
+// in order: the frames given back that are not the sink's own silence, and what was left of a packet
+// whose write the pause stopped, come in the answer; the packets of the queue come back unwritten.
+// An output that cannot give back plays out what it holds, which the answer says, and its silence
+// is held under that until the stream streams again (HeldSilenceWait()).
+void CActiveAESink::HoldPcm(Message* msg)
+{
+  m_resumeGap.reset();
+  m_holdWanted = false;
+  m_orderWake.Reset();
+  ReturnBuffers(true);
+  if (!m_sink || m_requestedFormat.m_dataFormat == AE_FMT_RAW || m_sinkFormat.m_frameSize == 0 ||
+      m_sinkFormat.m_sampleRate == 0 || !m_sampleOfSilence.pkt)
+  {
+    m_unwrittenHead.clear();
+    msg->Reply(CSinkControlProtocol::ERR);
+    return;
+  }
+
+  SinkHeldPcm held;
+  held.frameSize = m_sinkFormat.m_frameSize;
+  held.canTakeBack = m_canTakeBack;
+  AEDelayStatus status;
+  m_sink->GetDelay(status);
+  std::vector<uint8_t> frames;
+  if (m_canTakeBack)
+  {
+    const auto inDevice =
+        static_cast<unsigned int>(std::lround(status.GetDelay() * m_sinkFormat.m_sampleRate));
+    const unsigned int wanted = std::min(inDevice, m_written.Frames());
+    held.tookBack = wanted > 0 ? m_sink->TakeBack(wanted) : 0;
+    frames = m_written.TakeBack(held.tookBack);
+    m_sink->GetDelay(status);
+  }
+  held.at = std::chrono::steady_clock::now();
+  held.device = status;
+  frames.insert(frames.end(), m_unwrittenHead.begin(), m_unwrittenHead.end());
+  m_unwrittenHead.clear();
+  held.frames = static_cast<unsigned int>(frames.size() / held.frameSize);
+
+  std::vector<uint8_t> reply(sizeof(held) + frames.size());
+  memcpy(reply.data(), &held, sizeof(held));
+  if (!frames.empty())
+    memcpy(reply.data() + sizeof(held), frames.data(), frames.size());
+
+  m_extHeldPause = true;
+  // What the device kept (it could not give back, or not all: ALSA through a plugin that cannot
+  // rewind) plays out with the picture stopped, and the silence of the pause is held under it, so
+  // that at the resume the gap before the sound is never less than nothing. What the device keeps
+  // when it gave back all it could, less than a period, is not held under: its silence would stop,
+  // and the device run dry (HeldSilenceWait()).
+  const double keptMs = status.GetDelay() * 1000;
+  const double periodMs = 1000.0 * m_sampleOfSilence.pkt->nb_samples / m_sinkFormat.m_sampleRate;
+  if (m_canTakeBack && keptMs <= periodMs)
+    m_heldPcmMs.reset();
+  else
+    m_heldPcmMs = keptMs;
+  // (the device holds little now: its silence goes out at once, where it is kept alive)
+  m_extTimeout = 0ms;
+  msg->Reply(CSinkControlProtocol::ACC, reply.data(), reply.size());
+}
+
+// Hades: the first frame kept at a pause of PCM plays when the picture reaches it: the silence that
+// goes before it is what played after the picture stopped, less what the picture moved since the
+// pause, less what the device holds, to the frame; more silence than that in the device (it was
+// kept alive, or opened again with a period of it) is taken back (PcmPause.h, ResumeGapFrames())
+void CActiveAESink::OutputResumeGapPcm()
+{
+  const SinkResumeGap gap = *m_resumeGap;
+  m_resumeGap.reset();
+  if (!m_sink || m_sinkFormat.m_sampleRate == 0 || !m_sampleOfSilence.pkt)
+    return;
+
+  const unsigned int rate = m_sinkFormat.m_sampleRate;
+  AEDelayStatus status;
+  m_sink->GetDelay(status);
+  const double deviceMs = status.GetDelay() * 1000;
+  const double sinceMs =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - gap.at).count();
+  const long frames = AE::PCMPAUSE::ResumeGapFrames(gap.aheadMs, sinceMs, deviceMs, rate);
+  unsigned int tookBack = 0;
+  if (frames < 0 && m_canTakeBack)
+  {
+    const unsigned int wanted = std::min(static_cast<unsigned int>(-frames), m_written.OwnAtEnd());
+    tookBack = wanted > 0 ? m_sink->TakeBack(wanted) : 0;
+    m_written.TakeBack(tookBack);
+  }
+  const double lateMs = frames < 0 ? 1000.0 * (-frames - static_cast<long>(tookBack)) / rate : 0.0;
+  CLog::LogF(LOGINFO,
+             "the PCM stream resumes after {:.2f} ms of silence (what played with the picture "
+             "stopped less what the picture moved, {:.2f} ms; {:.2f} ms since; the device held "
+             "{:.2f} ms, {:.2f} ms of its silence taken back){}",
+             frames > 0 ? 1000.0 * frames / rate : 0.0, gap.aheadMs, sinceMs, deviceMs,
+             1000.0 * tookBack / rate,
+             lateMs >= 0.5 ? StringUtils::Format(": {:.1f} ms late, the device did not give back "
+                                                 "more of its silence",
+                                                 lateMs)
+                           : std::string());
+  if (frames > 0)
+  {
+    // (counted while it is written, as the gap of passthrough: OutputResumeGap())
+    const int whole = m_sampleOfSilence.pkt->max_nb_samples;
+    m_ownAfter = static_cast<double>(frames) / rate;
+    m_stats->UpdateSinkDelay(status, 0, m_ownAfter);
+    for (long left = frames; left > 0 && !m_extError && !m_holdWanted;)
+    {
+      const int piece = static_cast<int>(std::min<long>(left, whole));
+      m_ownAfter -= static_cast<double>(piece) / rate;
+      m_sampleOfSilence.pkt->nb_samples = piece;
+      OutputSamples(&m_sampleOfSilence);
+      left -= piece;
+    }
+    m_ownAfter = 0.0;
+    m_sampleOfSilence.pkt->nb_samples = whole;
+  }
+  else
+  {
+    m_sink->GetDelay(status);
+    m_stats->UpdateSinkDelay(status, 0);
+  }
+}
+
+// Hades: the sink waits for room itself rather than in the write of the device (a period, 50 ms, in
+// which the sound went on after a pause came, and the silence of a pause went on after the resume
+// came): an order stops the wait (PcmPause.h). At most for as long as the device takes to play all
+// that it holds; then the write waits, as before.
+bool CActiveAESink::WaitForRoom(unsigned int frames, bool own)
+{
+  const double cacheMs = m_sink->GetCacheTotal() * 1000;
+  const double framesMs = 1000.0 * frames / m_sinkFormat.m_sampleRate;
+  const auto until = std::chrono::steady_clock::now() +
+                     std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                         std::chrono::duration<double, std::milli>(cacheMs + framesMs));
+  for (;;)
+  {
+    AEDelayStatus status;
+    m_sink->GetDelay(status);
+    const double waitMs = AE::PCMPAUSE::RoomWaitMs(status.GetDelay() * 1000, framesMs, cacheMs);
+    const auto now = std::chrono::steady_clock::now();
+    if (waitMs <= 0 || now >= until)
+      return true;
+    const auto wait =
+        std::min(std::chrono::duration_cast<std::chrono::milliseconds>(until - now) + 1ms,
+                 std::chrono::milliseconds(static_cast<int>(std::ceil(waitMs))));
+    if (m_orderWake.Wait(wait) && (own || m_holdWanted))
+      return false;
+  }
+}
+
 unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
 {
   uint8_t **buffer = samples->pkt->data;
@@ -1830,9 +2045,25 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
 
   int framesOrPackets;
 
+  // Hades: PCM on an output that can give back what it holds (PcmPause.h): the sink waits for room
+  // itself, and a pause or a resume stops the wait; what it writes is kept for the device to give
+  // back. What is left of a packet of the engine whose write a pause stopped goes back with it.
+  const bool keeps{m_requestedFormat.m_dataFormat != AE_FMT_RAW && m_canTakeBack};
+  bool stopped{false};
+
   while (frames > 0)
   {
     maxFrames = std::min(frames, m_sinkFormat.m_frames);
+    if (keeps && !WaitForRoom(maxFrames, own))
+    {
+      if (!own)
+        m_unwrittenHead.insert(
+            m_unwrittenHead.end(),
+            buffer[0] + static_cast<size_t>(totalFrames - frames) * m_sinkFormat.m_frameSize,
+            buffer[0] + static_cast<size_t>(totalFrames) * m_sinkFormat.m_frameSize);
+      stopped = true;
+      break;
+    }
     written = m_sink->AddPackets(buffer, maxFrames, totalFrames - frames);
     if (written == 0)
     {
@@ -1864,12 +2095,22 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       m_stats->UpdateSinkDelay(status, samples->pool ? framesOrPackets : 0);
       return 0;
     }
+    if (keeps)
+      m_written.Add(buffer[0] +
+                        static_cast<size_t>(totalFrames - frames) * m_sinkFormat.m_frameSize,
+                    written, own);
     frames -= written;
 
     m_sink->GetDelay(status);
 
     if (m_requestedFormat.m_dataFormat != AE_FMT_RAW)
       m_stats->UpdateSinkDelay(status, samples->pool ? written : 0, ownLeft(frames));
+  }
+
+  if (stopped)
+  {
+    m_sink->GetDelay(status);
+    m_stats->UpdateSinkDelay(status, 0, ownLeft(0));
   }
 
   if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)

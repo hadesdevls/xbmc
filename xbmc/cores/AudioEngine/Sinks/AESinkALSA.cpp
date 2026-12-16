@@ -1277,6 +1277,28 @@ void CAESinkALSA::HandleError(const char* name, int err)
   }
 }
 
+// Hades: a pause of PCM that keeps its sound (PcmPause.h) takes back what the device has not played,
+// so that it does not play with the picture stopped: the application pointer goes back, and the
+// stream runs on (the sink writes its silence after it at once, as a device kept alive has it). A
+// millisecond is left, which the hardware may have fetched already. Passthrough is never taken back.
+bool CAESinkALSA::CanTakeBack()
+{
+  return m_pcm && !m_passthrough;
+}
+
+unsigned int CAESinkALSA::TakeBack(unsigned int frames)
+{
+  if (!m_pcm || m_passthrough || frames == 0)
+    return 0;
+  const snd_pcm_sframes_t margin = m_format.m_sampleRate / 1000;
+  const snd_pcm_sframes_t can = snd_pcm_rewindable(m_pcm) - margin;
+  if (can <= 0)
+    return 0;
+  const snd_pcm_sframes_t taken = snd_pcm_rewind(
+      m_pcm, std::min<snd_pcm_uframes_t>(frames, static_cast<snd_pcm_uframes_t>(can)));
+  return taken > 0 ? static_cast<unsigned int>(taken) : 0;
+}
+
 void CAESinkALSA::Drain()
 {
   if (!m_pcm)

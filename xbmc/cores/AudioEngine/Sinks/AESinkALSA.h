@@ -40,6 +40,8 @@ public:
   double GetCacheTotal() override;
   unsigned int AddPackets(uint8_t **data, unsigned int frames, unsigned int offset) override;
   void Drain() override;
+  bool CanTakeBack() override;
+  unsigned int TakeBack(unsigned int frames) override;
 
 private:
   CAEChannelInfo GetChannelLayoutRaw(const AEAudioFormat& format);

@@ -400,6 +400,11 @@ protected:
     //! the average so far of a stream that measured its error (SYNC_MUTE), if it had any reading
     std::optional<double> averageSoFar;
     std::chrono::steady_clock::time_point at; //!< when they were kept
+    //! Hades: of a PCM stream (CActiveAE::HoldPcmStream(), PcmPause.h): the copies are in the
+    //! format of the sink (format), what the device gave back and what was not written, and go to
+    //! the sink as they are
+    bool pcm{false};
+    AEAudioFormat format;
   };
   std::optional<RawHold> m_rawHold;
   //! Hades: the pools of the copies that pauses kept, while any of them is in the engine or the

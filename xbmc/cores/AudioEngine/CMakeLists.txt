@@ -66,6 +66,7 @@ set(HEADERS AEResampleFactory.h
             Utils/GpuClockHold.h
             Utils/PackerMAT.h
             Utils/PassthroughPause.h
+            Utils/PcmPause.h
             Utils/EAC3Burst.h
             Utils/TrueHDTimes.h
             Utils/TrueHDSyncScale.h)
