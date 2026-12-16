@@ -122,7 +122,7 @@ public:
    * libavformat groups them by the Dolby Vision descriptor of the enhancement track of a
    * transport stream, or by the stream numbers of a Blu-ray stream; by the 'vdep' reference of
    * an MP4 enhancement track with its record, in a Dolby Vision sample entry or (Hades,
-   * ffmpeg-9923) in an HEVC one ('hvc1', 'hev1') with a reference to one track only; and in Matroska,
+   * ffmpeg-9930) in an HEVC one ('hvc1', 'hev1') with a reference to one track only; and in Matroska,
    * which has no such reference, by the Dolby Vision record of the enhancement track when there
    * is exactly one other HEVC track. For MP4 and Matroska the enhancement track must also have
    * the size of an enhancement layer of the base track.
