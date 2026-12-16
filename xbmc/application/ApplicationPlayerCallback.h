@@ -36,4 +36,15 @@ public:
   void OnAVStarted(const CFileItem& file) override;
   void RequestVideoSettings(const CFileItem& fileItem) override;
   void StoreVideoSettings(const CFileItem& fileItem, const CVideoSettings& vs) override;
+  //! Hades: the settings kept for films and episodes, in the video database (FilmMemory.h)
+  std::optional<KODI::FILMMEMORY::Restoration> RestoreFilmSettings(
+      const KODI::FILMMEMORY::Identity& identity,
+      const KODI::FILMMEMORY::Release& release,
+      const CVideoSettings& current,
+      const std::vector<KODI::FILMMEMORY::Track>& audio,
+      const std::vector<KODI::FILMMEMORY::Track>& subtitles) override;
+  void StoreFilmSettings(const KODI::FILMMEMORY::Identity& identity,
+                         const KODI::FILMMEMORY::Record& record,
+                         const CVideoSettings& vs,
+                         bool restored) override;
 };

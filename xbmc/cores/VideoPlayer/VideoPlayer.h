@@ -12,6 +12,7 @@
 #include "DVDMessageQueue.h"
 #include "Edl.h"
 #include "FileItem.h"
+#include "FilmMemoryItem.h"
 #include "IVideoPlayer.h"
 #include "SeekLeftOut.h"
 #include "SeekPending.h"
@@ -568,6 +569,17 @@ protected:
   //! or for a seek asked for after it
   void ApplySeekLeftOut();
   CSeekLeftOut m_seekLeftOut;
+  /*!
+   * \brief Hades: the settings kept for the film or episode that plays (FilmMemory.h), where it
+   *        has an identity of its own (m_film): taken again once its streams are known (after the
+   *        demuxer opened, before the streams to play are chosen), by the callback of the player
+   *        (IPlayerCallback::RestoreFilmSettings()), after the settings kept for its path
+   */
+  void RestoreFilmSettings();
+  //! Hades: ... and kept again when it closes, with what the user chose (on the queue of the
+  //! callbacks, after the settings kept for its path)
+  void StoreFilmSettings(const CVideoSettings& vs);
+  KODI::FILMMEMORY::FilmState m_film;
   void QueueAutoSceneSkip(std::chrono::milliseconds seekTime);
   void MarkCommBreakSkipped(const EDL::Edit& edit, std::chrono::milliseconds seekTime);
   void CheckAutoSceneSkip();

@@ -9,8 +9,11 @@
 #pragma once
 
 #include "VideoSettings.h"
+#include "cores/VideoPlayer/FilmMemory.h"
 
+#include <optional>
 #include <stdint.h>
+#include <vector>
 
 class CFileItem;
 class CBookmark;
@@ -34,4 +37,30 @@ public:
   virtual void OnAVStarted(const CFileItem& file) {}
   virtual void RequestVideoSettings(const CFileItem& fileItem) {}
   virtual void StoreVideoSettings(const CFileItem& fileItem, const CVideoSettings& vs) {}
+  /*!
+   * \brief Hades: the settings kept for a film or an episode (FilmMemory.h), on the player's thread
+   *        once its streams are known, after RequestVideoSettings() was done
+   * \param current what it starts with otherwise (from RequestVideoSettings())
+   * \return what it starts with, or nothing where nothing is kept for it
+   */
+  virtual std::optional<KODI::FILMMEMORY::Restoration> RestoreFilmSettings(
+      const KODI::FILMMEMORY::Identity& identity,
+      const KODI::FILMMEMORY::Release& release,
+      const CVideoSettings& current,
+      const std::vector<KODI::FILMMEMORY::Track>& audio,
+      const std::vector<KODI::FILMMEMORY::Track>& subtitles)
+  {
+    return std::nullopt;
+  }
+  /*!
+   * \brief Hades: ... and kept when it closes (after StoreVideoSettings())
+   * \param vs its settings as the player had them (what tells whether the user changed any)
+   * \param restored settings were kept for it when it started
+   */
+  virtual void StoreFilmSettings(const KODI::FILMMEMORY::Identity& identity,
+                                 const KODI::FILMMEMORY::Record& record,
+                                 const CVideoSettings& vs,
+                                 bool restored)
+  {
+  }
 };
