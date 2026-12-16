@@ -14,6 +14,7 @@
 #include "FileItem.h"
 #include "IVideoPlayer.h"
 #include "SeekPending.h"
+#include "VideoOnlyReopen.h"
 #include "VideoPlayerAudioID3.h"
 #include "VideoPlayerRadioRDS.h"
 #include "VideoPlayerSubtitle.h"
@@ -616,6 +617,24 @@ protected:
   //! opened: a choice of the user that differs from it opens that stream again (DVChoiceChanged())
   int m_dvChoiceOpened = 0;
   bool DVChoiceChanged() const;
+  //! Hades: the video stream that plays opened again alone, the audio left playing, for another
+  //! output chosen for the video (VideoOnlyReopen.h): what the other streams' packets read again
+  //! up to are, and since when it waits for the video
+  struct VideoOnlyState
+  {
+    bool active = false;
+    bool videoBack = false;
+    std::chrono::steady_clock::time_point at;
+    KODI::VIDEOPLAYER::CRequeueFilter audio;
+    KODI::VIDEOPLAYER::CRequeueFilter subtitle;
+    KODI::VIDEOPLAYER::CRequeueFilter teletext;
+    KODI::VIDEOPLAYER::CRequeueFilter rds;
+    KODI::VIDEOPLAYER::CRequeueFilter id3;
+  } m_videoOnly;
+  bool ReopenVideoOnly(const SelectionStream& st);
+  void EndVideoOnly(const char* why);
+  //! a packet read again that its player was sent before: thrown away (freed), true
+  bool DropRequeued(KODI::VIDEOPLAYER::CRequeueFilter& filter, DemuxPacket* packet);
 #endif
   CCurrentStream m_CurrentSubtitle;
   CCurrentStream m_CurrentTeletext;
