@@ -100,4 +100,22 @@ inline PictureTime PictureTimeOf(CFilmTimer& timer,
   timer.Reset();
   return RepeatedFieldTiming(pts, film ? CFilmTimer::CODED_DURATION : frameDuration, repeatPicture);
 }
+
+/*!
+ * \brief (Hades) Whether the frame rate that the times of the pictures give replaces the one the
+ *        player has (CVideoPlayerVideo::CalcFrameRate())
+ *
+ * Never in a stream that is a film with soft telecine (\p film): its rate is that of the film for
+ * the whole stream, and the display mode is chosen once for it. The video in such a film
+ * (interlaced pictures at 29.97: titles, a part shot on video) gives 29.97 once it lasts some
+ * seconds with a time on each picture, and the mode went to 59.94 Hz there and back to 23.976 Hz
+ * with the next stretch of film: two changes of the display mode in the middle of the video.
+ * Otherwise as Kodi does: where the rate measured is more than \p tolerance from the player's, or
+ * the player has none.
+ */
+inline bool MeasuredRateReplaces(
+    bool film, double current, double measured, bool invalid, double tolerance)
+{
+  return !film && (std::fabs(current - measured) > tolerance || invalid);
+}
 } // namespace KODI::VIDEOPLAYER

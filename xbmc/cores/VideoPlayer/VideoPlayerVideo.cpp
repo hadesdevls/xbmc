@@ -1229,7 +1229,11 @@ void CVideoPlayerVideo::CalcFrameRate()
     if (m_iFrameRateCount >= MathUtils::round_int(framerate) * m_iFrameRateLength)
     {
       //store the calculated framerate if it differs too much from m_fFrameRate
-      if (fabs(m_fFrameRate - (m_fStableFrameRate / m_iFrameRateCount)) > MAXFRAMERATEDIFF || m_bFpsInvalid)
+      // (Hades: never in a film with soft telecine, whose rate is the film's for the whole stream:
+      // FilmTimer.h, MeasuredRateReplaces())
+      if (KODI::VIDEOPLAYER::MeasuredRateReplaces(m_softTelecine, m_fFrameRate,
+                                                  m_fStableFrameRate / m_iFrameRateCount,
+                                                  m_bFpsInvalid, MAXFRAMERATEDIFF))
       {
         CLog::Log(LOGDEBUG, "{} framerate was:{:f} calculated:{:f}", __FUNCTION__, m_fFrameRate,
                   m_fStableFrameRate / m_iFrameRateCount);
