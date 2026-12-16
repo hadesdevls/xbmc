@@ -596,6 +596,8 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // (System > Display): labels, help, values
   if (labelId >= 40960 && labelId <= 40973)
     return CGUIUtils::GetHadesString(labelId, 32250 + (labelId - 40960));
+  if (labelId == 40978)
+    return CGUIUtils::GetHadesString(40978, 32274);
   // HDR10 and HDR10+ adapted to the display (System > Display): label, help
   if (labelId == 40984 || labelId == 40985)
     return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 40984));

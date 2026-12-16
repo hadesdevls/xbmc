@@ -780,6 +780,15 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       // Hades: the default v4.0 part added (videoscreen.hadesdvcm40), and whether automatically
       m_pendingDetail.cm40Added = reading.cm40_added != 0;
       m_pendingDetail.cm40Auto = reading.cm40_auto;
+      m_pendingDetail.cm40AutoNoTrims = reading.cm40_auto && m_cm40Applied == DVBRIDGE_CM40_AUTO_NO_TRIMS;
+      if (reading.cm40_auto_revoked && !m_cm40Revoked)
+        CLog::Log(LOGINFO,
+                  "DVBridge: content mapping v4.0, automatic: a frame of this stream brings {}, so the "
+                  "default v4.0 part is no longer added from here to its end (the video goes on as it is)",
+                  m_cm40Applied == DVBRIDGE_CM40_AUTO_NO_TRIMS
+                      ? "trims of the colourist (level 2) or a v4.0 part of its own"
+                      : "a v4.0 part of its own");
+      m_cm40Revoked = reading.cm40_auto_revoked;
     }
     if (!m_reportedFrame)
     {
@@ -806,7 +815,10 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                           : "no enhancement layer",
                 !(m_pendingInfo & CDVPlaybackInfo::CM4)
                     ? (m_pendingDetail.cm40Added
-                           ? std::string(m_pendingDetail.cm40Auto
+                           ? std::string(m_pendingDetail.cm40AutoNoTrims
+                                             ? "v2.9, sent with the default v4.0 part added (the "
+                                               "automatic choice: no trims in the video)"
+                                         : m_pendingDetail.cm40Auto
                                              ? "v2.9, sent with the default v4.0 part added (the "
                                                "automatic choice: mastered brighter than the display)"
                                              : "v2.9, sent with the default v4.0 part added (the "
@@ -1602,7 +1614,7 @@ void CDVBridgeGLES::UseMmrTableSetting()
 // once a stream where the master is brighter than the display, or the v2.9 part only.
 void CDVBridgeGLES::UseContentMapping(int mode, unsigned int displayPeakPq)
 {
-  m_cm40Mode = mode >= DVBRIDGE_CM40_AS_GIVEN && mode <= DVBRIDGE_CM40_V29_ONLY ? mode : 0;
+  m_cm40Mode = mode >= DVBRIDGE_CM40_AS_GIVEN && mode <= DVBRIDGE_CM40_AUTO_NO_TRIMS ? mode : 0;
   m_cm40PeakPq = displayPeakPq;
   UseCm40DefaultSetting();
 }
@@ -1633,6 +1645,11 @@ void CDVBridgeGLES::UseCm40DefaultSetting()
               m_cm40PeakPq ? StringUtils::Format("its peak {:.0f} cd/m2 from its Dolby Vision block",
                                                  PQToNitsLevel(m_cm40PeakPq))
                            : std::string("whose peak is not known: never added"));
+  else if (mode == DVBRIDGE_CM40_AUTO_NO_TRIMS)
+    CLog::Log(LOGINFO,
+              "DVBridge: content mapping v4.0, automatic 2 (videoscreen.hadesdvcm40): dovi_tool's default "
+              "v4.0 part is added to a stream whose first RPU has neither a v4.0 part nor trims of the "
+              "colourist (level 2), decided once a stream, and no longer from a frame that brings either");
   else if (mode == DVBRIDGE_CM40_V29_ONLY)
     CLog::Log(LOGINFO,
               "DVBridge: frames carry the content mapping v2.9 part of their metadata only, as the "

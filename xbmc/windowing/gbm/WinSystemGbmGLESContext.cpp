@@ -5381,7 +5381,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     else if (d.cm29Set)
       info["hades.dv.cmsent"] = "v29set";
     else if (d.cm40Added)
-      info["hades.dv.cmsent"] = d.cm40Auto ? "v40auto" : "v40added";
+      info["hades.dv.cmsent"] = d.cm40AutoNoTrims ? "v40auto2" : d.cm40Auto ? "v40auto" : "v40added";
     // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus),
     // or measured from the picture (videoscreen.hadesdvfromhdr10)
     // (Hades: ... or measured in place of the stream's own, as the user chose for the video)

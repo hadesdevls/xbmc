@@ -81,6 +81,10 @@ void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add);
 #define DVBRIDGE_CM40_ADD 1
 #define DVBRIDGE_CM40_AUTO 2
 #define DVBRIDGE_CM40_V29_ONLY 3
+/* ... and the other automatic choice: added where the first RPU of a stream has no v4.0 part and no level 2 block (no
+ * trims of the colourist), whatever the peaks; with either automatic choice, a later RPU with what the choice was made
+ * without (a v4.0 part of its own; with this one, also level 2) ends the addition for the rest of the stream */
+#define DVBRIDGE_CM40_AUTO_NO_TRIMS 4
 void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned display_peak_pq);
 
 /* No state advances until presentation succeeds and commit is called. */
@@ -150,6 +154,8 @@ struct dvbridge_reading {
      * peak it was decided on (source_max_pq, 12-bit PQ) */
     bool cm40_auto;
     unsigned cm40_auto_source;
+    /* Hades: ... and that decision was taken back in this stream (cm40_auto_revoked in dvbridge_metadata.h) */
+    bool cm40_auto_revoked;
     const char *cm40_why;
     unsigned cm40_level, cm40_length;
     /* Hades: blocks of the default v4.0 part added to this frame (dvbridge_set_cm40_default()) */

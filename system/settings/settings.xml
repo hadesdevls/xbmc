@@ -3732,7 +3732,8 @@
           <options>
             <option label="40962">0</option> <!-- as in the video -->
             <option label="40963">1</option> <!-- add v4.0 where the video has none -->
-            <option label="40964">2</option> <!-- automatic, once per video -->
+            <option label="40964">2</option> <!-- automatic, once per video: mastered brighter than the TV -->
+            <option label="40978">4</option> <!-- automatic 2, once per video: no trims in the video -->
             <option label="40965">3</option> <!-- version 2.9 only -->
           </options>
         </constraints>

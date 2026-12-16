@@ -2846,7 +2846,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvcm40" (core #40961)
 #: system/settings/settings.xml
 msgctxt "#32251"
-msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
+msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV, which then has to compress it. Automatic 2: the same, decided once per video, only for a video whose metadata carry no trims of the colourist (no level 2 blocks), so that no trim is set aside. With either one, if the video later brings what it was decided without (a v4.0 part of its own, or with Automatic 2 trims), it goes on as it is from there. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvcm40": the content mapping as the video has it (core #40962)
@@ -3013,4 +3013,16 @@ msgstr ""
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32285"
 msgid "No (kodi.log says why)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": added where the video has neither a v4.0 part nor trims (level 2), decided once per video (core #40978)
+#: system/settings/settings.xml
+msgctxt "#32274"
+msgid "Automatic 2: no trims in the video"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the default v4.0 part added by the automatic choice of a video without trims (core #40978)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32275"
+msgid "v2.9 + v4.0 added (automatic 2: no trims in the video)"
 msgstr ""

@@ -26848,7 +26848,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvcm40"; translated in Estuary (#32251)
 #: system/settings/settings.xml
 msgctxt "#40961"
-msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
+msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV, which then has to compress it. Automatic 2: the same, decided once per video, only for a video whose metadata carry no trims of the colourist (no level 2 blocks), so that no trim is set aside. With either one, if the video later brings what it was decided without (a v4.0 part of its own, or with Automatic 2 trims), it goes on as it is from there. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvcm40": the content mapping as the video has it; translated in Estuary (#32252)
@@ -26967,4 +26967,10 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#40985"
 msgid "Maps an HDR10 or HDR10+ video to the peak luminance of the display in the player, with the BT.2390 curve guided by its HDR10 metadata and the perceptual gamut mapping, and sends it as HDR10 told that peak: for a projector, or a display that maps less well than the player does. Never: the video as it was mastered, and the display maps it (the default). Always: every HDR10 and HDR10+ video that gives its peak. Automatic: only a video whose MaxCLL (where it gives none, the peak of its mastering display) is above the peak of the display, decided once per video. The peak of the display is the one set for the mapping of Dolby Vision to the display where that is on (with its gamut and its curve), else the one its EDID gives. The dynamic metadata of HDR10+ are not sent with a mapped picture. It costs GPU time: kodi.log gives it every 10 seconds. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": added where the video has neither a v4.0 part nor trims (level 2), decided once per video; translated in Estuary (#32274)
+#: system/settings/settings.xml
+msgctxt "#40978"
+msgid "Automatic 2: no trims in the video"
 msgstr ""
