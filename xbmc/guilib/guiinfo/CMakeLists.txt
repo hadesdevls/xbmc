@@ -18,7 +18,8 @@ set(SOURCES GUIInfo.cpp
             VisualisationGUIInfo.cpp
             WeatherGUIInfo.cpp)
 
-set(HEADERS GUIInfo.h
+set(HEADERS CoreELECLabels.h
+            GUIInfo.h
             GUIInfoHelper.h
             GUIInfoLabels.h
             GUIInfoProvider.h

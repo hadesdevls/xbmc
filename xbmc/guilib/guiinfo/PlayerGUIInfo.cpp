@@ -25,6 +25,7 @@
 #include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
+#include "guilib/guiinfo/CoreELECLabels.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
@@ -62,6 +63,30 @@ std::string HadesProperty(const char* key)
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   return home ? home->GetProperty(key).asString() : std::string();
+}
+
+// Hades: the labels named as in the CoreELEC builds (guilib/guiinfo/CoreELECLabels.h), one info ID
+// for each of them
+static_assert(PLAYER_PROCESS_COREELEC_LAST - PLAYER_PROCESS_COREELEC_FIRST + 1 ==
+              static_cast<uint32_t>(COREELEC::Label::COUNT));
+static_assert(PLAYER_PROCESS_COREELEC_FIRST > PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE &&
+              PLAYER_PROCESS_COREELEC_LAST < ADDON_INFOS_START);
+
+// ... their value: from what the window system publishes of the video that plays (the properties
+// of the Home window that CWinSystemGbmGLESContext::PublishDVInfo() sets, every half second while
+// something is drawn); empty while no video plays, and where it publishes nothing
+std::string CoreELECLabel(uint32_t info)
+{
+  if (!PlayingVideo())
+    return {};
+  auto* gui = CServiceBroker::GetGUI();
+  CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
+  if (!home)
+    return {};
+  const auto property = [home](const char* key) { return home->GetProperty(key).asString(); };
+  const COREELEC::Facts facts{property("hades.src.hdrtype"), property("hades.src.dv"),
+                              property("hades.dv.layers"), property("hades.dv.l1pq")};
+  return COREELEC::Value(static_cast<COREELEC::Label>(info - PLAYER_PROCESS_COREELEC_FIRST), facts);
 }
 } // namespace
 
@@ -191,6 +216,14 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
                               const CGUIInfo& info,
                               std::string* fallback) const
 {
+  // Hades: Player.Process(video.dovi.profile) and the other labels named as in the CoreELEC builds
+  if (const auto id = static_cast<uint32_t>(info.GetInfo());
+      id >= PLAYER_PROCESS_COREELEC_FIRST && id <= PLAYER_PROCESS_COREELEC_LAST)
+  {
+    value = CoreELECLabel(id);
+    return true;
+  }
+
   switch (info.GetInfo())
   {
     ///////////////////////////////////////////////////////////////////////////////////////////////
