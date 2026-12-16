@@ -173,6 +173,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // metadata is indexed from the top-left of the HDMI raster.
     if (m_dvFrame && m_dvBridge && m_dvBridge->Pack(0, m_nWidth, m_nHeight, true))
     {
+      DVGpuTimerMark(false);
       glFinish();
       if (m_eglContext.TrySwapBuffers())
       {
@@ -200,6 +201,14 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           std::chrono::duration<double, std::milli>(now - presentStart).count();
       m_dvStats.presentSumMs += presentMs;
       m_dvStats.presentMaxMs = std::max(m_dvStats.presentMaxMs, presentMs);
+      if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr; mode && mode->clock)
+      {
+        // one refresh period in ms: pixels per frame / pixel clock in kHz
+        const double periodMs =
+            static_cast<double>(mode->htotal) * mode->vtotal / static_cast<double>(mode->clock);
+        if (presentMs > 1.5 * periodMs)
+          m_dvStats.late++;
+      }
       if (presented)
       {
         if (m_dvStats.hasLastShown)
@@ -660,6 +669,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   if (!BeginDVBridge())
     return false;
   const bool overlayFree = m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays;
+  DVGpuTimerCollect();
+  DVGpuTimerMark(true);
   const auto prepareStart = std::chrono::steady_clock::now();
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry, overlayFree);
   const double prepareMs = std::chrono::duration<double, std::milli>(
@@ -735,6 +746,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
       return false;
     }
   }
+  DVGpuTimerReset();
   if (m_dvSignalling)
   {
     LogDVStats("until the end");
@@ -825,18 +837,115 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   }
 }
 
+void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
+{
+  if (!m_dvGpuTimerChecked)
+  {
+    m_dvGpuTimerChecked = true;
+    if (IsExtSupported("GL_EXT_disjoint_timer_query"))
+    {
+      m_glGenQueriesEXT = reinterpret_cast<PFNGLGENQUERIESEXTPROC>(eglGetProcAddress("glGenQueriesEXT"));
+      m_glDeleteQueriesEXT =
+          reinterpret_cast<PFNGLDELETEQUERIESEXTPROC>(eglGetProcAddress("glDeleteQueriesEXT"));
+      m_glQueryCounterEXT =
+          reinterpret_cast<PFNGLQUERYCOUNTEREXTPROC>(eglGetProcAddress("glQueryCounterEXT"));
+      m_glGetQueryObjectuivEXT = reinterpret_cast<PFNGLGETQUERYOBJECTUIVEXTPROC>(
+          eglGetProcAddress("glGetQueryObjectuivEXT"));
+      m_glGetQueryObjectui64vEXT = reinterpret_cast<PFNGLGETQUERYOBJECTUI64VEXTPROC>(
+          eglGetProcAddress("glGetQueryObjectui64vEXT"));
+    }
+    const bool available = m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
+                           m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT;
+    if (available)
+      for (auto& timer : m_dvGpuTimers)
+      {
+        m_glGenQueriesEXT(1, &timer.begin);
+        m_glGenQueriesEXT(1, &timer.end);
+      }
+    if (!m_dvGpuTimerLogged)
+    {
+      m_dvGpuTimerLogged = true;
+      CLog::Log(LOGINFO, "DVBridge: GPU timing of Dolby Vision frames {}",
+                available ? "available" : "unavailable (no GL_EXT_disjoint_timer_query)");
+    }
+  }
+  auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
+  if (!timer.begin || !timer.end)
+    return;
+  if (begin)
+  {
+    if (timer.pending)
+      return; // its previous result is not back yet: skip this frame
+    m_glQueryCounterEXT(timer.begin, GL_TIMESTAMP_EXT);
+    timer.begun = true;
+  }
+  else if (timer.begun)
+  {
+    m_glQueryCounterEXT(timer.end, GL_TIMESTAMP_EXT);
+    timer.begun = false;
+    timer.pending = true;
+    m_dvGpuTimerIndex = (m_dvGpuTimerIndex + 1) % m_dvGpuTimers.size();
+  }
+}
+
+void CWinSystemGbmGLESContext::DVGpuTimerCollect()
+{
+  if (!m_glGetQueryObjectuivEXT || !m_dvGpuTimers[0].begin)
+    return;
+  // reading the disjoint state also clears it; a disjoint period invalidates pending results
+  GLint disjoint = 0;
+  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  for (auto& timer : m_dvGpuTimers)
+  {
+    if (!timer.pending)
+      continue;
+    GLuint available = 0;
+    m_glGetQueryObjectuivEXT(timer.end, GL_QUERY_RESULT_AVAILABLE_EXT, &available);
+    if (!available)
+      continue;
+    timer.pending = false;
+    GLuint64 start = 0;
+    GLuint64 finish = 0;
+    m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
+    m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
+    if (disjoint || finish <= start)
+      continue;
+    const double ms = static_cast<double>(finish - start) / 1e6;
+    m_dvStats.gpuFrames++;
+    m_dvStats.gpuSumMs += ms;
+    m_dvStats.gpuMaxMs = std::max(m_dvStats.gpuMaxMs, ms);
+  }
+}
+
+void CWinSystemGbmGLESContext::DVGpuTimerReset()
+{
+  if (m_glDeleteQueriesEXT)
+    for (auto& timer : m_dvGpuTimers)
+      if (timer.begin)
+      {
+        m_glDeleteQueriesEXT(1, &timer.begin);
+        m_glDeleteQueriesEXT(1, &timer.end);
+      }
+  m_dvGpuTimers = {};
+  m_dvGpuTimerIndex = 0;
+  m_dvGpuTimerChecked = false; // queries are created again at the next DV frame
+}
+
 void CWinSystemGbmGLESContext::LogDVStats(const char* period)
 {
   const unsigned int attempts = m_dvStats.shown + m_dvStats.notShown;
   CLog::Log(LOGINFO,
             "DVBridge: {}: {} frames shown, {} not shown, {} composed with GUI elements; "
             "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
-            "longest gap between shown frames {:.1f} ms; {} renderer flushes, {} buffer discards "
+            "longest gap between shown frames {:.1f} ms; {} presentations over 1.5 refresh periods; "
+            "GPU avg {:.1f} ms max {:.1f} ms over {} frames; {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets)",
             period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
-            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.flushes,
+            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.late,
+            m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : 0.0, m_dvStats.gpuMaxMs,
+            m_dvStats.gpuFrames, m_dvStats.flushes,
             m_dvDiscards.exchange(0, std::memory_order_relaxed));
   m_dvLastWindow.valid = true;
   m_dvLastWindow.shown = m_dvStats.shown;
