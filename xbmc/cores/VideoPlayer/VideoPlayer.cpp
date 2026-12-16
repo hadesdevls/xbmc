@@ -1028,22 +1028,38 @@ std::optional<std::chrono::milliseconds> CVideoPlayer::EditionSavedPosition(
 {
   // Hades: Kodi restores a saved position with the cuts of this session; a position saved with
   // another edition of the file (or with none) is placed in the file with the cuts it was saved
-  // with. Nothing for a state that is not an edition, for a file without editions to choose from,
-  // and for the same edition (the cuts that saved it are the ones in the list).
-  const auto tag = MKV_EDITIONS::ParseStateTag(state);
-  if (!tag || m_editionStateTag.empty() || state == m_editionStateTag)
+  // with. A position saved while no edition played carries no state, as Kodi saves it (a state of
+  // ours names the edition, "none" only from builds before this one): for a file with editions to
+  // choose from, no state is the file as it is stored. Nothing for a state of another kind, for a
+  // file without editions to choose from, and for the same edition (the cuts that saved it are the
+  // ones in the list).
+  if (!m_editionFile)
+    return std::nullopt;
+  const std::optional<MKV_EDITIONS::Saved> tag = MKV_EDITIONS::SavedOfState(state);
+  const std::optional<MKV_EDITIONS::Saved> now = MKV_EDITIONS::SavedOfState(m_editionStateTag);
+  if (!tag || !now || MKV_EDITIONS::SameSaved(*tag, *now))
     return std::nullopt;
   const auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
   if (!ffmpeg)
     return std::nullopt;
-  std::vector<MKV_EDITIONS::Cut> other;
+  // the edits of the edit decision list files, there when it was saved: their cuts, and the other
+  // edits, which refused an edition's cut that fell in them (MKV_EDITIONS::EditAccepted())
+  std::vector<MKV_EDITIONS::Cut> otherCuts;
+  std::vector<MKV_EDITIONS::Cut> otherEdits;
   for (const EDL::Edit& edit : m_Edl.GetRawEditList())
-    if (edit.action == EDL::Action::CUT &&
-        std::ranges::none_of(m_editionCuts, [&edit](const EDL::Edit& e)
-                             { return e.start == edit.start && e.end == edit.end; }))
-      other.push_back({edit.start.count(), edit.end.count()});
-  const auto fileTime = MKV_EDITIONS::FileTimeOfSaved(ffmpeg->GetMatroskaEditions(), *tag, other,
-                                                      saved.count(), m_pDemuxer->GetStreamLength());
+  {
+    const bool ofEdition =
+        edit.action == EDL::Action::CUT &&
+        std::ranges::any_of(m_editionCuts, [&edit](const EDL::Edit& e)
+                            { return e.start == edit.start && e.end == edit.end; });
+    if (ofEdition)
+      continue;
+    (edit.action == EDL::Action::CUT ? otherCuts : otherEdits)
+        .push_back({edit.start.count(), edit.end.count()});
+  }
+  const auto fileTime =
+      MKV_EDITIONS::FileTimeOfSaved(ffmpeg->GetMatroskaEditions(), *tag, otherCuts, saved.count(),
+                                    m_pDemuxer->GetStreamLength(), otherEdits);
   if (!fileTime)
   {
     CLog::Log(LOGINFO,
@@ -1098,6 +1114,7 @@ bool CVideoPlayer::OpenDemuxStream()
   // an ordered one plays as the file with the parts it leaves out cut (added to the edit list below)
   m_editionCuts.clear();
   m_editionStateTag.clear();
+  m_editionFile = false;
   m_seekStateTag.reset();
   if (auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
       ffmpeg && !ffmpeg->GetMatroskaEditions().editions.empty())
@@ -1128,10 +1145,12 @@ bool CVideoPlayer::OpenDemuxStream()
     else if (!index.isNull())
       CLog::Log(LOGINFO, "MKV editions: {}: the file plays as it is stored", choice.why);
 
-    // where there is a choice, positions are saved with the edition that plays (or "none")
-    if (MKV_EDITIONS::Offered(editions, m_pDemuxer->GetStreamLength()).size() >= 2)
-      m_editionStateTag = MKV_EDITIONS::StateTag(
-          {choice.play, choice.play ? editions.editions[choice.index].uid : 0});
+    // where there is a choice, a position is saved with the edition that plays; one saved while no
+    // edition plays carries nothing, as Kodi saves it (so with the setting off nothing changes)
+    m_editionFile =
+        choice.play || MKV_EDITIONS::Offered(editions, m_pDemuxer->GetStreamLength()).size() >= 2;
+    if (choice.play)
+      m_editionStateTag = MKV_EDITIONS::StateTag({true, editions.editions[choice.index].uid});
   }
 
   m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX);
@@ -3458,6 +3477,13 @@ void CVideoPlayer::HandleMessages()
 
   while (m_messenger.Get(pMsg, 0ms) == MSGQ_OK)
   {
+    // Hades: the edition state of a bookmark (PLAYER_SET_STATE) is for the seek that comes right
+    // after it, and for no other: every seek taken from the queue takes it, also one that is left
+    // out (another seek after it, a relative seek), so that it never reaches a later seek
+    std::optional<std::string> seekStateTag;
+    if (pMsg->IsType(CDVDMsg::PLAYER_SEEK))
+      seekStateTag = std::exchange(m_seekStateTag, std::nullopt);
+
     if (pMsg->IsType(CDVDMsg::PLAYER_OPENFILE) &&
         m_messenger.GetPacketCount(CDVDMsg::PLAYER_OPENFILE) == 0)
     {
@@ -3572,15 +3598,11 @@ void CVideoPlayer::HandleMessages()
                  : time;
 
       // Hades: the seek of a bookmark saved with another edition of the file (or with none)
-      if (m_seekStateTag && !msg.GetRelative())
+      if (seekStateTag && !msg.GetRelative() && msg.GetRestore())
       {
-        if (msg.GetRestore())
-        {
-          if (const auto fileTime = EditionSavedPosition(
-                  *m_seekStateTag, std::chrono::milliseconds(std::lround(msg.GetTime()))))
-            time = static_cast<double>(fileTime->count());
-        }
-        m_seekStateTag.reset();
+        if (const auto fileTime = EditionSavedPosition(
+                *seekStateTag, std::chrono::milliseconds(std::lround(msg.GetTime()))))
+          time = static_cast<double>(fileTime->count());
       }
 
       bool accurate = msg.GetAccurate();
@@ -3963,8 +3985,10 @@ void CVideoPlayer::HandleMessages()
 
       // Hades: the state of a bookmark names the edition its time was saved with; the seek that
       // follows it (CGUIDialogVideoBookmarks::GotoBookmark()) is placed in the file with it
-      if (!std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream) &&
-          MKV_EDITIONS::ParseStateTag(pMsgPlayerSetState->GetState()))
+      // (a bookmark saved while no edition played has no state: for a file with editions to
+      // choose from, that is the file as it is stored, EditionSavedPosition())
+      if (!std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream) && m_editionFile &&
+          MKV_EDITIONS::SavedOfState(pMsgPlayerSetState->GetState()))
         m_seekStateTag = pMsgPlayerSetState->GetState();
 
       if (std::shared_ptr<CDVDInputStream::IMenus> ptr = std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream))

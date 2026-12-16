@@ -12,6 +12,7 @@
 #include "FileItem.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogSelect.h"
 #include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
@@ -20,13 +21,17 @@
 #include "guilib/WindowIDs.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/Event.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
 
+#include <atomic>
 #include <chrono>
+#include <memory>
 #include <string>
+#include <thread>
 
 extern "C"
 {
@@ -40,15 +45,22 @@ namespace
 {
 using namespace std::chrono_literals;
 
+// How long the reading of the header may take before the file plays as it is stored
+constexpr auto PROBE_DEADLINE = 10s;
+
 struct Probe
 {
   XFILE::CFile file;
   std::chrono::steady_clock::time_point deadline;
+  //! the application thread stopped waiting (the deadline, or the busy dialog cancelled)
+  std::atomic<bool> abandoned{false};
 };
 
 int ProbeRead(void* opaque, uint8_t* buf, int size)
 {
   auto* probe = static_cast<Probe*>(opaque);
+  if (probe->abandoned)
+    return AVERROR_EXIT;
   const ssize_t n = probe->file.Read(buf, static_cast<size_t>(size));
   if (n < 0)
     return AVERROR(EIO);
@@ -65,23 +77,26 @@ int64_t ProbeSeek(void* opaque, int64_t pos, int whence)
 
 int ProbeInterrupt(void* opaque)
 {
-  return std::chrono::steady_clock::now() > static_cast<Probe*>(opaque)->deadline ? 1 : 0;
+  const auto* probe = static_cast<Probe*>(opaque);
+  return probe->abandoned || std::chrono::steady_clock::now() > probe->deadline ? 1 : 0;
 }
 
 // Reads the header of a Matroska file (no stream probing, no packets) and what the demuxer exports
-// of its editions.
-bool ReadEditions(const std::string& path, MKV_EDITIONS::File& out, int64_t& durationMs)
+// of its editions. Runs on a thread of its own (ReadEditionsWaiting()).
+bool ReadEditions(Probe& probe,
+                  const std::string& path,
+                  MKV_EDITIONS::File& out,
+                  int64_t& durationMs)
 {
-  Probe probe;
-  probe.deadline = std::chrono::steady_clock::now() + 10s;
-  if (!probe.file.Open(path, XFILE::READ_TRUNCATED))
+  if (!probe.file.Open(path, XFILE::READ_TRUNCATED) || probe.abandoned)
     return false;
 
   constexpr int BUFFER_SIZE = 32768;
   auto* buffer = static_cast<unsigned char*>(av_malloc(BUFFER_SIZE));
   if (!buffer)
     return false;
-  AVIOContext* io = avio_alloc_context(buffer, BUFFER_SIZE, 0, &probe, ProbeRead, nullptr, ProbeSeek);
+  AVIOContext* io =
+      avio_alloc_context(buffer, BUFFER_SIZE, 0, &probe, ProbeRead, nullptr, ProbeSeek);
   if (!io)
   {
     av_free(buffer);
@@ -120,6 +135,70 @@ bool ReadEditions(const std::string& path, MKV_EDITIONS::File& out, int64_t& dur
   avio_context_free(&io);
   return ok;
 }
+
+// What a reading on its own thread leaves for the application thread, which may stop waiting for it
+// before it ends: shared by both, freed by the last
+struct Reading
+{
+  Probe probe;
+  std::string path;
+  MKV_EDITIONS::File file;
+  int64_t durationMs = 0;
+  bool ok = false;
+  std::atomic<bool> finished{false};
+  CEvent done{true}; // manual reset: the busy dialog and the deadline both wait on it
+};
+
+enum class ReadResult
+{
+  READ,
+  FAILED,
+  LATE, //!< not done within the deadline: abandoned
+  CANCELLED, //!< the user cancelled the busy dialog: abandoned
+};
+
+// The header is read on a thread of its own, and the application thread waits with the busy dialog,
+// which keeps the interface drawn and can be cancelled: a server that does not answer (an open or a
+// read of the network that does not return, which no deadline of FFmpeg's reaches) never freezes
+// the interface. At the deadline, or when cancelled, the reading is abandoned: it stops at its next
+// read, or when its server gives up, and frees what it holds; its answer is not used.
+ReadResult ReadEditionsWaiting(const std::string& path,
+                               MKV_EDITIONS::File& out,
+                               int64_t& durationMs)
+{
+  auto reading = std::make_shared<Reading>();
+  reading->path = path;
+  reading->probe.deadline = std::chrono::steady_clock::now() + PROBE_DEADLINE;
+  std::thread(
+      [reading]
+      {
+        reading->ok =
+            ReadEditions(reading->probe, reading->path, reading->file, reading->durationMs);
+        reading->finished = true;
+        reading->done.Set();
+      })
+      .detach();
+  // the deadline, for a reading that hangs where FFmpeg's interrupt is not asked
+  std::thread(
+      [reading]
+      {
+        if (!reading->done.Wait(
+                std::chrono::duration_cast<std::chrono::milliseconds>(PROBE_DEADLINE + 1s)))
+          reading->done.Set();
+      })
+      .detach();
+  const bool waited = CGUIDialogBusy::WaitOnEvent(reading->done, 100, true);
+  if (!reading->finished)
+  {
+    reading->probe.abandoned = true;
+    return waited ? ReadResult::LATE : ReadResult::CANCELLED;
+  }
+  if (!reading->ok)
+    return ReadResult::FAILED;
+  out = reading->file;
+  durationMs = reading->durationMs;
+  return ReadResult::READ;
+}
 } // namespace
 
 namespace MKV_EDITIONS
@@ -136,13 +215,30 @@ std::optional<CFileItem> AskBeforePlayback(const CFileItem& item)
   if (!URIUtils::HasExtension(path, ".mkv|.mk3d"))
     return std::nullopt;
 
+  // Only a file on this device or on the local network is read before playback: a file over the
+  // internet (an add-on's stream) would be opened twice, the second time by the player, with range
+  // requests to its end, which servers that limit requests count
+  if (!URIUtils::IsLocalOrLAN(path))
+  {
+    CLog::Log(LOGINFO,
+              "MKV editions: {} is not on this device or the local network: it is not read before "
+              "playback, and plays as it is stored",
+              CURL::GetRedacted(path));
+    return std::nullopt;
+  }
+
   File file;
   int64_t durationMs = 0;
   const auto start = std::chrono::steady_clock::now();
-  if (!ReadEditions(path, file, durationMs))
+  const ReadResult read = ReadEditionsWaiting(path, file, durationMs);
+  if (read != ReadResult::READ)
   {
-    CLog::Log(LOGINFO, "MKV editions: could not read the editions of {}: it plays as it is stored",
-              CURL::GetRedacted(path));
+    CLog::Log(LOGINFO,
+              "MKV editions: could not read the editions of {} ({}): it plays as it is stored",
+              CURL::GetRedacted(path),
+              read == ReadResult::LATE        ? "not within the deadline"
+              : read == ReadResult::CANCELLED ? "cancelled"
+                                              : "not a Matroska file it could read");
     return std::nullopt;
   }
   const auto took =
@@ -191,6 +287,18 @@ std::optional<CFileItem> AskBeforePlayback(const CFileItem& item)
   withEdition.SetProperty(PROPERTY_UID, std::to_string(file.editions[chosen].uid));
   CLog::Log(LOGINFO, "MKV editions: edition {} \"{}\" chosen", chosen, file.editions[chosen].name);
   return withEdition;
+}
+
+std::optional<CFileItem> WithoutEdition(const CFileItem& item)
+{
+  if (!item.HasProperty(PROPERTY_INDEX) && !item.HasProperty(PROPERTY_UID))
+    return std::nullopt;
+  CFileItem without(item);
+  without.ClearProperty(PROPERTY_INDEX);
+  without.ClearProperty(PROPERTY_UID);
+  CLog::Log(LOGINFO, "MKV editions: the edition of an earlier playback is not kept: the file plays "
+                     "as it is stored");
+  return without;
 }
 
 } // namespace MKV_EDITIONS
