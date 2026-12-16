@@ -19,6 +19,7 @@
 #include "cores/VideoPlayer/MultiviewChoice.h"
 #include "cores/VideoPlayer/MultiviewDisc.h"
 #include "filesystem/BlurayCallback.h"
+#include "filesystem/BlurayJava.h"
 #include "filesystem/SpecialProtocol.h"
 #include "filesystem/bluray/MPLSParser.h"
 #include "settings/Settings.h"
@@ -37,6 +38,7 @@
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <vector>
@@ -378,6 +380,13 @@ bool CDVDInputStreamBluray::Open()
   else
     CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - BluRay not detected");
 
+  // Hades: a disc with BD-J titles says whether their menus can run here, and why not, in the
+  // log without debug logging.
+  std::optional<KODI::BLURAYJAVA::BdjReport> bdj;
+  if (disc_info->bdj_detected)
+    bdj = KODI::BLURAYJAVA::ReportBdj(disc_info->libjvm_detected, disc_info->bdj_handled,
+                                      "CDVDInputStreamBluray::Open - BD-J");
+
   if (disc_info->aacs_detected && !disc_info->aacs_handled)
   {
     CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - Media stream scrambled/encrypted with AACS");
@@ -409,6 +418,10 @@ bool CDVDInputStreamBluray::Open()
     {
       CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - Can't play disc in HDMV navigation mode - First Play title not supported");
       m_navmode = false;
+      // Hades: the menu was asked for and it is a Java one that cannot run here: the longest
+      // title plays, and the user is told why instead of nothing.
+      if (bdj && bdj->state != KODI::BLURAYJAVA::BdjState::READY)
+        KODI::BLURAYJAVA::NotifyBdj(*bdj);
     }
 
     if (m_navmode && disc_info->num_unsupported_titles > 0) {

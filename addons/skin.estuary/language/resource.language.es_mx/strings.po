@@ -2487,3 +2487,27 @@ msgstr "8 bits"
 msgctxt "#32118"
 msgid "Dolby Vision measured from the HDR10 picture"
 msgstr "Dolby Vision medido de la imagen HDR10"
+
+#: xbmc/filesystem/BlurayJava.cpp
+#. Why Blu-ray Java (BD-J) menus cannot run: there is no Java runtime (core #39866)
+msgctxt "#32119"
+msgid "Blu-ray Java menus need a Java runtime: install \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Add-ons > Install from repository > LibreELEC Add-ons), then restart Kodi."
+msgstr "Los menús Java de los Blu-ray necesitan un entorno de ejecución de Java: instala \"JRE for BD-J menus\" desde el repositorio LibreELEC Add-ons y reinicia Kodi."
+
+#: xbmc/filesystem/BlurayJava.cpp
+#. Why Blu-ray Java (BD-J) menus cannot run: the Java runtime add-on was installed after Kodi started (core #39867)
+msgctxt "#32120"
+msgid "\"JRE for BD-J menus\" is installed, but Kodi was started before it: restart Kodi (or the system) so that Blu-ray Java menus can use it."
+msgstr "\"JRE for BD-J menus\" está instalado, pero Kodi se inició antes: reinicia Kodi (o el sistema) para que los menús Java de los Blu-ray puedan usarlo."
+
+#: xbmc/filesystem/BlurayJava.cpp
+#. Why Blu-ray Java (BD-J) menus cannot run: no Java runtime loads; {0} is the folder it was loaded from (JAVA_HOME) (core #39868)
+msgctxt "#32121"
+msgid "No Java runtime could be loaded from {0}: reinstall \"JRE for BD-J menus\" from the LibreELEC Add-ons repository, or correct JAVA_HOME."
+msgstr "No se pudo cargar ningún entorno de ejecución de Java desde {0}: vuelve a instalar \"JRE for BD-J menus\" desde el repositorio LibreELEC Add-ons, o corrige JAVA_HOME."
+
+#: xbmc/filesystem/BlurayJava.cpp
+#. Why Blu-ray Java (BD-J) menus cannot run: Java is there, the Java part of this libbluray is not; {0} is the version of libbluray (core #39869)
+msgctxt "#32122"
+msgid "Java is there, but not the Java part of libbluray {0} (libbluray-j2se-{0}.jar) that this system needs, so Blu-ray Java menus cannot run: the jar of another libbluray version cannot be used."
+msgstr "Java está, pero no la parte Java de libbluray {0} (libbluray-j2se-{0}.jar) que necesita este sistema, así que los menús Java de los Blu-ray no pueden funcionar: el jar de otra versión de libbluray no sirve."
