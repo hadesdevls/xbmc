@@ -10,6 +10,7 @@
 
 #include "DRMCommittedMode.h"
 #include "DRMUtils.h"
+#include "DVFrameTest.h"
 #include "utils/log.h"
 #include "utils/DVBridgeDiagnosticState.h"
 
@@ -71,6 +72,20 @@ public:
   //! Hades: the selected mode is the one on the output: a commit carried it, and no modeset is
   //! pending (CCommittedMode)
   bool IsSelectedModeCommitted() const { return m_committedMode.Is(m_mode, m_need_modeset); }
+  //! Hades: the ioctls of the commits of native output that change nothing but the picture since
+  //! the last call (CDVFrameTest): the tests made before them, the ones committed without a test,
+  //! and the time of the commits that did not wait for their flip
+  struct DVFrameIoctls
+  {
+    unsigned int tested = 0;
+    double testSumMs = 0.0;
+    double testMaxMs = 0.0;
+    unsigned int untested = 0;
+    unsigned int quick = 0;
+    double quickSumMs = 0.0;
+    double quickMaxMs = 0.0;
+  };
+  DVFrameIoctls TakeDVFrameIoctls() { return std::exchange(m_dvFrameIoctls, {}); }
   //! Hades: the value of a property in the request being built, nothing when it does not carry it
   std::optional<uint64_t> RequestValue(CDRMObject* object, const char* name) const
   {
@@ -151,6 +166,9 @@ private:
   bool m_need_modeset{true};
   //! Hades: the mode that the commits put on the CRTC (IsSelectedModeCommitted())
   CCommittedMode<drmModeModeInfo> m_committedMode;
+  //! Hades: which commits are tested first, and what the frames of native output took
+  CDVFrameTest m_dvFrameTest;
+  DVFrameIoctls m_dvFrameIoctls;
   bool m_active = true;
   bool m_propertyFailure = false;
   //! See TakeFlipRefused(). Kept until it is asked: a commit that is accepted afterwards does
