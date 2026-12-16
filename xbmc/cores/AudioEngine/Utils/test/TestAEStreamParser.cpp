@@ -104,6 +104,20 @@ std::vector<CAEStreamInfo::DataType> Parse(std::vector<uint8_t> stream,
   return types;
 }
 
+//! A DTS-HD MA frame whose extension header says it is \p bytes long (a blown-up header, 20 bits)
+std::vector<uint8_t> MaFrameSaying(unsigned int bytes)
+{
+  std::vector<uint8_t> frame = MaFrame();
+  uint8_t* ext = frame.data() + CORE_SIZE;
+  const unsigned int hd = bytes - CORE_SIZE - 1;
+  ext[5] = 0x20; // blown up; the header is 1 byte
+  ext[6] = static_cast<uint8_t>((hd >> 19) & 0x01);
+  ext[7] = static_cast<uint8_t>((hd >> 11) & 0xFF);
+  ext[8] = static_cast<uint8_t>((hd >> 3) & 0xFF);
+  ext[9] = static_cast<uint8_t>((hd & 0x07) << 5);
+  return frame;
+}
+
 //! An E-AC-3 frame of 512 bytes, 48 kHz, 6 blocks, 3/2 without LFE: what a few bytes of another
 //! stream can read as, as its header is not checked with a CRC.
 std::vector<uint8_t> Eac3Frame()
@@ -306,4 +320,36 @@ TEST(TestAEStreamParser, TheDtsFamilyIsOnlyDts)
 
   EXPECT_TRUE(ParseExpecting(stream, CAEStreamInfo::STREAM_TYPE_TRUEHD).empty());
   EXPECT_TRUE(ParseExpecting(stream, CAEStreamInfo::STREAM_TYPE_EAC3).empty());
+}
+
+//! A frame whose header says it is larger than the parser can hold is not waited for: the frames
+//! after it are found, and every byte handed to the parser is taken.
+TEST(TestAEStreamParser, AFrameLargerThanTheParserIsNotWaitedFor)
+{
+  std::vector<std::vector<uint8_t>> packets;
+  for (int i = 0; i < 2; ++i)
+    packets.push_back(MaFrame());
+  packets.push_back(MaFrameSaying(100000));
+  for (int i = 0; i < 8; ++i)
+    packets.push_back(MaFrame());
+
+  CAEStreamParser parser;
+  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_DTSHD_MA);
+  std::vector<uint8_t> backlog; // what the passthrough codec keeps for the next call
+  unsigned int frames = 0;
+  for (const auto& packet : packets)
+  {
+    backlog.insert(backlog.end(), packet.begin(), packet.end());
+    uint8_t* out = nullptr;
+    unsigned int outSize = 0;
+    const int used = parser.AddData(backlog.data(), static_cast<unsigned int>(backlog.size()),
+                                    &out, &outSize);
+    delete[] out;
+    if (outSize > 0)
+      ++frames;
+    ASSERT_GT(used, 0);
+    backlog.erase(backlog.begin(), backlog.begin() + used);
+  }
+  EXPECT_GE(frames, 8u);
+  EXPECT_LT(backlog.size(), 2 * (CORE_SIZE + HD_SIZE));
 }

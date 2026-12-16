@@ -696,6 +696,12 @@ unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
 
       m_coreSize = m_fsize;
       m_fsize += hd_size;
+
+      // Hades: a frame that says it is larger than the parser can hold is never put together: the
+      // parser would wait for the rest of it for ever, and the passthrough codec keep every packet
+      // after it. Such a header is not taken for a frame, and the search goes on past it.
+      if (m_fsize > sizeof(m_buffer))
+        continue;
     }
     // While acquiring, a core frame counts only if the next frame starts where it ends. A flush
     // can leave a core cut from its extension, and taking that for a plain DTS stream switches
