@@ -27,8 +27,8 @@ public:
                                               std::vector<IntegerSettingOption>& list,
                                               int& current);
   //! The default of filecache.memorysize, in MB, for a machine with this much RAM in bytes (0 when
-  //! unknown): from Kodi's 64 MB up to 1 GB, about 1/14 of the RAM at each step, among the setting's
-  //! choices
+  //! unknown): from Kodi's 64 MB up to 2 GB, about 1/14 of the RAM at each step, among the setting's
+  //! choices (FileCacheDefaults.h)
   static int DefaultMemorySize(uint64_t totalRam);
   static void SettingOptionsReadFactorsFiller(const SettingConstPtr& setting,
                                               std::vector<IntegerSettingOption>& list,
