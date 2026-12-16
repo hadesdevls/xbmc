@@ -900,6 +900,8 @@ void CWinSystemGbmGLESContext::CompositeGui()
     glDisable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, target);
     glViewport(0, 0, 3840, 2160);
+    // Hades: the GUI goes over the bars too: they are cleared again before the next picture
+    m_dvBridge->PQTextureDrawn();
   }
 #endif
 
@@ -1376,6 +1378,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   glGetIntegerv(GL_VIEWPORT, m_dvOverlayViewport);
   m_dvOverlayScissor = glIsEnabled(GL_SCISSOR_TEST);
   glBindFramebuffer(GL_FRAMEBUFFER, target);
+  // Hades: subtitles may go over the bars: they are cleared again before the next picture
+  m_dvBridge->PQTextureDrawn();
   glViewport(0, 0, 3840, 2160);
   glDisable(GL_SCISSOR_TEST);
   // The PQ texture stores the logical top at row zero (see CompositeGui()): flip the clip-space

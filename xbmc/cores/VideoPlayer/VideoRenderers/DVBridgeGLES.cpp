@@ -473,6 +473,12 @@ void CDVBridgeGLES::LogNotes()
               notes.el_bits, notes.rpu_el_bits);
 }
 
+void CDVBridgeGLES::PQTextureDrawn()
+{
+  if (m_renderer)
+    dvbridge_render_texture_drawn(m_renderer);
+}
+
 unsigned int CDVBridgeGLES::GetPQTexture() const
 {
   const auto texture = m_prepared ? dvbridge_render_texture(m_renderer) : nullptr;

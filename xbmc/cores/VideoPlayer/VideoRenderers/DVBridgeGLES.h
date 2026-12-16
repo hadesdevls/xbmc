@@ -109,6 +109,10 @@ public:
   unsigned int TakeL1Changes();
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY);
   bool Presented(bool success);
+  //! Hades: something was drawn into the PQ picture (GetPQFramebuffer()): the GUI, subtitles. Its
+  //! area outside the place of the video is cleared again before the next picture; it is not
+  //! otherwise (dvbridge_render_texture_drawn()).
+  void PQTextureDrawn();
 
   // Hades: a Dolby Vision picture reconstructed for output as HDR10. A bridge is set up for
   // this or for native output, not for both.

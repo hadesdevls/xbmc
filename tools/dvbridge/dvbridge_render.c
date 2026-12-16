@@ -38,6 +38,11 @@ struct dvbridge_renderer {
     bool early_mask, early_off, early_unusable[2];
     unsigned char early_failures[2];
     int step; /* Hades: dvbridge_render_set_step() */
+    /* Hades: the picture of the transport (rgb) holds black outside the place of clean_place: a
+     * picture placed there was drawn into it since it was cleared, and nothing else was (see
+     * dvbridge_render_texture_drawn()). A picture at that place again does not clear it. */
+    bool rgb_clean;
+    int clean_place[4];
     /* Hades: what was noted of this stream (NOTE_*): reported (noted) and not yet taken (fresh) */
     unsigned noted, fresh;
     struct dvbridge_render_notes notes;
@@ -267,6 +272,12 @@ void dvbridge_render_set_frame_period(struct dvbridge_renderer *r, double period
         dvbridge_set_frame_period(r->context, period);
 }
 
+void dvbridge_render_texture_drawn(struct dvbridge_renderer *r)
+{
+    if (r)
+        r->rgb_clean = false;
+}
+
 bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_render_notes *notes)
 {
     if (!r || !notes || !r->fresh)
@@ -333,6 +344,12 @@ static void save_gl_state(struct dvbridge_gl_state *s)
 static void restore_gl_state(const struct dvbridge_gl_state *s)
 {
     dvbridge_gl_state_restore(s);
+}
+
+/* Hades: the place of a picture in the raster, as rgb_clean keeps it */
+static bool same_place(const int place[4], struct dvbridge_geometry g)
+{
+    return place[0] == g.x && place[1] == g.y && place[2] == g.width && place[3] == g.height;
 }
 
 /* Hades: the colour mapping of a picture by its metadata (dvbridge_map_color()), with the bit
@@ -495,13 +512,28 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
-    if (!packed && (geometry.x || geometry.y || geometry.width != 3840 || geometry.height != 2160))
+    /* The area outside the place of a picture that does not fill the raster is black: libplacebo
+     * writes the place alone (PL_CLEAR_SKIP), all of it, every frame. Hades: so the texture is
+     * cleared only when what is outside is not known to be black: a new texture, a picture at
+     * another place or one that filled the raster, a render that failed, or drawing into the
+     * texture by the caller (the GUI and the subtitles: dvbridge_render_texture_drawn()). It was
+     * cleared for every frame, 132 MB written for each. */
+    const bool whole = !geometry.x && !geometry.y && geometry.width == 3840 && geometry.height == 2160;
+    if (!packed && !whole && (!r->rgb_clean || !same_place(r->clean_place, geometry))) {
         pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 1});
+        r->rgb_clean = true;
+        r->clean_place[0] = geometry.x;
+        r->clean_place[1] = geometry.y;
+        r->clean_place[2] = geometry.width;
+        r->clean_place[3] = geometry.height;
+    }
     r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. */
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     r->ready = r->ready && !errors.errors && !errors.num_disabled_hooks;
     r->early_mask = mask.early_mask;
+    if (!packed && (whole || !r->ready))
+        r->rgb_clean = false;
     if (!r->ready) {
         dvbridge_candidate_destroy(r->pending);
         r->pending = NULL;
