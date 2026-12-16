@@ -174,6 +174,13 @@ namespace XFILE
       //! Hades: the credentials kept for the server of this address (CHttpSourceMemory), taken for
       //! the request that asks it again
       void TakeCredentialsFor(const std::string& url);
+      //! Hades: for a disc image, the address its address redirected to a moment ago
+      //! (CHttpSourceMemory::FindRecentRedirect()) made m_url, so that the image is read there
+      //! without asking its address again: Kodi opens an image again each time it reads its volume
+      //! after a pause, and the address of an add-on's image is its resolver, asked each time.
+      //! Open(), Stat() and Exists() ask the address itself, as before, where that fails. The
+      //! credentials of the address stay with its own server (CredentialsGoToUrl()). True if made.
+      bool TakeKnownRedirect(const CURL& url);
       void SetCommonOptions(CReadState* state, bool failOnError = true);
       void SetRequestHeaders(CReadState* state);
       void SetCorrectHeaders(CReadState* state);
@@ -195,6 +202,7 @@ namespace XFILE
       std::string m_origUrl;
       std::string m_credentialsOrigin; //!< Hades: CredentialsGoToUrl()
       bool m_credentialsHeldLogged{false};
+      bool m_knownRedirectOff{false}; //!< Hades: TakeKnownRedirect() takes none (the address asked)
       std::string m_userAgent;
       ProxyType m_proxytype = ProxyType::HTTP;
       std::string m_proxyhost;
