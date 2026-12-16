@@ -214,8 +214,8 @@ void dvbridge_dvplus_area(const void *metadata, size_t size, int width, int heig
     if (!(x1 > x0) || !(y1 > y0))
         return;
     const double sx = dst[2] / (src[2] - src[0]), sy = dst[3] / (src[3] - src[1]);
-    const int ax0 = dst[0] + (int)ceil((x0 - src[0]) * sx - 1e-6), ax1 = dst[0] + (int)floor((x1 - src[0]) * sx + 1e-6);
-    const int ay0 = dst[1] + (int)ceil((y0 - src[1]) * sy - 1e-6), ay1 = dst[1] + (int)floor((y1 - src[1]) * sy + 1e-6);
+    const int ax0 = dst[0] + (int)ceil((x0 - (double)src[0]) * sx - 1e-6), ax1 = dst[0] + (int)floor((x1 - (double)src[0]) * sx + 1e-6);
+    const int ay0 = dst[1] + (int)ceil((y0 - (double)src[1]) * sy - 1e-6), ay1 = dst[1] + (int)floor((y1 - (double)src[1]) * sy + 1e-6);
     if (ax1 - ax0 < 2 || ay1 - ay0 < 1)
         return;
     area[0] = ax0;
