@@ -1163,6 +1163,7 @@ namespace XBMCAddon
     String ControlEdit::getText()
     {
       CGUIMessage msg(GUI_MSG_ITEM_SELECTED, iParentId, iControlId);
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       CServiceBroker::GetGUI()->GetWindowManager().SendMessage(msg, iParentId);
 
       return msg.GetLabel();
