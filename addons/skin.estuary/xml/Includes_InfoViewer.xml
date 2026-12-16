@@ -140,8 +140,8 @@
 				</include>
 				<include content="InfoViewerButton">
 					<param name="control_id" value="104"/>
-					<param name="label" value="[COLOR button_focus]$LOCALIZE[20474]: [/COLOR]$VAR[VideoHDRType1Var]$INFO[ListItem.Property(HdrDetail.1), P]$VAR[VideoHDRType2Var, / ]$INFO[ListItem.Property(HdrDetail.2), P]"/>
-					<param name="altlabel" value="$LOCALIZE[20474]: $VAR[VideoHDRType1Var]$INFO[ListItem.Property(HdrDetail.1), P]$VAR[VideoHDRType2Var, / ]$INFO[ListItem.Property(HdrDetail.2), P]"/>
+					<param name="label" value="[COLOR button_focus]$LOCALIZE[20474]: [/COLOR]$VAR[VideoHDRType1Var]$VAR[VideoHDRDetail1Var, P]$VAR[VideoHDRType2Var, / ]$VAR[VideoHDRDetail2Var, P]"/>
+					<param name="altlabel" value="$LOCALIZE[20474]: $VAR[VideoHDRType1Var]$VAR[VideoHDRDetail1Var, P]$VAR[VideoHDRType2Var, / ]$VAR[VideoHDRDetail2Var, P]"/>
 					<param name="visible" value="!String.IsEmpty(ListItem.Property(HdrType.1)) | !String.IsEmpty(ListItem.Property(HdrType.2))"/>
 				</include>
 				<include content="InfoViewerButton">

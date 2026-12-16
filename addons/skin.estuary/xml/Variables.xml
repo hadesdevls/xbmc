@@ -1051,6 +1051,15 @@
 	<variable name="VideoHDRType1Var">
 		<value>$MAP[DefaultHdrMap, ListItem.Property(HdrType.1)]</value>
 	</variable>
+	<!-- Hades: the Dolby Vision profile as ListItem.DvProfile names it ("7.6 FEL"), the HDR detail otherwise -->
+	<variable name="VideoHDRDetail1Var">
+		<value condition="String.IsEqual(ListItem.Property(HdrType.1),dolbyvision) + !String.IsEmpty(ListItem.DvProfile)">$INFO[ListItem.DvProfile]</value>
+		<value>$INFO[ListItem.Property(HdrDetail.1)]</value>
+	</variable>
+	<variable name="VideoHDRDetail2Var">
+		<value condition="String.IsEqual(ListItem.Property(HdrType.2),dolbyvision) + !String.IsEmpty(ListItem.DvProfile)">$INFO[ListItem.DvProfile]</value>
+		<value>$INFO[ListItem.Property(HdrDetail.2)]</value>
+	</variable>
 	<variable name="VideoHDRType2Var">
 		<value condition="!String.IsEqual(ListItem.Property(HdrType.1),dolbyvision) + String.IsEqual(ListItem.Property(HdrType.2),dolbyvision)">Dolby Vision</value>
 		<value condition="!String.IsEqual(ListItem.Property(HdrType.1),hdr10plus) + String.IsEqual(ListItem.Property(HdrType.2),hdr10plus)">HDR10+</value>

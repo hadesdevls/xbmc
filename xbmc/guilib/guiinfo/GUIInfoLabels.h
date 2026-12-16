@@ -1104,6 +1104,9 @@ constexpr uint32_t LISTITEM_PUBLISHER                = LISTITEM_START + 235;
 constexpr uint32_t LISTITEM_PLAYERS                  = LISTITEM_START + 236;
 constexpr uint32_t LISTITEM_AGERATING                = LISTITEM_START + 237;
 
+// Hades: the names of p3i's CoreELEC (KODI::UTILS::DOLBYVISION::ProfileName())
+constexpr uint32_t LISTITEM_VIDEO_DV_PROFILE         = LISTITEM_START + 260;
+constexpr uint32_t LISTITEM_VIDEO_HDR_TYPE_ALT       = LISTITEM_START + 261;
 constexpr int      LISTITEM_END                      = LISTITEM_START + 2500;
 
 constexpr int      CONDITIONAL_LABEL_START           = LISTITEM_END + 1; // 37501

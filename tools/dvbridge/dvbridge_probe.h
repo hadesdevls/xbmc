@@ -41,6 +41,30 @@ struct dvbridge_rpu_probe {
 void dvbridge_rpu_probe_packet(const uint8_t *data, size_t size, int length_size,
                                struct dvbridge_rpu_probe *out);
 
+/* Hades: for the video library (CDVDFileInfo): what the RPUs of the access units of a profile 7
+ * stream say of the residual of their pictures, read as the bridge reads them before it decodes
+ * the enhancement layer (dvbridge_rpu_nlq_packet(), dvbridge_mel.h), with the mappings that the
+ * RPUs before sent and later ones use again. Nothing is decoded. */
+struct dvbridge_residual_probe;
+
+struct dvbridge_residual_counts {
+    unsigned packets;     /* access units given */
+    unsigned no_residual; /* RPUs whose picture has no residual (MEL, or the residual disabled) */
+    unsigned residual;    /* RPUs whose picture can carry one (FEL) */
+    unsigned unread;      /* RPUs that could not be read: the bridge takes them as ones that can */
+};
+
+/* extradata: the stream's (an hvcC record frames each unit with a length; else start codes).
+ * NULL where it cannot be allocated. */
+struct dvbridge_residual_probe *dvbridge_residual_probe_create(const uint8_t *extradata,
+                                                               size_t size);
+void dvbridge_residual_probe_destroy(struct dvbridge_residual_probe *probe);
+/* data: one access unit of the stream, in decoding order (after a seek, from where it went on) */
+void dvbridge_residual_probe_packet(struct dvbridge_residual_probe *probe, const uint8_t *data,
+                                    size_t size);
+struct dvbridge_residual_counts
+dvbridge_residual_probe_counts(const struct dvbridge_residual_probe *probe);
+
 #ifdef __cplusplus
 }
 #endif

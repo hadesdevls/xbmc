@@ -10,6 +10,7 @@
 
 #include "dvbridge_mel.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 /* (dvbridge_rpu_units(): any unit of type 63 is one of the enhancement layer) */
@@ -90,4 +91,54 @@ void dvbridge_rpu_probe_packet(const uint8_t *data, size_t size, int length_size
         out->profile = out->vdr_bit_depth == 12 ? 7 : 4;
     else if (rpu_profile == 1)
         out->profile = 8;
+}
+
+struct dvbridge_residual_probe {
+    struct dvbridge_rpu_nlq nlq;
+    int length_size;
+    struct dvbridge_residual_counts counts;
+};
+
+struct dvbridge_residual_probe *dvbridge_residual_probe_create(const uint8_t *extradata,
+                                                               size_t size)
+{
+    struct dvbridge_residual_probe *p = calloc(1, sizeof(*p));
+    if (!p)
+        return NULL;
+    /* as the enhancement-layer module frames the units of a base packet (unit_length_size()) */
+    p->length_size = extradata && size >= 23 && extradata[0] == 1 ? (extradata[21] & 3) + 1 : 0;
+    return p;
+}
+
+void dvbridge_residual_probe_destroy(struct dvbridge_residual_probe *probe)
+{
+    free(probe);
+}
+
+void dvbridge_residual_probe_packet(struct dvbridge_residual_probe *probe, const uint8_t *data,
+                                    size_t size)
+{
+    if (!probe || !data || !size)
+        return;
+    ++probe->counts.packets;
+    switch (dvbridge_rpu_nlq_packet(&probe->nlq, data, size, probe->length_size)) {
+    case DVBRIDGE_RPU_NO_RESIDUAL:
+        ++probe->counts.no_residual;
+        break;
+    case DVBRIDGE_RPU_RESIDUAL:
+        ++probe->counts.residual;
+        break;
+    case DVBRIDGE_RPU_UNREAD:
+        ++probe->counts.unread;
+        break;
+    case DVBRIDGE_RPU_NONE:
+        break;
+    }
+}
+
+struct dvbridge_residual_counts
+dvbridge_residual_probe_counts(const struct dvbridge_residual_probe *probe)
+{
+    struct dvbridge_residual_counts none = {0};
+    return probe ? probe->counts : none;
 }
