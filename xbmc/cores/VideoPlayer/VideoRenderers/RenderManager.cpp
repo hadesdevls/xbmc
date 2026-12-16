@@ -222,6 +222,13 @@ bool CRenderManager::Configure()
 
   m_pRenderer->SetVideoSettings(m_playerPort->GetVideoSettings());
   bool result = m_pRenderer->Configure(*m_pConfigPicture, m_fps, m_orientation);
+#ifdef HAVE_DVBRIDGE
+  // Hades: the output of the video is set up, or could not be: a change of mode that waited for
+  // it goes out with the next commit (CModeChangeHold)
+  if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    dvWindow->VideoOutputConfigured();
+#endif
   if (result)
   {
     CRenderInfo info = m_pRenderer->GetRenderInfo();

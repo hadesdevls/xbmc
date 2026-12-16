@@ -1657,23 +1657,14 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   return accepted;
 }
 
-bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const
+bool CWinSystemGbm::OtherTiming(const RESOLUTION_INFO& res) const
 {
-  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  if (!drm || !drm->IsActive() || !state.Captured() ||
-      state.CapturedBackend() != CDVBridgeState::Backend::NVIDIA)
-    return false;
-  // The window and its buffer stay as they are: a mode of their size, and not a 3D output.
-  if (res.iWidth != m_nWidth || res.iHeight != m_nHeight ||
-      (res.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0)
-    return false;
-  const CDRMConnector* connector = drm->GetConnector();
-  const drmModeModeInfo* now = drm->GetSelectedMode();
+  const CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const drmModeModeInfo* now = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
   const int index = std::atoi(res.strId.c_str());
-  if (!connector || !now || index < 0 || index >= connector->GetModesCount())
+  if (!connector || !now || res.strId.empty() || index < 0 || index >= connector->GetModesCount())
     return false;
-  // Another mode: with the same one there is no change of mode to wait for, and the output is
-  // restored as one whose mode stays.
+  // Another mode: with the same one there is no change of mode to wait for
   const drmModeModeInfo& next = *connector->GetModeForIndex(index);
   return next.clock != now->clock || next.hdisplay != now->hdisplay ||
          next.hsync_start != now->hsync_start || next.hsync_end != now->hsync_end ||
@@ -1683,7 +1674,48 @@ bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUT
          next.vscan != now->vscan || next.flags != now->flags;
 }
 
-bool CWinSystemGbm::DVEndWaitsForMode(const CDVBridgeState& state) const
+CModeChangeHold::Change CWinSystemGbm::ModeChangeOf(const RESOLUTION_INFO& res) const
+{
+  CModeChangeHold::Change change;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  change.atomic = drm != nullptr;
+  change.active = drm && drm->IsActive();
+  // The window and its buffer stay as they are: a mode of their size
+  change.sameWindow = res.iWidth == m_nWidth && res.iHeight == m_nHeight;
+  const CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const int index = res.strId.empty() ? -1 : std::atoi(res.strId.c_str());
+  const drmModeModeInfo* mode = connector && index >= 0 && index < connector->GetModesCount()
+                                    ? connector->GetModeForIndex(index)
+                                    : nullptr;
+  change.mode3D = (res.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0 ||
+                  (mode && STEREO::LayoutOf(mode->flags) != STEREO::Layout::NONE);
+  // (what PrepareStereoInfoFrame(), CheckStereoInfoFrame() and CheckStereoOutput() have nothing
+  // to do for, which come with the commit of a mode)
+  change.stereoBusy = IsSplitStereoMode(GetGfxContext().GetStereoMode()) ||
+                      m_stereoInfoFrame.IsValid() || m_stereoLayout != STEREO::Layout::NONE ||
+                      m_stereoRefusedFramePacking || m_stereoRefusedHalfModes ||
+                      m_stereoRefusedInfoFrame;
+  change.captured = NativeDVOutputInUse();
+  change.timingChanges = OtherTiming(res);
+  return change;
+}
+
+bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const
+{
+  // Hades: with every backend. nvidia-drm turns the output off and on otherwise, in the mode of
+  // the video, before the mode that Kodi sets next (two changes of the HDMI link in a row, which
+  // lost a notification of its display engine in the tests of 2026-10-14); amdgpu and i915 make a
+  // full modeset to end the transport, in the mode of the video, and another one for the next mode
+  // (two changes of the display). In the commit of that mode, the display changes once.
+  if (!state.Captured())
+    return false;
+  CModeChangeHold::Change change = ModeChangeOf(res);
+  // (the state of the bridge that the caller has, which is the one captured)
+  change.captured = true;
+  return CModeChangeHold::DVRestoreJoins(change);
+}
+
+bool CWinSystemGbm::ModeAfterVideo(RESOLUTION_INFO& res) const
 {
   // As CGraphicContext::SetFullScreenVideo(): when a video stops, Kodi goes back to the resolution
   // of the GUI, unless the refresh rate is adjusted when a video starts only.
@@ -1695,7 +1727,94 @@ bool CWinSystemGbm::DVEndWaitsForMode(const CDVBridgeState& state) const
   RESOLUTION target = RES_DESKTOP;
   if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
     target = CDisplaySettings::GetInstance().GetCurrentResolution();
-  return DVModeChangeJoins(state, CDisplaySettings::GetInstance().GetResolutionInfo(target));
+  res = CDisplaySettings::GetInstance().GetResolutionInfo(target);
+  return true;
+}
+
+bool CWinSystemGbm::DVEndWaitsForMode(const CDVBridgeState& state) const
+{
+  RESOLUTION_INFO target;
+  return ModeAfterVideo(target) && DVModeChangeJoins(state, target);
+}
+
+bool CWinSystemGbm::HoldModeChange(RESOLUTION_INFO& res)
+{
+  // As SetFullScreen() does, but the commit: the mode is chosen, and the next commit carries it
+  VideoSeen();
+  const drmModeModeInfo* before = m_DRM->GetSelectedMode();
+  if (!m_DRM->SetMode(res))
+    return false;
+  // The other subsystems are told now, as for any change of mode: VideoPlayer, which goes on
+  // when it is told that the display is back (SendDisplayReset()), decodes the picture whose
+  // output then goes out with the mode.
+  if (!std::exchange(m_displayLostSent, false))
+    OnLostDevice();
+  m_DRM->SetVideoMode(res, nullptr);
+  m_modeHeldFrom = before;
+  const auto delay =
+      std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                                    "videoscreen.delayrefreshchange") *
+                                100);
+  if (delay > 0ms)
+    m_dispResetTimer.Set(delay);
+  // (VideoPlayer waits the delay after a change of mode that the user set before it goes on: the
+  // output of the video comes that much later)
+  m_modeHold.Start(std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now().time_since_epoch())
+                       .count() +
+                   std::max<int64_t>(delay.count(), 0));
+  CLog::Log(LOGINFO,
+            "The change of mode to {}x{} @ {:.3f} Hz waits for the output of the video that opens "
+            "(at most {} ms), to go out in one commit with it",
+            res.iScreenWidth, res.iScreenHeight, res.fRefreshRate,
+            CModeChangeHold::START_MS + std::max<int64_t>(delay.count(), 0));
+  return true;
+}
+
+bool CWinSystemGbm::EndModeHoldForModeChange()
+{
+  const CModeChangeHold::Kind kind = m_modeHold.Holding();
+  if (!m_modeHold.ModeChange())
+    return false;
+  // The mode of a video that never set up its output is not the one on the screen
+  if (kind == CModeChangeHold::Kind::START && m_modeHeldFrom)
+    m_DRM->ReselectMode(m_modeHeldFrom);
+  m_modeHeldFrom = nullptr;
+  TellModeHoldEnd();
+  return kind == CModeChangeHold::Kind::STOP;
+}
+
+void CWinSystemGbm::TellModeHoldEnd()
+{
+  const auto [kind, end] = m_modeHold.Take();
+  if (kind == CModeChangeHold::Kind::NONE)
+    return;
+  using End = CModeChangeHold::End;
+  const bool start = kind == CModeChangeHold::Kind::START;
+  if (start)
+    m_modeHeldFrom = nullptr;
+  switch (end)
+  {
+    case End::CONFIGURED:
+      CLog::Log(LOGINFO, "The change of mode goes out with the output of the video, in one "
+                         "commit");
+      break;
+    case End::MODE:
+      CLog::Log(LOGINFO, "The end of the HDR signalling of the video goes out with the change of "
+                         "mode that follows it, in one commit");
+      break;
+    case End::DEADLINE:
+      CLog::Log(LOGINFO, "{} did not come in time: {} goes out alone",
+                start ? "The output of the video" : "A change of mode",
+                start ? "the change of mode" : "the end of the HDR signalling");
+      break;
+    case End::CANCELLED:
+      CLog::Log(LOGINFO, "{} no longer waits: another change of the output came first",
+                start ? "The change of mode" : "The end of the HDR signalling");
+      break;
+    default:
+      break;
+  }
 }
 #endif
 
@@ -1755,6 +1874,9 @@ bool CWinSystemGbm::Hide()
 {
 #ifdef HAVE_DVBRIDGE
   WaitDVBridgeFlip();
+  // Hades: this commit carries what a hold of the output kept back (CModeChangeHold)
+  if (m_modeHold.Cancel())
+    TellModeHoldEnd();
 #endif
   bool ret = m_DRM->SetActive(false);
   FlipPage(false, false, false);
@@ -1765,6 +1887,8 @@ bool CWinSystemGbm::Show(bool raise)
 {
 #ifdef HAVE_DVBRIDGE
   WaitDVBridgeFlip();
+  if (m_modeHold.Cancel())
+    TellModeHoldEnd();
 #endif
   bool ret = m_DRM->SetActive(true);
   FlipPage(false, false, false);

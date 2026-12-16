@@ -95,12 +95,15 @@ public:
                        dvbridge_geometry geometry,
                        unsigned int serial = 0);
   bool EndDVBridge();
-  //! Hades: the end of native Dolby Vision output when its video stops (renderer teardown). On
-  //! nvidia-drm, where Kodi then sets another mode of the size of the window
-  //! (DVEndWaitsForMode()), the ordinary output waits for that change of mode, DV_END_WAIT at
-  //! most, with the last frame on the display, and comes back with it in one commit
-  //! (SetFullScreen()); otherwise EndDVBridge().
+  //! Hades: the end of native Dolby Vision output when its video stops (renderer teardown). Where
+  //! Kodi then sets another mode of the size of the window (DVEndWaitsForMode(): with every
+  //! backend), the ordinary output waits for that change of mode, DV_END_WAIT at most, with the
+  //! last frame on the display, and comes back with it in one commit (SetFullScreen());
+  //! otherwise EndDVBridge().
   bool EndDVBridgeAfterVideo();
+  //! Hades: the renderer of a video was configured (RenderManager, render thread): a change of
+  //! mode that waits for the output of that video goes out with the next commit (CModeChangeHold)
+  void VideoOutputConfigured();
   //! Hades: a restoration still to be made needs the window: made before it goes
   bool DestroyWindow() override;
   //! Hades: a Dolby Vision picture that is not sent natively can be reconstructed and sent as
@@ -276,6 +279,14 @@ private:
   //! EndDVBridgeAfterVideo(): the restoration waits for the change of mode, until then
   std::atomic<bool> m_dvEndDeferred{false};
   std::chrono::steady_clock::time_point m_dvEndDeferredUntil{};
+  //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
+  //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change
+  bool HoldsModeForVideo(const RESOLUTION_INFO& res);
+  //! Hades: ... STOP: the end of the HDR signalling of a video that stopped waits for the change
+  //! of mode that follows (SetVideoOutput() without a picture)
+  void HoldEndOfVideo();
+  //! Hades: a commit of the ordinary output may be made now (CModeChangeHold::Commits())
+  bool ModeHoldCommits();
   bool m_dvFrame = false;
   double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
   bool m_dvOverlays = true;
