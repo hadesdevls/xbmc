@@ -87,15 +87,28 @@ inline std::string ModeText(uint32_t width,
 //! \brief One line that says in which mode the video plays: "Dolby Vision, FEL, 3840x2160 @
 //!        23.976 Hz"; "Dolby Vision to HDR10" where a Dolby Vision video is sent as HDR10. Empty
 //!        while the output is not known. Plain characters, as the public texts of the project
-//!        write (commas and a word, no middle dots or arrows). The word between two formats is
-//!        English, as the names of the formats are: the notice has no string of its own for it.
-inline std::string DescribePlaybackMode(const PlaybackModeInfo& info)
+//!        write (commas and a word, no middle dots or arrows).
+//! \param between how two formats are joined, {0} the video's and {1} the one sent: the string of
+//!        Hades in the language of the interface ("de {0} a {1}" in Spanish); "{0} to {1}" where
+//!        it lacks either of the two
+inline std::string DescribePlaybackMode(const PlaybackModeInfo& info,
+                                        const std::string& between = "{0} to {1}")
 {
   const std::string out = PlaybackModeFormatName(info.output);
   if (out.empty())
     return {};
   const std::string src = PlaybackModeFormatName(info.source);
-  std::string text = !src.empty() && src != out ? src + " to " + out : out;
+  std::string text = out;
+  if (!src.empty() && src != out)
+  {
+    const bool usable = between.find("{0}") != std::string::npos &&
+                        between.find("{1}") != std::string::npos;
+    text = usable ? between : "{0} to {1}";
+    const size_t first = text.find("{0}");
+    text.replace(first, 3, src);
+    const size_t second = text.find("{1}", first + src.size());
+    text.replace(second == std::string::npos ? text.find("{1}") : second, 3, out);
+  }
   if (info.output == "dolbyvision" && (info.layers == "FEL" || info.layers == "MEL"))
     text += ", " + info.layers;
   if (!info.mode.empty())
@@ -122,11 +135,13 @@ public:
   //! \param nowMs a clock in ms that goes forward (may wrap)
   //! \param playing whether a video plays
   //! \param started a number that changes with each video that begins (0 before the first)
+  //! \param between how two formats are joined (DescribePlaybackMode())
   //! \return the text to show, or empty if there is nothing to show now
   std::string Update(uint32_t nowMs,
                      bool playing,
                      unsigned int started,
-                     const PlaybackModeInfo& info)
+                     const PlaybackModeInfo& info,
+                     const std::string& between = "{0} to {1}")
   {
     if (started != m_started)
     {
@@ -138,7 +153,7 @@ public:
     }
     if (!playing || !m_active)
       return {};
-    const std::string text = DescribePlaybackMode(info);
+    const std::string text = DescribePlaybackMode(info, between);
     if (text.empty())
     {
       m_known = false;

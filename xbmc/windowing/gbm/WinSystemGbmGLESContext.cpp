@@ -9254,8 +9254,11 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
   if (const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
       selected && selected->htotal && selected->vtotal)
     mode.mode = ModeTextOf(*selected);
-  const std::string text = m_modeAnnouncer.Update(
-      CTimeUtils::GetFrameTime(), playing, m_playbackStarts.load(std::memory_order_relaxed), mode);
+  // (how two formats are joined, in the language of the interface: "{0} to {1}")
+  const std::string text =
+      m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing,
+                             m_playbackStarts.load(std::memory_order_relaxed), mode,
+                             CGUIUtils::GetHadesString(62262, 54262));
   if (text.empty() || !on)
     return;
   CLog::Log(LOGINFO, "Playback mode: {}", text);
