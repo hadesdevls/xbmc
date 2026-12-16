@@ -193,7 +193,11 @@ void CPVRClients::UpdateClients(const std::string& changedAddonId /* = "" */)
             if (IsKnownClient(clientId))
               client = GetClient(clientId);
             else
+            {
               client = std::make_shared<CPVRClient>(addon, instanceId, clientId);
+              // stopped on an update or uninstall of its add-on (CPVRClient::OnPreInstall())
+              ADDON::IAddonInstanceHandler::ObserveInstalls(client);
+            }
 
             CLog::Log(LOGINFO, "Creating PVR client: addonId={}, instanceId={}, clientId={}",
                       addon->ID(), instanceId, clientId);

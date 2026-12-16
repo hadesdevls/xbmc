@@ -81,10 +81,26 @@ public:
   const std::shared_ptr<CAddonDll>& Addon() const { return m_addon; }
   AddonInfoPtr GetAddonInfo() const { return m_addonInfo; }
 
+  /*!
+   * @brief Called when the add-on is installed, updated or uninstalled, only for an instance that
+   * asked for it with @ref ObserveInstalls()
+   */
   virtual void OnPreInstall() {}
   virtual void OnPostInstall(bool update, bool modal) {}
   virtual void OnPreUnInstall() {}
   virtual void OnPostUnInstall() {}
+
+  /*!
+   * @brief Have an instance told of installs, updates and uninstalls of its add-on
+   * (@ref OnPreInstall() and the others)
+   *
+   * The install or uninstall runs on a thread of its own, and the instance may be destroyed on
+   * another one meanwhile: it is told through a reference of its owner, held while it is told.
+   * An instance that does nothing on these calls does not ask for them.
+   *
+   * @param[in] handler The instance, owned by a shared pointer
+   */
+  static void ObserveInstalls(const std::shared_ptr<IAddonInstanceHandler>& handler);
 
 protected:
   KODI_ADDON_INSTANCE_STRUCT m_ifc{};
