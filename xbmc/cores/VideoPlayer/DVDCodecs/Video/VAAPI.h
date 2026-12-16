@@ -407,10 +407,13 @@ public:
   bool HasFree();
   bool HasRefs();
   int NumFree();
+  //! Hades: GetFree() hands out the surface given back last instead of the one given back first
+  void SetReuseLast(bool last);
 protected:
   std::map<VASurfaceID, int> m_state;
   std::list<VASurfaceID> m_freeSurfaces;
   CCriticalSection m_section;
+  bool m_reuseLast = false;
 };
 
 //-----------------------------------------------------------------------------
@@ -599,6 +602,11 @@ protected:
   bool m_vaapiConfigured;
   CVaapiConfig  m_vaapiConfig;
   CVideoSurfaces m_videoSurfaces;
+  //! Hades: surfaces go out last given back first, each synced as it goes out (ConfigVAAPI())
+  bool m_reuseLast = false;
+  //! Hades: ... the surfaces handed out so, and those whose sync waited (Close())
+  unsigned int m_reuseHanded = 0;
+  unsigned int m_reuseWaited = 0;
   int m_getBufferError;
 
   COutput m_vaapiOutput;

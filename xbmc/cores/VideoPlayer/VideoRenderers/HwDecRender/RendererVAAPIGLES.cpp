@@ -361,6 +361,12 @@ void CRendererVAAPIGLES::MeasureAhead(int idx)
                       static_cast<int>(plane.texheight)};
   }
   window->DVMeasurePicture(layer);
+  // Hades: the GPU reads its planes for the measurement after this, whether or not the picture
+  // is drawn: one let go without being drawn (late) keeps its buffer, and so its surface, until
+  // that read is done (NeedBuffer()), as a drawn one does until its frame is (AfterRenderHook()
+  // after Render()). With nvidia-vaapi-driver a surface given back is decoded into again at once
+  // (CVideoSurfaces::SetReuseLast()).
+  AfterRenderHook(idx);
 }
 
 bool CRendererVAAPIGLES::RenderDVBridge(int idx)
