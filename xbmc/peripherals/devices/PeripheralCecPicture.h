@@ -86,9 +86,10 @@ inline Verdict Decide(const std::optional<AdapterConnector>& adapter,
 }
 
 //! What the adapter is configured with: through an adapter of another output, no activation of
-//! the source and no waking of the TV (libCEC sends <Image View On> to wake it, and libcec-9015 of
-//! Hades takes a TV that is not to be woken as one whose input is not taken on a routing change
-//! either); else what the user's settings say
+//! the source and no waking of the TV (libCEC sends <Image View On> to wake it); else what the
+//! user's settings say. A routing change to it is told apart by the client itself
+//! (CECSetTakesNoTvInput() of libcec-9015 of Hades), not by these settings, which libCEC ties
+//! together: a user who keeps the TV off the devices to wake on the picture's output is as before.
 struct TvInput
 {
   bool activateSource{false};

@@ -315,6 +315,9 @@ bool CPeripheralCecAdapter::InitialiseFeature(const PeripheralFeature feature)
       SetVersionInfo(m_configuration);
     }
 
+    // Hades: and whether a route to Kodi takes the TV's input through it (JudgePicture())
+    TellTakesNoTvInput();
+
     m_bStarted = true;
     Create();
 
@@ -2125,6 +2128,20 @@ void CPeripheralCecAdapter::ProcessPictureChange(void)
   SetConfigurationFromSettings();
   if (m_queryThread && m_queryThread->IsRunning())
     m_queryThread->UpdateConfiguration(&m_configuration);
+  TellTakesNoTvInput();
+}
+
+void CPeripheralCecAdapter::TellTakesNoTvInput(void)
+{
+#if defined(CEC_HADES_TAKES_NO_TV_INPUT)
+  if (m_cecAdapter)
+    CECSetTakesNoTvInput(m_cecAdapter, m_picture == CEC_PICTURE::Verdict::OTHER);
+#else
+  // (a libCEC without libcec-9015: a routing change to Kodi takes the TV's input as before)
+  if (m_picture == CEC_PICTURE::Verdict::OTHER)
+    CLog::Log(LOGINFO, "CEC: this libCEC cannot be told to take no input of the TV on a routing "
+                       "change to Kodi: a receiver switched to the PC still switches the TV");
+#endif
 }
 
 void CPeripheralCecAdapter::StandbyDevices(void)
