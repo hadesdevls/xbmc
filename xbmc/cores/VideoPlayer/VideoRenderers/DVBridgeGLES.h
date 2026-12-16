@@ -121,7 +121,11 @@ public:
 private:
   bool Fail(const char* stage);
   void LogEarlyMask(bool packed);
+  //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
+  //! \param before what runs next, for the log
+  void TakeStaleGLErrors(const char* before);
   DVBRIDGE::DiagnosticFailures m_failures;
+  unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some
   bool m_reportedFrame{false};
   // All methods, including destruction, require the owning GL context/thread.
   pl_log m_log = nullptr; //!< libplacebo's warnings and errors, into Kodi's log
