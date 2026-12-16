@@ -1540,8 +1540,11 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
     // Hades: HDR10+ metadata that bring no statistics in any access unit looked at (they never did
     // in this stream so far): sent as Dolby Vision all the same, measured from the picture where
     // they give no level 1 block (CDVHdr10PlusFill), where that is on (<video><dvhdr10plusfill>)
+    // and the measurement is not known to be unavailable (DVBRIDGE::Hdr10PlusFillFor())
     const auto component = CServiceBroker::GetSettingsComponent();
-    const bool fill = !component || component->GetAdvancedSettings()->m_videoDVHdr10PlusFill;
+    const bool fill = DVBRIDGE::Hdr10PlusFillFor(
+        !component || component->GetAdvancedSettings()->m_videoDVHdr10PlusFill,
+        DVBRIDGE::MeasurementUnavailable());
     withoutStatistics = verdict == CDVHdr10Plus::Verdict::NOT_YET && probed >= done && fill &&
                         m_dvWithoutStatistics[streamIdx] > 0;
     // (the last access unit looked at, or one that says that it never will be: said once)

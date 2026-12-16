@@ -912,6 +912,26 @@ inline bool Hdr10PlusAsDolbyVisionFor(bool settingOn,
 //! (videoscreen.hadesdvfromhdr10, dvbridge_measured.h): the setting is on, the user chose no other
 //! output for the video, and the display takes native Dolby Vision in a mode that carries it.
 bool Hdr10AsDolbyVision();
+//! Hades: the measurement of pictures on the GPU (dvbridge_measure.h) could not be set up
+//! (CWinSystemGbmGLESContext::DVMeasureReady(), render thread); it stays so until Kodi starts again
+void MeasurementFailed();
+//! ... whether it could not (any thread; false until it was tried and failed)
+bool MeasurementUnavailable();
+//! Hades: whether a picture of HDR10+ sent as Dolby Vision that has no statistics of its own is
+//! filled with a level 1 block measured from the picture (CDVHdr10PlusFill): the expert switch is
+//! on (<video><dvhdr10plusfill>, m_videoDVHdr10PlusFill) and the measurement is not known to be
+//! unavailable (MeasurementUnavailable()). Where it is, nothing is filled, as before the filling:
+//! the decoder gives such a picture the metadata made last, as a repeated RPU (twelve in a row and
+//! the stream goes to the ordinary output, HDR10, rather than the display being sent a level 1
+//! block that is not of those pictures), the window system sends what the decoder made, and the
+//! demuxer does not make Dolby Vision of a stream whose HDR10+ never bring statistics. Asked by the
+//! demuxer as it probes, by the decoder for each picture and by the window system for each picture
+//! it presents: the measurement fails on the render thread at the first picture to be measured, so
+//! the pictures decoded before that go out as the decoder made them.
+constexpr bool Hdr10PlusFillFor(bool setting, bool measurementUnavailable)
+{
+  return setting && !measurementUnavailable;
+}
 
 /*!
  * \brief Hades: why the pictures of a Dolby Vision stream that is decoded for native output or for
