@@ -360,4 +360,29 @@ inline bool TellsAtInfo(Verdict v)
   return v == Verdict::SINK_KEPT || v == Verdict::ECHO || v == Verdict::OTHER_OUTPUT ||
          v == Verdict::TOO_SOON || v == Verdict::NATIVE_DV;
 }
+
+/*!
+ * \brief Whether the verdict is told at INFO where the event before had another one: the display not
+ *        there after the event, the output off, a connector not driven as HDMI, a link with nothing
+ *        written to the display
+ *
+ * They were told at DEBUG only. Issue #24 (2026-11-13): the "No Signal" after the TV was turned off,
+ * which RC6 had fixed for that RTX 3050 and LG B7, came back with 1.0, and the log at the default
+ * level had no line of the hot-plug at all: whether Kodi saw the event, and why it did nothing, could
+ * not be told. Once for each change, so that a display that keeps its hot-plug low, or a DisplayPort
+ * monitor, fills no log. The verdicts of the build and the driver (SETTING_OFF, NOT_NVIDIA) stay at
+ * DEBUG.
+ */
+inline bool TellsAtInfoOnChange(Verdict v)
+{
+  return v == Verdict::NOT_HDMI || v == Verdict::NOT_CONNECTED || v == Verdict::OFF ||
+         v == Verdict::NOT_SCRAMBLED;
+}
+
+//! The level of a verdict: INFO for TellsAtInfo(), and for TellsAtInfoOnChange() where it is not the
+//! verdict of the event before (before: that one; none for the first event)
+inline bool AtInfo(Verdict v, std::optional<Verdict> before)
+{
+  return TellsAtInfo(v) || (TellsAtInfoOnChange(v) && before != v);
+}
 } // namespace HOTPLUG_RELINK
