@@ -7408,6 +7408,9 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
             picture != nullptr, DVBridgeRequested(picture), m_outputHandover.HoldsOutput());
   // Hades: whether the output of a video is set up (CDVStartSignal)
   m_videoOutputUp = picture != nullptr;
+  // Hades: ... and that one is (its first seconds are no steady playback: CLostFrames)
+  if (picture)
+    m_videoOutputs.fetch_add(1, std::memory_order_relaxed);
   // Hades: no renderer has decided on a 3D LUT for this video yet (each one does as it draws its first picture)
   {
     std::unique_lock lock(m_lutLock);
@@ -13578,6 +13581,29 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     // (Hades: an HDR video sent as SDR because the user chose so: HdrAsSdr())
     input.hdrAsSdr = HdrAsSdrApplied();
     input.failed = std::atoi(dv("hades.dv.notshown").c_str());
+    // Hades: the frames that Kodi lost in steady playback, sustained (CLostFrames): not around a
+    // start, a new mode, a seek, a chapter or a change of stream (the renderer's queue emptied), a
+    // pause or another speed; what is lost while the player buffers is counted apart
+    {
+      const double t = std::chrono::duration<double>(now.time_since_epoch()).count();
+      const unsigned int outputs = m_videoOutputs.load(std::memory_order_relaxed);
+      const unsigned int seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
+      if (outputs != m_lostFramesOutputs || seeks != m_lostFramesSeeks || player->IsPaused() ||
+          player->GetPlaySpeed() != 1.0f || cache.IsSeeking())
+      {
+        m_lostFramesOutputs = outputs;
+        m_lostFramesSeeks = seeks;
+        m_lostFrames.Restart(t);
+      }
+      m_lostFrames.Sample(t, cache.GetVideoDropped(), cache.GetVideoSkipped(), player->IsCaching());
+      const CLostFrames::Lost lost = m_lostFrames.Window(t);
+      input.dropped = lost.dropped;
+      input.skipped = lost.skipped;
+      input.lostSustained = lost.sustained;
+      input.bufferingLost = lost.bufferingSustained;
+      if (const std::string gpu = info["hades.sys.gpu"]; !gpu.empty())
+        input.gpuBusy = std::atoi(gpu.c_str());
+    }
     input.stepLevel = std::atoi(dv("hades.dv.step").c_str());
     input.felGap = dv("hades.dv.layers") == "FELGAP";
     input.rateFit = info["hades.out.ratefit"];

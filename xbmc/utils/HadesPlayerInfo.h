@@ -81,6 +81,16 @@ struct SummaryInput
   //! SDR", videoscreen.hadeshdrassdr), on an output that would send its HDR
   bool hdrAsSdr = false;
   int failed = 0; //!< pictures of the last 10 s that were not shown (native Dolby Vision)
+  //! Hades: frames that Kodi lost in steady playback over the last CLostFrames::WINDOW_S seconds
+  //! (CLostFrames): dropped by its video player (behind), skipped by its renderer (too late for
+  //! their refresh); and whether that loss is sustained, the only loss that the sentence says
+  int dropped = 0;
+  int skipped = 0;
+  bool lostSustained = false;
+  //! Hades: ... frames lost while the stream was buffering, sustained (not a fault of the PC)
+  bool bufferingLost = false;
+  //! Hades: how busy the graphics are, in percent (hades.sys.gpu); -1: not known
+  int gpuBusy = -1;
   int stepLevel = 0; //!< the level of simplification of the drawing of native Dolby Vision
   bool felGap = false; //!< the enhancement layer is catching up after a seek
   //! the display rate against the video's (FitRate(): exact, multiple, near, mismatch), or empty
@@ -100,7 +110,8 @@ struct SummaryInput
 struct Note
 {
   Severity severity = Severity::OK;
-  //! dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, step_down, fel_resync,
+  //! dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, frames_dropped, frames_skipped,
+  //! frames_gpu, frames_buffering, step_down, fel_resync,
   //! rate_mismatch, audio_decoded, unknown_output, hdr_as_sdr, second_view (Hades: its arg is
   //! SummaryInput::secondView)
   std::string code;
@@ -244,6 +255,9 @@ inline std::string HeadCode(const SummaryInput& in)
   return "";
 }
 
+//! Hades: the graphics are named as the cause of frames lost from this busy, in percent
+constexpr int LOST_GPU_BUSY = 90;
+
 /*!
  * \brief Everything that is worth saying, most serious first, and in the order of the table of the
  *        overview page within a severity
@@ -264,6 +278,32 @@ inline std::vector<Note> Notes(const SummaryInput& in)
     warn.push_back({Severity::WARN, "hdr_not_sent", in.hdrNotSent, "hdr"});
   if (in.failed > 0)
     warn.push_back({Severity::WARN, "frames_failed", std::to_string(in.failed), "system"});
+  // Hades: frames that Kodi lost, only where the loss is sustained in steady playback (CLostFrames:
+  // never a start, a seek, a pause, a new mode or a stream that buffers), named by its cause where
+  // one can be seen: the graphics busy; a display rate that does not fit the video is said by
+  // rate_mismatch, whose cadence skips frames by itself. Else how many, and what lost them.
+  if (in.lostSustained && (in.dropped > 0 || in.skipped > 0) && in.rateFit != "mismatch")
+  {
+    if (in.gpuBusy >= LOST_GPU_BUSY)
+      warn.push_back({Severity::WARN, "frames_gpu", std::to_string(in.gpuBusy), "system"});
+    else
+    {
+      const Note dropped{Severity::WARN, "frames_dropped", std::to_string(in.dropped), "system"};
+      const Note skipped{Severity::WARN, "frames_skipped", std::to_string(in.skipped), "system"};
+      if (in.dropped >= in.skipped)
+      {
+        warn.push_back(dropped);
+        if (in.skipped > 0)
+          warn.push_back(skipped);
+      }
+      else
+      {
+        warn.push_back(skipped);
+        if (in.dropped > 0)
+          warn.push_back(dropped);
+      }
+    }
+  }
   if (in.stepLevel > 0)
     warn.push_back({Severity::WARN, "step_down", std::to_string(in.stepLevel), "system"});
   // Hades: a 3D video that went back to 2D because the processor did not decode both views in
@@ -275,6 +315,9 @@ inline std::vector<Note> Notes(const SummaryInput& in)
     warn.push_back({Severity::WARN, "rate_mismatch", "", in.rateFollows ? "ratemode" : "rate"});
   if (in.felGap)
     note.push_back({Severity::NOTE, "fel_resync", "", ""});
+  // Hades: frames lost while the stream buffers: the network or the source, not the PC
+  if (in.bufferingLost)
+    note.push_back({Severity::NOTE, "frames_buffering", "", ""});
   // Hades: ... and a Dolby Vision 3D video (profile 20) that plays one view, rebuilt: nothing is
   // shown wrong, and nothing is to be done
   if (in.secondView == "dvipt")
@@ -292,6 +335,131 @@ inline std::vector<Note> Notes(const SummaryInput& in)
   warn.insert(warn.end(), note.begin(), note.end());
   return warn;
 }
+
+/*!
+ * \brief Hades: the frames that Kodi lost in steady playback, and whether the loss is sustained, for
+ *        the sentence of the overview (SummaryInput::dropped, skipped, lostSustained, bufferingLost)
+ *
+ * Kodi counts, from the start of a video, the frames that its video player dropped because it was
+ * behind and those that its renderer skipped because they came too late for their refresh (the
+ * "drop" and "skip" of its debug information: CDataCacheCore::GetVideoDropped(),
+ * GetVideoSkipped()). The window system samples them while the player information is shown, twice
+ * a second, with the state of the player. Kodi loses frames by design around a start, a seek or a
+ * chapter jump, a pause and its resume, a change of the refresh rate or of a stream, and while its
+ * cache refills: those are no fault, and a person would blame Hades for what the network or a seek
+ * caused. So the loss counts only in steady playback: for SETTLE_S seconds after a new output of a
+ * video, a seek (the renderer's queue emptied) or any sample that is not playing at normal speed
+ * (Restart()), nothing is counted; what is lost while the player buffers is counted apart.
+ *
+ * The sentence changes only on sustained loss: at least MIN_LOST frames over the last WINDOW_S
+ * seconds, lost in at least MIN_PARTS of its parts of PART_S seconds, so that a one-off burst never
+ * flips it. (The case of the audit: 4 dropped and 8 skipped in 10 s at 59.94 Hz, a frame lost about
+ * every second, is past both in its second part; a burst of a few frames, or two lost a minute
+ * apart, is not.) Samples after a gap (the page was closed) or with counters that went back
+ * (another video) start again. Pure logic: a host test runs it (tools/regress of LibreELEC,
+ * kodi-host: verdict_test.cpp).
+ */
+class CLostFrames
+{
+public:
+  static constexpr double WINDOW_S = 30.0;
+  static constexpr double PART_S = 10.0;
+  static constexpr double SETTLE_S = 5.0;
+  //! the longest time between two samples of one window (seconds)
+  static constexpr double GAP_S = 2.0;
+  static constexpr int MIN_LOST = 6;
+  static constexpr int MIN_PARTS = 2;
+
+  //! What the window holds
+  struct Lost
+  {
+    int dropped = 0;
+    int skipped = 0;
+    bool sustained = false; //!< in steady playback
+    int buffering = 0; //!< lost while the player buffered
+    bool bufferingSustained = false;
+  };
+
+  //! a new output of a video (its start, a new mode), a seek or a change of stream, or a moment that
+  //! is not steady playback (paused, another speed, seeking), at now (seconds of a steady clock)
+  void Restart(double now)
+  {
+    m_settleUntil = now + SETTLE_S;
+    m_last.valid = false;
+  }
+
+  //! the counters of the video since it began at now, and whether the player is buffering
+  void Sample(double now, int dropped, int skipped, bool buffering)
+  {
+    // (another video, a gap while the page was not shown, a clock that went back: nothing of what
+    // was before is of this window)
+    if (m_last.valid && (dropped < m_last.dropped || skipped < m_last.skipped || now < m_last.when ||
+                         now - m_last.when > GAP_S))
+    {
+      m_events.clear();
+      m_last.valid = false;
+    }
+    if (m_last.valid && now >= m_settleUntil)
+    {
+      const int d = dropped - m_last.dropped;
+      const int s = skipped - m_last.skipped;
+      if (d > 0 || s > 0)
+        m_events.push_back({now, d, s, buffering});
+    }
+    m_last = {true, now, dropped, skipped};
+    while (!m_events.empty() && m_events.front().when <= now - WINDOW_S)
+      m_events.erase(m_events.begin());
+  }
+
+  Lost Window(double now) const
+  {
+    Lost lost;
+    bool steadyPart[PARTS] = {};
+    bool bufferingPart[PARTS] = {};
+    for (const Event& e : m_events)
+    {
+      const double age = now - e.when;
+      if (age < 0 || age >= WINDOW_S)
+        continue;
+      const int part = std::min(PARTS - 1, static_cast<int>(age / PART_S));
+      if (e.buffering)
+      {
+        lost.buffering += e.dropped + e.skipped;
+        bufferingPart[part] = true;
+      }
+      else
+      {
+        lost.dropped += e.dropped;
+        lost.skipped += e.skipped;
+        steadyPart[part] = true;
+      }
+    }
+    const auto parts = [](const bool* p) { return static_cast<int>(std::count(p, p + PARTS, true)); };
+    lost.sustained = lost.dropped + lost.skipped >= MIN_LOST && parts(steadyPart) >= MIN_PARTS;
+    lost.bufferingSustained = lost.buffering >= MIN_LOST && parts(bufferingPart) >= MIN_PARTS;
+    return lost;
+  }
+
+private:
+  static constexpr int PARTS = static_cast<int>(WINDOW_S / PART_S);
+  struct Event
+  {
+    double when;
+    int dropped;
+    int skipped;
+    bool buffering;
+  };
+  struct Last
+  {
+    bool valid = false;
+    double when = 0.0;
+    int dropped = 0;
+    int skipped = 0;
+  };
+  std::vector<Event> m_events;
+  Last m_last;
+  double m_settleUntil = 0.0;
+};
 
 //! The sentence: the first of the notes, and how many others there are
 inline Summary Decide(const SummaryInput& in)
