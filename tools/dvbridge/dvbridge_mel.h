@@ -1,4 +1,10 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-3.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 #ifndef DVBRIDGE_MEL_H
 #define DVBRIDGE_MEL_H
 /* Hades: whether the enhancement layer of a profile 7 stream is decoded.
