@@ -1390,11 +1390,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   // linux-9965, as amdgpu does: no more "driveredid" here for them. The code still comes from
   // the driver when it refuses for its EDID: DVBRIDGE::REFUSED::Code().)
   // (Hades: not for Low-Latency, whose AVI InfoFrame says YCbCr 4:2:2 in the limited range)
-  else if (!lowLatency && backend == CDVBridgeState::Backend::NVIDIA &&
-           !info->SupportsRGBQuantizationSelection())
+  // (Hades: on every backend: the AVI InfoFrame of the tunnel says full range RGB, which is not the
+  // default range of its CTA modes, and CTA-861 lets a source say so only to a display with QS.
+  // amdgpu and i915 refuse the tunnel there too since Linux 7.3 (drm_dvbridge_sink_takes() of
+  // drm_dvbridge.h); NVIDIA's driver sends the default range to such a display.)
+  else if (!lowLatency && !info->SupportsRGBQuantizationSelection())
   {
     code = "range";
-    reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
+    reason = "the display cannot select the RGB range (no VCDB with QS), which the full range RGB "
+             "of the tunnel needs";
   }
   else if (!(lowLatency ? info->SupportsLowLatencyDolbyVision2160p60()
                           : info->SupportsStandardDolbyVision2160p60()) &&
