@@ -358,7 +358,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   m_hints = hints;
   m_options = options;
 #ifdef HAVE_DVBRIDGE
-  m_dvNativeOutput = DVBRIDGE::WantsNativeOutput(hints);
+  // The stream is set up for native output (dual-layer decoding) when a transport mode can carry
+  // it, also before the output switches to that mode.
+  m_dvNativeOutput = DVBRIDGE::WantsNativeOutputMode(hints);
 #endif
 
   const int doviProfile = hints.dovi.dv_profile;

@@ -118,8 +118,23 @@ public:
 class CResolutionUtils
 {
 public:
+  //! nativeDV: the stream is for native Dolby Vision output, which needs a transport mode
+  //! (3840x2160 at 23.976 to 60 Hz): Kodi's choice keeps its refresh rate and becomes the
+  //! transport mode with that refresh rate, if there is one.
   static RESOLUTION ChooseBestResolution(float fps, int width, int height, bool is3D,
-                                        bool allowNativeProgressiveRates = false);
+                                        bool nativeDV = false);
+#ifdef HAVE_DVBRIDGE
+  //! A Dolby Vision transport mode: 3840x2160 progressive at 23.976 to 60 Hz, not 3D.
+  static bool IsDVTransportResolution(RESOLUTION resolution);
+  //! If resolution is not a Dolby Vision transport mode, replace it by the transport mode with
+  //! this refresh rate, among the whitelisted modes (all display modes without a whitelist, or
+  //! when useWhitelist is false). Returns whether resolution is (now) a transport mode.
+  static bool FindDVTransportResolution(float refresh, bool useWhitelist, RESOLUTION& resolution);
+  //! The mode for a new stream when the refresh-rate adjustment is off: the current one, the
+  //! transport mode with its refresh rate for native Dolby Vision, and the GUI mode again for
+  //! another stream after one that got such a mode.
+  static RESOLUTION ChooseDVResolutionWithoutAdjustment(bool nativeDV);
+#endif
   static bool HasWhitelist();
   static void PrintWhitelist();
 
@@ -131,8 +146,7 @@ public:
   static void GetMaxAllowedScreenResolution(unsigned int& width, unsigned int& height);
 
 protected:
-  static void FindResolutionFromWhitelist(float fps, int width, int height, bool is3D,
-                                          RESOLUTION &resolution, bool allowNativeProgressiveRates);
+  static void FindResolutionFromWhitelist(float fps, int width, int height, bool is3D, RESOLUTION &resolution);
   static bool FindResolutionFromOverride(float fps, int width, bool is3D, RESOLUTION &resolution, float& weight, bool fallback);
   static float RefreshWeight(float refresh, float fps);
 };

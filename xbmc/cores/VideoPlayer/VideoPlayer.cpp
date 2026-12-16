@@ -4684,21 +4684,29 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   if (hint.flags & AV_DISPOSITION_ATTACHED_PIC)
     return false;
 
+  bool nativeDV = false;
+#ifdef HAVE_DVBRIDGE
+  if (m_CurrentVideo.id < 0)
+  {
+    // for native Dolby Vision output in a transport mode, whatever the current mode; the mode
+    // chosen for the stream holds for the whole stream
+    nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);
+    m_renderManager.SetNativeDVStream(nativeDV);
+  }
+#endif
+
   // set desired refresh rate
   if (m_CurrentVideo.id < 0 && m_playerOptions.fullscreen &&
-      CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenRoot() && hint.fpsrate != 0 &&
-      hint.fpsscale != 0)
+      CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenRoot())
   {
-    if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) != ADJUST_REFRESHRATE_OFF)
+    const int adjustRefreshRate = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+        CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE);
+    if (adjustRefreshRate != ADJUST_REFRESHRATE_OFF && hint.fpsrate != 0 && hint.fpsscale != 0)
     {
       const double framerate = DVD_TIME_BASE / CDVDCodecUtils::NormalizeFrameduration(
                                                    (double)DVD_TIME_BASE * hint.fpsscale /
                                                    (hint.fpsrate * (hint.interlaced ? 2 : 1)));
 
-      bool nativeDV = false;
-#ifdef HAVE_DVBRIDGE
-      nativeDV = DVBRIDGE::WantsNativeOutput(hint);
-#endif
       RESOLUTION res = CResolutionUtils::ChooseBestResolution(static_cast<float>(framerate), hint.width, hint.height, !hint.stereo_mode.empty(), nativeDV);
       // CloseFile() blocks the app thread in StopThread(), don't wait for it past that
       CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false,
@@ -4708,6 +4716,19 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
       m_renderManager.TriggerUpdateResolution(framerate, hint.width, hint.height, hint.stereo_mode,
                                               nativeDV);
     }
+#ifdef HAVE_DVBRIDGE
+    else if (adjustRefreshRate == ADJUST_REFRESHRATE_OFF)
+    {
+      // The refresh rate stays as the user set it. Only the size changes, when the current mode
+      // cannot carry native Dolby Vision but a 3840x2160 mode at the same refresh rate exists
+      // (a 1080p GUI), and back for a following stream without it; Kodi returns to the GUI mode
+      // when playback stops.
+      auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+      const RESOLUTION res = CResolutionUtils::ChooseDVResolutionWithoutAdjustment(nativeDV);
+      if (res != gfx.GetVideoResolution())
+        gfx.SetVideoResolution(res, false);
+    }
+#endif
   }
 
   IDVDStreamPlayer* player = GetStreamPlayer(m_CurrentVideo.player);

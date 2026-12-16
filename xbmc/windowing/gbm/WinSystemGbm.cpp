@@ -412,7 +412,7 @@ bool IsDVTransportMode(const drmModeModeInfo& mode)
 }
 } // namespace
 
-bool CWinSystemGbm::SupportsNativeDVOutput() const
+bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
 {
   const char* reason = nullptr;
   const char* code = ""; // short form of the reason, for the player information
@@ -451,11 +451,13 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
     code = "range";
     reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
   }
-  else if (!mode || !IsDVTransportMode(*mode))
+  else if (!anyMode && (!mode || !IsDVTransportMode(*mode)))
   {
     code = "mode";
     reason = "the output mode is not 3840x2160 progressive at 23.976 to 60 Hz";
   }
+  if (anyMode)
+    return reason == nullptr;
 
   // Log the verdict once per change, for diagnosing why Dolby Vision is (not) used.
   const std::string status =

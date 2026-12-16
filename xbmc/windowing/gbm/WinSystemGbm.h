@@ -65,7 +65,10 @@ public:
   void FlipPage(bool rendered, bool videoLayer, bool async);
 #ifdef HAVE_DVBRIDGE
   bool FlipDVBridgePage(CDVBridgeState& state, bool restore);
-  bool SupportsNativeDVOutput() const;
+  //! Native Dolby Vision output is possible now. With anyMode, possible in a transport mode
+  //! (3840x2160 at 23.976 to 60 Hz) even if the current mode is another one: that query does not
+  //! change the verdict that is logged and shown in the player information.
+  bool SupportsNativeDVOutput(bool anyMode = false) const;
   //! Stop using native Dolby Vision output for the rest of this Kodi session.
   void DisableNativeDVOutput(const char* reason);
   bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }

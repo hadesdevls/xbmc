@@ -18,6 +18,9 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
+#ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#endif
 
 #include <cstdlib>
 #include <limits>
@@ -67,7 +70,7 @@ float RESOLUTION_INFO::DisplayRatio() const
 }
 
 RESOLUTION CResolutionUtils::ChooseBestResolution(float fps, int width, int height, bool is3D,
-                                                 bool allowNativeProgressiveRates)
+                                                 bool nativeDV)
 {
   RESOLUTION res = CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution();
   float weight = 0.0f;
@@ -76,17 +79,101 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps, int width, int heig
   {
     if (!FindResolutionFromOverride(fps, width, is3D, res, weight, true)) //if that fails find it from a fallback
     {
-      FindResolutionFromWhitelist(fps, width, height, is3D, res, allowNativeProgressiveRates);
+      FindResolutionFromWhitelist(fps, width, height, is3D, res); //find a refreshrate from whitelist
     }
   }
+
+#ifdef HAVE_DVBRIDGE
+  // Kodi's choice above is exactly the one for any other stream. Native Dolby Vision output needs
+  // a transport mode (3840x2160 at 23.976 to 60 Hz), also for a stream of another resolution:
+  // only the size changes, to the transport mode with the refresh rate chosen above, among the
+  // modes the whitelist allows. The cadence is never changed.
+  if (nativeDV && !is3D)
+    FindDVTransportResolution(
+        CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).fRefreshRate, true, res);
+#endif
 
   CLog::Log(LOGINFO, "Display resolution ADJUST : {} ({}) (weight: {:.3f})",
             CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).strMode, res, weight);
   return res;
 }
 
-void CResolutionUtils::FindResolutionFromWhitelist(float fps, int width, int height, bool is3D,
-                                                  RESOLUTION &resolution, bool allowNativeProgressiveRates)
+#ifdef HAVE_DVBRIDGE
+bool CResolutionUtils::IsDVTransportResolution(RESOLUTION resolution)
+{
+  const RESOLUTION_INFO info =
+      CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(resolution);
+  return !(info.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) &&
+         DVBRIDGE::IsTransportMode(info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
+                                   (info.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0);
+}
+
+bool CResolutionUtils::FindDVTransportResolution(float refresh, bool useWhitelist,
+                                                 RESOLUTION& resolution)
+{
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  if (IsDVTransportResolution(resolution))
+    return true;
+
+  std::vector<RESOLUTION> candidates;
+  const std::vector<CVariant> whitelist =
+      useWhitelist ? CServiceBroker::GetSettingsComponent()->GetSettings()->GetList(
+                         CSettings::SETTING_VIDEOSCREEN_WHITELIST)
+                   : std::vector<CVariant>{};
+  if (whitelist.empty())
+    gfx.GetAllowedResolutions(candidates);
+  else
+    for (const auto& mode : whitelist)
+      candidates.push_back(CDisplaySettings::GetInstance().GetResFromString(mode.asString()));
+
+  for (const RESOLUTION r : candidates)
+  {
+    if (IsDVTransportResolution(r) &&
+        MathUtils::FloatEquals(gfx.GetResInfo(r).fRefreshRate, refresh, 0.01f))
+    {
+      CLog::Log(LOGINFO, "[DV] native Dolby Vision output: {} instead of {}, same refresh rate",
+                gfx.GetResInfo(r).strMode, gfx.GetResInfo(resolution).strMode);
+      resolution = r;
+      return true;
+    }
+  }
+  CLog::Log(LOGINFO,
+            "[DV] no 3840x2160 mode at {:.3f} Hz in the {}: {} stays, without native Dolby Vision",
+            refresh, whitelist.empty() ? "display modes" : "whitelist",
+            gfx.GetResInfo(resolution).strMode);
+  return false;
+}
+
+RESOLUTION CResolutionUtils::ChooseDVResolutionWithoutAdjustment(bool nativeDV)
+{
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const RESOLUTION current = gfx.GetVideoResolution();
+  const float refresh = gfx.GetResInfo(current).fRefreshRate;
+  if (nativeDV)
+  {
+    RESOLUTION res = current;
+    FindDVTransportResolution(refresh, false, res);
+    return res;
+  }
+  // The GUI mode, as CGraphicContext::SetFullScreenVideo() restores it when playback stops. Kodi
+  // stays in the full-screen video window between the items of a playlist, so a 3840x2160 mode
+  // chosen for an earlier native stream in place of the GUI mode would stay; nothing else
+  // changes the mode without the adjustment, and only that change is undone.
+  RESOLUTION gui = RES_DESKTOP;
+  if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
+    gui = CDisplaySettings::GetInstance().GetCurrentResolution();
+  if (current != gui && IsDVTransportResolution(current) && !IsDVTransportResolution(gui) &&
+      MathUtils::FloatEquals(gfx.GetResInfo(gui).fRefreshRate, refresh, 0.01f))
+  {
+    CLog::Log(LOGINFO, "[DV] {} again for a stream without native Dolby Vision",
+              gfx.GetResInfo(gui).strMode);
+    return gui;
+  }
+  return current;
+}
+#endif
+
+void CResolutionUtils::FindResolutionFromWhitelist(float fps, int width, int height, bool is3D, RESOLUTION &resolution)
 {
   RESOLUTION_INFO curr = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(resolution);
   CLog::Log(LOGINFO,
@@ -114,13 +201,7 @@ void CResolutionUtils::FindResolutionFromWhitelist(float fps, int width, int hei
         // them on playback start. Especially interlaced content is not properly detected
         // and this causes ugly double switching.
         // This won't allow 25p / 30p playback on native refreshrate by default
-        // Only the native DV renderer opts in to exact progressive cadence.
-        // Explicit user whitelists and all ordinary HDR/SDR calls stay unchanged.
-        const bool nativeDVRate = allowNativeProgressiveRates && !is3D &&
-            !(info.dwFlags & D3DPRESENTFLAG_INTERLACED) &&
-            MathUtils::FloatEquals(info.fRefreshRate, fps, 0.01f);
-        if (nativeDVRate || (info.fRefreshRate > 30) ||
-            (MathUtils::FloatEquals(info.fRefreshRate, 24.0f, 0.1f)))
+        if ((info.fRefreshRate > 30) || (MathUtils::FloatEquals(info.fRefreshRate, 24.0f, 0.1f)))
           indexList.push_back(CDisplaySettings::GetInstance().GetStringFromRes(c));
       }
     }
