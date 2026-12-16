@@ -124,11 +124,13 @@ struct dvbridge_dv {
      * bottom): the last presentation time with subtitles drawn over the bar beyond it (sub_last;
      * sub_seen: there was one since the video began or went back), and whether the frame before had
      * them (sub_was); the edges held in the active area sent for subtitles that keep coming
-     * (sub_held), and why one was last let go (sub_why, a fixed text; NULL: none was) */
+     * (sub_held), and why one was last let go (sub_why, a fixed text; NULL: none was); and whether the
+     * renderer's queue was emptied and the frame of that seek has not come yet (sub_seek, dvbridge_seeked()) */
     double sub_last[4];
     bool sub_seen[4], sub_was[4];
     unsigned sub_held;
     const char *sub_why;
+    bool sub_seek;
     /* Hades: the display reads Dolby Vision display management 2 or 3 (its Dolby VSVDB says so):
      * the frames carry the content mapping v2.9 part of their metadata, levels 1, 2, 4 and 5, and
      * the v4.0 part, levels 3, 8 to 11 and 254, is left out. An RPU carries the two parts as two
@@ -307,7 +309,10 @@ struct dvbridge_dv {
  * after it) stays in the area sent until none has been drawn over it for that long, the subtitles are
  * turned off or changed, or the video goes back or starts again: a display that lifts the shadows
  * inside the area then lifts the black of that bar once, not with each line (it was: open with each
- * line and closed DVBRIDGE_DV_COVER_HOLD after it). The first line is held as anything drawn is. What
+ * line and closed DVBRIDGE_DV_COVER_HOLD after it). The first line is held as anything drawn is; but after a
+ * seek that let a held bar go (the video went back, or, told by dvbridge_seeked(), on past
+ * DVBRIDGE_DV_SUBTITLE_HOLD from the last line), the subtitles are still on: the first line within
+ * DVBRIDGE_DV_SUBTITLE_HOLD of the seek holds the bar at once, as a second line does. What
  * else is drawn (the OSD, the volume, a notice) comes when the user asks for it, not line after line:
  * held as before, so that the bars are black again 2 s after it. */
 #ifndef DVBRIDGE_DV_COVER_SUBTITLES
@@ -315,6 +320,11 @@ struct dvbridge_dv {
 #define DVBRIDGE_DV_SUBTITLES_GONE 1024u
 #endif
 #define DVBRIDGE_DV_SUBTITLE_HOLD (30.0 * DVBRIDGE_PTS_PER_SECOND)
+/* Hades: after the renderer's queue was emptied (dvbridge_seeked()), the first frame that goes on by this much or
+ * more from the one before is the frame of the seek (a frame chosen before the queue was emptied goes on by one
+ * frame, some tenths of a second where frames were dropped). Without a seek told, no gap between frames is one: the
+ * times of the frames given say nothing of how they were played. */
+#define DVBRIDGE_DV_SUBTITLE_JUMP (1.0 * DVBRIDGE_PTS_PER_SECOND)
 /* A check that the enclosing function makes: it returns false when x does not hold. */
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Hades: the same where a frame is refused, saying why in d->refused: a fixed text, which the
@@ -958,9 +968,37 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     /* Hades: ... nor any held for subtitles (DVBRIDGE_DV_COVER_SUBTITLES), nor where the subtitles were
      * turned off or changed */
     const bool back = d->frames && pts < d->last_pts;
+    /* Hades: ... and a bar held for subtitles that a seek lets go (the video went back, or went on at once past
+     * DVBRIDGE_DV_SUBTITLE_HOLD from the last line over it) is armed again from the frame of the seek while the
+     * subtitles stay on: the first line over it within DVBRIDGE_DV_SUBTITLE_HOLD of the seek holds it at once,
+     * as a second line does (it was: held as anything drawn, let go 2 s after it, and taken out again with the
+     * next line: the area sent changed twice more after each seek). A seek into a part without lines lets the
+     * bar go at once, as before. The frame of a seek: one that goes back, or the first after the renderer's
+     * queue was emptied (dvbridge_seeked()) that goes on by DVBRIDGE_DV_SUBTITLE_JUMP or more; playback with no
+     * seek told is never one, however far apart the times of its frames are. */
+    const bool seek = d->frames && !repeat &&
+                      (back || (d->sub_seek && pts - d->last_pts >= DVBRIDGE_DV_SUBTITLE_JUMP));
+    if (seek)
+        d->sub_seek = false;
+    unsigned rearm = 0;
+    if (seek && !(cover & DVBRIDGE_DV_SUBTITLES_GONE))
+        for (int j = 0; j < 4; j++)
+            if ((d->sub_held >> j & 1) && (back || pts - d->sub_last[j] > DVBRIDGE_DV_SUBTITLE_HOLD))
+                rearm |= 1u << j;
     if (back || (cover & DVBRIDGE_DV_SUBTITLES_GONE))
         dvbridge_dv_subtitles_let_go(d, back ? "the video went back"
                                               : "the subtitles were turned off or changed");
+    for (int j = 0; j < 4; j++)
+        if (rearm >> j & 1) {
+            /* (on past the hold: let go here, as the frames below would) */
+            if (d->sub_held >> j & 1) {
+                d->sub_held &= ~(1u << j);
+                d->sub_why = "the video went on past 30 s from the last subtitle";
+            }
+            d->sub_seen[j] = true;
+            d->sub_last[j] = pts;
+            d->sub_was[j] = false;
+        }
     /* Hades: a measurement of what is drawn over the picture now replaces what was supposed of it
      * (DVBRIDGE_DV_COVER_GUESS): the edges supposed while it was not known are let go at once, and
      * not held for DVBRIDGE_DV_COVER_HOLD as if something had been seen there */

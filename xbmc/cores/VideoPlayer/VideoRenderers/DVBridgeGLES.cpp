@@ -2066,6 +2066,11 @@ void CDVBridgeGLES::SetSubtitles(const int box[4], unsigned int stream)
   dvbridge_render_set_subtitles(m_renderer, box, stream);
 }
 
+void CDVBridgeGLES::Seeked()
+{
+  dvbridge_render_seeked(m_renderer);
+}
+
 void CDVBridgeGLES::UseSourceTransport(bool use)
 {
   m_sourceWanted = use;

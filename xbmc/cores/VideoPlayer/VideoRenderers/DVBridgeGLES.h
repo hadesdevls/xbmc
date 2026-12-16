@@ -353,6 +353,10 @@ public:
   //! (nullptr: none), and which subtitles are on (0: none), so that a bar that they keep coming over
   //! stays in the level 5 area sent (issue #40, dvbridge_render_set_subtitles())
   void SetSubtitles(const int box[4], unsigned int stream);
+  //! Hades: the renderer's queue was emptied (a seek, a chapter, another stream), told before the frame
+  //! after it is drawn: a bar held for subtitles that the seek lets go is armed again from the frame of
+  //! the seek (dvbridge_render_seeked())
+  void Seeked();
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover = Cover::NONE);
   //! Hades: a transport frame that marks the end of the signal (video/dveos): black, with the
   //! packets of the last frame with EOS set (dvbridge_eos.h), into framebuffer as Pack() packs.

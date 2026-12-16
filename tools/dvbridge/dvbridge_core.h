@@ -216,6 +216,13 @@ bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cov
  * go of every bar held for them at once, whether the frame that says so is shown (committed) or not, so
  * that a frame dropped after its pack does not leave the bar held for 30 s. */
 void dvbridge_subtitles_gone(struct dvbridge_context *context);
+/* Hades: the renderer's queue was emptied (a seek, a chapter, another stream: Kodi's
+ * CRenderManager::DiscardBuffer()), told before the frame of the seek is prepared: the first frame after it that goes
+ * back, or on by DVBRIDGE_DV_SUBTITLE_JUMP or more, is the frame of the seek, and a bar held for subtitles that the
+ * seek lets go is armed again from it while they stay on (dvbridge_metadata.h). A frame prepared before it was told
+ * and committed after it leaves it for the next one (dvbridge_commit()). */
+#define DVBRIDGE_SEEKED 1
+void dvbridge_seeked(struct dvbridge_context *context);
 /* Hades: the edges (1 left, 2 right, 4 top, 8 bottom) that the candidate holds in the area sent for
  * subtitles that keep coming over their bars; why (may be NULL): why one was last let go (a fixed
  * text), NULL where none was */
