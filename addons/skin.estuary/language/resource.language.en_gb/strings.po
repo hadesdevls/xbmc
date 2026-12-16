@@ -6999,6 +6999,7 @@ msgstr ""
 #. Hades, the notification after "videoscreen.hadesreset" ({} is the number) (core #63717)
 msgctxt "#55717"
 msgid "{} settings of LibreELEC Hades are back to their defaults."
+msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadesplacestart" (core #63460)
@@ -7022,6 +7023,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadesbeyondeld" (core #63463)
 msgctxt "#55463"
 msgid "Off (the default): sound that Hades decodes goes out in no more channels of PCM than the display declares, with 'Limit PCM to what the display declares'. On: for the audio output in use now and the display it has, PCM goes out in the channels of 'Number of channels' whatever the display declares, and the system is asked to open the output for them. It is for an adaptor, or a display, that declares stereo in front of a receiver that takes 5.1 or 7.1. It does not apply to another output, nor to another display on this one: turn it off and on again there. Warning: if the display, adaptor or receiver does not take those channels, the sound is silent or mixed wrong. Passthrough, sample rates and bits do not change."
+msgstr ""
 
 #: xbmc/guilib/StereoscopicsManager.cpp
 #. Hades, notification of the stereoscopic 3D mode applied, where over/under is drawn for frame packing: what goes to the display (#62990 of the core)
@@ -7057,6 +7059,7 @@ msgstr ""
 #. Hades, in the row "Bitrate now" of the player information, after the bitrate now: the average bitrate of the whole file (its size over its length: the video, the sound and the rest), followed by its value in Mb/s ("24.0 Mb/s, file average 30.1 Mb/s")
 msgctxt "#55533"
 msgid "file average"
+msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: label of setting "subtitles.hadesspeechsync" (Player > Subtitles) and of its toggle for one video in the subtitle settings of the player (core #63600)
