@@ -382,6 +382,10 @@
 		<value>$ADDON[skin.estuary 61899]</value>
 	</variable>
 	<variable name="HadesSysVrrVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),follows)">$ADDON[skin.estuary 54301]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),checking)">$ADDON[skin.estuary 54300]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),samerate)">$ADDON[skin.estuary 54302]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),fixed)">$ADDON[skin.estuary 54303]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),on)">$ADDON[skin.estuary 61901]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),held)">$ADDON[skin.estuary 61903]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),offered)">$ADDON[skin.estuary 61902]</value>

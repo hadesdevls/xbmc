@@ -310,6 +310,12 @@ public:
   //! (VRR_VIDEO::Pacing FLIP_TIME and TIMER): slot n is at first + n * period ns of CLOCK_MONOTONIC.
   //! CVideoSyncGbm makes them the vblanks of Kodi's clock. False otherwise. Any thread.
   bool VrrClockSlots(int64_t& first, double& period) const;
+  //! Hades: what became of VRR for the video at its own rate (VRR_VIDEO::Applied), for the player
+  //! information. Any thread.
+  KODI::WINDOWING::GBM::VRR_VIDEO::Applied VrrVideoApplied() const
+  {
+    return static_cast<KODI::WINDOWING::GBM::VRR_VIDEO::Applied>(m_vrrApplied.load());
+  }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
@@ -528,10 +534,22 @@ protected:
     int multiple = 0;
     KODI::WINDOWING::GBM::VRR_VIDEO::Pacing pacing = KODI::WINDOWING::GBM::VRR_VIDEO::Pacing::NONE;
     unsigned int mediaTarget = 0;
+    double modeRefresh = 0.0; //!< the refresh rate of the mode of the menus, which stays
   };
   mutable std::mutex m_vrrLock;
   VrrWanted m_vrrWanted;
   std::string m_vrrToldKey;
+  //! VRR did not come on in the first second of this video (VRR_VIDEO::CStartCheck): its mode is
+  //! chosen as without the setting until the playback ends (under m_vrrLock)
+  bool m_vrrRefused = false;
+  //! what became of VRR for the video at its own rate (VRR_VIDEO::Applied), for the player
+  //! information; any thread
+  std::atomic<int> m_vrrApplied{static_cast<int>(KODI::WINDOWING::GBM::VRR_VIDEO::Applied::NONE)};
+  KODI::WINDOWING::GBM::VRR_VIDEO::CStartCheck m_vrrCheck;
+  bool m_vrrCheckRead = false; //!< VRR_ENABLED read back after the commit that asked for it
+  bool m_vrrCheckDone = false; //!< the first second judged
+  //! since when no video is on its way to the screen (PaceVrrVideo(): ends a refusal)
+  std::optional<std::chrono::steady_clock::time_point> m_vrrNoVideoSince;
   bool m_vrrVideoChoice = false; //!< the output offers VRR: the setting is shown
   bool m_vrrActive = false;
   VrrWanted m_vrrNow;
@@ -554,7 +572,10 @@ protected:
   std::atomic<double> m_vrrSlotPeriod{0.0};
   //! the time asked of this frame's flip (CLOCK_MONOTONIC ns; 0 with Media VRR), or nothing where
   //! the frame is not paced
-  std::optional<int64_t> PaceVrrVideo(bool videoLayer);
+  std::optional<int64_t> PaceVrrVideo();
+  //! the first second of the video at its own rate judged (CStartCheck), once: VRR that did not come
+  //! on makes the mode change to the video's rate
+  void JudgeVrrStart(int64_t nowNs);
   void VrrVideoFlipped(std::optional<int64_t> asked);
   void StartVrrVideo(const VrrWanted& wanted);
   void StopVrrVideo(const char* why);

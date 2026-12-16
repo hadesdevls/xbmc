@@ -11715,14 +11715,20 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
           static const char* const formats[] = {"rgb", "444", "422", "420"};
           info["hades.out.pixelformat"] = formats[static_cast<int>(*format)];
         }
-        // VRR: on where the CRTC is asked for it (VRR_ENABLED; Kodi does not flip with it); held
-        // off where nvidia-drm's HDMI VRR is (NV_HDMI_VRR_OFF: HDR10+ and native Dolby Vision,
-        // CHdmiVrrOff); else what the display and the driver offer (vrr_capable)
+        // VRR: for a video at its own rate, what became of it, measured (VRR_VIDEO::CStartCheck:
+        // being checked, the refreshes follow the video, the rate is the mode's, or it did not
+        // come on and the mode follows the video); else on where the CRTC is asked for it
+        // (VRR_ENABLED); held off where nvidia-drm's HDMI VRR is (NV_HDMI_VRR_OFF: HDR10+ and
+        // native Dolby Vision, CHdmiVrrOff); else what the display and the driver offer
+        // (vrr_capable)
         const auto* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
         const auto enabled = crtc ? crtc->GetPropertyValue("VRR_ENABLED") : std::nullopt;
         const auto heldOff = value(KODI::WINDOWING::GBM::CHdmiVrrOff::PROPERTY);
         const auto capable = value("vrr_capable");
-        info["hades.out.vrr"] = enabled && *enabled   ? "on"
+        const auto applied = VrrVideoApplied();
+        info["hades.out.vrr"] = applied != KODI::WINDOWING::GBM::VRR_VIDEO::Applied::NONE
+                                    ? KODI::WINDOWING::GBM::VRR_VIDEO::AppliedName(applied)
+                                : enabled && *enabled ? "on"
                                 : heldOff && *heldOff ? "held"
                                 : capable             ? (*capable ? "offered" : "none")
                                                       : "unknown";
