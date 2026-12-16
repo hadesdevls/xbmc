@@ -627,8 +627,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   if (labelId >= 40980 && labelId <= 40983)
     return CGUIUtils::GetHadesString(labelId, 32276 + (labelId - 40980));
   // the video scaling method (the video settings of the player): Kodi's own label, and where it
-  // does
-  // not apply: the Dolby Vision bridge scales the picture itself, with its own filters
+  // does not apply: the Dolby Vision bridge scales the picture itself, with its own filters
 #ifdef HAVE_DVBRIDGE
   if (labelId == 16300)
     return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(16300) + " " +
@@ -662,7 +661,6 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Vision as HDR10+: labels, help
   if (labelId >= 40920 && labelId <= 40927)
     return CGUIUtils::GetHadesString(labelId, 32094 + (labelId - 40920));
-  // HDR where RGB would be 8 bits: label, help, values
   // Hades: the graphics card kept at full speed while HD audio plays through: label, help
   if (labelId == 41850 || labelId == 41851)
     return CGUIUtils::GetHadesString(labelId, 32950 + (labelId - 41850));
@@ -678,6 +676,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: Dolby Vision with the older signalling (HDMI 1.4b)
   if (labelId == 39878 || labelId == 39879)
     return CGUIUtils::GetHadesString(labelId, 31923 + (labelId - 39878));
+  // HDR where RGB would be 8 bits: label, help, values
   if (labelId >= 39848 && labelId <= 39851)
     return CGUIUtils::GetHadesString(labelId, 31980 + (labelId - 39848));
   // Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits: label, help
