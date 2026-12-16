@@ -108,13 +108,16 @@ public:
    *        with the display's peak of UseContentMapping(), and the metadata describe that picture; 0 none.
    *        GraphicsRangeInUse() says what was taken: the caller expands the video by that curve, and only where
    *        its top is not 0.
+   * \param expandStart, expandHeld Hades: ... where that curve starts (cd/m2) and the percent of its rise held back
+   *        (videoscreen.hadesdvbrighterstart and videoscreen.hadesdvbrighteramount; 0, 0, the default: the curve as
+   *        before)
    *
    * Hades: with Low-Latency (SetLowLatency()), which sends no metadata, the frame is the GUI as it is drawn,
    * packed as a picture of Low-Latency is (dvbridge_render_graphics() without metadata): the display shows it
    * as it is sent. An SDR video under it is expanded to the peak of the display's Low-Latency target, the
    * mapping's, instead of that of UseContentMapping(); the range says so the same way.
    */
-  bool PrepareGraphics(int whitePercent, bool newScene, int expand = 0);
+  bool PrepareGraphics(int whitePercent, bool newScene, int expand = 0, int expandStart = 0, int expandHeld = 0);
   //! ... what the metadata of the last frame of graphics prepared say (for the log; the curve of an SDR video
   //! expanded under the GUI: top 0 where none), and why an expansion asked for was not taken (nullptr: it was)
   const dvbridge_graphics_range& GraphicsRangeInUse() const { return m_graphicsRange; }
@@ -507,6 +510,9 @@ public:
   //! sent, a choice that is not the most faithful (videoscreen.hadesdvbrighter,
   //! dvbridge_render_set_brighter(): DVBRIDGE_BRIGHTER_*); off by default
   void SetBrighter(int mode);
+  //! Hades: ... where it starts (cd/m2) and the percent of its rise held back (videoscreen.hadesdvbrighterstart and
+  //! videoscreen.hadesdvbrighteramount, dvbridge_render_set_brighter_shape()); 0, 0 by default: the curve as before
+  void SetBrighterShape(int start, int held);
   //! The prepared frame goes out in the source transport
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -887,6 +893,8 @@ private:
   int m_blackStep = 0; //!< Hades: see SetBlackStep()
   int m_blackLift = 0; //!< Hades: see SetBlackLift()
   int m_brighter = 0; //!< Hades: see SetBrighter()
+  int m_brighterStart = 0; //!< Hades: see SetBrighterShape()
+  int m_brighterHeld = 0;
   int m_l5Form = 0; //!< Hades: see SetMetadataForm()
   unsigned int m_formWanted = 0;
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
@@ -958,6 +966,8 @@ private:
   //! ... the expansion of an SDR video under the GUI that they were made for, with the display's peak, what they
   //! say, and why an expansion asked for was not taken
   int m_graphicsExpand = 0;
+  int m_graphicsStart = 0;
+  int m_graphicsHeld = 0;
   unsigned int m_graphicsPeak = 0;
   dvbridge_graphics_range m_graphicsRange{};
   const char* m_graphicsWhy = nullptr;

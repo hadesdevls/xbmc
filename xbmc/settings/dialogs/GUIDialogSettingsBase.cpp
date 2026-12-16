@@ -1098,6 +1098,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // passive DisplayPort adaptor (System > Display): label and help (Estuary: the core id less 5350)
   if (labelId >= 63150 && labelId <= 63153)
     return CGUIUtils::GetHadesString(labelId, labelId - 5350);
+  // Hades (2.0): where brighter than mastered starts and how much of its rise it gives (System > Dolby Vision): labels
+  // and help (Estuary: the core id less 6080)
+  if (labelId >= 63960 && labelId <= 63979)
+    return CGUIUtils::GetHadesString(labelId, labelId - 6080);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 

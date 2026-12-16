@@ -4491,6 +4491,30 @@ bool ProfileBool(const std::shared_ptr<CSettings>& settings,
   return BoolSetting(settings, id, absent);
 }
 
+// Hades: where brighter than mastered starts and how much of its rise it gives (videoscreen.hadesdvbrighterstart and
+// videoscreen.hadesdvbrighteramount), for every setting that takes a scene up on its curve: start in cd/m2 (0 at the
+// default, 100) and held, the percent of the rise held back (0 at the default, all of it given), as
+// dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h takes them
+void DVBrighterShape(const std::shared_ptr<CSettings>& settings, unsigned int video, int& start, int& held)
+{
+  const int from = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTERSTART, video,
+                              DVBRIDGE_BRIGHTER_START_MIN);
+  const int amount = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTERAMOUNT, video, 100);
+  start = from > DVBRIDGE_BRIGHTER_START_MIN ? std::min(from, DVBRIDGE_BRIGHTER_START_MAX) : 0;
+  held = 100 - std::clamp(amount, 0, 100);
+}
+
+// ... for the log: where it starts and how much it gives, where they are not at their defaults
+std::string DVBrighterShapeText(int start, int held)
+{
+  std::string text;
+  if (start)
+    text += StringUtils::Format(", from {} cd/m2 (videoscreen.hadesdvbrighterstart)", start);
+  if (held)
+    text += StringUtils::Format(", {} % of its rise (videoscreen.hadesdvbrighteramount)", 100 - held);
+  return text;
+}
+
 // Hades: what of the engine of native output the picture profile of the video of now gives (the trims
 // sent, the black lifted, brighter than mastered in standard output): read when native output starts
 // (DVEngineRead()), and again when a profile is chosen by hand for the video (DVProfileReread())
@@ -4500,6 +4524,7 @@ void DVProfileEngineRead(const std::shared_ptr<CSettings>& settings, CDVEngineSe
   read.trims = !ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, video, false);
   read.blackLift = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT, video, 0);
   read.brighter = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER, video, 0);
+  DVBrighterShape(settings, video, read.brighterStart, read.brighterHeld);
 }
 
 // Hades: Dolby Vision rebuilt as HDR10 is sent as HDR10+ (videoscreen.hadesdvashdr10plus) only
@@ -7955,6 +7980,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVConversionMappingOf(const Vid
                                            video, DVBRIDGE_EXPAND_OFF, profiled),
                                 static_cast<int>(DVBRIDGE_EXPAND_OFF),
                                 static_cast<int>(DVBRIDGE_EXPAND_MIDTONES));
+    // ... where it starts and how much of its rise it gives (0, 0 at their defaults: the curve as before)
+    DVBrighterShape(settings, video, mapping.expand_start, mapping.expand_held);
     // where the colours of the picture can be: the gamut of its mastering display, which the
     // stream's HDR10 metadata gives (red, green, blue in that order, as FFmpeg gives them)
     mapping.source_known = false;
@@ -8088,11 +8115,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       if (mapping.expand != DVBRIDGE_EXPAND_OFF && !plain)
         CLog::Log(LOGINFO,
                   "DVBridge: brighter than mastered (videoscreen.hadesdvexpand, not the most "
-                  "faithful): a scene brighter than 100 cd/m2 and dimmer than the display's {} "
-                  "cd/m2 is taken up towards that peak, {}",
-                  mapping.peak,
+                  "faithful): a scene brighter than {} cd/m2 and dimmer than the display's {} "
+                  "cd/m2 is taken up towards that peak, {}{}",
+                  mapping.expand_start ? mapping.expand_start : DVBRIDGE_BRIGHTER_START_MIN, mapping.peak,
                   mapping.expand == DVBRIDGE_EXPAND_MIDTONES ? "from 10 cd/m2 (the mid-tones too)"
-                                                             : "its highlights");
+                                                             : "its highlights",
+                  DVBrighterShapeText(mapping.expand_start, mapping.expand_held));
     }
     else if (m_dvConvertMappingSet)
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision as HDR10 is sent as mastered, not mapped");
@@ -8143,6 +8171,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
         ProfileInt(now, CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND, video, DVBRIDGE_EXPAND_OFF,
                    profiled),
         static_cast<int>(DVBRIDGE_EXPAND_OFF), static_cast<int>(DVBRIDGE_EXPAND_MIDTONES));
+    // ... where it starts and how much of its rise it gives (0, 0 at their defaults: the curve as before)
+    DVBrighterShape(now, video, mapping.expand_start, mapping.expand_held);
     const double xy[8] = {dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY, 0.3127, 0.3290};
     for (int i = 0; i < 8; ++i)
       mapping.target_xy[i] = static_cast<float>(xy[i]);
@@ -8342,11 +8372,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(
       (!m_dvLowLatencyMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
     CLog::Log(LOGINFO,
               "DVBridge: Low-Latency brighter than mastered (videoscreen.hadesdvexpand, not the most "
-              "faithful): a scene brighter than 100 cd/m2 and dimmer than the display's {:.0f} cd/m2 is "
-              "taken up towards that peak, {}",
-              mapping.peak,
+              "faithful): a scene brighter than {} cd/m2 and dimmer than the display's {:.0f} cd/m2 is "
+              "taken up towards that peak, {}{}",
+              mapping.expand_start ? mapping.expand_start : DVBRIDGE_BRIGHTER_START_MIN, mapping.peak,
               mapping.expand == DVBRIDGE_EXPAND_MIDTONES ? "from 10 cd/m2 (the mid-tones too)"
-                                                         : "its highlights");
+                                                         : "its highlights",
+              DVBrighterShapeText(mapping.expand_start, mapping.expand_held));
   // Hades: where Low-Latency is sent because the display offers no other form, the user is told, once, how
   // the TV maps the picture itself (DVLowLatencyOnlyUsed() checks the display)
   if (mapping.enabled)
@@ -8911,20 +8942,24 @@ void CWinSystemGbmGLESContext::DVProfileReread()
   m_dvEngine.trims = resolved.trims;
   m_dvEngine.blackLift = resolved.blackLift;
   m_dvEngine.brighter = resolved.brighter;
+  m_dvEngine.brighterStart = resolved.brighterStart;
+  m_dvEngine.brighterHeld = resolved.brighterHeld;
   if (m_dvBridge)
   {
     m_dvBridge->SendTrims(m_dvEngine.trims);
     m_dvBridge->SetBlackLift(m_dvEngine.blackLift);
     m_dvBridge->SetBrighter(m_dvEngine.brighter);
+    m_dvBridge->SetBrighterShape(m_dvEngine.brighterStart, m_dvEngine.brighterHeld);
   }
   DVContentMappingRead();
   CLog::Log(LOGINFO,
             "DVBridge: a picture profile was chosen for this video: read again, the trims {}, the "
-            "black lifted by {} and brighter than mastered {}{}",
+            "black lifted by {} and brighter than mastered {}{}{}",
             m_dvEngine.trims ? "sent" : "not sent", m_dvEngine.blackLift,
             m_dvEngine.brighter == 2   ? "on the highlights and mid-tones"
             : m_dvEngine.brighter == 1 ? "on the highlights"
                                        : "off",
+            DVBrighterShapeText(m_dvEngine.brighterStart, m_dvEngine.brighterHeld),
             m_outputHandover.HeldLowLatency()
                 ? "; the mapping of Low-Latency (its curve, trim pass and brighter than mastered) "
                   "follows it from the next video"
@@ -9081,6 +9116,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
     m_dvBridge->SetBlackStep(m_dvEngine.blackStep);
     m_dvBridge->SetBlackLift(m_dvEngine.blackLift);
     m_dvBridge->SetBrighter(m_dvEngine.brighter);
+    m_dvBridge->SetBrighterShape(m_dvEngine.brighterStart, m_dvEngine.brighterHeld);
   }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))
@@ -11544,8 +11580,12 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
       m_dvMenusSdr && m_dvMenusSdrDrawn == m_dvMenusSdrPass && m_dvMenusSdrFbo.IsValid();
   const int expand =
       sdrVideo && m_compositeShader->CanExpand() && m_compositeShader->IsPQ() ? m_dvMenusSdrExpand : 0;
-  const bool newScene = white != m_dvMenusWhite || expand != m_dvMenusExpand;
-  if (!m_dvBridge->PrepareGraphics(white, newScene, expand))
+  // ... where its curve starts and how much of its rise it gives (videoscreen.hadesdvbrighterstart and
+  // videoscreen.hadesdvbrighteramount, read with it)
+  const int start = expand ? m_dvMenusSdrStart : 0, held = expand ? m_dvMenusSdrHeld : 0;
+  const bool newScene = white != m_dvMenusWhite || expand != m_dvMenusExpand || start != m_dvMenusStart ||
+                        held != m_dvMenusHeld;
+  if (!m_dvBridge->PrepareGraphics(white, newScene, expand, start, held))
   {
     m_dvMenusPrepareFailed = true;
     return false;
@@ -11573,10 +11613,11 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
     if (expand && range.top)
       CLog::Log(LOGINFO,
                 "DVBridge: the SDR video under the menus is expanded to HDR (SDR videos expanded to HDR, "
-                "{}, not the most faithful): its white, {:.1f} cd/m2, goes to {:.1f} cd/m2 and its luma "
+                "{}{}, not the most faithful): its white, {:.1f} cd/m2, goes to {:.1f} cd/m2 and its luma "
                 "above {:.1f} cd/m2 goes up on the curve of brighter than mastered (12-bit PQ codes {}, {}, "
                 "{}); the GUI over it is not; {}",
                 expand == DVBRIDGE_BRIGHTER_MIDTONES ? "highlights and mid-tones" : "highlights",
+                DVBrighterShapeText(start, held),
                 UTILS::PqLevelToNits(range.white), UTILS::PqLevelToNits(range.top),
                 UTILS::PqLevelToNits(range.knee), range.knee, range.white, range.top,
                 m_dvBridge->LowLatency()
@@ -11592,6 +11633,8 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
   }
   m_dvMenusWhite = white;
   m_dvMenusExpand = expand;
+  m_dvMenusStart = start;
+  m_dvMenusHeld = held;
   m_dvMenusSdrExpanded = sdrVideo && range.top != 0;
   m_dvFrame = true;
   // Hades: ... with the SDR video that goes out with them under the GUI, drawn in this pass
@@ -11804,6 +11847,8 @@ void CWinSystemGbmGLESContext::DVMenusCarrySdr(const VideoPicture& picture)
                          ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDREXPAND)
                          : 0;
     m_dvMenusSdrExpand = mode == DVBRIDGE_BRIGHTER_HIGHLIGHTS || mode == DVBRIDGE_BRIGHTER_MIDTONES ? mode : 0;
+    // ... where it starts and how much of its rise it gives (0, 0 at their defaults: the curve as before)
+    DVBrighterShape(settings, DVBRIDGE::VideoNumber(), m_dvMenusSdrStart, m_dvMenusSdrHeld);
   }
   // what Kodi asks of the output meanwhile (the renderer sets up the colorimetry and the HDR signalling of its
   // SDR picture) goes back after the restoration that ends the menus, as after a native video

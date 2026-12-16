@@ -312,8 +312,11 @@ struct dvbridge_dv {
      * level 1 sent, goes with no offsets. Not in the frames of the menus (cm40_menus). Kept through
      * dvbridge_dv_restart(): the user's. bright: the curve of the frame made last (12-bit PQ: the knee, the scene's
      * brightest, the level 1 maximum sent in its place; 0 0 0 where it was not taken up). DVBRIDGE_DV_BRIGHTER_OFF: the
-     * metadata as before, byte for byte. */
+     * metadata as before, byte for byte. brighter_start, brighter_held: where it starts and how much of its rise it
+     * gives (dvbridge_set_brighter_shape(), the shape of dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h), also
+     * kept through dvbridge_dv_restart(); 0, 0: the curve as before, byte for byte. */
     unsigned brighter;
+    int brighter_start, brighter_held;
     unsigned bright[3];
 };
 #define DVBRIDGE_DV_BRIGHTER_OFF 0
@@ -707,8 +710,11 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     const bool level_order = d->level_order, l254_zero = d->l254_zero, l3_neutral = d->l3_neutral;
     const int black_step = d->black_step;
     const unsigned brighter = d->brighter;
+    const int brighter_start = d->brighter_start, brighter_held = d->brighter_held;
     memset(d, 0, sizeof(*d));
     d->brighter = brighter;
+    d->brighter_start = brighter_start;
+    d->brighter_held = brighter_held;
     d->l5_form = l5_form;
     d->level_order = level_order;
     d->l254_zero = l254_zero;
@@ -980,14 +986,15 @@ static inline void dvbridge_dv_subtitles_let_go(struct dvbridge_dv *d, const cha
  *    within the minimum and the maximum), with the offsets of its level 3 block added as SMPTE ST 2094-10:2021 6.1.6
  *    to 6.1.9 define them (as dvbridge_level1_effective() reads them), or alone where the sums do not keep
  *    0 <= min < avg < max <= 1;
- *  - T and K as dvbridge_brighter_curve_of() of dvbridge_gl_pack.h has them (the same definition as an SDR video
- *    expanded to HDR under the menus), the mid-tones taken up too with DVBRIDGE_DV_BRIGHTER_MIDTONES, and T at most
- *    the maximum of the source display as the header sends it (source_max_PQ): the display is never told of a scene
- *    brighter than the display it was mastered on.
+ *  - T and K as dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h has them with the shape of d->brighter_start
+ *    and d->brighter_held (the same definition as an SDR video expanded to HDR under the menus), the mid-tones taken
+ *    up too with DVBRIDGE_DV_BRIGHTER_MIDTONES, and T at most the maximum of the source display as the header sends
+ *    it (source_max_PQ): the display is never told of a scene brighter than the display it was mastered on.
  * Only a frame of a video (not the menus, cm40_menus) with a level 1 block, with the display's peak known and the
- * scene above 100 cd/m2 and below that peak and that maximum, and only where T is 2 codes or more above S and S 2 or
- * more above K, so that the codes of every transport move (dvbridge_brighter_code_of() takes 2 codes of 12-bit PQ to
- * at least one of any transport); d->reading.bright_none says why not. */
+ * scene above where the curve starts (100 cd/m2 by default) and below that peak and that maximum, and only where T is
+ * 2 codes or more above S and S 2 or more above K, so that the codes of every transport move
+ * (dvbridge_brighter_code_of() takes 2 codes of 12-bit PQ to at least one of any transport); d->reading.bright_none
+ * says why not. */
 static inline bool dvbridge_dv_brighter(struct dvbridge_dv *d, const AVDOVIMetadata *m, const AVDOVIColorMetadata *c,
                                         unsigned l1[3])
 {
@@ -1037,8 +1044,9 @@ static inline bool dvbridge_dv_brighter(struct dvbridge_dv *d, const AVDOVIMetad
     if (av > mx)
         av = mx;
     unsigned knee = 0, top = 0;
-    const char *why = dvbridge_brighter_curve_of(d->brighter == DVBRIDGE_DV_BRIGHTER_MIDTONES, mx, av,
-                                                 d->cm40_auto_peak_pq, c->source_max_pq, &knee, &top);
+    const char *why = dvbridge_brighter_curve_shaped(d->brighter == DVBRIDGE_DV_BRIGHTER_MIDTONES, d->brighter_start,
+                                                     d->brighter_held, mx, av, d->cm40_auto_peak_pq, c->source_max_pq,
+                                                     &knee, &top);
     if (why) {
         d->reading.bright_none = why;
         return false;
