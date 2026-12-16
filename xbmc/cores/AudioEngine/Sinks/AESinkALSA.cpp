@@ -17,6 +17,7 @@
 #include "cores/AudioEngine/Utils/AEELDParser.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "platform/Platform.h"
+#include "utils/StringUtils.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
@@ -861,6 +862,9 @@ bool CAESinkALSA::InitializeSW(const ALSAConfig &inconfig)
 
 void CAESinkALSA::Deinitialize()
 {
+  // Hades: what GetDelay() still had to tell
+  if (m_delayEvents)
+    TellDelayEvents(true);
   if (m_pcm)
   {
     Stop();
@@ -884,15 +888,51 @@ void CAESinkALSA::GetDelay(AEDelayStatus& status)
     return;
   }
   snd_pcm_sframes_t frames = 0;
-  snd_pcm_delay(m_pcm, &frames);
-
-  if (frames < 0)
+  // Hades: what the device says, and when it played past the data written (an underrun: the
+  // sound cut out for that long, and the data is skipped ahead), are told (TellDelayEvents())
+  const int error = snd_pcm_delay(m_pcm, &frames);
+  if (error < 0)
   {
-    snd_pcm_forward(m_pcm, -frames);
+    ++m_delayEvents;
+    m_delayError = error;
     frames = 0;
   }
 
+  if (frames < 0)
+  {
+    ++m_delayEvents;
+    m_delayPastMs += static_cast<double>(-frames) * m_formatSampleRateMul * 1000.0;
+    snd_pcm_forward(m_pcm, -frames);
+    frames = 0;
+  }
+  if (m_delayEvents)
+    TellDelayEvents(false);
+
   status.SetDelay((double)frames * m_formatSampleRateMul);
+}
+
+void CAESinkALSA::TellDelayEvents(bool force)
+{
+  const auto now = std::chrono::steady_clock::now();
+  if (!force && now - m_delayToldAt < std::chrono::seconds(1))
+    return;
+  m_delayToldAt = now;
+  CLog::Log(LOGWARNING,
+            "CAESinkALSA - {} times since the last line, the device{}{}{} ({}): the sound {} cut "
+            "out",
+            m_delayEvents,
+            m_delayPastMs > 0 ? StringUtils::Format(" had played {:.1f} ms past the data written "
+                                                    "(an underrun), skipped ahead",
+                                                    m_delayPastMs)
+                              : "",
+            m_delayPastMs > 0 && m_delayError ? ", and" : "",
+            m_delayError ? StringUtils::Format(" could not tell its delay (the last time: {})",
+                                               snd_strerror(m_delayError))
+                         : "",
+            m_passthrough ? "passthrough" : "PCM", m_delayPastMs > 0 ? "" : "may have");
+  m_delayEvents = 0;
+  m_delayPastMs = 0;
+  m_delayError = 0;
 }
 
 double CAESinkALSA::GetCacheTotal()

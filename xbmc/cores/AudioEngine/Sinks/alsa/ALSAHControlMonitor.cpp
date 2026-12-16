@@ -110,7 +110,16 @@ int CALSAHControlMonitor::HCTLCallback(snd_hctl_elem_t *elem, unsigned int mask)
 
   if (mask & SND_CTL_EVENT_MASK_VALUE)
   {
-    CLog::Log(LOGDEBUG, "CALSAHControlMonitor - Monitored ALSA hctl value changed");
+    // Hades: what changed, and where: the audio of the output is closed, the outputs are listed
+    // again and it is opened again (a cut in the sound), which is told without debug logging
+    snd_hctl_t* hctl = snd_hctl_elem_get_hctl(elem);
+    snd_ctl_t* ctl = hctl ? snd_hctl_ctl(hctl) : nullptr;
+    const char* card = ctl ? snd_ctl_name(ctl) : nullptr;
+    const char* name = snd_hctl_elem_get_name(elem);
+    CLog::Log(LOGINFO,
+              "CALSAHControlMonitor - the control \"{}\" (device {}) of {} changed (for an ELD: "
+              "what the display says of its audio): the outputs are listed again",
+              name ? name : "?", snd_hctl_elem_get_device(elem), card ? card : "?");
 
     /*
      * Currently we just re-enumerate on any change.
