@@ -211,7 +211,8 @@ bool CDVDDemuxUtils::SnapMsQuantisedFrameRate(int& fpsRate, int& fpsScale, doubl
   const int64_t durationMs = num / fpsRate;
 
   static constexpr AVRational standardRates[] = {
-      {24000, 1001}, {24, 1}, {25, 1}, {30000, 1001}, {30, 1}, {50, 1}, {60000, 1001}, {60, 1}};
+      {24000, 1001}, {24, 1}, {25, 1}, {30000, 1001}, {30, 1},
+      {48000, 1001}, {48, 1}, {50, 1}, {60000, 1001}, {60, 1}};
 
   const AVRational* chosen = nullptr;
   // Keep the acceptance ranges for integer and fractional rates disjoint.
