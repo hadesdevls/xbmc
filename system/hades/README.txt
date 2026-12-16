@@ -1,0 +1,17 @@
+What is in this folder (system/hades of LibreELEC Hades): the player information of Hades for every skin,
+made by tools/hades-playerinfo/make-playerinfo.py from the files of Estuary, Kodi's skin. Do not edit it: change
+Estuary's files and run the script again.
+
+The images are Estuary's artwork, copied unchanged:
+
+  buttons-button-fo.png       addons/skin.estuary/media/buttons/button-fo.png
+  buttons-button-nofo.png     addons/skin.estuary/media/buttons/button-nofo.png
+  colors-white.png            addons/skin.estuary/media/colors/white.png
+  dialogs-dialog-bg-nobo.png  addons/skin.estuary/media/dialogs/dialog-bg-nobo.png
+
+Estuary by phil65 (Team Kodi). Estuary Artwork is licensed under the Creative Commons Attribution-ShareAlike 4.0
+licence (https://creativecommons.org/licenses/by-sa/4.0/), and so are these copies.
+
+HadesIncludes.xml and DialogHadesPlayerInfo.xml are made of Estuary's code, which is licensed under the GNU General
+Public License, version 2.0, and they are under that licence; what the script adds to them is Copyright (C) 2026
+Hades. Estuary's licence: addons/skin.estuary/LICENSE.txt of Kodi's source.
