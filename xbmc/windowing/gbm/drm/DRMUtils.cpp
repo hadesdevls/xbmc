@@ -454,6 +454,11 @@ bool CDRMUtils::FindPreferredMode()
   {
     drmModeModeInfo* current_mode = m_connector->GetModeForIndex(i);
 
+    // Hades: not a mode with a 3D layout (a driver may copy the preferred mode into one):
+    // such a mode is set only for what is drawn stereoscopically
+    if (current_mode->flags & DRM_MODE_FLAG_3D_MASK)
+      continue;
+
     if (current_mode->type & DRM_MODE_TYPE_PREFERRED)
     {
       m_mode = current_mode;
@@ -1121,7 +1126,15 @@ bool CDRMUtils::FindCrtc()
       continue;
     m_orig_crtc = crtc;
     m_crtc = m_orig_crtc;
-    if (m_orig_crtc->GetModeValid())
+    // Hades: an output that was left in a mode with a 3D layout (by a Kodi that ended while it
+    // showed 3D) is not taken to be in a mode: Kodi starts in the preferred one, which is one
+    // of its list, as where the output has no mode (FindPreferredMode()).
+    if (m_orig_crtc->GetModeValid() &&
+        (m_orig_crtc->GetMode()->flags & DRM_MODE_FLAG_3D_MASK) != 0)
+    {
+      CLog::LogF(LOGINFO, "the output was left in a 3D mode: Kodi starts in the preferred mode");
+    }
+    else if (m_orig_crtc->GetModeValid())
     {
       m_mode = m_orig_crtc->GetMode();
       CLog::LogF(LOGDEBUG, "Original crtc id: {}, mode: {}x{}{} @ {} Hz", m_crtc->GetCrtcId(),
