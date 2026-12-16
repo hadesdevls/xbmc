@@ -12,7 +12,8 @@
  * of the enhancement layer, in BT.2020 with PQ and without tone mapping), and with each frame go HDR10+ dynamic
  * metadata (SMPTE ST 2094-40:2020, application version 1, one processing window: the whole picture) that describe
  * that picture, measured from it by Hades. Only what HDR10+ calls the luminance parameters is made: the average of
- * maxRGB and the distribution of maxRGB, in linear light. No tone mapping curve (no Bezier curve, no knee point) is
+ * maxRGB and the distribution of maxRGB, in linear light, and in application version 1 the two values of luminance
+ * that its places of 5 and 10 percent carry (below). No tone mapping curve (no Bezier curve, no knee point) is
  * made: a curve would be a grade that nobody made, and HDR10+ without one is profile A, whose targeted system display
  * maximum luminance is 0 (hdr10plus_tool, MIT, read as data: hdr10plus/src/metadata.rs, validate(): "Invalid
  * targeted_system_display_maximum_luminance for profile A, must be zero"; its profile A sample has 0, its profile B
@@ -54,23 +55,36 @@ extern "C" {
 #define DVBRIDGE_DVPLUS_BINS 4096
 /* The nine places of the distribution of maxRGB, as the InfoFrame carries them (KODI::UTILS::HDR10PLUS::
  * VSIF_PERCENTAGES): 1, 5, 10, 25, 50, 75, 90, 95 and 99 percent, the last one made at 99.98 percent (ST 2094-40
- * 8.5.3, as dvbridge_hdr10plus.h reads it). Every place carries its percentile, measured, in application version 1
- * as in 0: what a licensed player sends with films of version 1 (cinema-ONE, three films measured on its HDMI
- * output: a distribution that never decreases, 78 to 100 in the place of 10 percent, which in version 1 goes as it
- * is coded: KODI::UTILS::HDR10PLUS::MakeVsif()). Until 1.0 RC4 Hades put 0 and 0.00255 in the places of 5 and 10
- * percent of version 1, its reading of ST 2094-40 8.5.4 (as the fork of CroqueMr reads it); no source at hand
- * confirms it (the specification is not here), and no HDR10+ metadata seen carry it: FFmpeg's FATE has 2940 and
- * 255, hdr10plus_tool's samples 14024 and 43, 6080 and 92 (a value near the peak at 5 percent, a small one at
- * 10), the licensed player's films percentiles. */
+ * 8.5.3, as dvbridge_hdr10plus.h reads it). In application version 0 every place carries its percentile of maxRGB,
+ * measured. In application version 1 two places carry something else, as the HDR10+ LLC specification defines them
+ * (its text as quietvoid quoted it in the CoreELEC forum, thread 51770, post 369; the specification itself is given
+ * to adopters only and is not here):
+ *  - the place of 5 percent, DistributionY99: the highest, in the scene, of the 99.99th percentile of the linear
+ *    luminance of each picture, a luminance in the units of the others (DVBRIDGE_DVPLUS_Y99_QUANTILE);
+ *  - the place of 10 percent, DistributionY100nit: the average, in the scene, of the percentage (0 to 100) of the
+ *    pixels of each picture whose luminance is at most 100 cd/m2 (DVBRIDGE_DVPLUS_DARK_NITS), which the InfoFrame
+ *    carries as it is coded (KODI::UTILS::HDR10PLUS::MakeVsif()).
+ * The luminance is that of BT.2020, of the linear R, G and B of the picture (ITU-R BT.2020: 0.2627 R + 0.6780 G +
+ * 0.0593 B), measured on the GPU from the same samples as maxRGB (dvbridge_dvplus_gl.h). What a licensed player
+ * sends with films of version 1 fits the place of 10 percent: 78 to 100 there (cinema-ONE, three films measured on
+ * its HDMI output, issue 10 of LibreELEC Hades); in 1.0 RC5 Hades put the percentile of maxRGB there, which as coded
+ * in version 1 is in units of 0.1 cd/m2 and clamped to 255. Until 1.0 RC4 it put 0 and 0.00255 in the two places.
+ * The place of 5 percent differs between titles (hdr10plus_tool's samples carry a value near the peak there, as the
+ * definition has it; the licensed player's three films one between their 1 and 25 percent): the definition is
+ * followed. */
 #define DVBRIDGE_DVPLUS_PLACES 9
 extern const uint8_t dvbridge_dvplus_percentages[DVBRIDGE_DVPLUS_PLACES];
+#define DVBRIDGE_DVPLUS_Y99_QUANTILE 0.9999
+#define DVBRIDGE_DVPLUS_DARK_NITS 100.0
 
-/* What is measured of one picture: the maxRGB of each of its samples */
+/* What is measured of one picture: the maxRGB and the luminance of each of its samples */
 struct dvbridge_dvplus_picture {
     double pts;
     uint32_t count;
     double sum; /* of maxRGB, cd/m2 */
     uint32_t hist[DVBRIDGE_DVPLUS_BINS];
+    uint32_t luminance_hist[DVBRIDGE_DVPLUS_BINS]; /* of the luminance, PQ, the same bins */
+    uint32_t dark; /* samples whose luminance is at most DVBRIDGE_DVPLUS_DARK_NITS */
 };
 
 /* The luminance parameters sent with a picture, in the units of ST 2094-40 (1/100000 of 10000 cd/m2: 0.1 cd/m2) */
@@ -78,6 +92,9 @@ struct dvbridge_dvplus_stats {
     unsigned average;                             /* average_maxrgb */
     unsigned percentiles[DVBRIDGE_DVPLUS_PLACES]; /* at dvbridge_dvplus_percentages, each measured */
     unsigned maxrgb; /* the highest maxRGB sampled; the InfoFrame does not carry MaxSCL, this is for the log */
+    /* what the places of 5 and 10 percent carry in application version 1: DistributionY99, 1/100000, and
+     * DistributionY100nit, 0 to 100 */
+    unsigned y99, y100nit;
 };
 
 /* What a picture's RPU says of its scene */
@@ -123,10 +140,16 @@ bool dvbridge_dvplus_rpu_of(const void *metadata, size_t size, struct dvbridge_d
 void dvbridge_dvplus_area(const void *metadata, size_t size, int width, int height, const float src[4],
                           const int dst[4], int area[4]);
 
-/* A picture into what is measured of it: count samples of maxRGB, each PQ in 1/65535 (a picture starts with count 0:
- * zero it, and set pts) */
+/* A picture into what is measured of it: count samples, the maxRGB of each in codes and its luminance in luminance,
+ * PQ in 1/65535 (a picture starts with count 0: zero it, and set pts). luminance NULL (a test of maxRGB alone): each
+ * sample's luminance is taken as its maxRGB, which it never exceeds. */
 void dvbridge_dvplus_picture_add(const struct dvbridge_dvplus *m, struct dvbridge_dvplus_picture *picture,
-                                 const uint16_t *codes, size_t count);
+                                 const uint16_t *codes, const uint16_t *luminance, size_t count);
+
+/* The application version of the metadata that go out (CWinSystemGbm::HDR10PlusOutputVersion(); 1 until it is set,
+ * any other than 0 is taken as 1): in version 1 a move of DistributionY99 or DistributionY100nit is a move of what is
+ * sent, as a move of a percentile is (in version 0 those places carry percentiles, and only those count). */
+void dvbridge_dvplus_set_version(struct dvbridge_dvplus *m, int version);
 
 /* A picture is presented now (before it is drawn): its pts and what its RPU says of its scene. true: *stats are what
  * goes out with it; false: nothing (nothing is measured of any scene yet, or measurements stopped coming). The same
@@ -152,8 +175,8 @@ bool dvbridge_dvplus_sent(const struct dvbridge_dvplus *m, struct dvbridge_dvplu
 struct AVDynamicHDRPlus;
 void dvbridge_dvplus_metadata(const struct dvbridge_dvplus_stats *stats, struct AVDynamicHDRPlus *out);
 /* ... of application version 0 or 1 (another is taken as 1): the one a display of version 0 takes, 1 for one of
- * version 1 or later (CWinSystemGbm::HDR10PlusOutputVersion()). The statistics are the same in both: every place a
- * percentile; what differs is how the InfoFrame codes the place of 10 percent (MakeVsif()). */
+ * version 1 or later (CWinSystemGbm::HDR10PlusOutputVersion()). In version 0 every place carries its percentile of
+ * maxRGB; in version 1 the place of 5 percent carries y99 and that of 10 percent y100nit (above). */
 void dvbridge_dvplus_metadata_version(const struct dvbridge_dvplus_stats *stats, int version,
                                       struct AVDynamicHDRPlus *out);
 
@@ -161,11 +184,13 @@ void dvbridge_dvplus_metadata_version(const struct dvbridge_dvplus_stats *stats,
  * the quantile function linear in PQ from min_pq through avg_pq at the median to max_pq, the average of maxRGB of
  * that function, its peak max_pq. Far from what the picture holds (29 codes of the InfoFrame on average against 2.9
  * measured, in the bench of 1.0 RC4), so used only where HDR10+ must be in a commit before any measurement can be
- * (CWinSystemGbmGLESContext::DVPlusModeStart(): i915 at 2160p24, 25 and 30), and replaced by the first measurement. */
+ * (CWinSystemGbmGLESContext::DVPlusModeStart(): i915 at 2160p24, 25 and 30), and replaced by the first measurement.
+ * The level 1 block knows maxRGB only: y99 and y100nit are those of that function taken as the luminance (an upper
+ * bound of DistributionY99, a lower one of DistributionY100nit, as the luminance never exceeds maxRGB). */
 bool dvbridge_dvplus_provisional(const struct dvbridge_dvplus_rpu *rpu, struct dvbridge_dvplus_stats *stats);
 
 /* The statistics of a histogram, as the module makes them (for the tests): hist of bins entries over [0, 1] in PQ,
- * count samples, sum of their maxRGB in cd/m2 */
+ * count samples, sum of their maxRGB in cd/m2 (y99 and y100nit, which are of a scene's pictures, are left 0) */
 void dvbridge_dvplus_stats_of(const uint64_t *hist, unsigned bins, uint64_t count, double sum,
                               struct dvbridge_dvplus_stats *stats);
 /* A value in 1/100000 as the InfoFrame carries it: units of 16 cd/m2, rounded, 255 at most

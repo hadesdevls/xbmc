@@ -23,9 +23,10 @@ static const char VERTEX[] = "#version 300 es\n"
                              "  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n"
                              "}\n";
 
-/* fragment (t, j): the samples of grid columns 2 t and 2 t + 1 of grid row j, each the pixel at the middle of its cell
- * (integer arithmetic: the same pixel as (i + 1/2) w / columns, floored), maxRGB of its R'G'B' within [0, 1], as a
- * 16-bit code in two bytes */
+/* fragment (i, j): the sample of grid column i of grid row j, the pixel at the middle of its cell (integer arithmetic:
+ * the same pixel as (i + 1/2) w / columns, floored), of its R'G'B' within [0, 1]: maxRGB as a 16-bit code in two
+ * bytes, and its luminance (BT.2020, of the linear R, G and B: SMPTE ST 2084 each way) as a 16-bit code of PQ in two
+ * more */
 static const char FRAGMENT[] =
     "#version 300 es\n"
     "precision highp float;\n"
@@ -35,16 +36,27 @@ static const char FRAGMENT[] =
     "uniform ivec4 place; /* x, y, w, h */\n"
     "uniform ivec2 grid;  /* columns, rows */\n"
     "out vec4 o;\n"
-    "vec2 sample_at(int i, int j) {\n"
-    "  ivec2 at = ivec2(place.x + (2 * i + 1) * place.z / (2 * grid.x), place.y + (2 * j + 1) * place.w / (2 * grid.y));\n"
-    "  vec3 c = clamp(texelFetch(picture, at, 0).rgb, 0.0, 1.0);\n"
-    "  float code = floor(max(c.r, max(c.g, c.b)) * 65535.0 + 0.5);\n"
+    "const float M1 = 2610.0 / 16384.0, M2 = 2523.0 / 4096.0 * 128.0, C1 = 3424.0 / 4096.0,\n"
+    "            C2 = 2413.0 / 4096.0 * 32.0, C3 = 2392.0 / 4096.0 * 32.0;\n"
+    "vec3 linear_of(vec3 e) {\n"
+    "  vec3 p = pow(e, vec3(1.0 / M2));\n"
+    "  return pow(max(p - C1, 0.0) / (C2 - C3 * p), vec3(1.0 / M1));\n"
+    "}\n"
+    "float pq_of(float y) {\n"
+    "  float p = pow(clamp(y, 0.0, 1.0), M1);\n"
+    "  return pow((C1 + C2 * p) / (1.0 + C3 * p), M2);\n"
+    "}\n"
+    "vec2 bytes_of(float v) {\n"
+    "  float code = floor(clamp(v, 0.0, 1.0) * 65535.0 + 0.5);\n"
     "  float hi = floor(code / 256.0);\n"
     "  return vec2(hi, code - hi * 256.0) / 255.0;\n"
     "}\n"
     "void main() {\n"
-    "  int t = int(gl_FragCoord.x), j = int(gl_FragCoord.y);\n"
-    "  o = vec4(sample_at(2 * t, j), sample_at(2 * t + 1, j));\n"
+    "  int i = int(gl_FragCoord.x), j = int(gl_FragCoord.y);\n"
+    "  ivec2 at = ivec2(place.x + (2 * i + 1) * place.z / (2 * grid.x), place.y + (2 * j + 1) * place.w / (2 * grid.y));\n"
+    "  vec3 c = clamp(texelFetch(picture, at, 0).rgb, 0.0, 1.0);\n"
+    "  float y = dot(linear_of(c), vec3(0.2627, 0.6780, 0.0593));\n"
+    "  o = vec4(bytes_of(max(c.r, max(c.g, c.b))), bytes_of(pq_of(y)));\n"
     "}\n";
 
 struct slot {
@@ -184,7 +196,7 @@ static bool slot_make(struct slot *s, int columns, int rows)
     glGenFramebuffers(1, &s->framebuffer);
     glGenBuffers(1, &s->buffer);
     glBindTexture(GL_TEXTURE_2D, s->texture);
-    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, columns / 2, rows);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, columns, rows);
     glBindFramebuffer(GL_FRAMEBUFFER, s->framebuffer);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s->texture, 0);
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
@@ -192,7 +204,7 @@ static bool slot_make(struct slot *s, int columns, int rows)
         return false;
     }
     glBindBuffer(GL_PIXEL_PACK_BUFFER, s->buffer);
-    glBufferData(GL_PIXEL_PACK_BUFFER, (GLsizeiptr)columns * rows * 2, NULL, GL_STREAM_READ);
+    glBufferData(GL_PIXEL_PACK_BUFFER, (GLsizeiptr)columns * rows * 4, NULL, GL_STREAM_READ);
     glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     s->columns = columns;
     s->rows = rows;
@@ -238,11 +250,11 @@ bool dvbridge_dvplus_gl_submit(struct dvbridge_dvplus_gl *g, unsigned texture, i
         glUniform4i(g->place, x, y, w, h);
         glUniform2i(g->grid, columns, rows);
         glBindFramebuffer(GL_FRAMEBUFFER, s->framebuffer);
-        glViewport(0, 0, columns / 2, rows);
+        glViewport(0, 0, columns, rows);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         glBindBuffer(GL_PIXEL_PACK_BUFFER, s->buffer);
         glPixelStorei(GL_PACK_ALIGNMENT, 4);
-        glReadPixels(0, 0, columns / 2, rows, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+        glReadPixels(0, 0, columns, rows, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
         s->fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
         glFlush();
         ok = s->fence && glGetError() == GL_NO_ERROR;
@@ -277,7 +289,8 @@ bool dvbridge_dvplus_gl_wait(struct dvbridge_dvplus_gl *g, double pts, uint64_t 
 }
 
 unsigned dvbridge_dvplus_gl_collect(struct dvbridge_dvplus_gl *g,
-                                    void (*done)(double pts, const uint16_t *codes, size_t count, void *context),
+                                    void (*done)(double pts, const uint16_t *codes, const uint16_t *luminance,
+                                                 size_t count, void *context),
                                     void *context)
 {
     if (!g)
@@ -308,23 +321,26 @@ unsigned dvbridge_dvplus_gl_collect(struct dvbridge_dvplus_gl *g,
         const size_t count = (size_t)s->columns * s->rows;
         if (g->codes_size < count) {
             free(g->codes);
-            g->codes = malloc(count * sizeof(*g->codes));
+            /* (maxRGB, then the luminance) */
+            g->codes = malloc(2 * count * sizeof(*g->codes));
             g->codes_size = g->codes ? count : 0;
         }
         GLint pack = 0;
         glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack);
         glBindBuffer(GL_PIXEL_PACK_BUFFER, s->buffer);
-        const uint8_t *bytes = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, (GLsizeiptr)count * 2, GL_MAP_READ_BIT);
+        const uint8_t *bytes = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, (GLsizeiptr)count * 4, GL_MAP_READ_BIT);
         bool have = false;
         if (bytes && g->codes) {
-            for (size_t i = 0; i < count; ++i)
-                g->codes[i] = (uint16_t)(bytes[2 * i] << 8 | bytes[2 * i + 1]);
+            for (size_t i = 0; i < count; ++i) {
+                g->codes[i] = (uint16_t)(bytes[4 * i] << 8 | bytes[4 * i + 1]);
+                g->codes[count + i] = (uint16_t)(bytes[4 * i + 2] << 8 | bytes[4 * i + 3]);
+            }
             have = true;
         }
         if (bytes)
             glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
         glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack);
         if (have)
-            done(s->pts, g->codes, count, context);
+            done(s->pts, g->codes, g->codes + count, count, context);
     }
 }

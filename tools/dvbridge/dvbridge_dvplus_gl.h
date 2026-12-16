@@ -7,7 +7,7 @@
  */
 #ifndef DVBRIDGE_DVPLUS_GL_H
 #define DVBRIDGE_DVPLUS_GL_H
-/* Hades: the samples of maxRGB that Dolby Vision sent as HDR10+ measures (dvbridge_dvplus.h), taken on the GPU from
+/* Hades: the samples of maxRGB and luminance that Dolby Vision sent as HDR10+ measures (dvbridge_dvplus.h), taken on the GPU from
  * the picture that goes out (dvbridge_render_hdr10(): R'G'B' in PQ, within [0, 1], in a float texture), without
  * waiting for it: one pass writes the samples of a grid over the place of the picture into a small target, which is
  * read back into a buffer; the samples of a picture are taken when its fence has passed (dvbridge_dvplus_gl_collect()),
@@ -40,10 +40,12 @@ bool dvbridge_dvplus_gl_submit(struct dvbridge_dvplus_gl *g, unsigned texture, i
  * true when they are finished (dvbridge_dvplus_gl_collect() then gives them), false when they are not by then, or
  * there are none of that picture. */
 bool dvbridge_dvplus_gl_wait(struct dvbridge_dvplus_gl *g, double pts, uint64_t timeout);
-/* The samples that the GPU has finished, in the order they were queued, each to done(): maxRGB of each, PQ in
- * 1/65535; one not finished stops it. Returns how many are still in flight. */
+/* The samples that the GPU has finished, in the order they were queued, each to done(): maxRGB of each in codes and
+ * its luminance in luminance (BT.2020, of the linear R, G and B), PQ in 1/65535; one not finished stops it. Returns how
+ * many are still in flight. */
 unsigned dvbridge_dvplus_gl_collect(struct dvbridge_dvplus_gl *g,
-                                    void (*done)(double pts, const uint16_t *codes, size_t count, void *context),
+                                    void (*done)(double pts, const uint16_t *codes, const uint16_t *luminance,
+                                                 size_t count, void *context),
                                     void *context);
 /* The grid of a place: columns and rows (for the tests) */
 void dvbridge_dvplus_gl_grid(int w, int h, int *columns, int *rows);
