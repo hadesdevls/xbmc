@@ -939,6 +939,10 @@ private:
   //! Hades: what the GUI goes out as in HDR (PQ or HLG, its white, its tone curve), told in the log when
   //! it is not what was told last (TellGuiComposite(), from SetGuiCompositing() and BeginGuiComposite())
   void TellGuiComposite();
+  //! Hades: the GUI's white that the composite takes (percent of 203 cd/m2): the setting's
+  //! (videoscreen.hadesguiwhite), within the peak of the display's target in Dolby Vision Low-Latency
+  //! (CDVMenus::LowLatencyWhite())
+  int GuiWhiteForOutput() const;
   //! Hades: the composite shader is made with KODI_LIMITED_RANGE: Kodi compresses the range
   //! (UseLimitedColor()), and native Dolby Vision does not hold the output
   bool CompositeLimited();

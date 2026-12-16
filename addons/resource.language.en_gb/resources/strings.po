@@ -26996,7 +26996,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesguiwhite"; translated in Estuary (#51691)
 #: system/settings/settings.xml
 msgctxt "#59998"
-msgid "How bright the menus, the on-screen controls and the text subtitles are while the TV is in HDR or Dolby Vision. 100 % is the standard level (white at 203 nits). Lower it if they look too bright on your TV. The video itself never changes, and image subtitles made for HDR keep their own levels."
+msgid "How bright the menus, the on-screen controls and the text subtitles are while the TV is in HDR or Dolby Vision. 100 % is the standard level (white at 203 nits). Lower it if they look too bright on your TV. The video itself never changes, and image subtitles made for HDR keep their own levels. In Dolby Vision Low-Latency, where the display shows the picture as it is sent, the white never goes above the display's peak."
 msgstr ""
 
 #. Hades: notification when the display offers Dolby Vision only in its low-latency form and native output

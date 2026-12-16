@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 
 namespace KODI
@@ -186,6 +188,20 @@ public:
     bool surface = false; //!< the output keeps its surface for it (the 8-bit buffers of the transport)
   };
 
+  /*!
+   * \brief Hades: the white of the GUI ("GUI and subtitle brightness in HDR", percent of 203 cd/m2) in Dolby
+   *        Vision Low-Latency, which the display shows as it is sent, mapping nothing: never above the peak of
+   *        its Low-Latency target (peakNits), the menus' and the GUI's over a video alike. The whole GUI is
+   *        scaled, as a display shows SDR at its own white, never clipped; within the 25 % that the composite
+   *        takes. A peak that is not known leaves the white as it is.
+   */
+  static int LowLatencyWhite(int white, double peakNits)
+  {
+    if (!(peakNits > 0.0) || !std::isfinite(peakNits))
+      return white;
+    const int most = static_cast<int>(std::floor(100.0 * peakNits / 203.0));
+    return std::max(25, std::min(white, most));
+  }
   //! Whether a picture may go out with them, as its renderer asks before its output is set up
   static bool SdrPicture(const Sdr& v) { return v.open && v.sdr && v.primaries && v.mono && v.standard; }
 

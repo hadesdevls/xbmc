@@ -452,6 +452,8 @@ public:
   //! the picture. False (and Low-Latency off) for a mapping the renderer does not take.
   bool SetLowLatency(const dvbridge_hdr10_mapping* mapping);
   bool LowLatency() const { return m_lowLatencyOn; }
+  //! Hades: ... the peak of its target (cd/m2), 0 without it
+  float LowLatencyPeak() const { return m_lowLatencyOn ? m_lowLatency.peak : 0.0f; }
   //! Hades: ... on, with this mapping (dvbridge_hdr10_mapping_same())
   bool LowLatencyMappingIs(const dvbridge_hdr10_mapping& mapping) const
   {
