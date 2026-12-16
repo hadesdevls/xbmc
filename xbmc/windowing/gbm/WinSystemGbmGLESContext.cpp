@@ -12294,6 +12294,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.modeplain", ""},
       {"hades.out.signal", ""},
       {"hades.out.colorspace", ""},
+      {"hades.out.content", ""},
       {"hades.out.depthkind", ""},
       {"hades.out.depth", ""},
       {"hades.out.plane", ""},
@@ -12539,6 +12540,16 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
           StringUtils::Replace(text, "{0}", std::to_string(facts.multiple));
           info["hades.out.vrrtext"] = text;
         }
+      }
+      // Hades: the content type that the AVI InfoFrame says (ContentType.h)
+      if (const auto content = value(KODI::WINDOWING::GBM::CONTENT_TYPE::PROPERTY))
+      {
+        namespace CT = KODI::WINDOWING::GBM::CONTENT_TYPE;
+        const auto name = connector->GetPropertyEnumName(CT::PROPERTY, *content);
+        const auto type = name ? CT::TypeOfName(*name) : std::nullopt;
+        if (type)
+          info["hades.out.content"] = CT::RowValue(
+              CT::AviOf(CT::DriverOf(m_playerInfoDriver), *type, NativeDVOutputInUse()));
       }
       if (const auto colorspace = value("Colorspace"))
         info["hades.out.colorspace"] =

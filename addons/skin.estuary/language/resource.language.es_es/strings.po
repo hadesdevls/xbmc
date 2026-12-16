@@ -5558,3 +5558,39 @@ msgstr "Automático"
 msgctxt "#54543"
 msgid "As LibreELEC"
 msgstr "Como LibreELEC"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades: Row: the content type that the AVI InfoFrame tells the display (connector property "content type", hades.out.content)
+msgctxt "#54544"
+msgid "Content type"
+msgstr "Tipo de contenido"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades: Value of the content type row: Cinema (ITC 1, CN 2): a TV with Filmmaker Mode Auto Start goes to Filmmaker Mode
+msgctxt "#54545"
+msgid "Cinema"
+msgstr "Cine"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades: Value of the content type row: Game (ITC 1, CN 3)
+msgctxt "#54546"
+msgid "Game"
+msgstr "Juego"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades: Value of the content type row: computer graphics (ITC 1, CN 0), what NVIDIA and AMD say by themselves
+msgctxt "#54547"
+msgid "Computer graphics"
+msgstr "Gráficos de ordenador"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades: Value of the content type row: Photo (ITC 1, CN 1)
+msgctxt "#54548"
+msgid "Photo"
+msgstr "Foto"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades: Value of the content type row: no content type said (ITC 0)
+msgctxt "#54549"
+msgid "Not said"
+msgstr "No se dice"
