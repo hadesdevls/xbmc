@@ -45,6 +45,7 @@ public:
     source_width = src.source_width;
     source_height = src.source_height;
     m_isHDROverlay = src.m_isHDROverlay;
+    paletteSource = src.paletteSource;
 
     pixels.resize(static_cast<size_t>(sub_h) * linesize);
 
@@ -79,6 +80,11 @@ public:
 
   // pixels are already HDR, matching video's colorimetry
   bool m_isHDROverlay{false};
+
+  //! Hades: the entries of the palette as the source gave them, where palette was made from them for
+  //! a range and a matrix that may change while the image is shown: the menus of a Blu-ray disc,
+  //! Y | Cr << 8 | Cb << 16 | T << 24 (KODI::BLURAYGRAPHICS::Remade()); none for any other image
+  std::shared_ptr<const std::vector<uint32_t>> paletteSource;
 
   int linesize{0};
   int x{0};

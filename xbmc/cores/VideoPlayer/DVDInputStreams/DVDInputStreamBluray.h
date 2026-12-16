@@ -389,6 +389,10 @@ protected:
   //! Hades: (player thread) the matrix of the palettes of the disc's graphics in SDR is matrix,
   //! as from says; each change is told in the log
   void SetGraphicsMatrix(KODI::BLURAYGRAPHICS::Matrix matrix, const char* from);
+  //! Hades: (player thread) what the planes hold already, drawn before the range or the matrix
+  //! changed, is made again as they are now (KODI::BLURAYGRAPHICS::Remade()), and given to the
+  //! player again once where it shows anything; told in the log
+  void RemakeShownGraphics();
 
   IVideoPlayer* m_player = nullptr;
   BLURAY* m_bd = nullptr;

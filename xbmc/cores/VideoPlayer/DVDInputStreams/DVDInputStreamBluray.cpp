@@ -1523,6 +1523,8 @@ void CDVDInputStreamBluray::SetGraphicsRange(KODI::BLURAYGRAPHICS::Range range, 
             "CDVDInputStreamBluray - the graphics of the disc (its menus, what BD-J draws) are "
             "taken as {}, as {} says",
             KODI::BLURAYGRAPHICS::RangeName(range), from);
+  // Hades: and so is what the disc shows already (a page drawn before this play item)
+  RemakeShownGraphics();
 }
 
 void CDVDInputStreamBluray::SetGraphicsMatrix(KODI::BLURAYGRAPHICS::Matrix matrix, const char* from)
@@ -1535,6 +1537,46 @@ void CDVDInputStreamBluray::SetGraphicsMatrix(KODI::BLURAYGRAPHICS::Matrix matri
             "CDVDInputStreamBluray - the palettes of the disc's graphics in SDR (its menus) are "
             "in the {} matrix, the one of {}",
             KODI::BLURAYGRAPHICS::MatrixName(matrix), from);
+  RemakeShownGraphics();
+}
+
+void CDVDInputStreamBluray::RemakeShownGraphics()
+{
+#if (BD_OVERLAY_INTERFACE_VERSION >= 2)
+  // (set before the lock: an image drawn meanwhile by an overlay callback takes the new range
+  // itself, and one drawn before it is on a plane by now)
+  const KODI::BLURAYGRAPHICS::Range range = m_graphicsRange;
+  const KODI::BLURAYGRAPHICS::Matrix matrix = m_graphicsMatrix;
+  std::unique_lock lock(m_overlayLock);
+  unsigned int remade = 0;
+  for (SPlane& plane : m_planes)
+  {
+    for (SOverlay& image : plane.o)
+    {
+      if (!image)
+        continue;
+      if (SOverlay copy = KODI::BLURAYGRAPHICS::Remade(*image, range, matrix))
+      {
+        image = std::move(copy);
+        ++remade;
+      }
+    }
+  }
+  if (remade == 0)
+    return;
+  // Once, as the disc would have flushed them (only what draws anything is given: OverlayFlush());
+  // nothing is given where nothing shows
+  const bool shows = PlaneShows(m_planes[0]) || PlaneShows(m_planes[1]) ||
+                     (m_bgVisible && PlaneShows(m_planes[2]));
+  CLog::Log(LOGINFO,
+            "CDVDInputStreamBluray - {} image(s) that the disc shows already were drawn before "
+            "its graphics were taken as {}: they are made again so{}",
+            remade, KODI::BLURAYGRAPHICS::RangeName(range),
+            shows ? ", and given to the player again"
+                  : " (nothing of them shows now: given with the next flush of the disc)");
+  if (shows)
+    OverlayFlush(-1);
+#endif
 }
 
 void CDVDInputStreamBluray::OverlayClose()
@@ -1743,12 +1785,14 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
 
     if (ov->palette)
     {
-      overlay->palette.resize(256);
-
-      for(unsigned i = 0; i < 256; i++)
-        overlay->palette[i] = KODI::BLURAYGRAPHICS::PaletteEntryToRGBA(
-            ov->palette[i].Y, ov->palette[i].Cr, ov->palette[i].Cb, ov->palette[i].T, range,
-            matrix);
+      // Hades: the palette as the disc gives it is kept with the image, for a range or a matrix
+      // that changes while it is shown (RemakeShownGraphics())
+      auto source = std::make_shared<std::vector<uint32_t>>(256);
+      for (unsigned i = 0; i < 256; i++)
+        (*source)[i] = KODI::BLURAYGRAPHICS::PaletteSourceEntry(
+            ov->palette[i].Y, ov->palette[i].Cr, ov->palette[i].Cb, ov->palette[i].T);
+      overlay->palette = KODI::BLURAYGRAPHICS::PaletteFromSource(*source, range, matrix);
+      overlay->paletteSource = std::move(source);
     }
     else
       overlay->palette.clear();

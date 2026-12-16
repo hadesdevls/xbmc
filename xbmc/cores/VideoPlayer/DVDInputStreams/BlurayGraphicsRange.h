@@ -11,6 +11,8 @@
 #include "PlatformDefs.h"
 
 #include <cstdint>
+#include <memory>
+#include <vector>
 
 namespace KODI::BLURAYGRAPHICS
 {
@@ -142,5 +144,63 @@ constexpr uint32_t PaletteEntryToRGBA(
   return DETAIL::Pack(t, 1.164 * (y - 16) + 1.596 * (cr - 128),
                       1.164 * (y - 16) - 0.391 * (cb - 128) - 0.813 * (cr - 128),
                       1.164 * (y - 16) + 2.018 * (cb - 128));
+}
+
+//! (Hades) An entry of a palette as the disc gives it, kept with the image it colours
+//! (CDVDOverlayImage::paletteSource), so that the colours can be made again for another range
+constexpr uint32_t PaletteSourceEntry(uint8_t y, uint8_t cr, uint8_t cb, uint8_t t)
+{
+  return static_cast<uint32_t>(y) | static_cast<uint32_t>(cr) << 8 |
+         static_cast<uint32_t>(cb) << 16 | static_cast<uint32_t>(t) << 24;
+}
+
+//! (Hades) The colours of a palette kept as the disc gave it (PaletteSourceEntry()), for a range
+//! and a matrix
+inline std::vector<uint32_t> PaletteFromSource(const std::vector<uint32_t>& source,
+                                               Range range,
+                                               Matrix matrix)
+{
+  std::vector<uint32_t> palette;
+  palette.reserve(source.size());
+  for (const uint32_t e : source)
+    palette.push_back(PaletteEntryToRGBA(static_cast<uint8_t>(e), static_cast<uint8_t>(e >> 8),
+                                         static_cast<uint8_t>(e >> 16),
+                                         static_cast<uint8_t>(e >> 24), range, matrix));
+  return palette;
+}
+
+/*!
+ * \brief (Hades) An image of the disc's graphics that is shown already, as the range and the matrix
+ *        the disc's graphics are taken in now make it: a copy where it is not that, else nothing
+ *
+ * libbluray draws a page of a menu once, and draws it again only when the page changes. A BD-J
+ * application (or a menu of HDMV) that shows a page before the first play item of a playlist draws
+ * it in the range the disc declares for its start (index.bdmv), and some Ultra HD discs declare SDR
+ * there although their film, and the graphics they draw, are HDR10 (issue #211 of CroqueMr's build,
+ * by fandangos: The Call of the Wild, Avatar: Fire and Ash, The Devil Wears Prada 2). When the play
+ * item then tells PQ, the page stayed as it was drawn, taken as SDR: its white a grey at about a
+ * quarter of its brightness, until the disc drew it again. An image whose colours come from a
+ * palette has them made again from the palette as the disc gave it (CDVDOverlayImage::paletteSource);
+ * without that (an image made before it was kept), only its range is told again. The image the
+ * player has is never changed (the renderer may be drawing it): the plane takes the copy, and the
+ * player is given the planes again.
+ * \return the copy, or nullptr where the image is as the range and the matrix make it
+ */
+template<typename Image>
+std::shared_ptr<Image> Remade(const Image& image, Range range, Matrix matrix)
+{
+  const bool pq = range == Range::PQ;
+  std::vector<uint32_t> palette;
+  const bool fromSource = image.paletteSource && !image.palette.empty() &&
+                          image.paletteSource->size() == image.palette.size();
+  if (fromSource)
+    palette = PaletteFromSource(*image.paletteSource, range, matrix);
+  if (image.m_isHDROverlay == pq && (!fromSource || palette == image.palette))
+    return nullptr;
+  auto copy = std::make_shared<Image>(image, image.x, image.y, image.width, image.height);
+  copy->m_isHDROverlay = pq;
+  if (fromSource)
+    copy->palette = std::move(palette);
+  return copy;
 }
 } // namespace KODI::BLURAYGRAPHICS
