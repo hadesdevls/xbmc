@@ -9,10 +9,8 @@
 #pragma once
 
 #include "guilib/guiinfo/GUIInfoProvider.h"
-#include "utils/GpuInfo.h"
+#include "utils/BackgroundReading.h"
 #include "utils/Temperature.h"
-
-#include <memory>
 
 namespace KODI::GUILIB::GUIINFO
 {
@@ -47,13 +45,13 @@ public:
 private:
   std::string GetSystemHeatInfo(int info) const;
 
-  std::unique_ptr<CGPUInfo> m_gpuInfo;
-
   static const int SYSTEM_HEAT_UPDATE_INTERVAL = 60000;
 
-  mutable unsigned int m_lastSysHeatInfoTime;
-  mutable CTemperature m_gpuTemp;
-  mutable CTemperature m_cpuTemp;
+  //! Hades: each temperature read where a label asks for it, at most once in the interval, and
+  //! never on the thread that draws the GUI and presents the frames of a video
+  //! (CBackgroundReading: LibreELEC's gputemp runs nvidia-smi, which held that thread ~100 ms)
+  mutable KODI::UTILS::CBackgroundReading<CTemperature> m_cpuTemp;
+  mutable KODI::UTILS::CBackgroundReading<CTemperature> m_gpuTemp;
   int m_fanSpeed = 0;
   float m_fps = 0.0;
   unsigned int m_frameCounter = 0;

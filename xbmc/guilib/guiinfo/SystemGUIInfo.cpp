@@ -23,6 +23,8 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "jobs/JobManager.h"
+#include "messaging/ApplicationMessenger.h"
 #include "powermanagement/PowerManager.h"
 #include "profiles/ProfileManager.h"
 #include "rendering/RenderSystem.h"
@@ -43,6 +45,7 @@
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/TimeUtils.h"
+#include "utils/log.h"
 #include "windowing/WinSystem.h"
 #include "windows/GUIMediaWindow.h"
 
@@ -50,38 +53,94 @@
 #include "platform/linux/HadesFirmwareBoot.h"
 #endif
 
+#include <atomic>
+#include <chrono>
+#include <functional>
+#include <optional>
+
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
 
+namespace
+{
+// Hades: a reading of a temperature runs on Kodi's job manager (CBackgroundReading)
+bool RunAside(std::function<void()> task)
+{
+  const auto jobs = CServiceBroker::GetJobManager();
+  return jobs && jobs->AddJob(new CLambdaJob<std::function<void()>>(std::move(task)), nullptr,
+                              CJob::PRIORITY_LOW) != 0;
+}
+
+// Hades: each reading said in kodi.log, the first of each temperature at INFO: how long it took
+// and on which thread, so that a slow command shows (nvidia-smi through LibreELEC's gputemp)
+KODI::UTILS::CBackgroundReading<CTemperature>::Done SayReading(const char* which)
+{
+  auto first = std::make_shared<std::atomic<bool>>(true);
+  return [which, first](const CTemperature& value, std::chrono::steady_clock::duration took,
+                        bool waited)
+  {
+    CLog::Log(first->exchange(false) ? LOGINFO : LOGDEBUG,
+              "System information: the {} temperature read in {:.1f} ms ({}), {}", which,
+              std::chrono::duration<double, std::milli>(took).count(),
+              value.IsValid() ? StringUtils::Format("{:.0f} C", value.ToCelsius())
+                              : std::string("none given"),
+              waited ? "for a caller that waits for it"
+                     : "away from the thread that draws the GUI and presents the video");
+  };
+}
+} // namespace
+
 CSystemGUIInfo::CSystemGUIInfo()
-  : m_gpuInfo(CGPUInfo::GetGPUInfo()),
-    m_lastSysHeatInfoTime(-SYSTEM_HEAT_UPDATE_INTERVAL)
+  : m_cpuTemp(
+        []
+        {
+          CTemperature temperature;
+          if (const auto cpu = CServiceBroker::GetCPUInfo())
+            cpu->GetTemperature(temperature);
+          return temperature;
+        },
+        std::chrono::milliseconds(SYSTEM_HEAT_UPDATE_INTERVAL),
+        RunAside,
+        SayReading("CPU")),
+    m_gpuTemp(
+        [gpu = std::shared_ptr<CGPUInfo>(CGPUInfo::GetGPUInfo())]
+        {
+          CTemperature temperature;
+          // (the command is one of the advanced settings, which go when Kodi stops)
+          if (gpu && CServiceBroker::GetSettingsComponent())
+            gpu->GetTemperature(temperature);
+          return temperature;
+        },
+        std::chrono::milliseconds(SYSTEM_HEAT_UPDATE_INTERVAL),
+        RunAside,
+        SayReading("GPU"))
 {
 }
 
 std::string CSystemGUIInfo::GetSystemHeatInfo(int info) const
 {
-  if (CTimeUtils::GetFrameTime() - m_lastSysHeatInfoTime >= SYSTEM_HEAT_UPDATE_INTERVAL)
-  {
-    m_lastSysHeatInfoTime = CTimeUtils::GetFrameTime();
-    CServiceBroker::GetCPUInfo()->GetTemperature(m_cpuTemp);
-    if (m_gpuInfo)
-    {
-      m_gpuInfo->GetTemperature(m_gpuTemp);
-    }
-  }
-
   std::string text;
   switch (info)
   {
     case SYSTEM_CPU_TEMPERATURE:
-      return m_cpuTemp.IsValid() ? g_langInfo.GetTemperatureAsString(m_cpuTemp)
-                                 : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
-                                       10005); // Not available
     case SYSTEM_GPU_TEMPERATURE:
-      return m_gpuTemp.IsValid()
-                 ? g_langInfo.GetTemperatureAsString(m_gpuTemp)
-                 : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(10005);
+    {
+      // Hades: only the temperature asked for is read (Kodi read both for either, and for the fan
+      // and the use of the processors as well), and the thread that draws the GUI, which also
+      // presents the frames of a video, never waits for it: it is given the last reading, and
+      // nothing before a first one has ended (CBackgroundReading). Any other thread (an add-on,
+      // JSON-RPC) waits for a reading that is due, as before.
+      const auto messenger = CServiceBroker::GetAppMessenger();
+      const bool wait = messenger && !messenger->IsProcessThread();
+      auto& reading = info == SYSTEM_CPU_TEMPERATURE ? m_cpuTemp : m_gpuTemp;
+      const std::optional<CTemperature> temperature = reading.Get(wait);
+      if (!temperature)
+        return "";
+      return temperature->IsValid()
+                 ? g_langInfo.GetTemperatureAsString(*temperature)
+                 : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
+                       10005); // Not available
+    }
     case SYSTEM_FAN_SPEED:
       text = StringUtils::Format("{}%", m_fanSpeed * 2);
       break;

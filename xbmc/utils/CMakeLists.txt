@@ -91,6 +91,7 @@ set(HEADERS ActorProtocol.h
             Archive.h
             ArtUtils.h
             Artwork.h
+            BackgroundReading.h
             Base64.h
             BitstreamConverter.h
             BitstreamReader.h
