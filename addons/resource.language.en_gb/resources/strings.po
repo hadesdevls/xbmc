@@ -29141,4 +29141,15 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#63717"
 msgid "{} settings of LibreELEC Hades are back to their defaults."
+
+#. Hades: label of setting "audiooutput.hadesplacestart"; translated in Estuary (#55460)
+#: system/settings/settings.xml
+msgctxt "#63460"
+msgid "Place passthrough sound at its start (test)"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadesplacestart"; translated in Estuary (#55461)
+#: system/settings/settings.xml
+msgctxt "#63461"
+msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of AC-3, E-AC-3 and DTS that are passed through is measured over a fraction of a second, and their sound goes out as silence meanwhile. On: the first packet is placed against the picture as it goes out, with a pause as long as the error, and that sound is not lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on. TrueHD and PCM do not change."
 msgstr ""

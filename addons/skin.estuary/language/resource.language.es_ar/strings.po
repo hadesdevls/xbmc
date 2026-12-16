@@ -6799,3 +6799,15 @@ msgstr "Algunos se aplican desde el próximo inicio y preguntan si reiniciar."
 msgctxt "#55717"
 msgid "{} settings of LibreELEC Hades are back to their defaults."
 msgstr "{} ajustes de LibreELEC Hades volvieron a su valor por defecto."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "audiooutput.hadesplacestart" (core #63460)
+msgctxt "#55460"
+msgid "Place passthrough sound at its start (test)"
+msgstr "Colocar el sonido en paso directo al empezar (prueba)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "audiooutput.hadesplacestart" (core #63461)
+msgctxt "#55461"
+msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of AC-3, E-AC-3 and DTS that are passed through is measured over a fraction of a second, and their sound goes out as silence meanwhile. On: the first packet is placed against the picture as it goes out, with a pause as long as the error, and that sound is not lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on. TrueHD and PCM do not change."
+msgstr "Desactivado (el valor por defecto, como en Kodi): al empezar, saltar o cambiar de pista, la sincronía de AC-3, E-AC-3 y DTS en paso directo se mide durante una fracción de segundo, y mientras tanto su sonido sale como silencio. Activado: el primer paquete se coloca frente a la imagen al salir, con una pausa tan larga como el error, y ese sonido no se pierde. Depende del retardo que indica la salida de audio, que no se ha probado en todos los equipos: compara en el registro la línea \"measured after its correction\" con el ajuste desactivado y activado. TrueHD y PCM no cambian."
