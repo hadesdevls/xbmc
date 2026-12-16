@@ -173,11 +173,18 @@ NPT_HttpHeaders::Parse(NPT_BufferedInputStream& stream)
     NPT_String header_value;
     bool       header_pending = false;
     NPT_String line;
+    // bound the headers of one message: at most NPT_HTTP_PROTOCOL_MAX_HEADER_COUNT headers, and
+    // as many lines again for folded continuations (whose text is already capped above)
+    unsigned int header_lines = 0;
 
     while (NPT_SUCCEEDED(stream.ReadLine(line, NPT_HTTP_PROTOCOL_MAX_LINE_LENGTH))) {
         if (line.GetLength() == 0) {
             // empty line, end of headers
             break;
+        }
+        if (++header_lines > 2 * NPT_HTTP_PROTOCOL_MAX_HEADER_COUNT ||
+            m_Headers.GetItemCount() >= NPT_HTTP_PROTOCOL_MAX_HEADER_COUNT) {
+            return NPT_ERROR_INVALID_FORMAT;
         }
         if (header_pending && (line[0] == ' ' || line[0] == '\t')) {
             // limit size of multiline header
