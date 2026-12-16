@@ -147,8 +147,9 @@ struct dvbridge_renderer {
     int cover_box[4];
     bool cover_supposed;
     /* Hades: the rectangle of the raster that the subtitles of the frame are drawn in, where they are
-     * (sub_has), and which subtitles are on (sub_stream; sub_gone: others than at the pack before),
-     * for the pack (dvbridge_render_set_subtitles()) */
+     * (sub_has), and which subtitles are on (sub_stream; sub_gone: others than at the pack before,
+     * until a pack has told the state, dvbridge_subtitles_gone()), for the pack
+     * (dvbridge_render_set_subtitles()) */
     int sub_box[4];
     bool sub_has, sub_stream_known, sub_gone;
     unsigned sub_stream;
@@ -4673,6 +4674,18 @@ void dvbridge_render_set_subtitles(struct dvbridge_renderer *r, const int box[4]
     r->sub_stream_known = true;
 }
 
+/* Hades: the subtitles turned off or changed are told: to the frame packed (its cover, above) and to the
+ * state committed, at once. Only the commit of the frame carried it to the state (dvbridge_commit()): a frame
+ * packed and then not shown (dropped, or its pack failed after this) lost it, and the bar stayed held up to
+ * 30 s after the subtitles were turned off. (A renderer that serializes from another's state, for a
+ * reference, changes nothing of it.) */
+static void subtitles_gone(struct dvbridge_renderer *r)
+{
+    if (r->sub_gone && !r->serializer)
+        dvbridge_subtitles_gone(r->context);
+    r->sub_gone = false;
+}
+
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip, int cover)
 {
@@ -4734,12 +4747,13 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
                                                       subs * DVBRIDGE_DV_COVER_SUBTITLES |
                                                       (r->sub_gone ? DVBRIDGE_DV_SUBTITLES_GONE : 0u)))
             return false;
-        r->sub_has = r->sub_gone = false;
+        r->sub_has = false;
+        subtitles_gone(r);
     } else if (r->sub_gone) {
         /* Hades: nothing drawn, and the subtitles turned off or changed: no bar held for them */
         if (!dvbridge_candidate_cover(r->pending, DVBRIDGE_DV_SUBTITLES_GONE))
             return false;
-        r->sub_gone = false;
+        subtitles_gone(r);
     }
     if (!r->source) {
         unsigned count = 0;

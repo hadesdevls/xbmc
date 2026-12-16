@@ -904,6 +904,18 @@ static inline void dvbridge_dv_black_l2(struct dvbridge_dv *d, unsigned count_po
 /* Hades: source: 0 the picture converted to BT.2020, 1 the composer's picture as it is, 2 the
  * composer's picture (YCbCr, or ICtCp with the matrices of its RPU) in IPT-PQ-c2 with the matrices of a
  * licensed core (dvbridge_source_to_ipt(), dvbridge_ipt.h) */
+/* Hades: every bar held for subtitles is let go, and the lines over them are counted again from none
+ * (subtitles turned off or changed, the video gone back: dvbridge_dv_metadata(), dvbridge_subtitles_gone()) */
+static inline void dvbridge_dv_subtitles_let_go(struct dvbridge_dv *d, const char *why)
+{
+    if (d->sub_held)
+        d->sub_why = why;
+    memset(d->sub_last, 0, sizeof(d->sub_last));
+    memset(d->sub_seen, 0, sizeof(d->sub_seen));
+    memset(d->sub_was, 0, sizeof(d->sub_was));
+    d->sub_held = 0;
+}
+
 static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
                                         int source, unsigned cover)
 {
@@ -939,14 +951,9 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     /* Hades: ... nor any held for subtitles (DVBRIDGE_DV_COVER_SUBTITLES), nor where the subtitles were
      * turned off or changed */
     const bool back = d->frames && pts < d->last_pts;
-    if (back || (cover & DVBRIDGE_DV_SUBTITLES_GONE)) {
-        if (d->sub_held)
-            d->sub_why = back ? "the video went back" : "the subtitles were turned off or changed";
-        memset(d->sub_last, 0, sizeof(d->sub_last));
-        memset(d->sub_seen, 0, sizeof(d->sub_seen));
-        memset(d->sub_was, 0, sizeof(d->sub_was));
-        d->sub_held = 0;
-    }
+    if (back || (cover & DVBRIDGE_DV_SUBTITLES_GONE))
+        dvbridge_dv_subtitles_let_go(d, back ? "the video went back"
+                                              : "the subtitles were turned off or changed");
     /* Hades: a measurement of what is drawn over the picture now replaces what was supposed of it
      * (DVBRIDGE_DV_COVER_GUESS): the edges supposed while it was not known are let go at once, and
      * not held for DVBRIDGE_DV_COVER_HOLD as if something had been seen there */
