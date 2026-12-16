@@ -25,6 +25,7 @@ set(HEADERS BootOption.h
             DRMStereo.h
             DRMUtils.h
             DetectedProperty.h
+            FallbackFrame.h
             LinkStatus.h
             OffScreenModeSetting.h)
 
