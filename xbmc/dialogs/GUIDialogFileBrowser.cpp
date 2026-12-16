@@ -364,13 +364,15 @@ void CGUIDialogFileBrowser::Update(const std::string &strDirectory)
     CFileItemList items;
     std::string strParentPath;
 
-    CGetDirectoryItems runnable(m_rootDir, pathToUrl, items, m_useFileDirectories, false);
-    if (!CGUIDialogBusy::Wait(&runnable, 100, true))
+    // Hades: for a server, a cancel (Back) does not wait for the listing to end
+    const CVirtualDirectory::ListingResult listed =
+        m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, m_useFileDirectories, false);
+    if (listed == CVirtualDirectory::ListingResult::CANCELLED)
     {
       // cancelled
       return;
     }
-    else if (!runnable.GetResult())
+    else if (listed == CVirtualDirectory::ListingResult::FAILED)
     {
       CLog::Log(LOGERROR, "CGUIDialogFileBrowser::GetDirectory({}) failed",
                 pathToUrl.GetRedacted());

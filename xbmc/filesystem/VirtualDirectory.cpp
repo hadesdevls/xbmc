@@ -16,9 +16,17 @@
 #include "SourcesDirectory.h"
 #include "URL.h"
 #include "Util.h"
+#include "application/ApplicationPlay.h"
+#include "dialogs/GUIDialogBusy.h"
+#include "messaging/ApplicationMessenger.h"
 #include "storage/MediaManager.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
+#include "utils/log.h"
+
+#include <atomic>
+#include <chrono>
+#include <memory>
 
 using namespace XFILE;
 
@@ -92,6 +100,66 @@ void CVirtualDirectory::CancelDirectory()
 {
   if (m_pDir)
     m_pDir->CancelDirectory();
+}
+
+CVirtualDirectory::ListingResult CVirtualDirectory::GetDirectoryKeepingGuiAlive(
+    const CURL& url, CFileItemList& items, bool bUseFileDirectories, bool keepImpl)
+{
+  if (!CServiceBroker::GetAppMessenger()->IsProcessThread() ||
+      !CApplicationPlay::AsksAServer(url.Get()))
+  {
+    CGetDirectoryItems getItems(*this, url, items, bUseFileDirectories, keepImpl);
+    if (!CGUIDialogBusy::Wait(&getItems, 100, true))
+      return ListingResult::CANCELLED;
+    return getItems.GetResult() ? ListingResult::LISTED : ListingResult::FAILED;
+  }
+
+  // the listing owns all it uses: the wait may be cancelled before it ends
+  struct Listing
+  {
+    Listing(const CVirtualDirectory& from, const CURL& toList) : dir(from), url(toList) {}
+    CVirtualDirectory dir;
+    const CURL url;
+    CFileItemList items;
+    bool listed{false};
+  };
+  const auto listing = std::make_shared<Listing>(*this, url);
+  listing->items.Copy(items);
+  listing->items.SetFastLookup(items.GetFastLookup());
+  const auto start = std::chrono::steady_clock::now();
+  const bool ended = CGUIDialogBusy::WaitDetached(
+      [listing, bUseFileDirectories, keepImpl](const std::atomic<bool>&)
+      {
+        listing->listed =
+            listing->dir.GetDirectory(listing->url, listing->items, bUseFileDirectories, keepImpl);
+      },
+      100, true);
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count();
+  if (!ended)
+  {
+    // (CGetDirectoryItems::Cancel() calls CancelDirectory(), which only a plugin's directory
+    // answers: a plugin is not a path of a server)
+    CLog::Log(LOGINFO,
+              "CVirtualDirectory: the listing of {} is cancelled: the wait for its server was "
+              "cancelled after {} ms",
+              url.GetRedacted(), ms);
+    return ListingResult::CANCELLED;
+  }
+
+  // the listing has ended and let go of all it made: taken over as GetDirectory() would have left
+  // it here
+  if (keepImpl)
+    m_pDir = listing->dir.m_pDir;
+  items.Clear();
+  items.Copy(listing->items, false);
+  items.Append(listing->items);
+  if (ms >= 100)
+    CLog::Log(LOGINFO,
+              "CVirtualDirectory: {} was listed in {} ms, the interface going on meanwhile",
+              url.GetRedacted(), ms);
+  return listing->listed ? ListingResult::LISTED : ListingResult::FAILED;
 }
 
 /*!
