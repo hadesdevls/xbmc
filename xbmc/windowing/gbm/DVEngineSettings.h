@@ -121,6 +121,8 @@ struct CDVEngineSettings
     bool aviBt2020 = false;
     //! videoscreen.hadesdvblackstep
     int blackStep = 0;
+    //! videoscreen.hadesdvblacklift
+    int blackLift = 0;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -160,6 +162,9 @@ struct CDVEngineSettings
   bool aviBt2020 = false;
   //! the black adjustment of standard output, in codes of the trim offset (CDVBridgeGLES::SetBlackStep())
   int blackStep = 0;
+  //! the black lifted in the pixels of standard output, in luma codes at black, not the most faithful
+  //! (CDVBridgeGLES::SetBlackLift())
+  int blackLift = 0;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -207,6 +212,7 @@ struct CDVEngineSettings
     s.l254Zero = read.l254Zero;
     s.l3Neutral = read.l3Neutral;
     s.blackStep = read.blackStep < -256 ? -256 : read.blackStep > 256 ? 256 : read.blackStep;
+    s.blackLift = read.blackLift < 0 ? 0 : read.blackLift > 256 ? 256 : read.blackLift;
     s.aviBt2020 = read.aviBt2020;
     return s;
   }
@@ -275,6 +281,9 @@ struct CDVEngineSettings
     if (blackStep)
       text += ", the black adjusted by " + std::string(blackStep > 0 ? "+" : "") +
               std::to_string(blackStep) + " codes of the trim offset";
+    if (blackLift)
+      text += ", the black lifted in the pixels by " + std::to_string(blackLift) +
+              " codes (not the most faithful)";
     if (aviBt2020)
       text += "; the AVI InfoFrame of the tunnel says BT.2020";
     if (!PathKept() || !StepKept())

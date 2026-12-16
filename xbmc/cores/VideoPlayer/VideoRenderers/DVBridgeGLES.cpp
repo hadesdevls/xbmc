@@ -697,6 +697,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   dvbridge_render_set_form(m_renderer, m_l5Form, m_formWanted);
   // ... and the black adjustment (SetBlackStep())
   dvbridge_render_set_black_step(m_renderer, m_blackStep);
+  // ... and the black lifted in the pixels (SetBlackLift())
+  dvbridge_render_set_black_lift(m_renderer, m_blackLift);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -2207,6 +2209,12 @@ void CDVBridgeGLES::SetBlackStep(int step)
 {
   m_blackStep = step;
   dvbridge_render_set_black_step(m_renderer, step);
+}
+
+void CDVBridgeGLES::SetBlackLift(int codes)
+{
+  m_blackLift = codes;
+  dvbridge_render_set_black_lift(m_renderer, codes);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

@@ -36,6 +36,30 @@ bool dvbridge_gl_fragment_quad(void);
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
                      unsigned framebuffer, int width, int height,
                      const uint32_t packets[512], unsigned count, bool flip_y);
+/* Hades: the black lifted in the pixels of standard (TV-led) output, a choice that is not the most
+ * faithful (videoscreen.hadesdvblacklift, issue #37): the 12-bit luma code y of every pixel, before
+ * the metadata bit is put into its chroma (whose scrambling takes this luma, ETSI GS CCM 001 V1.1.1
+ * clause 6.4.2), raised by lift at the code of black and below it, less and less above it (the
+ * square of the distance left to 4 lift codes above black), and not at all from 4 lift codes above
+ * black on: the codes that are 4 lift or more above black are those of the picture. Integers, so
+ * every packer on every GPU makes the same codes: this function, the shaders of the source
+ * transport (dvbridge_source.c, CCM_HELPERS), of pack_gles300.frag and of the direct way
+ * (pack_active_area() of dvbridge_render.c, whose black is 256). Never lower (y' >= y), never
+ * decreasing (a step of y moves y' by 0 or 1 above black), the same order of codes. lift 0: y. */
+#define DVBRIDGE_BLACK_LIFT_MAX 256
+static inline unsigned dvbridge_black_lift_code(unsigned y, unsigned black, unsigned lift)
+{
+    if (!lift)
+        return y;
+    if (y < black)
+        return y + lift;
+    const unsigned span = 4u * lift, d = y - black < span ? y - black : span, r = span - d;
+    return y + (r * r + 8u * lift) / (16u * lift);
+}
+/* Hades: the lift of dvbridge_gl_pack() from now on (0 to DVBRIDGE_BLACK_LIFT_MAX; 0, the default: the
+ * picture's codes); never that of the packings without metadata (Low-Latency) */
+#define DVBRIDGE_GL_PACKER_BLACK_LIFT 1
+void dvbridge_gl_packer_black_lift(struct dvbridge_gl_packer *packer, unsigned lift);
 /* Hades: Dolby Vision Low-Latency: the same packing, with no metadata in the chroma LSBs (no packet:
  * the picture's own bits), for a picture that is already mapped to the display */
 #define DVBRIDGE_GL_PACK_NO_METADATA 1

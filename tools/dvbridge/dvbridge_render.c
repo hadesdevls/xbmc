@@ -123,6 +123,8 @@ struct reuse_key {
     int out_w, out_h;
     struct dvbridge_hdr10_mapping hdr10_mapping;
     uintptr_t upscaler;
+    /* Hades: the black lifted (dvbridge_render_set_black_lift()) */
+    unsigned black_lift;
 };
 
 /* Hades: what a picture of dvbridge_render_hdr10() or dvbridge_render_plain() was drawn from, as a texture of hdr10
@@ -186,6 +188,8 @@ struct dvbridge_renderer {
      * mapped), and packed with no metadata; tunnel_frame: the last of them was drawn whole and is
      * that frame */
     bool tunnel, tunnel_frame;
+    /* Hades: the black lifted in the pixels of standard output (dvbridge_render_set_black_lift()) */
+    unsigned black_lift;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
     /* Hades: why the metadata of the last render could not be mapped or sent (dvbridge_render_refused()) */
@@ -375,6 +379,8 @@ struct active_mask {
     bool called, failed;
     const uint32_t *packets;
     uint32_t count, flip;
+    /* Hades: packed: the black lifted (dvbridge_render_set_black_lift(); 0: not) */
+    uint32_t lift;
     bool early_mask, early_called;
     /* Hades: Low-Latency (mask_low_latency()): the display's peak in PQ, and the test pattern; and the display's
      * black as a share of that peak in PQ (0: none, the black of the source kept) */
@@ -415,7 +421,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
     mask->early_called = true;
 
     /* The shader's variables, in this order; only the first when not packed. */
-    const struct pl_shader_var vars[4] = {
+    const struct pl_shader_var vars[5] = {
         /* The active picture on the raster: x0, y0, x1, y1. */
         { .var = pl_var_vec4("early_area"), .data = mask->rect, .dynamic = true },
         /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
@@ -434,6 +440,8 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
         { .var = pl_var_uint("dv_count"), .data = &mask->count, .dynamic = true },
         /* Non-zero: framebuffer row r is raster row 2159 - r. */
         { .var = pl_var_uint("dv_flip"), .data = &mask->flip, .dynamic = true },
+        /* Hades: the black lifted, in luma codes (0: not). */
+        { .var = pl_var_uint("dv_lift"), .data = &mask->lift, .dynamic = true },
     };
 
     static const char body_packed[] =
@@ -457,11 +465,26 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
          * (6.4.1, 6.4.3 three copies, 6.4.4 several packets); 0 otherwise.
          */
         "        uint sk_i = uint(sk_pos.y) * 3840u + uint(sk_pos.x);\n"
+        /*
+         * Hades: with the black lifted (dv_lift), luma code 256 + dv_lift
+         * (pack_active_area() makes that of black), and the bit of a pixel
+         * that carries one scrambled with the parity of that luma (6.4.2;
+         * chroma bits 11..1 hold one set bit); a pixel that carries none
+         * keeps chroma code 2048. Without the lift, the same bytes: the
+         * parity of luma 256 cancels that of the chroma.
+         */
+        "        uint sk_luma = 256u + dv_lift;\n"
         "        uint sk_bit = 0u;\n"
         "        if (sk_i < 3072u * dv_count) {\n"
         "            uint sk_b = sk_i % 3072u % 1024u;\n"
         "            uint sk_w = sk_i / 3072u * 32u + sk_b / 32u;\n"
         "            sk_bit = (dv_words[sk_w / 4u][sk_w % 4u] >> (31u - sk_b % 32u)) & 1u;\n"
+        "            uint sk_s = sk_luma;\n"
+        "            sk_s ^= sk_s >> 8u;\n"
+        "            sk_s ^= sk_s >> 4u;\n"
+        "            sk_s ^= sk_s >> 2u;\n"
+        "            sk_s ^= sk_s >> 1u;\n"
+        "            sk_bit ^= 1u ^ (sk_s & 1u);\n"
         "        }\n"
         /*
          * The transport of black: luma code 256 (0x100), chroma code 2048
@@ -470,7 +493,8 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
          * bits 11..4 = 16, blue = chroma bits 3..0 above luma bits 3..0 =
          * bit * 16.
          */
-        "        return vec4(128.0, 16.0, float(sk_bit * 16u), 255.0) / 255.0;\n"
+        "        return vec4(128.0, float((sk_luma >> 4u) & 0xFFu),\n"
+        "                    float((sk_bit << 4u) | (sk_luma & 0xFu)), 255.0) / 255.0;\n"
         "    }\n"
         "}\n";
 
@@ -488,7 +512,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
         .input = PL_SHADER_SIG_COLOR,
         .output = PL_SHADER_SIG_COLOR,
         .variables = vars,
-        .num_variables = packed ? 4 : 1,
+        .num_variables = packed ? 5 : 1,
     };
 
     mask->failed = pl_shader_is_compute(p->sh) || !pl_shader_custom(p->sh, &shader);
@@ -532,7 +556,7 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
      * bars (bars_written_in_this_shader() makes sure of that), not uploaded a
      * second time: then only the active area is declared.
      */
-    const struct pl_shader_var vars[4] = {
+    const struct pl_shader_var vars[5] = {
         /* The active picture on the raster: x0, y0, x1, y1. */
         { .var = pl_var_vec4("active_area"), .data = mask->rect, .dynamic = true },
         /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
@@ -551,6 +575,8 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         { .var = pl_var_uint("dv_count"), .data = &mask->count, .dynamic = true },
         /* Non-zero: framebuffer row r is raster row 2159 - r. */
         { .var = pl_var_uint("dv_flip"), .data = &mask->flip, .dynamic = true },
+        /* Hades: the black lifted, in luma codes (0: not). */
+        { .var = pl_var_uint("dv_lift"), .data = &mask->lift, .dynamic = true },
     };
 
     static const char body[] =
@@ -579,6 +605,20 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         "    float pk_y = dot(pk_rgb, vec3(.2627, .6780, .0593));\n"
         /* Step 3: the luma code, BT.2100 narrow range at 12 bits: Round(3504 Y + 256). */
         "    uint pk_luma = uint(floor(256.0 + 3504.0 * pk_y + .5));\n"
+        /*
+         * Hades: step 3a, the black lifted (dv_lift, 0 by default), before the
+         * metadata bit: the codes of dvbridge_black_lift_code() (dvbridge_gl_pack.h)
+         * with black at 256, as pack_gles300.frag makes them.
+         */
+        "    if (dv_lift != 0u) {\n"
+        "        if (pk_luma < 256u) {\n"
+        "            pk_luma += dv_lift;\n"
+        "        } else {\n"
+        "            uint pk_span = 4u * dv_lift;\n"
+        "            uint pk_r = pk_span - min(pk_luma - 256u, pk_span);\n"
+        "            pk_luma += (pk_r * pk_r + 8u * dv_lift) / (16u * dv_lift);\n"
+        "        }\n"
+        "    }\n"
         /*
          * Step 4: the chroma of the pair from E and its luma YE, BT.2020
          * Cb = (B - Y) / 1.8814 and Cr = (R - Y) / 1.4746, BT.2100 narrow
@@ -640,7 +680,7 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         .input = PL_SHADER_SIG_COLOR,
         .output = PL_SHADER_SIG_COLOR,
         .variables = vars,
-        .num_variables = mask->early_mask ? 1 : 4,
+        .num_variables = mask->early_mask ? 1 : 5,
     };
 
     mask->failed = mask->failed ||
@@ -1466,6 +1506,8 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
     const unsigned luma = r->pack_luma;
     if (luma)
         timer_begin(r, TIMER_PACK_SOURCE);
+    /* Hades: the black lifted (dvbridge_render_set_black_lift()), in standard output only */
+    dvbridge_source_black_lift(r->source_packer, r->low_latency ? 0u : r->black_lift);
     const bool packed = luma && dvbridge_source_pack(r->source_packer, transport_params(r), luma,
                                                      r->pack_w, r->pack_h, r->geometry.x,
                                                      r->geometry.y, layer, margins, framebuffer,
@@ -1576,6 +1618,7 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->flip = flip;
     k->early = early;
     k->step = r->step;
+    k->black_lift = r->black_lift;
     k->base_transfer = r->base_transfer;
     k->gui_level = r->gui_level;
     k->gamut_asked = r->gamut_asked;
@@ -2028,6 +2071,8 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                                        3840 - margins[1], 2160 - margins[3]}};
     mask.flip = flip;
     mask.packets = dvbridge_packets(r->pending, &mask.count);
+    /* Hades: the black lifted, in the transport of standard output only */
+    mask.lift = packed && !r->low_latency ? r->black_lift : 0u;
     /* Hades: Low-Latency: mapped to the display (as dvbridge_render_hdr10() maps a picture with the
      * same mapping) and within its peak; the test pattern covers the raster, bars too */
     struct pl_color_map_params ll_color;
@@ -4084,6 +4129,8 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     /* (and the gamut table of its mapping, which changes the picture on purpose) */
     ref->gamut_asked = main->gamut_asked;
     ref->gamut_fine_failed = main->gamut_fine_failed;
+    /* (Hades: and the black lifted, which changes the bytes on purpose) */
+    ref->black_lift = main->black_lift;
     dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
@@ -4423,6 +4470,12 @@ void dvbridge_render_set_black_step(struct dvbridge_renderer *r, int step)
         dvbridge_set_black_step(r->context, step);
 }
 
+void dvbridge_render_set_black_lift(struct dvbridge_renderer *r, int lift)
+{
+    if (r)
+        r->black_lift = lift < 0 ? 0u : lift > DVBRIDGE_BLACK_LIFT_MAX ? DVBRIDGE_BLACK_LIFT_MAX : (unsigned)lift;
+}
+
 void dvbridge_render_set_form(struct dvbridge_renderer *r, int l5, unsigned form)
 {
     if (r)
@@ -4759,6 +4812,8 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
         unsigned count = 0;
         const uint32_t *packets = dvbridge_packets(r->pending, &count);
         timer_begin(r, TIMER_PACK_CONVERTED);
+        /* Hades: the black lifted (dvbridge_render_set_black_lift()), in standard output only */
+        dvbridge_gl_packer_black_lift(packer, r->low_latency ? 0u : r->black_lift);
         const bool packed = dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
         timer_end(r, TIMER_PACK_CONVERTED);
         /* Hades: a frame sent converted at level 1 of the conversion under the GUI */

@@ -775,7 +775,8 @@ static const char PICTURE[] =
     /* bits of the 12-bit chroma samples (ETSI GS CCM 001 V1.1.1, clause 6.4), and */ \
     /* the bytes of a 12-bit YCbCr 4:2:2 pixel sent through an RGB888 framebuffer. */ \
     /* They read only the uniforms metadata_words[128] and packet_count, which the */ \
-    /* including shader declares (as highp) before this text. */ \
+    /* including shader declares (as highp) before this text (Hades: and black_lift, */ \
+    /* declared here, with COMMON's black). */ \
     /* All integer work is highp: a pixel index reaches 3840 * 2160 and a metadata */ \
     /* word has 32 bits, more than mediump guarantees. */ \
     /* Parity of v: 1 when an odd number of its bits are set (the XOR of all bits). */ \
@@ -837,9 +838,28 @@ static const char PICTURE[] =
     "    highp uint b = ((c & 0xFu) << 4u) | (y & 0xFu);\n" /* channel 0: chroma bits 3..0, luma bits 3..0 */ \
     /* Normalized RGBA8: each 8-bit value v is written as v / 255.0; alpha 255. */ \
     "    return vec4(float(r) / 255.0, float(g) / 255.0, float(b) / 255.0, 255.0 / 255.0);\n" \
+    "}\n" \
+    /* Hades: the black lifted (dvbridge_source_black_lift(), 0: not), a choice that is not the most */ \
+    /* faithful: the luma code y raised by black_lift at the code of black (black.x) and below it, */ \
+    /* less and less above it, and not at all from 4 black_lift above black on. Integers: the codes */ \
+    /* of dvbridge_black_lift_code() (dvbridge_gl_pack.h). */ \
+    "uniform highp uint black_lift;\n" \
+    "highp uint ccm_lift(highp uint y)\n" \
+    "{\n" \
+    "    if (black_lift == 0u)\n" \
+    "        return y;\n" \
+    "    highp uint b = uint(max(black.x, 0));\n" \
+    "    if (y < b)\n" \
+    "        return y + black_lift;\n" \
+    "    highp uint span = 4u * black_lift;\n" \
+    "    highp uint r = span - min(y - b, span);\n" \
+    "    return y + (r * r + 8u * black_lift) / (16u * black_lift);\n" \
     "}\n"
-/* and the end of main(): p, y and c in scope (the raster position, the luma and chroma codes). */
+/* and the end of main(): p, y and c in scope (the raster position, the luma and chroma codes).
+ * Hades: y with the black lifted first (ccm_lift(): y itself where it is not), so that the scrambling
+ * of the metadata bit takes the luma that is sent. */
 #define CCM_END \
+    "    y = ccm_lift(y);\n" \
     /* Clause 6.4.1: raster-order index of the pixel, i = W*row + column with */ \
     /* W = 3840 (row 0 at the top). Only a pixel inside the picture's columns */ \
     /* and rows is indexed; every pixel of a 3840x2160 target is. */ \
@@ -1663,6 +1683,8 @@ struct cache_key {
     struct dvbridge_source_params params;
     int level, gui_w, gui_h;
     uint64_t composite;
+    /* Hades: the black lifted (dvbridge_source_black_lift()) */
+    unsigned lift;
 };
 
 struct texture {
@@ -1925,7 +1947,7 @@ static const char *const COMMON_NAMES[] = {"luma_plane", "chroma_rows", "picture
 
 /* the uniforms of pass 4 besides COMMON's (Hades: in either of its forms) */
 struct pack_uniforms {
-    GLint drawn, has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip;
+    GLint drawn, has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, lift;
 };
 
 struct dvbridge_source_packer {
@@ -1965,11 +1987,13 @@ struct dvbridge_source_packer {
     bool quad_gui;
     struct {
         GLint has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, gui, peak, gamma,
-            tiles, mode, tflip;
+            tiles, mode, tflip, lift;
     } g;
     /* Hades: (and the GUI's tone curve, asked with its white) */
     float inplace_asked, inplace_peak, inplace_gamma_asked, inplace_gamma;
     bool inplace, inplace_failed;
+    /* Hades: the black lifted in pass 4 (dvbridge_source_black_lift()) */
+    unsigned lift;
     unsigned inplace_gui;
     /* Hades: pass 8, its uniforms, the codes that it writes, and the form of pass 4 that takes them
      * (pack_pairs: its uniforms w, wc and those of w_more). Both programs or neither: where one of
@@ -2270,7 +2294,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     GLint previous = 0;
     glGetIntegerv(GL_CURRENT_PROGRAM, &previous);
     static const char *const pack[] = {"drawn", "has_layer", "code_max", "ycc_inverse",
-        "lms_inverse", "metadata_words", "packet_count", "flip_y"};
+        "lms_inverse", "metadata_words", "packet_count", "flip_y", "black_lift"};
     static const char *const pairs[] = {"drawn", "code_max", "ycc_inverse", "lms_inverse",
         "drawn_tiles", "tiles_mode", "tiles_flip", "apart"};
     static const char *const pairs_corr[] = {"drawn", "code_max", "ycc_inverse", "lms_inverse",
@@ -2484,7 +2508,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     {
         static const char *const pack_gui[] = {"has_layer", "code_max", "ycc_inverse",
             "lms_inverse", "metadata_words", "packet_count", "flip_y", "gui", "gui_peak", "gui_gamma",
-            "drawn_tiles", "tiles_mode", "tiles_flip"};
+            "drawn_tiles", "tiles_mode", "tiles_flip", "black_lift"};
         _Static_assert(sizeof(p->g) == COUNT(pack_gui) * sizeof(GLint), "pack_gui uniforms");
         /* (Hades: with quad operations where they are made, else as it is written: PAIR_CODES) */
         for (int form = quad_ops ? 0 : 1; form < 2 && !p->pack_gui; ++form) {
@@ -3454,6 +3478,12 @@ void dvbridge_source_forget(struct dvbridge_source_packer *p)
     p->cache_frame = false;
 }
 
+void dvbridge_source_black_lift(struct dvbridge_source_packer *p, unsigned lift)
+{
+    if (p)
+        p->lift = lift < DVBRIDGE_BLACK_LIFT_MAX ? lift : DVBRIDGE_BLACK_LIFT_MAX;
+}
+
 void dvbridge_source_gui_cache(struct dvbridge_source_packer *p, bool use)
 {
     if (!p)
@@ -3520,6 +3550,7 @@ static bool make_cached_tiles(struct dvbridge_source_packer *p,
     key.gui_w = p->gui_w;
     key.gui_h = p->gui_h;
     key.composite = p->drawn_key;
+    key.lift = p->lift;
     /* the copy of the GUI texture that its texels are compared with, of its size (made: every texel
      * transparent, which no opaque texel is) */
     const bool fresh = !p->gui_prev.texture || p->gui_prev.w != p->gui_w || p->gui_prev.h != p->gui_h;
@@ -3987,6 +4018,7 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
         glUniform4uiv(p->g.words, 128, packets);
         glUniform1ui(p->g.count, count);
         glUniform1ui(p->g.flip, flip_y);
+        glUniform1ui(p->g.lift, p->lift);
         glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
         const bool ok = glGetError() == GL_NO_ERROR;
         if (!ok) {
@@ -4023,6 +4055,7 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
     glUniform4uiv(u->words, 128, packets);
     glUniform1ui(u->count, count);
     glUniform1ui(u->flip, flip_y);
+    glUniform1ui(u->lift, p->lift);
     glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
     if (!cached)
         return end(&state, true);

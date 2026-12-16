@@ -734,6 +734,14 @@ void dvbridge_render_set_own_metadata(struct dvbridge_renderer *renderer, bool o
 void dvbridge_render_set_form(struct dvbridge_renderer *renderer, int l5, unsigned form);
 /* Hades: the black adjustment of standard output (dvbridge_set_black_step()) */
 void dvbridge_render_set_black_step(struct dvbridge_renderer *renderer, int step);
+/* Hades: the black lifted in the pixels of standard (TV-led) output, a choice that is not the most faithful
+ * (videoscreen.hadesdvblacklift, issue #37): lift codes of 12 bits at black, 0 to DVBRIDGE_BLACK_LIFT_MAX
+ * (dvbridge_black_lift_code() of dvbridge_gl_pack.h), in every transport of a frame with metadata: the source
+ * transport (dvbridge_source_black_lift()), the converted one (dvbridge_gl_packer_black_lift()) and the direct
+ * way (its packing and the bars it writes first); never in Low-Latency, whose picture is mapped to the display.
+ * From the next frame packed; 0, the default: the picture's codes, the same bytes as without it. */
+#define DVBRIDGE_RENDER_BLACK_LIFT 1
+void dvbridge_render_set_black_lift(struct dvbridge_renderer *renderer, int lift);
 /* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
  * (dvbridge_set_cm40_default()); false by default */
 void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool add);

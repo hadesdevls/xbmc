@@ -40,6 +40,10 @@ uniform uint packet_count;
 // Non-zero: framebuffer row r is raster row 2159 - r.
 uniform uint flip_y;
 
+// Hades: the black lifted, in luma codes at black (0: not; Low-Latency: 0).
+// A choice that is not the most faithful (dvbridge_gl_packer_black_lift()).
+uniform uint black_lift;
+
 out vec4 color;
 
 // ITU-R BT.2020, non-constant luminance: Y = Kr R + Kg G + Kb B with
@@ -248,6 +252,21 @@ void main()
     // Step 3: its luma code, ITU-R BT.2100 narrow range at n = 12 bits:
     // D = Round((219 Y + 16) * 2^(n - 8)) = Round(3504 Y + 256).
     uint luma = uint(floor(256.0 + 3504.0 * y + .5));
+
+    // Hades: Step 3a: the black lifted (black_lift, 0 by default), before the
+    // metadata bit, whose scrambling takes this luma: raised by black_lift at
+    // black (256) and below it, less and less above it, and not at all from
+    // 4 black_lift above black on. Integers: the codes of
+    // dvbridge_black_lift_code() (dvbridge_gl_pack.h).
+    if (black_lift != 0u) {
+        if (luma < 256u) {
+            luma += black_lift;
+        } else {
+            uint span = 4u * black_lift;
+            uint r = span - min(luma - 256u, span);
+            luma += (r * r + 8u * black_lift) / (16u * black_lift);
+        }
+    }
 
     // Step 4: the chroma of the pair, from E and its own luma YE.
     // BT.2020: Cb = (B - Y) / 1.8814 and Cr = (R - Y) / 1.4746, the divisors
