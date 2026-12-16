@@ -1057,16 +1057,18 @@ public:
   //! What the text has for that key; false when it has nothing
   static bool Get(const std::string& all, uint64_t key, std::string& plain, std::string& layered)
   {
-    return Find(all, [name = Name(key)](const std::string& entry)
-                { return entry.compare(0, name.size(), name) == 0; }, plain, layered);
+    return Find(
+        all, [name = Name(key)](const std::string& entry)
+        { return entry.compare(0, name.size(), name) == 0; }, plain, layered);
   }
 
   //! What the text has for that GPU in another driver or build (the last put), for a key that has nothing; false when
   //! it has nothing
   static bool Prior(const std::string& all, uint64_t gpu, std::string& plain, std::string& layered)
   {
-    return Find(all, [machine = Name(gpu)](const std::string& entry) { return GpuOf(entry) == machine; }, plain,
-                layered);
+    return Find(
+        all, [machine = Name(gpu)](const std::string& entry) { return GpuOf(entry) == machine; },
+        plain, layered);
   }
 
 private:
@@ -1084,7 +1086,8 @@ private:
   //! The gpu of an entry, "" for one without (written by Hades up to 1.1)
   static std::string GpuOf(const std::string& entry)
   {
-    return entry.size() > 2 * KEY + 1 && entry[KEY] == '.' ? entry.substr(KEY + 1, KEY) : std::string();
+    return entry.size() > 2 * KEY + 1 && entry[KEY] == '.' ? entry.substr(KEY + 1, KEY)
+                                                           : std::string();
   }
 
   template<typename Match>

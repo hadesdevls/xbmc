@@ -781,12 +781,15 @@ void CDisplayInfo::LogInfo() const
   // declares (the Dolby Vision block, the sound formats, the FRL) is that device's, which can differ from the TV's own
   if (m_hdmiPath.Between() > 0)
     CLog::Log(LOGINFO,
-              "[display-info] hdmi address {}: this EDID comes through {} device{} between the source and the "
-              "display (a sound bar, an AV receiver or a switch): its Dolby Vision block, sound formats and FRL are "
+              "[display-info] hdmi address {}: this EDID comes through {} device{} between the "
+              "source and the "
+              "display (a sound bar, an AV receiver or a switch): its Dolby Vision block, sound "
+              "formats and FRL are "
               "what that device passes on, which can differ from the display's own",
               m_hdmiPath.AddressText(), m_hdmiPath.Between(), m_hdmiPath.Between() == 1 ? "" : "s");
   else if (m_hdmiPath.Between() == 0)
-    CLog::Log(LOGINFO, "[display-info] hdmi address {}: the source is on an input of the display itself",
+    CLog::Log(LOGINFO,
+              "[display-info] hdmi address {}: the source is on an input of the display itself",
               m_hdmiPath.AddressText());
   else if (m_hdmiPath.address != EdidHdmiPath::NONE)
     CLog::Log(LOGINFO, "[display-info] hdmi address {}: says nothing of where the source is",

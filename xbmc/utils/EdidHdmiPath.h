@@ -169,7 +169,8 @@ inline EdidHdmiPath EdidHdmiPathOf(const std::vector<uint8_t>& edid)
             path.pcmChannels = std::max(path.pcmChannels, (blk[k] & 7u) + 1);
         }
       }
-      else if (tag == 3 && avail >= 5 && blk[0] == 0x03 && blk[1] == 0x0c && blk[2] == 0x00 && !addressed)
+      else if (tag == 3 && avail >= 5 && blk[0] == 0x03 && blk[1] == 0x0c && blk[2] == 0x00 &&
+               !addressed)
       {
         path.address = static_cast<uint16_t>((blk[3] << 8) | blk[4]);
         addressed = true;

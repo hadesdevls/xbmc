@@ -1677,7 +1677,8 @@ private:
   bool m_dvPathRecalled = false;
   bool m_dvPathNamed = false; //!< ... and there is a name to keep things under
   uint64_t m_dvPathKey = 0; //!< names this GPU, driver and build (see DVPathKey())
-  uint64_t m_dvPathGpu = 0; //!< ... and this GPU in any driver or build (DVPathGpu(), CDVPathMemory::Prior())
+  uint64_t m_dvPathGpu =
+      0; //!< ... and this GPU in any driver or build (DVPathGpu(), CDVPathMemory::Prior())
   //! Take what an earlier session found (once in a session, with the first Dolby Vision frame)
   void DVPathRecall();
   //! Keep what has been confirmed for later sessions
