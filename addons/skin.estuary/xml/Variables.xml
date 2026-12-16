@@ -1418,12 +1418,32 @@
 	</variable>
 	<!-- Hades: ... and in full, in its row of the output page -->
 	<variable name="HadesOutStereoVar">
+		<!-- (Hades: with a 3D video, the layout in short and what the video goes out as: HadesOutStereo3DVar; where the
+		     display is not told, the long text that says to set it to 3D by hand, alone) -->
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),fp) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">$ADDON[skin.estuary 54351], $VAR[HadesOutStereo3DVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),tab) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">$ADDON[skin.estuary 54352], $VAR[HadesOutStereo3DVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sbs) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">$ADDON[skin.estuary 54353], $VAR[HadesOutStereo3DVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),other) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">3D, $VAR[HadesOutStereo3DVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),fp)">$ADDON[skin.estuary 54355]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),tab)">$ADDON[skin.estuary 54356]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sbs)">$ADDON[skin.estuary 54357]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),overunder)">$ADDON[skin.estuary 54358]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sidebyside)">$ADDON[skin.estuary 54359]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),other)">$ADDON[skin.estuary 54360]</value>
+	</variable>
+	<!-- Hades: what a 3D video goes out as in the 3D output (hades.out.stereo3d), and whether "How 3D video goes out"
+	     made it so (hades.out.stereo3dby): KODI::UTILS::STEREO3D, CLinuxRendererGLES::TellStereoVideo(); the row of the 3D
+	     output of the output page, after the layout in short -->
+	<variable name="HadesOutStereo3DVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),hdr10)">$ADDON[skin.estuary 54605]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),hlg)">$ADDON[skin.estuary 54606]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),sdr709)">$ADDON[skin.estuary 54604]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),sdr2020)">$ADDON[skin.estuary 54603]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),sdrp3)">$ADDON[skin.estuary 54607]$VAR[HadesOutStereo3DByVar]</value>
+	</variable>
+	<variable name="HadesOutStereo3DByVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),chosen)">, $ADDON[skin.estuary 54608]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),notpossible)">, $ADDON[skin.estuary 54609]</value>
 	</variable>
 	<variable name="HadesOvLinkVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 52792]</value>

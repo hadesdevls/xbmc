@@ -23,6 +23,7 @@ if(TARGET ${APP_NAME_LC}::OpenGl)
 endif()
 if(TARGET ${APP_NAME_LC}::OpenGLES)
   list(APPEND SOURCES WinSystemGbmGLESContext.cpp
+                      WinSystemGbmGLESStereo.cpp
                       OwnScanout.cpp)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
                       OwnScanout.h

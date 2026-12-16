@@ -17,10 +17,12 @@
 #include "utils/EGLUtils.h"
 #include "utils/PlayerInfoPublishing.h"
 #include "utils/SdrWide.h"
+#include "utils/Stereo3DVideo.h"
 
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <future>
 #include <map>
 #include <memory>
@@ -71,6 +73,7 @@
 
 extern "C"
 {
+#include "dvbridge_gl_part.h"
 #include "dvbridge_guimask.h"
 }
 // (Hades: HDR10 measured as Dolby Vision, dvbridge_measure.h and dvbridge_measured.h)
@@ -138,7 +141,11 @@ public:
   std::string SetSdrWide(const VideoPicture* picture,
                          int container = 1,
                          bool mapped = false) override;
-  int SdrMappedContainer(std::string* why) const override;
+  int SdrMappedContainer(std::string* why, bool stereo = false) const override;
+  //! Hades: the choice for 3D video (videoscreen.hades3dcolour) as it was when the video started
+  //! (KODI::UTILS::STEREO3D), and the setting now (Stereo3DChoiceSetting())
+  KODI::UTILS::STEREO3D::Choice Stereo3DChoice() const;
+  static int Stereo3DChoiceSetting();
   bool IsSdrWide() const override { return m_guiCompositing && m_compositeSdrWide; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
@@ -268,6 +275,15 @@ public:
    *        HDR, which send it as SDR anyway). Said once a video in the log. Any thread.
    */
   bool HdrAsSdr(const VideoPicture& picture) const;
+  //! Hades: a picture of a 3D video (its views side by side or one above the other) drawn by the bridge a view at
+  //! a time (KODI::UTILS::STEREO3D::BridgeTakes(); noPicture: its base layer is no picture by itself), where each
+  //! view (viewWidth x viewHeight) fits and can be copied out (any thread)
+  bool StereoBridgeTakes(bool noPicture, int viewWidth, int viewHeight) const;
+  bool StereoPictureTaken(const VideoPicture& picture, bool noPicture) const;
+  bool RebuildsDolbyVisionIn3D() const override;
+  //! Hades: what a 3D video goes out as, for the player information (hades.out.stereo3d: "hdr10", "hlg",
+  //! "sdr709", "sdr2020", "sdrp3", or empty; hades.out.stereo3dby: "chosen", "notpossible", or empty, Automatic)
+  void NoteStereoVideo(const char* signal, const char* by);
   //! Hades: ... and it can be mapped to SDR by the bridge in this video, as on an output that takes
   //! no HDR (SupportsPlainMapping()): OpenGL ES 3, and the mapping has not failed (any thread)
   bool PlainMappingChosen(const VideoPicture& picture) const;
@@ -596,6 +612,8 @@ protected:
   bool OutputMoveBlocked() const override;
 
 private:
+  //! Hades: videoscreen.hades3dcolour as it was when the video started (Stereo3DChoice())
+  std::atomic<int> m_stereo3dChoice{0};
   //! Tell the display resources (VideoPlayer, audio engine) that the display is back after a
   //! mode switch, once the configured delay has passed.
   void SendDisplayReset();
@@ -933,6 +951,24 @@ private:
   //! it (said in the log then, once): HdrAsSdr()
   std::atomic<int> m_hdrAsSdr{0};
   mutable std::atomic<bool> m_hdrAsSdrTold{false};
+  //! Hades: a 3D video (KODI::UTILS::STEREO3D): drawn by the bridge a view at a time (RenderStereoParts(): the
+  //! textures of each view, the part being drawn, and the step-down level of the first view of the frame), what
+  //! the choice for 3D video did (said once a video), and what the video goes out as (NoteStereoVideo())
+  int RenderStereoParts(
+      const CDVBridgeGLES::Layer& layer,
+      const CRect& source,
+      const CRect& dest,
+      const std::function<int(const CDVBridgeGLES::Layer&, const CRect&, const CRect&)>& draw);
+  bool PartCopyAvailable() const;
+  void StereoPartsLetGo();
+  dvbridge_gl_part m_stereoParts[2]{};
+  bool m_stereoPartsHeld{false};
+  bool m_stereoPartFailTold{false};
+  KODI::UTILS::STEREO3D::Role m_stereoRole{KODI::UTILS::STEREO3D::Role::NONE};
+  int m_stereoLevel{0};
+  mutable std::atomic<bool> m_stereo3dChoiceTold{false};
+  std::atomic<const char*> m_stereo3dSignal{""};
+  std::atomic<const char*> m_stereo3dBy{""};
   //! Hades: the output would send the HDR of a video, as it was when the video started:
   //! HdrAsSdrChoosable()
   std::atomic<bool> m_hdrOutputOn{false};

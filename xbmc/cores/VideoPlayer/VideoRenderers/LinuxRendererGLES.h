@@ -183,6 +183,11 @@ protected:
   //! Hades: the three planes of the picture in buffer idx as the bridge imports them
   //! (DVBRIDGE_YUV420P10), uploaded first where they are not; false where it is no such picture
   bool DVCpuPlanes(int idx, dvbridge_gl_plane planes[3]);
+  //! Hades: how the two views of a 3D picture lie in it, as the bridge takes it
+  //! (CDVBridgeGLES::Layer::stereo: KODI::UTILS::STEREO3D::Packing), 0 not a 3D picture
+  int StereoPacking() const;
+  //! Hades: what a 3D video goes out as, and why: to the log and the player information (Configure())
+  void TellStereoVideo(const VideoPicture& picture, int transfer);
   //! Hades: a picture of the processor that the bridge could not prepare (rate-limited log)
   bool DVCpuRejected(const char* stage);
   DVBRIDGE::DiagnosticFailures m_dvCpuRejected;

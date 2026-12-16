@@ -333,6 +333,8 @@ int CRendererVAAPIGLES::RenderPlainMapping(int idx)
   if (!PlanesOf(m_vaapiFourcc, m_sourceWidth, m_sourceHeight, buffer.doviChroma,
                 buffer.fields[FIELD_FULL], layer))
     return -1;
+  // (Hades: a picture of a 3D video, drawn a view at a time)
+  layer.stereo = StereoPacking();
   // Hades: ... and its HDR10+ metadata, which guide the mapping where it has them (not for HDR over
   // the tunnel, which draws the picture as it is: RenderHdr10Tunnel())
   dvbridge_plain plain = PlainColourOf(buffer);
@@ -420,6 +422,8 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
     return -1;
   layer.baseTransfer = buffer.doviBaseTransfer;
   layer.video = buffer.doviVideo;
+  // (Hades: a picture of a 3D video, drawn a view at a time)
+  layer.stereo = StereoPacking();
   // A picture without a time has no enhancement picture either (they are paired by it)
   const bool timed = buffer.doviPts != DVD_NOPTS_VALUE;
   layer.pts = timed ? buffer.doviPts : 0.0;

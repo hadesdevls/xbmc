@@ -801,6 +801,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // less 8000)
   if (labelId == 62470 || labelId == 62471)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // Hades: how a 3D video goes out (System > Display > Stereoscopic 3D): label, help and values (Estuary: the core id
+  // less 8000)
+  if (labelId >= 62600 && labelId <= 62604)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // Hades: the 3D LUT of a display (System > Display): the heading of its group, the labels, helps and values of its
   // settings, and the words of the player information (Estuary: the core id less 8000)
   if (labelId >= 62800 && labelId <= 62819)

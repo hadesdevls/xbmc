@@ -4652,11 +4652,14 @@ void CDVDDemuxFFmpeg::ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, b
   }
   track.dvProfile = st->dovi.dv_profile;
   track.dvCompatibility = st->dovi.dv_bl_signal_compatibility_id;
+  // (Hades: a Dolby Vision 3D film whose base layer is no picture by itself, rebuilt in 3D where it can be)
+  track.rebuiltIn3D = winSystem && winSystem->RebuildsDolbyVisionIn3D();
   const bool setsThere =
       h264Views || KODI::MULTIVIEW::MvHevcSecondLayer(pStream->codecpar->extradata,
                                                       pStream->codecpar->extradata_size);
   const bool keptToOne =
-      hevcViews && KODI::MULTIVIEW::KeptToOneView(track.dvProfile, track.dvCompatibility);
+      hevcViews &&
+      KODI::MULTIVIEW::KeptToOneView(track.dvProfile, track.dvCompatibility, track.rebuiltIn3D);
   if (const auto baseEye = KODI::MULTIVIEW::TwoViews(track))
   {
     st->multiview = true;
@@ -4715,22 +4718,24 @@ void CDVDDemuxFFmpeg::ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, b
 
   // (Hades: a Dolby Vision 3D video kept to one view says so to the player information)
   st->multiviewKeptToOne = keptToOne && track.allowed && track.decoder && setsThere;
-  CLog::Log(LOGINFO,
-            "CDVDDemuxFFmpeg::AddStream - stream {}: {}{} that is not decoded ({}); its base "
-            "view plays, as before",
-            pStream->index, kind, declaredBy.empty() ? declaredBy : declaredBy + ",",
-            !track.allowed && setting == KODI::MULTIVIEW::SETTING_AUTOMATIC
-                ? "the setting is on automatic and the display does not say that it takes 3D"
-            : !track.allowed ? "the setting is off"
-            : !track.decoder ? "this build has no decoder for it"
-            : !setsThere
-                ? (inBand ? "the parameter sets of the second view are not in its private "
-                            "data, nor in its packets before the first picture of that view"
-                          : "the private data of the track does not carry the parameter "
-                            "sets of the second view")
-            : keptToOne ? "Dolby Vision profile 20 whose base layer is in IPT-PQ-c2: one view is "
-                          "rebuilt with its Dolby Vision metadata, in 2D"
-                        : "the container names another layout, or one eye only");
+  CLog::Log(
+      LOGINFO,
+      "CDVDDemuxFFmpeg::AddStream - stream {}: {}{} that is not decoded ({}); its base "
+      "view plays, as before",
+      pStream->index, kind, declaredBy.empty() ? declaredBy : declaredBy + ",",
+      !track.allowed && setting == KODI::MULTIVIEW::SETTING_AUTOMATIC
+          ? "the setting is on automatic and the display does not say that it takes 3D"
+      : !track.allowed ? "the setting is off"
+      : !track.decoder ? "this build has no decoder for it"
+      : !setsThere     ? (inBand ? "the parameter sets of the second view are not in its private "
+                                   "data, nor in its packets before the first picture of that view"
+                                 : "the private data of the track does not carry the parameter "
+                                   "sets of the second view")
+      : keptToOne
+          ? "Dolby Vision profile 20 whose base layer is in IPT-PQ-c2, which cannot be rebuilt "
+            "a view at a time here (OpenGL ES 3.2 or GL_EXT_copy_image): one view is "
+            "rebuilt with its Dolby Vision metadata, in 2D"
+          : "the container names another layout, or one eye only");
 }
 
 void CDVDDemuxFFmpeg::LookForSecondViewSets(CDemuxStream* stream, const DemuxPacket& packet)

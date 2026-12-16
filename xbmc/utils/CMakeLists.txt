@@ -184,6 +184,7 @@ set(HEADERS ActorProtocol.h
             ScraperUrl.h
             Screenshot.h
             SdrWide.h
+            Stereo3DVideo.h
             Set.h
             SortUtils.h
             SoundOutputs.h

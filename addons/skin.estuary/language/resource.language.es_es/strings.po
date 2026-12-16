@@ -6254,3 +6254,61 @@ msgstr "La LUT 3D para SDR no se aplica a los vídeos del decodificador DRM PRIM
 msgctxt "#54821"
 msgid "loading"
 msgstr "cargando"
+#. Hades: label of setting "videoscreen.hades3dcolour" (core #62600)
+msgctxt "#54600"
+msgid "How 3D video goes out"
+msgstr "Cómo sale el vídeo 3D"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hades3dcolour" (core #62601)
+msgctxt "#54601"
+msgid "For those who try what their 3D TV or projector takes. Automatic: an HDR 3D video goes out as HDR where the display takes its HDR, and as SDR elsewhere, in the gamut of \"HDR to SDR: gamut of the output\", as without this setting. HDR: HDR10 (an HLG video in HLG, Dolby Vision rebuilt as HDR10), also where \"Play HDR videos as SDR\" says otherwise. SDR in BT.2020 or SDR in BT.709: every HDR 3D video mapped to SDR in that gamut, as in 2D, also on a display that takes HDR. What is chosen goes out only where the display says in its EDID that it takes it and the graphics driver can send it; elsewhere what Automatic sends, and the player information and kodi.log say so. A Dolby Vision 3D film (profile 20) is rebuilt in 3D whatever is chosen. SDR 3D videos go out as they are. Applies from the next video."
+msgstr "Para quien quiera probar qué admite su tele o proyector 3D. Automático: un vídeo 3D HDR sale en HDR donde la pantalla admite su HDR, y en SDR en las demás, en la gama de \"HDR a SDR: gama de la salida\", como sin este ajuste. HDR: HDR10 (un vídeo HLG en HLG, Dolby Vision reconstruido como HDR10), también donde \"Reproducir vídeos HDR como SDR\" diga otra cosa. SDR en BT.2020 o SDR en BT.709: todo vídeo 3D HDR mapeado a SDR en esa gama, como en 2D, también en una pantalla que admite HDR. Lo elegido solo sale donde la pantalla dice en su EDID que lo admite y el controlador gráfico puede enviarlo; en las demás, lo que envía Automático, y la información del reproductor y kodi.log lo dicen. Una película 3D en Dolby Vision (perfil 20) se reconstruye en 3D se elija lo que se elija. Los vídeos 3D SDR salen como son. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hades3dcolour": HDR as the video is (core #62602)
+msgctxt "#54602"
+msgid "HDR (HDR10, or HLG for an HLG video)"
+msgstr "HDR (HDR10, o HLG para un vídeo HLG)"
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hades3dcolour", and the player information: a 3D video mapped to SDR in BT.2020 (core #62603)
+msgctxt "#54603"
+msgid "SDR in BT.2020"
+msgstr "SDR en BT.2020"
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hades3dcolour", and the player information: a 3D video in SDR of BT.709 (core #62604)
+msgctxt "#54604"
+msgid "SDR in BT.709"
+msgstr "SDR en BT.709"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: a 3D video that goes out in HDR10
+msgctxt "#54605"
+msgid "HDR10"
+msgstr "HDR10"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: a 3D video that goes out in HLG
+msgctxt "#54606"
+msgid "HLG"
+msgstr "HLG"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: a 3D video mapped to SDR in DCI-P3 (D65)
+msgctxt "#54607"
+msgid "SDR in DCI-P3"
+msgstr "SDR en DCI-P3"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: what "How 3D video goes out" asked for
+msgctxt "#54608"
+msgid "chosen for 3D"
+msgstr "elegido para 3D"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: what "How 3D video goes out" asked for could not be had
+msgctxt "#54609"
+msgid "3D choice not possible"
+msgstr "lo elegido para 3D no es posible"
