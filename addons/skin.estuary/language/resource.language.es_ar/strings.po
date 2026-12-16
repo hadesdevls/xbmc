@@ -2084,14 +2084,14 @@ msgstr "HDR donde RGB sería de 8 bits"
 #: system/settings/settings.xml
 #. Setting help: HDR in YCbCr 4:2:0 at 10 bits where RGB would be 8 bits (core #39849)
 msgctxt "#31981"
-msgid "At 3840x2160 above 30 Hz, an HDMI 2.0 link, and an HDMI 2.1 one that the graphics card drives without FRL, carries RGB at 8 bits only, and HDR10 and HLG then lose two bits. In YCbCr 4:2:0 the same link carries 10 bits or more. The video is 4:2:0 already, so nothing of it is lost: only what is drawn over it (menus, subtitles) has half the colour resolution. Used only where the TV takes that mode in 4:2:0 with deep colour. Intel and AMD graphics; Dolby Vision is not affected. Applies from the next video."
-msgstr "A 3840x2160 por encima de 30 Hz, un enlace HDMI 2.0, y uno HDMI 2.1 que la tarjeta gráfica maneja sin FRL, lleva RGB solo a 8 bits, y HDR10 y HLG pierden entonces dos bits. En YCbCr 4:2:0 el mismo enlace lleva 10 bits o más. El video ya es 4:2:0, así que no se pierde nada de él: solo lo que se dibuja encima (menús, subtítulos) tiene la mitad de resolución de color. Solo se usa donde la TV acepta ese modo en 4:2:0 con color profundo. Gráficas Intel y AMD; Dolby Vision no se ve afectado. Se aplica desde el video siguiente."
+msgid "At 3840x2160 above 30 Hz, an HDMI 2.0 link, and an HDMI 2.1 one that the graphics card drives without FRL, carries RGB at 8 bits only, and HDR10 and HLG then lose two bits. In YCbCr the same link carries 10 bits or more: on AMD graphics in 4:2:2 at 12 bits where both the graphics and the TV take it, which keeps the colour of every line; otherwise in 4:2:0 where the TV takes that mode in 4:2:0 with deep colour, as on Intel graphics. The video is 4:2:0 already, so nothing of it is lost: only what is drawn over it (menus, subtitles) has less colour resolution. Dolby Vision is not affected. Applies from the next video."
+msgstr "A 3840x2160 por encima de 30 Hz, un enlace HDMI 2.0, y uno HDMI 2.1 que la tarjeta gráfica maneja sin FRL, lleva RGB solo a 8 bits, y HDR10 y HLG pierden entonces dos bits. En YCbCr el mismo enlace lleva 10 bits o más: en gráficas AMD, en 4:2:2 de 12 bits donde la gráfica y la TV lo aceptan, que conserva el color de cada línea; si no, en 4:2:0, donde la TV acepta ese modo en 4:2:0 con color profundo, como en gráficas Intel. El video ya es 4:2:0, así que no se pierde nada de él: solo lo que se dibuja encima (menús, subtítulos) tiene menos resolución de color. Dolby Vision no se ve afectado. Se aplica desde el video siguiente."
 
 #: system/settings/settings.xml
 #. Setting value: HDR in YCbCr 4:2:0 at 10 bits, the default (core #39850)
 msgctxt "#31982"
-msgid "10-bit YCbCr 4:2:0"
-msgstr "YCbCr 4:2:0 de 10 bits"
+msgid "YCbCr, 10 bits or more"
+msgstr "YCbCr, 10 bits o más"
 
 #: system/settings/settings.xml
 #. Setting value: HDR in RGB at 8 bits, as without the setting (core #39851)
