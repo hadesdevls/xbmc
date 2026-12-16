@@ -10,6 +10,7 @@
 
 #include "DVDVideoCodec.h"
 #include "DVDVideoPP.h"
+#include "DrainRestart.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecs.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "utils/HDR10PlusVsif.h"
@@ -68,6 +69,13 @@ public:
 
 protected:
   CDVDVideoCodec::VCReturn GetBasePicture(VideoPicture* picture);
+  //! Hades: a packet to the decoder (and the enhancement layer), as AddData() gives each one, also one
+  //! given again after a drain; true when the decoder did not take it (it is to be sent again)
+  bool SendPacket(AVPacket* packet, const CDrainRestart::Info& info);
+  //! Hades: the decoder starts again at the last random-access point after a drain (CDrainRestart)
+  void RestartAfterDrain();
+  //! Hades: an HEVC stream that goes on after its decoder was drained in the middle of it
+  CDrainRestart m_drainRestart;
   //! Hades: HDR10+ across pictures without metadata of their own
   KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
 #ifdef HAVE_DVBRIDGE
@@ -111,6 +119,14 @@ protected:
   void NoteDVDevice(const AVBufferRef* device);
   void UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement, bool decoded = true);
   void ResyncDVEnhancement(const char* reason);
+  //! Hades: a run of base pictures gone out without their enhancement picture (m_dvWithoutLayer),
+  //! from when (m_dvWithoutFrom, the time of its first picture), why (m_dvWithoutRun: what was so
+  //! then; m_dvWithoutWhy: what the layer last started, or was reset, for), ended by until: logged
+  void LogWithoutLayer(const char* until);
+  int64_t m_dvWithoutFrom{AV_NOPTS_VALUE};
+  std::string m_dvWithoutRun;
+  std::string m_dvWithoutWhy;
+  unsigned int m_dvWithoutLogs{0};
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
   bool m_dvNativeOutput{false};
