@@ -987,6 +987,18 @@ std::string CActiveAESink::OutputOfTheDisplay(bool passthrough,
   return at >= 0 ? devices[at] : std::string();
 }
 
+std::vector<std::pair<std::string, CAEDeviceInfo>> CActiveAESink::ListedOutputs() const
+{
+  const auto sinks = SinkInfo();
+  std::vector<std::pair<std::string, CAEDeviceInfo>> outputs;
+  for (const auto& sink : *sinks)
+  {
+    for (const auto& d : sink.m_deviceInfoList)
+      outputs.emplace_back(sink.m_sinkName + ':' + d.m_deviceName, d);
+  }
+  return outputs;
+}
+
 std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool passthrough) const
 {
   const auto sinks = SinkInfo();

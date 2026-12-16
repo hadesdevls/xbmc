@@ -40,6 +40,9 @@ struct DisplayIdentity
 
   bool Known() const { return maker != 0; }
 
+  //! (Hades: for KODI::UTILS::CSoundOutputsInUse, which says whether what it holds changed)
+  bool operator==(const DisplayIdentity&) const = default;
+
   //! The maker's PNP ID as its three letters ("GSM"); "?" for a code that is not three letters
   std::string MakerLetters() const
   {
