@@ -83,6 +83,12 @@ constexpr size_t DV_EL_LATE_PENDING = 6;
 
 // Late or missing enhancement pictures in a row after which the layer is resynchronized.
 constexpr unsigned int DV_EL_LATE_RESYNC = 3;
+// The same in a stream that is paired by the times of its tracks. There a picture is never
+// paired with another one's enhancement picture, whatever is late, and a layer with a hole (an
+// access unit without a time, and the ones that refer to it) goes on by itself at its next
+// random-access picture; starting it again throws that picture away when it has just come. So
+// only after four seconds of film.
+constexpr unsigned int DV_EL_LATE_RESYNC_TIMED = 96;
 } // namespace
 #endif
 
@@ -574,6 +580,19 @@ void CDVDVideoCodecFFmpeg::Dispose()
               "pictures went out without their enhancement picture and kept the one carried "
               "with their base picture",
               m_dvLayerRpu, m_dvPaired, m_dvUnpaired);
+  if (const unsigned int untimed = dvbridge_fel_untimed(m_dvFel.get()))
+    CLog::Log(LOGINFO,
+              "DV FEL: {} enhancement access units came without their presentation time in a "
+              "stream of two tracks and were not decoded",
+              untimed);
+  unsigned int ambiguous = 0;
+  if (const unsigned int missing = dvbridge_fel_passed(m_dvFel.get(), &ambiguous);
+      missing || ambiguous)
+    CLog::Log(LOGINFO,
+              "DV FEL: by the times of the two tracks, {} base pictures went out without the "
+              "layer because their enhancement picture was not decoded, and {} because they "
+              "are presented before the start time of the file",
+              missing, ambiguous);
   m_dvPaired = 0;
   m_dvLayerRpu = 0;
   m_dvLayerOwnRpu = 0;
@@ -751,6 +770,32 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
     }
   }
 
+#ifdef HAVE_DVBRIDGE
+  if (m_dvFel)
+  {
+    // By the times of two tracks, the time of an enhancement picture is the time of the packet
+    // that carried it plus a difference, and its base picture may come in another packet. When
+    // the player moves the times in between (it joins a jump in the stream to its clock), the
+    // two do not meet any more, or meet for other pictures. The layer starts again, and the
+    // base pictures of packets from before, which the decoder still gives for a while, are
+    // not paired: the decoder hands the count on to the picture of each packet
+    // (AV_CODEC_FLAG_COPY_OPAQUE, doviSourceEpoch). A packet that is sent again comes here
+    // again with the same times.
+    if (m_dvPtsOffsetKnown && packet.m_ptsOffset != m_dvPtsOffset)
+    {
+      ++m_dvEpoch;
+      if (dvbridge_fel_timed(m_dvFel.get()))
+        ResyncDVEnhancement("the player moved the times of the stream");
+    }
+    m_dvPtsOffset = packet.m_ptsOffset;
+    m_dvPtsOffsetKnown = true;
+    avpkt->opaque = reinterpret_cast<void*>(m_dvEpoch);
+    // What the player has taken off the times, it has taken off the 0 that the demuxer makes
+    // of every time before the start of a file, which is not the time of one picture.
+    dvbridge_fel_time_zero(m_dvFel.get(), static_cast<int64_t>(-packet.m_ptsOffset /
+                                                               DVD_TIME_BASE * AV_TIME_BASE));
+  }
+#endif
   int ret = avcodec_send_packet(m_pCodecContext, avpkt);
 
   // Whether Kodi sends this packet again (false below): on EAGAIN, and on a hardware decoder
@@ -804,9 +849,11 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
 void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
 {
   // The enhancement layer is never given up: it starts again at the next random-access point
-  // common to both layers, as after a seek, for as long as the stream plays. Until then the base
-  // pictures go out without it (dvbridge draws them without the FEL residual and counts them),
-  // and a base picture is never paired with a neighbouring enhancement surface.
+  // common to both layers (in a stream of two tracks, which says when each enhancement picture
+  // is presented, at the next one of the layer), as after a seek, for as long as the stream
+  // plays. Until then the base pictures go out without it (dvbridge draws them without the FEL
+  // residual and counts them), and a base picture is never paired with a neighbouring
+  // enhancement surface.
   ++m_dvResyncs;
   if (m_dvResyncs <= 5 || m_dvResyncs % 100 == 0)
     CLog::Log(LOGWARNING, "DV FEL: resynchronizing the enhancement layer ({}); resync {}",
@@ -936,9 +983,14 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       AVFrame* enhancement = nullptr;
       // A base picture without a timestamp cannot be paired, and a base layer decoded in
       // software has no enhancement layer (it needs VAAPI): the picture goes out without it.
-      int result = m_dvSoftware || base->doviSourcePts == AV_NOPTS_VALUE
-                       ? 2
-                       : dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts, &enhancement);
+      // So does one whose packet had no time: what the decoder makes up for it is the time of
+      // another picture as likely as not. And, by the times of two tracks, one from before
+      // the player moved the times of the stream.
+      const bool timed = dvbridge_fel_timed(m_dvFel.get());
+      const bool pairable = !m_dvSoftware && base->doviSourcePts != AV_NOPTS_VALUE &&
+                            base->doviSourceTimed && (!timed || base->doviSourceEpoch == m_dvEpoch);
+      int result =
+          pairable ? dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts, &enhancement) : 2;
       if (result == 0 && baseEnded)
         result = 2;
       else if (result == 0 && m_dvPending.size() >= DV_EL_LATE_PENDING)
@@ -948,7 +1000,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         // without it instead of holding decoder surfaces until the video stops; if that keeps
         // happening, the layer is resynchronized.
         ++m_dvLate;
-        if (++m_dvLateInRow >= DV_EL_LATE_RESYNC)
+        if (++m_dvLateInRow >= (timed ? DV_EL_LATE_RESYNC_TIMED : DV_EL_LATE_RESYNC))
           ResyncDVEnhancement("enhancement pictures are late or missing");
         else if (m_dvLate <= 5 || m_dvLate % 100 == 0)
           CLog::Log(LOGWARNING,
@@ -976,9 +1028,15 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       if (result == 2)
       {
         // No enhancement picture for it (the layer resynchronizes, or a seek landed before the
-        // next random-access point common to both layers): it goes out without the layer
+        // next random-access point that the layer starts at): it goes out without the layer
         // instead of stopping the video. dvbridge draws it without the FEL residual, counted.
-        ++m_dvWithoutLayer;
+        constexpr unsigned int WITHOUT_LAYER_LOGGED = 240;
+        if (++m_dvWithoutLayer == WITHOUT_LAYER_LOGGED)
+          CLog::Log(LOGINFO,
+                    "DV FEL: {} base pictures in a row without their enhancement picture ({} "
+                    "enhancement packets passed over while the layer waited for a picture it "
+                    "can start at)",
+                    WITHOUT_LAYER_LOGGED, dvbridge_fel_preroll_packets(m_dvFel.get()));
         ++m_dvUnpaired;
         pVideoPicture->CopyRef(*base);
         m_dvPending.pop_front();
@@ -991,7 +1049,8 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       {
         CLog::Log(LOGINFO,
                   "DV FEL: paired with the enhancement layer again after {} base pictures "
-                  "without it ({} enhancement packets before a common random-access point)",
+                  "without it ({} enhancement packets before the random-access point it started "
+                  "at)",
                   m_dvWithoutLayer, dvbridge_fel_preroll_packets(m_dvFel.get()));
         m_dvWithoutLayer = 0;
       }
@@ -1001,8 +1060,9 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         m_dvOrderLogged = true;
         CLog::Log(LOGINFO,
                   "DV FEL: the base and enhancement layers are coded in different picture order "
-                  "(first at {:.3f} s); frames are paired by picture order count",
-                  static_cast<double>(firstMismatch) / AV_TIME_BASE);
+                  "(first at {:.3f} s); frames are paired by {}",
+                  static_cast<double>(firstMismatch) / AV_TIME_BASE,
+                  timed ? "the presentation times of the two tracks" : "picture order count");
       }
       UseLayerDVMetadata(*base, enhancement);
       base->doviEnhancement = {enhancement, [](AVFrame* f) { av_frame_free(&f); }};
@@ -1350,7 +1410,13 @@ void CDVDVideoCodecFFmpeg::Reset()
 #ifdef HAVE_DVBRIDGE
   m_dvPending.clear();
   dvbridge_fel_reset(m_dvFel.get());
+  dvbridge_fel_base_flushed(m_dvFel.get());
   m_dvFailed = false;
+  // A picture of a packet from before the flush is not paired by times with what comes after
+  // it, should a decoder still give one (a hardware decoder stops waiting for its pictures
+  // after a while).
+  ++m_dvEpoch;
+  m_dvPtsOffsetKnown = false;
   m_dvWithoutLayer = 0;
   m_dvLayerEnded = false;
   m_dvMissingRpu = 0;
@@ -1645,6 +1711,8 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviSourcePts = m_pFrame->pts != AV_NOPTS_VALUE
                                      ? m_pFrame->pts
                                      : m_pFrame->best_effort_timestamp;
+  pVideoPicture->doviSourceTimed = m_pFrame->pts != AV_NOPTS_VALUE;
+  pVideoPicture->doviSourceEpoch = reinterpret_cast<uintptr_t>(m_pFrame->opaque);
   pVideoPicture->doviRpuRepeated = false;
   pVideoPicture->doviRpu.Reset();
 #else

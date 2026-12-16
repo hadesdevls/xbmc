@@ -84,6 +84,14 @@ public:
   CDVMetadataBuffer doviMetadata;
   int64_t doviSourcePts = AV_NOPTS_VALUE;
 #ifdef HAVE_DVBRIDGE
+  //! doviSourcePts is the presentation time of the packet of the picture, and not a time that
+  //! the decoder made up for a packet without one: only then is the picture paired with an
+  //! enhancement picture
+  bool doviSourceTimed = false;
+  //! how often the player had moved the times of the stream when the packet of the picture
+  //! came (CDVDVideoCodecFFmpeg::AddData()): pictures and enhancement pictures of different
+  //! counts are not paired by their times
+  uintptr_t doviSourceEpoch = 0;
   std::shared_ptr<AVFrame> doviEnhancement;
   //! doviMetadata is the previous RPU, repeated by FFmpeg for an access unit that carried none
   bool doviRpuRepeated = false;

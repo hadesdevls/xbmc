@@ -76,6 +76,11 @@ protected:
   unsigned int m_dvRpuReturns{0}; //!< returns to native output after the RPU was missing
   unsigned int m_dvLate{0}; //!< base pictures whose enhancement picture was late or missing
   unsigned int m_dvLateInRow{0}; //!< the same, in a row
+  //! what the player had taken off the times of the last packet, when one has come since the
+  //! last reset; and how often that has changed (never 0)
+  double m_dvPtsOffset{0};
+  bool m_dvPtsOffsetKnown{false};
+  uintptr_t m_dvEpoch{1};
   bool m_dvSoftware{false}; //!< the base layer is decoded in software: no enhancement layer
   unsigned int m_dvPaired{0}; //!< base pictures paired with their enhancement picture
   unsigned int m_dvLayerRpu{0}; //!< of them, those that took the RPU of that picture, another one

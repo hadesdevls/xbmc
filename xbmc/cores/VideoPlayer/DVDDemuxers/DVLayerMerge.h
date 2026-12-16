@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <functional>
 
 extern "C"
 {
@@ -34,7 +35,8 @@ struct AVFormatContext;
  * This class finds the two tracks and makes that form while the stream is read. The two tracks
  * have their access units in the same order and with the same decoding times (not the same
  * presentation times: the layers may be coded with different picture orders, which the pairing
- * of the decoded pictures resolves). An access unit that has no time of its own (a PES packet may
+ * of the decoded pictures resolves; for it a joined packet says when its enhancement access
+ * unit is presented, see LAYER_TIME). An access unit that has no time of its own (a PES packet may
  * hold more than one) has the time that follows from the unit before it in its track: that time
  * plus that duration.
  *
@@ -102,6 +104,7 @@ public:
     uint64_t alone = 0; //!< base packets that went out without one
     uint64_t dropped = 0; //!< enhancement packets that belonged to no base packet
     uint64_t malformed = 0; //!< enhancement packets that could not be read as units
+    uint64_t unusable = 0; //!< joined packets whose LAYER_TIME the reader could not use
     size_t waited = 0; //!< the most base packets that waited when one was joined
     size_t queued = 0; //!< the most enhancement packets that waited when one was joined
   };
@@ -126,6 +129,47 @@ public:
   void Clear();
 
   const Counts& GetCounts() const { return m_counts; }
+
+  /*!
+   * \brief The key, in the strings metadata of a joined packet, of the presentation time of its
+   *        enhancement access unit
+   *
+   * The value is "<difference to the presentation time of the packet> <numerator> <denominator>",
+   * the last two being the time base of the difference (as the join writes it, that of the base
+   * track). The pictures of the two layers of a packet are not always presented together, and
+   * with this the pairing of the decoded pictures does not have to work out from the picture
+   * orders which ones are. A difference, so that it stays right when the reader moves the times
+   * of the packets; where a reader does not move all of them alike, see CheckLayerTime(). A
+   * packet has none when one of the two times is not known, the time bases are not known, or
+   * the times are more than MAX_LAYER_APART seconds apart, which is no reordering but a damaged
+   * time. The same text as DVBRIDGE_FEL_LAYER_TIME of tools/dvbridge/dvbridge_fel.h.
+   */
+  static constexpr char LAYER_TIME[] = "dvbridge_layer_time";
+  static constexpr int MAX_LAYER_APART = 10;
+  //! The value of LAYER_TIME for an access unit that has a time which the reader cannot use
+  //! (DVBRIDGE_FEL_LAYER_TIME_UNUSABLE)
+  static constexpr char LAYER_TIME_UNUSABLE[] = "-";
+
+  //! \brief The time bases of the two tracks, for LAYER_TIME. Read() sets them.
+  void SetTimeBases(AVRational base, AVRational enhancement);
+
+  /*!
+   * \brief Whether LAYER_TIME of a packet holds for the times that the reader makes
+   * \param packet a packet of the base layer, as Read() gave it
+   * \param microseconds the time that the reader gives to a time of the base track
+   *
+   * The difference between two times of the stream is the difference between the two times of
+   * the reader only where the reader moves both alike. Kodi's demuxer takes the start time of
+   * the file off every time after it, makes 0 of a time up to half a second before it, and
+   * leaves an earlier one as it is: for a packet on one side of the start whose enhancement
+   * access unit is presented on the other, the difference names another picture. Such a packet
+   * gets the difference between the two times of the reader. When the access unit is
+   * presented where the reader makes one time of many (within that half second: pictures that
+   * lead the first random-access picture of a file that was cut), no time names its picture:
+   * the packet gets LAYER_TIME_UNUSABLE, and is counted.
+   * \return false when the packet got LAYER_TIME_UNUSABLE
+   */
+  bool CheckLayerTime(AVPacket* packet, const std::function<double(int64_t)>& microseconds);
 
   static constexpr size_t MAX_WAITING = 240; //!< base packets that wait for their enhancement
   static constexpr size_t MAX_QUEUED = 240; //!< enhancement packets kept
@@ -186,6 +230,8 @@ private:
   };
 
   static bool Queue(Track& track, AVPacket* packet);
+  void AttachLayerTime(AVPacket* base, int64_t enhancementPts) const;
+  static bool SetLayerTime(AVPacket* packet, const char* value);
   static void Forget(Track& track);
   static bool SameUnit(const Waiting& a, const Waiting& b);
   static bool After(const Waiting& enhancement, const Waiting& base);
@@ -193,6 +239,8 @@ private:
 
   Track m_base;
   Track m_enhancement;
+  AVRational m_timeBase{0, 1}; //!< of the base track; not known: no LAYER_TIME
+  AVRational m_enhancementTimeBase{0, 1};
   unsigned int m_silentAfter = SILENT;
   unsigned int m_silent = 0; //!< base packets since the last enhancement packet
   bool m_absent = false; //!< the layer went silent without ever having had a packet
