@@ -41,6 +41,21 @@ bool CHTTPDirectory::GetDirectory(const CURL& url, CFileItemList &items)
     return false;
   }
 
+  // A file is not a directory, and its headers say so: a file with a length that is not a page,
+  // or a video or a sound (a stream has no length). Its body is not read to find that out: that
+  // takes as long as the whole file takes to come, and a stream does not end.
+  const std::string length{http.GetHttpHeader().GetValue("Content-Length")};
+  const std::string type{http.GetHttpHeader().GetValue("Content-type")};
+  const bool page{StringUtils::StartsWithNoCase(type, "text/html")};
+  const bool media{StringUtils::StartsWithNoCase(type, "video/") ||
+                   StringUtils::StartsWithNoCase(type, "audio/")};
+  if ((!length.empty() && length != "0" && !page) || media)
+  {
+    CLog::Log(LOGDEBUG, "{} - {} is a file ({}, length {}), not a directory", __FUNCTION__,
+              url.GetRedacted(), type, length.empty() ? "unknown" : length);
+    return false;
+  }
+
   CRegExp reItem(true); // HTML is case-insensitive
   reItem.RegComp("<a href=\"([^\"]*)\"[^>]*>\\s*(.*?)\\s*</a>(.+?)(?=<a|</tr|$)");
 
@@ -76,13 +91,6 @@ bool CHTTPDirectory::GetDirectory(const CURL& url, CFileItemList &items)
   std::string strBuffer;
   if (http.ReadData(strBuffer) && !strBuffer.empty())
   {
-    /* if Content-Length is found and its not text/html, URL is pointing to file so don't treat URL as HTTPDirectory */
-    if (!http.GetHttpHeader().GetValue("Content-Length").empty() &&
-        !StringUtils::StartsWithNoCase(http.GetHttpHeader().GetValue("Content-type"), "text/html"))
-    {
-      return false;
-    }
-
     std::string fileCharset(http.GetProperty(XFILE::FileProperty::CONTENT_CHARSET));
     if (!fileCharset.empty() && fileCharset != "UTF-8")
     {
