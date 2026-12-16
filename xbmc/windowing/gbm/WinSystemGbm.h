@@ -484,6 +484,9 @@ protected:
   std::atomic<bool> m_dvEdidUnread{false};
   std::mutex m_dvRetryLock; //!< held for every change of the retry state, m_dvDisabled included
   std::atomic<bool> m_dvDisabled{false};
+  //! Hades: the limit and the values of the video that the limited HDR10 InfoFrame was told of last
+  //! (SetHDR(), videoscreen.hadeshdr10limiton), for the log
+  std::array<uint16_t, 4> m_hdrLimitTold{};
   //! Hades: native output is turned off in the settings (videoscreen.hadesdvnative), as read
   //! when the last video started (DVNewVideo()), or when first asked: -1 not read yet
   mutable std::atomic<int> m_dvTurnedOff{-1};

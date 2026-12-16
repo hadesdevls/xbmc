@@ -3415,6 +3415,44 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
+           with smaller values): off by default; the picture is not changed -->
+      <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="40974" help="40975">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadeshdr10limit" type="integer" parent="videoscreen.hadeshdr10limiton" label="40976" help="40977">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="enable" setting="videoscreen.hadeshdr10limiton" operator="is">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>1000</default>
+        <constraints>
+          <minimum>100</minimum>
+          <step>10</step>
+          <maximum>4000</maximum>
+        </constraints>
+        <control type="spinner" format="string">
+          <formatlabel>39838</formatlabel>
+        </control>
+      </setting>
       <setting id="videoscreen.hadeshdr420" type="integer" label="39848" help="39849">
         <requirement>
           <and>

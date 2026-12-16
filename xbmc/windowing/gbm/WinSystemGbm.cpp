@@ -3900,6 +3900,35 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - max_fall: {}", __FUNCTION__,
                   hdr_metadata.hdmi_metadata_type1.max_fall);
       }
+      // Hades: the luminance told to the display limited (videoscreen.hadeshdr10limiton), for a
+      // projector, or a display that adapts its picture to those values: the peak of the mastering
+      // display, MaxCLL and MaxFALL at most the one set (0, not given, stays 0). The picture is not
+      // changed, only what is said of it. Told once for each set of values.
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
+      if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10LIMITON) &&
+          settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDR10LIMITON) &&
+          settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10LIMIT))
+      {
+        auto& t = hdr_metadata.hdmi_metadata_type1;
+        const uint16_t limit = static_cast<uint16_t>(
+            std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10LIMIT), 100, 4000));
+        const std::array<uint16_t, 3> given{t.max_display_mastering_luminance, t.max_cll, t.max_fall};
+        t.max_display_mastering_luminance = std::min(t.max_display_mastering_luminance, limit);
+        t.max_cll = std::min(t.max_cll, limit);
+        t.max_fall = std::min(t.max_fall, limit);
+        const std::array<uint16_t, 4> told{limit, given[0], given[1], given[2]};
+        if (told != m_hdrLimitTold)
+        {
+          m_hdrLimitTold = told;
+          CLog::Log(LOGINFO,
+                    "HDR: the display is told at most {} cd/m2 (videoscreen.hadeshdr10limiton): the "
+                    "mastering display {} -> {}, MaxCLL {} -> {}, MaxFALL {} -> {} cd/m2; the picture "
+                    "is not changed",
+                    limit, given[0], t.max_display_mastering_luminance, given[1], t.max_cll, given[2],
+                    t.max_fall);
+        }
+      }
     }
   }
   else if (!videoPicture && display.property)
