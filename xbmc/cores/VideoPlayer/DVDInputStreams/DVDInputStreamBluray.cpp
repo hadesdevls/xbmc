@@ -903,10 +903,12 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
 
       // Hades: an event that the thread of the application took from the queue and left for this
       // one (UserInput()) is taken as if this read had returned it, with nothing read
+      bool fromRead = false;
       if (m_event.event != BD_EVENT_NONE)
         result = 0;
       else
       {
+        fromRead = true;
         // the disc is read without the lock, so that the thread of the application never waits
         // for a read of the disc there; meanwhile it leaves the events to this thread
         BD_EVENT got{};
@@ -945,7 +947,7 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
             // where the join is seamless and nothing that its demuxer and decoders see changes
             // (BlurayJoin.h). Any other change here is held as before: the player opens its
             // streams again. Each join is said, with why, for the logs.
-            if (m_event.event == BD_EVENT_PLAYITEM && KeepStreamsAtJoin(result))
+            if (m_event.event == BD_EVENT_PLAYITEM && KeepStreamsAtJoin(result, fromRead))
               break;
             if (result > 0)
               m_readPos += static_cast<uint64_t>(result);
@@ -1044,7 +1046,7 @@ std::optional<KODI::BLURAYTIMELINE::ClipTime> CDVDInputStreamBluray::GetClipTime
   return m_clipSpans.At(readPos);
 }
 
-bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes)
+bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes, bool fromRead)
 {
   namespace JOIN = KODI::BLURAYJOIN;
   {
@@ -1061,8 +1063,11 @@ bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes)
   const BLURAY_CLIP_INFO& after = m_titleInfo->clips[item];
 
   JOIN::Facts facts;
+  facts.read = fromRead;
   facts.readBytes = readBytes;
-  if (readBytes > 0)
+  // where the read began: its bytes are the first of the clip (a libbluray that returns them with
+  // the play item), or it read nothing (libbluray-9090: they come with the next read)
+  if (fromRead && readBytes >= 0)
   {
     const uint64_t position = bd_tell(m_bd);
     if (position >= static_cast<uint64_t>(readBytes))

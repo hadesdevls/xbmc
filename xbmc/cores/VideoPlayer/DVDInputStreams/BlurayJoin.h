@@ -18,10 +18,15 @@
 // a reference player does not make. Here a join goes on without opening the streams again only
 // where nothing a demuxer or a decoder sees changes across it:
 //   - the play item is the next one of the playlist, reached by reading to the end of the one
-//     before: libbluray tells it with the first bytes of its clip (the read that opens a clip
-//     returns its first bytes; a jump - a seek, a menu's command, a BD-J application - queues the
-//     play item before anything is read, and libbluray hands it on without bytes), and those bytes
-//     are where the play item begins in the playlist;
+//     before: libbluray tells it with a read of the disc (not with the events that a key press
+//     queued), and that read began where the play item begins in the playlist. With Hades'
+//     libbluray (libbluray-9090) the read that opens the clip of the next play item returns
+//     nothing and its bytes come with the next read, so that a demuxer opened for the play item
+//     gets them all; a libbluray without it returns the first bytes of the clip with the play
+//     item, and those begin where it begins. A jump (a seek, a menu's command, a BD-J application)
+//     lands elsewhere, and where one lands on the start of the next play item, libbluray queues
+//     BD_EVENT_SEEK after the play item (every seek does, _seek_internal()): the player holds on
+//     that and opens the streams again, with nothing read in between;
 //   - its connection condition, in the playlist, is 5 or 6 (libbluray reads such a clip from its
 //     first packet and raises no discontinuity);
 //   - the play item before has no still at its end;
@@ -56,8 +61,8 @@ namespace KODI::BLURAYJOIN
 enum class Verdict
 {
   KEEP, //!< the streams go on
-  NO_BYTES, //!< told without the first bytes of its clip: a jump, not the end of the one before
-  POSITION, //!< its bytes are not where it begins in the playlist
+  NOT_READ, //!< told with the events of a key press, not by a read of the disc: a jump
+  POSITION, //!< the read that told it did not begin where it begins in the playlist
   NO_CONNECTION, //!< its connection condition is not known
   NOT_SEAMLESS, //!< its connection condition is not 5 or 6
   STILL, //!< the play item before ends with a still
@@ -72,8 +77,11 @@ enum class Verdict
 //! What is known at the join, when libbluray tells the next play item
 struct Facts
 {
-  int readBytes{0}; //!< what the read that told the play item returned
-  std::optional<uint64_t> readStart; //!< where those bytes begin in the playlist
+  bool read{false}; //!< a read of the disc told the play item (not the events of a key press)
+  int readBytes{0}; //!< what that read returned: the first bytes of the clip, or nothing
+  //! where that read began in the playlist: its position less its bytes (with nothing read, the
+  //! position libbluray is at)
+  std::optional<uint64_t> readStart;
   uint64_t itemStart{0}; //!< where the play item begins in the playlist (PlayItemStart())
   int connectionCondition{-1}; //!< of the play item, from its playlist; -1 not known
   uint8_t stillBefore{0}; //!< the still mode of the play item before (bd_still_mode_e)
@@ -210,8 +218,8 @@ inline bool SameClipStreams(const CLPI_CL& a, const CLPI_CL& b, std::string* wha
 //! Whether the streams go on at the join, and if not, why (the first that does not hold)
 inline Verdict Decide(const Facts& facts, std::string* what = nullptr)
 {
-  if (facts.readBytes <= 0)
-    return Verdict::NO_BYTES;
+  if (!facts.read || facts.readBytes < 0)
+    return Verdict::NOT_READ;
   if (!facts.readStart || *facts.readStart != facts.itemStart)
     return Verdict::POSITION;
   if (facts.connectionCondition < 0)
@@ -244,11 +252,11 @@ inline const char* Reason(Verdict verdict)
   {
     case Verdict::KEEP:
       return "the join is seamless and the streams are the same";
-    case Verdict::NO_BYTES:
-      return "libbluray told it without the first bytes of its clip: it was jumped to, not "
-             "reached at the end of the play item before";
+    case Verdict::NOT_READ:
+      return "libbluray told it with the events of a key press, not with a read of the disc: it "
+             "was jumped to, not reached at the end of the play item before";
     case Verdict::POSITION:
-      return "its first bytes are not where it begins in the playlist";
+      return "the read that told it did not begin where it begins in the playlist";
     case Verdict::NO_CONNECTION:
       return "its connection condition is not known (the playlist could not be read)";
     case Verdict::NOT_SEAMLESS:
