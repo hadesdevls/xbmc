@@ -53,6 +53,12 @@ public:
   //! dvbridge_render_set_step()). 0, the faithful picture, until it is set; Reset() keeps it
   void SetStepLevel(int level) { dvbridge_render_set_step(m_renderer, level); }
   int StepLevel() const { return dvbridge_render_step(m_renderer); }
+  //! Hades: the step-down levels that change anything in a frame prepared with, or without, the
+  //! residual of an enhancement layer (see dvbridge_render_step_levels())
+  unsigned int StepLevels(bool residual) const
+  {
+    return dvbridge_render_step_levels(m_renderer, residual);
+  }
   /*!
    * \brief What the work of preparing a frame depends on, from its metadata, before it is prepared
    * \param enhancement the frame comes with a picture of its enhancement layer
