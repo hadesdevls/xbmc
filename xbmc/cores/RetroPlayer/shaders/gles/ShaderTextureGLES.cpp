@@ -8,6 +8,7 @@
 
 #include "ShaderTextureGLES.h"
 
+#include "rendering/OutputFramebuffer.h"
 #include "utils/log.h"
 
 using namespace KODI::SHADER;
@@ -118,5 +119,6 @@ bool CShaderTextureGLES::BindFBO()
 
 void CShaderTextureGLES::UnbindFBO() const
 {
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  // Hades: the framebuffer that stands for the window (OutputFramebuffer.h)
+  glBindFramebuffer(GL_FRAMEBUFFER, KODI::RENDERING::OutputFramebuffer());
 }
