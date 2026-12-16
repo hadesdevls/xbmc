@@ -359,11 +359,14 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     const float *before = flash ? m->last_grid : p->grid;
     /* (Hades: and the brightest of the scene up to each of those, nearest first) */
     m->sent.ahead_n = 0;
+    m->sent.ahead_cut = false;
     for (unsigned j = i + 1; j < m->count; ++j) {
         bool other;
         if (is_cut(m, before, &m->kept[j], j + 1 < m->count ? &m->kept[j + 1] : NULL,
-                   mad(m->kept[j].grid, before), &other))
+                   mad(m->kept[j].grid, before), &other)) {
+            m->sent.ahead_cut = true;
             break;
+        }
         scene_add(&known, &m->kept[j], m->p.avg_window);
         if (known.n && m->sent.ahead_n < DVBRIDGE_MEASURED_AHEAD_MAX) {
             unsigned c[3];
@@ -427,8 +430,10 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
         cut = step(m, 0);
     *l1 = m->sent;
     /* (Hades: what is ahead is told of a picture that was measured: else it is of another one) */
-    if (!found)
+    if (!found) {
         l1->ahead_n = 0;
+        l1->ahead_cut = false;
+    }
     l1->refresh = m->sent.measured && (cut || m->late_cut);
     if (m->sent.measured)
         m->late_cut = false;

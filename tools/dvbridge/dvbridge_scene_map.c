@@ -56,10 +56,25 @@ bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge
     max_pq = max_pq > bound ? bound : max_pq;
     shown = shown > bound ? bound : shown;
     if (picture->measured && (picture->refresh || !s->present)) {
-        /* a new scene (or the first one measured): taken as it is */
+        /* a new scene (or the first one measured): taken as it is; but its average, which moves the whole picture
+         * under a dynamic target, not where a cut is measured within the pictures after its first one: a scene that
+         * short was more often a flash, an explosion, a flicker or fast motion within one shot than a shot of its
+         * own (16 times in 25 over the measurements of two films, measured 2 pictures ahead), and its average, then
+         * the next scene's, moved the whole picture by more than 1 Delta E ITP from one picture to the next within
+         * the shot. It keeps the average of the scene before: a shot that short keeps the exposure of the one
+         * before it, which is no change at all. (Over those films, mapped with libplacebo's dynamic target to
+         * displays of 100, 203 and 600 cd/m2, the changes of the curve of more than 1 Delta E ITP within a shot
+         * went from 19, 17 and 14 to 9, 8 and 7 on the one, and from 7, 2 and 4 to 5, 2 and 4 on the other; the
+         * brightest is taken as before, and nothing is clipped.) */
+        const bool keep = s->present && picture->ahead_cut;
         s->present = true;
         s->max = max_pq;
-        s->avg = picture->avg_pq < s->max ? picture->avg_pq : s->max ? s->max - 1 : 0;
+        if (keep)
+            s->kept++;
+        else
+            s->avg = picture->avg_pq;
+        if (s->avg >= s->max)
+            s->avg = s->max ? s->max - 1 : 0;
         s->scenes++;
     } else if (picture->measured && s->present) {
         /* within the scene, never down: the brightest up to this picture, where it is above what the mapping has;

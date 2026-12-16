@@ -31,6 +31,9 @@
  *   as libplacebo takes them: pl_color_space_nominal_luma_ex()): the colourist saw nothing brighter, and a mapping
  *   from above it would compress what the display can show more than the static metadata do;
  * - a picture that was not measured in time keeps what the one before it had.
+ * The average of the scene, which only a dynamic target reads (dvbridge_render.c, map_trades()), is taken on the
+ * first picture of a scene and held for it, but not from a scene known on its first picture to end within the
+ * pictures measured after it: that one keeps the average of the scene before (dvbridge_scene_map_next()).
  * With BT.2390, whose curve leaves the picture as mastered up to a knee that is the higher the dimmer the
  * brightest it maps from, every picture is then mapped at least as near to the master as by the static metadata,
  * and the lights up to that peak keep their detail as they do with them.
@@ -58,17 +61,21 @@ struct dvbridge_scene_map_picture {
     unsigned ahead_n;
     unsigned ahead_max_pq[DVBRIDGE_SCENE_MAP_AHEAD_MAX];
     unsigned avg_pq;       /* the average of its scene as measured (dvbridge_measured_l1::avg_pq, codes) */
+    bool ahead_cut;        /* a cut among the pictures measured after it (dvbridge_measured_l1::ahead_cut) */
 };
 
 struct dvbridge_scene_map {
     bool present;      /* a scene is being mapped by */
     unsigned max;      /* the brightest the mapping was given last (codes) */
     unsigned avg;      /* the average of the scene as measured on its first picture, held for the scene (codes): for
-                        * a dynamic target (videoscreen.hadeshdr10brightness), which the average moves */
+                        * a dynamic target (videoscreen.hadeshdr10brightness), which the average moves; that of the
+                        * scene before where this one ends within the pictures measured after its first; always
+                        * below max */
     unsigned scenes;   /* counts since the last reset, for the log: scenes begun, */
     unsigned rises;    /* pictures whose brightest rose within a scene with a light on them, */
     unsigned ramps;    /* pictures whose brightest rose toward a light measured ahead, */
-    unsigned bounded;  /* and pictures whose measured brightest the static peak held down */
+    unsigned bounded;  /* pictures whose measured brightest the static peak held down, */
+    unsigned kept;     /* and scenes that kept the average of the scene before */
 };
 
 /* A new video, a seek, or a failure of the measurement: nothing until the next scene is measured */

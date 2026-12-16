@@ -7260,11 +7260,13 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   now.shown_max_pq = l1.shown_max_pq;
   // (the brightest of the scene up to each picture measured after this one, nearest first, for a
   // rise that starts on the pictures before a brighter light; and its average, for the dynamic
-  // target where the user asked for it: SceneTrades())
+  // target where the user asked for it: SceneTrades(), with whether the scene ends among those
+  // pictures, as a flash does: such a scene keeps the average of the one before)
   now.ahead_n = std::min<unsigned>(l1.ahead_n, DVBRIDGE_SCENE_MAP_AHEAD_MAX);
   for (unsigned k = 0; k < now.ahead_n; ++k)
     now.ahead_max_pq[k] = l1.ahead_max_pq[k];
   now.avg_pq = l1.avg_pq;
+  now.ahead_cut = l1.ahead_cut;
   now.static_peak = plain.max_luma > 0.0f ? plain.max_luma : plain.max_cll;
   float max = 0.0f;
   plain.scene.present = dvbridge_scene_map_next(&m_sceneMap, &now, &max);
