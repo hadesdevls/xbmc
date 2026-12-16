@@ -204,6 +204,8 @@ void CAdvancedSettings::Initialize()
   m_videoDVEarlyMask = true;
   m_videoDualModeRestart = true;
   m_videoDVDrawnTiles = true;
+  m_videoDVGuiCache = true;
+  m_videoDVGuiCacheCheck = false;
   m_videoDVLLPattern = false;
   m_videoDVCCMComposer = true;
   m_videoDVAheadAlways = false;
@@ -724,6 +726,8 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvearlymask", m_videoDVEarlyMask);
     XMLUtils::GetBoolean(pElement, "dualmoderestart", m_videoDualModeRestart);
     XMLUtils::GetBoolean(pElement, "dvdrawntiles", m_videoDVDrawnTiles);
+    XMLUtils::GetBoolean(pElement, "dvguicache", m_videoDVGuiCache);
+    XMLUtils::GetBoolean(pElement, "dvguicachecheck", m_videoDVGuiCacheCheck);
     XMLUtils::GetBoolean(pElement, "dvllpattern", m_videoDVLLPattern);
     XMLUtils::GetBoolean(pElement, "dvccmcomposer", m_videoDVCCMComposer);
     XMLUtils::GetBoolean(pElement, "dvaheadalways", m_videoDVAheadAlways);

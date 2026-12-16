@@ -531,7 +531,12 @@ static const char SCALE_CHROMA_ROWS[] =
  * tiles with the flag only, 2 those without it only, 3 all of them. A tile that is not drawn has its
  * vertices outside the clip volume: it has no fragments. The quads meet at the edges of the pixels,
  * so every pixel of a tile drawn is drawn once. tiles_flip: the rows of the framebuffer are those of
- * the raster the other way up (a window). */
+ * the raster the other way up (a window).
+ * Hades: with the GUI cache (dvbridge_source_gui_cache()) the tiles hold, besides that flag (red),
+ * whether the tile is copied from the cache this frame (green) and whether it is packed into it
+ * (blue), and modes 4 to 9 draw: 4 the tiles with the flag but those copied; 5 those without the
+ * flag and those copied (the rest of the picture); 6 every tile but those copied or packed into the
+ * cache; 7 those packed into it; 8 those copied or packed into it; 9 those copied. */
 static const char TILED_VERTEX[] =
     "#version 300 es\n"
     "precision highp float;\n"
@@ -553,7 +558,19 @@ static const char TILED_VERTEX[] =
     "    int quad = gl_VertexID / 6, corner = gl_VertexID - quad * 6;\n"
     "    ivec2 t = ivec2(quad % " DRAWN_STRING(DRAWN_COLUMNS) ", quad / " DRAWN_STRING(DRAWN_COLUMNS) ");\n"
     "    tile_drawn = texelFetch(drawn_tiles, t, 0).r > 0.5 ? 1 : 0;\n"
-    "    if ((tiles_mode == 1 && tile_drawn == 0) || (tiles_mode == 2 && tile_drawn != 0)) {\n"
+    "    if (tiles_mode >= 4) {\n"
+    "        vec4 f = texelFetch(drawn_tiles, t, 0);\n"
+    "        bool use = f.g > 0.5, fill = f.b > 0.5;\n"
+    "        bool keep = tiles_mode == 4 ? tile_drawn != 0 && !use :\n"
+    "                    tiles_mode == 5 ? tile_drawn == 0 || use :\n"
+    "                    tiles_mode == 6 ? !use && !fill :\n"
+    "                    tiles_mode == 7 ? fill :\n"
+    "                    tiles_mode == 8 ? use || fill : use;\n"
+    "        if (!keep) {\n"
+    "            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
+    "            return;\n"
+    "        }\n"
+    "    } else if ((tiles_mode == 1 && tile_drawn == 0) || (tiles_mode == 2 && tile_drawn != 0)) {\n"
     "        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
     "        return;\n"
     "    }\n"
@@ -1044,6 +1061,221 @@ static const char DRAWN[] =
     "    color = vec4(drawn);\n"
     "}\n";
 
+/* Hades: the GUI cache (dvbridge_source_gui_cache(), dvbridge_source.h). 6c, in place of 6 where it
+ * is asked for: the blocks of the GUI texture, in two draws as 6 (4 x 4 texels, then 4 x 4 of those),
+ * with in red what 6 writes (anything drawn), in green whether every texel is opaque (alpha 1), and
+ * in blue whether one of them is not the texel it was at the frame before (prev, a copy that 6p
+ * keeps): read for an opaque 4 x 4 only (only those are kept). A texel beyond the texture read is
+ * the last one of its row or column, as for 6. */
+static const char GUI_BLOCKS[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D gui;\n"
+    "uniform highp sampler2D prev;\n"
+    "uniform ivec2 gui_size;\n" /* of the texture read */
+    "uniform int from_gui;\n"   /* 1: from the GUI texture and prev; 0: from the draw before */
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 b0 = ivec2(gl_FragCoord.xy) * 4;\n"
+    "    ivec2 last = gui_size - 1;\n"
+    "    float most = 0.0;\n"
+    "    if (from_gui == 0) {\n"
+    "        float opaque = 1.0, changed = 0.0;\n"
+    "        for (int y = 0; y < 4; ++y)\n"
+    "            for (int x = 0; x < 4; ++x) {\n"
+    "                vec4 t = texelFetch(gui, min(b0 + ivec2(x, y), last), 0);\n"
+    "                most = max(most, t.r);\n"
+    "                opaque = min(opaque, t.g);\n"
+    "                changed = max(changed, t.b);\n"
+    "            }\n"
+    "        color = vec4(most > 0.0 ? 1.0 : 0.0, opaque, changed, 0.0);\n"
+    "        return;\n"
+    "    }\n"
+    "    bool opaque = true;\n"
+    "    for (int y = 0; y < 4; ++y)\n"
+    "        for (int x = 0; x < 4; ++x) {\n"
+    "            float a = texelFetch(gui, min(b0 + ivec2(x, y), last), 0).a;\n"
+    "            most = max(most, a);\n"
+    "            opaque = opaque && a == 1.0;\n"
+    "        }\n"
+    "    bool changed = false;\n"
+    "    if (opaque)\n"
+    "        for (int y = 0; y < 4; ++y)\n"
+    "            for (int x = 0; x < 4; ++x) {\n"
+    "                ivec2 q = min(b0 + ivec2(x, y), last);\n"
+    "                changed = changed || texelFetch(gui, q, 0) != texelFetch(prev, q, 0);\n"
+    "            }\n"
+    "    color = vec4(most > 0.0 ? 1.0 : 0.0, opaque ? 1.0 : 0.0, changed ? 1.0 : 0.0, 0.0);\n"
+    "}\n";
+
+/* Hades: 6p. prev made the GUI texture again where a block of 16 x 16 texels changed (a quad for
+ * each block, outside the clip volume where it did not): the texels compared at the next frame */
+static const char PREV_VERTEX[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D gui_tiles;\n"
+    "uniform ivec2 gui_size;\n"
+    "const int corner_x[6] = int[6](0, 1, 0, 0, 1, 1);\n"
+    "const int corner_y[6] = int[6](0, 0, 1, 1, 0, 1);\n"
+    "void main()\n"
+    "{\n"
+    "    int columns = (gui_size.x + " DRAWN_STRING(DRAWN_TILE) " - 1) / " DRAWN_STRING(DRAWN_TILE) ";\n"
+    "    int quad = gl_VertexID / 6, corner = gl_VertexID - quad * 6;\n"
+    "    ivec2 t = ivec2(quad % columns, quad / columns);\n"
+    "    if (texelFetch(gui_tiles, t, 0).b < 0.5) {\n"
+    "        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
+    "        return;\n"
+    "    }\n"
+    "    ivec2 a = t * " DRAWN_STRING(DRAWN_TILE) ";\n"
+    "    ivec2 b = min(a + " DRAWN_STRING(DRAWN_TILE) ", gui_size);\n"
+    "    ivec2 q = ivec2(corner_x[corner] != 0 ? b.x : a.x, corner_y[corner] != 0 ? b.y : a.y);\n"
+    "    gl_Position = vec4(vec2(q) / vec2(gui_size) * 2.0 - 1.0, 0.0, 1.0);\n"
+    "}\n";
+static const char PREV_COPY[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "uniform highp sampler2D gui;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    color = texelFetch(gui, ivec2(gl_FragCoord.xy), 0);\n"
+    "}\n";
+
+/* Hades: 7c, in place of 7 where the cache is asked for: the flag of 7 (red, the same expressions),
+ * and of the tiles that may be kept (allowed, not in the first row of the raster, every block they
+ * may read opaque and unchanged) those whose kept bytes hold (state) are copied (green) and the
+ * others are packed into the cache (blue); and in a second target the state after the changes of
+ * this frame (a tile that may read a block that changed holds nothing) */
+static const char DECIDE[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D gui_tiles;\n"
+    "uniform highp sampler2D state;\n"
+    "uniform ivec2 gui_size;\n"
+    "uniform int allowed;\n"
+    "layout(location = 0) out vec4 color;\n"
+    "layout(location = 1) out vec4 kept;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 t = ivec2(gl_FragCoord.xy);\n"
+    "    vec2 scale = vec2(gui_size) / vec2(3840.0, 2160.0);\n"
+    "    float x0 = float(t.x * " DRAWN_STRING(DRAWN_TILE) ") + 0.5;\n"
+    "    float x1 = float(min(t.x * " DRAWN_STRING(DRAWN_TILE) " + " DRAWN_STRING(DRAWN_TILE) ", 3840) - 1) + 0.5;\n"
+    "    float y0 = float(t.y * " DRAWN_STRING(DRAWN_TILE) ") + 0.5;\n"
+    "    float y1 = float(min(t.y * " DRAWN_STRING(DRAWN_TILE) " + " DRAWN_STRING(DRAWN_TILE) ", 2160) - 1) + 0.5;\n"
+    "    int c0 = int(floor(x0 * scale.x - 0.5)) - " DRAWN_STRING(DRAWN_MARGIN) ";\n"
+    "    int c1 = int(floor(x1 * scale.x - 0.5)) + 1 + " DRAWN_STRING(DRAWN_MARGIN) ";\n"
+    "    int r0 = int(floor(float(gui_size.y) - 0.5 - y1 * scale.y)) - " DRAWN_STRING(DRAWN_MARGIN) ";\n"
+    "    int r1 = int(floor(float(gui_size.y) - 0.5 - y0 * scale.y)) + 1 + " DRAWN_STRING(DRAWN_MARGIN) ";\n"
+    "    ivec2 last = gui_size - 1;\n"
+    "    ivec2 g0 = clamp(ivec2(c0, r0), ivec2(0), last) / " DRAWN_STRING(DRAWN_TILE) ";\n"
+    "    ivec2 g1 = clamp(ivec2(c1, r1), ivec2(0), last) / " DRAWN_STRING(DRAWN_TILE) ";\n"
+    "    float drawn = 0.0, opaque = 1.0, changed = 0.0;\n"
+    "    for (int y = g0.y; y <= g1.y; ++y)\n"
+    "        for (int x = g0.x; x <= g1.x; ++x) {\n"
+    "            vec4 f = texelFetch(gui_tiles, ivec2(x, y), 0);\n"
+    "            drawn = max(drawn, f.r);\n"
+    "            opaque = min(opaque, f.g);\n"
+    "            changed = max(changed, f.b);\n"
+    "        }\n"
+    "    bool valid = texelFetch(state, t, 0).r > 0.5 && changed < 0.5;\n"
+    "    bool can = allowed != 0 && t.y > 0 && opaque > 0.5 && changed < 0.5;\n"
+    "    color = vec4(drawn, can && valid ? 1.0 : 0.0, can && !valid ? 1.0 : 0.0, 0.0);\n"
+    "    kept = vec4(valid ? 1.0 : 0.0);\n"
+    "}\n";
+
+/* Hades: 9. Of the tiles packed into the cache (drawn as the tiled passes, mode 7, into a quarter of
+ * the raster: a fragment for each 4 x 4 pixels), whether every pixel came out of the composite with
+ * an alpha of exactly 1 (2 - a, a = 1: what was drawn over it is opaque), from the picture drawn over
+ * (rows of the raster, as pass 4 reads it) */
+static const char OPAQUE[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D drawn;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 b0 = ivec2(gl_FragCoord.xy) * 4;\n"
+    "    bool opaque = true;\n"
+    "    for (int y = 0; y < 4; ++y)\n"
+    "        for (int x = 0; x < 4; ++x)\n"
+    "            opaque = opaque && texelFetch(drawn, b0 + ivec2(x, y), 0).a == 1.0;\n"
+    "    color = vec4(opaque ? 1.0 : 0.0);\n"
+    "}\n";
+/* ... and the state of each tile after this frame: a tile packed into the cache holds its bytes
+ * where all of its 16 x 16 were; every other tile, as 7c left it */
+static const char STATE[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D quarter;\n"
+    "uniform highp sampler2D drawn_tiles;\n"
+    "uniform highp sampler2D state;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 t = ivec2(gl_FragCoord.xy);\n"
+    "    bool valid = texelFetch(state, t, 0).r > 0.5;\n"
+    "    if (texelFetch(drawn_tiles, t, 0).b > 0.5) {\n"
+    "        valid = true;\n"
+    "        for (int y = 0; y < 4; ++y)\n"
+    "            for (int x = 0; x < 4; ++x)\n"
+    "                valid = valid && texelFetch(quarter, t * 4 + ivec2(x, y), 0).r > 0.5;\n"
+    "    }\n"
+    "    color = vec4(valid ? 1.0 : 0.0);\n"
+    "}\n";
+/* Hades: 10. The kept bytes, into the framebuffer (drawn as the tiled passes, mode 8): the cache holds
+ * the rows of the raster */
+static const char COPY[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D cache;\n"
+    "uniform uint flip_y;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 p = ivec2(gl_FragCoord.xy);\n"
+    "    if (flip_y != 0u) p.y = 2159 - p.y;\n"
+    "    color = texelFetch(cache, p, 0);\n"
+    "}\n";
+/* Hades: the check of the cache (dvbridge_source_gui_cache_check()): a tile copied whose bytes are
+ * not those packed again (a fragment for each tile) */
+static const char CHECK[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D cache;\n"
+    "uniform highp sampler2D again;\n"
+    "uniform highp sampler2D drawn_tiles;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 t = ivec2(gl_FragCoord.xy);\n"
+    "    bool differ = false;\n"
+    "    if (texelFetch(drawn_tiles, t, 0).g > 0.5)\n"
+    "        for (int y = 0; y < " DRAWN_STRING(DRAWN_TILE) "; ++y)\n"
+    "            for (int x = 0; x < " DRAWN_STRING(DRAWN_TILE) "; ++x) {\n"
+    "                ivec2 p = t * " DRAWN_STRING(DRAWN_TILE) " + ivec2(x, y);\n"
+    "                differ = differ || texelFetch(cache, p, 0).rgb != texelFetch(again, p, 0).rgb;\n"
+    "            }\n"
+    "    color = vec4(differ ? 1.0 : 0.0);\n"
+    "}\n";
+_Static_assert(DRAWN_TILE == 16 && 3840 % DRAWN_TILE == 0 && 2160 % DRAWN_TILE == 0,
+               "the passes of the cache take tiles of 16 x 16 of the whole raster, 4 x 4 twice");
+
+/* what the bytes kept in the cache were made with (see dvbridge_source.h) */
+struct cache_key {
+    struct dvbridge_source_params params;
+    int level, gui_w, gui_h;
+    uint64_t composite;
+};
+
 struct texture {
     GLuint texture, framebuffer;
     int w, h;
@@ -1162,6 +1394,33 @@ struct dvbridge_source_packer {
     float scale_of[12];
     int *table_data;
     struct texture luma_columns, chroma_columns, scaled_luma;
+    /* Hades: the GUI cache (dvbridge_source_gui_cache()): asked for, its programs made (none of them
+     * or all), the key of the composite of the next picture, and check. ctiles: the tiles with what
+     * 7c decided (in place of tiles, of which it holds the flag); tiles_texture: the tiles that the
+     * tiled passes read this frame. state[state_now]: the tiles whose bytes the cache holds, the
+     * other one a target of the passes that change it. key: what those bytes were made with
+     * (key_valid). cache_frame: the passes of this frame's picture took the cache (and skipped the
+     * tiles copied, unless check). cache_level: the level of the conversion under the GUI that its
+     * picture was drawn at. stats: of the last pack (dvbridge_source_gui_cache_tiles()). */
+    bool cache_wanted, cache_usable, cache_check, cache_frame, key_valid, stats_valid;
+    uint64_t drawn_key;
+    GLuint blocks_program, prev_program, decide_program, opaque_program, state_program, copy_program,
+        check_program, decide_fbo[2];
+    struct {
+        GLint gui, prev, size, from_gui;
+    } bk;
+    struct {
+        GLint tiles, size;
+    } pv;
+    GLint pv_gui, dc_tiles, dc_state, dc_size, dc_allowed, op_drawn, op_tiles, op_mode, op_flip,
+        st_quarter, st_tiles, st_state, cp_cache, cp_flip, cp_tiles, cp_mode, cp_tflip, ck_cache,
+        ck_again, ck_tiles;
+    struct texture gui_prev, blocks_quarter, blocks, ctiles, state[2], opaque_quarter, cache, again,
+        differ;
+    GLuint tiles_texture;
+    int state_now, cache_level;
+    struct cache_key key;
+    unsigned stats[4];
 };
 
 static GLuint compile(GLenum type, const char *source)
@@ -1375,6 +1634,64 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
                             "made; a scaled picture goes converted, as before\n");
         }
     }
+    /* Hades: the programs of the GUI cache, all of them or none (then it is not made: as before) */
+    {
+        p->blocks_program = link(GUI_BLOCKS);
+        p->prev_program = link_with(PREV_VERTEX, PREV_COPY);
+        p->decide_program = link(DECIDE);
+        p->opaque_program = link_with(TILED_VERTEX, OPAQUE);
+        p->state_program = link(STATE);
+        p->copy_program = link_with(TILED_VERTEX, COPY);
+        p->check_program = link(CHECK);
+        static const char *const bk[] = {"gui", "prev", "gui_size", "from_gui"};
+        static const char *const pv[] = {"gui_tiles", "gui_size"};
+        _Static_assert(sizeof(p->bk) == COUNT(bk) * sizeof(GLint), "blocks uniforms");
+        _Static_assert(sizeof(p->pv) == COUNT(pv) * sizeof(GLint), "prev uniforms");
+        bool made = p->blocks_program && p->prev_program && p->decide_program &&
+                    p->opaque_program && p->state_program && p->copy_program && p->check_program &&
+                    locate(p->blocks_program, &p->bk.gui, bk, COUNT(bk)) &&
+                    locate(p->prev_program, &p->pv.tiles, pv, COUNT(pv));
+        if (made) {
+            const struct {
+                GLuint program;
+                GLint *location;
+                const char *name;
+            } more[] = {{p->prev_program, &p->pv_gui, "gui"},
+                        {p->decide_program, &p->dc_tiles, "gui_tiles"},
+                        {p->decide_program, &p->dc_state, "state"},
+                        {p->decide_program, &p->dc_size, "gui_size"},
+                        {p->decide_program, &p->dc_allowed, "allowed"},
+                        {p->opaque_program, &p->op_drawn, "drawn"},
+                        {p->opaque_program, &p->op_tiles, "drawn_tiles"},
+                        {p->opaque_program, &p->op_mode, "tiles_mode"},
+                        {p->opaque_program, &p->op_flip, "tiles_flip"},
+                        {p->state_program, &p->st_quarter, "quarter"},
+                        {p->state_program, &p->st_tiles, "drawn_tiles"},
+                        {p->state_program, &p->st_state, "state"},
+                        {p->copy_program, &p->cp_cache, "cache"},
+                        {p->copy_program, &p->cp_flip, "flip_y"},
+                        {p->copy_program, &p->cp_tiles, "drawn_tiles"},
+                        {p->copy_program, &p->cp_mode, "tiles_mode"},
+                        {p->copy_program, &p->cp_tflip, "tiles_flip"},
+                        {p->check_program, &p->ck_cache, "cache"},
+                        {p->check_program, &p->ck_again, "again"},
+                        {p->check_program, &p->ck_tiles, "drawn_tiles"}};
+            for (unsigned i = 0; made && i < COUNT(more); ++i)
+                made = (*more[i].location = glGetUniformLocation(more[i].program, more[i].name)) >= 0;
+        }
+        if (!made) {
+            const GLuint programs[] = {p->blocks_program, p->prev_program, p->decide_program,
+                                       p->opaque_program, p->state_program, p->copy_program,
+                                       p->check_program};
+            for (unsigned i = 0; i < COUNT(programs); ++i)
+                glDeleteProgram(programs[i]);
+            p->blocks_program = p->prev_program = p->decide_program = p->opaque_program = 0;
+            p->state_program = p->copy_program = p->check_program = 0;
+            fprintf(stderr, "DV source transport: the passes of the GUI cache could not be made; the "
+                            "GUI is converted at every frame, as before\n");
+        }
+        p->cache_usable = made && p->drawn_usable;
+    }
     glGenVertexArrays(1, &p->vao);
     glGenSamplers(1, &p->sampler);
     glSamplerParameteri(p->sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -1425,6 +1742,20 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     texture_destroy(&p->luma_columns);
     texture_destroy(&p->chroma_columns);
     texture_destroy(&p->scaled_luma);
+    /* Hades: those of the GUI cache */
+    {
+        struct texture *const all[] = {&p->gui_prev, &p->blocks_quarter, &p->blocks, &p->ctiles,
+                                       &p->state[0], &p->state[1], &p->opaque_quarter, &p->cache,
+                                       &p->again, &p->differ};
+        for (unsigned i = 0; i < COUNT(all); ++i)
+            texture_destroy(all[i]);
+        glDeleteFramebuffers(2, p->decide_fbo);
+        const GLuint programs[] = {p->blocks_program, p->prev_program, p->decide_program,
+                                   p->opaque_program, p->state_program, p->copy_program,
+                                   p->check_program};
+        for (unsigned i = 0; i < COUNT(programs); ++i)
+            glDeleteProgram(programs[i]);
+    }
     glDeleteTextures(4, p->tables);
     free(p->table_data);
     glDeleteProgram(p->scale_columns);
@@ -1790,7 +2121,8 @@ static void set_inverse(GLint ycc, GLint lms, GLint code_max,
 /* Hades: the tiles of what is drawn over, on unit 3, and how a pass takes them (tiles_mode) */
 static void set_tiles(struct dvbridge_source_packer *p, GLint tiles, GLint mode, int how)
 {
-    bind(p, 3, how ? p->tiles.texture : 0);
+    /* (Hades: those that 7c made where the cache took this frame's picture, else those of 7) */
+    bind(p, 3, how ? p->tiles_texture : 0);
     glUniform1i(tiles, 3);
     glUniform1i(mode, how);
 }
@@ -1819,14 +2151,179 @@ void dvbridge_source_forget(struct dvbridge_source_packer *p)
     p->gui = 0;
     p->tiles_mode = 0;
     p->picture_level = 0;
+    /* (Hades: and the cache, which this frame does not take) */
+    p->drawn_key = 0;
+    p->cache_frame = false;
+}
+
+void dvbridge_source_gui_cache(struct dvbridge_source_packer *p, bool use)
+{
+    if (!p)
+        return;
+    p->cache_wanted = use;
+    if (!use)
+        p->key_valid = false; /* (what it holds is not kept up to date while it is off) */
+}
+
+bool dvbridge_source_gui_cache_usable(const struct dvbridge_source_packer *p)
+{
+    return p && p->cache_usable;
+}
+
+void dvbridge_source_drawn_key(struct dvbridge_source_packer *p, uint64_t key)
+{
+    if (p)
+        p->drawn_key = key;
+}
+
+void dvbridge_source_gui_cache_check(struct dvbridge_source_packer *p, bool check)
+{
+    if (p)
+        p->cache_check = check;
+}
+
+bool dvbridge_source_gui_cache_tiles(struct dvbridge_source_packer *p, unsigned counts[4])
+{
+    if (!p || !counts || !p->stats_valid)
+        return false;
+    memcpy(counts, p->stats, sizeof(p->stats));
+    return true;
+}
+
+/* Hades: the state of the cache cleared: no tile holds kept bytes */
+static void cache_clear(struct dvbridge_source_packer *p)
+{
+    for (int i = 0; i < 2; ++i)
+        if (target(&p->state[i], GL_R8, DRAWN_COLUMNS, DRAWN_ROWS)) {
+            glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+            glClear(GL_COLOR_BUFFER_BIT);
+        }
+}
+
+/* Hades: the level that draw_picture() draws the picture of a frame with the GUI at, as it chooses
+ * it (but for a target that cannot be made: see make_cached_tiles()) */
+static int predicted_level(const struct dvbridge_source_packer *p,
+                           const struct dvbridge_source_params *params)
+{
+    if (params->affine || p->gui_level < 1 || !p->picture_corr)
+        return 0;
+    return p->gui_level >= 2 && p->picture_flag ? 2 : 1;
+}
+
+/* Hades: passes 6c, 6p and 7c (the GUI cache, dvbridge_source.h), in place of 6 and 7: false where
+ * they could not be made (then the cache is no longer used, and 6 and 7 are drawn) */
+static bool make_cached_tiles(struct dvbridge_source_packer *p,
+                              const struct dvbridge_source_params *params)
+{
+    struct cache_key key;
+    memset(&key, 0, sizeof(key));
+    key.params = *params;
+    key.level = predicted_level(p, params);
+    key.gui_w = p->gui_w;
+    key.gui_h = p->gui_h;
+    key.composite = p->drawn_key;
+    /* the copy of the GUI texture that its texels are compared with, of its size (made: every texel
+     * transparent, which no opaque texel is) */
+    const bool fresh = !p->gui_prev.texture || p->gui_prev.w != p->gui_w || p->gui_prev.h != p->gui_h;
+    if (!target(&p->gui_prev, GL_RGBA8, p->gui_w, p->gui_h))
+        return false;
+    if (fresh) {
+        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
+    if (fresh || !p->key_valid || memcmp(&key, &p->key, sizeof(key))) {
+        cache_clear(p);
+        memcpy(&p->key, &key, sizeof(key)); /* (its padding too: memset above) */
+        p->key_valid = true;
+    }
+    const int qw = (p->gui_w + 3) / 4, qh = (p->gui_h + 3) / 4;
+    const int gw = (qw + 3) / 4, gh = (qh + 3) / 4;
+    /* 6c */
+    if (!target(&p->blocks_quarter, GL_RGBA8, qw, qh))
+        return false;
+    glUseProgram(p->blocks_program);
+    bind(p, 0, p->gui);
+    bind(p, 1, p->gui_prev.texture);
+    glUniform1i(p->bk.gui, 0);
+    glUniform1i(p->bk.prev, 1);
+    glUniform2i(p->bk.size, p->gui_w, p->gui_h);
+    glUniform1i(p->bk.from_gui, 1);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    if (!target(&p->blocks, GL_RGBA8, gw, gh))
+        return false;
+    bind(p, 0, p->blocks_quarter.texture);
+    bind(p, 1, 0);
+    glUniform2i(p->bk.size, qw, qh);
+    glUniform1i(p->bk.from_gui, 0);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    /* 6p: the blocks that changed, into the copy */
+    if (!target(&p->gui_prev, GL_RGBA8, p->gui_w, p->gui_h))
+        return false;
+    glUseProgram(p->prev_program);
+    bind(p, 0, p->blocks.texture);
+    bind(p, 1, p->gui);
+    glUniform1i(p->pv.tiles, 0);
+    glUniform1i(p->pv_gui, 1);
+    glUniform2i(p->pv.size, p->gui_w, p->gui_h);
+    glDrawArrays(GL_TRIANGLES, 0, 6 * gw * gh);
+    /* 7c, into the tiles and the other state */
+    const int next = 1 - p->state_now;
+    if (!target(&p->ctiles, GL_RGBA8, DRAWN_COLUMNS, DRAWN_ROWS) ||
+        !target(&p->state[next], GL_R8, DRAWN_COLUMNS, DRAWN_ROWS) ||
+        !target(&p->state[p->state_now], GL_R8, DRAWN_COLUMNS, DRAWN_ROWS))
+        return false;
+    if (!p->decide_fbo[next])
+        glGenFramebuffers(1, &p->decide_fbo[next]);
+    glBindFramebuffer(GL_FRAMEBUFFER, p->decide_fbo[next]);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, p->ctiles.texture, 0);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D,
+                           p->state[next].texture, 0);
+    static const GLenum BUFFERS[2] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+    glDrawBuffers(2, BUFFERS);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        return false;
+    glViewport(0, 0, DRAWN_COLUMNS, DRAWN_ROWS);
+    glUseProgram(p->decide_program);
+    bind(p, 0, p->blocks.texture);
+    bind(p, 1, p->state[p->state_now].texture);
+    glUniform1i(p->dc_tiles, 0);
+    glUniform1i(p->dc_state, 1);
+    glUniform2i(p->dc_size, p->gui_w, p->gui_h);
+    glUniform1i(p->dc_allowed, 1);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    bind(p, 1, 0);
+    if (glGetError() != GL_NO_ERROR)
+        return false;
+    p->state_now = next;
+    p->tiles_texture = p->ctiles.texture;
+    return true;
 }
 
 /* Hades: passes 6 and 7, for the texture that dvbridge_source_drawn() gave: false where they could
- * not be made (then what is drawn over is not known) */
-static bool make_tiles(struct dvbridge_source_packer *p)
+ * not be made (then what is drawn over is not known). Hades: 6c, 6p and 7c where the GUI cache is
+ * asked for and the composite's key given (*cached: the tiles hold what 7c decided). */
+static bool make_tiles(struct dvbridge_source_packer *p, const struct dvbridge_source_params *params,
+                       bool *cached)
 {
+    *cached = false;
+    p->tiles_texture = p->tiles.texture;
     if (!p->drawn_usable || !p->gui)
         return false;
+    if (p->cache_wanted && p->cache_usable && !p->drawn_key)
+        p->key_valid = false; /* (a composite whose key is not known: what is kept is forgotten) */
+    if (p->cache_wanted && p->cache_usable && p->drawn_key) {
+        if (make_cached_tiles(p, params)) {
+            *cached = true;
+            return true;
+        }
+        /* (the cache is no longer used; 6 and 7 as before, their errors their own) */
+        dvbridge_gl_drain_errors();
+        p->cache_usable = false;
+        p->key_valid = false;
+        p->tiles_texture = p->tiles.texture;
+        fprintf(stderr, "DV source transport: the passes of the GUI cache failed; the GUI is "
+                        "converted at every frame, as before\n");
+    }
     /* the GUI texture to a quarter of its size, and that to its tiles (ceil(ceil(n / 4) / 4) is
      * ceil(n / 16)) */
     const int qw = (p->gui_w + 3) / 4, qh = (p->gui_h + 3) / 4;
@@ -1852,6 +2349,7 @@ static bool make_tiles(struct dvbridge_source_packer *p)
     glUniform1i(p->dr_tiles, 0);
     glUniform2i(p->dr_size, p->gui_w, p->gui_h);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+    p->tiles_texture = p->tiles.texture;
     return glGetError() == GL_NO_ERROR;
 }
 
@@ -1966,29 +2464,49 @@ bool dvbridge_source_picture(struct dvbridge_source_packer *p,
     if (p) {
         p->tiles_mode = 0;
         p->picture_level = 0;
+        p->cache_frame = false;
     }
     if (!picture_fits(p, params, width, height, x, y, margins) || !luma || !framebuffer ||
         !rows_of(p, width, height, x, y, margins)) {
-        if (p)
+        if (p) {
             p->gui = 0;
+            p->drawn_key = 0;
+        }
         return false;
     }
     struct dvbridge_gl_state state;
     begin(p, &state);
     /* Hades: in the tiles that what is drawn over may reach, where that is known; the whole
      * picture where it is not, or where the tiles could not be made (whose GL errors are then not
-     * the picture's) */
-    const int how = make_tiles(p) ? 1 : 0;
+     * the picture's). Hades: with the GUI cache, not in the tiles copied from it (unless check). */
+    bool cached = false;
+    const int how = make_tiles(p, params, &cached) ? 1 : 0;
     p->gui = 0;
+    p->drawn_key = 0;
     if (!how)
         dvbridge_gl_drain_errors();
     int level = 0;
-    const bool drawn = draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, how,
-                                    p->gui_level, &level);
-    if (!end(&state, drawn))
+    const bool drawn = draw_picture(p, params, luma, width, height, x, y, margins, framebuffer,
+                                    how && cached && !p->cache_check ? 4 : how, p->gui_level,
+                                    &level);
+    /* Hades: a picture drawn at another level than the one the cache's key holds (its target could
+     * not be made): its tiles copied are drawn too, and this frame does not take the cache, whose
+     * bytes are forgotten */
+    bool whole = true;
+    if (drawn && cached && level != p->key.level) {
+        int again = 0;
+        if (!p->cache_check)
+            whole = draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, 9, level,
+                                 &again) && again == level;
+        cached = false;
+        p->key_valid = false;
+    }
+    if (!end(&state, drawn && whole))
         return false;
     p->tiles_mode = how;
     p->picture_level = level;
+    p->cache_frame = cached;
+    p->cache_level = level;
     return true;
 }
 
@@ -2004,10 +2522,14 @@ bool dvbridge_source_complete(struct dvbridge_source_packer *p,
         return false;
     struct dvbridge_gl_state state;
     begin(p, &state);
-    /* (Hades: the rest at the level the picture was drawn at) */
+    /* (Hades: the rest at the level the picture was drawn at. Hades: with the GUI cache, the tiles
+     * copied from it too, where they were not drawn, and this frame does not take it: something else
+     * is drawn over the picture) */
     int level = 0;
-    if (!draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, 2, p->picture_level,
-                      &level)) {
+    const int rest = p->cache_frame && !p->cache_check ? 5 : 2;
+    p->cache_frame = false;
+    if (!draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, rest,
+                      p->picture_level, &level)) {
         p->picture_level = 0;
         return end(&state, false);
     }
@@ -2030,7 +2552,14 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
     if (p) {
         p->pairs_missed = false;
         p->drawn_level = 0;
+        p->stats_valid = false;
     }
+    /* Hades: the GUI cache, where this frame's picture took it (and is packed with what was drawn
+     * over it): its tiles copied are not packed, those packed into it are, into it */
+    const bool cached = p && p->cache_frame && layer && p->tiles_mode && count <= 16 &&
+                        p->picture_level == p->cache_level;
+    if (p)
+        p->cache_frame = false;
     if (!picture_fits(p, params, width, height, x, y, margins) || !luma || !packets || !count ||
         count > 16 || !rows_of(p, width, height, x, y, margins))
         return false;
@@ -2055,7 +2584,7 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
      * each. Where it is not drawn, pass 4 converts them itself (the same codes, more slowly). */
     bool pairs = false;
     if (layer && !params->affine && p->pairs_program) {
-        const int pairs_how = p->tiles_mode ? 1 : 0;
+        const int pairs_how = p->tiles_mode ? (cached && !p->cache_check ? 4 : 1) : 0;
         if (target(&p->pairs, GL_RGBA16UI, 1920, 2160)) {
             /* Hades: at the level pass 3 drew the picture at */
             const int level = p->picture_level;
@@ -2114,16 +2643,144 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
         glUniform1i(p->w_more.pairs_made, 1);
     }
     /* Hades: the picture drawn over is read in the tiles that what is drawn over may reach: all the
-     * tiles drawn, each knowing whether something may be drawn over it */
-    const int how = layer && p->tiles_mode ? 3 : 0;
-    set_tiles(p, pairs ? p->w_more.tiles : p->pc_tiles, pairs ? p->w_more.mode : p->pc_mode, how);
-    glUniform1i(pairs ? p->w_more.flip : p->pc_flip, flip_y);
+     * tiles drawn, each knowing whether something may be drawn over it. Hades: with the GUI cache,
+     * all but those copied from it or packed into it */
+    const int how = layer && p->tiles_mode ? (cached ? 6 : 3) : 0;
+    const GLint tiles_mode = pairs ? p->w_more.mode : p->pc_mode;
+    const GLint tiles_flip = pairs ? p->w_more.flip : p->pc_flip;
+    set_tiles(p, pairs ? p->w_more.tiles : p->pc_tiles, tiles_mode, how);
+    glUniform1i(tiles_flip, flip_y);
     set_inverse(u->ycc_inverse, u->lms_inverse, u->code_max, params);
     glUniform4uiv(u->words, 128, packets);
     glUniform1ui(u->count, count);
     glUniform1ui(u->flip, flip_y);
     glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
+    if (!cached)
+        return end(&state, true);
+    /* Hades: the tiles packed into the cache, by the same program with the same uniforms, the rows
+     * of the raster the right way up (a pixel's bytes do not depend on where they are written) */
+    bool ok = glGetError() == GL_NO_ERROR && target(&p->cache, GL_RGBA8, 3840, 2160);
+    if (ok) {
+        glUniform1i(tiles_mode, 7);
+        glUniform1i(tiles_flip, 0);
+        glUniform1ui(u->flip, 0);
+        glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(7));
+        /* (the check: the tiles copied packed again, into a texture of their own) */
+        if (p->cache_check && target(&p->again, GL_RGBA8, 3840, 2160)) {
+            glUniform1i(tiles_mode, 9);
+            glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(9));
+        }
+        /* 9: whether the pixels of the tiles packed into it were opaque, and the state after them */
+        ok = glGetError() == GL_NO_ERROR &&
+             target(&p->opaque_quarter, GL_R8, 3840 / 4, 2160 / 4);
+    }
+    if (ok) {
+        glUseProgram(p->opaque_program);
+        bind(p, 2, layer);
+        glUniform1i(p->op_drawn, 2);
+        set_tiles(p, p->op_tiles, p->op_mode, 7);
+        glUniform1i(p->op_flip, 0);
+        glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(7));
+        const int next = 1 - p->state_now;
+        ok = target(&p->state[next], GL_R8, DRAWN_COLUMNS, DRAWN_ROWS);
+        if (ok) {
+            glUseProgram(p->state_program);
+            bind(p, 0, p->opaque_quarter.texture);
+            bind(p, 1, p->state[p->state_now].texture);
+            bind(p, 3, p->tiles_texture);
+            glUniform1i(p->st_quarter, 0);
+            glUniform1i(p->st_state, 1);
+            glUniform1i(p->st_tiles, 3);
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+            ok = glGetError() == GL_NO_ERROR;
+            if (ok)
+                p->state_now = next;
+        }
+    }
+    /* 10: the bytes of the tiles copied or packed into the cache, into the framebuffer */
+    if (ok) {
+        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+        glViewport(0, 0, 3840, 2160);
+        glUseProgram(p->copy_program);
+        bind(p, 0, p->cache.texture);
+        glUniform1i(p->cp_cache, 0);
+        glUniform1ui(p->cp_flip, flip_y);
+        set_tiles(p, p->cp_tiles, p->cp_mode, 8);
+        glUniform1i(p->cp_tflip, flip_y);
+        glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(8));
+        ok = glGetError() == GL_NO_ERROR;
+    }
+    /* (the check, and what the tiles were: read back, for the check only) */
+    if (ok && p->cache_check && p->again.texture && target(&p->differ, GL_R8, DRAWN_COLUMNS, DRAWN_ROWS)) {
+        glUseProgram(p->check_program);
+        bind(p, 0, p->cache.texture);
+        bind(p, 1, p->again.texture);
+        bind(p, 3, p->tiles_texture);
+        glUniform1i(p->ck_cache, 0);
+        glUniform1i(p->ck_again, 1);
+        glUniform1i(p->ck_tiles, 3);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        uint8_t *differ = malloc(DRAWN_COLUMNS * DRAWN_ROWS * 4);
+        uint8_t *tiles = malloc(DRAWN_COLUMNS * DRAWN_ROWS * 4);
+        if (differ && tiles) {
+            GLint alignment = 4, pack_buffer = 0;
+            glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+            glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack_buffer);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glReadPixels(0, 0, DRAWN_COLUMNS, DRAWN_ROWS, GL_RGBA, GL_UNSIGNED_BYTE, differ);
+            glBindFramebuffer(GL_FRAMEBUFFER, p->ctiles.framebuffer);
+            glReadPixels(0, 0, DRAWN_COLUMNS, DRAWN_ROWS, GL_RGBA, GL_UNSIGNED_BYTE, tiles);
+            glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+            glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack_buffer);
+            memset(p->stats, 0, sizeof(p->stats));
+            for (int i = 0; i < DRAWN_COLUMNS * DRAWN_ROWS; ++i) {
+                p->stats[0] += tiles[i * 4 + 1] >= 128;
+                p->stats[1] += tiles[i * 4 + 2] >= 128;
+                p->stats[2] += differ[i * 4] >= 128;
+            }
+            p->stats[3] = 1;
+            p->stats_valid = glGetError() == GL_NO_ERROR;
+        }
+        free(differ);
+        free(tiles);
+    }
+    if (!ok) {
+        /* (the tiles not packed: the frame is not, and nothing more is kept) */
+        dvbridge_gl_drain_errors();
+        p->key_valid = false;
+        p->cache_usable = false;
+        fprintf(stderr, "DV source transport: the passes of the GUI cache failed; the GUI is "
+                        "converted at every frame, as before\n");
+        return end(&state, false);
+    }
     return end(&state, true);
+}
+
+/* Hades: (for tests) what the tiles of the last pack that took the cache were, read back from the
+ * tiles of 7c (copied, packed into it) without the check's count */
+bool dvbridge_source_gui_cache_read(struct dvbridge_source_packer *p, unsigned counts[2])
+{
+    if (!p || !counts || !p->ctiles.texture)
+        return false;
+    uint8_t *tiles = malloc(DRAWN_COLUMNS * DRAWN_ROWS * 4);
+    if (!tiles)
+        return false;
+    GLint previous = 0, alignment = 4;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previous);
+    glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glBindFramebuffer(GL_FRAMEBUFFER, p->ctiles.framebuffer);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, DRAWN_COLUMNS, DRAWN_ROWS, GL_RGBA, GL_UNSIGNED_BYTE, tiles);
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+    glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)previous);
+    counts[0] = counts[1] = 0;
+    for (int i = 0; i < DRAWN_COLUMNS * DRAWN_ROWS; ++i) {
+        counts[0] += tiles[i * 4 + 1] >= 128;
+        counts[1] += tiles[i * 4 + 2] >= 128;
+    }
+    free(tiles);
+    return glGetError() == GL_NO_ERROR;
 }
 
 bool dvbridge_source_pairs_missed(const struct dvbridge_source_packer *p)

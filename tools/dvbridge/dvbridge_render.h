@@ -441,6 +441,25 @@ void dvbridge_render_set_window(struct dvbridge_renderer *renderer, pl_tex windo
 #define DVBRIDGE_RENDER_DRAWN 1
 void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui, int width,
                                int height);
+/* Hades: the GUI cache of the source transport (dvbridge_source_gui_cache(): the bytes of the
+ * tiles where the GUI is opaque and did not change are copied from the frame before that packed
+ * them, not converted again; the same bytes). Off until asked for; it takes the frames whose
+ * composite's key is given (dvbridge_render_set_drawn_key(), as dvbridge_render_set_drawn(): for
+ * the next frame). check: those frames also pack the tiles copied again and compare them
+ * (dvbridge_render_gui_cache_tiles(): each such frame waits for the GPU). usable: its passes were
+ * made on this GPU. */
+#define DVBRIDGE_RENDER_GUI_CACHE 1
+void dvbridge_render_use_gui_cache(struct dvbridge_renderer *renderer, bool use);
+bool dvbridge_render_gui_cache_usable(const struct dvbridge_renderer *renderer);
+void dvbridge_render_set_drawn_key(struct dvbridge_renderer *renderer, uint64_t key);
+void dvbridge_render_gui_cache_check(struct dvbridge_renderer *renderer, bool check);
+/* of the last dvbridge_render_pack(): tiles copied, packed into the cache, (check) copied and not
+ * the same as packed again, whether the check ran; false where that frame did not take the cache
+ * or there is no check */
+bool dvbridge_render_gui_cache_tiles(struct dvbridge_renderer *renderer, unsigned counts[4]);
+/* (for tests) the tiles that the last picture's passes decided to copy [0] and to pack into the
+ * cache [1], read back (waits for the GPU) */
+bool dvbridge_render_gui_cache_read(struct dvbridge_renderer *renderer, unsigned counts[2]);
 /* Hades: the picture of the last dvbridge_render_rgb() whole, if it was made in tiles; false where
  * that could not be done (the picture is then whole only in those tiles) */
 bool dvbridge_render_complete(struct dvbridge_renderer *renderer);

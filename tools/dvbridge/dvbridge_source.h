@@ -243,6 +243,41 @@ void dvbridge_source_gui_targets(const struct dvbridge_source_packer *packer, un
 bool dvbridge_source_cover(struct dvbridge_source_packer *packer, unsigned layer,
                            const unsigned margins[4], unsigned *edges);
 
+/* Hades: the GUI cache. Where every texel of the GUI texture of dvbridge_source_drawn() that a
+ * tile of the raster may read is opaque (alpha 1) and is the texel it was at the frame before, the
+ * pixels of that tile depend on the GUI alone: the composite leaves a colour + (1 - a) picture =
+ * the colour where a = 1, and the conversion back to codes of the transport then takes nothing of
+ * the picture under it (its second term is (1 - a) times a finite value: 0). Such a tile is packed
+ * once as before, into a texture of the packer's (with a check that every one of its pixels came
+ * out of the composite with an alpha of exactly 1), and from the next frame on its bytes are
+ * copied from there: passes 3, 8 and 4 are not drawn in it, until a texel that it may read
+ * changes, or what the codes of those pixels are made with does: the metadata's representation
+ * (dvbridge_source_params), the level of the conversion under the GUI of a picture whose decoding
+ * is not affine, the size of the GUI texture, or the key of its composite. The tiles of the first
+ * row of the raster (that hold the metadata) are never kept. The same bytes as packing them again,
+ * for any picture under them. Off until asked for (use), and only where the caller gives the key
+ * of its composite (dvbridge_source_drawn_key()); without the programs it needs, off. */
+#define DVBRIDGE_SOURCE_GUI_CACHE 1
+void dvbridge_source_gui_cache(struct dvbridge_source_packer *packer, bool use);
+bool dvbridge_source_gui_cache_usable(const struct dvbridge_source_packer *packer);
+/* What decides the colours that the composite of the texture of dvbridge_source_drawn() draws
+ * from its texels (its program, its tables: Kodi's transfer and GUI white), for the next picture
+ * of dvbridge_source_picture(), as dvbridge_source_drawn(): another key, another composite. 0: not
+ * known (nothing is kept, and what was is forgotten). */
+void dvbridge_source_drawn_key(struct dvbridge_source_packer *packer, uint64_t key);
+/* A check of the cache: the frames that copy kept bytes also pack those tiles again into a
+ * texture of the packer's, as without it, and compare the two (each such frame waits for the
+ * GPU). For a check on hardware. */
+void dvbridge_source_gui_cache_check(struct dvbridge_source_packer *packer, bool check);
+/* The tiles of the last dvbridge_source_pack() (each DRAWN_TILE x DRAWN_TILE pixels): [0] copied
+ * from the cache, [1] packed into it, [2] (check) copied and not the same bytes as packed again,
+ * [3] whether the check ran. Reads back what the GPU decided (waits for it): for tests and the
+ * check. False where that frame did not take the cache. */
+bool dvbridge_source_gui_cache_tiles(struct dvbridge_source_packer *packer, unsigned counts[4]);
+/* (for tests) the tiles that the passes of the last picture decided to copy [0] and to pack into
+ * the cache [1], read back */
+bool dvbridge_source_gui_cache_read(struct dvbridge_source_packer *packer, unsigned counts[2]);
+
 #ifdef __cplusplus
 }
 #endif

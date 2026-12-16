@@ -245,7 +245,11 @@ public:
   //! composited from this texture (width x height) as CWinSystemGbmGLESContext::CompositeGui()
   //! composites it, and nothing else; 0: not known. The picture that it is drawn over is then made
   //! only where it may reach (dvbridge_render_set_drawn()): the same bytes, less work.
-  void SetDrawnOver(unsigned int guiTexture, int width, int height);
+  //! Hades: composite, the key of that composite (what decides the colours it draws from the
+  //! texture's texels: its program and tables); a GUI drawn with the same key whose texels did not
+  //! change keeps its packed bytes where it is opaque (the GUI cache: dvbridge_render_use_gui_cache()).
+  //! 0: not known.
+  void SetDrawnOver(unsigned int guiTexture, int width, int height, uint64_t composite = 0);
   //! Hades: the picture of the prepared frame whole, for what else is drawn into it (PQ subtitles,
   //! a capture that reads it); false where that could not be done
   bool CompletePicture();
@@ -481,6 +485,12 @@ private:
   unsigned int m_framebuffer = 0;
   bool m_sourceWanted = false; //!< see UseSourceTransport()
   bool m_passTimes = false; //!< Hades: the passes are timed (TakePassTimes())
+  //! Hades: the check of the GUI cache (advancedsettings.xml dvguicachecheck): frames, tiles copied,
+  //! tiles packed into it and tiles copied that were not the bytes packed again, since the last line
+  bool m_guiCacheCheck = false;
+  unsigned m_guiCacheFrames = 0;
+  unsigned long long m_guiCacheTiles[3] = {0, 0, 0};
+  bool m_guiCacheDiffered = false;
   //! Hades: see SetLowLatency()
   bool m_lowLatencyOn = false;
   bool m_llPattern = false;

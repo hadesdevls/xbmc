@@ -124,9 +124,11 @@ struct dvbridge_renderer {
     struct dvbridge_geometry geometry; /* of the last picture prepared */
     /* Hades: the target that wraps the window (dvbridge_render_set_window()), or NULL */
     pl_tex window;
-    /* Hades: what will be drawn over the next composed picture (dvbridge_render_set_drawn()) */
+    /* Hades: what will be drawn over the next composed picture (dvbridge_render_set_drawn()), and
+     * the key of its composite (dvbridge_render_set_drawn_key()) */
     unsigned drawn_gui;
     int drawn_w, drawn_h;
+    uint64_t drawn_key;
     /* Hades: Dolby Vision Low-Latency (dvbridge_render_set_low_latency()): the picture mapped to
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
@@ -1032,6 +1034,8 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         /* Hades: in the tiles that what will be drawn over it may reach, where the caller said what
          * that is (dvbridge_render_set_drawn()) */
         dvbridge_source_drawn(r->source_packer, r->drawn_gui, r->drawn_w, r->drawn_h);
+        /* (Hades: and the key of its composite, for the GUI cache) */
+        dvbridge_source_drawn_key(r->source_packer, r->drawn_gui ? r->drawn_key : 0);
         if (fbo)
             timer_begin(r, TIMER_PICTURE);
         ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, r->pack_luma,
@@ -2309,6 +2313,39 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *r, unsigned gui, int wi
     r->drawn_gui = gui;
     r->drawn_w = width;
     r->drawn_h = height;
+}
+
+void dvbridge_render_use_gui_cache(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        dvbridge_source_gui_cache(r->source_packer, use);
+}
+
+bool dvbridge_render_gui_cache_usable(const struct dvbridge_renderer *r)
+{
+    return r && dvbridge_source_gui_cache_usable(r->source_packer);
+}
+
+void dvbridge_render_set_drawn_key(struct dvbridge_renderer *r, uint64_t key)
+{
+    if (r)
+        r->drawn_key = key;
+}
+
+void dvbridge_render_gui_cache_check(struct dvbridge_renderer *r, bool check)
+{
+    if (r)
+        dvbridge_source_gui_cache_check(r->source_packer, check);
+}
+
+bool dvbridge_render_gui_cache_tiles(struct dvbridge_renderer *r, unsigned counts[4])
+{
+    return r && dvbridge_source_gui_cache_tiles(r->source_packer, counts);
+}
+
+bool dvbridge_render_gui_cache_read(struct dvbridge_renderer *r, unsigned counts[2])
+{
+    return r && dvbridge_source_gui_cache_read(r->source_packer, counts);
 }
 
 bool dvbridge_render_complete(struct dvbridge_renderer *r)

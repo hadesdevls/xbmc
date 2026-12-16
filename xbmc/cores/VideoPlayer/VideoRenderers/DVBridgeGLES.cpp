@@ -485,6 +485,27 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
     CLog::Log(LOGINFO, "DVBridge: the area outside the active picture is written after the "
                        "reconstruction, as advancedsettings.xml asks (dvearlymask)");
   }
+  // Hades: the GUI cache of the source transport: the packed bytes of the GUI where it is opaque and
+  // did not change are copied from the frame that packed them, not converted again (the same bytes;
+  // dvbridge_source.h). advancedsettings.xml can turn it off, to measure what it saves:
+  // <video><dvguicache>false</dvguicache></video>; and <dvguicachecheck>true</dvguicachecheck>
+  // packs the tiles copied again on those frames and compares them, with a line every 240 frames
+  {
+    const auto settings = CServiceBroker::GetSettingsComponent();
+    const bool guiCache = !settings || settings->GetAdvancedSettings()->m_videoDVGuiCache;
+    m_guiCacheCheck = guiCache && settings && settings->GetAdvancedSettings()->m_videoDVGuiCacheCheck;
+    dvbridge_render_use_gui_cache(m_renderer, guiCache);
+    dvbridge_render_gui_cache_check(m_renderer, m_guiCacheCheck);
+    if (!guiCache)
+      CLog::Log(LOGINFO, "DVBridge: the GUI is converted again at every frame, as advancedsettings.xml "
+                         "asks (dvguicache)");
+    else if (!dvbridge_render_gui_cache_usable(m_renderer))
+      CLog::Log(LOGWARNING, "DVBridge: the GUI cache could not be made on this GPU: the GUI is "
+                            "converted again at every frame (the same bytes, more GPU time)");
+    else if (m_guiCacheCheck)
+      CLog::Log(LOGINFO, "DVBridge: the GUI cache is checked, as advancedsettings.xml asks "
+                         "(dvguicachecheck): the tiles copied are packed again and compared");
+  }
   UseComposerSetting();
   UseGamutSetting();
   UseMmrTableSetting();
@@ -878,8 +899,9 @@ void CDVBridgeGLES::PQTextureDrawn()
     dvbridge_render_texture_drawn(m_renderer);
 }
 
-void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture, int width, int height)
+void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture, int width, int height, uint64_t composite)
 {
+  dvbridge_render_set_drawn_key(m_renderer, guiTexture ? composite : 0);
   dvbridge_render_set_drawn(m_renderer, guiTexture, width, height);
 }
 
@@ -1256,6 +1278,29 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
                                                           : DVBRIDGE_COVER_NONE);
   if (!m_packed)
     return Fail("transport-packing");
+  // Hades: the check of the GUI cache (dvguicachecheck): what the frames that took it copied, and
+  // whether every tile copied was the bytes packed again
+  unsigned int cached[4];
+  if (m_guiCacheCheck && dvbridge_render_gui_cache_tiles(m_renderer, cached) && cached[3])
+  {
+    ++m_guiCacheFrames;
+    for (int i = 0; i < 3; ++i)
+      m_guiCacheTiles[i] += cached[i];
+    if (cached[2] && !m_guiCacheDiffered)
+      CLog::Log(LOGERROR,
+                "DVBridge: GUI cache check: {} of {} tiles copied were not the bytes packed again",
+                cached[2], cached[0]);
+    m_guiCacheDiffered = m_guiCacheDiffered || cached[2];
+    if (m_guiCacheFrames >= 240)
+    {
+      CLog::Log(LOGINFO,
+                "DVBridge: GUI cache check: {} frames, {} tiles copied, {} packed into the cache, {} "
+                "copied that were not the bytes packed again",
+                m_guiCacheFrames, m_guiCacheTiles[0], m_guiCacheTiles[1], m_guiCacheTiles[2]);
+      m_guiCacheFrames = 0;
+      m_guiCacheTiles[0] = m_guiCacheTiles[1] = m_guiCacheTiles[2] = 0;
+    }
+  }
   // Hades: what of the metadata the display is sent, read back again: the level 5 block may have
   // been taken out to what was drawn over the bars
   if (cover != Cover::NONE && m_pendingDetail.valid)
