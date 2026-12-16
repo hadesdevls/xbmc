@@ -63,6 +63,9 @@ void CGuiCompositeShaderGLES::OnCompiledAndLinked()
   m_hLutTF = glGetUniformLocation(ProgramHandle(), "u_lutTF");
   m_hProj = glGetUniformLocation(ProgramHandle(), "u_proj");
   m_hOotfGamma = glGetUniformLocation(ProgramHandle(), "u_ootfGamma");
+  // Hades: (-1 where the shader converts with the LUTs: no highp)
+  m_hPqPeak = glGetUniformLocation(ProgramHandle(), "u_pqPeak");
+  m_hHlgWhite = glGetUniformLocation(ProgramHandle(), "u_hlgWhite");
   glUseProgram(ProgramHandle());
   glUniform1i(m_hSamp, 0);
   glUniform1i(m_hLutDegamma, 1);
@@ -76,6 +79,10 @@ bool CGuiCompositeShaderGLES::OnEnabled()
     glUniformMatrix4fv(m_hProj, 1, GL_FALSE, m_proj);
 
   glUniform1f(m_hOotfGamma, m_ootfGamma);
+  if (m_hPqPeak >= 0)
+    glUniform1f(m_hPqPeak, m_pqPeak);
+  if (m_hHlgWhite >= 0)
+    glUniform1f(m_hHlgWhite, m_hlgWhite);
 
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, m_lutDegammaTexId);
@@ -176,6 +183,8 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
   GLuint degamma = 0;
   GLuint tf = 0;
   float ootfGamma = 0.0f;
+  float pqPeak = 203.0f * white / 10000.0f;
+  float hlgWhite = 1.0f;
   if (colorTransfer == AVCOL_TRC_SMPTE2084)
   {
     // PQ is absolute: the TF LUT covers [0, white * 203 nits]
@@ -204,6 +213,7 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
     // HLG is relative to its 1000-nit reference display, where the shader puts linear 1.0 at
     // 203 nits: the linear GUI light itself is scaled.
     degamma = CreateLUTTexture(GenerateDegammaLUT(white));
+    hlgWhite = white;
     if (!degamma)
     {
       CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create degamma LUT");
@@ -229,6 +239,8 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
   m_lutDegammaTexId = degamma;
   m_lutTFTexId = tf;
   m_ootfGamma = ootfGamma;
+  m_pqPeak = pqPeak;
+  m_hlgWhite = hlgWhite;
   m_referenceWhite = referenceWhite;
   return true;
 }
