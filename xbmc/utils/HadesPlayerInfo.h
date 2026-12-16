@@ -77,6 +77,11 @@ struct SummaryInput
   //! why the display is not told that an HDR video is HDR (CHDRSignal::Reason, as a code): noprop,
   //! noedid, nostatic, noeotf, noblob, notqueued; empty when it is, or when the video is not HDR
   std::string hdrNotSent;
+  //! Hades: the connector names the kernel option that gives the HDMI port of Intel graphics of
+  //! display version 9 its HDR property ("HDR over HDMI on this Intel graphics",
+  //! videoscreen.hadeshdrgmp: CWinSystemGbm::OffersBootOption()); where it has no such property
+  //! (hdrNotSent noprop), turning that setting on is what to do
+  bool hdrGmpOffered = false;
   //! Hades: the video is HDR and goes out as SDR because the user chose so ("Play HDR videos as
   //! SDR", videoscreen.hadeshdrassdr), on an output that would send its HDR
   bool hdrAsSdr = false;
@@ -126,7 +131,7 @@ struct Note
   //! what to do about it: tv, mode, choice, rate, ratemode, hdr, sync, system, converteron,
   //! convertertry, port, hdrassdr (Hades: the setting "Play HDR videos as SDR"), dvthisvideo (Hades:
   //! Dolby Vision chosen for the video), hdr10plusmode (Hades: the setting "Play HDR10+ videos as
-  //! Dolby Vision"); or empty
+  //! Dolby Vision"), hdrgmp (Hades: the setting "HDR over HDMI on this Intel graphics"); or empty
   std::string todo;
 };
 
@@ -301,7 +306,8 @@ inline std::vector<Note> Notes(const SummaryInput& in)
     warn.push_back({Severity::WARN, "dv_not_native", in.dvReason, TodoForReason(in.dvReason)});
   // an HDR video whose display is not told it is HDR
   if (!in.hdrNotSent.empty())
-    warn.push_back({Severity::WARN, "hdr_not_sent", in.hdrNotSent, "hdr"});
+    warn.push_back({Severity::WARN, "hdr_not_sent", in.hdrNotSent,
+                    in.hdrNotSent == "noprop" && in.hdrGmpOffered ? "hdrgmp" : "hdr"});
   if (in.failed > 0)
     warn.push_back({Severity::WARN, "frames_failed", std::to_string(in.failed), "system"});
   // Hades: frames that Kodi lost, only where the loss is sustained in steady playback (CLostFrames:
