@@ -422,6 +422,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_GUISDRPEAKLUMINANCE = "videoscreen.guipeakluminance";
   //! GUI white in HDR on GBM, in percent of the BT.2408 reference white (100 = 203 nits)
   static constexpr auto SETTING_VIDEOSCREEN_HADESGUIWHITE = "videoscreen.hadesguiwhite";
+  //! Hades: the tone curve of the GUI in HDR on GBM: 0 BT.1886 (ITU-R BT.2408), 1 a 2.2 power, 2 sRGB
+  static constexpr auto SETTING_VIDEOSCREEN_HADESGUICURVE = "videoscreen.hadesguicurve";
   //! Video of more than 8 bits through a half-float output where there is no 10-bit one (NVIDIA)
   static constexpr auto SETTING_VIDEOSCREEN_HADESFLOATOUTPUT = "videoscreen.hadesfloatoutput";
   //! Hades: the depth of the link for HDR10 and HLG: 0 automatic, 8 at most 8 bits

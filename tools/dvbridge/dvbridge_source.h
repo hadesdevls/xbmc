@@ -220,8 +220,10 @@ bool dvbridge_source_complete(struct dvbridge_source_packer *packer,
  * dvbridge_source_complete() draws the picture whole and gives the composite back to the caller;
  * dvbridge_source_cover() cannot measure such a picture (false). The same bytes wherever the GUI covers
  * no pixel (the alpha of its sample is 0); under it, the same expressions as the composite and the
- * blend unit. can: the program was made, and no pack so failed. */
-void dvbridge_source_gui_in_place(struct dvbridge_source_packer *packer, float peak);
+ * blend unit. can: the program was made, and no pack so failed. Hades: gamma, the tone curve of Kodi's
+ * composite (its u_guiGamma: the exponent of a pure power from 1 to 3, or 0 for the sRGB EOTF of IEC
+ * 61966-2-1); another value is not asked (peak 0). */
+void dvbridge_source_gui_in_place(struct dvbridge_source_packer *packer, float peak, float gamma);
 bool dvbridge_source_can_gui_in_place(const struct dvbridge_source_packer *packer);
 bool dvbridge_source_gui_in_placed(const struct dvbridge_source_packer *packer);
 /* Hades: the tile mask of what is drawn over the picture of the last dvbridge_source_picture(), to

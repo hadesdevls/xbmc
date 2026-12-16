@@ -199,8 +199,8 @@ struct dvbridge_renderer {
     int drawn_w, drawn_h;
     uint64_t drawn_key;
     /* Hades: the GUI white for the GUI read in place by the packer, for the next frame
-     * (dvbridge_render_set_gui_in_place()); 0: not asked */
-    float inplace_peak;
+     * (dvbridge_render_set_gui_in_place()); 0: not asked. Hades: and its tone curve */
+    float inplace_peak, inplace_gamma;
     /* Hades: Dolby Vision Low-Latency (dvbridge_render_set_low_latency()): the picture mapped to
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
@@ -1515,7 +1515,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         /* Hades: the GUI read in place by the packer where it is asked (then without the GUI
          * cache, which reads the picture with the GUI composited over it) */
         const float inplace = r->drawn_gui ? r->inplace_peak : 0.0f;
-        dvbridge_source_gui_in_place(r->source_packer, inplace);
+        dvbridge_source_gui_in_place(r->source_packer, inplace, r->inplace_gamma);
         /* (Hades: and the key of its composite, for the GUI cache) */
         dvbridge_source_drawn_key(r->source_packer,
                                   r->drawn_gui && inplace <= 0.0f ? r->drawn_key : 0);
@@ -3822,10 +3822,12 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *r, unsigned gui, int wi
     r->drawn_h = height;
 }
 
-void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *r, float peak)
+void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *r, float peak, float gamma)
 {
-    if (r)
+    if (r) {
         r->inplace_peak = peak;
+        r->inplace_gamma = gamma;
+    }
 }
 
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *r)

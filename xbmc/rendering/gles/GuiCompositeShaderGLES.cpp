@@ -38,7 +38,30 @@ float SRGBToLinear(float v)
   return v <= 0.04045f ? v / 12.92f : std::pow((v + 0.055f) / 1.055f, 2.4f);
 }
 
+// Hades: the light of a GUI value by its tone curve, as the shader's guiToLinear(): a pure power of
+// gamma, or the sRGB EOTF where gamma is 0
+float GuiToLinear(float v, float gamma)
+{
+  return gamma > 0.0f ? std::pow(v, gamma) : SRGBToLinear(v);
+}
+
 } // namespace
+
+bool CGuiCompositeShaderGLES::ValidGamma(float gamma)
+{
+  return gamma == 0.0f || (gamma >= 1.0f && gamma <= 3.0f);
+}
+
+const char* CGuiCompositeShaderGLES::CurveName(float gamma)
+{
+  if (gamma == 0.0f)
+    return "sRGB (the EOTF of IEC 61966-2-1, as Kodi has it)";
+  if (gamma == 2.4f)
+    return "BT.1886 (a 2.4 power, black at zero, as ITU-R BT.2408 maps SDR into HDR)";
+  if (gamma == 2.2f)
+    return "gamma 2.2 (a 2.2 power)";
+  return "a pure power";
+}
 
 CGuiCompositeShaderGLES::CGuiCompositeShaderGLES(const std::string& prefix)
 {
@@ -67,6 +90,7 @@ void CGuiCompositeShaderGLES::OnCompiledAndLinked()
   m_hPqPeak = glGetUniformLocation(ProgramHandle(), "u_pqPeak");
   m_hHlgWhite = glGetUniformLocation(ProgramHandle(), "u_hlgWhite");
   m_hSdrWide = glGetUniformLocation(ProgramHandle(), "u_sdrWide");
+  m_hGuiGamma = glGetUniformLocation(ProgramHandle(), "u_guiGamma");
   glUseProgram(ProgramHandle());
   glUniform1i(m_hSamp, 0);
   glUniform1i(m_hLutDegamma, 1);
@@ -86,6 +110,8 @@ bool CGuiCompositeShaderGLES::OnEnabled()
     glUniform1f(m_hHlgWhite, m_hlgWhite);
   if (m_hSdrWide >= 0)
     glUniform1f(m_hSdrWide, m_sdrWide ? 1.0f : 0.0f);
+  if (m_hGuiGamma >= 0)
+    glUniform1f(m_hGuiGamma, m_gamma);
 
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, m_lutDegammaTexId);
@@ -148,13 +174,13 @@ GLuint CGuiCompositeShaderGLES::CreateLUTTexture(const std::vector<float>& data)
   return texId;
 }
 
-std::vector<float> CGuiCompositeShaderGLES::GenerateDegammaLUT(float scale)
+std::vector<float> CGuiCompositeShaderGLES::GenerateDegammaLUT(float scale, float gamma)
 {
   std::vector<float> lut(LUT_SIZE);
   for (int i = 0; i < LUT_SIZE; i++)
   {
     float x = static_cast<float>(i) / (LUT_SIZE - 1);
-    lut[i] = SRGBToLinear(x);
+    lut[i] = GuiToLinear(x, gamma);
     if (scale != 1.0f)
       lut[i] *= scale;
   }
@@ -176,10 +202,16 @@ std::vector<float> CGuiCompositeShaderGLES::GeneratePQLUT(float sdrPeak)
   return lut;
 }
 
-bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
+bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite, float gamma)
 {
   // GUI white relative to the BT.2408 reference white (203 nits); 1.0 gives Kodi's LUTs bit for bit
+  // (with the sRGB curve, gamma 0)
   const float white = static_cast<float>(referenceWhite) / 100.0f;
+  if (!ValidGamma(gamma))
+  {
+    CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - unsupported tone curve {}", gamma);
+    return false;
+  }
 
   // The new LUTs are created aside and replace the ones in use only when all of them exist, so
   // that a failed rebuild during compositing keeps a working GUI.
@@ -205,7 +237,7 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
   else if (colorTransfer == AVCOL_TRC_SMPTE2084)
   {
     // PQ is absolute: the TF LUT covers [0, white * 203 nits]
-    degamma = CreateLUTTexture(GenerateDegammaLUT(1.0f));
+    degamma = CreateLUTTexture(GenerateDegammaLUT(1.0f, gamma));
     if (!degamma)
     {
       CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - failed to create degamma LUT");
@@ -220,8 +252,8 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
     }
     CLog::Log(LOGDEBUG,
               "CGuiCompositeShaderGLES::CreateLUTs - created PQ LUT ({} entries), GUI white "
-              "{:.0f} nits",
-              LUT_SIZE, 203.0f * white);
+              "{:.0f} nits, tone curve {}",
+              LUT_SIZE, 203.0f * white, CurveName(gamma));
   }
   else if (colorTransfer == AVCOL_TRC_ARIB_STD_B67)
   {
@@ -229,7 +261,7 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
     // BT.2100: gamma = 1.2 + 0.42 * log10(Lw/1000). For 1000-nit ref: 1.2.
     // HLG is relative to its 1000-nit reference display, where the shader puts linear 1.0 at
     // 203 nits: the linear GUI light itself is scaled.
-    degamma = CreateLUTTexture(GenerateDegammaLUT(white));
+    degamma = CreateLUTTexture(GenerateDegammaLUT(white, gamma));
     hlgWhite = white;
     if (!degamma)
     {
@@ -239,8 +271,8 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
     ootfGamma = 1.2f;
     CLog::Log(LOGDEBUG,
               "CGuiCompositeShaderGLES::CreateLUTs - HLG mode (gamma {}), GUI white {:.0f} nits "
-              "on the 1000-nit reference display",
-              ootfGamma, 203.0f * white);
+              "on the 1000-nit reference display, tone curve {}",
+              ootfGamma, 203.0f * white, CurveName(gamma));
   }
   else
   {
@@ -260,5 +292,6 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
   m_hlgWhite = hlgWhite;
   m_sdrWide = sdrWide;
   m_referenceWhite = referenceWhite;
+  m_gamma = gamma;
   return true;
 }

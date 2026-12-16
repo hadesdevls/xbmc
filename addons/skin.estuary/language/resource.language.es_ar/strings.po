@@ -4793,3 +4793,33 @@ msgstr "Reiniciar en Windows"
 msgctxt "#34241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "No se pudo preparar la PC para que arranque Windows la próxima vez, así que no se reinició. No cambió nada. Para ir a Windows, reiniciá y elegilo en el menú de arranque de la PC."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesguicurve" (core #42190)
+msgctxt "#34190"
+msgid "GUI and subtitle gamma in HDR"
+msgstr "Gamma de la interfaz y los subtítulos en HDR"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesguicurve" (core #42191)
+msgctxt "#34191"
+msgid "How the dark and middle greys of the menus, the on-screen controls and the subtitles (except image subtitles made for HDR) look while the TV is in HDR or Dolby Vision. BT.1886 shows them as a TV shows the same menus in SDR, the way ITU-R BT.2408 puts SDR into HDR. 2.2 matches a TV or monitor set to gamma 2.2. sRGB is Kodi's own curve: the darkest greys look lighter than in SDR. White, full colours and the video itself never change."
+msgstr "Cómo se ven los grises oscuros y medios de los menús, los controles en pantalla y los subtítulos (salvo los de imagen hechos para HDR) mientras la tele está en HDR o Dolby Vision. BT.1886 los muestra como una tele muestra los mismos menús en SDR, tal como ITU-R BT.2408 lleva el SDR al HDR. 2.2 coincide con una tele o un monitor ajustados a gamma 2.2. sRGB es la curva propia de Kodi: los grises más oscuros se ven más claros que en SDR. El blanco, los colores plenos y el video en sí nunca cambian."
+
+#: system/settings/settings.xml
+#. Hades: option of setting "videoscreen.hadesguicurve", the default (core #42192)
+msgctxt "#34192"
+msgid "BT.1886 (as a TV shows SDR)"
+msgstr "BT.1886 (como una tele muestra el SDR)"
+
+#: system/settings/settings.xml
+#. Hades: option of setting "videoscreen.hadesguicurve" (core #42193)
+msgctxt "#34193"
+msgid "2.2"
+msgstr "2.2"
+
+#: system/settings/settings.xml
+#. Hades: option of setting "videoscreen.hadesguicurve" (core #42194)
+msgctxt "#34194"
+msgid "sRGB (Kodi)"
+msgstr "sRGB (Kodi)"

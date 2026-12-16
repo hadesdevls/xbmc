@@ -179,6 +179,29 @@ int GuiReferenceWhite()
   return std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESGUIWHITE), 25, 300);
 }
 
+// Hades: the tone curve that makes the light of the GUI in HDR (videoscreen.hadesguicurve), as the
+// composite takes it (CGuiCompositeShaderGLES::CreateLUTs()): 0, BT.1886 (a 2.4 power with its black
+// at zero: how a TV shows the same GUI in SDR, and how ITU-R BT.2408 maps SDR into HDR); 1, a 2.2 power
+// (a TV or a monitor set to gamma 2.2); 2, the sRGB EOTF of IEC 61966-2-1, Kodi's own, whose straight
+// segment makes the darkest greys lighter than any SDR display shows them. BT.1886, the setting's
+// default, when the setting cannot be read.
+float GuiToneGamma()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESGUICURVE))
+    return 2.4f;
+  switch (settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESGUICURVE))
+  {
+    case 1:
+      return 2.2f;
+    case 2:
+      return 0.0f;
+    default:
+      return 2.4f;
+  }
+}
+
 // Hades: how long the flip of the frame before is waited for on the ordinary path. It comes with
 // the next refresh once the GPU has finished that frame, in tens of milliseconds; one that has
 // not come by then does not come (FlipStalled()).
@@ -2149,8 +2172,9 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
 
     m_compositeTransfer = colorTransfer;
     m_compositeWhiteFailed = 0;
+    m_compositeGammaFailed = -1.0f;
     ++m_compositeRevision;
-    if (!m_compositeShader->CreateLUTs(colorTransfer, GuiReferenceWhite()))
+    if (!m_compositeShader->CreateLUTs(colorTransfer, GuiReferenceWhite(), GuiToneGamma()))
     {
       CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: failed to create LUTs");
       m_compositeShader.reset();
@@ -2158,6 +2182,12 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
       return false;
     }
     m_compositeSdrWide = colorTransfer == CGuiCompositeShaderGLES::SDR_BT2020;
+    // (Hades: what the GUI goes out as is told for PQ and HLG; into SDR of BT.2020 the line of SDR in
+    // BT.2020 says it, and what was told is forgotten, so that the next HDR composite is told again)
+    if (m_compositeSdrWide)
+      m_compositeToldPQ = -1;
+    else
+      TellGuiComposite();
   }
   else
   {
@@ -2228,6 +2258,25 @@ std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
   return {};
 }
 
+void CWinSystemGbmGLESContext::TellGuiComposite()
+{
+  if (!m_compositeShader)
+    return;
+  const int pq = m_compositeShader->IsPQ() ? 1 : 0;
+  const int white = m_compositeShader->GetReferenceWhite();
+  const float gamma = m_compositeShader->GetGamma();
+  if (pq == m_compositeToldPQ && white == m_compositeToldWhite && gamma == m_compositeToldGamma)
+    return;
+  m_compositeToldPQ = pq;
+  m_compositeToldWhite = white;
+  m_compositeToldGamma = gamma;
+  CLog::Log(LOGINFO,
+            "CWinSystemGbmGLESContext: the GUI goes out in {} with its white at {:.0f} cd/m2 "
+            "({}% of the reference white of ITU-R BT.2408) and the tone curve {} "
+            "(videoscreen.hadesguiwhite, videoscreen.hadesguicurve)",
+            pq ? "PQ" : "HLG", 2.03 * white, white, CGuiCompositeShaderGLES::CurveName(gamma));
+}
+
 bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 {
 #ifdef HAVE_DVBRIDGE
@@ -2254,26 +2303,35 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 
   // A change of the GUI white setting applies from this frame. LUTs that cannot be created leave
   // the ones in use, and that value is not tried again until the setting changes.
+  // (Hades: and so a change of its tone curve, videoscreen.hadesguicurve)
   // (Hades: not into SDR of BT.2020, whose GUI white is the code of white)
   if (m_compositeShader && !m_compositeSdrWide)
   {
     const int white = GuiReferenceWhite();
-    if (white == m_compositeShader->GetReferenceWhite())
-      m_compositeWhiteFailed = 0; // back to the value in use: a failed one is tried again later
-    else if (white != m_compositeWhiteFailed)
+    const float gamma = GuiToneGamma();
+    if (white == m_compositeShader->GetReferenceWhite() && gamma == m_compositeShader->GetGamma())
+    {
+      // back to the values in use: a failed one is tried again later
+      m_compositeWhiteFailed = 0;
+      m_compositeGammaFailed = -1.0f;
+    }
+    else if (white != m_compositeWhiteFailed || gamma != m_compositeGammaFailed)
     {
       ++m_compositeRevision;
-      if (m_compositeShader->CreateLUTs(m_compositeTransfer, white))
+      if (m_compositeShader->CreateLUTs(m_compositeTransfer, white, gamma))
       {
         m_compositeWhiteFailed = 0;
-        CLog::Log(LOGINFO, "CWinSystemGbmGLESContext: GUI white in HDR now {}% of the reference "
-                           "white", white);
+        m_compositeGammaFailed = -1.0f;
+        TellGuiComposite();
       }
       else
       {
         m_compositeWhiteFailed = white;
-        CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: GUI white in HDR {}% could not be applied, "
-                            "the previous one stays", white);
+        m_compositeGammaFailed = gamma;
+        CLog::Log(LOGERROR,
+                  "CWinSystemGbmGLESContext: GUI white in HDR {}% with the tone curve {} "
+                  "could not be applied, the previous ones stay",
+                  white, CGuiCompositeShaderGLES::CurveName(gamma));
       }
     }
   }
@@ -7130,9 +7188,11 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                          "(video/dvguiinplace)");
     }
   }
+  // (Hades: with the composite's tone curve, which the packer draws the same way)
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid())
     m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
-                             m_compositeShader ? m_compositeRevision : 0, guiInPlace);
+                             m_compositeShader ? m_compositeRevision : 0, guiInPlace,
+                             m_compositeShader ? m_compositeShader->GetGamma() : 0.0f);
   else
     m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);
@@ -8188,11 +8248,13 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
     dvbridge_graphics_range range{};
     if (CDVBridgeGLES::GraphicsRange(white, range))
       CLog::Log(LOGINFO,
-                "DVBridge: the menus go out in Dolby Vision with the GUI's white at {:.1f} cd/m2 ({} % of "
-                "203); metadata: the source display {} to {} and level 1 {}, {}, {} (minimum, maximum, "
-                "average; 12-bit PQ codes), level 5 the whole raster, no trims",
-                2.03 * white, white, range.source_min, range.source_max, range.min, range.max,
-                range.avg);
+                "DVBridge: the menus go out in Dolby Vision with the GUI's white at {:.1f} cd/m2 "
+                "({} % of 203) and the tone curve {}; metadata: the source display {} to {} and "
+                "level 1 {}, {}, {} (minimum, maximum, average; 12-bit PQ codes), level 5 the "
+                "whole raster, no trims",
+                2.03 * white, white,
+                CGuiCompositeShaderGLES::CurveName(m_compositeShader->GetGamma()), range.source_min,
+                range.source_max, range.min, range.max, range.avg);
   }
   m_dvMenusWhite = white;
   m_dvFrame = true;
