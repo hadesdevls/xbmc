@@ -214,6 +214,10 @@ protected:
   //! Hades: what a picture of the decoder of both views says of its base view
   //! (KODI::MULTIVIEW::HybridSaw()); false where the stream is to be opened again (LeaveHybrid())
   bool HybridSaw(const AVFrame* frame);
+  //! Hades: whether a stream whose two views the processor did not decode in time is opened again
+  //! with the graphics card's decoder for the base view (KODI::MULTIVIEW::HybridInsteadOf2D(), and a
+  //! VAAPI device of the display that can be had) rather than playing its base view alone
+  bool HybridInsteadOf2DNow() const;
   //! Hades: the graphics card's decoder of the base view given up after its pictures were used:
   //! the stream is opened again, both views decoded by the processor
   CDVDVideoCodec::VCReturn LeaveHybrid();
