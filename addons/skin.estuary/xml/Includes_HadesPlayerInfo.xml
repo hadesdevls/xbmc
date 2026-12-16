@@ -156,9 +156,15 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A row for a long name or a long value. As every row: its name on the left and its value on the
-	     right, from the same line; here each of them may take a second line, under itself (before, a long
-	     value went under its name, a row unlike the others) -->
+	<!-- A row whose value may take more than one line, in font12: its name on the left, on one line, and its value
+	     on the right, from the same line and in as many lines as it needs, so that a short value leaves no gap under
+	     it and a long one is not cut. The row is a list as high as what it holds (a grouplist of automatic height:
+	     CGUIControlGroupList::GetHeight()); the value a text box of automatic height (CGUITextBox::UpdateInfo(): as
+	     high as its lines, a cell of its font and a line for each line after the first, up to valuemax); the name a
+	     label in a group of no height, over the first line; the rule under the row a line of the list that ends it.
+	     A row of one line is rowheight high, as the rows of one line next to it, and its texts sit where theirs do:
+	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cells of
+	     Estuary's Noto Sans in Kodi, GUIFontTTF: font10 34, font12 37, a line 31 and 34). valuemax: two lines of font12 (37 + 34) -->
 	<include name="HadesPanelRowWide">
 		<param name="name"></param>
 		<param name="value"></param>
@@ -167,37 +173,47 @@
 		<param name="width">530</param>
 		<param name="namewidth">240</param>
 		<param name="valuewidth">290</param>
-		<param name="height">66</param>
-		<param name="valueheight">62</param>
+		<param name="rowheight">32</param>
+		<param name="valuetop">-2.5</param>
+		<param name="ruletop">-3.5</param>
+		<param name="valuemax">71</param>
 		<definition>
-			<control type="group">
+			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
+				<height min="$PARAM[rowheight]" max="400">auto</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
-				<control type="label">
+				<control type="group">
 					<left>0</left>
-					<top>2</top>
-					<width>$PARAM[namewidth]</width>
-					<height>$PARAM[valueheight]</height>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$PARAM[name]</label>
-				</control>
-				<control type="label">
-					<left>$PARAM[namewidth]</left>
 					<top>0</top>
+					<width>$PARAM[namewidth]</width>
+					<height>0</height>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[namewidth]</width>
+						<height>$PARAM[rowheight]</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$PARAM[name]</label>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>$PARAM[namewidth]</left>
+					<top>$PARAM[valuetop]</top>
 					<width>$PARAM[valuewidth]</width>
-					<height>$PARAM[valueheight]</height>
+					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF1F6</textcolor>
-					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">
 					<left>0</left>
-					<bottom>0</bottom>
+					<top>$PARAM[ruletop]</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">colors/white.png</texture>
@@ -205,7 +221,15 @@
 			</control>
 		</definition>
 	</include>
-	<!-- The same for a value of up to three lines, height and valueheight given (the sound sent as) -->
+	<!-- A row whose value may take more than one line, in font10, the value drawn again in the warm light while hades.f.<flash> is 1: its name on the left, on one line, and its value
+	     on the right, from the same line and in as many lines as it needs, so that a short value leaves no gap under
+	     it and a long one is not cut. The row is a list as high as what it holds (a grouplist of automatic height:
+	     CGUIControlGroupList::GetHeight()); the value a text box of automatic height (CGUITextBox::UpdateInfo(): as
+	     high as its lines, a cell of its font and a line for each line after the first, up to valuemax); the name a
+	     label in a group of no height, over the first line; the rule under the row a line of the list that ends it.
+	     A row of one line is rowheight high, as the rows of one line next to it, and its texts sit where theirs do:
+	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cells of
+	     Estuary's Noto Sans in Kodi, GUIFontTTF: font10 34, font12 37, a line 31 and 34). valuemax: three lines of font10 (34 + 31 + 31) -->
 	<include name="HadesPanelRowText">
 		<param name="name"></param>
 		<param name="value"></param>
@@ -215,50 +239,59 @@
 		<param name="flash"></param>
 		<param name="namewidth">170</param>
 		<param name="valuewidth">360</param>
-		<param name="height">66</param>
-		<param name="valueheight">62</param>
+		<param name="rowheight">32</param>
+		<param name="valuetop">-1</param>
+		<param name="ruletop">-2</param>
+		<param name="valuemax">96</param>
 		<definition>
-			<control type="group">
+			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
+				<height min="$PARAM[rowheight]" max="400">auto</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
-				<control type="label">
+				<control type="group">
 					<left>0</left>
-					<top>2</top>
-					<width>$PARAM[namewidth]</width>
-					<height>$PARAM[valueheight]</height>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$PARAM[name]</label>
-				</control>
-				<control type="label">
-					<left>$PARAM[namewidth]</left>
 					<top>0</top>
+					<width>$PARAM[namewidth]</width>
+					<height>0</height>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[namewidth]</width>
+						<height>$PARAM[rowheight]</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$PARAM[name]</label>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>$PARAM[namewidth]</left>
+					<top>$PARAM[valuetop]</top>
 					<width>$PARAM[valuewidth]</width>
-					<height>$PARAM[valueheight]</height>
+					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF1F6</textcolor>
-					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
-				<control type="label">
+				<control type="textbox">
 					<left>$PARAM[namewidth]</left>
-					<top>0</top>
+					<top>$PARAM[valuetop]</top>
 					<width>$PARAM[valuewidth]</width>
-					<height>$PARAM[valueheight]</height>
+					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFFFDEB3</textcolor>
-					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
-					<bottom>0</bottom>
+					<top>$PARAM[ruletop]</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">colors/white.png</texture>
