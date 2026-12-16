@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "PlayerInfoRefresh.h"
 #include "guilib/GUIDialog.h"
 
 /*!
@@ -39,4 +40,13 @@ protected:
   bool LoadXML(const std::string& strPath, const std::string& strLowerPath) override;
   //! its temperatures read ahead (CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead())
   void OnWindowLoaded() override;
+  //! Hades: at most four times a second while nothing is asked of it and nothing of it moves
+  //! (CPlayerInfoRefresh)
+  bool ProcessDue(unsigned int currentTime) override;
+  void DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
+  bool OnMessage(CGUIMessage& message) override;
+
+private:
+  CPlayerInfoRefresh m_refresh;
+  bool m_moves = false;
 };

@@ -10,6 +10,7 @@
 
 #include "GUIDialogPlayerProcessInfo.h"
 #include "addons/Skin.h"
+#include "guilib/GUIMessage.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/WindowIDs.h"
 #include "input/actions/Action.h"
@@ -28,6 +29,8 @@ CGUIDialogHadesPlayerInfo::~CGUIDialogHadesPlayerInfo() = default;
 
 bool CGUIDialogHadesPlayerInfo::OnAction(const CAction& action)
 {
+  // Hades: answered in the next frame (CPlayerInfoRefresh)
+  m_refresh.Now();
   if (action.GetID() == ACTION_PLAYER_PROCESS_INFO)
   {
     Close();
@@ -60,4 +63,35 @@ void CGUIDialogHadesPlayerInfo::OnWindowLoaded()
     m_windowXMLRootElement->Accept(&printer);
     CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(printer.CStr());
   }
+}
+
+bool CGUIDialogHadesPlayerInfo::ProcessDue(unsigned int currentTime)
+{
+  return m_refresh.Due(currentTime, m_moves || m_closing || IsAnimating(ANIM_TYPE_WINDOW_OPEN) ||
+                                        IsAnimating(ANIM_TYPE_WINDOW_CLOSE));
+}
+
+void CGUIDialogHadesPlayerInfo::DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+{
+  const unsigned int processed = m_refresh.Processed();
+  CGUIDialog::DoProcess(currentTime, dirtyregions);
+  // (what moves by itself is known once its controls were processed: their texts are those shown)
+  if (m_refresh.Processed() != processed)
+    m_moves = CGUIDialogPlayerProcessInfo::Moves(*this);
+}
+
+bool CGUIDialogHadesPlayerInfo::OnMessage(CGUIMessage& message)
+{
+  // (a key, the focus, the window opening: the panel answers in the next frame)
+  m_refresh.Now();
+  if (message.GetMessage() == GUI_MSG_WINDOW_INIT)
+  {
+    m_refresh.Reset();
+    m_moves = false;
+  }
+  else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT && m_refresh.Frames() > 0)
+    CLog::Log(LOGDEBUG, "Hades: the player information was processed in {} of the {} frames it was "
+                        "shown in (at most four times a second while nothing moved)",
+              m_refresh.Processed(), m_refresh.Frames());
+  return CGUIDialog::OnMessage(message);
 }

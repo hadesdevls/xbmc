@@ -93,6 +93,12 @@ KODI::UTILS::COLOR::Color CGUILabel::GetColor() const
   return m_label.textColor;
 }
 
+bool CGUILabel::Scrolls() const
+{
+  return m_scrolling && m_color != COLOR_DISABLED &&
+         m_renderRect.Width() + 0.5f < m_textLayout.GetTextWidth();
+}
+
 bool CGUILabel::Process(unsigned int currentTime)
 {
   //! @todo Add the correct processing

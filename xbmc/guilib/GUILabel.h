@@ -226,6 +226,11 @@ public:
    */
   static bool CheckAndCorrectOverlap(CGUILabel &label1, CGUILabel &label2);
 
+  /*! \brief Hades: whether the text scrolls, as Process() and Render() decide it: it may scroll, it is
+   wider than its place, and it is not drawn disabled
+   */
+  bool Scrolls() const;
+
 protected:
   KODI::UTILS::COLOR::Color GetColor() const;
 

@@ -87,6 +87,10 @@ protected:
   // autoscrolling
   INFO::InfoPtr m_autoScrollCondition;
   int          m_autoScrollTime;      // time to scroll 1 line (ms)
+public:
+  //! Hades: its lines scroll by themselves
+  bool AutoScrolls() const { return m_autoScrollTime != 0; }
+protected:
   int          m_autoScrollDelay;     // delay before scroll (ms)
   unsigned int m_autoScrollDelayTime; // current offset into the delay
   CAnimation *m_autoScrollRepeatAnim;

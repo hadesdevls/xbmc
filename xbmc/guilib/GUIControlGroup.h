@@ -74,6 +74,9 @@ public:
 
   bool IsGroup() const override { return true; }
 
+  //! Hades: the controls of the group
+  const std::vector<CGUIControl*>& Children() const { return m_children; }
+
 #ifdef _DEBUG
   void DumpTextureUse() override;
 #endif

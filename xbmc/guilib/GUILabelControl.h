@@ -59,6 +59,12 @@ protected:
    */
   float GetMaxWidth() const { return m_width ? m_width : m_label.GetTextWidth(); }
 
+public:
+  //! Hades: its text scrolls (CGUILabel::Scrolls())
+  bool Scrolls() const { return m_label.Scrolls(); }
+
+protected:
+
   CGUILabel m_label;
 
   bool m_bHasPath;

@@ -14,7 +14,11 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "filesystem/File.h"
+#include "guilib/GUIButtonControl.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUILabelControl.h"
+#include "guilib/GUIMessage.h"
+#include "guilib/GUITextBox.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "input/actions/Action.h"
@@ -35,6 +39,8 @@ CGUIDialogPlayerProcessInfo::~CGUIDialogPlayerProcessInfo(void) = default;
 
 bool CGUIDialogPlayerProcessInfo::OnAction(const CAction &action)
 {
+  // Hades: answered in the next frame (CPlayerInfoRefresh)
+  m_refresh.Now();
   if (action.GetID() == ACTION_PLAYER_PROCESS_INFO)
   {
     Close();
@@ -108,4 +114,72 @@ void CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(std::string_view xml)
     infoManager.GetLabel(SYSTEM_CPU_TEMPERATURE, INFO::DEFAULT_CONTEXT);
   if (lower.find("system.gputemperature") != std::string::npos)
     infoManager.GetLabel(SYSTEM_GPU_TEMPERATURE, INFO::DEFAULT_CONTEXT);
+}
+
+bool CGUIDialogPlayerProcessInfo::ProcessDue(unsigned int currentTime)
+{
+  return m_refresh.Due(currentTime, m_moves || m_closing || IsAnimating(ANIM_TYPE_WINDOW_OPEN) ||
+                                        IsAnimating(ANIM_TYPE_WINDOW_CLOSE));
+}
+
+void CGUIDialogPlayerProcessInfo::DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+{
+  const unsigned int processed = m_refresh.Processed();
+  CGUIDialog::DoProcess(currentTime, dirtyregions);
+  // (what moves by itself is known once its controls were processed: their texts are those shown)
+  if (m_refresh.Processed() != processed)
+    m_moves = CGUIDialogPlayerProcessInfo::Moves(*this);
+}
+
+bool CGUIDialogPlayerProcessInfo::OnMessage(CGUIMessage& message)
+{
+  // (a key, the focus, the window opening: the panel answers in the next frame)
+  m_refresh.Now();
+  if (message.GetMessage() == GUI_MSG_WINDOW_INIT)
+  {
+    m_refresh.Reset();
+    m_moves = false;
+  }
+  else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT && m_refresh.Frames() > 0)
+    CLog::Log(LOGDEBUG, "Hades: the player information was processed in {} of the {} frames it was "
+                        "shown in (at most four times a second while nothing moved)",
+              m_refresh.Processed(), m_refresh.Frames());
+  return CGUIDialog::OnMessage(message);
+}
+
+bool CGUIDialogPlayerProcessInfo::Moves(const CGUIControlGroup& group)
+{
+  for (const CGUIControl* control : group.Children())
+  {
+    if (!control || !control->IsVisible())
+      continue;
+    if (control->IsGroup())
+    {
+      if (Moves(*static_cast<const CGUIControlGroup*>(control)))
+        return true;
+      continue;
+    }
+    switch (control->GetControlType())
+    {
+      case CGUIControl::GUICONTROL_LABEL:
+        if (static_cast<const CGUILabelControl*>(control)->Scrolls())
+          return true;
+        break;
+      case CGUIControl::GUICONTROL_BUTTON:
+        if (static_cast<const CGUIButtonControl*>(control)->Scrolls())
+          return true;
+        break;
+      case CGUIControl::GUICONTROL_TEXTBOX:
+        if (static_cast<const CGUITextBox*>(control)->AutoScrolls())
+          return true;
+        break;
+      case CGUIControl::GUICONTROL_FADELABEL:
+      case CGUIControl::GUICONTROL_MULTI_IMAGE:
+      case CGUIControl::GUICONTROL_RSS:
+        return true;
+      default:
+        break;
+    }
+  }
+  return false;
 }
