@@ -3311,9 +3311,11 @@ void CWinSystemGbm::RefreshModes()
   const std::vector<drmModeModeInfo> before = drm->GetConnectorModes();
   // (the bytes are compared: the kernel can give a new EDID the id of an earlier one)
   const bool sameEdid = !edid.empty() && edid == m_modesEdid;
+  // (the modes are compared with the same EDID too: nvidia-drm offers the modes of the HDMI FRL link
+  // it assessed, which a hot-plug event may assess again with the same EDID)
   const MODELIST::Found found =
       MODELIST::Of(connected, !edid.empty(), sameEdid,
-                   connected && !edid.empty() && !sameEdid && MODELIST::SameList(before, now));
+                   connected && !edid.empty() && MODELIST::SameList(before, now));
   if (found != MODELIST::Found::OTHER_MODES)
   {
     drmModeFreeConnector(probed);
@@ -3334,8 +3336,8 @@ void CWinSystemGbm::RefreshModes()
         break;
       case MODELIST::Found::SAME_EDID:
         CLog::Log(LOGDEBUG,
-                  "Modes: after a hot-plug event the display of {} has the EDID that the "
-                  "resolutions were made with: nothing is done",
+                  "Modes: after a hot-plug event the display of {} has the EDID and the modes "
+                  "that the resolutions were made with: nothing is done",
                   output);
         break;
       default:
@@ -3351,6 +3353,9 @@ void CWinSystemGbm::RefreshModes()
 
   // What a start would do with the new list (ModeListRefresh.h)
   const MODELIST::Plan plan = MODELIST::MakePlan(before, now);
+  // (for the log: other modes with the same EDID come of the link, which the driver assessed again)
+  const char* sameEdidNote =
+      sameEdid ? " with the same EDID (the driver offers the modes of the link it found)" : "";
   if (plan.kind == MODELIST::Plan::Kind::SAME)
   {
     drmModeFreeConnector(probed);
@@ -3427,12 +3432,12 @@ void CWinSystemGbm::RefreshModes()
     if (current != gfxBefore)
       GetGfxContext().ApplyModeChange(current);
     CLog::Log(LOGINFO,
-              "Modes: the display of {} has other modes ({} -> {}): the resolutions are made again "
-              "of them, as a start makes them. The interface stays in {}, the resolution a start "
-              "sets ({}; resolution {} -> {}); the desktop resolution is {}, the mode the display "
-              "prefers",
-              output, before.size(), now.size(), ModeText(currentNow), chosenAs, gfxBefore,
-              current, ModeText(desktopNow));
+              "Modes: the display of {} has other modes ({} -> {}){}: the resolutions are made "
+              "again of them, as a start makes them. The interface stays in {}, the resolution a "
+              "start sets ({}; resolution {} -> {}); the desktop resolution is {}, the mode the "
+              "display prefers",
+              output, before.size(), now.size(), sameEdidNote, ModeText(currentNow), chosenAs,
+              gfxBefore, current, ModeText(desktopNow));
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Info,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220),
@@ -3442,10 +3447,10 @@ void CWinSystemGbm::RefreshModes()
 
   // The interface is set in the resolution a start sets
   CLog::Log(LOGINFO,
-            "Modes: the display of {} has other modes ({} -> {}): the resolutions are made again "
-            "of them, as a start makes them. The interface is set in {}, the resolution a start "
-            "sets ({}), from {}; the desktop resolution is {}, the mode the display prefers",
-            output, before.size(), now.size(), ModeText(currentNow), chosenAs,
+            "Modes: the display of {} has other modes ({} -> {}){}: the resolutions are made "
+            "again of them, as a start makes them. The interface is set in {}, the resolution a "
+            "start sets ({}), from {}; the desktop resolution is {}, the mode the display prefers",
+            output, before.size(), now.size(), sameEdidNote, ModeText(currentNow), chosenAs,
             ModeText(screenInfo), ModeText(desktopNow));
   GetGfxContext().SetVideoResolution(current, true);
   if (drm->LastCommitRefused())

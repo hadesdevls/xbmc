@@ -44,7 +44,12 @@ namespace GBM
  *   open, nothing is calibrated, no slideshow and no 3D. Without such an event nothing is done
  *   at all (WhenToLook());
  * - the display is probed then, as when a video starts after such an event (CDisplayLook). Not
- *   connected, no EDID that can be read, or the same EDID: nothing is done (Of());
+ *   connected, or no EDID that can be read: nothing is done (Of()). The same EDID with the same
+ *   modes: nothing either. The same EDID does not mean the same modes: nvidia-drm offers the modes
+ *   that the link it assessed carries, and a display whose HDMI FRL link could not be assessed
+ *   when the driver found it (a monitor that wakes up as the PC starts) has its modes of more than
+ *   600 MHz (2560x1440 at 240 and 360 Hz on a Samsung Odyssey G60SD) only from the hot-plug event
+ *   that assesses it again, with the same EDID. Those modes are taken as any other (OTHER_MODES);
  * - another EDID with the same modes in the same places, the same one preferred: nothing is
  *   done either (SameList()): a start would make the same choices;
  * - other modes: the resolutions are made again of them, and every choice is the one a start
@@ -144,7 +149,7 @@ enum class Found
 {
   NOT_CONNECTED, //!< nothing is connected to the output now: the resolutions stay
   NO_EDID, //!< no EDID that can be read (a display that wakes up): the resolutions stay
-  SAME_EDID, //!< the EDID that the resolutions were made with: nothing is done
+  SAME_EDID, //!< the EDID and the modes that the resolutions were made with: nothing is done
   SAME_MODES, //!< another EDID, with the same modes (SameList()): nothing is done
   OTHER_MODES, //!< other modes: MakePlan()
 };
@@ -153,7 +158,8 @@ enum class Found
  * \param connected the display is connected
  * \param edidRead an EDID was read
  * \param sameEdid it is the one the resolutions were made with (the bytes are the same)
- * \param sameModes the display has the modes that the resolutions were made of (SameList())
+ * \param sameModes the display has the modes that the resolutions were made of (SameList()), with
+ *        whichever EDID
  */
 inline Found Of(bool connected, bool edidRead, bool sameEdid, bool sameModes)
 {
@@ -161,7 +167,8 @@ inline Found Of(bool connected, bool edidRead, bool sameEdid, bool sameModes)
     return Found::NOT_CONNECTED;
   if (!edidRead)
     return Found::NO_EDID;
-  if (sameEdid)
+  // (the same EDID with other modes: the driver assessed the link again, OTHER_MODES below)
+  if (sameEdid && sameModes)
     return Found::SAME_EDID;
   return sameModes ? Found::SAME_MODES : Found::OTHER_MODES;
 }
