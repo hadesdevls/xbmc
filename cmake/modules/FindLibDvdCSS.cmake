@@ -44,6 +44,8 @@ if(NOT TARGET LIBRARY::${CMAKE_FIND_PACKAGE_NAME})
       create_module_dev_env()
     endif()
 
+    list(APPEND patches "${CORE_SOURCE_DIR}/tools/depends/target/${${CMAKE_FIND_PACKAGE_NAME}_MODULE_LC}/05-all-cpxm-read-discs-that-have-no-decryption-set-up.patch")
+
     set(${${CMAKE_FIND_PACKAGE_NAME}_MODULE}_libType static)
 
     generate_patchcommand("${patches}")
