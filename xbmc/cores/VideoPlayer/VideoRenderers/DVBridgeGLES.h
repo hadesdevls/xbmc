@@ -560,6 +560,10 @@ public:
   bool UpscalerFailed() const { return m_renderer && dvbridge_render_upscaler_failed(m_renderer); }
   //! Hades: the run of the stream of the last picture that was reconstructed (PrepareConversion())
   uintptr_t ConvertedEpoch() const { return m_convertEpoch; }
+  //! Hades: the last PrepareConversion() or PreparePlain() drew its picture now: false where it was there already (a
+  //! picture asked for again at the same place, or one that the renderer took from the texture that held it,
+  //! dvbridge_render_set_picture()) or could not be drawn
+  bool ConversionDrawnNow() const { return m_convertDrawnNow; }
   //! Hades: nothing reconstructed is in the frame that goes out next (its base layer, or no
   //! video), for the player information
   static void ConversionNotShown();
@@ -818,6 +822,7 @@ private:
   int m_convertAskedWidth = 0;
   int m_convertAskedHeight = 0;
   bool m_convertDrawn = false;
+  bool m_convertDrawnNow = false; //!< see ConversionDrawnNow()
   uintptr_t m_convertEpoch = 0; //!< see ConvertedEpoch()
   unsigned int m_converted = 0; //!< pictures reconstructed for output as HDR10
   unsigned int m_convertedFel = 0; //!< ... with the residual of their enhancement layer

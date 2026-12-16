@@ -2638,6 +2638,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   // reconstructed is tried again (what failed may have passed), and counts once.
   const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
                      height == m_convertAskedHeight && SameView(view, m_convertAsked);
+  m_convertDrawnNow = false;
   if (again && m_convertDrawn)
     return true;
   SamplePasses();
@@ -2787,6 +2788,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   if (m_failures.Count())
     m_failures.Reset();
   m_convertDrawn = true;
+  m_convertDrawnNow = !dvbridge_render_reused(m_renderer);
   return true;
 }
 
@@ -2800,6 +2802,7 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   // The same picture for the same place again: the texture holds it (as PrepareConversion())
   const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
                      height == m_convertAskedHeight && SameView(view, m_convertAsked);
+  m_convertDrawnNow = false;
   if (again && m_convertDrawn)
     return true;
   SamplePasses();
@@ -2858,6 +2861,7 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   if (m_failures.Count())
     m_failures.Reset();
   m_convertDrawn = true;
+  m_convertDrawnNow = !dvbridge_render_reused(m_renderer);
   return true;
 }
 
