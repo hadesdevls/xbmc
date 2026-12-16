@@ -93,6 +93,10 @@ public:
   {
     m_inUseDolbyVision.store(dolbyVision ? 1 : 0, std::memory_order_relaxed);
   }
+  //! Hades: Kodi shows itself on another output of the same device now, which it moved to while
+  //! it runs (CWinSystemGbm::ChangeScreen()); its display does or does not take Dolby Vision
+  //! Standard. Taken before the next look at the outputs (from any thread).
+  void SetInUse(const DRMOutput& inUse);
 
 private:
   void Process() override;
@@ -118,8 +122,10 @@ private:
   int m_offerTries{0}; //!< how often its question was shown and nothing came of it
   bool m_awaitsScreen{false}; //!< its question waits for the display of Kodi to be awake
 
-  mutable CCriticalSection m_section; //!< m_asked
+  mutable CCriticalSection m_section; //!< m_asked, m_movedTo
   std::string m_asked;
+  //! Hades: the output that Kodi moved to (SetInUse()), not taken yet; one without a name: none
+  DRMOutput m_movedTo;
   std::atomic<int64_t> m_videoSeen;
   std::atomic<unsigned int> m_hotplugs{0}; //!< see Hotplugs()
   std::atomic<int> m_inUseDolbyVision{-1}; //!< see SetInUseDolbyVision(); -1: nothing new

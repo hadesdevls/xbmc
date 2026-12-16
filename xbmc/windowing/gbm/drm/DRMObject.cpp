@@ -206,6 +206,22 @@ std::optional<uint64_t> CDRMObject::ReadPropertyValue(std::string_view name) con
   return {};
 }
 
+bool CDRMObject::RefreshPropertyValues()
+{
+  if (!m_id || !m_props)
+    return false;
+
+  std::unique_ptr<drmModeObjectProperties, DrmModeObjectPropertiesDeleter> props(
+      drmModeObjectGetProperties(m_fd, m_id, m_type));
+  if (!props)
+    return false;
+
+  // (by the id of each: the values kept are in the order in which they were read first)
+  for (uint32_t i = 0; i < props->count_props; i++)
+    CachePropertyValue(props->props[i], props->prop_values[i]);
+  return true;
+}
+
 std::vector<std::string> CDRMObject::GetPropertyBitmaskNames(std::string_view name,
                                                              uint64_t value) const
 {

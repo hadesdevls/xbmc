@@ -165,18 +165,35 @@ inline bool AnyOutputOff(const std::vector<std::vector<DRMOutput>>& devices)
 }
 
 /*!
- * \brief Whether Kodi would show itself on another output when it is started again
+ * \brief Where Kodi shows itself with the output that the settings name now, against where it is
+ */
+struct DRMMove
+{
+  enum class Kind
+  {
+    STAY, //!< on the output in use; also where no output would be used
+    HERE, //!< on another output of the device in use
+    ELSEWHERE, //!< on an output of another device
+  };
+  Kind kind{Kind::STAY};
+  int device{-1}; //!< the device of that output (HERE, ELSEWHERE)
+  int output{-1}; //!< ... and the output, among the outputs of that device
+};
+
+/*!
+ * \brief Where Kodi would show itself, were it started now (Hades: what a change of the Monitor
+ *        setting does, CWinSystemGbm::ChangeScreen())
  * \param devices the outputs of each device, in the order of the devices
  * \param device the device in use, and \param output its output in use
  * \param asked the output that the settings name now
  *
- * By then every display that is connected is on (see AnyOutputOff()), also one that Kodi
+ * At a start every display that is connected is on (see AnyOutputOff()), also one that Kodi
  * itself turned off since it started: a connected output counts as one that can be used.
  */
-inline bool WouldChooseAnother(std::vector<std::vector<DRMOutput>> devices,
-                               int device,
-                               int output,
-                               const std::string& asked)
+inline DRMMove MoveFor(std::vector<std::vector<DRMOutput>> devices,
+                       int device,
+                       int output,
+                       const std::string& asked)
 {
   for (auto& outputs : devices)
   {
@@ -184,11 +201,55 @@ inline bool WouldChooseAnother(std::vector<std::vector<DRMOutput>> devices,
       one.usable = one.connected;
   }
 
+  DRMMove move;
   const int best = BestDevice(devices, asked);
   if (best < 0)
-    return false;
+    return move;
 
-  return best != device || BestOutput(devices[best], asked) != output;
+  const int chosen = BestOutput(devices[best], asked);
+  if (best == device && chosen == output)
+    return move;
+
+  move.kind = best == device ? DRMMove::Kind::HERE : DRMMove::Kind::ELSEWHERE;
+  move.device = best;
+  move.output = chosen;
+  return move;
+}
+
+/*!
+ * \brief Whether Kodi would show itself on another output when it is started again (MoveFor())
+ */
+inline bool WouldChooseAnother(const std::vector<std::vector<DRMOutput>>& devices,
+                               int device,
+                               int output,
+                               const std::string& asked)
+{
+  return MoveFor(devices, device, output, asked).kind != DRMMove::Kind::STAY;
+}
+
+/*!
+ * \brief The CRTC that an output of the device in use is driven by when Kodi moves to it while
+ *        it runs
+ * \param possible the CRTCs that the encoders of that output can drive, by the index of each
+ *        CRTC (the bits of possible_crtcs)
+ * \param current the index of the CRTC in use
+ * \param count how many CRTCs the device has
+ * \return current, where that output can be driven by it: what shows Kodi stays as it is then
+ *         (its plane, which is often of one CRTC only); else the first of the others that can,
+ *         which the commit of the move turns on as it turns current off; -1 when none can
+ */
+inline int MoveCrtc(uint32_t possible, int current, int count)
+{
+  const auto can = [possible](int index)
+  { return index >= 0 && index < 32 && (possible & (uint32_t{1} << index)) != 0; };
+  if (current < count && can(current))
+    return current;
+  for (int index = 0; index < count; ++index)
+  {
+    if (can(index))
+      return index;
+  }
+  return -1;
 }
 
 /*!

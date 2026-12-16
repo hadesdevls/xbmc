@@ -117,7 +117,23 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // would be. Nor when the commit also turns off the outputs Kodi does not use, which may be
   // what the driver refused.
   bool tells = m_active;
-  if (!strict && m_otherOutputsOff && std::chrono::steady_clock::now() >= *m_otherOutputsOff)
+  // Hades: the commit that moves Kodi to another output of the device (MoveOutput()): the first
+  // one of a mode after it. The output in use before leaves its CRTC and every other output goes
+  // off with this commit, and a refusal of it falls back to nothing: the request before it is of
+  // the other output, and with this frame, of another size, it would show nothing that is meant.
+  // What the screen had stays there, and the caller is told (TakeMoveResult()).
+  const bool moving = m_moveFrom && !strict && (flags & DRM_MODE_ATOMIC_ALLOW_MODESET);
+  const auto moved = [this](bool taken, int error)
+  {
+    if (!taken)
+      CLog::LogF(LOGWARNING, "the driver refused the move from {} to {} ({}): nothing changed",
+                 m_moveFrom->GetName(), m_connector ? m_connector->GetName() : "none",
+                 strerror(error));
+    m_moveFrom = nullptr;
+    m_moveResult = taken;
+  };
+  if (!strict && !moving && m_otherOutputsOff &&
+      std::chrono::steady_clock::now() >= *m_otherOutputsOff)
   {
     m_otherOutputsOff.reset();
     // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
@@ -160,6 +176,27 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                                      crtc->GetPropertyValue("ACTIVE").value_or(0) != 0; }))
       m_otherOutputsOff = std::chrono::steady_clock::now() + noticeTime;
     m_old_crtc = nullptr;
+  }
+
+  if (moving)
+  {
+    // (the output that Kodi left, on whichever CRTC; the others, with their CRTCs: the one Kodi
+    // left when it is another one, and one that a display it moves to was still driven by; and
+    // on the CRTC of the move, every plane but the one that shows Kodi: TestOutputMove() asked
+    // the driver for the same)
+    if (m_moveFrom != m_connector)
+      AddProperty(m_moveFrom, "CRTC_ID", 0);
+    DisableOtherOutputs(flags);
+    for (const auto& plane : m_planes)
+    {
+      if (plane.get() != m_gui_plane && plane.get() != m_video_plane &&
+          plane->GetPropertyValue("CRTC_ID").value_or(0) == m_crtc->GetId())
+      {
+        AddProperty(plane.get(), "CRTC_ID", 0);
+        AddProperty(plane.get(), "FB_ID", 0);
+      }
+    }
+    tells = false;
   }
 
   if (flags & DRM_MODE_ATOMIC_ALLOW_MODESET)
@@ -233,6 +270,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     LogDVFailure("property-assembly", EINVAL);
     return reject();
   }
+  // (Hades: nor a move that would go out without a part of it)
+  if (moving && m_propertyFailure)
+  {
+    moved(false, EINVAL);
+    return reject();
+  }
 
   auto ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
   // Hades: an HDR10+ InfoFrame that the driver refuses takes nothing else of the request with it:
@@ -256,6 +299,11 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       KeepDVRefused();
       LogDVFailure(flags & DRM_MODE_ATOMIC_NONBLOCK ? "atomic-test-not-waiting" : "atomic-test",
                    error);
+      return reject();
+    }
+    if (moving)
+    {
+      moved(false, errno);
       return reject();
     }
     CLog::LogF(LOGERROR,
@@ -301,6 +349,10 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       LogDVFailure(
           flags & DRM_MODE_ATOMIC_NONBLOCK ? "atomic-commit-not-waiting" : "atomic-commit", error);
     }
+    else if (moving)
+    {
+      moved(false, error);
+    }
     else
     {
       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(error));
@@ -322,6 +374,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     m_dvFailures.Reset();
     // Hades: what the driver said of the refusals before it no longer holds
     ClearDVRefused();
+  }
+  if (moving)
+  {
+    CLog::LogF(LOGINFO, "the driver took the move from {} to {}", m_moveFrom->GetName(),
+               m_connector->GetName());
+    moved(true, 0);
   }
   FinishRequest(true);
   return true;
@@ -492,6 +550,89 @@ bool CDRMAtomic::TestFramebuffer(struct gbm_bo* bo)
   {
     CLog::LogF(LOGWARNING, "the driver does not take a framebuffer of format {} on plane {}: {}",
                DRMHELPERS::FourCCToString(fb->format), plane->GetId(), strerror(errno));
+    return false;
+  }
+  return true;
+}
+
+bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::string& why)
+{
+  struct drm_fb* fb = bo ? DrmFbGetFromBo(bo) : nullptr;
+  if (!fb || !move.connector || !move.crtc || !move.plane || !m_connector)
+  {
+    why = "there is no framebuffer, output, CRTC or plane to ask with";
+    return false;
+  }
+  CDRMPropertyBlob mode(m_fd, &move.mode, sizeof(move.mode));
+  if (!mode.IsValid())
+  {
+    why = "its mode could not be given to the driver";
+    return false;
+  }
+
+  // What the commit of the move carries (DrmAtomicCommit()), in its order: a property named twice
+  // goes with the value it was added with last
+  CDRMAtomicRequest request;
+  bool made = true;
+  const auto add = [&request, &made](CDRMObject* object, const char* name, uint64_t value)
+  { made = made && request.AddProperty(object, name, value); };
+  // every other CRTC that is on goes off, with its planes and its outputs (DisableOtherOutputs())
+  for (const auto& crtc : GetCrtcs())
+  {
+    if (crtc.get() == move.crtc || crtc->GetPropertyValue("ACTIVE").value_or(0) == 0)
+      continue;
+    for (const auto& plane : m_planes)
+    {
+      if (plane->GetPropertyValue("CRTC_ID").value_or(0) == crtc->GetId())
+      {
+        add(plane.get(), "CRTC_ID", 0);
+        add(plane.get(), "FB_ID", 0);
+      }
+    }
+    for (const auto& connector : GetConnectors())
+    {
+      if (connector.get() != move.connector &&
+          connector->GetPropertyValue("CRTC_ID").value_or(0) == crtc->GetId())
+        add(connector.get(), "CRTC_ID", 0);
+    }
+    add(crtc.get(), "ACTIVE", 0);
+    add(crtc.get(), "MODE_ID", 0);
+  }
+  // the output in use leaves its CRTC, and the planes of the CRTC of the move but its own go off
+  add(m_connector, "CRTC_ID", 0);
+  for (const auto& plane : m_planes)
+  {
+    if (plane.get() != move.plane &&
+        plane->GetPropertyValue("CRTC_ID").value_or(0) == move.crtc->GetId())
+    {
+      add(plane.get(), "CRTC_ID", 0);
+      add(plane.get(), "FB_ID", 0);
+    }
+  }
+  // the output it moves to, in the mode of its display, and the buffer on its plane
+  add(move.connector, "CRTC_ID", move.crtc->GetCrtcId());
+  add(move.crtc, "MODE_ID", mode.Get());
+  add(move.crtc, "ACTIVE", 1);
+  add(move.plane, "FB_ID", fb->fb_id);
+  add(move.plane, "CRTC_ID", move.crtc->GetCrtcId());
+  add(move.plane, "SRC_X", 0);
+  add(move.plane, "SRC_Y", 0);
+  add(move.plane, "SRC_W", static_cast<uint64_t>(move.width) << 16);
+  add(move.plane, "SRC_H", static_cast<uint64_t>(move.height) << 16);
+  add(move.plane, "CRTC_X", 0);
+  add(move.plane, "CRTC_Y", 0);
+  add(move.plane, "CRTC_W", move.mode.hdisplay);
+  add(move.plane, "CRTC_H", move.mode.vdisplay);
+  if (!made)
+  {
+    why = "the request could not be made";
+    return false;
+  }
+
+  if (drmModeAtomicCommit(m_fd, request.Get(),
+                          DRM_MODE_ATOMIC_TEST_ONLY | DRM_MODE_ATOMIC_ALLOW_MODESET, nullptr) != 0)
+  {
+    why = std::string("the driver would not take it: ") + strerror(errno);
     return false;
   }
   return true;

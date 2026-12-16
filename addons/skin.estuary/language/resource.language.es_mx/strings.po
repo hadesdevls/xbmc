@@ -1279,6 +1279,30 @@ msgctxt "#31723"
 msgid "{0} (not connected)"
 msgstr "{0} (sin conectar)"
 
+#: system/settings/settings.xml
+#. Setting help of Monitor (System > Display), in place of Kodi's #40803 (core #39853)
+msgctxt "#31724"
+msgid "The display that Hades shows itself on. Default chooses it as Hades does when it starts: an HDMI display that takes Dolby Vision first, then any HDMI display, then any other, and the computer's own screen last. A display on the same graphics card is used at once, and kept only if you say so. One on another graphics card is used when Hades starts again, which you can have it do there and then."
+msgstr "La pantalla en la que se muestra Hades. Sin una elegida, se elige como al iniciarse Hades: primero una pantalla HDMI con Dolby Vision, después cualquier pantalla HDMI, después cualquier otra y, la última, la propia del equipo. Una pantalla de la misma tarjeta gráfica se usa al momento, y solo se conserva si lo confirmas. Una de otra tarjeta gráfica se usa cuando Hades vuelve a iniciarse, y puedes reiniciarlo en ese momento."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Question when the monitor chosen in the settings is on another graphics card; {0} is the monitor (core #39854)
+msgctxt "#31725"
+msgid "{0} is on another graphics card. Hades shows itself there once it is started again. Restart Hades now?"
+msgstr "{0} está en otra tarjeta gráfica. Hades se mostrará en ella cuando vuelva a iniciarse. ¿Reiniciar Hades ahora?"
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Question when the monitor chosen in the settings cannot be changed to while Hades runs; {0} is the monitor (core #39855)
+msgctxt "#31726"
+msgid "Hades cannot change to {0} while it runs. It shows itself there once it is started again. Restart Hades now?"
+msgstr "Hades no puede pasar a {0} mientras está en marcha. Se mostrará en ella cuando vuelva a iniciarse. ¿Reiniciar Hades ahora?"
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: another monitor was chosen in the settings while something plays, and the change is not made (core #39856)
+msgctxt "#31727"
+msgid "Stop playback to change the monitor."
+msgstr "Detén la reproducción para cambiar de monitor."
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label on the Dolby Vision page: the average GPU time of a native Dolby Vision frame in the last 10 seconds (of all frames drawn: those with the GUI on them, this page among it, too)
 msgctxt "#31740"

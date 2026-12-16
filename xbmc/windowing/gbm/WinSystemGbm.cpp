@@ -33,6 +33,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "utils/HDR10PlusVsif.h"
 #include "messaging/ApplicationMessenger.h"
+#include "messaging/helpers/DialogHelper.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/DisplaySettings.h"
@@ -2291,11 +2292,25 @@ std::unique_ptr<CVideoSync> CWinSystemGbm::GetVideoSync(CVideoReferenceClock* cl
   return std::make_unique<CVideoSyncGbm>(clock);
 }
 
+namespace
+{
+// Hades: whether the outputs of the device in use are asked of the kernel as they are now (a
+// display connected since Kodi started is offered too, and Kodi can move to it): from the thread
+// that draws, and not while a video plays (the kernel may be busy with a display, and the thread
+// would wait for it)
+bool OutputsNow()
+{
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  return messenger && messenger->IsProcessThread() && !(player && player->IsPlayingVideo());
+}
+} // namespace
+
 std::vector<std::string> CWinSystemGbm::GetConnectedOutputs()
 {
   std::vector<std::string> outputs;
   outputs.emplace_back(OUTPUT_NAME_DEFAULT);
-  for (const auto& name : m_DRM->GetConnectedConnectorNames())
+  for (const auto& name : m_DRM->GetConnectedConnectorNames(OutputsNow()))
   {
     outputs.emplace_back(name);
   }
@@ -2307,7 +2322,7 @@ std::vector<CWinSystemBase::OutputOption> CWinSystemGbm::GetConnectedOutputOptio
   std::vector<OutputOption> options;
   options.push_back(
       {OUTPUT_NAME_DEFAULT, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(571)});
-  for (const DRMOutputOption& output : m_DRM->GetOfferedOutputs())
+  for (const DRMOutputOption& output : m_DRM->GetOfferedOutputs(OutputsNow()))
     options.push_back({output.value, output.label});
   return options;
 }
@@ -2321,33 +2336,306 @@ std::string CWinSystemGbm::GetMissingOutputLabel(const std::string& output)
   return label;
 }
 
-void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
+CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& screen, bool reverting)
 {
-  // The output is chosen when Kodi starts (CDRMUtils::OpenDrm()): another one is used from the
-  // next start on, and nothing else shows that the choice was taken. Told only when what is
-  // named now would make that start use another output than the one in use (naming the one in
-  // use, or "Default" where that is what it gives, changes nothing), and not before the skin
-  // and its texts are there.
-  const auto gui = CServiceBroker::GetGUI();
-  const auto settingsComponent = CServiceBroker::GetSettingsComponent();
-  if (!settingsComponent || !settingsComponent->GetSettings())
-    return;
-
-  const std::string asked =
-      settingsComponent->GetSettings()->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
   // (what follows the displays that are connected later asks nothing of Kodi by itself)
   if (m_displayWatch)
-    m_displayWatch->SetAsked(asked);
+    m_displayWatch->SetAsked(screen);
 
-  if (!gui || !gui->GetSkinInfo() || !m_DRM || !m_DRM->WouldUseAnotherOutput(asked))
+  const auto gui = CServiceBroker::GetGUI();
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  // Only the thread that draws changes the output (the settings of the interface are changed
+  // from it; a remote control of Kodi changes them from another one)
+  const bool drawing = messenger && messenger->IsProcessThread();
+
+  // A change that is not kept: the user said no to it, or did not answer (the monitor Kodi moved
+  // to may show nothing). Kodi goes back to the output it was on. Any other change that the
+  // setting takes back (one that was refused) changed nothing to go back from.
+  CDRMConnector* const undo = std::exchange(m_moveUndo, nullptr);
+  if (reverting)
+  {
+    if (!undo || !drm || !drawing)
+      return ScreenChange::DONE;
+    CLog::Log(LOGINFO, "Monitor: the change was not kept: Kodi goes back to {}", undo->GetName());
+    if (MoveOutputTo(undo, "the change was not kept") == OutputMoved::MOVED)
+      return ScreenChange::MOVED;
+    // The output that Kodi was on a moment ago cannot be had back: a start of Kodi takes it (the
+    // setting names it again by now), and shows Kodi there whatever happened here.
+    CLog::Log(LOGERROR, "Monitor: Kodi cannot go back to {}: it is started again, which takes it",
+              undo->GetName());
+    messenger->PostMsg(TMSG_RESTARTAPP);
+    return ScreenChange::DONE;
+  }
+
+  if (!m_DRM || !gui || !gui->GetSkinInfo())
+    return ScreenChange::DONE;
+
+  // Where Kodi would show itself, were it started now (a start sees every display that is
+  // connected): nothing changes where that is the output in use. Nothing is read of the displays
+  // of this device while a video plays (OutputsNow()).
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const bool playing = player && player->IsPlaying();
+  std::vector<std::vector<DRMOutput>> devices;
+  int here = -1;
+  const DRMMove move = m_DRM->OutputMoveFor(screen, OutputsNow(), devices, here);
+  if (move.kind == DRMMove::Kind::STAY)
+  {
+    CLog::Log(LOGINFO, "Monitor: \"{}\" leaves Kodi on {}", screen,
+              m_DRM->GetConnector() ? m_DRM->GetConnector()->GetName() : "no output");
+    return ScreenChange::DONE;
+  }
+
+  const auto withConnected = std::ranges::count_if(
+      devices, [](const std::vector<DRMOutput>& outputs)
+      { return std::ranges::any_of(outputs, [](const DRMOutput& o) { return o.connected; }); });
+  const DRMOutput& target = devices[move.device][move.output];
+  const std::string label = OutputLabel(target, withConnected > 1);
+
+  // Another graphics device: what Kodi draws with lives in that of this one (its OpenGL context,
+  // the buffers of the window, every texture, the decoders that hand it their pictures). Only a
+  // start of Kodi takes another device.
+  if (move.kind == DRMMove::Kind::ELSEWHERE)
+  {
+    CLog::Log(LOGINFO, "Monitor: \"{}\" takes Kodi to {}, of another graphics device: only a start "
+                       "of Kodi takes it; the user is asked whether to start Kodi again now",
+              screen, QualifiedOutputName(target));
+    AskRestart(label, 39854, 31725);
+    return ScreenChange::DONE;
+  }
+
+  // Another output of this device. Not from another thread than the one that draws, and not while
+  // the display of Kodi sleeps (nobody sees the interface then): from the next start of Kodi, as
+  // before.
+  if (!drawing || !drm || !drm->IsActive())
+  {
+    CLog::Log(LOGINFO, "Monitor: \"{}\" is used when Kodi is started again ({})", screen,
+              !drawing ? "not changed from the interface" : "the display of Kodi sleeps");
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Info,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
+        CGUIUtils::GetHadesString(39986, 31703), 10000);
+    return ScreenChange::DONE;
+  }
+
+  // Never under something that plays, nor while the output carries more than the interface
+  if (playing || OutputMoveBlocked())
+  {
+    CLog::Log(LOGINFO, "Monitor: \"{}\" is not taken while {}: the setting keeps what it had",
+              screen, playing ? "something plays" : "the output carries more than the interface");
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Info,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
+        CGUIUtils::GetHadesString(39856, 31727), 8000);
+    return ScreenChange::REFUSED;
+  }
+
+  CDRMConnector* const from = m_DRM->GetConnector();
+  switch (MoveOutputTo(m_DRM->GetOwnConnector(move.output), "chosen in the settings"))
+  {
+    case OutputMoved::MOVED:
+      m_moveUndo = from;
+      return ScreenChange::MOVED;
+    case OutputMoved::STAYED:
+      // The driver would not take it, or did not, and Kodi is on the output it was on: a start of
+      // Kodi takes it, its console having turned on every display that is connected
+      AskRestart(label, 39855, 31726);
+      return ScreenChange::DONE;
+    case OutputMoved::LOST:
+      break;
+  }
+  // Nothing Kodi could do gave the screen back: a start of Kodi shows it on that monitor, or as a
+  // start chooses where that cannot be had
+  CLog::Log(LOGERROR, "Monitor: Kodi shows itself on neither output: it is started again");
+  messenger->PostMsg(TMSG_RESTARTAPP);
+  return ScreenChange::DONE;
+}
+
+void CWinSystemGbm::AskRestart(const std::string& monitor, uint32_t coreText, uint32_t estuaryText)
+{
+  std::string text = CGUIUtils::GetHadesString(coreText, estuaryText);
+  StringUtils::Replace(text, "{0}", monitor);
+  namespace HELPERS = KODI::MESSAGING::HELPERS;
+  if (HELPERS::ShowYesNoDialogText(CVariant{246}, CVariant{text}) !=
+      HELPERS::DialogResponse::CHOICE_YES)
+  {
+    CLog::Log(LOGINFO, "Monitor: the user said not now: the monitor is used when Kodi is started "
+                       "again");
+    return;
+  }
+  // (once the setting has taken it: the message is handled after this, and the settings are
+  // saved when Kodi stops)
+  CLog::Log(LOGINFO, "Monitor: the user said to start Kodi again now");
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
+}
+
+CWinSystemGbm::OutputMoved CWinSystemGbm::MoveOutputTo(CDRMConnector* target, const char* why)
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* const from = drm ? drm->GetConnector() : nullptr;
+  if (!target || !from)
+    return OutputMoved::STAYED;
+
+  // Planned (the output read again, its display probed), and asked of the driver with a buffer
+  // of the size of the window there: nothing changes where it would not take it
+  CDRMUtils::OutputMove plan;
+  std::string wrong;
+  if (!drm->PlanOutputMove(target, plan, wrong))
+  {
+    CLog::Log(LOGWARNING, "Monitor: Kodi cannot move to {}: {}", target->GetName(), wrong);
+    return OutputMoved::STAYED;
+  }
+  CDRMPlane* const gui = drm->GetGuiPlane();
+  const uint32_t format = gui ? gui->GetFormat() : DRM_FORMAT_XRGB8888;
+  uint64_t modifier = gui ? gui->GetModifier() : DRM_FORMAT_MOD_INVALID;
+  struct gbm_bo* bo = nullptr;
+#if defined(HAS_GBM_MODIFIERS)
+  if (modifier != DRM_FORMAT_MOD_INVALID)
+    bo = gbm_bo_create_with_modifiers(m_GBM->GetDevice().Get(), plan.width, plan.height, format,
+                                      &modifier, 1);
+#endif
+  if (!bo)
+    bo = gbm_bo_create(m_GBM->GetDevice().Get(), plan.width, plan.height, format,
+                       GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+  const bool takes = bo && drm->TestOutputMove(plan, bo, wrong);
+  if (bo)
+    gbm_bo_destroy(bo);
+  if (!takes)
+  {
+    CLog::Log(LOGWARNING, "Monitor: Kodi cannot move to {}: {}", target->GetName(),
+              bo ? wrong : "no buffer of the size of its window could be made");
+    return OutputMoved::STAYED;
+  }
+
+  CLog::Log(LOGINFO,
+            "Monitor: Kodi moves from {} to {} ({}); the driver would take it in {}x{} @ {} Hz, "
+            "the mode its display prefers",
+            from->GetName(), target->GetName(), why, plan.mode.hdisplay, plan.mode.vdisplay,
+            plan.mode.vrefresh);
+
+  // The HDMI vendor InfoFrame that the driver has from Kodi on the output it leaves (3D on
+  // nvidia-drm) is taken away with the commit of the move; what Kodi knew of it is of that output
+  if (m_stereoInfoFrame.IsValid() &&
+      from->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) == m_stereoInfoFrame.Get())
+    drm->AddProperty(from, "NV_HDMI_VSIF_METADATA", 0);
+  m_stereoInfoFrame = CDRMPropertyBlob();
+  m_stereoInfoFramePending = CDRMPropertyBlob();
+  m_stereoInfoFrameLayout = STEREO::Layout::NONE;
+  m_stereoInfoFrameEnds = false;
+  m_stereoInfoFrameQueued = false;
+  m_stereoInfoFrameTries = 0;
+  m_stereoLayout = STEREO::Layout::NONE;
+  m_stereoLeaveTries = 0;
+
+  drm->MoveOutput(plan);
+  AdoptOutput();
+  SetResolutionAfterMove();
+  if (drm->TakeMoveResult().value_or(false))
+    return OutputMoved::MOVED;
+
+  // Refused (or no commit of a mode was made): the screen shows what it showed, on the output Kodi
+  // was on, which takes it back as it was
+  CLog::Log(LOGWARNING, "Monitor: the move to {} did not go out: Kodi goes back to {}",
+            target->GetName(), from->GetName());
+  CDRMUtils::OutputMove back;
+  wrong.clear();
+  if (drm->PlanOutputMove(from, back, wrong))
+  {
+    drm->MoveOutput(back);
+    AdoptOutput();
+    SetResolutionAfterMove();
+    if (drm->TakeMoveResult().value_or(false))
+      return OutputMoved::STAYED;
+  }
+  CLog::Log(LOGERROR, "Monitor: Kodi cannot go back to {} ({})", from->GetName(),
+            wrong.empty() ? "the driver refused it" : wrong);
+  return OutputMoved::LOST;
+}
+
+void CWinSystemGbm::AdoptOutput()
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector)
     return;
 
-  CLog::Log(LOGINFO, "The monitor in the settings is now \"{}\": used when Kodi is started again",
-            asked);
-  CGUIDialogKaiToast::QueueNotification(
-      CGUIDialogKaiToast::Info,
-      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
-      CGUIUtils::GetHadesString(39986, 31703), 10000);
+  // As InitWindowSystem() reads the output it starts on
+  m_hdrYCbCr420Choice = connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420);
+  const std::vector<uint8_t> edid = connector->GetEDID();
+  std::shared_ptr<const UTILS::CDisplayInfo> info;
+  if (!edid.empty())
+    info = UTILS::CDisplayInfo::Create(edid);
+  {
+    std::unique_lock lock(m_infoLock);
+    m_info = info;
+#ifdef HAVE_DVBRIDGE
+    m_dvInfo = info;
+#endif
+  }
+  m_limitedInputPending = info && info->UhdLimitedToHdmi14();
+#ifdef HAVE_DVBRIDGE
+  // Another display: as when a video finds the display changed (DVNewVideo()), and a failure of
+  // native output on the display before counts no more
+  m_displayEdid = edid;
+  m_dvDisplaySeen = info && info->SupportsDolbyVision();
+  m_dvEdidUnread = false;
+  m_displayGone = false;
+  m_dvDisplayGeneration++;
+  m_lookHotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+  {
+    std::unique_lock lock(m_dvRetryLock);
+    m_dvRetryBackoff = 0;
+    m_dvRetryWait = 0;
+    m_dvDisabled = false;
+  }
+  {
+    std::unique_lock lock(m_dvOutputStatusLock);
+    m_dvFailedCode.clear();
+  }
+  drm->ClearDVRefused();
+  // ... and what a session before may have left on this connector, as at start
+  CDVBridgeState::ClearLeftover(*drm);
+#endif
+  SetStereoEdid(edid);
+
+  // The colorimetry and the HDR signalling of the interface, on this connector
+  SetColorimetry(nullptr);
+  SetHDR(nullptr);
+
+  // ... the following of the displays that are connected later, from this output
+  if (m_displayWatch)
+  {
+    DRMOutput inUse = m_DRM->OutputInUse();
+    inUse.dolbyVision = inUse.type == "HDMI-A" && !inUse.nonDesktop && info &&
+                        info->SupportsStandardDolbyVision();
+    m_displayWatch->SetInUse(inUse);
+  }
+  OnOutputMoved();
+}
+
+void CWinSystemGbm::SetResolutionAfterMove()
+{
+  // The modes of this output; and of them, the resolution that a start sets (that of the settings,
+  // or the nearest to it: CDisplaySettings::GetDisplayResolution())
+  UpdateResolutions();
+  CDisplaySettings& display = CDisplaySettings::GetInstance();
+  RESOLUTION res = display.GetDisplayResolution();
+  // (no window here: CanDoWindowed())
+  if (res < RES_DESKTOP)
+    res = RES_DESKTOP;
+  display.SetCurrentResolution(res, false);
+  GetGfxContext().SetVideoResolution(res, true);
+}
+
+bool CWinSystemGbm::OutputMoveBlocked() const
+{
+  if (m_videoLayerBridge || m_eotf != KODI::UTILS::Eotf::TRADITIONAL_SDR || m_hdr10Plus.Active())
+    return true;
+#ifdef HAVE_DVBRIDGE
+  if (m_modeHold.Holding() != CModeChangeHold::Kind::NONE || m_modeHeldFrom)
+    return true;
+#endif
+  return NativeDVOutputInUse();
 }
 
 void CWinSystemGbm::VideoSeen()

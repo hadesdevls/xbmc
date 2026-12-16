@@ -60,6 +60,9 @@ public:
   //! Hades: the names of the bits of a value of a bitmask property, as the driver names them,
   //! in the order of the bits; bits without a name are left out
   std::vector<std::string> GetPropertyBitmaskNames(std::string_view name, uint64_t value) const;
+  //! Hades: the values that are kept (GetPropertyValue()) become those that the kernel has now,
+  //! each by the id of its property; one that the kernel does not give stays as it was
+  bool RefreshPropertyValues();
 
 protected:
   explicit CDRMObject(int fd);

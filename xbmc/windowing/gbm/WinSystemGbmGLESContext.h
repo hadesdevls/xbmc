@@ -261,6 +261,11 @@ protected:
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
   bool NativeDVOutputInUse() const override { return m_dvState.Captured(); }
 #endif
+  //! Hades: ... and what is left of native Dolby Vision (its end that waits for a change of mode,
+  //! a move of it into a mode, a hand-over), a change of mode that a video that opens has told
+  //! of, the composition of the interface over HDR, and an output that a flip that did not come
+  //! turned off
+  bool OutputMoveBlocked() const override;
 
 private:
   //! Tell the display resources (VideoPlayer, audio engine) that the display is back after a

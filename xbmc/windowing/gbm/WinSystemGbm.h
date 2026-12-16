@@ -227,7 +227,16 @@ public:
   //! Default in the language of the user
   std::vector<OutputOption> GetConnectedOutputOptions() override;
   std::string GetMissingOutputLabel(const std::string& output) override;
-  void MoveToScreen(unsigned int screenIdx) override;
+  /*!
+   * \brief Hades: the Monitor setting names another output. Where a start of Kodi would take
+   *        another output of the device in use, Kodi moves to it now (MoveOutputTo()), from the
+   *        thread that draws, while nothing plays: the question to keep it follows (MOVED).
+   *        Where it would take an output of another device, or the move cannot be made while Kodi
+   *        runs, the user is asked whether to start Kodi again now, which takes it (DONE: the
+   *        setting names it from then on). Nothing changes where a start would take the output in
+   *        use (DONE). While something plays the setting keeps what it had (REFUSED).
+   */
+  ScreenChange ChangeScreen(const std::string& screen, bool reverting) override;
 
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
@@ -252,6 +261,12 @@ protected:
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
+  //! \brief Hades: the output carries more than Kodi's interface now (a video's plane, HDR
+  //! signalling, a change of mode that waits, native Dolby Vision or what is left of it): Kodi does
+  //! not move to another output under it (ChangeScreen())
+  virtual bool OutputMoveBlocked() const;
+  //! \brief Hades: Kodi moved to another output, and its display is another one
+  virtual void OnOutputMoved() {}
   //! \brief Hades: the HDMI vendor InfoFrame that the driver has from here to tell the display
   //! that a 3D layout ended (its blob), or 0. Native Dolby Vision output on nvidia-drm, which
   //! uses the same property and takes it only while nothing else has it, may take it from
@@ -398,6 +413,32 @@ protected:
   std::unique_ptr<CDRMDisplayWatch> m_displayWatch;
 
 private:
+  enum class OutputMoved
+  {
+    MOVED, //!< Kodi shows itself on that output now
+    STAYED, //!< it could not: Kodi is on the output it was on
+    LOST, //!< neither the move nor the way back was taken: a start of Kodi is all that is left
+  };
+  /*!
+   * \brief Hades: Kodi moves to another output of the device in use while it runs: asked of the
+   *        driver first (TestOutputMove()), then made with the resolution that a start would set
+   *        there (videoscreen.screenmode), in one commit. Where the driver refuses that commit,
+   *        nothing changed on the screen, and Kodi goes back to the output it was on.
+   */
+  OutputMoved MoveOutputTo(CDRMConnector* target, const char* why);
+  //! ... what Kodi knows of its output becomes what it knows of this one, as at a start
+  //! (InitWindowSystem()): the information of its display, its 3D, its HDR choices; the
+  //! colorimetry and the HDR signalling of the interface are queued for it
+  void AdoptOutput();
+  //! ... the resolutions of that output, and the one of the settings among them, set
+  void SetResolutionAfterMove();
+  //! ... the user is asked whether to start Kodi again now, which shows it on that monitor
+  //! \param text the core and the Estuary ids of the question, which takes the monitor as {0}
+  void AskRestart(const std::string& monitor, uint32_t coreText, uint32_t estuaryText);
+  //! ... the output that Kodi was on before the move that ChangeScreen() made last, while that
+  //! change may still be undone (not kept); nullptr otherwise
+  CDRMConnector* m_moveUndo{nullptr};
+
   //! Hades, 3D over HDMI: what the display offers for each of its 2D modes, and what of it
   //! may be used now
   //! \param[out] reason why there is no 3D output at all, when there is none

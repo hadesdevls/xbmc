@@ -117,6 +117,15 @@ public:
    */
   PropertyTest TestConnectorProperty(const char* name, uint64_t value);
 
+  /*!
+   * \brief Hades: whether the driver would take a move to another output of the device
+   *        (PlanOutputMove()) as the commit that makes it asks for it, with bo, a buffer of the
+   *        size of the window there, on its plane: a commit that only asks (TEST_ONLY), of a
+   *        request of its own. Nothing is changed.
+   * \param[out] why what the driver said, for the log, when it would not
+   */
+  bool TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::string& why);
+
 private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,
                        bool strict = false);

@@ -41,6 +41,21 @@ public:
 
   std::vector<uint8_t> GetEDID() const;
 
+  //! Hades: the encoders that can drive this connector (what the driver lists for it)
+  std::vector<uint32_t> GetEncoderIds() const
+  {
+    return {m_connector->encoders, m_connector->encoders + m_connector->count_encoders};
+  }
+  /*!
+   * \brief Hades: the connector as it is now, its display probed (its modes, its EDID, whether
+   *        it is connected), and the values of its properties as the kernel has them
+   *
+   * For an output that Kodi does not show itself on (CDRMUtils::PlanOutputMove()): what this
+   * object knew of it may be of when Kodi started. What it read before is kept until Kodi ends,
+   * not freed: a mode of it, or a field, may still be read by another thread that asked before.
+   */
+  bool Refresh();
+
 private:
   struct DrmModeConnectorDeleter
   {
@@ -48,6 +63,8 @@ private:
   };
 
   std::unique_ptr<drmModeConnector, DrmModeConnectorDeleter> m_connector;
+  //! Hades: what was read of it before Refresh() (see there)
+  std::vector<std::unique_ptr<drmModeConnector, DrmModeConnectorDeleter>> m_before;
 };
 
 } // namespace GBM

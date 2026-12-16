@@ -25478,7 +25478,31 @@ msgctxt "#39852"
 msgid "{0} (not connected)"
 msgstr ""
 
-#empty strings from id 39853 to 39869
+#. Hades: help of setting "videoscreen.monitor"; translated in Estuary (#31724)
+#: system/settings/settings.xml
+msgctxt "#39853"
+msgid "The display that Hades shows itself on. Default chooses it as Hades does when it starts: an HDMI display that takes Dolby Vision first, then any HDMI display, then any other, and the computer's own screen last. A display on the same graphics card is used at once, and kept only if you say so. One on another graphics card is used when Hades starts again, which you can have it do there and then."
+msgstr ""
+
+#. Hades: question when the monitor chosen in the settings is on another graphics card ("{0}" is the monitor); translated in Estuary (#31725)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39854"
+msgid "{0} is on another graphics card. Hades shows itself there once it is started again. Restart Hades now?"
+msgstr ""
+
+#. Hades: question when the monitor chosen in the settings, on the graphics card in use, cannot be changed to while Hades runs ("{0}" is the monitor); translated in Estuary (#31726)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39855"
+msgid "Hades cannot change to {0} while it runs. It shows itself there once it is started again. Restart Hades now?"
+msgstr ""
+
+#. Hades: notification when another monitor is chosen in the settings while something plays; translated in Estuary (#31727)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39856"
+msgid "Stop playback to change the monitor."
+msgstr ""
+
+#empty strings from id 39857 to 39869
 
 #. Hades: label of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31920)
 #: system/settings/settings.xml
