@@ -69,6 +69,8 @@ protected:
   int64_t m_length = -1;
 
   XFILE::Pipe *m_pipe;
+  //! Hades: IOControl::READ_ABORT of the reader, given to each read of the pipe
+  const std::atomic<bool>* m_readAbort = nullptr;
 
   CCriticalSection m_lock;
   std::vector<XFILE::IPipeListener *> m_listeners;

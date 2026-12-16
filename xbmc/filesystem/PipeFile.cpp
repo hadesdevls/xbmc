@@ -77,7 +77,7 @@ ssize_t CPipeFile::Read(void* lpBuf, size_t uiBufSize)
   if (uiBufSize > SSIZE_MAX)
     uiBufSize = SSIZE_MAX;
 
-  return m_pipe->Read((char *)lpBuf,(int)uiBufSize);
+  return m_pipe->Read((char*)lpBuf, (int)uiBufSize, -1, m_readAbort);
 }
 
 ssize_t CPipeFile::Write(const void* lpBuf, size_t uiBufSize)
@@ -156,8 +156,16 @@ bool CPipeFile::Rename(const CURL& url, const CURL& urlnew)
   return false;
 }
 
-int CPipeFile::IoControl(IOControl, void* param)
+int CPipeFile::IoControl(IOControl request, void* param)
 {
+  if (request == IOControl::READ_ABORT)
+  {
+    // Hades: the reader's flag (set before its reads): a read that waits for the writer ends when
+    // it is true (Pipe::Read())
+    m_readAbort = static_cast<const std::atomic<bool>*>(param);
+    return 0;
+  }
+
   return -1;
 }
 

@@ -48,6 +48,13 @@ public:
     m_retryAbort = abort;
   }
 
+  /*!
+   * \brief Hades: called before Open() by a player that is not given RetryFailedReads() (PAPlayer,
+   *        through its codec): a read that waits for its source (a cache, a pipe) ends when abort
+   *        is true (IOControl::READ_ABORT), so that the player can close at once.
+   */
+  void SetReadAbort(const std::atomic<bool>* abort) { m_readAbort = abort; }
+
 protected:
   XFILE::CFile* m_pFile = nullptr;
   bool m_eof = false;
@@ -55,4 +62,6 @@ protected:
   //! Hades: RetryFailedReads()
   bool m_retryReads = false;
   const std::atomic<bool>* m_retryAbort = nullptr;
+  //! Hades: SetReadAbort()
+  const std::atomic<bool>* m_readAbort = nullptr;
 };

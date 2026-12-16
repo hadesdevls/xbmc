@@ -63,7 +63,10 @@ void CAudioDecoder::Destroy()
   m_canPlay = false;
 }
 
-bool CAudioDecoder::Create(const CFileItem& file, int64_t seekOffset, int streamIndex)
+bool CAudioDecoder::Create(const CFileItem& file,
+                           int64_t seekOffset,
+                           int streamIndex,
+                           const std::atomic<bool>* readAbort)
 {
   Destroy();
 
@@ -84,6 +87,9 @@ bool CAudioDecoder::Create(const CFileItem& file, int64_t seekOffset, int stream
 
   // create our codec
   m_codec=CodecFactory::CreateCodecDemux(file, filecache * 1024);
+
+  if (m_codec)
+    m_codec->SetReadAbort(readAbort);
 
   if (!m_codec || !m_codec->Init(file, filecache * 1024))
   {

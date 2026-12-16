@@ -16,6 +16,7 @@
 #include "cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDFactoryDemuxer.h"
 #include "cores/VideoPlayer/DVDInputStreams/DVDFactoryInputStream.h"
+#include "cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "music/tags/TagLoaderTagLib.h"
 #include "utils/StringUtils.h"
@@ -82,6 +83,13 @@ bool VideoPlayerCodec::Init(const CFileItem &file, unsigned int filecache)
   {
     CLog::Log(LOGERROR, "{}: Error creating input stream for {}", __FUNCTION__, file.GetDynPath());
     return false;
+  }
+
+  // Hades: the player's flag, so that its close ends a read that waits for the source
+  if (m_readAbort)
+  {
+    if (auto fileStream = std::dynamic_pointer_cast<CDVDInputStreamFile>(m_pInputStream))
+      fileStream->SetReadAbort(m_readAbort);
   }
 
   //! @todo

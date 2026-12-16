@@ -145,6 +145,10 @@ private:
   StreamList          m_finishing;           /* finishing streams */
   int m_jobCounter = 0;
   CEvent              m_jobEvent;
+  /* Hades: true while CloseFile() runs: a read of a decoder that waits for its source (a pipe of
+     AirTunes, a network cache) ends, and an open or a stream that fails because of it does not
+     advance the playlist */
+  std::atomic<bool> m_abortReads{false};
   int64_t m_newForcedPlayerTime = -1;
   int64_t m_newForcedTotalTime = -1;
   std::unique_ptr<CProcessInfo> m_processInfo;
