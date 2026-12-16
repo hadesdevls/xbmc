@@ -253,6 +253,9 @@ public:
   }
   //! The sink lets the source select the RGB quantization range (VCDB QS bit)
   bool SupportsRGBQuantizationSelection() const { return m_rgbQuantizationSelectable; }
+  //! Hades: the EDID declares YCbCr 4:2:2 in a CTA-861 block, as the kernel reads it: what HDR over
+  //! the tunnel as YCbCr 4:2:2 asks of the display (EdidYcbcr422.h)
+  bool SupportsYCbCr422() const { return m_ycbcr422; }
 
   bool SupportsColorimetry(Colorimetry colorimetry) const;
 
@@ -282,6 +285,7 @@ private:
   bool m_dolbyVision = false;
   int m_hdr10PlusVersion{-1}; //!< Hades: see HDR10PlusVersion()
   bool m_hdmiVrr = false; //!< Hades: see SupportsHdmiVrr()
+  bool m_ycbcr422 = false; //!< Hades: see SupportsYCbCr422()
   HdmiVicSink m_hdmiVicSink; //!< Hades: see GetHdmiVicSink()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
   bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
