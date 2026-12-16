@@ -10,6 +10,8 @@
 
 #include "DVDInputStream.h"
 
+#include <atomic>
+
 class CDVDInputStreamFile : public CDVDInputStream
 {
 public:
@@ -25,6 +27,8 @@ public:
   int GetBlockSize() override;
   void SetReadRate(uint32_t rate) override;
   bool GetCacheStatus(XFILE::SCacheStatus *status) override;
+  //! Hades: ends the wait of a read that is tried again (CPosixFile::SetReadRetry())
+  void Abort() override;
 
 protected:
   XFILE::CFile* m_pFile = nullptr;
