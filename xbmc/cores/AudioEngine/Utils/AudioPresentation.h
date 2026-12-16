@@ -262,7 +262,8 @@ inline size_t AC3FrameBytes(unsigned int fscod, unsigned int frmsizecod)
     case 1:
       return (320 * rate / 147 + (frmsizecod & 1)) * 2;
     default:
-      return rate * 8;
+      // 32 kHz: 3 words for each kb/s (A/52 table 5.18: 96 words at 32 kb/s), 6 bytes
+      return rate * 6;
   }
 }
 
