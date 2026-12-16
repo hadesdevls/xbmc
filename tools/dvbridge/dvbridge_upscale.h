@@ -93,11 +93,21 @@ void dvbridge_upscale_free(struct dvbridge_upscaler *u);
  * than 0.01, nearer at the edges). RAVU lite, FSRCNNX x2 16-0-4-1 and ArtCNN C4F16 met it in all nine; FSRCNNX x2
  * 8-0-4-1 was further on average in all nine (0.32 to 0.64 against 0.17 to 0.44), AiUpscale Photo in all nine and
  * AiUpscale LineArt in eight, as they were with the same pictures drawn as plain HDR10, and with the layers made
- * smaller by Lanczos 3 instead of by averaging. Measured on film only (AiUpscale LineArt is made for animation). */
+ * smaller by Lanczos 3 instead of by averaging. On animation, fewer: dvbridge_upscale_for_dolby_vision_animation(). */
 static inline bool dvbridge_upscale_for_dolby_vision(int method)
 {
     return method == DVBRIDGE_UPSCALE_RAVU || method == DVBRIDGE_UPSCALE_FSRCNNX16 ||
            method == DVBRIDGE_UPSCALE_ARTCNN;
+}
+/* Hades: of those, the ones that draw Dolby Vision of a video that counts as animation (its genre or its folder:
+ * KODI::UPSCALER::PlayingAnimation() in Kodi). Measured the same way, with the same rule, on animation: four frames
+ * of an anime at 1920x1080 (its SDR made PQ, the white at 203 cd/m2, drawn as the base layer of a picture of
+ * profile 8.1), the layers made half as large by averaging blocks of 2x2 and by Lanczos 3, not mapped, mapped to
+ * 1000 cd/m2 and to SDR: 24 cases. Only FSRCNNX x2 16-0-4-1 met it in all. RAVU lite was further at the edges in
+ * all 24; ArtCNN C4F16 met it in 6, AiUpscale LineArt in 15, AiUpscale Photo in 9 and FSRCNNX x2 8-0-4-1 in 12. */
+static inline bool dvbridge_upscale_for_dolby_vision_animation(int method)
+{
+    return method == DVBRIDGE_UPSCALE_FSRCNNX16;
 }
 
 #ifdef __cplusplus
