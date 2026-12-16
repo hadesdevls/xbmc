@@ -79,6 +79,7 @@ bool CAudioSinkAE::Create(const DVDAudioFrame &audioframe, AVCodecID codec, bool
   m_bPassthrough = audioframe.passthrough;
   m_channelLayout = audioframe.format.m_channelLayout;
   m_dataType = audioframe.format.m_streamInfo.m_type;
+  m_dtsPeriod = audioframe.format.m_streamInfo.m_dtsPeriod; // (Hades)
 
   return true;
 }
@@ -281,6 +282,11 @@ bool CAudioSinkAE::IsValidFormat(const DVDAudioFrame &audioframe)
 
   if (m_bPassthrough &&
       m_dataType != audioframe.format.m_streamInfo.m_type)
+    return false;
+
+  // Hades: nor its DTS repetition period. A DTS core that changes its number of samples keeps the
+  // type of the stream, and the sink packs every burst with the period it was opened with.
+  if (m_bPassthrough && m_dtsPeriod != audioframe.format.m_streamInfo.m_dtsPeriod)
     return false;
 
   return true;
