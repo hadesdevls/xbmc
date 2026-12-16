@@ -10,6 +10,7 @@
 
 #include "utils/ColorUtils.h"
 
+#include <span>
 #include <stdint.h>
 #include <string>
 #include <vector>
@@ -146,8 +147,18 @@ public:
 
 protected:
   void LineBreakText(const vecText &text, std::vector<CGUIString> &lines);
-  void WrapText(const vecText &text, float maxWidth);
+  void WrapText(const vecText& text, float maxWidth, bool forceLTRReadingOrder = false);
   static void BidiTransform(std::vector<CGUIString> &lines, bool forceLTRReadingOrder);
+  /*! \brief The text in the order and the letter forms in which it is drawn, with its styles
+   \param text the text as stored, in logical order
+   \param forceLTRReadingOrder whether the reading order is left to right
+   \return the text after the bidi algorithm
+   */
+  static vecText VisualText(std::span<const character_t> text, bool forceLTRReadingOrder);
+  /*! \brief Whether the bidi algorithm draws the text other than stored: it has a letter of a
+   script written from right to left (Hebrew, Arabic and the like) or a right-to-left mark
+   */
+  static bool HasRightToLeft(std::span<const character_t> text);
   static std::wstring BidiFlip(const std::wstring& text,
                                bool forceLTRReadingOrder,
                                int* visualToLogicalMap = nullptr);
