@@ -13,6 +13,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
@@ -22,6 +23,20 @@
 #include "utils/URIUtils.h"
 
 using namespace KODI::GUILIB::GUIINFO;
+
+namespace
+{
+/*!
+ * Hades: what an info of the skin's timers holds while it reads them: on a thread other than the
+ * application's, the frame move guard (CGUIInfoWindowsLock). The application's thread starts, stops
+ * and resets the timers each frame (CSkinInfo::ProcessTimers()), and builtins start and stop them,
+ * with the guard held; a skin loaded is set before its timers are loaded (LoadTimers(), with the
+ * guard held all along), and the skin let go clears its own (Unload()). Without it, an add-on's
+ * xbmc.getInfoLabel() read a timer while the application's thread changed it, or a skin that had no
+ * timers yet.
+ */
+using CSkinTimersLock = CGUIInfoWindowsLock;
+} // namespace
 
 bool CSkinGUIInfo::InitCurrentItem(CFileItem* item)
 {
@@ -84,6 +99,7 @@ bool CSkinGUIInfo::GetLabel(std::string& value,
     }
     case SKIN_TIMER_ELAPSEDSECS:
     {
+      const CSkinTimersLock timersLock;
       auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
       value = std::to_string(skin ? skin->GetTimerElapsedSeconds(info.GetData3()) : 0.0f);
       return true;
@@ -109,6 +125,7 @@ bool CSkinGUIInfo::GetInt(int& value,
     }
     case SKIN_TIMER_ELAPSEDSECS:
     {
+      const CSkinTimersLock timersLock;
       auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
       value = skin ? skin->GetTimerElapsedSeconds(info.GetData3()) : 0;
       return true;
@@ -155,6 +172,7 @@ bool CSkinGUIInfo::GetBool(bool& value,
     }
     case SKIN_TIMER_IS_RUNNING:
     {
+      const CSkinTimersLock timersLock;
       auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
       value = skin ? skin->TimerIsRunning(info.GetData3()) : false;
       return true;
