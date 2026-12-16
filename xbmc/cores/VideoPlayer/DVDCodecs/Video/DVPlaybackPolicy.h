@@ -364,7 +364,14 @@ enum class OpenedOutput
 //! sets up the output of the video, so that the display changes once: CModeChangeHold)
 //! (Hades: deep, the stream has more than 8 bits per component: the depth of the link that the
 //! mode carries for it, LinkDepth.h)
-void ModeChangeForVideo(OpenedOutput output, int resolution, bool deep = false);
+//! (Hades: stereoAsSdr, a 3D video whose HDR goes out as SDR by the choice for 3D video,
+//! Stereo3DAsSdrOf(): told as HDR all the same, whose output the change of mode can be held for,
+//! as it sets up its colours and the depth of the link after its mode; where it is not held, the
+//! link carries SDR with the mode, not HDR first, LinkContentOfMode())
+void ModeChangeForVideo(OpenedOutput output,
+                        int resolution,
+                        bool deep = false,
+                        bool stereoAsSdr = false);
 void ModeChangeForVideoDone();
 //! ... and what it is, by what the stream says before its decoder is open
 constexpr OpenedOutput OutputOfStream(bool nativeDV, bool hdrType, bool pqOrHlg)

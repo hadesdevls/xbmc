@@ -9225,6 +9225,8 @@ std::atomic<int> g_modeChangeOutput{0};
 std::atomic<int> g_modeChangeResolution{-1};
 // ... and whether its stream has more than 8 bits per component (the depth of the link)
 std::atomic<bool> g_modeChangeDeep{false};
+// ... and whether it is a 3D video whose HDR goes out as SDR (DVBRIDGE::Stereo3DAsSdrOf())
+std::atomic<bool> g_modeChangeStereoAsSdr{false};
 
 int64_t NowMs()
 {
@@ -9234,10 +9236,11 @@ int64_t NowMs()
 }
 } // namespace
 
-void DVBRIDGE::ModeChangeForVideo(OpenedOutput output, int resolution, bool deep)
+void DVBRIDGE::ModeChangeForVideo(OpenedOutput output, int resolution, bool deep, bool stereoAsSdr)
 {
   g_modeChangeResolution = resolution;
   g_modeChangeDeep = deep;
+  g_modeChangeStereoAsSdr = stereoAsSdr;
   g_modeChangeOutput = static_cast<int>(output);
 }
 
@@ -9246,6 +9249,7 @@ void DVBRIDGE::ModeChangeForVideoDone()
   g_modeChangeOutput = 0;
   g_modeChangeResolution = -1;
   g_modeChangeDeep = false;
+  g_modeChangeStereoAsSdr = false;
 }
 
 namespace
@@ -9292,8 +9296,11 @@ LinkContent CWinSystemGbmGLESContext::LinkContentOfMode(const RESOLUTION_INFO& r
   const int output = OutputToldFor(res);
   if (output == 0)
     return CWinSystemGbm::LinkContentOfMode(res);
+  // (Hades, issue #33: not a 3D video whose HDR goes out as SDR by the choice for 3D video, which is
+  // told as HDR for its hold, HoldsModeForVideo(): a change of mode that was not held set an HDR mode
+  // at 12 bits for it, and the SDR one with its output)
   const bool hdr = output == static_cast<int>(DVBRIDGE::OpenedOutput::HDR) &&
-                   IsHDRDisplaySettingEnabled() && IsHDRDisplay();
+                   !g_modeChangeStereoAsSdr && IsHDRDisplaySettingEnabled() && IsHDRDisplay();
   return LinkContentOfVideo(output == static_cast<int>(DVBRIDGE::OpenedOutput::NATIVE_DV), hdr,
                             g_modeChangeDeep);
 }
