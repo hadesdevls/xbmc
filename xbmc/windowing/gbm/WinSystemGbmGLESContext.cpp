@@ -3625,7 +3625,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""},
       {"hades.dv.fel", ""}, {"hades.dv.gpu", ""}, {"hades.dv.headroom", ""},
       {"hades.dv.path", ""}, {"hades.dv.ahead", ""}, {"hades.dv.step", ""},
-      {"hades.dv.guiround", ""}, {"hades.dv.passes", ""},
+      {"hades.dv.guiround", ""}, {"hades.dv.guistep", ""}, {"hades.dv.passes", ""},
       // Hades: for the overview page of the player information
       {"hades.dv.l1pq", ""}, {"hades.dv.source", ""}, {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
@@ -3784,12 +3784,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     {
       // How the frames are drawn: the way of the last one without GUI elements, whether they
       // are presented a frame ahead, and their fidelity step-down level. Hades: that of the frames
-      // without GUI elements of the format of the last frame (as the way: this page is a GUI
-      // element, and CDVGuiStep may draw its frames at another one)
+      // without GUI elements of the format of the last frame; and, where the last frame (with GUI
+      // elements: this page is one) was drawn at another one (CDVGuiStep), that one too
       if (m_dvPlainDirect >= 0)
         info["hades.dv.path"] = m_dvPlainDirect ? "direct" : "composed";
       info["hades.dv.ahead"] = m_dvAheadShown ? "yes" : "no";
       info["hades.dv.step"] = std::to_string(m_dvStepBase);
+      if (m_dvStepLevel != m_dvStepBase)
+        info["hades.dv.guistep"] = std::to_string(m_dvStepLevel);
       // Hades: the last frame (with GUI elements: this page is one) was drawn with the simplified
       // rounding under the GUI (CDVGuiLevel, level 2)
       if (m_dvGuiDrawn == 2)
