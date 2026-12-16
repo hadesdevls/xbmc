@@ -302,6 +302,11 @@ struct dvbridge_renderer {
     bool ll_curve_tried, ll_curve_drawn, ll_curve_failed;
     /* ... and the last render drew a picture without the curve it has, because of ll_curve_failed */
     bool ll_curve_held;
+    /* Hades: an HDR10+ tone curve given to libplacebo (map_hdr10plus(), here and for HDR10): the render in hand gives
+     * it one (curve_given), and makes the stream's note of it (curve_noted); a pass of libplacebo's last render
+     * mapped by it (curve_mapped, pass_info(): libplacebo maps nothing that the display holds); the last render drew
+     * its picture with a curve that mapped nothing (curve_fits: dvbridge_render_hdr10plus_fits()) */
+    bool curve_given, curve_noted, curve_mapped, curve_fits;
     /* Hades: the trim pass (dvbridge_trims.h): the render in hand has one (trim_tried); one could
        not be drawn on
      * this GPU, and pictures are mapped without it from here on (trim_failed; trim_retry()) */
@@ -1454,7 +1459,26 @@ static bool source_planes(struct dvbridge_renderer *r, const struct pl_frame *so
     return true;
 }
 
-/* Hades: libplacebo's times of a pass, after each of its runs (pl_render_params.info_callback) */
+/* Hades: whether a pass of libplacebo mapped the picture by the tone curve of HDR10+: one of its steps is the tone
+ * mapping by pl_tone_map_st2094_40 ("st2094-40 tone map (in -> out)"), which pl_shader_color_map_ex() describes only
+ * where it maps (not where pl_tone_map_params_noop() finds nothing to map: the source's brightest within the
+ * display's peak and the same black). It is libplacebo's own decision, read as it made it, not one made again here
+ * from its rules. */
+static bool curve_step(pl_shader_info shader)
+{
+    static const char what[] = " tone map";
+    const char *name = pl_tone_map_st2094_40.name;
+    const size_t n = strlen(name);
+    for (int i = 0; shader && i < shader->num_steps; ++i) {
+        const char *step = shader->steps[i];
+        if (step && !strncmp(step, name, n) && !strncmp(step + n, what, sizeof(what) - 1))
+            return true;
+    }
+    return false;
+}
+
+/* Hades: libplacebo's times of a pass, after each of its runs (pl_render_params.info_callback); and, where the render
+ * gives it an HDR10+ tone curve, whether the pass mapped by it (curve_step()) */
 static void pass_info(void *priv, const struct pl_render_info *info)
 {
     struct dvbridge_renderer *r = priv;
@@ -1462,12 +1486,16 @@ static void pass_info(void *priv, const struct pl_render_info *info)
     if (r->passtime && d)
         dvbridge_passtime_ring(r->passtime, d->signature, d->shader ? d->shader->description : NULL,
                                d->samples, d->num_samples, d->num_total);
+    if (r->curve_given && d && !r->curve_mapped)
+        r->curve_mapped = curve_step(d->shader);
 }
 
-/* Hades: the passes of a render timed, while the passes are (nothing set otherwise) */
+/* Hades: the passes of a render timed, while the passes are; and read for the HDR10+ tone curve, where the render
+ * gives libplacebo one (pass_info()). Nothing set otherwise. Called just before each pl_render_image(). */
 static void time_render(struct dvbridge_renderer *r, struct pl_render_params *params)
 {
-    if (r->passtime) {
+    r->curve_mapped = false;
+    if (r->passtime || r->curve_given) {
         params->info_callback = pass_info;
         params->info_priv = r;
     }
@@ -2098,6 +2126,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->gui_drawn = 0;
     r->ll_gui = 0; /* (Hades: set by dvbridge_render_rgb() for the picture it draws) */
     r->ll_curve_drawn = r->ll_curve_held = false; /* (Hades: dvbridge_render_hdr10plus_curve()) */
+    r->curve_given = r->curve_noted = r->curve_fits = false; /* (Hades: dvbridge_render_hdr10plus_fits()) */
     r->upscaled = r->upscale_tried = false; /* (Hades: dvbridge_render_upscaled()) */
     dvbridge_candidate_destroy(r->pending);
     r->pending = NULL;
@@ -2417,6 +2446,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->ready = r->ready && clean;
     r->upscaled = r->upscale_tried && r->ready;
     r->ll_curve_drawn = r->ready && mask.low_latency && r->ll_curve_tried;
+    /* Hades: ... with a curve that mapped nothing, because the display holds the scene (pass_info(); a picture drawn
+     * again the same way, reused, is as its render found it), as the note of the stream's first says too */
+    r->curve_fits = r->ready && r->curve_given && !r->curve_mapped;
+    if (r->curve_noted)
+        r->notes.hdr10plus_fits = r->curve_fits;
     r->lut_applied = r->ready && mask.lut;
     /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping.) What
      * the render composed, and why a base layer that is not in PQ was not composed, are of the render
@@ -3073,6 +3107,8 @@ static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr
     source->hdr.scene_avg = h->scene_avg;
     params->metadata = PL_HDR_METADATA_HDR10PLUS;
     const bool curve = h->curve && h->anchors >= 1 && h->anchors <= DVBRIDGE_HDR10PLUS_ANCHORS_MAX;
+    /* Hades: (whether libplacebo maps by it is read from its passes: pass_info()) */
+    r->curve_given = r->curve_given || curve;
     if (curve) {
         source->hdr.ootf = (struct pl_hdr_bezier){
             .target_luma = h->target, .knee_x = h->knee_x, .knee_y = h->knee_y,
@@ -3096,6 +3132,9 @@ static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr
         r->notes.hdr10plus_peak = m->peak;
         r->notes.hdr10plus_sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
         r->notes.hdr10plus_ll = low_latency;
+        /* (Hades: whether the curve mapped that picture: after its render, render() and render_hdr10()) */
+        r->notes.hdr10plus_fits = false;
+        r->curve_noted = curve;
     }
 }
 
@@ -3248,6 +3287,11 @@ void dvbridge_render_set_hdr10plus(struct dvbridge_renderer *r, const struct dvb
 bool dvbridge_render_hdr10plus_curve(const struct dvbridge_renderer *r)
 {
     return r && r->ll_curve_drawn;
+}
+
+bool dvbridge_render_hdr10plus_fits(const struct dvbridge_renderer *r)
+{
+    return r && r->curve_fits;
 }
 
 /* Hades: the picture of the render in hand (Low-Latency) is to be mapped by the tone curve of its HDR10+ metadata
@@ -3636,6 +3680,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* Hades: (why nothing is drawn, for the log: dvbridge_render_refused(), dvbridge_render_not_drawn()) */
     r->refused = NULL;
     r->not_drawn = NULL;
+    r->curve_given = r->curve_noted = r->curve_fits = false; /* (Hades: dvbridge_render_hdr10plus_fits()) */
     /* (Hades: it may draw into rgb: nothing of render() is taken after it; a picture over the tunnel takes
      * what its render before left where it draws the same one, below) */
     const int left = r->reuse_kind;
@@ -3997,6 +4042,11 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->not_drawn = WHY_PLACEBO_ERRORS;
     ok = ok && clean;
     r->lut_applied = ok && lut;
+    /* Hades: the HDR10+ tone curve it was given mapped nothing (render()); not known for a picture that a texture
+     * held (drawn by a render before, perhaps not the last one) */
+    r->curve_fits = ok && r->curve_given && !r->curve_mapped && kept < 0;
+    if (r->curve_noted)
+        r->notes.hdr10plus_fits = r->curve_fits;
     r->base_refused = r->base_transfer && !plain && !ccm_composed && !ok ? r->base_transfer
                                                                          : DVBRIDGE_BASE_PQ;
     r->composed = !ok || plain   ? DVBRIDGE_COMPOSED_NONE
