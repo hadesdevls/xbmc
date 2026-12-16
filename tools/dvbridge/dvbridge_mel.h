@@ -41,6 +41,12 @@
  *     good in that stream: its RPUs change between MEL and FEL within groups of pictures, where
  *     leaving the layer out loses residuals. So that loss is once a stream at most, and never
  *     longer than until the next random-access picture of the layer.
+ *   - Where the RPU of the random-access picture itself can carry a residual, the layer starts
+ *     again there, and its leading pictures (presented before it, decoded after it) refer to
+ *     pictures that were not decoded: they go without the layer, as after a seek. When one of
+ *     them can carry a residual, that residual is lost, and the layer is decoded for good in that
+ *     stream from then on too (dvbridge_fel.c, pump()): it would be lost again at every such start.
+ *     So that loss, too, is once a stream at most.
  *   - An access unit without an RPU of its own changes nothing (its picture keeps the RPU before).
  * A seek, or the layer starting again for any other reason, starts it at a random-access picture
  * again (dvbridge_layer_need_restart()); what a stream showed stays. */
