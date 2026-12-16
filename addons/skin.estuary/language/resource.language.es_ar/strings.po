@@ -2228,3 +2228,9 @@ msgstr "Trims"
 msgctxt "#32091"
 msgid "left out, as the settings say"
 msgstr "omitidos, como dicen los ajustes"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the value of the row "RPU" on the Dolby Vision page of the player information: the metadata sent are made from the video's HDR10+ metadata (the setting "HDR10+ as Dolby Vision", #40922)
+msgctxt "#32092"
+msgid "made from the HDR10+ metadata"
+msgstr "hecho de los metadatos HDR10+"

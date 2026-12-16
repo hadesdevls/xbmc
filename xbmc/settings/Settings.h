@@ -423,6 +423,9 @@ public:
   //! 10, the targets of level 8), for displays that map it better without them (some
   //! projectors); from the next video (CDVEngineSettings::trims)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNOTRIMS = "videoscreen.hadesdvnotrims";
+  //! Hades: an HDR10+ video is sent as native Dolby Vision, with metadata made from its HDR10+
+  //! metadata, where the display takes Dolby Vision and not HDR10+ (DVBRIDGE::Hdr10PlusAsDolbyVision())
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS = "videoscreen.hadesdvfromhdr10plus";
   //! Hades: Dolby Vision sent as HDR10 is mapped to the display (0: no, as mastered; 1: to the
   //! peak and gamut below), for displays that map HDR10 poorly (dvbridge_hdr10_mapping)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10MAP = "videoscreen.hadesdvhdr10map";

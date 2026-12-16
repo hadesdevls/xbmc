@@ -22,6 +22,7 @@
 #ifdef HAVE_DVBRIDGE
 #include <deque>
 struct dvbridge_fel;
+struct dvbridge_hdr10plus_scene;
 #endif
 
 extern "C"
@@ -122,6 +123,12 @@ protected:
   //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
   std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
   std::optional<AVContentLightMetadata> m_dvLightMetadata;
+  //! Hades: the Dolby Vision of the stream is made from its HDR10+ metadata
+  //! (CDVDStreamInfo::doviFromHdr10Plus), picture by picture (MakeHdr10PlusMetadata()), with what is
+  //! kept of the scene (dvbridge_hdr10plus_next())
+  bool m_dvFromHdr10Plus{false};
+  dvbridge_hdr10plus_scene* m_dvHdr10PlusScene{nullptr};
+  void MakeHdr10PlusMetadata(VideoPicture* picture);
 #endif
   void Dispose();
   CDVDVideoCodec::VCReturn HandleHwFatal();

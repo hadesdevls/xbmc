@@ -205,6 +205,15 @@ protected:
   std::map<int, unsigned int> m_dvProbed;
   std::map<int, AVDOVIDecoderConfigurationRecord> m_dvPromoted;
   void ProbeDolbyVision(CDemuxStream* stream, int streamIdx, const uint8_t* data, int size);
+  //! Hades: ... or whose packets bring HDR10+ metadata and no RPU, where the HDR10+ metadata are to be
+  //! sent as Dolby Vision (CDVHdr10Plus, DVBRIDGE::Hdr10PlusAsDolbyVision()): the streams made so
+  std::map<int, bool> m_dvFromHdr10Plus;
+  void ProbeHdr10Plus(CDemuxStream* stream,
+                      int streamIdx,
+                      const uint8_t* data,
+                      int size,
+                      unsigned int& probed,
+                      unsigned int done);
   //! the stream is Dolby Vision from here on: VideoPlayer opens its codec again
   void PromoteDolbyVision(CDemuxStream* stream, const AVDOVIDecoderConfigurationRecord& record,
                           const AVCodecParameters* enhancement);

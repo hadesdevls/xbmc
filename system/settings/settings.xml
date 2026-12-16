@@ -3404,6 +3404,20 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvfromhdr10plus" type="boolean" label="40922" help="40923">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvnotrims" type="boolean" label="40920" help="40921">
         <requirement>
           <and>
