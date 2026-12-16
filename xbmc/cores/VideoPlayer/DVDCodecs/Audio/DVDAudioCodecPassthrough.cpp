@@ -272,11 +272,15 @@ void CDVDAudioCodecPassthrough::JoinEAC3()
   const std::optional<double> time =
       m_currentPts != DVD_NOPTS_VALUE ? std::optional<double>(m_currentPts) : std::nullopt;
 
-  switch (m_eac3Burst.Add(m_buffer, m_dataSize, perBurst, time, frameTime))
+  // the first burst after a start, a seek or a change of the stream begins a set of six blocks
+  const bool beginsSet = !m_eac3Burst.SeeksSet(perBurst) ||
+                         KODI::AE::DIALNORM::DETAIL::EAC3BeginsSet(m_buffer, m_dataSize);
+  switch (m_eac3Burst.Add(m_buffer, m_dataSize, perBurst, time, frameTime, beginsSet))
   {
     case AE::CEAC3Burst::Result::FRAME:
       return;
     case AE::CEAC3Burst::Result::PART:
+    case AE::CEAC3Burst::Result::BEFORE_SET:
       break;
     case AE::CEAC3Burst::Result::TOO_LARGE:
       CLog::Log(LOGWARNING,
