@@ -41,6 +41,9 @@
 #include "video/VideoDatabase.h"
 #include "video/VideoFileItemClassify.h"
 #include "video/VideoInfoTag.h"
+#ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDDemuxers/DoviL1Graph.h"
+#endif
 
 #include <chrono>
 #include <memory>
@@ -86,6 +89,11 @@ void CApplicationPlayerCallback::OnPlayBackEndedOf(unsigned int openId)
   const auto lock{appPlayer->LockOpens()};
   if (!OfLatestOpen(*appPlayer, openId, "end"))
     return;
+
+#ifdef HAVE_DVBRIDGE
+  // Hades: the brightness graph of the film stops measuring it
+  KODI::DOVI::CL1Graph::Stopped();
+#endif
 
   CGUIMessage msg(GUI_MSG_PLAYBACK_ENDED, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
@@ -491,6 +499,11 @@ void CApplicationPlayerCallback::OnPlayBackStoppedOf(unsigned int openId)
   if (!OfLatestOpen(*appPlayer, openId, "stop"))
     return;
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: the brightness graph of the film stops measuring it
+  KODI::DOVI::CL1Graph::Stopped();
+#endif
+
   CGUIMessage msg(GUI_MSG_PLAYBACK_STOPPED, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
 }
@@ -580,6 +593,11 @@ void CApplicationPlayerCallback::OnAVStartedOf(unsigned int openId, const CFileI
   const auto lock{appPlayer->LockOpens()};
   if (!OfLatestOpen(*appPlayer, openId, "start of audio and video"))
     return;
+
+#ifdef HAVE_DVBRIDGE
+  // Hades: the brightness of the whole film, for a Dolby Vision file on a disk of this device
+  KODI::DOVI::CL1Graph::Started(file);
+#endif
 
   CGUIMessage msg(GUI_MSG_PLAYBACK_AVSTARTED, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);

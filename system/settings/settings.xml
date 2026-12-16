@@ -3816,6 +3816,20 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the brightness of a whole Dolby Vision film on a disk of this device, measured in the
+           background from the level 1 metadata of its frames and drawn on the Dolby Vision page of the
+           player information (xbmc/cores/VideoPlayer/DVDDemuxers/DoviL1Graph.h) -->
+      <setting id="videoplayer.hadesbrightnessgraph" type="boolean" label="63720" help="63721">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>1</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvlowlatency" type="boolean" label="59870" help="59871">
         <requirement>
           <and>

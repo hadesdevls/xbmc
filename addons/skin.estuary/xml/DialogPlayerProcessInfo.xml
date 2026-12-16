@@ -2468,6 +2468,95 @@
 						<param name="width" value="530"/>
 					</include>
 				</control>
+				<!-- Hades: the brightness of the whole film: the brightest frame (line) and the average light (filled) of
+				     each moment, on the PQ scale with dotted lines at 100, 1000 and 4000 nits; measured from the level 1
+				     metadata of every frame, for a film on a disk of this device (DVDDemuxers/DoviL1Graph.h). Under it, the
+				     place in the film. -->
+				<control type="group">
+					<left>44</left>
+					<top>552</top>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.l1graph))</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>600</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 55722]$INFO[Window(Home).Property(hades.l1graph.progress), ($ADDON[skin.estuary 55723] , %)]</label>
+						<visible>!String.IsEqual(Window(Home).Property(hades.l1graph.progress),100)</visible>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>600</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 55722]</label>
+						<visible>String.IsEqual(Window(Home).Property(hades.l1graph.progress),100)</visible>
+					</control>
+					<control type="label">
+						<left>600</left>
+						<top>0</top>
+						<width>1072</width>
+						<height>28</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$ADDON[skin.estuary 55724]$INFO[Window(Home).Property(hades.l1graph.peak), , nits]     $ADDON[skin.estuary 55725]$INFO[Window(Home).Property(hades.l1graph.mean), , nits]</label>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>32</top>
+						<width>1600</width>
+						<height>120</height>
+						<aspectratio>stretch</aspectratio>
+						<texture background="true">$INFO[Window(Home).Property(hades.l1graph)]</texture>
+					</control>
+					<control type="label">
+						<left>1606</left>
+						<top>34</top>
+						<width>66</width>
+						<height>20</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$NUMBER[4000]</label>
+					</control>
+					<control type="label">
+						<left>1606</left>
+						<top>52</top>
+						<width>66</width>
+						<height>20</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$NUMBER[1000]</label>
+					</control>
+					<control type="label">
+						<left>1606</left>
+						<top>81</top>
+						<width>66</width>
+						<height>20</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$NUMBER[100]</label>
+					</control>
+					<control type="progress">
+						<left>0</left>
+						<top>156</top>
+						<width>1600</width>
+						<height>4</height>
+						<texturebg colordiffuse="FF3A3F4A">colors/white.png</texturebg>
+						<midtexture colordiffuse="FFFFDEB3">colors/white.png</midtexture>
+						<info>Player.Progress</info>
+					</control>
+				</control>
 			</control>
 
 			<!-- ================= audio ================= -->
