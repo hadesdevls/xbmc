@@ -5822,7 +5822,8 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
   // (8 bits by the user's choice of RGB for it, SetHDR(), or because the link carries no more)
   const char* const why =
       HDRShallowWhy() == "setting"
-          ? "8-bit RGB is chosen for HDR where RGB would be 8-bit (System > Display)"
+          ? "\"8-bit RGB\" is chosen for \"HDR where RGB would be 8-bit\" (System > HDR, expert "
+            "level)"
           : "the link to the display carries no more in this mode (the kernel log says why: "
             "\"DVBRIDGE refused: hdr10-depth\", for HDR10)";
   if (link.Known() && (test == CDRMAtomic::PropertyTest::ACCEPTED || shallow))
@@ -13021,8 +13022,8 @@ void CWinSystemGbmGLESContext::TellHdmi14bStart() const
   const unsigned int vic = mode ? COutputHandover::Hdmi14bVic(*mode) : 0;
   CLog::Log(LOGINFO,
             "DVBridge: native Dolby Vision goes out with the older signalling, the HDMI 1.4b "
-            "vendor InfoFrame ({}, {}), because \"Dolby Vision with the older signalling (HDMI "
-            "1.4b)\" is on (System > Display) and the display asks for it. Whether the TV takes it "
+            "vendor InfoFrame ({}, {}), because \"Dolby Vision for older TVs (HDMI 1.4b)\" is on "
+            "(System > Dolby Vision) and the display asks for it. Whether the TV takes it "
             "cannot be checked from here: if the TV shows wrong colours, turn that setting off",
             vic ? StringUtils::Format("HDMI_VIC {}", vic) : std::string("no HDMI_VIC in this mode"),
             m_outputHandover.HeldDriver() == COutputHandover::Driver::NVIDIA_DRM
