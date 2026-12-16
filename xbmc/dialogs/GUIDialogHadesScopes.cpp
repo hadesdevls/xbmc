@@ -1,0 +1,366 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "GUIDialogHadesScopes.h"
+
+#include "ServiceBroker.h"
+#include "addons/Skin.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesService.h"
+#include "filesystem/SpecialProtocol.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/GUITexture.h"
+#include "guilib/GUIUtils.h"
+#include "guilib/GUIWindowManager.h"
+#include "guilib/Texture.h"
+#include "guilib/WindowIDs.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
+#include "utils/FileUtils.h"
+#include "utils/StringUtils.h"
+#include "utils/log.h"
+#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
+
+#include <algorithm>
+
+using namespace HADES_SCOPES;
+
+namespace
+{
+// the controls of DialogHadesScopes.xml whose places the pictures are drawn in
+constexpr int CONTROL_HISTOGRAM = 10;
+constexpr int CONTROL_WAVEFORM = 11;
+constexpr int CONTROL_CHART = 12;
+constexpr int CONTROL_HISTORY = 13;
+
+//! A string of the analyser (the same number in Estuary)
+std::string Text(uint32_t id)
+{
+  return CGUIUtils::GetHadesString(id, id);
+}
+
+//! The start of words in the colour a graph draws its lines in, opaque (Kodi's [COLOR AARRGGBB])
+std::string Colour(uint32_t argb)
+{
+  return StringUtils::Format("[COLOR {:08X}]", argb | 0xFF000000u);
+}
+
+//! cd/m2 as it is read: a decimal below 10
+std::string Nits(double nits)
+{
+  return nits < 10.0 ? StringUtils::Format("{:.1f}", nits) : StringUtils::Format("{:.0f}", nits);
+}
+
+std::string SignalName(const Signal& s)
+{
+  const char* transfer = s.transfer == Transfer::PQ ? "PQ" : s.transfer == Transfer::HLG ? "HLG" : "SDR";
+  const char* primaries = s.primaries == Primaries::BT2020      ? "BT.2020"
+                          : s.primaries == Primaries::P3D65     ? "P3-D65"
+                          : s.primaries == Primaries::BT601_625 ? "BT.601 (625)"
+                          : s.primaries == Primaries::BT601_525 ? "BT.601 (525)"
+                                                                : "BT.709";
+  return StringUtils::Format("{} {}, {}", transfer, primaries, Text(s.limited ? 60777 : 60776));
+}
+
+//! The numbers of one side: its signal, then its peak and average
+std::string NumbersOf(uint32_t side, const Signal& s, const Stats& st)
+{
+  std::string text = StringUtils::Format("[B]{}[/B]  {}", Text(side), SignalName(s));
+  if (!st.valid)
+    return text;
+  if (s.Hdr())
+    text += "[CR]" + StringUtils::Format(Text(60763), Nits(st.peakNits), Nits(st.peak999Nits),
+                                         Nits(st.averageNits));
+  else
+    text += "[CR]" + StringUtils::Format(Text(60764), StringUtils::Format("{:.0f}", st.peakIre),
+                                         StringUtils::Format("{:.0f}", st.averageIre));
+  return text;
+}
+} // namespace
+
+CGUIDialogHadesScopes::CGUIDialogHadesScopes()
+  : CGUIDialog(WINDOW_DIALOG_HADES_SCOPES, "DialogHadesScopes.xml", DialogModalityType::MODELESS)
+{
+  m_loadType = KEEP_IN_MEMORY;
+  m_graphs[0].control = CONTROL_HISTOGRAM;
+  m_graphs[1].control = CONTROL_WAVEFORM;
+  m_graphs[2].control = CONTROL_CHART;
+  m_graphs[3].control = CONTROL_HISTORY;
+}
+
+CGUIDialogHadesScopes::~CGUIDialogHadesScopes() = default;
+
+bool CGUIDialogHadesScopes::Allowed()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetSetting(SETTING) || !settings->GetBool(SETTING))
+    return false;
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  if (!player || !player->IsPlayingVideo())
+    return false;
+  auto* gui = CServiceBroker::GetGUI();
+  return gui && gui->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO;
+}
+
+void CGUIDialogHadesScopes::Cycle()
+{
+  auto* gui = CServiceBroker::GetGUI();
+  auto* dialog = gui ? gui->GetWindowManager().GetWindow<CGUIDialogHadesScopes>(
+                           WINDOW_DIALOG_HADES_SCOPES)
+                     : nullptr;
+  if (!dialog)
+    return;
+  if (!dialog->IsDialogRunning() || dialog->m_closing)
+  {
+    // (with the setting off, nothing: the key does what it did before)
+    if (Allowed())
+      dialog->Open();
+    return;
+  }
+  switch (HADES_SCOPES::Mode())
+  {
+    case WaveMode::LUMA:
+      HADES_SCOPES::SetMode(WaveMode::RGB);
+      break;
+    case WaveMode::RGB:
+      HADES_SCOPES::SetMode(WaveMode::PARADE);
+      break;
+    default:
+      dialog->Close();
+      break;
+  }
+}
+
+bool CGUIDialogHadesScopes::CanBeActivated() const
+{
+  return Allowed();
+}
+
+bool CGUIDialogHadesScopes::LoadXML(const std::string& strPath, const std::string& strLowerPath)
+{
+  // The skin's own dialog, if it has one; else the one of system/hades, in the coordinates of 1080p
+  // (as CGUIDialogHadesPlayerInfo::LoadXML())
+  if (CFileUtils::Exists(strPath) || (!strLowerPath.empty() && CFileUtils::Exists(strLowerPath)))
+    return CGUIDialog::LoadXML(strPath, strLowerPath);
+  RESOLUTION_INFO res;
+  ADDON::CSkinInfo::TranslateResolution("1080i", res);
+  SetCoordsRes(res);
+  const std::string path = CSpecialProtocol::TranslatePath(FALLBACK_XML);
+  CLog::Log(LOGINFO, "Hades: the skin has no {}: the dialog of system/hades ({})",
+            GetProperty("xmlfile").asString(), path);
+  return CGUIDialog::LoadXML(path, path);
+}
+
+void CGUIDialogHadesScopes::OnInitWindow()
+{
+  m_generation = 0;
+  m_changed = true;
+  // the words that do not change, and those of a dialog that has measured nothing yet
+  SetProperty("hades.scopes.heading", Text(60750));
+  SetProperty("hades.scopes.chart", Text(60758));
+  // what the lines of the chart and of the history are, each name in the colour of its lines
+  SetProperty("hades.scopes.chartlegend",
+              StringUtils::Format(Text(60759), Colour(DRAW::GAMUT_709), Colour(DRAW::GAMUT_P3),
+                                  Colour(DRAW::GAMUT_2020), Colour(DRAW::INPUT), "[/COLOR]"));
+  SetProperty("hades.scopes.history",
+              StringUtils::Format(Text(60760), Colour(DRAW::LUMA), Colour(DRAW::AVERAGE),
+                                  Colour(DRAW::IN_PEAK), "[/COLOR]"));
+  Words(Shown{});
+  HADES_SCOPES::Open(WaveMode::LUMA);
+  CGUIDialog::OnInitWindow();
+}
+
+void CGUIDialogHadesScopes::OnDeinitWindow(int nextWindowID)
+{
+  HADES_SCOPES::Close();
+  for (Graph& graph : m_graphs)
+    graph.texture.reset();
+  m_marks.texture.reset();
+  CGUIDialog::OnDeinitWindow(nextWindowID);
+}
+
+void CGUIDialogHadesScopes::FrameMove()
+{
+  // (the video stopped, the setting was turned off, the interface came over the video)
+  if (!m_closing && !Allowed())
+  {
+    Close();
+    CGUIDialog::FrameMove();
+    return;
+  }
+  Shown shown;
+  if (HADES_SCOPES::Take(shown, m_generation))
+  {
+    m_generation = shown.generation;
+    Show(shown);
+  }
+  CGUIDialog::FrameMove();
+}
+
+void CGUIDialogHadesScopes::Upload(Graph& graph, const Image& image)
+{
+  if (image.width <= 0 || image.height <= 0 ||
+      image.pixels.size() != static_cast<size_t>(image.width) * image.height)
+  {
+    graph.texture.reset();
+    return;
+  }
+  const auto width = static_cast<unsigned int>(image.width);
+  const auto height = static_cast<unsigned int>(image.height);
+  if (!graph.texture || graph.texture->GetWidth() != width || graph.texture->GetHeight() != height)
+    graph.texture = CTexture::CreateTexture(width, height, XB_FMT_A8R8G8B8);
+  if (!graph.texture)
+    return;
+  // (0xAARRGGBB in the bytes of the machine: B, G, R, A, as XB_FMT_A8R8G8B8 is)
+  graph.texture->Update(width, height, width * 4, XB_FMT_A8R8G8B8,
+                        reinterpret_cast<const unsigned char*>(image.pixels.data()), true);
+}
+
+void CGUIDialogHadesScopes::Show(const Shown& shown)
+{
+  const bool measured = shown.state == State::MEASURED;
+  const Image none;
+  Upload(m_graphs[0], measured ? shown.histogram : none);
+  Upload(m_graphs[1], measured ? shown.waveform : none);
+  Upload(m_graphs[2], measured ? shown.chart : none);
+  Upload(m_graphs[3], measured ? shown.history : none);
+  Upload(m_marks, measured && shown.anyMarks ? shown.marks : none);
+  m_video = CRect(shown.videoX1, shown.videoY1, shown.videoX2, shown.videoY2);
+  Words(shown);
+  m_changed = true;
+}
+
+void CGUIDialogHadesScopes::Words(const Shown& shown)
+{
+  const bool measured = shown.state == State::MEASURED;
+  // the titles of the graphs
+  if (measured && shown.hasInput)
+    SetProperty("hades.scopes.histogram", Text(60754));
+  else
+    SetProperty("hades.scopes.histogram", Text(shown.output.Hdr() ? 60752 : 60753));
+  SetProperty("hades.scopes.waveform", Text(shown.mode == WaveMode::RGB      ? 60756
+                                            : shown.mode == WaveMode::PARADE ? 60757
+                                                                             : 60755));
+  // the numbers: the output, the input, the display, the clipping; the profile on a line of its own
+  std::string numbers;
+  std::string status;
+  std::string profile;
+  switch (shown.state)
+  {
+    case State::WAITING:
+      status = Text(60780);
+      break;
+    case State::NO_COMPUTE:
+      status = StringUtils::Format(Text(60771), shown.why);
+      break;
+    case State::OWN_PLANE:
+      status = Text(60770);
+      break;
+    case State::STOPPED:
+      status = Text(60772);
+      break;
+    case State::MEASURED:
+    {
+      numbers = NumbersOf(60761, shown.output, shown.outStats);
+      if (shown.displayMaps)
+        numbers += "[CR]" + Text(60767);
+      if (shown.hasInput)
+        numbers += "[CR]" + NumbersOf(60762, shown.input, shown.inStats);
+      else if (shown.dolbyVisionMapped)
+        numbers += "[CR]" + Text(60768);
+      else
+        numbers += "[CR]" + Text(60769);
+      if (shown.output.transfer == Transfer::PQ && shown.limitNits > 0.0)
+        numbers += "[CR]" + StringUtils::Format(Text(60765), Nits(shown.limitNits));
+      if (shown.outStats.valid)
+        numbers += "[CR]" + StringUtils::Format(Text(60766),
+                                                StringUtils::Format("{:.1f}", shown.outStats.highPercent),
+                                                StringUtils::Format("{:.1f}", shown.outStats.lowPercent));
+      if (shown.profilesOn)
+        profile = shown.profile.empty()
+                      ? Text(60779)
+                      : StringUtils::Format(Text(60778), shown.profile, shown.profileSettings);
+      status = StringUtils::Format(Text(60773), shown.intervalMs, shown.samples);
+      status += "  ·  " + (shown.gpuMs >= 0.0
+                               ? StringUtils::Format(Text(60774), StringUtils::Format("{:.2f}", shown.gpuMs),
+                                                     StringUtils::Format("{:.2f}", shown.cpuMs))
+                               : StringUtils::Format(Text(60775),
+                                                     StringUtils::Format("{:.2f}", shown.cpuMs)));
+      break;
+    }
+  }
+  SetProperty("hades.scopes.numbers", numbers);
+  SetProperty("hades.scopes.status", status);
+  SetProperty("hades.scopes.profile", profile);
+}
+
+void CGUIDialogHadesScopes::DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+{
+  CGUIDialog::DoProcess(currentTime, dirtyregions);
+  // new pictures: their places are drawn again (the interface is otherwise kept as it was)
+  if (!m_changed)
+    return;
+  m_changed = false;
+  for (const Graph& graph : m_graphs)
+  {
+    const CRect place = PlaceOf(graph);
+    if (!place.IsEmpty())
+      dirtyregions.emplace_back(place);
+  }
+  if (!m_video.IsEmpty())
+    dirtyregions.emplace_back(m_video);
+}
+
+CRect CGUIDialogHadesScopes::PlaceOf(const Graph& graph)
+{
+  const CGUIControl* control = GetControl(graph.control);
+  return control && control->IsVisible() ? control->GetRenderRegion() : CRect();
+}
+
+void CGUIDialogHadesScopes::Draw(const Graph& graph,
+                                 const CRect& where,
+                                 KODI::UTILS::COLOR::Color color)
+{
+  if (!graph.texture || where.IsEmpty() || !graph.texture->GetTextureWidth() ||
+      !graph.texture->GetTextureHeight())
+    return;
+  const CRect coords(0.0f, 0.0f,
+                     static_cast<float>(graph.texture->GetWidth()) / graph.texture->GetTextureWidth(),
+                     static_cast<float>(graph.texture->GetHeight()) /
+                         graph.texture->GetTextureHeight());
+  CGUITexture::DrawQuad(where, color, graph.texture.get(), &coords);
+}
+
+void CGUIDialogHadesScopes::Render()
+{
+  CGUIDialog::Render();
+  CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  // the pictures blend: drawn in the pass from back to front, over the window's own controls (as
+  // CGUIWindowScreensaverDim draws its quad)
+  const RENDER_ORDER order = gfx.GetRenderOrder();
+  if (order == RENDER_ORDER_FRONT_TO_BACK)
+    return;
+  if (order == RENDER_ORDER_BACK_TO_FRONT)
+    gfx.SetRenderOrder(RENDER_ORDER_ALL_BACK_TO_FRONT);
+  // (faded with the window as it opens and closes)
+  const KODI::UTILS::COLOR::Color color = gfx.MergeAlpha(0xFFFFFFFF);
+  for (const Graph& graph : m_graphs)
+    Draw(graph, PlaceOf(graph), color);
+  // the clip marks over the picture of the video, in the pixels of the output (as the interface's)
+  if (m_marks.texture && !m_video.IsEmpty())
+  {
+    CRect video = m_video;
+    video.Intersect(CRect(0.0f, 0.0f, static_cast<float>(gfx.GetWidth()),
+                          static_cast<float>(gfx.GetHeight())));
+    Draw(m_marks, video, color);
+  }
+  gfx.SetRenderOrder(order);
+}

@@ -450,6 +450,8 @@
       <c>Playlist</c>
       <v>ActivateWindow(Teletext)</v>
       <v mod="ctrl">DialogSelectVideo</v>
+      <!-- Hades: the video analyser, where its expert setting is on (videoplayer.hadesscopes) -->
+      <v mod="shift">PlayerControl(HadesScopes)</v>
       <text>ActivateWindow(Teletext)</text>
       <up mod="ctrl">SubtitleShiftUp</up>
       <down mod="ctrl">SubtitleShiftDown</down>

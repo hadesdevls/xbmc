@@ -1,0 +1,696 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "HadesScopesService.h"
+
+#include "BaseRenderer.h"
+#include "HadesScopesGL.h"
+#include "ServiceBroker.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "cores/VideoPlayer/Interface/StreamInfo.h"
+#include "messaging/ApplicationMessenger.h"
+#include "rendering/RenderSystemTypes.h"
+#include "rendering/capture/CaptureMetadata.h"
+#include "utils/log.h"
+#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
+
+#include "system_gl.h"
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <condition_variable>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <thread>
+
+extern "C"
+{
+#include <libavutil/pixfmt.h>
+}
+
+#ifdef HAVE_DVBRIDGE
+#include "HadesScopesInput.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "settings/HadesProfilesKodi.h"
+#include "utils/DisplayInfo.h"
+#include "windowing/gbm/WinSystemGbm.h"
+#include "windowing/gbm/WinSystemGbmGLESContext.h"
+#endif
+
+namespace HADES_SCOPES
+{
+std::atomic<bool> g_active{false};
+
+namespace
+{
+using Clock = std::chrono::steady_clock;
+
+int64_t NowUs()
+{
+  return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now().time_since_epoch()).count();
+}
+
+//! What a pass was of, for the thread that draws it
+struct Context
+{
+  Signal output;
+  Signal input;
+  double limitNits = 0.0;
+  bool displayMaps = false;
+  bool dolbyVisionMapped = false;
+  float x1 = 0.0f, y1 = 0.0f, x2 = 0.0f, y2 = 0.0f;
+  bool profilesOn = false;
+  std::string profile;
+  size_t profileSettings = 0;
+  int intervalMs = 250;
+  int density = MAX_DENSITY;
+};
+
+//! The thread that makes the numbers and the pictures (alive while the analyser is open)
+class CDrawer
+{
+public:
+  ~CDrawer() { Stop(); }
+  void Start()
+  {
+    std::unique_lock lock(m_mutex);
+    if (m_thread.joinable())
+      return;
+    m_stop = false;
+    m_history.Clear();
+    m_last.reset();
+    m_thread = std::thread([this] { Run(); });
+  }
+  void Stop()
+  {
+    {
+      std::unique_lock lock(m_mutex);
+      m_stop = true;
+      m_queue.reset();
+    }
+    m_wake.notify_all();
+    if (m_thread.joinable())
+      m_thread.join();
+    std::unique_lock lock(m_mutex);
+    m_last.reset();
+    m_shown = Shown{};
+  }
+  void Post(std::unique_ptr<std::pair<Pass, Context>> pass)
+  {
+    {
+      std::unique_lock lock(m_mutex);
+      m_queue = std::move(pass); // (an older one not drawn yet is left: only the newest matters)
+    }
+    m_wake.notify_all();
+  }
+  void Redraw()
+  {
+    {
+      std::unique_lock lock(m_mutex);
+      m_redraw = true;
+    }
+    m_wake.notify_all();
+  }
+  //! A state without a pass (nothing to read, no compute)
+  void Say(State state, const std::string& why)
+  {
+    std::unique_lock lock(m_mutex);
+    if (m_shown.state == state && m_shown.why == why)
+      return;
+    m_shown.state = state;
+    m_shown.why = why;
+    m_shown.generation++;
+  }
+  bool Take(Shown& shown, uint64_t generation)
+  {
+    std::unique_lock lock(m_mutex);
+    if (m_shown.generation == generation)
+      return false;
+    shown = m_shown;
+    return true;
+  }
+  std::atomic<WaveMode> m_mode{WaveMode::LUMA};
+
+private:
+  void Run()
+  {
+    while (true)
+    {
+      std::unique_ptr<std::pair<Pass, Context>> pass;
+      {
+        std::unique_lock lock(m_mutex);
+        m_wake.wait(lock, [this] { return m_stop || m_queue || m_redraw; });
+        if (m_stop)
+          return;
+        pass = std::move(m_queue);
+        m_redraw = false;
+      }
+      if (pass)
+      {
+        m_last = std::move(pass);
+        Add(*m_last);
+      }
+      if (m_last)
+        Draw(*m_last);
+    }
+  }
+
+  void Add(const std::pair<Pass, Context>& item)
+  {
+    const Pass& p = item.first;
+    HistoryPoint point;
+    const Stats out = StatsOf(p.outputCounts.data(), item.second.output);
+    point.outPeak = static_cast<float>(out.peakNits);
+    point.outAverage = static_cast<float>(out.averageNits);
+    if (p.hasInput)
+    {
+      const Stats in = StatsOf(p.inputCounts.data(), item.second.input);
+      point.inPeak = static_cast<float>(in.peakNits);
+      point.inAverage = static_cast<float>(in.averageNits);
+    }
+    m_history.Add(point);
+  }
+
+  void Draw(const std::pair<Pass, Context>& item)
+  {
+    const Pass& p = item.first;
+    const Context& c = item.second;
+    Shown s;
+    s.state = State::MEASURED;
+    s.output = c.output;
+    s.input = c.input;
+    s.hasInput = p.hasInput;
+    s.displayMaps = c.displayMaps;
+    s.dolbyVisionMapped = c.dolbyVisionMapped;
+    s.limitNits = c.limitNits;
+    s.outStats = StatsOf(p.outputCounts.data(), c.output);
+    if (p.hasInput)
+      s.inStats = StatsOf(p.inputCounts.data(), c.input);
+    s.mode = m_mode;
+    const int limitCode = c.output.transfer == Transfer::PQ && c.limitNits > 0.0
+                              ? CodeOfNits(c.output, c.limitNits)
+                              : CodeOfNorm(c.output, 1.0);
+    // (the sizes of the places that the dialog shows them in, DialogHadesScopes.xml: drawn a pixel a
+    // pixel at 1080p)
+    s.histogram.Reset(HISTOGRAM_WIDTH, HISTOGRAM_HEIGHT);
+    if (p.hasInput)
+    {
+      const int half = (HISTOGRAM_HEIGHT - 8) / 2;
+      DrawHistogram(s.histogram, 0, half, p.inputCounts.data(), c.input, s.inStats.maxCode, -1);
+      DrawHistogram(s.histogram, HISTOGRAM_HEIGHT - half, half, p.outputCounts.data(), c.output,
+                    s.outStats.maxCode, limitCode);
+    }
+    else
+      DrawHistogram(s.histogram, 0, HISTOGRAM_HEIGHT, p.outputCounts.data(), c.output,
+                    s.outStats.maxCode, limitCode);
+    s.waveform.Reset(WAVEFORM_WIDTH, WAVEFORM_HEIGHT);
+    DrawWaveform(s.waveform, p.outputCounts.data(), s.mode, p.output.density * p.output.height, c.output);
+    s.chart.Reset(CHART_WIDTH, CHART_HEIGHT);
+    DrawChromaticity(s.chart, p.outputCounts.data(), p.hasInput ? p.inputCounts.data() : nullptr);
+    s.history.Reset(HISTORY_WIDTH, HISTORY_HEIGHT);
+    DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()), c.output.sdrWhite);
+    s.anyMarks = DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
+    s.videoX1 = c.x1;
+    s.videoY1 = c.y1;
+    s.videoX2 = c.x2;
+    s.videoY2 = c.y2;
+    s.gpuMs = p.gpuUs >= 0.0 ? p.gpuUs / 1000.0 : -1.0;
+    s.cpuMs = p.cpuUs / 1000.0;
+    s.intervalMs = c.intervalMs;
+    s.density = c.density;
+    s.samples = static_cast<int>(s.outStats.samples);
+    s.profilesOn = c.profilesOn;
+    s.profile = c.profile;
+    s.profileSettings = c.profileSettings;
+    std::unique_lock lock(m_mutex);
+    s.generation = m_shown.generation + 1;
+    m_shown = std::move(s);
+  }
+
+  std::mutex m_mutex;
+  std::condition_variable m_wake;
+  std::thread m_thread;
+  bool m_stop = false;
+  bool m_redraw = false;
+  std::unique_ptr<std::pair<Pass, Context>> m_queue;
+  std::unique_ptr<std::pair<Pass, Context>> m_last; //!< (the drawing thread's own)
+  History m_history;
+  Shown m_shown;
+};
+
+//! The render thread's side
+struct Service
+{
+  std::atomic<bool> open{false};
+  std::unique_ptr<CEngine> engine; //!< made on the render thread, at its first frame open
+  bool failed = false;
+  std::string why;
+  Cadence cadence;
+  bool decided = false; //!< this frame asked the cadence
+  bool due = false;
+  bool inputMeasured = false;
+  int64_t frameStart = 0; //!< the time of the render thread spent on this frame's pass
+  double inputUs = 0.0;
+  Signal inputSignal;
+  std::map<uint64_t, Context> contexts;
+  CDrawer drawer;
+  double gpuSum = 0.0;
+  double cpuSum = 0.0;
+  uint64_t timed = 0;
+  uint64_t back = 0;
+#ifdef HAVE_DVBRIDGE
+  //! its own notice of the periods whose GPU time was lost (CGpuDisjoint, of the window system)
+  KODI::WINDOWING::GBM::CGpuDisjoint::Reader disjoint;
+#endif
+
+  ~Service()
+  {
+    // (at exit there may be no GL context: whatever is left is the process's to free)
+    (void)engine.release();
+  }
+};
+
+Service& Get()
+{
+  static Service service;
+  return service;
+}
+
+double PeriodUs()
+{
+  const float fps = CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS();
+  return fps > 1.0f ? 1e6 / static_cast<double>(fps) : 1e6 / 60.0;
+}
+
+bool Paused()
+{
+  const auto& components = CServiceBroker::GetAppComponents();
+  const auto player = components.GetComponent<CApplicationPlayer>();
+  return player && player->IsPausedPlayback();
+}
+
+//! Asks the cadence once a frame: true where this frame measures
+bool Decide(Service& s)
+{
+  if (s.decided)
+    return s.due;
+  s.decided = true;
+  s.due = false;
+  if (!s.engine || s.failed)
+    return false;
+  const Cadence::Skip skip =
+      s.cadence.Frame(NowUs(), PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready());
+  if (!s.engine->Initialised())
+  {
+    // (a program that did not link: Ready() let everything go)
+    s.failed = true;
+    s.why = "a compute shader did not link";
+    CLog::Log(LOGWARNING, "Hades: the video analyser cannot measure on this GPU: {}", s.why);
+    s.drawer.Say(State::NO_COMPUTE, s.why);
+    return false;
+  }
+  if (skip == Cadence::Skip::STOPPED)
+    s.drawer.Say(State::STOPPED, "");
+  s.due = skip == Cadence::Skip::NONE;
+  return s.due;
+}
+
+void EndFrame(Service& s)
+{
+  s.decided = false;
+  s.due = false;
+  s.inputMeasured = false;
+  s.inputUs = 0.0;
+}
+
+Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
+{
+  const ImageColorMetadata color = KODI::RENDERING::CAPTURE::GetOutputColorMetadata(ws);
+  Signal s;
+  s.primaries = color.primaries == AVCOL_PRI_BT2020 ? Primaries::BT2020 : Primaries::BT709;
+  s.limited = color.range == AVCOL_RANGE_MPEG;
+  s.transfer = color.transfer == AVCOL_TRC_SMPTE2084      ? Transfer::PQ
+               : color.transfer == AVCOL_TRC_ARIB_STD_B67 ? Transfer::HLG
+                                                          : Transfer::SDR;
+  limitNits = 0.0;
+#ifdef HAVE_DVBRIDGE
+  // the peak the display declares (its HDR static metadata), as the player information has it
+  if (s.transfer == Transfer::PQ)
+    if (const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbm*>(&ws))
+      if (const auto info = gbm->DeclaredDisplay())
+        limitNits = static_cast<double>(info->DesiredContentMaxLuminance());
+#endif
+  return s;
+}
+
+void Log(Service& s, const char* when)
+{
+  const Cadence& c = s.cadence;
+  CLog::Log(LOGINFO,
+            "Hades: the video analyser {}: {} frames, {} passes ({} back), skipped: {} waiting, {} after "
+            "a late frame, {} busy, {} not ready, {} stopped; {} late frames, {} costly passes; a pass "
+            "{:.2f} ms on the GPU ({} timed), {:.2f} ms on the render thread; {} columns a waveform "
+            "column, one every {} ms",
+            when, c.Frames(), c.Passes(), s.back, c.Skipped(Cadence::Skip::WAIT),
+            c.Skipped(Cadence::Skip::LATE), c.Skipped(Cadence::Skip::BUSY),
+            c.Skipped(Cadence::Skip::NOT_READY), c.Skipped(Cadence::Skip::STOPPED), c.Lates(),
+            c.Costly(), s.timed ? s.gpuSum / s.timed / 1000.0 : -1.0, s.timed,
+            s.back ? s.cpuSum / s.back / 1000.0 : 0.0, c.Density(), c.Interval() / 1000);
+}
+} // namespace
+
+void Open(WaveMode mode)
+{
+  Service& s = Get();
+  if (s.open)
+    return;
+  s.cadence = Cadence();
+  s.failed = false;
+  s.why.clear();
+  s.contexts.clear();
+  s.gpuSum = s.cpuSum = 0.0;
+  s.timed = s.back = 0;
+  EndFrame(s);
+  s.drawer.m_mode = mode;
+  s.drawer.Start();
+  s.open = true;
+  g_active = true;
+  CLog::Log(LOGINFO, "Hades: the video analyser is open");
+}
+
+void Close()
+{
+  Service& s = Get();
+  if (!s.open)
+    return;
+  s.open = false;
+  Log(s, "is closed");
+  s.drawer.Stop();
+  // its GL objects are let go here where this is the render thread, else at its next frame
+  if (CServiceBroker::GetAppMessenger()->IsProcessThread())
+  {
+    if (s.engine)
+      s.engine->Release();
+    s.engine.reset();
+    s.contexts.clear();
+    g_active = false;
+  }
+}
+
+void SetMode(WaveMode mode)
+{
+  Service& s = Get();
+  s.drawer.m_mode = mode;
+  s.drawer.Redraw();
+}
+
+WaveMode Mode()
+{
+  return Get().drawer.m_mode;
+}
+
+bool Take(Shown& shown, uint64_t generation)
+{
+  return Get().drawer.Take(shown, generation);
+}
+
+void TapOutput(CBaseRenderer& renderer)
+{
+  Service& s = Get();
+  if (!s.open)
+  {
+    // closed elsewhere than on the render thread: let go of what is left, here
+    if (s.engine)
+      s.engine->Release();
+    s.engine.reset();
+    s.contexts.clear();
+    g_active = false;
+    return;
+  }
+  CWinSystemBase* ws = CServiceBroker::GetWinSystem();
+  if (!ws)
+    return;
+  CGraphicContext& gfx = ws->GetGfxContext();
+  // (3D drawn a view at a time: the left one)
+  if (gfx.GetStereoView() == RenderStereoView::RIGHT)
+    return;
+  const int64_t start = NowUs();
+  if (!s.engine && !s.failed)
+  {
+    s.engine = std::make_unique<CEngine>();
+    if (!s.engine->Init(s.why))
+    {
+      s.failed = true;
+      s.engine.reset();
+      CLog::Log(LOGWARNING, "Hades: the video analyser cannot measure on this GPU: {}", s.why);
+      s.drawer.Say(State::NO_COMPUTE, s.why);
+      return;
+    }
+    CLog::Log(LOGINFO, "Hades: the video analyser measures with OpenGL ES 3.1 compute ({}timed)",
+              s.engine->Timed() ? "" : "not ");
+#ifdef HAVE_DVBRIDGE
+    // (no period before its first timers is its own)
+    if (const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(ws))
+      gbm->GpuDisjointJoin(s.disjoint);
+#endif
+  }
+  if (s.failed)
+    return;
+  // a period whose time the GPU lost makes the times in flight useless: the state is read once a frame
+  // by the window system for every reader of GPU times, so that none takes another's notice
+  if (s.engine->Timed())
+  {
+    bool lost = true;
+#ifdef HAVE_DVBRIDGE
+    if (auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(ws))
+      lost = gbm->GpuDisjointLost(s.disjoint);
+#endif
+    if (lost)
+      s.engine->TimesLost();
+  }
+  // the passes back (never waited for)
+  Pass pass;
+  while (s.engine->Collect(pass))
+  {
+    s.back++;
+    s.cpuSum += pass.cpuUs;
+    if (pass.gpuUs >= 0.0)
+    {
+      s.gpuSum += pass.gpuUs;
+      s.timed++;
+    }
+    s.cadence.Cost(NowUs(), std::max(pass.gpuUs, 0.0), pass.cpuUs, PeriodUs());
+    const auto it = s.contexts.find(pass.id);
+    if (it == s.contexts.end())
+      continue;
+    auto item = std::make_unique<std::pair<Pass, Context>>(std::move(pass), it->second);
+    s.contexts.erase(s.contexts.begin(), std::next(it));
+    s.drawer.Post(std::move(item));
+    pass = Pass{};
+  }
+  if (renderer.VideoBypassesFramebuffer())
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+    s.drawer.Say(State::OWN_PLANE, "");
+    return;
+  }
+  if (!Decide(s))
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+    return;
+  }
+  // the picture on the screen, kept to the output (zoom can push it past it)
+  CRect source, dest, view;
+  renderer.GetVideoRect(source, dest, view);
+  const int fbWidth = gfx.GetWidth();
+  const int fbHeight = gfx.GetHeight();
+  const int x0 = std::max(0, static_cast<int>(dest.x1 + 0.5f));
+  const int y0 = std::max(0, static_cast<int>(dest.y1 + 0.5f));
+  const int x1 = std::min(fbWidth, static_cast<int>(dest.x2 + 0.5f));
+  const int y1 = std::min(fbHeight, static_cast<int>(dest.y2 + 0.5f));
+  if (x1 <= x0 || y1 <= y0)
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+    return;
+  }
+  Context c;
+  c.output = OutputSignal(*ws, c.limitNits);
+  c.displayMaps = ws->HasCaptureFramebuffer();
+  const int density = std::min(s.cadence.Density(), MaxDensityFor(x1 - x0));
+  const Params params = ParamsOf(c.output, density, RowsFor(density, x1 - x0, y1 - y0), c.limitNits);
+  const bool displayMaps = c.displayMaps;
+  const bool measured = s.engine->MeasureOutput(
+      [&](OutputSource& out)
+      {
+        out.x0 = x0;
+        out.x1 = x1;
+        if (displayMaps)
+        {
+          // native Dolby Vision: the picture before it is packed, its first row the top (as
+          // CCaptureBlit reads it); a frame drawn without one gives nothing
+          int width = 0, height = 0;
+          out.framebuffer = ws->GetCaptureFramebuffer(width, height);
+          out.y0 = y0;
+          out.y1 = y1;
+          out.topFirst = true;
+          return out.framebuffer != 0 && height == fbHeight;
+        }
+        GLint draw = 0;
+        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+        out.framebuffer = static_cast<unsigned int>(draw);
+        out.y0 = fbHeight - y1;
+        out.y1 = fbHeight - y0;
+        return true;
+      },
+      params);
+  if (!measured)
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+    return;
+  }
+  c.input = s.inputSignal;
+  c.x1 = static_cast<float>(x0);
+  c.y1 = static_cast<float>(y0);
+  c.x2 = static_cast<float>(x1);
+  c.y2 = static_cast<float>(y1);
+  c.intervalMs = static_cast<int>(s.cadence.Interval() / 1000);
+  c.density = density;
+#ifdef HAVE_DVBRIDGE
+  const auto& components = CServiceBroker::GetAppComponents();
+  const auto player = components.GetComponent<CApplicationPlayer>();
+  if (player && !c.displayMaps)
+  {
+    VideoStreamInfo info;
+    player->GetVideoStreamInfo(CURRENT_STREAM, info);
+    c.dolbyVisionMapped = info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !s.inputMeasured;
+  }
+  if (const auto decision = KODI::SETTINGS::PROFILES::DecisionOf(DVBRIDGE::VideoNumber()))
+  {
+    c.profilesOn = decision->on;
+    if (decision->profile >= 0)
+    {
+      c.profile = decision->name;
+      c.profileSettings = decision->applied.size();
+    }
+  }
+#endif
+  const uint64_t id = s.engine->Submit(static_cast<double>(NowUs() - start) + s.inputUs);
+  if (id)
+    s.contexts[id] = c;
+  EndFrame(s);
+}
+
+#ifdef HAVE_DVBRIDGE
+void TapInput(const CDVBridgeGLES::Layer& layer,
+              const dvbridge_plain& plain,
+              double x0,
+              double y0,
+              double x1,
+              double y1)
+{
+  if (!IsActive())
+    return;
+  Service& s = Get();
+  if (!s.open || !s.engine || s.failed || s.inputMeasured || layer.stereo != 0)
+    return;
+  // (a picture drawn in each eye: measured in the left one, as TapOutput() measures it)
+  if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView() == RenderStereoView::RIGHT)
+    return;
+  const int64_t start = NowUs();
+  // a frame that measured its input and never came to its output: dropped
+  if (s.decided)
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+  }
+  if (!Decide(s))
+    return;
+  InputSource in;
+  for (int i = 0; i < 3; ++i)
+  {
+    in.textures[i] = layer.planes[i].texture;
+  }
+  in.width = layer.width;
+  in.height = layer.height;
+  switch (layer.layout)
+  {
+    case DVBRIDGE_NV12:
+      in.format.depth = in.storage = 8;
+      break;
+    case DVBRIDGE_P010:
+      in.format.depth = 10;
+      in.storage = 16;
+      in.shift = 6;
+      break;
+    case DVBRIDGE_P012:
+      in.format.depth = 12;
+      in.storage = 16;
+      in.shift = 4;
+      break;
+    case DVBRIDGE_P016:
+      in.format.depth = in.storage = 16;
+      break;
+    case DVBRIDGE_YUV420P10:
+      in.format.depth = 10;
+      in.storage = 16;
+      in.planar = true;
+      break;
+    case DVBRIDGE_YUV420P:
+      in.format.depth = in.storage = 8;
+      in.planar = true;
+      break;
+    case DVBRIDGE_YUV444P10:
+      in.format.depth = 10;
+      in.storage = 16;
+      in.planar = true;
+      in.subsampled = false;
+      break;
+    default:
+      return;
+  }
+  in.format.fullRange = plain.full_range;
+  Signal signal;
+  if (plain.sdr == DVBRIDGE_PLAIN_HDR)
+  {
+    in.format.matrix = Matrix::BT2020;
+    signal.transfer = plain.hlg ? Transfer::HLG : Transfer::PQ;
+    signal.primaries = Primaries::BT2020;
+  }
+  else
+  {
+    in.format.matrix = plain.sdr == DVBRIDGE_PLAIN_SDR_BT601    ? Matrix::BT601
+                       : plain.sdr == DVBRIDGE_PLAIN_SDR_BT2020 ? Matrix::BT2020
+                                                                : Matrix::BT709;
+    signal.transfer = Transfer::SDR;
+    signal.primaries = plain.sdr_primaries == DVBRIDGE_PLAIN_PRIM_BT2020      ? Primaries::BT2020
+                       : plain.sdr_primaries == DVBRIDGE_PLAIN_PRIM_BT601_625 ? Primaries::BT601_625
+                       : plain.sdr_primaries == DVBRIDGE_PLAIN_PRIM_BT601_525 ? Primaries::BT601_525
+                                                                              : Primaries::BT709;
+  }
+  in.x0 = x0;
+  in.y0 = y0;
+  in.x1 = x1;
+  in.y1 = y1;
+  const int density = std::min(s.cadence.Density(), MaxDensityFor(x1 - x0));
+  if (!s.engine->MeasureInput(in, ParamsOf(signal, density, RowsFor(density, x1 - x0, y1 - y0), 0.0)))
+    return;
+  s.inputMeasured = true;
+  s.inputSignal = signal;
+  s.inputUs = static_cast<double>(NowUs() - start);
+}
+#endif
+
+} // namespace HADES_SCOPES

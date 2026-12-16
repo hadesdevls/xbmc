@@ -402,7 +402,10 @@ outputs["README.txt"] = (
     "Hades. Estuary's licence: addons/skin.estuary/LICENSE.txt of Kodi's source.\n"
     "\n"
     "The folder upscalers is not made by the script: the mpv shaders of the upscalers of the Dolby Vision bridge,\n"
-    "unmodified, with where they come from and their licences (upscalers/SOURCES.md).\n")
+    "unmodified, with where they come from and their licences (upscalers/SOURCES.md).\n"
+    "\n"
+    "The folder scopes is not made by the script either: the window of the video analyser of Hades\n"
+    "(CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.\n")
 
 check = "--check" in sys.argv
 stale = []
@@ -420,8 +423,8 @@ for name, data in outputs.items():
             with open(path, "wb" if mode == "rb" else "w", **({} if mode == "rb" else {"encoding": "utf-8"})) as f:
                 f.write(data)
 # (folders of system/hades that another part of Hades puts there, which the script leaves alone: the mpv shaders of
-# the upscalers, tools/dvbridge/dvbridge_upscale.c)
-OTHERS = {"upscalers"}
+# the upscalers, tools/dvbridge/dvbridge_upscale.c; the window of the video analyser, CGUIDialogHadesScopes)
+OTHERS = {"upscalers", "scopes"}
 extra = sorted(set(os.listdir(OUT)) - set(outputs) - OTHERS) if os.path.isdir(OUT) else []
 print("make-playerinfo: %d variables, %d maps, %d includes, %d textures; %s" % (
     len(used_vars), len(maps_out), len(INCLUDES), len(TEXTURES),

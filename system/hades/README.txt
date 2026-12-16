@@ -19,3 +19,6 @@ Hades. Estuary's licence: addons/skin.estuary/LICENSE.txt of Kodi's source.
 
 The folder upscalers is not made by the script: the mpv shaders of the upscalers of the Dolby Vision bridge,
 unmodified, with where they come from and their licences (upscalers/SOURCES.md).
+
+The folder scopes is not made by the script either: the window of the video analyser of Hades
+(CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.

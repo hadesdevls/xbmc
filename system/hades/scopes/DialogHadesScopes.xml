@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The video analyser of LibreELEC Hades (CGUIDialogHadesScopes), for every skin that has no dialog of its own,
+  in the coordinates of 1080p. Written for Hades: Copyright (C) 2026 Hades. SPDX-License-Identifier: GPL-2.0-or-later
+  A band along the bottom of the picture, in rows: the titles; the graphs (the histogram over the history, the
+  waveform, the chromaticity chart) with the numbers on the right; under the graphs, what the lines of the history
+  and of the chart are, each name in the colour of its lines; at the bottom, how often it measures and what it
+  costs, or why it does not, and the picture profile of the video. Controls 10 to 13 are the places the dialog
+  draws its pictures in, a pixel a pixel at 1080p (HadesScopesService.h: their sizes); their own texture is the
+  dark ground under them. The words are the properties hades.scopes.* of the dialog.
+-->
+<window>
+	<controls>
+		<control type="group">
+			<left>0</left>
+			<top>680</top>
+			<width>1920</width>
+			<height>400</height>
+			<animation effect="fade" time="150">WindowOpen</animation>
+			<animation effect="fade" time="150">WindowClose</animation>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>400</height>
+				<texture colordiffuse="D80D0E12">special://xbmc/system/hades/colors-white.png</texture>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1920</width>
+				<height>2</height>
+				<texture colordiffuse="66DBE6FF">special://xbmc/system/hades/colors-white.png</texture>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<!-- the titles -->
+			<control type="label">
+				<left>24</left>
+				<top>8</top>
+				<width>480</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>FFDBE6FF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.histogram)]</label>
+			</control>
+			<control type="label">
+				<left>528</left>
+				<top>8</top>
+				<width>640</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>FFDBE6FF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.waveform)]</label>
+			</control>
+			<control type="label">
+				<left>1192</left>
+				<top>8</top>
+				<width>256</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>FFDBE6FF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.chart)]</label>
+			</control>
+			<control type="label">
+				<left>1472</left>
+				<top>8</top>
+				<width>424</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>FFDBE6FF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.heading)]</label>
+			</control>
+			<!-- the places of the pictures: the histogram, the waveform, the chart, the history -->
+			<control type="image" id="10">
+				<left>24</left>
+				<top>42</top>
+				<width>480</width>
+				<height>176</height>
+				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<control type="image" id="13">
+				<left>24</left>
+				<top>226</top>
+				<width>480</width>
+				<height>104</height>
+				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<control type="image" id="11">
+				<left>528</left>
+				<top>42</top>
+				<width>640</width>
+				<height>288</height>
+				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<control type="image" id="12">
+				<left>1192</left>
+				<top>42</top>
+				<width>256</width>
+				<height>288</height>
+				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<!-- what the lines of the history are (under it) and those of the chart (under the chart, to its right edge) -->
+			<control type="label">
+				<left>24</left>
+				<top>334</top>
+				<width>480</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>99FFFFFF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.history)]</label>
+			</control>
+			<control type="label">
+				<left>528</left>
+				<top>334</top>
+				<width>920</width>
+				<height>30</height>
+				<font>font10</font>
+				<align>right</align>
+				<textcolor>99FFFFFF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.chartlegend)]</label>
+			</control>
+			<!-- the numbers: ten lines fit; more, rare, scroll slowly instead of being cut -->
+			<control type="textbox">
+				<left>1472</left>
+				<top>42</top>
+				<width>424</width>
+				<height>322</height>
+				<font>font10</font>
+				<textcolor>FFFFFFFF</textcolor>
+				<autoscroll delay="4000" time="2000" repeat="6000">true</autoscroll>
+				<label>$INFO[Window.Property(hades.scopes.numbers)]</label>
+			</control>
+			<!-- how often it measures and what it costs, or why it does not; the picture profile on the right -->
+			<control type="label">
+				<left>24</left>
+				<top>366</top>
+				<width>1180</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>99FFFFFF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.status)]</label>
+			</control>
+			<control type="label">
+				<left>1224</left>
+				<top>366</top>
+				<width>672</width>
+				<height>30</height>
+				<font>font10</font>
+				<align>right</align>
+				<textcolor>FFFFFFFF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.profile)]</label>
+			</control>
+		</control>
+	</controls>
+</window>
