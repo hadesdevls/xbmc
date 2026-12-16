@@ -124,6 +124,18 @@ void CDVBridgeGLES::LevelDetail::Read(const AVDOVIMetadata* parsed)
         break;
     }
   }
+  // the composer: how the picture of the base layer is built up to Dolby Vision
+  const AVDOVIRpuDataHeader* header = av_dovi_get_header(parsed);
+  const AVDOVIDataMapping* mapping = av_dovi_get_mapping(parsed);
+  composer = true;
+  blBits = header->bl_bit_depth;
+  elBits = header->el_bit_depth;
+  vdrBits = header->vdr_bit_depth;
+  for (int c = 0; c < 3; ++c)
+    for (int piece = 0; piece + 1 < mapping->curves[c].num_pivots && piece < AV_DOVI_MAX_PIECES;
+         ++piece)
+      curve[c] |= mapping->curves[c].mapping_idc[piece] == AV_DOVI_MAPPING_MMR ? 2u : 1u;
+  nlq = mapping->nlq_method_idc != AV_DOVI_NLQ_NONE && !header->disable_residual_flag;
 }
 
 namespace

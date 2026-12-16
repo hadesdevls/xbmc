@@ -207,6 +207,15 @@ public:
     bool l255 = false;
     int l255Mode = 0;
     int l255Version = 0;
+    //! the composer: the bit depths of the base layer, the enhancement layer and the result, how each
+    //! component is mapped (a bit for polynomial pieces, another for MMR ones), and whether the
+    //! residual of the enhancement layer is dequantised (NLQ); composer false where the RPU has none
+    bool composer = false;
+    int blBits = 0;
+    int elBits = 0;
+    int vdrBits = 0;
+    unsigned int curve[3] = {};
+    bool nlq = false;
     //! Reads the blocks of a validated RPU; nothing where it is null
     void Read(const AVDOVIMetadata* parsed);
   };

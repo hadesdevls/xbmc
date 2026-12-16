@@ -127,6 +127,55 @@ inline std::string TodoForReason(const std::string& reason)
 }
 
 /*!
+ * \brief What to do about a reason that the sound is decoded where it could be passed through: the
+ *        sync to the display (sync), passthrough turned off (passthrough) or turned off for this
+ *        format (codec); nothing where the reason is not one that a setting changes
+ */
+inline std::string AudioTodo(const std::string& why)
+{
+  if (why == "syncdisplay")
+    return "sync";
+  if (why == "passthroughoff")
+    return "passthrough";
+  if (why == "codecoff")
+    return "codec";
+  return "";
+}
+
+/*!
+ * \brief Whether the settings are why a stream that can be passed through is not: "passthroughoff"
+ *        (passthrough is off), "codecoff" (it is on, and off for the format of this stream), or
+ *        empty (it is on for it, or the format cannot be passed through)
+ * \param codec the codec of the stream as VideoPlayer.AudioCodec has it (ac3, eac3, truehd, dts,
+ *        dtshd_ma, ..., with the "_atmos" and "_x" kinds)
+ */
+inline std::string PassthroughOffWhy(const std::string& codec,
+                                     bool passthrough,
+                                     bool ac3,
+                                     bool eac3,
+                                     bool dts,
+                                     bool truehd,
+                                     bool dtshd)
+{
+  bool formatOn;
+  if (codec == "ac3")
+    formatOn = ac3;
+  else if (codec.compare(0, 4, "eac3") == 0)
+    formatOn = eac3;
+  else if (codec.compare(0, 6, "truehd") == 0)
+    formatOn = truehd;
+  else if (codec.compare(0, 5, "dtshd") == 0)
+    formatOn = dtshd;
+  else if (codec == "dts")
+    formatOn = dts;
+  else
+    return "";
+  if (!passthrough)
+    return "passthroughoff";
+  return formatOn ? "" : "codecoff";
+}
+
+/*!
  * \brief The heading of the overview page: what the display is told, and, where it is not what
  *        the file is, that it is not
  * \return dv, dv_hdr10, dv_sdr, hdr10plus, hdr10, hlg, sdr, hdr_lost (an HDR file whose display is
@@ -186,8 +235,7 @@ inline std::vector<Note> Notes(const SummaryInput& in)
   if (in.felGap)
     note.push_back({Severity::NOTE, "fel_resync", "", ""});
   if (!in.audioWhy.empty())
-    note.push_back({Severity::NOTE, "audio_decoded", in.audioWhy,
-                    in.audioWhy == "syncdisplay" ? "sync" : ""});
+    note.push_back({Severity::NOTE, "audio_decoded", in.audioWhy, AudioTodo(in.audioWhy)});
   // what the display is told could not be read (the connector has no such property): the page
   // says so, for a video that is not a plain SDR one
   const bool hdr = dv || in.source == "hdr10" || in.source == "hdr10plus" || in.source == "hlg";
