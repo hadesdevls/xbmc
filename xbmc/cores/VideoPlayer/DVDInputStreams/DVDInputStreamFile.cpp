@@ -122,6 +122,21 @@ void CDVDInputStreamFile::Abort()
   m_aborted = true;
 }
 
+void CDVDInputStreamFile::SetReadWait(const std::function<void(std::chrono::milliseconds)>* wait)
+{
+  // only for the file a player reads itself (RetryFailedReads() without the flag of an outer
+  // stream), which can stop its reads at once (IOControl::READ_ABORT, set in Open()): the file of a
+  // Blu-ray or DVD image is read as before
+  if (m_pFile && m_retryReads && !m_retryAbort)
+    m_pFile->IoControl(IOControl::READ_WAIT,
+                       const_cast<std::function<void(std::chrono::milliseconds)>*>(wait));
+}
+
+bool CDVDInputStreamFile::SourceFailed() const
+{
+  return m_pFile && m_pFile->IoControl(IOControl::SOURCE_FAILED, nullptr) == 1;
+}
+
 int CDVDInputStreamFile::Read(uint8_t* buf, int buf_size)
 {
   if(!m_pFile) return -1;

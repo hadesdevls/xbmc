@@ -29,6 +29,10 @@ public:
   bool GetCacheStatus(XFILE::SCacheStatus *status) override;
   //! Hades: ends the wait of a read that is tried again (CPosixFile::SetReadRetry())
   void Abort() override;
+  //! Hades: a player's reads wait for a source that stalls (IOControl::READ_WAIT)
+  void SetReadWait(const std::function<void(std::chrono::milliseconds)>* wait) override;
+  //! Hades: IOControl::SOURCE_FAILED of the file
+  bool SourceFailed() const override;
 
   /*!
    * \brief Hades: called before Open() by a player: a read of a file on a drive of this machine
