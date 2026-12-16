@@ -1878,6 +1878,9 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
   // transport only. RenderDVBridge() composes the frame that a capture waits for.
   if (!m_dvState.Captured() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
     return 0;
+  // Hades: the capture reads the whole picture (it may have been made where the GUI reaches only)
+  if (!m_dvBridge->CompletePicture())
+    return 0;
   width = 3840;
   height = 2160;
   return m_dvBridge->GetPQFramebuffer();
@@ -2064,6 +2067,21 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
         m_dvVerify.Missed();
     }
   }
+  // Hades: what will be drawn over the picture of a frame that is composed: the GUI, which
+  // CompositeGui() composites from its FBO, whose content is final by now (the GUI pass, text
+  // subtitles among it, comes before the video's). The composed way of the source transport then
+  // makes the picture that it is drawn over only where the GUI reaches (the same bytes). PQ
+  // subtitles, drawn into the picture after this, and a capture, which reads it, make it whole
+  // first (BeginDVBridgeHDROverlays(), GetCaptureFramebuffer()); a frame that a capture waits for
+  // is made whole from the start. To measure on hardware what it saves, advancedsettings.xml can
+  // turn it off: <video><dvdrawntiles>false</dvdrawntiles></video>
+  const auto drawnSettings = CServiceBroker::GetSettingsComponent();
+  const bool drawnTiles =
+      !drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVDrawnTiles;
+  if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid())
+    m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight);
+  else
+    m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);
   m_dvFrame = m_dvBridge->PrepareHardware(layer, layerWithoutResidual ? nullptr : enhancement,
                                           metadata, geometry, overlayFree && direct,
@@ -2142,6 +2160,10 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   // path, so the OSD still covers them. The palette is already PQ (the destination counts as
   // PQ while the GUI is composited), as is the picture.
   if (!m_dvState.Captured() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
+    return false;
+  // Hades: the subtitles may go anywhere over the picture, which may have been made where the GUI
+  // reaches only (RenderDVBridge(), SetDrawnOver()): made whole first
+  if (!m_dvBridge->CompletePicture())
     return false;
   const auto target = m_dvBridge->GetPQFramebuffer();
   if (!target)

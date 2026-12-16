@@ -761,6 +761,20 @@ void CDVBridgeGLES::PQTextureDrawn()
     dvbridge_render_texture_drawn(m_renderer);
 }
 
+void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture, int width, int height)
+{
+  dvbridge_render_set_drawn(m_renderer, guiTexture, width, height);
+}
+
+bool CDVBridgeGLES::CompletePicture()
+{
+  // (a frame drawn directly has no picture to draw into; one composed by the converted transport
+  // is whole)
+  if (!m_prepared || m_direct)
+    return true;
+  return dvbridge_render_complete(m_renderer);
+}
+
 bool CDVBridgeGLES::VerifyBegin()
 {
   if (m_verifier)
