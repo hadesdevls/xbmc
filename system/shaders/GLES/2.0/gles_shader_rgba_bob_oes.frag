@@ -23,8 +23,9 @@
 #extension GL_OES_EGL_image_external : require
 
 precision highp float;
-uniform samplerExternalOES m_samp0;
-uniform samplerExternalOES m_samp1;
+// Hades: the samples at full precision too (a lowp sample may be a 16-bit float)
+uniform highp samplerExternalOES m_samp0;
+uniform highp samplerExternalOES m_samp1;
 varying vec4 m_cord0;
 varying vec4 m_cord1;
 varying lowp vec4 m_colour;
