@@ -20,8 +20,8 @@
 using namespace PVR;
 
 CPVRChannelGroupsContainer::CPVRChannelGroupsContainer()
-  : m_groupsRadio(std::make_shared<CPVRChannelGroups>(true)),
-    m_groupsTV(std::make_shared<CPVRChannelGroups>(false))
+  : m_groupsRadio(CPVRChannelGroups::Create(true)),
+    m_groupsTV(CPVRChannelGroups::Create(false))
 {
 }
 

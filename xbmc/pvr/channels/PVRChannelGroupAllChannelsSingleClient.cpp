@@ -68,8 +68,8 @@ std::vector<std::shared_ptr<CPVRChannelGroup>> CPVRChannelGroupAllChannelsSingle
           StringUtils::Format(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(859),
                               client->GetFullClientName())};
       const CPVRChannelsPath path{allChannelsGroup->IsRadio(), name, client->GetID()};
-      addedGroups.emplace_back(
-          std::make_shared<CPVRChannelGroupAllChannelsSingleClient>(path, allChannelsGroup));
+      addedGroups.emplace_back(CPVRChannelGroup::Create<CPVRChannelGroupAllChannelsSingleClient>(
+          path, allChannelsGroup));
     }
   }
 

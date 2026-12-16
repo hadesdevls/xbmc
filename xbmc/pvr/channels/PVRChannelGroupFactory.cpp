@@ -21,7 +21,7 @@ using namespace PVR;
 std::shared_ptr<CPVRChannelGroup> CPVRChannelGroupFactory::CreateAllChannelsGroup(
     bool isRadio) const
 {
-  return std::make_shared<CPVRChannelGroupAllChannels>(isRadio);
+  return CPVRChannelGroup::Create<CPVRChannelGroupAllChannels>(isRadio);
 }
 
 std::shared_ptr<CPVRChannelGroup> CPVRChannelGroupFactory::CreateClientGroup(
@@ -29,7 +29,7 @@ std::shared_ptr<CPVRChannelGroup> CPVRChannelGroupFactory::CreateClientGroup(
     int clientID,
     const std::shared_ptr<const CPVRChannelGroup>& allChannels) const
 {
-  return std::make_shared<CPVRChannelGroupFromClient>(groupData, clientID, allChannels);
+  return CPVRChannelGroup::Create<CPVRChannelGroupFromClient>(groupData, clientID, allChannels);
 }
 
 std::shared_ptr<CPVRChannelGroup> CPVRChannelGroupFactory::CreateUserGroup(
@@ -37,7 +37,7 @@ std::shared_ptr<CPVRChannelGroup> CPVRChannelGroupFactory::CreateUserGroup(
     const std::string& name,
     const std::shared_ptr<const CPVRChannelGroup>& allChannels) const
 {
-  return std::make_shared<CPVRChannelGroupFromUser>(
+  return CPVRChannelGroup::Create<CPVRChannelGroupFromUser>(
       CPVRChannelsPath{isRadio, name, PVR_GROUP_CLIENT_ID_LOCAL}, allChannels);
 }
 
@@ -49,15 +49,16 @@ std::shared_ptr<CPVRChannelGroup> CPVRChannelGroupFactory::CreateGroup(
   switch (groupType)
   {
     case PVR_GROUP_TYPE_SYSTEM_ALL_CHANNELS_ALL_CLIENTS:
-      return std::make_shared<CPVRChannelGroupAllChannels>(groupPath);
+      return CPVRChannelGroup::Create<CPVRChannelGroupAllChannels>(groupPath);
     case PVR_GROUP_TYPE_USER:
-      return std::make_shared<CPVRChannelGroupFromUser>(groupPath, allChannels);
+      return CPVRChannelGroup::Create<CPVRChannelGroupFromUser>(groupPath, allChannels);
     case PVR_GROUP_TYPE_SYSTEM_ALL_CHANNELS_SINGLE_CLIENT:
-      return std::make_shared<CPVRChannelGroupAllChannelsSingleClient>(groupPath, allChannels);
+      return CPVRChannelGroup::Create<CPVRChannelGroupAllChannelsSingleClient>(groupPath,
+                                                                               allChannels);
     case PVR_GROUP_TYPE_SYSTEM_MERGED_BY_NAME:
-      return std::make_shared<CPVRChannelGroupMergedByName>(groupPath, allChannels);
+      return CPVRChannelGroup::Create<CPVRChannelGroupMergedByName>(groupPath, allChannels);
     case PVR_GROUP_TYPE_CLIENT:
-      return std::make_shared<CPVRChannelGroupFromClient>(groupPath, allChannels);
+      return CPVRChannelGroup::Create<CPVRChannelGroupFromClient>(groupPath, allChannels);
     default:
       CLog::LogFC(LOGERROR, LOGPVR, "Cannot create channel group '{}'. Unknown type {}.",
                   groupPath.GetGroupName(), groupType);

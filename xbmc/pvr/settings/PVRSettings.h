@@ -15,8 +15,8 @@
 
 #include <map>
 #include <memory>
-#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 class CSetting;
@@ -31,7 +31,14 @@ public:
   explicit CPVRSettings(const SettingsContainer& settingNames);
   ~CPVRSettings() override;
 
-  void RegisterCallback(ISettingCallback* callback);
+  /*!
+   * @brief Register a callback for the changes of the settings of this instance.
+   * @details The callback is kept as a weak reference. A change reaches it only while it exists,
+   * and holds it until the call returns: the callback can be destroyed at any time, on any thread
+   * and with any lock held, without waiting for a call in progress.
+   * @param callback The callback, owned by a shared_ptr.
+   */
+  void RegisterCallback(const std::shared_ptr<ISettingCallback>& callback);
   void UnregisterCallback(ISettingCallback* callback);
 
   // ISettingsHandler implementation
@@ -67,8 +74,9 @@ private:
 
   mutable CCriticalSection m_critSection;
   std::map<std::string, std::shared_ptr<CSetting>, std::less<>> m_settings;
-  std::set<ISettingCallback*> m_callbacks;
+  std::vector<std::pair<ISettingCallback*, std::weak_ptr<ISettingCallback>>> m_callbacks;
 
+  // guarded by InstancesCritSection() of the .cpp: instances come and go on any thread
   static unsigned int m_iInstances;
 };
 } // namespace PVR
