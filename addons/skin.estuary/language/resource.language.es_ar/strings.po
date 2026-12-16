@@ -6025,8 +6025,8 @@ msgstr "Nivel 254 como los reproductores externos"
 #: system/settings/settings.xml
 #. Hades, help of setting "videoscreen.hadesdvl254zero"; the core string #62358
 msgctxt "#54378"
-msgid "For experts. On: the version field of level 254 (content mapping v4.0) goes to the TV as 0, as licensed set-top boxes were seen to send it; videos and dovi_tool carry 2. Off, the default: as the video has it. What a TV reads in it is not public. Takes effect from the next video."
-msgstr "Para expertos. Activado: el campo de versión del nivel 254 (content mapping v4.0) va a la tele como 0, como se vio que lo envían los reproductores externos con licencia; los videos y dovi_tool llevan 2. Desactivado, lo predeterminado: como lo trae el video. Qué lee una tele en él no es público. Se aplica desde el siguiente video."
+msgid "For experts. On: the version field of level 254 (content mapping v4.0) goes to the TV as 0, as licensed set-top boxes were seen to send it; videos and dovi_tool carry 2. Off, the default: as the video has it. What a TV reads in it is in none of the public texts searched (ETSI GS CCM 001, dovi_tool, FFmpeg). Takes effect from the next video."
+msgstr "Para expertos. Activado: el campo de versión del nivel 254 (content mapping v4.0) va a la tele como 0, como se vio que lo envían los reproductores externos con licencia; los videos y dovi_tool llevan 2. Desactivado, lo predeterminado: como lo trae el video. Qué lee una tele en él no está en ninguno de los textos públicos buscados (ETSI GS CCM 001, dovi_tool, FFmpeg). Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadesdvl3neutral"; the core string #62359

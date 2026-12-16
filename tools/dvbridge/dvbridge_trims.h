@@ -179,7 +179,9 @@ static inline unsigned dvbridge_trim_pq12(double nits)
 }
 
 /* Hades: the peak of a target display that Dolby predefines, by its index (target_display_index of a level 8
- * block), as the Dolby Vision metadata of an open test film (CC BY 4.0) list them; 0: not one of those */
+ * block), as the Dolby Vision metadata of an open test film (CC BY 4.0) list them; 0: not one of those. (The table
+ * of dovi_meta, MIT, adds 24 and 25 of 300 cd/m2 and 28 of 600 cd/m2 in BT.2020 without saying where they come
+ * from: not used.) */
 static inline double dvbridge_trim_l8_preset_nits(unsigned index)
 {
     switch (index) {
