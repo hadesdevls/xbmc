@@ -801,6 +801,9 @@ public:
   //! Hades: multichannel PCM to one output whatever its display declares, and the output it is kept
   //! for (ActiveAE::INTERNAL::BeyondEldOutput; cores/AudioEngine/Utils/AEChannelsBeyondEld.h)
   static constexpr auto SETTING_AUDIOOUTPUT_HADESBEYONDELD = "audiooutput.hadesbeyondeld";
+  // Hades: the sound delayed by the video latency that the display declares, where it plays on
+  // another output (KODI::UTILS::ChooseLipSync())
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESLIPSYNC = "audiooutput.hadeslipsync";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESBEYONDELDOUTPUT =
       "audiooutput.hadesbeyondeldoutput";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESGPUHOLD = "audiooutput.hadesgpuhold";

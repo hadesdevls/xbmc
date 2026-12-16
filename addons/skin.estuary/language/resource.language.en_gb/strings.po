@@ -4213,6 +4213,18 @@ msgctxt "#57901"
 msgid "Subtitles that you move up or down while a video plays (Ctrl+Up and Ctrl+Down on a keyboard, or the actions SubtitleShiftUp and SubtitleShiftDown on a remote) stay where you moved them in the next videos, after a seek and in every display mode, until you move them again. Off (as in Kodi): subtitles go back to where Position on screen puts them at each video, seek and change of display mode. It applies where subtitles can be moved: Position on screen set to Bottom of screen (the default) or Manual. Only the lines at the bottom move, and picture subtitles (Blu-ray PGS) only with Apply position to bitmap subtitles. Where Subtitles in films with black bars places them, they go where it says. Turning this setting on or off forgets where you moved them."
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades: label of setting "audiooutput.hadeslipsync" (core #63200)
+msgctxt "#57820"
+msgid "Lip sync with the sound on another output"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "audiooutput.hadeslipsync" (core #63201)
+msgctxt "#57821"
+msgid "Off (the default): the picture and the sound go out as Kodi times them. On: where the picture goes to a display and the sound to another output (an analogue, S/PDIF or USB sound card, a Bluetooth device, or a receiver on an HDMI output of its own), the sound is delayed by the video latency that the display declares in its EDID, the time it takes to show the picture, so that the two meet. Nothing changes where the display plays the sound itself, where it declares no latency (many displays do not), or where Kodi cannot tell where the sound goes; the log says which. A display latency set in advancedsettings.xml is used in its place, and the audio offset of each video is added as always. A change counts from the next video. Warning: where the latency that the display declares is not that of the picture mode in use (a game mode, more or less processing), the sound is early or late by the difference: check it with a lip sync test, and correct it with the audio offset."
+msgstr ""
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

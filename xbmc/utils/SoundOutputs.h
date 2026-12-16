@@ -62,6 +62,12 @@ struct SoundOutput
   //! Hades: its ELD, as ALSA gave it now or, with fromBefore, earlier in this run (empty: none), for
   //! the speakers that the display or receiver declares (SpeakerPlan.h)
   std::vector<uint8_t> eld;
+  //! Hades: the sink has this output open: it plays the sound now (KODI::UTILS::ChooseLipSync())
+  bool open{false};
+  //! Hades: its card is a USB sound card, and the name of the card (CAEDeviceInfo::m_cardOnUsb and
+  //! m_displayName): AR glasses play their sound so (KODI::UTILS::ChooseLipSync())
+  bool usbCard{false};
+  std::string cardName;
 
   bool operator==(const SoundOutput&) const = default;
 };
