@@ -46,6 +46,23 @@ constexpr bool DrawnForFramePacking(RenderStereoMode applied, RenderStereoMode w
 }
 
 /*!
+ * \brief (Hades) The shift of each eye's interface over a 3D video, in front of what the picture
+ * shows (CGraphicContext::SetGuiDepthOverVideo()), as "Stereoscopic 3D effect strength"
+ * (lookandfeel.stereostrength) has it: 0 none, as the setting says its zero does ("disables the
+ * stereoscopic 3D effect of the GUI"); its default, 5, and above, the whole of it (which never comes
+ * nearer than a comfortable reading, CPlanner); in between, that share. The setting was not asked:
+ * the interface came forward over a 3D video at any value, also at 0.
+ * \param pixels the shift measured for the interface
+ * \param strength the setting's value, 0 to 10
+ */
+constexpr float GuiDepthOverVideo(float pixels, int strength)
+{
+  constexpr int WHOLE = 5;
+  const int share = strength < 0 ? 0 : (strength > WHOLE ? WHOLE : strength);
+  return pixels * static_cast<float>(share) / static_cast<float>(WHOLE);
+}
+
+/*!
  * \brief (Hades) The layout drawn for a mode asked for: side by side with each eye whole
  * (SPLIT_VERTICAL_FULL, which says how it goes out) is drawn side by side; every other is drawn as
  * it is (the automatic mode is resolved before)

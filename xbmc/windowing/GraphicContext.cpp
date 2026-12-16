@@ -1027,10 +1027,16 @@ void CGraphicContext::UpdateCameraPosition(const CPoint &camera, const float &fa
     RESOLUTION_INFO res = GetResInfo();
     RESOLUTION_INFO desktop = GetResInfo(RES_DESKTOP);
     float scaleRes = (static_cast<float>(res.iWidth) / static_cast<float>(desktop.iWidth));
-    float scaleX = static_cast<float>(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_LOOKANDFEEL_STEREOSTRENGTH)) * scaleRes;
+    const int strength = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+        CSettings::SETTING_LOOKANDFEEL_STEREOSTRENGTH);
+    float scaleX = static_cast<float>(strength) * scaleRes;
     // Hades: over a 3D video, the depth that puts the interface in front of what the picture
-    // shows (SetGuiDepthOverVideo()), the skin's depth of each control on top of it
-    const float overVideo = m_guiDepthApplied ? m_guiDepthOverVideo : 0.0f;
+    // shows (SetGuiDepthOverVideo()), the skin's depth of each control on top of it; as the
+    // strength of the 3D effect of the interface asks (STEREO_OUTPUT::GuiDepthOverVideo())
+    const float overVideo =
+        m_guiDepthApplied
+            ? KODI::GUILIB::STEREO_OUTPUT::GuiDepthOverVideo(m_guiDepthOverVideo, strength)
+            : 0.0f;
     stereoFactor =
         (factor * scaleX + overVideo) * (m_stereoView == RenderStereoView::LEFT ? 1.0f : -1.0f);
   }
