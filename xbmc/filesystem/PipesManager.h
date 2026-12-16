@@ -89,7 +89,7 @@ class Pipe
     bool        m_bOpen;
     bool        m_bReadyForRead;
 
-    bool        m_bEof;
+    std::atomic<bool> m_bEof; // Hades: SetEof() comes from the writer's thread without m_lock
     CRingBuffer m_buffer;
     std::string  m_strPipeName;
     int         m_nRefCount;
