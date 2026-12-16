@@ -3731,12 +3731,189 @@
 					<control type="label">
 						<left>340</left>
 						<top>214</top>
-						<width>1000</width>
+						<width>78</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<font>Mono26</font>
 						<textcolor>FF8C99A5</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.lvhead)]</label>
+						<label>L1</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>418.05</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L2</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>496.1</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L3</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>574.15</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L4</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>652.2</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L5</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>730.25</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L6</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>808.3</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L8</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>886.35</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L9</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>964.4</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L10</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1042.45</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L11</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1120.5</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L254</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1198.55</left>
+						<top>214</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FF8C99A5</textcolor>
+						<label>L255</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -3746,12 +3923,189 @@
 					<control type="label">
 						<left>340</left>
 						<top>244</top>
-						<width>1000</width>
+						<width>78</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<font>Mono26</font>
 						<textcolor>FFEEF2F5</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.lvfile)]</label>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.1)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>418.05</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.2)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>496.1</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.3)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>574.15</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.4)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>652.2</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.5)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>730.25</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.6)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>808.3</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.8)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>886.35</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.9)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>964.4</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.10)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1042.45</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.11)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1120.5</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.254)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1198.55</left>
+						<top>244</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvfile.255)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -3761,12 +4115,189 @@
 					<control type="label">
 						<left>340</left>
 						<top>274</top>
-						<width>1000</width>
+						<width>78</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<font>Mono26</font>
 						<textcolor>FFEEF2F5</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.lvused)]</label>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.1)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>418.05</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.2)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>496.1</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.3)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>574.15</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.4)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>652.2</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.5)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>730.25</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.6)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>808.3</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.8)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>886.35</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.9)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>964.4</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.10)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1042.45</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.11)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1120.5</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.254)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1198.55</left>
+						<top>274</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvused.255)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -3776,12 +4307,189 @@
 					<control type="label">
 						<left>340</left>
 						<top>304</top>
-						<width>1000</width>
+						<width>78</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<font>Mono26</font>
 						<textcolor>FFEEF2F5</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.lvsent)]</label>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.1)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>418.05</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.2)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>496.1</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.3)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>574.15</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.4)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>652.2</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.5)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>730.25</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.6)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>808.3</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.8)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>886.35</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.9)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>964.4</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.10)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1042.45</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.11)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1120.5</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.254)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1198.55</left>
+						<top>304</top>
+						<width>78</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>Mono26</font>
+						<textcolor>FFEEF2F5</textcolor>
+						<label>$INFO[Window(Home).Property(hades.dv.lvsent.255)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>

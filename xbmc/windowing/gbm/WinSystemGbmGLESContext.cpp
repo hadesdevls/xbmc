@@ -7592,6 +7592,20 @@ std::string DescribeLevels(const std::map<unsigned int, unsigned int>& counts)
   return text;
 }
 
+// Hades: the cells of the table of the levels (which the file has, which Hades acts on, which the
+// display is sent), one property per level of PLAYERINFO::MetadataLevels(), so that a skin draws
+// them in columns of their own with whatever font it has
+const char* const LEVEL_CELLS[3][12] = {
+    {"hades.dv.lvfile.1", "hades.dv.lvfile.2", "hades.dv.lvfile.3", "hades.dv.lvfile.4",
+     "hades.dv.lvfile.5", "hades.dv.lvfile.6", "hades.dv.lvfile.8", "hades.dv.lvfile.9",
+     "hades.dv.lvfile.10", "hades.dv.lvfile.11", "hades.dv.lvfile.254", "hades.dv.lvfile.255"},
+    {"hades.dv.lvused.1", "hades.dv.lvused.2", "hades.dv.lvused.3", "hades.dv.lvused.4",
+     "hades.dv.lvused.5", "hades.dv.lvused.6", "hades.dv.lvused.8", "hades.dv.lvused.9",
+     "hades.dv.lvused.10", "hades.dv.lvused.11", "hades.dv.lvused.254", "hades.dv.lvused.255"},
+    {"hades.dv.lvsent.1", "hades.dv.lvsent.2", "hades.dv.lvsent.3", "hades.dv.lvsent.4",
+     "hades.dv.lvsent.5", "hades.dv.lvsent.6", "hades.dv.lvsent.8", "hades.dv.lvsent.9",
+     "hades.dv.lvsent.10", "hades.dv.lvsent.11", "hades.dv.lvsent.254", "hades.dv.lvsent.255"}};
+
 // Hades: the values of the metadata levels that the player information shows beyond L1, L2, L5 and
 // L6 (which it has had since the overview page), and the table of the levels: which the file has,
 // which Hades acts on, which the display is sent (KODI::UTILS::PLAYERINFO::LevelTable)
@@ -7644,6 +7658,12 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
     info["hades.dv.lvfile"] = table[1];
     info["hades.dv.lvused"] = table[2];
     info["hades.dv.lvsent"] = table[3];
+    for (size_t row = 0; row < 3 && MetadataLevels().size() == std::size(LEVEL_CELLS[0]); ++row)
+    {
+      const auto cells = LevelCells(table[row + 1]);
+      for (size_t i = 0; i < cells.size(); ++i)
+        info[LEVEL_CELLS[row][i]] = cells[i];
+    }
   }
 }
 
@@ -7836,6 +7856,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // hdrgamma, pq, hlg; empty where the driver does not say)
       {"hades.out.hdrtype", OutputHDRType(native, converted && !convertedSdr && m_dvPlusSending)},
       {"hades.out.eotf", CHDROutputRead::Label(ReadOutputEotf())}};
+  for (const auto& row : LEVEL_CELLS)
+    for (const char* key : row)
+      info.emplace(key, "");
   // Hades: what the video stream is (COREELEC::StreamHdrName()), and its Dolby Vision configuration
   // record where that is its own, not made by Hades of its HDR10+ metadata or measured from its
   // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened. (Hades: and,
