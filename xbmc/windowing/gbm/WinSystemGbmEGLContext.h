@@ -155,6 +155,9 @@ protected:
   //! Nothing in any other mode or with any other driver.
   //! \param window the window's buffer, of its first swap
   void FramePackedOwnStart(struct gbm_bo* window);
+  //! \brief Hades: the modifiers that the plane of the output takes for a format (none where it
+  //! takes none, or the format is not active)
+  std::vector<uint64_t> PlaneModifiersOf(uint32_t format) const;
 
   //! Kodi's own buffers in use
   std::shared_ptr<COwnScanout> m_ownScanout;

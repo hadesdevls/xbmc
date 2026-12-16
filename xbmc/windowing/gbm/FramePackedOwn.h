@@ -82,6 +82,20 @@ inline bool TryDumb(bool ownMade, Asked ownTaken)
   return !ownMade || ownTaken != Asked::TAKEN;
 }
 
+/*!
+ * \brief (1.2.3) Whether the block-linear buffers that the GPU draws into are used
+ *        (COwnScanout::Memory::GBM_EYES), which come first: NVIDIA's EGL draws into no linear
+ *        buffer (its GBM makes none for scanout and rendering, and a dumb buffer imported into it
+ *        is no target of GL, "storage error 0x502": RTX 4080 SUPER, 620.73.04), so where the
+ *        driver takes those, nothing is read back; otherwise the linear ones as before
+ * \param made they were made and passed their checks (COwnScanout::EyesProbe())
+ * \param taken what the test commits said of them: taken only where every one of them was taken
+ */
+inline bool EyesTaken(bool made, Asked taken)
+{
+  return made && taken == Asked::TAKEN;
+}
+
 //! Which buffers the frame-packed frame goes to the driver in
 enum class Use
 {

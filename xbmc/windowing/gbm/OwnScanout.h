@@ -14,6 +14,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "system_egl.h"
@@ -26,6 +27,10 @@ namespace WINDOWING
 {
 namespace GBM
 {
+namespace STEREO
+{
+struct Mode;
+}
 
 /*!
  * \brief Hades: which of a few buffers a frame is drawn into, and which are held for the screen,
@@ -191,6 +196,17 @@ struct OwnDmaBuf
  * mapping before use (DumbLayoutProbe()); otherwise, or where that check fails, the frame drawn
  * into the framebuffer object of the frame is read back and copied by the processor into the
  * buffer, flipped, in each frame (CopiesOnCpu(): checked before use like the rest).
+ *
+ * (Hades, 1.2.3) NVIDIA's EGL draws into neither (its GBM makes no linear buffer for scanout and
+ * rendering; a dumb buffer imported into it is no target of GL: "storage error 0x502", RTX 4080
+ * SUPER), so before them come block-linear buffers of GBM (Memory::GBM_EYES), as every buffer that
+ * NVIDIA's GPU draws into and scans out is: nvidia-drm with Hades' patch takes a frame-packed frame
+ * from one where its right eye begins a block row (STEREO::BlockLinearRightEyeRow()). The frame is
+ * drawn upright into the framebuffer object of the frame as for the others, and the GPU puts each
+ * eye where the buffer holds it, flipped (EyesBlit()); nothing is read back. Checked before use
+ * (EyesProbe()). The copy of the processor reads the frame back through pixel buffers, a band of
+ * lines at a time, while the GPU sends the next band, and writes the lines with streaming stores
+ * (the mapping of a dumb buffer is write-combined), the same bytes as before.
  */
 class COwnScanout : public IOwnBuffers
 {
@@ -204,6 +220,21 @@ public:
   {
     GBM, //!< gbm_bo_create*(), for scanout and rendering
     DUMB, //!< dumb buffers of the DRM driver, with framebuffers of their own (8 bits only)
+    //! (1.2.3) block-linear buffers of GBM of NVIDIA for a frame-packed mode, each eye put by
+    //! the GPU where the buffer holds it (8 bits only; Create() takes the mode)
+    GBM_EYES,
+  };
+
+  /*!
+   * \brief (Hades) Where the eyes of a frame-packed frame lie: in the frame that Kodi draws (the
+   *        right eye from line frameRight, its top line first) and in the buffers (from line
+   *        bufferRight); the left eye from the first line of both
+   */
+  struct EyeRows
+  {
+    int eye{0}; //!< lines of each eye (vdisplay)
+    int frameRight{0}; //!< vtotal
+    int bufferRight{0}; //!< STEREO::BlockLinearRightEyeRow()
   };
 
   ~COwnScanout() override;
@@ -219,7 +250,10 @@ public:
    * DRM_FORMAT_MOD_LINEAR alone
    * \param[out] failed which step failed, in plain words
    * \param memory (Hades) what the buffers are made of; Memory::DUMB needs \p drmFd, the DRM file
-   * of \p device, flipOnGpu and a format of 8 bits, and is linear whatever \p linear says
+   * of \p device, flipOnGpu and a format of 8 bits, and is linear whatever \p linear says;
+   * Memory::GBM_EYES needs \p framePacked, flipOnGpu and a format of 8 bits: \p height is then that
+   * of the frame (STEREO::ScanoutHeight()), the buffers are STEREO::BlockLinearBufferHeight() lines
+   * high and made with the block-linear ones of \p modifiers only
    * \return nullptr when a step failed; nothing is left of what was made
    */
   static std::shared_ptr<COwnScanout> Create(gbm_device* device,
@@ -232,7 +266,34 @@ public:
                                              bool linear,
                                              std::string& failed,
                                              Memory memory = Memory::GBM,
-                                             int drmFd = -1);
+                                             int drmFd = -1,
+                                             const STEREO::Mode* framePacked = nullptr);
+
+  /*!
+   * \brief (Hades) The whole of \p source (width x frameHeight, a frame-packed frame drawn upright,
+   *        its bottom line in GL's row 0) put into \p target flipped, each eye where a block-linear
+   *        buffer holds it: the left eye (the top \p eyes.eye lines) into rows 0 to eye - 1, the
+   *        right eye (from line eyes.frameRight) into rows bufferRight to bufferRight + eye - 1
+   *        (row m of \p target is the line m of the buffer in memory); the lines between are not
+   *        touched. The scissor test is off for it, and put back.
+   */
+  static void EyesBlit(
+      unsigned int source, unsigned int target, int width, int frameHeight, const EyeRows& eyes);
+  /*!
+   * \brief (Hades) EyesBlit() checked: the first and the last line of each eye of \p frame (four
+   *        pixels each, 8-bit values that differ from line to line) are read back from the rows of
+   *        \p target where the display engine reads them, and the first line between the eyes and
+   *        the one before the right eye stay black. \p target is then black. The GL state that it
+   *        touches is put back.
+   */
+  static bool EyesProbe(unsigned int frame,
+                        unsigned int target,
+                        int width,
+                        int frameHeight,
+                        const EyeRows& eyes,
+                        std::string& failed);
+  //! (Hades) The eyes of Memory::GBM_EYES; eye 0 for any other
+  const EyeRows& Eyes() const { return m_eyes; }
 
   //! (Hades) Whether the bytes of a pixel of the format lie in memory as B, G, R, A (ARGB8888,
   //! XRGB8888: true) or as R, G, B, A (ABGR8888, XBGR8888: false); nothing for any other format
@@ -313,6 +374,15 @@ public:
   //! GPU (dumb buffers that the EGL of the driver cannot draw into); CopyReason() says why
   bool CopiesOnCpu() const { return m_copy; }
   const std::string& CopyReason() const { return m_copyReason; }
+  /*!
+   * \brief (Hades) What the copy of a frame costs here: \p frames black frames read back and copied
+   *        into the first buffer as a frame is (CopyOut()), on the render thread, before anything
+   *        goes out through the buffers (the check of frame packing, Check this setup)
+   * \return false where the frames are not copied, or a copy failed; \p ms the average of a frame
+   */
+  bool MeasureCopy(int frames, double& ms);
+  //! (Hades) The copy reads the frame back through pixel buffers, a band at a time (else at once)
+  bool CopiesInBands() const { return !m_packBuffers.empty(); }
 
   //! The first buffer, for the driver's test before anything is shown through these
   gbm_bo* FirstBuffer() const { return m_buffers.empty() ? nullptr : m_buffers.front().bo; }
@@ -348,8 +418,19 @@ private:
   };
   //! (Hades) The EGL images and framebuffers of the buffers, given back (the buffers stay)
   void ReleaseTargets();
-  //! (Hades) The frame read back from its framebuffer object and copied into the buffer at index
-  bool CopyOut(unsigned int index, std::string& failed);
+  //! (Hades) The frame read back from its framebuffer object and copied into the buffer at index;
+  //! \p readMs and \p writeMs: what the reading back (waiting for the GPU) and the writing took
+  bool CopyOut(unsigned int index,
+               std::string& failed,
+               double* readMs = nullptr,
+               double* writeMs = nullptr);
+  //! (Hades) CopyOut() through the pixel buffers, a band of lines at a time; false where a step
+  //! of GL failed (said in \p failed), and then nothing was written
+  bool CopyOutInBands(
+      uint8_t* target, uint32_t pitch, std::string& failed, double& readMs, double& writeMs);
+  //! (Hades) The pixel buffers of the copy, one for each band (none where GL gave none)
+  void MakePackBuffers();
+  void ReleasePackBuffers();
   //! (Hades) The copy checked: four pixels of the bottom row of the frame come back from the
   //! bottom row of the first buffer (its last one in memory, the last line that the display
   //! shows), and its top row stays black; the buffer is black after
@@ -368,6 +449,14 @@ private:
   uint64_t m_copies{0};
   double m_copyMs{0.0};
   double m_copyMaxMs{0.0};
+  double m_readMs{0.0};
+  double m_writeMs{0.0};
+  //! (Hades) the pixel buffers of the copy and the lines of each band (from GL's row 0)
+  std::vector<unsigned int> m_packBuffers;
+  std::vector<std::pair<int, int>> m_bands;
+  //! (Hades) Memory::GBM_EYES: where the eyes lie, and the lines of the buffers
+  EyeRows m_eyes;
+  int m_bufferHeight{0};
   EGLDisplay m_display{EGL_NO_DISPLAY};
   int m_width{0};
   int m_height{0};
