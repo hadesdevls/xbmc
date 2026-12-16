@@ -16,6 +16,7 @@
 #include "system_gl.h"
 
 #include "BaseRenderer.h"
+#include "ChromaStepDown.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoSettings.h"
 #include "FrameBufferObject.h"
@@ -307,6 +308,39 @@ protected:
   unsigned int m_upscaleFailures = 0;
   unsigned int m_upscaleFailedSerial = 0;
 #endif
+  // Hades: the chroma of the 4:2:0 pictures that this renderer draws itself (ChromaStepDown.h,
+  // gles_yuv2rgb_chroma.frag): where the video places its samples, with Lanczos 3, a level down
+  // where the GPU does not keep up
+  //! Whether the pictures of this video are 4:2:0 in a format whose chroma the YUV shaders take
+  //! (NV12, NV12_RRG; the planar YV12 formats of 4:2:0 only: they also carry 4:2:2 and 4:4:4)
+  bool Chroma420();
+  //! The filter of the chroma of this video's progressive pictures (KODI where it is not 4:2:0)
+  KODI::CHROMA::Filter ChromaFilter();
+  //! Set the size of the chroma textures (in texels) and the siting of the video on a shader, and
+  //! the filter that its way of taking the chroma reads them with (those bound to units 1 and 2)
+  void SetChroma(Shaders::GLES::BaseYUV2RGBGLSLShader* shader, int width, int height) const;
+  //! Say in the log, once a video and at each change, how its chroma is drawn
+  void TellChroma(KODI::CHROMA::Filter filter);
+  //! The GPU time of the pictures drawn with a filter of more than one sample
+  //! (GL_EXT_disjoint_timer_query): around their drawing, and what has come back, to the step-down
+  void ChromaTimerMark(bool begin);
+  void ChromaTimerCollect();
+  void ReleaseChromaTimers();
+  KODI::CHROMA::CStepDown m_chroma;
+  int m_chromaLocation{0}; //!< VideoPicture::chroma_position of the video
+  bool m_chromaTold{false}; //!< the log said how this video's chroma is drawn
+  struct ChromaTimer
+  {
+    GLuint begin{0};
+    GLuint end{0};
+    bool begun{false};
+    bool pending{false};
+  };
+  std::array<ChromaTimer, 4> m_chromaTimers{};
+  unsigned int m_chromaTimerIndex{0};
+  bool m_chromaTimersMade{false};
+  unsigned int m_chromaTimed{0}; //!< pictures timed at this level, for the log
+  double m_chromaSumMs{0};
   virtual void AfterRenderHook(int idx) {}
 
   struct

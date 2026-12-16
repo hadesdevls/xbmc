@@ -222,6 +222,12 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! saves. -1, when it is not there: Kodi chooses, only where the GPU cannot keep up
     //! (CDVStepDown, videoscreen.hadesdvstepdown)
     int m_videoDVStepDown;
+    //! Hades: the chroma filter of the 4:2:0 pictures that Kodi's GLES renderer draws itself, 0 to
+    //! 3, forced for every video (video/chromastep; KODI::CHROMA::Filter: 0 Lanczos 3, 1 Spline16,
+    //! 2 bilinear where the video places the samples, 3 Kodi's own, taken as centred). To compare
+    //! them, or to measure on a GPU what each costs. -1, when it is not there: Lanczos 3, a level
+    //! down only where the GPU cannot keep up (KODI::CHROMA::CStepDown)
+    int m_videoChromaStep;
     //! Hades: a native Dolby Vision picture that is on the screen and would be drawn again the
     //! same way (paused, or a film at a higher refresh rate) is kept there instead
     //! (video/dvkeeprepeats). Off to have every refresh drawn, as before
