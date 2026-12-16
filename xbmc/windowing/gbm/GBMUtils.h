@@ -138,6 +138,10 @@ public:
       gbm_bo* ScanoutBuffer() const { return m_scanoutBuffer ? m_scanoutBuffer->Get() : nullptr; }
       // A buffer is left to draw the next frame into
       bool HasFreeBuffers() const;
+      // Hades: the most buffers of the window that Kodi held locked at once when the
+      // implementation said it had none left to draw into (LockFrontBuffer()): how many it lets
+      // Kodi hold. 0 while it has not said so.
+      size_t MostHeld() const { return m_mostHeld; }
       void EndTransactionalMode();
 
     private:
@@ -146,6 +150,7 @@ public:
       std::unique_ptr<CGBMSurfaceBuffer> m_scanoutBuffer;
       std::unique_ptr<CGBMSurfaceBuffer> m_pendingBuffer;
       std::unique_ptr<CGBMSurfaceBuffer> m_retiredBuffer;
+      size_t m_mostHeld{0};
     };
 
     /**

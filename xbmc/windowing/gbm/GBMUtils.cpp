@@ -10,6 +10,7 @@
 
 #include "utils/log.h"
 
+#include <algorithm>
 #include <mutex>
 
 using namespace KODI::WINDOWING::GBM;
@@ -81,6 +82,7 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer& CGBMUtils::CGBMDevice::CG
 
   if (!static_cast<bool>(gbm_surface_has_free_buffers(m_surface)))
   {
+    m_mostHeld = std::max(m_mostHeld, m_buffers.size()); // (Hades: MostHeld())
     /*
      * We want to use call_once here because we want it to be logged the first time that
      * we have to release buffers. This means that the maximum amount of buffers had been reached.
