@@ -21,6 +21,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <mutex>
+#include <set>
 #include <stdlib.h>
 
 const CWindowTranslator::WindowMapByName CWindowTranslator::WindowMappingByName = {
@@ -259,6 +261,28 @@ int CWindowTranslator::TranslateWindow(const std::string& window)
   auto it = WindowMappingByName.find({strWindow.c_str(), {}});
   if (it != WindowMappingByName.end())
     return it->windowId;
+
+  // Hades: a name that ends in .xml and is none of Kodi's windows is the file of a window of an
+  // add-on (a WindowXML, which Kodi numbers as it opens it) or of the skin: Kodi does not know it
+  // by that name, and the call that names it (Dialog.Close(sources_results.xml) of an add-on) does
+  // nothing, as it always did. That is no fault of Kodi: told once for each name, as information.
+  // Any other name that Kodi does not know is an error, as before.
+  if (StringUtils::EndsWithNoCase(window, ".xml"))
+  {
+    static std::mutex toldMutex;
+    static std::set<std::string> told;
+    bool first;
+    {
+      std::lock_guard lock(toldMutex);
+      first = told.insert(strWindow).second;
+    }
+    CLog::Log(first ? LOGINFO : LOGDEBUG,
+              "Window Translator: no window of Kodi is called {} (the window of an add-on or of "
+              "the skin is not known by the name of its file): the call that names it does "
+              "nothing{}",
+              window, first ? " (told once for this name)" : "");
+    return WINDOW_INVALID;
+  }
 
   CLog::Log(LOGERROR, "Window Translator: Can't find window {}", window);
 

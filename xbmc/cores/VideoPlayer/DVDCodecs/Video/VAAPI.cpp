@@ -25,6 +25,7 @@
 #include "windowing/WinSystem.h"
 
 #include <array>
+#include <atomic>
 #include <mutex>
 #include <optional>
 #ifdef HAVE_DVBRIDGE
@@ -2591,8 +2592,25 @@ bool CVppPostproc::PreInit(CVaapiConfig &config, SDiMethods *methods)
   VAProcFilterCapDeinterlacing deinterlacingCaps[VAProcDeinterlacingCount];
   unsigned int numDeinterlacingCaps = VAProcDeinterlacingCount;
 
-  if (!CheckSuccess(vaQueryVideoProcFilters(m_config.dpy, m_contextId, filters, &numFilters),
-      "vaQueryVideoProcFilters"))
+  const VAStatus filtersStatus =
+      vaQueryVideoProcFilters(m_config.dpy, m_contextId, filters, &numFilters);
+  // Hades: a driver without video post-processing (nvidia-vaapi-driver, on NVIDIA) says so to this
+  // question, which Kodi asks each time a decoder opens: no VAAPI deinterlacing is offered, and Kodi
+  // deinterlaces with FFmpeg or its own shaders, as it did. That is no fault: told once, as
+  // information. Any other failure is an error, as before.
+  if (filtersStatus == VA_STATUS_ERROR_UNIMPLEMENTED ||
+      filtersStatus == VA_STATUS_ERROR_UNSUPPORTED_ENTRYPOINT)
+  {
+    static std::atomic<bool> told{false};
+    const char* vendor = vaQueryVendorString(m_config.dpy);
+    CLog::Log(told.exchange(true) ? LOGDEBUG : LOGINFO,
+              "VAAPI/vpp: the driver ({}) has no video post-processing (vaQueryVideoProcFilters: "
+              "{}): no deinterlacing by VAAPI is offered; Kodi deinterlaces with FFmpeg or its "
+              "own shaders",
+              vendor ? vendor : "unknown", vaErrorStr(filtersStatus));
+    return false;
+  }
+  if (!CheckSuccess(filtersStatus, "vaQueryVideoProcFilters"))
   {
     CLog::Log(LOGDEBUG, LOGVIDEO, "CVppPostproc::PreInit  - VPP init failed in vaQueryVideoProcFilters");
 

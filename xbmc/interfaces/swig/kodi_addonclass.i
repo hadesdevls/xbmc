@@ -92,10 +92,18 @@ namespace
         XBMCAddon::Python::PythonLanguageHook::GetIfExists(PyThreadState_Get()->interp).get());
     $action
   } catch (const XBMCAddon::WrongTypeException& e) {
-    CLog::Log(LOGERROR, "EXCEPTION: {}", e.GetExMessage());
+    /* Hades: the script is given the exception and decides what follows (an add-on that asks
+       whether another one is installed, xbmcaddon.Addon('plugin.video.x'), catches it); one that
+       it does not catch ends it, and Kodi logs its traceback as an error then. Here it is
+       information, not an error of Kodi. */
+    CLog::Log(LOGINFO, "Python: the call \"$symname\" gave the script a TypeError (the script "
+              "may catch it; if it does not, its traceback follows as an error): {}",
+              e.GetExMessage());
     SWIG_exception_fail(SWIG_TypeError, e.GetExMessage());
   } catch (const XbmcCommons::Exception& e) {
-    CLog::Log(LOGERROR, "EXCEPTION: {}", e.GetExMessage());
+    CLog::Log(LOGINFO, "Python: the call \"$symname\" gave the script a RuntimeError (the script "
+              "may catch it; if it does not, its traceback follows as an error): {}",
+              e.GetExMessage());
     SWIG_exception_fail(SWIG_RuntimeError, e.GetExMessage());
   } catch (...) {
     CLog::Log(LOGERROR, "EXCEPTION: Unknown exception thrown from the call \"$symname\"");

@@ -63,6 +63,7 @@ bool CAudioSinkAE::Create(const DVDAudioFrame &audioframe, AVCodecID codec, bool
   );
   if (!m_pAudioStream)
     return false;
+  m_bPaused = true; // (Hades: made paused, AESTREAM_PAUSED)
 
   m_dataFormat = audioframe.format.m_dataFormat;
   m_sampleRate = audioframe.format.m_sampleRate;
@@ -151,7 +152,17 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
 
     if (copied == 0 && std::chrono::steady_clock::now() >= deadline)
     {
-      CLog::Log(LOGERROR, "CDVDAudio::AddPacketsRenderer - timeout adding data to renderer");
+      // Hades: the engine took no more of this packet for that long. While the stream is paused
+      // (the playback waiting to start, or paused) nothing is played: that the engine takes
+      // nothing then is no fault, and the wait ends here so that this thread hears of the start
+      // (an engine busy for long, listing its outputs again after the display was reset, takes
+      // that long). While the stream plays it is an error, as before. Either way the frames left
+      // are not added, and the log says how many.
+      CLog::Log(m_bPaused ? LOGINFO : LOGERROR,
+                "CDVDAudio::AddPacketsRenderer - timeout adding data to renderer: the audio engine "
+                "took {} of the {} frames of this packet, while its stream {}; the rest is left "
+                "out",
+                total - frames, total, m_bPaused ? "was paused (the playback waiting to start, or paused)" : "played");
       break;
     }
 
@@ -192,6 +203,7 @@ void CAudioSinkAE::Pause()
   std::unique_lock lock(m_critSection);
   if (m_pAudioStream)
     m_pAudioStream->Pause();
+  m_bPaused = true; // (Hades)
   CLog::Log(LOGDEBUG,"CDVDAudio::Pause - pausing audio stream");
   m_playingPts = DVD_NOPTS_VALUE;
 }
@@ -201,6 +213,7 @@ void CAudioSinkAE::Resume()
   std::unique_lock lock(m_critSection);
   if (m_pAudioStream)
     m_pAudioStream->Resume();
+  m_bPaused = false; // (Hades)
   CLog::Log(LOGDEBUG,"CDVDAudio::Resume - resume audio stream");
 }
 
