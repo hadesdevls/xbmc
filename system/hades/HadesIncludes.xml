@@ -250,6 +250,7 @@
 		<value>$VAR[HadesAudioOutVar]</value>
 	</variable>
 	<variable name="HadesOvDVOutVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native) + String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">$ADDON[skin.estuary 52860]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$ADDON[skin.estuary 52780]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 52782]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$ADDON[skin.estuary 52781]</value>
@@ -281,6 +282,7 @@
 		<value>$VAR[HadesOutDepthVar]</value>
 	</variable>
 	<variable name="HadesOvSignalVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">$ADDON[skin.estuary 52861]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 52785]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">$ADDON[skin.estuary 52787]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">$ADDON[skin.estuary 52786]</value>

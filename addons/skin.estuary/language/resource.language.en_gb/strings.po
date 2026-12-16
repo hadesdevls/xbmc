@@ -4426,6 +4426,18 @@ msgid "Dolby Vision (TV-led)"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: native Dolby Vision Low-Latency, which Hades maps to the display (in Standard the TV does: #52780)
+msgctxt "#52860"
+msgid "Native, Low-Latency"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives, in native Dolby Vision Low-Latency (#52785 is Standard)
+msgctxt "#52861"
+msgid "DV Low-Latency"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: what the TV receives
 msgctxt "#52786"
 msgid "HDR10 (PQ)"
