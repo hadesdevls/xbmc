@@ -7227,6 +7227,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     // Hades: the black of the display (videoscreen.hadesdvhdr10black; 0: the black of the source kept, as
     // before), within what the mapping takes (dvbridge_hdr10_mapping::black)
     mapping.black = Hdr10MappingBlack(settings);
+    // Hades: brighter than mastered (videoscreen.hadesdvexpand: 1 the highlights, 2 the mid-tones too), a choice
+    // that is not the most faithful; off by default, as mastered
+    mapping.expand = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND)
+                         ? std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND),
+                                      static_cast<int>(DVBRIDGE_EXPAND_OFF),
+                                      static_cast<int>(DVBRIDGE_EXPAND_MIDTONES))
+                         : DVBRIDGE_EXPAND_OFF;
     // where the colours of the picture can be: the gamut of its mastering display, which the
     // stream's HDR10 metadata gives (red, green, blue in that order, as FFmpeg gives them)
     mapping.source_known = false;
@@ -7327,6 +7334,14 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                   "(SMPTE ST 2094-10 Annex B.3, ETSI TS 103 572), as videoscreen.hadesdvtrimpass "
                   "asks (off by default); videoscreen.hadesdvnotrims turns it off",
                   mapping.peak);
+      if (mapping.expand != DVBRIDGE_EXPAND_OFF && !plain)
+        CLog::Log(LOGINFO,
+                  "DVBridge: brighter than mastered (videoscreen.hadesdvexpand, not the most "
+                  "faithful): a scene brighter than 100 cd/m2 and dimmer than the display's {} "
+                  "cd/m2 is taken up towards that peak, {}",
+                  mapping.peak,
+                  mapping.expand == DVBRIDGE_EXPAND_MIDTONES ? "from 10 cd/m2 (the mid-tones too)"
+                                                             : "its highlights");
     }
     else if (m_dvConvertMappingSet)
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision as HDR10 is sent as mastered, not mapped");
@@ -7363,6 +7378,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     dvbridge_hdr10_mapping_set_trims(
         &mapping, BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
         BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
+    // Hades: brighter than mastered (videoscreen.hadesdvexpand: 1 the highlights, 2 the mid-tones too), a choice
+    // that is not the most faithful; off by default, as mastered
+    mapping.expand = now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND)
+                         ? std::clamp(now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND),
+                                      static_cast<int>(DVBRIDGE_EXPAND_OFF),
+                                      static_cast<int>(DVBRIDGE_EXPAND_MIDTONES))
+                         : DVBRIDGE_EXPAND_OFF;
     const double xy[8] = {dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY, 0.3127, 0.3290};
     for (int i = 0; i < 8; ++i)
       mapping.target_xy[i] = static_cast<float>(xy[i]);
@@ -7543,6 +7565,15 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(
             ? "; the display takes Dolby Vision Standard too, and Low-Latency is sent as the "
               "setting asks (videoscreen.hadesdvllalways)"
             : "");
+  if (mapping.enabled && mapping.expand != DVBRIDGE_EXPAND_OFF &&
+      (!m_dvLowLatencyMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
+    CLog::Log(LOGINFO,
+              "DVBridge: Low-Latency brighter than mastered (videoscreen.hadesdvexpand, not the most "
+              "faithful): a scene brighter than 100 cd/m2 and dimmer than the display's {:.0f} cd/m2 is "
+              "taken up towards that peak, {}",
+              mapping.peak,
+              mapping.expand == DVBRIDGE_EXPAND_MIDTONES ? "from 10 cd/m2 (the mid-tones too)"
+                                                         : "its highlights");
   // Hades: where Low-Latency is sent because the display offers no other form, the user is told, once, how
   // the TV maps the picture itself (DVLowLatencyOnlyUsed() checks the display)
   if (mapping.enabled)

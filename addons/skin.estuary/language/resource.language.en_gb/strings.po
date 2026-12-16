@@ -7349,3 +7349,33 @@ msgstr ""
 msgctxt "#64206"
 msgid "black lifted"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label (core #64107)
+msgctxt "#64207"
+msgid "Brighter than mastered (not the most faithful)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #64207 (core #64108)
+msgctxt "#64208"
+msgid "For experts, and not the most faithful: it changes the picture. Only where LibreELEC Hades fits Dolby Vision to your TV itself (Low-Latency, and Dolby Vision sent as HDR10 fitted to your TV): a scene whose brightest part is below your TV's peak is taken up towards that peak, instead of being shown as it was mastered. A scene whose brightest part is under 100 cd/m2, such as a night or a dark room, is left as it is; brighter scenes are taken up more and more, and from 400 cd/m2 all the way to the peak. Highlights: only the tones from halfway between the scene's average and its brightest part. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole scene brighter. Black, the darkest tones and scenes brighter than your TV are shown as without it. With Dolby Vision that your TV maps itself (standard, not Low-Latency) this does nothing. Off, the default: as mastered. Takes effect from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Value of #64207 (core #64109)
+msgctxt "#64209"
+msgid "Highlights"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Value of #64207 (core #64110)
+msgctxt "#64210"
+msgid "Highlights and mid-tones"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvexpand away from Off
+msgctxt "#64211"
+msgid "brighter than mastered"
+msgstr ""

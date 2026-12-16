@@ -700,6 +700,101 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
     return true;
 }
 
+/* Hades: brighter than mastered (dvbridge_hdr10_mapping::expand), a choice that is not the most faithful, off by
+ * default. With the display brighter than the scene, the mapping shows the scene as mastered; this takes it up
+ * towards the display's peak instead, with libplacebo's inverse tone mapping and a curve of its own, in PQ: the
+ * scene's brightest S (level 1 with level 3, as the mapping reads it; libplacebo takes 100 cd/m2 at least) goes to
+ * T = S + s (P - S) in cd/m2, P the display's peak and s the smoothstep of S from 100 to 400 cd/m2 (expand_strength():
+ * a scene whose brightest is under 100 cd/m2, a night or a dark room, is left as it is, and one from 400 on goes to
+ * the peak). Below a knee K a value is left as it is; from K to S it goes to x + (T - S) ((x - K) / (S - K))^2, which
+ * joins the identity at K with its slope and reaches T at S; what is above S (beyond the scene's level 1 maximum)
+ * comes out at T, as libplacebo's table of the curve ends at S. K is halfway between the scene's average (10 cd/m2 at
+ * least, and that where it has none) and S for DVBRIDGE_EXPAND_HIGHLIGHTS, or 10 cd/m2 for DVBRIDGE_EXPAND_MIDTONES,
+ * which takes the mid-tones up too. The curve never lowers a value, never decreases and never passes the display's
+ * peak; the black is then taken to the display's as the curve of the mapping takes it without this (the same call
+ * of its own map, from the display's range to itself). Only a scene that it expands is drawn with it
+ * (dvbridge_display_mapping()): one at or above the display's peak, or under 100 cd/m2, is drawn as without it, the
+ * same bytes; nor does it change the gamut mapping, whose table does not depend on the tone curve. */
+struct expand_curve {
+    const struct pl_tone_map_function *under;
+    int mode;
+};
+
+static float expand_strength(float s_nits)
+{
+    float t = (s_nits - 100.0f) / 300.0f;
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+    return t * t * (3.0f - 2.0f * t);
+}
+
+static void expand_forward(float *lut, const struct pl_tone_map_params *params)
+{
+    const struct expand_curve *c = params->function->priv;
+    c->under->map(lut, params);
+}
+
+static void expand_inverse(float *lut, const struct pl_tone_map_params *params)
+{
+    const struct expand_curve *c = params->function->priv;
+    const enum pl_hdr_scaling sc = params->function->scaling;
+    const float s_nits = pl_hdr_rescale(sc, PL_HDR_NITS, params->input_max);
+    const float p_nits = pl_hdr_rescale(sc, PL_HDR_NITS, params->output_max);
+    const float s = pl_hdr_rescale(sc, PL_HDR_PQ, params->input_max);
+    const float top = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, s_nits + expand_strength(s_nits) * (p_nits - s_nits));
+    const float floor10 = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, 10.0f);
+    float a = params->input_avg > 0.0f ? pl_hdr_rescale(sc, PL_HDR_PQ, params->input_avg) : floor10;
+    a = a < floor10 ? floor10 : a > s ? s : a;
+    const float knee = c->mode == DVBRIDGE_EXPAND_MIDTONES ? floor10 : a + 0.5f * (s - a);
+    const float d = top - s;
+    if (d > 0.0f && s - knee > 1e-4f) {
+        for (size_t i = 0; i < params->lut_size; ++i) {
+            const float x = pl_hdr_rescale(sc, PL_HDR_PQ, lut[i]);
+            if (x <= knee)
+                continue;
+            const float u = x < s ? (x - knee) / (s - knee) : 1.0f;
+            lut[i] = pl_hdr_rescale(PL_HDR_PQ, sc, x + d * u * u);
+        }
+    }
+    /* the black: as the curve of the mapping takes a scene that the display shows whole (libplacebo maps it from the
+     * display's range to itself there), nothing where the blacks are the same */
+    struct pl_tone_map_params q = *params;
+    q.input_max = q.output_max;
+    if (!pl_tone_map_params_noop(&q))
+        c->under->map(lut, &q);
+}
+
+#define EXPAND_FUNCTION(id, fun, scale, m)                         \
+    static const struct expand_curve id##_curve = {&fun, m};       \
+    static const struct pl_tone_map_function id = {                \
+        .name = "hades-brighter-than-mastered",                    \
+        .description = "Brighter than mastered (LibreELEC Hades)", \
+        .scaling = scale,                                          \
+        .map = expand_forward,                                     \
+        .map_inverse = expand_inverse,                             \
+        .priv = (void *)&id##_curve,                               \
+    };
+EXPAND_FUNCTION(expand_bt2390_h, pl_tone_map_bt2390, PL_HDR_PQ, DVBRIDGE_EXPAND_HIGHLIGHTS)
+EXPAND_FUNCTION(expand_bt2390_m, pl_tone_map_bt2390, PL_HDR_PQ, DVBRIDGE_EXPAND_MIDTONES)
+EXPAND_FUNCTION(expand_st2094_h, pl_tone_map_st2094_10, PL_HDR_NITS, DVBRIDGE_EXPAND_HIGHLIGHTS)
+EXPAND_FUNCTION(expand_st2094_m, pl_tone_map_st2094_10, PL_HDR_NITS, DVBRIDGE_EXPAND_MIDTONES)
+EXPAND_FUNCTION(expand_spline_h, pl_tone_map_spline, PL_HDR_PQ, DVBRIDGE_EXPAND_HIGHLIGHTS)
+EXPAND_FUNCTION(expand_spline_m, pl_tone_map_spline, PL_HDR_PQ, DVBRIDGE_EXPAND_MIDTONES)
+#undef EXPAND_FUNCTION
+
+/* the function of brighter than mastered over the curve of a mapping (NULL: none, or one whose scaling is not that
+ * of its curve) */
+static const struct pl_tone_map_function *expand_function(const struct pl_tone_map_function *under, int mode)
+{
+    static const struct pl_tone_map_function *const all[] = {&expand_bt2390_h, &expand_bt2390_m, &expand_st2094_h,
+                                                             &expand_st2094_m, &expand_spline_h, &expand_spline_m};
+    for (size_t i = 0; i < sizeof(all) / sizeof(*all); ++i) {
+        const struct expand_curve *c = all[i]->priv;
+        if (c->under == under && c->mode == mode && all[i]->scaling == under->scaling)
+            return all[i];
+    }
+    return NULL;
+}
+
 /* Hades: map_to_display() of dvbridge_render.c without the renderer (moved here from there
  * unchanged, for dvbridge_sdr_tone_new()): the sizes of its gamut mapping table given (size).
  * gamut_ahead_start() takes the same, so that the table it makes ahead is the one the mapping
@@ -795,6 +890,20 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
     params->lut3d_size[0] = size[0];
     params->lut3d_size[1] = size[1];
     params->lut3d_size[2] = size[2];
+    /* Hades: brighter than mastered (expand_inverse()), for a scene that it takes up: its brightest (as libplacebo
+     * reads it, 100 cd/m2 at least) below the display's peak and at more than 100 cd/m2 */
+    if ((m->expand == DVBRIDGE_EXPAND_HIGHLIGHTS || m->expand == DVBRIDGE_EXPAND_MIDTONES) && !sdr) {
+        float s_nits = 0.0f;
+        pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = source, .metadata = params->metadata,
+                                                               .scaling = PL_HDR_NITS, .out_max = &s_nits));
+        const float least = m->peak < 100.0f ? m->peak : 100.0f;
+        s_nits = s_nits > least ? s_nits : least;
+        const struct pl_tone_map_function *f = expand_function(params->tone_mapping_function, m->expand);
+        if (f && s_nits < m->peak - 0.01f && expand_strength(s_nits) > 0.0f) {
+            params->tone_mapping_function = f;
+            params->inverse_tone_mapping = true;
+        }
+    }
 }
 
 /* Hades: dvbridge_sdr_tone_new() and dvbridge_sdr_tone_pq(), the tone mapping step of libplacebo's colour

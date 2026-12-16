@@ -111,6 +111,7 @@ inline const std::vector<Entry>& Entries()
       // the tone mapping of Hades in place of the display's, and conversions
       {"videoscreen.hadesdvhdr10map", DV_HDR10, 1, 54438, "mapped to your peak"},
       {"videoscreen.hadesdvtrimpass", DV_HDR10, 1, 54439, "trims in the mapping"},
+      {"videoscreen.hadesdvexpand", DV_NATIVE | DV_HDR10, ANY_VALUE, 64211, "brighter than mastered"},
       {"videoscreen.hadeshdr10adapt", HDR10, ANY_VALUE, 54440, "adapted to your TV"},
       {"videoscreen.hadeshdr10scenes", HDR10, 1, 54441, "mapped scene by scene"},
       {"videoscreen.hadeshdr10limiton", HDR10, 1, 54442, "peak told limited"},

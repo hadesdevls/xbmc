@@ -358,6 +358,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvdce",
     "videoscreen.hadesdvnotrims",
     "videoscreen.hadesdvtrimpass",
+    "videoscreen.hadesdvexpand",
     "videoscreen.hadesdvcm40",
     "videoscreen.hadesdvcm40manual",
     "videoscreen.hadesdvcm40peak",
