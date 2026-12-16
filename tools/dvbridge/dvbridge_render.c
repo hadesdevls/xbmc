@@ -2511,6 +2511,25 @@ static bool value_within(float v, float lo, float hi)
     return isfinite(v) && v >= lo && v <= hi;
 }
 
+/* Hades: the mapping of a plain PQ picture (map_to_display(), already made) guided by its own scene as measured
+ * (dvbridge_plain::scene, dvbridge_scene_map.h): libplacebo is given the brightest and the average of the scene as
+ * the CIE Y metadata it maps by, as display_mapping() gives it the level 1 of a Dolby Vision picture shown as
+ * HDR10, instead of the static metadata of the whole film (the gamut of its mastering display still bounds the
+ * colours). The mapping asks for any metadata (PL_HDR_METADATA_ANY, display_mapping()), and libplacebo takes the
+ * CIE Y pair over the static values wherever both are above 0 (pl_color_space_nominal_luma_ex()). A scene that
+ * does not hold (a value outside (0, 1], an average above the brightest) is not taken: the picture is mapped by its
+ * static metadata, as before, bit for bit. The tone curve's table is made again only where the values change
+ * (pl_tone_map_params_equal()), which within a scene is rarely (dvbridge_scene_map.c); the gamut table does not
+ * depend on them. Without dynamic_target (libplacebo-9943): the curve maps to the display's peak. */
+static void map_scene(struct pl_color_space *source, const struct dvbridge_plain *p)
+{
+    if (!p->scene.present || !value_within(p->scene.max_pq, 0.0f, 1.0f) || !(p->scene.max_pq > 0.0f) ||
+        !value_within(p->scene.avg_pq, 0.0f, p->scene.max_pq) || !(p->scene.avg_pq > 0.0f))
+        return;
+    source->hdr.max_pq_y = p->scene.max_pq;
+    source->hdr.avg_pq_y = p->scene.avg_pq;
+}
+
 void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbridge_upscaler *u)
 {
     if (!r)
@@ -3027,6 +3046,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         /* Hades: a plain PQ picture with HDR10+ metadata: guided by them (dvbridge_hdr10plus_map.h) */
         if (plain && !plain->hlg)
             map_hdr10plus(r, &r->hdr10_mapping, &image.color, &mapping, &plain->hdr10plus, false);
+        /* Hades: ... or, without them, by its own scene as measured (dvbridge_plain::scene), as a Dolby Vision
+         * picture is by its level 1 */
+        if (plain && !plain->hlg && !plain->hdr10plus.present)
+            map_scene(&image.color, plain);
         params.color_map_params = &mapping;
         if (!plain)
             trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
