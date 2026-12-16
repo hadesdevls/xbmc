@@ -3548,8 +3548,11 @@ CRgbRange::Connector RgbRangeOf(const CDRMConnector* connector)
 bool CWinSystemGbm::UseLimitedColor()
 {
   // Hades: where the driver makes the limited range (Broadcast RGB "Limited 16:235", CRgbRange),
-  // Kodi draws full range, so that the range is compressed once
-  return CRgbRange::KodiCompresses(LimitedRangeSetting(),
+  // Kodi draws full range, so that the range is compressed once; by the setting that the kernel
+  // has (CRgbRange::Settled()): while a change of the setting waits for a mode set (a video
+  // plays), who compresses stays as it was
+  const int applied = m_rgbRangeApplied;
+  return CRgbRange::KodiCompresses(applied < 0 ? LimitedRangeSetting() : applied > 0,
                                    RgbRangeOf(m_DRM ? m_DRM->GetConnector() : nullptr));
 }
 
@@ -4714,6 +4717,7 @@ void CWinSystemGbm::ReadRgbRangeOutput()
 {
   m_rgbRangeStaged.reset();
   m_rgbRange = {};
+  m_rgbRangeApplied = -1;
   m_rgbRangeSetting.reset();
   m_rgbRangeTold.clear();
   m_rgbRangeDriver.clear();
@@ -4742,6 +4746,9 @@ void CWinSystemGbm::StageRgbRange()
     m_rgbRange.NewSetting();
   }
   const CRgbRange::Connector range = RgbRangeOf(connector);
+  // (who compresses follows the setting once the kernel has what it asks for: UseLimitedColor())
+  if (CRgbRange::Settled(setting, range, m_rgbRange))
+    m_rgbRangeApplied = setting ? 1 : 0;
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const CRgbRange::Step step =
       CRgbRange::Stage(setting, range, m_rgbRange, NativeDVOutputInUse(),
@@ -4844,12 +4851,16 @@ void CWinSystemGbm::RgbRangeCommitted()
                 "asked again with the next mode set",
                 name(staged), connector->GetName());
   }
+  // who compresses follows the setting once the kernel has what it asks for (UseLimitedColor())
+  if (CRgbRange::Settled(setting, range, m_rgbRange))
+    m_rgbRangeApplied = setting ? 1 : 0;
 
   // Once for each mode and range: what Kodi asks for, the property and its value, and who
   // compresses the range. (Native Dolby Vision says what its transport sends.)
   if (NativeDVOutputInUse())
     return;
-  const bool kodiCompresses = CRgbRange::KodiCompresses(setting, range);
+  const int applied = m_rgbRangeApplied;
+  const bool kodiCompresses = CRgbRange::KodiCompresses(applied < 0 ? setting : applied > 0, range);
   const auto* mode = m_DRM->GetSelectedMode();
   const std::string told = StringUtils::Format(
       "{}|{}|{}x{}|{}|{}x{}|{}|{}|{}|{}|{}", connector->GetName(), m_rgbRangeDriver,
@@ -4915,6 +4926,12 @@ void CWinSystemGbm::RgbRangeCommitted()
               "compresses its picture to 16-235 itself, and the driver sends it as it is, so that "
               "it is compressed once",
               where, CRgbRange::FULL, CRgbRange::LIMITED);
+  else if (setting && !kodiCompresses)
+    CLog::Log(
+        LOGINFO,
+        "{}; Broadcast RGB is {}: {} goes to the driver with a commit with a mode set (at the "
+        "end of the video at the latest), and until then Kodi draws full range, as it did{}",
+        where, name(range.kernel), name(want), automaticRule);
   else if (setting)
     CLog::Log(
         LOGINFO, "{}; Broadcast RGB is {}: Kodi compresses its picture to 16-235 itself{}{}", where,

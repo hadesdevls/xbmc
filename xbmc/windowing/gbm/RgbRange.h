@@ -59,6 +59,12 @@ namespace GBM
  * refuses it too, or has no "Full", Kodi makes the range itself on that output with the property as
  * the kernel has it, as before (fail closed, said in the log).
  *
+ * Who compresses follows what the kernel has, not the setting of the moment (Settled()): a change
+ * of the setting that waits for a mode set (a video plays) changes nothing until the kernel has its
+ * value. Kodi's GUI shaders ask UseLimitedColor() with each frame and the video's renderer when it
+ * opens: following the setting, the menus over the video were compressed a second time (Intel, a
+ * TV mode at "Automatic") until the video ended, or not at all.
+ *
  * nvidia-drm has the property with Hades' drivers (nvidia-open-kernel-modules-9056,
  * nvidia-legacy-open-9067: "Limited 16:235" makes NVKMS compress the range of the head and say so in
  * the AVI InfoFrame; never with the Dolby VSIF, whatever the property says); a driver without it:
@@ -121,8 +127,8 @@ public:
            *connector.kernel == *connector.full;
   }
 
-  //! Kodi draws in 16-235 (UseLimitedColor()): its setting asks for limited range, and the driver
-  //! does not make it on this output
+  //! Kodi draws in 16-235 (UseLimitedColor()): its setting (as the kernel has it: Settled()) asks
+  //! for limited range, and the driver does not make it on this output
   static bool KodiCompresses(bool setting, const Connector& connector)
   {
     return setting && !KernelLimits(connector);
@@ -152,6 +158,17 @@ public:
     if (*connector.kernel == *connector.limited || KernelHasOwnFull(connector, requests))
       return *connector.automatic;
     return std::nullopt;
+  }
+
+  /*!
+   * \brief Hades: the kernel has what the setting asks for, or nothing more is asked of it (the
+   *        connector has no property, or the driver refused what it asks): who compresses the range
+   *        follows the setting from then on; until then it stays as it was (UseLimitedColor())
+   */
+  static bool Settled(bool setting, const Connector& connector, const Requests& requests)
+  {
+    const auto want = Wanted(setting, connector, requests);
+    return !want || *want == *connector.kernel;
   }
 
   /*!
