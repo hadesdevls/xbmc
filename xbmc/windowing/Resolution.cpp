@@ -20,6 +20,7 @@
 #include "utils/log.h"
 #include "windowing/ExactRateElsewhere.h"
 #include "windowing/WinSystem.h"
+#include "windowing/gbm/VrrVideo.h" // (Hades: pure, no GBM of its own)
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "windowing/gbm/WinSystemGbm.h"
@@ -126,8 +127,9 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
   // no whole multiple of the video's rate and the display has no mode at the video's rate at any
   // resolution, the video at its own rate with VRR (windowing/gbm/VrrVideo.h, Automatic());
   // fail-closed: where VRR does not come on, the video plays in Kodi's choice. A display with a mode
-  // at the video's rate gets its change of mode, as always
-  if (!nativeDV && !is3D)
+  // at the video's rate gets its change of mode, as always. Never native Dolby Vision, which keeps the
+  // change of mode to its rate chosen above (VRR_VIDEO::AskedAfterKodi(), NativeDolbyVisionWhy())
+  if (KODI::WINDOWING::GBM::VRR_VIDEO::AskedAfterKodi(nativeDV, is3D))
   {
     RESOLUTION gui = res;
     if (CServiceBroker::GetWinSystem()->TakeVideoAtOwnRate(fps, is3D, nativeDV, progressive, video,
