@@ -13,6 +13,7 @@
 #include "DVDInputStreams/DVDInputStreamNavigator.h"
 #include "Mpeg2SoftTelecine.h"
 #ifdef HAVE_LIBBLURAY
+#include "BlurayVc1Rate.h"
 #include "DVDInputStreams/BluraySecondaryStreams.h"
 #include "DVDInputStreams/DVDInputStreamBluray.h"
 #endif
@@ -3398,6 +3399,34 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
         // content; average fps is more accurate where the container provides it
         if (m_bMatroska && pStream->avg_frame_rate.num > 0 && pStream->avg_frame_rate.den > 0)
           frameRate = pStream->avg_frame_rate;
+
+#ifdef HAVE_LIBBLURAY
+        // Hades: a VC-1 stream of a Blu-ray whose rate FFmpeg gives as its field rate, because its
+        // analysis stopped before the third picture (BlurayVc1Rate.h): the rate its sequence header
+        // and the disc's playlist declare
+        if (pStream->codecpar->codec_id == AV_CODEC_ID_VC1 &&
+            m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY))
+        {
+          int num = 0;
+          int den = 0;
+          const auto bluray = std::static_pointer_cast<CDVDInputStreamBluray>(m_pInput);
+          const AVRational declared = pStream->codecpar->framerate;
+          if (bluray->GetVideoStreamRate(pStream->id, num, den) &&
+              KODI::BLURAYVC1::IsFieldRate(
+                  {frameRate.num, frameRate.den},
+                  {pStream->avg_frame_rate.num, pStream->avg_frame_rate.den},
+                  {declared.num, declared.den}, {num, den}))
+          {
+            CLog::Log(
+                LOGINFO,
+                "CDVDDemuxFFmpeg::AddStream - stream {}: VC-1 at {}/{} from FFmpeg, twice the "
+                "{}/{} that its sequence header and the disc's playlist declare (FFmpeg's "
+                "analysis ended before it had the average rate): {}/{} is taken",
+                pStream->index, frameRate.num, frameRate.den, num, den, declared.num, declared.den);
+            frameRate = declared;
+          }
+        }
+#endif
 
         if (frameRate.num > 0 && frameRate.den > 0)
         {
