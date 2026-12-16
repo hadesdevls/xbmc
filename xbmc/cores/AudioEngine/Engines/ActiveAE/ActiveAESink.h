@@ -108,6 +108,10 @@ public:
     //! gives back what it has not played, the packets not written go back unwritten
     //! (RETURNUNWRITTEN), in order; the answer is SinkHeldPcm and the frames given back
     HOLDPCM,
+    //! Hades: a passthrough stream waits for its new place after a seek
+    //! (CActiveAE::PauseWithOutput()): until a stream streams again, the silence that keeps the
+    //! device alive goes out as pause bursts
+    PLACEWAIT,
   };
   enum InSignal
   {
@@ -279,6 +283,9 @@ protected:
   //! device alive goes out as pause bursts, which keep the receiver on the stream, until it streams
   //! again (PassthroughPause.h, AsBursts())
   bool m_extHeldPause{false};
+  //! Hades: a passthrough stream waits for its new place after a seek (PLACEWAIT): its silence goes
+  //! out as pause bursts, as at a pause that kept its packets, until a stream streams again
+  bool m_extPlaceWait{false};
   //! Hades: it resumed: the pause to put before the next packet written (RESUMEGAP)
   std::optional<SinkResumeGap> m_resumeGap;
   //! Hades: of the gap before a resumed stream, what is left to write after the piece being

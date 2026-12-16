@@ -2100,6 +2100,14 @@ void CActiveAE::PauseWithOutput(CActiveAEStream* stream)
     }
     bool streaming = false;
     m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
+    // Hades: a passthrough stream paused right after its flush is a seek (the player flushes the
+    // stream and pauses it until it is fed at its new place, CVideoPlayerAudio, GENERAL_FLUSH): it
+    // waits for its new place, and the silence that keeps the device alive meanwhile goes out as
+    // pause bursts, not zeros (PLACEWAIT). Its first packet is placed at once (PlacesStart()), with
+    // no pause of the sync before it: after zeros, a receiver takes the zeros for the end of the
+    // stream, and lets go of it right before that packet.
+    if (m_mode == MODE_RAW && stream->m_syncState == CAESyncInfo::AESyncState::SYNC_START)
+      m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::PLACEWAIT);
   }
   stream->m_paused = true;
 }

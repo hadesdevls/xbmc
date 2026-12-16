@@ -352,6 +352,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_extSilenceTimer.Set(0ms);
           m_extStreaming = false;
           m_extHeldPause = false; // (Hades)
+          m_extPlaceWait = false; // (Hades)
           m_resumeGap.reset();
           LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
@@ -387,6 +388,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
 
         case CSinkControlProtocol::UNCONFIGURE:
           m_extHeldPause = false; // (Hades)
+          m_extPlaceWait = false; // (Hades)
           m_resumeGap.reset();
           LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
@@ -397,6 +399,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
 
         case CSinkControlProtocol::FLUSH:
           m_extHeldPause = false; // (Hades)
+          m_extPlaceWait = false; // (Hades)
           m_resumeGap.reset();
           LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
@@ -452,6 +455,12 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_extHeldPause = false;
           m_resumeGap.reset();
           LetHeldPcmGo();
+          return;
+
+        // Hades: a passthrough stream waits for its new place after a seek: its silence goes out
+        // as pause bursts until a stream streams again (CActiveAE::PauseWithOutput())
+        case CSinkControlProtocol::PLACEWAIT:
+          m_extPlaceWait = true;
           return;
 
         case CSinkControlProtocol::APPFOCUSED:
@@ -1673,6 +1682,8 @@ void CActiveAESink::ReturnBuffers(bool unwritten)
 void CActiveAESink::SetStreaming(bool streaming)
 {
   m_extStreaming = streaming;
+  // (Hades: a stream that waited for its new place after a seek waits no more, PLACEWAIT)
+  m_extPlaceWait = false;
   // (Hades: a pause that kept its sound ends when the stream streams again)
   if (streaming)
     m_extHeldPause = false;
@@ -1981,9 +1992,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       else if (samples->pkt->pause_burst_ms > 0)
       {
         // construct a pause burst if we have already output valid audio
-        // (Hades: also while a pause keeps the sound of the stream, PassthroughPause.h)
-        bool burst =
-            AE::PTPAUSE::AsBursts(m_extStreaming, m_extHeldPause, m_packer->HasPackedAudio());
+        // (Hades: also while a pause keeps the sound of the stream, or while the stream waits
+        // for its new place after a seek, PassthroughPause.h)
+        bool burst = AE::PTPAUSE::AsBursts(m_extStreaming, m_extHeldPause || m_extPlaceWait,
+                                           m_packer->HasPackedAudio());
         if (!m_packer->PackPause(m_sinkFormat.m_streamInfo, samples->pkt->pause_burst_ms, burst))
           skipSwap = true;
       }
