@@ -14,6 +14,7 @@
 #ifndef HAVE_X11
 #include "cores/AudioEngine/Sinks/alsa/ALSAHControlMonitor.h"
 #endif
+#include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
 #include "cores/AudioEngine/Utils/AEELDParser.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
@@ -142,6 +143,41 @@ void AskDisplayPcm(int cardNr, int device, CAEDeviceInfo& info, snd_config_t* co
   }
   // (snd_hctl_close() also closes ctlhandle)
   snd_hctl_close(hctl);
+}
+
+/*!
+ * rief Hades: reads or writes the "Playback Channels Beyond ELD" control of a PCM device of the
+ *        HDA HDMI codec (AE::PCM::BEYOND_ELD_CONTROL, linux-9871)
+ * \param write the value to write; nullptr to read it into value
+ * eturn false when the card has no such control for that device, or it could not be read or
+ *         written
+ */
+bool BeyondEldControl(int cardNr, int device, unsigned int& value, const unsigned int* write)
+{
+  snd_ctl_t* ctl = nullptr;
+  const std::string hw = "hw:" + std::to_string(cardNr);
+  if (snd_ctl_open(&ctl, hw.c_str(), 0) != 0)
+    return false;
+  snd_ctl_elem_value_t* control;
+  snd_ctl_elem_value_alloca(&control);
+  memset(control, 0, snd_ctl_elem_value_sizeof());
+  snd_ctl_elem_value_set_interface(control, SND_CTL_ELEM_IFACE_PCM);
+  snd_ctl_elem_value_set_name(control, AE::PCM::BEYOND_ELD_CONTROL);
+  snd_ctl_elem_value_set_device(control, device);
+  bool done;
+  if (write)
+  {
+    snd_ctl_elem_value_set_integer(control, 0, *write);
+    done = snd_ctl_elem_write(ctl, control) >= 0;
+  }
+  else
+  {
+    done = snd_ctl_elem_read(ctl, control) >= 0;
+    if (done)
+      value = static_cast<unsigned int>(std::max(0L, snd_ctl_elem_value_get_integer(control, 0)));
+  }
+  snd_ctl_close(ctl);
+  return done;
 }
 } // unnamed namespace
 
@@ -673,6 +709,82 @@ bool CAESinkALSA::Initialize(AEAudioFormat &format, std::string &device)
     return false;
   }
 
+  // Hades: "Multichannel PCM whatever the display declares" (AEChannelsBeyondEld.h): the kernel of
+  // LibreELEC Hades reads the channels it may open an HDMI output for beyond its display when the
+  // output is opened. Kodi writes them just before (opening the output again where the control held
+  // another value at this first open), and 0 back once it is open; 0, the value that changes
+  // nothing, is written back too where it held something else (Kodi stopped in between).
+  int beyondCard = -1;
+  int beyondDevice = -1;
+  AE::PCM::BeyondEldSteps beyond;
+  {
+    snd_pcm_info_t* pcminfo;
+    snd_pcm_info_alloca(&pcminfo);
+    memset(pcminfo, 0, snd_pcm_info_sizeof());
+    unsigned int held = 0;
+    const unsigned int asked = m_passthrough ? 0 : AE::PCM::CChannelsBeyondEld::Get(m_initDevice);
+    if (snd_pcm_info(m_pcm, pcminfo) == 0)
+    {
+      beyondCard = snd_pcm_info_get_card(pcminfo);
+      beyondDevice = snd_pcm_info_get_device(pcminfo);
+    }
+    const bool there = beyondCard >= 0 && beyondDevice >= 0 &&
+                       BeyondEldControl(beyondCard, beyondDevice, held, nullptr);
+    beyond = AE::PCM::StepsForOpen(there, held, asked);
+    if (asked > 0 && !there)
+      CLog::Log(LOGINFO,
+                "CAESinkALSA::Initialize - \"{}\" has no \"{}\" control (card {}, device {}): "
+                "the kernel opens it for no more channels than its display declares",
+                device, AE::PCM::BEYOND_ELD_CONTROL, beyondCard, beyondDevice);
+    if (beyond.writeBefore)
+    {
+      if (BeyondEldControl(beyondCard, beyondDevice, held, &beyond.before))
+      {
+        CLog::Log(LOGINFO,
+                  "CAESinkALSA::Initialize - \"{}\" of card {}, device {}, set to {} (it held "
+                  "{}){}: opening \"{}\" again",
+                  AE::PCM::BEYOND_ELD_CONTROL, beyondCard, beyondDevice, beyond.before, held,
+                  beyond.before > 0 ? ", for PCM in more channels than the display declares"
+                                    : ", which changes nothing",
+                  device);
+        snd_pcm_close(m_pcm);
+        m_pcm = nullptr;
+        if (!OpenPCMDevice(device, AESParams, inconfig.channels, &m_pcm, config.get()))
+        {
+          CLog::Log(LOGERROR, "CAESinkALSA::Initialize - failed to initialize device \"{}\"",
+                    device);
+          if (beyond.writeAfter)
+          {
+            const unsigned int zero = 0;
+            BeyondEldControl(beyondCard, beyondDevice, held, &zero);
+          }
+          return false;
+        }
+      }
+      else
+      {
+        CLog::Log(LOGWARNING,
+                  "CAESinkALSA::Initialize - \"{}\" of card {}, device {}, could not be set to {}",
+                  AE::PCM::BEYOND_ELD_CONTROL, beyondCard, beyondDevice, beyond.before);
+        beyond = {};
+      }
+    }
+  }
+  // (the control back to 0 once the output is open, or did not open)
+  const auto beyondBack = [&]
+  {
+    if (!beyond.writeAfter)
+      return;
+    unsigned int unused = 0;
+    const unsigned int zero = 0;
+    if (!BeyondEldControl(beyondCard, beyondDevice, unused, &zero))
+      CLog::Log(LOGWARNING,
+                "CAESinkALSA::Initialize - \"{}\" of card {}, device {}, could not be set back "
+                "to 0",
+                AE::PCM::BEYOND_ELD_CONTROL, beyondCard, beyondDevice);
+    beyond.writeAfter = false;
+  };
+
   /* get the actual device name that was used */
   device = snd_pcm_name(m_pcm);
   m_device = device;
@@ -692,9 +804,16 @@ bool CAESinkALSA::Initialize(AEAudioFormat &format, std::string &device)
 
   if (!InitializeHW(inconfig, outconfig) || !InitializeSW(outconfig))
   {
+    beyondBack();
     free(selectedChmap);
     return false;
   }
+  beyondBack();
+  if (beyond.before > 0 && !m_passthrough)
+    CLog::Log(LOGINFO,
+              "CAESinkALSA::Initialize - \"{}\" opened for {} channels of PCM ({} asked beyond "
+              "what its display declares)",
+              device, outconfig.channels, beyond.before);
 
   if (selectedChmap)
   {

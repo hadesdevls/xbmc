@@ -7005,3 +7005,15 @@ msgstr ""
 msgctxt "#55461"
 msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of AC-3, E-AC-3, DTS and TrueHD that are passed through is measured over a fraction of a second, and their sound goes out as silence meanwhile. On: the first packet is placed against the picture as it goes out, with a pause as long as the error, and that sound is not lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on. PCM does not change."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "audiooutput.hadesbeyondeld" (core #63462)
+msgctxt "#55462"
+msgid "Multichannel PCM whatever the display declares (this output)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "audiooutput.hadesbeyondeld" (core #63463)
+msgctxt "#55463"
+msgid "Off (the default): sound that Hades decodes goes out in no more channels of PCM than the display declares, with 'Limit PCM to what the display declares'. On: for the audio output in use now and the display it has, PCM goes out in the channels of 'Number of channels' whatever the display declares, and the system is asked to open the output for them. It is for an adaptor, or a display, that declares stereo in front of a receiver that takes 5.1 or 7.1. It does not apply to another output, nor to another display on this one: turn it off and on again there. Warning: if the display, adaptor or receiver does not take those channels, the sound is silent or mixed wrong. Passthrough, sample rates and bits do not change."
+msgstr ""

@@ -728,6 +728,11 @@ public:
   static constexpr auto SETTING_AUDIOOUTPUT_HADESCENTRELEVEL = "audiooutput.hadescentrelevel";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESDOWNMIXLEVELS = "audiooutput.hadesdownmixlevels";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESPCMLIMIT = "audiooutput.hadespcmlimit";
+  //! Hades: multichannel PCM to one output whatever its display declares, and the output it is kept
+  //! for (ActiveAE::INTERNAL::BeyondEldOutput; cores/AudioEngine/Utils/AEChannelsBeyondEld.h)
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESBEYONDELD = "audiooutput.hadesbeyondeld";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESBEYONDELDOUTPUT =
+      "audiooutput.hadesbeyondeldoutput";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESGPUHOLD = "audiooutput.hadesgpuhold";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY =
       "audiooutput.hadessurroundtodolby";

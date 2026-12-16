@@ -408,6 +408,9 @@ protected:
   //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
   //! (see the definition)
   void LimitChannelsToDisplay();
+  //! Hades: whether "Multichannel PCM whatever the display declares" applies to the audio output in
+  //! use (see the definition)
+  bool ChannelsBeyondDisplay();
   //! Hades: m_settings.pcmIn16Bits, by the bits of PCM that the display of the device takes (see the
   //! definition)
   void LimitBitsToDisplay();
@@ -522,6 +525,8 @@ protected:
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;
+  //! What ChannelsBeyondDisplay() last logged, empty while the setting is off
+  std::string m_beyondEldTold;
   //! What LimitBitsToDisplay() last logged (device and bits), empty when it did not limit anything
   std::string m_bitsLimitTold;
   //! What ApplySettingsToFormat() last logged of a rate of PCM that the display does not take

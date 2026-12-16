@@ -8,17 +8,19 @@
 
 #include "ActiveAE.h"
 
+#include "ActiveAEBeyondEld.h"
 #include "ActiveAEDeviceChange.h"
 #include "ActiveAEFollowDisplay.h"
 #include "ActiveAEKeptOutputs.h"
 #include "ActiveAESettings.h"
 #include "ActiveAESound.h"
-#include "ActiveAESyncLanding.h"
 #include "ActiveAEStream.h"
+#include "ActiveAESyncLanding.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Encoders/AEEncoderFFmpeg.h"
 #include "cores/AudioEngine/Interfaces/IAudioCallback.h"
+#include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
@@ -4733,8 +4735,12 @@ void CActiveAE::LimitChannelsToDisplay()
   const bool fromDisplay = (!advanced || advanced->m_audioPcmChannelsFromEld) &&
                            (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
   m_channelsSetting = m_settings.channels;
+  // Hades: not for the output that "Multichannel PCM whatever the display declares" is on for
+  // (ChannelsBeyondDisplay())
+  const bool beyond = ChannelsBeyondDisplay();
   bool kept = false;
-  const unsigned int most = fromDisplay ? DisplayAudioOf(m_settings.device, &kept).pcm : 0;
+  const unsigned int most =
+      fromDisplay && !beyond ? DisplayAudioOf(m_settings.device, &kept).pcm : 0;
   const int limited = AE::PCM::LimitLayout(m_settings.channels, most);
   // in the log when it changes
   const std::string told = limited != m_settings.channels
@@ -4757,6 +4763,111 @@ void CActiveAE::LimitChannelsToDisplay()
                 AE::PCM::ChannelsOfLayout(m_settings.channels));
   }
   m_settings.channels = limited;
+
+  // Hades: and the kernel is asked to open the output for them (AE::PCM::CChannelsBeyondEld; 0, as
+  // its display says)
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(m_settings.device);
+  AE::PCM::CChannelsBeyondEld::Clear();
+  if (beyond)
+    AE::PCM::CChannelsBeyondEld::Set(
+        dev.name, AE::PCM::BeyondEldValue(AE::PCM::ChannelsOfLayout(m_settings.channels)));
+}
+
+// Hades: "Multichannel PCM whatever the display declares" (audiooutput.hadesbeyondeld, System >
+// Audio, expert level, off by default; issue #41: an adaptor whose EDID declares LPCM 2.0 in front
+// of a 5.1 receiver). Turned on, it is kept for the audio output in use then and the display that
+// output has (INTERNAL::BeyondEldOutput, in audiooutput.hadesbeyondeldoutput), and applies only
+// there: PCM goes out in the channels of "Number of channels" whatever the display declares
+// (LimitChannelsToDisplay()), and the ALSA sink asks the kernel for them ("Playback Channels Beyond
+// ELD", linux-9871; CAESinkALSA::Initialize()). Turned off, the output kept is forgotten. Its help
+// warns that a chain that does not take those channels is silent or mixed wrong; the log says so
+// whenever it applies, and why it does not where it is on for another output or display.
+bool CActiveAE::ChannelsBeyondDisplay()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings)
+    return false;
+
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(m_settings.device);
+  const std::string key = dev.driver + ':' + dev.name;
+  KODI::UTILS::DisplayIdentity now;
+  for (const auto& [listed, info] : m_sink.ListedOutputs())
+  {
+    if (listed == key && info.m_display == CAEDeviceInfo::Display::PRESENT)
+      now = info.m_displayIdentity;
+  }
+  now.output.clear();
+
+  const std::string text = settings->GetString(CSettings::SETTING_AUDIOOUTPUT_HADESBEYONDELDOUTPUT);
+  INTERNAL::BeyondEldWhy why = INTERNAL::BeyondEldWhy::OFF;
+  std::optional<INTERNAL::BeyondEldOutput> kept;
+  if (!settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESBEYONDELD))
+  {
+    if (!text.empty())
+    {
+      settings->SetString(CSettings::SETTING_AUDIOOUTPUT_HADESBEYONDELDOUTPUT, "");
+      settings->Save();
+    }
+  }
+  else
+  {
+    kept = INTERNAL::ParseBeyondEld(text);
+    if (!kept &&
+        INTERNAL::BeyondEldApplies({key, now}, key, now) == INTERNAL::BeyondEldWhy::APPLIES)
+    {
+      // (turned on now: for the output in use, and its display)
+      kept = INTERNAL::BeyondEldOutput{key, now};
+      settings->SetString(CSettings::SETTING_AUDIOOUTPUT_HADESBEYONDELDOUTPUT,
+                          INTERNAL::BeyondEldText(*kept));
+      settings->Save();
+    }
+    why = kept ? INTERNAL::BeyondEldApplies(*kept, key, now) : INTERNAL::BeyondEldWhy::NO_OUTPUT;
+  }
+
+  // in the log when it changes
+  const std::string told =
+      why == INTERNAL::BeyondEldWhy::OFF
+          ? std::string()
+          : key + '|' + std::to_string(static_cast<int>(why)) + '|' + text + '|' + now.Describe();
+  if (told != m_beyondEldTold)
+  {
+    m_beyondEldTold = told;
+    const std::string keptFor =
+        kept ? "'" + kept->device + "' (" +
+                   (kept->identity.Known() ? kept->identity.Describe()
+                                           : std::string("no display named")) +
+                   ")"
+             : std::string("no output");
+    switch (why)
+    {
+      case INTERNAL::BeyondEldWhy::APPLIES:
+        CLog::Log(LOGWARNING,
+                  "ActiveAE - \"Multichannel PCM whatever the display declares\" is on for '{}' "
+                  "({}): PCM goes out in the channels of \"Number of channels\", whatever its "
+                  "display declares, and the kernel is asked to open the output for them; if the "
+                  "display, adaptor or receiver does not take them, the sound is silent or mixed "
+                  "wrong",
+                  key, now.Known() ? now.Describe() : std::string("no display named now"));
+        break;
+      case INTERNAL::BeyondEldWhy::OTHER_OUTPUT:
+      case INTERNAL::BeyondEldWhy::OTHER_DISPLAY:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - \"Multichannel PCM whatever the display declares\" is on for {}, "
+                  "not for the audio output in use, '{}' ({}): its PCM keeps the channels its "
+                  "display declares (turn the setting off and on again to keep it for this output)",
+                  keptFor, key, now.Known() ? now.Describe() : std::string("no display named now"));
+        break;
+      case INTERNAL::BeyondEldWhy::NO_OUTPUT:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - \"Multichannel PCM whatever the display declares\" is on, and no "
+                  "audio output is in use to keep it for");
+        break;
+      case INTERNAL::BeyondEldWhy::OFF:
+        break;
+    }
+  }
+  return why == INTERNAL::BeyondEldWhy::APPLIES;
 }
 
 // Hades: PCM goes out in 16 bits to a display that declares PCM of fewer than 24 bits

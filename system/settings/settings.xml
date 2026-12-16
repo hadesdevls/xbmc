@@ -5811,6 +5811,26 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: multichannel PCM to the output in use when it is turned on, whatever its display
+             declares (CActiveAE::ChannelsBeyondDisplay(); issue #41) -->
+        <setting id="audiooutput.hadesbeyondeld" type="boolean" label="63462" help="63463">
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="visible" on="property" name="aesettingvisible" setting="audiooutput.audiodevice">audiooutput.channels</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+        <!-- Hades: the output that it is kept for (ActiveAE::INTERNAL::BeyondEldOutput) -->
+        <setting id="audiooutput.hadesbeyondeldoutput" type="string">
+          <visible>false</visible>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
         <setting id="audiooutput.config" type="integer" label="337" help="36361">
           <level>2</level>
           <default>2</default>
