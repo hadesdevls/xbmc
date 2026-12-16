@@ -85,9 +85,14 @@ private:
 //! \brief What was found of a title
 struct TitleResult
 {
+  //! what the title is: its points by majority, else its start (MPEG2::MajorityOf())
   MPEG2::CSoftTelecineDetector::Verdict verdict = MPEG2::CSoftTelecineDetector::Verdict::UNKNOWN;
-  size_t pictures = 0; //!< pictures that were read
-  size_t videoBytes = 0;
+  //! what its start says
+  MPEG2::CSoftTelecineDetector::Verdict start = MPEG2::CSoftTelecineDetector::Verdict::UNKNOWN;
+  //! what the points further on say (MPEG2::SAMPLE_POINTS), where they were read
+  std::vector<MPEG2::CSoftTelecineDetector::Verdict> points;
+  size_t pictures = 0; //!< pictures that were read at its start
+  size_t videoBytes = 0; //!< bytes of video read in all
   bool outOfBudget = false; //!< stopped by a limit, with no verdict
 };
 
@@ -112,65 +117,94 @@ inline MPEG2::CSoftTelecineDetector::Verdict VerdictOfVideo(const std::vector<ui
 }
 
 /*!
- * \brief Reads the start of a title with a navigator and tells whether its video is soft telecine
+ * \brief Reads a title with a navigator and tells whether its video is soft telecine: its start,
+ *        and points further on (MPEG2::SAMPLE_POINTS), so that a title whose start is not what the
+ *        rest is (a logo or an intro in video before the film) is told by what most of it is
+ *        (MPEG2::MajorityOf())
  *
  * \tparam Nav needs: `bool Play(int title)`; `Nav::Event Next(const uint8_t*& data, int& size)`
- * that
- *         returns Nav::Event::BLOCK for a sector (2048 bytes), STILL or WAIT for a still frame or a
- *         wait (they are skipped with `Skip()`), STOP or ERROR to end, and anything else for an
- *         event
- *         that does not matter; `void Skip()`.
+ *         that returns Nav::Event::BLOCK for a sector (2048 bytes), STILL or WAIT for a still
+ *         frame or a wait (they are skipped with `Skip()`), STOP or ERROR to end, and anything
+ *         else for an event that does not matter; `void Skip()`; `bool Seek(double part)` to a
+ *         part of the title (0 its start, 1 its end), false where it cannot.
  * \param stop called often: true to give up (the disc is closed)
  */
 template<class Nav, class Stop>
 TitleResult ScanTitle(Nav& nav, int title, Stop&& stop)
 {
-  static constexpr size_t MAX_VIDEO_BYTES = 3 * 1024 * 1024; //!< of video read
+  static constexpr size_t MAX_VIDEO_BYTES = 3 * 1024 * 1024; //!< of video read at the start
+  static constexpr size_t MAX_POINT_BYTES = 2 * 1024 * 1024; //!< ... at each point further on
   static constexpr size_t CHECK_EVERY = 256 * 1024;
   static constexpr unsigned MAX_EVENTS = 4000; //!< that are not sectors (a menu that never ends)
-  static constexpr auto MAX_TIME = std::chrono::seconds(4);
+  static constexpr auto MAX_TIME = std::chrono::seconds(4); //!< for the start, and for each point
+  using Verdict = MPEG2::CSoftTelecineDetector::Verdict;
 
   TitleResult result;
   if (!nav.Play(title))
     return result;
-  CVideoCollector collector;
-  const auto begin = std::chrono::steady_clock::now();
-  size_t checked = 0;
-  unsigned events = 0;
-  for (;;)
+
+  // reads the video from where the navigator is until `told` gives a verdict, the title ends or a
+  // limit is reached (false)
+  const auto read = [&nav, &stop](CVideoCollector& collector, size_t maxBytes, const auto& told)
   {
-    if (stop() || std::chrono::steady_clock::now() - begin > MAX_TIME ||
-        collector.Video().size() >= MAX_VIDEO_BYTES || events > MAX_EVENTS)
+    const auto begin = std::chrono::steady_clock::now();
+    size_t checked = 0;
+    unsigned events = 0;
+    for (;;)
     {
-      result.outOfBudget = true;
-      break;
-    }
-    const uint8_t* data = nullptr;
-    int size = 0;
-    const auto ev = nav.Next(data, size);
-    if (ev == Nav::Event::BLOCK)
-    {
-      collector.AddSector(data, static_cast<size_t>(size));
-      if (collector.Video().size() >= checked + CHECK_EVERY)
+      if (stop() || std::chrono::steady_clock::now() - begin > MAX_TIME ||
+          collector.Video().size() >= maxBytes || events > MAX_EVENTS)
+        return false;
+      const uint8_t* data = nullptr;
+      int size = 0;
+      const auto ev = nav.Next(data, size);
+      if (ev == Nav::Event::BLOCK)
       {
-        checked = collector.Video().size();
-        if (VerdictOfVideo(collector.Video()) != MPEG2::CSoftTelecineDetector::Verdict::UNKNOWN)
-          break;
+        collector.AddSector(data, static_cast<size_t>(size));
+        if (collector.Video().size() >= checked + CHECK_EVERY)
+        {
+          checked = collector.Video().size();
+          if (told(collector.Video()) != Verdict::UNKNOWN)
+            return true;
+        }
+      }
+      else if (ev == Nav::Event::STOP || ev == Nav::Event::ERROR)
+        return true;
+      else
+      {
+        ++events;
+        if (ev == Nav::Event::STILL || ev == Nav::Event::WAIT)
+          nav.Skip();
       }
     }
-    else if (ev == Nav::Event::STOP || ev == Nav::Event::ERROR)
-      break;
-    else
-    {
-      ++events;
-      if (ev == Nav::Event::STILL || ev == Nav::Event::WAIT)
-        nav.Skip();
-    }
-  }
-  result.videoBytes = collector.Video().size();
-  result.verdict = VerdictOfVideo(collector.Video(), &result.pictures);
-  if (result.verdict != MPEG2::CSoftTelecineDetector::Verdict::UNKNOWN)
+  };
+
+  CVideoCollector start;
+  result.outOfBudget = !read(start, MAX_VIDEO_BYTES,
+                             [](const std::vector<uint8_t>& v) { return VerdictOfVideo(v); });
+  result.videoBytes = start.Video().size();
+  result.start = VerdictOfVideo(start.Video(), &result.pictures);
+  if (result.start != Verdict::UNKNOWN)
     result.outOfBudget = false;
+
+  for (const double point : MPEG2::SAMPLE_POINTS)
+  {
+    if (stop() || MPEG2::FirstPointAgrees(result.start, result.points))
+      break;
+    Verdict verdict = Verdict::UNKNOWN;
+    if (nav.Seek(point))
+    {
+      // (from the first sequence header or group of pictures on: MPEG2::SampleVerdict())
+      CVideoCollector at;
+      int film = 0;
+      read(at, MAX_POINT_BYTES,
+           [&film](const std::vector<uint8_t>& v) { return MPEG2::SampleVerdict(v, 0, film); });
+      result.videoBytes += at.Video().size();
+      verdict = MPEG2::SampleVerdict(at.Video(), 0, film);
+    }
+    result.points.push_back(verdict);
+  }
+  result.verdict = MPEG2::MajorityOf(result.start, result.points);
   return result;
 }
 
