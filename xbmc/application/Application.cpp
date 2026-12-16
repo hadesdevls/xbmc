@@ -2377,6 +2377,9 @@ bool CApplication::Stop(int exitCode)
     SUBTITLE_SEEK::StopSearches();
     // and the scans of the titles of a disc for soft telecine (3 s at most, at once with none)
     CDiscSoftTelecineScan::StopAll();
+    // and the waits for a server before a playback that the user cancelled, whose work was left
+    // running (CGUIDialogBusy::WaitDetached())
+    CGUIDialogBusy::FinishDetached();
     // and the files whose close was left to the background, their source not answering, before the
     // SMB and NFS clients go away (CFileCache::CloseInBackground())
     XFILE::CFileCache::FinishClosing();
@@ -2581,7 +2584,7 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   if (const auto result{appPlay.GatherPlaybackDetails(item, player, bRestart)};
       result == RESULT_ERROR)
     return false;
-  else if (result == RESULT_NO_PLAYLIST_SELECTED)
+  else if (result == RESULT_NO_PLAYLIST_SELECTED || result == RESULT_CANCELLED)
   {
     m_cancelPlayback = true;
     return true; // Special case; not to be treated as error.
