@@ -515,6 +515,10 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
 void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak);
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *renderer);
+/* Hades: the tile mask of what is drawn over the prepared frame (dvbridge_source_tiles_request(), _poll()):
+ * only for a frame prepared in the source transport with its GUI told (dvbridge_render_set_drawn()) */
+bool dvbridge_render_tiles_request(struct dvbridge_renderer *renderer, unsigned serial);
+int dvbridge_render_tiles_poll(struct dvbridge_renderer *renderer, uint8_t *mask, unsigned *serial);
 /* Hades: the GUI cache of the source transport (dvbridge_source_gui_cache(): the bytes of the
  * tiles where the GUI is opaque and did not change are copied from the frame before that packed
  * them, not converted again; the same bytes). Off until asked for; it takes the frames whose
