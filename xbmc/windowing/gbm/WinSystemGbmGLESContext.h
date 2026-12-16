@@ -47,6 +47,7 @@
 #include "DVRepeatKeep.h"
 #include "DVStartSignal.h"
 #include "DVStepDown.h"
+#include "GpuDisjoint.h"
 #include "DVVerify.h"
 #include "HDR10Adapt.h"
 #include "MeasuredLatency.h"
@@ -385,6 +386,11 @@ public:
    *        BT.709 for any other SDR)
    */
   const dvbridge_lut* LutFor(DISPLAY_LUT::Output output, DISPLAY_LUT::Gamut sdrOutput = DISPLAY_LUT::GAMUT_BT709);
+  //! Hades: whether the GPU lost its time (GL_GPU_DISJOINT_EXT) since this reader of GPU times last asked: the state
+  //! is read once a frame and told to every reader (CGpuDisjoint), Kodi's renderer among them; render thread
+  bool GpuDisjointLost(CGpuDisjoint::Reader& reader);
+  //! Hades: ... a reader that has just made its timers
+  void GpuDisjointJoin(CGpuDisjoint::Reader& reader) const { m_gpuDisjoint.Join(reader); }
   //! Hades: ... after the picture is drawn (drawn: a picture went out): whether the renderer applied the LUT, and whether
   //! it failed on this GPU; said in kodi.log, and on the screen where a LUT that is chosen cannot be applied (a file
   //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each
@@ -1758,6 +1764,15 @@ private:
   PFNGLGETQUERYOBJECTUI64VEXTPROC m_glGetQueryObjectui64vEXT = nullptr;
   void DVGpuTimerMark(bool begin);
   void DVGpuTimerCollect();
+  //! Hades: GL_GPU_DISJOINT_EXT, read once a frame (PresentRender()), and the readers of GPU times of the window
+  //! system: native Dolby Vision and its passes, Dolby Vision rebuilt, HDR10 adapted, the passes of the conversion
+  //! bridge
+  CGpuDisjoint m_gpuDisjoint;
+  CGpuDisjoint::Reader m_dvDisjoint;
+  CGpuDisjoint::Reader m_dvPassesDisjoint;
+  CGpuDisjoint::Reader m_convDisjoint;
+  CGpuDisjoint::Reader m_hdr10AdaptDisjoint;
+  CGpuDisjoint::Reader m_convPassesDisjoint;
   void DVGpuTimerReset();
   //! The last complete 10-s window of DVStats, for the player information.
   struct DVWindow

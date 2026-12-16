@@ -573,6 +573,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 {
   if (!m_bRenderCreated)
     return;
+  // Hades: GL_GPU_DISJOINT_EXT is read again by the first reader of GPU times after this (CGpuDisjoint)
+  m_gpuDisjoint.Frame();
   // Hades: a frame whose GUI pass was left out (CDVGuiReuse) where the picture and the GUI over it
   // were drawn into the window's buffer (the HDR10/HLG composite: EndGuiComposite()) is a whole
   // frame, swapped as one whose GUI pass drew. Kodi's Render() says rendered of its GUI pass
@@ -4192,6 +4194,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin)
         m_glGenQueriesEXT(1, &timer.begin);
         m_glGenQueriesEXT(1, &timer.end);
       }
+    m_gpuDisjoint.Join(m_hdr10AdaptDisjoint);
   }
   auto& timer = m_hdr10AdaptTimers[m_hdr10AdaptTimerIndex];
   if (!timer.begin || !timer.end)
@@ -4216,12 +4219,10 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect(Hdr10AdaptStats& into)
 {
   if (!m_glGetQueryObjectuivEXT || !m_hdr10AdaptTimers[0].begin)
     return;
-  // (reading the disjoint state clears it; a disjoint period makes the results in flight useless)
-  GLint disjoint = 0;
-  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  // (a disjoint period makes the results in flight useless: CGpuDisjoint, which every reader is told by)
+  const bool disjoint = GpuDisjointLost(m_hdr10AdaptDisjoint);
   // Hades: ... and those of the passes of the bridge (libplacebo leaves this state to Kodi)
-  if (disjoint && m_dvConvertBridge)
-    m_dvConvertBridge->PassTimesLost();
+  ConversionTimesDisjoint();
   for (size_t n = 0; n < m_hdr10AdaptTimers.size(); ++n)
   {
     auto& timer = m_hdr10AdaptTimers[(m_hdr10AdaptTimerIndex + n) % m_hdr10AdaptTimers.size()];
@@ -5972,11 +5973,20 @@ void CWinSystemGbmGLESContext::ConversionTimesDisjoint()
 {
   if (!m_dvConvertBridge || !m_dvConvertBridge->PassSampleEvery())
     return;
-  // (reading it clears it)
-  GLint disjoint = 0;
-  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
-  if (disjoint)
+  // (a reader of its own: CGpuDisjoint)
+  if (GpuDisjointLost(m_convPassesDisjoint))
     m_dvConvertBridge->PassTimesLost();
+}
+
+bool CWinSystemGbmGLESContext::GpuDisjointLost(CGpuDisjoint::Reader& reader)
+{
+  return m_gpuDisjoint.Lost(reader,
+                            []
+                            {
+                              GLint disjoint = 0;
+                              glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+                              return disjoint != 0;
+                            });
 }
 
 void CWinSystemGbmGLESContext::UpscaleStatsLog(bool end)
@@ -10229,11 +10239,15 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
     const bool available = m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
                            m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT;
     if (available)
+    {
       for (auto& timer : m_dvGpuTimers)
       {
         m_glGenQueriesEXT(1, &timer.begin);
         m_glGenQueriesEXT(1, &timer.end);
       }
+      m_gpuDisjoint.Join(m_dvDisjoint);
+      m_gpuDisjoint.Join(m_dvPassesDisjoint);
+    }
     if (!m_dvGpuTimerLogged)
     {
       m_dvGpuTimerLogged = true;
@@ -10606,11 +10620,14 @@ void CWinSystemGbmGLESContext::ConvTimerMark(bool begin, const CDVConvertStep::F
     }
     if (m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
         m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT)
+    {
       for (auto& timer : m_convTimers)
       {
         m_glGenQueriesEXT(1, &timer.begin);
         m_glGenQueriesEXT(1, &timer.end);
       }
+      m_gpuDisjoint.Join(m_convDisjoint);
+    }
     else
       CLog::Log(LOGINFO,
                 "DVBridge: the pictures of Dolby Vision rebuilt for output as HDR10 or SDR are not "
@@ -10643,9 +10660,8 @@ void CWinSystemGbmGLESContext::ConvTimerCollect()
 {
   if (!m_glGetQueryObjectuivEXT || !m_convTimers[0].begin)
     return;
-  // (reading the disjoint state clears it; a disjoint period makes the results in flight useless)
-  GLint disjoint = 0;
-  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  // (a disjoint period makes the results in flight useless: CGpuDisjoint)
+  const bool disjoint = GpuDisjointLost(m_convDisjoint);
   const double periodMs = DVRefreshPeriodMs();
   for (size_t n = 0; n < m_convTimers.size(); ++n)
   {
@@ -11045,11 +11061,11 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
 {
   if (!m_glGetQueryObjectuivEXT || !m_dvGpuTimers[0].begin)
     return;
-  // reading the disjoint state also clears it; a disjoint period invalidates pending results
-  GLint disjoint = 0;
-  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
-  // Hades: ... and so are those of the passes (libplacebo leaves this state to Kodi: libplacebo-9944)
-  if (disjoint && m_dvBridge)
+  // a disjoint period invalidates pending results (CGpuDisjoint: read once a frame, told to every reader)
+  const bool disjoint = GpuDisjointLost(m_dvDisjoint);
+  // Hades: ... and so are those of the passes (libplacebo leaves this state to Kodi: libplacebo-9944), whose reader is
+  // their own
+  if (GpuDisjointLost(m_dvPassesDisjoint) && m_dvBridge)
     m_dvBridge->PassTimesLost();
   // In the order of the frames: the timer that the next frame takes is that of the oldest one.
   for (size_t n = 0; n < m_dvGpuTimers.size(); ++n)
