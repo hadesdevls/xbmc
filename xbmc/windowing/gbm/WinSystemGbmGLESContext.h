@@ -135,6 +135,8 @@ private:
     unsigned int prepared = 0;
     unsigned int flushes = 0;
     unsigned int late = 0; //!< presentations that took more than 1.5 refresh periods
+    unsigned int fel = 0; //!< presentations with the FEL residual reconstructed
+    unsigned int felWithoutLayer = 0; //!< FEL presentations without it (resynchronizing)
     unsigned int gpuFrames = 0;
     double gpuSumMs = 0;
     double gpuMaxMs = 0;
@@ -179,6 +181,8 @@ private:
     unsigned int notShown = 0;
     double gapMaxMs = 0;
     unsigned int l1Changes = 0;
+    unsigned int fel = 0;
+    unsigned int felWithoutLayer = 0;
   } m_dvLastWindow;
   //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
   //! window (read by the player information dialog), at most twice a second unless forced.

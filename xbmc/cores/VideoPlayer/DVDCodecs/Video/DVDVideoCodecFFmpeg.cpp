@@ -535,10 +535,13 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvPending.clear();
   m_dvFel.reset();
   m_dvFailed = false;
-  m_dvPrerollDropped = 0;
+  m_dvWithoutLayer = 0;
+  m_dvResyncs = 0;
+  m_dvLayerEnded = false;
   m_dvOrderLogged = false;
   m_dvOrdinary = false;
   m_dvMissingRpu = 0;
+  m_dvPresentRpu = 0;
   m_dvNativeOutput = false;
 #endif
   av_frame_free(&m_pFrame);
@@ -743,72 +746,54 @@ namespace
 // (a single one is not drawn; many would end in DisableNativeDVOutput() for the whole session).
 constexpr unsigned int DV_MISSING_RPU_MAX = 12;
 
-// Whether dvbridge needs the enhancement layer for this picture: the same test as nlq_active in
-// libplacebo's pl_map_avdovi_metadata(). dvbridge refuses such a picture without its layer; a
-// MEL picture (trivial NLQ, empty residual) is exact without it.
-bool DVNeedsEnhancementLayer(const VideoPicture& picture)
-{
-  const size_t size = picture.doviMetadata.Size();
-  if (size < sizeof(AVDOVIMetadata))
-    return false;
-  const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(picture.doviMetadata.Data());
-  if (dovi->header_offset + sizeof(AVDOVIRpuDataHeader) > size ||
-      dovi->mapping_offset + sizeof(AVDOVIDataMapping) > size)
-    return false;
-  const AVDOVIRpuDataHeader* header = av_dovi_get_header(dovi);
-  const AVDOVIDataMapping* mapping = av_dovi_get_mapping(dovi);
-  if (header->disable_residual_flag || mapping->nlq_method_idc != AV_DOVI_NLQ_LINEAR_DZ)
-    return false;
-  for (const AVDOVINLQParams& nlq : mapping->nlq)
-    if (nlq.nlq_offset != 0 || nlq.vdr_in_max != (1ULL << header->coef_log2_denom) ||
-        nlq.linear_deadzone_slope != 0 || nlq.linear_deadzone_threshold != 0)
-      return true;
-  return false;
-}
+// Consecutive pictures with Dolby Vision metadata after which a stream that left native output
+// because the metadata was missing returns to it (2 s at 24 fps).
+constexpr unsigned int DV_RPU_BACK = 48;
 } // namespace
 
-void CDVDVideoCodecFFmpeg::AbandonDVEnhancement(const char* reason)
+void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
 {
-  // Never pair a base picture with a wrong enhancement surface and never stop the video: the
-  // base layer continues. CheckNativeDVPicture() sends the stream to the ordinary output at its
-  // first picture that needs the enhancement layer (FEL); MEL pictures stay in Dolby Vision.
-  CLog::Log(LOGWARNING,
-            "DV FEL: giving up the enhancement layer for this stream ({}); the base layer "
-            "continues, {} queued pictures",
-            reason, m_dvPending.size());
-  m_dvFel.reset();
+  // The enhancement layer is never given up: it starts again at the next random-access point
+  // common to both layers, as after a seek, for as long as the stream plays. Until then the base
+  // pictures go out without it (dvbridge draws them without the FEL residual and counts them),
+  // and a base picture is never paired with a neighbouring enhancement surface.
+  ++m_dvResyncs;
+  if (m_dvResyncs <= 5 || m_dvResyncs % 100 == 0)
+    CLog::Log(LOGWARNING, "DV FEL: resynchronizing the enhancement layer ({}); resync {}",
+              reason, m_dvResyncs);
+  dvbridge_fel_reset(m_dvFel.get());
   m_dvFailed = false;
-  m_dvPrerollDropped = 0;
 }
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 {
-  if (picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
+  if (!m_dvNativeOutput || picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
     return;
-  // A FEL picture without its enhancement layer can never be shown natively, even when native
-  // output was not selected when the stream opened (the display mode can change afterwards);
-  // missing metadata only matters to native output.
-  const char* reason = nullptr;
-  if (m_dvOrdinary)
-    ;
-  else if (!picture->doviMetadata.Data())
+  // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
+  // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
+  // returns to native output as soon as the metadata is steadily back. Native output is not
+  // disabled for the session.
+  if (!picture->doviMetadata.Data())
   {
-    if (m_dvNativeOutput && ++m_dvMissingRpu == DV_MISSING_RPU_MAX)
-      reason = "12 consecutive pictures came without Dolby Vision metadata (RPU)";
+    m_dvPresentRpu = 0;
+    if (!m_dvOrdinary && ++m_dvMissingRpu == DV_MISSING_RPU_MAX)
+    {
+      CLog::Log(LOGWARNING, "DV: {} consecutive pictures came without Dolby Vision metadata "
+                            "(RPU); ordinary output until the metadata is back",
+                DV_MISSING_RPU_MAX);
+      m_dvOrdinary = true;
+    }
   }
   else
   {
     m_dvMissingRpu = 0;
-    if (!picture->doviEnhancement && DVNeedsEnhancementLayer(*picture))
-      reason = "a full enhancement layer (FEL) picture has no enhancement layer";
-  }
-  if (reason)
-  {
-    // Only this stream: native output stays available for the next playback.
-    CLog::Log(m_dvNativeOutput ? LOGWARNING : LOGINFO,
-              "DV: this stream continues on the ordinary output until playback restarts: {}",
-              reason);
-    m_dvOrdinary = true;
+    if (m_dvOrdinary && ++m_dvPresentRpu == DV_RPU_BACK)
+    {
+      CLog::Log(LOGINFO, "DV: Dolby Vision metadata is back ({} consecutive pictures); native "
+                         "output again",
+                DV_RPU_BACK);
+      m_dvOrdinary = false;
+    }
   }
   if (!m_dvOrdinary)
     return;
@@ -840,20 +825,10 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
 #ifdef HAVE_DVBRIDGE
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pVideoPicture)
 {
-  // Base pictures queued before the enhancement layer was given up go out without it.
-  if (!m_dvFel && !m_dvPending.empty())
-  {
-    pVideoPicture->CopyRef(*m_dvPending.front());
-    m_dvPending.pop_front();
-    return VC_PICTURE;
-  }
   if (m_dvFel)
   {
     if (m_dvFailed || dvbridge_fel_failed(m_dvFel.get()))
-    {
-      AbandonDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
-      return GetPairedPicture(pVideoPicture);
-    }
+      ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
     auto emit = [&]() -> VCReturn
     {
       if (m_dvPending.empty())
@@ -864,37 +839,41 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       AVFrame* enhancement = nullptr;
       int result = dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts,
                                      &enhancement);
+      if (result < 0 && dvbridge_fel_exhausted(m_dvFel.get()))
+      {
+        // The enhancement layer ended before the base layer: its last pictures go out without it.
+        if (!m_dvLayerEnded)
+          CLog::Log(LOGINFO, "DV FEL: the enhancement layer ended before the base layer; its "
+                             "last pictures are shown without it");
+        m_dvLayerEnded = true;
+        result = 2;
+      }
+      else if (result < 0)
+      {
+        ResyncDVEnhancement(dvbridge_fel_failed(m_dvFel.get())
+                                ? dvbridge_fel_reason(m_dvFel.get())
+                                : "an enhancement picture is missing");
+        result = 2;
+      }
       if (result == 2)
       {
-        ++m_dvPrerollDropped;
+        // No enhancement picture for it (the layer resynchronizes, or a seek landed before the
+        // next random-access point common to both layers): it goes out without the layer
+        // instead of stopping the video. dvbridge draws it without the FEL residual, counted.
+        ++m_dvWithoutLayer;
+        pVideoPicture->CopyRef(*base);
         m_dvPending.pop_front();
-        return VC_BUFFER;
-      }
-      if (result < 0)
-      {
-        if (dvbridge_fel_exhausted(m_dvFel.get()))
-        {
-          CLog::Log(LOGWARNING, "DV FEL: enhancement EOF with {} unpaired base pictures; "
-                               "ending video without substituting enhancement frames",
-                    m_dvPending.size());
-          m_dvPending.clear();
-          return VC_EOF;
-        }
-        // A missing pair would otherwise return VC_ERROR on every call: give the layer up.
-        AbandonDVEnhancement(dvbridge_fel_failed(m_dvFel.get())
-                                 ? dvbridge_fel_reason(m_dvFel.get())
-                                 : "an enhancement picture is missing");
-        return GetPairedPicture(pVideoPicture);
+        return VC_PICTURE;
       }
       if (!result)
         return VC_NONE;
-      if (m_dvPrerollDropped)
+      if (m_dvWithoutLayer)
       {
         CLog::Log(LOGINFO,
-                  "DV FEL: paired with the enhancement layer after discarding {} base pictures "
-                  "before a common random-access point ({} enhancement packets)",
-                  m_dvPrerollDropped, dvbridge_fel_preroll_packets(m_dvFel.get()));
-        m_dvPrerollDropped = 0;
+                  "DV FEL: paired with the enhancement layer again after {} base pictures "
+                  "without it ({} enhancement packets before a common random-access point)",
+                  m_dvWithoutLayer, dvbridge_fel_preroll_packets(m_dvFel.get()));
+        m_dvWithoutLayer = 0;
       }
       int64_t firstMismatch = 0;
       if (!m_dvOrderLogged && dvbridge_fel_order_mismatches(m_dvFel.get(), &firstMismatch))
@@ -1243,7 +1222,10 @@ void CDVDVideoCodecFFmpeg::Reset()
   m_dvPending.clear();
   dvbridge_fel_reset(m_dvFel.get());
   m_dvFailed = false;
+  m_dvWithoutLayer = 0;
+  m_dvLayerEnded = false;
   m_dvMissingRpu = 0;
+  m_dvPresentRpu = 0;
 #endif
   m_started = false;
   m_startedInput = false;

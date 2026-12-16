@@ -430,7 +430,7 @@
 					<width>885</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>[COLOR button_focus]$LOCALIZE[31660]:[/COLOR] $VAR[HadesDVLayersVar]</label>
+					<label>[COLOR button_focus]$LOCALIZE[31660]:[/COLOR] $VAR[HadesDVLayersVar]$INFO[Window(Home).Property(hades.dv.fel),  [COLOR button_focus]$LOCALIZE[31679]:[/COLOR] ]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),native) + !String.IsEmpty(Window(Home).Property(hades.dv.layers))</visible>

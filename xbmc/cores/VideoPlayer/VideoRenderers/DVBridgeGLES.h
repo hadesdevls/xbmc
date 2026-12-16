@@ -47,6 +47,7 @@ public:
     bool valid = false;
     bool enhancement = false; //!< an enhancement layer was decoded (FEL or MEL)
     bool fel = false; //!< the enhancement layer reconstructs residuals (NLQ active)
+    bool felWithoutLayer = false; //!< FEL drawn without its residual (layer resynchronizing)
     bool cm4 = false; //!< content mapping v4.0 levels are present
     int l1[3] = {-1, -1, -1}; //!< L1 min, avg, max as 12-bit PQ codes; -1 when absent
     int l2Trims = 0;

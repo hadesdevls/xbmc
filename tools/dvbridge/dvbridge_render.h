@@ -21,4 +21,6 @@ bool dvbridge_render_packed(struct dvbridge_renderer *renderer, const struct pl_
 pl_tex dvbridge_render_texture(const struct dvbridge_renderer *renderer);
 const struct dvbridge_candidate *dvbridge_render_candidate(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_commit(struct dvbridge_renderer *renderer);
+/* Hades: the last prepared picture is FEL drawn without its residual (no enhancement picture). */
+bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *renderer);
 #endif
