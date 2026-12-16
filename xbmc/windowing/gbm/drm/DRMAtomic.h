@@ -53,6 +53,9 @@ public:
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
   void AllowModeset() override { m_need_modeset = true; }
+  //! Hades: the next commit would carry more than a framebuffer: properties added since the last
+  //! one, or a modeset that is pending
+  bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }
 
   // Probe whether any DRM device supports atomic modesetting, with no
   // connector required. Used to decide atomic-vs-legacy before falling back.
@@ -86,6 +89,8 @@ private:
     CDRMAtomicRequest(const CDRMAtomicRequest& right) = delete;
 
     drmModeAtomicReqPtr Get() const { return m_atomicRequest.get(); }
+    //! Hades: no property has been added
+    bool Empty() const { return m_atomicRequestItems.empty(); }
 
     bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
     void CacheProperties();

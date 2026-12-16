@@ -1408,7 +1408,7 @@ msgid "LibreELEC Hades is a modified build of LibreELEC and of the Kodi® media 
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
-#. Row label on the Dolby Vision page: the average GPU time of a native Dolby Vision frame in the last 10 seconds (of all frames: those with the GUI on them, this page among it, too)
+#. Row label on the Dolby Vision page: the average GPU time of a native Dolby Vision frame in the last 10 seconds (of all frames drawn: those with the GUI on them, this page among it, too)
 msgctxt "#31740"
 msgid "GPU (10 s)"
 msgstr ""

@@ -310,6 +310,15 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 
 #ifdef HAVE_DVBRIDGE
   PublishDVInfo(false);
+  if (m_dvState.Captured() && m_dvRepeat)
+  {
+    // Hades: the picture on the screen is the one this frame would draw (RenderDVBridge())
+    m_dvRepeat = false;
+    KeepDVBridgeFrame();
+    SendDisplayReset();
+    return;
+  }
+  m_dvRepeat = false;
   if (m_dvState.Captured())
   {
     const bool attempted = m_dvFrame && m_dvBridge;
@@ -335,6 +344,16 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         ahead = false;
         if (swapped)
           glFinish();
+      }
+      // Hades: the refresh with which the commit of the last picture kept on the screen in place
+      // of a frame presented a frame ahead would have been flipped (KeepDVBridgeFrame()): waited
+      // for here, as that flip would be. (Not the same as the flip of a frame, below: then there
+      // was no such picture since.)
+      if (m_dvRepeatFlipPending)
+      {
+        uint32_t reached = 0;
+        WaitDVBridgeVBlank(true, m_dvRepeatFlip, reached);
+        m_dvRepeatFlipPending = false;
       }
       // The flip of the frame before, when its commit did not wait for it. It is waited for
       // here, with this frame on its way through the GPU: the kernel takes one commit at a
@@ -388,6 +407,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     }
     if (m_dvBridge)
       m_dvBridge->Presented(presented);
+    // Hades: what the next frames can keep on the screen instead of drawing it again
+    m_dvShown = presented ? m_dvPrepared : DVPicture{};
+    m_dvPrepared = {};
+    if (!presented)
+      m_dvRepeatFlipPending = false;
     m_dvFrame = false;
     if (attempted)
     {
@@ -474,7 +498,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       }
       // Nothing was prepared this pass (before the first frame, after a flush): no buffer swap
       // paces the loop, so wait as the ordinary path does when nothing is rendered.
-      m_dvAheadLastFlipNs = 0; // (the next flip does not follow the last one)
+      DVAheadForgetFlip(); // (the next flip does not follow the last one)
       KODI::TIME::Sleep(10ms);
     }
     // A mode switch while native output is captured (refresh-rate adjustment, GUI resolution)
@@ -1244,6 +1268,16 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
     return DVBridgeBeginRejected("gui-compositing-setup");
   if (m_dvBeginFailures.Count())
     m_dvBeginFailures.Reset();
+  // Hades: nothing of this output is on the screen yet; whether a picture that is there is kept
+  // instead of being drawn again is read for each native output (advancedsettings.xml,
+  // <video><dvkeeprepeats>false</dvkeeprepeats></video> to draw every refresh)
+  m_dvShown = {};
+  m_dvRepeatFlipPending = false;
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    m_dvKeepRepeats = !advanced || advanced->m_videoDVKeepRepeats;
+  }
   return true;
 }
 
@@ -1274,13 +1308,19 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
 bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             const AVFrame* enhancement,
                                             const CDVMetadataBuffer& metadata,
-                                            dvbridge_geometry geometry)
+                                            dvbridge_geometry geometry,
+                                            unsigned int serial)
 {
   m_dvFrame = false;
+  m_dvRepeat = false;
+  m_dvPrepared = {};
   m_dvFramePts = layer.pts;
   m_dvStepFrame = {};
   if (!BeginDVBridge())
+  {
+    m_dvShown = {};
     return false;
+  }
   // A frame that a capture waits for (a screenshot, the thumbnail of a bookmark) is composed
   // like one with GUI elements, so that there is a picture to read (GetCaptureFramebuffer()).
   // A request is taken up for one frame at a time, the one that is drawn now.
@@ -1291,8 +1331,6 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool overlayFree =
       m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays && !captured;
   DVGpuTimerCollect();
-  DVGpuTimerMark(true);
-  const auto prepareStart = std::chrono::steady_clock::now();
   const bool layered = enhancement != nullptr;
   // How a frame without GUI elements is drawn goes by its load, which its metadata tells before
   // it is drawn: all but whether its enhancement picture can be used, which is taken to be as
@@ -1323,6 +1361,27 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool direct = m_dvPath[layered].Direct(foreseen);
   // (the two ways of drawing its load are being compared: its time says nothing of its level)
   const bool comparing = m_dvPath[layered].Comparing(foreseen);
+  // Hades: the picture that is on the screen, drawn again the way it was drawn: kept there
+  // (KeepDVBridgeFrame()). What decides the way (the load and the way of that load, above) does
+  // not change when nothing has been drawn since.
+  DVPicture frame;
+  frame.valid = true;
+  frame.serial = serial;
+  frame.geometry = geometry;
+  frame.layered = layered;
+  frame.clean = overlayFree;
+  frame.allowPacked = overlayFree && direct;
+  frame.step = m_dvStepLevel;
+  const auto prepareStart = std::chrono::steady_clock::now();
+  if (DVKeepsPicture(frame))
+  {
+    m_dvRepeat = true;
+    // (as for a frame that draws it: what tells a picture that stands still)
+    m_dvStill.Take(layer.pts,
+                   std::chrono::duration<double, std::milli>(prepareStart.time_since_epoch()).count());
+    return true;
+  }
+  DVGpuTimerMark(true);
   // Hades: an enhancement picture whose residual the metadata does not reconstruct (MEL, or NLQ
   // that changes nothing) is not imported. libplacebo leaves such a layer out before it draws
   // anything (pass_init()), so the frame is the same without it, to the bit.
@@ -1332,6 +1391,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                           layerWithoutResidual);
   if (m_dvFrame && overlayFree)
     m_dvPlainDirect = m_dvBridge->Direct() ? 1 : 0;
+  if (m_dvFrame)
+    m_dvPrepared = frame;
+  else
+    m_dvShown = {};
   // The load it turned out to be of: the same frame, with or without its residual.
   uint64_t load = 0;
   if (m_dvFrame && foreseen != 0)
@@ -1451,6 +1514,10 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   if (m_dvEndDeferred.exchange(false))
     m_dvRestoreRequeue = true;
   m_dvFrame = false;
+  // Hades: no frame of native output is on the screen to be kept (KeepDVBridgeFrame())
+  m_dvShown = {};
+  m_dvPrepared = {};
+  m_dvRepeat = false;
   m_dvFailedFrames = 0;
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
@@ -1499,8 +1566,9 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   DVGpuTimerReset();
   // (the restoration is a commit that waits)
   m_dvAheadPending = false;
+  m_dvRepeatFlipPending = false;
   m_dvAheadLost = false;
-  m_dvAheadLastFlipNs = 0;
+  DVAheadForgetFlip();
   m_dvAheadShown = false;
   m_dvAheadLatencyMs = 0.0f;
   m_dvAheadModeRead = false;
@@ -1701,8 +1769,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // FEL presentations of the last 10 s with the residual reconstructed, of all FEL ones
       if (const unsigned int all = m_dvLastWindow.fel + m_dvLastWindow.felWithoutLayer)
         info["hades.dv.fel"] = StringUtils::Format("{} / {}", m_dvLastWindow.fel, all);
-      // The average GPU time of a frame in the last 10 s (of all of them: those with GUI
-      // elements, this information among them, too), and what it leaves of a refresh period
+      // The average GPU time of a frame in the last 10 s (of all that were drawn: those with GUI
+      // elements, this information among them, too; a picture kept on the screen is not drawn
+      // again), and what it leaves of a refresh period
       if (m_dvLastWindow.gpuMs >= 0)
       {
         info["hades.dv.gpu"] = StringUtils::Format("{:.1f}", m_dvLastWindow.gpuMs);
@@ -2259,10 +2328,13 @@ void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
   // a presentation takes says little.
   if (ns > 0 && m_dvAheadLastFlipNs > 0 && ns > m_dvAheadLastFlipNs)
   {
-    const double gapMs = static_cast<double>(ns - m_dvAheadLastFlipNs) / 1e6;
+    // Hades: the refreshes in between that kept a picture on the screen in place of a frame (see
+    // KeepDVBridgeFrame()) were meant to be there: what is late is what comes after them
+    const double periodMs = DVRefreshPeriodMs();
+    const double gapMs = static_cast<double>(ns - m_dvAheadLastFlipNs) / 1e6 -
+                         (periodMs > 0 ? m_dvAheadRepeats * periodMs : 0.0);
     m_dvStats.flips++;
     m_dvStats.flipGapMaxMs = std::max(m_dvStats.flipGapMaxMs, gapMs);
-    const double periodMs = DVRefreshPeriodMs();
     const bool late = periodMs > 0 && gapMs > 1.5 * periodMs;
     if (late)
       m_dvStats.flipsLate++;
@@ -2272,6 +2344,7 @@ void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
   }
   m_dvStepFlipFrame = {};
   m_dvAheadLastFlipNs = ns;
+  m_dvAheadRepeats = 0;
 }
 
 void CWinSystemGbmGLESContext::DVAheadEnd(bool presented, const DVFlip& flip)
@@ -2282,7 +2355,7 @@ void CWinSystemGbmGLESContext::DVAheadEnd(bool presented, const DVFlip& flip)
     DVAheadFailed("the commit was refused with the fence of the frame");
   // (the times between flips are those of frames presented a frame ahead one after the other)
   if (!presented || !flip.ahead)
-    m_dvAheadLastFlipNs = 0;
+    DVAheadForgetFlip();
   if (!presented)
     return;
   bool ahead = flip.ahead;
@@ -2335,18 +2408,145 @@ void CWinSystemGbmGLESContext::FinishDVBridgeRendering()
 
 void CWinSystemGbmGLESContext::WaitDVBridgeFlip()
 {
-  m_dvAheadLastFlipNs = 0;
+  DVAheadForgetFlip();
+  // Hades: and the refresh with which a picture kept on the screen would have been flipped
+  // (KeepDVBridgeFrame()), as the flip of that commit would have been waited for
+  if (m_dvRepeatFlipPending)
+  {
+    uint32_t reached = 0;
+    WaitDVBridgeVBlank(true, m_dvRepeatFlip, reached);
+    m_dvRepeatFlipPending = false;
+  }
   if (!m_dvAheadPending)
     return;
   if (const int flip = m_DRM->TakeOutFenceFd(); flip >= 0 && WaitFence(flip, DV_FLIP_WAIT_MS))
     m_dvAheadPending = false;
 }
 
+bool CWinSystemGbmGLESContext::WaitDVBridgeVBlank(bool absolute,
+                                                  uint32_t sequence,
+                                                  uint32_t& reached) const
+{
+  // The legacy vblank ioctl, which takes the index of the CRTC (the high-CRTC form, for any
+  // index); the kernel answers a sequence that has passed at once, and gives up after 3 s.
+  const CDRMCrtc* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
+  if (!crtc)
+    return false;
+  drmVBlank vblank{};
+  vblank.request.type = static_cast<drmVBlankSeqType>(
+      (absolute ? DRM_VBLANK_ABSOLUTE : DRM_VBLANK_RELATIVE) |
+      ((crtc->GetOffset() << DRM_VBLANK_HIGH_CRTC_SHIFT) & DRM_VBLANK_HIGH_CRTC_MASK));
+  vblank.request.sequence = sequence;
+  if (drmWaitVBlank(m_DRM->GetFileDescriptor(), &vblank) != 0)
+    return false;
+  reached = vblank.reply.sequence;
+  return true;
+}
+
+bool CWinSystemGbmGLESContext::DVKeepsPicture(const DVPicture& frame) const
+{
+  // The frame on the screen was presented (and is no other one: what changes it, or the output,
+  // forgets it), and was drawn from the same picture, at the same place, with nothing over it,
+  // the way and at the fidelity step-down level that this one would be drawn: then this one
+  // would be the same bytes, metadata
+  // included (dvbridge_dv_metadata(): a picture of the same time gives the same payload, and the
+  // same metadata id). Not when the next commit would carry more than a frame (properties that
+  // Kodi has set since, a modeset), nor while the output is off.
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto same = [](const dvbridge_geometry& a, const dvbridge_geometry& b)
+  {
+    return a.source_width == b.source_width && a.source_height == b.source_height &&
+           a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
+  };
+  return m_dvKeepRepeats && frame.valid && frame.serial != 0 && frame.clean && m_dvShown.valid &&
+         m_dvShown.clean && m_dvShown.serial == frame.serial &&
+         m_dvShown.layered == frame.layered && m_dvShown.allowPacked == frame.allowPacked &&
+         m_dvShown.step == frame.step && same(m_dvShown.geometry, frame.geometry) &&
+         m_dvSignalling && !m_dvEndDeferred &&
+         m_dvState.TransportLive() && drm && drm->IsActive() && !drm->HasPendingRequest();
+}
+
+void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
+{
+  // Hades: instead of drawing the picture on the screen again, and committing it again, the
+  // screen keeps it; the loop goes on as the commit of that frame would have had it go on:
+  //  - presented the way that waits (the frame before was): the commit would have returned with
+  //    the next refresh;
+  //  - presented a frame ahead: it would have waited first for the flip of the frame before
+  //    (that one's out-fence, or a refresh of a picture kept before it), and returned at once,
+  //    its own flip to come with the next refresh, which the commit after it would wait for.
+  //    The picture that a frame shows stays one refresh later than it was drawn, as the render
+  //    manager has it chosen (GetFrameLatencyAdjustment()).
+  // What cannot be paced so (the vblank ioctl fails, the flip of the frame before does not come)
+  // forgets the frame on the screen: the next frame is drawn and presented as before, which deals
+  // with it.
+  const auto start = std::chrono::steady_clock::now();
+  bool paced = true;
+  uint32_t now = 0;
+  if (m_dvAheadPending)
+  {
+    int64_t flippedNs = 0;
+    const int flipBefore = m_DRM->TakeOutFenceFd();
+    paced = flipBefore >= 0 && WaitFence(flipBefore, DV_FLIP_WAIT_MS, &flippedNs);
+    if (paced)
+    {
+      DVAheadFlipped(flippedNs);
+      m_dvAheadPending = false;
+    }
+  }
+  if (paced && m_dvRepeatFlipPending)
+    paced = WaitDVBridgeVBlank(true, m_dvRepeatFlip, now);
+  m_dvRepeatFlipPending = false;
+  paced = paced && WaitDVBridgeVBlank(false, 0, now);
+  if (paced && m_dvAheadShown)
+  {
+    m_dvRepeatFlip = now + 1;
+    m_dvRepeatFlipPending = true;
+    ++m_dvAheadRepeats;
+  }
+  else if (paced)
+    paced = WaitDVBridgeVBlank(true, now + 1, now);
+  if (!paced)
+  {
+    // (not counted either way: the next frame is presented, and tells)
+    m_dvShown = {};
+    m_dvRepeatFlipPending = false;
+    DVAheadForgetFlip();
+    // (as when nothing is prepared: nothing has paced this pass)
+    KODI::TIME::Sleep(10ms);
+    return;
+  }
+  // Counted as a presentation of that picture: it is shown for this refresh
+  const auto end = std::chrono::steady_clock::now();
+  const double presentMs = std::chrono::duration<double, std::milli>(end - start).count();
+  m_dvStats.presentSumMs += presentMs;
+  m_dvStats.presentMaxMs = std::max(m_dvStats.presentMaxMs, presentMs);
+  if (const double periodMs = DVRefreshPeriodMs(); periodMs > 0 && presentMs > 1.5 * periodMs)
+    m_dvStats.late++;
+  if (m_dvStats.hasLastShown)
+    m_dvStats.gapMaxMs = std::max(
+        m_dvStats.gapMaxMs, std::chrono::duration<double, std::milli>(end - m_dvStats.lastShown).count());
+  m_dvStats.lastShown = end;
+  m_dvStats.hasLastShown = true;
+  m_dvStats.shown++;
+  m_dvStats.kept++;
+  if (m_dvBridge)
+  {
+    const auto& detail = m_dvBridge->GetPresentedDetail();
+    m_dvStats.fel += detail.fel ? 1 : 0;
+    m_dvStats.felWithoutLayer += detail.felWithoutLayer ? 1 : 0;
+  }
+  if (m_dvSignalling && end - m_dvStats.start >= std::chrono::seconds(10))
+    LogDVStats("last 10 s");
+  DVBridgeFrameShown(true, m_dvFramePts);
+}
+
 void CWinSystemGbmGLESContext::LogDVStats(const char* period)
 {
   const unsigned int attempts = m_dvStats.shown + m_dvStats.notShown;
   CLog::Log(LOGINFO,
-            "DVBridge: {}: {} frames shown, {} not shown, {} composed with GUI elements; "
+            "DVBridge: {}: {} frames shown ({} of them keeping the picture on the screen, which "
+            "was not drawn again), {} not shown, {} composed with GUI elements; "
             "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
             "longest gap between shown frames {:.1f} ms; {} presentations over 1.5 refresh periods; "
             "{} frames presented a frame ahead ({} times between the flips of two of them in a "
@@ -2357,7 +2557,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
             "presentations, {} FEL presentations without it (enhancement layer resynchronizing)",
-            period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
+            period, m_dvStats.shown, m_dvStats.kept, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
             m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.late, m_dvStats.ahead,

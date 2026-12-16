@@ -168,8 +168,6 @@ protected:
   //! again, as while paused, counts once)
   unsigned int m_dvConvertFailures = 0;
   unsigned int m_dvConvertFailedSerial = 0;
-  //! counts the pictures that come into the buffers (CPictureBuffer::doviSerial)
-  unsigned int m_dvPictureSerial = 0;
   //! The window system's count of late output restorations when this renderer was configured.
   unsigned int m_dvOutputRestores = 0;
 #endif
@@ -246,7 +244,8 @@ protected:
 #endif
     double doviPts = DVD_NOPTS_VALUE;
     //! Hades: tells the picture in this buffer from every other one, also from one of the same
-    //! time (never 0): the same picture is drawn at every refresh, and while paused
+    //! time and from those of other renderers (never 0): the same picture is drawn at every
+    //! refresh, and while paused
     unsigned int doviSerial = 0;
 #ifdef HAVE_DVBRIDGE
     //! Hades: the duration of a frame of the stream (VideoPicture::iDuration, in the units of

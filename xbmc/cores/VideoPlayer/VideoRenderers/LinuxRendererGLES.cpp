@@ -408,9 +408,14 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviPts = picture.doviSourcePts == AV_NOPTS_VALUE ? DVD_NOPTS_VALUE :
                   static_cast<double>(picture.doviSourcePts);
 #ifdef HAVE_DVBRIDGE
-  if (++m_dvPictureSerial == 0)
-    ++m_dvPictureSerial;
-  buf.doviSerial = m_dvPictureSerial;
+  // Hades: counted for the whole process, not for this renderer: the window system tells by it
+  // whether the picture that a frame draws is the one that is on the screen, which an earlier
+  // renderer may have drawn (CWinSystemGbmGLESContext::RenderDVBridge())
+  static std::atomic<unsigned int> serials{0};
+  unsigned int serial = ++serials;
+  if (serial == 0)
+    serial = ++serials;
+  buf.doviSerial = serial;
   // (DVD_TIME_BASE units, which are those of doviSourcePts: microseconds)
   buf.doviDuration = picture.iDuration > 0 ? picture.iDuration : 0.0;
 #endif
