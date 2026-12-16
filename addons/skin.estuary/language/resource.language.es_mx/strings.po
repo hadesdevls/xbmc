@@ -2307,8 +2307,8 @@ msgstr "HDR donde RGB sería de 8 bits"
 #: system/settings/settings.xml
 #. Setting help: HDR in YCbCr 4:2:0 at 10 bits where RGB would be 8 bits (core #59849)
 msgctxt "#51981"
-msgid "At 4K above 30 Hz, HDMI 2.0 links (and HDMI 2.1 ones that the graphics card drives without full speed) carry only RGB at 8 bits, so HDR10 and HLG lose two bits. This sends HDR in a format that carries 10 bits or more (YCbCr): on AMD graphics in 4:2:2 at 12 bits where the card and the TV both take it, otherwise in 4:2:0 where the TV takes that. The video is 4:2:0 already, so nothing of it is lost; only menus and subtitles drawn over it have less colour detail. Dolby Vision is not affected. Takes effect from the next video."
-msgstr "En 4K por encima de 30 Hz, los enlaces HDMI 2.0 (y los HDMI 2.1 que la tarjeta gráfica maneja sin velocidad completa) llevan solo RGB a 8 bits, así que el HDR10 y el HLG pierden dos bits. Esto envía el HDR en un formato que lleva 10 bits o más (YCbCr): en gráficos AMD en 4:2:2 a 12 bits si la tarjeta y la tele lo admiten, y si no en 4:2:0 donde la tele lo admita. El video ya es 4:2:0, así que no pierde nada; solo los menús y subtítulos dibujados encima tienen menos detalle de color. El Dolby Vision no se ve afectado. Se aplica desde el siguiente video."
+msgid "At 4K above 30 Hz, HDMI 2.0 links (and HDMI 2.1 ones that the graphics card drives without full speed) carry only RGB at 8 bits, so HDR10 and HLG lose two bits. This sends HDR in a format that carries 10 bits or more (YCbCr): on AMD graphics in 4:2:2 at 12 bits where the card and the TV both take it, otherwise in 4:2:0 where the TV takes that. The video is 4:2:0 already, so nothing of it is lost; only menus and subtitles drawn over it have less colour detail. Through an active DisplayPort to HDMI converter, only 'YCbCr, also through a DisplayPort converter' does it, where the converter takes 4:2:0: the graphics card cannot see what the converter makes of it, so look at the next HDR video, and if its colours are wrong, choose another value. Dolby Vision is not affected. Takes effect from the next video."
+msgstr "En 4K por encima de 30 Hz, los enlaces HDMI 2.0 (y los HDMI 2.1 que la tarjeta gráfica maneja sin velocidad completa) llevan solo RGB a 8 bits, así que el HDR10 y el HLG pierden dos bits. Esto envía el HDR en un formato que lleva 10 bits o más (YCbCr): en gráficos AMD en 4:2:2 a 12 bits si la tarjeta y la tele lo admiten, y si no en 4:2:0 donde la tele lo admita. El video ya es 4:2:0, así que no pierde nada; solo los menús y subtítulos dibujados encima tienen menos detalle de color. Por un conversor activo de DisplayPort a HDMI, solo 'YCbCr, también por un conversor DisplayPort' lo hace, donde el conversor admite 4:2:0: la tarjeta gráfica no puede ver qué hace el conversor con él, así que mira el siguiente video HDR y, si sus colores no se ven bien, elige otro valor. El Dolby Vision no se ve afectado. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. Setting value: HDR in YCbCr 4:2:0 at 10 bits, the default (core #59850)
@@ -3925,6 +3925,12 @@ msgstr "Mantiene la tele en HDR10 mientras se ven los menús, de modo que un vid
 msgctxt "#57865"
 msgid "HDR10 for the menus is on. If the picture is right, choose Yes to keep it. Otherwise it goes back to Off by itself in {0} seconds."
 msgstr "HDR10 para los menús está activado. Si la imagen se ve bien, elige Sí para mantenerlo. Si no, vuelve a desactivado por sí solo en {0} segundos."
+
+#: system/settings/settings.xml
+#. Setting value: HDR in YCbCr where RGB would be 8 bits, also through a DisplayPort to HDMI converter (core #63925)
+msgctxt "#57866"
+msgid "YCbCr, also through a DisplayPort converter"
+msgstr "YCbCr, también por un conversor DisplayPort"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)

@@ -5582,8 +5582,11 @@ void CWinSystemGbmGLESContext::ProbeHdr10DepthAhead()
                                                        m_hdrDepthChoice ? key.hdrDepth : 0));
   if (connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
   {
-    if (const auto value = connector->GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420,
-                                                           key.hdr420 == 1 ? "never" : "deep"))
+    // (as SetHDR() sets it for a video)
+    const char* const name = DVBRIDGE::LINK::Hdr420Value(
+        key.hdr420, false,
+        connector->GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, "converter").has_value());
+    if (const auto value = connector->GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, name))
       properties.emplace_back(DVBRIDGE::LINK::HDR_YCBCR420, *value);
   }
   const auto test = drm->TestConnectorProperties(properties);
