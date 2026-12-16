@@ -582,6 +582,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
         : m_dvConvertSdr && m_hdrAsSdrChosen
             ? "decoded to be rebuilt and mapped to SDR, as the user chose for this video "
               "(on an output that takes HDR)"
+        : m_dvConvertSdr && DVBRIDGE::Stereo3DAsSdrOf(hints)
+            ? "decoded to be rebuilt and mapped to SDR, as chosen for 3D video "
+              "(videoscreen.hades3dcolour; the output takes HDR)"
         : m_dvConvertSdr && DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
                                                            hints.dovi.dv_bl_signal_compatibility_id)
             ? "decoded to be rebuilt and mapped to SDR (the output takes no HDR10, and the "

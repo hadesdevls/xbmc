@@ -4183,8 +4183,9 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   // (Hades: SDR, the user's choice for the video, maps it to SDR also on an output that takes HDR10,
   // where it can be reconstructed so: DVConversionToSdrChosen())
   OutputChoice choice = GetOutputChoice();
-  // Hades: a 3D video (KODI::UTILS::STEREO3D): mapped to SDR where the choice for 3D video asks for SDR and none was
-  // made for the video itself (as the user's choice of SDR for a video does), and reconstructed where the bridge
+  // Hades: a 3D video (KODI::UTILS::STEREO3D): mapped to SDR where the choice for 3D video asks for SDR, whatever
+  // choice was made for the video itself but Kodi's own output (ChoiceFor3D(): the output signals SDR for it by the
+  // same choice, HdrAsSdr()), and reconstructed where the bridge
   // draws its pictures a view at a time (StereoBridgeTakes(): one whose base layer is no picture by itself, a Dolby
   // Vision 3D film of profile 20, in any way of showing 3D; another where the eyes are not mixed, by the rules of 2D).
   // Its two views decoded (MV-HEVC) come side by side, each of the stream's own size.
@@ -4193,8 +4194,7 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   if (stereo)
   {
     namespace S = KODI::UTILS::STEREO3D;
-    if (choice == OutputChoice::AUTOMATIC && window->Stereo3DAsSdr() && window->HdrAsSdrChoosable())
-      choice = OutputChoice::SDR;
+    choice = ChoiceFor3D(choice, window->Stereo3DAsSdr() && window->HdrAsSdrChoosable());
     const S::Packing packing = S::PackingOf(stream.stereo_mode);
     const S::Size view = stream.multiview ? S::Size{stream.width, stream.height}
                                           : S::ViewSize(packing, stream.width, stream.height);
@@ -4212,6 +4212,13 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
       stream.dovi.dv_bl_signal_compatibility_id, stream.dovi.el_present_flag != 0,
       (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced, stereoKept,
       setting != ConversionSetting::EVERY && window->DVPlusPossible());
+}
+
+bool DVBRIDGE::Stereo3DAsSdrOf(const CDVDStreamInfo& stream)
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && !stream.stereo_mode.empty() && stream.stereo_mode != "mono" &&
+         window->Stereo3DAsSdr() && window->HdrAsSdrChoosable();
 }
 
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
@@ -7049,8 +7056,11 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 "{} curve, guided by each scene's level 1 metadata; the colours of the source "
                 "within {}",
                 m_dvConvertSdr ? "an output that takes no HDR10"
-                               : "SDR on an output that takes HDR, as the user chose for this "
-                                 "video (\"As SDR\")",
+                : picture.hdrAsSdrChosen
+                    ? "SDR on an output that takes HDR, as the user chose for this video (\"As "
+                      "SDR\")"
+                    : "SDR on an output that takes HDR, as chosen for 3D video "
+                      "(videoscreen.hades3dcolour)",
                 gamuts[mapping.gamut], SdrEotfText(mapping), mapping.peak,
                 dvbridge_hdr10_curve_name(mapping.curve),
                 mapping.source_known ? "the gamut of its mastering display"
