@@ -144,6 +144,8 @@ protected:
   //! Native output starts or ends with this picture: the renderer is configured again.
   bool DVBridgeConfigChanged(const VideoPicture& picture) const;
   std::atomic<bool> m_dvRequested{false};
+  //! The window system's count of late output restorations when this renderer was configured.
+  unsigned int m_dvOutputRestores = 0;
 #endif
   virtual void AfterRenderHook(int idx) {}
 

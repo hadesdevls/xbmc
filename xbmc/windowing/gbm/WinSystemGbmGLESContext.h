@@ -64,6 +64,9 @@ public:
   //! Whether the configured video renderer draws its pictures natively; set before its output
   //! transition. Only then does the output use the 8-bit transport format.
   void SetDVBridgeRendererNative(bool native) { m_dvRendererNative = native; }
+  //! Restorations of the ordinary output that succeeded only on a later retry, over the output
+  //! state of a renderer configured meanwhile: such a renderer is configured again.
+  unsigned int DVOutputRestores() const { return m_dvOutputRestores; }
   bool BeginDVBridge();
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
   bool DVBridgeCaptured() const { return m_dvState.Captured(); }
@@ -121,6 +124,9 @@ private:
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
+  std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
+  unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)
+  std::atomic<unsigned int> m_dvOutputRestores{0};
   bool m_dvFrame = false;
   double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
   bool m_dvOverlays = true;
