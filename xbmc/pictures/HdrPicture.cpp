@@ -400,7 +400,9 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
   if (jpeg)
   {
     std::string why;
-    rendition.reset(HDRGAINMAP::DecodeToPq(data.data(), data.size(), why));
+    const double headroom = DisplayHeadroom();
+    double weight = 1.0;
+    rendition.reset(HDRGAINMAP::DecodeToPq(data.data(), data.size(), headroom, why, &weight));
     if (!rendition)
     {
       CLog::Log(LOGERROR, "HDR picture: {}: no HDR from its gain map: {}", CURL::GetRedacted(path),
@@ -409,7 +411,8 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
     }
     frame = rendition.get();
     orientation = HDRGAINMAP::ScanJpeg(data.data(), data.size()).orientation;
-    what = "the gain map's rendition in ";
+    what = StringUtils::Format("the gain map's rendition (weight {:.3f}, for a headroom of {:.2f}) in ", weight,
+                               headroom);
   }
   else if (!frame)
   {

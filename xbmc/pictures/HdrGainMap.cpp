@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -215,6 +216,20 @@ private:
   std::vector<float> m_table;
 };
 
+// the weight of the gain map that libultrahdr applies for a display of that boost (UltraHdr::applyGainMap(), version
+// 2.0.2): 1 where the boost reaches the alternate rendition's, else the place of its log2 between the two headrooms,
+// in [0, 1]
+double AppliedWeight(const uhdr_gainmap_metadata_t& m, float boost)
+{
+  const float display = std::min(boost, m.hdr_capacity_max);
+  if (display == m.hdr_capacity_max)
+    return 1.0;
+  const double w = (std::log2(static_cast<double>(display)) - std::log2(static_cast<double>(m.hdr_capacity_min))) /
+                   (std::log2(static_cast<double>(m.hdr_capacity_max)) -
+                    std::log2(static_cast<double>(m.hdr_capacity_min)));
+  return std::clamp(w, 0.0, 1.0);
+}
+
 bool Failed(const uhdr_error_info_t& error, const char* what, std::string& why)
 {
   if (error.error_code == UHDR_CODEC_OK)
@@ -301,11 +316,13 @@ bool HasDecoder()
 #endif
 }
 
-AVFrame* DecodeToPq(const uint8_t* data, size_t size, std::string& why)
+AVFrame* DecodeToPq(const uint8_t* data, size_t size, double headroom, std::string& why, double* weight)
 {
 #if !defined(HAVE_LIBULTRAHDR)
   (void)data;
   (void)size;
+  (void)headroom;
+  (void)weight;
   why = "this Kodi was built without libultrahdr";
   return nullptr;
 #else
@@ -328,13 +345,24 @@ AVFrame* DecodeToPq(const uint8_t* data, size_t size, std::string& why)
   in.cg = UHDR_CG_UNSPECIFIED;
   in.ct = UHDR_CT_UNSPECIFIED;
   in.range = UHDR_CR_UNSPECIFIED;
-  // (the output is set before the probe: after it the decoder takes no more settings)
+  // (the output is set before the probe: after it the decoder takes no more settings; the display's boost only where
+  // its headroom is known, else libultrahdr applies the whole map)
+  const bool known = std::isfinite(headroom);
+  const float boost = known ? static_cast<float>(std::exp2(std::clamp(headroom, 0.0, 100.0))) : 0.0f;
   if (Failed(uhdr_dec_set_image(decoder.get(), &in), "the file", why) ||
       Failed(uhdr_dec_set_out_img_format(decoder.get(), UHDR_IMG_FMT_64bppRGBAHalfFloat),
              "the format", why) ||
       Failed(uhdr_dec_set_out_color_transfer(decoder.get(), UHDR_CT_LINEAR), "the transfer", why) ||
+      (known && Failed(uhdr_dec_set_out_max_display_boost(decoder.get(), boost), "the display's headroom", why)) ||
       Failed(uhdr_dec_probe(decoder.get()), "its gain map", why))
     return nullptr;
+  if (weight)
+  {
+    const uhdr_gainmap_metadata_t* metadata = uhdr_dec_get_gainmap_metadata(decoder.get());
+    *weight = !known     ? 1.0
+              : metadata ? AppliedWeight(*metadata, boost)
+                         : std::numeric_limits<double>::quiet_NaN();
+  }
   const int64_t width = uhdr_dec_get_image_width(decoder.get());
   const int64_t height = uhdr_dec_get_image_height(decoder.get());
   if (width < 2 || height < 2 || width * height > MAX_PIXELS)

@@ -65,12 +65,23 @@ constexpr float SDR_WHITE_NITS = 203.0f;
 constexpr int64_t MAX_PIXELS = 52000000;
 
 /*!
- * \brief The HDR rendition of a JPEG with a gain map, as a picture for HDRSTILL::Make(): libultrahdr applies the whole
- * gain map (the largest boost the file gives: the display maps it), in linear light; its primaries (those of the gain
+ * \brief The HDR rendition of a JPEG with a gain map, as a picture for HDRSTILL::Make(): libultrahdr applies the gain
+ * map with the weight of ISO 21496-1 for a display of that headroom, in linear light; its primaries (those of the gain
  * map's rendition: BT.709, Display P3 or BT.2100) converted to BT.2020, its SDR white at SDR_WHITE_NITS, in PQ, as
  * Y'CbCr 4:4:4 at 16 bits (yuv444p16), limited range, BT.2020 non-constant luminance; with its MaxCLL and MaxFALL
  * (CTA-861.3: the largest and the mean of max(R, G, B), in cd/m2).
+ * \param headroom the display's headroom, log2 of its peak over SDR_WHITE_NITS (GAINMAPMATH::Headroom()): given to
+ * libultrahdr as the display's boost, 2 to that power. The base of a JPEG is its SDR picture: at 0 the rendition is
+ * that picture, from the headroom of the file's alternate rendition on it is the whole map, linear in the headroom
+ * between them. INFINITY, a display whose peak is not known: the whole map, the largest boost the file gives.
+ * \param weight where not null: the weight that libultrahdr applies (UltraHdr::applyGainMap(): 1 where the display's
+ * boost reaches the alternate's, else the place of its log2 between the two headrooms, in [0, 1]; for a JPEG, whose
+ * base is SDR, GAINMAPMATH::Weight() wherever the two headrooms differ)
  * \return the picture (av_frame_free() frees it), or nullptr with the reason in why
  */
-AVFrame* DecodeToPq(const uint8_t* data, size_t size, std::string& why);
+AVFrame* DecodeToPq(const uint8_t* data,
+                    size_t size,
+                    double headroom,
+                    std::string& why,
+                    double* weight = nullptr);
 } // namespace KODI::PICTURES::HDRGAINMAP
