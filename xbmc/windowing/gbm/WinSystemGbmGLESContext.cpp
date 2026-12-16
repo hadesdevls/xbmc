@@ -1486,7 +1486,7 @@ bool CWinSystemGbmGLESContext::FallBackToTmdsMode(std::chrono::steady_clock::tim
   }
   const auto pick = FRL::PickTmdsMode(modes, modeOf(current));
   // (the last change of mode that the driver took, whichever way it went out: the end of native
-  // Dolby Vision, the one that hung on 2026-11-18, goes out from SetFullScreen(), not FlipPage())
+  // Dolby Vision, which has hung too, goes out from SetFullScreen(), not FlipPage())
   const auto lastModeset = drm->LastModesetAt();
   const auto since = lastModeset
                          ? std::optional<std::chrono::steady_clock::duration>(now - *lastModeset)
@@ -2110,7 +2110,7 @@ void CWinSystemGbmGLESContext::RelinkDecide(HOTPLUG_RELINK::Facts facts,
                 name, why, scdc.empty() ? std::string() : " (" + scdc + ")");
     // Hades: the display's hot-plug that follows a change of mode (the LG C5 sends one about 2.3 s
     // after each): kodi.log and the journal go to the disk now, so that they are there if the
-    // picture does not come back and the PC is switched off. On 2026-11-19 the TV stayed black
+    // picture does not come back and the PC is switched off. An LG C5 has stayed black
     // twice while Kodi and the driver went on, no flip stalled (FlipStalled() syncs them then), and
     // the end of one kodi.log was lost with the power.
     if (const auto at = drm->LastModesetAt();

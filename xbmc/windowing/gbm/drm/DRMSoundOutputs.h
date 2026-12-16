@@ -164,7 +164,7 @@ using OutputKey = std::pair<std::string, std::string>;
  *        engine sends the sound to the output of the display in use
  *        (ActiveAE::INTERNAL::OutputForDisplayInUse()); what would have been kept goes to the log,
  *        with every output that could carry sound and its display, once for each change. A session
- *        of 2026-11-12 (three displays on an RTX 4080 SUPER) had the monitor whose number was in
+ *        with three displays on an RTX 4080 SUPER had the monitor whose number was in
  *        the settings lit again at each return from a video, its sound taken for a moment, and the
  *        notification "The sound of ... comes back" at every start.
  */

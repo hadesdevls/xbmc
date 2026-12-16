@@ -240,7 +240,7 @@ constexpr const char* PictureTimingNotNeeded(const PictureTimingNeed& n)
  * \brief Hades: how far the picture timing is read ahead (CDVDDemuxFFmpeg::PrefetchForPictureTiming()):
  *        the packets held for the player (those the reads before it took count), their bytes, and
  *        the time spent reading. The packets of every stream count: a TrueHD track gives about 1200
- *        a second, and with a limit of 1200 the Dolby Vision profile 7 film of the test of 2026-11-19
+ *        a second, and with a limit of 1200 a Dolby Vision profile 7 film
  *        (TrueHD, two subtitle tracks) stopped at 19 of the 24 access units of its video, 497 KiB
  *        read, and was not known to be progressive. 4800 packets hold more than three seconds of such
  *        a track; the bytes keep the memory held and the time the delay at the start, as before.

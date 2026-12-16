@@ -161,12 +161,12 @@ public:
    * \brief Whether a change of the settings (Allowed()) goes out at once, in a mode set of its own
    *        (StageHdmiVrrOff()): the settings changed since the menus last saw them, no mode set is
    *        on its way, native Dolby Vision does not have the output and no video plays (the mode
-   *        set at the end of a video, or of the next one, takes it). Before (1.1g), a change waited
+   *        set at the end of a video, or of the next one, takes it). Before, a change waited
    *        for the next mode set, and the menus kept the mode they had: with "Always" turned on,
    *        their mode had HDMI VRR off, the next video changed the mode instead of going with VRR
    *        (VRR_VIDEO::RefusedForModeSetOnly()), and native Dolby Vision gave back the value it
-   *        found, so that its end made two changes of mode in a row (the LG C5, 2026-11-19 10:04:06
-   *        and 10:04:07, after which the TV stayed black).
+   *        found, so that its end made two changes of mode in a row (an LG C5: two mode sets over FRL
+   *        273 ms apart, after which the TV stayed black).
    */
   static constexpr bool ModesetForSetting(bool settingsChanged,
                                           bool modesetPending,

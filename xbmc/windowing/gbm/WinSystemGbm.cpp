@@ -4676,7 +4676,7 @@ KODI::WINDOWING::VIDEO_SIZE::VrrLink CWinSystemGbm::VideoModeLink() const
   // NVKMS to keep the modes of videos on FRL from FRL_KEEP::MIN_KEPT_KHZ (FrlKeep.h): a mode under it
   // goes over TMDS, which a video at its own rate does not take, so that it changes no link. Over
   // TMDS, no mode for a video that TMDS does not carry: the change of the link from TMDS to FRL is
-  // what hung the RTX 4080 SUPER of the tests (FrlModeChange.h).
+  // what hung an RTX 4080 SUPER (FrlModeChange.h).
   if (!connector->SupportsProperty("NV_OUTPUT_LINK"))
     return link;
   const auto linkNow = HOTPLUG_RELINK::LinkOf(connector->ReadPropertyValue("NV_OUTPUT_LINK"));
@@ -5314,14 +5314,14 @@ void CWinSystemGbm::FrlKeepCommitted()
     return;
   }
   if (*staged == 1)
-    CLog::Log(LOGINFO,
-              "HDMI FRL: the menus ({}, {} kHz) need FRL, more than TMDS carries ({} kHz in RGB at "
-              "8 bits): the modes of videos stay on FRL while the output is on it ({} 1), so that a "
-              "video and the way back to the menus do not change the link between TMDS and FRL "
-              "(the change back to FRL left the RTX 4080 SUPER of the tests without a picture 4 "
-              "times in 35: FrlKeep.h); the kernel log says \"kept on FRL\" in each such mode set",
-              m_frlKeepMenus, m_frlKeepMenusKHz, HOTPLUG_RELINK::TMDS_MAX_KHZ,
-              KEEP::PROPERTY);
+    CLog::Log(
+        LOGINFO,
+        "HDMI FRL: the menus ({}, {} kHz) need FRL, more than TMDS carries ({} kHz in RGB at "
+        "8 bits): the modes of videos stay on FRL while the output is on it ({} 1), so that a "
+        "video and the way back to the menus do not change the link between TMDS and FRL "
+        "(the change back to FRL left an RTX 4080 SUPER without a picture 4 "
+        "times in 35: FrlKeep.h); the kernel log says \"kept on FRL\" in each such mode set",
+        m_frlKeepMenus, m_frlKeepMenusKHz, HOTPLUG_RELINK::TMDS_MAX_KHZ, KEEP::PROPERTY);
   else if (m_frlKeepWhy == KEEP::Why::UNDER_MIN)
     CLog::Log(LOGINFO,
               "HDMI FRL: {} ({} kHz) is not kept on FRL ({} 0): a mode under {} kHz goes over the "
@@ -5609,8 +5609,8 @@ void CWinSystemGbm::HandBackIntents(COutputHandover& state)
     // HDMI VRR: what the settings ask of Kodi's mode sets now (CHdmiVrrOff::AtHandBack()), in place
     // of what was found when the video started. Put back as found, the end of native output left
     // HDMI VRR off where the settings had turned it on meanwhile, and the next frame's commit made
-    // a second change of mode to allow it (the LG C5 with "Always", 2026-11-19 10:04:06 and
-    // 10:04:07, two mode sets over FRL 273 ms apart, after which the TV stayed black). Now the
+    // a second change of mode to allow it (an LG C5 with "Always":
+    // two mode sets over FRL 273 ms apart, after which the TV stayed black). Now the
     // mode set that ends native output is the one that the menus need.
     if (const auto found = state.FoundValue(CHdmiVrrOff::PROPERTY))
     {

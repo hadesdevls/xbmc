@@ -374,7 +374,7 @@ enum class DisplayInUseChoice
  *
  * The driver of an NVIDIA card numbers its HDMI outputs ("hdmi:CARD=NVidia,DEV=0") by the order in
  * which their displays came, not by the connector: the number chosen in the settings can be
- * another display from one start to the next (a session of 2026-11-12, three displays on an RTX
+ * another display from one start to the next (a session with three displays on an RTX
  * 4080 SUPER: the number in the settings was the monitor's, and the sound went to the monitor for
  * a moment whenever the monitor was lit). So the display that the setting was chosen with is what
  * counts, and its output is the one that has that display now, whatever its number.

@@ -63,8 +63,8 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
  * Whether a display applies the VRR that the source sends cannot be known: HDMI gives the sink no
  * register for it (its SCDC has none), and its EDID declares VRR whether its own VRR setting is on or
  * not (the LG C5). What the source sends is measured here (CStartCheck). With VRR on in the display,
- * its own information shows the rate of the flips: in the test of 2026-11-19 the LG C5 said 47 Hz for
- * 23.976 fps at 47.952 Hz and the Samsung Odyssey G60SD 72 Hz for 71.928 Hz (in the test of 2026-11-18,
+ * its own information shows the rate of the flips: an LG C5 says 47 Hz for
+ * 23.976 fps at 47.952 Hz and a Samsung Odyssey G60SD 72 Hz for 71.928 Hz (before,
  * with their VRR settings as they were then, 120 and 359.999 Hz, the rates of the modes). The player
  * information says the rate of the flips too, measured by their out-fences (CFlipRate, ShownRefresh()).
  *
@@ -224,7 +224,7 @@ bool DisplayHasModeFor(const Rates& refreshes, double fps)
  *        Kodi's own choice of a mode stays in the mode of the menus
  *        (kodiStays), whose refresh rate is no whole multiple of the frame rate, and the display has
  *        no mode at the frame rate or twice it at any resolution (hasMode: DisplayHasModeFor()).
- *        The Samsung Odyssey G60SD of the tests has no mode of 24, 48 or 72 Hz: 23.976 fps went at a
+ *        A Samsung Odyssey G60SD has no mode of 24, 48 or 72 Hz: 23.976 fps went at a
  *        fixed 359.999 Hz, a refresh more for one picture every 2.8 s. The LG C5 has 3840x2160 at
  *        23.976 Hz: never there, also with the menus in 2560x1440, where Kodi's default whitelist
  *        does not reach that mode for a video of 1920x1080. Decide() then says whether VRR can do
@@ -320,7 +320,7 @@ struct Verdict
 /*!
  * \brief Why native Dolby Vision output never goes at its own rate with VRR, and keeps its change of
  *        mode to the video's rate (the same as with the setting off, never the fixed refresh of the
- *        menus). Looked at for the LG C5 (2026-11-19):
+ *        menus). Looked at for an LG C5:
  *  - its transport needs a mode of its own: 3840x2160 at 23.976 to 60 Hz (IsTransportMode() of
  *    DVPlaybackPolicy.h), so with the menus at 120 Hz a change of mode comes anyway, and the change to
  *    the video's rate shows it exactly;
@@ -424,7 +424,7 @@ inline Verdict Decide(const Query& q)
  *        the menus was set with HDMI VRR off (Query::hdmiVrrOffInMode). The change of mode of that
  *        video allows VRR again, and Kodi asks again once its first picture comes
  *        (CRenderManager::GetResolution()): taken then, the video went back to the mode of the menus,
- *        a second change of mode (the LG C5 with "Always", 2026-11-19 02:50:09: 3840x2160 at 23.976
+ *        a second change of mode (an LG C5 with "Always": 3840x2160 at 23.976
  *        Hz, then at 120 Hz). The video keeps the mode it got; the next one goes with VRR.
  */
 inline bool RefusedForModeSetOnly(const Query& q)
@@ -570,7 +570,7 @@ constexpr double FLIP_TIME_UNTRUSTED_US = -2000.0;
  * that gives the video a DRM plane of its own; Kodi's GLES renderer (CLinuxRendererGLES, what VAAPI
  * on NVIDIA and AMD goes through) draws the video into the framebuffer of the window, and says false
  * there: VRR was never turned on, and the video went at a fixed refresh in the mode of the menus
- * (the RTX 4080 SUPER and LG C5 of the test of 2026-11-18, kodi.log: "goes at its own rate" with no
+ * (an RTX 4080 SUPER and an LG C5, kodi.log: "goes at its own rate" with no
  * "VRR video: on").
  */
 inline bool Paced(bool wanted, bool crtc, bool fullScreenVideo, bool videoRendering, bool nativeDV)
@@ -623,7 +623,7 @@ constexpr const char* AppliedName(Applied applied)
  *        the vblanks of the CRTC where a driver gives no out-fence). A slot that a late flip missed is
  *        no refresh rate and is left out; the median keeps a late flip from moving the rate. With VRR
  *        on, each flip is a refresh of the display: this is the rate it gets, which its own information
- *        shows (the LG C5 47 Hz and the Samsung Odyssey G60SD 72 Hz in the test of 2026-11-19, where the
+ *        shows (an LG C5 47 Hz and a Samsung Odyssey G60SD 72 Hz, where the
  *        player information said 120 and 359.999 Hz, the rates of the modes).
  */
 class CFlipRate
@@ -766,7 +766,7 @@ inline const char* RowValue(const RowFacts& f)
  *
  * nvidia-drm has no vblanks with its defaults (its parameter vblank is off: drm_crtc_get_sequence
  * fails with EOPNOTSUPP), so on NVIDIA nothing above can be measured and every video at its own rate
- * ended UNMEASURED (the RTX 4080 SUPER of the test of 2026-11-18, with the VRR packet of the output
+ * ended UNMEASURED (on an RTX 4080 SUPER, with the VRR packet of the output
  * saying "VRR on"). There the driver says it instead (DriverSays(), NV_VRR_ACTIVE,
  * nvidia-open-kernel-modules-9079): what NVKMS did with the flip, VRR active on the head in its
  * hardware state or not, read after each flip of the first DRIVER_FLIPS. The first DRIVER_SKIP flips
@@ -785,8 +785,8 @@ inline const char* RowValue(const RowFacts& f)
  * Where a fixed refresh would itself be off in fewer than twice MAX_OFF_SHARE of the intervals
  * (FenceTells(): the mode's rate nearly a whole multiple of the video's, as 359.999 Hz and 71.928 Hz:
  * one refresh in 196 is longer), the fences cannot tell the two apart, and a fixed refresh shows the
- * video nearly as evenly: the driver's word holds there. The out-fences of the LG C5 of the test of
- * 2026-11-18, read by CPresentLag, came within 1.3 to 1.6 ms of the player's clock over 410 to 1392
+ * video nearly as evenly: the driver's word holds there. The out-fences of an LG C5,
+ * read by CPresentLag, came within 1.3 to 1.6 ms of the player's clock over 410 to 1392
  * pictures of video at its own rate at 47.952 Hz in modes of 120 Hz, where a fixed refresh would
  * have spread them over its 8.3 ms.
  *

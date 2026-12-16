@@ -24,8 +24,8 @@ namespace KODI::WINDOWING::GBM::DISPLAY_MODES
  *        that display showed Kodi), kept in special://profile/hades-display-modes.txt.
  *
  * Kodi keeps one mode of the menus, of whatever display it was set on, and a start or a move of
- * Kodi to another display takes it there where that display has the mode: on 2026-11-18 the LG C5
- * of the tests started in the 2560x1440 at 120 Hz of the Samsung Odyssey G60SD that Kodi had shown on
+ * Kodi to another display takes it there where that display has the mode: an LG C5
+ * started in the 2560x1440 at 120 Hz of the Samsung Odyssey G60SD that Kodi had shown on
  * before, and kept it for a video of 1920x1080, whose mode of 3840x2160 at 23.976 Hz Kodi's
  * default whitelist does not take from the menus' resolution. Each display gets the mode it had,
  * a display not seen before the mode it prefers (DESKTOP), and nothing changes where Kodi has only

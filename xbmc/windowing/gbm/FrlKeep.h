@@ -17,10 +17,10 @@
  * Hades: the modes of videos stay on HDMI FRL while the menus need it, on nvidia-drm
  * (NV_HDMI_FRL_KEEP, nvidia-open-kernel-modules-9078).
  *
- * The RTX 4080 SUPER of the Hades tests (driver 620.70.06, an LG C5) left the TV without a picture
+ * An RTX 4080 SUPER (driver 620.70.06, with an LG C5) left the TV without a picture
  * in 4 of 35 changes of mode from the TMDS mode of a video back to the 3840x2160 at 120 Hz of the
- * menus over FRL (2026-11-12 and 18): the link trained, the TV had its four lanes, the raster of
- * the head stood at line 0 (FrlModeChange.h). The kernel logs of those days have 30 changes of mode
+ * menus over FRL: the link trained, the TV had its four lanes, the raster of
+ * the head stood at line 0 (FrlModeChange.h). The same kernel logs have 30 changes of mode
  * from FRL to FRL on that output (Kodi's start from the console's FRL mode, the same mode again for
  * HDMI VRR or another output) and 39 from FRL to TMDS, and none of them hung. NVIDIA's driver shuts
  * the head down and trains the link again in all of them alike; what only the ones that hung have
@@ -36,11 +36,11 @@
  *
  * Not for a mode under MIN_KEPT_KHZ (ForMode()): that one goes over TMDS, as NVKMS chooses, and the
  * way back to the menus turns the output off first and has its way back from a hang
- * (FrlModeChange.h). The LG C5 of the tests lost its picture at 1920x1080 at 23.977 Hz (74 MHz)
- * kept over FRL at 4 lanes of 8 Gb/s (2026-11-19 09:53), a change that NVKMS and the display
+ * (FrlModeChange.h). An LG C5 lost its picture at 1920x1080 at 23.977 Hz (74 MHz)
+ * kept over FRL at 4 lanes of 8 Gb/s, a change that NVKMS and the display
  * engine finished and that no flip, SCDC or Kodi could tell from one that worked: a picture lost
  * that way cannot be seen, nor brought back, from the source. The 33 modes of 296.7 and 297 MHz
- * kept over FRL in the logs of 1.1d to 1.1g (3840x2160 at 23.976 and 24 Hz) all went; the two of
+ * kept over FRL in the logs of the builds of 1.1 (3840x2160 at 23.976 and 24 Hz) all went; the two of
  * 74 MHz, one did. A change from TMDS to FRL made with the output turned off first went in all 18
  * of those logs (6 on the LG C5, 12 on a Samsung Odyssey G60SD), and where one hangs the flips
  * stop, which Kodi sees and turns into the menus at 3840x2160 at 60 Hz (FRL_MODE_CHANGE::Fallback()).

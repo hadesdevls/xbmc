@@ -580,7 +580,7 @@ private:
   unsigned int m_frlFallbacks{0};
   //! Hades: kodi.log and the journal written to disk (fsync, journalctl --sync) when the flips
   //! stall, at most every 5 s, off the thread that draws: what follows a hang of the display engine
-  //! reaches the disk although the PC is then switched off (the kodi.log of 2026-11-18 ended in
+  //! reaches the disk although the PC is then switched off (a kodi.log once ended in
   //! zeroes 22 s before the end of the journal)
   void SyncLogsToDisk(const char* why);
   std::chrono::steady_clock::time_point m_logsSyncedAt{};
