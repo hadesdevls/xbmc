@@ -68,6 +68,20 @@ inline bool MakeOwn(bool framePackedByOffsets, bool gles, Asked window)
   return framePackedByOffsets && gles && window == Asked::REFUSED;
 }
 
+/*!
+ * \brief Whether the driver's dumb buffers are made after GBM's (COwnScanout::Memory::DUMB): where
+ *        GBM's own buffers could not be made (NVIDIA's GBM refuses a linear buffer for scanout and
+ *        rendering: "Invalid argument"), or the driver did not take every one of them. nvidia-drm
+ *        makes a dumb buffer in video memory, pitch linear, for scanout (nvidia-drm-gem-nvkms-
+ *        memory.c, nv_drm_dumb_create()), which is what a frame-packed mode needs of it.
+ * \param ownMade GBM's own buffers were made and passed their checks
+ * \param ownTaken what the test commits said of them
+ */
+inline bool TryDumb(bool ownMade, Asked ownTaken)
+{
+  return !ownMade || ownTaken != Asked::TAKEN;
+}
+
 //! Which buffers the frame-packed frame goes to the driver in
 enum class Use
 {
