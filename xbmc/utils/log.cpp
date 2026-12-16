@@ -273,6 +273,15 @@ Logger CLog::GetLoggerById(uint32_t component)
 Logger CLog::GetLogger(const std::string& loggerName)
 {
   auto logger = spdlog::get(loggerName);
+  if (logger != nullptr)
+    return logger;
+
+  // Loggers are created on first use, so two threads can ask for the same new one at once (a component
+  // logger from the player and render threads, an add-on's settings, a web interface request). Both would
+  // find nothing and register the name, and spdlog throws for the second: the exception ends that thread.
+  // Look up again and create under one lock.
+  std::lock_guard lock(m_createLoggerMutex);
+  logger = spdlog::get(loggerName);
   if (logger == nullptr)
     logger = CreateLogger(loggerName);
 
