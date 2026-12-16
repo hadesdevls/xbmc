@@ -1303,6 +1303,12 @@ msgctxt "#31727"
 msgid "Stop playback to change the monitor."
 msgstr "Detén la reproducción para cambiar de monitor."
 
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: another monitor was chosen in the settings while the output still finishes a change of its own (the end of a video, a change of mode), and the change is not made (core #39857)
+msgctxt "#31728"
+msgid "The output is still finishing a change. Wait a moment and try again."
+msgstr "La salida aún está terminando un cambio. Espera un momento y vuelve a intentarlo."
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label on the Dolby Vision page: the average GPU time of a native Dolby Vision frame in the last 10 seconds (of all frames drawn: those with the GUI on them, this page among it, too)
 msgctxt "#31740"
