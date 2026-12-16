@@ -905,8 +905,9 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     if (m_ownFailedKeys.contains(key))
       continue;
     std::string failed;
-    auto own = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), m_nWidth,
-                                   m_nHeight, format->drm, format->modifiers, flipOnGpu, failed);
+    auto own =
+        COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), m_nWidth,
+                            m_nHeight, format->drm, format->modifiers, flipOnGpu, false, failed);
     if (own && !flipOnGpu)
       m_DRM->SetReflectY(true);
     if (own && !m_DRM->TestFramebuffer(own->FirstBuffer()))
