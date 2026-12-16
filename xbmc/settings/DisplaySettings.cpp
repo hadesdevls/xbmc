@@ -25,6 +25,7 @@
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingDefinitions.h"
 #include "storage/MediaManager.h"
+#include "utils/RetiredKept.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/XMLUtils.h"
@@ -33,7 +34,9 @@
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <float.h>
 #include <mutex>
@@ -592,6 +595,13 @@ void CDisplaySettings::ReplaceCustomResolutions(const std::vector<RESOLUTION_INF
   std::unique_lock lock(m_critical);
   RESOLUTION_LIST::Replace(m_resolutions, resolutions, desktop, RES_DESKTOP, RES_CUSTOM,
                            ListEntryOf, m_retired);
+  // Hades: ... and of the lists before, those that can no longer be read go (utils/RetiredKept.h)
+  const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                          std::chrono::steady_clock::now().time_since_epoch())
+                          .count();
+  m_retiredSince.push_back(now);
+  RETIRED_KEPT::LetGo(m_retired, m_retiredSince,
+                      RETIRED_KEPT::ThatGo(m_retiredSince, now, [](std::size_t) { return false; }));
   ApplyCalibrations();
 }
 

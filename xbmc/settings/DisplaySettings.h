@@ -78,8 +78,10 @@ public:
    *
    * For a window system that makes its resolutions while Kodi runs (GBM, when the display
    * changed), while other threads may read them: GetResolutionInfo() gives a reference. The list
-   * before is kept until Kodi ends, not freed, so that such a reference stays valid (of the list
-   * before), and no reader sees a list half made (settings/ResolutionListReplace.h).
+   * before is kept, not freed, so that such a reference stays valid (of the list before), and no
+   * reader sees a list half made (settings/ResolutionListReplace.h); it goes once it can no longer
+   * be read: older than the 16 lists after it, and replaced a minute ago or more
+   * (utils/RetiredKept.h). They were kept until Kodi ended, a few KB each time.
    */
   void ReplaceCustomResolutions(const std::vector<RESOLUTION_INFO>& resolutions,
                                 std::optional<size_t> desktop);
@@ -170,8 +172,10 @@ private:
   using ResolutionInfos = std::vector<RESOLUTION_INFO>;
   ResolutionInfos m_resolutions;
   ResolutionInfos m_calibrations;
-  //! Hades: the lists that ReplaceCustomResolutions() replaced, kept (see there)
+  //! Hades: the lists that ReplaceCustomResolutions() replaced, kept (see there), and when each
+  //! was replaced (ms of a steady clock)
   std::vector<ResolutionInfos> m_retired;
+  std::vector<int64_t> m_retiredSince;
 
   float m_zoomAmount{1.0f}; // current zoom amount
   float m_pixelRatio{1.0f}; // current pixel ratio

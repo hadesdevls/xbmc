@@ -8,10 +8,13 @@
 
 #include "DRMConnector.h"
 
+#include "utils/RetiredKept.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
 #include <algorithm>
+#include <chrono>
+#include <functional>
 #include <map>
 
 using namespace KODI::WINDOWING::GBM;
@@ -47,6 +50,14 @@ std::map<drmModeConnection, std::string> connectorStatusNames = {
     {DRM_MODE_DISCONNECTED, "disconnected"},
     {DRM_MODE_UNKNOWNCONNECTION, "unknown"},
 };
+
+// Hades: ms of a steady clock (RetiredKept.h)
+int64_t NowMs()
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
 
 } // namespace
 
@@ -100,7 +111,23 @@ void CDRMConnector::Adopt(drmModeConnector* connector)
   // (the one read before is kept: m_connector is never empty for another thread that reads it)
   m_connector.swap(now);
   m_before.emplace_back(std::move(now));
+  m_beforeSince.push_back(NowMs());
   RefreshPropertyValues();
+}
+
+void CDRMConnector::ForgetBefore(std::initializer_list<const drmModeModeInfo*> inUse)
+{
+  const auto held = [&](std::size_t i)
+  {
+    const drmModeConnector* read = m_before[i].get();
+    const drmModeModeInfo* first = read->modes;
+    const drmModeModeInfo* end = first ? first + read->count_modes : first;
+    return std::ranges::any_of(inUse, [&](const drmModeModeInfo* mode)
+                               { return mode && std::less_equal<>()(first, mode) &&
+                                        std::less<>()(mode, end); });
+  };
+  RETIRED_KEPT::LetGo(m_before, m_beforeSince,
+                      RETIRED_KEPT::ThatGo(m_beforeSince, NowMs(), held));
 }
 
 std::string CDRMConnector::GetType()

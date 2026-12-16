@@ -166,6 +166,7 @@ set(HEADERS ActorProtocol.h
             ProgressJob.h
             RecentlyAddedJob.h
             RegExp.h
+            RetiredKept.h
             RingBuffer.h
             RssManager.h
             RssReader.h
