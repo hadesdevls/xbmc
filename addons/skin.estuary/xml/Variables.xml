@@ -966,6 +966,11 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.cll),none)">$LOCALIZE[31834]</value>
 		<value>$INFO[Window(Home).Property(hades.out.cll),, nits]</value>
 	</variable>
+	<!-- (Hades: the light levels of the film, hades.src.cll: "none" where the video gives MaxCLL and MaxFALL as 0) -->
+	<variable name="HadesSrcCllVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.src.cll),none)">$LOCALIZE[31834]</value>
+		<value>$INFO[Window(Home).Property(hades.src.cll),, nits]</value>
+	</variable>
 	<variable name="HadesAudioBitstreamVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),truehd) + String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)">TrueHD Atmos</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),truehd)">Dolby TrueHD</value>

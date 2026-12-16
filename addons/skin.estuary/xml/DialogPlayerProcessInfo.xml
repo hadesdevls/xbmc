@@ -177,15 +177,11 @@
 						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
-					<include content="HadesPanelRow">
+					<include content="HadesPanelRowText">
 						<param name="name" value="$ADDON[skin.estuary 32761]"/>
 						<param name="value" value="$VAR[HadesVideoColorVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
-						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31836]"/>
@@ -565,7 +561,7 @@
 					<left>48</left>
 					<top>184</top>
 					<width>530</width>
-					<height>650</height>
+					<height>706</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -614,14 +610,11 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
 						<param name="flash" value="video.area"/>
 					</include>
-					<include content="HadesPanelRowFlash">
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
+					<include content="HadesPanelRowText">
 						<param name="name" value="$ADDON[skin.estuary 32761]"/>
 						<param name="value" value="$VAR[HadesVideoColorVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
 						<param name="flash" value="video.color"/>
-						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$ADDON[skin.estuary 32762]"/>
@@ -663,7 +656,7 @@
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$ADDON[skin.estuary 32764]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.src.cll),, nits]"/>
+						<param name="value" value="$VAR[HadesSrcCllVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.cll))"/>
 						<param name="flash" value="src.cll"/>
 						<param name="valuewidth" value="200"/>
