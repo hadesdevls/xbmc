@@ -8,7 +8,9 @@
 
 #include "RendererVAAPIGLES.h"
 
+#ifdef HAVE_DVBRIDGE
 #include "DVViewGeometry.h"
+#endif
 
 #include "../RenderFactory.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecUtils.h"
