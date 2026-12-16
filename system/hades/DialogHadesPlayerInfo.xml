@@ -3130,13 +3130,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>36</height>
+						<height>66</height>
 						<visible>!String.IsEmpty(System.ScreenResolution)</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
-							<height>36</height>
+							<width>530</width>
+							<height>30</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -3148,9 +3148,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
-							<top>0</top>
-							<width>280</width>
+							<left>0</left>
+							<top>28</top>
+							<width>530</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -6641,13 +6641,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>36</height>
+						<height>66</height>
 						<visible>!String.IsEmpty(Player.Process(videolivebitrate))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
-							<height>36</height>
+							<width>530</width>
+							<height>30</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -6659,9 +6659,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
-							<top>0</top>
-							<width>280</width>
+							<left>0</left>
+							<top>28</top>
+							<width>530</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -8167,7 +8167,7 @@
 							<aligny>center</aligny>
 							<font>font30_title</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$ADDON[skin.estuary 32747]</label>
+							<label>$ADDON[skin.estuary 32819]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8349,13 +8349,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>36</height>
+						<height>66</height>
 						<visible>!String.IsEmpty(System.ScreenResolution)</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>270</width>
-							<height>36</height>
+							<width>530</width>
+							<height>30</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -8367,9 +8367,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>270</left>
-							<top>0</top>
-							<width>260</width>
+							<left>0</left>
+							<top>28</top>
+							<width>530</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -8455,7 +8455,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FF8C99A5</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 31137][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 31138][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8470,7 +8470,7 @@
 							<aligny>center</aligny>
 							<font>font30_title</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$ADDON[skin.estuary 31138]</label>
+							<label>$ADDON[skin.estuary 32820]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
