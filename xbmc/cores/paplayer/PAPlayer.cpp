@@ -834,11 +834,16 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
   if (!si->m_started && !space)
     return true;
 
-  if (!m_playbackSpeed)
+  // Hades: nothing is fed at speed 0, but while a pause fades the streams out: then they are fed
+  // as at normal speed, without the moves of fast forward and rewind (at speed 0 they would go back
+  // a second every half second, and resume playback at the start of the track); a seek asked for
+  // meanwhile waits until the pause is done
+  const bool fadingToPause = m_fadingToPause;
+  if (!m_playbackSpeed && !fadingToPause)
     return true;
 
   /* see if it is time yet to FF/RW or a direct seek */
-  if (!si->m_playNextTriggered && ((m_playbackSpeed != 1 && si->m_framesSent >= si->m_seekNextAtFrame) || si->m_seekFrame > -1))
+  if (!fadingToPause && !si->m_playNextTriggered && ((m_playbackSpeed != 1 && si->m_framesSent >= si->m_seekNextAtFrame) || si->m_seekFrame > -1))
   {
     int64_t time = (int64_t)0;
     /* if its a direct seek */
@@ -1047,6 +1052,15 @@ void PAPlayer::SetDynamicRangeCompression(long drc)
 
 void PAPlayer::SetSpeed(float speed)
 {
+  // Hades: a pause fades the streams out with what the thread feeds them meanwhile, until they are
+  // paused (m_fadingToPause, ProcessStream()). At speed 0 the thread fed them nothing, and a stream
+  // holds at most two periods of the output that the engine has not mixed: one, less than the fade,
+  // from the time the engine takes a period until the thread has caught up. A pause there faded out
+  // only as far as the sound went: the fade was cut short, it never ended, so this waited for
+  // SoftStop()'s fail-safe of a second, and the engine flushed the stream, as it does with one
+  // still fading. (Set before the speed: the thread never sees a pause without it.)
+  if (static_cast<int>(speed) == 0 && !m_isPaused)
+    m_fadingToPause = true;
   m_playbackSpeed = static_cast<int>(speed);
   CDataCacheCore::GetInstance().SetSpeed(1.0, speed);
   if (m_playbackSpeed != 0 && m_isPaused)
@@ -1059,6 +1073,7 @@ void PAPlayer::SetSpeed(float speed)
   {
     m_isPaused = true;
     SoftStop(true, false);
+    m_fadingToPause = false;
     m_callback.OnPlayBackPaused();
   }
   m_signalSpeedChange = true;
