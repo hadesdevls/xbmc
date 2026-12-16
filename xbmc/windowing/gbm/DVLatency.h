@@ -36,6 +36,10 @@ namespace GBM
  * is heard is the same with and without native output, and with and without frames ahead. Nothing
  * changes which frames are shown at which refresh rate (the cadence): only which refresh a frame
  * starts at, by one, as the way of presenting changes.
+ *
+ * The latency that Kodi takes is itself a period longer than the flip of the ordinary output (three
+ * periods for two): all three ways put the picture a period before its sound. That is measured,
+ * with this adjustment in it, and corrected in whole periods on top of it (MeasuredLatency.h).
  */
 inline double DVFrameLatencyAdjustmentMs(bool nativeOutput, bool ahead, double periodMs)
 {
