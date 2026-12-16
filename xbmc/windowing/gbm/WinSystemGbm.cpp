@@ -8,6 +8,8 @@
 
 #include "WinSystemGbm.h"
 
+#include "HdrMoreBits.h" // (Hades)
+
 #include "GBMDPMSSupport.h"
 #include "ModeListRefresh.h"
 #include "OptionalsReg.h"
@@ -4494,11 +4496,25 @@ LinkContent CWinSystemGbm::CurrentLinkContent() const
   return OutputBufferDeep() ? LinkContent::SDR_DEEP : LinkContent::SDR;
 }
 
+bool CWinSystemGbm::SupportsHDRMoreBits() const
+{
+  return HDR_MORE_BITS::Supported();
+}
+
 void CWinSystemGbm::QueueLinkDepth(LinkContent content,
                                    bool setsHead,
                                    const char* with,
                                    bool transportEnds)
 {
+  // Hades: nvidia-modeset is told the setting before the mode set of an HDR video (HdrMoreBits.h)
+  if (content == LinkContent::HDR)
+  {
+    const auto settingsComponent = CServiceBroker::GetSettingsComponent();
+    const auto hdrSettings = settingsComponent ? settingsComponent->GetSettings() : nullptr;
+    if (hdrSettings && HDR_MORE_BITS::Supported())
+      HDR_MORE_BITS::Apply(
+          hdrSettings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRMOREBITS));
+  }
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector || !m_linkDepth.managed)

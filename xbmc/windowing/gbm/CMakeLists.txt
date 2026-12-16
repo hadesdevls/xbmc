@@ -24,6 +24,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       OwnScanout.cpp)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
                       OwnScanout.h
+                      HdrMoreBits.h
                       DVEngineSettings.h
                       DVPathChoice.h)
 endif()

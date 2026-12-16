@@ -253,6 +253,7 @@ public:
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
+  bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
   //! this resolution, on this display, with the settings as they are now (WholeMultiple.h): for
   //! the whole-number multiples of the frame rate in the whitelist. Any thread.

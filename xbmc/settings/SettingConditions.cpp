@@ -193,6 +193,15 @@ bool SupportsHDRDepthChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsHDRDepthChoice();
 }
 
+// Hades: HDR at more than 8 bits where the graphics send RGB at 8 bits at most (HdrMoreBits.h)
+bool SupportsHDRMoreBits(const std::string& /*condition*/,
+                            const std::string& /*value*/,
+                            const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsHDRMoreBits();
+}
+
 bool IsMasterUser(const std::string& /*condition*/,
                   const std::string& /*value*/,
                   const SettingConstPtr& /*setting*/)
@@ -527,6 +536,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportsfloatoutput", SupportsFloatOutput);
   m_complexConditions.try_emplace("supportshdrycbcr420", SupportsHDRYCbCr420Choice);
   m_complexConditions.try_emplace("supportshdrdepthchoice", SupportsHDRDepthChoice);
+  m_complexConditions.try_emplace("supportshdrmorebits", SupportsHDRMoreBits);
   m_complexConditions.try_emplace("supportsdvhdmi14b", SupportsDVHdmi14bChoice);
   m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);
