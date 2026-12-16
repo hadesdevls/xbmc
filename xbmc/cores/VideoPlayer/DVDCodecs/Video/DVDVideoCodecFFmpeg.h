@@ -294,6 +294,10 @@ protected:
   //! views copied from the card (DownloadView(), m_viewDownload); FFmpeg no longer offered it
   //! (GetFormat()); it failed for this stream, which outlives Dispose() as m_multiviewFailed does
   bool m_multiviewNvdec = false;
+  //! Hades: the stream whose two views the processor did not decode in time while its file plays
+  //! (KODI::MULTIVIEW::SlowStream): asked when the stream opens, kept when it is given up so
+  static bool StillSlow(const CDVDStreamInfo& hints);
+  static void KeepSlow(const CDVDStreamInfo& hints);
   //! Hades: the time spent in the decoder of both views that the processor runs since the last
   //! picture of two views (CMultiviewPacker::Paced())
   std::chrono::steady_clock::duration m_multiviewBusy{};

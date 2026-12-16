@@ -15,6 +15,7 @@
 #include <numeric>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -1633,6 +1634,29 @@ inline bool Paced(Pace& pace, bool late, bool judged)
   pace.inWindow = 0;
   pace.lateInWindow = 0;
   return pace.slowWindows >= PACE_SLOW_WINDOWS;
+}
+
+/*!
+ * \brief Hades: the stream whose two views the processor did not decode in time (Worked(),
+ *        Paced()), kept while the same file plays
+ *
+ * A change of the output of a video in the player information opens its video stream again, and
+ * the decoder of both views was tried again each time: seconds of a picture that judders before
+ * the stream went back to 2D again (a Radeon 780M laptop: three times in a minute). The same
+ * stream of the same file is opened for its base view at once instead, until another file is
+ * played. Not where NVDEC decoded the views: it is not the processor.
+ */
+struct SlowStream
+{
+  std::string file;
+  int width{0};
+  int height{0};
+};
+
+//! Hades: whether a stream is the one kept in SlowStream (a file of no name never is)
+inline bool StillSlow(const SlowStream& slow, const std::string& file, int width, int height)
+{
+  return !file.empty() && slow.file == file && slow.width == width && slow.height == height;
 }
 
 //! Hades: pictures after a start or a seek before the work of the decoder is measured (its threads
