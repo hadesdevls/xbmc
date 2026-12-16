@@ -25763,7 +25763,7 @@ msgstr ""
 #. Hades: why Blu-ray Java (BD-J) menus cannot run: the system has no BD-J service; translated in Estuary (#32119)
 #: xbmc/filesystem/BlurayJava.cpp
 msgctxt "#39866"
-msgid "The Java menus of Blu-ray discs cannot run on this system: the part that runs them is not installed."
+msgid "This system cannot run the Java menus of Blu-ray discs: a disc that has them plays its longest title, usually the film, without its menus."
 msgstr ""
 
 #. Hades: why Blu-ray Java (BD-J) menus cannot run: the BD-J service is installed and not running; translated in Estuary (#32120)
