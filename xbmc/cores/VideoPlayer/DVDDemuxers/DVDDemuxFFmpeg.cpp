@@ -39,6 +39,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/SystemClock.h"
 #include "utils/FontUtils.h"
+#include "utils/HdrColour.h"
 #include "utils/LanguageTag.h"
 #include "utils/ProgressiveVideo.h"
 #include "utils/StreamUtils.h"
@@ -4442,6 +4443,17 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
         // Hades: the colour that its decoder will give its pictures, where the container said
         // another (TakeDecoderColour())
         TakeDecoderColour(pStream);
+        // Hades: a PQ or HLG stream that does not say its primaries or its matrix (InferHdrColour())
+        if (KODI::UTILS::InferHdrColour(pStream->codecpar->color_trc,
+                                        pStream->codecpar->color_primaries,
+                                        pStream->codecpar->color_space))
+          CLog::Log(LOGINFO,
+                    "CDVDDemuxFFmpeg: stream {}: {} without its primaries or its matrix: taken as "
+                    "ITU-R BT.2100 has it (primaries {}, matrix {})",
+                    pStream->index,
+                    pStream->codecpar->color_trc == AVCOL_TRC_SMPTE2084 ? "PQ" : "HLG",
+                    av_color_primaries_name(pStream->codecpar->color_primaries),
+                    av_color_space_name(pStream->codecpar->color_space));
         st->colorPrimaries = pStream->codecpar->color_primaries;
         st->colorSpace = pStream->codecpar->color_space;
         st->colorTransferCharacteristic = pStream->codecpar->color_trc;
