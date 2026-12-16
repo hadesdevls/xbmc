@@ -17,7 +17,9 @@
  * writes its IP address and, where it has one, its network password. Hades then:
  *  - selects the lens memory of the shape of the picture (constant image height: the user maps up to
  *    three classes of shape to memories), at the start of a video and when the shape changes and
- *    lasts, and, if the user wants it, the memory of narrower pictures when the video ends;
+ *    lasts, and, if the user wants it, the memory of narrower pictures when the video ends; on a JVC
+ *    the anamorphic mode of each class too, where the user set one (after the memory, which recalls
+ *    an anamorphic mode of its own);
  *  - selects the picture mode that the user chose for the kind of signal (SDR, HDR10, HLG, Dolby
  *    Vision, 3D), when the kind changes.
  * What to ask of it: ProjectorPolicy.h; the protocols: ProjectorLink.h; what the player tells it:
@@ -80,6 +82,10 @@ public:
   static void MemoriesOrNoneFiller(const std::shared_ptr<const CSetting>& setting,
                                    IntegerSettingOptions& list,
                                    int& current);
+  //! Hades: the anamorphic modes of a JVC, with "Leave it as it is" first ("hadesprojectoranamorphic")
+  static void AnamorphicFiller(const std::shared_ptr<const CSetting>& setting,
+                               IntegerSettingOptions& list,
+                               int& current);
 
   //! a lens memory is left alone for this long after one was selected
   static constexpr double LENS_QUIET_SECONDS = 10.0;
@@ -108,7 +114,9 @@ private:
   void Tick();
   //! the test of the connection: what the settings show of it
   std::string RunTest(const Config& config);
-  void Send(const Config& config, bool playing, int memory, Signal signal, int mode);
+  //! (memory 0: none; anamorphic NO_ANAMORPHIC: none; signal NONE: no picture mode)
+  void Send(
+      const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode);
   //! a talk with the projector, stopped by stop (the thread's stop where none is given)
   std::unique_ptr<CSession> MakeSession(const Config& config, const std::atomic<bool>* stop = nullptr);
   //! a failure of a talk: its retry, its notice (once), its line in the player information
@@ -124,6 +132,9 @@ private:
   CLensFollow m_lens;
   CSignalFollow m_signal;
   int m_sentMemory = 0;
+  //! the anamorphic mode sent (ANAMORPHIC_UNKNOWN: none yet, or a lens memory recalled one of its own)
+  static constexpr int ANAMORPHIC_UNKNOWN = -2;
+  int m_sentAnamorphic = ANAMORPHIC_UNKNOWN;
   double m_lensQuietUntil = 0.0;
   Signal m_modeSignal = Signal::NONE; //!< the kind whose mode is to be sent
   int m_modeCode = -1;

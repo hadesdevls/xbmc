@@ -25,9 +25,13 @@
  *    0x06 0x89 0x01, the first two letters of the code and "\n"; a reference is "?" in place of "!",
  *    answered by that and then "@" 0x89 0x01, the two letters, the value and "\n". Codes used: PW
  *    (power: 0 standby, 1 on, 2 cooling, 3 warming, 4 error), MD (model, "ILAFPJ -- B8A2"), INML
- *    (installation mode, the lens memory: "0" for memory 1 to "9" for memory 10) and PMPM (picture
- *    mode, two hexadecimal digits). An installation mode is answered once the lens has moved (up to a
- *    minute), a picture mode within ten seconds.
+ *    (installation mode, the lens memory: "0" for memory 1 to "9" for memory 10), PMPM (picture
+ *    mode, two hexadecimal digits) and INVS (anamorphic: "0" off, "1" A, "2" B, "3" C, "4" D, as
+ *    JVC's External Command Communication Specification gives it for the NZ800 and NZ900, Ver. 2.0
+ *    of 8 Oct 2025, table 4-58, and for the NZ500 and NZ700, Ver. 1.0 of 6 Nov 2024; the models of
+ *    2018 have A to C, those of 2015 A and B: a model ignores a value it has not, and the command
+ *    then gets no answer). An installation mode is answered once the lens has moved (up to a
+ *    minute), a picture mode and an anamorphic mode within ten seconds.
  *  - Sony, ADCP, TCP 53595 (VPL-XW and the VPL-VW models that have it). The projector sends a line:
  *    "NOKEY" without a password, otherwise a random string; Hades answers the SHA-256, in hexadecimal,
  *    of that string followed by the password, and "ok" lets it in ("err_auth" refuses). Commands are
@@ -127,6 +131,11 @@ const char* ModeNameOf(Brand brand, int code);
 int MemoriesOf(Brand brand);
 //! The name the projector gives a lens memory where it has one of its own ("2.35:1"), or ""
 const char* MemoryOwnName(Brand brand, int memory);
+//! Hades: the anamorphic modes the protocol can select, 0 to that number less one (JVC: 5, Off and
+//! A to D); 0 where it has none (Sony and Epson: no such command in what Hades sends)
+int AnamorphicModesOf(Brand brand);
+//! ... and the name the projector gives one ("Off", "A" to "D"), or "" for another value
+const char* AnamorphicName(int value);
 
 //! An address as the user wrote it: an IPv4 or IPv6 literal (no name: nothing is looked up), and
 //! whether it is of a home network (RFC 1918, link-local, IPv6 unique local or link-local)
@@ -152,13 +161,13 @@ struct Timeouts
 
 /*!
  * \brief Hades: how long the test of the connection is waited for, at most, in ms: the longest talk that the thread of
- *        the control can be in when it is asked (connected and let in, its power, a picture mode and a lens memory,
- *        whose answer a JVC gives once the lens has moved), and then the test's own (connected and let in, its power
- *        and its model), with their gaps; the settings show it as a progress with Cancel
+ *        the control can be in when it is asked (connected and let in, its power, a picture mode, a lens memory, whose
+ *        answer a JVC gives once the lens has moved, and an anamorphic mode), and then the test's own (connected and
+ *        let in, its power and its model), with their gaps; the settings show it as a progress with Cancel
  */
 constexpr int TestWaitMs(const Timeouts& t)
 {
-  return (t.connectMs + 2 * t.answerMs + t.modeMs + t.lensMs + 3 * t.gapMs) +
+  return (t.connectMs + 2 * t.answerMs + t.modeMs + t.lensMs + t.modeMs + 4 * t.gapMs) +
          (t.connectMs + 3 * t.answerMs + 2 * t.gapMs);
 }
 
@@ -191,6 +200,8 @@ public:
   Result SetLensMemory(int memory);
   //! the picture mode (a code of ModesOf())
   Result SetPictureMode(int code);
+  //! Hades: the anamorphic mode (0 to AnamorphicModesOf() less one); NOT_AVAILABLE elsewhere
+  Result SetAnamorphic(int value);
   void Close();
 
   //! JVC: the hashed form of the password was the one let in (known for the next session)

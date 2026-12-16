@@ -4711,7 +4711,25 @@
         <level>2</level>
         <default>1</default>
         <constraints>
-          <options>hadesprojectormemories</options>
+          <options>hadesprojectormemoriesornone</options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
+      <!-- Hades: the anamorphic mode of a JVC for each shape (INVS), left as it is by default -->
+      <setting id="videoscreen.hadesprojectoranamorphicnarrow" type="integer" parent="videoscreen.hadesprojectorlens" label="62748" help="62773">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible">
+            <and>
+              <condition setting="videoscreen.hadesprojector" operator="is">1</condition>
+              <condition setting="videoscreen.hadesprojectorlens" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <level>2</level>
+        <default>-1</default>
+        <constraints>
+          <options>hadesprojectoranamorphic</options>
         </constraints>
         <control type="list" format="string" />
       </setting>
@@ -4749,7 +4767,24 @@
         <level>2</level>
         <default>2</default>
         <constraints>
-          <options>hadesprojectormemories</options>
+          <options>hadesprojectormemoriesornone</options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
+      <setting id="videoscreen.hadesprojectoranamorphicwide" type="integer" parent="videoscreen.hadesprojectorlens" label="62749" help="62773">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible">
+            <and>
+              <condition setting="videoscreen.hadesprojector" operator="is">1</condition>
+              <condition setting="videoscreen.hadesprojectorlens" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <level>2</level>
+        <default>-1</default>
+        <constraints>
+          <options>hadesprojectoranamorphic</options>
         </constraints>
         <control type="list" format="string" />
       </setting>
@@ -4770,6 +4805,23 @@
         </constraints>
         <control type="list" format="string" />
       </setting>
+      <setting id="videoscreen.hadesprojectoranamorphicwidest" type="integer" parent="videoscreen.hadesprojectorlens" label="62772" help="62773">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible">
+            <and>
+              <condition setting="videoscreen.hadesprojector" operator="is">1</condition>
+              <condition setting="videoscreen.hadesprojectorlens" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <level>3</level>
+        <default>-1</default>
+        <constraints>
+          <options>hadesprojectoranamorphic</options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
       <setting id="videoscreen.hadesprojectorlenswidestfrom" type="number" parent="videoscreen.hadesprojectorlens" label="62724" help="62725">
         <requirement>HAVE_GBM</requirement>
         <dependencies>
@@ -4779,7 +4831,16 @@
               <condition setting="videoscreen.hadesprojectorlens" operator="is">true</condition>
             </and>
           </dependency>
-          <dependency type="enable" setting="videoscreen.hadesprojectorlenswidest" operator="!is">0</dependency>
+          <!-- (Hades: the widest pictures are a class of their own with a memory or, on a JVC, an anamorphic mode) -->
+          <dependency type="enable">
+            <or>
+              <condition setting="videoscreen.hadesprojectorlenswidest" operator="!is">0</condition>
+              <and>
+                <condition setting="videoscreen.hadesprojector" operator="is">1</condition>
+                <condition setting="videoscreen.hadesprojectoranamorphicwidest" operator="!is">-1</condition>
+              </and>
+            </or>
+          </dependency>
         </dependencies>
         <level>3</level>
         <default>2.50</default>

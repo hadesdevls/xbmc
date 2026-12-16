@@ -5634,8 +5634,8 @@ msgstr "Proyector que se controla"
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: help of the setting videoscreen.hadesprojector (core #62702)
 msgctxt "#54702"
-msgid "Lets Hades control a home-cinema projector over the network: the lens memory by the shape of the picture (for a 2.35:1 or 2.39:1 screen with constant image height) and the picture mode by the kind of signal. Choose the protocol of your projector: JVC D-ILA (NZ, NX, NP, N, X, RS and V series), Sony ADCP (VPL-XW, and the VPL-VW models that have it), Sony SDCP (VPL-VW) or Epson ESC/VP.net. Hades only connects to the address written below, never listens, and sends nothing while this is Off (the default)."
-msgstr "Permite que Hades controle un proyector de cine en casa por la red: la memoria de lente según la forma de la imagen (para una pantalla 2,35:1 o 2,39:1 con altura de imagen constante) y el modo de imagen según el tipo de señal. Elige el protocolo de tu proyector: JVC D-ILA (series NZ, NX, NP, N, X, RS y V), Sony ADCP (VPL-XW, y los VPL-VW que lo tienen), Sony SDCP (VPL-VW) o Epson ESC/VP.net. Hades solo se conecta a la dirección escrita abajo, nunca escucha, y no envía nada mientras esto esté en Desactivado (lo predeterminado)."
+msgid "Lets Hades control a home-cinema projector over the network: the lens memory (and, on a JVC, the anamorphic mode) by the shape of the picture (for a 2.35:1 or 2.39:1 screen with constant image height) and the picture mode by the kind of signal. Choose the protocol of your projector: JVC D-ILA (NZ, NX, NP, N, X, RS and V series), Sony ADCP (VPL-XW, and the VPL-VW models that have it), Sony SDCP (VPL-VW) or Epson ESC/VP.net. Hades only connects to the address written below, never listens, and sends nothing while this is Off (the default)."
+msgstr "Permite que Hades controle un proyector de cine en casa por la red: la memoria de lente (y, en un JVC, el modo anamórfico) según la forma de la imagen (para una pantalla 2,35:1 o 2,39:1 con altura de imagen constante) y el modo de imagen según el tipo de señal. Elige el protocolo de tu proyector: JVC D-ILA (series NZ, NX, NP, N, X, RS y V), Sony ADCP (VPL-XW, y los VPL-VW que lo tienen), Sony SDCP (VPL-VW) o Epson ESC/VP.net. Hades solo se conecta a la dirección escrita abajo, nunca escucha, y no envía nada mientras esto esté en Desactivado (lo predeterminado)."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: value of videoscreen.hadesprojector (core #62703)
@@ -5712,8 +5712,8 @@ msgstr "Memoria de lente según la forma de la imagen"
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: help of videoscreen.hadesprojectorlens (core #62715)
 msgctxt "#54715"
-msgid "For a wide screen with constant image height. When a video starts, and when the shape of its picture changes and lasts, Hades selects the lens memory set below for that shape (for example memory 1 for 16:9 and 1.85:1, memory 2 for 2.35:1 to 2.40:1). The shape is that of the picture without its black bars: from the Dolby Vision metadata of the video (level 5) where it has them, otherwise measured on the picture, as subtitles in the black bars do. Store the memories on the projector first (zoom, focus and shift for each shape), and leave the view mode at Normal and the active area zoom off: the lens does the zoom."
-msgstr "Para una pantalla ancha con altura de imagen constante. Cuando empieza un video, y cuando la forma de su imagen cambia y se mantiene, Hades selecciona la memoria de lente que pongas abajo para esa forma (por ejemplo la memoria 1 para 16:9 y 1,85:1, la memoria 2 para 2,35:1 a 2,40:1). La forma es la de la imagen sin sus bandas negras: según los metadatos Dolby Vision del video (nivel 5) si los tiene, y si no medida en la imagen, como hacen los subtítulos en las bandas negras. Guarda primero las memorias en el proyector (zoom, enfoque y desplazamiento para cada forma), y deja el modo de vista en Normal y el zoom al área activa desactivado: el zoom lo hace la lente."
+msgid "For a wide screen with constant image height. When a video starts, and when the shape of its picture changes and lasts, Hades selects the lens memory set below for that shape (for example memory 1 for 16:9 and 1.85:1, memory 2 for 2.35:1 to 2.40:1). The shape is that of the picture without its black bars: from the Dolby Vision metadata of the video (level 5) where it has them, otherwise measured on the picture, as subtitles in the black bars do. Store the memories on the projector first (zoom, focus and shift for each shape), and leave the view mode at Normal and the active area zoom off: the lens does the zoom. On a JVC, Hades can set the anamorphic mode of each shape too (below)."
+msgstr "Para una pantalla ancha con altura de imagen constante. Cuando empieza un video, y cuando la forma de su imagen cambia y se mantiene, Hades selecciona la memoria de lente que pongas abajo para esa forma (por ejemplo la memoria 1 para 16:9 y 1,85:1, la memoria 2 para 2,35:1 a 2,40:1). La forma es la de la imagen sin sus bandas negras: según los metadatos Dolby Vision del video (nivel 5) si los tiene, y si no medida en la imagen, como hacen los subtítulos en las bandas negras. Guarda primero las memorias en el proyector (zoom, enfoque y desplazamiento para cada forma), y deja el modo de vista en Normal y el zoom al área activa desactivado: el zoom lo hace la lente. En un JVC, Hades también puede poner el modo anamórfico de cada forma (abajo)."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of videoscreen.hadesprojectorlensnarrow (core #62716)
@@ -5724,8 +5724,8 @@ msgstr "Memoria de lente para imágenes más estrechas"
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: help of videoscreen.hadesprojectorlensnarrow (core #62717)
 msgctxt "#54717"
-msgid "The lens memory for the pictures narrower than the shape below (16:9, 1.85:1), and for the menus."
-msgstr "La memoria de lente para las imágenes más estrechas que la forma de abajo (16:9, 1,85:1), y para los menús."
+msgid "The lens memory for the pictures narrower than the shape below (16:9, 1.85:1), and for the menus. None: the lens is not moved for them (where only the anamorphic mode changes, for example)."
+msgstr "La memoria de lente para las imágenes más estrechas que la forma de abajo (16:9, 1,85:1), y para los menús. Ninguna: la lente no se mueve para ellas (si solo cambia el modo anamórfico, por ejemplo)."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of videoscreen.hadesprojectorlenswidefrom (core #62718)
@@ -5748,8 +5748,8 @@ msgstr "Memoria de lente para imágenes anchas"
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: help of videoscreen.hadesprojectorlenswide (core #62721)
 msgctxt "#54721"
-msgid "The lens memory for the pictures from the shape above (2.35:1 to 2.40:1, scope)."
-msgstr "La memoria de lente para las imágenes desde la forma de arriba (2,35:1 a 2,40:1, scope)."
+msgid "The lens memory for the pictures from the shape above (2.35:1 to 2.40:1, scope). None: the lens is not moved for them."
+msgstr "La memoria de lente para las imágenes desde la forma de arriba (2,35:1 a 2,40:1, scope). Ninguna: la lente no se mueve para ellas."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of videoscreen.hadesprojectorlenswidest (core #62722)
@@ -5760,8 +5760,8 @@ msgstr "Memoria de lente para las imágenes más anchas"
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: help of videoscreen.hadesprojectorlenswidest (core #62723)
 msgctxt "#54723"
-msgid "A third memory, for the widest pictures (2.55:1, 2.76:1), from the shape below. None: they use the memory for wide pictures."
-msgstr "Una tercera memoria, para las imágenes más anchas (2,55:1, 2,76:1), desde la forma de abajo. Ninguna: usan la memoria para imágenes anchas."
+msgid "A third memory, for the widest pictures (2.55:1, 2.76:1), from the shape below. None: they use the memory for wide pictures, unless an anamorphic mode is set for them."
+msgstr "Una tercera memoria, para las imágenes más anchas (2,55:1, 2,76:1), desde la forma de abajo. Ninguna: usan la memoria para imágenes anchas, salvo que tengan un modo anamórfico propio."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of videoscreen.hadesprojectorlenswidestfrom (core #62724)
@@ -5864,6 +5864,18 @@ msgstr "Memoria {0}"
 msgctxt "#54740"
 msgid "None"
 msgstr "Ninguna"
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectoranamorphicnarrow (core #62748)
+msgctxt "#54748"
+msgid "Anamorphic mode for narrower pictures"
+msgstr "Modo anamórfico para imágenes más estrechas"
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectoranamorphicwide (core #62749)
+msgctxt "#54749"
+msgid "Anamorphic mode for wide pictures"
+msgstr "Modo anamórfico para imágenes anchas"
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: heading of the notices and dialogues of the projector control (core #62750)
@@ -5998,6 +6010,18 @@ msgid "{0} did not answer within {1} seconds. It may still be moving its lens: t
 msgstr "{0} no respondió en {1} segundos. Puede que siga moviendo su lente: vuelve a intentarlo en un minuto."
 
 #: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectoranamorphicwidest (core #62772)
+msgctxt "#54772"
+msgid "Anamorphic mode for the widest pictures"
+msgstr "Modo anamórfico para las imágenes más anchas"
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of the anamorphic modes (videoscreen.hadesprojectoranamorphic*) (core #62773)
+msgctxt "#54773"
+msgid "JVC: the anamorphic mode that Hades sets on the projector for these pictures, for an anamorphic lens. It goes with their lens memory, after it (a lens memory recalls an anamorphic mode of its own). A and C stretch a 2.35:1 picture vertically; B and D compress a 16:9 picture horizontally, for a lens that stays in place; C and D are for the DCR lens of Panamorph. Off: for a lens that moves out of the way. Leave it as it is: Hades does not touch it (the default). The models of 2015 have A and B, those of 2018 A to C, the NZ500, NZ700, NZ800 and NZ900 A to D (JVC's command references); a model ignores a mode it does not have, and kodi.log says so."
+msgstr "JVC: el modo anamórfico que Hades pone en el proyector para estas imágenes, para una lente anamórfica. Va con su memoria de lente, después de ella (una memoria de lente recupera un modo anamórfico propio). A y C estiran en vertical una imagen 2,35:1; B y D comprimen en horizontal una imagen 16:9, para una lente que se queda en su sitio; C y D son para la lente DCR de Panamorph. Desactivado: para una lente que se aparta. Dejar como está: Hades no lo toca (lo predeterminado). Los modelos de 2015 tienen A y B, los de 2018 de A a C, y los NZ500, NZ700, NZ800 y NZ900 de A a D (según las referencias de comandos de JVC); un modelo no hace caso de un modo que no tiene, y kodi.log lo dice."
+
+#: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of the row of the projector control
 msgctxt "#54780"
 msgid "Projector"
@@ -6086,6 +6110,12 @@ msgstr "no se envía nada: la dirección no está permitida"
 msgctxt "#54794"
 msgid "memory {0}"
 msgstr "memoria {0}"
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the anamorphic mode of a JVC: {0} its name (Off, A to D)
+msgctxt "#54795"
+msgid "anamorphic {0}"
+msgstr "anamórfico {0}"
 
 #: system/settings/settings.xml
 #. Hades: label of the setting "videoplayer.hadesfilmmemory" (Player > Videos) (core #62650)

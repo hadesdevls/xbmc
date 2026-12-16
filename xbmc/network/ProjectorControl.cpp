@@ -95,6 +95,13 @@ std::string PowerText(Power power)
   return Text(62768);
 }
 
+//! Hades: an anamorphic mode in the words of the interface: Off translated, A to D as the projector
+//! names them
+std::string AnamorphicWord(int value)
+{
+  return value == 0 ? Text(62703) : std::string(AnamorphicName(value));
+}
+
 //! the settings of the picture mode of each kind of signal (Signal)
 const char* ModeSetting(Signal signal)
 {
@@ -137,6 +144,7 @@ struct Status
   Brand brand = Brand::NONE;
   bool lens = false;
   int memory = 0;
+  int anamorphic = NO_ANAMORPHIC;
   Signal signal = Signal::NONE;
   int code = -1;
   Failure problem = Failure::NONE;
@@ -197,6 +205,15 @@ CProjectorControl::Config CProjectorControl::ReadConfig()
   s.widestFrom = settings->GetNumber(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORLENSWIDESTFROM);
   s.holdSeconds = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORLENSHOLD);
   s.backAtStop = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORLENSSTOP);
+  // (Hades: the anamorphic mode, of a protocol that has it: a value it has not is left alone)
+  const auto anamorphic = [&](const char* id)
+  {
+    const int value = settings->GetInt(id);
+    return value >= 0 && value < AnamorphicModesOf(config.brand) ? value : NO_ANAMORPHIC;
+  };
+  s.narrowAnamorphic = anamorphic(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICNARROW);
+  s.wideAnamorphic = anamorphic(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICWIDE);
+  s.widestAnamorphic = anamorphic(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICWIDEST);
   for (const Signal kind : KINDS)
     config.modes[static_cast<int>(kind)] = settings->GetInt(ModeSetting(kind));
   return config;
@@ -240,6 +257,7 @@ void CProjectorControl::Tick()
   {
     // another projector, address or password: everything is asked again
     m_sentMemory = 0;
+    m_sentAnamorphic = ANAMORPHIC_UNKNOWN;
     m_sentSignal = Signal::NONE;
     m_sentCode = -1;
     m_modeSignal = Signal::NONE;
@@ -324,11 +342,16 @@ void CProjectorControl::Tick()
     lens = m_lens.Update(now, playing, shape, config.lensSettings);
     if (lens.changed)
     {
+      // (Hades: and the anamorphic mode, where one is set for the class; a class may have neither)
+      std::string wanted = lens.memory > 0 ? StringUtils::Format("lens memory {}", lens.memory)
+                                           : std::string("no lens memory");
+      if (lens.anamorphic != NO_ANAMORPHIC)
+        wanted += StringUtils::Format(", anamorphic {}", AnamorphicName(lens.anamorphic));
       if (lens.why == WHY_STOP)
-        CLog::Log(LOGINFO, "Projector: lens memory {} wanted: {}", lens.memory, lens.why);
+        CLog::Log(LOGINFO, "Projector: {} wanted: {}", wanted, lens.why);
       else
-        CLog::Log(LOGINFO, "Projector: lens memory {} wanted: {} ({:.2f}:1, {})", lens.memory,
-                  lens.why, lens.ratio, fed.how);
+        CLog::Log(LOGINFO, "Projector: {} wanted: {} ({:.2f}:1, {})", wanted, lens.why, lens.ratio,
+                  fed.how);
     }
   }
   const Signal taken = m_signal.Update(now, fed.signalAge < 2.0 ? fed.signal : Signal::NONE);
@@ -341,12 +364,16 @@ void CProjectorControl::Tick()
               name ? name : "left as it is");
   }
 
-  const bool lensDue =
-      config.lens && lens.memory > 0 && lens.memory != m_sentMemory && now >= m_lensQuietUntil;
+  const bool lensWaits = config.lens && lens.memory > 0 && lens.memory != m_sentMemory;
+  const bool lensDue = lensWaits && now >= m_lensQuietUntil;
+  // (Hades: the anamorphic mode after its lens memory, which recalls one of its own: not before it)
+  const bool anamorphicDue = config.lens && lens.anamorphic != NO_ANAMORPHIC &&
+                             lens.anamorphic != m_sentAnamorphic && (!lensWaits || lensDue);
   const bool modeDue = m_modeSignal != Signal::NONE && m_modeCode >= 0 &&
                        !(m_modeSignal == m_sentSignal && m_modeCode == m_sentCode);
-  if ((lensDue || modeDue) && !m_blocked && now >= m_retryAt)
-    Send(config, playing, lensDue ? lens.memory : 0, modeDue ? m_modeSignal : Signal::NONE,
+  if ((lensDue || anamorphicDue || modeDue) && !m_blocked && now >= m_retryAt)
+    Send(config, playing, lensDue ? lens.memory : 0,
+         anamorphicDue ? lens.anamorphic : NO_ANAMORPHIC, modeDue ? m_modeSignal : Signal::NONE,
          modeDue ? m_modeCode : -1);
   Publish();
 }
@@ -409,7 +436,7 @@ std::string CProjectorControl::RunTest(const Config& config)
 }
 
 void CProjectorControl::Send(
-    const Config& config, bool playing, int memory, Signal signal, int mode)
+    const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode)
 {
   auto session = MakeSession(config);
   Result result = session->Open();
@@ -486,6 +513,9 @@ void CProjectorControl::Send(
               result.detail.empty() ? "" : ": ", result.detail);
     if (result.Ok() || refused(result))
       m_sentMemory = memory;
+    // (Hades: a JVC's installation mode recalls an anamorphic mode of its own: the one of the class is
+    // sent again after it)
+    m_sentAnamorphic = ANAMORPHIC_UNKNOWN;
     if (!result.Ok())
     {
       if (!refused(result))
@@ -498,6 +528,28 @@ void CProjectorControl::Send(
       m_problem = Failure::REJECTED;
       Notify(Fill(Text(62757), BrandName(config.brand),
                   Fill(Word(54794, "memory {0}"), std::to_string(memory))));
+    }
+  }
+  // Hades: the anamorphic mode of the class (JVC), after its lens memory
+  if (anamorphic != NO_ANAMORPHIC)
+  {
+    result = session->SetAnamorphic(anamorphic);
+    CLog::Log(LOGINFO, "Projector: anamorphic {}: {}{}{}", AnamorphicName(anamorphic),
+              FailureName(result.failure), result.detail.empty() ? "" : ": ", result.detail);
+    if (result.Ok() || refused(result))
+      m_sentAnamorphic = anamorphic;
+    if (!result.Ok())
+    {
+      if (!refused(result))
+      {
+        session->Close();
+        Failed(config, result, playing, "selecting the anamorphic mode");
+        return;
+      }
+      clean = false;
+      m_problem = Failure::REJECTED;
+      Notify(Fill(Text(62757), BrandName(config.brand),
+                  Fill(Word(54795, "anamorphic {0}"), AnamorphicWord(anamorphic))));
     }
   }
   session->Close();
@@ -570,6 +622,7 @@ void CProjectorControl::Publish()
   status.brand = m_config.brand;
   status.lens = m_config.lens;
   status.memory = m_sentMemory;
+  status.anamorphic = m_sentAnamorphic >= 0 ? m_sentAnamorphic : NO_ANAMORPHIC;
   status.signal = m_sentSignal;
   status.code = m_sentCode;
   status.problem = m_blocked || m_failures > 0 ? m_problem : Failure::NONE;
@@ -781,6 +834,20 @@ void CProjectorControl::MemoriesOrNoneFiller(const std::shared_ptr<const CSettin
   Memories(list, current, true);
 }
 
+void CProjectorControl::AnamorphicFiller(const std::shared_ptr<const CSetting>& setting,
+                                         IntegerSettingOptions& list,
+                                         int& current)
+{
+  // (the names the projector shows: Off, and A to D as its menu names them)
+  list.emplace_back(Text(62738), NO_ANAMORPHIC);
+  list.emplace_back(Text(62703), 0);
+  const int count = AnamorphicModesOf(Brand::JVC);
+  for (int value = 1; value < count; value++)
+    list.emplace_back(AnamorphicName(value), value);
+  if (current < NO_ANAMORPHIC || current >= count)
+    current = NO_ANAMORPHIC;
+}
+
 std::string PlayerInfoText()
 {
   Status status;
@@ -819,8 +886,14 @@ std::string PlayerInfoText()
   // (what stands in the way is what the row says then; otherwise what was selected)
   if (!parts.empty())
     return std::string(BrandName(status.brand)) + ": " + parts.front();
+  // (Hades: the anamorphic mode of a JVC, where one was sent: A to D with the memory, "memory 2 + A", in
+  // the two lines of the row; alone where no memory was sent, Off included)
+  const bool anamorphic = status.lens && status.anamorphic != NO_ANAMORPHIC;
   if (status.lens && status.memory > 0)
   {
+    std::string memory = std::to_string(status.memory);
+    if (anamorphic && status.anamorphic > 0)
+      memory += " + " + AnamorphicWord(status.anamorphic);
     const Fed fed = Read();
     std::string how = Word(54784, "frame");
     if (fed.howKind == HowKind::LEVEL5)
@@ -828,11 +901,13 @@ std::string PlayerInfoText()
     else if (fed.howKind == HowKind::MEASURED)
       how = Word(54783, "measured");
     if (fed.shape.valid && fed.pictureAge < 2.0)
-      parts.push_back(Fill(Word(54781, "memory {0} for {1}:1 ({2})"), std::to_string(status.memory),
+      parts.push_back(Fill(Word(54781, "memory {0} for {1}:1 ({2})"), memory,
                            StringUtils::Format("{:.2f}", fed.shape.ratio), how));
     else
-      parts.push_back(Fill(Word(54794, "memory {0}"), std::to_string(status.memory)));
+      parts.push_back(Fill(Word(54794, "memory {0}"), memory));
   }
+  else if (anamorphic)
+    parts.push_back(Fill(Word(54795, "anamorphic {0}"), AnamorphicWord(status.anamorphic)));
   if (status.code >= 0)
   {
     // (the name of the mode without what the list of the settings adds in brackets)
