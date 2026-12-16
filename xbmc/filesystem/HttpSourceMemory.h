@@ -35,7 +35,7 @@ namespace XFILE
  *  - The servers that refused a second connection to a file while one was open: their files are
  *    read over one connection from then on.
  *  - The address whose credentials were left out of the address it led to on another server
- *    (CREDENTIALS::CarryOver()), for its own server: the request that asks it again sends them.
+ *    (CREDENTIALS::CarryOver()), for that address: the request that asks it again sends them.
  *
  * Bounded (the latest of each), thread safe; an address is kept without the options Kodi adds after
  * '|', and is never logged whole (its token is in it): see ShortForLog().
@@ -84,11 +84,12 @@ public:
   //! The same for an address: its server's, or that of where it redirected to last
   static bool AllowsOneConnectionFor(const std::string& url);
 
-  //! An address that carries credentials (with its options), kept for the server it is on: its
-  //! origin, CREDENTIALS::OriginOf(). Never logged.
-  static void RememberCredentials(const std::string& origin, const std::string& url);
-  //! The address kept for this origin, if any
-  static std::optional<std::string> FindCredentials(const std::string& origin);
+  //! An address that carries credentials (url, with its options), kept for that address as
+  //! CCurlFile asks for it (CREDENTIALS::AddressAsAsked(); compared as Key()), and for no other
+  //! address of its server. Never logged.
+  static void RememberCredentials(const std::string& address, const std::string& url);
+  //! The address with credentials kept for this address, if any
+  static std::optional<std::string> FindCredentials(const std::string& address);
 
   //! The MIME types servers give a disc image (ISO 9660 or UDF)
   static bool IsDiscImageMimeType(std::string_view mimeType);
