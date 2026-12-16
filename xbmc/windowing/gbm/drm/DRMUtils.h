@@ -11,10 +11,12 @@
 #include "DRMConnector.h"
 #include "DRMCrtc.h"
 #include "DRMEncoder.h"
+#include "DRMOutputChoice.h"
 #include "DRMPlane.h"
 #include "windowing/Resolution.h"
 #include "windowing/gbm/GBMUtils.h"
 
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -112,7 +114,9 @@ public:
   }
 
 protected:
-  bool OpenDrm(bool needConnector);
+  //! \param atomic it is opened for atomic modesetting: of several graphics devices, one that
+  //! does not have it is not the one that is used
+  bool OpenDrm(bool needConnector, bool atomic = false);
   drm_fb* DrmFbGetFromBo(struct gbm_bo* bo);
   uint32_t DrmOpaqueFbGetFromBo(struct gbm_bo* bo);
   const std::vector<std::unique_ptr<CDRMConnector>>& GetConnectors() const
@@ -152,6 +156,12 @@ private:
   const char* m_renderDevicePath{nullptr};
 
   int m_drm_quirks{0};
+  //! What tells this device from the others in the name of an output (DRMOutputChoice.h), when
+  //! it was chosen among several. Empty when there was nothing to choose: it is the driver then.
+  std::string m_deviceName;
+  //! The outputs of the other graphics devices that Kodi could use, as they were when this one
+  //! was chosen: the settings offer the connected ones after those of this device.
+  std::vector<std::vector<DRMOutput>> m_otherOutputs;
   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;

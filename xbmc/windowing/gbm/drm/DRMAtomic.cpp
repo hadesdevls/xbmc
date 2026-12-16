@@ -403,7 +403,7 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
 
 bool CDRMAtomic::InitDrm()
 {
-  bool opened = CDRMUtils::OpenDrm(true);
+  bool opened = CDRMUtils::OpenDrm(true, true);
 
   // At cold boot a connector's EDID/HPD probe may not have completed, so
   // OpenDrm(true) transiently fails with no connector even though an
@@ -422,7 +422,7 @@ bool CDRMAtomic::InitDrm()
                  "atomic-capable device present but no connector ready, re-scanning ({}/{})", pass,
                  maxPasses);
       std::this_thread::sleep_for(retryDelay);
-      opened = CDRMUtils::OpenDrm(true);
+      opened = CDRMUtils::OpenDrm(true, true);
     }
   }
 
