@@ -466,12 +466,24 @@ inline std::string Hex4Of(uint16_t value)
 } // namespace DETAIL
 
 /*!
+ * \brief Whether a profile may have this name: 1 to MAX_NAME bytes, none of them '[' or ']'
+ *
+ * Kodi reads those in a label as the marks of its formatting ([B], [COLOR ...], [CR]...): a name
+ * with them changed how the editor, the player information and the questions show the text around
+ * it. A text whose names have them is not read (Parse()), as any text not read whole.
+ */
+inline bool ValidName(std::string_view name)
+{
+  return !name.empty() && name.size() <= MAX_NAME && name.find_first_of("[]") == std::string_view::npos;
+}
+
+/*!
  * \brief The profiles of a text, read strictly: the whole text or nothing
  *
  * The text is "v1", then one field per profile, each after a ';':
  *   name ',' format ',' peak ',' display ',' setting '=' value ( '+' setting '=' value )*
  * - name: its bytes, those other than letters, digits, ' ', '.', '_' and '-' as %XX (upper case hex);
- *   1 to MAX_NAME bytes of UTF-8 without control characters
+ *   1 to MAX_NAME bytes of UTF-8 without control characters, '[' or ']' (ValidName())
  * - format: a key of Formats()
  * - peak: '*' (any, also not known), or above '-' upTo in cd/m2, above from 0, upTo above it and up to
  *   MAX_PEAK, or empty (no upper bound; above then more than 0)
@@ -509,8 +521,10 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
       return fail(at + "not five parts");
     Profile p;
     const std::optional<std::string> name = Decode(parts[0]);
-    if (!name || name->empty() || name->size() > MAX_NAME)
-      return fail(at + "its name");
+    if (!name || !ValidName(*name))
+      return fail(at + (name && name->find_first_of("[]") != std::string::npos
+                            ? "its name has [ or ], which Kodi reads as formatting"
+                            : "its name"));
     p.name = *name;
     bool known = false;
     for (const FormatKey& f : Formats())
@@ -862,7 +876,7 @@ public:
       else if (what.size() > 1 && what[0] == '=')
       {
         const std::optional<std::string> name = DETAIL::Decode(what.substr(1));
-        if (!name || name->empty() || name->size() > MAX_NAME)
+        if (!name || !ValidName(*name))
           continue;
         chosen.name = *name;
       }
@@ -898,8 +912,7 @@ public:
    */
   bool Keep(std::string_view key, const std::optional<Chosen>& chosen)
   {
-    if (!ValidKey(key) ||
-        (chosen && !chosen->none && (chosen->name.empty() || chosen->name.size() > MAX_NAME)))
+    if (!ValidKey(key) || (chosen && !chosen->none && !ValidName(chosen->name)))
       return false;
     if (chosen && !m_entries.empty() && m_entries.front().first == key &&
         m_entries.front().second == *chosen)

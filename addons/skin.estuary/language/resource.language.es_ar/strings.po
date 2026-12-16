@@ -3804,6 +3804,12 @@ msgctxt "#57712"
 msgid "Dolby Vision did not go out through this converter (the reason that the player information gives: {0}). Nothing was kept; the log says more."
 msgstr "Dolby Vision no salió a través de este conversor (el motivo que da la información del reproductor: {0}). No se guardó nada; el registro dice más."
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+#. Hades (2.0): the name of a picture profile with [ or ] (core #63101)
+msgctxt "#57751"
+msgid "A name cannot have [ or ]: Kodi reads them as formatting."
+msgstr "Un nombre no puede tener [ ni ]: Kodi los lee como formato."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

@@ -27642,6 +27642,12 @@ msgctxt "#60799"
 msgid "There are no profiles to export."
 msgstr ""
 
+#. Hades (2.0): the name of a picture profile with [ or ]; translated in Estuary (#57751)
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#63101"
+msgid "A name cannot have [ or ]: Kodi reads them as formatting."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdvnotrims" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#60920"
