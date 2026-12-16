@@ -709,6 +709,7 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
   m_deviceName.clear();
   m_otherOutputs.clear();
   m_otherDeviceNodes.clear();
+  m_devicePosition = 0;
   if (needConnector && !m_useFirstDevice)
   {
     std::string asked = "Default";
@@ -743,7 +744,11 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
         for (std::size_t i = 0; i < outputs.size(); ++i)
         {
           if (static_cast<int>(i) != best && !outputs[i].empty())
+          {
             m_otherOutputs.emplace_back(outputs[i]);
+            if (static_cast<int>(i) < best)
+              ++m_devicePosition;
+          }
 
           // A device that is not used and drives a display, whether Kodi could use it or not:
           // that display is turned off once Kodi is up (DisableOtherDevices()).
@@ -1064,6 +1069,7 @@ void CDRMUtils::DisableOtherDevices()
 
     int off = 0;
     int kept = 0;
+    int refused = 0; // why the driver refused, the last time it did
     if (drmModeResPtr resources = drmModeGetResources(fd))
     {
       for (int i = 0; i < resources->count_crtcs; i++)
@@ -1076,9 +1082,14 @@ void CDRMUtils::DisableOtherDevices()
 
         // (a CRTC with no framebuffer and no mode drives nothing: its display goes to standby)
         if (drmModeSetCrtc(fd, resources->crtcs[i], 0, 0, 0, nullptr, 0, nullptr) == 0)
+        {
           ++off;
+        }
         else
+        {
+          refused = errno;
           ++kept;
+        }
       }
       drmModeFreeResources(resources);
     }
@@ -1095,7 +1106,7 @@ void CDRMUtils::DisableOtherDevices()
     {
       if (kept > 0)
         CLog::LogF(LOGWARNING, "{}: its outputs stay on, the driver refused: {}", node,
-                   strerror(errno));
+                   strerror(refused));
       close(fd);
     }
   }
@@ -1229,13 +1240,41 @@ std::vector<RESOLUTION_INFO> CDRMUtils::GetModes()
   return resolutions;
 }
 
-bool CDRMUtils::IsCurrentOutput(const std::string& asked)
+bool CDRMUtils::WouldUseAnotherOutput(const std::string& asked)
 {
   if (!m_connector)
     return false;
 
+  // The outputs of this device as they are now, and those of the other devices as they were
+  // when this one was chosen (no device is opened for this), in the order in which the devices
+  // are looked at when Kodi starts.
   const std::string device = m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName;
-  return IsAskedOutput(Describe(*m_connector, device, false), asked);
+  std::vector<DRMOutput> own;
+  int current = -1;
+  for (std::size_t i = 0; i < m_connectors.size(); ++i)
+  {
+    if (m_connectors[i].get() == m_connector)
+      current = static_cast<int>(i);
+
+    DRMOutput output = Describe(*m_connectors[i], device, true);
+    // (the display of an output that Kodi turned off is looked at too: it will be on by then)
+    if (output.connected && !output.usable && output.type == "HDMI-A" && !output.nonDesktop)
+    {
+      const auto info = KODI::UTILS::CDisplayInfo::Create(m_connectors[i]->GetEDID());
+      output.dolbyVision = info && info->SupportsStandardDolbyVision();
+    }
+    own.emplace_back(output);
+  }
+
+  const std::size_t before =
+      std::min(static_cast<std::size_t>(m_devicePosition), m_otherOutputs.size());
+  const auto position = m_otherOutputs.begin() + static_cast<std::ptrdiff_t>(before);
+  std::vector<std::vector<DRMOutput>> devices(m_otherOutputs.begin(), position);
+  const int here = static_cast<int>(devices.size());
+  devices.emplace_back(own);
+  devices.insert(devices.end(), position, m_otherOutputs.end());
+
+  return WouldChooseAnother(devices, here, current, asked);
 }
 
 std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()

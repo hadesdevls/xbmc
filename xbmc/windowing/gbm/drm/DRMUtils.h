@@ -110,8 +110,9 @@ public:
     m_useFirstDevice = true;
     m_chosenAmongDevices = false;
   }
-  //! Whether an output named in the settings is the one in use
-  bool IsCurrentOutput(const std::string& asked);
+  //! Whether, with this output named in the settings, Kodi would show itself on another output
+  //! than the one in use when it is started again
+  bool WouldUseAnotherOutput(const std::string& asked);
 
   virtual RESOLUTION_INFO GetCurrentMode();
   virtual std::vector<RESOLUTION_INFO> GetModes();
@@ -177,6 +178,9 @@ private:
   //! What tells this device from the others in the name of an output (DRMOutputChoice.h), when
   //! it was chosen among several. Empty when there was nothing to choose: it is the driver then.
   std::string m_deviceName;
+  //! How many of the other devices that have outputs (m_otherOutputs) come before this one in
+  //! the order in which the devices are looked at
+  int m_devicePosition{0};
   //! The outputs of the other graphics devices that Kodi could use, as they were when this one
   //! was chosen: the settings offer the connected ones after those of this device.
   std::vector<std::vector<DRMOutput>> m_otherOutputs;

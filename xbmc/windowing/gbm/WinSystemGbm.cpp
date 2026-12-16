@@ -1007,8 +1007,10 @@ std::vector<std::string> CWinSystemGbm::GetConnectedOutputs()
 void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
 {
   // The output is chosen when Kodi starts (CDRMUtils::OpenDrm()): another one is used from the
-  // next start on, and nothing else shows that the choice was taken. Not told when the output
-  // that was named is the one in use, nor before the skin and its texts are there.
+  // next start on, and nothing else shows that the choice was taken. Told only when what is
+  // named now would make that start use another output than the one in use (naming the one in
+  // use, or "Default" where that is what it gives, changes nothing), and not before the skin
+  // and its texts are there.
   const auto gui = CServiceBroker::GetGUI();
   const auto settingsComponent = CServiceBroker::GetSettingsComponent();
   if (!gui || !gui->GetSkinInfo() || !settingsComponent || !settingsComponent->GetSettings() ||
@@ -1017,7 +1019,7 @@ void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
 
   const std::string asked =
       settingsComponent->GetSettings()->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
-  if (m_DRM->IsCurrentOutput(asked))
+  if (!m_DRM->WouldUseAnotherOutput(asked))
     return;
 
   CLog::Log(LOGINFO, "The monitor in the settings is now \"{}\": used when Kodi is started again",
