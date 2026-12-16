@@ -434,6 +434,12 @@ public:
   //! Hades: native Dolby Vision output at all (off: as on a display without it); from the next
   //! video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNATIVE = "videoscreen.hadesdvnative";
+  //! Hades: the colour format of the output: 0 automatic (what Hades does without the setting), 1 RGB,
+  //! 2 YCbCr 4:4:4, 3 YCbCr 4:2:2, 4 YCbCr 4:2:0 (the connector property "color format" of Linux 7.3,
+  //! amdgpu); OutputFormat.h
+  static constexpr auto SETTING_VIDEOSCREEN_HADESCOLORFORMAT = "videoscreen.hadescolorformat";
+  //! Hades: the depth of the link by the user's choice: 0 automatic, 8, 10 or 12 ("max bpc")
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMAXBPC = "videoscreen.hadesmaxbpc";
   //! Hades: native output through the DisplayPort to HDMI converter of a board (i915 and xe): 0
   //! automatic (boards where it was seen working), 1 on, 2 off; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCONVERTER = "videoscreen.hadesdvconverter";

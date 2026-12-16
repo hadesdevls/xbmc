@@ -4,6 +4,7 @@
 #include "NvidiaDualMode.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
 #include "windowing/gbm/HdmiVrrOff.h"
+#include "windowing/gbm/OutputFormat.h"
 #include "DRMAtomic.h"
 #include "DRMConnector.h"
 
@@ -269,7 +270,10 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
         !save(connector, "HDR_OUTPUT_METADATA", 0, false, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
-        !save(connector, "Colorspace", 0, true, false, "Default"))
+        !save(connector, "Colorspace", 0, true, false, "Default") ||
+        // Hades: the tunnel is RGB (amdgpu refuses it with another colour format than AUTO or RGB):
+        // AUTO with it, and what the user chose, or another program left, put back with its end
+        !save(connector, OUTPUT_FORMAT::PROPERTY, 0, false, false, "AUTO"))
       return false;
     if (!connector->SupportsProperty("HDR_OUTPUT_METADATA"))
       CLog::Log(LOGINFO,

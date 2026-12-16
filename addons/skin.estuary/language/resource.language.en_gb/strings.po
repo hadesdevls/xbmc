@@ -3452,3 +3452,81 @@ msgstr ""
 msgctxt "#32906"
 msgid "the converter of the board is not on the list of those seen working with Dolby Vision (set \"Dolby Vision through a display converter\" to On to try it)"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: videoscreen.hadescolorformat (core #41310)
+msgctxt "#32910"
+msgid "Colour format"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: videoscreen.hadescolorformat (core #41311)
+msgctxt "#32911"
+msgid "The colour format that the graphics card sends to the display, where the driver lets Kodi choose it (AMD graphics). Automatic is what LibreELEC Hades does without this setting. A format that the driver cannot carry in a mode (for example YCbCr 4:4:4 at 3840x2160 and 60 Hz over HDMI 2.0) goes out as Automatic in that mode, and the log says so. Dolby Vision always goes out as RGB at 8 bits. Applies with the next change of mode, or the next video that signals HDR."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadescolorformat (core #41312)
+msgctxt "#32912"
+msgid "Automatic"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadescolorformat (core #41313)
+msgctxt "#32913"
+msgid "RGB"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadescolorformat (core #41314)
+msgctxt "#32914"
+msgid "YCbCr 4:4:4"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadescolorformat (core #41315)
+msgctxt "#32915"
+msgid "YCbCr 4:2:2"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadescolorformat (core #41316)
+msgctxt "#32916"
+msgid "YCbCr 4:2:0"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: videoscreen.hadesmaxbpc (core #41317)
+msgctxt "#32917"
+msgid "Maximum bit depth"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: videoscreen.hadesmaxbpc (core #41318)
+msgctxt "#32918"
+msgid "The most bits per colour component that the link to the display may carry, where Kodi can set it (not on NVIDIA graphics, which have their own setting for HDR). Automatic leaves the choice to the driver. A depth that the driver cannot carry in a mode goes out as Automatic in that mode, and the log says so. Dolby Vision always goes out at 8 bits. Applies with the next change of mode, or the next video that signals HDR."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadesmaxbpc (core #41319)
+msgctxt "#32919"
+msgid "Automatic"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadesmaxbpc (core #41320)
+msgctxt "#32920"
+msgid "8 bits"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadesmaxbpc (core #41321)
+msgctxt "#32921"
+msgid "10 bits"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: videoscreen.hadesmaxbpc (core #41322)
+msgctxt "#32922"
+msgid "12 bits"
+msgstr ""

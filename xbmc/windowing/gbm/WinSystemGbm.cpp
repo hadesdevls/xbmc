@@ -31,6 +31,7 @@
 #include "DVEndOfStream.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
+#include "OutputFormat.h"
 #include "drm/DVBridgeState.h"
 #include "drm/DVConverter.h"
 #endif
@@ -267,7 +268,10 @@ bool CWinSystemGbm::InitWindowSystem()
                      connector->GetRangePropertyLimits("max bpc");
   // Hades: ... and of SDR (LinkDepth.h)
   if (connector)
+  {
     ReadLinkDepthOutput(*connector);
+    ReadOutputFormat(*connector);
+  }
   // Hades: ... and whether it can carry Dolby Vision through the converter of its board
   if (connector)
     ReadDVConverterOutput(*connector);
@@ -3132,6 +3136,8 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
     bo = m_GBM->GetDevice().GetSurface().LockFrontBuffer().Get();
   }
 
+  // Hades: the colour format that the user chose, in a commit with a mode set (OutputFormat.h)
+  StageOutputFormat();
   // Hades: HDMI VRR left off, or allowed again, in a commit with a mode set (CHdmiVrrOff)
   StageHdmiVrrOff();
   // Hades: ... and Kodi's limited range asked of the driver, in a commit with a mode set (CRgbRange)
@@ -3147,6 +3153,7 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   HDR10PlusCommitted();
   m_ctaVicKept.Committed(mayModeset, HDR10PlusSent().has_value(), CtaVicMode());
   HdmiVrrOffCommitted();
+  OutputFormatCommitted();
   RgbRangeCommitted();
   // ... and the commit that a hold of the change of mode released, if any, went out
   m_hdr10Plus.HeldModeCommitted();
@@ -3648,6 +3655,7 @@ void CWinSystemGbm::AdoptOutput()
   m_hdrDepthChoice = connector->SupportsProperty("NV_OUTPUT_BPC") &&
                      connector->GetRangePropertyLimits("max bpc");
   ReadLinkDepthOutput(*connector);
+  ReadOutputFormat(*connector);
   ReadDVConverterOutput(*connector);
   ReadRgbRangeOutput();
   const std::vector<uint8_t> edid = connector->GetEDID();
@@ -4491,7 +4499,10 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
       // is then.
       if (connector.SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
       {
-        const bool rgb = settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1;
+        // (a colour format that the user chose is theirs: the rule of the driver steps aside)
+        const bool rgb = settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1 ||
+                         (gbm.m_outputFormatChoice &&
+                          settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT) != 0);
         if (const auto value = connector.GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420,
                                                               rgb ? "never" : "deep"))
           drm.AddProperty(&connector, DVBRIDGE::LINK::HDR_YCBCR420, *value);
@@ -4579,6 +4590,110 @@ void CWinSystemGbm::ClearForeignOutputState(CDRMAtomic& drm)
               told, connector->GetName());
 }
 
+// Hades: what the output offers of the colour format and the bits that the user can choose
+void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
+{
+  m_formatStaged.reset();
+  m_formatStagedKey.clear();
+  m_formatRefusedKey.clear();
+  m_formatToldKey.clear();
+  m_bitsStagedKey.clear();
+  m_bitsRefusedKey.clear();
+  m_outputFormatChoice = connector.SupportsProperty(OUTPUT_FORMAT::PROPERTY) &&
+                         connector.GetPropertyEnumValue(OUTPUT_FORMAT::PROPERTY, "AUTO");
+  const auto limits = connector.GetRangePropertyLimits("max bpc");
+  m_maxBitsChoice = limits && limits->second >= 8 && !m_hdrDepthChoice;
+  if (m_outputFormatChoice || m_maxBitsChoice)
+  {
+    const auto format = connector.ReadPropertyValue(OUTPUT_FORMAT::PROPERTY);
+    const auto name = format ? connector.GetPropertyEnumName(OUTPUT_FORMAT::PROPERTY, *format)
+                             : std::nullopt;
+    CLog::Log(LOGINFO,
+              "Output format: {}: the choice of the colour format is {}{}; the choice of the depth of "
+              "the link is {} (\"max bpc\" {} to {}); \"Automatic\" adds nothing to any request",
+              connector.GetName(), m_outputFormatChoice ? "there" : "not there (no \"color format\")",
+              name ? std::string(", the connector has \"") + *name + "\"" : std::string(),
+              m_maxBitsChoice ? "there" : "not there", limits ? limits->first : 0,
+              limits ? limits->second : 0);
+  }
+}
+
+std::string CWinSystemGbm::OutputModeKey() const
+{
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  return mode ? std::to_string(mode->hdisplay) + "x" + std::to_string(mode->vdisplay) + "@" +
+                    std::to_string(mode->clock)
+              : std::string("none");
+}
+
+void CWinSystemGbm::StageOutputFormat()
+{
+  m_formatStaged.reset();
+  if (!m_outputFormatChoice)
+    return;
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!connector || !settings)
+    return;
+  const auto format = OUTPUT_FORMAT::FormatOfSetting(
+      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT));
+  const auto chosen = connector->GetPropertyEnumValue(OUTPUT_FORMAT::PROPERTY,
+                                                      OUTPUT_FORMAT::KernelName(format));
+  const std::string key = OutputModeKey() + ":" + std::to_string(static_cast<int>(format));
+  const auto value =
+      OUTPUT_FORMAT::Stage(drm->ModesetPending(), NativeDVOutputInUse(), true, chosen,
+                           connector->GetPropertyValue(OUTPUT_FORMAT::PROPERTY),
+                           m_formatRefusedKey == key);
+  const auto autoValue = connector->GetPropertyEnumValue(OUTPUT_FORMAT::PROPERTY, "AUTO");
+  if (value && autoValue && drm->AddSoftProperty(connector, OUTPUT_FORMAT::PROPERTY, *value, *autoValue))
+  {
+    m_formatStaged = value;
+    m_formatStagedKey = key;
+  }
+}
+
+void CWinSystemGbm::OutputFormatCommitted()
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector)
+    return;
+  for (const auto& [name, value] : drm->TakeSoftRefused())
+  {
+    if (name == OUTPUT_FORMAT::PROPERTY)
+    {
+      m_formatRefusedKey = m_formatStagedKey;
+      CLog::Log(LOGWARNING,
+                "Output format: the driver refused the colour format of the setting ({}) for {}: "
+                "this mode goes out as with \"Automatic\", and it is not asked for again in it",
+                connector->GetPropertyEnumName(OUTPUT_FORMAT::PROPERTY, value).value_or("?"),
+                OutputModeKey());
+    }
+    else if (name == "max bpc")
+    {
+      m_bitsRefusedKey = m_bitsStagedKey;
+      CLog::Log(LOGWARNING,
+                "Output depth: the driver refused \"max bpc\" {} of the setting for {}: this mode "
+                "goes out as with \"Automatic\", and it is not asked for again in it",
+                value, OutputModeKey());
+    }
+  }
+  if (m_formatStaged && m_formatStagedKey != m_formatToldKey &&
+      connector->GetPropertyValue(OUTPUT_FORMAT::PROPERTY) == m_formatStaged)
+  {
+    m_formatToldKey = m_formatStagedKey;
+    CLog::Log(LOGINFO,
+              "Output format: {} goes out with the colour format \"{}\" ({} of the setting); the "
+              "kernel log says how the link goes",
+              connector->GetName(),
+              connector->GetPropertyEnumName(OUTPUT_FORMAT::PROPERTY, *m_formatStaged).value_or("?"),
+              OutputModeKey());
+  }
+  m_formatStaged.reset();
+}
+
 // Hades: what Kodi does with the depth of the link of this output (LinkDepth.h), read when it takes
 // the output, as m_hdrDepthChoice is
 void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
@@ -4664,6 +4779,41 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
   }
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  // Hades: the depth of the link that the user chose (OutputFormat.h): theirs, in the request that sets
+  // the head, instead of what is decided below
+  if (connector && m_maxBitsChoice)
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    const auto limits = connector->GetRangePropertyLimits("max bpc");
+    const uint64_t wanted =
+        settings && limits
+            ? OUTPUT_FORMAT::BitsWanted(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMAXBPC),
+                                        limits->first, limits->second)
+            : 0;
+    if (wanted)
+    {
+      if (NativeDVOutputInUse() && !transportEnds)
+        return;
+      const bool firstCommit = std::exchange(m_linkNewOutput, false);
+      const uint64_t current =
+          drm->RequestValue(connector, "max bpc")
+              .value_or(connector->GetPropertyValue("max bpc").value_or(m_linkDepth.maximum));
+      const std::string key = OutputModeKey() + ":" + std::to_string(wanted);
+      const auto step = OUTPUT_FORMAT::BitsFor(wanted, current, setsHead || firstCommit,
+                                               m_bitsRefusedKey == key);
+      if (step.maxBpc && drm->AddSoftProperty(connector, "max bpc", *step.maxBpc, current))
+      {
+        m_linkBpc = *step.maxBpc;
+        m_bitsStagedKey = key;
+        CLog::Log(LOGINFO,
+                  "Output depth: \"max bpc\" {} on {} by the setting (it had {}) {}; the kernel log "
+                  "says how the link goes",
+                  *step.maxBpc, connector->GetName(), current, with);
+      }
+      return;
+    }
+  }
   if (!connector || (!m_linkDepth.managed && !m_linkDepth.defaultsToMaximum))
     return;
   // (native Dolby Vision stages the depth of its transport with each frame, and puts back the one
