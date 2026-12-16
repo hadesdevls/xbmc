@@ -386,6 +386,7 @@ public:
   int VrrVideoMultiple() const { return m_vrrMultipleNow.load(); }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
+  bool SupportsAviUnderscan() const override; // (Hades: AviUnderscan.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
   //! this resolution, on this display, with the settings as they are now (WholeMultiple.h): for
   //! the whole-number multiples of the frame rate in the whitelist. Any thread.
@@ -630,6 +631,10 @@ protected:
   HDR_MORE_BITS::Level m_hdrMoreBitsAsked = HDR_MORE_BITS::Level::RGB8;
   //! ... the level for the mode being set, from the settings and that most, written to nvidia-modeset
   void ApplyHdrMoreBits();
+  //! Hades: "underscanned" in the AVI InfoFrame of every picture (AviUnderscan.h): to be looked at
+  //! from PresentRender(), at Kodi's start and after each change of the setting (OnSettingChanged(),
+  //! which can run on another thread)
+  std::atomic<bool> m_aviUnderscanLook{true};
   bool m_hdmiVrrOffWanted = false;
   std::optional<uint64_t> m_hdmiVrrOffStaged;
   //! ... and, in every mode set that Kodi makes, while "HDMI variable refresh rate (VRR)" is off

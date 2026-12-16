@@ -3888,6 +3888,18 @@ msgctxt "#57860"
 msgid "DV Low-Latency and HDMI 1.4b do not go through a display converter"
 msgstr "DV Low-Latency y HDMI 1.4b no pasan por un conversor de pantalla"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesaviunderscan" (NVIDIA); the core string #63920
+msgctxt "#57861"
+msgid "Ask the TV to show the whole picture"
+msgstr "Pedir a la tele que muestre la imagen entera"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesaviunderscan" (NVIDIA); the core string #63921
+msgctxt "#57862"
+msgid "NVIDIA graphics do not tell the TV how the picture is scanned, and a TV whose overscan is automatic may then cut off the edges and enlarge the rest. On: every picture is sent as underscanned, as Intel and AMD graphics send it, so that the TV shows it whole. With Dolby Vision this is always done. Off by default: if you set Kodi's overscan for a TV that cuts the edges, you would see a black border. With this on, the screen goes black for a moment when Kodi starts and when you change it."
+msgstr "Las gráficas NVIDIA no le dicen a la tele cómo va barrida la imagen, y una tele con el sobrebarrido en automático puede entonces cortar los bordes y agrandar el resto. Activado: toda imagen sale marcada como sin sobrebarrido, como la mandan las gráficas Intel y AMD, para que la tele la muestre entera. Con Dolby Vision se hace siempre. Desactivado por omisión: si ajustaste el sobrebarrido de Kodi para una tele que corta los bordes, verías un borde negro. Con esto activado, la pantalla se pone en negro un momento al iniciar Kodi y al cambiarlo."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

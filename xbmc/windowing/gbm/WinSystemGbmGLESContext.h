@@ -827,6 +827,12 @@ private:
   void LookForHdrLock();
   //! Hades: whether the display locked onto deep colour above 340 MHz (DeepColourLock.h)
   void LookForDeepLock();
+  //! Hades: underscanned in the AVI InfoFrame of every picture, as the setting says
+  //! (AviUnderscan.h): nvidia-modeset.hades_avi_underscan written LOOK_AFTER_MS after the first
+  //! frame of Kodi's start and after each change of the setting (m_aviUnderscanLook), and the output
+  //! turned off and on where it has to go out now; the time of that first frame
+  void LookForAviUnderscan();
+  std::optional<std::chrono::steady_clock::time_point> m_aviUnderscanSince;
   //! Hades: the plan of the speakers of the player information (SpeakerPlan.h): what the stream
   //! uses (streamLit, as Speakers() gives it), what Hades sends, what the display or receiver
   //! declares, the objects that it renders and what a downmix folds

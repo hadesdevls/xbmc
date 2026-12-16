@@ -340,6 +340,16 @@ bool SupportsHDRDeepColour(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsHDRDeepColour();
 }
 
+// Hades: "underscanned" in the AVI InfoFrame of every picture, where the driver has it
+// (windowing/gbm/AviUnderscan.h)
+bool SupportsAviUnderscan(const std::string& /*condition*/,
+                          const std::string& /*value*/,
+                          const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsAviUnderscan();
+}
+
 // Hades: an NVIDIA graphics card that the driver "nvidia" runs, for "Keep the graphics card at full
 // speed while HD audio plays through" (GpuClockHold.h)
 bool SupportsGpuClockHold(const std::string& /*condition*/,
@@ -685,6 +695,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportshdrdepthchoice", SupportsHDRDepthChoice);
   m_complexConditions.try_emplace("supportshdrmorebits", SupportsHDRMoreBits);
   m_complexConditions.try_emplace("supportshdrdeepcolour", SupportsHDRDeepColour);
+  m_complexConditions.try_emplace("supportsaviunderscan", SupportsAviUnderscan);
   m_complexConditions.try_emplace("supportsgpuclockhold", SupportsGpuClockHold);
   m_complexConditions.try_emplace("supportsdvhdmi14b", SupportsDVHdmi14bChoice);
   m_complexConditions.try_emplace("supportsdvconverter", SupportsDVConverterChoice);

@@ -30261,6 +30261,18 @@ msgctxt "#63847"
 msgid "sent as frame packing if the display takes it"
 msgstr ""
 
+#. Hades: label of the setting "videoscreen.hadesaviunderscan" (NVIDIA); translated in Estuary (#57861)
+#: system/settings/settings.xml
+msgctxt "#63920"
+msgid "Ask the TV to show the whole picture"
+msgstr ""
+
+#. Hades: help of the setting "videoscreen.hadesaviunderscan" (NVIDIA); translated in Estuary (#57862)
+#: system/settings/settings.xml
+msgctxt "#63921"
+msgid "NVIDIA graphics do not tell the TV how the picture is scanned, and a TV whose overscan is automatic may then cut off the edges and enlarge the rest. On: every picture is sent as underscanned, as Intel and AMD graphics send it, so that the TV shows it whole. With Dolby Vision this is always done. Off by default: if you set Kodi's overscan for a TV that cuts the edges, you would see a black border. With this on, the screen goes black for a moment when Kodi starts and when you change it."
+msgstr ""
+
 #. Hades: help of setting "videoscreen.hadesdvllcurve" (its label is #59844); translated in Estuary (#64200)
 #: system/settings/settings.xml
 msgctxt "#64100"

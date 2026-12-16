@@ -430,6 +430,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeshdrdepth",
     "videoscreen.hadeshdrmorebits",
     "videoscreen.hadeshdrdeepcolour",
+    "videoscreen.hadesaviunderscan",
     "videoscreen.hadeshdrgmp",
     // System > Projector: the lens memories and picture modes (not the connection: below)
     "videoscreen.hadesprojectorlens",
