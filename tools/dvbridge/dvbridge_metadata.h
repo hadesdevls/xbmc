@@ -267,8 +267,13 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     d->no_trims = no_trims;
     d->restart = true;
 }
-/* Hades: the extension levels that a display uses (CCM 001, Table 7). The others are reserved:
- * a display ignores them, and so does the serializer (instead of refusing the frame). */
+/* Hades: the extension levels that the serializer knows. ETSI GS CCM 001 V1.1.1 defines 1, 2 and 5
+ * (Table 7: 0, 3, 4 and 6 to 255 are reserved there); the others here are those that Dolby Vision
+ * RPUs carry as FFmpeg reads them (dovi_rpudec.c): 4 and 6 of content mapping v2.9, 3, 8 to 11 and
+ * 254 of v4.0, and 255 (encoder data). A block of any other level is left out: CCM 001 has a
+ * display ignore a reserved level ("Blocks using values of ext_block_level that are reserved shall
+ * be ignored"), and the serializer does the same instead of refusing the frame. (It said that
+ * Table 7 named all of these.) */
 static inline bool dvbridge_dv_level_known(unsigned level)
 {
     return (level >= 1 && level <= 6) || (level >= 8 && level <= 11) || level == 254 || level == 255;
