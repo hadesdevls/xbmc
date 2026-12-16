@@ -242,7 +242,11 @@ public:
   //! Hades: the user chose another output for the video that plays (DVBRIDGE::SetOutputChoice(),
   //! any thread): whether a picture rebuilt for output as HDR10 goes out as HDR10 or as HDR10+ is
   //! decided again, with the next one (DVConversionHDR10Plus())
-  void DVConversionChoiceChanged() { m_dvPlusRestart = true; }
+  void DVConversionChoiceChanged()
+  {
+    m_dvPlusChoiceRestart = true; // (first: a restart seen is then one of a choice)
+    m_dvPlusRestart = true;
+  }
   /*!
    * \brief Hades: Dolby Vision sent as HDR10+ (videoscreen.hadesdvashdr10plus, dvbridge_dvplus.h):
    *        the HDR10+ InfoFrame that goes out with the frame of a picture rebuilt for output as
@@ -595,6 +599,10 @@ private:
   //! the time of the last vblank of the output (CLOCK_MONOTONIC, ns), 0 where it cannot be had
   int64_t DVPlusLastVBlankNs() const;
   std::atomic<bool> m_dvPlusRestart{false};
+  //! Hades: ... because the user chose another output in the middle of the video
+  //! (DVConversionChoiceChanged()): HDR10+ that starts or ends then (DVPlusMidVideo())
+  std::atomic<bool> m_dvPlusChoiceRestart{false};
+  void DVPlusMidVideo(bool wasSending, bool sends);
   std::atomic<bool> m_dvPlusSending{false};
   void DVPlusMeasure(const CDVBridgeGLES::Layer& layer, const CDVMetadataBuffer& metadata);
   void DVPlusEnd();

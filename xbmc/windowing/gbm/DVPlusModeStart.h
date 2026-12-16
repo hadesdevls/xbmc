@@ -128,6 +128,33 @@ public:
   {
     return provisional && !moduleSends && since < lost;
   }
+
+  //! Hades: how HDR10+ starts in the middle of a video whose mode went out without it (the user
+  //! chose "Dolby Vision as HDR10+" for the video then: DVBRIDGE::RebuiltHdr10PlusOf())
+  enum class MidVideo
+  {
+    //! with a flip, nothing else changes: amdgpu, i915 and xe at the other modes, nvidia-drm where
+    //! NVKMS does not name the mode by an HDMI VIC
+    FLIP,
+    //! i915 and xe at a mode they name by an HDMI VIC (NeededFor()): they take HDR10+ there only in
+    //! a commit that may change the mode (the AVI InfoFrame then names it by its CTA VIC, and no
+    //! commit without ALLOW_MODESET can change that), so the next commit sets the mode again, with
+    //! the HDR signalling of the video and the first HDR10+ picture, as the start of a video does
+    //! (For() then says WAIT for it); without that, every commit with HDR10+ is refused and the
+    //! video goes on as HDR10
+    MODE_AGAIN,
+    //! nvidia-drm where NVKMS names the mode by an HDMI VIC (NeededForNvidia()): the flip that
+    //! starts HDR10+ writes the AVI InfoFrame too, with the CTA VIC of the same format
+    //! (nvidia-open-kernel-modules-9050); a commit that allows a mode set changes nothing more
+    //! there (the mode is the same, so DRM sets no mode)
+    AVI_CHANGES,
+  };
+
+  //! \param needed NeededFor() the mode on the screen; \param nvidiaAvi NeededForNvidia() for it
+  static MidVideo ForMidVideo(bool needed, bool nvidiaAvi)
+  {
+    return needed ? MidVideo::MODE_AGAIN : nvidiaAvi ? MidVideo::AVI_CHANGES : MidVideo::FLIP;
+  }
 };
 
 } // namespace GBM
