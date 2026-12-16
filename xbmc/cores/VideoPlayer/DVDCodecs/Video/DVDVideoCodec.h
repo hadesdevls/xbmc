@@ -95,6 +95,10 @@ public:
   //! the picture is of a stream that is reconstructed and sent as HDR10 where it is not sent
   //! natively (DVBRIDGE::ConversionEligible())
   bool doviConvert = false;
+  //! Hades: the base layer of the stream is known to be a picture by itself
+  //! (DVBRIDGE::BaseLayerIsKnownPicture(): not profile 5), which may be shown where nothing
+  //! reconstructed can be (DVBRIDGE::ConversionShowsBase())
+  bool doviBaseIsPicture = false;
   //! the picture is of a stream for which the user chose an output other than native (the video
   //! settings of the player, DVBRIDGE::OutputChoice): it is never drawn natively. Set by the
   //! decoder when it opens, so that the pictures decoded before a change keep the output they had

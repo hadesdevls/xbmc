@@ -1692,7 +1692,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                                                  const CRect& source,
                                                  const CRect& dest,
                                                  unsigned int serial,
-                                                 bool layerNotDecoded)
+                                                 bool layerNotDecoded,
+                                                 uintptr_t epoch,
+                                                 bool showsBase)
 {
   // Where the picture goes: the part of the source that Kodi shows, at the place Kodi gives it.
   const DVBRIDGE::ConversionPlace place =
@@ -1726,11 +1728,18 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // mapped to the display as the output was told when the renderer was configured
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
-      layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded);
+      layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded, epoch);
   // ... or the picture before it, when this one could not be reconstructed and that one is
-  // still whole
-  if (!m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor()))
+  // still whole: in the same run of the stream, or where the caller cannot show this one's base
+  // layer instead (Hades: DVBRIDGE::ConversionRepeats())
+  if ((!reconstructed && !DVBRIDGE::ConversionRepeats(
+                             m_dvConvertBridge->ConvertedEpoch() == epoch, showsBase)) ||
+      !m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor()))
+  {
+    // (Hades: nothing reconstructed in this frame, for the player information)
+    m_dvConvertBridge->ConversionNotShown();
     return -1;
+  }
   m_dvConvertShown = std::chrono::steady_clock::now();
   // Hades: the depth of the output it goes out through, asked once it has gone out
   if (DVDepth expected = DVDepth::UNKNOWN;

@@ -141,6 +141,10 @@ public:
    * \param dest where Kodi shows it; cut to the window, and to whole pixels
    * \param serial of the picture (CDVBridgeGLES::PrepareConversion())
    * \param layerNotDecoded VideoPicture::doviLayerNotDecoded (RenderDVBridge())
+   * \param epoch Hades: VideoPicture::doviSourceEpoch, the run of the stream the picture is of
+   * \param showsBase Hades: where this picture cannot be reconstructed, the caller shows its base
+   *        layer (DVBRIDGE::ConversionShowsBase()); then the last one reconstructed stands in for
+   *        it only in the same run of the stream (DVBRIDGE::ConversionRepeats())
    * \return 1: this picture; 0: it could not be reconstructed, and the one before it is in its
    *         place; -1: nothing was drawn
    */
@@ -150,7 +154,9 @@ public:
                          const CRect& source,
                          const CRect& dest,
                          unsigned int serial,
-                         bool layerNotDecoded = false);
+                         bool layerNotDecoded = false,
+                         uintptr_t epoch = 0,
+                         bool showsBase = false);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread)

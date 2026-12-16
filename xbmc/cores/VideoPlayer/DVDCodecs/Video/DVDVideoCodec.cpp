@@ -56,6 +56,7 @@ void VideoPicture::Reset()
   doviSourceTimed = false;
   doviSourceEpoch = 0;
   doviConvert = false;
+  doviBaseIsPicture = false;
   doviNoNative = false;
   doviEnhancement.reset();
   doviLayerNotDecoded = false;

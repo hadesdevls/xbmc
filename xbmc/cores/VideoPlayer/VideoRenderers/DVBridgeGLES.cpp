@@ -1129,7 +1129,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                                       int width,
                                       int height,
                                       unsigned int serial,
-                                      bool layerNotDecoded)
+                                      bool layerNotDecoded,
+                                      uintptr_t epoch)
 {
   // The same picture for the same place again: the texture holds it. One that could not be
   // reconstructed is tried again (what failed may have passed), and counts once.
@@ -1199,6 +1200,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     // output
     const bool omitted = dvbridge_render_residual_omitted(m_renderer);
     const bool fel = layered && dvbridge_render_residual_drawn(m_renderer);
+    m_convertEpoch = epoch;
     m_convertView = view;
     m_convertWidth = width;
     m_convertHeight = height;
@@ -1240,6 +1242,11 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     m_failures.Reset();
   m_convertDrawn = true;
   return true;
+}
+
+void CDVBridgeGLES::ConversionNotShown()
+{
+  CDVPlaybackInfo::presented.store(0);
 }
 
 bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer, int width, int height, bool limited)
