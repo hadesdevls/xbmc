@@ -1,4 +1,13 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ *  From the Dolby Vision module (dvbridge) of CroqueMr's Dolby Vision fork of LibreELEC
+ *  (kodi-9990-native-dv), whose author offers his original contributions under GPL-2.0-or-later
+ *  (CB1/docs/GPL2-MIGRATION.md and ADAPTER-MIGRATION.md of github.com/CroqueMr/libreelec-x86-DV).
+ *  Changes: Copyright (C) 2026 Hades.
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 #ifndef DVBRIDGE_RENDER_H
 #define DVBRIDGE_RENDER_H
 #include <libplacebo/renderer.h>

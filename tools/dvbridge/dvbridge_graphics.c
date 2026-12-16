@@ -2,7 +2,7 @@
  *  Copyright (C) 2026 Hades
  *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
  *
- *  SPDX-License-Identifier: GPL-3.0-or-later
+ *  SPDX-License-Identifier: GPL-2.0-or-later
  *  See LICENSES/README.md for more information.
  */
 #include "dvbridge_graphics.h"
