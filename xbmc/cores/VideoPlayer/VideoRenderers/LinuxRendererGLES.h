@@ -8,7 +8,9 @@
 
 #pragma once
 
+#include <array>
 #include <atomic>
+#include <optional>
 #include <vector>
 
 #include "system_gl.h"
@@ -243,6 +245,8 @@ protected:
     bool m_srcFullRange;
 
     bool hasDisplayMetadata{false};
+    //! Hades: the HDR10+ InfoFrame of the picture (VideoPicture::hdr10PlusVsif)
+    std::optional<std::array<uint8_t, 27>> hdr10PlusVsif;
     AVMasteringDisplayMetadata displayMetadata;
     bool hasLightMetadata{false};
     AVContentLightMetadata lightMetadata;

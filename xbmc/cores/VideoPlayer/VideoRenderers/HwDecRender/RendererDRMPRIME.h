@@ -10,6 +10,9 @@
 
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 
+#include <array>
+#include <optional>
+
 class CVideoBuffer;
 class CVideoLayerBridgeDRMPRIME;
 
@@ -58,5 +61,9 @@ private:
   struct BUFFER
   {
     CVideoBuffer* videoBuffer = nullptr;
+    //! Hades: the HDR10+ InfoFrame of the picture (VideoPicture::hdr10PlusVsif)
+    std::optional<std::array<uint8_t, 27>> hdr10PlusVsif;
   } m_buffers[NUM_BUFFERS];
+  //! Hades: HDR is passed through (SetHDR()): the HDR10+ metadata of each picture goes out
+  bool m_hdr10PlusPassthrough{false};
 };

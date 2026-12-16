@@ -125,6 +125,7 @@ bool CRendererDRMPRIME::Configure(const VideoPicture& picture, float fps, unsign
     winSystem->SetColorimetry(&picture);
 
     const bool passthroughHDR = winSystem->SetHDR(&picture);
+    m_hdr10PlusPassthrough = passthroughHDR;
     CLog::Log(LOGDEBUG, "CRendererDRMPRIME::Configure: HDR passthrough: {}",
               passthroughHDR ? "on" : "off");
 
@@ -174,6 +175,7 @@ void CRendererDRMPRIME::AddVideoPicture(const VideoPicture& picture, int index)
   }
   buf.videoBuffer = picture.videoBuffer;
   buf.videoBuffer->Acquire();
+  buf.hdr10PlusVsif = picture.hdr10PlusVsif;
 
   // CDVDVideoCodecDRMPRIME fills its buffers at decode; CVideoBufferDMA arrives unfilled
   auto* drmBuffer = dynamic_cast<CVideoBufferDRMPRIME*>(picture.videoBuffer);
@@ -240,6 +242,11 @@ void CRendererDRMPRIME::Update()
 void CRendererDRMPRIME::RenderUpdate(
     int index, int index2, bool clear, unsigned int flags, unsigned int alpha)
 {
+  // Hades: the HDR10+ metadata of this picture goes out with this frame where HDR passes through
+  CServiceBroker::GetWinSystem()->SetHDR10Plus(
+      m_hdr10PlusPassthrough && index >= 0 && index < NUM_BUFFERS ? m_buffers[index].hdr10PlusVsif
+                                                                  : std::nullopt);
+
   if (m_iLastRenderBuffer == index && m_videoLayerBridge)
   {
     m_videoLayerBridge->UpdateVideoPlane();

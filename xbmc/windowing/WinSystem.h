@@ -20,8 +20,10 @@
 #include "utils/DisplayInfo.h"
 #include "utils/HDRCapabilities.h"
 
+#include <array>
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -326,6 +328,11 @@ public:
    *
    */
   virtual bool SetHDR(const VideoPicture* videoPicture) { return false; }
+  //! Hades: the payload of the HDR10+ vendor-specific InfoFrame of the picture of the frame that
+  //! is drawn now (VideoPicture::hdr10PlusVsif), nothing for one without. Called for each frame
+  //! of a video whose HDR SetHDR() passes through; a window system that can send it does, with
+  //! that frame.
+  virtual void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) {}
   // UWP refreshes cached HDR state on the UI thread when this is queried.
   virtual bool IsHDRDisplay() { return false; }
   virtual HDR_STATUS ToggleHDR() { return HDR_STATUS::HDR_UNSUPPORTED; }
