@@ -581,6 +581,13 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         m_dvStepFlipFrame = m_dvStepFrame;
       else if (presented && periodMs > 0)
         DVStepPresented(m_dvStepFrame, late, DVStepPace());
+      // Hades: ... and whether frames presented the way that waits miss their refresh again and
+      // again, which calls for frames ahead (CDVAhead::PresentedWaiting()): a frame of the video
+      // playing, without GUI elements, whose commit changed nothing but the picture, after another
+      // one presented that way (the first one after frames ahead waited for their flips too)
+      if (presented && !presentedAhead && plainFrame && drainFlipNs == 0 && periodMs > 0 &&
+          m_dvStepFrame.valid && m_dvStepFrame.measured)
+        DVAheadWaited(late, periodMs);
       if (presented)
       {
         if (m_dvStats.hasLastShown)
@@ -4107,6 +4114,26 @@ void CWinSystemGbmGLESContext::DVAheadFailed(const char* what, bool forGood)
             !last     ? ""
             : forGood ? ", and so are all frames until Kodi is started again"
                       : ", and so are the frames after it in this video");
+}
+
+void CWinSystemGbmGLESContext::DVAheadWaited(bool late, double periodMs)
+{
+#if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
+  // (only where frames ahead go by need, and can still be had: DVAheadWanted() read the mode with
+  // the first frame of the transport)
+  if (!m_eglFence || !m_dvAheadModeRead || m_dvAheadMode != CDVAhead::Mode::NEEDED ||
+      m_dvAhead.Off())
+    return;
+  if (m_dvAhead.PresentedWaiting(late, periodMs) != CDVAhead::Change::NEEDED)
+    return;
+  CLog::Log(LOGINFO,
+            "DVBridge: frames presented the way that waits missed their refresh again and again "
+            "({} and then {} of {} frames without GUI elements, in two of the last three runs of "
+            "them; GPU {:.1f} ms on average, of the {:.1f} ms of a refresh): presenting them a "
+            "frame ahead is now called for",
+            m_dvAhead.MissedBefore(), m_dvAhead.MissedLast(), CDVAhead::MISS_WINDOW,
+            m_dvAhead.Average(), periodMs);
+#endif
 }
 
 void CWinSystemGbmGLESContext::FinishDVBridgeRendering()

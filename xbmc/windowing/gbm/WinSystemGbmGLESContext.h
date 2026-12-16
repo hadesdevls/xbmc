@@ -633,6 +633,9 @@ private:
   void DVAheadEnd(bool presented, const DVFlip& flip);
   //! A frame could not be presented a frame ahead, and was or will be presented the other way
   void DVAheadFailed(const char* what, bool forGood = false);
+  //! Hades: a frame presented the way that waits that tells whether such frames miss their refresh
+  //! (CDVAhead::PresentedWaiting()), and whether it missed its own
+  void DVAheadWaited(bool late, double periodMs);
   //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see
   //! dvbridge_render_set_step()), of that kind of stream and that format (see CDVFrameLoad; 0: not
   //! known), with those levels that change anything for it: the one that the setting or
