@@ -233,6 +233,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! samples (video/dvmmrtable; dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to
     //! measure on a GPU whether it is faster. Off, the default
     bool m_videoDVMmrTable;
+    //! Hades: the rows of 4:2:2 chroma of the source transport made by a compute shader that reads each
+    //! row of 4:2:0 once for a tile of 8 of them (video/dvcomputerows; dvbridge_render_use_compute_rows():
+    //! the same bytes, fewer texture fetches; OpenGL ES 3.1). Off to measure what it saves
+    bool m_videoDVComputeRows;
     //! Hades: a frame whose RPU has no content mapping v4.0 part is sent to the display with the one that
     //! dovi_tool adds as its "safe" default (levels 3, 9, 11 and 254, no level 8 trims;
     //! video/dvcm40default; dvbridge_render_add_cm40_default()): a test of what a display of display

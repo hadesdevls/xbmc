@@ -2417,6 +2417,22 @@ bool dvbridge_render_ipt(const struct dvbridge_renderer *r)
     return r && r->ready && r->source && r->ipt;
 }
 
+void dvbridge_render_use_compute_rows(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        dvbridge_source_compute_rows(r->source_packer, use);
+}
+
+bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *r)
+{
+    return r && dvbridge_source_compute_rows_usable(r->source_packer);
+}
+
+bool dvbridge_render_rows_computed(const struct dvbridge_renderer *r)
+{
+    return r && r->ready && r->source && dvbridge_source_rows_computed(r->source_packer);
+}
+
 void dvbridge_render_send_trims(struct dvbridge_renderer *r, bool send)
 {
     if (r)
