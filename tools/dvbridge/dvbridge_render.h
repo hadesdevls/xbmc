@@ -65,12 +65,18 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *renderer, const struct pl_f
 /* The texture of the last dvbridge_render_hdr10() when it succeeded, or NULL. It goes to the
  * output with dvbridge_gl_copy(). */
 pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *renderer);
-/* ... or the picture before it: the texture still holds a whole picture, the last one that was
- * drawn, also after a dvbridge_render_hdr10() that failed before it drew anything. NULL when it
- * holds none. For a frame that could not be reconstructed, in place of nothing. */
+/* ... or the picture before it: the last one that was drawn whole, also after a
+ * dvbridge_render_hdr10() that failed before it drew anything and, Hades, after one that failed
+ * halfway: a picture is drawn into a second texture while the last whole one is kept, and takes its
+ * place once it is drawn whole. (Where the GPU does not give that second texture, a picture is drawn
+ * over the last one, and one that fails halfway leaves none.) NULL when there is none; one of another
+ * size is forgotten by a call that draws at the new size. For a frame that could not be
+ * reconstructed, in place of nothing. */
+#define DVBRIDGE_RENDER_HDR10_KEPT 1
 pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *renderer);
 /* Hades: a renderer for dvbridge_render_hdr10() alone, without the 3840x2160 picture that the
- * transport is packed from (132 MB that such a renderer never uses). */
+ * transport is packed from (132 MB that such a renderer never uses). It keeps two pictures of the
+ * size of the output instead, the one shown and the one being drawn (132 MB each at 3840x2160). */
 struct dvbridge_renderer *dvbridge_renderer_create_hdr10(pl_gpu gpu, pl_log log);
 /* Hades: the mapping of the following dvbridge_render_hdr10() pictures to the display
  * (struct dvbridge_hdr10_mapping, dvbridge_placebo.h). A renderer starts with it off, which draws

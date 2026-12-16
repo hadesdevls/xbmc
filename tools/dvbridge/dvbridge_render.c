@@ -24,9 +24,16 @@ struct dvbridge_renderer {
     pl_gpu gpu;
     pl_renderer renderer;
     pl_tex rgb;
-    /* Hades: the picture for output as HDR10 (dvbridge_render_hdr10()); whether the last call
-     * drew it, and whether the texture holds a whole picture (that one or an earlier one) */
-    pl_tex hdr10;
+    /* Hades: the picture for output as HDR10 (dvbridge_render_hdr10()), in one of two textures:
+     * hdr10[hdr10_shown] holds the last picture that was drawn whole, when hdr10_whole, and a
+     * picture is drawn into the other one, which takes its place once it is drawn whole. One whose
+     * render fails halfway (libplacebo drew into its texture and then said that something failed)
+     * leaves the one before it as it was, to be shown again. The second texture is made once there
+     * is a whole picture to keep; where the GPU does not give it, the picture is drawn into the one
+     * there is, as before, and one that fails halfway leaves no whole picture. hdr10_ready: the
+     * last call drew its picture. */
+    pl_tex hdr10[2];
+    int hdr10_shown;
     bool hdr10_ready, hdr10_whole;
     /* Hades: its mapping to the display (dvbridge_render_hdr10_mapping()); off when calloc'd */
     struct dvbridge_hdr10_mapping hdr10_mapping;
@@ -353,7 +360,8 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     dvbridge_source_packer_destroy(r->source_packer);
     pl_tex_destroy(r->gpu, &r->planes[0]);
     pl_tex_destroy(r->gpu, &r->planes[1]);
-    pl_tex_destroy(r->gpu, &r->hdr10);
+    pl_tex_destroy(r->gpu, &r->hdr10[0]);
+    pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_renderer_destroy(&r->renderer);
     free(r);
@@ -1055,6 +1063,15 @@ static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_col
     params->gamut_expansion = false;
 }
 
+/* Hades: a texture of the picture for output as HDR10, of that size (made again when it is of another) */
+static bool hdr10_texture(struct dvbridge_renderer *r, pl_fmt fmt, pl_tex *tex, int width, int height)
+{
+    if (*tex && (*tex)->params.w == width && (*tex)->params.h == height)
+        return true;
+    return pl_tex_recreate(r->gpu, tex, pl_tex_params(.w = width, .h = height, .format = fmt,
+                                                       .sampleable = true, .renderable = true));
+}
+
 static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
                          const void *metadata, size_t bytes, double pts, double el_pts,
                          struct dvbridge_view view, int width, int height)
@@ -1082,14 +1099,21 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* The format of the picture that the transport is packed from. A half-float one would be half
      * the memory, and it is not as good: stored in one by a software renderer, the picture came
      * out up to half a code of 1023 below this one (the values were cut off, not rounded). */
-    if (!r->hdr10 || r->hdr10->params.w != width || r->hdr10->params.h != height) {
+    pl_fmt fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
+                             PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
+    if (!fmt)
+        return false;
+    /* Hades: a whole picture of another size is of no use any more (it is never copied to an output
+     * of another size, CDVBridgeGLES::CopyConversion()) */
+    const pl_tex held = r->hdr10[r->hdr10_shown];
+    if (!held || held->params.w != width || held->params.h != height)
         r->hdr10_whole = false;
-        pl_fmt fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
-                                 PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
-        if (!fmt || !pl_tex_recreate(r->gpu, &r->hdr10, pl_tex_params(.w = width, .h = height,
-                .format = fmt, .sampleable = true, .renderable = true)))
-            return false;
-    }
+    /* the texture to draw into: the other one while the one shown holds a whole picture */
+    int into = r->hdr10_shown;
+    if (r->hdr10_whole && hdr10_texture(r, fmt, &r->hdr10[!r->hdr10_shown], width, height))
+        into = !r->hdr10_shown;
+    if (!hdr10_texture(r, fmt, &r->hdr10[into], width, height))
+        return false;
     struct pl_frame image = *source, layer;
     if (el) {
         layer = *el;
@@ -1108,7 +1132,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * is mapped to the display, below). */
     struct pl_frame target = {
         .num_planes = 1,
-        .planes = {{.texture = r->hdr10, .components = 4, .component_mapping = {0, 1, 2, 3}}},
+        .planes = {{.texture = r->hdr10[into], .components = 4, .component_mapping = {0, 1, 2, 3}}},
         .repr = pl_color_repr_rgb,
         .color = mapped.color,
         .crop = {view.dst_x, view.dst_y, view.dst_x + view.dst_width, view.dst_y + view.dst_height},
@@ -1143,14 +1167,19 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         to_display.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->hdr10_mapping.peak);
         params.hooks = display_hooks;
     }
-    /* from here on the texture may hold a part of this picture over the one before it */
-    r->hdr10_whole = false;
+    /* from here on the texture drawn into may hold a part of this picture over an earlier one: the
+     * one shown keeps its picture unless it is that texture */
+    if (into == r->hdr10_shown)
+        r->hdr10_whole = false;
     bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
               (r->hdr10_mapping.enabled ? to_display.called : clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
-    r->hdr10_whole = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) &&
-                     !errors.num_disabled_hooks;
-    return r->hdr10_whole;
+    ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    if (ok) {
+        r->hdr10_shown = into;
+        r->hdr10_whole = true;
+    }
+    return ok;
 }
 
 bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
@@ -1174,12 +1203,13 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
 
 pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *r)
 {
-    return r && r->hdr10_ready ? r->hdr10 : NULL;
+    /* (a picture drawn whole is the one shown) */
+    return r && r->hdr10_ready ? r->hdr10[r->hdr10_shown] : NULL;
 }
 
 pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *r)
 {
-    return r && r->hdr10_whole ? r->hdr10 : NULL;
+    return r && r->hdr10_whole ? r->hdr10[r->hdr10_shown] : NULL;
 }
 
 pl_tex dvbridge_render_texture(const struct dvbridge_renderer *r)
