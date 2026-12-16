@@ -587,8 +587,8 @@ bool DVOutputCanBeChosen()
   if (info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
     return true;
   const DVBRIDGE::ChoiceSource source = DVBRIDGE::ChoiceSourceNow();
-  return (source == DVBRIDGE::ChoiceSource::HDR10 ||
-          source == DVBRIDGE::ChoiceSource::HDR10PLUS || source == DVBRIDGE::ChoiceSource::HLG) &&
+  return (source == DVBRIDGE::ChoiceSource::HDR10 || source == DVBRIDGE::ChoiceSource::HDR10PLUS ||
+          source == DVBRIDGE::ChoiceSource::HLG) &&
          (DVBRIDGE::NativeOutputAvailable() ||
           DVBRIDGE::OutputChoiceAvailable(DVBRIDGE::OutputChoice::SDR));
 }
@@ -702,8 +702,9 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
     if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
         settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
         settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK))
-      label = StringUtils::Format(CGUIUtils::GetHadesString(59824, 51766),
-                                  settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK));
+      label =
+          StringUtils::Format(CGUIUtils::GetHadesString(59824, 51766),
+                              settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK));
     list.emplace_back(label, static_cast<int>(OutputChoice::REBUILT_HDR10));
   }
   // Hades: ... and as HDR10+, with dynamic metadata measured from the rebuilt picture, whatever
@@ -718,7 +719,8 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
                       static_cast<int>(OutputChoice::MEASURED));
   // Not where the base layer is no picture by itself (profile 5): there it has the wrong colours
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
-    list.emplace_back(CGUIUtils::GetHadesString(59825, 51767), static_cast<int>(OutputChoice::KODI));
+    list.emplace_back(CGUIUtils::GetHadesString(59825, 51767),
+                      static_cast<int>(OutputChoice::KODI));
   // Hades: as SDR, where the output would send its HDR (rebuilt and mapped where it can be, as on a
   // display without HDR)
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::SDR))
@@ -748,8 +750,9 @@ void CGUIDialogVideoSettings::SelectDVOutput()
   const auto list = DVOutputChoices();
   if (list.size() < 2)
   {
-    CLog::Log(LOGINFO, "DVBridge: change of output for this video asked for: there is no other "
-                       "output to choose for it now ({} in the list)",
+    CLog::Log(LOGINFO,
+              "DVBridge: change of output for this video asked for: there is no other "
+              "output to choose for it now ({} in the list)",
               list.size());
     return;
   }

@@ -130,8 +130,8 @@ inline unsigned int FrlRateOf(std::optional<uint64_t> value)
 //! 4 at 6, 4 at 8, 4 at 10, 4 at 12; {0, 0} for another
 inline std::pair<unsigned int, unsigned int> FrlLanesAndGbps(unsigned int rate)
 {
-  static const std::pair<unsigned int, unsigned int> rates[] = {{3, 3},  {3, 6},  {4, 6},
-                                                                {4, 8},  {4, 10}, {4, 12}};
+  static const std::pair<unsigned int, unsigned int> rates[] = {{3, 3}, {3, 6},  {4, 6},
+                                                                {4, 8}, {4, 10}, {4, 12}};
   return rate >= 1 && rate <= 6 ? rates[rate - 1] : std::pair<unsigned int, unsigned int>{0, 0};
 }
 inline std::optional<Format> FormatOf(std::optional<uint64_t> value)

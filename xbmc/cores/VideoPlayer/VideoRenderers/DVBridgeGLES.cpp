@@ -1126,11 +1126,12 @@ void CDVBridgeGLES::LogNotes()
               r.margins[1], r.margins[2], r.margins[3]);
   // Hades: dvbridge_dv_made_area()
   if (notes.l5_none)
-    CLog::Log(LOGINFO,
-              "DVBridge: the RPUs of this stream have no level 5 block (active area) and the picture "
-              "fills the 3840x2160 raster: the display is sent no level 5 block either, as the RPU "
-              "has none (before, Hades sent one of the whole picture, which some displays take as a "
-              "reason to apply the lift of the level 2 trims that they leave aside without it)");
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the RPUs of this stream have no level 5 block (active area) and the picture "
+        "fills the 3840x2160 raster: the display is sent no level 5 block either, as the RPU "
+        "has none (before, Hades sent one of the whole picture, which some displays take as a "
+        "reason to apply the lift of the level 2 trims that they leave aside without it)");
   if (notes.level_skipped)
     CLog::Log(LOGINFO,
               "DVBridge: extension blocks of a level that CCM 001 reserves are left out of the "
@@ -1826,9 +1827,9 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
         std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
       else
         std::fill(std::begin(m_pendingDetail.sentL5), std::end(m_pendingDetail.sentL5), -1);
-      m_pendingDetail.sentL5Drawn = areaSent && dvbridge_active_area(candidate, margins) &&
-                                    !std::equal(std::begin(area), std::end(area),
-                                                std::begin(margins));
+      m_pendingDetail.sentL5Drawn =
+          areaSent && dvbridge_active_area(candidate, margins) &&
+          !std::equal(std::begin(area), std::end(area), std::begin(margins));
     }
   }
   return m_packed;
@@ -2238,7 +2239,8 @@ void CDVBridgeGLES::IgnoreL5(unsigned int picture, const unsigned int offsets[4]
     g_l5AsideVideo = picture;
     std::copy(offsets, offsets + 4, g_l5AsideOffsets);
   }
-  else if (g_l5Aside && g_l5AsideVideo == picture && std::equal(offsets, offsets + 4, g_l5AsideOffsets))
+  else if (g_l5Aside && g_l5AsideVideo == picture &&
+           std::equal(offsets, offsets + 4, g_l5AsideOffsets))
     g_l5Aside = false;
 }
 
@@ -2672,7 +2674,8 @@ bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
   dvbridge_upscale_free(&m_upscaler);
   if (method == DVBRIDGE_UPSCALE_OFF)
     return true;
-  const std::string folder = CSpecialProtocol::TranslatePath("special://xbmc/system/hades/upscalers");
+  const std::string folder =
+      CSpecialProtocol::TranslatePath("special://xbmc/system/hades/upscalers");
   char text[512] = {};
   TakeStaleGLErrors("the upscaler is loaded");
   if (!dvbridge_upscale_load(&m_upscaler, m_gl->gpu, method, folder.c_str(), text, sizeof(text)))

@@ -134,10 +134,9 @@ inline std::string Way(Use use, const std::optional<uint64_t>& verdict)
       return ", through a DisplayPort to HDMI converter (the kernel takes every converter as "
              "verified: dv_pcon=1; not tried with this one)";
     case Verdict::UNLISTED:
-      return use == Use::ON
-                 ? ", through a DisplayPort to HDMI converter (nobody has seen it carry "
-                   "Dolby Vision; the setting is On)"
-                 : std::string();
+      return use == Use::ON ? ", through a DisplayPort to HDMI converter (nobody has seen it carry "
+                              "Dolby Vision; the setting is On)"
+                            : std::string();
     default:
       return {};
   }

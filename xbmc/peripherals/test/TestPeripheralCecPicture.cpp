@@ -69,8 +69,8 @@ TEST(TestPeripheralCecPicture, WhatTheAdapterIsConfiguredWith)
   // the picture's, or not known: the settings
   for (const Verdict v : {Verdict::PICTURE, Verdict::UNKNOWN})
   {
-    for (const TvInput settings : {TvInput{true, true}, TvInput{false, true}, TvInput{true, false},
-                                   TvInput{false, false}})
+    for (const TvInput settings :
+         {TvInput{true, true}, TvInput{false, true}, TvInput{true, false}, TvInput{false, false}})
     {
       const TvInput configured = ConfiguredTvInput(v, settings);
       EXPECT_EQ(settings.activateSource, configured.activateSource);

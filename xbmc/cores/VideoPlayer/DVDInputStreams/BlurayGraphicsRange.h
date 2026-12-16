@@ -8,11 +8,11 @@
 
 #pragma once
 
-#include "PlatformDefs.h"
-
 #include <cstdint>
 #include <memory>
 #include <vector>
+
+#include "PlatformDefs.h"
 
 namespace KODI::BLURAYGRAPHICS
 {

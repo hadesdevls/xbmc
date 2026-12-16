@@ -104,7 +104,8 @@ protected:
     std::filesystem::create_directories(m_root / name);
     std::ofstream(m_root / name / "status") << (connected ? "connected\n" : "disconnected\n");
     std::ofstream(m_root / name / "edid", std::ios::binary)
-        .write(reinterpret_cast<const char*>(edid.data()), static_cast<std::streamsize>(edid.size()));
+        .write(reinterpret_cast<const char*>(edid.data()),
+               static_cast<std::streamsize>(edid.size()));
   }
   std::vector<GraphicsDevice> Kept(const char* file) const
   {
@@ -242,9 +243,12 @@ TEST(TestActiveAEKeptOutputs, TheWindowingSystemSaysWhatTheFileKeeps)
   EXPECT_TRUE(withFile.Keeps("/dev/dri/card0", "DP-1"));
   const auto saysNotKept = [](const KEEP::SoundDecision& d)
   {
-    return std::ranges::any_of(d.notes, [](const std::string& note)
-                               { return note.find("/dev/dri/card0: DP-1 (") == 0 &&
-                                        note.find("is not kept on") != std::string::npos; });
+    return std::ranges::any_of(d.notes,
+                               [](const std::string& note)
+                               {
+                                 return note.find("/dev/dri/card0: DP-1 (") == 0 &&
+                                        note.find("is not kept on") != std::string::npos;
+                               });
   };
   EXPECT_FALSE(saysNotKept(withFile));
 

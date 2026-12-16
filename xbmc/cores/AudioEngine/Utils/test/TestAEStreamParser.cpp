@@ -161,14 +161,8 @@ std::vector<uint8_t> Ac3Frame(unsigned int fscod,
     x ^= x << 5;
     b = static_cast<uint8_t>(x);
   }
-  const uint8_t header[] = {0x0B,
-                            0x77,
-                            0x00,
-                            0x00,
-                            static_cast<uint8_t>((fscod << 6) | frmsizecod),
-                            8 << 3,
-                            0x43,
-                            0x60};
+  const uint8_t header[] = {
+      0x0B, 0x77, 0x00, 0x00, static_cast<uint8_t>((fscod << 6) | frmsizecod), 8 << 3, 0x43, 0x60};
   std::copy(std::begin(header), std::end(header), frame.begin());
   const size_t fiveEighths = 2 * ((words >> 1) + (words >> 3));
   const uint16_t first = Ac3Crc(frame.data() + 2, fiveEighths - 4);
@@ -386,9 +380,9 @@ TEST(TestAEStreamParser, Ac3FramesAreTheirSizeAtEachSampleRate)
     unsigned int words; // A/52 table 5.18
     unsigned int rate;
   };
-  const Case cases[] = {{0, 0, 64, 48000},    {1, 0, 69, 44100},     {2, 0, 96, 32000},
-                        {0, 21, 384, 48000},  {1, 21, 418, 44100},   {2, 21, 576, 32000},
-                        {0, 37, 1280, 48000}, {1, 37, 1394, 44100},  {2, 37, 1920, 32000}};
+  const Case cases[] = {{0, 0, 64, 48000},    {1, 0, 69, 44100},    {2, 0, 96, 32000},
+                        {0, 21, 384, 48000},  {1, 21, 418, 44100},  {2, 21, 576, 32000},
+                        {0, 37, 1280, 48000}, {1, 37, 1394, 44100}, {2, 37, 1920, 32000}};
   for (const Case& c : cases)
   {
     // (one frame for each packet, as the demuxer hands them to the passthrough codec, which keeps
@@ -404,8 +398,8 @@ TEST(TestAEStreamParser, Ac3FramesAreTheirSizeAtEachSampleRate)
       Append(backlog, frame);
       uint8_t* out = nullptr;
       unsigned int outSize = 0;
-      const int used = parser.AddData(backlog.data(), static_cast<unsigned int>(backlog.size()),
-                                      &out, &outSize);
+      const int used =
+          parser.AddData(backlog.data(), static_cast<unsigned int>(backlog.size()), &out, &outSize);
       delete[] out;
       if (outSize > 0)
       {

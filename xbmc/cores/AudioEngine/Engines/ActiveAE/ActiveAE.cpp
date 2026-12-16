@@ -12,9 +12,6 @@
 #include "ActiveAEFollowDisplay.h"
 #include "ActiveAEKeptOutputs.h"
 #include "ActiveAESettings.h"
-#include "utils/DisplayIdentity.h"
-#include "utils/SoundOutputs.h"
-#include "ActiveAESettings.h"
 #include "ActiveAESound.h"
 #include "ActiveAEStream.h"
 #include "ServiceBroker.h"
@@ -31,6 +28,8 @@
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/DisplayIdentity.h"
+#include "utils/SoundOutputs.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
@@ -3952,12 +3951,13 @@ bool CActiveAE::KeptOnByUser(const std::string& device,
                 "on\"",
                 kept->node, kept->output, sound.device, sound.identity.Describe());
     else
-      CLog::Log(LOGINFO,
-                "ActiveAE - hades-keep-outputs keeps outputs on ({}), and none of them is certain to "
-                "carry the sound of '{}' ({}; its sound card {}): its sound follows the display in "
-                "use, unless \"Keep the display of the audio output on\" is on",
-                file.Describe(), sound.device, sound.identity.Describe(),
-                sound.card.empty() ? std::string("not known") : sound.card);
+      CLog::Log(
+          LOGINFO,
+          "ActiveAE - hades-keep-outputs keeps outputs on ({}), and none of them is certain to "
+          "carry the sound of '{}' ({}; its sound card {}): its sound follows the display in "
+          "use, unless \"Keep the display of the audio output on\" is on",
+          file.Describe(), sound.device, sound.identity.Describe(),
+          sound.card.empty() ? std::string("not known") : sound.card);
   }
   return kept.has_value();
 }
@@ -4362,14 +4362,15 @@ void CActiveAE::LimitBitsToDisplay()
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   const auto settings = component ? component->GetSettings() : nullptr;
-  const bool fromDisplay = (!advanced || advanced->m_audioPcmChannelsFromEld) &&
-                           (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
+  const bool fromDisplay =
+      (!advanced || advanced->m_audioPcmChannelsFromEld) &&
+      (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
   bool kept = false;
   const unsigned int bits = fromDisplay ? DisplayAudioOf(m_settings.device, &kept).pcmBits : 0;
   m_settings.pcmIn16Bits = AE::PCM::PcmIn16Bits(bits);
   // in the log when it changes
-  const std::string told = m_settings.pcmIn16Bits ? m_settings.device + '|' +
-                                                        std::to_string(bits) + (kept ? "|kept" : "")
+  const std::string told = m_settings.pcmIn16Bits ? m_settings.device + '|' + std::to_string(bits) +
+                                                        (kept ? "|kept" : "")
                                                   : std::string();
   if (told != m_bitsLimitTold)
   {

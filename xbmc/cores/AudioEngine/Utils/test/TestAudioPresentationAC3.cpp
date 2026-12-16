@@ -31,8 +31,8 @@ std::vector<uint8_t> Ac3Frame(unsigned int fscod, unsigned int frmsizecod, unsig
     x ^= x << 5;
     b = static_cast<uint8_t>(x);
   }
-  const uint8_t header[] = {0x0B, 0x77, 0x00, 0x00, static_cast<uint8_t>((fscod << 6) | frmsizecod),
-                            8 << 3, 0x43, 0x60};
+  const uint8_t header[] = {
+      0x0B, 0x77, 0x00, 0x00, static_cast<uint8_t>((fscod << 6) | frmsizecod), 8 << 3, 0x43, 0x60};
   std::copy(std::begin(header), std::end(header), frame.begin());
   const size_t fiveEighths = 2 * ((words >> 1) + (words >> 3));
   const uint16_t first = CrcAC3(frame.data() + 2, fiveEighths - 4);
@@ -70,8 +70,8 @@ TEST(TestAudioPresentationAC3, AFrameIsReadAtEachSampleRate)
     unsigned int frmsizecod;
     unsigned int words;
   };
-  for (const Case c : {Case{0, 21, 384}, Case{1, 21, 418}, Case{2, 21, 576}, Case{2, 0, 96},
-                       Case{2, 37, 1920}})
+  for (const Case c :
+       {Case{0, 21, 384}, Case{1, 21, 418}, Case{2, 21, 576}, Case{2, 0, 96}, Case{2, 37, 1920}})
   {
     std::vector<uint8_t> stream = Ac3Frame(c.fscod, c.frmsizecod, c.words);
     ASSERT_EQ(0, CrcAC3(stream.data() + 2, stream.size() - 2));

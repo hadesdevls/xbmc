@@ -32,9 +32,8 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 
-#include <mutex>
-
 #include <cstring>
+#include <mutex>
 
 #if defined(TARGET_LINUX)
 #include <fcntl.h>
@@ -1480,10 +1479,11 @@ void CPeripheralCecAdapter::SetConfigurationFromLibCEC(const CEC::libcec_configu
 
   // set the boolean settings
   m_configuration.bActivateSource = config.bActivateSource;
-  bChanged |= SetSetting("activate_source",
-                         m_picture == CEC_PICTURE::Verdict::OTHER ? m_userTvInput.activateSource
-                                                                  : m_configuration.bActivateSource == 1,
-                         false);
+  bChanged |=
+      SetSetting("activate_source",
+                 m_picture == CEC_PICTURE::Verdict::OTHER ? m_userTvInput.activateSource
+                                                          : m_configuration.bActivateSource == 1,
+                 false);
 
   m_configuration.iDoubleTapTimeoutMs = config.iDoubleTapTimeoutMs;
   bChanged |= SetSetting("double_tap_timeout_ms", (int)m_configuration.iDoubleTapTimeoutMs, false);
@@ -2085,19 +2085,22 @@ CEC_PICTURE::Verdict CPeripheralCecAdapter::JudgePicture(void)
 
   const Verdict verdict = Decide(adapter, picture);
   const std::string of =
-      adapter ? StringUtils::Format("connector {} of /dev/dri/card{}{}", adapter->connectorId,
-                                    adapter->card, adapterName.empty() ? "" : " (" + adapterName + ")")
-              : std::string();
-  const std::string pictureText =
-      picture.Known() ? StringUtils::Format("{} (connector {} of {})", picture.name,
-                                            picture.connectorId, picture.node)
-                      : std::string("not known");
+      adapter
+          ? StringUtils::Format("connector {} of /dev/dri/card{}{}", adapter->connectorId,
+                                adapter->card, adapterName.empty() ? "" : " (" + adapterName + ")")
+          : std::string();
+  const std::string pictureText = picture.Known()
+                                      ? StringUtils::Format("{} (connector {} of {})", picture.name,
+                                                            picture.connectorId, picture.node)
+                                      : std::string("not known");
   std::string told;
   if (verdict == Verdict::OTHER)
     told = StringUtils::Format(
-        "CEC: the adapter {} is on {}, and Kodi's picture is on {}: through it, Kodi takes no input "
+        "CEC: the adapter {} is on {}, and Kodi's picture is on {}: through it, Kodi takes no "
+        "input "
         "of the TV (no <Active Source>, no <Image View On>, not at its start, at the start of a "
-        "video, or at a routing change to it), whatever \"Switch source to this device on startup\" "
+        "video, or at a routing change to it), whatever \"Switch source to this device on "
+        "startup\" "
         "and \"Devices to power on during startup\" say; the remote and the rest are as before",
         m_strComPort, of, pictureText);
   else if (verdict == Verdict::PICTURE)
@@ -2105,9 +2108,10 @@ CEC_PICTURE::Verdict CPeripheralCecAdapter::JudgePicture(void)
                                "its settings say",
                                m_strComPort, pictureText);
   else
-    told = StringUtils::Format("CEC: whether the adapter {} is on the output with Kodi's picture is "
-                               "not known ({}): as its settings say",
-                               m_strComPort, why);
+    told =
+        StringUtils::Format("CEC: whether the adapter {} is on the output with Kodi's picture is "
+                            "not known ({}): as its settings say",
+                            m_strComPort, why);
   if (told != m_pictureTold)
   {
     m_pictureTold = told;

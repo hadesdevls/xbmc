@@ -2385,9 +2385,9 @@ void CVideoPlayer::Process()
                   "VideoPlayer: the source of the video was given up on before its end, at {} ms: "
                   "playback ends with an error and the position is kept",
                   static_cast<int64_t>(GetTime()));
-        CGUIDialogKaiToast::QueueNotification(
-            CGUIDialogKaiToast::Error, CGUIUtils::GetHadesString(59888, 51616),
-            CGUIUtils::GetHadesString(59953, 51618), 15000);
+        CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error,
+                                              CGUIUtils::GetHadesString(59888, 51616),
+                                              CGUIUtils::GetHadesString(59953, 51618), 15000);
         break;
       }
 

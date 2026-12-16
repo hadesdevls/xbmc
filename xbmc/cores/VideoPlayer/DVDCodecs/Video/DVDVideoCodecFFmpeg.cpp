@@ -480,53 +480,52 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // first picture (DVBridge) what tells a stream whose picture comes out wrong from one that
   // plays right
   if (hints.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
-    CLog::Log(LOGINFO,
-              "DV: the stream says that it is Dolby Vision profile {} level {}, base layer "
-              "compatibility {} (RPU: {}, enhancement layer: {}, base layer: {}); {}",
-              static_cast<unsigned int>(hints.dovi.dv_profile),
-              static_cast<unsigned int>(hints.dovi.dv_level),
-              static_cast<unsigned int>(hints.dovi.dv_bl_signal_compatibility_id),
-              hints.dovi.rpu_present_flag ? "yes" : "no",
-              hints.dovi.el_present_flag ? "yes" : "no",
-              hints.dovi.bl_present_flag ? "yes" : "no",
-              hints.doviHdr10PlusWins
-                  ? "decoded for the ordinary output as the HDR10+ it also is: its base layer with its "
-                    "own HDR10+ metadata, its Dolby Vision left aside (videoscreen.hadesdualhdr, or the "
-                    "output chosen for this video)"
-              : m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
-              : m_dvConvertSdr && m_hdrAsSdrChosen
-                  ? "decoded to be rebuilt and mapped to SDR, as the user chose for this video "
-                    "(on an output that takes HDR)"
-              : m_dvConvertSdr && DVBRIDGE::BaseLayerIsNoPicture(
-                                      hints.dovi.dv_profile,
-                                      hints.dovi.dv_bl_signal_compatibility_id)
-                  ? "decoded to be rebuilt and mapped to SDR (the output takes no HDR10, and the "
-                    "base layer is no picture by itself)"
-              : m_dvConvertSdr ? "decoded to be rebuilt and mapped to SDR with the metadata of "
-                                 "each picture (the output takes no HDR10, and the tone mapping "
-                                 "method of the video is that of a reference display)"
-              : m_hdrAsSdrChosen
-                  ? "decoded for the ordinary output, its base layer sent as SDR, as the user chose "
-                    "for this video (it is not rebuilt for SDR here: the tone mapping method of the "
-                    "video is not that of a reference display, or this output cannot draw it)"
-              : m_dvConvert && m_dvNoNative ? "decoded for output as HDR10, as the user chose "
-                                              "for this video"
-              : m_dvConvert && DVBRIDGE::BaseLayerIsNoPicture(
-                                   hints.dovi.dv_profile, hints.dovi.dv_bl_signal_compatibility_id)
-                  ? "decoded for output as HDR10 where it is not sent natively (the base layer is "
-                    "no picture by itself: rebuilt whatever \"Dolby Vision as HDR10 when needed\" "
-                    "says)"
-              : m_dvConvert ? "decoded for output as HDR10"
-              : DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
-                                               hints.dovi.dv_bl_signal_compatibility_id)
-                  ? (m_dvNoNative ? "decoded for the ordinary output, as the user chose for this "
-                                    "video (the base layer is no picture by itself: its colours "
-                                    "are wrong)"
-                                  : "decoded for the ordinary output (the base layer is no picture "
-                                    "by itself, and it cannot be rebuilt here: its colours are "
-                                    "wrong)")
-              : m_dvNoNative ? "decoded for the ordinary output, as the user chose for this video"
-                             : "decoded for the ordinary output");
+    CLog::Log(
+        LOGINFO,
+        "DV: the stream says that it is Dolby Vision profile {} level {}, base layer "
+        "compatibility {} (RPU: {}, enhancement layer: {}, base layer: {}); {}",
+        static_cast<unsigned int>(hints.dovi.dv_profile),
+        static_cast<unsigned int>(hints.dovi.dv_level),
+        static_cast<unsigned int>(hints.dovi.dv_bl_signal_compatibility_id),
+        hints.dovi.rpu_present_flag ? "yes" : "no", hints.dovi.el_present_flag ? "yes" : "no",
+        hints.dovi.bl_present_flag ? "yes" : "no",
+        hints.doviHdr10PlusWins
+            ? "decoded for the ordinary output as the HDR10+ it also is: its base layer with its "
+              "own HDR10+ metadata, its Dolby Vision left aside (videoscreen.hadesdualhdr, or the "
+              "output chosen for this video)"
+        : m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
+        : m_dvConvertSdr && m_hdrAsSdrChosen
+            ? "decoded to be rebuilt and mapped to SDR, as the user chose for this video "
+              "(on an output that takes HDR)"
+        : m_dvConvertSdr && DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
+                                                           hints.dovi.dv_bl_signal_compatibility_id)
+            ? "decoded to be rebuilt and mapped to SDR (the output takes no HDR10, and the "
+              "base layer is no picture by itself)"
+        : m_dvConvertSdr ? "decoded to be rebuilt and mapped to SDR with the metadata of "
+                           "each picture (the output takes no HDR10, and the tone mapping "
+                           "method of the video is that of a reference display)"
+        : m_hdrAsSdrChosen
+            ? "decoded for the ordinary output, its base layer sent as SDR, as the user chose "
+              "for this video (it is not rebuilt for SDR here: the tone mapping method of the "
+              "video is not that of a reference display, or this output cannot draw it)"
+        : m_dvConvert && m_dvNoNative ? "decoded for output as HDR10, as the user chose "
+                                        "for this video"
+        : m_dvConvert && DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
+                                                        hints.dovi.dv_bl_signal_compatibility_id)
+            ? "decoded for output as HDR10 where it is not sent natively (the base layer is "
+              "no picture by itself: rebuilt whatever \"Dolby Vision as HDR10 when needed\" "
+              "says)"
+        : m_dvConvert ? "decoded for output as HDR10"
+        : DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
+                                         hints.dovi.dv_bl_signal_compatibility_id)
+            ? (m_dvNoNative ? "decoded for the ordinary output, as the user chose for this "
+                              "video (the base layer is no picture by itself: its colours "
+                              "are wrong)"
+                            : "decoded for the ordinary output (the base layer is no picture "
+                              "by itself, and it cannot be rebuilt here: its colours are "
+                              "wrong)")
+        : m_dvNoNative ? "decoded for the ordinary output, as the user chose for this video"
+                       : "decoded for the ordinary output");
   if (m_dvFromHdr10Plus)
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are made from its HDR10+ metadata, picture by "
                        "picture{}{}",

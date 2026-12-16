@@ -33,8 +33,8 @@ Area Union(const Area& a, const Area& b)
 //! each edge within the tolerance
 bool Near(const Area& a, const Area& b, int tx, int ty)
 {
-  return std::abs(a.x1 - b.x1) <= tx && std::abs(a.x2 - b.x2) <= tx && std::abs(a.y1 - b.y1) <= ty &&
-         std::abs(a.y2 - b.y2) <= ty;
+  return std::abs(a.x1 - b.x1) <= tx && std::abs(a.x2 - b.x2) <= tx &&
+         std::abs(a.y1 - b.y1) <= ty && std::abs(a.y2 - b.y2) <= ty;
 }
 } // namespace
 
@@ -123,8 +123,9 @@ Decision CAreaHysteresis::Next(const Picture& picture)
   // active is not left out); less of it: an edge inside by more than the tolerance
   const bool grows = candidate.x1 < m_shown.x1 || candidate.y1 < m_shown.y1 ||
                      candidate.x2 > m_shown.x2 || candidate.y2 > m_shown.y2;
-  const bool shrinks = !grows && (candidate.x1 - m_shown.x1 > tx || candidate.y1 - m_shown.y1 > ty ||
-                                  m_shown.x2 - candidate.x2 > tx || m_shown.y2 - candidate.y2 > ty);
+  const bool shrinks =
+      !grows && (candidate.x1 - m_shown.x1 > tx || candidate.y1 - m_shown.y1 > ty ||
+                 m_shown.x2 - candidate.x2 > tx || m_shown.y2 - candidate.y2 > ty);
   if (!grows && !shrinks)
   {
     // (less of the picture waited for ends: this picture is the area zoomed to; more of it waited

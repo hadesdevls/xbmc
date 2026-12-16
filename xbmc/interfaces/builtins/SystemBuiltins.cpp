@@ -15,6 +15,7 @@
 #if defined(TARGET_LINUX)
 #include "dialogs/GUIDialogKaiToast.h"
 #include "guilib/GUIUtils.h"
+
 #include "platform/linux/HadesFirmwareBoot.h"
 #endif
 

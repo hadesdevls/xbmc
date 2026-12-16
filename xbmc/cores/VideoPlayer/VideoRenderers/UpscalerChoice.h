@@ -133,9 +133,10 @@ inline std::string Lower(const std::string& text)
 inline bool IsAnimation(const std::vector<std::string>& genres)
 {
   static const char* const names[] = {
-      "animation", "anime", "animación", "animacion", "animação", "animacao", "animazione",
-      "animatie", "animacja", "animace", "animasyon", "animaatio", "animering", "animasjon",
-      "анимация", "мультфильм", "アニメ", "アニメーション", "动画", "動畫", "애니메이션"};
+      "animation",  "anime",     "animación", "animacion",  "animação",  "animacao",
+      "animazione", "animatie",  "animacja",  "animace",    "animasyon", "animaatio",
+      "animering",  "animasjon", "анимация",  "мультфильм", "アニメ",    "アニメーション",
+      "动画",       "動畫",      "애니메이션"};
   for (const auto& genre : genres)
   {
     // (spaces around a genre, as some add-ons give them)

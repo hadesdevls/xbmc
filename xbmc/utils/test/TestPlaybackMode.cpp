@@ -19,16 +19,13 @@ TEST(TestPlaybackMode, Describe)
   EXPECT_EQ("HDR10", DescribePlaybackMode({"hdr10", "hdr10", "", ""}));
   EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz",
             DescribePlaybackMode({"dolbyvision", "dolbyvision", "FEL", "3840x2160 @ 23.976 Hz"}));
-  EXPECT_EQ("Dolby Vision, MEL",
-            DescribePlaybackMode({"dolbyvision", "dolbyvision", "MEL", ""}));
+  EXPECT_EQ("Dolby Vision, MEL", DescribePlaybackMode({"dolbyvision", "dolbyvision", "MEL", ""}));
   // layers that are not an enhancement layer that is used are not told
   EXPECT_EQ("Dolby Vision", DescribePlaybackMode({"dolbyvision", "dolbyvision", "BL", ""}));
   EXPECT_EQ("Dolby Vision", DescribePlaybackMode({"dolbyvision", "dolbyvision", "FELGAP", ""}));
   // converted: the two, and no layers (they belong to Dolby Vision sent as such)
-  EXPECT_EQ("Dolby Vision to HDR10",
-            DescribePlaybackMode({"dolbyvision", "hdr10", "FEL", ""}));
-  EXPECT_EQ("HDR10 to Dolby Vision",
-            DescribePlaybackMode({"hdr10", "dolbyvision", "", ""}));
+  EXPECT_EQ("Dolby Vision to HDR10", DescribePlaybackMode({"dolbyvision", "hdr10", "FEL", ""}));
+  EXPECT_EQ("HDR10 to Dolby Vision", DescribePlaybackMode({"hdr10", "dolbyvision", "", ""}));
   EXPECT_EQ("HLG", DescribePlaybackMode({"", "hlg", "", ""}));
 }
 
@@ -36,11 +33,15 @@ TEST(TestPlaybackMode, Describe)
 TEST(TestPlaybackMode, BetweenTwoFormats)
 {
   const PlaybackModeInfo dvAsHdr10{"dolbyvision", "hdr10", "FEL", "3840x2160 @ 23.976 Hz"};
-  EXPECT_EQ("de Dolby Vision a HDR10, 3840x2160 @ 23.976 Hz", DescribePlaybackMode(dvAsHdr10, "de {0} a {1}"));
-  EXPECT_EQ("HDR10 (Dolby Vision)", DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "{1} ({0})"));
+  EXPECT_EQ("de Dolby Vision a HDR10, 3840x2160 @ 23.976 Hz",
+            DescribePlaybackMode(dvAsHdr10, "de {0} a {1}"));
+  EXPECT_EQ("HDR10 (Dolby Vision)",
+            DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "{1} ({0})"));
   // a translation without either placeholder: the English form, never a text without a format
-  EXPECT_EQ("Dolby Vision to HDR10", DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "de a"));
-  EXPECT_EQ("Dolby Vision to HDR10", DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "{0} y"));
+  EXPECT_EQ("Dolby Vision to HDR10",
+            DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "de a"));
+  EXPECT_EQ("Dolby Vision to HDR10",
+            DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "{0} y"));
   // one format only: the template is not used
   EXPECT_EQ("HDR10", DescribePlaybackMode({"hdr10", "hdr10", "", ""}, "de {0} a {1}"));
   // the announcer passes it on
@@ -139,14 +140,12 @@ TEST(TestPlaybackMode, TheNextVideoOfAPlaylistIsTold)
   // the next one begins
   EXPECT_EQ("", announcer.Update(now, true, 2, next));
   now += 1500;
-  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz",
-            announcer.Update(now, true, 2, next));
+  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 2, next));
   // even where it plays in the same mode as the one before
   now += 30000;
   EXPECT_EQ("", announcer.Update(now, true, 3, next));
   now += 1500;
-  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz",
-            announcer.Update(now, true, 3, next));
+  EXPECT_EQ("Dolby Vision, FEL, 3840x2160 @ 23.976 Hz", announcer.Update(now, true, 3, next));
 }
 
 TEST(TestPlaybackMode, NothingIsToldWhileNoVideoPlays)

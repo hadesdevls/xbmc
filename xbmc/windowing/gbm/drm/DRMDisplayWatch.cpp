@@ -548,8 +548,8 @@ int AskKeepMonitor(const std::string& shown, const std::string& otherwise, bool 
   if (!(state & STATE_UP) || (state & (STATE_MODAL | STATE_DARK)))
     return KEEP_NOT_PUT;
 
-  std::string text = toDefault ? CGUIUtils::GetHadesString(59861, 51732)
-                               : CGUIUtils::GetHadesString(59859, 51730);
+  std::string text =
+      toDefault ? CGUIUtils::GetHadesString(59861, 51732) : CGUIUtils::GetHadesString(59859, 51730);
   StringUtils::Replace(text, "{0}", shown);
   StringUtils::Replace(text, "{1}", otherwise);
   namespace HELPERS = KODI::MESSAGING::HELPERS;
