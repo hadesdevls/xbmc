@@ -2116,6 +2116,9 @@ void CWinSystemGbm::TellModeHoldEnd()
     return;
   using End = CModeChangeHold::End;
   const bool start = kind == CModeChangeHold::Kind::START;
+  // Hades: the next commit carries the mode of the video with its output and first frame, and the
+  // HDR10+ metadata of that frame (CHDR10PlusOutput::WithMode())
+  m_hdr10Plus.HeldModeReleased(start && end == End::CONFIGURED);
   if (start)
   {
     m_modeHeldFrom = nullptr;
@@ -2185,6 +2188,8 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   m_DRM->FlipPage(bo, rendered, videoLayer, async);
   // Hades: whether the driver took the HDR10+ metadata that the request carried
   HDR10PlusCommitted();
+  // ... and the commit that a hold of the change of mode released, if any, went out
+  m_hdr10Plus.HeldModeCommitted();
 
   // !videoLayer alone cannot gate teardown: FlipPage also runs with videoLayer
   // false during a mode switch or renderer swap. use_count reaches 1 only when
@@ -2824,6 +2829,9 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   output.alone = !drm->ModesetPending() &&
                  !drm->RequestValue(connector, "HDR_OUTPUT_METADATA") &&
                  !drm->RequestValue(connector, "Colorspace");
+  // (the commit that the hold of the change of mode of the video releases: i915 needs HDR10+ there)
+  output.withMode = m_hdr10Plus.WithMode(drm->ModesetPending(),
+                                         drm->RequestValue(connector, "HDR_OUTPUT_METADATA"));
 
   if (payload && output.pq && output.display && !output.driver &&
       !(m_hdr10PlusTold & TOLD_NO_DRIVER))
