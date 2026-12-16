@@ -133,6 +133,18 @@ public:
   };
 
   //! What came of a commit that carried staged (the kernel has kernel after it)
+  /*!
+   * \brief Hades: whether a request that carries "Broadcast RGB" (asked) changes what the kernel
+   *        has (kernel, as Kodi read or committed it): such a commit has to allow a mode set. The
+   *        drivers set mode_changed for a change of it (i915 and xe in
+   *        intel_digital_connector_atomic_check(), nvidia-drm with nvidia-open-kernel-modules-9056
+   *        and nvidia-legacy-open-9067), and DRM refuses the commit otherwise.
+   */
+  static bool ChangesRange(std::optional<uint64_t> asked, std::optional<uint64_t> kernel)
+  {
+    return asked && (!kernel || *asked != *kernel);
+  }
+
   static Outcome AfterCommit(std::optional<uint64_t> staged,
                              std::optional<uint64_t> kernel,
                              bool refused)
