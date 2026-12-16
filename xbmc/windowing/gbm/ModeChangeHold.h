@@ -223,6 +223,13 @@ private:
  * frame is attempted every refresh, and is not told again) but the restoration of the ordinary
  * output, or a commit of it, which is told then.
  *
+ * Hades: a commit of the ordinary output that the driver refuses goes out as the request before
+ * it, without what it carried (CDRMAtomic). For the commit that makes a held change, that is the
+ * mode and the output of the video together, which the driver may refuse where it takes each
+ * alone (as they went before the hold). The mode was then taken as made, and nothing tried it
+ * again. Now the mode goes out alone with the next commit, told then, and the output of the video
+ * after it (After()).
+ *
  * Only decides; the window system tells, and arms the reset, when Before() says so.
  */
 class CHeldModeAnnouncement
@@ -236,10 +243,30 @@ public:
     TOLD, //!< told for the commit that is being made
   };
 
+  //! What the window system does after a commit that was told of
+  enum class Then
+  {
+    NOTHING,
+    //! Hades: it was a commit of the ordinary output and went out as the request before it: the
+    //! mode goes out alone with the next commit (a modeset is allowed for it), told then
+    MODE_ALONE,
+    //! ... that commit was made, or refused too (the mode stays as the driver left it): the
+    //! output of the video goes out with the next commit (its properties queued again)
+    OUTPUT_AFTER,
+  };
+
   //! A change of mode was held: it is told with its commit
-  void Held() { m_step = Step::BEFORE_NEXT; }
+  void Held()
+  {
+    m_step = Step::BEFORE_NEXT;
+    m_alone = false;
+  }
   //! Another change of mode is made, which tells of itself: this one is not told
-  void Dropped() { m_step = Step::NONE; }
+  void Dropped()
+  {
+    m_step = Step::NONE;
+    m_alone = false;
+  }
   //! A commit is about to be made (transport: a frame of native Dolby Vision output); true when
   //! the other subsystems are to be told now that the display is lost (and back after it)
   bool Before(bool transport)
@@ -251,16 +278,40 @@ public:
     }
     return false;
   }
-  //! ... it was made: accepted, or refused by the driver (only a frame of native output can be)
-  void After(bool accepted, bool transport)
+  //! ... it was made: accepted, or refused by the driver (a frame of native output is not shown
+  //! then). fellBack: (Hades) a commit of the ordinary output that went out as the request before
+  //! it; any other refusal (a restoration of the ordinary output, made again later with what it
+  //! carried) is not told again, as before
+  Then After(bool accepted, bool transport, bool fellBack = false)
   {
-    if (m_step == Step::TOLD)
-      m_step = !accepted && transport ? Step::BEFORE_ORDINARY : Step::NONE;
+    if (m_step != Step::TOLD)
+      return Then::NOTHING;
+    if (m_alone)
+    {
+      // (a frame of native output carries its own output)
+      m_alone = false;
+      m_step = Step::NONE;
+      return transport ? Then::NOTHING : Then::OUTPUT_AFTER;
+    }
+    if (!accepted && transport)
+    {
+      m_step = Step::BEFORE_ORDINARY;
+      return Then::NOTHING;
+    }
+    if (!accepted && fellBack)
+    {
+      m_step = Step::BEFORE_NEXT;
+      m_alone = true;
+      return Then::MODE_ALONE;
+    }
+    m_step = Step::NONE;
+    return Then::NOTHING;
   }
   Step Pending() const { return m_step; }
 
 private:
   Step m_step = Step::NONE;
+  bool m_alone = false; //!< the commit to be told is the mode alone, after a refusal
 };
 
 } // namespace GBM

@@ -59,6 +59,9 @@ public:
   //! Hades: the next commit would carry more than a framebuffer: properties added since the last
   //! one, or a modeset that is pending
   bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }
+  //! Hades: the last commit did not go out as it was asked: the driver refused it, or its test
+  //! (the frame then went out with the request before it), or there was no framebuffer
+  bool LastCommitRefused() const { return m_lastCommitRefused; }
 
   // Probe whether any DRM device supports atomic modesetting, with no
   // connector required. Used to decide atomic-vs-legacy before falling back.
@@ -118,6 +121,7 @@ private:
   //! not undo it (a change of mode that was refused is followed by flips in the old mode).
   bool m_flipRefused = false;
   bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
+  bool m_lastCommitRefused = false; //!< Hades: see LastCommitRefused()
   //! When to turn off the outputs Kodi does not use (a second monitor)
   std::optional<std::chrono::steady_clock::time_point> m_otherOutputsOff;
 

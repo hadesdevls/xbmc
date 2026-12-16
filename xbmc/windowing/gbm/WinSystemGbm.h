@@ -293,8 +293,9 @@ protected:
   //! is the one that makes such a change, they are told now that the display is lost, and that it
   //! is back after it (OnLostDevice(), and the delay that the user set, as SetFullScreen())
   void AnnounceHeldModeChange(bool transport);
-  //! ... and it was made, or refused by the driver
-  void HeldModeChangeCommitted(bool accepted, bool transport);
+  //! ... and it was made, or refused by the driver (fellBack: a commit of the ordinary output that
+  //! went out as the request before it, see CHeldModeAnnouncement::After())
+  void HeldModeChangeCommitted(bool accepted, bool transport, bool fellBack = false);
   //! ... a change of mode is being made: a hold ends with it (a START one gives the mode on the
   //! screen back to the selection, for what follows to compare with). True when it was a STOP
   //! hold: what it held goes out with the commit of this change, which no START hold may then

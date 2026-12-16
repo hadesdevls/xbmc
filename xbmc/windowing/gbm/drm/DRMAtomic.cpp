@@ -100,9 +100,11 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   CDRMCrtc* oldCrtc = m_old_crtc;
   const auto reject = [&]() {
     m_old_crtc = oldCrtc;
+    m_lastCommitRefused = true; // (Hades)
     FinishRequest(false);
     return false;
   };
+  m_lastCommitRefused = false;
   // Declared at function scope so the blob outlives drmModeAtomicCommit.
   // DRM requires the blob to remain alive for the duration of the commit;
   // destroying it before the commit returns leaves the atomic request
@@ -249,6 +251,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
 
     m_flipRefused = m_flipRefused || tells;
     m_flipDropped = m_flipDropped || m_active;
+    m_lastCommitRefused = true; // (Hades: what this request carried does not go out)
     auto oldRequest = m_atomicRequestQueue.front().get();
     CDRMAtomicRequest::LogAtomicDiff(m_req, oldRequest);
     m_req = oldRequest;
@@ -434,6 +437,7 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
       CLog::LogF(LOGERROR, "Failed to get a new FBO");
       m_flipRefused = m_flipRefused || m_active;
       m_flipDropped = m_flipDropped || m_active;
+      m_lastCommitRefused = true; // (Hades)
       return;
     }
 
