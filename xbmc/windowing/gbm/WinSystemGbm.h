@@ -116,6 +116,11 @@ public:
   //! (3840x2160 at 23.976 to 60 Hz) even if the current mode is another one: that query does not
   //! change the verdict that is logged and shown in the player information.
   bool SupportsNativeDVOutput(bool anyMode = false) const;
+  //! Hades: native Dolby Vision output can be had with the settings as they are: possible in a
+  //! transport mode (SupportsNativeDVOutput(true)), and not kept from every one by a refresh rate
+  //! that is not adjusted to the video and is none of the transport's (Dolby Vision never changes
+  //! the refresh rate the video gets). What is reported to add-ons (GetDisplayHDRCapabilities()).
+  bool NativeDVOutputReachable() const;
   //! Stop using native Dolby Vision output after a failure, until a later video tries it again:
   //! the next one after a first failure, then the one after 2, 4 and at most 8 videos, or the next
   //! one if the display changed (see DVNewVideo). Nothing enables it again during a video.

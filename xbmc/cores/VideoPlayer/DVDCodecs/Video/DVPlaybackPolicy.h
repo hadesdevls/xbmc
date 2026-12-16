@@ -142,6 +142,30 @@ inline const char* ModeReason(bool anyMode,
   return "";
 }
 
+/*!
+ * \brief Hades: whether the refresh rate, kept where it is set (it is not adjusted to the video),
+ *        keeps every video from native output: it is none of the transport's ("refresh" in
+ *        ModeReason()), or the output has no transport mode at it ("noratemode": an HDMI port of 300
+ *        MHz has 3840x2160 at 24 to 30 Hz only). Dolby Vision never takes another refresh rate than
+ *        the one the video gets, so there no video goes out natively, in whatever mode it opens.
+ *        Asked before a video, where the output has a transport mode at all (ModeReason() with
+ *        anyMode): the Dolby Vision that add-ons are told of (NativeDVOutputReachable()). A mode
+ *        that carries native output, and an interlaced or 3D one (left out as in
+ *        RefreshRateKeepsOrdinary()), keep nothing.
+ * \param offered what the modes of the output offer at the rate of the mode (TransportModesOf())
+ */
+inline bool RefreshRateKeepsFromTransport(bool refreshFixed,
+                                          double modeRate,
+                                          bool modeIsTransport,
+                                          bool modeInterlacedOr3D,
+                                          TransportModes offered)
+{
+  if (!refreshFixed || modeIsTransport || modeInterlacedOr3D)
+    return false;
+  return RefreshRateKeepsOrdinary(refreshFixed, modeRate, modeInterlacedOr3D) ||
+         offered != TransportModes::AT_RATE;
+}
+
 // Above 30 Hz, the transport needs a display that takes Dolby Vision at 2160p60 (VICs 96 and 97):
 // every version 2 Dolby VSVDB, and the version 1 blocks that advertise it.
 inline bool TransportRateNeeds2160p60(double refresh)

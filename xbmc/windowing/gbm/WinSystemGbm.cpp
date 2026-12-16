@@ -1349,6 +1349,22 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   return reason == nullptr;
 }
 
+bool CWinSystemGbm::NativeDVOutputReachable() const
+{
+  if (!SupportsNativeDVOutput(true))
+    return false;
+  // The verdict in any mode leaves out the refresh rate (SupportsNativeDVOutput()): a mode of
+  // another rate may come with the video. Not when the rate is not adjusted to it and the output
+  // has no transport mode at the one set (none of the transport's, or one at which the output has
+  // transport modes at other rates only), where no video reaches one.
+  const auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  return !(connector && mode &&
+           DVBRIDGE::RefreshRateKeepsFromTransport(
+               RefreshRateFixed(), ModeRate(*mode), IsDVTransportMode(*mode),
+               DVModeInterlacedOr3D(*mode), OfferedDVTransportModes(*connector, ModeRate(*mode))));
+}
+
 bool CWinSystemGbm::DVTurnedOff() const
 {
   int off = m_dvTurnedOff;
@@ -2505,10 +2521,14 @@ CHDRCapabilities CWinSystemGbm::GetDisplayHDRCapabilities() const
     caps.SetHLG();
 
 #ifdef HAVE_DVBRIDGE
-  // Dolby Vision plays correctly only through native output: report it (System.SupportedHDRTypes,
-  // which add-ons may use to choose streams) when native output is possible in a transport mode,
-  // not for any Dolby Vision block (a Low-Latency-only TV shows a profile 5 stream in wrong colours).
-  if (SupportsNativeDVOutput(true))
+  // Dolby Vision is reported (System.SupportedHDRTypes, which add-ons may use to choose streams)
+  // where the display is sent Dolby Vision: where native output can be had with the settings as
+  // they are, not for any Dolby Vision block. Elsewhere a Dolby Vision stream is rebuilt and sent
+  // as HDR10, or mapped to SDR (profile 5), or plays by its base layer, the version made for
+  // displays without Dolby Vision: an add-on that is told so can pick that version, or an HDR10
+  // stream, for it. (Hades: also not where a refresh rate that is not adjusted to the video keeps
+  // every video from a transport mode, NativeDVOutputReachable(); before, it was reported there.)
+  if (NativeDVOutputReachable())
     caps.SetDolbyVision();
 #else
   if (info->SupportsDolbyVision())
