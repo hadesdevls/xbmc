@@ -331,6 +331,20 @@ protected:
   std::optional<uint64_t> m_hdmiVrrOffStaged;
   void StageHdmiVrrOff();
   void HdmiVrrOffCommitted();
+  //! Hades: Kodi's limited range made by the driver where the connector has "Broadcast RGB"
+  //! (CRgbRange): staged in a commit that allows a mode set (StageRgbRange()), what came of it said
+  //! after the commit, with a line of the log for each mode and range (RgbRangeCommitted()), and
+  //! read again with each output (ReadRgbRangeOutput())
+  std::optional<uint64_t> m_rgbRangeStaged;
+  unsigned int m_rgbRangeRefusals = 0;
+  std::optional<bool> m_rgbRangeSetting;
+  std::string m_rgbRangeTold;
+  std::string m_rgbRangeDriver;
+  void StageRgbRange();
+  void RgbRangeCommitted();
+  void ReadRgbRangeOutput();
+  //! Kodi's setting "Use limited colour range (16-235)"
+  bool LimitedRangeSetting() const;
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
