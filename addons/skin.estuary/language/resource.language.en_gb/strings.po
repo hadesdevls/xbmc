@@ -3116,6 +3116,18 @@ msgid "Some Blu-ray discs have extras that load from the Internet, such as trail
 msgstr ""
 
 #: system/settings/settings.xml
+#. Hades: Title of the setting "subtitles.hadesbitmapsaturation" (core #39232)
+msgctxt "#32301"
+msgid "Bitmap subtitle saturation"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Help of the setting "subtitles.hadesbitmapsaturation" (core #39233)
+msgctxt "#32302"
+msgid "Makes the colours of picture-based subtitles (the kind on Blu-ray discs: PGS and VobSub) paler, if they are too vivid for you, such as the yellow of some 4K discs. 100 % leaves them exactly as they were made; 0 % makes them grey. Their brightness stays as it is. It works the same in SDR, HDR10 and Dolby Vision. Disc menus are not changed."
+msgstr ""
+
+#: system/settings/settings.xml
 #. Hades: label of setting "bluray.hadessimulate3d" (core #39892)
 msgctxt "#32340"
 msgid "Simulate a 3D display"

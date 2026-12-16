@@ -38,6 +38,7 @@ CSubtitlesSettings::CSubtitlesSettings(const std::shared_ptr<CSettings>& setting
        CSettings::SETTING_SUBTITLES_MARGINVERTICAL, CSettings::SETTING_SUBTITLES_CHARSET,
        CSettings::SETTING_SUBTITLES_BITMAPZOOM,     CSettings::SETTING_SUBTITLES_BITMAPPOSITION,
        CSettings::SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS,
+       CSettings::SETTING_SUBTITLES_HADESBITMAPSATURATION,
        CSettings::SETTING_SUBTITLES_OVERRIDEFONTS,  CSettings::SETTING_SUBTITLES_OVERRIDESTYLES,
        CSettings::SETTING_SUBTITLES_LANGUAGES,      CSettings::SETTING_SUBTITLES_STORAGEMODE,
        CSettings::SETTING_SUBTITLES_CUSTOMPATH,     CSettings::SETTING_SUBTITLES_PAUSEONSEARCH,
@@ -190,6 +191,11 @@ bool CSubtitlesSettings::IsBitmapPositionEnabled() const
 int CSubtitlesSettings::GetBitmapBrightnessPerc() const
 {
   return m_settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS);
+}
+
+int CSubtitlesSettings::GetBitmapSaturationPerc() const
+{
+  return m_settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBITMAPSATURATION);
 }
 
 void CSubtitlesSettings::SettingOptionsSubtitleFontsFiller(const SettingConstPtr& setting,

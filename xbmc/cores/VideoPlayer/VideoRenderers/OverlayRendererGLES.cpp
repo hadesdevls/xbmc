@@ -197,9 +197,10 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
-  // Hades: the light of a bitmap subtitle (subtitles.hadesbitmapbrightness), put into its
-  // texture; 1 leaves the pixels as they are
+  // Hades: the light and the saturation of a bitmap subtitle (subtitles.hadesbitmapbrightness,
+  // subtitles.hadesbitmapsaturation), put into its texture; 1 leaves the pixels as they are
   const float light{OVERLAY::BitmapSubtitleLight(o)};
+  const float saturation{OVERLAY::BitmapSubtitleSaturation(o)};
 
   if (o.palette.empty())
   {
@@ -213,7 +214,7 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
     // (below)
     const bool toSrgb{OVERLAY::ShouldConvertPQPaletteToSRGB(o.m_isHDROverlay)};
     const bool limited{o.m_isHDROverlay && !toSrgb && HDROverlayLimitedRange()};
-    if ((light < 1.0f || toSrgb || limited) && o.width > 0 && o.height > 0)
+    if ((light < 1.0f || saturation < 1.0f || toSrgb || limited) && o.width > 0 && o.height > 0)
     {
       // the pixels as they are stored: PQ where the overlay is in HDR
       dimmed.resize(static_cast<size_t>(o.width) * o.height);
@@ -225,9 +226,9 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
       }
       if (toSrgb)
         OVERLAY::ConvertPQPixelsToSRGB(dimmed.data(), dimmed.size());
-      if (light < 1.0f)
+      if (light < 1.0f || saturation < 1.0f)
         for (uint32_t& px : dimmed)
-          px = OVERLAY::ScaleLight(px, light, o.m_isHDROverlay && !toSrgb);
+          px = OVERLAY::AdjustColour(px, light, saturation, o.m_isHDROverlay && !toSrgb);
       if (limited)
         for (uint32_t& px : dimmed)
           px = LimitedRangeStraight(px);
@@ -247,7 +248,7 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
       OVERLAY::ConvertPQPaletteToSRGB(convertedPalette);
       paletteOverride = &convertedPalette;
     }
-    if (light < 1.0f)
+    if (light < 1.0f || saturation < 1.0f)
     {
       if (!paletteOverride)
       {
@@ -255,7 +256,7 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
         paletteOverride = &convertedPalette;
       }
       // PQ where the palette stays in HDR, sRGB otherwise (also after the conversion above)
-      OVERLAY::ScaleLight(convertedPalette, light, o.m_isHDROverlay && !toSrgb);
+      OVERLAY::AdjustColours(convertedPalette, light, saturation, o.m_isHDROverlay && !toSrgb);
     }
 
     std::vector<uint32_t> rgba(static_cast<size_t>(o.width) * o.height);
@@ -336,7 +337,7 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlaySpu& o)
   std::vector<uint32_t> rgba(static_cast<size_t>(o.width) * o.height);
 
   convert_rgba(o, USE_PREMULTIPLIED_ALPHA, min_x, max_x, min_y, max_y, rgba,
-               OVERLAY::BitmapSubtitleLight(o));
+               OVERLAY::BitmapSubtitleLight(o), OVERLAY::BitmapSubtitleSaturation(o));
 
   glGenTextures(1, &m_texture);
   glBindTexture(GL_TEXTURE_2D, m_texture);

@@ -962,12 +962,15 @@ void CRenderer::LoadSettings()
   m_bitmapZoomPerc = settings->GetBitmapZoomPerc();
   m_bitmapPosition = settings->IsBitmapPositionEnabled();
 
-  // Hades: the light of a bitmap subtitle is put into its texture when it is made
-  // (OVERLAY::BitmapSubtitleLight()), so a change makes them again
+  // Hades: the light and the saturation of a bitmap subtitle are put into its texture when it is
+  // made (OVERLAY::BitmapSubtitleLight(), BitmapSubtitleSaturation()), so a change makes them again
   const int bitmapBrightnessPerc{settings->GetBitmapBrightnessPerc()};
-  if (bitmapBrightnessPerc != m_bitmapBrightnessPerc)
+  const int bitmapSaturationPerc{settings->GetBitmapSaturationPerc()};
+  if (bitmapBrightnessPerc != m_bitmapBrightnessPerc ||
+      bitmapSaturationPerc != m_bitmapSaturationPerc)
   {
     m_bitmapBrightnessPerc = bitmapBrightnessPerc;
+    m_bitmapSaturationPerc = bitmapSaturationPerc;
     ReleaseCache();
   }
 
