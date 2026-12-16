@@ -15,6 +15,7 @@
 #include "DVLayerMerge.h"
 #include "MatroskaEditions.h"
 #endif
+#include "cores/VideoPlayer/MultiviewChoice.h"
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
 
@@ -250,6 +251,14 @@ protected:
   void ConfigureOffsetMetadata(const AVStream* pStream, const CDemuxStreamVideo* stream);
   void ReadOffsetMetadata(const DemuxPacket& packet);
   void ResetOffsetMetadata();
+  //! Hades: whether a track of two views is decoded as such (KODI::MULTIVIEW::TwoViews()), said in
+  //! the log; inBand: its private data has just been given the parameter sets of its second view
+  //! that its packets carry (LookForSecondViewSets())
+  void ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, bool inBand);
+  //! Hades: a packet of the MV-HEVC track whose parameter sets of the second view are looked for in
+  //! its packets (KODI::MULTIVIEW::LookInPacket()): where they come before the first picture of that
+  //! view, the track is opened again as one of two views
+  void LookForSecondViewSets(CDemuxStream* stream, const DemuxPacket& packet);
   std::string ConvertCodecToInternalStereoMode(const std::string& mode, const StereoModeConversionMap* conversionMap);
 
   void GetL16Parameters(int& channels, int& samplerate);
@@ -281,6 +290,10 @@ protected:
   // the same length-prefixed access units as the base view
   std::shared_ptr<KODI::VIDEO::BLURAY::COffsetMetadataStore> m_offsetMetadata;
   int m_offsetStreamIndex{-1};
+  //! Hades: the search for the parameter sets of the second view of an MV-HEVC track in its packets,
+  //! while one goes on, and the FFmpeg index of that track
+  std::optional<KODI::MULTIVIEW::InBandSearch> m_inBandSearch;
+  int m_inBandStream{-1};
   unsigned int m_offsetNalLengthSize{0};
   double m_offsetFrameDuration{0.0};
   unsigned int m_offsetAccessUnitsWithout{0};

@@ -206,6 +206,10 @@ public:
   //! base layer is no picture by itself (KODI::MULTIVIEW::KeptToOneView()), where both would
   //! otherwise be decoded: the player information says so
   bool multiviewKeptToOne = false;
+  //! Hades: ... the disparity adjustment that the container gives the two views (Apple's spatial
+  //! video: 'dadj'), in ten-thousandths of the width of a view; 0 where none
+  //! (KODI::MULTIVIEW::LeftEyeShift())
+  int multiviewDisparity = 0;
   StreamHdrType hdr_type = StreamHdrType::HDR_TYPE_NONE; // type of HDR for this stream (hdr10, etc)
   AVDOVIDecoderConfigurationRecord dovi{};
 #ifdef HAVE_DVBRIDGE

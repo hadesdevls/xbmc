@@ -810,6 +810,8 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
         hints.codec == AV_CODEC_ID_HEVC);
     if (!m_multiview->IsValid())
       return OpenWithoutMultiview(hints, options, stateBefore, "there is no memory for it");
+    // (Hades: Apple's spatial video: each eye moved by half its disparity adjustment)
+    m_multiview->SetDisparityAdjustment(hints.multiviewDisparity);
     if (av_opt_set(m_pCodecContext, KODI::MULTIVIEW::DECODER_VIEWS_OPTION,
                    KODI::MULTIVIEW::DECODER_ALL_VIEWS, AV_OPT_SEARCH_CHILDREN) < 0)
       return OpenWithoutMultiview(hints, options, stateBefore,

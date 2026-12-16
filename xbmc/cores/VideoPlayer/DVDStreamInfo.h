@@ -105,6 +105,8 @@ public:
   //! Hades: ... or only the base view plays, of a Dolby Vision stream whose base layer is no
   //! picture by itself (CDemuxStreamVideo::multiviewKeptToOne)
   bool multiviewKeptToOne{false};
+  //! Hades: the disparity adjustment of the two views (CDemuxStreamVideo::multiviewDisparity)
+  int multiviewDisparity{0};
   AVDOVIDecoderConfigurationRecord dovi{};
 #ifdef HAVE_DVBRIDGE
   FFmpegExtraData doviELConfig;
