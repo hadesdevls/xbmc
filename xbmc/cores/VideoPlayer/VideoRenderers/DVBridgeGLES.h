@@ -682,6 +682,8 @@ private:
   //! Hades: the upscaler of PreparePlain() (SetUpscaler()), freed before the GPU it is of
   dvbridge_upscaler m_upscaler{};
   dvbridge_gl_packer* m_packer = nullptr;
+  //! Hades: a pack that composites the GUI (Low-Latency) failed on this GPU (said once in the log)
+  bool m_lowLatencyGuiFailedSaid = false;
   pl_tex m_scanout = nullptr;
   bool m_direct = false;
   bool m_directUsable = true;

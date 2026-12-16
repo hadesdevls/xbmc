@@ -2567,7 +2567,22 @@ void CWinSystemGbmGLESContext::CompositeGui()
     {
       m_dvDrawnOver = true;
       m_dvStats.guiInPlace++;
-      if (!m_dvGuiInPlaceSaid)
+      // Hades: (Low-Latency: the packer of the converted transport, RenderDVBridge())
+      if (m_dvBridge->LowLatency())
+      {
+        if (!m_dvGuiInPlaceLowLatencySaid)
+        {
+          m_dvGuiInPlaceLowLatencySaid = true;
+          CLog::Log(LOGINFO,
+                    "DVBridge: Low-Latency: the GUI over the picture is composited by the packer "
+                    "of the transport as it packs, from the GUI texture, with the arithmetic of "
+                    "the GUI composite: not into the 3840x2160 picture in 32-bit floats, which the "
+                    "composite read and wrote and the next frame cleared again where the GUI was "
+                    "over its bars (the same bytes, measured on the software bridge; "
+                    "video/dvguiinplace)");
+        }
+      }
+      else if (!m_dvGuiInPlaceSaid)
       {
         m_dvGuiInPlaceSaid = true;
         CLog::Log(LOGINFO,
@@ -7171,11 +7186,20 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // <video><dvguiinplace>false</dvguiinplace></video>
   // (Hades: only where the composite converts exactly, KODI_GUI_EXACT: one with the LUTs of a GPU
   // without highp in fragment shaders draws other colours, which the packer does not reproduce)
+  // Hades: and with Low-Latency, for every frame: it sends no metadata, so there is no level 5
+  // block to measure, and the packer of the converted transport composites the GUI as it packs
+  // where it has the program for it (CDVBridgeGLES::SetDrawnOver(),
+  // dvbridge_gl_pack_no_metadata_gui()): the composite's read and write of the 3840x2160 picture
+  // of 32-bit floats under the GUI, and the clear of that picture where the GUI was over the bars
+  // of a picture that does not fill the raster, are not made. Measured on the software bridge with
+  // Kodi's composite: the same bytes with a GUI over 10, 40 and 100 % of the screen (idea:
+  // CroqueMr's CB1, #197)
   float guiInPlace = 0.0f;
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid() && m_compositeShader &&
       m_compositeShader->IsPQ() && !m_compositeLimited &&
       (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace) &&
-      DVAheadWanted() && m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT)
+      (m_dvBridge->LowLatency() || DVAheadWanted()) &&
+      m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT)
   {
     if (m_compositeShader->IsExact())
       guiInPlace = m_compositeShader->GetPQPeak();

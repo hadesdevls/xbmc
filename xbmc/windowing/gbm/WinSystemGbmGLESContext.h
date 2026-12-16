@@ -682,6 +682,8 @@ private:
   bool m_compositeLimited{false};
   //! Hades: the packer composited the GUI itself (said once in the log)
   bool m_dvGuiInPlaceSaid{false};
+  //! Hades: ... in Dolby Vision Low-Latency (said once in the log)
+  bool m_dvGuiInPlaceLowLatencySaid{false};
   //! Hades: ... or why it does not (the composite is not the exact one; said once)
   bool m_dvGuiInPlaceNotExactSaid{false};
   //! Hades: a frame of this native output could not take the GUI over its picture (said once in it)

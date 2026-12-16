@@ -15,6 +15,13 @@
 // Where the GPU has quad operations, the first line of this file is replaced
 // by version 310 es, the subgroup extensions and a definition of
 // DVBRIDGE_PACK_QUAD.
+//
+// Hades: for Dolby Vision Low-Latency with Kodi's GUI over the picture
+// (dvbridge_gl_pack_no_metadata_gui()), a definition of DVBRIDGE_PACK_GUI is
+// put after that line as well: the GUI is then composited here, not into the
+// picture first (picture_at()). The packer makes that program only in the
+// form with quad operations (dvbridge_gl_pack.c says why); the text compiles,
+// and gives the same bytes, in both.
 
 precision highp float;
 precision highp int;
@@ -50,6 +57,146 @@ uint parity(uint v)
     return v & 1u;
 }
 
+#ifdef DVBRIDGE_PACK_GUI
+// Hades: the colour of a pixel of the picture with Kodi's GUI over it, as
+// Kodi's CompositeGui() leaves it in pq_input: its composite where fragment
+// shaders have highp (gles_gui_composite.frag, KODI_GUI_EXACT: the GUI's tone
+// curve, gui_gamma, the composite's u_guiGamma: a pure power, or 0 for the
+// sRGB EOTF of IEC 61966-2-1; BT.709 to BT.2020 in linear light; the PQ signal
+// of the GUI white, gui_peak, its u_pqPeak; the coverage squared) and then the
+// blend of its factors (colour a + picture (1 - a)), from the GUI texture
+// sampled where the composite samples it: the pixel centre of the raster, its
+// last row on the first row of the raster, with the texture's own filter.
+// Where the sample's alpha is 0, which the composite discards, the picture as
+// it is: the same bytes wherever the GUI covers nothing. The same expressions
+// as GUI_COMPOSITE of dvbridge_source.c (the packer of the source transport,
+// which does this for frames in the source transport).
+uniform highp sampler2D gui;
+uniform float gui_peak;
+uniform float gui_gamma;
+
+const mat3 bt709_to_bt2020 = mat3(0.627403896, 0.069097289, 0.016391439,
+                                  0.329283038, 0.919540395, 0.088013308,
+                                  0.043313066, 0.011362316, 0.895595253);
+// SMPTE ST 2084
+const float m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;
+const float c1 = 3424.0 / 4096.0, c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;
+
+vec3 srgb_to_linear(vec3 c)
+{
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
+vec3 gui_to_linear(vec3 c)
+{
+    return gui_gamma > 0.0 ? pow(c, vec3(gui_gamma)) : srgb_to_linear(c);
+}
+
+vec3 gui_pq(vec3 l)
+{
+    vec3 t = pow(max(l, vec3(0.0)), vec3(m1));
+    return pow((c1 + c2 * t) / (1.0 + c3 * t), vec3(m2));
+}
+
+// (level 0, without implicit derivatives: this runs in control flow that is
+// not uniform within a quad; the GUI texture has no mipmaps, and the composite
+// samples level 0 with the same filter)
+vec4 gui_at(ivec2 p)
+{
+    return textureLod(gui, vec2((float(p.x) + 0.5) / 3840.0,
+                                1.0 - (float(p.y) + 0.5) / 2160.0), 0.0);
+}
+
+// the pixel by itself
+vec3 picture_alone(ivec2 p)
+{
+    vec4 g = gui_at(p);
+    if (g.a == 0.0)
+        return texelFetch(pq_input, p, 0).rgb;
+    // (a black texel is light 0, which the tone curve, the matrix and the GUI
+    // white leave exactly +0: its PQ signal made once, from the texel's red)
+    vec3 colour = all(equal(g.rgb, vec3(0.0)))
+        ? vec3(gui_pq(vec3(g.r)).x)
+        : gui_pq((bt709_to_bt2020 * gui_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);
+    float a = g.a * g.a;
+    // (opaque, a = 1: the picture under it times 1 - a = 0 is nothing; not read)
+    if (a == 1.0)
+        return colour;
+    return colour * a + texelFetch(pq_input, p, 0).rgb * (1.0 - a);
+}
+
+#ifdef DVBRIDGE_PACK_QUAD
+// What the four invocations of a quad say together, from the quad operations
+// (as QUAD_HELPERS of dvbridge_source.c): each swaps with its horizontal and
+// its vertical neighbour, outside any branch of its own.
+bool quad_any(bool b)
+{
+    uint v = b ? 1u : 0u;
+    v |= subgroupQuadSwapHorizontal(v);
+    v |= subgroupQuadSwapVertical(v);
+    return v != 0u;
+}
+
+bool quad_all(bool b)
+{
+    uint v = b ? 1u : 0u;
+    v &= subgroupQuadSwapHorizontal(v);
+    v &= subgroupQuadSwapVertical(v);
+    return v != 0u;
+}
+
+// With quad operations the odd pixel of a pair takes the colour of its even
+// pixel from the invocation next to it, which may be a helper invocation (a
+// quad on an edge of the triangles that a GPU draws the raster with): no
+// invocation of a quad takes another way than the others before that swap,
+// and what may be skipped (no GUI over it, a black or an opaque GUI texel) is
+// skipped only where the whole quad can skip it (as composited_quad() of
+// dvbridge_source.c): the same values as picture_alone(). Each pixel taking
+// its own way, a helper invocation left the picture out of its value on the
+// software bridge: 13 odd pixels of 3840x2160 then had the chroma of the GUI
+// alone, up to 59 codes off.
+vec3 picture_at(ivec2 p)
+{
+    vec4 g = gui_at(p);
+    vec3 r;
+    if (quad_any(g.a != 0.0)) {
+        bool black = quad_all(all(equal(g.rgb, vec3(0.0))));
+        vec3 colour;
+        if (black)
+            colour = vec3(gui_pq(vec3(g.r)).x);
+        else
+            colour = gui_pq((bt709_to_bt2020 * gui_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);
+        float a = g.a * g.a;
+        if (quad_all(a == 1.0)) {
+            r = colour;
+        } else {
+            vec3 under = texelFetch(pq_input, p, 0).rgb;
+            vec3 mixed = colour * a + under * (1.0 - a);
+            r = g.a == 0.0 ? under : mixed;
+        }
+    } else {
+        r = texelFetch(pq_input, p, 0).rgb;
+    }
+    return r;
+}
+#else
+vec3 picture_at(ivec2 p)
+{
+    return picture_alone(p);
+}
+#endif
+#else
+vec3 picture_alone(ivec2 p)
+{
+    return texelFetch(pq_input, p, 0).rgb;
+}
+
+vec3 picture_at(ivec2 p)
+{
+    return picture_alone(p);
+}
+#endif
+
 void main()
 {
     // The raster position of this fragment: the framebuffer position, its
@@ -60,7 +207,7 @@ void main()
         p.y = 2159 - p.y;
 
     // Step 1: the colour of the pixel, clamped to [0, 1].
-    vec3 rgb = clamp(texelFetch(pq_input, p, 0).rgb, 0.0, 1.0);
+    vec3 rgb = clamp(picture_at(p), 0.0, 1.0);
 
     // The luma of each pixel is its own and the chroma of a pair is that of
     // its even pixel, because 4:2:2 over HDMI is co-sited: a receiver puts
@@ -88,11 +235,11 @@ void main()
         if (got.w == float(p.y * 4096 + pe.x))
             e = got.rgb;
         else
-            e = clamp(texelFetch(pq_input, pe, 0).rgb, 0.0, 1.0);
+            e = clamp(picture_alone(pe), 0.0, 1.0);
     }
 #else
     if (odd)
-        e = clamp(texelFetch(pq_input, pe, 0).rgb, 0.0, 1.0);
+        e = clamp(picture_alone(pe), 0.0, 1.0);
 #endif
 
     // Step 2: the luma of the pixel (BT.2020 non-constant luminance).
