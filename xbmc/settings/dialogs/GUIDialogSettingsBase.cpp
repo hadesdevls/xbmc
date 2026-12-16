@@ -636,6 +636,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the black of the display for Dolby Vision Low-Latency (System > Display): label, help
   if (labelId >= 40980 && labelId <= 40983)
     return CGUIUtils::GetHadesString(labelId, 32276 + (labelId - 40980));
+  // the black that the display's Dolby Vision block gives for Low-Latency (System > Display): label,
+  // help
+  if (labelId == 41980 || labelId == 41981)
+    return CGUIUtils::GetHadesString(labelId, 41174 + (labelId - 41980));
   // the video scaling method (the video settings of the player): Kodi's own label, and where it
   // does not apply: the Dolby Vision bridge scales the picture itself, with its own filters
 #ifdef HAVE_DVBRIDGE

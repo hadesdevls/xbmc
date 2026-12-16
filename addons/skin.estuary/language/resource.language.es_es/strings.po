@@ -4339,3 +4339,15 @@ msgstr "no se sabe: EDID leído en parte"
 msgctxt "#41173"
 msgid "DV Low-Latency only, its peak or colours cannot be used"
 msgstr "solo DV Low-Latency, su pico o sus colores no se pueden usar"
+
+#. Hades: label of setting "videoscreen.hadesdvllblackedid" (core #41980)
+#: system/settings/settings.xml
+msgctxt "#41174"
+msgid "Low-Latency: use the black level the display gives"
+msgstr "Low-Latency: usar el nivel de negro que da la pantalla"
+
+#. Hades: help of setting "videoscreen.hadesdvllblackedid" (core #41981)
+#: system/settings/settings.xml
+msgctxt "#41175"
+msgid "Hades lifts the darkest parts of the film to the black level that the display gives for Low-Latency in its Dolby Vision information, so that they are not crushed into its black: the darkest parts rise the most, brighter ones less, and the highlights not at all. Most OLED TVs give 0, and nothing changes; LCD TVs and projectors give about 0.005 to 0.27 cd/m². On a display whose real black is lower than the one it gives (some LCD TVs with local dimming), blacks then look grey: turn this off. Not used while 'Low-Latency: peak and colours set here' is on, which has its own black. Takes effect from the next video."
+msgstr "Hades eleva las partes más oscuras de la película hasta el nivel de negro que la pantalla da para Low-Latency en su información Dolby Vision, para que no se hundan en su negro: las partes más oscuras suben más, las más claras menos, y las altas luces nada. La mayoría de las teles OLED dan 0, y no cambia nada; las teles LCD y los proyectores dan de unas 0,005 a 0,27 cd/m². En una pantalla cuyo negro real es más bajo que el que da (algunas teles LCD con atenuación local), los negros se ven entonces grises: desactívalo. No se usa con 'Low-Latency: pico y colores fijados aquí' activado, que tiene su propio negro. Se aplica desde el siguiente vídeo."

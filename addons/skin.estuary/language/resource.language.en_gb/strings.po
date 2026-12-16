@@ -4525,3 +4525,15 @@ msgstr ""
 msgctxt "#41173"
 msgid "DV Low-Latency only, its peak or colours cannot be used"
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllblackedid" (core #41980)
+#: system/settings/settings.xml
+msgctxt "#41174"
+msgid "Low-Latency: use the black level the display gives"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllblackedid" (core #41981)
+#: system/settings/settings.xml
+msgctxt "#41175"
+msgid "Hades lifts the darkest parts of the film to the black level that the display gives for Low-Latency in its Dolby Vision information, so that they are not crushed into its black: the darkest parts rise the most, brighter ones less, and the highlights not at all. Most OLED TVs give 0, and nothing changes; LCD TVs and projectors give about 0.005 to 0.27 cd/m². On a display whose real black is lower than the one it gives (some LCD TVs with local dimming), blacks then look grey: turn this off. Not used while 'Low-Latency: peak and colours set here' is on, which has its own black. Takes effect from the next video."
+msgstr ""

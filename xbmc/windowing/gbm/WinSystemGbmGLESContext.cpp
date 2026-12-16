@@ -5091,6 +5091,18 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(const UTILS:
       mapping.black = std::isfinite(black) ? static_cast<float>(std::clamp(black, 0.0, 0.5)) : 0.0f;
       manual = true;
     }
+    // Hades: ... or the black that the block gives for Low-Latency (12-bit PQ in a version 2 block, at
+    // most 1.03 cd/m2; cd/m2 in a version 1 one, at most 1), within what the black set by hand takes
+    // (0.5 cd/m2), as videoscreen.hadesdvllblackedid asks: the third value of the same target as the
+    // peak and the primaries. Hades' EDID corpus: 0 in 40 of 177 version 2 blocks (OLED), a median of
+    // 0.035 cd/m2, at most 0.27 (edge-lit LCD TVs of 240 to 370 cd/m2).
+    else if (BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVLLBLACKEDID, true))
+    {
+      const double black =
+          dv.version == 2 ? UTILS::PqLevelToNits(dv.targetMinPq) : dv.targetMinNits;
+      mapping.black =
+          std::isfinite(black) && black > 0.0 ? static_cast<float>(std::min(black, 0.5)) : 0.0f;
+    }
   }
   return mapping;
 }
@@ -5180,10 +5192,15 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
                                    : "of its Dolby Vision block",
               mapping.source_known ? "the gamut of its mastering display"
                                    : "BT.2020 (its mastering display is not known)",
-              mapping.black > 0.0f
+              mapping.black > 0.0f && m_dvLowLatencyManual
                   ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black of the display set "
                                         "in the settings, with the black level lift of ITU-R BT.2390 "
                                         "(videoscreen.hadesdvllblack)",
+                                        mapping.black)
+              : mapping.black > 0.0f
+                  ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black that the display's "
+                                        "Dolby Vision block gives for Low-Latency, with the black level "
+                                        "lift of ITU-R BT.2390 (videoscreen.hadesdvllblackedid)",
                                         mapping.black)
                   : std::string("its black kept"),
               NativeDVLowLatencyOverStandard()

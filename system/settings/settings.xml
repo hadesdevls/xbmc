@@ -3649,6 +3649,29 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the black of the display's Low-Latency target taken from its Dolby Vision block, as its peak
+           and primaries are (CWinSystemGbmGLESContext::DVLowLatencyTarget()); not with the target set by hand,
+           which has its own black -->
+      <setting id="videoscreen.hadesdvllblackedid" type="boolean" parent="videoscreen.hadesdvlowlatency" label="41980" help="41981">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>true</default>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvlowlatency" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvllmanual" operator="is">false</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvllmanual" type="boolean" parent="videoscreen.hadesdvlowlatency" label="40968" help="40969">
         <requirement>
           <and>
