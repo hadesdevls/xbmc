@@ -11,6 +11,7 @@
 #include "rendering/RenderSystemTypes.h"
 
 #include <algorithm>
+#include <string>
 #include <string_view>
 
 namespace KODI
@@ -36,14 +37,20 @@ namespace STEREO3D
  * place of that eye (Parts(), EyePlace()). A Dolby Vision 3D film of profile 20, whose base layer
  * is no picture by itself, goes out in 3D so, rebuilt as HDR10 or mapped to SDR.
  *
- * Choice: videoscreen.hades3dcolour, how a 3D video goes out, for those who try what a 3D TV or
- * projector takes. Automatic (the default): SDR, in the gamut of "HDR to SDR: gamut of the output"
- * (Hades, 1.2.2: before, HDR where the display takes the HDR of the video). 3D TVs and projectors
- * take no HDR in 3D, whatever their EDID says of HDR, which it says of 2D only: a projector that
- * takes HDR10 refused the 3D mode of an HDR10 picture with "3D settings are not supported in HDR
- * video", and nothing the display sends tells that beforehand. SDR is what every 3D display shows,
- * as 3D Blu-ray discs are. The others ask for HDR (for a display that takes HDR in 3D), SDR in
- * BT.2020 or SDR in BT.709 for every HDR video in 3D.
+ * Choice: videoscreen.hades3dcolour, how a 3D video goes out. Automatic (the default) decides for each
+ * display, by what is known of it (Hades, 1.2.2; before, HDR wherever the display takes the HDR of the
+ * video). A projector that takes HDR10 refused the 3D mode of an HDR10 picture with "3D settings are
+ * not supported in HDR video": an EDID says what a display takes in 2D, and nothing that a display
+ * sends tells whether it takes HDR in 3D. So, until "Check this setup" has found it on that display
+ * (its card "3D: HDR": a short HDR 3D clip in the display's 3D layout, and the user says what it
+ * showed; kept for each display by the make and model of its EDID, HdrIn3D), Automatic sends SDR, the
+ * form that every 3D display shows, as 3D Blu-ray discs are; in BT.2020 where the display declares
+ * BT.2020 in its EDID and the driver can send it (an HDR film's colours are BT.2020, and the colour
+ * space is part of every SDR signal, not of HDR: no HDR signalling goes out), else in BT.709, which
+ * every display takes (CWinSystemGbmGLESContext::SdrMappedContainer() decides it). Where the check
+ * found that the display shows HDR in 3D, Automatic sends HDR there; where it found that it does not,
+ * SDR. The others ask for HDR (for a display that takes HDR in 3D), SDR in BT.2020 or SDR in BT.709
+ * for every HDR video in 3D, whatever the check found.
  */
 
 //! The values of videoscreen.hades3dcolour
@@ -74,36 +81,106 @@ constexpr const char* ChoiceName(Choice choice)
     case Choice::SDR_BT709:
       return "SDR in BT.709";
     default:
-      return "Automatic: SDR, which every 3D display shows (3D displays take no HDR in 3D)";
+      return "Automatic";
   }
 }
 
-//! The choice sends HDR 3D video as SDR: every choice but HDR (Hades, 1.2.2: Automatic too)
-constexpr bool ChoosesSdr(Choice choice)
+/*!
+ * \brief What "Check this setup" found of HDR in 3D on a display (its card "3D: HDR"), kept for each
+ *        display by the make and model of its EDID (GBM::DISPLAY_MODES::Key()) in HDR_IN_3D_FILE, as
+ *        the mode of the menus of each display is (DisplayModeMemory.h): lines of "key<TAB>value",
+ *        the value "hdr" (the display showed HDR in 3D), "sdr" (it did not) or "told" (not checked,
+ *        and the user was told once of the check). The add-on writes the answers; Kodi writes "told".
+ */
+enum class HdrIn3D
 {
-  return choice != Choice::HDR;
+  NOT_CHECKED,
+  WORKS, //!< the display showed HDR in 3D
+  REFUSED, //!< it did not (no 3D, no picture, or no HDR)
+};
+
+inline constexpr const char* HDR_IN_3D_FILE = "special://profile/hades-3d-hdr.txt";
+inline constexpr const char* HDR_IN_3D_TOLD = "told";
+
+constexpr HdrIn3D HdrIn3DOf(std::string_view kept)
+{
+  return kept == "hdr" ? HdrIn3D::WORKS : kept == "sdr" ? HdrIn3D::REFUSED : HdrIn3D::NOT_CHECKED;
 }
 
 /*!
  * \brief Whether an HDR picture of a 3D video goes out as SDR on an output that takes its HDR
+ * \param display what Check this setup found of HDR in 3D on the display that plays it
  *
- * The choice for 3D is about 3D video, so it stands for "Play HDR videos as SDR" there, Automatic
- * included (ChoosesSdr()). (The user's choice for the video itself, "As SDR", stands for both: the
- * caller asks it first.)
+ * The choice for 3D is about 3D video, so it stands for "Play HDR videos as SDR" there. Automatic:
+ * HDR only where the check found that the display shows HDR in 3D. (The user's choice for the video
+ * itself, "As SDR", stands for both: the caller asks it first.)
  */
-constexpr bool AsSdr(Choice choice)
+constexpr bool AsSdr(Choice choice, HdrIn3D display)
 {
-  return ChoosesSdr(choice);
+  return choice == Choice::AUTOMATIC ? display != HdrIn3D::WORKS : choice != Choice::HDR;
+}
+
+//! The choice sends HDR 3D video as SDR on this display (AsSdr())
+constexpr bool ChoosesSdr(Choice choice, HdrIn3D display)
+{
+  return AsSdr(choice, display);
+}
+
+//! Why Automatic sends what it sends, for kodi.log
+constexpr const char* AutomaticWhy(HdrIn3D display)
+{
+  switch (display)
+  {
+    case HdrIn3D::WORKS:
+      return "HDR: Check this setup found that this display shows HDR in 3D";
+    case HdrIn3D::REFUSED:
+      return "SDR: Check this setup found that this display shows no HDR in 3D";
+    default:
+      return "SDR, the form that every 3D display shows: whether this display shows HDR in 3D has "
+             "not been checked (Check this setup, \"3D: HDR\"), and nothing that a display sends "
+             "tells it";
+  }
 }
 
 /*!
  * \brief The container of an HDR picture of a 3D video mapped to SDR (KODI::UTILS::SDRWIDE: 0
  *        BT.709, 1 BT.2020, 2 DCI-P3 (D65))
  * \param gamutSetting videoscreen.hadessdrhdrgamut
+ *
+ * Automatic asks for BT.2020, which SdrMappedContainer() gives only where the display declares
+ * BT.2020 in its EDID and the driver can send it, else BT.709.
  */
 constexpr int Container(Choice choice, int gamutSetting)
 {
-  return choice == Choice::SDR_BT2020 ? 1 : choice == Choice::SDR_BT709 ? 0 : gamutSetting;
+  return choice == Choice::SDR_BT2020  ? 1
+         : choice == Choice::SDR_BT709 ? 0
+         : choice == Choice::AUTOMATIC ? 1
+                                       : gamutSetting;
+}
+
+/*!
+ * \brief Whether the user is told, as an HDR 3D video goes out as SDR at Automatic on a display that
+ *        takes HDR, that HDR in 3D can be checked there (once a display: told is what was kept)
+ */
+constexpr bool TellsOfCheck(Choice choice, HdrIn3D display, bool told)
+{
+  return choice == Choice::AUTOMATIC && display == HdrIn3D::NOT_CHECKED && !told;
+}
+
+/*!
+ * \brief What the player information says of how an HDR 3D video went out (hades.out.stereo3dby)
+ * \param hdrVideo the video is HDR (the choice is about HDR video only)
+ * \param had what was chosen went out
+ */
+constexpr const char* ByCode(Choice choice, HdrIn3D display, bool hdrVideo, bool had)
+{
+  if (!hdrVideo)
+    return "";
+  if (choice == Choice::AUTOMATIC)
+    return display == HdrIn3D::WORKS     ? "hdrworks"
+           : display == HdrIn3D::REFUSED ? "nohdr"
+                                         : "notchecked";
+  return had ? "chosen" : "notpossible";
 }
 
 //! The ways of Kodi of showing a 3D picture that put both eyes into one picture, each eye drawn

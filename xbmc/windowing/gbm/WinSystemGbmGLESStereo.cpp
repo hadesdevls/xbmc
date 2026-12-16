@@ -9,10 +9,12 @@
 // Hades: a 3D video and the Dolby Vision bridge (KODI::UTILS::STEREO3D): how a 3D video goes out
 // (videoscreen.hades3dcolour), and its pictures drawn by the bridge a view at a time.
 
+#include "DisplayModeMemory.h"
 #include "ServiceBroker.h"
 #include "WinSystemGbmGLESContext.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "filesystem/File.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/Stereo3DVideo.h"
@@ -29,6 +31,68 @@ S::Choice CWinSystemGbmGLESContext::Stereo3DChoice() const
 {
   // (as it was when the video started: DVConversionNewVideo(); a change applies from the next video)
   return S::ChoiceOfSetting(m_stereo3dChoice.load(std::memory_order_relaxed));
+}
+
+S::HdrIn3D CWinSystemGbmGLESContext::Stereo3DHdr() const
+{
+  return static_cast<S::HdrIn3D>(m_stereo3dHdr.load(std::memory_order_relaxed));
+}
+
+bool CWinSystemGbmGLESContext::Stereo3DAsSdr() const
+{
+  return S::AsSdr(Stereo3DChoice(), Stereo3DHdr());
+}
+
+namespace
+{
+// What is kept of HDR in 3D, by display (STEREO3D::HDR_IN_3D_FILE); empty where there is no file yet
+DISPLAY_MODES::CDisplayModeMemory ReadHdrIn3D()
+{
+  DISPLAY_MODES::CDisplayModeMemory memory;
+  std::vector<uint8_t> bytes;
+  XFILE::CFile file;
+  if (XFILE::CFile::Exists(S::HDR_IN_3D_FILE) && file.LoadFile(S::HDR_IN_3D_FILE, bytes) > 0)
+    memory.Parse(std::string(bytes.begin(), bytes.end()));
+  return memory;
+}
+} // namespace
+
+void CWinSystemGbmGLESContext::LoadStereo3DHdr()
+{
+  // (the display that plays, known by the make and model of its EDID: no key, nothing found)
+  const std::string key = DisplayModeKey();
+  const auto kept = key.empty() ? std::nullopt : ReadHdrIn3D().Of(key);
+  m_stereo3dHdr = static_cast<int>(S::HdrIn3DOf(kept.value_or("")));
+  m_stereo3dHdrTold = kept && *kept == S::HDR_IN_3D_TOLD;
+  std::unique_lock lock(m_stereo3dHdrLock);
+  m_stereo3dHdrKey = key;
+}
+
+void CWinSystemGbmGLESContext::KeepStereo3DHdrTold() const
+{
+  std::string key;
+  {
+    std::unique_lock lock(m_stereo3dHdrLock);
+    key = m_stereo3dHdrKey;
+  }
+  DISPLAY_MODES::CDisplayModeMemory memory = ReadHdrIn3D();
+  // (never over what the check found there)
+  if (key.empty() || memory.Of(key) || !memory.Remember(key, S::HDR_IN_3D_TOLD))
+    return;
+  const std::string text = memory.Text();
+  const std::string temporary = std::string(S::HDR_IN_3D_FILE) + ".new";
+  XFILE::CFile file;
+  if (!file.OpenForWrite(temporary, true) ||
+      file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
+  {
+    CLog::Log(LOGWARNING, "3D video: what was told of HDR in 3D could not be kept ({})",
+              S::HDR_IN_3D_FILE);
+    return;
+  }
+  file.Close();
+  if (!XFILE::CFile::Rename(temporary, S::HDR_IN_3D_FILE))
+    CLog::Log(LOGWARNING, "3D video: what was told of HDR in 3D could not be kept ({})",
+              S::HDR_IN_3D_FILE);
 }
 
 int CWinSystemGbmGLESContext::Stereo3DChoiceSetting()

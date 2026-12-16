@@ -4548,15 +4548,14 @@ void CLinuxRendererGLES::TellStereoVideo(const VideoPicture& picture, int transf
                         picture.color_transfer == AVCOL_TRC_ARIB_STD_B67 ||
                         picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
   const S::Choice choice = window->Stereo3DChoice();
-  // ... and whether the choice for 3D video made it (of an HDR video only: an SDR one goes out as it is)
+  // ... and whether the choice for 3D video made it (of an HDR video only: an SDR one goes out as it is); at
+  // Automatic, what Check this setup found of HDR in 3D on this display
   const bool hdrOut = m_passthroughHDR;
   const bool had = choice == S::Choice::HDR          ? hdrOut
                    : choice == S::Choice::SDR_BT2020 ? std::string_view(signal) == "sdr2020"
                    : choice == S::Choice::SDR_BT709  ? std::string_view(signal) == "sdr709"
                                                      : true;
-  const char* by = !hdrVideo || choice == S::Choice::AUTOMATIC ? ""
-                   : had                                       ? "chosen"
-                                                               : "notpossible";
+  const char* by = S::ByCode(choice, window->Stereo3DHdr(), hdrVideo, had);
   // (the player information says it of an HDR video, which the choice is about: of an SDR one, such as a 3D Blu-ray,
   // its 3D row stays as it was)
   window->NoteStereoVideo(hdrVideo ? signal : "", by);

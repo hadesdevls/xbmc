@@ -146,6 +146,11 @@ public:
   //! (KODI::UTILS::STEREO3D), and the setting now (Stereo3DChoiceSetting())
   KODI::UTILS::STEREO3D::Choice Stereo3DChoice() const;
   static int Stereo3DChoiceSetting();
+  //! Hades: what Check this setup found of HDR in 3D on this display, as it was when the video
+  //! started (KODI::UTILS::STEREO3D::HdrIn3D), and whether an HDR 3D video goes out as SDR by the
+  //! choice for 3D video and that (AsSdr())
+  KODI::UTILS::STEREO3D::HdrIn3D Stereo3DHdr() const;
+  bool Stereo3DAsSdr() const;
   bool IsSdrWide() const override { return m_guiCompositing && m_compositeSdrWide; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
@@ -614,6 +619,16 @@ protected:
 private:
   //! Hades: videoscreen.hades3dcolour as it was when the video started (Stereo3DChoice())
   std::atomic<int> m_stereo3dChoice{0};
+  //! Hades: ... and what Check this setup found of HDR in 3D on the display then (Stereo3DHdr()),
+  //! whether the user was told of the check there, and the display's key
+  std::atomic<int> m_stereo3dHdr{0};
+  mutable std::atomic<bool> m_stereo3dHdrTold{false};
+  mutable std::mutex m_stereo3dHdrLock;
+  std::string m_stereo3dHdrKey;
+  //! reads them for the display that plays (KODI::UTILS::STEREO3D::HDR_IN_3D_FILE)
+  void LoadStereo3DHdr();
+  //! keeps "told" for the display, where nothing else is kept for it
+  void KeepStereo3DHdrTold() const;
   //! Tell the display resources (VideoPlayer, audio engine) that the display is back after a
   //! mode switch, once the configured delay has passed.
   void SendDisplayReset();

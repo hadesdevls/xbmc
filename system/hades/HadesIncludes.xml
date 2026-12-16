@@ -256,6 +256,9 @@
 	<variable name="HadesOutStereo3DByVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),chosen)">, $ADDON[skin.estuary 54608]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),notpossible)">, $ADDON[skin.estuary 54609]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),notchecked)">, $ADDON[skin.estuary 54932]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),hdrworks)">, $ADDON[skin.estuary 54933]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),nohdr)">, $ADDON[skin.estuary 54934]</value>
 	</variable>
 	<variable name="HadesOutStereo3DVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),hdr10)">$ADDON[skin.estuary 54605]$VAR[HadesOutStereo3DByVar]</value>
