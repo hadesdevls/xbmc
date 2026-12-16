@@ -544,8 +544,12 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
       CLog::Log(LOGINFO, "DVBridge: the rows of 4:2:2 chroma are made by the fragment pass: the "
                          "compute pass could not be made on this GPU (it takes OpenGL ES 3.1)");
     else
+    {
+      m_computeRowsSaid = true;
       CLog::Log(LOGINFO, "DVBridge: the rows of 4:2:2 chroma are made by a compute pass that "
-                         "fetches each row of 4:2:0 once for 8 of them (the same bytes; dvcomputerows)");
+                         "fetches each row of 4:2:0 once for 8 of them (the same bytes; dvcomputerows), "
+                         "unless it fails on this GPU, which the log then says");
+    }
   }
   UseComposerSetting();
   UseGamutSetting();
@@ -933,6 +937,15 @@ void CDVBridgeGLES::LogNotes()
 {
   // Hades: and the gamut mapping table of a picture that was mapped
   LogGamutTable();
+  // Hades: the compute pass of the rows of 4:2:2 chroma that Initialize() said is in use failed (a GL
+  // error): the frame was made again by the fragment pass, and so are the rest (dvcomputerows)
+  if (m_computeRowsSaid && m_renderer && !dvbridge_render_compute_rows_usable(m_renderer))
+  {
+    m_computeRowsSaid = false;
+    CLog::Log(LOGWARNING, "DVBridge: the compute pass of the rows of 4:2:2 chroma failed on this GPU "
+                          "(a GL error): the rows are made by the fragment pass from here on, the "
+                          "frame that it failed on included (the same bytes; dvcomputerows)");
+  }
   dvbridge_render_notes notes{};
   if (!m_renderer || !dvbridge_render_take_notes(m_renderer, &notes))
     return;

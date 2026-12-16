@@ -402,6 +402,9 @@ static const char ROWS_COMPUTE[] =
     "        vec2 c = texelFetch(chroma_plane, ivec2(col, row), 0).rg;\n"
     "        tile[e] = ivec2(floor(c * chroma_read + 0.5));\n"
     "    }\n"
+    /* (the tile's writes made visible to the workgroup, then every invocation waits: the
+     * portable form) */
+    "    memoryBarrierShared();\n"
     "    barrier();\n"
     "    int lx = int(gl_LocalInvocationID.x);\n"
     "    for (int h = 0; h < 2; h++) {\n"
@@ -803,7 +806,9 @@ static const char PACK[] =
     /* the pixel as the composite leaves it in the picture of pass 3 (alpha 2: nothing drawn) */  \
     "vec4 composited(ivec2 p)\n"                                                                  \
     "{\n"                                                                                         \
-    "    vec4 g = texture(gui, vec2((float(p.x) + 0.5) / 3840.0, 1.0 - (float(p.y) + 0.5) / 2160.0));\n" \
+    /* (level 0, without implicit derivatives: this runs in control flow that is not uniform within  \
+     * a quad; the GUI texture has no mipmaps, and the composite samples level 0 with the same filter) */ \
+    "    vec4 g = textureLod(gui, vec2((float(p.x) + 0.5) / 3840.0, 1.0 - (float(p.y) + 0.5) / 2160.0), 0.0);\n" \
     "    if (g.a == 0.0)\n"                                                                       \
     "        return vec4(0.0, 0.0, 0.0, 2.0);\n"                                                  \
     "    vec3 colour = gui_pq((bt709_to_bt2020 * srgb_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);\n" \
@@ -2353,7 +2358,10 @@ bool dvbridge_source_rows(struct dvbridge_source_packer *p,
         glBindImageTexture(0, p->chroma.texture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16UI);
         glDispatchCompute((GLuint)((cw + ROWS_GROUP_W - 1) / ROWS_GROUP_W),
                           (GLuint)((half + ROWS_GROUP_H - 1) / ROWS_GROUP_H), 1);
-        glMemoryBarrier(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
+        /* (and before a later write of the same texture through a framebuffer: pass 3s of a scaled
+         * picture makes these rows so) */
+        glMemoryBarrier(GL_TEXTURE_FETCH_BARRIER_BIT | GL_SHADER_IMAGE_ACCESS_BARRIER_BIT |
+                        GL_FRAMEBUFFER_BARRIER_BIT);
         glBindImageTexture(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16UI);
         if (glGetError() == GL_NO_ERROR)
             break;
@@ -2484,6 +2492,7 @@ bool dvbridge_source_scale(struct dvbridge_source_packer *p,
         return false;
     p->rows_made = false;
     p->rows_ipt = false;
+    p->rows_computed = false; /* (pass 3s makes these rows, never the compute form of pass 2) */
     const float v[4] = {view ? view[0] : 0.0f, view ? view[1] : 0.0f,
                         view ? view[2] : (float)sw, view ? view[3] : (float)sh};
     const int scw = (sw + 1) / 2, sch = (sh + 1) / 2;

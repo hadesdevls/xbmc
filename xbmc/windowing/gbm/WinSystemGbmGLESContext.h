@@ -424,6 +424,8 @@ private:
   bool m_compositeLimited{false};
   //! Hades: the packer composited the GUI itself (said once in the log)
   bool m_dvGuiInPlaceSaid{false};
+  //! Hades: ... or why it does not (the composite is not the exact one; said once)
+  bool m_dvGuiInPlaceNotExactSaid{false};
   //! The transfer function the composite LUTs were created for (SetGuiCompositing())
   int m_compositeTransfer{0};
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns

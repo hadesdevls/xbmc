@@ -5151,12 +5151,25 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // composite's read and write of it and the packer's read are not made (the same bytes wherever the
   // GUI covers nothing). Weak GPUs are those that present a frame ahead. advancedsettings.xml:
   // <video><dvguiinplace>false</dvguiinplace></video>
+  // (Hades: only where the composite converts exactly, KODI_GUI_EXACT: one with the LUTs of a GPU
+  // without highp in fragment shaders draws other colours, which the packer does not reproduce)
   float guiInPlace = 0.0f;
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid() && m_compositeShader &&
       m_compositeShader->IsPQ() && !m_compositeLimited &&
       (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace) &&
       DVAheadWanted() && m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT)
-    guiInPlace = m_compositeShader->GetPQPeak();
+  {
+    if (m_compositeShader->IsExact())
+      guiInPlace = m_compositeShader->GetPQPeak();
+    else if (!m_dvGuiInPlaceNotExactSaid)
+    {
+      m_dvGuiInPlaceNotExactSaid = true;
+      CLog::Log(LOGINFO, "DVBridge: the GUI over the picture is composited by Kodi, not by the packer "
+                         "of the transport: the GUI composite of this GPU converts with its tables (no "
+                         "highp in fragment shaders), which the packer does not reproduce "
+                         "(video/dvguiinplace)");
+    }
+  }
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid())
     m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
                              m_compositeShader ? m_compositeRevision : 0, guiInPlace);

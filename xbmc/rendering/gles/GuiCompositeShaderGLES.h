@@ -31,6 +31,8 @@ public:
   //! the GUI itself with the same arithmetic (dvbridge_render_set_gui_in_place())
   float GetPQPeak() const { return m_pqPeak; }
   bool IsPQ() const { return m_ootfGamma <= 0.0f; }
+  //! Hades: the shader converts exactly, in highp (KODI_GUI_EXACT: it has u_pqPeak), not with the LUTs
+  bool IsExact() const { return m_hPqPeak >= 0; }
 
   GLint GetPosLoc() { return m_hPos; }
   GLint GetTexLoc() { return m_hTex; }
