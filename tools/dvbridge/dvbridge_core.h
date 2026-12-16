@@ -224,6 +224,10 @@ struct dvbridge_reading {
     /* Hades: the metadata have no level 5 block and the picture fills the raster: the display is sent none
      * (dvbridge_dv_made_area() in dvbridge_metadata.h) */
     bool l5_none;
+    /* Hades: the metadata have no level 1 block, and the display takes the source display's range in its place
+     * (ETSI GS CCM 001 V1.1.1 6.2.2); l1_made: a block of those values was sent before the level 5 block
+     * (dvbridge_dv_inferred_l1() in dvbridge_metadata.h) */
+    bool l1_none, l1_made;
     /* Extension blocks of reserved levels, left out (a display ignores them): how many, and the
      * level of the first one */
     unsigned skipped, skipped_level;

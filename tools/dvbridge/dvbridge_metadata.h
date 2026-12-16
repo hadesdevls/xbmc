@@ -45,6 +45,10 @@ struct dvbridge_dv_reading {
     /* Hades: the metadata have no level 5 block and the picture fills the raster: none is sent
      * (dvbridge_dv_made_area()) */
     bool l5_none;
+    /* Hades: the metadata have no level 1 block (l1_none): ETSI GS CCM 001 V1.1.1 6.2.2 infers its values from the
+     * source display's; and a level 1 block of those values was written before the level 5 block, which 6.2.2 does
+     * not let follow no level 1 or 2 block (l1_made; dvbridge_dv_inferred_l1()) */
+    bool l1_none, l1_made;
     /* Extension blocks of a level that CCM 001 reserves, which a display ignores: left out. */
     unsigned skipped, skipped_level;
     /* Hades: blocks of the content mapping v4.0 part of the metadata (levels 3, 8 to 11 and 254),
@@ -643,6 +647,31 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
     const bool trusted = 2 * over <= d->gaps_seen;
     return earlier || (trusted && long_gap);
 }
+/* Hades: metadata without a level 1 block are sent (dvbridge_dv_inferred_l1()): for the tests */
+#define DVBRIDGE_DV_L1_INFERRED 1
+/* Hades: a level 1 block of the values that ETSI GS CCM 001 V1.1.1 6.2.2 gives a picture whose metadata have none:
+ * "If min_PQ is not present, it shall be inferred to be equal to the value of source_min_PQ", max_PQ that of
+ * source_max_PQ, avg_PQ "(source_min_PQ + source_max_PQ)/2" ("/" an integer division with truncation, clause 4.2).
+ * It is written only before a level 5 block that would otherwise follow no level 1 or 2 block, which 6.2.2 does not
+ * allow ("An extended display mapping metadata block with ext_block_level equal to 5 shall be preceded by at least
+ * one extended display mapping metadata block with ext_block_level equal to 1 or 2"): it says what the absence of the
+ * block says, so nothing of what the display makes of the picture changes, and the payload is one that the clause
+ * allows. Elsewhere the metadata go out without one, as the RPU has none. (Before, such a frame was refused, and the
+ * video went out as HDR10: issue #36, a profile 8.1 stream with a level 5 block and no level 1 block.) */
+static inline bool dvbridge_dv_inferred_l1(struct dvbridge_dv *d, const AVDOVIColorMetadata *c, unsigned count_pos)
+{
+    DV_REFUSE(d->size + 11 <= DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos] + 1u <= AV_DOVI_MAX_EXT_BLOCKS,
+              "the content mapping v2.9 part alone is over 512 bytes");
+    /* 6.2.1 tables 4 and 5: ext_block_length 6 (6.2.2), ext_block_level 1, then min_PQ, max_PQ, avg_PQ */
+    dvbridge_dv_u32(d, 6);
+    d->payload[d->size++] = 1;
+    dvbridge_dv_u16(d, c->source_min_pq);
+    dvbridge_dv_u16(d, c->source_max_pq);
+    dvbridge_dv_u16(d, (c->source_min_pq + c->source_max_pq) / 2u);
+    d->payload[count_pos]++; /* num_ext_blocks */
+    d->reading.l1_made = true;
+    return true;
+}
 /* Hades: the level 5 block made for the raster, where the metadata have none: the place of the
  * picture (dvbridge_dv_margins() of no offsets), each edge drawn over beyond (taken) sent as 0.
  * Hades: where that place is the whole raster (the four margins 0), no block is made: the metadata
@@ -658,7 +687,8 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
  * (taken), so that it does not come and go with subtitles or the OSD. Hades' own metadata (HDR10,
  * HDR10+ and HLG sent as Dolby Vision, the menus) have a level 5 block of their own
  * (dvbridge_profile81_metadata()), sent as before. */
-static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, unsigned count_pos)
+static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, unsigned count_pos,
+                                         const AVDOVIColorMetadata *infer)
 {
     unsigned v[4];
     if (!dvbridge_dv_margins(d, 0, 0, 0, 0, v))
@@ -676,6 +706,11 @@ static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, 
     }
     for (int j = 0; j < 4; j++)
         if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
+    DV_REFUSE(d->size + 13 <= DVBRIDGE_DV_MAX_PAYLOAD,
+              "the content mapping v2.9 part alone is over 512 bytes");
+    /* Hades: a level 5 block follows a level 1 or 2 block (6.2.2): one of the inferred values where there is none */
+    if (infer && !dvbridge_dv_inferred_l1(d, infer, count_pos))
+        return false; /* (d->refused says why) */
     DV_REFUSE(d->size + 13 <= DVBRIDGE_DV_MAX_PAYLOAD,
               "the content mapping v2.9 part alone is over 512 bytes");
     /* 6.2.1 tables 4 and 5: ext_block_length 8 (6.2.2), ext_block_level 5, then the active area
@@ -813,6 +848,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.skipped = d->reading.skipped_level = 0;
     d->reading.l5_ignored = NULL;
     d->reading.l5_none = false;
+    d->reading.l1_none = d->reading.l1_made = false;
     d->reading.cm40_left_out = d->reading.cm40_dropped = d->reading.cm40_added = 0;
     d->reading.l5_left_out = d->reading.l5_as_given = d->reading.level_order = d->reading.l3_added = false;
     d->reading.l254_zeroed = 0;
@@ -887,6 +923,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->payload[count_pos] = 0;
     d->blocks_at = count_pos;
     unsigned l1 = 0, area = 0, targets[AV_DOVI_MAX_EXT_BLOCKS], ntargets = 0;
+    /* Hades: level 1 and 2 blocks written so far: a level 5 block follows at least one (6.2.2) */
+    unsigned l12 = 0;
     /* Hades: where the v4.0 part begins in the payload, and how many of its blocks are written, to
      * take it out again when one of its blocks cannot be carried (cm40_dropped). The blocks are in
      * the order of their rank: every block of the v2.9 part comes before the v4.0 part. */
@@ -918,8 +956,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
          * RPU's own goes: at the end of the v2.9 part, before the first block of the v4.0 part. (It
          * went after the v4.0 part, an order that no RPU has.) */
         if (!area && order[i] >= 256) {
-            DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
-            if (!dvbridge_dv_made_area(d, taken, count_pos))
+            DV_REFUSE(l1 <= 1, "two level 1 blocks");
+            if (!dvbridge_dv_made_area(d, taken, count_pos, l12 ? NULL : c))
                 return false; /* (d->refused says why) */
             area++;
         }
@@ -932,7 +970,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             continue; /* Hades: the display is sent no trims */
         switch (e->level) {
         case 1: /* 6.2.1 table 5: content range */
-            DV_REFUSE(!area, "a level 1 block after the level 5 one"); l1++; n = 3;
+            DV_REFUSE(!area, "a level 1 block after the level 5 one"); l1++; l12++; n = 3;
             v[0] = e->l1.min_pq; v[1] = e->l1.max_pq; v[2] = e->l1.avg_pq;
             DV_REFUSE(v[0] <= v[1], "a level 1 block whose minimum is above its maximum");
             /* An average outside [min, max] is an encoder inconsistency: send it clamped
@@ -941,7 +979,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             if (v[2] > v[1]) v[2] = v[1];
             break;
         case 2: /* trim pass */
-            DV_REFUSE(!area, "a level 2 block after the level 5 one"); n = 7;
+            DV_REFUSE(!area, "a level 2 block after the level 5 one"); l12++; n = 7;
             v[0] = e->l2.target_max_pq;
             v[1] = e->l2.trim_slope;
             v[2] = e->l2.trim_offset;
@@ -956,8 +994,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         case 5: /* active area */
             area++; n = 4;
             DV_REFUSE(area == 1, "two level 5 blocks");
-            DV_REFUSE(l1 == 1,
-                      l1 ? "two level 1 blocks" : "a level 5 block without a level 1 block");
+            DV_REFUSE(l1 <= 1, "two level 1 blocks");
             if (!dvbridge_dv_l5(d, e->l5.left_offset, e->l5.right_offset, e->l5.top_offset,
                                 e->l5.bottom_offset, v))
                 return false; /* (d->refused says why) */
@@ -977,6 +1014,10 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 v[3] = e->l5.bottom_offset;
                 d->reading.l5_as_given = true;
             }
+            /* Hades: a level 5 block follows a level 1 or 2 block (6.2.2): one of the inferred values where the
+             * metadata have neither before it (no level 1 block, and no level 2 block or the trims left out) */
+            if (!l12 && !dvbridge_dv_inferred_l1(d, c, count_pos))
+                return false; /* (d->refused says why) */
             break;
         /* level 4 (content mapping v2.9) and levels 3, 8 to 11 and 254 (v4.0): their bytes in the
          * RPU, converted for the tunnel by dvbridge_cm4_wire()
@@ -1070,8 +1111,9 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             dvbridge_dv_u16(d, v[j]);
         d->payload[count_pos]++;
     }
-    DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
-    if (!area && !dvbridge_dv_made_area(d, taken, count_pos))
+    DV_REFUSE(l1 <= 1, "two level 1 blocks");
+    d->reading.l1_none = !l1;
+    if (!area && !dvbridge_dv_made_area(d, taken, count_pos, l12 ? NULL : c))
         return false; /* (d->refused says why) */
     /* Hades: the default v4.0 part (cm40_default), after the v2.9 part as an RPU has it, converted for
      * the tunnel as the blocks of an RPU are (dvbridge_cm4_wire() of their bytes in the RPU) */
