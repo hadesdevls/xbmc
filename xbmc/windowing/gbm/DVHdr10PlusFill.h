@@ -40,8 +40,11 @@ namespace GBM
  *    measurement starts a scene there whatever it sees;
  *  - pictures without HDR10+ metadata (NONE) have no cuts of their own: in a
  *    scene of HDR10+ metadata, they keep its metadata (a gap of a few pictures in a shot) until
- *    the measurement finds a scene cut, where the measurement takes over; after measured pictures,
- *    or before any scene, they are measured.
+ *    the measurement finds a scene cut, where the measurement takes over, or until GAP_MAX of them
+ *    in a row (credits that lose their HDR10+ in the middle of a shot, where the measurement sees
+ *    no cut), where the measurement takes over once, its level 1 measured from the first of them
+ *    (Before() started its scene there); after measured pictures, or before any scene, they are
+ *    measured.
  * Within a measured scene the level 1 block is what the measurement sends: its scene cuts are
  * found as for HDR10 (dvbridge_measured_take()), and changes within a scene are as small as there.
  * A picture of a measured scene that nothing of the scene was measured for yet (the measurement
@@ -64,6 +67,9 @@ public:
   static constexpr unsigned int NONE = 3;
   static constexpr unsigned int KIND = 0x0f;
   static constexpr unsigned int CUT = 0x10;
+  //! Pictures without HDR10+ metadata in a row in a scene of HDR10+ after which they are measured
+  //! (the gap that the HDR10+ output and the decoder tolerate: KODI::UTILS::HDR10PLUS::CGap)
+  static constexpr unsigned int GAP_MAX = 12;
   //! What the measurement is asked for a picture (Before())
   enum class Take
   {
@@ -97,6 +103,8 @@ public:
     Source source = Source::NONE;
     //! the picture starts a measured scene (for the log; the picture is INCOMPLETE or NONE)
     bool measuredSceneStarts = false;
+    //! ... after GAP_MAX pictures in a row without HDR10+ metadata in a scene of HDR10+ (for the log)
+    bool afterGap = false;
   };
   struct Counts
   {
@@ -107,6 +115,7 @@ public:
     unsigned int measuredPictures = 0; //!< pictures that went out with a measured level 1 block
     unsigned int keptPictures = 0; //!< ... of a measured scene not measured yet: the last one kept
     unsigned int gapPictures = 0; //!< pictures without their own that kept their scene's metadata
+    unsigned int longGaps = 0; //!< stretches of GAP_MAX or more of them, measured from their first
     unsigned int ownPictures = 0;
   };
 
@@ -144,6 +153,7 @@ public:
       // of its own statistics: as the decoder made them; a scene refresh where the display was
       // sent another source before
       const bool back = m_source != Source::HDR10PLUS;
+      m_noneRun = 0;
       if (cut || back)
         ++m_counts.hdr10PlusScenes;
       ++m_counts.ownPictures;
@@ -170,10 +180,16 @@ public:
     const bool foundCut =
         m_take == Take::DETECT && !given && measured.measured && measured.refresh;
     const bool incompleteCut = k == INCOMPLETE && cut;
+    // (b) GAP_MAX pictures without HDR10+ metadata in a row in a scene of HDR10+: measured once
+    m_noneRun = k == NONE && m_source == Source::HDR10PLUS ? m_noneRun + 1 : 0;
+    const bool longGap = k == NONE && m_source == Source::HDR10PLUS && m_noneRun >= GAP_MAX;
     bool starts = false;
     if (m_source == Source::NONE || incompleteCut ||
-        (k == NONE && m_source == Source::HDR10PLUS && foundCut))
+        (k == NONE && m_source == Source::HDR10PLUS && (foundCut || longGap)))
     {
+      out.afterGap = longGap && !foundCut;
+      m_counts.longGaps += out.afterGap;
+      m_noneRun = 0;
       starts = true;
       m_source = Source::MEASURED;
       m_sceneMeasured = false;
@@ -246,6 +262,7 @@ public:
     m_givenPending = false;
     m_sceneMeasured = false;
     m_hadOutput = false;
+    m_noneRun = 0;
   }
   void ResetCounts() { m_counts = {}; }
   const Counts& GetCounts() const { return m_counts; }
@@ -270,6 +287,8 @@ private:
   bool m_givenPending = false;
   bool m_sceneMeasured = false; //!< the measured scene of now has a measurement of its own
   bool m_hadOutput = false; //!< a level 1 block went out since the last reset ...
+  //! pictures without HDR10+ metadata in a row in the scene of HDR10+ of now
+  unsigned int m_noneRun = 0;
   unsigned int m_last[3] = {}; //!< ... this one
   Counts m_counts;
 };

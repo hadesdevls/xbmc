@@ -3766,11 +3766,13 @@ void CWinSystemGbmGLESContext::DVHdr10PlusFillTell(const char* when)
             "DVBridge: HDR10+ sent as Dolby Vision, {}: {} scenes went out with the metadata of "
             "their own HDR10+ statistics and {} with a level 1 block measured from the picture ({} "
             "of HDR10+ metadata without statistics, {} stretches without HDR10+ metadata; {} more "
-            "scene cuts found by the measurement); {} pictures with a measured level 1, {} with "
+            "scene cuts found by the measurement; {} of the stretches measured after {} pictures "
+            "without HDR10+ in a scene of HDR10+); {} pictures with a measured level 1, {} with "
             "the last one sent (their scene not measured yet), {} without statistics of their own "
             "that kept their HDR10+ scene's; now {}",
             when, c.hdr10PlusScenes, c.incompleteScenes + c.withoutScenes, c.incompleteScenes,
-            c.withoutScenes, c.measuredCuts, c.measuredPictures, c.keptPictures, c.gapPictures,
+            c.withoutScenes, c.measuredCuts, c.longGaps, CDVHdr10PlusFill::GAP_MAX,
+            c.measuredPictures, c.keptPictures, c.gapPictures,
             m_dvFill.GetSource() == CDVHdr10PlusFill::Source::MEASURED    ? "measured"
             : m_dvFill.GetSource() == CDVHdr10PlusFill::Source::HDR10PLUS ? "from HDR10+"
                                                                           : "no scene");
@@ -3845,7 +3847,14 @@ void CWinSystemGbmGLESContext::DVHdr10PlusMetadata(const CDVBridgeGLES::Layer& l
     out = m_dvFill.After(kind, own, ownValid, measured);
     m_dvFillLast = out;
     m_dvFillHaveLast = true;
-    if (out.measuredSceneStarts && !m_dvFillTold)
+    if (out.afterGap)
+      CLog::Log(LOGINFO,
+                "DVBridge: HDR10+ sent as Dolby Vision: {} pictures in a row without HDR10+ metadata "
+                "in a scene of HDR10+, at {:.3f} s (credits that lose them, or a stream that leaves "
+                "them out): its level 1 block is measured from the picture from the first of them on, "
+                "once, and the display stays in Dolby Vision",
+                CDVHdr10PlusFill::GAP_MAX, layer.pts / DVD_TIME_BASE);
+    else if (out.measuredSceneStarts && !m_dvFillTold)
     {
       m_dvFillTold = true;
       CLog::Log(LOGINFO,
