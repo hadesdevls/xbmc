@@ -477,12 +477,10 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
       RESOLUTION_INFO& res = resolutions[i];
       CServiceBroker::GetWinSystem()->GetGfxContext().ResetOverscan(res);
 
-      if (current.iScreenWidth == res.iScreenWidth && current.iScreenHeight == res.iScreenHeight &&
-          current.iWidth == res.iWidth && current.iHeight == res.iHeight &&
-          current.fRefreshRate == res.fRefreshRate && current.dwFlags == res.dwFlags)
-      {
+      // (Hades: by the rule that a start takes the mode the console left by too:
+      // MODELIST::StartsInConsoleMode())
+      if (MODELIST::SameResolution(current, res))
         desktopAt = i;
-      }
 
       CLog::Log(LOGINFO, "Found resolution {}x{} with {}x{}{} @ {:f} Hz", res.iWidth, res.iHeight,
                 res.iScreenWidth, res.iScreenHeight,

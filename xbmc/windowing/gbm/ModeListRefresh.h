@@ -238,6 +238,52 @@ int PreferredPlace(const std::vector<Mode>& modes)
   return place;
 }
 
+/*!
+ * \brief Whether two resolutions are one for the desktop resolution: the fields that
+ *        CWinSystemGbm::MakeResolutions() compares (the size of the mode and of the interface in
+ *        it, the refresh rate and the flags). Res is RESOLUTION_INFO, or a type with its fields.
+ */
+template<typename Res>
+bool SameResolution(const Res& a, const Res& b)
+{
+  return a.iScreenWidth == b.iScreenWidth && a.iScreenHeight == b.iScreenHeight &&
+         a.iWidth == b.iWidth && a.iHeight == b.iHeight && a.fRefreshRate == b.fRefreshRate &&
+         a.dwFlags == b.dwFlags;
+}
+
+/*!
+ * \brief Whether Kodi starts in the mode that the console (or a Kodi before) left the output in
+ *        (CDRMUtils::FindCrtc()), rather than in the one the display prefers (PreferredPlace())
+ * \param console the mode of the output when Kodi found it
+ * \param modes the modes of the display
+ * \param resolutionOf the resolution of a mode (CDRMUtils::GetResolutionInfo())
+ *
+ * Only where that mode is the one of a resolution (SameResolution()), which the desktop
+ * resolution is then a copy of. A console that could not read the display's EDID lights the
+ * output in a mode that the display does not list: AR glasses switched to 3D before the PC
+ * started list one mode, 3840x1200, and the console lit them in 640x480. Kodi took that mode, no
+ * resolution was the desktop one, the desktop resolution kept what it holds before any is made
+ * (1280x720, of no mode), and the first mode of the list went out with an interface of that size:
+ * nothing on the glasses, and the panel of the laptop turned off. A mode with a 3D layout (left by
+ * a Kodi that ended while it showed 3D) is none of the resolutions either.
+ */
+template<typename Mode, typename ResolutionOf>
+bool StartsInConsoleMode(const Mode& console,
+                         const std::vector<Mode>& modes,
+                         const ResolutionOf& resolutionOf)
+{
+  if ((console.flags & FLAG_3D_MASK) != 0)
+    return false;
+  const auto consoleResolution = resolutionOf(console);
+  for (const Mode& listed : modes)
+  {
+    if ((listed.flags & FLAG_3D_MASK) == 0 &&
+        SameResolution(resolutionOf(listed), consoleResolution))
+      return true;
+  }
+  return false;
+}
+
 //! What becomes of the resolutions when the display has other modes
 struct Plan
 {

@@ -524,6 +524,9 @@ private:
   bool FindConnector();
   bool FindEncoder();
   bool FindCrtc();
+  //! Hades: whether the mode the console left the output in is one of the resolutions, which Kodi
+  //! starts in then (MODELIST::StartsInConsoleMode())
+  bool ConsoleModeListed(const drmModeModeInfo& console);
   bool FindPreferredMode();
   bool RestoreOriginalMode();
   RESOLUTION_INFO GetResolutionInfo(drmModeModeInfoPtr mode);
