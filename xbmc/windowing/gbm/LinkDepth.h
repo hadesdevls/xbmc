@@ -45,6 +45,18 @@ namespace KODI::WINDOWING::GBM
  * 8 bits goes out at 8 bits, with the dither of amdgpu, which the setting "Maximum bit depth"
  * can still undo.
  *
+ * (Hades, 2.0) SDR of more than 8 bits goes out at 8 bits there too, dithered by amdgpu: what
+ * failed through the adaptor was deep colour, not the clock (12 bits at 222.75 MHz gave no
+ * picture, 8 bits at 297 MHz did), and a 10-bit picture asked for it. A 3D MV-HEVC of 10 bits in
+ * frame packing at 1080p23.976 went out so at 12 bits (222.5 MHz) from the same A10-8730B through
+ * a passive adaptor to a Philips 3D TV that declares 36-bit deep colour and 225 MHz, and the TV
+ * had no signal, while a 3D Blu-ray of 8 bits in the same mode (148.35 MHz) played (forum,
+ * 2026-12). The setting "Deep colour through a passive DisplayPort adaptor" sends it at the
+ * driver's depth, as before (PassiveAdaptorDeepAt8()). HDR keeps the driver's depth: on DCN,
+ * amdgpu sends HDR in YCbCr 4:2:2 at 12 bits where RGB would leave at 8 (linux-9945), which
+ * carries no deep colour on the link and needs "max bpc" 10 or more; holding it at 8 would take
+ * that away.
+ *
  * A change of "max bpc" is a modeset in the kernel (drm_atomic_helper_check_modeset():
  * connectors_changed), and on nvidia-drm a modeset of NVKMS that sets the head again
  * (NvKmsKapiApplyModeSetConfig(): colorBpcChanged). So the depth changes only in a request that
@@ -86,6 +98,10 @@ struct LinkDepthOutput
   //! (a Wayland compositor: Flatpak applications that Kodi starts after it stopped) left it lower,
   //! the first commit of Kodi on the output puts it back, as it is on a connector that none had.
   bool defaultsToMaximum = false;
+  //! ... and SDR of more than 8 bits goes out at 8 bits too, dithered by the driver: a passive
+  //! dual-mode adaptor of amdgpu, unless the user asks for deep colour through it
+  //! (PassiveAdaptorDeepAt8())
+  bool deepAt8 = false;
 };
 
 /*!
@@ -96,6 +112,16 @@ struct LinkDepthOutput
 constexpr bool PassiveAdaptorSdrAt8(bool amdgpuDisplayPort, std::optional<uint64_t> dualMode)
 {
   return amdgpuDisplayPort && dualMode.has_value() && (*dualMode == 1 || *dualMode == 2);
+}
+
+/*!
+ * \brief Hades (2.0): SDR of more than 8 bits at 8 bits through the passive dual-mode adaptor of
+ *        PassiveAdaptorSdrAt8() too, unless the setting "Deep colour through a passive
+ *        DisplayPort adaptor" is on (then as before: the driver's depth)
+ */
+constexpr bool PassiveAdaptorDeepAt8(bool passiveSdrAt8, bool deepChosen)
+{
+  return passiveSdrAt8 && !deepChosen;
 }
 
 //! "max bpc" holds the link at 8 bits (below 10: nvidia-drm asks NVKMS for 8 there and for
@@ -114,7 +140,7 @@ constexpr uint64_t LinkDepthWanted(const LinkDepthOutput& out, LinkContent conte
     case LinkContent::HDR:
       return hdrSetting == 8 ? 8 : out.maximum;
     case LinkContent::SDR_DEEP:
-      return out.maximum;
+      return out.deepAt8 ? 8 : out.maximum;
     case LinkContent::SDR:
     case LinkContent::DV:
       break;

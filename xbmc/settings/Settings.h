@@ -517,6 +517,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRRGB12 = "videoscreen.hadeshdrrgb12";
   //! Hades: the depth of the link by the user's choice: 0 automatic, 8, 10 or 12 ("max bpc")
   static constexpr auto SETTING_VIDEOSCREEN_HADESMAXBPC = "videoscreen.hadesmaxbpc";
+  //! Hades (2.0): deep colour through a passive DisplayPort adaptor of amdgpu (LinkDepth.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPASSIVEDEEP = "videoscreen.hadespassivedeep";
   //! Hades: native output through the DisplayPort to HDMI converter of a board (i915 and xe): 0
   //! automatic (boards where it was seen working), 1 on, 2 off; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCONVERTER = "videoscreen.hadesdvconverter";

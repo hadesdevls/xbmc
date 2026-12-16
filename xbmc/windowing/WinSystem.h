@@ -128,6 +128,10 @@ public:
   //! \brief Hades: Kodi can set the depth of the link ("max bpc") on this output by the user's
   //! choice (not nvidia-drm, which has its own setting for HDR): the setting for it is shown.
   virtual bool SupportsMaxBitsChoice() const { return false; }
+  //! \brief Hades (2.0): an output of amdgpu on a DisplayPort connector that says whether a passive
+  //! dual-mode adaptor is behind it: the setting of deep colour through such an adaptor is shown
+  //! (windowing/gbm/LinkDepth.h)
+  virtual bool SupportsPassiveDeepChoice() const { return false; }
   //! \brief Hades: the connector has NV_HDMI_VRR_OFF (nvidia-drm): Kodi can leave HDMI VRR off in
   //! the mode sets it makes, by the user's choice: the setting for it is shown.
   virtual bool SupportsHdmiVrrChoice() const { return false; }

@@ -8109,6 +8109,17 @@ void CWinSystemGbm::OutputFormatCommitted()
   m_formatStaged.reset();
 }
 
+namespace
+{
+// Hades (2.0): "Deep colour through a passive DisplayPort adaptor" is on (LinkDepth.h)
+bool PassiveDeepChosen()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return settings && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPASSIVEDEEP);
+}
+} // namespace
+
 // Hades: what Kodi does with the depth of the link of this output (LinkDepth.h), read when it takes
 // the output, as m_hdrDepthChoice is
 void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
@@ -8118,6 +8129,7 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
   m_linkHeldForHdr = false;
   m_linkNewOutput = true;
   m_linkWaitTold = false;
+  m_linkPassiveDeepTold = false;
   m_linkNextContent.reset();
   m_linkAmdgpuDualMode = false;
   const auto limits = connector.GetRangePropertyLimits("max bpc");
@@ -8155,6 +8167,7 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
     m_linkAmdgpuDualMode = true;
     m_linkDepth.sdrAt8 =
         PassiveAdaptorSdrAt8(true, connector.ReadPropertyValue(DV_DUAL_MODE::PROPERTY));
+    m_linkDepth.deepAt8 = PassiveAdaptorDeepAt8(m_linkDepth.sdrAt8, PassiveDeepChosen());
   }
   m_linkDepth.maximum = limits->second;
   // (the drivers that give a connector the top of its range of "max bpc" and keep it there: what a
@@ -8168,17 +8181,23 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
               value ? std::to_string(*value) : std::string("not readable"));
   else
     CLog::Log(LOGINFO,
-              "Output depth: {} ({}): Kodi sets \"max bpc\" for what it shows: {}; HDR, and SDR of "
-              "more than 8 bits, at the depth the driver takes ({}); it has {} now",
+              "Output depth: {} ({}): Kodi sets \"max bpc\" for what it shows: {}; {} at the "
+              "depth the driver takes ({}); it has {} now",
               connector.GetName(), driver.empty() ? "unknown driver" : driver,
               m_linkAmdgpuDualMode
-                  ? (m_linkDepth.sdrAt8
+                  ? (m_linkDepth.deepAt8
+                         ? "SDR at 8 bits through the passive dual-mode adaptor behind this "
+                           "DisplayPort output, as Windows and Intel graphics send it there (a "
+                           "picture of more than 8 bits dithered to 8 by the driver: \"Deep colour "
+                           "through a passive DisplayPort adaptor\" is off)"
+                     : m_linkDepth.sdrAt8
                          ? "SDR of 8 bits at 8 bits through the passive dual-mode adaptor behind "
                            "this DisplayPort output, as Windows and Intel graphics send it there"
                          : "SDR at the depth the driver takes (no passive dual-mode adaptor behind "
                            "this DisplayPort output now)")
               : m_linkDepth.sdrAt8 ? "SDR of 8 bits at 8 bits, as Windows sends it"
                                    : "SDR at the depth the driver takes (no HDMI link)",
+              m_linkDepth.deepAt8 ? "HDR" : "HDR, and SDR of more than 8 bits,",
               m_linkDepth.maximum,
               value ? std::to_string(*value) : std::string("nothing readable"));
 }
@@ -8294,14 +8313,24 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
   if (m_linkAmdgpuDualMode)
   {
     const bool before = m_linkDepth.sdrAt8;
+    const bool deepBefore = m_linkDepth.deepAt8;
     m_linkDepth.sdrAt8 =
         PassiveAdaptorSdrAt8(true, connector->ReadPropertyValue(DV_DUAL_MODE::PROPERTY));
+    m_linkDepth.deepAt8 = PassiveAdaptorDeepAt8(m_linkDepth.sdrAt8, PassiveDeepChosen());
     if (before != m_linkDepth.sdrAt8)
       CLog::Log(LOGINFO,
                 "Output depth: {} now has {} passive dual-mode adaptor behind it: SDR of 8 bits "
                 "goes out {}",
                 connector->GetName(), m_linkDepth.sdrAt8 ? "a" : "no",
                 m_linkDepth.sdrAt8 ? "at 8 bits" : "at the depth the driver takes");
+    if (deepBefore != m_linkDepth.deepAt8)
+      CLog::Log(LOGINFO,
+                "Output depth: {}: SDR of more than 8 bits goes out {}",
+                connector->GetName(),
+                m_linkDepth.deepAt8
+                    ? "at 8 bits through the passive dual-mode adaptor, dithered by the driver "
+                      "(\"Deep colour through a passive DisplayPort adaptor\" is off)"
+                    : "at the depth the driver takes");
   }
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
@@ -8319,6 +8348,18 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
     linkDepth.maximum = 8;
   const LinkDepthStep step =
       LinkDepthFor(linkDepth, content, hdrSetting, current, setsHead, firstCommit);
+  // (Hades, 2.0: a picture of more than 8 bits that the rule of the passive adaptor keeps at 8 bits,
+  // said once while such pictures go out; the request that lowers the depth says it itself)
+  if (content != LinkContent::SDR_DEEP || !linkDepth.deepAt8)
+    m_linkPassiveDeepTold = false;
+  else if (!step.maxBpc && !step.waits && LinkHeldAt8(current) &&
+           !std::exchange(m_linkPassiveDeepTold, true))
+    CLog::Log(LOGINFO,
+              "Output depth: a picture of more than 8 bits stays at 8 bits on {} {}: it goes "
+              "through the passive dual-mode adaptor behind this DisplayPort output, dithered by "
+              "the driver (\"Deep colour through a passive DisplayPort adaptor\" is off); the "
+              "kernel log says how the link goes",
+              connector->GetName(), with);
   const char* const what = content == LinkContent::HDR  ? "HDR"
                            : content == LinkContent::DV ? "native Dolby Vision"
                                                         : "SDR";
@@ -8366,6 +8407,10 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
                 what, connector->GetName(), current, with,
                 content == LinkContent::DV
                     ? "the depth of the transport of native Dolby Vision, which sets it itself"
+                : content == LinkContent::SDR_DEEP && linkDepth.deepAt8
+                    ? "its picture has more than 8 bits per component and goes through the passive "
+                      "dual-mode adaptor behind this DisplayPort output, dithered to 8 by the "
+                      "driver (\"Deep colour through a passive DisplayPort adaptor\" is off)"
                     : "its picture has 8 bits per component, which go out as they are, as Windows "
                       "sends SDR");
     else

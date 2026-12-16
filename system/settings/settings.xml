@@ -5726,6 +5726,20 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
+      <setting id="videoscreen.hadespassivedeep" type="boolean" label="63152" help="63153">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportspassivedeep"/>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesfloatoutput" type="boolean" label="59993" help="59994">
         <requirement>
           <and>

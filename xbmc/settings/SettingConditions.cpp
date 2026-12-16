@@ -184,6 +184,16 @@ bool SupportsMaxBitsChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsMaxBitsChoice();
 }
 
+// Hades (2.0): "Deep colour through a passive DisplayPort adaptor", where an output of amdgpu says
+// whether a passive dual-mode adaptor is behind it
+bool SupportsPassiveDeepChoice(const std::string& /*condition*/,
+                               const std::string& /*value*/,
+                               const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsPassiveDeepChoice();
+}
+
 // Hades: "Video at its own rate with VRR", where the output offers VRR
 bool SupportsVrrVideoChoice(const std::string& /*condition*/,
                             const std::string& /*value*/,
@@ -685,6 +695,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportshdr10tunnel", SupportsHdr10TunnelChoice);
   m_complexConditions.try_emplace("supportsdeeprgb", SupportsDeepRgbChoice);
   m_complexConditions.try_emplace("supportsmaxbits", SupportsMaxBitsChoice);
+  m_complexConditions.try_emplace("supportspassivedeep", SupportsPassiveDeepChoice);
   m_complexConditions.try_emplace("supportshdmivrroff", SupportsHdmiVrrChoice);
   m_complexConditions.try_emplace("supportscontenttype", SupportsContentTypeChoice);
   m_complexConditions.try_emplace("supportsvrrvideo", SupportsVrrVideoChoice);
