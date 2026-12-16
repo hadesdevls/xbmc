@@ -101,6 +101,15 @@ public:
   bool HasQuirk(int quirk) const { return m_drm_quirks & quirk; }
 
   std::vector<std::string> GetConnectedConnectorNames();
+  //! With several graphics devices: whether the one that is open was chosen among them for its
+  //! display (OpenDrm()); and a way to have the first one that has a display taken from then on,
+  //! as it was before that choice existed, for when the one that was chosen cannot be started.
+  static bool ChosenAmongDevices() { return m_chosenAmongDevices; }
+  static void UseFirstDevice()
+  {
+    m_useFirstDevice = true;
+    m_chosenAmongDevices = false;
+  }
   //! Whether an output named in the settings is the one in use
   bool IsCurrentOutput(const std::string& asked);
 
@@ -163,6 +172,8 @@ private:
   const char* m_renderDevicePath{nullptr};
 
   int m_drm_quirks{0};
+  static inline bool m_chosenAmongDevices{false};
+  static inline bool m_useFirstDevice{false};
   //! What tells this device from the others in the name of an output (DRMOutputChoice.h), when
   //! it was chosen among several. Empty when there was nothing to choose: it is the driver then.
   std::string m_deviceName;

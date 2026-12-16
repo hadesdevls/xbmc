@@ -709,7 +709,7 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
   m_deviceName.clear();
   m_otherOutputs.clear();
   m_otherDeviceNodes.clear();
-  if (needConnector)
+  if (needConnector && !m_useFirstDevice)
   {
     std::string asked = "Default";
     const auto settingsComponent = CServiceBroker::GetSettingsComponent();
@@ -754,6 +754,8 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
       }
     }
   }
+
+  m_chosenAmongDevices = chosen != nullptr;
 
   for (const auto device : devices)
   {
