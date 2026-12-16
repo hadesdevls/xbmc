@@ -134,7 +134,8 @@
 		<control type="button" id="22102">
 			<include>DialogSettingButton</include>
 			<label>$LOCALIZE[31004]</label>
-			<label2>[B]$INFO[VideoPlayer.StereoscopicMode][/B]</label2>
+			<!-- Hades: the 3D layout of the video by its name (HadesVideoStereoModeVar), not as Kodi stores it -->
+			<label2>[B]$VAR[HadesVideoStereoModeVar][/B]</label2>
 			<onclick>StereoMode</onclick>
 		</control>
 		<control type="radiobutton" id="22103">

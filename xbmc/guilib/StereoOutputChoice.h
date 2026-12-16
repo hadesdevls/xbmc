@@ -91,6 +91,38 @@ constexpr RenderStereoMode EntryOfModeInUse(RenderStereoMode inUse,
 }
 
 /*!
+ * \brief (Hades) How the automatic mode ("Same as movie") is named among the choices of a 3D mode (the list
+ * of 3D modes, the choice when a 3D video starts), so that the name says what goes out. Kodi's rule of the
+ * mode is kept: a side-by-side video goes out as frame packing where the display takes frame packing
+ * (MayDrawForFramePacking(), CWinSystem::GetStereoOutputArrangement()). "Same as movie (Frame packing)" was
+ * read as if the file were frame packing, and "Same as movie (Side by side)" as if it went out side by side
+ * (issue #33, Khazar321 with 1.3.1, whose chain declares frame packing only):
+ *  - in use, and drawn for frame packing: SENT_AS_FRAME_PACKING ("sent to the display as frame packing");
+ *  - in use otherwise: OUTPUT, the mode as it goes out (LabelOfOutput(), as before);
+ *  - not in use, for a side-by-side video: MOVIE_FRAME_PACKING_IF_TAKEN, its layout and "sent as frame
+ *    packing if the display takes it" (which it is is known once the resolution of the video is set);
+ *  - not in use otherwise: MOVIE, the layout of the video, where the choice names it (as before).
+ * \param movie the layout of the video (GetStereoModeOfPlayingVideo())
+ * \param inUse the automatic mode is the mode in use (EntryOfModeInUse() is AUTO)
+ * \param drawnForFramePacking the mode in use is over/under drawn for frame packing
+ */
+enum class AutomaticName
+{
+  MOVIE,
+  MOVIE_FRAME_PACKING_IF_TAKEN,
+  OUTPUT,
+  SENT_AS_FRAME_PACKING,
+};
+
+constexpr AutomaticName NameOfAutomatic(RenderStereoMode movie, bool inUse, bool drawnForFramePacking)
+{
+  if (inUse)
+    return drawnForFramePacking ? AutomaticName::SENT_AS_FRAME_PACKING : AutomaticName::OUTPUT;
+  return MayDrawForFramePacking(movie, true) ? AutomaticName::MOVIE_FRAME_PACKING_IF_TAKEN
+                                             : AutomaticName::MOVIE;
+}
+
+/*!
  * \brief (Hades) Whether a choice of a 3D mode by the user tries again what the driver refused for
  *        the 3D output (frame packing, a half layout's mode or InfoFrame): every choice of a 3D
  *        mode, the automatic one too; not 2D, nor off
