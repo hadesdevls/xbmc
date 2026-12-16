@@ -466,6 +466,10 @@ protected:
   bool m_reloadShaders{false};
   CRenderSystemGLES *m_renderSystem{nullptr};
   GLenum m_pixelStoreKey{0};
+  //! Hades: the planes of an 8-bit planar picture in GL_R8 textures that read as the GL_LUMINANCE and
+  //! GL_ALPHA ones did (texture swizzles, OpenGL ES 3), which libplacebo can also take (CanUpscale()); false:
+  //! GL_LUMINANCE and GL_ALPHA, as before
+  bool m_planarR8{false};
 
   struct CYuvPlane
   {
