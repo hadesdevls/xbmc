@@ -54,37 +54,9 @@ public:
     const Link link = HOTPLUG_RELINK::LinkOf(value);
     if (link != Link::FRL)
       return HOTPLUG_RELINK::Name(link);
-    unsigned int lanes = 0;
-    unsigned int gbps = 0;
-    switch (HOTPLUG_RELINK::FrlRateOf(value))
-    {
-      case 1:
-        lanes = 3;
-        gbps = 3;
-        break;
-      case 2:
-        lanes = 3;
-        gbps = 6;
-        break;
-      case 3:
-        lanes = 4;
-        gbps = 6;
-        break;
-      case 4:
-        lanes = 4;
-        gbps = 8;
-        break;
-      case 5:
-        lanes = 4;
-        gbps = 10;
-        break;
-      case 6:
-        lanes = 4;
-        gbps = 12;
-        break;
-      default:
-        return "FRL";
-    }
+    const auto [lanes, gbps] = HOTPLUG_RELINK::FrlLanesAndGbps(HOTPLUG_RELINK::FrlRateOf(value));
+    if (!lanes)
+      return "FRL";
     return "FRL, " + std::to_string(lanes) + " lanes at " + std::to_string(gbps) + " Gb/s";
   }
 };
