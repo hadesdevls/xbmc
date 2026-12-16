@@ -1165,6 +1165,18 @@ static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_col
     params->metadata = PL_HDR_METADATA_ANY;
     params->inverse_tone_mapping = false;
     params->gamut_expansion = false;
+    /* Hades: the table of the gamut mapping at twice libplacebo's resolution in each dimension
+     * (96x64x512 entries of intensity, chroma and hue instead of 48x32x256). The GPU reads it with
+     * linear interpolation, and where the mapping folds a colour onto the edge of the target's gamut
+     * (a component at 0) an interpolated entry lands inside it: the dark component comes out lit,
+     * and the steep EOTF near black shows it. Against libplacebo's mapping computed exactly, a
+     * profile 5 chart mapped to SDR differed by at most 2.2 Delta E ITP (99.9 %: 1.3); now 1.1
+     * (0.5). The table is 24 MB instead of 3, is made once for a video (on one core of the build
+     * machine, 0.6 s instead of 0.08 s; its work is spread over the cores there is), and a picture
+     * costs as much to draw as with the smaller one. */
+    params->lut3d_size[0] = 96;
+    params->lut3d_size[1] = 64;
+    params->lut3d_size[2] = 512;
 }
 
 /* Hades: a texture of the picture for output as HDR10, of that size (made again when it is of another) */
