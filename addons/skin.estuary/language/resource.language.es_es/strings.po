@@ -4369,3 +4369,69 @@ msgstr "HLG como Dolby Vision"
 msgctxt "#33942"
 msgid "HDR output (this video)"
 msgstr "Salida HDR (este vídeo)"
+
+#: system/settings/settings.xml
+#. Setting label: the variety of a language that goes first (core #42040)
+msgctxt "#34040"
+msgid "Variety of Spanish, Portuguese, French or Chinese"
+msgstr "Variedad del español, portugués, francés o chino"
+
+#: system/settings/settings.xml
+#. Setting help: the variety of a language that goes first (core #42041)
+msgctxt "#34041"
+msgid "Some videos have the same language twice: Spanish from Spain (Castilian) and from Latin America, Portuguese from Portugal and from Brazil, French from France and from Canada, Chinese in simplified and in traditional characters. When a video has both, this decides which one plays first, for the audio and for the subtitles, in the preferred languages of this page. Automatic: the one of your region, if your language settings say it (for example, Spanish (Mexico) prefers Latin American Spanish); otherwise none goes first. A track you choose in a video is remembered for that video and still comes first."
+msgstr "Algunos vídeos traen el mismo idioma dos veces: español de España (castellano) y de Latinoamérica, portugués de Portugal y de Brasil, francés de Francia y de Canadá, chino en caracteres simplificados y en tradicionales. Cuando un vídeo trae los dos, esto decide cuál va primero, para el audio y para los subtítulos, en los idiomas preferidos de esta página. Automático: la de tu región, si tus ajustes de idioma la dicen (por ejemplo, Spanish (Mexico) prefiere el español de Latinoamérica); si no, ninguna va primero. Una pista que eliges en un vídeo se recuerda para ese vídeo y sigue yendo primero."
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42042)
+msgctxt "#34042"
+msgid "Automatic"
+msgstr "Automático"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42043)
+msgctxt "#34043"
+msgid "Spanish from Spain (Castilian)"
+msgstr "Español de España (castellano)"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42044)
+msgctxt "#34044"
+msgid "Spanish from Latin America"
+msgstr "Español de Latinoamérica"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42045)
+msgctxt "#34045"
+msgid "Portuguese from Portugal"
+msgstr "Portugués de Portugal"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42046)
+msgctxt "#34046"
+msgid "Portuguese from Brazil"
+msgstr "Portugués de Brasil"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42047)
+msgctxt "#34047"
+msgid "French from France"
+msgstr "Francés de Francia"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42048)
+msgctxt "#34048"
+msgid "French from Canada"
+msgstr "Francés de Canadá"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42049)
+msgctxt "#34049"
+msgid "Chinese, simplified characters"
+msgstr "Chino, caracteres simplificados"
+
+#: system/settings/settings.xml
+#. Option of the variety setting (core #42050)
+msgctxt "#34050"
+msgid "Chinese, traditional characters"
+msgstr "Chino, caracteres tradicionales"

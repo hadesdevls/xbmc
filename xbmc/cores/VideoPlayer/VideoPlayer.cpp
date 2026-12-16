@@ -119,6 +119,31 @@ bool IsKnownLanguage(const CLanguageTag& language)
 {
   return !language.IsUndetermined();
 }
+
+/*!
+ * \brief Hades: one line, where a variety of a language is wanted (castellano or latino...), with
+ *        the variety of the stream chosen and what decided it
+ */
+void LogLanguageVariety(const char* what,
+                        const SelectionStream& stream,
+                        int remembered,
+                        KODI::UTILS::LanguageVariety wanted)
+{
+  using KODI::UTILS::CLanguageVariety;
+  if (wanted == KODI::UTILS::LanguageVariety::UNKNOWN)
+    return;
+  const auto variety = CLanguageVariety::OfStream(stream.language, stream.name);
+  CLog::Log(LOGINFO,
+            "CVideoPlayer: {} stream {} chosen ({}, \"{}\"): {}; the variety wanted is {}{}", what,
+            stream.type_index, stream.language.AsBcp47(), stream.name,
+            variety == KODI::UTILS::LanguageVariety::UNKNOWN
+                ? "its variety is not known"
+                : fmt::format("it is in {}", CLanguageVariety::Name(variety)),
+            CLanguageVariety::Name(wanted),
+            remembered >= 0 && remembered == stream.type_index
+                ? " (the stream chosen for this video before, which goes first)"
+                : "");
+}
 } // unnamed namespace
 
 class PredicateSubtitleFilter
@@ -134,6 +159,7 @@ private:
   bool m_isSubNone;
   bool m_hideSameAudioLang;
   int m_subStream;
+  KODI::UTILS::LanguageVariety m_variety{KODI::UTILS::LanguageVariety::UNKNOWN};
 
 public:
   /*
@@ -170,7 +196,21 @@ public:
     // Dont allow "forced" setting to be combined with "impaired" setting
     if (m_isPrefHearingImp && m_isPrefForced)
       m_isPrefForced = false;
+
+    // Hades: the variety of that language that goes first (castellano or latino...)
+    m_variety = StreamUtils::WantedVariety(m_subLang);
   };
+
+  // \brief Hades: whether a variety of the subtitle language is wanted (WantedVariety())
+  bool WantsVariety() const { return m_variety != KODI::UTILS::LanguageVariety::UNKNOWN; }
+  // \brief Hades: how well a stream in the subtitle language fits the variety wanted: 2 in it,
+  //        1 not known, 0 in the other one
+  int VarietyRank(const SelectionStream& ss) const
+  {
+    return 1 + KODI::UTILS::CLanguageVariety::Affinity(
+                   m_variety, KODI::UTILS::CLanguageVariety::OfStream(ss.language, ss.name));
+  }
+  KODI::UTILS::LanguageVariety Variety() const { return m_variety; }
 
   // \brief Whether a stream is in the language the settings ask for
   bool MatchesSubtitleLanguage(const CLanguageTag& language) const
@@ -302,11 +342,13 @@ public:
     return StreamUtils::CompareAudioPreference({.language = lh.language,
                                                 .codec = lh.codec,
                                                 .channels = lh.channels,
-                                                .flags = lh.flags},
+                                                .flags = lh.flags,
+                                                .name = lh.name},
                                                {.language = rh.language,
                                                 .codec = rh.codec,
                                                 .channels = rh.channels,
-                                                .flags = rh.flags},
+                                                .flags = rh.flags,
+                                                .name = rh.name},
                                                preferences) > 0;
   };
 };
@@ -338,6 +380,8 @@ public:
 
   // \brief Check if a stream can match the user settings
   bool relevant(const SelectionStream& ss) const { return !m_filter(ss); }
+  // \brief Hades: the variety of the subtitle language wanted (UNKNOWN: none)
+  KODI::UTILS::LanguageVariety Variety() const { return m_filter.Variety(); }
 
   bool operator()(const SelectionStream& lh, const SelectionStream& rh) const
   {
@@ -369,6 +413,12 @@ public:
     const bool isRincluded =
         (rh.flags & FLAG_FORCED) == 0 && (rh.flags & FLAG_HEARING_IMPAIRED) == 0;
 
+    // Hades: among the streams in the subtitle language of one kind, the variety wanted first
+    // (castellano or latino...), before the default flag of the file. Each stream's own rank, so
+    // the order stays a strict weak one; nothing changes where no variety is wanted.
+    const auto variety = [this](const SelectionStream& ss, bool candidate)
+    { return candidate && m_filter.WantsVariety() ? m_filter.VarietyRank(ss) + 1 : 0; };
+
     if (m_filter.IsPreferredHearingImpaired())
     {
       if (m_filter.IsPreferredOriginal())
@@ -381,6 +431,9 @@ public:
         PREDICATE_RETURN((lh.flags & checkFlags) == checkFlags,
                          (rh.flags & checkFlags) == checkFlags);
       }
+
+      PREDICATE_RETURN(variety(lh, (lh.flags & FLAG_HEARING_IMPAIRED) && isLSameSubLang),
+                       variety(rh, (rh.flags & FLAG_HEARING_IMPAIRED) && isRSameSubLang));
 
       int checkFlags = FLAG_HEARING_IMPAIRED | FLAG_DEFAULT;
       PREDICATE_RETURN((lh.flags & checkFlags) == checkFlags && isLSameSubLang,
@@ -412,6 +465,9 @@ public:
     }
     else if (m_filter.IsPreferredForced())
     {
+      PREDICATE_RETURN(variety(lh, (lh.flags & FLAG_FORCED) && isLSameSubLang),
+                       variety(rh, (rh.flags & FLAG_FORCED) && isRSameSubLang));
+
       const int checkFlags = FLAG_FORCED | FLAG_DEFAULT;
       PREDICATE_RETURN((lh.flags & checkFlags) == checkFlags && isLSameSubLang,
                        (rh.flags & checkFlags) == checkFlags && isRSameSubLang);
@@ -422,6 +478,10 @@ public:
       // dont return false here, allow you to fallback on regular sub
       // its just listitem pre-selection courtesy, in any case the sub will be not enabled
     }
+
+    // Hades: (variety, see above) regular ones
+    PREDICATE_RETURN(variety(lh, isLincluded && isLSameSubLang),
+                     variety(rh, isRincluded && isRSameSubLang));
 
     // try find regular (default)
     PREDICATE_RETURN(isLincluded && lh.flags & FLAG_DEFAULT && isLSameSubLang,
@@ -1395,6 +1455,9 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
       if(OpenStream(m_CurrentAudio, stream.demuxerId, stream.id, stream.source, reset))
       {
         valid = true;
+        // Hades: the variety of the stream chosen, where one is wanted (castellano or latino)
+        LogLanguageVariety("audio", stream, m_processInfo->GetVideoSettings().m_AudioStream,
+                           StreamUtils::AudioPreferences::Current().variety);
         break;
       }
     }
@@ -1426,6 +1489,9 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
     if (OpenStream(m_CurrentSubtitle, stream.demuxerId, stream.id, stream.source))
     {
       valid = true;
+      // Hades: (as for the audio) the variety of the subtitles chosen
+      LogLanguageVariety("subtitle", stream, m_processInfo->GetVideoSettings().m_SubtitleStream,
+                         psp.Variety());
       // default settings: let the predicates control sub visibility
       // video specific settings: respect the user's choice
       if (isDefaultVideosettings)

@@ -27724,3 +27724,69 @@ msgstr ""
 msgctxt "#41942"
 msgid "HDR output (this video)"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Setting label: the variety of a language that goes first, setting "locale.languagevariety"; translated in Estuary (#34040)
+msgctxt "#42040"
+msgid "Variety of Spanish, Portuguese, French or Chinese"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Setting help: the variety of a language that goes first, setting "locale.languagevariety"; translated in Estuary (#34041)
+msgctxt "#42041"
+msgid "Some videos have the same language twice: Spanish from Spain (Castilian) and from Latin America, Portuguese from Portugal and from Brazil, French from France and from Canada, Chinese in simplified and in traditional characters. When a video has both, this decides which one plays first, for the audio and for the subtitles, in the preferred languages of this page. Automatic: the one of your region, if your language settings say it (for example, Spanish (Mexico) prefers Latin American Spanish); otherwise none goes first. A track you choose in a video is remembered for that video and still comes first."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34042)
+msgctxt "#42042"
+msgid "Automatic"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34043)
+msgctxt "#42043"
+msgid "Spanish from Spain (Castilian)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34044)
+msgctxt "#42044"
+msgid "Spanish from Latin America"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34045)
+msgctxt "#42045"
+msgid "Portuguese from Portugal"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34046)
+msgctxt "#42046"
+msgid "Portuguese from Brazil"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34047)
+msgctxt "#42047"
+msgid "French from France"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34048)
+msgctxt "#42048"
+msgid "French from Canada"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34049)
+msgctxt "#42049"
+msgid "Chinese, simplified characters"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Option of the variety setting, setting "locale.languagevariety"; translated in Estuary (#34050)
+msgctxt "#42050"
+msgid "Chinese, traditional characters"
+msgstr ""

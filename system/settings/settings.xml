@@ -664,6 +664,27 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: among the streams in the language wanted, the variety that goes first (castellano or latino...), for
+             the audio and the subtitles. Automatic (0) takes it from the region of the language settings or of the
+             interface (StreamUtils::WantedVariety()); a stream chosen for a video is remembered and outranks it -->
+        <setting id="locale.languagevariety" type="integer" label="42040" help="42041">
+          <level>1</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="42042">0</option>
+              <option label="42043">1</option>
+              <option label="42044">2</option>
+              <option label="42045">3</option>
+              <option label="42046">4</option>
+              <option label="42047">5</option>
+              <option label="42048">6</option>
+              <option label="42049">7</option>
+              <option label="42050">8</option>
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
       </group>
       <group id="2" label="287">
         <setting id="locale.subtitlelanguage" type="string" label="286" help="36120">

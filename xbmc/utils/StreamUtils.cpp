@@ -65,7 +65,60 @@ StreamUtils::AudioPreferences StreamUtils::AudioPreferences::Current()
   preferences.preferDefaultFlag =
       settings->GetBool(CSettings::SETTING_VIDEOPLAYER_PREFERDEFAULTFLAG);
 
+  // Hades: the variety of the wanted language (castellano or latino...)
+  if (!preferences.language.IsEmpty())
+    preferences.variety = WantedVariety(preferences.language);
+
   return preferences;
+}
+
+KODI::UTILS::LanguageVariety StreamUtils::WantedVariety(const KODI::UTILS::CLanguageTag& preferred)
+{
+  // the values of the setting (system/settings/settings.xml), as the language tags they stand for
+  static constexpr std::array<std::string_view, 9> values{
+      "auto", "es-ES", "es-419", "pt-PT", "pt-BR", "fr-FR", "fr-CA", "zh-Hans", "zh-Hant"};
+  const std::shared_ptr<CSettings> settings{CServiceBroker::GetSettingsComponent()->GetSettings()};
+  const int value{settings->GetInt(CSettings::SETTING_LOCALE_LANGUAGEVARIETY)};
+  const std::string_view setting{value > 0 && value < static_cast<int>(values.size())
+                                     ? values[static_cast<size_t>(value)]
+                                     : values[0]};
+  return WantedVarietyFrom(preferred, setting, g_langInfo.GetLocale().ToString(),
+                           g_langInfo.GetRegionCodeAlpha2());
+}
+
+KODI::UTILS::LanguageVariety StreamUtils::WantedVarietyFrom(
+    const KODI::UTILS::CLanguageTag& preferred,
+    std::string_view setting,
+    std::string_view uiLocale,
+    std::string_view uiRegion)
+{
+  using KODI::UTILS::CLanguageVariety;
+  using KODI::UTILS::LanguageVariety;
+  const std::string_view language = CLanguageVariety::LanguageOfTag(preferred);
+  if (language.empty())
+    return LanguageVariety::UNKNOWN;
+
+  // the setting names one: wanted for streams in its language, and for no other
+  if (const LanguageVariety chosen = CLanguageVariety::FromSettingValue(setting);
+      chosen != LanguageVariety::UNKNOWN)
+    return CLanguageVariety::LanguageOf(chosen) == language ? chosen : LanguageVariety::UNKNOWN;
+
+  // Automatic: the region of the preferred language, where its setting names one (the language of
+  // the add-on "Spanish (Mexico)")
+  if (const LanguageVariety v = CLanguageVariety::OfTag(preferred); v != LanguageVariety::UNKNOWN)
+    return v;
+
+  // ... or, where it is the language of the interface, the region of the interface's language
+  // (es_MX) or of its region setting
+  if (CLanguageVariety::PrimaryOfText(uiLocale) == language)
+  {
+    if (const LanguageVariety v = CLanguageVariety::OfTagText(uiLocale);
+        v != LanguageVariety::UNKNOWN)
+      return v;
+    if (!uiRegion.empty())
+      return CLanguageVariety::OfTagText(std::string(language) + "-" + std::string(uiRegion));
+  }
+  return LanguageVariety::UNKNOWN;
 }
 
 int StreamUtils::CompareAudioPreference(const AudioCandidate& lh,
@@ -84,8 +137,20 @@ int StreamUtils::CompareAudioPreference(const AudioCandidate& lh,
     }
     else
     {
-      result = CompareTier(lh.language.Matches(preferences.language),
-                           rh.language.Matches(preferences.language));
+      const bool lhMatches{lh.language.Matches(preferences.language)};
+      result = CompareTier(lhMatches, rh.language.Matches(preferences.language));
+      // Hades: among streams of that language, the variety wanted (castellano or latino), by the
+      // stream's tag or title; each stream's own affinity, so the order stays a strict weak one
+      if (result == 0 && lhMatches && preferences.variety != KODI::UTILS::LanguageVariety::UNKNOWN)
+      {
+        using KODI::UTILS::CLanguageVariety;
+        const int l = CLanguageVariety::Affinity(preferences.variety,
+                                                 CLanguageVariety::OfStream(lh.language, lh.name));
+        const int r = CLanguageVariety::Affinity(preferences.variety,
+                                                 CLanguageVariety::OfStream(rh.language, rh.name));
+        if (l != r)
+          result = l > r ? 1 : -1;
+      }
     }
     if (result != 0)
       return result;
