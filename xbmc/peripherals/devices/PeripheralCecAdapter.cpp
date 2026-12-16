@@ -383,17 +383,26 @@ bool CPeripheralCecAdapter::OpenConnection(void)
       CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36000), strMessage);
 
   bool bConnectionFailedDisplayed(false);
-  // Hades: polls of the line in a row that got no result, and whether that was told
-  int deadInRow = 0;
+  // Hades: whether the log said that nothing answers on the line
   bool deadTold = false;
 
   while (!m_bStop && !bIsOpen)
   {
     // Hades: a line on which nothing answers is not opened by libCEC, whose open waits for minutes
-    // there; it is asked again later (CEC_LINE)
-    const CEC_LINE::Line line = AskLine();
-    deadInRow = line == CEC_LINE::Line::DEAD ? deadInRow + 1 : 0;
-    if (CEC_LINE::GivenUp(deadInRow))
+    // there; it is asked again later (CEC_LINE). The polls of one look are made in a row, with no
+    // open of libCEC between them (CEC_LINE::AskInRow())
+    int asked = 0;
+    const CEC_LINE::Line line = CEC_LINE::AskInRow(
+        [this] { return AskLine(); },
+        [this]
+        {
+          WaitUnlessStopped(std::chrono::seconds(CEC_LINE::BETWEEN_SECONDS));
+          return !m_bStop;
+        },
+        asked);
+    if (m_bStop)
+      continue;
+    if (line == CEC_LINE::Line::DEAD)
     {
       if (!deadTold)
         CLog::Log(LOGWARNING,
@@ -401,7 +410,7 @@ bool CPeripheralCecAdapter::OpenConnection(void)
                   "of the line, only timeouts or errors ({} in a row), as every message would. "
                   "libCEC does not open it (its open would wait for minutes); the line is asked "
                   "again every {} s. A DisplayPort output whose converter passes no CEC does this",
-                  m_strComPort, deadInRow, CEC_LINE::AGAIN_SECONDS);
+                  m_strComPort, asked, CEC_LINE::AGAIN_SECONDS);
       deadTold = true;
       WaitUnlessStopped(std::chrono::seconds(CEC_LINE::AGAIN_SECONDS));
       continue;
