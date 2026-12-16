@@ -3066,10 +3066,10 @@ unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool
      * (whatever level it is drawn at, so that its ladder stays one) */
     if (r && r->scaled_source)
         return residual ? 0xfu : 0xbu;
-    /* Hades: the IPT tunnel, whose level 3 sends the composer's YCbCr instead (no conversion of
-     * its pixels): the last of the levels, the largest change where a display interpolates the
-     * chroma between the pairs (measured: up to 9 to 120 codes of I on pictures of a profile 7
-     * stream with linear interpolation, against at most 15 at level 2) */
+    /* Hades: the IPT tunnel (an expert choice), whose level 3 sends the composer's YCbCr instead
+     * (no conversion of its pixels): the last of the levels, and no loss of fidelity. Measured in
+     * delta E ITP over I, P and T of every pixel of profile 7 pictures, the composer's YCbCr is as
+     * close to the picture as IPT or closer, however a display fills in a pair's right pixel */
     const bool ipt = r && r->source && r->ipt_wanted && dvbridge_source_can_ipt(r->source_packer) &&
                      r->source_params.affine;
     if (residual)
