@@ -376,6 +376,9 @@ protected:
   //! m_sinkFormat.
   bool m_sinkInitFailed{false};
   unsigned int m_extErrorRetries{0};
+  // Hades: in the error state, the display was lost and has not said it is back (DISPLAYRESET):
+  // device changes do not bring the next try of the sink forward
+  bool m_extDisplayLost{false};
   bool m_extDrain;
   XbmcThreads::EndTime<> m_extDrainTimer;
   std::chrono::milliseconds m_extKeepConfig;
