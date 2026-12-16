@@ -415,6 +415,57 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   return layers;
 }
 
+bool CDVLayerMerge::RecordFromRpu(const dvbridge_rpu_probe& probe,
+                                  const AVCodecParameters* parameters,
+                                  AVRational rate,
+                                  AVDOVIDecoderConfigurationRecord& record)
+{
+  if (!probe.rpu || !parameters)
+    return false;
+
+  record = AVDOVIDecoderConfigurationRecord{};
+  record.dv_version_major = 1;
+  record.dv_version_minor = 0;
+  record.rpu_present_flag = 1;
+  record.bl_present_flag = 1;
+  record.dv_md_compression = AV_DOVI_COMPRESSION_NONE;
+  if (probe.layer)
+  {
+    // both layers in the stream: the RPU of profile 7, FEL or MEL alike (a 12-bit picture made
+    // with the resampled enhancement layer and its residual); profile 4, whose base layer is SDR,
+    // has another one
+    if (probe.rpu_profile != 1 || probe.profile != 7)
+      return false;
+    record.dv_profile = 7;
+    record.el_present_flag = 1;
+    record.dv_bl_signal_compatibility_id = 6;
+  }
+  else if (probe.profile == 5)
+  {
+    record.dv_profile = 5;
+    record.dv_bl_signal_compatibility_id = 0;
+  }
+  else if (probe.profile == 8)
+  {
+    // the base layer is a picture of its own: what it is, its colour says
+    const bool bt2020 = parameters->color_primaries == AVCOL_PRI_BT2020;
+    if (bt2020 && parameters->color_trc == AVCOL_TRC_SMPTE2084)
+      record.dv_bl_signal_compatibility_id = 1;
+    else if (parameters->color_trc == AVCOL_TRC_ARIB_STD_B67)
+      record.dv_bl_signal_compatibility_id = 4;
+    else if (parameters->color_primaries == AVCOL_PRI_BT709 &&
+             parameters->color_trc == AVCOL_TRC_BT709)
+      record.dv_bl_signal_compatibility_id = 2;
+    else
+      return false;
+    record.dv_profile = 8;
+  }
+  else
+    return false;
+  record.dv_level = Level(parameters->width, parameters->height, rate);
+  return true;
+}
+
 CDVLayerMerge::~CDVLayerMerge()
 {
   Forget(m_base);

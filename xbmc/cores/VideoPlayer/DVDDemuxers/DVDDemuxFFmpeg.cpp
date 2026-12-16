@@ -63,6 +63,10 @@ extern "C"
 #include <libavutil/pixdesc.h>
 }
 
+#ifdef HAVE_DVBRIDGE
+#include "dvbridge_probe.h"
+#endif
+
 using namespace KODI::UTILS;
 using namespace std::chrono_literals;
 
@@ -769,6 +773,8 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvBaseIndex = -1;
   m_dvEnhancementIndex = -1;
   m_dvVerified = true;
+  m_dvProbed.clear();
+  m_dvPromoted.clear();
 #endif
 
   if (m_pFormatContext)
@@ -1274,6 +1280,60 @@ void CDVDDemuxFFmpeg::PromoteDolbyVision(CDemuxStream* stream,
   video->changes++;
 }
 
+// A HEVC stream that no Dolby Vision record declares, and whose first packets bring an RPU: the
+// RPU says what it is (CDVLayerMerge::RecordFromRpu()), and only what can be told for sure makes
+// it Dolby Vision. A stream without one stays as it is: nothing of it changes.
+void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
+                                       int streamIdx,
+                                       const uint8_t* data,
+                                       int size)
+{
+  // the packets of a stream that are looked at
+  static constexpr unsigned int PROBED_PACKETS = 48;
+
+  if (!stream || stream->type != StreamType::VIDEO || stream->codec != AV_CODEC_ID_HEVC ||
+      streamIdx == m_dvBaseIndex || streamIdx == m_dvEnhancementIndex || !data || size <= 0)
+    return;
+  unsigned int& probed = m_dvProbed[streamIdx];
+  if (probed >= PROBED_PACKETS)
+    return;
+  auto* video = static_cast<CDemuxStreamVideo*>(stream);
+  if (video->hdr_type == StreamHdrType::HDR_TYPE_DOLBYVISION || video->dovi.dv_profile)
+  {
+    probed = PROBED_PACKETS;
+    return;
+  }
+  ++probed;
+
+  const AVStream* avStream = m_pFormatContext->streams[streamIdx];
+  dvbridge_rpu_probe probe;
+  dvbridge_rpu_probe_packet(data, static_cast<size_t>(size),
+                            CDVLayerMerge::LengthSize(avStream->codecpar), &probe);
+  if (!probe.rpu)
+    return;
+  probed = PROBED_PACKETS;
+
+  AVRational rate = av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
+  AVDOVIDecoderConfigurationRecord record{};
+  if (!CDVLayerMerge::RecordFromRpu(probe, avStream->codecpar, rate, record))
+  {
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: stream {} has Dolby Vision RPUs but no Dolby Vision record, and "
+              "they do not say for sure what it is (RPU profile {}, {} enhancement layer, a "
+              "guess of profile {}): it plays as it is",
+              streamIdx, probe.rpu_profile, probe.layer ? "with an" : "no", probe.profile);
+    return;
+  }
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: stream {} has Dolby Vision RPUs but no Dolby Vision record: it is "
+            "Dolby Vision profile {} ({} enhancement layer, base layer compatibility {}) from "
+            "here on",
+            streamIdx, record.dv_profile, record.el_present_flag ? "with an" : "no",
+            record.dv_bl_signal_compatibility_id);
+  m_dvPromoted[streamIdx] = record;
+  PromoteDolbyVision(stream, record, nullptr);
+}
+
 void CDVDDemuxFFmpeg::ReportDVLayers()
 {
   const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
@@ -1547,6 +1607,9 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
       if (stream && stream->codec == AV_CODEC_ID_H264)
         pPacket->recoveryPoint = m_seekToKeyFrame;
       m_seekToKeyFrame = false;
+#ifdef HAVE_DVBRIDGE
+      ProbeDolbyVision(stream, pPacket->iStreamId, pPacket->pData, pPacket->iSize);
+#endif
     }
     if (!stream)
     {
@@ -2275,6 +2338,12 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
 #endif
         }
 #ifdef HAVE_DVBRIDGE
+        // made Dolby Vision by its RPUs (ProbeDolbyVision()), and made again
+        if (const auto promoted = m_dvPromoted.find(streamIdx); promoted != m_dvPromoted.end())
+        {
+          st->hdr_type = StreamHdrType::HDR_TYPE_DOLBYVISION;
+          st->dovi = promoted->second;
+        }
         // (an unverified pair is no Dolby Vision stream until its packets show it: CheckDVLayers())
         if (streamIdx == m_dvBaseIndex && m_dvVerified)
         {

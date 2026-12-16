@@ -135,6 +135,23 @@ public:
    */
   static Layers Find(AVFormatContext* context, unsigned int program);
 
+  /*!
+   * \brief The record of a stream that no Dolby Vision record declares, from what an access unit
+   *        of it says (dvbridge_rpu_probe_packet())
+   *
+   * Only what can be told for sure: profile 7 where the stream carries both layers (units of type
+   * 63) and its RPU is the one of profile 7; profile 5; profile 8 with a base layer of
+   * PQ and BT.2020 (compatibility 1), HLG (4) or SDR BT.709 (2). Nothing else: an RPU of a full
+   * enhancement layer without that layer in the stream (it is in another track, or missing),
+   * profile 4, or a base layer whose signal is not one of those.
+   * \param parameters of the stream: its size and colour
+   * \return false when the stream is not to be taken as Dolby Vision
+   */
+  static bool RecordFromRpu(const struct dvbridge_rpu_probe& probe,
+                            const AVCodecParameters* parameters,
+                            AVRational rate,
+                            AVDOVIDecoderConfigurationRecord& record);
+
   //! \brief What the packets of an unverified pair said (Layers::verified)
   enum class Verification
   {
