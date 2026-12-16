@@ -3,13 +3,14 @@
 # Kodi's licensing rules
 Kodi is provided under the terms of the GNU General Public License v2.0 or later, as provided in **[LICENSES/GPL-2.0-or-later](GPL-2.0-or-later)**.
 
-The `ENABLE_DVBRIDGE` build, the only one that LibreELEC Hades makes, includes
-GPL-3.0-or-later DVBridge helpers: `tools/dvbridge` and the files of `xbmc`
-whose SPDX line says GPL-3.0-or-later. That combined build is distributed under
-GPL-3.0-or-later; see **[LICENSES/GPL-3.0-or-later](GPL-3.0-or-later)**.
-Existing files retain their original notices. With the option off, those files
-are not compiled, and no file that is compiled includes their headers: they are
-included under `HAVE_DVBRIDGE`, or by files that are compiled only with the
+The `ENABLE_DVBRIDGE` build, the only one that LibreELEC Hades makes, adds the
+DVBridge helpers of `tools/dvbridge` and of `xbmc`. They are GPL-2.0-or-later,
+except `xbmc/windowing/gbm/drm/DVBridgeState.cpp` and `DVBridgeState.h`, whose
+SPDX line says GPL-3.0-or-later: the build that includes them is distributed
+under GPL-3.0-or-later; see **[LICENSES/GPL-3.0-or-later](GPL-3.0-or-later)**.
+Existing files retain their original notices. With the option off, those two
+files are not compiled, and no file that is compiled includes their header: it
+is included under `HAVE_DVBRIDGE`, or by files that are compiled only with the
 option. A build with the option off is not tested.
 
 This file provides a description of how each source file should be annotated to make its license clear and unambiguous. **It doesn't replace Kodi's license**.
