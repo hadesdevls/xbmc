@@ -313,6 +313,10 @@ public:
   //! \brief Whether a buffer that was made meets it; true where nothing is asked
   //! \param[out] wrong what does not, for the log
   bool FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) const;
+  //! \brief Hades: for the log, a buffer that is to hold a frame-packed frame for the driver: its
+  //!        size, pitch, modifier and where the second eye begins; empty where nothing is asked
+  //!        (FramePackedBufferDemands())
+  std::string DescribeFramePackedBuffer(struct gbm_bo* bo) const;
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
   //! Hades: the out-fence of the last commit, still Kodi's (TakeOutFenceFd() takes it); -1: none

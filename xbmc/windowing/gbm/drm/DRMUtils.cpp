@@ -2251,6 +2251,25 @@ bool CDRMUtils::FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) c
   return wrong.empty();
 }
 
+std::string CDRMUtils::DescribeFramePackedBuffer(struct gbm_bo* bo) const
+{
+  if (!bo || !FramePackedByOffsets())
+    return {};
+#if defined(HAS_GBM_MODIFIERS)
+  const uint32_t pitch = gbm_bo_get_stride_for_plane(bo, 0);
+  return StringUtils::Format(
+      "a buffer of {}x{} ({}), pitch {} bytes, modifier {}, the second eye from line {} (byte "
+      "{}), for a mode of {}x{} with {} lines in all",
+      gbm_bo_get_width(bo), gbm_bo_get_height(bo),
+      DRMHELPERS::FourCCToString(gbm_bo_get_format(bo)), pitch,
+      DRMHELPERS::ModifierToString(gbm_bo_get_modifier(bo)), m_mode->vtotal,
+      static_cast<uint64_t>(pitch) * m_mode->vtotal, m_mode->hdisplay, m_mode->vdisplay,
+      ScanoutHeight());
+#else
+  return StringUtils::Format("a buffer of {}x{}", gbm_bo_get_width(bo), gbm_bo_get_height(bo));
+#endif
+}
+
 uint32_t CDRMUtils::ScanoutHeight() const
 {
   return static_cast<uint32_t>(STEREO::ScanoutHeight(StereoModeOf(*m_mode)));

@@ -34,6 +34,24 @@ namespace
 constexpr unsigned int FLOAT_OUTPUT_ATTEMPTS = 3;
 constexpr unsigned int FLOAT_OUTPUT_WAIT = 7;
 
+//! Hades: the bits per component of a format of the window (8 for any other)
+int FormatBits(uint32_t format)
+{
+  switch (format)
+  {
+    case DRM_FORMAT_ARGB2101010:
+    case DRM_FORMAT_XRGB2101010:
+    case DRM_FORMAT_ABGR2101010:
+    case DRM_FORMAT_XBGR2101010:
+      return 10;
+    case DRM_FORMAT_ABGR16161616F:
+    case DRM_FORMAT_XBGR16161616F:
+      return 16;
+    default:
+      return 8;
+  }
+}
+
 bool IsFloatFormat(uint32_t format)
 {
   return format == DRM_FORMAT_ABGR16161616F || format == DRM_FORMAT_XBGR16161616F;
@@ -207,6 +225,19 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   }
 
   uint32_t format = m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID);
+
+  // Hades: a frame-packed mode of nvidia-drm gets a window of 8 bits (issue #33): a 3D video
+  // (MVC, H.264) has 8 bits, and the driver's frame packing was never seen with a deeper buffer.
+  // The window of the mode after it has the depth of the video again (SetVideoOutput()).
+  if (int width = res.iWidth;
+      m_DRM->FramePackedBufferDemands(format, width) && FormatBits(format) > 8 &&
+      ChooseEGLConfig(m_renderableType, 8))
+  {
+    CLog::LogF(LOGINFO, "3D output: the window of the frame-packed mode is made of 8 bits, not {}",
+               FormatBits(format));
+    format = m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID);
+  }
+
   std::vector<uint64_t> fallbackModifiers = {DRM_FORMAT_MOD_LINEAR};
   std::vector<uint64_t>* modifiers = &fallbackModifiers;
 
@@ -274,6 +305,10 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
               __FUNCTION__, wrong);
     return false;
   }
+  // Hades: ... and what it is, where it is one (issue #33: what the driver was given, next to
+  // why it refused it, which the kernel log says)
+  if (const std::string packed = m_DRM->DescribeFramePackedBuffer(bo); !packed.empty())
+    CLog::Log(LOGINFO, "3D output: the frame-packed frame goes to the driver in {}", packed);
 
 #if defined(HAS_GBM_MODIFIERS)
   uint64_t modifier = gbm_bo_get_modifier(bo);
@@ -593,6 +628,8 @@ bool CWinSystemGbmEGLContext::CreateOutputSurface(uint32_t format, struct gbm_bo
                wrong);
     return false;
   }
+  if (const std::string packed = m_DRM->DescribeFramePackedBuffer(bo); !packed.empty())
+    CLog::Log(LOGINFO, "3D output: the frame-packed frame goes to the driver in {}", packed);
   return true;
 }
 
