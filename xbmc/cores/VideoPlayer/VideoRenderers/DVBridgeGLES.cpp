@@ -475,6 +475,12 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
             "rgb_bits={}/{}/{} samples={} linear_encoding={} software_allowed={}",
             m_renderer != nullptr, m_packer != nullptr, m_scanout != nullptr,
             red, green, blue, samples, encoding == GL_LINEAR, allowSoftware);
+  // Hades: which form of the packing of a composed picture this GPU runs (the same bytes)
+  if (m_packer)
+    CLog::Log(LOGINFO, "DVBridge: the transport of a composed picture is packed with {}",
+              dvbridge_gl_packer_quad(m_packer)
+                  ? "one fetch a pixel (the even pixel of a pair taken from its quad)"
+                  : "two fetches a pixel (the form with quad operations is not made here)");
   if (!m_renderer || !m_packer)
     return Fail("renderer-or-packer-initialization");
   return m_renderer && m_packer;

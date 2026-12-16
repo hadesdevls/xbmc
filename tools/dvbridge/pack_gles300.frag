@@ -33,7 +33,20 @@ void main()
     // where the receiver puts it, and blurred. (A filter centred on the even pixel would reach
     // past the pair, which the direct way, dvbridge_render.c, cannot.)
     vec3 s = clamp(texelFetch(pq_input, p, 0).rgb, 0.0, 1.0);
+#ifdef DVBRIDGE_PACK_QUAD
+    // Hades: where fragment shaders have quad operations (dvbridge_gl_packer_create()), the odd
+    // pixel takes the value of the even one from the invocation next to it in its 2x2 quad, which
+    // fetched it, instead of fetching it again: the same bits. Each invocation passes its place
+    // along, and a value that does not come from the even pixel of the same row (a quad that is
+    // not laid out as two pairs of a row) is fetched after all.
+    vec4 peer = subgroupQuadSwapHorizontal(vec4(s, float(p.y * 4096 + p.x)));
+    vec3 a = s;
+    if ((p.x & 1) != 0)
+        a = peer.w == float(p.y * 4096 + (p.x & ~1)) ? peer.rgb
+            : clamp(texelFetch(pq_input, ivec2(p.x & ~1, p.y), 0).rgb, 0.0, 1.0);
+#else
     vec3 a = clamp(texelFetch(pq_input, ivec2(p.x & ~1, p.y), 0).rgb, 0.0, 1.0);
+#endif
     float ys = dot(s, vec3(.2627, .6780, .0593));
     float ya = dot(a, vec3(.2627, .6780, .0593));
     uint y = uint(floor(256.0 + 3504.0 * ys + .5));

@@ -1,28 +1,41 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Pack transport bytes with isolated GL state; never apply ordinary RGB color processing. */
 #include "dvbridge_gl_pack.h"
-#include <GLES3/gl3.h>
+#include <GLES3/gl31.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct dvbridge_gl_packer {
     GLuint program, vao, sampler;
     GLint input, words, count, flip;
+    bool quad;
 };
 
-static GLuint compile(GLenum type, const char *source)
+/* first: lines in place of the first line of the source, its #version. quiet: a shader that does
+ * not compile is not reported (one that is tried and has a fallback). */
+static GLuint compile(GLenum type, const char *source, const char *first, bool quiet)
 {
     if (!source)
         return 0;
+    const char *line = strchr(source, '\n');
+    if (first && (!line || strncmp(source, "#version", 8)))
+        return 0;
     GLuint shader = glCreateShader(type);
-    glShaderSource(shader, 1, &source, NULL);
+    if (first) {
+        const char *parts[2] = {first, line + 1};
+        glShaderSource(shader, 2, parts, NULL);
+    } else {
+        glShaderSource(shader, 1, &source, NULL);
+    }
     glCompileShader(shader);
     GLint ok;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
     if (!ok) {
         char log[4096];
         glGetShaderInfoLog(shader, sizeof(log), NULL, log);
-        fprintf(stderr, "DV transport shader: %s\n", log);
+        if (!quiet)
+            fprintf(stderr, "DV transport shader: %s\n", log);
         glDeleteShader(shader);
         return 0;
     }
@@ -51,19 +64,46 @@ static bool make_objects(GLuint *vao, GLuint *sampler)
     return made;
 }
 
-struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
+/* Hades: whether fragment shaders have the quad operations of GL_KHR_shader_subgroup, asked as
+ * dvbridge_render.c asks it for the direct way. */
+static bool fragment_quad(void)
 {
-    GLuint vs = compile(GL_VERTEX_SHADER, vertex), fs = compile(GL_FRAGMENT_SHADER, fragment);
+    GLint extensions = 0;
+    bool listed = false;
+    glGetIntegerv(GL_NUM_EXTENSIONS, &extensions);
+    for (GLint i = 0; i < extensions && !listed; ++i) {
+        const char *name = (const char *)glGetStringi(GL_EXTENSIONS, (GLuint)i);
+        listed = name && !strcmp(name, "GL_KHR_shader_subgroup");
+    }
+    GLint size = 0, stages = 0, features = 0;
+    if (listed) {
+        glGetIntegerv(0x9532 /* GL_SUBGROUP_SIZE_KHR */, &size);
+        glGetIntegerv(0x9533 /* GL_SUBGROUP_SUPPORTED_STAGES_KHR */, &stages);
+        glGetIntegerv(0x9534 /* GL_SUBGROUP_SUPPORTED_FEATURES_KHR */, &features);
+    }
+    /* (errors of these queries are not left for libplacebo, which takes any it finds as its own) */
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    return size >= 4 && size <= 128 && !(size & (size - 1)) && (stages & GL_FRAGMENT_SHADER_BIT) &&
+           (features & 0x81) == 0x81; /* basic and quad */
+}
+
+/* quad: both stages as ESSL 3.10 (the version that the subgroup extensions need in Mesa; shaders
+ * of two ES versions do not link), and the fragment shader with DVBRIDGE_PACK_QUAD */
+static bool build_program(struct dvbridge_gl_packer *p, const char *vertex, const char *fragment,
+                          bool quad)
+{
+    static const char version[] = "#version 310 es\n";
+    static const char prelude[] = "#version 310 es\n"
+                                  "#extension GL_KHR_shader_subgroup_basic : require\n"
+                                  "#extension GL_KHR_shader_subgroup_quad : require\n"
+                                  "#define DVBRIDGE_PACK_QUAD 1\n";
+    GLuint vs = compile(GL_VERTEX_SHADER, vertex, quad ? version : NULL, quad);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, fragment, quad ? prelude : NULL, quad);
     if (!vs || !fs) {
         glDeleteShader(vs);
         glDeleteShader(fs);
-        return NULL;
-    }
-    struct dvbridge_gl_packer *p = calloc(1, sizeof(*p));
-    if (!p) {
-        glDeleteShader(vs);
-        glDeleteShader(fs);
-        return NULL;
+        return false;
     }
     p->program = glCreateProgram();
     glAttachShader(p->program, vs);
@@ -77,7 +117,25 @@ struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const c
     p->words = glGetUniformLocation(p->program, "metadata_words");
     p->count = glGetUniformLocation(p->program, "packet_count");
     p->flip = glGetUniformLocation(p->program, "flip_y");
-    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0 ||
+    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0) {
+        glDeleteProgram(p->program);
+        p->program = 0;
+        return false;
+    }
+    return true;
+}
+
+struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
+{
+    struct dvbridge_gl_packer *p = calloc(1, sizeof(*p));
+    if (!p)
+        return NULL;
+    /* Hades: the fragment shader takes the even pixel of a pair from the invocation next to it
+     * where it can (DVBRIDGE_PACK_QUAD), and fetches it otherwise: the same bytes. Where that
+     * does not compile or link, the shaders are made as they are written. Either program, and
+     * the vertex array and sampler it draws with (make_objects()), or no packer. */
+    p->quad = fragment_quad() && build_program(p, vertex, fragment, true);
+    if ((!p->quad && !build_program(p, vertex, fragment, false)) ||
         !make_objects(&p->vao, &p->sampler)) {
         dvbridge_gl_packer_destroy(p);
         return NULL;
@@ -93,6 +151,11 @@ void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *p)
     glDeleteSamplers(1, &p->sampler);
     glDeleteProgram(p->program);
     free(p);
+}
+
+bool dvbridge_gl_packer_quad(const struct dvbridge_gl_packer *p)
+{
+    return p && p->quad;
 }
 
 struct dvbridge_gl_copier {
@@ -137,8 +200,8 @@ static const char COPY_FRAGMENT[] =
 
 struct dvbridge_gl_copier *dvbridge_gl_copier_create(void)
 {
-    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX);
-    GLuint fs = compile(GL_FRAGMENT_SHADER, COPY_FRAGMENT);
+    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX, NULL, false);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, COPY_FRAGMENT, NULL, false);
     struct dvbridge_gl_copier *c = vs && fs ? calloc(1, sizeof(*c)) : NULL;
     if (!c) {
         glDeleteShader(vs);
