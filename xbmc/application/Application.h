@@ -27,6 +27,8 @@
 #include <string>
 #include <vector>
 
+class CGUIStallWatch;
+
 class CAction;
 class CApplicationMessageHandling;
 class CBookmark;
@@ -260,6 +262,7 @@ protected:
   unsigned int m_passDepth = 0; //!< passes that are open (a nested loop runs inside one)
   std::chrono::steady_clock::time_point m_passLogged;
   unsigned int m_passesUnreported = 0;
+  std::unique_ptr<CGUIStallWatch> m_stallWatch; //!< says where this thread is when it makes no pass
 
   std::unique_ptr<MUSIC_INFO::CMusicInfoScanner> m_musicInfoScanner;
 
