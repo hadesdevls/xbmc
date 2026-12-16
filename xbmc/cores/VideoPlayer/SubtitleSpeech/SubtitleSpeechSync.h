@@ -23,6 +23,7 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -34,7 +35,7 @@ namespace KODI::SUBTITLES::SPEECH
 
 enum class SyncState
 {
-  OFF, //!< the setting is off, or off for this video
+  OFF, //!< off: by the setting, or for this video
   NOT_FROM_FILE, //!< the subtitles shown are not from a text file (or none are shown)
   NO_SOUND, //!< the sound track cannot be decoded here
   LISTENING, //!< not sure yet
@@ -66,9 +67,11 @@ public:
   void Flush();
   //! the subtitles shown: of a text file (its libass track), or none/not from a file (nullptr)
   void SetSubtitles(const std::shared_ptr<CDVDSubtitlesLibass>& libass, const std::string& name);
-  //! on or off for this video (the subtitle settings of the player); off puts the lines back
+  //! on or off for this video (the subtitle settings of the player), whatever the setting says:
+  //! on listens from now, off puts the lines back; the next video is as the setting says
   void SetOnForVideo(bool on);
-  bool IsOnForVideo() const { return m_onForVideo; }
+  //! on for this video: as chosen for it, else as the setting says
+  bool IsOnForVideo() const;
   //! what is done now; `videoMs` the time of the video, for the shift of the lines there
   SyncStatus GetStatus(double videoMs) const;
   //! the player stops: everything is dropped and the thread ends
@@ -95,6 +98,9 @@ private:
 
   mutable CCriticalSection m_lock;
   CEvent m_wake;
+  //! the thread is started from the player's thread and from the subtitle settings of the player,
+  //! and stopped from the player's thread: one at a time
+  CCriticalSection m_threadLock;
 
   // set from the player's thread, taken by the sync's thread (under m_lock)
   std::vector<Packet> m_queue;
@@ -106,8 +112,8 @@ private:
   std::string m_name;
   bool m_newSubtitles{false};
   std::atomic<bool> m_listening{false};
-  std::atomic<bool> m_onForVideo{true};
-  bool m_settingOn{true};
+  std::optional<bool> m_videoChoice; //!< on or off chosen for this video, over the setting
+  bool m_settingOn{false};
 
   // the sync's thread
   struct Decoder;

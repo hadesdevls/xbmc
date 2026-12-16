@@ -29205,7 +29205,7 @@ msgstr ""
 #. Hades: help of setting "subtitles.hadesspeechsync"; translated in Estuary (#55601)
 #: system/settings/settings.xml
 msgctxt "#63601"
-msgid "Subtitles you add from a file or download are moved, while the video plays, so that they appear with the dialogue: Hades listens to the speech in the sound and corrects a fixed delay, subtitles made for another frame rate (such as 25 fps against 23.976 fps) and the cuts of another version of the film. Nothing moves until the match is certain, usually within the first minutes of dialogue, and a message says what was done. The subtitle delay you set still adds to it, and it can be turned off for one video in the subtitle settings of the player. Subtitles inside the video are not changed."
+msgid "For subtitles that are out of step with the dialogue. When it is on, subtitles you add from a file or download are moved, while the video plays, so that they appear with the dialogue: Hades listens to the speech in the sound and corrects a fixed delay, subtitles made for another frame rate (such as 25 fps against 23.976 fps) and the cuts of another version of the film. Nothing moves until the match is certain, usually within the first minutes of dialogue, and a message says what was done. The subtitle delay you set still adds to it. It can also be turned on or off for one video while it plays, in the subtitle settings of the player. Subtitles inside the video are not changed."
 msgstr ""
 
 #. Hades: heading of the notification when subtitles of a file were matched to the speech (short: a notification heading is not scrolled); translated in Estuary (#55602)
