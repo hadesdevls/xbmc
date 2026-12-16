@@ -469,7 +469,9 @@ protected:
   *          If these are not available, subtitles are disabled.
   */
   void AdaptForcedSubtitles();
-  bool CloseStream(CCurrentStream& current, bool bWaitForBuffers);
+  // Hades: nextFollows, the playback goes on with another stream of the type
+  // (IDVDStreamPlayerAudio::CloseStreamForNext())
+  bool CloseStream(CCurrentStream& current, bool bWaitForBuffers, bool nextFollows = false);
 
   bool CheckIsCurrent(const CCurrentStream& current, CDemuxStream* stream, DemuxPacket* pkg);
   bool IsReplayedPacket(CDemuxStream* stream, DemuxPacket* packet);

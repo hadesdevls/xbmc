@@ -108,6 +108,11 @@ public:
   ~IDVDStreamPlayerAudio() override = default;
   bool OpenStream(CDVDStreamInfo hints) override = 0;
   void CloseStream(bool bWaitForBuffers) override = 0;
+  // Hades: closed while the playback goes on with another stream (a join of a disc, the next
+  // stream of the input, a track chosen by the user): its output is kept for that stream, as
+  // when the stream changes within the player, instead of being given back to the sounds of the
+  // interface at once
+  virtual void CloseStreamForNext(bool bWaitForBuffers) { CloseStream(bWaitForBuffers); }
   virtual void SetSpeed(int speed) = 0;
   virtual void Flush(bool sync) = 0;
   bool AcceptsData() const override = 0;
