@@ -7100,7 +7100,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades, description of setting "videoscreen.hadestwopictures" (#63534 of the core)
 msgctxt "#55535"
-msgid "AR glasses switched to 3D come back as a display that shows one half of its picture to each eye (a frame of two whole pictures, such as 3840x1200, and no 3D signal). There, Hades shows the menus and 2D videos side by side, full width, so that each eye sees them whole, and plays 3D videos side by side, full width, where the 3D mode is Same as movie. It goes back to 2D when the glasses go back to 2D. A display that also shows ordinary 2D pictures, or that says it takes 3D, is never taken for such glasses. Turn this off to keep the 3D mode as you set it."
+msgid "AR glasses switched to 3D come back as a display that shows one half of its picture to each eye (a frame of two whole pictures, such as 3840x1200, and no 3D signal). There, Hades shows the menus and 2D videos side by side, full width, so that each eye sees them whole, and plays 3D videos side by side, full width, where the 3D mode is Same as movie. It goes back to 2D when the glasses go back to 2D. A display that also lists an ordinary 2D mode, or that says it takes 3D, is not taken for such glasses. Turn this off to keep the 3D mode as you set it."
 msgstr ""
 
 #: system/settings/settings.xml
