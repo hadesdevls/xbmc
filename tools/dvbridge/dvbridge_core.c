@@ -20,7 +20,7 @@ struct dvbridge_candidate {
     struct dvbridge_dv before;
     void *metadata;
     double pts;
-    bool source;
+    int source; /* dvbridge_dv_metadata() */
     unsigned cover;
 };
 
@@ -75,7 +75,7 @@ struct dvbridge_candidate *dvbridge_prepare(
 
 struct dvbridge_candidate *dvbridge_prepare_transport(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
-    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, bool source)
+    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, int source)
 {
     return dvbridge_prepare_why(context, metadata, bytes, pts, geometry, fel_reconstructed, source,
                                 NULL);
@@ -83,7 +83,7 @@ struct dvbridge_candidate *dvbridge_prepare_transport(
 
 struct dvbridge_candidate *dvbridge_prepare_why(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
-    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, bool source,
+    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, int source,
     const char **why)
 {
     const char *unused;

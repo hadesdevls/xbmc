@@ -403,13 +403,19 @@ int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_fra
                          struct dvbridge_warm_report *report);
 
 /* Hades: how the Dolby Vision signal is sent (ETSI GS CCM 001 V1.1.1, clause 6). With the source
- * transport (dvbridge_source.h), as certified source devices send it: the composer's picture as it
+ * transport (dvbridge_source.h): the composer's picture as it
  * is, in the colour representation of its RPU, and a DM header that describes it; where it does
  * not cover a picture (a scaled one, one that is not composed as CCM 001 composes it, a composer
  * output of other than 12 bits), that picture goes out as without it. Without it (the default of
  * the renderer): reconstructed and converted to BT.2020 YCbCr, as before. */
 #define DVBRIDGE_RENDER_SOURCE 1
 void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bool use);
+/* Hades: with the source transport, a picture in YCbCr whose RGBtoLMS is that of BT.2020 (profiles 7
+ * and 8) goes out in IPT-PQ-c2, as licensed players are reported to send it (dvbridge_source_to_ipt(),
+ * dvbridge_ipt.h), below step-down level 3; false: as composed. Off by default. ipt: the last picture
+ * went out so. */
+void dvbridge_render_use_ipt(struct dvbridge_renderer *renderer, bool use);
+bool dvbridge_render_ipt(const struct dvbridge_renderer *renderer);
 /* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
  * default */
 void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);
