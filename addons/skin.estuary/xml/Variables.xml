@@ -962,14 +962,21 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.mastering))">$INFO[Window(Home).Property(hades.out.mastering),, nits]</value>
 		<value>$LOCALIZE[31834]</value>
 	</variable>
+	<!-- (Hades: light levels, MaxCLL / MaxFALL, as the window system says them with their unit, "1000 / 400 nits",
+	     a 0 not given ("1000 nits / not given"), and "none" where both are 0: PLAYERINFO::LightLevelsText().
+	     What goes to the display, hades.out.cll; what the film says, hades.src.cll; the level 6 of its RPU,
+	     hades.dv.l6) -->
 	<variable name="HadesOutCllVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.cll),none)">$LOCALIZE[31834]</value>
-		<value>$INFO[Window(Home).Property(hades.out.cll),, nits]</value>
+		<value>$INFO[Window(Home).Property(hades.out.cll)]</value>
 	</variable>
-	<!-- (Hades: the light levels of the film, hades.src.cll: "none" where the video gives MaxCLL and MaxFALL as 0) -->
 	<variable name="HadesSrcCllVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.src.cll),none)">$LOCALIZE[31834]</value>
-		<value>$INFO[Window(Home).Property(hades.src.cll),, nits]</value>
+		<value>$INFO[Window(Home).Property(hades.src.cll)]</value>
+	</variable>
+	<variable name="HadesDVL6Var">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l6),none)">$LOCALIZE[31834]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.l6)]</value>
 	</variable>
 	<variable name="HadesAudioBitstreamVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),truehd) + String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)">TrueHD Atmos</value>

@@ -4467,9 +4467,10 @@ void CWinSystemGbm::NoteSourceColour(const VideoPicture* picture)
       now.mastering = StringUtils::Format("{} / {:.4f}", std::lround(av_q2d(mastering->max_luminance)),
                                           av_q2d(mastering->min_luminance));
     if (const AVContentLightMetadata* light = KODI::UTILS::GetContentLightMetadata(*picture))
-      now.cll = light->MaxCLL || light->MaxFALL
-                    ? StringUtils::Format("{} / {}", light->MaxCLL, light->MaxFALL)
-                    : "none";
+    {
+      now.maxCll = static_cast<int>(light->MaxCLL);
+      now.maxFall = static_cast<int>(light->MaxFALL);
+    }
   }
   std::unique_lock lock(m_sourceColourLock);
   m_sourceColour = std::move(now);

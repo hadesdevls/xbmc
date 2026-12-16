@@ -3743,8 +3743,8 @@ msgstr "Matriz"
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32764"
-msgid "MaxCLL / MaxFALL (file)"
-msgstr "MaxCLL / MaxFALL (archivo)"
+msgid "MaxCLL / MaxFALL"
+msgstr "MaxCLL / MaxFALL"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: the decoder

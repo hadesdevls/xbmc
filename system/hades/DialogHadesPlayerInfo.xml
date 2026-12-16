@@ -2537,7 +2537,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>330</width>
+							<width>220</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -2550,9 +2550,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>330</left>
+							<left>220</left>
 							<top>0</top>
-							<width>200</width>
+							<width>310</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -2566,9 +2566,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>330</left>
+							<left>220</left>
 							<top>0</top>
-							<width>200</width>
+							<width>310</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5024,7 +5024,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.l6),, nits]</label>
+							<label>$VAR[HadesDVL6Var]</label>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l6),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -5040,7 +5040,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.l6),, nits]</label>
+							<label>$VAR[HadesDVL6Var]</label>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l6),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>

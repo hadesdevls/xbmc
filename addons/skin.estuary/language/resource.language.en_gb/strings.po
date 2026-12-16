@@ -3936,7 +3936,7 @@ msgstr ""
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32764"
-msgid "MaxCLL / MaxFALL (file)"
+msgid "MaxCLL / MaxFALL"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
