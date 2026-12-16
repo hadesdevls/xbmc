@@ -4657,3 +4657,93 @@ msgstr "Velocidad de renderizado"
 msgctxt "#41893"
 msgid "out"
 msgstr "salida"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the heading of the column of the connection to the TV
+msgctxt "#41894"
+msgid "Connection to the TV"
+msgstr "Conexión con la TV"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the connector of the output (HDMI-A-1)
+msgctxt "#41895"
+msgid "Connector"
+msgstr "Conector"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the HDMI link of the output (FRL or TMDS)
+msgctxt "#41896"
+msgid "Link"
+msgstr "Enlace"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: between the lanes of FRL and the rate of each (FRL, 4 lanes at 12 Gb/s)
+msgctxt "#41897"
+msgid "lanes at"
+msgstr "carriles a"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: a TMDS link above 340 MHz, or scrambled where the display asks for it (TMDS, scrambled, 594 MHz)
+msgctxt "#41898"
+msgid "scrambled"
+msgstr "aleatorizado"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: a value of the connection that the driver of the graphics card does not say
+msgctxt "#41899"
+msgid "not said by the driver"
+msgstr "el controlador no lo dice"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the pixel format of the output (RGB, YCbCr 4:2:2...)
+msgctxt "#41900"
+msgid "Output format"
+msgstr "Formato de salida"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, VRR: the output is asked for VRR
+msgctxt "#41901"
+msgid "On"
+msgstr "Activado"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, VRR: the TV offers it and Kodi does not use it (it keeps the rate of the video)
+msgctxt "#41902"
+msgid "Offered by the TV, not used"
+msgstr "La TV lo ofrece, sin usar"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, VRR: the HDMI VRR of the NVIDIA driver held off, for HDR10+ or native Dolby Vision
+msgctxt "#41903"
+msgid "Held off for HDR10+ or Dolby Vision"
+msgstr "Apagado por HDR10+ o Dolby Vision"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, VRR: the TV does not offer it
+msgctxt "#41904"
+msgid "Not offered by the TV"
+msgstr "La TV no lo ofrece"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the heading of the versions of the system
+msgctxt "#41905"
+msgid "Versions"
+msgstr "Versiones"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the build of LibreELEC Hades (VERSION of os-release)
+msgctxt "#41906"
+msgid "Build"
+msgstr "Compilación"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the driver of the graphics card and its version
+msgctxt "#41907"
+msgid "Graphics driver"
+msgstr "Controlador gráfico"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the kernel and its version
+msgctxt "#41908"
+msgid "Kernel"
+msgstr "Núcleo"

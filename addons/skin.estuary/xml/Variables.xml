@@ -1421,4 +1421,36 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$LOCALIZE[31671]: $INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $LOCALIZE[31673]]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)], $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
 	</variable>
+	<!-- Hades: the connection to the TV on the system page of the player information: the link that nvidia-drm says
+	     (hades.out.link, NV_OUTPUT_LINK): FRL with its lanes and the rate of each, TMDS with its character rate; the
+	     pixel format (nvidia-drm), or the format that i915 and amdgpu said of HDR output; VRR. What no driver says
+	     is said so. -->
+	<variable name="HadesSysLinkVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),frl) + !String.IsEmpty(Window(Home).Property(hades.out.frllanes))">FRL, $INFO[Window(Home).Property(hades.out.frllanes)] $ADDON[skin.estuary 41897] $INFO[Window(Home).Property(hades.out.frlgbps),, Gb/s]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),frl)">FRL</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),tmdsscrambled)">TMDS, $ADDON[skin.estuary 41898]$INFO[Window(Home).Property(hades.out.tmdsmhz),$COMMA , MHz]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),tmds)">TMDS$INFO[Window(Home).Property(hades.out.tmdsmhz),$COMMA , MHz]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),dp)">DisplayPort</value>
+		<value>$ADDON[skin.estuary 41899]</value>
+	</variable>
+	<variable name="HadesSysFormatVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.pixelformat),rgb)">RGB</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.pixelformat),444)">YCbCr 4:4:4</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.pixelformat),422)">YCbCr 4:2:2</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.pixelformat),420)">YCbCr 4:2:0</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.linkformat))">$INFO[Window(Home).Property(hades.out.linkformat)]</value>
+		<value>$ADDON[skin.estuary 41899]</value>
+	</variable>
+	<variable name="HadesSysVrrVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),on)">$ADDON[skin.estuary 41901]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),held)">$ADDON[skin.estuary 41903]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),offered)">$ADDON[skin.estuary 41902]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),none)">$ADDON[skin.estuary 41904]</value>
+		<value>$ADDON[skin.estuary 41899]</value>
+	</variable>
+	<!-- Hades: the CPU in the bar of the player information: its use and its temperature, as the GPU -->
+	<variable name="HadesBarCpuVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature,$COMMA ,]</value>
+		<value>$INFO[System.CPUTemperature]</value>
+	</variable>
 </includes>
