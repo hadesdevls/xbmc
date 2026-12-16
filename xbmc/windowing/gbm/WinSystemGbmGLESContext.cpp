@@ -12006,6 +12006,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // the reason, but where Dolby Vision is turned off in the settings (StreamIs3D())
   if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
     reason = "stereo";
+  // Hades: the test of a converter (TestDVConverter()) waits for native output, and says why not
+  if (m_dvConverterTrial.load(std::memory_order_acquire))
+    NoteDVConverterTrial(native, reason);
   // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), it is an SDR video
   // that goes out with them (sdrdv: videoscreen.hadesdvsdrvideo; sdrhdr: expanded to HDR,
   // videoscreen.hadesdvsdrexpand), they were in Dolby Vision before it and it goes out in its own format (own), or
@@ -15004,7 +15007,7 @@ void CWinSystemGbmGLESContext::PublishDisplayDeclares()
       "hades.tv.hdr",     "hades.tv.dv",       "hades.tv.dvversion", "hades.tv.vrrmin",
       "hades.tv.vrrmax",  "hades.tv.frl",      "hades.tv.frllanes",  "hades.tv.frlgbps",
       "hades.tv.tmdsmhz", "hades.tv.features", "hades.tv.path",      "hades.tv.address",
-      "hades.tv.audio"};
+      "hades.tv.audio",   "hades.tv.converter", "hades.tv.converterdv"};
   const unsigned int generation = m_displayDeclaresGen.load(std::memory_order_acquire);
   auto display = DeclaredDisplay();
   if (generation == m_declaresPublishedGen && display == m_declaresPublishedDisplay)
@@ -15013,7 +15016,11 @@ void CWinSystemGbmGLESContext::PublishDisplayDeclares()
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)
     return;
-  const std::map<std::string, std::string> keys = DeclaresOf(display.get());
+  std::map<std::string, std::string> keys = DeclaresOf(display.get());
+  // (and the converter behind the output: who it is, and what Automatic does with it)
+  const auto [converter, converterUse] = DVConverterSeen();
+  keys["hades.tv.converter"] = converter;
+  keys["hades.tv.converterdv"] = converterUse;
   for (const char* key : KEYS)
   {
     const auto it = keys.find(key);

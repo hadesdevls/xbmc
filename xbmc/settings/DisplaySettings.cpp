@@ -509,6 +509,9 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "videoscreen.hadesreset",
     // (the test patterns: an action too, it has no value)
     "videoscreen.hadespatterns",
+    // (the test of a display converter: an action too; what it found is kept with the profile, as
+    // a state, by the converter and the display)
+    "videoscreen.hadesdvconvertertest",
     // (deleting what discs with BD-Live keep: an action too)
     "bluray.hadesbdliveclear",
     // (the editor of the picture profiles: an action)
@@ -583,6 +586,14 @@ void CDisplaySettings::OnSettingAction(const std::shared_ptr<const CSetting>& se
   if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS)
   {
     ShowHadesPatterns();
+    return;
+  }
+  // Hades: the test of Dolby Vision through the converter behind the output (the window system has
+  // the output: CWinSystemGbm::TestDVConverter())
+  if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST)
+  {
+    if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem())
+      winSystem->TestDVConverter();
     return;
   }
   if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESRESET)

@@ -37,6 +37,9 @@ namespace OS = KODI::WINDOWING::GBM::OUTPUT_STATE;
 namespace
 {
 std::atomic<int> g_converterUse{0};
+// Hades: what the user found of the converter with this display, and its test running
+std::atomic<int> g_converterTested{0};
+std::atomic<bool> g_converterTrial{false};
 
 // ---- what the drivers call things (TransportSpecs.h) ----
 
@@ -135,6 +138,16 @@ void COutputHandover::SetConverterUse(DV_CONVERTER::Use use)
   g_converterUse = static_cast<int>(use);
 }
 
+void COutputHandover::SetConverterTested(DV_CONVERTER::Tested tested)
+{
+  g_converterTested = static_cast<int>(tested);
+}
+
+void COutputHandover::SetConverterTrial(bool trial)
+{
+  g_converterTrial = trial;
+}
+
 void COutputHandover::SetStatePath(std::string path)
 {
   StatePath() = std::move(path);
@@ -150,10 +163,20 @@ std::optional<uint64_t> COutputHandover::ConverterVerdict(CDRMConnector& connect
                              { return connector.ReadPropertyValue(DV_CONVERTER::PROPERTY); });
 }
 
+DV_CONVERTER::Identity COutputHandover::ConverterIdentity(CDRMConnector& connector)
+{
+  if (connector.GetType() != "DP" || !connector.SupportsProperty(DV_CONVERTER::ID_PROPERTY))
+    return {};
+  return DV_CONVERTER::IdentityOf(connector.ReadPropertyBlob(DV_CONVERTER::ID_PROPERTY));
+}
+
 DV_CONVERTER::Offer COutputHandover::ConverterOffer(CDRMConnector& connector)
 {
-  return DV_CONVERTER::Decide(DV_CONVERTER::UseOf(g_converterUse), connector.GetType() == "DP",
-                              ConverterVerdict(connector));
+  // (the test of a converter takes it as On while it runs)
+  const auto use =
+      g_converterTrial ? DV_CONVERTER::Use::ON : DV_CONVERTER::UseOf(g_converterUse);
+  return DV_CONVERTER::Decide(use, connector.GetType() == "DP", ConverterVerdict(connector),
+                              static_cast<DV_CONVERTER::Tested>(g_converterTested.load()));
 }
 
 std::optional<uint64_t> COutputHandover::DualModeVerdict(CDRMConnector& connector)

@@ -31,6 +31,7 @@
 #endif
 #include "drm/DRMObject.h"
 #include "drm/DRMUtils.h"
+#include "drm/DVConverter.h"
 #include "drm/DRMWake.h"
 #include "drm/LinkStatus.h"
 #include "messaging/ApplicationMessenger.h"
@@ -391,6 +392,9 @@ public:
   //! Hades: the connector has DVBRIDGE_DV_CONVERTER (a port that can carry the tunnel through the
   //! converter of its board; read when the output is chosen)
   bool SupportsDVConverterChoice() const override { return m_dvConverterChoice; }
+  //! Hades: the test of Dolby Vision through the converter behind the output (DVConverter.h), from
+  //! its setting: a test pattern, and a question that goes away by itself after 15 seconds
+  void TestDVConverter() override;
   //! Hades: the connector names the kernel option of the boot menus of that setting (read when the
   //! output is chosen: CBootOptions)
   bool OffersBootOption(std::string_view setting) const override
@@ -1109,6 +1113,35 @@ protected:
   //! (SupportsDVConverterChoice()); read when the output is chosen (ReadDVConverterOutput())
   std::atomic<bool> m_dvConverterChoice{false};
   void ReadDVConverterOutput(CDRMConnector& connector);
+  //! Hades: the converter behind the output read again (when the output is taken, after each
+  //! hot-plug event, around its test): whether the setting for it is shown, who it is, what its
+  //! user found of it with this display; said in the log when the output is taken (\p taken) and
+  //! when it changed
+  void RefreshDVConverter(CDRMConnector& connector, bool taken);
+  //! Hades: the display that the tests of a converter are kept by (its EDID) is this one
+  void SetDVConverterDisplay(const std::vector<uint8_t>& edid);
+  //! (m_dvConverterLock held) what the user found of the converter with the display, which the
+  //! policy follows and skins are told: a word of the state, to see whether it changed
+  std::string UpdateDVConverterTested();
+  //! Hades: who the converter is, and what Automatic does with it, for skins (hades.tv.converter,
+  //! hades.tv.converterdv); empty where no converter is behind the output
+  std::pair<std::string, std::string> DVConverterSeen() const;
+  //! Hades: the test of a converter notes whether native output went out, and why not (from the
+  //! publication of the Dolby Vision page, on the thread that presents)
+  void NoteDVConverterTrial(bool native, const std::string& reason);
+  mutable std::mutex m_dvConverterLock;
+  std::optional<uint64_t> m_dvConverterVerdict; //!< DVBRIDGE_DV_CONVERTER as last read
+  DV_CONVERTER::Identity m_dvConverterId; //!< DVBRIDGE_DV_CONVERTER_ID as last read
+  std::string m_dvConverterDisplay; //!< the display, for the tests (DV_CONVERTER::Kept::display)
+  std::vector<DV_CONVERTER::Kept> m_dvConverterKept; //!< the tests that are kept
+  bool m_dvConverterKeptRead{false}; //!< ... read from the profile (again with each output)
+  DV_CONVERTER::Tested m_dvConverterTested{DV_CONVERTER::Tested::NONE};
+  std::string m_dvConverterText; //!< hades.tv.converter
+  std::string m_dvConverterUseText; //!< hades.tv.converterdv
+  std::string m_dvConverterSaid; //!< the state that the log said last
+  std::atomic<bool> m_dvConverterTrial{false}; //!< the test runs
+  std::atomic<bool> m_dvConverterTrialNative{false}; //!< ... and native output went out
+  std::string m_dvConverterTrialReason; //!< ... or why not, last (under m_dvConverterLock)
   //! Hades: the settings of the kernel options of the boot menus (BootOptions.h)
   CBootOptions m_bootOptions;
   //! Hades: videoscreen.hadesdvconverter (DV_CONVERTER::Use), read as m_dvTurnedOff is: -1 not read

@@ -4253,6 +4253,23 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the test of Dolby Vision through the converter behind the output (a test pattern, and a question
+           that goes away by itself after 15 seconds; windowing/gbm/WinSystemGbm.cpp, TestDVConverter()): shown
+           where the setting above is -->
+      <setting id="videoscreen.hadesdvconvertertest" type="action" label="60700" help="60701">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+          <dependency type="visible" on="property" name="supportsdvconverter"/>
+        </dependencies>
+        <control type="button" format="action" />
+      </setting>
       <!-- Hades: the Dolby Vision tunnel on the display cores of AMD Polaris and Vega
            (amdgpu.dvbridge_dce), a kernel option that the boot menus keep
            (windowing/gbm/BootOptions.h): shown where the connector names it; its value is the one of

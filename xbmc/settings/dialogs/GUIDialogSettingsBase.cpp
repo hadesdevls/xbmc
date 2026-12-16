@@ -957,6 +957,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: the colour format and the bits of the link: labels, helps, values
   if (labelId >= 61310 && labelId <= 61322)
     return CGUIUtils::GetHadesString(labelId, 52910 + (labelId - 61310));
+  // Hades: the test of Dolby Vision through a display converter: label, help
+  if (labelId >= 60700 && labelId <= 60701)
+    return CGUIUtils::GetHadesString(labelId, 57700 + (labelId - 60700));
   // Hades: Dolby Vision through the converter of the board: label, help, values
   if (labelId >= 61300 && labelId <= 61304)
     return CGUIUtils::GetHadesString(labelId, 52900 + (labelId - 61300));
