@@ -2429,13 +2429,17 @@ std::vector<std::string> ChannelNamesOf(const std::string& list)
 void CWinSystemGbmGLESContext::SpeakerPlanInfo(std::map<std::string, std::string>& info,
                                                const std::string& streamLit,
                                                const std::string& streamChannels,
-                                               const std::string& codec) const
+                                               const std::string& codec,
+                                               bool sound) const
 {
   namespace SP = KODI::UTILS::SPEAKER_PLAN;
   const std::string& kind = info["hades.audio.path"];
-  const SP::Path path = kind == "bitstream" ? SP::Path::PASSTHROUGH
-                        : kind == "pcm"     ? SP::Path::DECODED
-                                            : SP::Path::NOT_KNOWN;
+  // (Hades: a video without a stream of sound sends none, though the sink stays open with the
+  // silence it is fed: no speaker of the plan gets sound then)
+  const SP::Path path = !sound               ? SP::Path::NOT_KNOWN
+                        : kind == "bitstream" ? SP::Path::PASSTHROUGH
+                        : kind == "pcm"       ? SP::Path::DECODED
+                                              : SP::Path::NOT_KNOWN;
   // what Hades sends, where it decodes: the layout that the sink was opened with
   std::vector<std::string> sentNames;
   AEAudioFormat sink;
@@ -2583,17 +2587,22 @@ void CWinSystemGbmGLESContext::SpeakerPlanInfo(std::map<std::string, std::string
   const auto settings = component ? component->GetSettings() : nullptr;
   const double lfe =
       settings ? settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_MIXSUBLEVEL) / 100.0 : 0.0;
-  const std::size_t stride = static_cast<std::size_t>(inLayout.nb_channels);
-  std::vector<double> matrix(stride * static_cast<std::size_t>(outLayout.nb_channels));
+  // (the whole block that libswresample writes, 64 x 64, whatever the layouts: a matrix of their
+  // channels alone was overrun and the heap corrupted, SP::SWR_MATRIX_SIZE)
+  const std::size_t inChannels = static_cast<std::size_t>(inLayout.nb_channels);
+  std::vector<double> matrix(SP::SWR_MATRIX_SIZE);
   const int built =
       swr_build_matrix2(&inLayout, &outLayout, M_SQRT1_2, M_SQRT1_2, lfe, 1.0, 1.0, matrix.data(),
-                        static_cast<ptrdiff_t>(stride), AV_MATRIX_ENCODING_NONE, nullptr);
+                        static_cast<ptrdiff_t>(SP::SWR_MATRIX_STRIDE), AV_MATRIX_ENCODING_NONE,
+                        nullptr);
   av_channel_layout_uninit(&inLayout);
   av_channel_layout_uninit(&outLayout);
-  if (built < 0 || inOrdered.size() != stride || outOrdered.size() != out.size())
+  if (built < 0 || inOrdered.size() != inChannels || outOrdered.size() != out.size() ||
+      inChannels > SP::SWR_MATRIX_STRIDE || out.size() > SP::SWR_MATRIX_STRIDE)
     return;
   std::string dropped;
-  info["hades.audio.fold"] = SP::Folded(inOrdered, outOrdered, matrix, stride, dropped);
+  info["hades.audio.fold"] =
+      SP::Folded(inOrdered, outOrdered, matrix, SP::SWR_MATRIX_STRIDE, dropped);
   info["hades.audio.folddrop"] = dropped;
 }
 
@@ -13967,7 +13976,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     const SpeakersShown speakers = SpeakersOrUsual(channels, bed, audio.channels);
     // (Hades: ... with what Hades sends, what the display or receiver declares and the objects it
     // renders, and what a downmix folds: SpeakerPlan.h)
-    SpeakerPlanInfo(info, speakers.lit, channels, audio.codecName);
+    SpeakerPlanInfo(info, speakers.lit, channels, audio.codecName, player->GetAudioStream() >= 0);
     info["hades.audio.spkfrom"] = speakers.fromCount ? "count" : "";
     // ... and kodi.log says what the player said, once a video, where that named no speaker for 3 s
     // of the page open with a stream of sound playing
