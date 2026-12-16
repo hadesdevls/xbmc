@@ -8,12 +8,14 @@
 
 #include "GUIDialogHadesPlayerInfo.h"
 
+#include "GUIDialogPlayerProcessInfo.h"
 #include "addons/Skin.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/WindowIDs.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "utils/FileUtils.h"
+#include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
 
 CGUIDialogHadesPlayerInfo::CGUIDialogHadesPlayerInfo()
@@ -47,4 +49,15 @@ bool CGUIDialogHadesPlayerInfo::LoadXML(const std::string& strPath, const std::s
   CLog::Log(LOGINFO, "Hades: the skin has no {}: the dialog of system/hades ({})",
             GetProperty("xmlfile").asString(), path);
   return CGUIDialog::LoadXML(path, path);
+}
+
+void CGUIDialogHadesPlayerInfo::OnWindowLoaded()
+{
+  CGUIDialog::OnWindowLoaded();
+  if (m_windowXMLRootElement)
+  {
+    TiXmlPrinter printer;
+    m_windowXMLRootElement->Accept(&printer);
+    CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(printer.CStr());
+  }
 }

@@ -10,6 +10,8 @@
 
 #include "guilib/GUIDialog.h"
 
+#include <string_view>
+
 class CGUIDialogPlayerProcessInfo : public CGUIDialog
 {
 public:
@@ -21,6 +23,11 @@ public:
   //! videoscreen.hadeskodiplayerinfo asks for it and the skin has it, the skin's
   //! DialogPlayerProcessInfo.xml otherwise; a change of the file loads it again
   void AllocResources(bool forceLoad = false) override;
+
+  //! Hades: the temperatures that the skin file \a xml of a dialog shows (System.CPUTemperature,
+  //! System.GPUTemperature) asked for once, so that they are read in the background while it loads
+  //! (ahead, in the idle menus: CWindowPreload) and its first open over a video shows them at once
+  static void ReadTemperaturesAhead(std::string_view xml);
 
 protected:
   void OnWindowLoaded() override;
