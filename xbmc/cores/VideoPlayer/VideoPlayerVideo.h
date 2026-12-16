@@ -15,6 +15,7 @@
 #include "DVDStreamInfo.h"
 #include "DeclaredFrameRate.h"
 #include "DecoderDrain.h"
+#include "DrainProgress.h"
 #include "FilmTimer.h"
 #include "IVideoPlayer.h"
 #include "PTSTracker.h"
@@ -97,6 +98,7 @@ protected:
 
   bool ProcessDecoderOutput(double &frametime, double &pts);
   KODI::VIDEOPLAYER::DECODER_DRAIN::Result DrainDecoder(double& frametime, double& pts);
+  void DrainOver();
   void HandBack();
   void UpdatePlayerInfo();
   void SendMessageBack(const std::shared_ptr<CDVDMsg>& pMsg, int priority = 0);
@@ -171,4 +173,10 @@ protected:
   VideoPicture m_picture;
 
   EOutputState m_outputSate{OUTPUT_NORMAL};
+  //! Hades: a drain asked for (VIDEO_DRAIN), until its last picture has gone out
+  //! (KODI::VIDEOPLAYER::DRAIN_PROGRESS)
+  KODI::VIDEOPLAYER::DRAIN_PROGRESS::CDrainProgress m_drainProgress;
+  //! Hades: the thread drains the decoder for a VIDEO_DRAIN (in the message or, once the
+  //! drain kept a picture for the renderer, in its loop)
+  bool m_drainRunning{false};
 };
