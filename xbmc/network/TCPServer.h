@@ -16,6 +16,7 @@
 #include "websocket/WebSocket.h"
 
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <deque>
 #include <memory>
@@ -238,6 +239,10 @@ namespace JSONRPC
     std::mutex m_workersMutex;
     std::condition_variable m_workersDone;
     unsigned int m_activeWorkers{0};
+
+    // Until when the listening sockets are left out of the select, after accept() found no
+    // descriptor or memory for a connection. The server thread's alone.
+    std::chrono::steady_clock::time_point m_acceptResume{};
 
     static std::shared_ptr<CTCPServer> ServerInstance;
   };

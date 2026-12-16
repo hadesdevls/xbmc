@@ -119,6 +119,20 @@ bool Interrupted()
   return errno == EINTR;
 #endif
 }
+
+// accept() failed for want of a descriptor or of memory, which only time can bring back
+bool OutOfResources([[maybe_unused]] int error)
+{
+#if defined(TARGET_WINDOWS)
+  const int code = WSAGetLastError();
+  return code == WSAEMFILE || code == WSAENOBUFS;
+#else
+  return error == EMFILE || error == ENFILE || error == ENOBUFS || error == ENOMEM;
+#endif
+}
+
+// How long the listening sockets are left out after that
+constexpr auto acceptPause = std::chrono::milliseconds(250);
 } // namespace
 
 std::shared_ptr<CTCPServer> CTCPServer::ServerInstance;
@@ -186,6 +200,7 @@ void CTCPServer::Process()
     struct timeval  to     = {1, 0};
     bool backlogged = false;
     bool answering = false;
+    const bool acceptPaused = std::chrono::steady_clock::now() < m_acceptResume;
     FD_ZERO(&rfds);
 
     fd_set wfds;
@@ -200,6 +215,8 @@ void CTCPServer::Process()
 
       for (auto& it : m_servers)
       {
+        if (acceptPaused)
+          break;
         FD_SET(it, &rfds);
         if ((intptr_t)it > (intptr_t)max_fd)
           max_fd = it;
@@ -255,8 +272,8 @@ void CTCPServer::Process()
 
     // A held-back connection, or one waiting for its answers after its input ended, is not in
     // the set, so nothing wakes the select when its worker is done. Look again soon rather than
-    // after the idle timeout.
-    if (backlogged || answering)
+    // after the idle timeout. Likewise for the listening sockets while they are left out.
+    if (backlogged || answering || acceptPaused)
       to = {0, 50000};
 
     int res = select((intptr_t)max_fd + 1, &rfds, &wfds, NULL, &to);
@@ -339,11 +356,21 @@ void CTCPServer::Process()
 
           if (newconnection->m_socket == INVALID_SOCKET)
           {
-            CLog::Log(LOGERROR, "JSONRPC Server: Accept of new connection failed: {}", errno);
-            if (EBADF == errno)
+            // Read before the log line, which may change it
+            const int error = errno;
+            CLog::Log(LOGERROR, "JSONRPC Server: Accept of new connection failed: {}", error);
+            if (EBADF == error)
             {
               CThread::Sleep(1000ms);
               Initialize();
+              break;
+            }
+            if (OutOfResources(error))
+            {
+              // The connection stays queued, so the listening socket stays readable and the next
+              // select() would return at once, for as long as nothing is freed. The listening
+              // sockets are left out for a moment; the connections already open are served.
+              m_acceptResume = std::chrono::steady_clock::now() + acceptPause;
               break;
             }
           }
