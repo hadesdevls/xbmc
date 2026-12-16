@@ -17,6 +17,8 @@
 static const char *const FILES_RAVU[] = {"ravu-lite-ar-r4.hook", NULL};
 static const char *const FILES_FSRCNNX8[] = {"FSRCNNX_x2_8-0-4-1.glsl", NULL};
 static const char *const FILES_FSRCNNX16[] = {"FSRCNNX_x2_16-0-4-1.glsl", NULL};
+static const char *const FILES_AIUPSCALE[] = {"AiUpscale_Fast_2x_Photo.glsl", NULL};
+static const char *const FILES_AIUPSCALE_LINEART[] = {"AiUpscale_Fast_2x_LineArt.glsl", NULL};
 static const char *const FILES_NONE[] = {NULL};
 
 /* the largest of the files is 247 kB: anything over 2 MB is not one of them */
@@ -29,6 +31,8 @@ const char *dvbridge_upscale_name(int method)
     case DVBRIDGE_UPSCALE_RAVU: return "RAVU lite (r4)";
     case DVBRIDGE_UPSCALE_FSRCNNX8: return "FSRCNNX x2 (8-0-4-1)";
     case DVBRIDGE_UPSCALE_FSRCNNX16: return "FSRCNNX x2 (16-0-4-1)";
+    case DVBRIDGE_UPSCALE_AIUPSCALE: return "AiUpscale Fast 2x (Photo)";
+    case DVBRIDGE_UPSCALE_AIUPSCALE_LINEART: return "AiUpscale Fast 2x (LineArt)";
     default: return NULL;
     }
 }
@@ -39,6 +43,8 @@ const char *const *dvbridge_upscale_files(int method)
     case DVBRIDGE_UPSCALE_RAVU: return FILES_RAVU;
     case DVBRIDGE_UPSCALE_FSRCNNX8: return FILES_FSRCNNX8;
     case DVBRIDGE_UPSCALE_FSRCNNX16: return FILES_FSRCNNX16;
+    case DVBRIDGE_UPSCALE_AIUPSCALE: return FILES_AIUPSCALE;
+    case DVBRIDGE_UPSCALE_AIUPSCALE_LINEART: return FILES_AIUPSCALE_LINEART;
     default: return FILES_NONE;
     }
 }

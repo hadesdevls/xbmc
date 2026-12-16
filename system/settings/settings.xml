@@ -205,6 +205,8 @@
               <option label="62067">1</option> <!-- RAVU lite r4 -->
               <option label="62068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
               <option label="62069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+              <option label="62082">4</option> <!-- AiUpscale Fast 2x Photo -->
+              <option label="62083">5</option> <!-- AiUpscale Fast 2x LineArt -->
             </options>
           </constraints>
           <control type="spinner" format="string" />
@@ -224,6 +226,8 @@
               <option label="62067">1</option> <!-- RAVU lite r4 -->
               <option label="62068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
               <option label="62069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+              <option label="62082">4</option> <!-- AiUpscale Fast 2x Photo -->
+              <option label="62083">5</option> <!-- AiUpscale Fast 2x LineArt -->
             </options>
           </constraints>
           <control type="spinner" format="string" />
@@ -244,6 +248,8 @@
               <option label="62067">1</option> <!-- RAVU lite r4 -->
               <option label="62068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
               <option label="62069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+              <option label="62082">4</option> <!-- AiUpscale Fast 2x Photo -->
+              <option label="62083">5</option> <!-- AiUpscale Fast 2x LineArt -->
             </options>
           </constraints>
           <control type="spinner" format="string" />

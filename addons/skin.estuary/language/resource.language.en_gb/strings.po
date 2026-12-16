@@ -3882,7 +3882,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoplayer.hadesupscalerhd" (core #62061)
 msgctxt "#54061"
-msgid "For experts. How videos of 1080p and above are scaled up to a larger screen, such as a 4K TV. Off (the default): Kodi's own scaling, as always. The others redraw the picture with a shader that rebuilds fine detail, so the picture changes: edges and fine lines come out sharper and closer to a picture made at the larger size, as measured on films and animation. RAVU is the lightest. FSRCNNX 8 gives more detail and needs a mid-range graphics card. FSRCNNX 16 gives the most and needs a strong one, not a small integrated chip. If your graphics card cannot draw it in time, it is turned off for that video and a message says so. Used only where the video is drawn more than 1.3 times its size in width and height (1.41 for RAVU), such as 1080p on a 4K screen. Not used for Dolby Vision. Applies at once."
+msgid "For experts. How videos of 1080p and above are scaled up to a larger screen, such as a 4K TV. Off (the default): Kodi's own scaling, as always. The others redraw the picture with a shader that rebuilds fine detail, so the picture changes: edges and fine lines come out sharper and closer to a picture made at the larger size, as measured on films and animation. RAVU is the lightest. FSRCNNX 8 gives more detail and needs a mid-range graphics card. FSRCNNX 16 gives the most and needs a strong one, not a small integrated chip. If your graphics card cannot draw it in time, it is turned off for that video and a message says so. Used only where the video is drawn more than 1.3 times its size in width and height (1.41 for RAVU), such as 1080p on a 4K screen. AiUpscale (film) and AiUpscale (animation) ask about as much as FSRCNNX 16 or a little less; measured, they come nearer than FSRCNNX 16 to the original on animation and on film in SDR, and a little less near on HDR10. The animation one is made for line art. Not used for Dolby Vision. Applies at once."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -3894,7 +3894,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoplayer.hadesupscalersd" (core #62063)
 msgctxt "#54063"
-msgid "For experts. The same choice for smaller videos (720p, DVD and other standard definition), which are scaled up the most. Off (the default): Kodi's own scaling. RAVU is the lightest; FSRCNNX 8 and 16 rebuild more detail and ask more of the graphics card. They change the picture. Used only where the video is drawn more than 1.3 times its size in width and height (1.41 for RAVU). Not used for Dolby Vision. Applies at once."
+msgid "For experts. The same choice for smaller videos (720p, DVD and other standard definition), which are scaled up the most. Off (the default): Kodi's own scaling. RAVU is the lightest; FSRCNNX 8 and 16 rebuild more detail and ask more of the graphics card. They change the picture. Used only where the video is drawn more than 1.3 times its size in width and height (1.41 for RAVU). AiUpscale (film) and AiUpscale (animation) ask about as much as FSRCNNX 16 or a little less; measured, they come nearer than FSRCNNX 16 to the original on animation and on film in SDR, and a little less near on HDR10. The animation one is made for line art. Not used for Dolby Vision. Applies at once."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -3961,6 +3961,18 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr10scenes" (core #62075)
 msgctxt "#54075"
 msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest and the average light of that scene, as it does for Dolby Vision: a dark scene is no longer squeezed as much as the brightest one of the film, so it keeps more of its highlights. Within a scene the mapping changes only slowly, so the picture does not pump. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of the upscaler settings: AiUpscale Fast 2x Photo (core #62082)
+msgctxt "#54082"
+msgid "AiUpscale (film)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of the upscaler settings: AiUpscale Fast 2x LineArt (core #62083)
+msgctxt "#54083"
+msgid "AiUpscale (animation)"
 msgstr ""
 
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
