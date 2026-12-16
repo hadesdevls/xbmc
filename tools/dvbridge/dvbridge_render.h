@@ -236,6 +236,19 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, uns
  * or destroyed (another object may take its address). */
 #define DVBRIDGE_RENDER_WINDOW 1
 void dvbridge_render_set_window(struct dvbridge_renderer *renderer, pl_tex window);
+/* Hades: what will be drawn over the picture of the next dvbridge_render_rgb(), where it is known
+ * before: the GL texture gui (width x height) composited over it as Kodi composites its GUI
+ * (dvbridge_source_drawn()), and nothing else. The composed way of the source transport then makes
+ * the picture that Kodi draws over only where that may reach, and packs the frame reading it there
+ * only (the same bytes: nothing is drawn over it elsewhere). 0: not known, the whole picture, as
+ * without it. For that frame only. Anything else that is to be drawn over the picture (subtitles
+ * drawn into it, a capture that reads it) asks for the rest of it first: dvbridge_render_complete(). */
+#define DVBRIDGE_RENDER_DRAWN 1
+void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui, int width,
+                               int height);
+/* Hades: the picture of the last dvbridge_render_rgb() whole, if it was made in tiles; false where
+ * that could not be done (the picture is then whole only in those tiles) */
+bool dvbridge_render_complete(struct dvbridge_renderer *renderer);
 /* Whether dvbridge_render_packed() may draw a picture of this geometry: full raster, or, with the
  * source transport, a picture drawn at its own size anywhere */
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,

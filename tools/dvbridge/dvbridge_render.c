@@ -74,6 +74,9 @@ struct dvbridge_renderer {
     struct dvbridge_geometry geometry; /* of the last picture prepared */
     /* Hades: the target that wraps the window (dvbridge_render_set_window()), or NULL */
     pl_tex window;
+    /* Hades: what will be drawn over the next composed picture (dvbridge_render_set_drawn()) */
+    unsigned drawn_gui;
+    int drawn_w, drawn_h;
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -676,6 +679,9 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         ok = ok && source_pack(r, 0, fbo, flip);
     } else if (ok) {
         pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
+        /* Hades: in the tiles that what will be drawn over it may reach, where the caller said what
+         * that is (dvbridge_render_set_drawn()) */
+        dvbridge_source_drawn(r->source_packer, r->drawn_gui, r->drawn_w, r->drawn_h);
         ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, luma,
                                             geometry.source_width, geometry.source_height,
                                             geometry.x, geometry.y, margins, fbo);
@@ -704,6 +710,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->packed = packed != NULL;
     dvbridge_candidate_destroy(r->pending);
     r->pending = NULL;
+    /* Hades: the picture that a composed render of the source transport made in the tiles of what
+     * was drawn over it is another frame's */
+    dvbridge_source_forget(r->source_packer);
     if (!source || !isfinite(pts) || source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
         source->crop.x0 != 0 || source->crop.y0 != 0 ||
         source->crop.x1 != geometry.source_width || source->crop.y1 != geometry.source_height)
@@ -903,6 +912,9 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
     save_gl_state(&state);
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
     restore_gl_state(&state);
+    /* Hades: what was to be drawn over this frame (dvbridge_render_set_drawn()) is this frame's */
+    if (r)
+        r->drawn_gui = 0;
     return ok;
 }
 
@@ -910,8 +922,12 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
                            const void *metadata, size_t bytes, double pts, double el_pts,
                            struct dvbridge_geometry geometry, pl_tex target, bool flip)
 {
-    if (r)
+    if (r) {
         r->ready = false;
+        /* (Hades: nothing is drawn over a frame drawn directly; a frame that is composed after
+         * this one was refused is told again) */
+        r->drawn_gui = 0;
+    }
     /* (Hades: the converted transport's direct way also needs quad operations and a picture that
      * fills the raster, which render() checks: the source transport packs a picture drawn at its own
      * size anywhere, without them) */
@@ -1328,10 +1344,17 @@ struct kept_state {
     bool source;
     const char *source_why;
     struct dvbridge_geometry geometry;
+    unsigned drawn_gui;
+    int drawn_w, drawn_h;
 };
 
 static void keep_state(struct dvbridge_renderer *r, struct kept_state *k)
 {
+    /* Hades: (what is to be drawn over the next frame is not drawn over these) */
+    k->drawn_gui = r->drawn_gui;
+    k->drawn_w = r->drawn_w;
+    k->drawn_h = r->drawn_h;
+    r->drawn_gui = 0;
     k->pending = r->pending;
     r->pending = NULL;
     k->ready = r->ready;
@@ -1372,6 +1395,11 @@ static void give_back_state(struct dvbridge_renderer *r, const struct kept_state
     r->source = k->source;
     r->source_why = k->source_why;
     r->geometry = k->geometry;
+    r->drawn_gui = k->drawn_gui;
+    r->drawn_w = k->drawn_w;
+    r->drawn_h = k->drawn_h;
+    /* (the picture that these made is not the frames') */
+    dvbridge_source_forget(r->source_packer);
     /* the picture was drawn into: what is outside the place of the next one is not known to be
      * black (it is cleared then, which writes the same bytes) */
     r->rgb_clean = false;
@@ -1506,6 +1534,31 @@ void dvbridge_render_set_window(struct dvbridge_renderer *r, pl_tex window)
 {
     if (r)
         r->window = window;
+}
+
+void dvbridge_render_set_drawn(struct dvbridge_renderer *r, unsigned gui, int width, int height)
+{
+    if (!r)
+        return;
+    r->drawn_gui = gui;
+    r->drawn_w = width;
+    r->drawn_h = height;
+}
+
+bool dvbridge_render_complete(struct dvbridge_renderer *r)
+{
+    /* only the composed way of the source transport makes its picture in tiles */
+    if (!r || !r->ready || r->packed || !r->source || !r->source_packer)
+        return true;
+    unsigned margins[4], fbo = 0;
+    if (!r->pending || !dvbridge_active_area(r->pending, margins))
+        return false;
+    pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
+    const unsigned luma = pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL);
+    return fbo && luma &&
+           dvbridge_source_complete(r->source_packer, &r->source_params, luma,
+                                    r->geometry.source_width, r->geometry.source_height,
+                                    r->geometry.x, r->geometry.y, margins, fbo);
 }
 
 bool dvbridge_render_source(const struct dvbridge_renderer *r, const char **why)
