@@ -1166,16 +1166,16 @@ msgid "Dolby Vision rebuilt, sent as HDR10"
 msgstr "Dolby Vision reconstruido, enviado como HDR10"
 
 #: system/settings/settings.xml
-#. Setting label: native Dolby Vision frames presented a frame ahead where the GPU needs it
+#. Hades, label of setting "videoscreen.hadesdvaheadmode"; the core string #39987
 msgctxt "#31701"
-msgid "Dolby Vision: a frame ahead when needed"
-msgstr "Dolby Vision: un fotograma por adelantado cuando hace falta"
+msgid "Present frames a frame ahead"
+msgstr "Presentar un fotograma por adelantado"
 
 #: system/settings/settings.xml
-#. Setting help of #31701
+#. Hades, help of setting "videoscreen.hadesdvaheadmode"; the core string #39988
 msgctxt "#31702"
-msgid "Where the graphics card needs most of the time of a frame to prepare a Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. It is done only where it is needed. Turn it off if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
-msgstr "Donde la tarjeta gráfica necesita casi todo el tiempo de un fotograma para preparar una imagen Dolby Vision (una integrada con vídeo de UHD Blu-ray), el fotograma siguiente se prepara mientras el anterior espera a mostrarse, para que uno que tarde un poco más llegue a tiempo igualmente. Los menús sobre ese vídeo responden un fotograma después. Solo se hace donde hace falta. Desactívela si el vídeo Dolby Vision nativo va a tirones o se ve roto con ella. Se aplica desde el siguiente vídeo."
+msgid "Where the graphics card needs most of the time of a frame to prepare a native Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. When needed: only where the frames take half of a refresh or more. Always: wherever it can be done, to try it on any graphics card (as dvaheadalways in advancedsettings.xml, which turns When needed into Always). Never: if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
+msgstr "Donde la tarjeta gráfica necesita casi todo el tiempo de un fotograma para preparar una imagen Dolby Vision nativa (una integrada con vídeo de UHD Blu-ray), el fotograma siguiente se prepara mientras el anterior espera a mostrarse, para que uno que tarde un poco más llegue a tiempo igualmente. Los menús sobre ese vídeo responden un fotograma después. Cuando hace falta: solo donde los fotogramas tardan la mitad de un refresco o más. Siempre: donde se pueda, para probarlo en cualquier tarjeta gráfica (como dvaheadalways en advancedsettings.xml, que convierte Cuando hace falta en Siempre). Nunca: si el vídeo Dolby Vision nativo va a tirones o se ve roto con ello. Se aplica desde el siguiente vídeo."
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: another monitor was chosen in the settings, which takes effect when Kodi is started again
@@ -1304,16 +1304,16 @@ msgid "Step-down"
 msgstr "Reducción"
 
 #: system/settings/settings.xml
-#. Setting label: native Dolby Vision frames drawn with less fidelity, only where the GPU cannot keep up with them
+#. Hades, label of setting "videoscreen.hadesdvstepmode"; the core string #39962
 msgctxt "#31747"
-msgid "Dolby Vision: lower the fidelity only when the graphics cannot keep up"
-msgstr "Dolby Vision: reducir la fidelidad solo si la gráfica no llega"
+msgid "Fidelity step-down"
+msgstr "Reducción de fidelidad"
 
 #: system/settings/settings.xml
-#. Setting help of #31747
+#. Hades, help of setting "videoscreen.hadesdvstepmode"; the core string #39963
 msgctxt "#31748"
-msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture is rebuilt a little less precisely: some of its planes are scaled up with a simpler filter, one step at a time and only as far as the video needs to play smoothly. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16 before the last step, which can move a few pixels at edges of strong colour further. Graphics that keep up always show the exact picture. What is found is kept for this graphics card and this build. Off: always the exact picture, even if the video stutters. Applies from the next video."
-msgstr "Donde la tarjeta gráfica no llega a preparar una imagen Dolby Vision nativa en el tiempo de un fotograma, ni dibujándola de la forma más rápida ni con un fotograma por adelantado (una integrada con vídeo de UHD Blu-ray y su capa de mejora), la imagen se reconstruye con algo menos de precisión: algunos de sus planos se amplían con un filtro más sencillo, un paso cada vez y solo lo que el vídeo necesita para ir fluido. En imágenes de prueba, la mayoría de los píxeles que cambian lo hacen en el paso más pequeño de una imagen de 12 bits, ninguno en más de 16 antes del último paso, que puede mover algo más unos pocos píxeles en bordes de color intenso. Las gráficas que llegan muestran siempre la imagen exacta. Lo que se encuentra se recuerda para esta tarjeta gráfica y esta compilación. Desactivado: siempre la imagen exacta, aunque el vídeo vaya a tirones. Se aplica desde el siguiente vídeo."
+msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture can be rebuilt a little less precisely: some of its planes are scaled up with a simpler filter. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16 before the last step, which can move a few pixels at edges of strong colour further. Automatic: one step at a time and only as far as the video needs to play smoothly; graphics that keep up always show the exact picture, and what is found is kept for this graphics card and build. Never: always the exact picture, even if the video stutters. Level 1, 2, 3: that level for every frame, to measure what it saves. A level changes only the frames that the renderer says it changes (with the composer of the specification, levels 1 and 2 only those that rebuild the residual of a full enhancement layer, FEL; with libplacebo's reshaping, levels 2 and 3), and a frame that it does not change is drawn at the highest level under it that changes it, or exactly, as the player information then says. While a level is set nothing that is measured is kept. A level set in advancedsettings.xml (dvstepdown) comes first. Applies from the next video."
+msgstr "Donde la tarjeta gráfica no llega a preparar una imagen Dolby Vision nativa en el tiempo de un fotograma, ni dibujándola de la forma más rápida ni con un fotograma por adelantado (una integrada con vídeo de UHD Blu-ray y su capa de mejora), la imagen se puede reconstruir con algo menos de precisión: algunos de sus planos se amplían con un filtro más sencillo. En imágenes de prueba, la mayoría de los píxeles que cambian lo hacen en el paso más pequeño de una imagen de 12 bits, ninguno en más de 16 antes del último paso, que puede mover algo más unos pocos píxeles en bordes de color intenso. Automático: un paso cada vez y solo lo que el vídeo necesita para ir fluido; las gráficas que llegan muestran siempre la imagen exacta, y lo que se encuentra se recuerda para esta tarjeta gráfica y esta compilación. Nunca: siempre la imagen exacta, aunque el vídeo vaya a tirones. Nivel 1, 2, 3: ese nivel en cada fotograma, para medir lo que ahorra. Un nivel solo cambia los fotogramas que el renderizador dice que cambia (con el compositor de la especificación, los niveles 1 y 2 solo los que reconstruyen el residuo de una capa de mejora completa, FEL; con el reshaping de libplacebo, los niveles 2 y 3), y un fotograma que no cambia se dibuja con el nivel más alto por debajo de él que sí lo cambia, o exacto, como dice entonces la información del reproductor. Mientras hay un nivel elegido, nada de lo que se mide se recuerda. Un nivel elegido en advancedsettings.xml (dvstepdown) va primero. Se aplica desde el siguiente vídeo."
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: native output is turned off in the settings (videoscreen.hadesdvnative)
@@ -1920,3 +1920,93 @@ msgstr "HDR10 a 10 bits o más"
 msgctxt "#31898"
 msgid "HDR10 at 8 bits (the link carries no more)"
 msgstr "HDR10 a 8 bits (el enlace no lleva más)"
+
+#: system/settings/settings.xml
+#. Hades, group of settings "Dolby Vision engine" (System > Display); the core string #39964
+msgctxt "#31900"
+msgid "Dolby Vision engine"
+msgstr "Motor de Dolby Vision"
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvpathmode"; the core string #39965
+msgctxt "#31901"
+msgid "Drawing path"
+msgstr "Vía de dibujo"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvpathmode"; the core string #39966
+msgctxt "#31902"
+msgid "For experts. A native Dolby Vision frame without GUI elements is drawn directly into the output, or composed into a full-precision picture that is then packed: the same picture both ways (measured: one code of 4096 apart in under 0.1 % of the pixels). Automatic: each picture format is measured on this graphics card and drawn the faster way, and what is found is kept for this graphics card and build. Always direct, Always composed: to measure each way; meanwhile the way is not measured, and nothing that is measured is kept. Frames with subtitles, the player bar or other GUI elements, and pictures that do not fill the screen, are always composed. Applies from the next video."
+msgstr "Para expertos. Un fotograma Dolby Vision nativo sin elementos de la interfaz se dibuja directamente en la salida, o se compone en una imagen de precisión completa que después se empaqueta: la misma imagen de las dos formas (medido: un código de 4096 de diferencia en menos del 0,1 % de los píxeles). Automático: cada formato de imagen se mide en esta tarjeta gráfica y se dibuja de la forma más rápida, y lo que se encuentra se recuerda para esta tarjeta gráfica y esta compilación. Siempre directa, Siempre compuesta: para medir cada forma; mientras tanto la forma no se mide, y nada de lo que se mide se recuerda. Los fotogramas con subtítulos, la barra del reproductor u otros elementos de la interfaz, y las imágenes que no llenan la pantalla, se componen siempre. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvpathmode"; the core string #39967
+msgctxt "#31903"
+msgid "Always direct"
+msgstr "Siempre directa"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvpathmode"; the core string #39968
+msgctxt "#31904"
+msgid "Always composed"
+msgstr "Siempre compuesta"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvaheadmode"; the core string #39969
+msgctxt "#31905"
+msgid "When needed"
+msgstr "Cuando hace falta"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvstepmode"; the core string #39970
+msgctxt "#31906"
+msgid "Level 1"
+msgstr "Nivel 1"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvstepmode"; the core string #39971
+msgctxt "#31907"
+msgid "Level 2"
+msgstr "Nivel 2"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvstepmode"; the core string #39972
+msgctxt "#31908"
+msgid "Level 3"
+msgstr "Nivel 3"
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvcomposer"; the core string #39973
+msgctxt "#31909"
+msgid "Composition"
+msgstr "Composición"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvcomposer"; the core string #39974
+msgctxt "#31910"
+msgid "For experts. How the picture is rebuilt from its layers and metadata. As the specification: as the composer of ETSI GS CCM 001 does it. libplacebo's reshaping: as libplacebo does it by itself, to compare the two on a display (dvccmcomposer set to false in advancedsettings.xml chooses it too). A picture outside what the specification covers is rebuilt by libplacebo's reshaping either way. Nothing that is measured is kept while libplacebo's reshaping is chosen. Applies from the next video."
+msgstr "Para expertos. Cómo se reconstruye la imagen a partir de sus capas y metadatos. Según la especificación: como lo hace el compositor de ETSI GS CCM 001. Reshaping de libplacebo: como lo hace libplacebo por sí mismo, para comparar los dos en una pantalla (dvccmcomposer en false en advancedsettings.xml también lo elige). Una imagen que la especificación no cubre se reconstruye con el reshaping de libplacebo en ambos casos. Mientras está elegido el reshaping de libplacebo, nada de lo que se mide se recuerda. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvcomposer"; the core string #39975
+msgctxt "#31911"
+msgid "As the specification"
+msgstr "Según la especificación"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvcomposer"; the core string #39976
+msgctxt "#31912"
+msgid "libplacebo's reshaping"
+msgstr "Reshaping de libplacebo"
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvkeeprepeats"; the core string #39977
+msgctxt "#31913"
+msgid "Keep repeated pictures"
+msgstr "Mantener las imágenes repetidas"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvkeeprepeats"; the core string #39950
+msgctxt "#31914"
+msgid "For experts. While a native Dolby Vision picture stays on the screen for more than one refresh (film at 60 Hz, a paused video), it is kept there instead of being drawn and sent again: the display gets the same bytes, and the graphics card does less work. Off: every refresh is drawn again (dvkeeprepeats set to false in advancedsettings.xml turns it off too). Applies from the next video."
+msgstr "Para expertos. Mientras una imagen Dolby Vision nativa sigue en pantalla más de un refresco (cine a 60 Hz, un vídeo en pausa), se mantiene en ella en lugar de dibujarse y enviarse otra vez: la pantalla recibe los mismos bytes y la tarjeta gráfica trabaja menos. Desactivado: cada refresco se dibuja de nuevo (dvkeeprepeats en false en advancedsettings.xml también lo desactiva). Se aplica desde el siguiente vídeo."

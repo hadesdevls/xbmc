@@ -22,6 +22,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
+#include "DVEngineSettings.h"
 #include "DVPathChoice.h"
 #include "DVStepDown.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
@@ -358,8 +359,21 @@ private:
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
-  //! enhancement layer. Kept across videos: it depends on the GPU and on the kind of stream.
-  std::array<CDVPathChoice, 2> m_dvPath{};
+  //! enhancement layer. Kept across videos: it depends on the GPU and on the kind of stream. (A
+  //! native output whose settings make other work of its frames measures on a copy, see
+  //! DVLearnBegin().)
+  CDVLearned<CDVPathChoice> m_dvPath;
+  //! Hades: the expert settings of native output (CDVEngineSettings), read when it starts
+  //! (DVEngineRead()), and what the log was last told of them
+  CDVEngineSettings m_dvEngine;
+  CDVEngineSettings m_dvEngineLogged;
+  bool m_dvEngineTold = false;
+  void DVEngineRead();
+  //! The automatic choices begin this native output: with the way of drawing that the settings
+  //! give, and on copies of what they know where what they find is not to be kept. Once an output,
+  //! with its first frame (after DVPathRecall(), so that a copy holds what was recalled).
+  void DVLearnBegin();
+  bool m_dvLearnBegun = false;
   //! What tells the loads of the frames of each kind apart, in this video
   std::array<CDVFrameLoad, 2> m_dvPathLoad{};
   //! The last frame that had a picture of its enhancement layer, and metadata that reconstructs
@@ -370,8 +384,9 @@ private:
   CDVStillPicture m_dvStill;
   //! Whether frames are presented a frame ahead. Kept across videos, as the ways of drawing.
   CDVAhead m_dvAhead;
-  CDVAhead::Mode m_dvAheadMode = CDVAhead::Mode::NEEDED; //!< the settings, read for ...
-  bool m_dvAheadModeRead = false; //!< ... this native output
+  //! the settings (m_dvEngine), taken for this native output with its first frame presented ...
+  CDVAhead::Mode m_dvAheadMode = CDVAhead::Mode::NEEDED;
+  bool m_dvAheadModeRead = false; //!< ... in a transport mode (DVAheadWanted())
   //! The commit of the last frame did not wait for its flip, which is not known to have come
   bool m_dvAheadPending = false;
   bool m_dvAheadLost = false; //!< ... and did not come when it was waited for (told once)
@@ -409,7 +424,8 @@ private:
   DVPicture m_dvShown; //!< the frame that the last presentation put on the screen, if it did
   DVPicture m_dvPrepared; //!< the frame prepared this pass, which becomes that when presented
   bool m_dvRepeat = false; //!< this pass keeps the picture on the screen (RenderDVBridge())
-  bool m_dvKeepRepeats = true; //!< video/dvkeeprepeats, read for each native output
+  //! videoscreen.hadesdvkeeprepeats with video/dvkeeprepeats, read for each native output
+  bool m_dvKeepRepeats = true;
   //! A picture kept on the screen in place of a frame presented a frame ahead: that commit would
   //! have been flipped with this refresh (the vblank sequence of the CRTC), and the commit that
   //! follows waits for it, as it would wait for that flip
@@ -436,19 +452,20 @@ private:
   void DVAheadFailed(const char* what, bool forGood = false);
   //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see
   //! dvbridge_render_set_step()), of that kind of stream and that format (see CDVFrameLoad; 0: not
-  //! known), with those levels that change anything for it: the one that advancedsettings.xml
-  //! forces (video/dvstepdown), else the one that Kodi chooses for the format where the GPU cannot
-  //! keep up with it (CDVStepDown), unless the setting keeps the faithful picture (0)
+  //! known), with those levels that change anything for it: the one that the setting or
+  //! advancedsettings.xml sets (video/dvstepdown) as the frame takes it (CDVStepDown::Effective()),
+  //! else the one that Kodi chooses for the format where the GPU cannot keep up with it
+  //! (CDVStepDown), unless the setting keeps the faithful picture (0)
   int DVStepLevel(bool layered, uint64_t format, unsigned int ladder);
   int m_dvStepLevel = 0; //!< of the last frame that was prepared
   int m_dvStepForced = -1; //!< the settings, read for ...
-  bool m_dvStepAuto = true; //!< (videoscreen.hadesdvstepdown) ...
+  bool m_dvStepAuto = true; //!< (videoscreen.hadesdvstepmode) ...
   bool m_dvStepRead = false; //!< ... this native output
   bool m_dvStepLogged = false; //!< a forced level was told in the log
   bool m_dvStepOffLogged = false; //!< ... and that the setting keeps the faithful picture
   //! The levels that Kodi chooses, for frames without (0) and with (1) an enhancement layer. Kept
-  //! across videos, as the ways of drawing.
-  std::array<CDVStepDown, 2> m_dvStep{};
+  //! across videos, as the ways of drawing (and, as they are, on a copy: DVLearnBegin()).
+  CDVLearned<CDVStepDown> m_dvStep;
   //! Seeks, changes of stream and decoder resets (DVBridgeDiscarded()), and how many were seen
   std::atomic<unsigned int> m_dvStepSeeks{0};
   unsigned int m_dvStepSeeksSeen = 0;

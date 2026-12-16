@@ -78,6 +78,12 @@ public:
   //! Hades: the renderer composes the picture as ETSI GS CCM 001 does (its step-down levels are
   //! those of that composer: see dvbridge_render_set_step())
   bool CCMComposer() const { return dvbridge_render_ccm_composer(m_renderer); }
+  //! Hades: the composition of the pictures that this bridge prepares from now on, as the settings
+  //! say (videoscreen.hadesdvcomposer, with advancedsettings.xml: video/dvccmcomposer): as the
+  //! composer of ETSI GS CCM 001 composes (true) or by libplacebo's own reshaping. Set when native
+  //! output starts and when a bridge for output as HDR10 is made; a renderer made after it takes it
+  //! too (UseComposerSetting())
+  void UseComposer(bool ccm);
   /*!
    * \brief What the work of preparing a frame depends on, from its metadata, before it is prepared
    * \param enhancement the frame comes with a picture of its enhancement layer
@@ -182,7 +188,7 @@ private:
   //! Hades: what the renderer noticed of the stream (its level 5 offsets read as those of a
   //! master, reserved levels left out, layers of another bit depth than their RPU), once each
   void LogNotes();
-  //! The composer of the renderer, as advancedsettings.xml asks (video/dvccmcomposer)
+  //! The composer of the renderer, as UseComposer() asked (with a renderer that has just been made)
   void UseComposerSetting();
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
@@ -198,6 +204,7 @@ private:
   void LogLayerCache();
   //! Hades: see PrepareHardware()
   bool m_layerWithoutResidual = false;
+  bool m_ccmComposer = true; //!< Hades: see UseComposer()
   DVBRIDGE::DiagnosticFailures m_failures;
   unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some
   bool m_reportedFrame{false};

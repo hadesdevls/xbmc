@@ -187,6 +187,28 @@ public:
   }
 
   /*!
+   * \brief The level that a frame is drawn at when a level is set for every frame (the setting, or
+   *        advancedsettings.xml): the level of its ladder that draws the same picture
+   * \param ladder the levels that change anything for the frame (dvbridge_render_step_levels())
+   *
+   * A level that is not in the ladder draws the picture of the level of the ladder above it (bit n
+   * of a ladder: level n draws another picture than that one), so the frame is drawn at that one:
+   * the same bytes, and the level that is told is the one that the picture is. (Levels 2 and 3
+   * change only the planes of an enhancement layer whose residual is drawn: a frame without one is
+   * drawn at level 1 when either is set.)
+   */
+  static int Effective(unsigned int ladder, int level)
+  {
+    ladder = Ladder(ladder);
+    for (int n = std::clamp(level, 0, LEVELS - 1); n > 0; --n)
+    {
+      if (In(ladder, n))
+        return n;
+    }
+    return 0;
+  }
+
+  /*!
    * \brief A frame of that format is to be drawn (with GUI elements or without)
    * \param ladder the levels that change anything for it (dvbridge_render_step_levels())
    * \return its level; changed when the ladder is another one than what was found of the format

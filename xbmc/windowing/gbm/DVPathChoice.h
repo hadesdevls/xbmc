@@ -85,10 +85,35 @@ namespace GBM
  * is given up (the picture or the GUI keeps changing faster than a window fills, the GPU gives
  * no times, or the frames asked for with that load turn out to be of another one). The next
  * one of that load waits twice as long: the time drawn the way that is tried stays small.
+ *
+ * The way can also be set (videoscreen.hadesdvpathmode, to measure each way on a GPU): see
+ * SetMode(). Nothing is measured or decided meanwhile, so that what is known, and kept for later
+ * sessions, is only what was found with frames whose way was chosen here.
  */
 class CDVPathChoice
 {
 public:
+  //! How the way of a frame is chosen, for a native output (videoscreen.hadesdvpathmode)
+  enum class Mode
+  {
+    AUTOMATIC, //!< as above
+    DIRECT, //!< always directly (a frame whose picture cannot be is composed all the same)
+    COMPOSED, //!< always composed
+  };
+
+  /*!
+   * \brief The way that the setting gives, for a native output: set before its first frame
+   *
+   * With a way set, Direct() gives it for every load, Comparing() is false, and nothing but
+   * Recall() changes the choice: the calls that tell of a frame (Measured(), Untimed(), Missed(),
+   * Interrupted(), Changed()) and Restart() leave it as it was. What it knows, and Known(), are
+   * what they were, and with AUTOMATIC again it goes on as if those frames had not been drawn. (The
+   * output before such an output ended with a Restart(), which the end of this one would only
+   * make again.)
+   */
+  void SetMode(Mode mode) { m_mode = mode; }
+  Mode GetMode() const { return m_mode; }
+
   //! What a measurement decided for the load of its frame, when it ends a comparison
   struct Verdict
   {
@@ -115,6 +140,8 @@ public:
    */
   bool Direct(uint64_t load = 0) const
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return m_mode == Mode::DIRECT;
     if (load != 0)
     {
       for (const Load& known : m_loads)
@@ -137,6 +164,8 @@ public:
    */
   void Restart()
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return;
     for (Load& load : m_loads)
     {
       if (!load.own)
@@ -169,6 +198,8 @@ public:
    */
   void Interrupted()
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return;
     ++m_clock;
     m_settling = SKIP;
   }
@@ -184,6 +215,8 @@ public:
    */
   Verdict Untimed(uint64_t load)
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return Verdict();
     ++m_clock;
     return Spend(load);
   }
@@ -197,12 +230,14 @@ public:
    * the frames asked for with its load are frames of another one. (A frame that was drawn is
    * told as well, with the load it turned out to be of.)
    */
-  Verdict Missed(uint64_t load) { return Spend(load); }
+  Verdict Missed(uint64_t load) { return m_mode == Mode::AUTOMATIC ? Spend(load) : Verdict(); }
 
   //! Whether the two ways of drawing the frames of that load are being compared: they are then
   //! asked for one way and the other (see CDVStepDown, which measures nothing of them meanwhile)
   bool Comparing(uint64_t load) const
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return false;
     for (const Load& known : m_loads)
     {
       if (load != 0 && known.id == load)
@@ -223,6 +258,8 @@ public:
    */
   void Changed(uint64_t load)
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return;
     for (Load& known : m_loads)
     {
       if (load == 0 || known.id != load)
@@ -249,6 +286,8 @@ public:
    */
   Verdict Measured(bool asked, bool direct, double ms, double periodMs, uint64_t load)
   {
+    if (m_mode != Mode::AUTOMATIC)
+      return Verdict();
     if (load == 0 || !(ms > 0) || !std::isfinite(ms) || !(periodMs > 0) || !std::isfinite(periodMs))
       return Untimed(load); // no usable measurement
     Verdict verdict;
@@ -775,6 +814,7 @@ private:
     double took = 0;
   };
 
+  Mode m_mode = Mode::AUTOMATIC; //!< see SetMode()
   Shared m_shared;
   bool m_unusable = false; //!< the direct way cannot be drawn in this video
   //! frames still left out after a frame that was not measured
