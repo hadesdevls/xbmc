@@ -264,6 +264,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! mode (video/dualmoderestart; NVIDIA_DUAL_MODE::ModeChangeRestarts()). On, the default; off to
     //! have the mode change in place on a running output there, as before (a comparison)
     bool m_videoDualModeRestart;
+    //! Hades: on nvidia-drm, a display that is there again after a hot-plug event, on an HDMI link
+    //! that the driver scrambles (above 340 MHz), has the output turned off and on again once, so
+    //! that NVKMS tells it the scrambling again (video/hotplugrelink; HotplugRelink.h). On, the
+    //! default; off to leave the output as it is after such an event, as before
+    bool m_videoHotplugRelink;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;

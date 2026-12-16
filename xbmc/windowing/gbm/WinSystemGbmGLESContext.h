@@ -21,6 +21,8 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
+#include <vector>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
@@ -368,6 +370,20 @@ private:
   std::chrono::steady_clock::duration m_flipOutputWait{};
   //! Stalls of the flip, and when the output is turned off and on again for them
   CFlipStallRecovery m_flipRecovery;
+  //! Hades: after a hot-plug event of the device, a display that is there again on an HDMI link
+  //! that nvidia-drm scrambles has the output turned off and on again once, so that NVKMS tells it
+  //! the scrambling again (HotplugRelink.h); from PresentRender(), before the commit of the frame
+  void LookForRelink();
+  //! ... the hot-plug events of the device that the last look was for
+  unsigned int m_relinkHotplugs{0};
+  //! ... the outputs of the device as the last look found them (connected, and their EDID),
+  //! taken first with the first frame; and the driver of the device
+  std::map<uint32_t, std::pair<bool, std::vector<uint8_t>>> m_relinkOutputs;
+  bool m_relinkOutputsTaken{false};
+  std::string m_relinkDriver;
+  //! ... when the output was last turned off and on for it
+  bool m_relinkDone{false};
+  std::chrono::steady_clock::time_point m_relinkAt{};
 
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
