@@ -59,9 +59,11 @@ namespace
 bool ShouldUpdateStreamDetails(const CFileItem& file)
 {
   // If a title/playlist hasn't been selected for a bluray/dvds then the stream details may not be known
+  // (Hades: nor those of a .strm, whose video a scan reads only where it names one local file,
+  // CDVDFileInfo::StrmTarget(); the file played keeps the .strm as its path)
   const bool isDiscOrStream{VIDEO::IsBDFile(file) || VIDEO::IsDVDFile(file) || file.IsDiscImage() ||
                             URIUtils::IsBlurayMenuPath(file.GetDynPath()) ||
-                            NETWORK::IsInternetStream(file)};
+                            NETWORK::IsInternetStream(file) || file.IsStrm()};
 
   // Stream details may be already set from a previous playback or nfo
   const bool hasNoStreamDetails{!file.HasVideoInfoTag() ||
