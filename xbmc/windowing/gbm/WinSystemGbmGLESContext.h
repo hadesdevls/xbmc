@@ -47,6 +47,7 @@
 #include "DVRepeatKeep.h"
 #include "DVStartSignal.h"
 #include "DVStepDown.h"
+#include "cores/VideoPlayer/VideoRenderers/ChromaStepDown.h"
 #include "GpuDisjoint.h"
 #include "DVVerify.h"
 #include "HDR10Adapt.h"
@@ -391,6 +392,20 @@ public:
   bool GpuDisjointLost(CGpuDisjoint::Reader& reader);
   //! Hades: ... a reader that has just made its timers
   void GpuDisjointJoin(CGpuDisjoint::Reader& reader) const { m_gpuDisjoint.Join(reader); }
+  //! Hades: the bits of the GPU's timestamps (GL_QUERY_COUNTER_BITS_EXT of GL_TIMESTAMP_EXT), asked once; 0: its timer
+  //! queries give no time, or it has no GL_EXT_disjoint_timer_query (render thread)
+  int GpuTimestampBits();
+  //! Hades: ... why the GPU's pictures are not timed, for the log
+  std::string GpuTimerAbsence();
+  //! Hades: Kodi's renderer drew a picture into this pass whose refresh is counted for the step-down of its chroma, on
+  //! a GPU without a timer (KODI::CHROMA::CStepDown::Measure::MISSED_REFRESHES); tag: the level it was drawn at
+  //! (render thread)
+  void KodiPictureDrawn(int tag) { m_kodiFlipDrawn = tag; }
+  //! Hades: ... whether the commits that carried those pictures came with their refresh, since the last call
+  //! (CFlipChain: the flips read from their out-fences)
+  std::vector<KODI::CHROMA::CFlipChain::Outcome> KodiFlipsTake();
+  //! Hades: ... whether the flips of the commits can be read at all (an out-fence of each commit)
+  bool KodiFlipsKnown() const;
   //! Hades: ... after the picture is drawn (drawn: a picture went out): whether the renderer applied the LUT, and whether
   //! it failed on this GPU; said in kodi.log, and on the screen where a LUT that is chosen cannot be applied (a file
   //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each
@@ -877,6 +892,15 @@ private:
   bool m_convStepRead = false;
   bool m_convStepTold = false;
   CDVConvertStep::Frame m_convStepDrawn;
+  // Hades: the flips of the commits that carry a picture of Kodi's renderer, on a GPU without a timer (CFlipChain):
+  // the picture of this pass (KodiPictureDrawn()), and what came back, until the renderer takes it (at most
+  // KODI_FLIPS_KEPT)
+  KODI::CHROMA::CFlipChain m_kodiFlips;
+  int m_kodiFlipDrawn = -1;
+  std::vector<KODI::CHROMA::CFlipChain::Outcome> m_kodiFlipOutcomes;
+  static constexpr size_t KODI_FLIPS_KEPT = 256;
+  void KodiFlipTold(int64_t flipNs, bool carries);
+  int m_gpuTimestampBits = -1; //!< GpuTimestampBits(); -1: not asked yet
   unsigned int m_convSeeksSeen = 0;
   struct ConvTimer
   {

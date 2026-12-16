@@ -30,6 +30,7 @@
 #include "utils/HDRUtils.h"
 #include "utils/MathUtils.h"
 #include "utils/SdrWide.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
@@ -66,7 +67,8 @@ using namespace Shaders::GLES;
 namespace
 {
 // Hades: GL_EXT_disjoint_timer_query, for the GPU time of the pictures drawn with a chroma filter of
-// more than one sample (CLinuxRendererGLES::ChromaTimerMark()); null where the GL has none
+// more than one sample (CLinuxRendererGLES::ChromaTimerMark()); null where the GL has none, and not usable where the
+// GPU's timestamps have no bits (GL_QUERY_COUNTER_BITS_EXT 0: its queries give no time)
 struct ChromaTimerQueries
 {
   PFNGLGENQUERIESEXTPROC gen = nullptr;
@@ -74,7 +76,10 @@ struct ChromaTimerQueries
   PFNGLQUERYCOUNTEREXTPROC counter = nullptr;
   PFNGLGETQUERYOBJECTUIVEXTPROC getUiv = nullptr;
   PFNGLGETQUERYOBJECTUI64VEXTPROC getUi64v = nullptr;
-  bool Usable() const { return gen && del && counter && getUiv && getUi64v; }
+  int bits = 0;
+  //! why it is not usable, for the log
+  const char* absent = "no GL_EXT_disjoint_timer_query";
+  bool Usable() const { return gen && del && counter && getUiv && getUi64v && bits > 0; }
 };
 
 const ChromaTimerQueries& ChromaQueries()
@@ -94,6 +99,18 @@ const ChromaTimerQueries& ChromaQueries()
           eglGetProcAddress("glGetQueryObjectuivEXT"));
       q.getUi64v = reinterpret_cast<PFNGLGETQUERYOBJECTUI64VEXTPROC>(
           eglGetProcAddress("glGetQueryObjectui64vEXT"));
+#if defined(GL_QUERY_COUNTER_BITS_EXT)
+      if (const auto getQueryiv =
+              reinterpret_cast<PFNGLGETQUERYIVEXTPROC>(eglGetProcAddress("glGetQueryivEXT")))
+      {
+        while (glGetError() != GL_NO_ERROR)
+          ;
+        GLint bits = 0;
+        getQueryiv(GL_TIMESTAMP_EXT, GL_QUERY_COUNTER_BITS_EXT, &bits);
+        q.bits = glGetError() == GL_NO_ERROR ? std::max(0, static_cast<int>(bits)) : 0;
+      }
+#endif
+      q.absent = q.bits > 0 ? "" : "the GPU's timestamps have no bits (GL_QUERY_COUNTER_BITS_EXT 0)";
     }
 #endif
     return q;
@@ -284,7 +301,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: the chroma of this video, where it places its samples: from Lanczos 3 again (or the level
   // that advancedsettings.xml forces), said in the log once its shaders are made (LoadShaders())
   m_chromaLocation = picture.chroma_position;
-  m_chroma.Start(CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_videoChromaStep);
+  m_chroma.Start(CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_videoChromaStep,
+                 ChromaMeasure());
   m_chromaTold = false;
   m_chromaTimed = 0;
   m_chromaSumMs = 0;
@@ -2950,6 +2968,15 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     if (chromaTimed)
       ChromaTimerMark(false);
 #ifdef HAVE_DVBRIDGE
+    // Hades: ... or, on a GPU without a timer, the refresh that the commit of this pass makes or misses with it
+    // (CFlipChain), told with its level
+    if (m_currentField == FIELD_FULL && m_chroma.CountingRefreshes() && m_pYUVProgShader &&
+        m_pYUVProgShader->ChromaFilter() == m_chroma.Current())
+      if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+              CServiceBroker::GetWinSystem()))
+        window->KodiPictureDrawn(static_cast<int>(m_chroma.Current()));
+#endif
+#ifdef HAVE_DVBRIDGE
     // Hades: ... and whether it was applied, for kodi.log and the player information
     Lut3dDrawn();
 #endif
@@ -4113,11 +4140,86 @@ void CLinuxRendererGLES::TellChroma(KODI::CHROMA::Filter filter)
             m_sourceWidth, m_sourceHeight, KODI::CHROMA::LocationName(m_chromaLocation),
             nearest ? "the sample nearest to each pixel (scaling method Nearest)"
                     : KODI::CHROMA::Name(filter),
-            m_chroma.Forced() ? ", as advancedsettings.xml asks (chromastep)"
-            : !m_chroma.Timing() ? ""
-            : ChromaQueries().Usable()
-                ? ", a level down where the GPU time of its pictures says it does not keep up"
-                : "; its pictures are not timed (no GL_EXT_disjoint_timer_query): no step-down");
+            ChromaStepSaid());
+}
+
+std::string CLinuxRendererGLES::ChromaStepSaid() const
+{
+  using Measure = KODI::CHROMA::CStepDown::Measure;
+  if (m_chroma.Forced())
+    return ", as advancedsettings.xml asks (chromastep)";
+  switch (m_chroma.HowMeasured())
+  {
+    case Measure::GPU_TIME:
+      return m_chroma.Timing() ? ", a level down where the GPU time of its pictures says it does not keep up" : "";
+    case Measure::MISSED_REFRESHES:
+      return m_chroma.CountingRefreshes()
+                 ? StringUtils::Format(", a level down where its pictures miss refreshes of the display (their GPU "
+                                       "time cannot be measured: {})",
+                                       ChromaQueries().absent)
+                 : "";
+    case Measure::NONE:
+      break;
+  }
+  return StringUtils::Format("; its pictures can be neither timed ({}) nor their refreshes read (the flips of the "
+                             "display have no fence): no step-down",
+                             ChromaQueries().absent);
+}
+
+KODI::CHROMA::CStepDown::Measure CLinuxRendererGLES::ChromaMeasure() const
+{
+  using Measure = KODI::CHROMA::CStepDown::Measure;
+  // the GPU time where the GPU has a timer (the same levels and bytes as ever); else the refreshes that the commits
+  // of its pictures miss, where the window system reads the flips (CFlipChain)
+  if (ChromaQueries().Usable())
+    return Measure::GPU_TIME;
+#ifdef HAVE_DVBRIDGE
+  if (const auto* window = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem());
+      window && window->KodiFlipsKnown())
+    return Measure::MISSED_REFRESHES;
+#endif
+  return Measure::NONE;
+}
+
+void CLinuxRendererGLES::ChromaFlipsCollect()
+{
+#ifdef HAVE_DVBRIDGE
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return;
+  const float fps = CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS();
+  const double periodMs = fps > 0 ? 1000.0 / static_cast<double>(fps) : 0;
+  for (const auto& outcome : window->KodiFlipsTake())
+  {
+    // (a picture drawn at the level before a change is not this level's)
+    if (!m_chroma.CountingRefreshes() || outcome.tag != static_cast<int>(m_chroma.Current()))
+      continue;
+    const KODI::CHROMA::Filter was = m_chroma.Current();
+    const unsigned int windows = m_chroma.Windows();
+    if (m_chroma.Presented(outcome.late, periodMs))
+    {
+      const auto& w = m_chroma.Last();
+      CLog::Log(LOGWARNING,
+                "Chroma: the chroma of this video is drawn with {} from now on, in place of {}: of {} pictures "
+                "presented, {} missed their refresh of {:.1f} ms, in two windows in a row (this GPU's time cannot "
+                "be measured: {})",
+                KODI::CHROMA::Name(m_chroma.Current()), KODI::CHROMA::Name(was), w.frames, w.lost, w.periodMs,
+                ChromaQueries().absent);
+      m_reloadShaders = true;
+      break;
+    }
+    if (windows == 0 && m_chroma.Windows() == 1)
+    {
+      const auto& w = m_chroma.Last();
+      CLog::Log(LOGINFO,
+                "Chroma: with {}, of the first {} pictures presented, {} missed their refresh of {:.1f} ms "
+                "(counted by the flips of the display: this GPU's time cannot be measured)",
+                KODI::CHROMA::Name(m_chroma.Current()), w.frames, w.lost, w.periodMs);
+    }
+  }
+#endif
 }
 
 void CLinuxRendererGLES::ChromaTimerMark(bool begin)
@@ -4160,6 +4262,12 @@ void CLinuxRendererGLES::ChromaTimerMark(bool begin)
 
 void CLinuxRendererGLES::ChromaTimerCollect()
 {
+  // Hades: on a GPU without a timer, the refreshes that its pictures missed (CFlipChain)
+  if (m_chroma.HowMeasured() == KODI::CHROMA::CStepDown::Measure::MISSED_REFRESHES)
+  {
+    ChromaFlipsCollect();
+    return;
+  }
   const ChromaTimerQueries& q = ChromaQueries();
   if (!q.Usable() || !m_chromaTimersMade)
     return;

@@ -575,6 +575,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     return;
   // Hades: GL_GPU_DISJOINT_EXT is read again by the first reader of GPU times after this (CGpuDisjoint)
   m_gpuDisjoint.Frame();
+  // Hades: a picture of Kodi's renderer in this pass whose refresh is counted (KodiPictureDrawn()); -1: none
+  const int kodiDrawn = std::exchange(m_kodiFlipDrawn, -1);
   // Hades: a frame whose GUI pass was left out (CDVGuiReuse) where the picture and the GUI over it
   // were drawn into the window's buffer (the HDR10/HLG composite: EndGuiComposite()) is a whole
   // frame, swapped as one whose GUI pass drew. Kodi's Render() says rendered of its GUI pass
@@ -1156,6 +1158,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     }
     int lagFd = -1; // (Hades: the out-fence of the frame before, to read when it flipped)
     bool convFlipTold = false; // (Hades: ... given to CDVConvertStep)
+    bool kodiFlipTold = false; // (Hades: ... given to CFlipChain)
     if (rendered)
     {
       // Hades: before the fence of the frame, which stands for all of its GPU work
@@ -1169,7 +1172,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
           // Hades: (EGL takes this fence; a copy of it says when that flip came, CPresentLag; and,
           // for Dolby Vision sent as HDR10+, where the vblanks are: m_dvPlusClock)
-          if (m_videoLagPendingNs > 0 || m_dvPlusOn == 1 || m_convStep.WantsFlips())
+          if (m_videoLagPendingNs > 0 || m_dvPlusOn == 1 || m_convStep.WantsFlips() ||
+              m_kodiFlips.WantsFlips(kodiDrawn >= 0))
             lagFd = dup(fd);
 #endif
           m_eglFence->CreateKMSFence(fd);
@@ -1209,6 +1213,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
             // (CDVConvertStep)
             m_convStep.Flipped(flipRead ? flippedNs : 0, DVRefreshPeriodMs());
             convFlipTold = true;
+            // Hades: ... and whether a picture of Kodi's renderer that it carried missed its refresh (CFlipChain)
+            KodiFlipTold(flipRead ? flippedNs : 0, kodiDrawn >= 0);
+            kodiFlipTold = true;
             if (flipRead && flippedNs > 0 && m_videoLagPendingNs > 0)
             {
               m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
@@ -1240,6 +1247,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // Hades: a pass whose flip before was not read breaks the chain of flips (CDVConvertStep::Flipped())
     if (!convFlipTold && m_convStep.WantsFlips())
       m_convStep.Flipped(0, DVRefreshPeriodMs());
+    // (Hades: ... and so does it of the flips of Kodi's renderer: CFlipChain)
+    if (!kodiFlipTold && m_kodiFlips.WantsFlips(kodiDrawn >= 0))
+      KodiFlipTold(0, kodiDrawn >= 0);
 #endif
 
     // Hades: an output that FlipStalled() turned off and could not turn on again
@@ -1255,6 +1265,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
     // Hades: the new picture of Dolby Vision rebuilt that this commit carries, if any (CDVConvertStep)
     m_convStep.Committed(std::exchange(m_convStepDrawn, CDVConvertStep::Frame()));
+    // Hades: ... and the picture of Kodi's renderer that it carries, if any (CFlipChain)
+    m_kodiFlips.Committed(kodiDrawn);
 #endif
     // Hades: with Kodi's own buffers, the next frame is drawn into one that Kodi does not hold for
     // the screen, now that it has given back what it gives back (COwnScanout)
@@ -4188,7 +4200,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin)
             eglGetProcAddress("glGetQueryObjectui64vEXT"));
     }
     if (m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
-        m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT)
+        m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT && GpuTimestampBits() > 0)
       for (auto& timer : m_hdr10AdaptTimers)
       {
         m_glGenQueriesEXT(1, &timer.begin);
@@ -4258,7 +4270,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptStatsLog(bool end)
               end ? "at the end" : "last 10 s", s.mapped, s.kept, s.notMapped,
               s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
                                             s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
-                      : std::string("not timed (no GL_EXT_disjoint_timer_query)"),
+                      : "not timed (" + GpuTimerAbsence() + ")",
               DVRefreshPeriodMs());
   s = {};
   s.start = now;
@@ -5978,6 +5990,67 @@ void CWinSystemGbmGLESContext::ConversionTimesDisjoint()
     m_dvConvertBridge->PassTimesLost();
 }
 
+bool CWinSystemGbmGLESContext::KodiFlipsKnown() const
+{
+#if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
+  // (the flip of each commit is read from its out-fence)
+  return m_eglFence != nullptr;
+#else
+  return false;
+#endif
+}
+
+void CWinSystemGbmGLESContext::KodiFlipTold(int64_t flipNs, bool carries)
+{
+  const KODI::CHROMA::CFlipChain::Outcome outcome = m_kodiFlips.Flipped(flipNs, DVRefreshPeriodMs(), carries);
+  if (outcome.tag < 0)
+    return;
+  // (taken by the renderer with its next picture; the oldest go where none takes them)
+  if (m_kodiFlipOutcomes.size() >= KODI_FLIPS_KEPT)
+    m_kodiFlipOutcomes.erase(m_kodiFlipOutcomes.begin());
+  m_kodiFlipOutcomes.push_back(outcome);
+}
+
+std::vector<KODI::CHROMA::CFlipChain::Outcome> CWinSystemGbmGLESContext::KodiFlipsTake()
+{
+  return std::exchange(m_kodiFlipOutcomes, {});
+}
+
+int CWinSystemGbmGLESContext::GpuTimestampBits()
+{
+  if (m_gpuTimestampBits >= 0)
+    return m_gpuTimestampBits;
+  m_gpuTimestampBits = 0;
+#if defined(GL_TIMESTAMP_EXT) && defined(GL_QUERY_COUNTER_BITS_EXT)
+  // (a GPU may give GL_EXT_disjoint_timer_query with timestamps of no bits: its queries then give no time)
+  if (IsExtSupported("GL_EXT_disjoint_timer_query"))
+  {
+    if (const auto getQueryiv =
+            reinterpret_cast<PFNGLGETQUERYIVEXTPROC>(eglGetProcAddress("glGetQueryivEXT")))
+    {
+      while (glGetError() != GL_NO_ERROR)
+        ;
+      GLint bits = 0;
+      getQueryiv(GL_TIMESTAMP_EXT, GL_QUERY_COUNTER_BITS_EXT, &bits);
+      m_gpuTimestampBits = glGetError() == GL_NO_ERROR ? std::max(0, static_cast<int>(bits)) : 0;
+    }
+  }
+#endif
+  CLog::Log(LOGINFO, "GPU timers: {}",
+            m_gpuTimestampBits > 0 ? StringUtils::Format("timestamps of {} bits", m_gpuTimestampBits)
+                                   : std::string("none: ") + GpuTimerAbsence());
+  return m_gpuTimestampBits;
+}
+
+std::string CWinSystemGbmGLESContext::GpuTimerAbsence()
+{
+  if (!IsExtSupported("GL_EXT_disjoint_timer_query"))
+    return "no GL_EXT_disjoint_timer_query";
+  if (GpuTimestampBits() == 0)
+    return "the GPU's timestamps have no bits (GL_QUERY_COUNTER_BITS_EXT 0)";
+  return "no picture timed";
+}
+
 bool CWinSystemGbmGLESContext::GpuDisjointLost(CGpuDisjoint::Reader& reader)
 {
   return m_gpuDisjoint.Lost(reader,
@@ -6010,7 +6083,7 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(bool end)
         name ? name : "(none)", end ? "at the end" : "last 10 s", s.mapped, s.kept, s.notMapped,
         s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
                                       s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
-                : std::string("not timed (no GL_EXT_disjoint_timer_query)"),
+                : "not timed (" + GpuTimerAbsence() + ")",
         period);
     // an upscaler that does not keep up with the display drops pictures: where its pictures took 85 %
     // of a refresh or more on average, over at least 24 timed, it is turned off for the rest of the
@@ -10237,7 +10310,8 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
           eglGetProcAddress("glGetQueryObjectui64vEXT"));
     }
     const bool available = m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
-                           m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT;
+                           m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT &&
+                           GpuTimestampBits() > 0;
     if (available)
     {
       for (auto& timer : m_dvGpuTimers)
@@ -10252,7 +10326,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
     {
       m_dvGpuTimerLogged = true;
       CLog::Log(LOGINFO, "DVBridge: GPU timing of Dolby Vision frames {}",
-                available ? "available" : "unavailable (no GL_EXT_disjoint_timer_query)");
+                available ? std::string("available") : "unavailable (" + GpuTimerAbsence() + ")");
     }
   }
   auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
@@ -10619,7 +10693,7 @@ void CWinSystemGbmGLESContext::ConvTimerMark(bool begin, const CDVConvertStep::F
             eglGetProcAddress("glGetQueryObjectui64vEXT"));
     }
     if (m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
-        m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT)
+        m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT && GpuTimestampBits() > 0)
     {
       for (auto& timer : m_convTimers)
       {
@@ -10631,7 +10705,8 @@ void CWinSystemGbmGLESContext::ConvTimerMark(bool begin, const CDVConvertStep::F
     else
       CLog::Log(LOGINFO,
                 "DVBridge: the pictures of Dolby Vision rebuilt for output as HDR10 or SDR are not "
-                "timed (no GL_EXT_disjoint_timer_query): their fidelity is not lowered");
+                "timed ({}): their fidelity is not lowered",
+                GpuTimerAbsence());
   }
   auto& timer = m_convTimers[m_convTimerIndex];
   if (!timer.begin || !timer.end)
