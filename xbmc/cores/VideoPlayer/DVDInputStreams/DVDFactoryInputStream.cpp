@@ -28,15 +28,20 @@
 #include "addons/addoninfo/AddonType.h"
 #include "cores/VideoPlayer/Interface/InputStreamConstants.h"
 #include "filesystem/CurlFile.h"
+#include "filesystem/HttpSourceMemory.h"
 #include "filesystem/IFileTypes.h"
 #include "storage/MediaManager.h"
+#include "utils/DiscsUtils.h"
 #include "utils/FileUtils.h"
 #include "utils/URIUtils.h"
+#include "utils/log.h"
 #include "video/VideoFileItemClassify.h"
 
+#include <chrono>
 #include <memory>
 
 using namespace KODI;
+using namespace std::chrono_literals;
 
 std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVideoPlayer* pPlayer, const CFileItem &fileitem, bool scanforextaudio)
 {
@@ -143,28 +148,69 @@ std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVide
     if (finalFileitem.ContentLookup())
     {
       CURL origUrl(finalFileitem.GetDynURL());
-      XFILE::CCurlFile curlFile;
-      // try opening the url to resolve all redirects if any
-      try
+      // Hades: where the address leads was asked a moment ago (CApplicationPlay asks an address
+      // that says nothing of what it is): not asked again, which was one more request to the
+      // add-on's resolver and one more transfer from the CDN, for a source that may allow one
+      if (const auto resolved =
+              XFILE::CHttpSourceMemory::FindByOrigin(finalFileitem.GetDynPath(), 30s);
+          resolved.has_value())
       {
-        if (curlFile.Open(finalFileitem.GetDynURL()))
-        {
-          CURL finalUrl(curlFile.GetURL());
-          finalUrl.SetProtocolOptions(origUrl.GetProtocolOptions());
-          finalUrl.SetUserName(origUrl.GetUserName());
-          finalUrl.SetPassword(origUrl.GetPassWord());
-          finalFileitem.SetDynPath(finalUrl.Get());
-        }
-        curlFile.Close();
+        CURL finalUrl(resolved->target);
+        finalUrl.SetProtocolOptions(origUrl.GetProtocolOptions());
+        finalUrl.SetUserName(origUrl.GetUserName());
+        finalUrl.SetPassword(origUrl.GetPassWord());
+        finalFileitem.SetDynPath(finalUrl.Get());
+        if (finalFileitem.GetMimeType().empty() && !resolved->mimeType.empty())
+          finalFileitem.SetMimeType(resolved->mimeType);
+        CLog::Log(LOGINFO,
+                  "CDVDFactoryInputStream - {} leads to {}, as it was asked a moment ago: not "
+                  "asked again",
+                  XFILE::CHttpSourceMemory::ShortForLog(origUrl.Get()),
+                  XFILE::CHttpSourceMemory::ShortForLog(resolved->target));
       }
-      catch (XFILE::CRedirectException *pRedirectEx)
+      else
       {
-        if (pRedirectEx)
+        XFILE::CCurlFile curlFile;
+        // try opening the url to resolve all redirects if any
+        try
         {
-          delete pRedirectEx->m_pNewFileImp;
-          delete pRedirectEx;
+          if (curlFile.Open(finalFileitem.GetDynURL()))
+          {
+            CURL finalUrl(curlFile.GetURL());
+            finalUrl.SetProtocolOptions(origUrl.GetProtocolOptions());
+            finalUrl.SetUserName(origUrl.GetUserName());
+            finalUrl.SetPassword(origUrl.GetPassWord());
+            finalFileitem.SetDynPath(finalUrl.Get());
+            // Hades: an image that only its type says is one (XFILE::CHttpSourceMemory)
+            if (XFILE::CHttpSourceMemory::IsDiscImageMimeType(
+                    curlFile.GetHttpHeader().GetMimeType()))
+              XFILE::CHttpSourceMemory::RememberDiscImage(finalUrl.Get());
+          }
+          curlFile.Close();
+        }
+        catch (XFILE::CRedirectException* pRedirectEx)
+        {
+          if (pRedirectEx)
+          {
+            delete pRedirectEx->m_pNewFileImp;
+            delete pRedirectEx;
+          }
         }
       }
+    }
+
+    // Hades: the address led to a disc image (its extension, or its type): opened as a disc, which
+    // the file reader cannot play; normally CApplicationPlay found it before (DetectDiscImage())
+    if (finalFileitem.IsDiscImage())
+    {
+      CLog::Log(LOGINFO, "CDVDFactoryInputStream - {} leads to a disc image, {}: opened as a disc",
+                XFILE::CHttpSourceMemory::ShortForLog(fileitem.GetDynPath()),
+                XFILE::CHttpSourceMemory::ShortForLog(finalFileitem.GetDynPath()));
+#ifdef HAVE_LIBBLURAY
+      if (::UTILS::DISCS::IsBlurayDiscImage(finalFileitem))
+        return std::make_shared<CDVDInputStreamBluray>(pPlayer, finalFileitem);
+#endif
+      return std::make_shared<CDVDInputStreamNavigator>(pPlayer, finalFileitem);
     }
 
     if (finalFileitem.IsType(".m3u8"))
