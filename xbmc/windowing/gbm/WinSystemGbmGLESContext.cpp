@@ -4972,10 +4972,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     }
   }
   // Hades: the trim pass (level 2) of the metadata where it is for the display's peak
-  // (dvbridge_trims.h): unless "Dolby Vision: leave out the trims"
-  // (videoscreen.hadesdvnotrims) is on
+  // (dvbridge_trims.h): only where it is asked for (videoscreen.hadesdvtrimpass, off by default)
+  // and the trims are not left out (videoscreen.hadesdvnotrims); where not, why, for the line of
+  // the log that says that a block for the peak is not applied
   if (mapping.enabled)
-    mapping.trims = !BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false);
+    dvbridge_hdr10_mapping_set_trims(
+        &mapping, BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
+        BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
   // (Hades: told where it changed: dvbridge_hdr10_mapping_same(), every value of it)
   if (!m_dvConvertMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvConvertMapping) ||
       plain != m_dvConvertMappingPlain)
@@ -5024,7 +5027,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
         CLog::Log(LOGINFO,
                   "DVBridge: the trim pass (level 2) of the metadata is applied to pictures "
                   "mapped to a display of {} cd/m2 where a block of its metadata is for that peak "
-                  "(SMPTE ST 2094-10, ETSI TS 103 572); videoscreen.hadesdvnotrims turns it off",
+                  "(SMPTE ST 2094-10 Annex B.3, ETSI TS 103 572), as videoscreen.hadesdvtrimpass "
+                  "asks (off by default); videoscreen.hadesdvnotrims turns it off",
                   mapping.peak);
     }
     else if (m_dvConvertMappingSet)
@@ -5050,9 +5054,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
     mapping.peak = static_cast<float>(dv.version == 2 ? UTILS::PqLevelToNits(dv.targetMaxPq)
                                                       : dv.targetMaxNits);
     mapping.gamut = DVBRIDGE_HDR10_GAMUT_CUSTOM;
-    // Hades: the trim pass (level 2) where a block is for this peak, unless the trims are left out
-    mapping.trims =
-        !BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false);
+    // Hades: the trim pass (level 2) where a block is for this peak, only where it is asked for
+    // and the trims are not left out (dvbridge_hdr10_mapping_set_trims())
+    const auto now = SettingsNow();
+    dvbridge_hdr10_mapping_set_trims(
+        &mapping, BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
+        BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
     const double xy[8] = {dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY, 0.3127, 0.3290};
     for (int i = 0; i < 8; ++i)
       mapping.target_xy[i] = static_cast<float>(xy[i]);
@@ -8371,9 +8378,13 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     const LevelPath path = d.transport != 3 ? LevelPath::NATIVE
                            : origin == 3    ? LevelPath::LOW_LATENCY_HLG
                                             : LevelPath::LOW_LATENCY;
-    PublishLevelValues(info, d.levelDetail,
-                       std::vector<int>(d.sent, d.sent + (d.sentCount > 0 ? d.sentCount : 0)),
-                       d.sentCount >= 0, path, m_dvEngine.trims);
+    // (level 2: sent to the display on native output; in Low-Latency, its trim pass drawn by the
+    // mapping that Hades took: TakeDVLowLatencyMapping())
+    PublishLevelValues(
+        info, d.levelDetail, std::vector<int>(d.sent, d.sent + (d.sentCount > 0 ? d.sentCount : 0)),
+        d.sentCount >= 0, path,
+        path == LevelPath::NATIVE ? m_dvEngine.trims
+                                  : m_dvLowLatencyMappingSet && m_dvLowLatencyMapping.trims);
     // Hades: how the picture was composed, where it was not as CCM 001 composes it
     if (d.composed == DVBRIDGE_COMPOSED_RESHAPING)
       info["hades.dv.composer"] = "reshaping";

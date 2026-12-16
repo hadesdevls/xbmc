@@ -3823,9 +3823,9 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      <!-- Hades: the trims of the metadata are sent to a display on native output and are applied by the player where it
-           maps Dolby Vision to the display itself (HDR10 adapted to it, SDR, Low-Latency): available whichever of them
-           runs, so with no dependency on the native output -->
+      <!-- Hades: the trims of the metadata are sent to a display on native output, unless this is on; on, they are
+           also kept out of the trim pass of the player where it maps Dolby Vision to the display itself (HDR10 adapted
+           to it, SDR, Low-Latency): available whichever of them runs, so with no dependency on the native output -->
       <setting id="videoscreen.hadesdvnotrims" type="boolean" label="40920" help="40921">
         <requirement>
           <and>
@@ -3835,6 +3835,24 @@
         </requirement>
         <level>3</level>
         <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: the trim pass (level 2) of the player where it maps Dolby Vision to the display itself (HDR10 adapted to
+           it, SDR, Low-Latency): off by default, because the only published way to apply it (the informative example of
+           SMPTE ST 2094-10 Annex B.3) takes the picture away from a studio's own grade (tools/dvbridge/dvbridge_trims.h);
+           nothing where the trims are left out (videoscreen.hadesdvnotrims). Native output is not changed by it -->
+      <setting id="videoscreen.hadesdvtrimpass" type="boolean" label="41461" help="41462">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnotrims" operator="is">false</dependency>
+        </dependencies>
         <control type="toggle" />
       </setting>
       <!-- Hades: the content mapping v4.0 of native output: as the video has it by default (the master);

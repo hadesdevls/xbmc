@@ -87,6 +87,11 @@ struct dvbridge_render_notes {
        stream are mapped
      * without it (they were not lost) */
     bool trim_failed;
+    /* ... and trim_off: the pass is off (dvbridge_hdr10_mapping::trims_off, the reason in
+       trim_off_why) and a block of the metadata is for the display's peak and would change the
+       picture: not applied (trim: that block) */
+    bool trim_off;
+    int trim_off_why;
     struct dvbridge_trim trim;
     float trim_peak;
     /* Hades: the first picture of the stream mapped by its HDR10+ metadata (dvbridge_plain::hdr10plus), once

@@ -1168,7 +1168,7 @@ void CDVBridgeGLES::LogNotes()
               l.l1[0], l.l1[1], l.l1[2], l.offset[0], l.offset[1], l.offset[2]);
   }
   // Hades: the trim pass (level 2) of the metadata in the mapping to the display (dvbridge_trims.h)
-  if (notes.trim_used || notes.trim_identity || notes.trim_none)
+  if (notes.trim_used || notes.trim_identity || notes.trim_none || notes.trim_off)
   {
     const dvbridge_trim& t = notes.trim;
     std::string targets;
@@ -1202,6 +1202,23 @@ void CDVBridgeGLES::LogNotes()
                 "without trims (SMPTE ST 2094-10 and ETSI TS 103 572 define no way to take a trim "
                 "pass to another display's peak; the first picture that has them)",
                 targets, static_cast<double>(notes.trim_peak));
+    if (notes.trim_off)
+      CLog::Log(LOGINFO,
+                "DVBridge: the metadata of this stream have a level 2 block for the display's peak "
+                "({:.0f} cd/m2, target_max_PQ {}: slope {:.4f}, offset {:+.4f}, power {:.4f}, "
+                "chroma weight {:+.4f}, saturation gain {:+.4f}) that is not applied to its "
+                "pictures mapped to the display: {} (its blocks are for {} cd/m2; the first "
+                "picture that has it)",
+                static_cast<double>(notes.trim_peak), t.target_pq, static_cast<double>(t.gain),
+                static_cast<double>(t.offset), static_cast<double>(t.power),
+                static_cast<double>(t.chroma), static_cast<double>(t.saturation),
+                notes.trim_off_why == DVBRIDGE_TRIMS_OFF_LEFT_OUT
+                    ? "the trims are left out (videoscreen.hadesdvnotrims)"
+                    : "the trim pass is off by default (videoscreen.hadesdvtrimpass): the one "
+                      "published way to apply it, the informative example of SMPTE ST 2094-10 "
+                      "Annex B.3, took a studio's pictures away from its own grade "
+                      "(dvbridge_trims.h)",
+                targets);
   }
   if (notes.trim_failed)
     CLog::Log(LOGWARNING,
