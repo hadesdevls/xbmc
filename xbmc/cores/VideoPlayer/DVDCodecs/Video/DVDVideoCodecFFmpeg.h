@@ -95,6 +95,14 @@ protected:
   unsigned int m_dvNotDecoded{0};
   bool m_dvNotDecodedLogged{false};
   unsigned int m_dvDecodedAgain{0}; //!< times the layer was decoded again after that
+  //! Hades: the VAAPI device context that the enhancement module of this stream was given last,
+  //! and its display (compared, never used), for the log: how often the base decoder is on
+  //! another one (NoteDVDevice())
+  const dvbridge_fel* m_dvDeviceOf{nullptr};
+  const void* m_dvDevice{nullptr};
+  const void* m_dvDisplay{nullptr};
+  unsigned int m_dvDevices{0};
+  void NoteDVDevice(const AVBufferRef* device);
   void UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement, bool decoded = true);
   void ResyncDVEnhancement(const char* reason);
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);

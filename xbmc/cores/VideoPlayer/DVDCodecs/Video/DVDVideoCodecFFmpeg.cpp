@@ -40,6 +40,7 @@ extern "C"
 {
 #include "dvbridge_fel.h"
 #include <libavutil/hwcontext.h>
+#include <libavutil/hwcontext_vaapi.h>
 }
 #endif
 
@@ -1361,6 +1362,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
     if (m_pCodecContext->hw_frames_ctx && !m_dvSoftware)
     {
       auto* frames = reinterpret_cast<AVHWFramesContext*>(m_pCodecContext->hw_frames_ctx->data);
+      NoteDVDevice(frames->device_ref);
       if (!dvbridge_fel_device(m_dvFel.get(), frames->device_ref, result == VC_PICTURE))
         ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
     }
@@ -1375,6 +1377,38 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
     return result == VC_PICTURE ? VC_BUFFER : result;
   }
   return GetBasePicture(pVideoPicture);
+}
+
+void CDVDVideoCodecFFmpeg::NoteDVDevice(const AVBufferRef* device)
+{
+  // Hades: Kodi makes a VAAPI device context for each decoder it opens, and opens one each time
+  // the base decoder asks for its format again (a new sequence of other parameters). The
+  // enhancement module is given the device context of the base decoder with each picture: the
+  // log says when that is another one than the module was given before, and whether it is of the
+  // same display (what the module does with it, its own lines say).
+  if (!device || !device->data)
+    return;
+  const auto* context = reinterpret_cast<const AVHWDeviceContext*>(device->data);
+  const void* display = nullptr;
+  if (context->type == AV_HWDEVICE_TYPE_VAAPI && context->hwctx)
+    display = static_cast<const AVVAAPIDeviceContext*>(context->hwctx)->display;
+  if (m_dvDeviceOf != m_dvFel.get())
+  {
+    // the first one of this enhancement module (a stream opened)
+    m_dvDeviceOf = m_dvFel.get();
+    m_dvDevices = 0;
+  }
+  else if (device->data != m_dvDevice)
+  {
+    ++m_dvDevices;
+    if (m_dvDevices <= 5 || m_dvDevices % 100 == 0)
+      CLog::Log(LOGINFO,
+                "DV FEL: the base decoder is on another VAAPI device context, of {} display ({} "
+                "of this stream)",
+                display && display == m_dvDisplay ? "the same" : "another", m_dvDevices);
+  }
+  m_dvDevice = device->data;
+  m_dvDisplay = display;
 }
 #endif
 
