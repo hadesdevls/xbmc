@@ -3930,8 +3930,8 @@ msgstr "Hades"
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, kicker of the third column
 msgctxt "#32744"
-msgid "What leaves the box"
-msgstr "Lo que sale de la caja"
+msgid "What leaves the device"
+msgstr "Lo que sale del dispositivo"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
