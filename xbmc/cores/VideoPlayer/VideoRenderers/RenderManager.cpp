@@ -444,6 +444,8 @@ void CRenderManager::UnInit()
     }
   }
 
+  SeekTraceEnded();
+
   std::unique_lock lock(m_statelock);
 
   m_overlays.UnInit();
@@ -979,8 +981,40 @@ void CRenderManager::TriggerUpdateResolution(float fps, int width, int height, s
   m_bTriggerUpdateResolution = true;
 }
 
+void CRenderManager::SeekHandled(const CSeekTrace::Seek& seek)
+{
+  std::string before;
+  {
+    std::unique_lock lock(m_presentlock);
+    before = m_seekTrace.Handled(seek, m_addSerial);
+  }
+  if (!before.empty())
+    CLog::Log(LOGINFO, "{}", before);
+}
+
+void CRenderManager::SeekFrameChosen(int idx)
+{
+  int64_t askedNs = 0;
+  const std::string line = m_seekTrace.Shown(m_Queue[idx].serial, SeekTraceNowNs(), &askedNs);
+  if (line.empty())
+    return;
+  CLog::Log(LOGINFO, "{}", line);
+}
+
+void CRenderManager::SeekTraceEnded()
+{
+  std::string line;
+  {
+    std::unique_lock lock(m_presentlock);
+    line = m_seekTrace.Ended();
+  }
+  if (!line.empty())
+    CLog::Log(LOGINFO, "{}", line);
+}
+
 void CRenderManager::NewFile()
 {
+  SeekTraceEnded();
   m_progressiveSet = false;
   m_fileModeChosen = false;
   m_nativeDVIntent = -1;
@@ -1091,6 +1125,7 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.presentfield = displayField;
   m.presentmethod = presentmethod;
   m.pts = picture.pts;
+  m.serial = ++m_addSerial; // (Hades: CSeekTrace)
   m_queued.push_back(m_free.front());
   m_free.pop_front();
   m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
@@ -1341,6 +1376,7 @@ void CRenderManager::PrepareNextRender()
 #ifdef HAVE_DVBRIDGE
     chosen(m_Queue[idx].pts);
 #endif
+    SeekFrameChosen(idx);
     m_presentevent.notifyAll();
 
     m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
@@ -1356,6 +1392,7 @@ void CRenderManager::PrepareNextRender()
 #ifdef HAVE_DVBRIDGE
     chosen(m_Queue[m_presentsource].pts);
 #endif
+    SeekFrameChosen(m_presentsource);
     m_presentevent.notifyAll();
   }
 }

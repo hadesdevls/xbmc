@@ -11,6 +11,7 @@
 #include "DVDClock.h"
 #include "DebugRenderer.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
+#include "cores/VideoPlayer/SeekTrace.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 #include "cores/VideoPlayer/VideoRenderers/OverlayRenderer.h"
 #include "cores/VideoSettings.h"
@@ -96,6 +97,9 @@ public:
   //! is not known until its video stream opens (SetNativeDVStream()): until then the size that
   //! is chosen without the adjustment of the refresh rate is not chosen (UpdateResolution()).
   void NewFile();
+  //! Hades: the player handled a seek (not one of trick play): its line in the log is written
+  //! with the first frame added after now that is chosen for the screen (CSeekTrace). Player thread.
+  void SeekHandled(const CSeekTrace::Seek& seek);
   void SetViewMode(int iViewMode);
   void PreInit();
   void UnInit();
@@ -260,7 +264,15 @@ protected:
     double         pts;
     EFIELDSYNC     presentfield;
     EPRESENTMETHOD presentmethod;
+    uint64_t serial; //!< Hades: the number it was added with (CSeekTrace)
   } m_Queue[NUM_BUFFERS]{};
+  //! Hades: the frames added so far, and the seeks whose first frame is to come (m_presentlock)
+  uint64_t m_addSerial = 0;
+  CSeekTrace m_seekTrace;
+  //! ... the frame in the slot idx is chosen for the screen: the first after a seek ends it
+  void SeekFrameChosen(int idx);
+  //! ... the playback of a file ends: a seek still waiting for its first frame is told
+  void SeekTraceEnded();
 
   std::deque<int> m_free;
   std::deque<int> m_queued;

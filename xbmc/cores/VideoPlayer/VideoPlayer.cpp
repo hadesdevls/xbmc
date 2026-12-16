@@ -3280,8 +3280,25 @@ void CVideoPlayer::HandleMessages()
     {
       CDVDMsgPlayerSeek& msg(*std::static_pointer_cast<CDVDMsgPlayerSeek>(pMsg));
 
+      // Hades: what the seek takes, for its line in the log (CSeekTrace; not the seeks of trick
+      // play, which come with every step of it)
+      CSeekTrace::Seek trace;
+      trace.askedNs = msg.AskedNs();
+      trace.handledNs = SeekTraceNowNs();
+      trace.fromMs = m_State.time;
+      trace.relative = msg.GetRelative();
+      trace.paused = m_playSpeed == DVD_PLAYSPEED_PAUSE;
+      trace.toMs = msg.GetRelative() ? m_State.time + msg.GetTime() : msg.GetTime();
+      const auto leftOut = [&](const char* why)
+      {
+        if (!msg.GetTrickPlay())
+          CLog::Log(LOGINFO, "Seek: from {} to {}: left out, {}", CSeekTrace::Time(trace.fromMs),
+                    CSeekTrace::Time(trace.toMs), why);
+      };
+
       if (!m_State.canseek)
       {
+        leftOut("the stream cannot seek");
         m_processInfo->SetStateSeeking(false);
         continue;
       }
@@ -3295,6 +3312,8 @@ void CVideoPlayer::HandleMessages()
             (now - m_State.lastSeek)/1000 < 2000 &&
             !msg.GetAccurate())
         {
+          leftOut("the video of the seek before it is not in sync yet (an inaccurate seek within "
+                  "2 s of it)");
           m_processInfo->SetStateSeeking(false);
           continue;
         }
@@ -3375,6 +3394,7 @@ void CVideoPlayer::HandleMessages()
 
         m_State.dts = start;
         m_State.lastSeek = m_clock.GetAbsoluteClock();
+        trace.landedMs = DVD_TIME_TO_MSEC(start);
 
         FlushBuffers(start, accurate, msg.GetSync());
       }
@@ -3398,6 +3418,10 @@ void CVideoPlayer::HandleMessages()
       if(!msg.GetTrickPlay())
       {
         m_processInfo->SeekFinished(0);
+        // Hades: the stream is sought and the buffers flushed: the frames added from now on are
+        // after the seek (CSeekTrace)
+        trace.doneNs = SeekTraceNowNs();
+        m_renderManager.SeekHandled(trace);
       }
 
       // dvd's will issue a HOP_CHANNEL that we need to skip
