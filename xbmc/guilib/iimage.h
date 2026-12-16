@@ -18,6 +18,18 @@ struct ImageColorMetadata
   int primaries = -1;
   int transfer = -1;
   int range = -1;
+  //! Hades: the mastering display (the PNG mDCV chunk): the chromaticities x and y of red, green
+  //! and blue, and of the white point, and its highest and lowest luminance in cd/m2; used only
+  //! where hasMastering (guilib/ImageHdrMetadata.h)
+  bool hasMastering = false;
+  double masteringPrimaries[3][2] = {};
+  double masteringWhite[2] = {};
+  double masteringMaxLuminance = 0.0;
+  double masteringMinLuminance = 0.0;
+  //! Hades: the content light level (the PNG cLLI chunk), in cd/m2; used only where hasLight
+  bool hasLight = false;
+  unsigned int maxCll = 0;
+  unsigned int maxFall = 0;
 };
 
 class IImage

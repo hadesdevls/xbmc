@@ -16,6 +16,7 @@
 #include "dialogs/GUIDialogKaiToast.h"
 #include "filesystem/Directory.h"
 #include "guilib/GUIUtils.h"
+#include "guilib/ImageHdrMetadata.h"
 #include "guilib/TextureFormats.h"
 #include "pictures/Picture.h"
 #include "rendering/capture/CaptureConvert.h"
@@ -147,9 +148,14 @@ bool WriteCapture(const KODI::RENDERING::CAPTURE::CaptureResult& result,
     const unsigned int format = CaptureXbFormat(result.format) | XB_FMT_OPAQUE;
     const uint8_t* src0 = CaptureSrcRow0(lock.data(), result.stride, result.height);
 
+    // Hades: a PQ capture with the mastering display and the content light level that the
+    // display was told (mDCV and cLLI next to cICP)
+    const ImageColorMetadata color = KODI::GUILIB::IMAGE_HDR::WithHdrMetadata(
+        result.color, result.hasDisplayMetadata, result.displayMetadata, result.hasLightMetadata,
+        result.lightMetadata);
     if (!CPicture::CreateThumbnailFromSurface(src0, result.width, result.height,
                                               static_cast<unsigned int>(result.stride), filename,
-                                              format, result.color))
+                                              format, color))
     {
       CLog::Log(LOGERROR, "Unable to write screenshot {}", CURL::GetRedacted(filename));
       return false;
