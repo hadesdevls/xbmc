@@ -7582,6 +7582,11 @@ void CVideoPlayer::GetVideoStreamInfo(int streamId, VideoStreamInfo& info) const
     if (info.hdrDetail.length() == 0)
       info.hdrDetail =
           s.dovi.dv_profile == 0 ? "" : std::to_string(static_cast<int>(s.dovi.dv_profile));
+    // Hades: a profile 7 stream says which layer it has once its pictures have been decoded
+    // ("7FEL", "7MEL", as the library keeps it), so the details of a file that is filled in by
+    // playing it (a disc, a stream) carry it
+    if (s.dovi.dv_profile == 7 && info.hdrDetail == "7")
+      info.hdrDetail += m_processInfo->GetVideoDVELType();
     // distinguish HDR10 from HLG base
     if (s.dovi.dv_profile == 8)
     {

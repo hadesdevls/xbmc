@@ -78,6 +78,7 @@ void CProcessInfo::ResetVideoCodecInfo()
   m_videoQueueLevel = 0;
   m_videoQueueDataLevel = 0;
   m_videoIsInterlaced = false;
+  m_videoDVELType.clear();
   m_deintMethods.clear();
   m_deintMethods.push_back(EINTERLACEMETHOD::VS_INTERLACEMETHOD_NONE);
   m_deintMethodDefault = EINTERLACEMETHOD::VS_INTERLACEMETHOD_NONE;
@@ -260,6 +261,21 @@ float CProcessInfo::GetVideoFps()
   std::unique_lock lock(m_videoCodecSection);
 
   return m_videoFPS;
+}
+
+void CProcessInfo::NoteVideoDVELType(const std::string& elType)
+{
+  if (elType.empty())
+    return;
+  std::unique_lock lock(m_videoCodecSection);
+  if (m_videoDVELType != "FEL")
+    m_videoDVELType = elType;
+}
+
+std::string CProcessInfo::GetVideoDVELType() const
+{
+  std::unique_lock lock(m_videoCodecSection);
+  return m_videoDVELType;
 }
 
 void CProcessInfo::SetVideoDAR(float dar)

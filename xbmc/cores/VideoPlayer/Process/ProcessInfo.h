@@ -56,6 +56,10 @@ public:
   int GetVideoQueueDataLevel();
   void SetVideoInterlaced(bool interlaced);
   bool GetVideoInterlaced();
+  //! Hades: what the decoded pictures of a Dolby Vision profile 7 stream say of its enhancement
+  //! layer ("FEL" or "MEL"): "FEL" as soon as one picture says it, and for the rest of the stream
+  void NoteVideoDVELType(const std::string& elType);
+  std::string GetVideoDVELType() const;
   virtual EINTERLACEMETHOD GetFallbackDeintMethod();
   virtual void SetSwDeinterlacingMethods();
   void UpdateDeinterlacingMethods(std::list<EINTERLACEMETHOD> &methods);
@@ -160,6 +164,7 @@ protected:
   int m_videoQueueLevel = 0;
   int m_videoQueueDataLevel = 0;
   bool m_videoIsInterlaced;
+  std::string m_videoDVELType;
   std::list<EINTERLACEMETHOD> m_deintMethods;
   EINTERLACEMETHOD m_deintMethodDefault;
   mutable CCriticalSection m_videoCodecSection;
