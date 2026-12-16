@@ -112,6 +112,9 @@ bool CDVDDemuxBluray3D::Open(const std::shared_ptr<CDVDInputStream>& input)
   m_inputRead = true;
 
   m_base = std::make_unique<CDVDDemuxFFmpeg>();
+  // Hades: the dependent view is matched to the base view on the timeline of the clip
+  // (CalculatePtsOffset()), so the base view stays on it, not on the playlist's
+  m_base->SetBlurayTitleTime(false);
   if (!m_base->Open(input, false))
   {
     m_base.reset();
