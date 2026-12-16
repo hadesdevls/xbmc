@@ -125,7 +125,7 @@ bool CRepositoryUpdateJob::DoWork()
   return true;
 }
 
-CRepositoryUpdater::CRepositoryUpdater(CAddonMgr& addonMgr) : m_timer(this), m_addonMgr(addonMgr)
+CRepositoryUpdater::CRepositoryUpdater(CAddonMgr& addonMgr) : m_addonMgr(addonMgr)
 {
   CServiceBroker::GetSettingsComponent()->GetSettings()->RegisterCallback(
       this, {CSettings::SETTING_ADDONS_AUTOUPDATES});
@@ -151,16 +151,52 @@ CRepositoryUpdater::~CRepositoryUpdater()
   CServiceBroker::GetSettingsComponent()->GetSettings()->UnregisterCallback(this);
 
   m_addonMgr.Events().Unsubscribe(this);
+
+  // nothing is scheduled or asked for after this, and what was is waited for without the lock
+  std::unique_ptr<CTimer> timer;
+  {
+    std::unique_lock lock(m_criticalSection);
+    m_closed = true;
+    timer.swap(m_timer);
+  }
+  timer.reset();
+
+  if (const auto jobManager{CServiceBroker::GetJobManager()})
+    jobManager->RemoveCallback(this);
+}
+
+bool CRepositoryUpdater::ForgetJob(const CJob* job)
+{
+  const auto it = std::ranges::find(m_jobs, job);
+  if (it == m_jobs.end())
+    return false;
+
+  m_jobs.erase(it);
+  if (!m_jobs.empty())
+    return false;
+
+  m_doneEvent.Set();
+  return true;
+}
+
+void CRepositoryUpdater::OnJobAbort(unsigned int jobID, CJob* job)
+{
+  // Kodi is closing: whoever awaits the updates goes on
+  std::unique_lock lock(m_criticalSection);
+  ForgetJob(job);
 }
 
 void CRepositoryUpdater::OnJobComplete(unsigned int jobID, bool success, CJob* job)
 {
-  std::unique_lock lock(m_criticalSection);
-  m_jobs.erase(std::ranges::find(m_jobs, job));
-  if (m_jobs.empty())
+  {
+    std::unique_lock lock(m_criticalSection);
+    if (!ForgetJob(job))
+      return;
+  }
+
+  // What follows installs the updates, and may take long: other updates may be asked for meanwhile
   {
     CLog::Log(LOGDEBUG, "CRepositoryUpdater: done.");
-    m_doneEvent.Set();
 
     VECADDONS updates = m_addonMgr.GetAvailableUpdates();
 
@@ -224,6 +260,9 @@ static void SetProgressIndicator(CRepositoryUpdateJob* job)
 void CRepositoryUpdater::CheckForUpdates(const ADDON::RepositoryPtr& repo, bool showProgress)
 {
   std::unique_lock lock(m_criticalSection);
+  if (m_closed)
+    return;
+
   if (IsSleeping())
   {
     CLog::LogF(LOGDEBUG, "Repository update check postponed. System is sleeping.");
@@ -240,7 +279,13 @@ void CRepositoryUpdater::CheckForUpdates(const ADDON::RepositoryPtr& repo, bool 
     m_doneEvent.Reset();
     if (showProgress)
       SetProgressIndicator(updatJob);
-    CServiceBroker::GetJobManager()->AddJob(updatJob, this, CJob::PRIORITY_LOW);
+    if (CServiceBroker::GetJobManager()->AddJob(updatJob, this, CJob::PRIORITY_LOW) == 0)
+    {
+      // refused, and destroyed: Kodi is closing
+      m_jobs.pop_back();
+      if (m_jobs.empty())
+        m_doneEvent.Set();
+    }
   }
   else
   {
@@ -254,7 +299,7 @@ void CRepositoryUpdater::Await()
   m_doneEvent.Wait();
 }
 
-void CRepositoryUpdater::OnTimeout()
+void CRepositoryUpdater::OnTimeout(unsigned int timer)
 {
   //workaround
   if (CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO ||
@@ -262,7 +307,9 @@ void CRepositoryUpdater::OnTimeout()
       CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_SLIDESHOW)
   {
     CLog::Log(LOGDEBUG,"CRepositoryUpdater: busy playing. postponing scheduled update");
-    m_timer.RestartAsync(2min);
+    std::unique_lock lock(m_criticalSection);
+    if (timer == m_timerId && m_timer)
+      m_timer->RestartAsync(2min);
     return;
   }
 
@@ -324,8 +371,12 @@ void CRepositoryUpdater::ScheduleUpdate(UpdateScheduleType scheduleType)
 {
   using namespace std::chrono;
 
+  // the one before is waited for without the lock, which its callback may be waiting for
+  std::unique_ptr<CTimer> timer;
   std::unique_lock lock(m_criticalSection);
-  m_timer.Stop(true);
+  timer.swap(m_timer);
+  if (m_closed)
+    return;
 
   if (CAddonSystemSettings::GetInstance().GetAddonAutoUpdateMode() == AUTO_UPDATES_NEVER)
     return;
@@ -355,7 +406,8 @@ void CRepositoryUpdater::ScheduleUpdate(UpdateScheduleType scheduleType)
 
   CLog::Log(LOGDEBUG, "CRepositoryUpdater: checking in {}", delta);
 
-  if (!m_timer.Start(delta))
+  m_timer = std::make_unique<CTimer>([this, id = ++m_timerId] { OnTimeout(id); });
+  if (!m_timer->Start(delta))
     CLog::Log(LOGERROR,"CRepositoryUpdater: failed to start timer");
 }
 }
