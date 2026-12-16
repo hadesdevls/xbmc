@@ -453,6 +453,7 @@ const CWebSocketMessage* CWebSocket::Send(WebSocketFrameOpcode opcode, const cha
   if (frame == NULL || !frame->IsValid())
   {
     CLog::Log(LOGINFO, "WebSocket: Trying to send an invalid frame");
+    delete frame;
     return NULL;
   }
 
@@ -460,12 +461,22 @@ const CWebSocketMessage* CWebSocket::Send(WebSocketFrameOpcode opcode, const cha
   if (msg == NULL)
   {
     CLog::Log(LOGINFO, "WebSocket: Could not allocate a message");
+    delete frame;
     return NULL;
   }
 
-  msg->AddFrame(frame);
-  if (msg->IsComplete())
-    return msg;
+  if (!msg->AddFrame(frame))
+  {
+    delete frame;
+    delete msg;
+    return NULL;
+  }
 
-  return NULL;
+  if (!msg->IsComplete())
+  {
+    delete msg;
+    return NULL;
+  }
+
+  return msg;
 }
