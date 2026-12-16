@@ -91,6 +91,16 @@ public:
   //! The generation alone, without the lock (the windowing system asks at each commit)
   static uint64_t Generation() { return Value().generation.load(); }
 
+  //! Hades: the generation goes up with the same outputs, so that the windowing system decides
+  //! again (a change of audiooutput.hadeslightforsound); nothing while the audio engine has said
+  //! nothing, which a generation that is not 0 would claim
+  static void Touch()
+  {
+    std::unique_lock lock(Lock());
+    if (Value().generation.load() != 0)
+      Value().generation.fetch_add(1);
+  }
+
 private:
   struct State
   {

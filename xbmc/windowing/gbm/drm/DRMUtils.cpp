@@ -1453,6 +1453,13 @@ KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyOwnDevice() const
   return device;
 }
 
+bool CDRMUtils::LightOthersForSound()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return settings && settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND);
+}
+
 void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevice>& others)
 {
   uint64_t generation = 0;
@@ -1462,9 +1469,9 @@ void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevic
 
   std::vector<KEEP_OUTPUTS::GraphicsDevice> devices{SurveyOwnDevice()};
   devices.insert(devices.end(), others.begin(), others.end());
-  const KEEP_OUTPUTS::SoundDecision decision =
-      KEEP_OUTPUTS::OutputsForSound(sound, generation != 0, devices,
-                                    {m_node, m_connector ? m_connector->GetName() : std::string()});
+  const KEEP_OUTPUTS::SoundDecision decision = KEEP_OUTPUTS::OutputsForSound(
+      sound, generation != 0, devices,
+      {m_node, m_connector ? m_connector->GetName() : std::string()}, LightOthersForSound());
 
   // (what is kept is what the decision says now: KEEP_OUTPUTS::NextSoundKept())
   const KEEP_OUTPUTS::SoundKeptChange change = KEEP_OUTPUTS::NextSoundKept(m_soundKept, decision);
@@ -1512,6 +1519,8 @@ void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevic
 
 bool CDRMUtils::SoundOutputsChanged() const
 {
+  // (a change of "Keep the display of the audio output on" moves the generation too:
+  // CSoundOutputsInUse::Touch(), so that the setting is not read at each commit)
   return m_otherOutputsDone && KODI::UTILS::CSoundOutputsInUse::Generation() != m_soundGeneration;
 }
 
@@ -1568,8 +1577,12 @@ void CDRMUtils::QueueSoundBringBack(CDRMConnector& connector, const char* why)
   CLog::LogF(LOGINFO,
              "{}: {} carries the sound in use, but {}: it is lit again in the next commit that "
              "changes a display mode anyway (a video that changes it), or when Kodi starts again; "
-             "the user is told",
+             "the user is told, once in this run",
              m_node, output, why);
+  // (once for each output in a run: the notification is for a change that the user should know
+  // of, not for each time the same output goes off and comes back)
+  if (!m_soundBringBackTold.insert(output).second)
+    return;
   const std::string display =
       connector.IsConnected() ? IdentityOf(connector.GetEDID(), output).Describe() : output;
   CGUIDialogKaiToast::QueueNotification(

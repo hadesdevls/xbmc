@@ -20,6 +20,7 @@
 #include "settings/SettingsComponent.h"
 #include "settings/lib/SettingDefinitions.h"
 #include "settings/lib/SettingsManager.h"
+#include "utils/SoundOutputs.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -60,7 +61,8 @@ CActiveAESettings::CActiveAESettings(CActiveAE &ae) : m_audioEngine(ae)
              CSettings::SETTING_AUDIOOUTPUT_MAINTAINORIGINALVOLUME,
              CSettings::SETTING_AUDIOOUTPUT_DTSHDCOREFALLBACK,
              CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT,
-             CSettings::SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY});
+             CSettings::SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY,
+             CSettings::SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND});
 
   settings->GetSettingsManager()->RegisterSettingOptionsFiller("aequalitylevels", SettingOptionsAudioQualityLevelsFiller);
   settings->GetSettingsManager()->RegisterSettingOptionsFiller("audiodevices", SettingOptionsAudioDevicesFiller);
@@ -141,6 +143,11 @@ void CActiveAESettings::OnSettingChanged(const std::shared_ptr<const CSetting>& 
     if (byEngine)
       return;
   }
+
+  // Hades: the windowing system decides again which outputs stay on for the sound
+  // (KEEP_OUTPUTS::OutputsForSound()), also where the outputs in use stay the same
+  if (setting && setting->GetId() == CSettings::SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND)
+    KODI::UTILS::CSoundOutputsInUse::Touch();
 
   m_instance->m_audioEngine.OnSettingsChange();
 }

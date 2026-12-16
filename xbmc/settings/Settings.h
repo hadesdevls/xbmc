@@ -581,6 +581,14 @@ public:
   static constexpr auto SETTING_AUDIOOUTPUT_HADESAUTODEVICE = "audiooutput.hadesautodevice";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE =
       "audiooutput.hadesautopassthroughdevice";
+  //! Hades: the display that each device setting was chosen with
+  //! (ActiveAE::INTERNAL::RememberedDisplay), and whether the display of the audio output is kept
+  //! lit for its sound when it is not the display in use
+  //! (ActiveAE::INTERNAL::OutputForDisplayInUse(), KEEP_OUTPUTS::OutputsForSound())
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESDEVICEDISPLAY = "audiooutput.hadesdevicedisplay";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESPASSTHROUGHDISPLAY =
+      "audiooutput.hadespassthroughdisplay";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND = "audiooutput.hadeslightforsound";
   static constexpr auto SETTING_AUDIOOUTPUT_AC3PASSTHROUGH = "audiooutput.ac3passthrough";
   static constexpr auto SETTING_AUDIOOUTPUT_AC3TRANSCODE = "audiooutput.ac3transcode";
   static constexpr auto SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH = "audiooutput.eac3passthrough";
