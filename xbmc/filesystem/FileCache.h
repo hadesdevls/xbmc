@@ -61,6 +61,28 @@ public:
     void OnExit() override;
     void StopThread(bool bWait = true) override;
 
+    /*!
+     * \brief Hades: close the file, unless the cache thread is held in a call to its source (a
+     *        server that stopped answering) for longer than a moment
+     * \return true when the file is closed; false when the thread was told to stop but is still
+     *         held: then whoever closes does not wait for the network, and gives the cache to
+     *         CloseInBackground()
+     */
+    bool CloseUnlessHeld();
+
+    /*!
+     * \brief Hades: close and free, on a thread of its own, a cache that CloseUnlessHeld() could not
+     *        close, once its source answers or the client of the source gives up. Once Kodi is
+     *        closing (FinishClosing()), the cache is closed at once, on the caller's thread.
+     */
+    static void CloseInBackground(std::unique_ptr<CFileCache> cache);
+
+    /*!
+     * \brief Hades: Kodi is closing: wait for the caches that CloseInBackground() is closing, before
+     *        the SMB and NFS clients go away (at most the longer of their timeouts, and 2 s)
+     */
+    static void FinishClosing();
+
     // IFIle methods
     bool Open(const CURL& url) override;
     void Close() override;

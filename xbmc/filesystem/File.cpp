@@ -672,7 +672,17 @@ void CFile::Close()
   try
   {
     if (m_pFile)
-      m_pFile->Close();
+    {
+      // Hades: a cache whose thread is held in a call to its source (a server that stopped
+      // answering) is closed in the background: whoever closes (a player that stops, which the
+      // interface waits for) does not wait for the network
+      auto* cache = dynamic_cast<CFileCache*>(m_pFile.get());
+      if (!cache)
+        m_pFile->Close();
+      else if (!cache->CloseUnlessHeld())
+        CFileCache::CloseInBackground(
+            std::unique_ptr<CFileCache>(static_cast<CFileCache*>(m_pFile.release())));
+    }
 
     m_pBuffer.reset();
     m_pFile.reset();

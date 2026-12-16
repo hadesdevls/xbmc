@@ -67,6 +67,7 @@
 #include "filesystem/DirectoryCache.h"
 #include "filesystem/DllLibCurl.h"
 #include "filesystem/File.h"
+#include "filesystem/FileCache.h"
 #include "music/MusicFileItemClassify.h"
 #include "network/DNSNameCache.h"
 #include "network/NetworkFileItemClassify.h"
@@ -2376,6 +2377,9 @@ bool CApplication::Stop(int exitCode)
     SUBTITLE_SEEK::StopSearches();
     // and the scans of the titles of a disc for soft telecine (3 s at most, at once with none)
     CDiscSoftTelecineScan::StopAll();
+    // and the files whose close was left to the background, their source not answering, before the
+    // SMB and NFS clients go away (CFileCache::CloseInBackground())
+    XFILE::CFileCache::FinishClosing();
 
     steps.Step("messages");
     CServiceBroker::GetAppMessenger()->Cleanup();
