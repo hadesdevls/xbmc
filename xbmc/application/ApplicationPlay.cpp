@@ -377,15 +377,20 @@ private:
  *
  * Where no server is asked (any other path, an item that has a MIME type, a folder, a PVR channel)
  * or on any other thread, FillInMimeType() runs where it did.
+ *
+ * An item whose content is not to be looked up (ListItem.setContentLookup(False) of an add-on,
+ * which says so to spare its server the request) is not asked for its type, as
+ * SetMimeTypeForInternetFile() does not ask for it either.
  */
 void FillInMimeTypeKeepingGuiAlive(CFileItem& item)
 {
+  const bool askServer{item.ContentLookup()};
   CFileItem withoutAsking{item};
   withoutAsking.FillInMimeType(false);
-  if (!withoutAsking.GetMimeType().empty() ||
+  if (!askServer || !withoutAsking.GetMimeType().empty() ||
       !CServiceBroker::GetAppMessenger()->IsProcessThread())
   {
-    item.FillInMimeType();
+    item.FillInMimeType(askServer);
     return;
   }
 
