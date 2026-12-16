@@ -131,6 +131,14 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
   if (mode == RenderStereoMode::AUTO)
     applyMode = GetStereoModeOfPlayingVideo();
 
+  // Hades: a display takes frame packing, the layout that keeps every line of both eyes, only
+  // with the eyes one above the other. Asked for side by side, they are drawn one above the
+  // other where the window system says that this gives frame packing. The picture is the
+  // same: each eye is cut from the video by the layout of the video, whatever the layout it
+  // is drawn in.
+  if (applyMode == RenderStereoMode::SPLIT_VERTICAL)
+    applyMode = CServiceBroker::GetWinSystem()->GetStereoOutputArrangement(applyMode);
+
   if (applyMode != currentMode && applyMode >= RenderStereoMode::OFF)
   {
     if (CServiceBroker::GetRenderSystem()->SupportsStereo(applyMode))
@@ -513,8 +521,11 @@ void CStereoscopicsManager::ApplyStereoMode(const RenderStereoMode mode, bool no
       const auto appPlayer = components.GetComponent<CApplicationPlayer>();
       if (appPlayer && !appPlayer->IsPlaying())
       {
-        const RESOLUTION_INFO curInfo =
-            CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo();
+        // Hades: what the list says of the resolution in use, which is what a resolution is
+        // chosen by. (While that resolution has a 3D output, GetResInfo() without a
+        // resolution tells of the frame of that output.)
+        const RESOLUTION_INFO curInfo = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(
+            CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution());
         const bool is3D = (mode != RenderStereoMode::OFF && mode != RenderStereoMode::MONO);
         RESOLUTION res = CResolutionUtils::ChooseBestResolution(
             curInfo.fRefreshRate, curInfo.iScreenWidth, curInfo.iScreenHeight, is3D);
