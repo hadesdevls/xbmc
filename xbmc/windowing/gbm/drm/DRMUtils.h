@@ -83,6 +83,9 @@ public:
   //! asked, for whatever reason: also the ones that TakeFlipRefused() does not tell of, but for
   //! a commit made while the output is meant to be off. What such a commit carried is lost.
   virtual bool TakeFlipDropped() { return false; }
+  //! \brief Hades: a change of mode that the driver kept refusing was given up since this was
+  //! asked last (CDRMAtomic, CModesetRetry)
+  virtual bool TakeModesetGivenUp() { return false; }
   //! \brief Hades: what the last refusal that TakeFlipRefused() told of was about, as the driver
   //! answers when it is asked again with bo, an 8-bit buffer of the output, in place of the
   //! frame's (JudgeFloatRefusal()). Asked once for each refusal; UNKNOWN when it cannot be asked

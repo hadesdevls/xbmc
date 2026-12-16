@@ -295,6 +295,8 @@ public:
 
 protected:
   void OnLostDevice();
+  //! Hades: a change of mode that the driver kept refusing was given up (CModesetRetry)
+  void AnnounceModesetGivenUp();
   void OnResetDisplay();
   //! \brief Queue again the colorimetry and the HDR metadata that were queued last: the driver
   //! takes them with a flip, and they are dropped with a flip that it refuses.
