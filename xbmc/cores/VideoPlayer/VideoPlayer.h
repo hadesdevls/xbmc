@@ -542,6 +542,16 @@ protected:
   bool IsBetterStream(const CCurrentStream& current, CDemuxStream* stream);
   void CheckBetterStream(CCurrentStream& current, CDemuxStream* stream);
   void CheckStreamChanges(CCurrentStream& current, CDemuxStream* stream);
+  /*!
+   * \brief Hades: on a Blu-ray, the audio or subtitle stream of the demuxer that the player plays from
+   *        now on is the one IsBetterStream() keeps (m_dvd), and is told to the disc
+   *        (CDVDInputStreamBluray::SelectAudioStream(), SelectSubtitleStream()). Nothing for any
+   *        other input.
+   * \param visible For a subtitle stream, whether the player shows it
+   */
+  void TellDiscStreamChoice(StreamType type, int64_t demuxerId, int id, int source, bool visible);
+  //! Hades: a Blu-ray playlist played directly: the streams OpenDefaultStreams() opened, as above
+  void TellDiscDefaultStreams();
 
   bool OpenInputStream();
   bool OpenDemuxStream();
