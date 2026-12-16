@@ -728,7 +728,7 @@ msgstr ""
 #. Label to show the video codec name
 msgctxt "#31599"
 msgid "Audio decoder"
-msgstr ""
+msgstr "Decodificador de audio"
 
 # empty strings from id 31170 to 31599
 #. Label to show the video codec name
@@ -749,7 +749,7 @@ msgstr "Aspecto de video"
 #. Label to show the video bitrate
 msgctxt "#31603"
 msgid "Video bitrate"
-msgstr ""
+msgstr "Tasa de bits de video"
 
 #. Label to show the audio codec name
 msgctxt "#31604"
@@ -764,7 +764,7 @@ msgstr "Canales de audio"
 #. Label to show the audio bitrate
 msgctxt "#31606"
 msgid "Audio bitrate"
-msgstr ""
+msgstr "Tasa de bits de audio"
 
 #. Label to show the screen resolution
 msgctxt "#31607"
@@ -774,7 +774,7 @@ msgstr "Resolución de pantalla"
 #. Label to show the system rendering speed
 msgctxt "#31608"
 msgid "System rendering speed"
-msgstr ""
+msgstr "Velocidad de renderizado del sistema"
 
 #. Label to show the system CPU usage
 msgctxt "#31609"
@@ -799,7 +799,7 @@ msgstr ""
 #. Label to show the subtitle decoder name
 msgctxt "#31613"
 msgid "Subtitle decoder"
-msgstr ""
+msgstr "Decodificador de subtítulos"
 
 #. Label to show the subtitle codec name
 msgctxt "#31614"
