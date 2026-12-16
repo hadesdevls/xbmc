@@ -7356,6 +7356,10 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(
             ? "; the display takes Dolby Vision Standard too, and Low-Latency is sent as the "
               "setting asks (videoscreen.hadesdvllalways)"
             : "");
+  // Hades: where Low-Latency is sent because the display offers no other form, the user is told, once, how
+  // the TV maps the picture itself (DVLowLatencyOnlyUsed() checks the display)
+  if (mapping.enabled)
+    DVLowLatencyOnlyUsed();
   m_dvLowLatencyMapping = mapping;
   m_dvLowLatencyMappingSet = true;
   return mapping;
