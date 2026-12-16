@@ -314,6 +314,10 @@ protected:
   //! (PrefetchForSoftTelecine()); ReadFrame() gives them first, as if they had not been read
   std::deque<AVPacket*> m_prefetched;
   void PrefetchForSoftTelecine();
+  //! Hades: a HEVC stream whose VUI has frame_field_info_present_flag is progressive where the
+  //! picture timing of its first access units says so (PROGRESSIVE_VIDEO::CPictureTimingProof),
+  //! read with what was read ahead already
+  void PrefetchForPictureTiming();
   //! Hades: a DVD title that was read before it was played (CDiscSoftTelecineScan): what the stream
   //! says of itself changes as the title does
   void ApplyDiscSoftTelecine(CDemuxStream* stream);

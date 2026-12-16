@@ -172,6 +172,11 @@ public:
   //! Hades: the rate of the coded frames of such a film (iFpsRate and iFpsScale before)
   int codedFpsRate = 0;
   int codedFpsScale = 0;
+  //! Hades: a HEVC stream whose VUI has frame_field_info_present_flag, and whose first access
+  //! units, read before playback, say whole progressive pictures in their picture timing
+  //! (PROGRESSIVE_VIDEO::CPictureTimingProof, CDVDDemuxFFmpeg::PrefetchForPictureTiming()): it is
+  //! progressive for Kodi (CDVDStreamInfo::progressive)
+  bool progressiveByTiming = false;
   int iHeight = 0; // height of the stream reported by the demuxer
   int iWidth = 0; // width of the stream reported by the demuxer
   double fAspect = 0; // display aspect of stream
