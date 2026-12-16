@@ -26514,3 +26514,15 @@ msgstr ""
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvnotrims" (group "Dolby Vision")
+#: system/settings/settings.xml
+msgctxt "#40920"
+msgid "Dolby Vision: leave out the trims"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvnotrims"
+#: system/settings/settings.xml
+msgctxt "#40921"
+msgid "Dolby Vision metadata carries the trims of the film: how the colourist mapped each scene to displays of a few given peak brightnesses (levels 2 and 8 of the metadata). The display is sent them unless this is on. Turn it on only for a display that shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone, as it does with metadata that has no trims. The picture that is sent does not change. Applies from the next video."
+msgstr ""

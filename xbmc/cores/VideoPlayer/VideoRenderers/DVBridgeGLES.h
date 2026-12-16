@@ -188,6 +188,9 @@ public:
   //! Dolby VSVDB; 0 not known): with 2 or 3 the frames carry the content mapping v2.9 part of their
   //! metadata only. Logged when that starts or stops.
   void UseDisplayManagement(unsigned int version);
+  //! Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10) from
+  //! the next frame on (dvbridge_render_send_trims()); true until said otherwise
+  void SendTrims(bool send);
   //! The prepared frame goes out as certified source devices send it
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -381,6 +384,7 @@ private:
   bool m_lowLatencyOn = false;
   bool m_llPattern = false;
   dvbridge_hdr10_mapping m_lowLatency{};
+  bool m_trimsWanted = true; //!< Hades: see SendTrims()
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
   unsigned int m_displayManagement = 0; //!< see UseDisplayManagement()
   bool m_conversion = false; //!< set up by InitializeConversion()

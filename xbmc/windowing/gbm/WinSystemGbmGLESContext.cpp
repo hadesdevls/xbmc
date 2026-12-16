@@ -2172,6 +2172,9 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.keepRepeats = !settings ||
                      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
                      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);
+  // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings)
+  read.trims = !settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS) ||
+               !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS);
   CDVEngineSettings::Advanced fromFile;
   if (advanced)
   {
@@ -2194,6 +2197,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   {
     m_dvBridge->UseComposer(m_dvEngine.ccmComposer);
     m_dvBridge->UseSourceTransport(m_dvEngine.sourceTransport);
+    m_dvBridge->SendTrims(m_dvEngine.trims);
   }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))
@@ -3009,7 +3013,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
       {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""},
       {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
-      {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""}};
+      {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""},
+      {"hades.dv.trims", ""}};
   // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered, and
   // the format, where it said it (ProbeOutputDepth()); not asked of one mapped to SDR
   if (converted && !convertedSdr)
@@ -3070,6 +3075,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     info["hades.dv.l2targets"] = targets;
     const auto rpu = CountLevels(d.levels, d.levelCount);
     info["hades.dv.blocks"] = DescribeLevels(rpu);
+    // Hades: the RPU has trims that the display is not sent, as the settings say
+    // (videoscreen.hadesdvnotrims)
+    if (!m_dvEngine.trims && (rpu.count(2) || rpu.count(8)))
+      info["hades.dv.trims"] = "out";
     if (d.sentCount >= 0)
     {
       const auto sent = CountLevels(d.sent, static_cast<unsigned int>(d.sentCount));
