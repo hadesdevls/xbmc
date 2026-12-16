@@ -4287,6 +4287,19 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: the dynamic range compression of decoded AC-3 and E-AC-3, FFmpeg's drc_scale in percent
+             (CDVDAudioCodecFFmpeg::Open()); 100 is FFmpeg's default, which Kodi left in place. Applies at once
+             (CVideoPlayerAudio::OnSettingChanged()); <audio><applydrc> of advancedsettings.xml takes priority -->
+        <setting id="audiooutput.hadesdrc" type="integer" label="39762" help="39763">
+          <level>2</level>
+          <default>100</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>5</step>
+            <maximum>100</maximum>
+          </constraints>
+          <control type="slider" format="percentage" range="0,100" />
+        </setting>
         <setting id="audiooutput.stereoupmix" type="boolean" label="252" help="36364">
           <level>2</level>
           <default>false</default>

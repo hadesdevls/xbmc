@@ -538,6 +538,8 @@ public:
   // Hades: the dialogue normalisation of passed-through AC-3, E-AC-3 and DTS sent as 0 dB
   // (cores/AudioEngine/Utils/DialnormOverride.h)
   static constexpr auto SETTING_AUDIOOUTPUT_HADESDIALNORM = "audiooutput.hadesdialnorm";
+  // Hades: the dynamic range compression of decoded AC-3 and E-AC-3, in percent (FFmpeg's drc_scale)
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESDRC = "audiooutput.hadesdrc";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESPCMLIMIT = "audiooutput.hadespcmlimit";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY =
       "audiooutput.hadessurroundtodolby";
