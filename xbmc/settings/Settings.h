@@ -607,6 +607,40 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE = "videoscreen.hadesvrrvideomode";
   //! Hades: the boolean that it took over (on was "always"), kept hidden for earlier builds
   static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEO = "videoscreen.hadesvrrvideo";
+  //! Hades: network control of a home-cinema projector (network/ProjectorControl.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTOR = "videoscreen.hadesprojector";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORADDRESS =
+      "videoscreen.hadesprojectoraddress";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORPASSWORD =
+      "videoscreen.hadesprojectorpassword";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORCONFIRMED =
+      "videoscreen.hadesprojectorconfirmed";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORTEST = "videoscreen.hadesprojectortest";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENS = "videoscreen.hadesprojectorlens";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSNARROW =
+      "videoscreen.hadesprojectorlensnarrow";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSWIDEFROM =
+      "videoscreen.hadesprojectorlenswidefrom";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSWIDE =
+      "videoscreen.hadesprojectorlenswide";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSWIDEST =
+      "videoscreen.hadesprojectorlenswidest";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSWIDESTFROM =
+      "videoscreen.hadesprojectorlenswidestfrom";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSHOLD =
+      "videoscreen.hadesprojectorlenshold";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSSTOP =
+      "videoscreen.hadesprojectorlensstop";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODESDR =
+      "videoscreen.hadesprojectormodesdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODEHDR10 =
+      "videoscreen.hadesprojectormodehdr10";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODEHLG =
+      "videoscreen.hadesprojectormodehlg";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODEDV =
+      "videoscreen.hadesprojectormodedv";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODE3D =
+      "videoscreen.hadesprojectormode3d";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

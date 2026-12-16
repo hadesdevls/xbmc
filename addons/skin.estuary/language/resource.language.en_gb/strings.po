@@ -5780,3 +5780,459 @@ msgstr ""
 msgctxt "#54549"
 msgid "Not said"
 msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: heading of the group of the settings of the projector control (System > Display) (core #62700)
+msgctxt "#54700"
+msgid "Projector control over the network"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of the setting videoscreen.hadesprojector (core #62701)
+msgctxt "#54701"
+msgid "Projector to control"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of the setting videoscreen.hadesprojector (core #62702)
+msgctxt "#54702"
+msgid "Lets Hades control a home-cinema projector over the network: the lens memory by the shape of the picture (for a 2.35:1 or 2.39:1 screen with constant image height) and the picture mode by the kind of signal. Choose the protocol of your projector: JVC D-ILA (NZ, NX, NP, N, X, RS and V series), Sony ADCP (VPL-XW, and the VPL-VW models that have it), Sony SDCP (VPL-VW) or Epson ESC/VP.net. Hades only connects to the address written below, never listens, and sends nothing while this is Off (the default)."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojector (core #62703)
+msgctxt "#54703"
+msgid "Off"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojector (core #62704)
+msgctxt "#54704"
+msgid "JVC D-ILA"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojector (core #62705)
+msgctxt "#54705"
+msgid "Sony, ADCP (VPL-XW and some VPL-VW)"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojector (core #62706)
+msgctxt "#54706"
+msgid "Sony, SDCP (VPL-VW)"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojector (core #62707)
+msgctxt "#54707"
+msgid "Epson, ESC/VP.net"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectoraddress (core #62708)
+msgctxt "#54708"
+msgid "IP address of the projector"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectoraddress (core #62709)
+msgctxt "#54709"
+msgid "The IP address of the projector on your network, in numbers (for example 192.168.1.20, or an IPv6 address): no name is looked up. Give the projector a fixed address in your router, so that it does not change. An address outside a home network is refused unless you confirm it. The network control of the projector must be on, and some models answer only while they are on, or with a setting of their standby (see its manual)."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorpassword (core #62710)
+msgctxt "#54710"
+msgid "Network password of the projector"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorpassword (core #62711)
+msgctxt "#54711"
+msgid "Only where the projector asks for one. JVC: its network password, where one is set on it (the newer models need one). Sony ADCP: the ADCP password set on the projector. Sony SDCP: its community, four letters (empty: SONY, the one it comes with). Epson: its password for network control, up to 16 letters. It is kept as the password of Kodi's web server is, and never written to the log."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectortest (core #62712)
+msgctxt "#54712"
+msgid "Test the connection"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectortest (core #62713)
+msgctxt "#54713"
+msgid "Connects to the projector and shows what it answers: its model (JVC and Sony ADCP) and whether it is on. Nothing is changed on the projector."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlens (core #62714)
+msgctxt "#54714"
+msgid "Lens memory by the shape of the picture"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlens (core #62715)
+msgctxt "#54715"
+msgid "For a wide screen with constant image height. When a video starts, and when the shape of its picture changes and lasts, Hades selects the lens memory set below for that shape (for example memory 1 for 16:9 and 1.85:1, memory 2 for 2.35:1 to 2.40:1). The shape is that of the picture without its black bars: from the Dolby Vision metadata of the video (level 5) where it has them, otherwise measured on the picture, as subtitles in the black bars do. Store the memories on the projector first (zoom, focus and shift for each shape), and leave the view mode at Normal and the active area zoom off: the lens does the zoom."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlensnarrow (core #62716)
+msgctxt "#54716"
+msgid "Lens memory for narrower pictures"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlensnarrow (core #62717)
+msgctxt "#54717"
+msgid "The lens memory for the pictures narrower than the shape below (16:9, 1.85:1), and for the menus."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlenswidefrom (core #62718)
+msgctxt "#54718"
+msgid "Wide pictures from"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlenswidefrom (core #62719)
+msgctxt "#54719"
+msgid "Pictures at least this wide (their width for a height of 1) use the lens memory for wide pictures. 2.10:1 puts 2.20:1, 2.35:1, 2.39:1 and 2.40:1 there, and leaves 2.00:1 and narrower in the memory for narrower pictures. A picture has to become 0.03 narrower than this to go back, so that one at the edge does not move the lens back and forth."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlenswide (core #62720)
+msgctxt "#54720"
+msgid "Lens memory for wide pictures"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlenswide (core #62721)
+msgctxt "#54721"
+msgid "The lens memory for the pictures from the shape above (2.35:1 to 2.40:1, scope)."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlenswidest (core #62722)
+msgctxt "#54722"
+msgid "Lens memory for the widest pictures"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlenswidest (core #62723)
+msgctxt "#54723"
+msgid "A third memory, for the widest pictures (2.55:1, 2.76:1), from the shape below. None: they use the memory for wide pictures."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlenswidestfrom (core #62724)
+msgctxt "#54724"
+msgid "The widest pictures from"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlenswidestfrom (core #62725)
+msgctxt "#54725"
+msgid "Pictures at least this wide use the lens memory for the widest pictures."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlenshold (core #62726)
+msgctxt "#54726"
+msgid "Wait before the lens moves during a video"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlenshold (core #62727)
+msgctxt "#54727"
+msgid "How long a new shape has to last before the lens moves in the middle of a video. A film that changes shape (IMAX scenes) moves the lens at each change that lasts this long; a long wait keeps the lens still. At the start of a video the lens moves after 2 seconds. While the lens moves (a JVC takes up to a minute), nothing else is sent to the projector."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorlensstop (core #62728)
+msgctxt "#54728"
+msgid "Back to the memory for narrower pictures when the video ends"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorlensstop (core #62729)
+msgctxt "#54729"
+msgid "When the video ends, the lens goes back to the memory for narrower pictures, the shape of the menus."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectormodesdr (core #62730)
+msgctxt "#54730"
+msgid "Picture mode for SDR"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectormodehdr10 (core #62731)
+msgctxt "#54731"
+msgid "Picture mode for HDR10 and HDR10+"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectormodehlg (core #62732)
+msgctxt "#54732"
+msgid "Picture mode for HLG"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectormodedv (core #62733)
+msgctxt "#54733"
+msgid "Picture mode for Dolby Vision"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectormode3d (core #62734)
+msgctxt "#54734"
+msgid "Picture mode for 3D"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of the picture modes for SDR, HDR10 and HLG (core #62735)
+msgctxt "#54735"
+msgid "The picture mode (or user mode) that Hades selects on the projector when this kind of signal starts, once the projector has locked onto it; the menus are SDR. It is sent once at each change: a mode you then choose with the projector's remote stays until the signal changes. Leave it as it is: Hades does not touch it. The list has the modes of every model of the brand: a model refuses a mode it does not have, and kodi.log says so."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of the picture mode for Dolby Vision (core #62736)
+msgctxt "#54736"
+msgid "The picture mode for Dolby Vision videos, sent as Dolby Vision or, to a projector without Dolby Vision, as HDR10 (\"Show Dolby Vision as HDR10 when the display cannot\"). Where Hades adapts Dolby Vision to the projector (\"Adapt Dolby Vision to my display (projectors)\"), choose a mode without the projector's own tone mapping. It is sent once at each change of signal; leave it as it is: Hades does not touch it. A model refuses a mode it does not have, and kodi.log says so."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of the picture mode for 3D (core #62737)
+msgctxt "#54737"
+msgid "The picture mode for 3D videos sent in 3D (frame packing, side by side, top and bottom). It is sent once at each change of signal; leave it as it is: Hades does not touch it. A model refuses a mode it does not have, and kodi.log says so. The lens memory does not change while a video plays in 3D."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of the picture modes (core #62738)
+msgctxt "#54738"
+msgid "Leave it as it is"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: a lens memory of the projector: {0} its number (core #62739)
+msgctxt "#54739"
+msgid "Memory {0}"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojectorlenswidest (core #62740)
+msgctxt "#54740"
+msgid "None"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: heading of the notices and dialogues of the projector control (core #62750)
+msgctxt "#54750"
+msgid "Projector"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the test of the connection: {0} the protocol, {1} the model, {2} the power state (core #62751)
+msgctxt "#54751"
+msgid "{0} answered. Model: {1}. Power: {2}."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the test of the connection: {0} the protocol, {1} the power state (core #62752)
+msgctxt "#54752"
+msgid "{0} answered. Power: {1}."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol, {1} the address (core #62753)
+msgctxt "#54753"
+msgid "No connection to {0} at {1}. Check the address, that the projector is connected to the network, and that its network control is on (some models answer only while they are on, or with a setting of their standby)."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol (core #62754)
+msgctxt "#54754"
+msgid "{0} refused the password. Check the network password here and on the projector."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol (core #62755)
+msgctxt "#54755"
+msgid "{0} asks for a password. Write its network password in System > Display, Projector control over the network."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol (core #62756)
+msgctxt "#54756"
+msgid "{0} is busy with another connection (an app or another remote control?). Hades tries again later."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol, {1} the command (core #62757)
+msgctxt "#54757"
+msgid "{0} did not take a command ({1}). kodi.log has its answer."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol (core #62758)
+msgctxt "#54758"
+msgid "{0} is off or warming up: the lens memory and the picture mode are sent once it is on."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control:  (core #62759)
+msgctxt "#54759"
+msgid "This is not an IP address. Write the projector's address in numbers, for example 192.168.1.20."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the address (core #62760)
+msgctxt "#54760"
+msgid "{0} is not an address of a home network. Hades connects only to the address you write here. Connect to this address anyway?"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control:  (core #62761)
+msgctxt "#54761"
+msgid "Choose the projector and write its IP address first."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol, {1} the answer (core #62762)
+msgctxt "#54762"
+msgid "{0} answered something that is not its protocol ({1}). Is the right projector chosen here?"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: power state of the projector (core #62763)
+msgctxt "#54763"
+msgid "on"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: power state of the projector (core #62764)
+msgctxt "#54764"
+msgid "in standby"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: power state of the projector (core #62765)
+msgctxt "#54765"
+msgid "warming up"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: power state of the projector (core #62766)
+msgctxt "#54766"
+msgid "cooling down"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: power state of the projector (core #62767)
+msgctxt "#54767"
+msgid "in error"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: power state of the projector (core #62768)
+msgctxt "#54768"
+msgid "unknown"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: {0} the protocol (core #62769)
+msgctxt "#54769"
+msgid "{0} did not answer in time."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of the row of the projector control
+msgctxt "#54780"
+msgid "Projector"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the lens memory: {0} its number, {1} the shape of the picture it was taken for, as 2.39, {2} where the shape comes from
+msgctxt "#54781"
+msgid "memory {0} for {1}:1 ({2})"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the shape comes from the Dolby Vision metadata
+msgctxt "#54782"
+msgid "level 5"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the shape was measured on the picture
+msgctxt "#54783"
+msgid "measured"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: no bar: the shape of the frame
+msgctxt "#54784"
+msgid "frame"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the picture mode: {0} its name on the projector
+msgctxt "#54785"
+msgid "mode {0}"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54786"
+msgid "not answering"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54787"
+msgid "password refused"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54788"
+msgid "asks for a password"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54789"
+msgid "off or warming up"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54790"
+msgid "nothing sent yet"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54791"
+msgid "busy with another connection"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54792"
+msgid "refused a command"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: state of the projector
+msgctxt "#54793"
+msgid "nothing sent: the address is not allowed"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the lens memory: {0} its number
+msgctxt "#54794"
+msgid "memory {0}"
+msgstr ""

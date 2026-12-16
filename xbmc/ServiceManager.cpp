@@ -28,6 +28,7 @@
 #include "interfaces/generic/ScriptInvocationManager.h"
 #include "interfaces/python/XBPython.h"
 #include "network/Network.h"
+#include "network/ProjectorControl.h"
 #include "peripherals/Peripherals.h"
 #if defined(HAS_FILESYSTEM_SMB)
 #include "network/IWSDiscovery.h"
@@ -239,6 +240,9 @@ bool CServiceManager::InitStageThree(const std::shared_ptr<CProfileManager>& pro
 
   m_playerCoreFactory = std::make_unique<CPlayerCoreFactory>(*profileManager);
 
+  // Hades: network control of a home-cinema projector: its thread waits while the setting is off
+  m_projectorControl = std::make_unique<PROJECTOR::CProjectorControl>();
+
   if (!m_Platform->InitStageThree())
     return false;
 
@@ -258,6 +262,7 @@ void CServiceManager::DeinitStageThree()
   m_DetectDVDType->StopThread();
   m_DetectDVDType.reset();
 #endif
+  m_projectorControl.reset();
   m_playerCoreFactory.reset();
   m_PVRManager->Deinit();
   m_contextMenuManager->Deinit();

@@ -16,6 +16,7 @@
 #include "application/Application.h"
 #include "cores/IPlayer.h"
 #include "guilib/Texture.h"
+#include "network/ProjectorFeed.h"
 #include "rendering/GLExtensions.h"
 #include "rendering/MatrixGL.h"
 #include "rendering/gles/RenderSystemGLES.h"
@@ -643,15 +644,19 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     const auto component = CServiceBroker::GetSettingsComponent();
     const auto settings = component ? component->GetSettings() : nullptr;
     const bool on = settings && settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS);
-    if (on != m_subtitleBarsOn)
+    m_subtitleBarsOn = on;
+    // (Hades: the bars are measured for the lens memory of a projector too, network/ProjectorFeed.h;
+    // the subtitles go into them only with their setting)
+    const bool measured = on || PROJECTOR::BarsWanted();
+    if (measured != m_barsMeasured)
     {
-      m_subtitleBarsOn = on;
+      m_barsMeasured = measured;
       m_subtitleBars.Reset();
-      if (!on)
+      if (!measured)
         m_barsMeasure.Release();
     }
   }
-  if (!m_subtitleBarsOn || m_textureTarget != GL_TEXTURE_2D || index < 0 || index >= NUM_BUFFERS)
+  if (!m_barsMeasured || m_textureTarget != GL_TEXTURE_2D || index < 0 || index >= NUM_BUFFERS)
     return;
   const CPictureBuffer& buf = m_buffers[index];
   const CYuvPlane& luma = buf.fields[FIELD_FULL][0];

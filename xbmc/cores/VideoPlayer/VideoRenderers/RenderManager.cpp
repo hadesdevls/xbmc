@@ -20,6 +20,7 @@
 #include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "messaging/ApplicationMessenger.h"
+#include "network/ProjectorFeed.h"
 #include "rendering/capture/CaptureBlit.h"
 #include "rendering/capture/CaptureMetadata.h"
 #include "rendering/capture/CaptureService.h"
@@ -279,6 +280,9 @@ bool CRenderManager::Configure()
     m_lateframes = -1;
     // Hades: a stream starts: its first picture is zoomed to its own area (ActiveAreaZoom.h)
     m_activeArea.Reset();
+    // Hades: ... and the shape of its pictures is of another video for a projector
+    // (network/ProjectorFeed.h)
+    PROJECTOR::FeedNewVideo();
     m_presentevent.notifyAll();
     m_renderedDebugOverlay = false;
     m_renderDebug = false;
@@ -864,6 +868,15 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
       // Hades: and the bar under its active area, for subtitles in the black bars
       m_pRenderer->SetPictureL5Bars(m_Queue[m_presentsource].l5Height,
                                     m_Queue[m_presentsource].l5Bottom);
+      // Hades: and the shape of the picture presented, for the lens memory of a projector, while
+      // that control wants it (network/ProjectorFeed.h): the frame as Kodi shows it and the bar
+      // under its active picture (a renderer that does not measure bars says none)
+      if (PROJECTOR::BarsWanted())
+      {
+        const KODI::SUBTITLES::BARS::Bar& bar = m_pRenderer->SubtitleBars();
+        PROJECTOR::FeedPicture(m_pRenderer->GetAspectRatio(), std::max(bar.height, 1), bar.rows,
+                               bar.how, m_pRenderer->BarsMeasured());
+      }
     }
     SPresent& m = m_Queue[m_presentsource];
 
@@ -1364,9 +1377,11 @@ void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bot
   // Vision picture of the video's own (not the level 5 block that Hades makes of HDR10 or HDR10+),
   // read as the serializer reads it (dvbridge_l5_area()); offsets that the measurement of native
   // output found picture across are no bar (dvbridge_l5check.h). Nothing is read with the setting off.
+  // (Hades: or for the lens memory of a projector, network/ProjectorFeed.h)
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!settings || !settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS))
+  if (!PROJECTOR::BarsWanted() &&
+      (!settings || !settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS)))
     return;
   if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
     return;
