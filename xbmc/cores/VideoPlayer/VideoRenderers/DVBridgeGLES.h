@@ -537,6 +537,16 @@ public:
   //! folder for this bridge's GPU, once, and kept until another one is asked for. 0 (OFF): none, and
   //! every picture is drawn as before. false: it could not be loaded (why says why), and there is none.
   bool SetUpscaler(int method, std::string& why);
+  //! Hades: the 3D LUT of the display (dvbridge_lut.h; DisplayLut.h chooses which), the last step of the colour of the
+  //! pictures that this bridge maps to the display or draws as they are, from the next picture on (one that is asked
+  //! for again is drawn again); nullptr: none, every picture as before, bit for bit. The caller keeps it while it is
+  //! set, and a renderer made again takes it. Never applied to native Dolby Vision that the TV maps, nor to HDR over
+  //! the tunnel, whatever is set (dvbridge_render_set_lut()).
+  void SetLut(const dvbridge_lut* lut);
+  //! Hades: ... the last picture drawn had it
+  bool LutApplied() const { return m_renderer && dvbridge_render_lut_applied(m_renderer); }
+  //! Hades: ... a render with it failed on this GPU: the pictures are drawn without it until another one is set
+  bool LutFailed() const { return m_renderer && dvbridge_render_lut_failed(m_renderer); }
   //! Hades: the last picture of PreparePlain() was drawn with the upscaler's shaders
   bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
   //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
@@ -707,6 +717,8 @@ private:
   dvbridge_renderer* m_renderer = nullptr;
   //! Hades: the upscaler of PreparePlain() (SetUpscaler()), freed before the GPU it is of
   dvbridge_upscaler m_upscaler{};
+  //! Hades: the 3D LUT of the display (SetLut()); the caller's
+  const dvbridge_lut* m_lut = nullptr;
   dvbridge_gl_packer* m_packer = nullptr;
   //! Hades: a pack that composites the GUI (Low-Latency) failed on this GPU (said once in the log)
   bool m_lowLatencyGuiFailedSaid = false;
