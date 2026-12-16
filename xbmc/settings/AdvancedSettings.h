@@ -182,6 +182,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! same way (paused, or a film at a higher refresh rate) is kept there instead
     //! (video/dvkeeprepeats). Off to have every refresh drawn, as before
     bool m_videoDVKeepRepeats;
+    //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
+    //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
+    //! made when a frame first needs it, as before
+    bool m_videoDVWarmup;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;

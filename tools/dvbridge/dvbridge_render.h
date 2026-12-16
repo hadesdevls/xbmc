@@ -155,4 +155,33 @@ bool dvbridge_render_ccm_composer(const struct dvbridge_renderer *renderer);
  * reshaping, as before, to compare on hardware. A picture outside the clause's scope is composed
  * by libplacebo's reshaping either way (libplacebo logs why). */
 void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *renderer, bool use);
+
+/* Hades: the GPU programs of the ways a session can draw the frames of a stream, made ready before
+ * the first one is presented, with that frame (dvbridge_render_warm()). Each program is made when a
+ * frame first needs it: the first frame with GUI elements or subtitles over a picture drawn directly
+ * (it is composed), the first frame at another fidelity step-down level, the first frame of an
+ * enhancement layer that is resynchronizing after a seek (drawn without its residual). On a GPU that
+ * has little time to spare, that frame is late. What is drawn here: the frame composed and, where
+ * scanout is given and the GPU can, drawn directly; at every level of the mask levels (the level
+ * the renderer is set to always, first, then the nearest), and when it has the residual of its
+ * enhancement layer, also without that layer. Composed into the renderer's picture, directly into
+ * scanout, and one composed picture packed with packer into framebuffer (the target of the frames,
+ * which the next frame writes whole); each render waited for. Nothing is presented, and nothing of
+ * the renderer's state changes: not its candidate, transport state, notes, level or what it has
+ * found of the bars written first; libplacebo's errors are reset. Renders are made while the time
+ * since the start is under budget_ms. Returns how many renders were made. */
+#define DVBRIDGE_RENDER_WARM 1
+struct dvbridge_gl_packer;
+struct dvbridge_warm_report {
+    unsigned asked;  /* renders of the list */
+    unsigned made;   /* ... made */
+    unsigned failed; /* ... that failed (libplacebo or the metadata refused them) */
+    unsigned left;   /* ... not made: the time was up */
+    double ms;       /* the time it took */
+};
+int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_frame *source,
+                         const void *metadata, size_t bytes, double pts, double el_pts,
+                         struct dvbridge_geometry geometry, unsigned levels, pl_tex scanout,
+                         struct dvbridge_gl_packer *packer, unsigned framebuffer, double budget_ms,
+                         struct dvbridge_warm_report *report);
 #endif
