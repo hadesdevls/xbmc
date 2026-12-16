@@ -208,6 +208,163 @@ bool COwnScanout::MakeTarget(EGLImageKHR image, unsigned int& renderbuffer,
   return true;
 }
 
+void COwnScanout::FlipBlit(unsigned int source, unsigned int target, int width, int height)
+{
+  GLint draw = 0, read = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  glDisable(GL_SCISSOR_TEST);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, source);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
+  // The destination rectangle runs from the top row to the bottom one: OpenGL ES 3.0 reverses the
+  // picture in that direction (NEAREST: each value is copied as it is, 1:1)
+  glBlitFramebuffer(0, 0, width, height, 0, height, width, 0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+}
+
+bool COwnScanout::FlipProbe(unsigned int frame, unsigned int target, int width, int height,
+                            bool floating, std::string& failed)
+{
+  GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
+  GLfloat clear[4]{};
+  GLboolean mask[4]{};
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  glGetIntegerv(GL_SCISSOR_BOX, box);
+  glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+  glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+  glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
+  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+  while (glGetError() != GL_NO_ERROR)
+  {
+  }
+
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+  glPixelStorei(GL_PACK_ALIGNMENT, 4);
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+  // Black in both, then the four pixels in the bottom row of the frame
+  glDisable(GL_SCISSOR_TEST);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glBindFramebuffer(GL_FRAMEBUFFER, frame);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glEnable(GL_SCISSOR_TEST);
+  for (int pixel = 0; pixel < 4; ++pixel)
+  {
+    glScissor(pixel, 0, 1, 1);
+    if (floating)
+      glClearColor(PROBE_FLOATS[pixel][0], PROBE_FLOATS[pixel][1], PROBE_FLOATS[pixel][2], 1.0f);
+    else
+      glClearColor(PROBE_CODES[pixel][0] / 1023.0f, PROBE_CODES[pixel][1] / 1023.0f,
+                   PROBE_CODES[pixel][2] / 1023.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+  }
+  glDisable(GL_SCISSOR_TEST);
+
+  FlipBlit(frame, target, width, height);
+  const GLenum blitError = glGetError();
+
+  bool same = true;
+  char text[200] = "";
+  if (blitError != GL_NO_ERROR)
+  {
+    snprintf(text, sizeof(text), "the GPU could not flip a frame into the buffer (GL error 0x%x)",
+             blitError);
+    failed = text;
+    same = false;
+  }
+
+  // (row 0 is the bottom row of the picture in OpenGL: the pixels went to the top row, height - 1,
+  // and nothing is left in the row where they were)
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, target);
+  for (int pass = 0; same && pass < 2; ++pass)
+  {
+    const int row = pass == 0 ? height - 1 : 0;
+    for (int pixel = 0; same && pixel < 4; ++pixel)
+    {
+      double value[3]{};
+      double expected[3]{};
+      if (floating)
+      {
+        float values[4]{};
+        glReadPixels(pixel, row, 1, 1, GL_RGBA, GL_FLOAT, values);
+        if (glGetError() != GL_NO_ERROR)
+        {
+          GLint format = 0, type = 0;
+          glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_FORMAT, &format);
+          glGetIntegerv(GL_IMPLEMENTATION_COLOR_READ_TYPE, &type);
+          uint16_t halves[4]{};
+          if (format == GL_RGBA && type == GL_HALF_FLOAT)
+            glReadPixels(pixel, row, 1, 1, GL_RGBA, GL_HALF_FLOAT, halves);
+          if (format != GL_RGBA || type != GL_HALF_FLOAT || glGetError() != GL_NO_ERROR)
+          {
+            failed = "the buffer cannot be read back as floats";
+            same = false;
+            break;
+          }
+          for (int i = 0; i < 4; ++i)
+            values[i] = HalfToFloat(halves[i]);
+        }
+        for (int c = 0; c < 3; ++c)
+        {
+          value[c] = static_cast<double>(values[c]);
+          expected[c] = pass == 0 ? static_cast<double>(PROBE_FLOATS[pixel][c]) : 0.0;
+        }
+      }
+      else
+      {
+        GLuint packed = 0;
+        glReadPixels(pixel, row, 1, 1, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, &packed);
+        if (glGetError() != GL_NO_ERROR)
+        {
+          failed = "the buffer cannot be read back as 10-bit values";
+          same = false;
+          break;
+        }
+        for (int c = 0; c < 3; ++c)
+        {
+          value[c] = static_cast<double>((packed >> (10 * c)) & 0x3ff);
+          expected[c] = pass == 0 ? PROBE_CODES[pixel][c] : 0.0;
+        }
+      }
+      for (int c = 0; c < 3; ++c)
+        if (value[c] != expected[c])
+        {
+          snprintf(text, sizeof(text),
+                   "the GPU's flip of a frame did not give the values written (%.9g for %.9g in "
+                   "the %s row, pixel %d component %d)",
+                   value[c], expected[c], pass == 0 ? "top" : "bottom", pixel, c);
+          failed = text;
+          same = false;
+          break;
+        }
+    }
+  }
+
+  // Black, before anything is shown through it
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
+  glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+  glColorMask(mask[0], mask[1], mask[2], mask[3]);
+  glClearColor(clear[0], clear[1], clear[2], clear[3]);
+  glScissor(box[0], box[1], box[2], box[3]);
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+  return same;
+}
+
 bool COwnScanout::Probe(unsigned int framebuffer, bool floating, std::string& failed)
 {
   GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
@@ -347,6 +504,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
                                                  int height,
                                                  uint32_t format,
                                                  const std::vector<uint64_t>& modifiers,
+                                                 bool flipOnGpu,
                                                  std::string& failed)
 {
   if (!Supported(format))
@@ -356,6 +514,8 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
   }
   std::shared_ptr<COwnScanout> own(new COwnScanout());
   own->m_display = display;
+  own->m_width = width;
+  own->m_height = height;
   own->m_format = format;
 
   for (unsigned int i = 0; i < BUFFERS; ++i)
@@ -425,6 +585,47 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     if (!Probe(buffer.framebuffer, IsFloat(format), failed))
       return nullptr;
   }
+
+  if (flipOnGpu)
+  {
+    // Where the frame is drawn, upright, in the format of the buffers (RGB10_A2 or RGBA16F)
+    const bool floating = IsFloat(format);
+    GLint previousFramebuffer = 0, previousRenderbuffer = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
+    glGetIntegerv(GL_RENDERBUFFER_BINDING, &previousRenderbuffer);
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
+    GLuint rb = 0, fb = 0;
+    glGenRenderbuffers(1, &rb);
+    glBindRenderbuffer(GL_RENDERBUFFER, rb);
+    glRenderbufferStorage(GL_RENDERBUFFER, floating ? GL_RGBA16F : GL_RGB10_A2, width, height);
+    const GLenum storageError = glGetError();
+    glGenFramebuffers(1, &fb);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, rb);
+    const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(previousFramebuffer));
+    glBindRenderbuffer(GL_RENDERBUFFER, static_cast<GLuint>(previousRenderbuffer));
+    if (storageError != GL_NO_ERROR || status != GL_FRAMEBUFFER_COMPLETE)
+    {
+      char text[200];
+      snprintf(text, sizeof(text),
+               "GL cannot make the framebuffer that the frames are drawn into before the GPU "
+               "flips them (storage error 0x%x, framebuffer status 0x%x)",
+               storageError, status);
+      failed = text;
+      glDeleteFramebuffers(1, &fb);
+      glDeleteRenderbuffers(1, &rb);
+      return nullptr;
+    }
+    own->m_frameRenderbuffer = rb;
+    own->m_frameFramebuffer = fb;
+    if (!Probe(fb, floating, failed))
+      return nullptr;
+    if (!FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, floating, failed))
+      return nullptr;
+  }
   return own;
 }
 
@@ -432,6 +633,14 @@ COwnScanout::~COwnScanout()
 {
   const auto destroy =
       reinterpret_cast<PFNEGLDESTROYIMAGEKHRPROC>(eglGetProcAddress("eglDestroyImageKHR"));
+  if (m_frameFramebuffer)
+  {
+    if (KODI::RENDERING::OutputFramebuffer() == m_frameFramebuffer)
+      KODI::RENDERING::SetOutputFramebuffer(0);
+    glDeleteFramebuffers(1, &m_frameFramebuffer);
+  }
+  if (m_frameRenderbuffer)
+    glDeleteRenderbuffers(1, &m_frameRenderbuffer);
   for (auto& buffer : m_buffers)
   {
     if (buffer.framebuffer)
@@ -470,6 +679,11 @@ void COwnScanout::Release(gbm_bo* bo)
 
 bool COwnScanout::Swap(bool finish)
 {
+  // The frame was drawn upright into the framebuffer of its own: the GPU flips it into the buffer
+  // that was chosen for it, which goes to the screen (a frame with no buffer chosen is not
+  // flipped anywhere: below)
+  if (m_frameFramebuffer && m_ring.BackIndex() >= 0)
+    FlipBlit(m_frameFramebuffer, m_buffers[m_ring.BackIndex()].framebuffer, m_width, m_height);
   if (finish)
     glFinish();
   else
@@ -487,8 +701,12 @@ bool COwnScanout::BindBack()
   const int index = m_ring.Back();
   if (index < 0)
     return false;
-  glBindFramebuffer(GL_FRAMEBUFFER, m_buffers[index].framebuffer);
-  KODI::RENDERING::SetOutputFramebuffer(m_buffers[index].framebuffer);
+  // (flipping on the GPU: the frame is drawn into the framebuffer that stands for the window; the
+  // buffer chosen here is the one it is flipped into)
+  const unsigned int framebuffer =
+      m_frameFramebuffer ? m_frameFramebuffer : m_buffers[index].framebuffer;
+  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+  KODI::RENDERING::SetOutputFramebuffer(framebuffer);
   return true;
 }
 
