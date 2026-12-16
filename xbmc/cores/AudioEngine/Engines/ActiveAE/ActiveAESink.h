@@ -105,13 +105,16 @@ public:
    * when it is an HDMI output without one or an HDMI output that is not there, or the one that was
    * followed to while no output has a display (see the definition).
    * \param followed the output that this setting was following before, empty when none
-   * \param missing set, when not null, to whether the driver of the configured output has no such
-   *        output in this start
+   * \param missing set, when not null, to whether the outputs listed in this start do not include
+   *        the configured one (its driver lists no such output, or none)
    */
   std::string FollowDisplay(const std::string& device,
                             const std::string& followed,
                             bool passthrough,
                             bool* missing = nullptr) const;
+  //! Hades: the output that OpenSink() opens when the one asked for cannot be opened: the first
+  //! output of the list, or the output with the display in its place; empty when none
+  std::string FallbackOutput(bool passthrough) const;
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);

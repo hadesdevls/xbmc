@@ -98,4 +98,43 @@ inline int FollowedDisplayOutput(const std::vector<FollowCandidate>& outputs,
   }
   return -1;
 }
+
+/*!
+ * \brief Hades: the device that the engine uses for a configured output, once it is known whether
+ * it is followed away from (CActiveAE::FollowDisplay())
+ * \param configured the device of the setting
+ * \param followed the device that CActiveAESink::FollowDisplay() gives for it
+ * \param missing the outputs that the engine listed in this start do not include the configured one
+ * \param sameDevice the output that Kodi validates the configured one to
+ *        (CActiveAESink::ValidateOuputDevice()) when Kodi takes it for the same device (the same
+ *        driver and card name: AESinkDevice::IsSameDeviceAs()); empty otherwise
+ * \param fallback the output that the sink opens when the one asked for cannot be opened
+ *        (CActiveAESink::FallbackOutput()); empty when none
+ * \return the device to use
+ *
+ * Every stream loads the settings again, and took a configured output that is not there again: it
+ * tried to open it, and the sink fell back to the first output of the list (or the one with the
+ * display in its place); but the formats that may pass through, and how many channels of PCM the
+ * display takes, were asked of the configured output, whose formats are not known, so nothing passed
+ * through (Dolby TrueHD decoded in every stream of a session of 2026-10-17, until the output was
+ * chosen again in the settings). That output is now chosen before, so that all of it is about the
+ * output in use: where the streams went is not changed. An output with the same card name is taken
+ * for the configured one renamed, as Kodi does when it starts (it saved it in the setting then; the
+ * setting is now not written). When the output is there again (a change of the outputs lists them
+ * again), it is used again.
+ */
+inline std::string OutputForSetting(const std::string& configured,
+                                    const std::string& followed,
+                                    bool missing,
+                                    const std::string& sameDevice,
+                                    const std::string& fallback)
+{
+  if (followed != configured || !missing)
+    return followed;
+  if (!sameDevice.empty())
+    return sameDevice;
+  if (!fallback.empty())
+    return fallback;
+  return configured;
+}
 } // namespace ActiveAE::INTERNAL
