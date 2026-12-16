@@ -5033,6 +5033,25 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   }
 #endif
 
+  // Hades: what the video is, for the whole-number multiples of its frame rate in the whitelist
+  // (WholeMultiple.h): told for each video stream that opens; within a file it only gets worse
+  {
+    bool dolbyVision = nativeDV || hint.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION ||
+                       hint.dovi.dv_profile != 0;
+    bool hdr10Plus = hint.hdrType == StreamHdrType::HDR_TYPE_HDR10PLUS;
+#ifdef HAVE_DVBRIDGE
+    dolbyVision = dolbyVision || hint.doviMeasured || hint.doviFromHdr10Plus;
+    // (HDR10+ metadata that the demuxer found in the first packets of the stream)
+    hdr10Plus = hdr10Plus || DVBRIDGE::ChoiceSourceNow() == DVBRIDGE::ChoiceSource::HDR10PLUS;
+#endif
+    m_renderManager.SetWholeMultipleVideo(KODI::WINDOWING::WholeMultipleVideoOf(
+        dolbyVision, hdr10Plus,
+        hint.hdrType == StreamHdrType::HDR_TYPE_HLG ||
+            hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67,
+        hint.hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
+            hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084));
+  }
+
   // set desired refresh rate
   if (m_CurrentVideo.id < 0 && m_playerOptions.fullscreen &&
       CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenRoot())
@@ -5047,7 +5066,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
 
       RESOLUTION res = CResolutionUtils::ChooseBestResolution(
           static_cast<float>(framerate), hint.width, hint.height, !hint.stereo_mode.empty(),
-          nativeDV, hint.progressive);
+          nativeDV, hint.progressive, m_renderManager.GetWholeMultipleVideo());
 #ifdef HAVE_DVBRIDGE
       // Hades: the window system may hold this change of mode for the commit that sets up the
       // output of the video (its HDR signalling, or native Dolby Vision): one change of the

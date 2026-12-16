@@ -25346,6 +25346,18 @@ msgstr ""
 
 #empty strings from id 39232 to 39819
 
+#. Hades: setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (System > Display, the whitelist); translated in Estuary (#32265)
+#: system/settings/settings.xml
+msgctxt "#39815"
+msgid "Allow whole-number multiples of the frame rate (e.g. 24 fps at 120 Hz)"
+msgstr ""
+
+#. Hades: setting help of #39815; translated in Estuary (#32266)
+#: system/settings/settings.xml
+msgctxt "#39816"
+msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
+msgstr ""
+
 #. Hades: label and heading of the choice of the output of the Dolby Vision video that plays, for that video only; translated in Estuary (#31762)
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 msgctxt "#39820"

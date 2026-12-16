@@ -645,6 +645,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the tone mapping method of a reference display (the video settings of the player)
   if (labelId == 39827)
     return CGUIUtils::GetHadesString(39827, 31714);
+  // whole-number multiples of the frame rate in the whitelist (System > Display): label, help
+  if (labelId == 39815 || labelId == 39816)
+    return CGUIUtils::GetHadesString(labelId, 32265 + (labelId - 39815));
   // the output of the Dolby Vision video that plays (the video settings of the player)
   if (labelId >= 39820 && labelId <= 39826)
     return CGUIUtils::GetHadesString(labelId, 31762 + (labelId - 39820));

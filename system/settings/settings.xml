@@ -4089,6 +4089,22 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: a refresh rate that is a whole-number multiple of the frame rate keeps the mode the
+             display is in, for SDR and HDR10 (xbmc/windowing/WholeMultiple.h) -->
+        <setting id="videoscreen.hadeswholemultiple" type="boolean" parent="videoscreen.whitelist" label="39815" help="39816">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="4" label="14232">
         <setting id="videoscreen.stereoscopicmode" type="integer" label="36500" help="36539">

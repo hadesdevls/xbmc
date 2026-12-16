@@ -15,13 +15,16 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/MathUtils.h"
+#include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "windowing/gbm/WinSystemGbm.h"
 #endif
 
+#include <atomic>
 #include <cstdlib>
 #include <limits>
 
@@ -29,6 +32,8 @@ namespace
 {
 
 const char* SETTING_VIDEOSCREEN_WHITELIST_PULLDOWN{"videoscreen.whitelistpulldown"};
+// Hades: the resolution kept as a whole-number multiple by the last choice (WholeMultipleKept())
+std::atomic<int> g_wholeMultipleKept{RES_INVALID};
 const char* SETTING_VIDEOSCREEN_WHITELIST_DOUBLEREFRESHRATE{
     "videoscreen.whitelistdoublerefreshrate"};
 
@@ -69,17 +74,23 @@ float RESOLUTION_INFO::DisplayRatio() const
   return iWidth * fPixelRatio / iHeight;
 }
 
-RESOLUTION CResolutionUtils::ChooseBestResolution(float fps, int width, int height, bool is3D,
-                                                 bool nativeDV, bool progressive)
+RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
+                                                 int width,
+                                                 int height,
+                                                 bool is3D,
+                                                 bool nativeDV,
+                                                 bool progressive,
+                                                 KODI::WINDOWING::WholeMultipleVideo video)
 {
   RESOLUTION res = CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution();
   float weight = 0.0f;
+  g_wholeMultipleKept = RES_INVALID;
 
   if (!FindResolutionFromOverride(fps, width, is3D, res, weight, false)) //find a refreshrate from overrides
   {
     if (!FindResolutionFromOverride(fps, width, is3D, res, weight, true)) //if that fails find it from a fallback
     {
-      FindResolutionFromWhitelist(fps, width, height, is3D, progressive,
+      FindResolutionFromWhitelist(fps, width, height, is3D, progressive, nativeDV, video,
                                   res); //find a refreshrate from whitelist
     }
   }
@@ -185,8 +196,14 @@ RESOLUTION CResolutionUtils::ChooseDVResolutionWithoutAdjustment(bool nativeDV)
 }
 #endif
 
-void CResolutionUtils::FindResolutionFromWhitelist(
-    float fps, int width, int height, bool is3D, bool progressive, RESOLUTION& resolution)
+void CResolutionUtils::FindResolutionFromWhitelist(float fps,
+                                                   int width,
+                                                   int height,
+                                                   bool is3D,
+                                                   bool progressive,
+                                                   bool nativeDV,
+                                                   KODI::WINDOWING::WholeMultipleVideo video,
+                                                   RESOLUTION& resolution)
 {
   RESOLUTION_INFO curr = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(resolution);
   CLog::Log(LOGINFO,
@@ -254,6 +271,13 @@ void CResolutionUtils::FindResolutionFromWhitelist(
 
   if (!found)
     CLog::Log(LOGDEBUG, "[WHITELIST] No match for an exact resolution with an exact refresh rate");
+
+  // Hades: the mode the display is in, where its refresh rate is a whole-number multiple of the
+  // frame rate and the whitelist has no mode at the frame rate itself (WholeMultiple.h). With the
+  // setting off, or without a whitelist, this returns at once and Kodi's search goes on as it was.
+  if (!found && KeepWholeMultiple(fps, width, height, is3D, progressive, nativeDV, video,
+                                  noWhiteList, indexList, resolution))
+    return;
 
   if (noWhiteList || CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
           SETTING_VIDEOSCREEN_WHITELIST_DOUBLEREFRESHRATE))
@@ -414,6 +438,97 @@ void CResolutionUtils::FindResolutionFromWhitelist(
   CLog::Log(LOGDEBUG, "[WHITELIST] No resolution matched");
 }
 
+bool CResolutionUtils::KeepWholeMultiple(float fps,
+                                         int width,
+                                         int height,
+                                         bool is3D,
+                                         bool progressive,
+                                         bool nativeDV,
+                                         KODI::WINDOWING::WholeMultipleVideo video,
+                                         bool noWhiteList,
+                                         const std::vector<CVariant>& indexList,
+                                         RESOLUTION resolution)
+{
+  using namespace KODI::WINDOWING;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  WholeMultipleQuery q;
+  q.setting = settings->GetBool(WHOLE_MULTIPLE_SETTING);
+  q.whitelist = !noWhiteList;
+  if (!q.setting || !q.whitelist)
+    return false;
+
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const RESOLUTION_INFO curr = gfx.GetResInfo(resolution);
+  const RESOLUTION_INFO desktop =
+      gfx.GetResInfo(CDisplaySettings::GetInstance().GetCurrentResolution());
+  q.doubleAllowed = settings->GetBool(SETTING_VIDEOSCREEN_WHITELIST_DOUBLEREFRESHRATE);
+  q.fps = fps;
+  q.progressive = progressive;
+  q.is3D = is3D;
+  q.nativeDV = nativeDV;
+  q.video = video;
+  q.currentRefresh = curr.fRefreshRate;
+  q.currentInterlaced = (curr.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0;
+  q.current3D = (curr.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0;
+  // Kodi's two tiers: the size of the video (MatchesMode()) and the width of the GUI
+  q.currentSized = MatchesMode(width, height, curr) || curr.iScreenWidth == desktop.iScreenWidth;
+  for (const auto& mode : indexList)
+  {
+    const RESOLUTION_INFO info =
+        gfx.GetResInfo(CDisplaySettings::GetInstance().GetResFromString(mode.asString()));
+    // the mode the display is in, as the whitelist names modes (by their size, refresh rate and
+    // flags: the GUI's resolution may be the desktop entry of the same mode)
+    if (info.iScreenWidth == curr.iScreenWidth && info.iScreenHeight == curr.iScreenHeight &&
+        (info.dwFlags & D3DPRESENTFLAG_MODEMASK) == (curr.dwFlags & D3DPRESENTFLAG_MODEMASK) &&
+        MathUtils::FloatEquals(info.fRefreshRate, curr.fRefreshRate, 0.01f))
+      q.currentListed = true;
+    // a mode at the exact frame rate that Kodi's search at the width of the GUI takes, later
+    if (info.iScreenWidth == desktop.iScreenWidth &&
+        (info.dwFlags & D3DPRESENTFLAG_MODEMASK) == (desktop.dwFlags & D3DPRESENTFLAG_MODEMASK) &&
+        MathUtils::FloatEquals(info.fRefreshRate, fps, 0.01f))
+      q.exactListed = true;
+  }
+
+  // HDR10: what the window system knows with certainty of the depth of the link with HDR10 on in
+  // that mode (WholeMultipleDepth); nothing elsewhere
+  WholeMultipleDepthFact depth;
+#ifdef HAVE_DVBRIDGE
+  if (video == WholeMultipleVideo::HDR10)
+  {
+    if (const auto* gbm =
+            dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbm*>(CServiceBroker::GetWinSystem()))
+      depth = gbm->HdrDepthInMode(curr);
+  }
+#endif
+  q.hdrDepth = depth.depth;
+  const std::string how =
+      depth.how ? StringUtils::Format(" ({} bits, {})", depth.bpc, depth.how)
+                : std::string(video == WholeMultipleVideo::HDR10
+                                  ? " (no answer of the driver for this mode and display: a "
+                                    "TEST_ONLY commit of HDR10 tells it on i915 and amdgpu, and "
+                                    "HDR10 on the output on any driver)"
+                                  : "");
+
+  const WholeMultipleVerdict v = WholeMultipleKeep(q);
+  if (v.keep)
+  {
+    g_wholeMultipleKept = resolution;
+    CLog::Log(LOGINFO,
+              "[WHITELIST] Hades: {} kept for {} video at {:.3f} fps: {:.3f} Hz is {} times its "
+              "frame rate, and the whitelist has no mode at the frame rate itself (whole-number "
+              "multiples: on){}; no change of mode",
+              curr.strMode, WholeMultipleVideoName(video), fps, curr.fRefreshRate, v.multiple,
+              video == WholeMultipleVideo::HDR10 ? ", and the link carries 10 bits or more in it with HDR10" + how : "");
+  }
+  else if (v.why)
+    CLog::Log(LOGINFO,
+              "[WHITELIST] Hades: {} ({:.3f} Hz, {} times {:.3f} fps) is not kept as a whole-number "
+              "multiple: {}{}",
+              curr.strMode, curr.fRefreshRate, v.multiple, fps, v.why,
+              video == WholeMultipleVideo::HDR10 && q.hdrDepth != WholeMultipleDepth::DEEP ? how : "");
+  return v.keep;
+}
+
 bool CResolutionUtils::FindResolutionFromOverride(float fps, int width, bool is3D, RESOLUTION &resolution, float& weight, bool fallback)
 {
   RESOLUTION_INFO curr = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(resolution);
@@ -493,6 +608,16 @@ float CResolutionUtils::RefreshWeight(float refresh, float fps)
     weight += round / 10000.0f;
 
   return weight;
+}
+
+RESOLUTION CResolutionUtils::WholeMultipleKept()
+{
+  return static_cast<RESOLUTION>(g_wholeMultipleKept.load());
+}
+
+void CResolutionUtils::ForgetWholeMultipleKept()
+{
+  g_wholeMultipleKept = RES_INVALID;
 }
 
 bool CResolutionUtils::HasWhitelist()

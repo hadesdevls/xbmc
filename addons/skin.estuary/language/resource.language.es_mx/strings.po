@@ -2697,3 +2697,15 @@ msgstr "Los menús Java de este Blu-ray no han podido arrancar con el Java insta
 msgctxt "#32240"
 msgid "Dolby Vision made from its HDR10+ metadata"
 msgstr "Dolby Vision hecho de sus metadatos HDR10+"
+
+#: system/settings/settings.xml
+#. Setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (core #39815)
+msgctxt "#32265"
+msgid "Allow whole-number multiples of the frame rate (e.g. 24 fps at 120 Hz)"
+msgstr "Permitir múltiplos enteros de los fotogramas por segundo (p. ej., 24 fps a 120 Hz)"
+
+#: system/settings/settings.xml
+#. Setting help of #32265 (core #39816)
+msgctxt "#32266"
+msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
+msgstr "Cuando la lista blanca no tiene ningún modo a los fotogramas por segundo exactos de un video, la pantalla se queda en el modo en que está si ese modo está en la lista y su frecuencia es un múltiplo entero de los fotogramas por segundo (23,976 fps a 119,88 Hz, 24 fps a 120 Hz, 25 fps a 100 Hz): cada imagen se muestra el mismo número de veces, sin tirones y sin cambio de modo. Si la lista tiene un modo a los fotogramas por segundo exactos, se sigue usando ese. Solo para video SDR y HDR10 que se sabe progresivo: nunca para Dolby Vision, HDR10+, HLG ni video entrelazado. El HDR10 solo se queda donde el controlador de la gráfica ha dicho que el enlace lleva 10 bits en ese modo (la mayoría de las gráficas Intel y AMD lo contestan antes del video; NVIDIA, cuando ya ha salido HDR10 en ese modo): si no, el modo cambia como sin este ajuste."
