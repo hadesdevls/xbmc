@@ -52,6 +52,7 @@ set(HEADERS AudioSinkAE.h
             MatroskaHttpRange.h
             MultiviewChoice.h
             MultiviewDisc.h
+            FieldCadence.h
             FilmTimer.h
             OverlayFrameMatch.h
             PTSTracker.h
