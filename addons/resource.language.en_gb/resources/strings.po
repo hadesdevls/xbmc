@@ -29552,3 +29552,93 @@ msgstr ""
 msgctxt "#64563"
 msgid "Changed from its default: %s"
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10brightness"; translated in Estuary (#56850)
+#: system/settings/settings.xml
+msgctxt "#64850"
+msgid "HDR10 mapped: brightness"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10brightness"; translated in Estuary (#56851)
+#: system/settings/settings.xml
+msgctxt "#64851"
+msgid "For experts. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), a trade that some prefer on a dim display. None of these choices is the most faithful: the most faithful is \"As mastered\", the default. \"Highlights first\": in scenes nearly as bright as the display or brighter, the whole picture is lowered a little so that the highlights keep more of their detail (needs \"HDR10 mapped scene by scene\", or HDR10+). \"Brighter\": the whole picture is raised by a third of a stop, two thirds or a whole stop, with less room left for the highlights; nothing goes above the display's peak and black stays black. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": as mastered; translated in Estuary (#56852)
+#: system/settings/settings.xml
+msgctxt "#64852"
+msgid "As mastered (most faithful)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": the dynamic target; translated in Estuary (#56853)
+#: system/settings/settings.xml
+msgctxt "#64853"
+msgid "Highlights first"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": a third of a stop brighter; translated in Estuary (#56854)
+#: system/settings/settings.xml
+msgctxt "#64854"
+msgid "Brighter: +1/3 stop"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": two thirds of a stop brighter; translated in Estuary (#56855)
+#: system/settings/settings.xml
+msgctxt "#64855"
+msgid "Brighter: +2/3 stop"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": a stop brighter; translated in Estuary (#56856)
+#: system/settings/settings.xml
+msgctxt "#64856"
+msgid "Brighter: +1 stop"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10highlights"; translated in Estuary (#56857)
+#: system/settings/settings.xml
+msgctxt "#64857"
+msgid "HDR10 mapped: highlight detail"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10highlights"; translated in Estuary (#56858)
+#: system/settings/settings.xml
+msgctxt "#64858"
+msgid "For experts. Where Hades maps an HDR10 video itself and has to compress its highlights into the display's peak, it gives back some of the fine detail that the compression flattens (libplacebo's contrast recovery). Not the most faithful: it sharpens what the master does not, and can leave halos around bright edges. Off by default, the most faithful. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": off; translated in Estuary (#56859)
+#: system/settings/settings.xml
+msgctxt "#64859"
+msgid "Off (most faithful)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": low; translated in Estuary (#56860)
+#: system/settings/settings.xml
+msgctxt "#64860"
+msgid "Low"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": medium; translated in Estuary (#56861)
+#: system/settings/settings.xml
+msgctxt "#64861"
+msgid "Medium"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": high; translated in Estuary (#56862)
+#: system/settings/settings.xml
+msgctxt "#64862"
+msgid "High"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10specks"; translated in Estuary (#56863)
+#: system/settings/settings.xml
+msgctxt "#64863"
+msgid "HDR10 scenes: leave out tiny specks"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10specks"; translated in Estuary (#56864)
+#: system/settings/settings.xml
+msgctxt "#64864"
+msgid "For experts, with \"HDR10 mapped scene by scene\". The brightest light of a scene is measured over the whole picture, so a single tiny bright speck (a star, a reflection) decides how the whole scene is mapped. On: the few brightest specks of each picture are left out of the measurement, so the rest of the scene is squeezed less; those specks are then clipped at the display's peak. Not the most faithful. Off by default. Applies from the next video."
+msgstr ""

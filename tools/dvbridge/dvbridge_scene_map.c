@@ -59,6 +59,7 @@ bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge
         /* a new scene (or the first one measured): taken as it is */
         s->present = true;
         s->max = max_pq;
+        s->avg = picture->avg_pq < s->max ? picture->avg_pq : s->max ? s->max - 1 : 0;
         s->scenes++;
     } else if (picture->measured && s->present) {
         /* within the scene, never down: the brightest up to this picture, where it is above what the mapping has;

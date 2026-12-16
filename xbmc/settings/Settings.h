@@ -462,6 +462,11 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10ADAPT = "videoscreen.hadeshdr10adapt";
   //! Hades: HDR10 mapped by its own scene, measured (dvbridge_scene_map.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10SCENES = "videoscreen.hadeshdr10scenes";
+  //! Hades: trades of the mapping of HDR10 by Hades, none of them the most faithful (dvbridge_hdr10_mapping)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10BRIGHTNESS = "videoscreen.hadeshdr10brightness";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10HIGHLIGHTS = "videoscreen.hadeshdr10highlights";
+  //! Hades: ... and the brightest specks of each picture left out of the measurement of its scene
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10SPECKS = "videoscreen.hadeshdr10specks";
   //! Hades: SDR video of BT.2020 primaries sent in BT.2020 as it is (KODI::UTILS::SDRWIDE)
   static constexpr auto SETTING_VIDEOSCREEN_HADESSDRBT2020 = "videoscreen.hadessdrbt2020";
   //! Hades: the container of the SDR output of HDR mapped to SDR: 0 BT.709 (the default, as Kodi), 1 BT.2020,

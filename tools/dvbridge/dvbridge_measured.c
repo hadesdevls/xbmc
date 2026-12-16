@@ -52,6 +52,8 @@ struct dvbridge_measured {
     /* the grid differences of the last pictures (not of flashes), for the median that tells motion */
     float changes[12];
     unsigned changes_n, changes_at;
+    /* Hades: the places of a picture by the code of their brightest, for params.leave_out */
+    unsigned places[4096];
 };
 
 struct dvbridge_measured *dvbridge_measured_create(const struct dvbridge_measured_params *params)
@@ -61,6 +63,10 @@ struct dvbridge_measured *dvbridge_measured_create(const struct dvbridge_measure
         m->p = params ? *params : dvbridge_measured_default_params;
         if (m->p.avg_window > DVBRIDGE_MEASURED_AVG_WINDOW_MAX)
             m->p.avg_window = DVBRIDGE_MEASURED_AVG_WINDOW_MAX;
+        if (!(m->p.leave_out > 0.0f))
+            m->p.leave_out = 0.0f;
+        else if (m->p.leave_out > DVBRIDGE_MEASURED_LEAVE_OUT_MAX)
+            m->p.leave_out = DVBRIDGE_MEASURED_LEAVE_OUT_MAX;
     }
     return m;
 }
@@ -189,6 +195,29 @@ bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge
     }
     if (!count)
         return false;
+    /* Hades: the brightest without the share of the brightest places that params.leave_out leaves out (the k
+     * brightest of the n places of the rows and bands measured): the brightest of the others */
+    if (m->p.leave_out > 0.0f) {
+        memset(m->places, 0, sizeof(m->places));
+        unsigned n = 0;
+        for (int r = ry0; r < ry1; ++r)
+            for (int b = 0; b < DVBRIDGE_MEASURED_BANDS; ++b)
+                if (per_band[b]) {
+                    const float v = raw->rows[(r * DVBRIDGE_MEASURED_BANDS + b) * 4];
+                    const float c = floorf(fminf(fmaxf(v, 0.0f), 1.0f) * 4095.0f + 0.5f);
+                    m->places[(unsigned)c]++;
+                    ++n;
+                }
+        const unsigned k = (unsigned)((double)n * (double)m->p.leave_out);
+        unsigned above = 0;
+        for (int c = 4095; c >= 0; --c) {
+            above += m->places[c];
+            if (above > k) {
+                mx = fminf(mx, (float)c / 4095.0f);
+                break;
+            }
+        }
+    }
     out->max = mx;
     out->min = mn > 1 ? 0 : mn;
     out->avg = (float)(sum / count);

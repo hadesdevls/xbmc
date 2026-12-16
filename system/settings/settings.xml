@@ -4929,6 +4929,61 @@
         <default>true</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: trades of the mapping of HDR10 by Hades that the user can ask for, none of them the most
+           faithful: the most faithful by default -->
+      <setting id="videoscreen.hadeshdr10brightness" type="integer" label="64850" help="64851">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default> <!-- as mastered -->
+        <constraints>
+          <options>
+            <option label="64852">0</option> <!-- as mastered -->
+            <option label="64853">1</option> <!-- highlights first (dynamic target) -->
+            <option label="64854">2</option> <!-- +1/3 stop -->
+            <option label="64855">3</option> <!-- +2/3 stop -->
+            <option label="64856">4</option> <!-- +1 stop -->
+          </options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
+      <setting id="videoscreen.hadeshdr10highlights" type="integer" label="64857" help="64858">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default> <!-- off -->
+        <constraints>
+          <options>
+            <option label="64859">0</option> <!-- off -->
+            <option label="64860">1</option> <!-- low -->
+            <option label="64861">2</option> <!-- medium -->
+            <option label="64862">3</option> <!-- high -->
+          </options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
+      <setting id="videoscreen.hadeshdr10specks" type="boolean" label="64863" help="64864">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeshdr10scenes">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
            with smaller values): off by default; the picture is not changed -->
       <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="60974" help="60975">

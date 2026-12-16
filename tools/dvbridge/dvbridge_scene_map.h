@@ -57,11 +57,14 @@ struct dvbridge_scene_map_picture {
      * (dvbridge_measured_l1::ahead_n, ahead_max_pq); 0: none (no rise is shared out) */
     unsigned ahead_n;
     unsigned ahead_max_pq[DVBRIDGE_SCENE_MAP_AHEAD_MAX];
+    unsigned avg_pq;       /* the average of its scene as measured (dvbridge_measured_l1::avg_pq, codes) */
 };
 
 struct dvbridge_scene_map {
     bool present;      /* a scene is being mapped by */
     unsigned max;      /* the brightest the mapping was given last (codes) */
+    unsigned avg;      /* the average of the scene as measured on its first picture, held for the scene (codes): for
+                        * a dynamic target (videoscreen.hadeshdr10brightness), which the average moves */
     unsigned scenes;   /* counts since the last reset, for the log: scenes begun, */
     unsigned rises;    /* pictures whose brightest rose within a scene with a light on them, */
     unsigned ramps;    /* pictures whose brightest rose toward a light measured ahead, */

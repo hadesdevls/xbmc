@@ -47,7 +47,8 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
  * that is set (dvbridge_hdr10_mapping::black). How the tones below the peak change depends on the
  * curve (BT.2390 with the report's knee: not at all below the knee); libplacebo's lowering of a
  * whole shot whose brightest is above the peak (a virtual target between the two) is not asked for
- * (pl_color_map_params::dynamic_target, libplacebo-9943). The creative trims of the metadata:
+ * (pl_color_map_params::dynamic_target, libplacebo-9943), but where the user trades for it on a plain HDR10
+ * picture (dvbridge_hdr10_mapping::brightness). The creative trims of the metadata:
  * level 2 is applied as SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the
  * target that a level 2 block is for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); Hades: where no
  * level 2 block is for the display, the five trims of a level 8 block for it, read as those of level 2 (no
@@ -208,6 +209,14 @@ struct dvbridge_hdr10_mapping {
      * brightest is below the display's peak is taken up towards it (dvbridge_display_mapping()), for an HDR10
      * target. DVBRIDGE_EXPAND_OFF where nothing sets it: as before, bit for bit; another value counts as it. */
     int expand;
+    /* Hades: of a plain PQ picture (HDR10, HDR10+), a trade of its brightness that the user asked for, none of
+     * them the most faithful (DVBRIDGE_HDR10_BRIGHTNESS_*, map_trades() in dvbridge_render.c). 0, as mastered,
+     * where nothing sets it: as before, bit for bit. */
+    int brightness;
+    /* Hades: ... and the strength of libplacebo's contrast recovery, which gives back some of the fine detail
+     * of the highlights that the curve compresses, 0 to DVBRIDGE_HDR10_DETAIL_MAX. 0 where nothing sets it: none,
+     * as before, bit for bit. */
+    float highlight_detail;
 };
 /* Hades: dvbridge_hdr10_mapping::expand */
 enum {
@@ -222,6 +231,18 @@ enum {
     DVBRIDGE_TRIMS_OFF_LEFT_OUT = 2, /* the trims are left out (of native output too) */
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
+/* Hades: the brightness of a plain PQ picture's mapping (dvbridge_hdr10_mapping::brightness): as mastered, the most
+ * faithful, or a trade, none of them the most faithful (map_trades() in dvbridge_render.c) */
+enum {
+    DVBRIDGE_HDR10_BRIGHTNESS_MASTERED = 0,   /* as before, bit for bit */
+    DVBRIDGE_HDR10_BRIGHTNESS_HIGHLIGHTS = 1, /* libplacebo's dynamic target by the scene's average (libplacebo-9943):
+                                               * a bright scene lowered a little, for room for its highlights */
+    DVBRIDGE_HDR10_BRIGHTNESS_THIRD = 2,      /* the whole picture raised by a third of a stop (libplacebo-9100) */
+    DVBRIDGE_HDR10_BRIGHTNESS_TWO_THIRDS = 3, /* ... by two thirds */
+    DVBRIDGE_HDR10_BRIGHTNESS_STOP = 4,       /* ... by a stop */
+};
+/* Hades: the most contrast recovery of a plain PQ picture's mapping (dvbridge_hdr10_mapping::highlight_detail) */
+#define DVBRIDGE_HDR10_DETAIL_MAX 1.0f
 /* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
  * one in the gamut BT.709 only; Hades: or in the container BT.2020 or DCI-P3 (D65); one of
  * DVBRIDGE_HDR10_GAMUT_CUSTOM to HDR10 only, with a target_xy that is a gamut inside BT.2020). */
@@ -241,7 +262,8 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
     if (a->peak != b->peak || a->gamut != b->gamut || a->curve != b->curve ||
         a->target != b->target || a->source_known != b->source_known || a->black != b->black ||
         a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims ||
-        a->trims_off != b->trims_off || a->expand != b->expand)
+        a->trims_off != b->trims_off || a->expand != b->expand || a->brightness != b->brightness ||
+        a->highlight_detail != b->highlight_detail)
         return false;
     for (int i = 0; i < 8; ++i)
         if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||
