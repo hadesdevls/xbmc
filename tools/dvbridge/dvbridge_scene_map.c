@@ -17,18 +17,24 @@ void dvbridge_scene_map_reset(struct dvbridge_scene_map *s)
         *s = (struct dvbridge_scene_map){0};
 }
 
-unsigned dvbridge_scene_map_peak_code(float nits)
+/* SMPTE ST 2084, the inverse of its EOTF: nits (0, 10000) to PQ; 1 for anything else */
+static double peak_pq(float nits)
 {
     if (!(nits > 0.0f) || !(nits < 10000.0f))
-        return 4095;
-    /* SMPTE ST 2084, the inverse of its EOTF */
+        return 1.0;
     const double m1 = 2610.0 / 16384, m2 = 2523.0 / 4096 * 128;
     const double c1 = 3424.0 / 4096, c2 = 2413.0 / 4096 * 32, c3 = 2392.0 / 4096 * 32;
     const double y = pow((double)nits / 10000.0, m1);
     const double n = pow((c1 + c2 * y) / (1 + c3 * y), m2);
+    return n < 0 ? 0 : n > 1 ? 1 : n;
+}
+
+unsigned dvbridge_scene_map_peak_code(float nits)
+{
     /* rounded down: a code above the peak would map from above it, and compress what the display can show a little
-     * more than the static metadata do (the white of 1000 cd/m2 is 3078.7 codes) */
-    const double c = floor(n * 4095);
+     * more than the static metadata do (the white of 1000 cd/m2 is 3078.7 codes); a scene held at it is mapped from
+     * the peak itself (dvbridge_scene_map_next()) */
+    const double c = floor(peak_pq(nits) * 4095);
     return c < 0 ? 0 : c > 4095 ? 4095 : (unsigned)c;
 }
 
@@ -36,7 +42,8 @@ unsigned dvbridge_scene_map_peak_code(float nits)
  * 32 codes, as earlier builds did, a light that came in stayed above what the mapping took, brought to the
  * display's peak with its detail lost, for as long as it caught up: over the measurements of a test film, 8 % of
  * its pictures, by 232 codes on average and up to 890. Followed at once, the curve changes on the picture whose
- * content changes, and with BT.2390 only above its knee. */
+ * content changes, and with BT.2390 only above its knee. Where the light is measured ahead, the rise starts on the
+ * picture that knows of it, an equal part a picture: the light still has the whole of it on its own picture. */
 bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge_scene_map_picture *picture,
                              float *max_out)
 {
@@ -53,15 +60,36 @@ bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge
         s->present = true;
         s->max = max_pq;
         s->scenes++;
-    } else if (picture->measured && s->present && shown > s->max) {
-        /* within the scene: the brightest up to this picture, where it is above what the mapping has (never down) */
-        s->max = shown;
-        s->rises++;
+    } else if (picture->measured && s->present) {
+        /* within the scene, never down: the brightest up to this picture, where it is above what the mapping has;
+         * and toward each brighter light measured ahead, k pictures after the next one, 1 / (k + 2) of the way there
+         * (rounded up): this picture, the k between and the light's own picture take equal parts, the last one on
+         * the light's picture */
+        unsigned next = shown > s->max ? shown : s->max;
+        const unsigned n = picture->ahead_n < DVBRIDGE_SCENE_MAP_AHEAD_MAX ? picture->ahead_n
+                                                                           : DVBRIDGE_SCENE_MAP_AHEAD_MAX;
+        for (unsigned k = 0; k < n; ++k) {
+            unsigned a = picture->ahead_max_pq[k] > 4095 ? 4095 : picture->ahead_max_pq[k];
+            a = a > bound ? bound : a;
+            if (a > s->max) {
+                const unsigned share = s->max + (a - s->max + k + 1) / (k + 2);
+                next = share > next ? share : next;
+            }
+        }
+        if (next > s->max) {
+            if (shown > s->max)
+                s->rises++;
+            else
+                s->ramps++;
+            s->max = next;
+        }
     }
     if (!s->present || !s->max)
         return false;
     if (held_down)
         s->bounded++;
-    *max_out = (float)s->max / 4095.0f;
+    /* (held at the static peak: mapped from the peak itself, as the static metadata map, not from the code under
+     * it: a picture at the film's white is mapped as without the setting) */
+    *max_out = s->max >= bound ? (float)peak_pq(picture->static_peak) : (float)s->max / 4095.0f;
     return true;
 }

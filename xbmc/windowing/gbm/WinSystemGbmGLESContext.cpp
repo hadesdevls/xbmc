@@ -7112,9 +7112,9 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
       CLog::Log(
           LOGINFO,
           "DVBridge: HDR10 mapped by its own scene, as the video ended: {} scenes, {} pictures "
-          "whose brightest rose within a scene, {} pictures measured above the peak of the "
-          "static metadata",
-          m_sceneMap.scenes, m_sceneMap.rises, m_sceneMap.bounded);
+          "whose brightest rose within a scene, {} more a step toward a light measured ahead, {} "
+          "pictures measured above the peak of the static metadata",
+          m_sceneMap.scenes, m_sceneMap.rises, m_sceneMap.ramps, m_sceneMap.bounded);
     ++m_sceneEpoch;
     m_sceneSubmitted.clear();
     m_scenePts = DVD_NOPTS_VALUE;
@@ -7207,6 +7207,11 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   now.refresh = l1.refresh;
   now.max_pq = l1.max_pq;
   now.shown_max_pq = l1.shown_max_pq;
+  // (the brightest of the scene up to each picture measured after this one, nearest first, for a
+  // rise that starts on the pictures before a brighter light)
+  now.ahead_n = std::min<unsigned>(l1.ahead_n, DVBRIDGE_SCENE_MAP_AHEAD_MAX);
+  for (unsigned k = 0; k < now.ahead_n; ++k)
+    now.ahead_max_pq[k] = l1.ahead_max_pq[k];
   now.static_peak = plain.max_luma > 0.0f ? plain.max_luma : plain.max_cll;
   float max = 0.0f;
   plain.scene.present = dvbridge_scene_map_next(&m_sceneMap, &now, &max);
@@ -7221,8 +7226,9 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
         "DVBridge: HDR10 mapped by its own scene (videoscreen.hadeshdr10scenes): each scene is "
         "measured on the GPU as it plays, and the mapping takes its brightest (level 1 of ST "
         "2094-10, over the area of the picture) instead of the peak of the static metadata of "
-        "the video, never above that ({:.0f} cd/m2); within a scene it never falls and rises on "
-        "the picture that brings a brighter light. First scene: brightest {:.0f} cd/m2",
+        "the video, never above that ({:.0f} cd/m2); within a scene it never falls, and rises "
+        "toward a brighter light from the pictures measured before it, whole on the light's own "
+        "picture. First scene: brightest {:.0f} cd/m2",
         now.static_peak > 0.0f ? now.static_peak : 10000.0f, PqToNits(max));
   }
   if (m_sceneFrames % 240 == 0)
@@ -7230,9 +7236,11 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
     CLog::Log(
         LOGINFO,
         "DVBridge: HDR10 mapped by its own scene: {} of the last 240 pictures not measured in "
-        "time, {} scenes so far, {} pictures whose brightest rose within a scene, {} pictures "
-        "measured above the peak of the static metadata; mapped now from {:.0f} cd/m2{}",
-        m_sceneLate, m_sceneMap.scenes, m_sceneMap.rises, m_sceneMap.bounded, PqToNits(max),
+        "time, {} scenes so far, {} pictures whose brightest rose within a scene, {} more a step "
+        "toward a light measured ahead, {} pictures measured above the peak of the static "
+        "metadata; mapped now from {:.0f} cd/m2{}",
+        m_sceneLate, m_sceneMap.scenes, m_sceneMap.rises, m_sceneMap.ramps, m_sceneMap.bounded,
+        PqToNits(max),
         plain.scene.present ? "" : " (nothing measured yet: the static metadata)");
     m_sceneLate = 0;
   }

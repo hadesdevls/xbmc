@@ -32,6 +32,9 @@ extern "C" {
 #define DVBRIDGE_MEASURED_GRID (DVBRIDGE_MEASURED_BANDS * DVBRIDGE_MEASURED_ROW_GROUPS)
 /* a block whose maxRGB (PQ) is above it is picture; the bars are what is never above it */
 #define DVBRIDGE_MEASURED_BLACK 0.02f
+/* Hades: the pictures measured after the one taken whose brightest of the scene is told (dvbridge_measured_l1), at
+ * most */
+#define DVBRIDGE_MEASURED_AHEAD_MAX 8
 
 /* What the measurement of one picture gives (dvbridge_measure.c), on the reduced pixel set of blocks_w x blocks_h */
 struct dvbridge_measured_raw {
@@ -89,6 +92,12 @@ struct dvbridge_measured_l1 {
      * holds those too), clamped as max_pq; 0: none yet. Not in the metadata: for a mapping that follows a light on
      * the picture that brings it (dvbridge_scene_map.h). */
     unsigned shown_max_pq;
+    /* Hades: the pictures measured after it that are of its scene (none where it was not measured in time), nearest
+     * first, and the brightest of the scene up to each of them, clamped as max_pq (the last one is max_pq). Not in
+     * the metadata: for a mapping that rises over the pictures before a light it knows is coming
+     * (dvbridge_scene_map.h). */
+    unsigned ahead_n;
+    unsigned ahead_max_pq[DVBRIDGE_MEASURED_AHEAD_MAX];
 };
 
 struct dvbridge_measured;
