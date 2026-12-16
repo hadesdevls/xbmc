@@ -2676,6 +2676,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
   m_dvAheadShown = false;
   m_dvAheadLatencyMs = 0.0f;
   m_dvAheadModeRead = false;
+  m_dvAheadGui = -1;
   m_dvStepRead = false;
   m_dvStepFrame = {};
   m_dvStepFlipFrame = {};
@@ -3400,6 +3401,20 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     if (timer.playing)
     {
       const double period = DVRefreshPeriodMs();
+      // Hades: the seconds around a seek, and the first one after GUI elements come or go, decide
+      // only for frames that cannot keep up at all (CDVAhead::Seeked(), Changed()). (Seeks before
+      // the first frame of this output timed are those of its start: not set aside.)
+      const unsigned int seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
+      const int gui = timer.measured ? 0 : 1;
+      if (m_dvAheadGui >= 0)
+      {
+        if (seeks != m_dvAheadSeeksSeen)
+          m_dvAhead.Seeked();
+        if (gui != m_dvAheadGui)
+          m_dvAhead.Changed();
+      }
+      m_dvAheadSeeksSeen = seeks;
+      m_dvAheadGui = gui;
       const auto change = m_dvAhead.Measured(ms, period);
       if (change != CDVAhead::Change::NONE && m_dvAheadModeRead &&
           m_dvAheadMode == CDVAhead::Mode::NEEDED)
