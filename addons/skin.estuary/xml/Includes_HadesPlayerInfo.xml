@@ -396,8 +396,11 @@
 	     while it does not; "dim" false draws nothing for a speaker that is not lit (the ones that few
 	     layouts have). x and y are the centre of the disc. The disc is Estuary's round button, whose disc is
 	     two thirds of the picture: box is the size of the picture (81: a disc of 54), inner that of the
-	     plate-coloured disc that hollows it (75: a ring of 2), size the room of the label (the height
-	     speakers are smaller, between the floor speakers they sit above: 66, 60 and 44) -->
+	     plate-coloured disc that hollows it (75: a ring of 2), size the height of the label (the height
+	     speakers are smaller, between the floor speakers they sit above: 66, 60 and 44). (Hades, 1.2.3: the label is
+	     room wide, 120, centred on the disc, so that its name is never cut to "T...": the names are three letters at most
+	     and take 23 to 42 of the 44 or 54 that the disc has at 1080p, and a projector's photo of 1.2.2 showed every height
+	     cut; skin_check.py wants room for each name twice over) -->
 	<include name="HadesSpeaker">
 		<param name="x">0</param>
 		<param name="y">0</param>
@@ -408,6 +411,7 @@
 		<param name="inner">75</param>
 		<param name="size">54</param>
 		<param name="font">font10</param>
+		<param name="room">120</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[x]</left>
@@ -426,7 +430,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -456,7 +460,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -485,7 +489,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -513,7 +517,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
