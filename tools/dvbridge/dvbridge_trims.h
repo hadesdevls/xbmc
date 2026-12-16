@@ -70,7 +70,9 @@
  * 1.007), the pass took the pictures away from the grade in place of towards it: Delta E ITP
  * (BT.2124) from 25.3 to 47.2 on average with the BT.2390 curve, from 18.1 to 53.0 where the
  * master is below 100 cd/m2, from 8.5 to 64.2 there with the spline; an offset of -0.0115 is -11.5
- * cd/m2 in linear light, and every component below it is black. The same equations on PQ values
+ * cd/m2 in linear light, and every component below it is black. Hades: on the curve of ST 2094-10 Annex B.2
+ * itself (DVBRIDGE_HDR10_CURVE_ST2094_10, the one these trims are defined on), the same: from 13.3 to 44.1, and
+ * from 10.7 to 59.9 where the master is below 100 cd/m2. The same equations on PQ values
  * normalised to the target's PQ stay within 1 of no trim on three of the five frames, 2.2 nearer on
  * one and 8.7 further on another: not that either. How Dolby's display management applies them is
  * not published; until it is known, the pass is drawn only where the user asks for it, and a

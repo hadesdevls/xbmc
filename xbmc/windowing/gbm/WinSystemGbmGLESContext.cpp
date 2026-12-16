@@ -4866,9 +4866,10 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
         case 2: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT709; break;
         default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
       }
+    // (Hades: a picture of HDR10, HDR10+ or HLG: the automatic curve is BT.2390, as before)
     if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE))
       mapping.curve = dvbridge_hdr10_curve_of_setting(
-          settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE));
+          settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE), false);
     // Hades: and its black (videoscreen.hadesdvhdr10black)
     mapping.black = Hdr10MappingBlack(settings);
   }
@@ -7219,8 +7220,10 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       case 2: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT709; break;
       default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
     }
+    // (Hades: Dolby Vision: the automatic curve, the default, is that of SMPTE ST 2094-10 Annex B.2,
+    // which its level 1 guides and its level 2 trims are made for)
     mapping.curve = dvbridge_hdr10_curve_of_setting(
-        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE));
+        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE), true);
     // Hades: the black of the display (videoscreen.hadesdvhdr10black; 0: the black of the source kept, as
     // before), within what the mapping takes (dvbridge_hdr10_mapping::black)
     mapping.black = Hdr10MappingBlack(settings);
@@ -7342,7 +7345,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
   if (dv.valid && dv.lowLatency)
   {
     mapping.enabled = true;
-    mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390;
+    const auto now = SettingsNow();
+    // Hades: the curve of SMPTE ST 2094-10 Annex B.2 (videoscreen.hadesdvllcurve: 3, the default), the public
+    // description of the display mapping that the metadata is made for; or BT.2390 (1), as before
+    mapping.curve = now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE) &&
+                            now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE) == 1
+                        ? DVBRIDGE_HDR10_CURVE_BT2390
+                        : DVBRIDGE_HDR10_CURVE_ST2094_10;
     mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
     // the display of its Low-Latency input: its peak (a 12-bit PQ level in a version 2 block, cd/m2
     // in a version 1 one) and its primaries; the white is D65, which the block does not give
@@ -7351,7 +7360,6 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     mapping.gamut = DVBRIDGE_HDR10_GAMUT_CUSTOM;
     // Hades: the trim pass (level 2) where a block is for this peak, only where it is asked for
     // and the trims are not left out (dvbridge_hdr10_mapping_set_trims())
-    const auto now = SettingsNow();
     dvbridge_hdr10_mapping_set_trims(
         &mapping, BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
         BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
@@ -7511,12 +7519,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(
         LOGINFO,
         "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
         "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
-        "{:.4f},{:.4f} {:.4f},{:.4f} {}, with the BT.2390 curve, guided by each scene's level 1 "
+        "{:.4f},{:.4f} {:.4f},{:.4f} {}, with the {} curve, guided by each scene's level 1 "
         "metadata; the colours of the source within {}; {}{}",
         mapping.peak, mapping.target_xy[0], mapping.target_xy[1], mapping.target_xy[2],
         mapping.target_xy[3], mapping.target_xy[4], mapping.target_xy[5],
         m_dvLowLatencyManual ? "set in the settings (videoscreen.hadesdvllmanual)"
                              : "of its Dolby Vision block",
+        dvbridge_hdr10_curve_name(mapping.curve),
         mapping.source_known ? "the gamut of its mastering display"
                              : "BT.2020 (its mastering display is not known)",
         mapping.black > 0.0f && m_dvLowLatencyManual

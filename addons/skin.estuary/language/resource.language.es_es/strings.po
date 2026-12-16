@@ -7119,3 +7119,27 @@ msgstr "se envía a la pantalla como frame packing"
 msgctxt "#55847"
 msgid "sent as frame packing if the display takes it"
 msgstr "se envía como frame packing si la pantalla lo admite"
+
+#: system/settings/settings.xml
+#. Setting help: the tone curve of Low-Latency Dolby Vision (core #64100)
+msgctxt "#64200"
+msgid "How Low-Latency Dolby Vision is fitted to your display's brightness. SMPTE ST 2094-10: the curve that the metadata of Dolby Vision is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker. BT.2390: the curve used before LibreELEC Hades 2.0: everything below a point close to the display's peak stays as mastered, and what is brighter is flattened towards the peak."
+msgstr "Cómo se ajusta Dolby Vision Low-Latency al brillo de tu pantalla. SMPTE ST 2094-10: la curva para la que se publican los metadatos de Dolby Vision: las partes más brillantes de una escena conservan su detalle, y los tonos medios de una escena mucho más brillante que la pantalla salen un poco más oscuros. BT.2390: la curva que se usaba antes de LibreELEC Hades 2.0: todo lo que queda por debajo de un punto cercano al máximo de la pantalla se mantiene como se masterizó, y lo más brillante se aplana hacia ese máximo."
+
+#: system/settings/settings.xml
+#. Value of the tone curves of Dolby Vision mapped by the player (core #64101)
+msgctxt "#64201"
+msgid "SMPTE ST 2094-10"
+msgstr "SMPTE ST 2094-10"
+
+#: system/settings/settings.xml
+#. Value of #51784: SMPTE ST 2094-10 for Dolby Vision, BT.2390 for the others (core #64102)
+msgctxt "#64202"
+msgid "Automatic"
+msgstr "Automática"
+
+#: system/settings/settings.xml
+#. Setting help of #51784 (core #64103)
+msgctxt "#64203"
+msgid "How the brightest parts are squeezed to fit your display. Automatic: for Dolby Vision, the curve of SMPTE ST 2094-10, which its metadata is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker; for HDR10, HDR10+ and HLG, BT.2390. BT.2390: the curve of the ITU-R report, for every video (Dolby Vision too, as before LibreELEC Hades 2.0): everything up to its knee, a little below the display's peak, stays as mastered, and only what is brighter is compressed. BT.2390, libplacebo's knee: the same curve with its knee much lower, as libplacebo sets it by default: the middle tones come out a little darker and the highlights keep more of their detail. Spline: libplacebo's own default curve, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display."
+msgstr "Cómo se comprimen las partes más brillantes para que quepan en tu pantalla. Automática: para Dolby Vision, la curva de SMPTE ST 2094-10, para la que se publican sus metadatos: las partes más brillantes de una escena conservan su detalle, y los tonos medios de una escena mucho más brillante que la pantalla salen un poco más oscuros; para HDR10, HDR10+ y HLG, BT.2390. BT.2390: la curva del informe de la UIT-R, para todos los vídeos (también Dolby Vision, como antes de LibreELEC Hades 2.0): todo lo que queda por debajo de su codo, un poco por debajo del máximo de la pantalla, se mantiene como se masterizó, y solo se comprime lo más brillante. BT.2390, codo de libplacebo: la misma curva con el codo mucho más abajo, como lo pone libplacebo por defecto: los tonos medios salen un poco más oscuros y las luces altas conservan más detalle. Spline: la curva propia de libplacebo, que además oscurece un poco los tonos medios y las sombras de un plano para mantener su contraste, más cuanto más brillante sea el plano respecto a la pantalla."
