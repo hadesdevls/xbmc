@@ -192,6 +192,7 @@ public:
   static constexpr auto SETTING_SUBTITLES_BITMAPZOOM = "subtitles.bitmapzoom";
   static constexpr auto SETTING_SUBTITLES_BITMAPPOSITION = "subtitles.bitmapposition";
   static constexpr auto SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS = "subtitles.hadesbitmapbrightness";
+  static constexpr auto SETTING_SUBTITLES_HADESBITMAPRANGE = "subtitles.hadesbitmaprange";
   static constexpr auto SETTING_SUBTITLES_HADESBITMAPSATURATION = "subtitles.hadesbitmapsaturation";
   static constexpr auto SETTING_SUBTITLES_CHARSET = "subtitles.charset";
   static constexpr auto SETTING_SUBTITLES_OVERRIDEFONTS = "subtitles.overridefonts";

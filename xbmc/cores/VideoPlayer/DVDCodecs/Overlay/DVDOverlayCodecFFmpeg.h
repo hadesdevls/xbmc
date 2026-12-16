@@ -9,6 +9,7 @@
 #pragma once
 
 #include "DVDOverlayCodec.h"
+#include "PgsRange.h"
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -16,6 +17,7 @@ extern "C" {
 }
 
 #include <memory>
+#include <optional>
 
 class CDVDOverlaySpu;
 class CDVDOverlayText;
@@ -41,5 +43,9 @@ private:
   int             m_width;
   int             m_height;
   std::shared_ptr<CDVDOverlay> m_pendingOverlay;
+  //! Hades: what a PGS stream is made for, HDR or SDR (PgsRange.h); none for other codecs
+  std::optional<KODI::SUBTITLES::CPgsRange> m_pgsRange;
+  //! Hades: the matrix of its palettes where a PGS stream is made for SDR
+  AVColorSpace m_pgsSdrColorspace{AVCOL_SPC_UNSPECIFIED};
   bool m_loggedStereoSplit{false};
 };
