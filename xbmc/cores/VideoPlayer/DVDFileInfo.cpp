@@ -43,6 +43,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -61,7 +62,33 @@ extern "C" {
 
 using namespace KODI;
 
-bool CDVDFileInfo::GetFileDuration(const std::string& path, int& duration)
+namespace
+{
+//! Hades: StopReadings()
+std::atomic<bool> g_readingsStopped{false};
+
+//! Hades: whether the reads of a call that was given stop are not wanted any more
+bool ReadingsStopped(const std::atomic<bool>* stop)
+{
+  return g_readingsStopped.load() || (stop && stop->load());
+}
+
+//! Hades: the check a demuxer is given to stop where stop says so (it is called by the thread that
+//! reads, and stop belongs to whoever may set it: it outlives the call)
+std::function<bool()> CancelCheck(const std::atomic<bool>* stop)
+{
+  return [stop] { return ReadingsStopped(stop); };
+}
+} // namespace
+
+void CDVDFileInfo::StopReadings()
+{
+  g_readingsStopped = true;
+}
+
+bool CDVDFileInfo::GetFileDuration(const std::string& path,
+                                   int& duration,
+                                   const std::atomic<bool>* stop)
 {
   std::unique_ptr<CDVDDemux> demux;
 
@@ -75,7 +102,7 @@ bool CDVDFileInfo::GetFileDuration(const std::string& path, int& duration)
   if (input->IsStreamType(DVDSTREAM_TYPE_DVD) || !input->Open())
     return false;
 
-  demux.reset(CDVDFactoryDemuxer::CreateDemuxer(input, true));
+  demux.reset(CDVDFactoryDemuxer::CreateDemuxer(input, true, CancelCheck(stop)));
   if (!demux)
     return false;
 
@@ -480,10 +507,13 @@ std::unique_ptr<CTexture> CDVDFileInfo::ExtractThumbToTexture(const CFileItem& f
     return {};
   }
 
-  std::unique_ptr<CDVDDemux> demuxer{CDVDFactoryDemuxer::CreateDemuxer(pInputStream, true)};
+  // (Hades: stopped, with Kodi closing, by StopReadings())
+  std::unique_ptr<CDVDDemux> demuxer{
+      CDVDFactoryDemuxer::CreateDemuxer(pInputStream, true, CancelCheck(nullptr))};
   if (!demuxer)
   {
-    CLog::LogF(LOGERROR, "Error creating demuxer");
+    if (!ReadingsStopped(nullptr))
+      CLog::LogF(LOGERROR, "Error creating demuxer");
     return {};
   }
 
@@ -599,7 +629,7 @@ bool CDVDFileInfo::CanExtract(const CFileItem& fileItem)
  * \brief Open the item pointed to by pItem and extract streamdetails
  * \return true if the stream details have changed
  */
-bool CDVDFileInfo::GetFileStreamDetails(CFileItem *pItem)
+bool CDVDFileInfo::GetFileStreamDetails(CFileItem* pItem, const std::atomic<bool>* stop)
 {
   if (!pItem)
     return false;
@@ -629,25 +659,31 @@ bool CDVDFileInfo::GetFileStreamDetails(CFileItem *pItem)
     return false;
   }
 
-  CDVDDemux* pDemuxer = CDVDFactoryDemuxer::CreateDemuxer(pInputStream, true);
-  if (pDemuxer)
+  const std::unique_ptr<CDVDDemux> pDemuxer{
+      CDVDFactoryDemuxer::CreateDemuxer(pInputStream, true, CancelCheck(stop))};
+  if (!pDemuxer)
+    return false;
+
+  // Filled locally and published once, as the item may be shown while its streams are probed
+  CStreamDetails details;
+  const bool retVal =
+      DemuxerToStreamDetails(pInputStream, pDemuxer.get(), details, strFileNameAndPath, stop);
+
+  // Hades: a probe that was stopped has read part of the file; what it found is not the streams of
+  // the file, and nothing of it is kept (the item is probed again when it is next wanted)
+  if (ReadingsStopped(stop))
   {
-    // Filled locally and published once, as the item may be shown while its streams are probed
-    CStreamDetails details;
-    bool retVal = DemuxerToStreamDetails(pInputStream, pDemuxer, details, strFileNameAndPath);
-
-    if (!pInputStream->IsStreamType(DVDSTREAM_TYPE_PVRMANAGER))
-      ProcessExternalSubtitles(*pItem, details);
-
-    pItem->GetVideoInfoTag()->m_streamDetails = details;
-
-    delete pDemuxer;
-    return retVal;
-  }
-  else
-  {
+    CLog::LogF(LOGDEBUG, "stopped while reading {}, nothing is stored",
+               CURL::GetRedacted(strFileNameAndPath));
     return false;
   }
+
+  if (!pInputStream->IsStreamType(DVDSTREAM_TYPE_PVRMANAGER))
+    ProcessExternalSubtitles(*pItem, details);
+
+  pItem->GetVideoInfoTag()->m_streamDetails = details;
+
+  return retVal;
 }
 
 bool CDVDFileInfo::DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>& pInputStream,
@@ -670,7 +706,8 @@ bool CDVDFileInfo::DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>
 
 static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
                                 CDVDDemux* demuxer,
-                                CStreamDetailVideo& vDetail)
+                                CStreamDetailVideo& vDetail,
+                                const std::atomic<bool>* stop)
 {
   std::unique_ptr<CProcessInfo> processInfo(CProcessInfo::CreateInstance());
   std::vector<AVPixelFormat> pixFmts;
@@ -698,7 +735,8 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
 
   if (!demuxer->SeekTime(static_cast<double>(seekTo_ms), true))
   {
-    CLog::LogF(LOGERROR, "Unable to seek to pos {} ms", seekTo_ms);
+    if (!ReadingsStopped(stop))
+      CLog::LogF(LOGERROR, "Unable to seek to pos {} ms", seekTo_ms);
     return false;
   }
 
@@ -723,6 +761,10 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
 
   do
   {
+    // (Hades: the demuxer stops by itself where it reads; this is for what it has in its buffers)
+    if (ReadingsStopped(stop))
+      return false;
+
     DemuxPacket* packet = demuxer->Read();
 
     if (!packet)
@@ -758,6 +800,11 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
 
   } while (abort_index--);
 
+  // Hades: stopped in the last read: the details are not going to be kept, and what the next
+  // lines would say of the picture is not true
+  if (ReadingsStopped(stop))
+    return false;
+
   const bool decoded =
       decoderState == CDVDVideoCodec::VC_PICTURE && !(picture.iFlags & DVP_FLAG_DROPPED);
 
@@ -771,7 +818,7 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
     static constexpr size_t MAX_BYTES = 16 * 1024 * 1024;
     static constexpr unsigned MAX_READS = 65536;
     size_t bytes = 0;
-    for (unsigned read = 0; read < MAX_READS && bytes < MAX_BYTES; ++read)
+    for (unsigned read = 0; read < MAX_READS && bytes < MAX_BYTES && !ReadingsStopped(stop); ++read)
     {
       const dvbridge_residual_counts c = dvbridge_residual_probe_counts(probe.get());
       if (c.residual > 0 || c.packets >= MAX_PACKETS)
@@ -825,7 +872,8 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
 bool CDVDFileInfo::DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>& pInputStream,
                                           CDVDDemux* pDemux,
                                           CStreamDetails& details,
-                                          const std::string& path)
+                                          const std::string& path,
+                                          const std::atomic<bool>* stop)
 {
   bool retVal = false;
   details.Reset();
@@ -867,7 +915,7 @@ bool CDVDFileInfo::DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>
           vstream->hdr_type != StreamHdrType::HDR_TYPE_HLG && vstream->dovi.dv_profile != 5 &&
           vstream->dovi.dv_profile <= 10 && p->m_strHdrTypeAlt != "hlg")
       {
-        if (!GetDetailsFromFrame(vstream, pDemux, *p))
+        if (!GetDetailsFromFrame(vstream, pDemux, *p, stop) && !ReadingsStopped(stop))
           CLog::LogF(LOGERROR, "Failed to get HDR details from frame");
       }
       p->SetSource(CStreamDetail::MEDIA);
@@ -880,10 +928,10 @@ bool CDVDFileInfo::DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>
         stack.GetDirectory(pathToUrl, files);
 
         // skip first path as we already know the duration
-        for (int i = 1; i < files.Size(); i++)
+        for (int i = 1; i < files.Size() && !ReadingsStopped(stop); i++)
         {
            int duration = 0;
-           if (CDVDFileInfo::GetFileDuration(files[i]->GetDynPath(), duration))
+           if (CDVDFileInfo::GetFileDuration(files[i]->GetDynPath(), duration, stop))
              p->m_iDuration = p->m_iDuration + duration;
         }
       }
