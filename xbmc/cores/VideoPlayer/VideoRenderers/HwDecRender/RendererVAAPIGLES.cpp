@@ -232,8 +232,9 @@ bool CRendererVAAPIGLES::DVGeometry(dvbridge_geometry& geometry) const
       static_cast<int>(std::lround(static_cast<double>(m_destRect.y1 + m_destRect.y2) / 2.0 -
                                    height / 2.0)),
       0, 2160 - height);
+  // (no view: the whole picture, as before)
   geometry = {static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight), left, top, width,
-              height};
+              height, {0.0f, 0.0f, 0.0f, 0.0f}};
   return true;
 }
 
