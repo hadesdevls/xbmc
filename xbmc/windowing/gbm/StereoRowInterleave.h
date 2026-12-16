@@ -55,7 +55,8 @@ public:
   /*!
    * \brief Interleaves the lines of a frame drawn top and bottom, in its framebuffer, before it goes
    *        out (OpenGL ES 3, the context current; its state is left as it was)
-   * \param framebuffer the frame's framebuffer: 0, the window's
+   * \param framebuffer the frame's framebuffer: the window's (0), or the one of the buffers that the
+   *        window system allocates itself (KODI::RENDERING::OutputFramebuffer())
    * \param width, height of the frame; height even
    * \param[out] why what failed, where it did
    * \return whether the lines were interleaved; where not, the frame is left as it was drawn
