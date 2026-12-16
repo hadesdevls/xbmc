@@ -583,10 +583,17 @@ public:
   //! system tells it (GetFrameLatencyAdjustment()): without the sound's own offset, the latency
   //! tweak, the audio offset and the measured correction; 0 without the clock sync of the render
   //! manager (CMeasuredLatency)
-  void VideoFrameChosen(int64_t dueNs, int64_t soundNs = 0, int64_t modelNs = 0)
+  //! Hades: ... and settings, the audio offset and the video latency of advancedsettings.xml in
+  //! effect for the frame (CPresentLag::AvSettings), told with the A/V offset
+  void VideoFrameChosen(int64_t dueNs,
+                        int64_t soundNs = 0,
+                        int64_t modelNs = 0,
+                        const CPresentLag::AvSettings& settings = {})
   {
     m_lagChosenSoundNs = soundNs;
     m_lagChosenModelNs = modelNs;
+    m_lagChosenAudioOffsetMs = settings.audioOffsetMs;
+    m_lagChosenLatencyMs = settings.latencyMs;
     m_lagChosenNs = dueNs;
     m_lagChosenSerial++;
   }
@@ -1700,6 +1707,14 @@ private:
   //! whose flips are to come
   std::atomic<int64_t> m_lagChosenSoundNs{0};
   int64_t m_lagFrameSoundNs = 0;
+  //! Hades: ... with the settings that move it (VideoFrameChosen()), as they are for the frame chosen
+  //! last: they change only as the user changes them
+  std::atomic<double> m_lagChosenAudioOffsetMs{0.0};
+  std::atomic<double> m_lagChosenLatencyMs{0.0};
+  CPresentLag::AvSettings ChosenAvSettings() const
+  {
+    return {m_lagChosenAudioOffsetMs.load(), m_lagChosenLatencyMs.load()};
+  }
   //! Hades: ... and by Kodi's display latency alone (VideoFrameChosen()), for CMeasuredLatency: of
   //! the frame of this pass, the frame presented a frame ahead and the commit of the ordinary
   //! output whose flips are to come

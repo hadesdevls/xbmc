@@ -833,7 +833,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           {
             const int64_t flippedNs = SteadyNowNs();
             m_dvLag.Add(CPresentLag::Way::WAITING, m_lagFrameNs, flippedNs);
-            m_dvAv.Add(CPresentLag::Way::WAITING, m_lagFrameSoundNs, flippedNs);
+            m_dvAv.Add(CPresentLag::Way::WAITING, m_lagFrameSoundNs, flippedNs,
+                       ChosenAvSettings());
             MeasuredAdd(CMeasuredLatency::Way::WAITING, m_lagFrameModelNs, flippedNs);
           }
         }
@@ -1246,7 +1247,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
             if (flipRead && flippedNs > 0 && m_videoLagPendingNs > 0)
             {
               m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
-              m_videoAv.Add(CPresentLag::Way::ORDINARY, m_videoAvPendingNs, flippedNs);
+              m_videoAv.Add(CPresentLag::Way::ORDINARY, m_videoAvPendingNs, flippedNs,
+                            ChosenAvSettings());
               MeasuredAdd(CMeasuredLatency::Way::ORDINARY, m_videoModelPendingNs, flippedNs);
             }
             // (Hades: the vblank it came at anchors the grid of the next ones; a time that cannot
@@ -1315,7 +1317,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       {
         const int64_t flippedNs = SteadyNowNs();
         m_videoLag.Add(CPresentLag::Way::ORDINARY, m_lagFrameNs, flippedNs);
-        m_videoAv.Add(CPresentLag::Way::ORDINARY, m_lagFrameSoundNs, flippedNs);
+        m_videoAv.Add(CPresentLag::Way::ORDINARY, m_lagFrameSoundNs, flippedNs,
+                      ChosenAvSettings());
         MeasuredAdd(CMeasuredLatency::Way::ORDINARY, m_lagFrameModelNs, flippedNs);
       }
     }
@@ -12514,7 +12517,7 @@ void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
   if (m_dvLagAheadNs > 0 && ns > 0)
   {
     m_dvLag.Add(CPresentLag::Way::AHEAD, m_dvLagAheadNs, ns);
-    m_dvAv.Add(CPresentLag::Way::AHEAD, m_dvAvAheadNs, ns);
+    m_dvAv.Add(CPresentLag::Way::AHEAD, m_dvAvAheadNs, ns, ChosenAvSettings());
     MeasuredAdd(CMeasuredLatency::Way::AHEAD, m_dvModelAheadNs, ns);
   }
   m_dvLagAheadNs = m_dvAvAheadNs = m_dvModelAheadNs = 0;
