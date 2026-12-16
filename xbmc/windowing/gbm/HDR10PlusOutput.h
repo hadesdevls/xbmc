@@ -45,7 +45,9 @@ namespace GBM
  * (CDRMAtomic), so what the kernel keeps for HDR10PLUS_VSIF (the values that accepted commits
  * set: CDRMObject::GetPropertyValue()) is never one that was queued. After REFUSED_AFTER commits
  * like that HDR10+ stops for the video, and the output is HDR10. A new video tries again
- * (NewVideo()).
+ * (NewVideo()). Where the driver refused the test of a request with a payload, its error is kept
+ * (TestFailed()) for the log to say so: the driver says why in the kernel log (the Hades patches
+ * of NVIDIA: "Hades: HDR10+ refused on head N: ...").
  *
  * A payload is never queued in a request that changes the HDR signalling or the mode (Output::alone),
  * and a test that fails with one is made again without it (Without()), so that a refusal takes
@@ -133,6 +135,19 @@ public:
     return true;
   }
 
+  //! The test of a request that carried a payload of this video failed with error (an errno), and
+  //! the request was tested again without it (CDRMAtomic::TakeHDR10PlusTestError())
+  void TestFailed(int error)
+  {
+    if (error != 0)
+      m_testError = error;
+  }
+
+  //! The error of the last test of this video that the driver refused with a payload (0: none
+  //! was refused): a refusal with one is the driver's, in the test of the commit, and not a value
+  //! taken and then dropped
+  int TestError() const { return m_testError; }
+
   //! A new video, or the end of one: nothing is queued from here, and a driver that refused gets
   //! another try
   void NewVideo()
@@ -142,6 +157,7 @@ public:
     m_pending = false;
     m_unseen = 0;
     m_refused = false;
+    m_testError = 0;
   }
 
   bool Refused() const { return m_refused; }
@@ -169,6 +185,7 @@ private:
   bool m_pending = false;
   unsigned int m_unseen = 0;
   bool m_refused = false;
+  int m_testError = 0;
 };
 
 } // namespace GBM
