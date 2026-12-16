@@ -333,12 +333,27 @@ void CSetting::Copy(const CSetting &setting)
   m_changed = setting.m_changed;
 }
 
+std::unique_lock<CCriticalSection> CSetting::LockForWrite()
+{
+  if (m_settingsManager && m_settingsManager->IsLoadingOnCurrentThread())
+    return std::unique_lock<CCriticalSection>(m_writeSection, std::defer_lock);
+  return std::unique_lock<CCriticalSection>(m_writeSection);
+}
+
 template<class TSetting, typename TValue, typename TValidate>
-CSetting::ApplyResult CSetting::ApplyValue(TValue& storage, const TValue& value, TValidate validate)
+CSetting::ApplyResult CSetting::ApplyValue(TValue& storage,
+                                           const TValue& value,
+                                           TValidate validate,
+                                           bool replacing)
 {
   TValue oldValue;
+  unsigned int replacements;
   {
     std::unique_lock lock(m_critical);
+
+    // a load or an unload decides the value, even one that a change under way has already stored
+    if (replacing)
+      m_replacements++;
 
     if (storage == value)
       return ApplyResult::Unchanged;
@@ -348,6 +363,7 @@ CSetting::ApplyResult CSetting::ApplyValue(TValue& storage, const TValue& value,
 
     oldValue = storage;
     storage = value;
+    replacements = m_replacements;
   }
 
   if (OnSettingChanging(shared_from_base<TSetting>()))
@@ -355,7 +371,9 @@ CSetting::ApplyResult CSetting::ApplyValue(TValue& storage, const TValue& value,
 
   {
     std::unique_lock lock(m_critical);
-    storage = oldValue;
+    // not over a value that a load or an unload stored meanwhile
+    if (m_replacements == replacements)
+      storage = oldValue;
   }
 
   // the setting couldn't be changed because one of the
@@ -531,7 +549,7 @@ bool CSettingList::CheckValidity(const std::string &value) const
 
 void CSettingList::Reset()
 {
-  std::unique_lock writer(m_writeSection);
+  const std::unique_lock writer{LockForWrite()};
   std::unique_lock lock(m_critical);
   SettingList values;
   for (const auto& it : m_defaults)
@@ -551,11 +569,16 @@ bool CSettingList::FromString(const std::vector<std::string> &value)
 
 bool CSettingList::SetValue(const SettingList &values)
 {
-  std::unique_lock writer(m_writeSection);
+  const std::unique_lock writer{LockForWrite()};
 
   SettingList oldValues;
+  unsigned int replacements;
   {
     std::unique_lock lock(m_critical);
+
+    // see ApplyValue()
+    if (!writer.owns_lock())
+      m_replacements++;
 
     if (static_cast<int>(values.size()) < m_minimumItems ||
         (m_maximumItems > 0 && static_cast<int>(values.size()) > m_maximumItems))
@@ -577,13 +600,15 @@ bool CSettingList::SetValue(const SettingList &values)
     oldValues = m_values;
     m_values.clear();
     m_values.insert(m_values.begin(), values.begin(), values.end());
+    replacements = m_replacements;
   }
 
   if (!OnSettingChanging(shared_from_base<CSettingList>()))
   {
     {
       std::unique_lock lock(m_critical);
-      m_values = oldValues;
+      if (m_replacements == replacements)
+        m_values = oldValues;
     }
 
     // the setting couldn't be changed because one of the
@@ -790,8 +815,9 @@ bool CSettingBool::CheckValidity(const std::string &value) const
 
 bool CSettingBool::SetValue(bool value)
 {
-  std::unique_lock writer(m_writeSection);
-  const ApplyResult result{ApplyValue<CSettingBool>(m_value, value, [] { return true; })};
+  const std::unique_lock writer{LockForWrite()};
+  const ApplyResult result{
+      ApplyValue<CSettingBool>(m_value, value, [] { return true; }, !writer.owns_lock())};
   if (result != ApplyResult::Applied)
     return result == ApplyResult::Unchanged;
 
@@ -1057,9 +1083,9 @@ bool CSettingInt::CheckValidity(int value) const
 
 bool CSettingInt::SetValue(int value)
 {
-  std::unique_lock writer(m_writeSection);
-  const ApplyResult result{
-      ApplyValue<CSettingInt>(m_value, value, [&] { return CheckValidity(value); })};
+  const std::unique_lock writer{LockForWrite()};
+  const ApplyResult result{ApplyValue<CSettingInt>(
+      m_value, value, [&] { return CheckValidity(value); }, !writer.owns_lock())};
   if (result != ApplyResult::Applied)
     return result == ApplyResult::Unchanged;
 
@@ -1314,9 +1340,9 @@ bool CSettingNumber::CheckValidity(double value) const
 
 bool CSettingNumber::SetValue(double value)
 {
-  std::unique_lock writer(m_writeSection);
-  const ApplyResult result{
-      ApplyValue<CSettingNumber>(m_value, value, [&] { return CheckValidity(value); })};
+  const std::unique_lock writer{LockForWrite()};
+  const ApplyResult result{ApplyValue<CSettingNumber>(
+      m_value, value, [&] { return CheckValidity(value); }, !writer.owns_lock())};
   if (result != ApplyResult::Applied)
     return result == ApplyResult::Unchanged;
 
@@ -1523,9 +1549,9 @@ bool CSettingString::CheckValidity(const std::string &value) const
 
 bool CSettingString::SetValue(const std::string &value)
 {
-  std::unique_lock writer(m_writeSection);
-  const ApplyResult result{
-      ApplyValue<CSettingString>(m_value, value, [&] { return CheckValidity(value); })};
+  const std::unique_lock writer{LockForWrite()};
+  const ApplyResult result{ApplyValue<CSettingString>(
+      m_value, value, [&] { return CheckValidity(value); }, !writer.owns_lock())};
   if (result != ApplyResult::Applied)
     return result == ApplyResult::Unchanged;
 

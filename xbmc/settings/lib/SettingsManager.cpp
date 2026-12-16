@@ -40,6 +40,25 @@ std::unique_ptr<TiXmlElement> Clone(const TiXmlElement* root)
   }
   return {};
 }
+
+// Marks the calling thread as the one that writes the values in Load() or Unload(), and puts back
+// the mark that was there (Clear() calls Unload())
+class CLoadingThread
+{
+public:
+  explicit CLoadingThread(std::atomic<std::thread::id>& loadingThread)
+    : m_loadingThread(loadingThread),
+      m_before(loadingThread.exchange(std::this_thread::get_id()))
+  {
+  }
+  ~CLoadingThread() { m_loadingThread = m_before; }
+  CLoadingThread(const CLoadingThread&) = delete;
+  CLoadingThread& operator=(const CLoadingThread&) = delete;
+
+private:
+  std::atomic<std::thread::id>& m_loadingThread;
+  const std::thread::id m_before;
+};
 } // namespace
 
 bool CSettingsManager::ParseSettingIdentifier(std::string_view settingId,
@@ -162,9 +181,10 @@ bool CSettingsManager::Load(const TiXmlElement* root,
                             bool triggerEvents /* = true */,
                             LoadedSettings* loadedSettings /* = nullptr */)
 {
-  // The values are written without the locks of the manager: a setting's writer lock comes first
-  // (see m_loadCritical).
+  // The values are written without the locks of the manager, and without the settings' writer
+  // locks (see m_loadCritical).
   std::unique_lock loading(m_loadCritical);
+  const CLoadingThread loadingThread(m_loadingThread);
   {
     std::shared_lock settingsLock(m_settingsCritical);
     if (m_loaded || !root)
@@ -260,6 +280,7 @@ bool CSettingsManager::Save(
 void CSettingsManager::Unload()
 {
   std::unique_lock loading(m_loadCritical);
+  const CLoadingThread loadingThread(m_loadingThread);
   std::vector<SettingPtr> settings;
   {
     std::unique_lock lock(m_settingsCritical);
@@ -275,8 +296,9 @@ void CSettingsManager::Unload()
       settings.emplace_back(setting.setting);
   }
 
-  // Reset() takes the setting's writer lock, which a change on another thread holds while it asks
-  // for m_settingsCritical: it is called without it.
+  // Reset() is called without m_settingsCritical, which a change on another thread asks for while
+  // it holds the setting's writer lock; and it does not take that writer lock (CLoadingThread): the
+  // change's callback may be waiting for this thread.
   for (const auto& setting : settings)
     setting->Reset();
 

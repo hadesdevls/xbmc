@@ -141,10 +141,21 @@ protected:
    The callbacks run with m_critical released, unless the caller already holds it, because
    one of them reading this setting back on another thread would otherwise deadlock against
    the write. validate is the exception: it is called while the lock is held. The caller holds
-   m_writeSection.
+   the lock that LockForWrite() gives; replacing is true when that lock is not held (see there).
    */
   template<class TSetting, typename TValue, typename TValidate>
-  ApplyResult ApplyValue(TValue& storage, const TValue& value, TValidate validate);
+  ApplyResult ApplyValue(TValue& storage, const TValue& value, TValidate validate, bool replacing);
+
+  /*! \brief Takes m_writeSection for a change of the value, except while the manager loads or
+   unloads the values on this thread (CSettingsManager::Load(), Unload()).
+
+   Those never call the change callbacks, and must not wait for a change that is under way on
+   another thread: its callback may be waiting for this thread (a change of the display made on
+   another thread waits for the main thread, which changes the profile). The lock is then not
+   taken (not owned) and the value is stored as a replacement: a change under way that is refused
+   does not put its old value back over it (m_replacements).
+   */
+  std::unique_lock<CCriticalSection> LockForWrite();
 
   ISettingCallback *m_callback = nullptr;
   bool m_enabled = true;
@@ -158,6 +169,9 @@ protected:
   //! Held by a writer from before its value is stored until its callbacks finish, so writers apply
   //! one at a time while readers take only m_critical. Taken before m_critical.
   mutable CCriticalSection m_writeSection;
+  //! Values stored by a load or an unload of the manager without m_writeSection (LockForWrite()).
+  //! Guarded by m_critical.
+  unsigned int m_replacements = 0;
 
   std::string m_referencedId;
 
