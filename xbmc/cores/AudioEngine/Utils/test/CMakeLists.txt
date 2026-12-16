@@ -1,5 +1,6 @@
 set(SOURCES TestAEBackCentre.cpp
             TestAEBitstreamPacker.cpp
+            TestAEChannelLayout.cpp
             TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
             TestAEStreamParser.cpp
