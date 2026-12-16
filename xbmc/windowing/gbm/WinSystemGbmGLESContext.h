@@ -20,6 +20,7 @@
 #include <memory>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
+#include "DVPathChoice.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -163,6 +164,13 @@ private:
     unsigned int gpuFrames = 0;
     double gpuSumMs = 0;
     double gpuMaxMs = 0;
+    //! of the frames without GUI elements, by the way they were drawn (see CDVPathChoice)
+    unsigned int gpuDirectFrames = 0;
+    double gpuDirectSumMs = 0;
+    unsigned int gpuComposedFrames = 0;
+    double gpuComposedSumMs = 0;
+    //! frames without GUI elements that drew a picture standing still (see CDVStillPicture)
+    unsigned int still = 0;
     double prepareSumMs = 0;
     double prepareMaxMs = 0;
     double presentSumMs = 0;
@@ -183,8 +191,35 @@ private:
     GLuint end = 0;
     bool begun = false;
     bool pending = false;
+    //! the frame had no GUI elements, and its picture did not stand still: its time is one
+    //! that the choice of the way takes
+    bool measured = false;
+    bool asked = false; //!< ... and was asked for drawn directly
+    bool direct = false; //!< ... and was drawn directly
+    bool layered = false; //!< the frame had an enhancement layer
+    uint64_t load = 0; //!< see CDVFrameLoad
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
+  //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
+  //! enhancement layer. Kept across videos: it depends on the GPU and on the kind of stream.
+  std::array<CDVPathChoice, 2> m_dvPath{};
+  //! What tells the loads of the frames of each kind apart, in this video
+  std::array<CDVFrameLoad, 2> m_dvPathLoad{};
+  //! The last frame that had a picture of its enhancement layer, and metadata that reconstructs
+  //! residuals with it, was drawn without them (the picture could not be used). The next one
+  //! is taken to be like it.
+  bool m_dvResidualLost = false;
+  //! Tells the frames that draw a picture again because the video stands still
+  CDVStillPicture m_dvStill;
+  void DVGpuTimerTag(bool measured, bool asked, bool direct, bool layered, uint64_t load);
+  //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
+  void DVPathUntimed(bool measured, bool layered, uint64_t load);
+  //! Log what a measurement decided for the frames of a load, if anything
+  void DVPathReport(const CDVPathChoice::Verdict& verdict,
+                    bool layered,
+                    uint64_t load,
+                    double periodMs);
+  double DVRefreshPeriodMs() const;
   unsigned int m_dvGpuTimerIndex = 0;
   bool m_dvGpuTimerChecked = false;
   bool m_dvGpuTimerLogged = false;

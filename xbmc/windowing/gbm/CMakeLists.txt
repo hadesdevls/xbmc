@@ -20,7 +20,8 @@ if(TARGET ${APP_NAME_LC}::OpenGl)
 endif()
 if(TARGET ${APP_NAME_LC}::OpenGLES)
   list(APPEND SOURCES WinSystemGbmGLESContext.cpp)
-  list(APPEND HEADERS WinSystemGbmGLESContext.h)
+  list(APPEND HEADERS WinSystemGbmGLESContext.h
+                      DVPathChoice.h)
 endif()
 
 core_add_library(windowing_gbm)

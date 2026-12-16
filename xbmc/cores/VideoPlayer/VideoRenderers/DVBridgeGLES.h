@@ -42,6 +42,22 @@ public:
   //! The prepared frame is in the PQ texture (full-precision path), so it can take overlays;
   //! a directly packed frame has no PQ picture to draw into.
   bool Composable() const { return m_prepared && !m_direct; }
+  //! The prepared frame was drawn directly into the output
+  bool Direct() const { return m_prepared && m_direct; }
+  //! The prepared frame was drawn with the residual of its enhancement layer
+  bool PreparedResidual() const { return m_pendingDetail.fel; }
+  /*!
+   * \brief What the work of preparing a frame depends on, from its metadata, before it is prepared
+   * \param enhancement the frame comes with a picture of its enhancement layer
+   * \param[out] l5 the level 5 offsets (left, right, top, bottom; -1 when the metadata has none)
+   * \param[out] residual the residual of the enhancement layer is drawn, if that picture can be
+   *             used (PreparedResidual() says whether it was)
+   * \return false when the metadata cannot be used: the frame is not prepared with it either
+   */
+  static bool Foresee(const CDVMetadataBuffer& metadata,
+                      bool enhancement,
+                      int l5[4],
+                      bool& residual);
 
   //! What the last presented Dolby Vision frame carried, for the player information.
   struct PresentedDetail
