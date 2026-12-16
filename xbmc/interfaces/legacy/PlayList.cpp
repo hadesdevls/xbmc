@@ -8,12 +8,16 @@
 
 #include "PlayList.h"
 
+#include "AddonUtils.h"
 #include "FileItemList.h"
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
 #include "playlists/PlayListFactory.h"
 #include "playlists/PlayListFileItemClassify.h"
 #include "utils/URIUtils.h"
+
+#include <limits>
+#include <vector>
 
 using namespace KODI;
 
@@ -39,6 +43,9 @@ namespace XBMCAddon
 
     void PlayList::add(const String& url, XBMCAddon::xbmcgui::ListItem* listitem, int index)
     {
+      // a change waits for the main thread to let add-ons in, as it reads the playlist in more
+      // than one step (an index, then the item) while it plays it
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       CFileItemList items;
 
       if (listitem != NULL)
@@ -79,6 +86,9 @@ namespace XBMCAddon
             //hmmm unable to load playlist?
             return false;
 
+          // the file is read before, as it can wait for the network
+          XBMCAddonUtils::GuiLock lock(languageHook, false);
+
           // clear current playlist
           CServiceBroker::GetPlaylistPlayer().ClearPlaylist(PLAYLIST::Id{this->iPlayList});
 
@@ -102,11 +112,13 @@ namespace XBMCAddon
 
     void PlayList::remove(const char* filename)
     {
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       pPlayList->Remove(filename);
     }
 
     void PlayList::clear()
     {
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       pPlayList->Clear();
     }
 
@@ -117,11 +129,13 @@ namespace XBMCAddon
 
     void PlayList::shuffle()
     {
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       pPlayList->Shuffle();
     }
 
     void PlayList::unshuffle()
     {
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       pPlayList->UnShuffle();
     }
 
@@ -132,15 +146,23 @@ namespace XBMCAddon
 
     XBMCAddon::xbmcgui::ListItem* PlayList::operator [](long i)
     {
-      int iPlayListSize = size();
+      // in one step: the main thread can change the playlist after its size is read
+      CFileItemPtr ptr;
+      if (i >= 0)
+      {
+        if (i <= std::numeric_limits<int>::max())
+          ptr = pPlayList->Get(static_cast<int>(i));
+      }
+      else
+      {
+        const std::vector<CFileItemPtr> items = pPlayList->GetItems();
+        const long pos = i + static_cast<long>(items.size());
+        if (pos >= 0)
+          ptr = items[pos];
+      }
 
-      long pos = i;
-      if (pos < 0) pos += iPlayListSize;
-
-      if (pos < 0 || pos >= iPlayListSize)
+      if (!ptr)
         throw PlayListException("array out of bound");
-
-      CFileItemPtr ptr((*pPlayList)[pos]);
 
       return new XBMCAddon::xbmcgui::ListItem(ptr);
     }

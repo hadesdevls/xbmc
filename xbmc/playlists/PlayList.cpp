@@ -16,6 +16,7 @@
 #include "interfaces/AnnouncementManager.h"
 #include "music/MusicFileItemClassify.h"
 #include "music/tags/MusicInfoTag.h"
+#include "threads/CriticalSection.h"
 #include "utils/Random.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -25,6 +26,7 @@
 #include <algorithm>
 #include <cassert>
 #include <iostream>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -41,6 +43,37 @@ CPlayList::CPlayList(Id id /* = PLAYLIST::TYPE_NONE */) : m_id(id)
   m_iPlayableItems = -1;
   m_bShuffled = false;
   m_bWasPlayed = false;
+}
+
+CPlayList::CPlayList(const CPlayList& playlist)
+{
+  std::unique_lock lock(playlist.m_lock);
+  m_id = playlist.m_id;
+  m_strPlayListName = playlist.m_strPlayListName;
+  m_strBasePath = playlist.m_strBasePath;
+  m_iPlayableItems = playlist.m_iPlayableItems;
+  m_bShuffled = playlist.m_bShuffled;
+  m_bWasPlayed = playlist.m_bWasPlayed;
+  m_vecItems = playlist.m_vecItems;
+}
+
+CPlayList& CPlayList::operator=(const CPlayList& playlist)
+{
+  if (this == &playlist)
+    return *this;
+
+  // one lock at a time: two playlists copied into each other on two threads can't wait for each
+  // other
+  const CPlayList copy(playlist);
+  std::unique_lock lock(m_lock);
+  m_id = copy.m_id;
+  m_strPlayListName = copy.m_strPlayListName;
+  m_strBasePath = copy.m_strBasePath;
+  m_iPlayableItems = copy.m_iPlayableItems;
+  m_bShuffled = copy.m_bShuffled;
+  m_bWasPlayed = copy.m_bWasPlayed;
+  m_vecItems = copy.m_vecItems;
+  return *this;
 }
 
 void CPlayList::AnnounceRemove(int pos)
@@ -77,6 +110,7 @@ void CPlayList::AnnounceAdd(const std::shared_ptr<CFileItem>& item, int pos)
 
 void CPlayList::Add(const std::shared_ptr<CFileItem>& item, int iPosition, int iOrder)
 {
+  std::unique_lock lock(m_lock);
   int iOldSize = size();
   if (iPosition < 0 || iPosition >= iOldSize)
     iPosition = iOldSize;
@@ -120,49 +154,53 @@ void CPlayList::Add(const std::shared_ptr<CFileItem>& item)
 
 void CPlayList::Add(const CPlayList& playlist)
 {
-  for (int i = 0; i < playlist.size(); i++)
-    Add(playlist[i], -1, -1);
+  // the items of the other playlist are taken before this one is locked
+  InsertItems(playlist.GetItems(), -1);
 }
 
 void CPlayList::Add(const CFileItemList& items)
 {
-  for (int i = 0; i < items.Size(); i++)
-    Add(items[i]);
+  Insert(items, -1);
 }
 
 void CPlayList::Insert(const CPlayList& playlist, int iPosition /* = -1 */)
 {
-  // out of bounds so just add to the end
-  int iSize = size();
-  if (iPosition < 0 || iPosition >= iSize)
-  {
-    Add(playlist);
-    return;
-  }
-  for (int i = 0; i < playlist.size(); i++)
-  {
-    int iPos = iPosition + i;
-    Add(playlist[i], iPos, iPos);
-  }
+  InsertItems(playlist.GetItems(), iPosition);
 }
 
 void CPlayList::Insert(const CFileItemList& items, int iPosition /* = -1 */)
 {
-  // out of bounds so just add to the end
-  int iSize = size();
-  if (iPosition < 0 || iPosition >= iSize)
-  {
-    Add(items);
-    return;
-  }
+  std::vector<std::shared_ptr<CFileItem>> list;
+  list.reserve(items.Size());
   for (int i = 0; i < items.Size(); i++)
+    list.emplace_back(items[i]);
+  InsertItems(list, iPosition);
+}
+
+void CPlayList::InsertItems(const std::vector<std::shared_ptr<CFileItem>>& items, int iPosition)
+{
+  // all of them in one step, so that no other thread sees a part of them
+  std::unique_lock lock(m_lock);
+
+  // out of bounds so just add to the end
+  const int iSize = size();
+  const bool atEnd = iPosition < 0 || iPosition >= iSize;
+  for (size_t i = 0; i < items.size(); i++)
   {
-    Add(items[i], iPosition + i, iPosition + i);
+    if (atEnd)
+      Add(items[i], -1, -1);
+    else
+    {
+      const int iPos = iPosition + static_cast<int>(i);
+      Add(items[i], iPos, iPos);
+    }
   }
 }
 
 void CPlayList::Insert(const std::shared_ptr<CFileItem>& item, int iPosition /* = -1 */)
 {
+  std::unique_lock lock(m_lock);
+
   // out of bounds so just add to the end
   int iSize = size();
   if (iPosition < 0 || iPosition >= iSize)
@@ -218,6 +256,7 @@ void CPlayList::IncrementOrder(int iPosition, int iOrder)
 
 void CPlayList::Clear()
 {
+  std::unique_lock lock(m_lock);
   bool announce = false;
   if (!m_vecItems.empty())
   {
@@ -234,11 +273,13 @@ void CPlayList::Clear()
 
 int CPlayList::size() const
 {
+  std::unique_lock lock(m_lock);
   return (int)m_vecItems.size();
 }
 
 const std::shared_ptr<CFileItem> CPlayList::operator[](int iItem) const
 {
+  std::unique_lock lock(m_lock);
   if (iItem < 0 || iItem >= size())
   {
     assert(false);
@@ -250,6 +291,7 @@ const std::shared_ptr<CFileItem> CPlayList::operator[](int iItem) const
 
 std::shared_ptr<CFileItem> CPlayList::operator[](int iItem)
 {
+  std::unique_lock lock(m_lock);
   if (iItem < 0 || iItem >= size())
   {
     assert(false);
@@ -259,8 +301,23 @@ std::shared_ptr<CFileItem> CPlayList::operator[](int iItem)
   return m_vecItems[iItem];
 }
 
+std::shared_ptr<CFileItem> CPlayList::Get(int position) const
+{
+  std::unique_lock lock(m_lock);
+  if (position < 0 || position >= static_cast<int>(m_vecItems.size()))
+    return {};
+  return m_vecItems[position];
+}
+
+std::vector<std::shared_ptr<CFileItem>> CPlayList::GetItems() const
+{
+  std::unique_lock lock(m_lock);
+  return m_vecItems;
+}
+
 void CPlayList::Shuffle(int iPosition)
 {
+  std::unique_lock lock(m_lock);
   if (size() == 0)
     // nothing to shuffle, just set the flag for later
     m_bShuffled = true;
@@ -290,18 +347,45 @@ struct SSortPlayListItem
 
 void CPlayList::UnShuffle()
 {
+  std::unique_lock lock(m_lock);
   std::sort(m_vecItems.begin(), m_vecItems.end(), SSortPlayListItem::PlaylistSort);
   // the list is now unshuffled!
   m_bShuffled = false;
 }
 
-const std::string& CPlayList::GetName() const
+bool CPlayList::IsShuffled() const
 {
+  std::unique_lock lock(m_lock);
+  return m_bShuffled;
+}
+
+void CPlayList::SetPlayed(bool bPlayed)
+{
+  std::unique_lock lock(m_lock);
+  m_bWasPlayed = true;
+}
+
+bool CPlayList::WasPlayed() const
+{
+  std::unique_lock lock(m_lock);
+  return m_bWasPlayed;
+}
+
+int CPlayList::GetPlayable() const
+{
+  std::unique_lock lock(m_lock);
+  return m_iPlayableItems;
+}
+
+std::string CPlayList::GetName() const
+{
+  std::unique_lock lock(m_lock);
   return m_strPlayListName;
 }
 
 void CPlayList::Remove(const std::string& strFileName)
 {
+  std::unique_lock lock(m_lock);
   int iOrder = -1;
   int position = 0;
   ivecItems it;
@@ -327,6 +411,7 @@ void CPlayList::Remove(const std::string& strFileName)
 
 int CPlayList::FindOrder(int iOrder) const
 {
+  std::unique_lock lock(m_lock);
   for (int i = 0; i < size(); i++)
   {
     if (m_vecItems[i]->GetProgramCount() == iOrder)
@@ -338,6 +423,7 @@ int CPlayList::FindOrder(int iOrder) const
 // remove item from playlist by position
 void CPlayList::Remove(int position)
 {
+  std::unique_lock lock(m_lock);
   int iOrder = -1;
   if (position >= 0 && position < (int)m_vecItems.size())
   {
@@ -351,6 +437,7 @@ void CPlayList::Remove(int position)
 
 int CPlayList::RemoveDVDItems()
 {
+  std::unique_lock lock(m_lock);
   std::vector <std::string> vecFilenames;
 
   // Collect playlist items from DVD share
@@ -385,6 +472,7 @@ int CPlayList::RemoveDVDItems()
 
 bool CPlayList::Swap(int position1, int position2)
 {
+  std::unique_lock lock(m_lock);
   if (
     (position1 < 0) ||
     (position2 < 0) ||
@@ -411,6 +499,7 @@ bool CPlayList::Swap(int position1, int position2)
 
 void CPlayList::SetUnPlayable(int iItem)
 {
+  std::unique_lock lock(m_lock);
   if (iItem < 0 || iItem >= size())
   {
     CLog::Log(LOGWARNING, "Attempt to set unplayable index {}", iItem);
@@ -429,7 +518,10 @@ void CPlayList::SetUnPlayable(int iItem)
 bool CPlayList::Load(const std::string& strFileName)
 {
   Clear();
-  m_strBasePath = URIUtils::GetDirectory(strFileName);
+  {
+    std::unique_lock lock(m_lock);
+    m_strBasePath = URIUtils::GetDirectory(strFileName);
+  }
 
   CFileStream file;
   if (!file.Open(strFileName))
@@ -461,7 +553,11 @@ bool CPlayList::LoadData(const std::string& strData)
 
 bool CPlayList::Expand(int position)
 {
-  CFileItemPtr item = m_vecItems[position];
+  // the playlist the item points to is read without the lock: it can wait for the network, and
+  // other threads read this one meanwhile
+  const CFileItemPtr item = Get(position);
+  if (!item)
+    return false;
   std::unique_ptr<CPlayList> playlist (CPlayListFactory::Create(*item.get()));
   if (playlist == nullptr)
     return false;
@@ -498,6 +594,11 @@ bool CPlayList::Expand(int position)
   if (playlist->size() <= 0)
     return false;
 
+  std::unique_lock lock(m_lock);
+  // another thread changed this playlist meanwhile: the item is not at that position any more
+  if (Get(position) != item)
+    return false;
+
   Remove(position);
   Insert(*playlist, position);
   return true;
@@ -507,6 +608,7 @@ void CPlayList::UpdateItem(const CFileItem *item)
 {
   if (!item) return;
 
+  std::unique_lock lock(m_lock);
   for (ivecItems it = m_vecItems.begin(); it != m_vecItems.end(); ++it)
   {
     const CFileItemPtr& playlistItem = *it;

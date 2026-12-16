@@ -9,6 +9,7 @@
 #pragma once
 
 #include "PlayListTypes.h"
+#include "threads/CriticalSection.h"
 
 #include <memory>
 #include <string>
@@ -20,10 +21,27 @@ class CFileItemList;
 namespace KODI::PLAYLIST
 {
 
+/*!
+ * \brief A list of items to play.
+ *
+ * The two playlists of CPlayListPlayer are read and changed on more than one thread: the main
+ * thread, the threads of Python add-ons (xbmc.PlayList), the GUI info of a Python add-on and the
+ * jobs that list them (playlistvideo://, playlistmusic://). Every method takes the lock of the
+ * playlist, so the list and its values are never read while another thread changes them.
+ *
+ * A caller that reads more than one item, or an index it got before, does it with one call:
+ * GetItems() for all of them, Get() for one. Both keep the items alive after the playlist changes.
+ * The fields of an item are not guarded by this lock.
+ *
+ * A format that loads or saves a playlist (CPlayListM3U...) does it on its own object, which no
+ * other thread sees, so it uses the members directly.
+ */
 class CPlayList
 {
 public:
   explicit CPlayList(Id id = Id::TYPE_NONE);
+  CPlayList(const CPlayList& playlist);
+  CPlayList& operator=(const CPlayList& playlist);
   virtual ~CPlayList(void) = default;
   virtual bool Load(const std::string& strFileName);
   virtual bool LoadData(std::istream &stream);
@@ -40,7 +58,7 @@ public:
   void Insert(const std::shared_ptr<CFileItem>& item, int iPosition = -1);
 
   int FindOrder(int iOrder) const;
-  const std::string& GetName() const;
+  std::string GetName() const;
   void Remove(const std::string& strFileName);
   void Remove(int position);
   bool Swap(int position1, int position2);
@@ -52,15 +70,26 @@ public:
   const std::shared_ptr<CFileItem> operator[](int iItem) const;
   std::shared_ptr<CFileItem> operator[](int iItem);
 
+  /*!
+   * \brief The item at a position, or nullptr if there is none: another thread may have changed
+   * the playlist since the caller got the position.
+   */
+  std::shared_ptr<CFileItem> Get(int position) const;
+
+  /*!
+   * \brief All the items, in their order, as they are at one moment.
+   */
+  std::vector<std::shared_ptr<CFileItem>> GetItems() const;
+
   void Shuffle(int iPosition = 0);
   void UnShuffle();
-  bool IsShuffled() const { return m_bShuffled; }
+  bool IsShuffled() const;
 
-  void SetPlayed(bool bPlayed) { m_bWasPlayed = true; }
-  bool WasPlayed() const { return m_bWasPlayed; }
+  void SetPlayed(bool bPlayed);
+  bool WasPlayed() const;
 
   void SetUnPlayable(int iItem);
-  int GetPlayable() const { return m_iPlayableItems; }
+  int GetPlayable() const;
 
   void UpdateItem(const CFileItem *item);
 
@@ -80,12 +109,16 @@ protected:
 
 private:
   void Add(const std::shared_ptr<CFileItem>& item, int iPosition, int iOrderOffset);
+  void InsertItems(const std::vector<std::shared_ptr<CFileItem>>& items, int iPosition);
   void DecrementOrder(int iOrder);
   void IncrementOrder(int iPosition, int iOrder);
 
   void AnnounceRemove(int pos);
   void AnnounceClear();
   void AnnounceAdd(const std::shared_ptr<CFileItem>& item, int pos);
+
+  // guards the members above; recursive, as a method calls the others
+  mutable CCriticalSection m_lock;
 };
 
 typedef std::shared_ptr<CPlayList> CPlayListPtr;

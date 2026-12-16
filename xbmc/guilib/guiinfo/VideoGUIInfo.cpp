@@ -819,10 +819,10 @@ bool CVideoGUIInfo::GetPlaylistInfo(std::string& value, const CGUIInfo& info) co
     index = CServiceBroker::GetPlaylistPlayer().GetNextItemIdx(index);
   }
 
-  if (index < 0 || index >= playlist.size())
+  // in one step: another thread can change the playlist after its size is read
+  const CFileItemPtr playlistItem = playlist.Get(index);
+  if (!playlistItem)
     return false;
-
-  const CFileItemPtr playlistItem = playlist[index];
   // try to set a thumbnail
   if (!playlistItem->HasArt("thumb"))
   {

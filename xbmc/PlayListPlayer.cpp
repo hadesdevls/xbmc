@@ -106,8 +106,8 @@ bool CPlayListPlayer::OnMessage(CGUIMessage &message)
     {
       if (m_iCurrentPlayList != Id::TYPE_NONE && m_bPlaybackStarted)
       {
-        CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0, static_cast<int>(m_iCurrentPlayList),
-                        m_iCurrentSong);
+        CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0,
+                        static_cast<int>(m_iCurrentPlayList.load()), m_iCurrentSong);
         CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
         Reset();
         m_iCurrentPlayList = Id::TYPE_NONE;
@@ -176,8 +176,8 @@ int CPlayListPlayer::GetNextItemIdx()
     {
       CLog::Log(LOGERROR, "Playlist Player: RepeatOne stuck on unplayable item: {}, path [{}]",
                 m_iCurrentSong, playlist[m_iCurrentSong]->GetPath());
-      CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0, static_cast<int>(m_iCurrentPlayList),
-                      m_iCurrentSong);
+      CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0,
+                      static_cast<int>(m_iCurrentPlayList.load()), m_iCurrentSong);
       CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
       Reset();
       m_iCurrentPlayList = Id::TYPE_NONE;
@@ -208,8 +208,8 @@ bool CPlayListPlayer::PlayNext(int offset, bool bAutoPlay)
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(559),
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(34201));
 
-    CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0, static_cast<int>(m_iCurrentPlayList),
-                    m_iCurrentSong);
+    CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0,
+                    static_cast<int>(m_iCurrentPlayList.load()), m_iCurrentSong);
     CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
     Reset();
     m_iCurrentPlayList = Id::TYPE_NONE;
@@ -353,7 +353,11 @@ bool CPlayListPlayer::Play(int iSong,
   }
 
   m_iCurrentSong = iSong;
-  CFileItemPtr item = playlist[m_iCurrentSong];
+  // Expand() reads a file, which can open a dialog (a password), and an add-on can change the
+  // playlist meanwhile
+  CFileItemPtr item = playlist.Get(m_iCurrentSong);
+  if (!item)
+    return false;
   if (IsVideoDb(*item) && !item->HasVideoInfoTag())
     *(item->GetVideoInfoTag()) = XFILE::CVideoDatabaseFile::GetVideoTag(CURL(item->GetDynPath()));
 
@@ -365,8 +369,8 @@ bool CPlayListPlayer::Play(int iSong,
   bool ret = g_application.PlayFile(*item, player, bAutoPlay);
   if (!ret)
   {
-    CLog::Log(LOGERROR, "Playlist Player: skipping unplayable item: {}, path [{}]", m_iCurrentSong,
-              CURL::GetRedacted(item->GetDynPath()));
+    CLog::Log(LOGERROR, "Playlist Player: skipping unplayable item: {}, path [{}]",
+              m_iCurrentSong.load(), CURL::GetRedacted(item->GetDynPath()));
     playlist.SetUnPlayable(m_iCurrentSong);
 
     // abort on 100 failed CONSECUTIVE songs
@@ -389,8 +393,8 @@ bool CPlayListPlayer::Play(int iSong,
       // open error dialog
       HELPERS::ShowOKDialogText(CVariant{16026}, CVariant{16027});
 
-      CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0, static_cast<int>(m_iCurrentPlayList),
-                      m_iCurrentSong);
+      CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0,
+                      static_cast<int>(m_iCurrentPlayList.load()), m_iCurrentSong);
       CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
       Reset();
       GetPlaylist(m_iCurrentPlayList).Clear();
@@ -409,8 +413,8 @@ bool CPlayListPlayer::Play(int iSong,
     else
     {
       CLog::Log(LOGDEBUG,"Playlist Player: no more playable items... aborting playback");
-      CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0, static_cast<int>(m_iCurrentPlayList),
-                      m_iCurrentSong);
+      CGUIMessage msg(GUI_MSG_PLAYLISTPLAYER_STOPPED, 0, 0,
+                      static_cast<int>(m_iCurrentPlayList.load()), m_iCurrentSong);
       CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
       Reset();
       m_iCurrentPlayList = Id::TYPE_NONE;
