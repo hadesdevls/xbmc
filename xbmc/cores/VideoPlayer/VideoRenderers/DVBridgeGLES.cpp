@@ -1811,8 +1811,10 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
     }
   }
   // Hades: what of the metadata the display is sent, read back again: the level 5 block may have
-  // been taken out to what was drawn over the bars
-  if (cover != Cover::NONE && m_pendingDetail.valid)
+  // been taken out to what was drawn over the bars. (Low-Latency sends no metadata, as Prepare()
+  // says: nothing of it is shown as sent, also while something is drawn over the picture, such
+  // as the player information itself)
+  if (cover != Cover::NONE && m_pendingDetail.valid && !m_lowLatencyOn)
   {
     const auto* candidate = dvbridge_render_candidate(m_renderer);
     unsigned int area[4], margins[4];
