@@ -4,6 +4,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
             TestAEStreamParser.cpp
+            TestDTSFirstFrame.cpp
             TestEAC3Burst.cpp
             TestAudioPresentationAC3.cpp
             TestGpuClockHold.cpp

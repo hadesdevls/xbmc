@@ -61,6 +61,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AudioSettingsLive.h
             Utils/AudioSettingsWatch.h
             Utils/DialnormOverride.h
+            Utils/DTSFirstFrame.h
             Utils/DownmixLevels.h
             Utils/GpuClockHold.h
             Utils/PackerMAT.h

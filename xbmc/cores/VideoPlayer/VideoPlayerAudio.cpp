@@ -15,6 +15,7 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/AudioEngine/Utils/AudioSettingsWatch.h"
+#include "cores/AudioEngine/Utils/DTSFirstFrame.h"
 #include "cores/AudioEngine/Utils/DownmixLevels.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
@@ -337,6 +338,11 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
   /* store our stream hints */
   m_streaminfo = hints;
   m_hintChannels = hints.channels; // (Hades: SwitchCodecIfNeeded())
+  // Hades: see m_dtsFirstFrame
+  m_dtsHeld.clear();
+  m_dtsFirstFrame.reset();
+  if (hints.codec == AV_CODEC_ID_DTS && !KODI::AE::CDTSFirstFrame::Known(hints.profile))
+    m_dtsFirstFrame = std::make_unique<KODI::AE::CDTSFirstFrame>();
   m_presentation.Reset(PresentationCodec(hints.codec));
   PublishPresentation(m_presentation.Get());
 
@@ -405,6 +411,8 @@ void CVideoPlayerAudio::CloseStream(bool bWaitForBuffers)
 
   // shut down the adio_decode thread and wait for it
   StopThread(); // will set this->m_bStop to true
+  m_dtsHeld.clear(); // (Hades: see m_dtsFirstFrame)
+  m_dtsFirstFrame.reset();
 
   // destroy audio device
   CLog::Log(LOGINFO, "Closing audio device");
@@ -589,6 +597,10 @@ void CVideoPlayerAudio::Process()
     }
     else if (pMsg->IsType(CDVDMsg::GENERAL_RESET))
     {
+      // (Hades: see m_dtsFirstFrame)
+      m_dtsHeld.clear();
+      if (m_dtsFirstFrame)
+        m_dtsFirstFrame->Reset();
       if (m_pAudioCodec)
         m_pAudioCodec->Reset();
       m_audioSink.Flush();
@@ -601,6 +613,10 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_FLUSH))
     {
       bool sync = std::static_pointer_cast<CDVDMsgBool>(pMsg)->m_value;
+      // (Hades: see m_dtsFirstFrame)
+      m_dtsHeld.clear();
+      if (m_dtsFirstFrame)
+        m_dtsFirstFrame->Reset();
       m_audioSink.Flush();
       m_stalled = true;
       m_audioClock = 0;
@@ -662,6 +678,13 @@ void CVideoPlayerAudio::Process()
     }
     else if (pMsg->IsType(CDVDMsg::DEMUXER_PACKET))
     {
+      // Hades: see m_dtsFirstFrame
+      if (m_dtsFirstFrame)
+      {
+        HoldForDtsProfile(pMsg);
+        continue;
+      }
+
       DemuxPacket* pPacket = std::static_pointer_cast<CDVDMsgDemuxerPacket>(pMsg)->GetPacket();
       bool bPacketDrop = std::static_pointer_cast<CDVDMsgDemuxerPacket>(pMsg)->GetPacketDrop();
 
@@ -1044,6 +1067,47 @@ void CVideoPlayerAudio::KeepStreamInfo()
               "information said of the stream ({}): told again",
               channels);
   }
+}
+
+void CVideoPlayerAudio::HoldForDtsProfile(const std::shared_ptr<CDVDMsg>& msg)
+{
+  // Hades: the packets of the stream wait until its first whole frame (see m_dtsFirstFrame), so
+  // that the codec that its profile asks for has all of them. A stream that gives no whole frame
+  // in CDTSFirstFrame::MAX_BYTES goes on as before: taken for DTS.
+  const auto packetMsg = std::static_pointer_cast<CDVDMsgDemuxerPacket>(msg);
+  const DemuxPacket* packet = packetMsg->GetPacket();
+  m_dtsHeld.push_back(msg);
+  std::optional<int> profile;
+  if (!packetMsg->GetPacketDrop() && packet && packet->pData && packet->iSize > 0)
+    profile = m_dtsFirstFrame->Feed(packet->pData, static_cast<size_t>(packet->iSize));
+  if (!profile && !m_dtsFirstFrame->GaveUp())
+    return;
+
+  const size_t read = m_dtsFirstFrame->Bytes();
+  m_dtsFirstFrame.reset();
+  const std::string before = m_pAudioCodec->GetName();
+  if (profile)
+  {
+    m_streaminfo.profile = *profile;
+    const bool switched = SwitchCodecIfNeeded(LIVEAUDIO::SETTINGS::CodecCheck::PROFILE);
+    CLog::Log(LOGINFO,
+              "CVideoPlayerAudio: the demuxer did not find the profile of this DTS stream: its "
+              "first frame says {} ({} bytes read before any went to the codec): {}",
+              KODI::AE::CDTSFirstFrame::Name(*profile), read,
+              switched ? "it goes to " + m_pAudioCodec->GetName() + " in place of " + before
+                       : "it stays with " + before);
+  }
+  else
+    CLog::Log(LOGINFO,
+              "CVideoPlayerAudio: the demuxer did not find the profile of this DTS stream, and "
+              "its first {} bytes hold no whole frame: it is taken for DTS, as before ({})",
+              read, before);
+
+  // the packets go back to the queue as they were, the oldest one to be taken first
+  // (PutBack() puts a packet where the next one is taken)
+  for (auto it = m_dtsHeld.rbegin(); it != m_dtsHeld.rend(); ++it)
+    m_messageQueue.PutBack(*it);
+  m_dtsHeld.clear();
 }
 
 void CVideoPlayerAudio::SetupOutput(const DVDAudioFrame& audioframe)

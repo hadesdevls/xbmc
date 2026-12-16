@@ -23,10 +23,16 @@
 #include <atomic>
 #include <chrono>
 #include <list>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <utility>
+#include <vector>
 
+namespace KODI::AE
+{
+class CDTSFirstFrame;
+}
 
 class CVideoPlayer;
 class CDVDAudioCodec;
@@ -101,6 +107,8 @@ protected:
   void PublishStreamInfo(const DVDAudioFrame& audioframe);
   //! Hades: tells it again where the audio engine cleared it (see m_streamInfoSaid)
   void KeepStreamInfo();
+  //! Hades: takes a packet of a DTS stream whose profile is not known (see m_dtsFirstFrame)
+  void HoldForDtsProfile(const std::shared_ptr<CDVDMsg>& msg);
 
   CDVDMessageQueue m_messageQueue;
   CDVDMessageQueue& m_messageParent;
@@ -110,6 +118,13 @@ protected:
   //! Hades: the channels of the stream as its demuxer gave them (m_streaminfo.channels is what
   //! the codec gave out, SwitchCodecIfNeeded())
   int m_hintChannels{0};
+  //! Hades: a DTS stream whose demuxer did not find its profile (DTSFirstFrame.h). Its packets
+  //! wait here, read and not given to the codec, until its first whole frame says the profile;
+  //! the codec that the profile asks for is then made, and the packets go back to the queue, in
+  //! their order, for it. Read and written on the thread of this player (and in CloseStream(),
+  //! once it has ended).
+  std::unique_ptr<KODI::AE::CDTSFirstFrame> m_dtsFirstFrame;
+  std::vector<std::shared_ptr<CDVDMsg>> m_dtsHeld;
 
   double m_audioClock;
   bool m_hasAudioTimestamp{false};
