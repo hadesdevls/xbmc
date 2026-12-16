@@ -756,6 +756,71 @@ void CActiveAESink::PrintSinks(std::string& driver)
   }
 }
 
+namespace
+{
+bool IsUsableFor(const CAEDeviceInfo& d, bool passthrough)
+{
+  if (passthrough && (d.m_deviceType == AE_DEVTYPE_PCM || d.m_onlyPCM))
+    return false;
+
+  return passthrough || !d.m_onlyPassthrough;
+}
+
+// An HDMI or DisplayPort output without a display plays to nothing, and with some drivers cannot
+// even be opened, which leaves the engine without a sink. When the driver says that the output
+// has no display, and exactly one other output of the same driver has one, that one is used in
+// its place: the TV of a machine with two GPUs was moved from one to the other, or the default
+// of a first start is an output of the GPU without the TV. With no display anywhere, with
+// several, or with an output whose driver cannot tell, nothing changes.
+const CAEDeviceInfo* DisplayOutputInstead(const AE::AESinkInfo& sink,
+                                          const CAEDeviceInfo& d,
+                                          bool passthrough)
+{
+  if (d.m_display != CAEDeviceInfo::Display::ABSENT)
+    return nullptr;
+
+  const CAEDeviceInfo* found = nullptr;
+  for (const auto& other : sink.m_deviceInfoList)
+  {
+    if (other.m_display != CAEDeviceInfo::Display::PRESENT || !IsUsableFor(other, passthrough))
+      continue;
+
+    if (found)
+      return nullptr; // several displays: the choice stays with the user
+
+    found = &other;
+  }
+  return found;
+}
+} // unnamed namespace
+
+// Used every time the engine loads its settings, so that everything it does with the device (the
+// formats it may pass through, the sink it opens) is about the output in use. The setting itself
+// is not touched: when the configured output has a display again, it is the one in use again
+// (a change of the display's audio data is a device change, which reloads the settings).
+std::string CActiveAESink::FollowDisplay(const std::string& device, bool passthrough) const
+{
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  if (dev.driver.empty() || dev.name.empty())
+    return device;
+
+  for (const auto& sink : m_sinkInfoList)
+  {
+    if (sink.m_sinkName != dev.driver)
+      continue;
+
+    for (const auto& d : sink.m_deviceInfoList)
+    {
+      if (d.m_deviceName != dev.name)
+        continue;
+
+      const CAEDeviceInfo* other = DisplayOutputInstead(sink, d, passthrough);
+      return other ? other->ToDeviceString(sink.m_sinkName) : device;
+    }
+  }
+  return device;
+}
+
 std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool passthrough) const
 {
   if (m_sinkInfoList.empty())
@@ -826,7 +891,10 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
           continue;
 
         if (firstDevice.empty())
-          firstDevice = d.ToDeviceString(sink.m_sinkName);
+        {
+          const CAEDeviceInfo* other = DisplayOutputInstead(sink, d, passthrough);
+          firstDevice = (other ? *other : d).ToDeviceString(sink.m_sinkName);
+        }
 
         if (d.m_deviceName.find("default") != std::string::npos)
           return d.ToDeviceString(sink.m_sinkName);
@@ -855,7 +923,10 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
         continue;
 
       if (firstDevice.empty())
-        firstDevice = d.ToDeviceString(sink.m_sinkName);
+      {
+        const CAEDeviceInfo* other = DisplayOutputInstead(sink, d, passthrough);
+        firstDevice = (other ? *other : d).ToDeviceString(sink.m_sinkName);
+      }
 
       if (d.m_deviceName.find("default") != std::string::npos)
         return d.ToDeviceString(sink.m_sinkName);
@@ -970,11 +1041,15 @@ void CActiveAESink::OpenSink()
     CLog::LogF(LOGDEBUG, "trying to open device {}", device);
     m_sink = CAESinkFactory::Create(device, m_sinkFormat);
 
-    // try first device in out list
-    if (!m_sink && !m_sinkInfoList.empty())
+    // try first device in out list (or the output with the display in its place, as
+    // FollowDisplay() does)
+    if (!m_sink && !m_sinkInfoList.empty() && !m_sinkInfoList.front().m_deviceInfoList.empty())
     {
-      dev.driver = m_sinkInfoList.front().m_sinkName;
-      dev.name = m_sinkInfoList.front().m_deviceInfoList.front().m_deviceName;
+      const AE::AESinkInfo& firstSink = m_sinkInfoList.front();
+      const CAEDeviceInfo& first = firstSink.m_deviceInfoList.front();
+      const CAEDeviceInfo* other = DisplayOutputInstead(firstSink, first, passthrough);
+      dev.driver = firstSink.m_sinkName;
+      dev.name = (other ? *other : first).m_deviceName;
       GetDeviceFriendlyName(dev.name);
       device = dev.driver.empty() ? dev.name : dev.driver + ":" + dev.name;
       m_sinkFormat = m_requestedFormat;

@@ -45,6 +45,17 @@ public:
   bool m_onlyPassthrough{false}; // sink only only should be used for passthrough (audio PT device)
   bool m_onlyPCM{false}; // sink only should be used for PCM (audio device)
 
+  //! Whether a display is attached to an HDMI or DisplayPort output, for the sinks that can tell.
+  //! ABSENT is positive knowledge (the driver publishes the display's audio capabilities, and
+  //! there are none); an output whose driver says nothing stays UNKNOWN.
+  enum class Display
+  {
+    UNKNOWN,
+    ABSENT,
+    PRESENT,
+  };
+  Display m_display{Display::UNKNOWN};
+
   operator std::string();
   static std::string DeviceTypeToString(enum AEDeviceType deviceType);
   std::string GetFriendlyName() const;

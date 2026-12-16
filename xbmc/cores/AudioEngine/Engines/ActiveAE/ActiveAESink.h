@@ -100,6 +100,11 @@ public:
   void EnumerateSinkList(bool force, std::string driver);
   void EnumerateOutputDevices(AEDeviceList &devices, bool passthrough);
   std::string ValidateOuputDevice(const std::string& device, bool passthrough) const;
+  /*!
+   * \brief The device to use for a configured one: itself, or the only HDMI output with a display
+   * when it is an HDMI output without one (see the definition).
+   */
+  std::string FollowDisplay(const std::string& device, bool passthrough) const;
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);
