@@ -71,6 +71,12 @@ public:
   bool EndDVBridge();
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   void DVBridgeFrameShown(bool shown);
+  //! The renderer was flushed (seek, stream change); counted in the DV statistics. Main thread.
+  void DVBridgeFlushed()
+  {
+    if (m_dvSignalling)
+      m_dvStats.flushes++;
+  }
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
 #endif
@@ -118,6 +124,7 @@ private:
     unsigned int notShown = 0;
     unsigned int withGui = 0;
     unsigned int prepared = 0;
+    unsigned int flushes = 0;
     double prepareSumMs = 0;
     double prepareMaxMs = 0;
     double presentSumMs = 0;
