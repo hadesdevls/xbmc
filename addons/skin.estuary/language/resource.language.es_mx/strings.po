@@ -2131,3 +2131,9 @@ msgstr "Conversión a BT.2020"
 msgctxt "#32004"
 msgid "not possible with this video"
 msgstr "no es posible con este video"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: the L5 active area sent to the display, taken out beyond the film's to what is drawn over its bars (the GUI, subtitles)
+msgctxt "#32005"
+msgid "L5 sent (with what is over the bars)"
+msgstr "L5 enviado (con lo que hay sobre las bandas)"

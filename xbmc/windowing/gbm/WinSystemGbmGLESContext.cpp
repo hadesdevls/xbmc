@@ -348,9 +348,25 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // output carries the transport already, and Kodi has asked for nothing else since
     bool plainFrame = false;
     bool copied = false; //!< Hades: the check copied the transport of this frame
+    // Hades: with something drawn over the picture, the level 5 block that the display is sent
+    // is taken out to it (CDVBridgeGLES::Pack()): beyond which edges is measured where the CPU
+    // waits for the GPU anyway (the way that waits, below); a frame ahead it does not, and every
+    // edge that has bars is taken.
+    bool ahead = false;
+    bool aheadAsked = false;
+    auto cover = CDVBridgeGLES::Cover::NONE;
+    if (m_dvFrame && m_dvBridge && m_dvDrawnOver)
+    {
+      // (not the frame that makes a held change of mode: it waits, see CHeldModeAnnouncement below)
+      ahead = DVAheadWanted() &&
+              m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT;
+      aheadAsked = true;
+      cover = ahead ? CDVBridgeGLES::Cover::BARS : CDVBridgeGLES::Cover::MEASURE;
+    }
+    m_dvDrawnOver = false;
     // EGL's window framebuffer has a bottom-left GL origin, while transport
     // metadata is indexed from the top-left of the HDMI raster.
-    if (m_dvFrame && m_dvBridge && m_dvBridge->Pack(0, m_nWidth, m_nHeight, true))
+    if (m_dvFrame && m_dvBridge && m_dvBridge->Pack(0, m_nWidth, m_nHeight, true, cover))
     {
       DVGpuTimerMark(false);
       // Hades: the transport of this frame as it goes out (video/dvverify), after the time of its
@@ -370,7 +386,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // The way that waits: for the GPU here, and then for the flip in the commit. A frame
       // ahead (see CDVAhead): the kernel waits for the GPU, by the fence of the frame, and
       // the commit returns at once.
-      bool ahead = DVAheadWanted();
+      if (!aheadAsked)
+        ahead = DVAheadWanted();
       // Hades: a frame that makes a change of mode that was held is told before its commit
       // (CHeldModeAnnouncement), which flushes the renderer: its GPU work is finished first
       if (m_modeAnnounce.Pending() == CHeldModeAnnouncement::Step::BEFORE_NEXT)
@@ -1047,10 +1064,12 @@ void CWinSystemGbmGLESContext::CompositeGui()
   // wrong opacity. Replace the stored alpha so the hardware sees src.a.
   bool coverage = false;
 #ifdef HAVE_DVBRIDGE
-  // Hades: a frame that goes out as certified source devices send it: the alpha of the picture
-  // tells its packer which pixels the GUI covers and how much (2 - a: dvbridge_source.h), so
-  // it is a + dst (1 - a); the colour is blended as always
-  coverage = dvComposite && m_dvBridge->SourceTransport();
+  // Hades: the alpha of the picture of native Dolby Vision tells which pixels the GUI covers and
+  // how much (2 - a: dvbridge_source.h), for the packer of the source transport and for the level 5
+  // block that the display is sent in both: so it is a + dst (1 - a); the colour is blended as always
+  coverage = dvComposite;
+  if (dvComposite)
+    m_dvDrawnOver = true;
 #endif
   if (coverage)
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -1867,6 +1886,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvPrepared = {};
   m_dvFramePts = layer.pts;
   m_dvStepFrame = {};
+  m_dvDrawnOver = false; // (Hades: nothing drawn over this frame's picture yet)
   if (!BeginDVBridge())
   {
     m_dvShown = {};
@@ -2113,6 +2133,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   glBindFramebuffer(GL_FRAMEBUFFER, target);
   // Hades: subtitles may go over the bars: they are cleared again before the next picture
   m_dvBridge->PQTextureDrawn();
+  // (Hades: and they are drawn over the picture: see PresentRender())
+  m_dvDrawnOver = true;
   glViewport(0, 0, 3840, 2160);
   glDisable(GL_SCISSOR_TEST);
   // The PQ texture stores the logical top at row zero (see CompositeGui()): flip the clip-space
@@ -2555,7 +2577,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                                                     d.sentL5[1], d.sentL5[2], d.sentL5[3]);
       // the active area that the display is sent: from the RPU's L5, or made from the place of
       // the picture when the RPU has none
-      info["hades.dv.l5origin"] = d.l5[0] >= 0 ? "rpu" : "picture";
+      info["hades.dv.l5origin"] = d.sentL5Drawn ? "drawn" : d.l5[0] >= 0 ? "rpu" : "picture";
     }
     // Hades: how the signal is sent
     info["hades.dv.transport"] = d.transport == 0   ? "source"

@@ -259,6 +259,11 @@
 					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),picture)"/>
 				</include>
 				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32005]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
+					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),drawn)"/>
+				</include>
+				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31663]"/>
 					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l6),, nits]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l6))"/>

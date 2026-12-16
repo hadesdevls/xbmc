@@ -577,6 +577,9 @@ private:
   void DVVerifyCompared(const DVVerifyCheck& check);
   //! The end of the native output: the results, the summary, and what the check took given back
   void DVVerifyEnd();
+  //! Hades: something was drawn over the picture of this frame (the GUI, subtitles): see
+  //! PresentRender()
+  bool m_dvDrawnOver = false;
   void DVGpuTimerTag(bool measured,
                      bool path,
                      bool asked,

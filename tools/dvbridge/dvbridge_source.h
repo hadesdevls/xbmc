@@ -119,6 +119,13 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
                           unsigned framebuffer, const uint32_t packets[512], unsigned count,
                           bool flip_y);
 
+/* The edges of the active picture beyond which something was drawn over a picture of the composed
+ * way (layer: its alpha is 2 where nothing was), as a mask: 1 left, 2 right, 4 top, 8 bottom (the
+ * order of margins, which give the active picture in the 3840x2160 raster). Measured on the GPU and
+ * read back at once: the call waits for the GPU. False where it could not be measured. */
+bool dvbridge_source_cover(struct dvbridge_source_packer *packer, unsigned layer,
+                           const unsigned margins[4], unsigned *edges);
+
 #ifdef __cplusplus
 }
 #endif
