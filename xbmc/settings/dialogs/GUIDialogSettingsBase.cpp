@@ -1043,6 +1043,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // and values (Estuary: the core id and 100)
   if (labelId >= 64100 && labelId <= 64199)
     return CGUIUtils::GetHadesString(labelId, labelId + 100);
+  // Hades: HDR10 mapped by Hades, its expert settings (the brightness trades, highlight detail, tiny specks left out
+  // of its scenes, looking further ahead): labels, help and values (Estuary: the core id less 8000)
+  if (labelId >= 64850 && labelId <= 64866)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 
