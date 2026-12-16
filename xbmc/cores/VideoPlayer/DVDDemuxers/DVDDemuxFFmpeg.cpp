@@ -448,17 +448,26 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     m_blurayTitleInput = nullptr;
     m_blurayReadPos.clear();
     m_blurayTitleTimeMissed = false;
-    if (m_blurayTitleTimeWanted && m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY))
+    m_blurayNavigation = false;
+    if (m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY))
     {
       const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInput);
-      if (bluray && bluray->GetSupportedMenuType() != MenuType::NATIVE)
+      // (with the disc's menus, the input keeps a seamless join only where this demuxer puts
+      // the packets on the timeline: BlurayJoin.h)
+      if (bluray)
+        bluray->SetTimelineReader(m_blurayTitleTimeWanted);
+      if (bluray && m_blurayTitleTimeWanted)
       {
         m_blurayTitleInput = bluray.get();
         m_blurayReadBase = bluray->GetReadPos();
-        CLog::Log(LOGINFO,
-                  "CDVDDemuxFFmpeg::Open - the packets of the playlist go on its own timeline "
-                  "(from byte {} of the disc's reading)",
-                  m_blurayReadBase);
+        // with the disc's menus, only the play items that a seamless join keeps go on the
+        // timeline (of the play item this demuxer opens with); the others keep their clock
+        m_blurayNavigation = bluray->GetSupportedMenuType() == MenuType::NATIVE;
+        if (!m_blurayNavigation)
+          CLog::Log(LOGINFO,
+                    "CDVDDemuxFFmpeg::Open - the packets of the playlist go on its own timeline "
+                    "(from byte {} of the disc's reading)",
+                    m_blurayReadBase);
       }
     }
 #endif
@@ -1903,6 +1912,9 @@ void CDVDDemuxFFmpeg::ConvertBlurayTimestamps(DemuxPacket* packet, const AVStrea
   const auto clip = m_blurayTitleInput->GetClipTime(readPos->second);
   if (!clip)
   {
+    // with the disc's menus, a play item not kept at a join keeps the clock of its clip
+    if (m_blurayNavigation)
+      return;
     if (!m_blurayTitleTimeMissed)
     {
       m_blurayTitleTimeMissed = true;

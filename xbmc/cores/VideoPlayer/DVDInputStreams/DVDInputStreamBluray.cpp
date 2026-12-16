@@ -8,6 +8,7 @@
 
 #include "DVDInputStreamBluray.h"
 
+#include "BlurayJoin.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Overlay/DVDOverlayImage.h"
 #include "DVDInputStreamBlurayFile.h"
@@ -316,6 +317,11 @@ bool CDVDInputStreamBluray::Open()
   bd_get_event(m_bd, nullptr);
   m_readPos = 0;
   m_clipSpans.Clear();
+  m_navAnchor.reset();
+  m_navKept.reset();
+  m_navOverlayOffset = 0;
+  m_connections.clear();
+  m_connectionsPlaylist = UINT32_MAX;
 
   const BLURAY_DISC_INFO *disc_info = bd_get_disc_info(m_bd);
 
@@ -519,7 +525,15 @@ void CDVDInputStreamBluray::Close()
   m_pstream.reset();
   m_rootPath.clear();
   m_readPos = 0;
-  m_clipSpans.Clear();
+  {
+    std::unique_lock lock(m_navTimelineLock);
+    m_clipSpans.Clear();
+    m_navAnchor.reset();
+    m_navKept.reset();
+    m_connections.clear();
+    m_connectionsPlaylist = UINT32_MAX;
+  }
+  m_navOverlayOffset = 0;
 
 #if defined(HAS_UDFREAD)
   // Released last, as the files opened from the volume are closed above
@@ -700,6 +714,9 @@ void CDVDInputStreamBluray::ProcessEvent() {
     m_titleInfo = bd_get_playlist_info(m_bd, m_playlist, m_angle);
     m_playItem = 0;
     UpdatePlaylistInformation();
+    // Hades: in navigation mode, how its play items join (KeepStreamsAtJoin())
+    if (m_navmode)
+      ReadConnections();
     break;
 
   case BD_EVENT_PLAYITEM:
@@ -729,6 +746,10 @@ void CDVDInputStreamBluray::ProcessEvent() {
     }
     else if (!m_navmode)
       m_clipSpans.Begin(m_readPos, std::nullopt);
+    // Hades: in navigation mode, on the timeline where a seamless join kept the streams, or on
+    // the clock of its clip (KeepStreamsAtJoin())
+    if (m_navmode)
+      NavPlayItem(m_event.param);
     break;
 
   case BD_EVENT_CHAPTER:
@@ -852,16 +873,15 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
         case BD_EVENT_PLAYITEM:
           if(m_hold != HOLD_DATA)
           {
-            // Hades: the next play item of the playlist is played as any other change here: the
-            // player closes its streams and opens them again, also where the playlist joins the
-            // two seamlessly (a pause in picture and sound at the join), said for the logs
-            if (m_event.event == BD_EVENT_PLAYITEM && m_titleInfo &&
-                m_event.param == m_playItem + 1 && m_event.param < m_titleInfo->clip_count)
-              CLog::Log(LOGINFO,
-                        "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} of "
-                        "playlist {}: in navigation mode the player reopens its streams for it",
-                        m_event.param, m_titleInfo->clips[m_event.param].clip_id, m_event.param - 1,
-                        m_playlist);
+            // Hades: the next play item of the playlist, reached by reading to the end of the one
+            // before, goes on without the player closing its streams and opening them again
+            // where the join is seamless and nothing that its demuxer and decoders see changes
+            // (BlurayJoin.h). Any other change here is held as before: the player opens its
+            // streams again. Each join is said, with why, for the logs.
+            if (m_event.event == BD_EVENT_PLAYITEM && KeepStreamsAtJoin(result))
+              break;
+            if (result > 0)
+              m_readPos += static_cast<uint64_t>(result);
             m_hold = HOLD_HELD;
             return result;
           }
@@ -872,6 +892,8 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
             m_event.event = 0; /* Consume duplicate still event */
           else
             m_hold = HOLD_HELD;
+          if (result > 0)
+            m_readPos += static_cast<uint64_t>(result);
           return result;
 
         default:
@@ -886,6 +908,9 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
 
       const uint32_t event = m_event.event;
       ProcessEvent();
+      // Hades: (counted after the event: a play item told with this read begins with its bytes)
+      if (result > 0)
+        m_readPos += static_cast<uint64_t>(result);
 
       // Hades: nothing read and nothing happened: the reader waits for the BD-J application
       // (the end of a playlist), which with presentation timing hears of it only when the
@@ -924,7 +949,12 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
 void CDVDInputStreamBluray::BeginClipSpan(bool restart)
 {
   if (m_navmode)
+  {
+    // Hades: after a seek the demuxer goes on with the clock of the play item it landed in
+    if (restart)
+      NavRestart();
     return;
+  }
 
   std::optional<KODI::BLURAYTIMELINE::ClipTime> time;
   if (m_clip)
@@ -939,8 +969,198 @@ std::optional<KODI::BLURAYTIMELINE::ClipTime> CDVDInputStreamBluray::GetClipTime
     uint64_t readPos) const
 {
   if (m_navmode)
-    return {};
+  {
+    std::unique_lock lock(m_navTimelineLock);
+    return m_clipSpans.At(readPos);
+  }
   return m_clipSpans.At(readPos);
+}
+
+bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes)
+{
+  namespace JOIN = KODI::BLURAYJOIN;
+  {
+    std::unique_lock lock(m_navTimelineLock);
+    m_navKept.reset();
+  }
+
+  // only the join of a play item with the one before it; any other play item (a jump) is held as
+  // before, unsaid
+  const uint32_t item = m_event.param;
+  if (!m_titleInfo || item == 0 || item != m_playItem + 1 || item >= m_titleInfo->clip_count)
+    return false;
+  const BLURAY_CLIP_INFO& before = m_titleInfo->clips[item - 1];
+  const BLURAY_CLIP_INFO& after = m_titleInfo->clips[item];
+
+  JOIN::Facts facts;
+  facts.readBytes = readBytes;
+  if (readBytes > 0)
+  {
+    const uint64_t position = bd_tell(m_bd);
+    if (position >= static_cast<uint64_t>(readBytes))
+      facts.readStart = position - static_cast<uint64_t>(readBytes);
+  }
+  facts.itemStart = JOIN::PlayItemStart(*m_titleInfo, item);
+  facts.stillBefore = before.still_mode;
+  facts.secondView = KODI::MULTIVIEW::DiscSecondView(m_secondViewWanted, m_stereoscopicDisc, false);
+  facts.timeline = m_timelineReader;
+  std::optional<KODI::BLURAYTIMELINE::ClipTime> anchor;
+  {
+    std::unique_lock lock(m_navTimelineLock);
+    anchor = m_navAnchor;
+    if (m_connectionsPlaylist == m_playlist && item < m_connections.size())
+      facts.connectionCondition = m_connections[item];
+  }
+  facts.anchor = anchor.has_value();
+  facts.before = &before;
+  facts.after = &after;
+
+  std::string what;
+  JOIN::Verdict verdict = JOIN::Decide(facts, &what);
+  if (verdict == JOIN::Verdict::NO_CLIP_INFO)
+  {
+    // the clip information of the two only once everything else holds (copies that libbluray
+    // read when it opened the title: no access to the disc)
+    CLPI_CL* clipBefore = bd_get_clpi(m_bd, item - 1);
+    CLPI_CL* clipAfter = bd_get_clpi(m_bd, item);
+    facts.clipBefore = clipBefore;
+    facts.clipAfter = clipAfter;
+    verdict = JOIN::Decide(facts, &what);
+    if (clipBefore)
+      bd_free_clpi(clipBefore);
+    if (clipAfter)
+      bd_free_clpi(clipAfter);
+  }
+
+  std::optional<KODI::BLURAYTIMELINE::ClipTime> kept;
+  if (verdict == JOIN::Verdict::KEEP)
+  {
+    kept = JOIN::KeptTime(after.in_time, after.start_time, *anchor);
+    if (!kept)
+      verdict = JOIN::Verdict::NO_ANCHOR;
+  }
+
+  if (verdict != JOIN::Verdict::KEEP)
+  {
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} of playlist {}: "
+              "the player opens its streams again for it (connection condition {}): {}{}",
+              item, after.clip_id, item - 1, m_playlist,
+              facts.connectionCondition < 0 ? std::string("not known")
+                                            : std::to_string(facts.connectionCondition),
+              JOIN::Reason(verdict), what.empty() ? std::string() : " (" + what + ")");
+    return false;
+  }
+
+  {
+    std::unique_lock lock(m_navTimelineLock);
+    m_navKept = kept;
+  }
+  CLog::Log(LOGINFO,
+            "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} of playlist {} "
+            "seamlessly (connection condition {}) with the same streams: they go on, without the "
+            "player opening them again; its packets go on the timeline at {:.3f} s (its IN time is "
+            "{:.3f} s, the play item before ended at {:.3f} s of its clip, a step of {:+.3f} s "
+            "between the two clocks)",
+            item, after.clip_id, item - 1, m_playlist, facts.connectionCondition,
+            kept->startTime / 90000.0, after.in_time / 90000.0, before.out_time / 90000.0,
+            (static_cast<double>(after.in_time) - static_cast<double>(before.out_time)) / 90000.0);
+  return true;
+}
+
+void CDVDInputStreamBluray::NavPlayItem(uint32_t item)
+{
+  std::unique_lock lock(m_navTimelineLock);
+  if (m_navKept)
+  {
+    // the bytes of this read are the first of the play item kept (counted after the event)
+    m_clipSpans.Begin(m_readPos, m_navKept);
+    m_navOverlayOffset =
+        static_cast<int64_t>(m_navKept->startTime) - static_cast<int64_t>(m_navKept->inTime);
+    m_navKept.reset();
+    return;
+  }
+  // any other play item that the reading goes on into (the first of a demuxer, one after a still,
+  // one a seek landed in): its packets keep the clock of its clip, as before, and the timeline of
+  // the joins after it is on that clock
+  m_clipSpans.Begin(m_readPos, std::nullopt);
+  m_navOverlayOffset = 0;
+  if (m_titleInfo && item < m_titleInfo->clip_count)
+    m_navAnchor = KODI::BLURAYTIMELINE::ClipTime{m_titleInfo->clips[item].in_time,
+                                                 m_titleInfo->clips[item].start_time};
+  else
+    m_navAnchor.reset();
+}
+
+void CDVDInputStreamBluray::NavRestart()
+{
+  std::unique_lock lock(m_navTimelineLock);
+  m_clipSpans.Clear();
+  m_navKept.reset();
+  m_navOverlayOffset = 0;
+  const uint32_t item = m_playItem;
+  if (m_titleInfo && item < m_titleInfo->clip_count)
+    m_navAnchor = KODI::BLURAYTIMELINE::ClipTime{m_titleInfo->clips[item].in_time,
+                                                 m_titleInfo->clips[item].start_time};
+  else
+    m_navAnchor.reset();
+}
+
+void CDVDInputStreamBluray::ReadConnections()
+{
+  // a playlist of one play item has no join; one read before is not read again
+  if (!m_titleInfo || m_titleInfo->clip_count < 2 || m_playlist > MAX_PLAYLIST_ID)
+    return;
+  {
+    std::unique_lock lock(m_navTimelineLock);
+    if (m_connectionsPlaylist == m_playlist)
+      return;
+  }
+  std::vector<int> connections(m_titleInfo->clip_count, -1);
+
+  // libbluray keeps the connection condition of a play item to itself: Kodi's own parser reads
+  // it from the playlist, as UpdatePlaylistInformation() reads the 3D extension data (a playlist
+  // is never scrambled, so the plain VFS is enough)
+  bool read = false;
+  size_t seamless = 0;
+  if (!m_vfsRoot.empty())
+  {
+    CURL url;
+    url.SetProtocol("bluray");
+    url.SetHostName(m_vfsRoot);
+    XFILE::BlurayPlaylistInformation playlistInfo;
+    std::map<unsigned int, XFILE::ClipInformation> clips;
+    if (XFILE::CMPLSParser::ReadMPLS(url, m_playlist, playlistInfo, clips,
+                                     XFILE::StreamDetails::DEFER) &&
+        playlistInfo.playItems.size() == m_titleInfo->clip_count)
+    {
+      read = true;
+      for (size_t i = 0; i < playlistInfo.playItems.size(); ++i)
+      {
+        connections[i] = static_cast<int>(playlistInfo.playItems[i].connectionCondition);
+        if (i > 0 && (connections[i] == 5 || connections[i] == 6))
+          ++seamless;
+      }
+    }
+  }
+  {
+    // (read by the thread that demuxes, KeepStreamsAtJoin())
+    std::unique_lock lock(m_navTimelineLock);
+    m_connections = std::move(connections);
+    m_connectionsPlaylist = m_playlist;
+  }
+  if (read)
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - playlist {}: {} play items, {} of the {} joins seamless "
+              "(connection condition 5 or 6)",
+              m_playlist, m_titleInfo->clip_count, seamless, m_titleInfo->clip_count - 1);
+  else
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - playlist {}: the connection conditions of its {} play items "
+              "could not be read ({}): the player opens its streams again at each join, as before",
+              m_playlist, m_titleInfo->clip_count,
+              m_vfsRoot.empty() ? "there is no path by which Kodi's own parser could read it"
+                                : "Kodi's own parser did not read it");
 }
 
 bool CDVDInputStreamBluray::HasGivenUpReading() const
@@ -1160,8 +1380,10 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
     plane.o.push_back(overlay);
   }
 
+  // Hades: a time of the disc's graphics is on the clock of the clip being read: on the timeline,
+  // where a seamless join kept the streams, as the packets of that clip are (KeepStreamsAtJoin())
   if (ov->cmd == BD_OVERLAY_FLUSH)
-    OverlayFlush(ov->pts);
+    OverlayFlush(ov->pts >= 0 ? ov->pts + m_navOverlayOffset.load() : ov->pts);
 #endif
 }
 
@@ -1731,6 +1953,8 @@ CDVDInputStream::ENextStream CDVDInputStreamBluray::NextStream()
   if(m_hold == HOLD_STILL)
     return NEXTSTREAM_RETRY;
 
+  // Hades: the demuxer opened next starts on the clock of the play item being played
+  NavRestart();
   m_hold = HOLD_DATA;
   return NEXTSTREAM_OPEN;
 }
