@@ -30500,3 +30500,21 @@ msgstr ""
 msgctxt "#60493"
 msgid "For experts, AMD graphics. In the modes where HDMI carries RGB at 12 bits (3840x2160 at 24, 25 or 30 Hz, 1080p and the rest, with a display that takes 12 bits), HDR goes out from a buffer of 10 bits: each pixel is rounded to 10 bits after the YCbCr of the video is turned into RGB. On: Hades draws HDR into buffers of 16 bits and the link carries 12 of them, so that rounding is four times finer, and the colour of what Hades draws over the video (subtitles, the on-screen display) keeps the full detail of RGB, as with this off. Measured against 10-bit films, both roundings stay below the smallest colour difference a person can see. It is not used where the link carries fewer than 12 bits, where Dolby Vision or the 4:2:2 tunnel carries the video, or where the graphics card refuses those buffers: HDR then goes out as before, and the log says why. It applies with the next video. Off (the default): a buffer of 10 bits, as before."
 msgstr ""
+
+#. Hades: label of the picture profile chosen by hand for the video that plays (video settings of the player); translated in Estuary (#60800)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60800"
+msgid "Picture profile (this video)"
+msgstr ""
+
+#. Hades: "Picture profile (this video)": the profile whose conditions the video meets, as without a choice; translated in Estuary (#60801)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60801"
+msgid "Automatic (by the conditions of the profiles)"
+msgstr ""
+
+#. Hades: "Picture profile (this video)": no profile for this video; translated in Estuary (#60802)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60802"
+msgid "None (each setting as it is)"
+msgstr ""

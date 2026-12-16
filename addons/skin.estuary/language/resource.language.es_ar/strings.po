@@ -8189,3 +8189,21 @@ msgstr "HDR en RGB a 12 bits"
 msgctxt "#60493"
 msgid "For experts, AMD graphics. In the modes where HDMI carries RGB at 12 bits (3840x2160 at 24, 25 or 30 Hz, 1080p and the rest, with a display that takes 12 bits), HDR goes out from a buffer of 10 bits: each pixel is rounded to 10 bits after the YCbCr of the video is turned into RGB. On: Hades draws HDR into buffers of 16 bits and the link carries 12 of them, so that rounding is four times finer, and the colour of what Hades draws over the video (subtitles, the on-screen display) keeps the full detail of RGB, as with this off. Measured against 10-bit films, both roundings stay below the smallest colour difference a person can see. It is not used where the link carries fewer than 12 bits, where Dolby Vision or the 4:2:2 tunnel carries the video, or where the graphics card refuses those buffers: HDR then goes out as before, and the log says why. It applies with the next video. Off (the default): a buffer of 10 bits, as before."
 msgstr "Para expertos, gráficas AMD. En los modos en los que HDMI lleva RGB a 12 bits (3840x2160 a 24, 25 o 30 Hz, 1080p y los demás, con una pantalla que acepta 12 bits), el HDR sale de un búfer de 10 bits: cada píxel se redondea a 10 bits después de pasar el YCbCr del video a RGB. Activado: Hades dibuja el HDR en búferes de 16 bits y el enlace lleva 12 de ellos, así que ese redondeo es cuatro veces más fino, y el color de lo que Hades dibuja sobre el video (subtítulos, la información en pantalla) conserva todo el detalle de RGB, como con este ajuste desactivado. Medidos frente a películas de 10 bits, los dos redondeos quedan por debajo de la menor diferencia de color que una persona puede ver. No se usa donde el enlace lleva menos de 12 bits, donde Dolby Vision o el túnel 4:2:2 llevan el video, o donde la tarjeta gráfica rechaza esos búferes: el HDR sale entonces como antes, y el registro dice por qué. Se aplica con el siguiente video. Desactivado (el valor por defecto): un búfer de 10 bits, como antes."
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: label of the picture profile chosen by hand for the video that plays (video settings of the player) (core #60800)
+msgctxt "#60800"
+msgid "Picture profile (this video)"
+msgstr "Perfil de imagen (este video)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: "Picture profile (this video)": the profile whose conditions the video meets, as without a choice (core #60801)
+msgctxt "#60801"
+msgid "Automatic (by the conditions of the profiles)"
+msgstr "Automático (según las condiciones de los perfiles)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: "Picture profile (this video)": no profile for this video (core #60802)
+msgctxt "#60802"
+msgid "None (each setting as it is)"
+msgstr "Ninguno (cada ajuste como está)"
