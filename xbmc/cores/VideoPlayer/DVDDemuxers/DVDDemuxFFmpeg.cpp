@@ -1283,6 +1283,35 @@ void CDVDDemuxFFmpeg::PromoteDolbyVision(CDemuxStream* stream,
   video->changes++;
 }
 
+void CDVDDemuxFFmpeg::FindLateDVLayers(int streamIdx)
+{
+  if (m_dvBaseIndex >= 0 || streamIdx < 0 ||
+      static_cast<unsigned int>(streamIdx) >= m_pFormatContext->nb_streams)
+    return;
+  bool grouped = false;
+  for (unsigned int i = 0; i < m_pFormatContext->nb_stream_groups && !grouped; ++i)
+  {
+    const AVStreamGroup* group = m_pFormatContext->stream_groups[i];
+    if (!group || group->type != AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
+      continue;
+    for (unsigned int j = 0; j < group->nb_streams; ++j)
+      grouped |= group->streams[j] && group->streams[j]->index == streamIdx;
+  }
+  if (!grouped)
+    return;
+
+  FindDVLayers();
+  KeepDVLayers();
+  if (m_dvBaseIndex < 0 || !m_dvVerified)
+    return;
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: stream {} of the Dolby Vision group is known as HEVC only now: "
+            "stream {} is Dolby Vision profile 7 from here on",
+            streamIdx, m_dvBaseIndex);
+  if (CDemuxStream* base = GetStream(m_dvBaseIndex))
+    PromoteDolbyVision(base, m_dvRecord, m_pFormatContext->streams[m_dvEnhancementIndex]->codecpar);
+}
+
 void CDVDDemuxFFmpeg::LogDVNotJoined(const char* reason)
 {
   if (!reason || !*reason)
@@ -1658,6 +1687,14 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
         stream->pPrivate != m_pFormatContext->streams[pPacket->iStreamId] ||
         stream->codec != m_pFormatContext->streams[pPacket->iStreamId]->codecpar->codec_id)
     {
+#ifdef HAVE_DVBRIDGE
+      // (a track of a Dolby Vision group whose codec libavformat finds only while reading: the
+      // enhancement layer of a transport stream as a private stream, where the input was not
+      // analysed before playback; that packet itself is not joined)
+      if (stream && stream->pPrivate == m_pFormatContext->streams[pPacket->iStreamId] &&
+          m_pFormatContext->streams[pPacket->iStreamId]->codecpar->codec_id == AV_CODEC_ID_HEVC)
+        FindLateDVLayers(pPacket->iStreamId);
+#endif
       // content has changed, or stream did not yet exist
       stream = AddStream(pPacket->iStreamId);
     }

@@ -208,6 +208,9 @@ protected:
   //! the stream is Dolby Vision from here on: VideoPlayer opens its codec again
   void PromoteDolbyVision(CDemuxStream* stream, const AVDOVIDecoderConfigurationRecord& record,
                           const AVCodecParameters* enhancement);
+  //! A track of a Dolby Vision group that libavformat knows as HEVC only now (its packets told
+  //! it): the pair is looked for again, and the base stream becomes Dolby Vision if it is one.
+  void FindLateDVLayers(int streamIdx);
   //! Two HEVC tracks, or a Dolby Vision group, that are not joined: why, and what each track is
   //! (codec, size, framing, Dolby Vision record, PID or track number), once for each line.
   void LogDVNotJoined(const char* reason);
