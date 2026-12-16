@@ -490,6 +490,11 @@ public:
   static constexpr auto SETTING_AUDIOOUTPUT_GUISOUNDVOLUME = "audiooutput.guisoundvolume";
   static constexpr auto SETTING_AUDIOOUTPUT_PASSTHROUGH = "audiooutput.passthrough";
   static constexpr auto SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE = "audiooutput.passthroughdevice";
+  //! Hades: what was put in the two device settings without the user (the output of the display
+  //! that Kodi uses), empty once the user chose (ActiveAE::INTERNAL::ChosenByUser())
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESAUTODEVICE = "audiooutput.hadesautodevice";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE =
+      "audiooutput.hadesautopassthroughdevice";
   static constexpr auto SETTING_AUDIOOUTPUT_AC3PASSTHROUGH = "audiooutput.ac3passthrough";
   static constexpr auto SETTING_AUDIOOUTPUT_AC3TRANSCODE = "audiooutput.ac3transcode";
   static constexpr auto SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH = "audiooutput.eac3passthrough";

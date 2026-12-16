@@ -269,6 +269,9 @@ public:
   IAE::SoundPtr MakeSound(const std::string& file) override;
 
   void EnumerateOutputDevices(AEDeviceList &devices, bool passthrough) override;
+  //! Hades: the output of the display that Kodi uses (INTERNAL::OutputOfTheDisplay()), for the
+  //! list of the settings; empty when there is none
+  std::string OutputOfTheDisplay(bool passthrough);
   bool SupportsRaw(AEAudioFormat &format) override;
   bool SupportsSilenceTimeout() override;
   bool UsesDtsCoreFallback() override;
@@ -322,6 +325,10 @@ protected:
   void UnconfigureSink();
   void Dispose();
   void LoadSettings();
+  //! Hades: for each device setting that the user has not chosen (INTERNAL::ChosenByUser()), the
+  //! output of the display that Kodi uses, put in the setting when there is one; logged when what
+  //! is found changes
+  void ChooseOutputsForTheDisplay();
   //! \brief The device to use for a configured one (CActiveAESink::FollowDisplay(), and
   //! INTERNAL::OutputForSetting() for one that is not there), logged when it changes.
   //! \param followedBefore the output that this setting was following, empty when none; set to
@@ -401,6 +408,8 @@ protected:
   //! FollowDisplay()), empty while they are
   std::string m_inPlaceOfDevice;
   std::string m_inPlaceOfPassthroughDevice;
+  //! What ChooseOutputsForTheDisplay() last logged for each of the two settings
+  std::string m_displayOutputTold[2];
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;

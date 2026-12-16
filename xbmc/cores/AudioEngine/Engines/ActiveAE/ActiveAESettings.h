@@ -46,6 +46,17 @@ public:
   static void SettingOptionsAudioStreamsilenceFiller(const std::shared_ptr<const CSetting>& setting,
                                                      std::vector<IntegerSettingOption>& list,
                                                      int& current);
+  /*!
+   * \brief Hades: put a device in a device setting without the user (the output of the display
+   *        that Kodi uses, CActiveAE::ChooseOutputsForTheDisplay()), and keep that it was so
+   * \param id the device setting
+   * \param automaticId the setting that keeps what was put in it without the user
+   *
+   * The change does not reconfigure the engine: it is made where the engine loads its settings.
+   */
+  static void SetAutomaticOutput(const std::string& id,
+                                 const std::string& automaticId,
+                                 const std::string& device);
   static bool IsSettingVisible(const std::string& condition,
                                const std::string& value,
                                const std::shared_ptr<const CSetting>& setting);

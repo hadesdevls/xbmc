@@ -11,6 +11,8 @@
 #include "ActiveAEDeviceChange.h"
 #include "ActiveAEFollowDisplay.h"
 #include "ActiveAESettings.h"
+#include "utils/DisplayIdentity.h"
+#include "ActiveAESettings.h"
 #include "ActiveAESound.h"
 #include "ActiveAEStream.h"
 #include "ServiceBroker.h"
@@ -3002,9 +3004,89 @@ void CActiveAE::Deamplify(CSoundPacket &dstSample)
 // Configuration
 //-----------------------------------------------------------------------------
 
+void CActiveAE::ChooseOutputsForTheDisplay()
+{
+  const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (!settings)
+    return;
+
+  const KODI::UTILS::DisplayIdentity driven = KODI::UTILS::CDrivenDisplay::Get();
+  for (const bool passthrough : {false, true})
+  {
+    const char* id = passthrough ? CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE
+                                 : CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE;
+    const char* automaticId = passthrough ? CSettings::SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE
+                                          : CSettings::SETTING_AUDIOOUTPUT_HADESAUTODEVICE;
+    const char* kind = passthrough ? "passthrough" : "audio";
+    const std::string value = settings->GetString(id);
+    std::string& told = m_displayOutputTold[passthrough ? 1 : 0];
+
+    if (INTERNAL::ChosenByUser(value, settings->GetString(automaticId)))
+    {
+      if (told != "user " + value)
+        CLog::Log(LOGINFO, "ActiveAE - the {} output '{}' was chosen in the settings: it is kept",
+                  kind, value);
+      told = "user " + value;
+      continue;
+    }
+
+    INTERNAL::DisplayOutputFound found = INTERNAL::DisplayOutputFound::NONE;
+    const std::string output = m_sink.OutputOfTheDisplay(passthrough, driven, found);
+    const std::string state =
+        std::to_string(static_cast<int>(found)) + ' ' + output + ' ' + driven.Describe();
+    if (state != told)
+    {
+      const std::string display = driven.Known() ? "the display that Kodi uses, " + driven.Describe()
+                                                 : "the only output with a display";
+      switch (found)
+      {
+        case INTERNAL::DisplayOutputFound::ONE:
+          if (output == value)
+            CLog::Log(LOGINFO,
+                      "ActiveAE - the {} output '{}' is the output of {}: it follows that display "
+                      "while no output is chosen in the settings",
+                      kind, value, display);
+          else
+            CLog::Log(LOGINFO,
+                      "ActiveAE - no {} output has been chosen in the settings: using '{}', the "
+                      "output of {}, in place of '{}' (an output chosen in Settings > System > "
+                      "Audio is kept from then on)",
+                      kind, output, display, value);
+          break;
+        case INTERNAL::DisplayOutputFound::NONE:
+          CLog::Log(LOGINFO,
+                    "ActiveAE - no {} output has been chosen in the settings, and no output has a "
+                    "display with audio now: '{}' stays",
+                    kind, value);
+          break;
+        case INTERNAL::DisplayOutputFound::SEVERAL:
+          CLog::Log(LOGINFO,
+                    "ActiveAE - no {} output has been chosen in the settings: several outputs have "
+                    "a display, and none is known to be the one that Kodi uses ({}): '{}' stays",
+                    kind, driven.Describe(), value);
+          break;
+        case INTERNAL::DisplayOutputFound::NOT_THIS_DISPLAY:
+          CLog::Log(LOGINFO,
+                    "ActiveAE - no {} output has been chosen in the settings: the display that "
+                    "Kodi uses ({}) has no audio output of its own, and no other display's output "
+                    "is taken for it: '{}' stays",
+                    kind, driven.Describe(), value);
+          break;
+      }
+      told = state;
+    }
+
+    if (!output.empty() && output != value)
+      CActiveAESettings::SetAutomaticOutput(id, automaticId, output);
+  }
+}
+
 void CActiveAE::LoadSettings()
 {
   const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+
+  // Hades: a device setting that the user has not chosen takes the output of the display first
+  ChooseOutputsForTheDisplay();
 
   m_settings.device =
       FollowDisplay(settings->GetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE),
@@ -3347,7 +3429,16 @@ void CActiveAE::ValidateOutputDevices(bool saveChanges)
       const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
       if (settings)
       {
-        settings->SetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE, m_settings.device);
+        // Hades: the same output under its name now, still put there without the user when it
+        // was (INTERNAL::ChosenByUser())
+        if (!INTERNAL::ChosenByUser(
+                settings->GetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE),
+                settings->GetString(CSettings::SETTING_AUDIOOUTPUT_HADESAUTODEVICE)))
+          CActiveAESettings::SetAutomaticOutput(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE,
+                                                CSettings::SETTING_AUDIOOUTPUT_HADESAUTODEVICE,
+                                                m_settings.device);
+        else
+          settings->SetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE, m_settings.device);
         settings->Save();
         CLog::LogF(LOGDEBUG, "the change of the audio output device setting has been saved");
       }
@@ -3373,8 +3464,16 @@ void CActiveAE::ValidateOutputDevices(bool saveChanges)
       const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
       if (settings)
       {
-        settings->SetString(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE,
-                            m_settings.passthroughdevice);
+        if (!INTERNAL::ChosenByUser(
+                settings->GetString(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE),
+                settings->GetString(CSettings::SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE)))
+          CActiveAESettings::SetAutomaticOutput(
+              CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE,
+              CSettings::SETTING_AUDIOOUTPUT_HADESAUTOPASSTHROUGHDEVICE,
+              m_settings.passthroughdevice);
+        else
+          settings->SetString(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE,
+                              m_settings.passthroughdevice);
         settings->Save();
         CLog::LogF(LOGDEBUG, "the change of the passthrough output device setting has been saved");
       }
@@ -3393,6 +3492,9 @@ void CActiveAE::HandleDeviceCountChange(const std::string& driver, bool defaultD
   const std::string currentDevice = m_openedDevice;
 
   m_sink.EnumerateSinkList(true, driver);
+  // Hades: a setting that the user has not chosen takes the output of the display first (a TV
+  // turned on after Kodi started: its output appears with a display now)
+  ChooseOutputsForTheDisplay();
 
   const bool passthrough = m_mode == MODE_RAW;
   // Hades: decided with the output that the settings give with the outputs listed again (the
@@ -3462,6 +3564,12 @@ void CActiveAE::Start()
 void CActiveAE::EnumerateOutputDevices(AEDeviceList &devices, bool passthrough)
 {
   m_sink.EnumerateOutputDevices(devices, passthrough);
+}
+
+std::string CActiveAE::OutputOfTheDisplay(bool passthrough)
+{
+  INTERNAL::DisplayOutputFound found = INTERNAL::DisplayOutputFound::NONE;
+  return m_sink.OutputOfTheDisplay(passthrough, KODI::UTILS::CDrivenDisplay::Get(), found);
 }
 
 void CActiveAE::OnSettingsChange()

@@ -10,6 +10,7 @@
 
 #include "cores/AudioEngine/AESinkFactory.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
+#include "cores/AudioEngine/Engines/ActiveAE/ActiveAEFollowDisplay.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Interfaces/AESink.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
@@ -122,6 +123,11 @@ public:
   //! Hades: the output that OpenSink() opens when the one asked for cannot be opened: the first
   //! output of the list, or the output with the display in its place; empty when none
   std::string FallbackOutput(bool passthrough) const;
+  //! Hades: the output of the display that Kodi uses, among the outputs of every driver as the
+  //! settings list them (INTERNAL::OutputOfTheDisplay()); empty when there is none
+  std::string OutputOfTheDisplay(bool passthrough,
+                                 const KODI::UTILS::DisplayIdentity& driven,
+                                 INTERNAL::DisplayOutputFound& found) const;
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);

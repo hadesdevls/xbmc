@@ -102,6 +102,10 @@ void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info
   header.mfg_name[3]         = '\0';
   header.product_code        = Endian_SwapLE16(*((const uint16_t*)(data + 18)));
 
+  // Hades: who the display is, by the same codes as its EDID (for the audio output of the display
+  // that Kodi uses: ActiveAE::INTERNAL::OutputOfTheDisplay())
+  info.m_displayIdentity = KODI::UTILS::IdentityOfEld(data, length);
+
   switch (header.conn_type)
   {
     case ELD_CONN_TYPE_HDMI: info.m_deviceType = AE_DEVTYPE_HDMI; break;
