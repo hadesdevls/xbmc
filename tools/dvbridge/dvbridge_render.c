@@ -84,6 +84,10 @@ struct dvbridge_renderer {
     /* Hades: what will be drawn over the next composed picture (dvbridge_render_set_drawn()) */
     unsigned drawn_gui;
     int drawn_w, drawn_h;
+    /* Hades: Dolby Vision Low-Latency (dvbridge_render_set_low_latency()): the picture mapped to
+     * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
+    bool low_latency, ll_pattern;
+    struct dvbridge_hdr10_mapping ll_mapping;
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -98,6 +102,10 @@ struct active_mask {
     const uint32_t *packets;
     uint32_t count, flip;
     bool early_mask, early_called;
+    /* Hades: Low-Latency (mask_low_latency()): the display's peak in PQ, and the test pattern */
+    bool low_latency;
+    float peak;
+    uint32_t pattern;
 };
 
 /* Hades: the area outside the active picture is written at the start of the shader, which a
@@ -219,12 +227,75 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
     return (struct pl_hook_res){.failed=mask->failed, .output=PL_HOOK_SIG_NONE};
 }
 
+/* Hades: the test pattern of Low-Latency (dvbridge_render_set_ll_pattern()), in the converted
+ * transport's own terms: PQ R'G'B' in BT.2020 that it packs as BT.2020 YCbCr of the narrow range at
+ * 12 bits (Y = 256 + 3504 Y', C = 2048 + 3584 (B' or R' - Y') / 1.8814 or 1.4746). The staircases are
+ * given by their codes: a grey of luma code n is n - 256 over 3504 in all three channels; a chroma
+ * code next to luma code 1536 is that luma with the one difference of its channel. The bars are the
+ * BT.709 primaries and their mixes at 100 cd/m2, taken to BT.2020 by the matrix of ITU-R BT.2087. */
+static const char ll_pattern_header[] =
+    "float dvbridge_pq(float nits) {\n"
+    "    float y = pow(clamp(nits / 10000.0, 0.0, 1.0), 0.1593017578125);\n"
+    "    return pow((0.8359375 + 18.8515625 * y) / (1.0 + 18.6875 * y), 78.84375);\n"
+    "}\n"
+    "vec3 dvbridge_ll_pattern(vec2 at, float peak) {\n"
+    "    int x = int(at.x), y = int(at.y);\n"
+    "    if (y < 540) {\n"
+    "        int bar = x / 480;\n"
+    "        vec3 c = vec3(bar == 0 || bar == 1 || bar == 4 || bar == 5 ? 100.0 : 0.0,\n"
+    "                      bar <= 3 ? 100.0 : 0.0,\n"
+    "                      bar == 0 || bar == 2 || bar == 4 || bar == 6 ? 100.0 : 0.0);\n"
+    "        vec3 l = vec3(dot(vec3(0.627404, 0.329283, 0.043313), c),\n"
+    "                      dot(vec3(0.069097, 0.919540, 0.011362), c),\n"
+    "                      dot(vec3(0.016391, 0.088013, 0.895595), c));\n"
+    "        return vec3(dvbridge_pq(l.r), dvbridge_pq(l.g), dvbridge_pq(l.b));\n"
+    "    }\n"
+    "    if (y < 1080)\n"
+    "        return vec3(peak * float(x) / 3839.0);\n"
+    "    if (y < 1620)\n"
+    "        return vec3(float(768 + x / 15) / 3504.0);\n"
+    "    float y0 = 1280.0 / 3504.0, r = y0, b = y0;\n"
+    "    if (x < 1920)\n"
+    "        r = y0 + float(x / 15 - 128) * 1.4746 / 3584.0;\n"
+    "    else\n"
+    "        b = y0 + float((x - 1920) / 15) * 1.8814 / 3584.0;\n"
+    "    return vec3(r, (y0 - 0.2627 * r - 0.0593 * b) / 0.6780, b);\n"
+    "}\n";
+
+/* Hades: the output hook of a Low-Latency render (dvbridge_render_set_low_latency()): the area outside
+ * the active picture black, as mask_active_area() writes it; the test pattern in place of the picture
+ * where it is asked for; and nothing above the peak of the display (in PQ), as the picture that goes out
+ * as HDR10 mapped to a display is held (clamp_to_display()). A hook of its own, with its own
+ * signatures: the shader of the other renders does not change. */
+static struct pl_hook_res mask_low_latency(struct active_mask *mask, const struct pl_hook_params *p)
+{
+    struct pl_shader_var vars[] = {
+        {.var = pl_var_vec4("dvbridge_active"), .data = mask->rect, .dynamic = true},
+        {.var = pl_var_float("dvbridge_peak"), .data = &mask->peak, .dynamic = true},
+        {.var = pl_var_uint("dvbridge_pattern"), .data = &mask->pattern, .dynamic = true}};
+    struct pl_custom_shader shader = {
+        .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+        .header = ll_pattern_header,
+        .body = "if(gl_FragCoord.x < dvbridge_active.x || gl_FragCoord.x >= dvbridge_active.z || "
+                "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w) "
+                "color = vec4(0.0, 0.0, 0.0, 1.0);\n"
+                "if(dvbridge_pattern != 0u) color.rgb = dvbridge_ll_pattern(gl_FragCoord.xy, dvbridge_peak);\n"
+                "color = vec4(min(clamp(color.rgb, 0.0, 1.0), vec3(dvbridge_peak)), " PICTURE_ALPHA ");",
+        .variables = vars, .num_variables = 3,
+        .description = "DV Low-Latency picture within the display's peak"};
+    mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT ||
+                   !bars_written_in_this_shader(mask, p) || !pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
+}
+
 static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_params *p)
 {
     struct active_mask *mask = priv;
     if (p->stage == PL_HOOK_NATIVE)
         return skip_inactive_area(mask, p, false);
     mask->called = true;
+    if (mask->low_latency)
+        return mask_low_latency(mask, p);
     struct pl_shader_var variable = {
         .var = pl_var_vec4("dvbridge_active"), .data = mask->rect, .dynamic = true};
     /* Hades: the picture is stored within [0, 1], the range the transport packs. libplacebo
@@ -245,6 +316,8 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
 }
 
 static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport);
+static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_color_space *source,
+                           struct pl_color_space *target, struct pl_color_map_params *params);
 
 struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log)
 {
@@ -737,15 +810,20 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                 return false;
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
+    /* Hades: Low-Latency is drawn the composed way only (dvbridge_render_set_low_latency()) */
+    if (packed && r->low_latency)
+        return false;
     struct dvbridge_color mapped;
     if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
     r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* Hades: the transport of this picture: as certified source devices send it, where that
-     * covers the picture (render_source()); else converted to BT.2020, below */
+     * covers the picture (render_source()); else converted to BT.2020, below (always so for
+     * Low-Latency: the picture is the one mapped to the display) */
     r->geometry = geometry;
     r->source = false;
-    if (source_possible(r, source, metadata, bytes, geometry) && source_planes(r, source)) {
+    if (!r->low_latency && source_possible(r, source, metadata, bytes, geometry) &&
+        source_planes(r, source)) {
         bool composed = false;
         if (render_source(r, source, metadata, bytes, pts, geometry, mapped, packed, flip, early,
                           &composed)) {
@@ -816,8 +894,18 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                                        3840 - margins[1], 2160 - margins[3]}};
     mask.flip = flip;
     mask.packets = dvbridge_packets(r->pending, &mask.count);
+    /* Hades: Low-Latency: mapped to the display (as dvbridge_render_hdr10() maps a picture with the
+     * same mapping) and within its peak; the test pattern covers the raster, bars too */
+    struct pl_color_map_params ll_color;
+    if (r->low_latency) {
+        map_to_display(&r->ll_mapping, &image.color, &target.color, &ll_color);
+        params.color_map_params = &ll_color;
+        mask.low_latency = true;
+        mask.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.peak);
+        mask.pattern = r->ll_pattern;
+    }
     /* Only a picture that is not scaled is one shader from its planes to the target. */
-    mask.early_mask = early &&
+    mask.early_mask = early && !mask.pattern &&
                       geometry.source_width == 3840 && geometry.source_height == 2160 &&
                       !geometry.x && !geometry.y &&
                       geometry.width == 3840 && geometry.height == 2160 &&
@@ -840,8 +928,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         .stages = PL_HOOK_OUTPUT | (mask.early_mask ? PL_HOOK_NATIVE : 0),
         .input = PL_HOOK_SIG_COLOR,
         .priv = &mask, .hook = packed ? pack_active_area : mask_active_area,
-        .signature = packed ? (mask.early_mask ? 0x4456425246555302ULL : 0x4456425246555301ULL)
-                            : (mask.early_mask ? 0x445642524c350002ULL : 0x445642524c350001ULL)};
+        .signature = packed            ? (mask.early_mask ? 0x4456425246555302ULL : 0x4456425246555301ULL)
+                     : mask.low_latency ? (mask.early_mask ? 0x445642524c4c0002ULL : 0x445642524c4c0001ULL)
+                                       : (mask.early_mask ? 0x445642524c350002ULL : 0x445642524c350001ULL)};
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
@@ -1050,7 +1139,11 @@ static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_col
             .blue = {m->source_xy[4], m->source_xy[5]}, .white = {m->source_xy[6], m->source_xy[7]}};
     source->hdr.min_luma = PL_COLOR_HDR_BLACK;
     float xy[8];
-    dvbridge_hdr10_gamut_xy(m->gamut, xy);
+    /* Hades: or a display's own (DVBRIDGE_HDR10_GAMUT_CUSTOM: Low-Latency), inside BT.2020 */
+    if (m->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM)
+        dvbridge_hdr10_custom_xy(m, xy);
+    else
+        dvbridge_hdr10_gamut_xy(m->gamut, xy);
     const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
     *target = (struct pl_color_space){
         .primaries = sdr ? PL_COLOR_PRIM_BT_709 : PL_COLOR_PRIM_BT_2020,
@@ -1347,6 +1440,10 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->source_wanted = main->source_wanted;
     ref->all_rows = true;
     ref->serializer = main->context;
+    /* Hades: Low-Latency and its pattern change the picture on purpose: as main has them */
+    ref->low_latency = main->low_latency;
+    ref->ll_pattern = main->ll_pattern;
+    ref->ll_mapping = main->ll_mapping;
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
     struct dvbridge_gl_state state;
@@ -1366,7 +1463,7 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
         ok = ok && dvbridge_render_pack(ref, packer, framebuffer, 3840, 2160, true,
                                         DVBRIDGE_COVER_NONE);
     }
-    if (ok && packets)
+    if (ok && packets && !ref->low_latency)
         dvbridge_packets(ref->pending, packets);
     ref->serializer = NULL;
     restore_gl_state(&state);
@@ -1535,7 +1632,7 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
             for (int way = 0; way < 2; ++way) {
                 /* the direct way: the converted transport's needs quad operations; the source
                  * transport's does not (the last render says which this frame goes out in) */
-                if (way == 1 && !(scanout && (r->fragment_quad || r->source)))
+                if (way == 1 && (r->low_latency || !(scanout && (r->fragment_quad || r->source))))
                     continue;
                 ++done.asked;
                 if (now_ms() - start >= budget_ms) {
@@ -1640,7 +1737,8 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *r, unsigned t
 
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
 {
-    if (!r)
+    /* (Hades: Low-Latency is drawn the composed way only) */
+    if (!r || r->low_latency)
         return false;
     if (!g.x && !g.y && g.width == 3840 && g.height == 2160)
         return true;
@@ -1657,6 +1755,9 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
     const unsigned rgb = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
     if (!rgb)
         return false;
+    /* Hades: Low-Latency sends no metadata: the picture alone, in the converted transport's layout */
+    if (r->low_latency)
+        return !r->source && dvbridge_gl_pack_no_metadata(packer, rgb, framebuffer, width, height, flip);
     /* Hades: the active area that the display is sent, taken out to what is drawn over the bars:
      * measured, or every edge that has bars (dvbridge_candidate_cover()) */
     if (cover != DVBRIDGE_COVER_NONE) {
@@ -1677,4 +1778,27 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
         return dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
     }
     return width == 3840 && height == 2160 && source_pack(r, rgb, framebuffer, flip);
+}
+
+bool dvbridge_render_set_low_latency(struct dvbridge_renderer *r,
+                                     const struct dvbridge_hdr10_mapping *mapping)
+{
+    if (!r)
+        return false;
+    const bool valid = !mapping || (mapping->enabled && mapping->target == DVBRIDGE_HDR10_TARGET_HDR10 &&
+                                    dvbridge_hdr10_mapping_valid(mapping));
+    r->low_latency = mapping && valid;
+    r->ll_mapping = r->low_latency ? *mapping : (struct dvbridge_hdr10_mapping){0};
+    return valid;
+}
+
+bool dvbridge_render_low_latency(const struct dvbridge_renderer *r)
+{
+    return r && r->low_latency;
+}
+
+void dvbridge_render_set_ll_pattern(struct dvbridge_renderer *r, bool pattern)
+{
+    if (r)
+        r->ll_pattern = pattern;
 }
