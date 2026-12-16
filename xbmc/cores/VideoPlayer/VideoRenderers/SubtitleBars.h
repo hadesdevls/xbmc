@@ -102,8 +102,11 @@ struct Measure
  * \param rowsPerRow how many rows of the picture a row of the measurement holds (the brightest of them)
  * \param height the rows of the picture
  * \param black the black of the video, 0 to 1 of the range (16/255 for limited range, 0 for full)
+ * \param fromTop Hades: what it says of the bar at the top instead, read from the top down the same way (the
+ *        bar above the picture, for subtitles inside the picture: PlaceBelow())
  */
-inline Measure Analyse(const uint8_t* rgba, int rows, int rowsPerRow, int height, float black)
+inline Measure Analyse(
+    const uint8_t* rgba, int rows, int rowsPerRow, int height, float black, bool fromTop = false)
 {
   Measure m;
   m.height = height;
@@ -111,8 +114,10 @@ inline Measure Analyse(const uint8_t* rgba, int rows, int rowsPerRow, int height
     return m;
   const float blackTop = (black + BLACK_STEP) * 255.0f;
   const float litFrom = (black + LIT_STEP) * 255.0f;
-  const auto lit = [&](int r, float from)
+  // (k: the k-th row of the measurement from the edge read, the bottom or the top)
+  const auto lit = [&](int k, float from)
   {
+    const int r = fromTop ? rows - 1 - k : k;
     int n = 0;
     for (int b = 0; b < BANDS; ++b)
       n += rgba[(r * BANDS + b) * 4] > from;
@@ -322,12 +327,19 @@ struct Place
   float pictureBottom = 0; //!< the bottom of the active picture on the screen
   float room = 0; //!< the room under it, to the bottom of the screen
   float blockBottom = 0; //!< the bottom of the block of two lines of text, where inBar
+  //! Hades: they go inside the picture, just under the room above it (PlaceBelow()): the top of the
+  //! active picture on the screen, and the top of the block then; room is the room above it
+  bool below = false;
+  float pictureTop = 0;
+  float blockTop = 0;
   const char* why = nullptr; //!< where not inBar, why (a fixed text, for kodi.log)
 };
 
 constexpr const char* WHY_NO_ROOM = "the picture reaches the bottom of the screen";
 constexpr const char* WHY_TOO_SMALL = "the room under the picture is too small for two lines";
 constexpr const char* WHY_PICTURE_TOO_SMALL = "the picture is too small for them above the bar";
+constexpr const char* WHY_NO_ROOM_ABOVE = "the picture reaches the top of the screen";
+constexpr const char* WHY_PICTURE_TOO_SMALL_BELOW = "the picture is too small for them under the bar";
 
 /*!
  * \brief Where the bottom of a block of text goes in the room under the picture
@@ -437,6 +449,73 @@ inline float GroupBottomAbove(const Place& place, float groupBottom)
   if (!place.above || groupBottom <= place.pictureBottom)
     return -1.0f;
   return place.blockBottom;
+}
+
+/*!
+ * \brief Hades: the top of the active picture on the screen, under the bar above it (PlaceBelow()): the
+ *        mirror of PictureBottom(), with top the bar at the top of the picture (its rows at the top)
+ */
+inline float PictureTop(const Rect& source, const Rect& dest, const Rect& view, const Bar& top)
+{
+  const float height = static_cast<float>(top.height > 0 ? top.height : 0);
+  float y = dest.y1;
+  if (top.rows > 0 && height > 0 && source.Height() > 0)
+    y = dest.y1 + (static_cast<float>(top.rows) - source.y1) * dest.Height() / source.Height();
+  return std::clamp(y, view.y1, std::max(view.y1, view.y2));
+}
+
+/*!
+ * \brief Hades: subtitles inside the picture (subtitles.hadesinpicture), at the top: the top of a group of
+ *        lines that the disc put at the top, just under the bar above the picture, as PlaceAbove() places the
+ *        lowest one just above the bar under it (issue #40: the groups put at the top stayed in the bar)
+ * \param top the bar at the top of the picture (rows of the picture at the top)
+ * \param need the height of the group
+ * \param margin the room between the top of the picture and the group: the vertical margin of the
+ *        subtitles, at least gap
+ * \return below, with blockTop, where there is a bar or room above the picture and the group fits under it;
+ *         otherwise not moved: the picture reaches the top of the screen (a picture without bars), or the
+ *         group does not fit in the picture
+ */
+inline Place PlaceBelow(const Rect& source,
+                        const Rect& dest,
+                        const Rect& view,
+                        const Bar& top,
+                        float need,
+                        float margin,
+                        float gap)
+{
+  Place p;
+  p.pictureTop = PictureTop(source, dest, view, top);
+  p.room = p.pictureTop - view.y1;
+  if (p.room <= 0)
+  {
+    p.why = WHY_NO_ROOM_ABOVE;
+    return p;
+  }
+  const float blockTop = p.pictureTop + std::max(margin, gap);
+  const float bottom = std::min(view.y2, std::max(dest.y1, dest.y2));
+  if (blockTop + need > bottom)
+  {
+    p.why = WHY_PICTURE_TOO_SMALL_BELOW;
+    return p;
+  }
+  p.below = true;
+  p.blockTop = blockTop;
+  return p;
+}
+
+/*!
+ * \brief Hades: how far down a group of lines that the disc put at the top goes (PlaceBelow() made for its
+ *        height): to the top of the block, where it reaches into the bar above the picture (above the top
+ *        of the active picture), and no further than leaves a stack gap above the next group under it, which
+ *        is not moved; 0 where it stays: inside the picture as the disc put it, or not below
+ */
+inline float TopGroupOffset(
+    const Place& place, float groupTop, float groupBottom, float nextTop, float stackGap)
+{
+  if (!place.below || groupTop >= place.pictureTop)
+    return 0.0f;
+  return std::max(0.0f, std::min(place.blockTop - groupTop, nextTop - stackGap - groupBottom));
 }
 
 //! The top and the bottom of a group of lines on the screen

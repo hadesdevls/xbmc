@@ -255,7 +255,8 @@ bool CBarsMeasureGLES::Tick(GLuint texture,
                             int height,
                             float scale,
                             float black,
-                            Measure& out)
+                            Measure& out,
+                            Measure* top)
 {
   if (m_failed || !texture || width <= 0 || height <= 0 || width > texWidth || height > texHeight)
     return false;
@@ -280,6 +281,9 @@ bool CBarsMeasureGLES::Tick(GLuint texture,
     if (data)
     {
       out = Analyse(static_cast<const uint8_t*>(data), m_rows, 2, m_height, m_black);
+      // (Hades: and the bar at the top, from the same samples: subtitles inside the picture)
+      if (top)
+        *top = Analyse(static_cast<const uint8_t*>(data), m_rows, 2, m_height, m_black, true);
       read = true;
       glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
     }

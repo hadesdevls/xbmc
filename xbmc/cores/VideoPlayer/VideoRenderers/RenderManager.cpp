@@ -1092,7 +1092,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
       m_pRenderer->SetActiveAreaZoom(zoom, menu);
       // Hades: and the bar under its active area, for subtitles in the black bars
       m_pRenderer->SetPictureL5Bars(m_Queue[m_presentsource].l5Height,
-                                    m_Queue[m_presentsource].l5Bottom);
+                                    m_Queue[m_presentsource].l5Bottom,
+                                    m_Queue[m_presentsource].l5Top);
       // Hades: and the shape of the picture presented, for the lens memory of a projector, while
       // that control wants it (network/ProjectorFeed.h): the frame as Kodi shows it and the bar
       // under its active picture (a renderer that does not measure bars says none)
@@ -1645,9 +1646,9 @@ ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
 #endif
 }
 
-void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bottom) const
+void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bottom, int& top) const
 {
-  height = bottom = 0;
+  height = bottom = top = 0;
 #ifdef HAVE_DVBRIDGE
   // Hades: subtitles in the black bars (SubtitleBars.h): the bar under the active area of a Dolby
   // Vision picture of the video's own (not the level 5 block that Hades makes of HDR10 or HDR10+),
@@ -1674,6 +1675,7 @@ void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bot
     return;
   height = h;
   bottom = h - area[3];
+  top = area[1]; // (Hades: the rows above the active area, SubtitleBars.h)
 #endif
 }
 
@@ -1690,7 +1692,7 @@ void CRenderManager::SubtitleBarsToOverlays()
     menu = player && player->IsInMenu();
   }
   m_overlays.SetSubtitleBars(on, m_pRenderer->SubtitleBars(), menu,
-                             m_pRenderer->SubtitlesInPicture());
+                             m_pRenderer->SubtitlesInPicture(), m_pRenderer->SubtitleBarsTop());
 }
 
 bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait)
@@ -1758,7 +1760,7 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.serial = ++m_addSerial; // (Hades: CSeekTrace)
   m.sideData = picture.sideData;
   m.zoom = ActiveAreaOf(picture); // (Hades: ActiveAreaZoom.h)
-  L5BarsOf(picture, m.l5Height, m.l5Bottom); // (Hades: SubtitleBars.h)
+  L5BarsOf(picture, m.l5Height, m.l5Bottom, m.l5Top); // (Hades: SubtitleBars.h)
   m_queued.push_back(m_free.front());
   m_free.pop_front();
   m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
