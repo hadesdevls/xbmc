@@ -78,7 +78,10 @@ BaseYUV2RGBGLSLShader::BaseYUV2RGBGLSLShader(EShaderFormat format,
     // tone mapping is built on its own gammas of the conversion (2.4 for BT.2020, 2.2 for BT.709,
     // and the inverse PQ after them): it keeps them
     if (!toneMap)
+    {
       m_conversionAlone = true;
+      m_defines += "#define KODI_RANGE_AFTER_CONVERSION\n";
+    }
   }
 
   if (toneMap)
@@ -143,6 +146,7 @@ void BaseYUV2RGBGLSLShader::OnCompiledAndLinked()
   m_hCoefsDst = glGetUniformLocation(ProgramHandle(), "m_coefsDst");
   m_hToneP1 = glGetUniformLocation(ProgramHandle(), "m_toneP1");
   m_hLuminance = glGetUniformLocation(ProgramHandle(), "m_luminance");
+  m_hRangeAfter = glGetUniformLocation(ProgramHandle(), "m_rangeAfter");
 
   if (m_dither)
   {
@@ -163,9 +167,14 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
   glUniform1i(m_hVTex, 2);
   glUniform2f(m_hStep, 1.0 / m_width, 1.0 / m_height);
 
+  // Hades: the conversion alone takes the signal in full range, and the limited range of the output
+  // is applied after it (m_rangeAfter): applied before, as for the rest, its black of 16 went
+  // through the gammas of the conversion and came out at 13, below black. Only where the program has
+  // m_rangeAfter: a shader file without it (not the one of this build) keeps the range in the matrix
+  const bool limitedAfter = m_conversionAlone && !m_convertFullRange && m_hRangeAfter >= 0;
   m_convMatrix.SetDestinationContrast(m_contrast)
       .SetDestinationBlack(m_black)
-      .SetDestinationLimitedRange(!m_convertFullRange);
+      .SetDestinationLimitedRange(!m_convertFullRange && !limitedAfter);
 
   Matrix4 yuvMat = m_convMatrix.GetYuvMat();
   glUniformMatrix4fv(m_hYuvMat, 1, GL_FALSE, yuvMat.ToRaw());
@@ -183,6 +192,10 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
     // of a BT.2020 source at 2.4 made a grey of 128 one of 122
     glUniform1f(m_hGammaDstInv, 1 / (m_conversionAlone ? m_convMatrix.GetGammaSrc()
                                                        : m_convMatrix.GetGammaDst()));
+    // ... and the range of the output after it, as CConvertMatrix::GetYuvMat() applies it
+    if (m_hRangeAfter >= 0)
+      glUniform2f(m_hRangeAfter, limitedAfter ? (940.0f - 64.0f) / 1023.0f : 1.0f,
+                  limitedAfter ? 64.0f / 1023.0f : 0.0f);
   }
 
   if (m_toneMapping)
