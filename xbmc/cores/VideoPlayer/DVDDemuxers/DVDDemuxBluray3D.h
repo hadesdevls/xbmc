@@ -89,8 +89,16 @@ private:
   //! \brief Find the base view's video stream in the base demuxer's stream list.
   bool FindBaseVideoStream();
 
-  //! \brief Tell the decoder the base view stream carries a second view to unpack.
-  void MarkBaseViewStereoscopic();
+  /*!
+   * \brief Tell the decoder the base view stream carries a second view to unpack.
+   *
+   * Hades: with the mark of this tree for a stream of two views (KODI::MULTIVIEW).
+   * \return false where the stream cannot be marked: nothing may be appended to it then
+   */
+  bool MarkBaseViewStereoscopic();
+
+  //! \brief Hades: one line in the log for a play item whose second view is not read.
+  void LogNoSecondView(unsigned int clip, const char* why);
 
   //! \brief Work out the fixed difference between the two views' timestamps.
   void CalculatePtsOffset();
@@ -172,4 +180,14 @@ private:
 
   //! Whether the dependent view still has to be placed against the base view.
   bool m_resyncPending{false};
+
+  //! Hades: base view pictures of the clip that went on with their second view, and without
+  uint64_t m_pairedInClip{0};
+  uint64_t m_aloneInClip{0};
+
+  //! Hades: access units of the second view that may still be read for the picture of the base
+  //! view at hand (KODI::MULTIVIEW::DISC_READS_PER_PICTURE), and whether running out of them
+  //! was reported for this clip
+  unsigned int m_readsLeft{0};
+  bool m_loggedReads{false};
 };
