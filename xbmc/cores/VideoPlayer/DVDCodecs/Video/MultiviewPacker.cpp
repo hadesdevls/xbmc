@@ -516,13 +516,25 @@ void CMultiviewPacker::Reset()
   // (the pace is judged anew after a seek, from its grace on)
   m_pace = {};
   m_work = {};
+  m_workWindows = 0;
 }
 
 void CMultiviewPacker::Paced(bool late, bool judged, double busyMs, double fps)
 {
   if (m_slow)
     return;
-  if (KODI::MULTIVIEW::Worked(m_work, busyMs, fps, judged))
+  const unsigned int inWindow = m_work.inWindow;
+  const bool slow = KODI::MULTIVIEW::Worked(m_work, busyMs, fps, judged);
+  // Hades: how fast the decoder of both views is, said now and then (where its base view comes
+  // from the graphics card too: KODI::MULTIVIEW::HybridBase)
+  if (inWindow + 1 == KODI::MULTIVIEW::WORK_WINDOW && m_work.inWindow == 0 &&
+      (++m_workWindows <= 3 || m_workWindows % 30 == 0))
+    CLog::Log(LOGINFO,
+              "CMultiviewPacker: the decoder of both views gives {:.1f} pictures of two views a "
+              "second of its work (window {} of {} pictures since the start or a seek); the "
+              "video has {:.3f}",
+              m_work.rate, m_workWindows, KODI::MULTIVIEW::WORK_WINDOW, fps);
+  if (slow)
   {
     m_slow = true;
     char text[320];

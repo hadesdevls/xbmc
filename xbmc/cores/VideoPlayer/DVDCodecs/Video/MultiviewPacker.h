@@ -140,6 +140,9 @@ private:
   bool m_sizeTold{false}; //!< what the eyes are was said in the log
   KODI::MULTIVIEW::Pace m_pace;
   KODI::MULTIVIEW::Work m_work;
+  //! (Hades) the windows of the work of the decoder measured since the start or a seek (its rate
+  //! is said in the log for the first three and every 30th)
+  unsigned int m_workWindows{0};
   //! (Hades) why the processor was taken not to keep up, where it was by the work of the decoder
   std::string m_slowText;
   bool m_slow{false};
