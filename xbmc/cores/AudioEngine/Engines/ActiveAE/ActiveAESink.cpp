@@ -436,12 +436,9 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         }
 
         // Hades: what the engine kept at the pause was let go (a seek, a stop, the output opened
-        // again): the silence goes out as after a pause that keeps nothing. The packer re-uses its
-        // last pause of the same length whatever it is asked for (CAEBitstreamPacker::PackPause()):
-        // the pause bursts of the pause are not sent on for that silence
+        // again): the silence goes out as after a pause that keeps nothing (AsBursts(); the packer
+        // packs it again when it is asked for zeros, CAEBitstreamPacker::PackPause())
         case CSinkControlProtocol::HOLDDROPPED:
-          if (m_extHeldPause && m_packer)
-            m_packer->Reset();
           m_extHeldPause = false;
           m_resumeGap.reset();
           return;
@@ -1769,7 +1766,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
         // construct a pause burst if we have already output valid audio
         // (Hades: also while a pause keeps the sound of the stream, PassthroughPause.h)
         bool burst =
-            AE::PTPAUSE::AsBursts(m_extStreaming, m_extHeldPause, m_packer->GetBuffer()[0]);
+            AE::PTPAUSE::AsBursts(m_extStreaming, m_extHeldPause, m_packer->HasPackedAudio());
         if (!m_packer->PackPause(m_sinkFormat.m_streamInfo, samples->pkt->pause_burst_ms, burst))
           skipSwap = true;
       }

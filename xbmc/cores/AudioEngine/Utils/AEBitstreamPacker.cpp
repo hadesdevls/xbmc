@@ -70,13 +70,19 @@ void CAEBitstreamPacker::Pack(CAEStreamInfo &info, uint8_t* data, int size)
     default:
       CLog::Log(LOGERROR, "CAEBitstreamPacker::Pack - no pack function");
   }
+  if (m_dataSize > 0)
+    m_packedAudio = true;
 }
 
 bool CAEBitstreamPacker::PackPause(CAEStreamInfo& info, double millis, bool iecBursts)
 {
   // re-use last buffer
-  if (m_pauseDuration == millis)
+  // (Hades: only when it is what is asked for: a pause of zeros, as the sink sends while nothing
+  // streams, was sent on as the pause bursts asked for once the stream streamed again, and the
+  // other way round)
+  if (m_pauseDuration == millis && m_pauseBursts == iecBursts)
     return false;
+  m_pauseBursts = iecBursts;
 
   switch (info.m_type)
   {
