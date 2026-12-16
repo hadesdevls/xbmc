@@ -130,7 +130,7 @@ float dvbridge_xy_outside_locus(float x, float y)
     const int n = (int)(sizeof(LOCUS) / sizeof(LOCUS[0]));
     double area = 0;
     for (int i = 0; i < n; ++i)
-        area += (double)LOCUS[i][0] * LOCUS[(i + 1) % n][1] - (double)LOCUS[(i + 1) % n][0] * LOCUS[i][1];
+        area += (double)LOCUS[i][0] * (double)LOCUS[(i + 1) % n][1] - (double)LOCUS[(i + 1) % n][0] * (double)LOCUS[i][1];
     float worst = 0;
     for (int i = 0; i < n; ++i) {
         const float ax = LOCUS[i][0], ay = LOCUS[i][1], bx = LOCUS[(i + 1) % n][0], by = LOCUS[(i + 1) % n][1];
