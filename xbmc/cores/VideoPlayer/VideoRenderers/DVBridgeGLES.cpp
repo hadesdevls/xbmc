@@ -2543,8 +2543,7 @@ void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
 {
   // (Hades: every value of the mapping: the trims of "leave out the trims" were left out of this
   // comparison, and a change of that setting alone kept the pictures on the old pass)
-  const bool same =
-      m_convertMappingSet && dvbridge_hdr10_mapping_same(&mapping, &m_convertMapping);
+  const bool same = m_convertMappingSet && dvbridge_hdr10_mapping_same(&mapping, &m_convertMapping);
   if (same || !m_renderer)
     return;
   m_convertMappingSet = true;
