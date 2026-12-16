@@ -2638,6 +2638,12 @@ msgctxt "#32195"
 msgid "Not in use (kodi.log says why)"
 msgstr "No en uso (kodi.log dice por qué)"
 
+#. Text of the question that follows turning on "Dolby Vision for the menus" ({0}: seconds)
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#32196"
+msgid "Dolby Vision for the menus is on. If the picture is right, choose Yes to keep it. Otherwise it goes back to Off by itself in {0} seconds."
+msgstr "Dolby Vision para los menús está activado. Si la imagen se ve bien, elige Sí para mantenerlo. Si no, vuelve a desactivado por sí solo en {0} segundos."
+
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #39220)
 msgctxt "#32290"

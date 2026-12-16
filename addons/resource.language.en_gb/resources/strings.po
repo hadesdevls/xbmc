@@ -26975,6 +26975,12 @@ msgctxt "#40991"
 msgid "Keeps the TV in Dolby Vision while the menus are shown: a Dolby Vision video then starts without the TV changing its picture mode, and goes back to the menus the same way. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV change its mode once more at its start and once more at its end. The menus are sent with fixed metadata, at the white of \"GUI and subtitle brightness in HDR\" (203 cd/m² at 100 %), and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each of their frames. Shown only for a display that takes Dolby Vision, with the menus at 3840x2160. If the TV shows a black or broken picture, turn this off."
 msgstr ""
 
+#. Hades: text of the question that follows turning on "videoscreen.hadesdvmenus"; translated in Estuary (#32196). {0}: seconds
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#40992"
+msgid "Dolby Vision for the menus is on. If the picture is right, choose Yes to keep it. Otherwise it goes back to Off by itself in {0} seconds."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdvcm40"; translated in Estuary (#32250)
 #: system/settings/settings.xml
 msgctxt "#40960"
