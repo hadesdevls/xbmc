@@ -1006,7 +1006,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
     m_dvBridge = std::make_unique<CDVBridgeGLES>();
   if (!m_dvBridge->Initialize())
     return DVBridgeBeginRejected("bridge-initialize");
-  if (!m_dvState.Captured() && !m_dvState.Capture(*drm))
+  if (!m_dvState.Captured() && !m_dvState.Capture(*drm, EndedStereoInfoFrame()))
     return DVBridgeBeginRejected("output-state-capture");
   m_compositeShader.reset();
   if (!SetGuiCompositing(AVCOL_TRC_SMPTE2084))
