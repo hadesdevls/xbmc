@@ -554,8 +554,34 @@ protected:
   //!             in it
   bool CheckDisplayChange(bool& another);
   //! Hades: held around CheckDisplayChange(): by DVNewVideo() (VideoPlayer) and by the menus' own look
-  //! (DVMenusLookAtDisplay(), render thread)
+  //! (DVMenusLookAtDisplay(), render thread); and by the look after a hot-plug event
+  //! (AdoptDisplayAfterHotplug())
   std::mutex m_displayLookLock;
+  /*!
+   * \brief Hades: what Kodi knows of the display becomes what this EDID says, which can be read
+   *        (\p changed): the display information of the decisions of Dolby Vision and of HDR, its
+   *        3D, the rank of the output for the display watch, who the display is for the audio
+   *        engine (UTILS::CDrivenDisplay), and the notice of an HDMI 1.4 input. The log says what
+   *        the display takes now against what was known of it. Under m_displayLookLock.
+   * \param when how and when it was read, for the log
+   * \return whether what native output depends on changed
+   */
+  bool AdoptDisplayEdid(const std::vector<uint8_t>& edid,
+                        const std::shared_ptr<const UTILS::CDisplayInfo>& changed,
+                        const std::string& when);
+  /*!
+   * \brief Hades: after a hot-plug event of the device in use, another display on the output in
+   *        use (another monitor in the same socket, or a TV whose EDID changed): what Kodi knows of
+   *        it is of that display from now on (AdoptDisplayEdid()), as the next video would find it
+   *        (CheckDisplayChange()), not only from then; and what failed on the display before
+   *        counts no more, as then. From RefreshModes(), which probed it. Nothing for the EDID
+   *        known, or one that cannot be read (a TV that wakes up).
+   */
+  void AdoptDisplayAfterHotplug(const std::vector<uint8_t>& edid);
+  //! Hades: what failed on the display before counts no more (DVNewVideo(), after another display
+  //! was found): HDR over the tunnel, and native Dolby Vision, are tried again
+  //! \param video the video they are tried with, for the log ("this video", "the next video")
+  void ForgetDisplayFailures(const char* video);
   //! Hades: Dolby Vision for the menus (CWinSystemGbmGLESContext, CDVMenus): ended before the output
   //! changes under them (the display put to sleep, the system woke), on the render thread
   virtual void DVMenusStop(const char* why) {}
