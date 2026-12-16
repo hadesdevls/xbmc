@@ -316,6 +316,9 @@ protected:
   bool ModeAfterVideo(RESOLUTION_INFO& res) const;
   //! The mode of res differs from the mode selected (the one on the screen)
   bool OtherTiming(const RESOLUTION_INFO& res) const;
+  //! Hades: the mode of res carries the transport of native Dolby Vision, at a rate that the
+  //! display takes for it (CDVModeMove)
+  bool DVTransportModeOf(const RESOLUTION_INFO& res) const;
   //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
   //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
   //! setting, a failed read), so that what it offers again is seen.

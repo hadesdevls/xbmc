@@ -25,6 +25,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
 #include "DVEngineSettings.h"
+#include "DVModeMove.h"
 #include "DVPathChoice.h"
 #include "DVPresentStall.h"
 #include "DVRepeatKeep.h"
@@ -91,7 +92,10 @@ public:
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
   bool DVBridgeCaptured() const { return m_dvState.Captured(); }
   //! (not while the restoration waits for the change of mode after a video: no frame is there)
-  bool HasCaptureFramebuffer() const override { return m_dvState.Captured() && !m_dvEndDeferred; }
+  bool HasCaptureFramebuffer() const override
+  {
+    return m_dvState.Captured() && !m_dvEndDeferred && !m_dvHandOver;
+  }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
   //! picture. Returns false (nothing changed) when there is no such picture this frame.
@@ -306,6 +310,14 @@ private:
   //! EndDVBridgeAfterVideo(): the restoration waits for the change of mode, until then
   std::atomic<bool> m_dvEndDeferred{false};
   std::chrono::steady_clock::time_point m_dvEndDeferredUntil{};
+  //! Hades: native output goes on into the mode of the video that takes it next (CDVModeMove):
+  //! res is selected, and the next commit carries it. True when that is done.
+  bool DVModeMoves(const RESOLUTION_INFO& res);
+  //! ... the mode that it moved into is not committed yet
+  bool m_dvMovePending = false;
+  //! ... the output is kept for a video whose renderer is not configured yet, until then
+  std::atomic<bool> m_dvHandOver{false};
+  std::chrono::steady_clock::time_point m_dvHandOverUntil{};
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change
   bool HoldsModeForVideo(const RESOLUTION_INFO& res);

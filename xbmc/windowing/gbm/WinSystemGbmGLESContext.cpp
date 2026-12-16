@@ -236,6 +236,10 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // signalling of a video that waited for this change goes out with its commit (STOP), and the
   // mode of a video that has not set up its output yet is dropped for this one (START)
   const bool heldEnd = EndModeHoldForModeChange();
+  // Hades: native Dolby Vision output that goes on into the mode of the video that takes it
+  // next: its next frame of the transport carries the change of mode, in one commit (CDVModeMove)
+  if (!heldEnd && DVModeMoves(res))
+    return true;
   // Hades: a video whose native Dolby Vision output ended waiting for this change of mode
   // (EndDVBridgeAfterVideo()): the ordinary output comes back in the new mode, in one commit
   // (FlipDVBridgePage()), with every backend. The other subsystems are told first, as the change
@@ -243,8 +247,9 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // (nvidia-drm: the output off and on again), in the new mode.
   // If no restoration goes through at all, the mode of the video is selected again: Kodi keeps
   // its resolution when the change of it fails.
+  // (Hades: also one that native output moved into, and that no frame carried yet: CDVModeMove)
   const drmModeModeInfo* before = nullptr;
-  if (m_dvEndDeferred && DVModeChangeJoins(m_dvState, res))
+  if ((m_dvEndDeferred || m_dvMovePending) && DVModeChangeJoins(m_dvState, res))
   {
     OnLostDevice();
     m_displayLostSent = true;
@@ -470,6 +475,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         AnnounceHeldModeChange(true);
         presented = FlipDVBridgePage(m_dvState, false, &flip);
         presentedAhead = presented && flip.ahead;
+        if (presented)
+        {
+          // (Hades: a mode that native output moved into went out with it: CDVModeMove)
+          m_dvMovePending = false;
+          m_dvHandOver = false;
+        }
         HeldModeChangeCommitted(presented, true);
         DVAheadEnd(presented, flip);
         if (presented && !m_dvSignalling)
@@ -590,6 +601,25 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
                       "DVBridge: no change of mode came within {} ms of the end of the video; "
                       "the ordinary output is restored in its mode",
                       DV_END_WAIT.count());
+            if (EndDVBridge())
+            {
+              SendDisplayReset();
+              return;
+            }
+            m_dvRestoreRetry = now;
+          }
+        }
+        // Hades: the output kept, in the mode it moved into, for a video whose renderer is not
+        // configured yet (CDVModeMove): if none takes it in time, the ordinary output is restored
+        // in that mode, in one commit with it
+        else if (m_dvHandOver)
+        {
+          if (now >= m_dvHandOverUntil)
+          {
+            CLog::Log(LOGINFO,
+                      "DVBridge: no video took native Dolby Vision output within {} ms of the "
+                      "change of mode; the ordinary output is restored in that mode",
+                      CDVModeMove::WAIT_MS);
             if (EndDVBridge())
             {
               SendDisplayReset();
@@ -1926,6 +1956,27 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // for the change of mode that follows (CModeChangeHold, STOP)
   if (!picture)
     HoldEndOfVideo();
+  // Hades: the renderer of the next video, configured while native output keeps the output
+  // (the end of the video before waits for a change of mode, or a move kept it for this video):
+  // where it draws natively in the same output surface, its frames go on in the transport, and
+  // nothing is restored (CDVModeMove::HandsOver())
+  if (const bool waiting = m_dvEndDeferred || m_dvHandOver;
+      picture && waiting &&
+      CDVModeMove::HandsOver(m_dvState.Captured(), true, m_dvRendererNative,
+                             VideoOutputKeepsSurface(picture), waiting))
+  {
+    m_dvEndDeferred = false;
+    m_dvHandOver = false;
+    // (the GUI is composed into the picture again: the renderer that went turned that off)
+    if (!m_guiCompositing || !m_compositeShader)
+    {
+      m_compositeShader.reset();
+      SetGuiCompositing(AVCOL_TRC_SMPTE2084);
+    }
+    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output goes on with the next video{}",
+              m_dvMovePending ? ", whose mode its next frame carries" : "");
+    return CWinSystemGbmEGLContext::SetVideoOutput(picture);
+  }
   // Restore with the current surface before EGL replaces its buffers. (Hades: not when a video has
   // stopped and its restoration waits for the change of mode that follows, while the window keeps
   // its surface: see EndDVBridgeAfterVideo().)
@@ -2327,6 +2378,56 @@ bool CWinSystemGbmGLESContext::HoldsModeForVideo(const RESOLUTION_INFO& res)
   return CModeChangeHold::StartHolds(video, ModeChangeOf(res));
 }
 
+bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
+{
+  // (the change of mode that VideoPlayer told of for a video that opens and goes out natively)
+  bool nativeOpens = false;
+  if (const int told = g_modeChangeResolution;
+      g_modeChangeOutput == static_cast<int>(DVBRIDGE::OpenedOutput::NATIVE_DV) && told >= 0)
+  {
+    const RESOLUTION_INFO& asked =
+        CDisplaySettings::GetInstance().GetResolutionInfo(static_cast<RESOLUTION>(told));
+    nativeOpens = asked.strId == res.strId && asked.iScreenWidth == res.iScreenWidth &&
+                  asked.iScreenHeight == res.iScreenHeight && asked.dwFlags == res.dwFlags;
+  }
+  CDVModeMove::State state;
+  state.captured = m_dvState.Captured();
+  state.transportLive = m_dvState.TransportLive();
+  state.disabled = NativeDVOutputDisabled();
+  state.joins = state.captured && DVModeChangeJoins(m_dvState, res);
+  state.transportMode = state.joins && DVTransportModeOf(res);
+  state.rendererNative = m_dvRendererNative;
+  state.endWaits = m_dvEndDeferred;
+  state.nativeOpens = nativeOpens;
+  if (!CDVModeMove::Moves(state))
+    return false;
+  // As HoldModeChange() chooses a mode: selected, and the next commit carries it (a modeset
+  // allowed); the other subsystems are told with that commit, the first frame of the next video
+  // that goes out natively (or the restoration of the ordinary output, if none does)
+  VideoSeen();
+  if (!m_DRM->SetMode(res))
+    return false;
+  m_DRM->SetVideoMode(res, nullptr);
+  m_modeAnnounce.Held();
+  m_dvMovePending = true;
+  // The end of the video before waited for this change: the output is kept for the video that
+  // opens, until its renderer is configured
+  if (m_dvEndDeferred.exchange(false))
+  {
+    m_dvHandOverUntil =
+        std::chrono::steady_clock::now() + std::chrono::milliseconds(CDVModeMove::WAIT_MS);
+    m_dvHandOver = true;
+  }
+  ResetOutputDepth();
+  CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+  CLog::Log(LOGINFO,
+            "DVBridge: native Dolby Vision output goes on into the mode {}x{} @ {:.3f} Hz of the "
+            "video that takes it{}: its next frame carries the change of mode, in one commit",
+            res.iScreenWidth, res.iScreenHeight, res.fRefreshRate,
+            m_dvHandOver ? " next" : "");
+  return true;
+}
+
 void CWinSystemGbmGLESContext::HoldEndOfVideo()
 {
   // (native Dolby Vision that ends waits its own way: EndDVBridgeAfterVideo())
@@ -2388,6 +2489,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
   // the HDR metadata and the colorimetry while it waited.)
   if (m_dvEndDeferred.exchange(false))
     m_dvRestoreRequeue = true;
+  m_dvHandOver = false; // (Hades: and a move's wait for the next video, CDVModeMove)
   m_dvFrame = false;
   // Hades: no frame of native output is on the screen to be kept (KeepDVBridgeFrame())
   m_dvShown = {};
@@ -2425,9 +2527,15 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
     // Hades: leaving the transport is a full modeset with every backend: told as a change of mode
     // (CHeldModeAnnouncement::Modeset()), unless the change of mode that it goes with tells of
     // itself, it is made again after a refusal, or the window goes
-    if (tellModeset && m_dvState.TransportLive() && !m_dvRestoreWithMode && !m_dvRestoreFailures)
+    const bool joinedByCaller = m_dvRestoreWithMode;
+    if (tellModeset && m_dvState.TransportLive() && !joinedByCaller && !m_dvRestoreFailures)
       m_modeAnnounce.Modeset();
-    if (!m_eglContext.TrySwapBuffers() || !FlipDVBridgePage(m_dvState, true))
+    // Hades: a mode that native output moved into, and that no frame of it carried (CDVModeMove),
+    // goes with this restoration, in one commit
+    m_dvRestoreWithMode = joinedByCaller || m_dvMovePending;
+    const bool restored = m_eglContext.TrySwapBuffers() && FlipDVBridgePage(m_dvState, true);
+    m_dvRestoreWithMode = joinedByCaller;
+    if (!restored)
     {
       // Retried once a second while the display refuses it (switched off): logged sparingly.
       if (++m_dvRestoreFailures <= 3 || m_dvRestoreFailures % 60 == 0)
@@ -2439,6 +2547,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
     }
     m_dvRestoreFailures = 0;
     m_dvRestoreRequeue = false;
+    m_dvMovePending = false;
     // The next back buffer can still hold a packed transport frame: the ordinary output starts
     // from black, never from tunnel pixels. Kodi's GUI relies on the scissor test staying on
     // (only ResetRenderSystem() and ApplyStateBlock() turn it on again).

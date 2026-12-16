@@ -1721,6 +1721,18 @@ bool CWinSystemGbm::OtherTiming(const RESOLUTION_INFO& res) const
          next.vscan != now->vscan || next.flags != now->flags;
 }
 
+bool CWinSystemGbm::DVTransportModeOf(const RESOLUTION_INFO& res) const
+{
+  // Hades: the mode of the connector that res names carries the transport, at a rate that the
+  // display takes for native output (CDVModeMove)
+  const CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const int index = res.strId.empty() ? -1 : std::atoi(res.strId.c_str());
+  if (!connector || index < 0 || index >= connector->GetModesCount())
+    return false;
+  const drmModeModeInfo& mode = *connector->GetModeForIndex(index);
+  return IsDVTransportMode(mode) && NativeDVTakesRate(ModeRate(mode));
+}
+
 CModeChangeHold::Change CWinSystemGbm::ModeChangeOf(const RESOLUTION_INFO& res) const
 {
   CModeChangeHold::Change change;
