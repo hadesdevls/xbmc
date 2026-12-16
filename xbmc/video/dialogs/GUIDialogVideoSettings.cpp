@@ -608,6 +608,11 @@ void CGUIDialogVideoSettings::DVOutputFiller(const std::shared_ptr<const CSettin
                                   settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK));
     list.emplace_back(label, static_cast<int>(OutputChoice::HDR10));
   }
+  // Hades: native, measured from the HDR10 base layer in place of the stream's own metadata (only
+  // where the base layer is HDR10, and native output can be had)
+  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::MEASURED))
+    list.emplace_back(CGUIUtils::GetHadesString(39877, 32118),
+                      static_cast<int>(OutputChoice::MEASURED));
   // Not where the base layer is no picture by itself (profile 5): there it has the wrong colours
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
     list.emplace_back(CGUIUtils::GetHadesString(39825, 31767), static_cast<int>(OutputChoice::KODI));
@@ -621,6 +626,8 @@ void CGUIDialogVideoSettings::ChooseDVOutput(int value)
   const OutputChoice choice = value == static_cast<int>(OutputChoice::HDR10) ? OutputChoice::HDR10
                               : value == static_cast<int>(OutputChoice::KODI)
                                   ? OutputChoice::KODI
+                              : value == static_cast<int>(OutputChoice::MEASURED)
+                                  ? OutputChoice::MEASURED
                                   : OutputChoice::AUTOMATIC;
   const int stream = appPlayer ? appPlayer->GetVideoStream() : -1;
   // Fail closed: what cannot be had now (the display does not take HDR10, the conversion failed

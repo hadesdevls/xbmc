@@ -25338,6 +25338,12 @@ msgctxt "#39827"
 msgid "Reference (BT.2390)"
 msgstr ""
 
+#. Hades: value of #39820 where the base layer is HDR10 (profile 7 and 8.1): native Dolby Vision with metadata measured from the HDR10 picture in place of the stream's own; translated in Estuary (#32118)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39877"
+msgid "Dolby Vision measured from the HDR10 picture"
+msgstr ""
+
 #empty strings from id 39828 to 39829
 
 #. Hades: label of setting "videoscreen.hadesdvnative"; translated in Estuary (#31770)

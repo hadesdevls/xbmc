@@ -413,8 +413,14 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // that for native output only: elsewhere it plays as the HDR10+ stream it is, never rebuilt as HDR10
   // (it is HDR10)
   m_dvFromHdr10Plus = hints.doviFromHdr10Plus;
-  // Hades: and one made Dolby Vision measured from the picture (CDVDStreamInfo::doviMeasured), the same
-  m_dvMeasured = hints.doviMeasured;
+  // Hades: and one made Dolby Vision measured from the picture (CDVDStreamInfo::doviMeasured), the same;
+  // so is a Dolby Vision stream whose base layer is HDR10, where the user chose that for this video
+  // (DVBRIDGE::OutputChoice::MEASURED): its own RPU and its enhancement layer are left aside
+  m_dvMeasuredInPlace = DVBRIDGE::MeasuredInPlaceOfOwn(
+      DVBRIDGE::GetOutputChoice(), hints.dovi.dv_profile, hints.dovi.dv_bl_signal_compatibility_id,
+      !hints.doviMeasured && !hints.doviFromHdr10Plus);
+  m_dvMeasured = hints.doviMeasured || m_dvMeasuredInPlace;
+  m_dvMeasuredPlaceholderTold = false;
   m_dvMeasuredPlaceholder.clear();
   if (m_dvMeasured)
   {
@@ -464,7 +470,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
                        "picture{}",
               m_dvNativeOutput ? "" : " (not now: it is not sent natively, and plays as HDR10+)");
   if (m_dvMeasured)
-    CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are measured from the picture as it plays{}",
+    CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are measured from the picture as it plays{}{}",
+              m_dvMeasuredInPlace ? ", in place of its own, as the user chose for this video (its "
+                                    "RPU and its enhancement layer are left aside)"
+                                  : "",
               m_dvNativeOutput ? "" : " (not now: it is not sent natively, and plays as HDR10)");
 #endif
 
@@ -472,6 +481,11 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   m_exportDoviRpu =
       (doviProfile == 5 || doviProfile == 7 || doviProfile == 8 || doviProfile == 10) &&
       m_processInfo.WantsDolbyVisionRpu();
+#ifdef HAVE_DVBRIDGE
+  // (Hades: the stream's own RPU is left aside where it is measured in place of it)
+  if (m_dvMeasuredInPlace)
+    m_exportDoviRpu = false;
+#endif
   m_av1DoviRpus.clear();
 
   const AVCodec* pCodec = nullptr;
@@ -886,6 +900,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   dvbridge_hdr10plus_scene_destroy(m_dvHdr10PlusScene);
   m_dvHdr10PlusScene = nullptr;
   m_dvMeasured = false;
+  m_dvMeasuredInPlace = false;
   m_dvMeasuredPlaceholder.clear();
 #endif
   m_hdr10PlusGap.Reset(); // Hades
@@ -1227,6 +1242,16 @@ void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
   if (!m_dvMeasuredPlaceholder.empty() &&
       picture->doviMetadata.Assign(m_dvMeasuredPlaceholder.data(), m_dvMeasuredPlaceholder.size()))
     picture->doviMeasured = true;
+  // Hades: measured in place of the stream's own metadata, as the user chose, and it cannot be
+  // (a stream whose HDR10 says nothing of its mastering display): said once; its pictures go to the
+  // ordinary output, as its HDR10 base layer
+  else if (m_dvMeasuredInPlace && !m_dvMeasuredPlaceholderTold)
+  {
+    m_dvMeasuredPlaceholderTold = true;
+    CLog::Log(LOGWARNING, "DV: this video cannot be measured as Dolby Vision as the user chose: its "
+                          "HDR10 does not say the luminance of its mastering display; it plays as "
+                          "its HDR10 base layer");
+  }
 }
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
@@ -2218,6 +2243,11 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
     sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_METADATA);
+#ifdef HAVE_DVBRIDGE
+    // (Hades: measured in place of the stream's own metadata: they are not taken)
+    if (m_dvMeasuredInPlace)
+      sd = nullptr;
+#endif
     if (sd)
     {
       if (!pVideoPicture->doviMetadata.Assign(sd->data, sd->size))
