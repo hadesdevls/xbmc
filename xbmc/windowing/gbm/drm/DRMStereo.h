@@ -951,6 +951,24 @@ constexpr Shown ShownOf(Layout output, Layout infoFrame, bool split, bool topAnd
   return topAndBottom ? Shown::OVER_UNDER_UNTOLD : Shown::SIDE_BY_SIDE_UNTOLD;
 }
 
+/*!
+ * \brief Hades: whether a vendor InfoFrame that the driver holds, which is not Kodi's own one of a
+ *        3D layout, is taken away with the commit of a mode (issue #33)
+ *
+ * nvidia-drm refuses a mode with a 3D layout while the connector holds a vendor InfoFrame
+ * (nv_drm_crtc_atomic_check_frame_packed()): the driver tells the display of the layout with one
+ * of its own, which the one from the property would take the place of. Kodi's own one is taken
+ * away by NextInfoFrameStep(); one of anyone else (left by a Dolby Vision output, or by a Kodi
+ * before this one) only here, and only with such a mode.
+ * \param layoutMode the mode has a 3D layout
+ * \param held the blob that the driver holds (0: none)
+ * \param own the blob of Kodi's own InfoFrame of a 3D layout (0: none)
+ */
+constexpr bool TakeAwayHeldInfoFrame(bool layoutMode, uint64_t held, uint64_t own)
+{
+  return layoutMode && held != 0 && held != own;
+}
+
 } // namespace STEREO
 } // namespace GBM
 } // namespace WINDOWING
