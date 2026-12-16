@@ -417,6 +417,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // ... and never natively, where the user chose another output for this video: its pictures say
   // so, and keep it while the output they were decoded for is still the one in use
   m_dvNoNative = !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
+  // Hades: ... or the stream is sent as the HDR10+ it also is (CDVDStreamInfo::doviHdr10PlusWins,
+  // videoscreen.hadesdualhdr): its pictures go to the ordinary output, with their own HDR10+ metadata
+  m_dvNoNative = m_dvNoNative || hints.doviHdr10PlusWins;
   // Hades: a stream made Dolby Vision from its HDR10+ metadata (CDVDStreamInfo::doviFromHdr10Plus) is
   // that for native output only: elsewhere it plays as the HDR10+ stream it is, never rebuilt as HDR10
   // (it is HDR10)
@@ -467,7 +470,11 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
               hints.dovi.rpu_present_flag ? "yes" : "no",
               hints.dovi.el_present_flag ? "yes" : "no",
               hints.dovi.bl_present_flag ? "yes" : "no",
-              m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
+              hints.doviHdr10PlusWins
+                  ? "decoded for the ordinary output as the HDR10+ it also is: its base layer with its "
+                    "own HDR10+ metadata, its Dolby Vision left aside (videoscreen.hadesdualhdr, or the "
+                    "output chosen for this video)"
+              : m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
               : m_dvConvertSdr && DVBRIDGE::BaseLayerIsNoPicture(
                                       hints.dovi.dv_profile,
                                       hints.dovi.dv_bl_signal_compatibility_id)

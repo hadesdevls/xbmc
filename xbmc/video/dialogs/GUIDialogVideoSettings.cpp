@@ -638,6 +638,14 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   list.emplace_back(DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(39821, 31763)
                                                       : CGUIUtils::GetHadesString(39822, 31764),
                     static_cast<int>(OutputChoice::AUTOMATIC));
+  // Hades: a video with both Dolby Vision and HDR10+ metadata of its own, on a display that takes both:
+  // its own Dolby Vision, or its own HDR10+ (videoscreen.hadesdualhdr says which by default)
+  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
+    list.emplace_back(CGUIUtils::GetHadesString(40999, 32425),
+                      static_cast<int>(OutputChoice::DOLBY_VISION));
+  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::HDR10PLUS))
+    list.emplace_back(CGUIUtils::GetHadesString(40998, 32424),
+                      static_cast<int>(OutputChoice::HDR10PLUS));
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::HDR10))
   {
     // ... and the mapping to the display, where it is set
@@ -729,6 +737,8 @@ bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
                                   ? OutputChoice::MEASURED
                               : value == static_cast<int>(OutputChoice::DOLBY_VISION)
                                   ? OutputChoice::DOLBY_VISION
+                              : value == static_cast<int>(OutputChoice::HDR10PLUS)
+                                  ? OutputChoice::HDR10PLUS
                                   : OutputChoice::AUTOMATIC;
   const int stream = appPlayer ? appPlayer->GetVideoStream() : -1;
   // Fail closed: what cannot be had now (the display does not take HDR10, the conversion failed

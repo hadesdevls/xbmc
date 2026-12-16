@@ -456,6 +456,9 @@ public:
   //! Hades: an HDR10+ video is sent as native Dolby Vision, with metadata made from its HDR10+
   //! metadata, where the display takes Dolby Vision and not HDR10+ (DVBRIDGE::Hdr10PlusAsDolbyVision())
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS = "videoscreen.hadesdvfromhdr10plus";
+  //! Hades: which of its own metadata a video with both Dolby Vision and HDR10+ is sent with
+  //! (DVBRIDGE::DualHdr)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDUALHDR = "videoscreen.hadesdualhdr";
   //! Hades: an HDR10 video (without HDR10+ or Dolby Vision) is sent as native Dolby Vision, with
   //! metadata that Hades measures from the picture as it plays (DVBRIDGE::Hdr10AsDolbyVision())
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVFROMHDR10 = "videoscreen.hadesdvfromhdr10";

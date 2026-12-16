@@ -99,6 +99,10 @@ public:
   bool doviFromHdr10Plus{false};
   //! Hades: Dolby Vision measured from the picture (CDemuxStreamVideo::doviMeasured)
   bool doviMeasured{false};
+  //! Hades: Dolby Vision of its own with HDR10+ metadata of its own, and sent as that HDR10+
+  //! (CDemuxStreamVideo::doviHdr10Plus, doviHdr10PlusWins; only the second makes another stream)
+  bool doviHdr10Plus{false};
+  bool doviHdr10PlusWins{false};
 #endif
 
   // Dolby Vision profile 8 compatibility IDs 1 and 4 identify HDR10 and HLG

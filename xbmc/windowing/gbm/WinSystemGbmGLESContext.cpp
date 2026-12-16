@@ -2197,7 +2197,9 @@ KODI::GUILIB::GUIINFO::COREELEC::StreamHdr LabelsStreamHdr(StreamHdrType type)
 bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 {
   const bool software = (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0;
-  const bool chosen = DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
+  // (Hades: nor a video sent as the HDR10+ it also is: CDVDStreamInfo::doviHdr10PlusWins)
+  const bool chosen =
+      DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()) && !stream.doviHdr10PlusWins;
   const bool eligible = chosen && NativeDVEligible(stream.dovi.dv_profile != 0, software,
                                                    stream.interlaced, !stream.stereo_mode.empty(),
                                                    anyMode);
@@ -2302,8 +2304,27 @@ const char* DVChoiceName(DVBRIDGE::OutputChoice choice)
          : choice == OutputChoice::KODI   ? "no Dolby Vision (as Kodi plays it)"
          : choice == OutputChoice::MEASURED
              ? "Dolby Vision measured from the HDR10 picture (in place of its own metadata, if any)"
-         : choice == OutputChoice::DOLBY_VISION ? "Dolby Vision made from its HDR10+ metadata"
-                                                : "as the settings say";
+         : choice == OutputChoice::DOLBY_VISION
+             ? "Dolby Vision (for an HDR10+ video, made from its HDR10+ metadata; for one with both, its own)"
+         : choice == OutputChoice::HDR10PLUS
+             ? "HDR10+, its own metadata (for a video with both: its Dolby Vision left aside)"
+             : "as the settings say";
+}
+} // namespace
+
+namespace
+{
+// Hades: the Dolby Vision video stream that plays has HDR10+ metadata of its own (DualHdr10PlusFound(),
+// VideoStreamOpened()), and is sent as that HDR10+ (CDVDStreamInfo::doviHdr10PlusWins)
+std::atomic<bool> g_dvStreamDual{false};
+std::atomic<bool> g_dvStreamHdr10PlusWins{false};
+
+// Hades: what the display takes, for a video with both: native Dolby Vision, and HDR10+ that can be sent
+void DualDisplay(bool& nativeDV, bool& hdr10Plus)
+{
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  nativeDV = window && window->SupportsNativeDVOutput(true);
+  hdr10Plus = window && window->HDR10PlusSendable();
 }
 } // namespace
 
@@ -2330,6 +2351,8 @@ void DVBRIDGE::NewVideo()
   }
   g_dvStreamProfile = 0;
   g_dvStreamCompatibility = 0;
+  g_dvStreamDual = false;
+  g_dvStreamHdr10PlusWins = false;
   g_dvStreamOrigin = 0;
   {
     std::unique_lock lock(g_dvStreamLabelsLock);
@@ -2361,6 +2384,7 @@ DVBRIDGE::OutputChoice DVBRIDGE::GetOutputChoice()
          : choice == static_cast<int>(OutputChoice::KODI)         ? OutputChoice::KODI
          : choice == static_cast<int>(OutputChoice::MEASURED)     ? OutputChoice::MEASURED
          : choice == static_cast<int>(OutputChoice::DOLBY_VISION) ? OutputChoice::DOLBY_VISION
+         : choice == static_cast<int>(OutputChoice::HDR10PLUS)    ? OutputChoice::HDR10PLUS
                                                                   : OutputChoice::AUTOMATIC;
 }
 
@@ -2414,6 +2438,24 @@ void DVBRIDGE::Hdr10PlusFound()
   g_dvStreamHdr10Plus = true;
 }
 
+DVBRIDGE::DualVerdict DVBRIDGE::DualHdr10PlusFound(int profile, int compatibility)
+{
+  g_dvStreamDual = true;
+  bool nativeDV = false;
+  bool hdr10Plus = false;
+  DualDisplay(nativeDV, hdr10Plus);
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const int setting = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDUALHDR)
+                          ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDUALHDR)
+                          : static_cast<int>(DualHdr::DOLBY_VISION);
+  const DualVerdict verdict =
+      DualVerdictOf(setting, GetOutputChoice(), profile, compatibility, nativeDV, hdr10Plus);
+  CLog::Log(LOGINFO, "DV: this video has Dolby Vision (profile {}) and HDR10+ metadata of its own: {}",
+            profile, DualVerdictText(verdict, profile, compatibility, nativeDV, hdr10Plus));
+  return verdict;
+}
+
 // Hades: the measurement of pictures could not be set up (DVMeasureReady()): for the decoder and
 // the demuxer, which ask it as they make HDR10+ into Dolby Vision (DVBRIDGE::Hdr10PlusFillFor())
 namespace
@@ -2439,6 +2481,10 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
   g_dvStreamPq = stream.hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
                  stream.hdrType == StreamHdrType::HDR_TYPE_HDR10PLUS ||
                  stream.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084;
+  // Hades: and whether it has HDR10+ of its own beside its Dolby Vision, and is sent as that
+  // (CDVDDemuxFFmpeg::ProbeDualHdr10Plus(): known once its packets are looked at)
+  g_dvStreamDual = stream.doviHdr10Plus;
+  g_dvStreamHdr10PlusWins = stream.doviHdr10PlusWins;
   // Hades: a choice kept for the file holds only where it is offered for what its video stream is
   // (KeptChoiceHolds()), and where it can be had now (the display takes HDR10, native output can be
   // had); else the video plays as the settings say, as any other
@@ -2447,8 +2493,13 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
     const OutputChoice kept = GetOutputChoice();
     const ChoiceSource source = ChoiceSourceNow();
     const bool ownDV = source == ChoiceSource::DOLBY_VISION;
+    // Hades: its own Dolby Vision or its own HDR10+, kept for a Dolby Vision video whose packets have not
+    // been looked at yet (whether it has HDR10+ of its own is known from them only: KeptChoiceHolds());
+    // where it has none, either one plays it as AUTOMATIC does (DualVerdictOf())
+    const bool dualKept = ownDV && !stream.doviHdr10Plus &&
+                          (kept == OutputChoice::DOLBY_VISION || kept == OutputChoice::HDR10PLUS);
     if (!KeptChoiceHolds(kept, source, g_dvStreamProfile, g_dvStreamCompatibility) ||
-        (ownDV && !OutputChoiceAvailable(kept)) ||
+        (ownDV && !dualKept && !OutputChoiceAvailable(kept)) ||
         (!ownDV && kept != OutputChoice::KODI && !NativeOutputAvailable()))
     {
       g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
@@ -2531,7 +2582,7 @@ bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
   // (not as Kodi plays it where that has the wrong colours: OutputChoiceOffered(); Hades: and what
   // is offered for an HDR10 or HDR10+ video, ChoiceOffered())
   const ChoiceSource source = ChoiceSourceNow();
-  if (!ChoiceOffered(choice, source, g_dvStreamProfile, g_dvStreamCompatibility))
+  if (!ChoiceOffered(choice, source, g_dvStreamProfile, g_dvStreamCompatibility, g_dvStreamDual))
     return false;
   // Hades: for an HDR10 or HDR10+ video, Dolby Vision (measured, or made from its HDR10+
   // metadata) where native output can be had; as Kodi plays it, always
@@ -2543,6 +2594,15 @@ bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
   // made from HDR10+ nor measured already), and native output can be had (what it is sent with)
   if (choice == OutputChoice::MEASURED)
     return g_dvStreamOrigin == 0 && NativeOutputAvailable();
+  // Hades: for a video with both Dolby Vision and HDR10+ of its own, either of them where the display
+  // takes both (DualVerdictOf())
+  if (choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::HDR10PLUS)
+  {
+    bool nativeDV = false;
+    bool hdr10Plus = false;
+    DualDisplay(nativeDV, hdr10Plus);
+    return nativeDV && hdr10Plus;
+  }
   if (choice != OutputChoice::HDR10)
     return true;
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
@@ -2633,7 +2693,8 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   // mapping method of a reference display), and otherwise the stream goes to the decoder it went
   // to before, which decodes it as before.
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  if (!window)
+  // (Hades: never a video sent as the HDR10+ it also is: CDVDStreamInfo::doviHdr10PlusWins)
+  if (!window || stream.doviHdr10PlusWins)
     return ConversionTarget::NONE;
   // (Hades: profile 8.1 too where Dolby Vision goes out as HDR10+, DVPlusPossible(); not while
   // the conversion is mapped to the display, which rebuilds every stream anyway)
@@ -6357,6 +6418,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (!native && (reason.empty() || reason == "mode" || reason == "refresh") &&
       !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()))
     reason = "choice";
+  // Hades: ... or its own HDR10+ was chosen over its Dolby Vision (videoscreen.hadesdualhdr, or the
+  // choice of the video)
+  if (!native && g_dvStreamHdr10PlusWins &&
+      (reason.empty() || reason == "mode" || reason == "refresh" || reason == "choice"))
+    reason = "dualhdr";
   // Hades: the pictures of the stream do not come from VAAPI, which native output needs (VAAPI is
   // off in the settings, or could not decode it): the renderer cannot draw them natively, and the
   // mode may then be one that cannot carry native output, also by a refresh rate that is fixed
