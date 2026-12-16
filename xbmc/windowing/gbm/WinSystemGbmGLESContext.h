@@ -18,6 +18,7 @@
 #include <atomic>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
@@ -28,6 +29,7 @@
 #include "DVStepDown.h"
 #include "DVVerify.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
+#include "drm/DVBridgeLink.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
 #endif
@@ -253,24 +255,35 @@ private:
   dvbridge_hdr10_mapping m_dvConvertMapping{};
   bool m_dvConvertMappingSet = false;
   /*!
-   * Hades: the depth at which such a picture leaves, as the HDR10 depth guard of the driver
-   * (DVBRIDGE_HDR10_DEEP_COLOR, i915 and amdgpu with the Hades patches) answers a question about
-   * the output in use (ProbeDVConversionDepth()): asked once a picture has gone out with its HDR
-   * signalling, and again after a change of mode or with another video. Nothing is changed for
-   * it: the picture goes out as it would without the question. UNANSWERED where the driver has
-   * no such guard (NVIDIA) or did not answer.
+   * Hades: the depth at which HDR (PQ or HLG) leaves, and such a picture with it, as the driver
+   * answers a question about the output in use (ProbeOutputDepth()): its HDR10 depth guard
+   * (DVBRIDGE_HDR10_DEEP_COLOR, i915 and amdgpu with the Hades patches), asked in a TEST_ONLY
+   * commit, refuses HDR10 below 10 bits, and says in DVBRIDGE_LINK_FORMAT the format and the depth
+   * of the configuration it checked (DVBridgeLink.h). Asked once a picture has gone out with its
+   * HDR signalling, and again after a change of mode, with another video and when the HDR
+   * signalling changes. Nothing is changed for it: the picture goes out as it would without the
+   * question. UNANSWERED where the driver has no such guard (NVIDIA) or did not answer. The Dolby
+   * Vision page of the player information shows it for a picture rebuilt as HDR10, the overview
+   * page for the output.
    */
   enum class DVDepth
   {
-    UNKNOWN, //!< not asked (no picture drawn that way since the output last changed)
+    UNKNOWN, //!< not asked (no HDR picture since the output last changed)
     PENDING, //!< to be asked after the next buffer swap
     DEEP, //!< 10 bits per component or more
-    EIGHT, //!< fewer than 10: the link does not carry more in this mode
+    EIGHT, //!< fewer than 10: the link does not carry more in this mode, or RGB is chosen
     UNANSWERED,
   };
-  std::atomic<DVDepth> m_dvConvertDepth{DVDepth::UNKNOWN};
-  unsigned int m_dvConvertDepthWaits{0}; //!< swaps that the question has waited for the HDR signalling
-  void ProbeDVConversionDepth();
+  std::atomic<DVDepth> m_outDepth{DVDepth::UNKNOWN};
+  unsigned int m_outDepthWaits{0}; //!< swaps that the question has waited for the HDR signalling
+  //! the HDR signalling the question is about (render thread: FlipPage() asks again when it changes)
+  KODI::UTILS::Eotf m_outDepthEotf{KODI::UTILS::Eotf::TRADITIONAL_SDR};
+  //! what the driver said the link carries, with the last answer; not known where it did not say
+  DVBRIDGE::LINK::Format m_outLink;
+  mutable std::mutex m_outLinkLock;
+  void ProbeOutputDepth();
+  //! not asked, and nothing known of the link (a change of mode, another video, other signalling)
+  void ResetOutputDepth();
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
   std::atomic<bool> m_dvViewKeepsOrdinary{false};
