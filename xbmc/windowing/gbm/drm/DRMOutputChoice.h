@@ -388,6 +388,30 @@ inline void ForgetGone(std::vector<std::string>& declined, const DRMLook& now)
 }
 
 /*!
+ * \brief A look in which the display of one output counts as not seen yet
+ * \param output that output, as the look names it (QualifiedOutputName())
+ *
+ * For a display that was offered and of which nothing came: at the next look it is new again
+ * when it is still there, and only then is it offered again. The other displays of the look
+ * stay seen: one that was settled is not offered again because another one waits.
+ */
+inline DRMLook AsNotSeen(DRMLook look, const DRMOutput& output)
+{
+  for (auto& outputs : look.outputs)
+  {
+    for (DRMOutput& one : outputs)
+    {
+      if (QualifiedOutputName(one) == QualifiedOutputName(output))
+      {
+        one.connected = false;
+        one.usable = false;
+      }
+    }
+  }
+  return look;
+}
+
+/*!
  * \brief What came back from the question whether to move to a display
  */
 enum class DRMAnswer
