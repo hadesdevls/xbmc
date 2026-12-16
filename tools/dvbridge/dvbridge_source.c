@@ -427,13 +427,17 @@ static const char PACK[] =
     "vec3 drawn_over(ivec2 p, vec4 d)\n"
     "{\n"
     "    float a = 2.0 - d.a;\n"
-    "    vec3 codes = codes_at(p), under = picture_at(p);\n"
+    /* (Hades: the picture under the pixel, as picture_at() has it, from the decode() that the test
+     * below takes, not from a second one: compilers need not merge the two, and the D3D12 one of an
+     * integrated Radeon made both, a tenth of the packing's time under a GUI over the whole raster) */
+    "    vec3 codes = codes_at(p);\n"
+    "    vec3 raw = inside(p.x, p.y) ? decode(codes) : vec3(0.0);\n"
+    "    vec3 under = clamp(raw, 0.0, 1.0);\n"
     /* the first form where decoding is invertible: affine, whatever the picture clamps; else with
      * T' within [0, 1] and the picture not clamped */
     "    bool exact = affine != 0;\n"
     "    if (!exact) {\n"
     "        vec3 tp = ycc_forward * (codes / code_scale - ycc_offset);\n"
-    "        vec3 raw = inside(p.x, p.y) ? decode(codes) : vec3(0.0);\n"
     "        exact = all(greaterThanEqual(tp, vec3(0.0))) && all(lessThanEqual(tp, vec3(1.0))) &&\n"
     "                raw == under;\n"
     "    }\n"
