@@ -89,6 +89,11 @@ public:
     bool refused = false;
   };
   bool FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip = nullptr);
+  //! Hades: the transport frame on the screen committed again as it is (its buffer, the
+  //! properties of the transport), in a commit that waits for its flip: what paces a picture that
+  //! is kept on the screen where no vblank can (video/dvkeepbycommit). False when it was refused,
+  //! or there is no such frame.
+  bool FlipDVBridgeAgain(CDVBridgeState& state);
   //! Hades: native Dolby Vision can be left with res, the mode that Kodi sets next, in one commit
   //! (see FlipDVBridgePage()), with every backend (CModeChangeHold::DVRestoreJoins()): the output
   //! is captured for native output and on, and res is another mode of the size of the window, not

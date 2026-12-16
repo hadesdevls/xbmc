@@ -1847,6 +1847,13 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   }
   m_dvEngine = CDVEngineSettings::Resolve(read, fromFile);
   m_dvKeepRepeats = m_dvEngine.keepRepeats;
+  // Hades: how a kept picture is paced in this native output: by the vblanks, or, where
+  // advancedsettings.xml asks for it (video/dvkeepbycommit), by a commit of the same picture
+  const bool keepByCommit = advanced && advanced->m_videoDVKeepByCommit;
+  m_dvKeep.Begin(keepByCommit);
+  if (keepByCommit && m_dvKeepRepeats)
+    CLog::Log(LOGINFO, "DVBridge: a picture that is kept on the screen is committed again, its "
+                       "commit waiting for its flip (advancedsettings.xml: dvkeepbycommit)");
   // the composition of the pictures that the bridge prepares from now on, and their transport
   if (m_dvBridge)
   {
@@ -2077,6 +2084,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     }
     return true;
   }
+  DVRepeatDrawn(frame);
   // Hades: the check of this frame: its reference is drawn now, before the time of the frame's
   // own GPU work is taken, the way the frame is going to be drawn; its transport is compared once
   // it is packed (PresentRender())
@@ -3365,7 +3373,10 @@ bool CWinSystemGbmGLESContext::WaitDVBridgeVBlank(bool absolute,
   // index); the kernel answers a sequence that has passed at once, and gives up after 3 s.
   const CDRMCrtc* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
   if (!crtc)
+  {
+    errno = ENODEV; // (Hades: what failed, for CDVRepeatKeep)
     return false;
+  }
   drmVBlank vblank{};
   vblank.request.type = static_cast<drmVBlankSeqType>(
       (absolute ? DRM_VBLANK_ABSOLUTE : DRM_VBLANK_RELATIVE) |
@@ -3392,12 +3403,38 @@ bool CWinSystemGbmGLESContext::DVKeepsPicture(const DVPicture& frame) const
     return a.source_width == b.source_width && a.source_height == b.source_height &&
            a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
   };
-  return m_dvKeepRepeats && frame.valid && frame.serial != 0 && frame.clean && m_dvShown.valid &&
+  // (Hades: and only while something can pace it: CDVRepeatKeep)
+  return m_dvKeepRepeats && m_dvKeep.Way(m_dvAheadShown) != CDVRepeatKeep::Pace::NONE &&
+         frame.valid && frame.serial != 0 && frame.clean && m_dvShown.valid &&
          m_dvShown.clean && m_dvShown.serial == frame.serial &&
          m_dvShown.layered == frame.layered && m_dvShown.allowPacked == frame.allowPacked &&
          m_dvShown.step == frame.step && same(m_dvShown.geometry, frame.geometry) &&
          m_dvSignalling && !m_dvEndDeferred &&
          m_dvState.TransportLive() && drm && drm->IsActive() && !drm->HasPendingRequest();
+}
+
+void CWinSystemGbmGLESContext::DVRepeatDrawn(const DVPicture& frame)
+{
+  // Hades: the picture on the screen, at the same place, is drawn again: why it was not kept
+  // (DVKeepsPicture(), in that order), for the line of every 10 s
+  const auto& a = m_dvShown.geometry;
+  const auto& b = frame.geometry;
+  if (!frame.valid || frame.serial == 0 || !m_dvShown.valid || m_dvShown.serial != frame.serial ||
+      a.source_width != b.source_width || a.source_height != b.source_height || a.x != b.x ||
+      a.y != b.y || a.width != b.width || a.height != b.height)
+    return;
+  using Reason = CDVRepeatKeep::Reason;
+  Reason why = Reason::OUTPUT;
+  if (!m_dvKeepRepeats)
+    why = Reason::SETTING;
+  else if (m_dvKeep.Way(m_dvAheadShown) == CDVRepeatKeep::Pace::NONE)
+    why = Reason::NO_VBLANK;
+  else if (!frame.clean || !m_dvShown.clean)
+    why = Reason::DRAWN_OVER;
+  else if (m_dvShown.layered != frame.layered || m_dvShown.allowPacked != frame.allowPacked ||
+           m_dvShown.step != frame.step)
+    why = Reason::OTHER_WAY;
+  m_dvStats.notKept[static_cast<size_t>(why)]++;
 }
 
 void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
@@ -3428,20 +3465,57 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
       m_dvAheadPending = false;
     }
   }
-  if (paced && m_dvRepeatFlipPending)
-    paced = WaitDVBridgeVBlank(true, m_dvRepeatFlip, now);
-  m_dvRepeatFlipPending = false;
-  paced = paced && WaitDVBridgeVBlank(false, 0, now);
-  if (paced && m_dvAheadShown)
+  // Hades: why it could not be kept, if it could not (the line of every 10 s); and a commit of the
+  // same picture that waits for its flip in place of the vblanks, where it is asked for and the
+  // frame on the screen was presented the way that waits (CDVRepeatKeep)
+  auto why = CDVRepeatKeep::Reason::FLIP;
+  const bool flipped = paced;
+  const bool byCommit = m_dvKeep.Way(m_dvAheadShown) == CDVRepeatKeep::Pace::COMMIT;
+  int vblankError = 0;
+  if (byCommit)
   {
-    m_dvRepeatFlip = now + 1;
-    m_dvRepeatFlipPending = true;
-    ++m_dvAheadRepeats;
+    if (paced && !FlipDVBridgeAgain(m_dvState))
+    {
+      paced = false;
+      why = CDVRepeatKeep::Reason::COMMIT;
+      m_dvKeep.CommitFailed();
+      CLog::Log(LOGWARNING, "DVBridge: the commit that kept a picture on the screen was refused; "
+                            "the vblanks pace the pictures kept in the rest of this native output");
+    }
   }
-  else if (paced)
-    paced = WaitDVBridgeVBlank(true, now + 1, now);
+  else
+  {
+    if (paced && m_dvRepeatFlipPending)
+      paced = WaitDVBridgeVBlank(true, m_dvRepeatFlip, now);
+    m_dvRepeatFlipPending = false;
+    paced = paced && WaitDVBridgeVBlank(false, 0, now);
+    if (paced && m_dvAheadShown)
+    {
+      m_dvRepeatFlip = now + 1;
+      m_dvRepeatFlipPending = true;
+      ++m_dvAheadRepeats;
+    }
+    else if (paced)
+      paced = WaitDVBridgeVBlank(true, now + 1, now);
+    vblankError = errno;
+  }
+  if (!paced && flipped && !byCommit)
+  {
+    // Hades: the vblanks cannot be waited for: the pictures that repeat are drawn again from now
+    // on, as in 1.0 RC1, instead of every one of them presenting nothing and drawing the next
+    // pass late (nvidia-drm has no vblank with its defaults)
+    why = CDVRepeatKeep::Reason::NO_VBLANK;
+    if (m_dvKeep.VBlankFailed(vblankError))
+      CLog::Log(LOGINFO,
+                "DVBridge: the vblanks of the output cannot be waited for ({}): a picture that "
+                "repeats is drawn again every refresh, {}",
+                strerror(vblankError),
+                m_dvKeep.DeviceHasNoVBlank() ? "until Kodi is started again (the driver has none)"
+                                             : "for the rest of this native output");
+  }
   if (!paced)
   {
+    m_dvStats.notKept[static_cast<size_t>(why)]++;
     // (not counted either way: the next frame is presented, and tells)
     m_dvShown = {};
     m_dvRepeatFlipPending = false;
@@ -3453,6 +3527,14 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
   // Counted as a presentation of that picture: it is shown for this refresh
   const auto end = std::chrono::steady_clock::now();
   const double presentMs = std::chrono::duration<double, std::milli>(end - start).count();
+  // Hades: a commit that kept it is a frame whose flip the display shows, or does not
+  // (CDVPresentStall): it changed nothing but the picture
+  if (byCommit)
+  {
+    if (DVPresentStalled(true, presentMs, false))
+      return;
+    m_dvStats.keptByCommit++;
+  }
   m_dvStats.presentSumMs += presentMs;
   m_dvStats.presentMaxMs = std::max(m_dvStats.presentMaxMs, presentMs);
   if (const double periodMs = DVRefreshPeriodMs(); periodMs > 0 && presentMs > 1.5 * periodMs)
@@ -3617,7 +3699,8 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "composed; {} frames "
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
-            "presentations, {} FEL presentations without it (enhancement layer resynchronizing)",
+            "presentations, {} FEL presentations without it (enhancement layer resynchronizing); "
+            "{} pictures that were on the screen drawn again{}",
             period, m_dvStats.shown, m_dvStats.kept, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
@@ -3632,7 +3715,11 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                                         : 0.0,
             m_dvStats.gpuComposedFrames, m_dvStats.still, m_dvStats.flushes,
             m_dvDiscards.exchange(0, std::memory_order_relaxed), m_dvStats.fel,
-            m_dvStats.felWithoutLayer);
+            m_dvStats.felWithoutLayer, CDVRepeatKeep::Describe(m_dvStats.notKept),
+            m_dvKeep.ByCommit() || m_dvStats.keptByCommit
+                ? StringUtils::Format("; {} of the pictures kept were committed again",
+                                      m_dvStats.keptByCommit)
+                : std::string());
   m_dvLastWindow.valid = true;
   m_dvLastWindow.shown = m_dvStats.shown;
   m_dvLastWindow.notShown = m_dvStats.notShown;

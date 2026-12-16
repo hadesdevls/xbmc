@@ -134,6 +134,8 @@ public:
       // after that flip, or until ReleaseRetiredBuffer().
       void CompleteTransactionalBuffer(bool presented, bool ahead = false);
       void ReleaseRetiredBuffer() { m_retiredBuffer.reset(); }
+      // Hades: the buffer of the last transactional commit that was presented (none: nullptr)
+      gbm_bo* ScanoutBuffer() const { return m_scanoutBuffer ? m_scanoutBuffer->Get() : nullptr; }
       // A buffer is left to draw the next frame into
       bool HasFreeBuffers() const;
       void EndTransactionalMode();

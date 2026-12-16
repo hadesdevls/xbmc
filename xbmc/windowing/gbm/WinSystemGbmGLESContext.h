@@ -26,6 +26,7 @@
 #include "DVEngineSettings.h"
 #include "DVPathChoice.h"
 #include "DVPresentStall.h"
+#include "DVRepeatKeep.h"
 #include "DVStepDown.h"
 #include "DVVerify.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
@@ -350,6 +351,10 @@ private:
     //! of the frames shown, the refreshes that kept the picture on the screen instead of drawing
     //! it again (KeepDVBridgeFrame())
     unsigned int kept = 0;
+    //! Hades: ... of those, kept by a commit of the same picture (CDVRepeatKeep), and the
+    //! pictures that were on the screen and were drawn again, by why they were not kept
+    unsigned int keptByCommit = 0;
+    CDVRepeatKeep::Counts notKept{};
     unsigned int ahead = 0; //!< presentations a frame ahead (see CDVAhead)
     //! ... and of those, the times between the flips of two in a row that the kernel told of:
     //! how many, the longest, and how many over 1.5 refresh periods (a refresh was missed)
@@ -476,6 +481,10 @@ private:
   bool m_dvRepeat = false; //!< this pass keeps the picture on the screen (RenderDVBridge())
   //! videoscreen.hadesdvkeeprepeats with video/dvkeeprepeats, read for each native output
   bool m_dvKeepRepeats = true;
+  //! Hades: how a kept picture is paced (vblanks, or a commit), and what is known of the vblanks
+  CDVRepeatKeep m_dvKeep;
+  //! ... a picture on the screen is drawn again: why, for the log
+  void DVRepeatDrawn(const DVPicture& frame);
   //! A picture kept on the screen in place of a frame presented a frame ahead: that commit would
   //! have been flipped with this refresh (the vblank sequence of the CRTC), and the commit that
   //! follows waits for it, as it would wait for that flip
