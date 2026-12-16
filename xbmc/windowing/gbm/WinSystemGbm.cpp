@@ -2300,44 +2300,32 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   if (!connector)
     return false;
 
-  if (!videoPicture)
-  {
-    if (connector->SupportsProperty("HDR_OUTPUT_METADATA"))
-    {
-      CLog::LogF(LOGDEBUG, "clearing HDR_OUTPUT_METADATA");
-      drm->AddProperty(connector, "HDR_OUTPUT_METADATA", 0);
-      drm->SetActive(true);
-      m_queuedHdrMetadata = 0;
-
-      m_hdrBlob.Reset();
-    }
-
-    m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
-    return false;
-  }
-
   // Only enable HDR for PQ (HDR10/HDR10+/DV) or HLG transfer functions
-  if (videoPicture->color_transfer != AVCOL_TRC_SMPTE2084 &&
-      videoPicture->color_transfer != AVCOL_TRC_ARIB_STD_B67)
+  std::optional<KODI::UTILS::Eotf> want;
+  if (videoPicture && (videoPicture->color_transfer == AVCOL_TRC_SMPTE2084 ||
+                       videoPicture->color_transfer == AVCOL_TRC_ARIB_STD_B67))
+    want = KODI::UTILS::GetEOTF(*videoPicture);
+  const KODI::UTILS::Eotf eotf = want.value_or(KODI::UTILS::Eotf::TRADITIONAL_SDR);
+
+  // Hades: what the output signals (GetEotf(), the blob, what a modeset queues again) changes
+  // only with what the request carries (CHDRSignal). An HDR picture that the display does not
+  // take, or whose metadata is not queued, goes out without HDR signalling, and the log says why.
+  CHDRSignal::Display display;
+  display.property = connector->SupportsProperty("HDR_OUTPUT_METADATA");
+  if (want)
   {
-    m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
-    return false;
+    const auto info = DisplayInfo();
+    display.info = info != nullptr;
+    display.staticHdr = info && info->SupportsHDRStaticMetadataType1();
+    display.eotf = info && info->SupportsEOTF(eotf);
   }
 
-  KODI::UTILS::Eotf eotf = KODI::UTILS::GetEOTF(*videoPicture);
-  m_eotf = eotf;
-
-  const auto info = DisplayInfo();
-  if (connector->SupportsProperty("HDR_OUTPUT_METADATA") && info &&
-      info->SupportsHDRStaticMetadataType1() && info->SupportsEOTF(eotf))
+  hdr_output_metadata hdr_metadata = {};
+  if (want && CHDRSignal::Admit(display) == CHDRSignal::Reason::SENT)
   {
-    hdr_output_metadata hdr_metadata = {};
-
     hdr_metadata.metadata_type = KODI::UTILS::HDMI_STATIC_METADATA_TYPE1;
     hdr_metadata.hdmi_metadata_type1.eotf = static_cast<uint8_t>(eotf);
     hdr_metadata.hdmi_metadata_type1.metadata_type = KODI::UTILS::HDMI_STATIC_METADATA_TYPE1;
-
-    m_hdrBlob.Reset();
 
     if (hdr_metadata.hdmi_metadata_type1.eotf)
     {
@@ -2398,34 +2386,64 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - max_fall: {}", __FUNCTION__,
                   hdr_metadata.hdmi_metadata_type1.max_fall);
       }
-
-      m_hdrBlob = CDRMPropertyBlob(drm->GetFileDescriptor(), &hdr_metadata, sizeof(hdr_metadata));
     }
-
-    // Hades: the HDMI vendor InfoFrame that says "no 3D", where the driver still has it from
-    // here (nvidia-drm, after a half 3D layout), goes with the commit that signals HDR: NVKMS
-    // takes no HDR signalling next to a vendor InfoFrame of its user on most graphics cards.
-    if (m_hdrBlob.IsValid())
-      DropEndedStereoInfoFrame();
-
-    // Hades: ... and, where the driver takes it (i915 and amdgpu with the Hades patches), the
-    // choice of the user for HDR where RGB would be 8 bits: YCbCr 4:2:0 at 10 bits ("deep", the
-    // driver's default) or RGB at 8 ("never"). It acts only with HDR metadata, and the driver keeps
-    // it with the connector's state: it is set with each video, as the setting is then.
-    if (m_hdrBlob.IsValid() && connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
-    {
-      const bool rgb = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1;
-      if (const auto value =
-              connector->GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, rgb ? "never" : "deep"))
-        drm->AddProperty(connector, DVBRIDGE::LINK::HDR_YCBCR420, *value);
-    }
-
-    drm->AddProperty(connector, "HDR_OUTPUT_METADATA", m_hdrBlob.Get());
-    drm->SetActive(true);
-    m_queuedHdrMetadata = m_hdrBlob.Get();
   }
+  else if (!videoPicture && display.property)
+    CLog::LogF(LOGDEBUG, "clearing HDR_OUTPUT_METADATA");
 
-  return m_hdrBlob.IsValid();
+  // The request, as CHDRSignal::Request() uses it
+  struct HdrRequest
+  {
+    CWinSystemGbm& gbm;
+    CDRMAtomic& drm;
+    CDRMConnector& connector;
+    const hdr_output_metadata& metadata;
+    CSettings& settings;
+
+    CDRMPropertyBlob Make() const
+    {
+      return CDRMPropertyBlob(drm.GetFileDescriptor(), &metadata, sizeof(metadata));
+    }
+    bool Queue(uint64_t value) const
+    {
+      return drm.AddProperty(&connector, "HDR_OUTPUT_METADATA", value);
+    }
+    void Modeset() const { drm.SetActive(true); }
+    void Along() const
+    {
+      // Hades: the HDMI vendor InfoFrame that says "no 3D", where the driver still has it from
+      // here (nvidia-drm, after a half 3D layout), goes with the commit that signals HDR: NVKMS
+      // takes no HDR signalling next to a vendor InfoFrame of its user on most graphics cards.
+      gbm.DropEndedStereoInfoFrame();
+
+      // Hades: ... and, where the driver takes it (i915 and amdgpu with the Hades patches), the
+      // choice of the user for HDR where RGB would be 8 bits: YCbCr 4:2:0 at 10 bits ("deep",
+      // the driver's default) or RGB at 8 ("never"). It acts only with HDR metadata, and the
+      // driver keeps it with the connector's state: it is set with each video, as the setting
+      // is then.
+      if (connector.SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
+      {
+        const bool rgb = settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1;
+        if (const auto value = connector.GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420,
+                                                              rgb ? "never" : "deep"))
+          drm.AddProperty(&connector, DVBRIDGE::LINK::HDR_YCBCR420, *value);
+      }
+    }
+  } request{*this, *drm, *connector, hdr_metadata, *settings};
+
+  const CHDRSignal::Outcome outcome = CHDRSignal::Request(
+      m_eotf, m_hdrBlob, m_queuedHdrMetadata, want, display, !videoPicture, request);
+  if (CHDRSignal::Tell(want, outcome, m_hdrTold))
+    CLog::Log(LOGINFO, "HDR output: no HDR signalling for this {} video: {}",
+              eotf == KODI::UTILS::Eotf::HLG ? "HLG" : "PQ", CHDRSignal::Why(outcome.reason));
+  if (outcome.cleared)
+    CLog::Log(LOGINFO, "HDR output: the HDR metadata of the video before is taken away");
+  if (outcome.kept)
+    CLog::Log(LOGWARNING, "HDR output: the HDR metadata queued before could not be taken away "
+                          "(HDR_OUTPUT_METADATA was not added to the request): the output keeps "
+                          "it, and so does the state of Kodi");
+
+  return outcome.Sent();
 }
 
 void CWinSystemGbm::RequeueOutputProperties()
