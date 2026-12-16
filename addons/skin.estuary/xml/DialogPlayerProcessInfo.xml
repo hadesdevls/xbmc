@@ -149,431 +149,852 @@
 			<!-- ================= overview: the film, Hades, your TV ================= -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)</visible>
-				<!-- the path of the signal at a glance: the film, what Hades does with it, what reaches your TV; the
-				     card of Hades carries the cold light on its edge -->
-				<control type="image">
-					<left>44</left>
-					<top>156</top>
-					<width>540</width>
-					<height>158</height>
-					<texture colordiffuse="FF14171C">colors/white.png</texture>
+				<!-- most videos: no row of how HDR10 is adapted, the cards and the rows with more air -->
+				<control type="group">
+					<visible>String.IsEmpty(Window(Home).Property(hades.out.adapt))</visible>
+					<!-- the path of the signal at a glance: the film, what Hades does with it, what reaches your TV; the
+					     card of Hades carries the cold light on its edge -->
+					<control type="image">
+						<left>44</left>
+						<top>166</top>
+						<width>540</width>
+						<height>184</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>44</left>
+						<top>166</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesOvFilmFormatVar]</label>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>276</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),$COMMA , fps]</label>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>306</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[VideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate),$COMMA , Mb/s]</label>
+					</control>
+					<control type="image">
+						<left>610</left>
+						<top>166</top>
+						<width>540</width>
+						<height>184</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>610</left>
+						<top>166</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FFDBE6FF">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesPathPictureVar]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>276</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[HadesOvAudioOutVar]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>306</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[HadesPathHealthVar]</label>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>184</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesOvSignalVar]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>276</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>306</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[HadesOvLinkVar]</label>
+					</control>
+					<control type="image">
+						<left>584</left>
+						<top>258</top>
+						<width>26</width>
+						<height>1</height>
+						<texture colordiffuse="FF3A3F4A">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>589.5</left>
+						<top>251</top>
+						<width>15</width>
+						<height>15</height>
+						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="image">
+						<left>1150</left>
+						<top>258</top>
+						<width>26</width>
+						<height>1</height>
+						<texture colordiffuse="FF3A3F4A">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>1155.5</left>
+						<top>251</top>
+						<width>15</width>
+						<height>15</height>
+						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+					</control>
+					<!-- the film -->
+					<control type="grouplist">
+						<left>44</left>
+						<top>386</top>
+						<width>540</width>
+						<height>334</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32760]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRowText">
+							<param name="name" value="$ADDON[skin.estuary 32761]"/>
+							<param name="value" value="$VAR[HadesVideoColorVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="170"/>
+							<param name="valuewidth" value="370"/>
+							<param name="rowheight" value="44"/>
+							<param name="valuetop" value="5"/>
+							<param name="ruletop" value="4"/>
+							<param name="valuemax" value="96"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31836]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31833]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering)) + String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32771]"/>
+							<param name="value" value="$VAR[HadesOvFilmSoundVar]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31818]"/>
+							<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+					</control>
+					<!-- Hades -->
+					<control type="grouplist">
+						<left>610</left>
+						<top>386</top>
+						<width>540</width>
+						<height>334</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32765]"/>
+							<param name="value" value="$VAR[HadesOvDecodingVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.decoding)) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$LOCALIZE[31681]"/>
+							<param name="value" value="$VAR[HadesDVReasonVar]"/>
+							<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="130"/>
+							<param name="valuewidth" value="410"/>
+							<param name="rowheight" value="44"/>
+							<param name="valuetop" value="5"/>
+							<param name="ruletop" value="4"/>
+							<param name="valuemax" value="65"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31660]"/>
+							<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
+							<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+							<param name="font" value="font10"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$ADDON[skin.estuary 32768]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="225"/>
+							<param name="valuewidth" value="315"/>
+							<param name="rowheight" value="44"/>
+							<param name="valuetop" value="5"/>
+							<param name="ruletop" value="4"/>
+							<param name="valuemax" value="65"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32769]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 32795])]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31819]"/>
+							<param name="value" value="$VAR[HadesOvSubtitlesVar]"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="170"/>
+							<param name="valuewidth" value="370"/>
+							<param name="height" value="44"/>
+							<param name="font" value="font10"/>
+						</include>
+					</control>
+					<!-- your TV -->
+					<control type="grouplist">
+						<left>1176</left>
+						<top>386</top>
+						<width>540</width>
+						<height>334</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32773]"/>
+							<param name="value" value="$VAR[HadesOvEotfVar]"/>
+							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32775]"/>
+							<param name="value" value="$VAR[HadesOvSignallingVar]"/>
+							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31833]"/>
+							<param name="value" value="$VAR[HadesOutMasteringVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="MaxCLL / MaxFALL"/>
+							<param name="value" value="$VAR[HadesOutCllVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31667]"/>
+							<param name="value" value="$VAR[HadesOutDisplayVar]"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$ADDON[skin.estuary 32776]"/>
+							<param name="value" value="$VAR[HadesDVDisplayVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.display))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="140"/>
+							<param name="valuewidth" value="400"/>
+							<param name="rowheight" value="44"/>
+							<param name="valuetop" value="5"/>
+							<param name="ruletop" value="4"/>
+							<param name="valuemax" value="65"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32777]"/>
+							<param name="value" value="$VAR[HadesAudioSignalVar]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="44"/>
+						</include>
+					</control>
 				</control>
-				<control type="image">
-					<left>44</left>
-					<top>156</top>
-					<width>540</width>
-					<height>2</height>
-					<texture colordiffuse="FF2A2E37">colors/white.png</texture>
-				</control>
-				<control type="label">
-					<left>68</left>
-					<top>174</top>
-					<width>492</width>
-					<height>26</height>
-					<aligny>center</aligny>
-					<font>font20_title</font>
-					<textcolor>FFA9B6CC</textcolor>
-					<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
-				</control>
-				<control type="label">
-					<left>68</left>
-					<top>202</top>
-					<width>492</width>
-					<height>48</height>
-					<aligny>center</aligny>
-					<font>font32</font>
-					<textcolor>FFEEF1F6</textcolor>
-					<label>$VAR[HadesOvFilmFormatVar]</label>
-				</control>
-				<control type="label">
-					<left>68</left>
-					<top>252</top>
-					<width>492</width>
-					<height>28</height>
-					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FFB6BDC9</textcolor>
-					<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),$COMMA , fps]</label>
-				</control>
-				<control type="label">
-					<left>68</left>
-					<top>280</top>
-					<width>492</width>
-					<height>28</height>
-					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FFB6BDC9</textcolor>
-					<label>$VAR[VideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate),$COMMA , Mb/s]</label>
-				</control>
-				<control type="image">
-					<left>610</left>
-					<top>156</top>
-					<width>540</width>
-					<height>158</height>
-					<texture colordiffuse="FF14171C">colors/white.png</texture>
-				</control>
-				<control type="image">
-					<left>610</left>
-					<top>156</top>
-					<width>540</width>
-					<height>2</height>
-					<texture colordiffuse="FFDBE6FF">colors/white.png</texture>
-				</control>
-				<control type="label">
-					<left>634</left>
-					<top>174</top>
-					<width>492</width>
-					<height>26</height>
-					<aligny>center</aligny>
-					<font>font20_title</font>
-					<textcolor>FFA9B6CC</textcolor>
-					<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
-				</control>
-				<control type="label">
-					<left>634</left>
-					<top>202</top>
-					<width>492</width>
-					<height>48</height>
-					<aligny>center</aligny>
-					<font>font32</font>
-					<textcolor>FFEEF1F6</textcolor>
-					<label>$VAR[HadesPathPictureVar]</label>
-				</control>
-				<control type="label">
-					<left>634</left>
-					<top>252</top>
-					<width>492</width>
-					<height>28</height>
-					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FFB6BDC9</textcolor>
-					<label>$VAR[HadesOvAudioOutVar]</label>
-				</control>
-				<control type="label">
-					<left>634</left>
-					<top>280</top>
-					<width>492</width>
-					<height>28</height>
-					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FFB6BDC9</textcolor>
-					<label>$VAR[HadesPathHealthVar]</label>
-				</control>
-				<control type="image">
-					<left>1176</left>
-					<top>156</top>
-					<width>540</width>
-					<height>158</height>
-					<texture colordiffuse="FF14171C">colors/white.png</texture>
-				</control>
-				<control type="image">
-					<left>1176</left>
-					<top>156</top>
-					<width>540</width>
-					<height>2</height>
-					<texture colordiffuse="FF2A2E37">colors/white.png</texture>
-				</control>
-				<control type="label">
-					<left>1200</left>
-					<top>174</top>
-					<width>492</width>
-					<height>26</height>
-					<aligny>center</aligny>
-					<font>font20_title</font>
-					<textcolor>FFA9B6CC</textcolor>
-					<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
-				</control>
-				<control type="label">
-					<left>1200</left>
-					<top>202</top>
-					<width>492</width>
-					<height>48</height>
-					<aligny>center</aligny>
-					<font>font32</font>
-					<textcolor>FFEEF1F6</textcolor>
-					<label>$VAR[HadesOvSignalVar]</label>
-				</control>
-				<control type="label">
-					<left>1200</left>
-					<top>252</top>
-					<width>492</width>
-					<height>28</height>
-					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FFB6BDC9</textcolor>
-					<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
-				</control>
-				<control type="label">
-					<left>1200</left>
-					<top>280</top>
-					<width>492</width>
-					<height>28</height>
-					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FFB6BDC9</textcolor>
-					<label>$VAR[HadesOvLinkVar]</label>
-				</control>
-				<control type="image">
-					<left>584</left>
-					<top>235</top>
-					<width>26</width>
-					<height>1</height>
-					<texture colordiffuse="FF3A3F4A">colors/white.png</texture>
-				</control>
-				<control type="image">
-					<left>589.5</left>
-					<top>228</top>
-					<width>15</width>
-					<height>15</height>
-					<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
-				</control>
-				<control type="image">
-					<left>1150</left>
-					<top>235</top>
-					<width>26</width>
-					<height>1</height>
-					<texture colordiffuse="FF3A3F4A">colors/white.png</texture>
-				</control>
-				<control type="image">
-					<left>1155.5</left>
-					<top>228</top>
-					<width>15</width>
-					<height>15</height>
-					<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
-				</control>
-				<!-- the film -->
-				<control type="grouplist">
-					<left>44</left>
-					<top>336</top>
-					<width>540</width>
-					<height>384</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32760]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRowText">
-						<param name="name" value="$ADDON[skin.estuary 32761]"/>
-						<param name="value" value="$VAR[HadesVideoColorVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="170"/>
-						<param name="valuewidth" value="370"/>
-						<param name="rowheight" value="38"/>
-						<param name="valuetop" value="2"/>
-						<param name="ruletop" value="1"/>
-						<param name="valuemax" value="96"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31836]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31833]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering)) + String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32771]"/>
-						<param name="value" value="$VAR[HadesOvFilmSoundVar]"/>
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31818]"/>
-						<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-				</control>
-				<!-- Hades -->
-				<control type="grouplist">
-					<left>610</left>
-					<top>336</top>
-					<width>540</width>
-					<height>384</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32765]"/>
-						<param name="value" value="$VAR[HadesOvDecodingVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.decoding)) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRowWide">
-						<param name="name" value="$LOCALIZE[31681]"/>
-						<param name="value" value="$VAR[HadesDVReasonVar]"/>
-						<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="130"/>
-						<param name="valuewidth" value="410"/>
-						<param name="rowheight" value="38"/>
-						<param name="valuetop" value="2"/>
-						<param name="ruletop" value="1"/>
-						<param name="valuemax" value="65"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31660]"/>
-						<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
-						<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-						<param name="font" value="font10"/>
-					</include>
-					<include content="HadesPanelRowWide">
-						<param name="name" value="$ADDON[skin.estuary 32768]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="225"/>
-						<param name="valuewidth" value="315"/>
-						<param name="rowheight" value="38"/>
-						<param name="valuetop" value="2"/>
-						<param name="ruletop" value="1"/>
-						<param name="valuemax" value="65"/>
-					</include>
-					<include content="HadesPanelRowWide">
-						<param name="name" value="$ADDON[skin.estuary 41889]"/>
-						<param name="value" value="$VAR[HadesOutAdaptVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.adapt))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="200"/>
-						<param name="valuewidth" value="340"/>
-						<param name="rowheight" value="38"/>
-						<param name="valuetop" value="2"/>
-						<param name="ruletop" value="1"/>
-						<param name="valuemax" value="96"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32769]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 32795])]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31819]"/>
-						<param name="value" value="$VAR[HadesOvSubtitlesVar]"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="170"/>
-						<param name="valuewidth" value="370"/>
-						<param name="height" value="38"/>
-						<param name="font" value="font10"/>
-					</include>
-				</control>
-				<!-- your TV -->
-				<control type="grouplist">
-					<left>1176</left>
-					<top>336</top>
-					<width>540</width>
-					<height>384</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32773]"/>
-						<param name="value" value="$VAR[HadesOvEotfVar]"/>
-						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32775]"/>
-						<param name="value" value="$VAR[HadesOvSignallingVar]"/>
-						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31833]"/>
-						<param name="value" value="$VAR[HadesOutMasteringVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="MaxCLL / MaxFALL"/>
-						<param name="value" value="$VAR[HadesOutCllVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[31667]"/>
-						<param name="value" value="$VAR[HadesOutDisplayVar]"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
-					<include content="HadesPanelRowWide">
-						<param name="name" value="$ADDON[skin.estuary 32776]"/>
-						<param name="value" value="$VAR[HadesDVDisplayVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.display))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="140"/>
-						<param name="valuewidth" value="400"/>
-						<param name="rowheight" value="38"/>
-						<param name="valuetop" value="2"/>
-						<param name="ruletop" value="1"/>
-						<param name="valuemax" value="65"/>
-					</include>
-					<include content="HadesPanelRow">
-						<param name="name" value="$ADDON[skin.estuary 32777]"/>
-						<param name="value" value="$VAR[HadesAudioSignalVar]"/>
-						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="540"/>
-						<param name="namewidth" value="210"/>
-						<param name="valuewidth" value="330"/>
-						<param name="height" value="38"/>
-					</include>
+				<!-- HDR10 adapted to the TV: its row says how, in up to three lines -->
+				<control type="group">
+					<visible>!String.IsEmpty(Window(Home).Property(hades.out.adapt))</visible>
+					<!-- the path of the signal at a glance: the film, what Hades does with it, what reaches your TV; the
+					     card of Hades carries the cold light on its edge -->
+					<control type="image">
+						<left>44</left>
+						<top>156</top>
+						<width>540</width>
+						<height>158</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>44</left>
+						<top>156</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>174</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>202</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesOvFilmFormatVar]</label>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>252</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),$COMMA , fps]</label>
+					</control>
+					<control type="label">
+						<left>68</left>
+						<top>280</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[VideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate),$COMMA , Mb/s]</label>
+					</control>
+					<control type="image">
+						<left>610</left>
+						<top>156</top>
+						<width>540</width>
+						<height>158</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>610</left>
+						<top>156</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FFDBE6FF">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>174</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>202</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesPathPictureVar]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>252</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[HadesOvAudioOutVar]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>280</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[HadesPathHealthVar]</label>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>156</top>
+						<width>540</width>
+						<height>158</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>156</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>174</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>202</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesOvSignalVar]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>252</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>280</top>
+						<width>492</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$VAR[HadesOvLinkVar]</label>
+					</control>
+					<control type="image">
+						<left>584</left>
+						<top>235</top>
+						<width>26</width>
+						<height>1</height>
+						<texture colordiffuse="FF3A3F4A">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>589.5</left>
+						<top>228</top>
+						<width>15</width>
+						<height>15</height>
+						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="image">
+						<left>1150</left>
+						<top>235</top>
+						<width>26</width>
+						<height>1</height>
+						<texture colordiffuse="FF3A3F4A">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>1155.5</left>
+						<top>228</top>
+						<width>15</width>
+						<height>15</height>
+						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+					</control>
+					<!-- the film -->
+					<control type="grouplist">
+						<left>44</left>
+						<top>336</top>
+						<width>540</width>
+						<height>384</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32760]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRowText">
+							<param name="name" value="$ADDON[skin.estuary 32761]"/>
+							<param name="value" value="$VAR[HadesVideoColorVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="170"/>
+							<param name="valuewidth" value="370"/>
+							<param name="rowheight" value="38"/>
+							<param name="valuetop" value="2"/>
+							<param name="ruletop" value="1"/>
+							<param name="valuemax" value="96"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31836]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31833]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering)) + String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32771]"/>
+							<param name="value" value="$VAR[HadesOvFilmSoundVar]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31818]"/>
+							<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+					</control>
+					<!-- Hades -->
+					<control type="grouplist">
+						<left>610</left>
+						<top>336</top>
+						<width>540</width>
+						<height>384</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32765]"/>
+							<param name="value" value="$VAR[HadesOvDecodingVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.decoding)) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$LOCALIZE[31681]"/>
+							<param name="value" value="$VAR[HadesDVReasonVar]"/>
+							<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="130"/>
+							<param name="valuewidth" value="410"/>
+							<param name="rowheight" value="38"/>
+							<param name="valuetop" value="2"/>
+							<param name="ruletop" value="1"/>
+							<param name="valuemax" value="65"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31660]"/>
+							<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
+							<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+							<param name="font" value="font10"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$ADDON[skin.estuary 32768]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="225"/>
+							<param name="valuewidth" value="315"/>
+							<param name="rowheight" value="38"/>
+							<param name="valuetop" value="2"/>
+							<param name="ruletop" value="1"/>
+							<param name="valuemax" value="65"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$ADDON[skin.estuary 41889]"/>
+							<param name="value" value="$VAR[HadesOutAdaptVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.adapt))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="200"/>
+							<param name="valuewidth" value="340"/>
+							<param name="rowheight" value="38"/>
+							<param name="valuetop" value="2"/>
+							<param name="ruletop" value="1"/>
+							<param name="valuemax" value="96"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32769]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 32795])]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31819]"/>
+							<param name="value" value="$VAR[HadesOvSubtitlesVar]"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="170"/>
+							<param name="valuewidth" value="370"/>
+							<param name="height" value="38"/>
+							<param name="font" value="font10"/>
+						</include>
+					</control>
+					<!-- your TV -->
+					<control type="grouplist">
+						<left>1176</left>
+						<top>336</top>
+						<width>540</width>
+						<height>384</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32773]"/>
+							<param name="value" value="$VAR[HadesOvEotfVar]"/>
+							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32775]"/>
+							<param name="value" value="$VAR[HadesOvSignallingVar]"/>
+							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31833]"/>
+							<param name="value" value="$VAR[HadesOutMasteringVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="MaxCLL / MaxFALL"/>
+							<param name="value" value="$VAR[HadesOutCllVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$LOCALIZE[31667]"/>
+							<param name="value" value="$VAR[HadesOutDisplayVar]"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+						<include content="HadesPanelRowWide">
+							<param name="name" value="$ADDON[skin.estuary 32776]"/>
+							<param name="value" value="$VAR[HadesDVDisplayVar]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.display))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="140"/>
+							<param name="valuewidth" value="400"/>
+							<param name="rowheight" value="38"/>
+							<param name="valuetop" value="2"/>
+							<param name="ruletop" value="1"/>
+							<param name="valuemax" value="65"/>
+						</include>
+						<include content="HadesPanelRow">
+							<param name="name" value="$ADDON[skin.estuary 32777]"/>
+							<param name="value" value="$VAR[HadesAudioSignalVar]"/>
+							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
+							<param name="font" value="font10"/>
+							<param name="width" value="540"/>
+							<param name="namewidth" value="210"/>
+							<param name="valuewidth" value="330"/>
+							<param name="height" value="38"/>
+						</include>
+					</control>
 				</control>
 			</control>
 
@@ -2569,15 +2990,10 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="65"/>
 					</include>
-				</control>
-				<control type="grouplist">
-					<left>1186</left>
-					<top>156</top>
-					<width>530</width>
-					<height>564</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
+					<control type="group">
+						<width>530</width>
+						<height>16</height>
+					</control>
 					<include content="HadesPanelHeading">
 						<param name="kicker" value="$LOCALIZE[31138]"/>
 						<param name="label" value="$ADDON[skin.estuary 41888]"/>
@@ -2621,6 +3037,109 @@
 						<param name="font" value="font10"/>
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
+					</include>
+				</control>
+				<control type="grouplist">
+					<left>1186</left>
+					<top>156</top>
+					<width>530</width>
+					<height>564</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="HadesPanelHeading">
+						<param name="kicker" value=""/>
+						<param name="label" value="$ADDON[skin.estuary 41909]"/>
+						<param name="width" value="530"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 41910]"/>
+						<param name="value" value="$VAR[HadesTvHdrVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="170"/>
+						<param name="valuewidth" value="360"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="Dolby Vision"/>
+						<param name="value" value="$VAR[HadesTvDvVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="150"/>
+						<param name="valuewidth" value="380"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 41911]"/>
+						<param name="value" value="$VAR[HadesTvVrrVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="170"/>
+						<param name="valuewidth" value="360"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 41912]"/>
+						<param name="value" value="$VAR[HadesTvFrlVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="170"/>
+						<param name="valuewidth" value="360"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="ALLM"/>
+						<param name="value" value="$VAR[HadesTvAllmVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="QMS"/>
+						<param name="value" value="$VAR[HadesTvQmsVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="FreeSync"/>
+						<param name="value" value="$VAR[HadesTvFreeSyncVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelNote">
+						<param name="label" value="$ADDON[skin.estuary 41923]"/>
+						<param name="visible" value="String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
 					</include>
 					<control type="group">
 						<width>530</width>

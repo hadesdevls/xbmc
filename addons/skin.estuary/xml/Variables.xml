@@ -1453,4 +1453,42 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature,$COMMA ,]</value>
 		<value>$INFO[System.CPUTemperature]</value>
 	</variable>
+	<!-- Hades: what the TV declares in its EDID, on the system page of the player information (hades.tv.*, set by
+	     DeclaresOf() of WinSystemGbmGLESContext once per display change): the HDR formats, the Dolby Vision block, the
+	     range of HDMI VRR, the fastest FRL, ALLM, QMS and FreeSync -->
+	<variable name="HadesTvHdrVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.hdr),none)">$ADDON[skin.estuary 41913]</value>
+		<value>$INFO[Window(Home).Property(hades.tv.hdr)]</value>
+	</variable>
+	<variable name="HadesTvDvVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),stdll)">$ADDON[skin.estuary 41919]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),std)">Standard$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),ll)">$ADDON[skin.estuary 41920]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),old)">$ADDON[skin.estuary 41921]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),unread)">$ADDON[skin.estuary 41922]</value>
+		<value>$ADDON[skin.estuary 41913]</value>
+	</variable>
+	<variable name="HadesTvVrrVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.vrrmin),none)">$ADDON[skin.estuary 41913]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.tv.vrrmax))">$INFO[Window(Home).Property(hades.tv.vrrmin)] $ADDON[skin.estuary 41917] $INFO[Window(Home).Property(hades.tv.vrrmax),, Hz]</value>
+		<value>$ADDON[skin.estuary 41918] $INFO[Window(Home).Property(hades.tv.vrrmin),, Hz]</value>
+	</variable>
+	<variable name="HadesTvFrlVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.frl),frl) + !String.IsEmpty(Window(Home).Property(hades.tv.frllanes))">$INFO[Window(Home).Property(hades.tv.frllanes)] $ADDON[skin.estuary 41897] $INFO[Window(Home).Property(hades.tv.frlgbps),, Gb/s]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.frl),frl)">FRL</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.frl),tmds)">$ADDON[skin.estuary 41915]$INFO[Window(Home).Property(hades.tv.tmdsmhz),$COMMA $ADDON[skin.estuary 41916] , MHz]</value>
+		<value>$ADDON[skin.estuary 41913]</value>
+	</variable>
+	<variable name="HadesTvAllmVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.allm),yes)">$ADDON[skin.estuary 41914]</value>
+		<value>$ADDON[skin.estuary 41913]</value>
+	</variable>
+	<variable name="HadesTvQmsVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.qms),yes)">$ADDON[skin.estuary 41914]</value>
+		<value>$ADDON[skin.estuary 41913]</value>
+	</variable>
+	<variable name="HadesTvFreeSyncVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.freesync),yes)">$ADDON[skin.estuary 41914]</value>
+		<value>$ADDON[skin.estuary 41913]</value>
+	</variable>
 </includes>
