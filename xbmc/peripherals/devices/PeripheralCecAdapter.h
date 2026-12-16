@@ -41,6 +41,7 @@ public:
 
 #else
 
+#include "PeripheralCecLine.h"
 #include "PeripheralCecPicture.h"
 #include "PeripheralHID.h"
 #include "XBDateTime.h"
@@ -164,6 +165,11 @@ private:
   //! Hades: whether the adapter is on the output with Kodi's picture (CEC_PICTURE::Decide()), with
   //! a line in the log when that changes
   CEC_PICTURE::Verdict JudgePicture(void);
+  //! Hades: whether the line of an adapter of the kernel answers at all, asked with a poll of the
+  //! TV before libCEC opens it (CEC_LINE); UNKNOWN for another adapter
+  CEC_LINE::Line AskLine();
+  //! Hades: a wait of the thread of the adapter that ends when the thread is stopped
+  void WaitUnlessStopped(std::chrono::milliseconds duration);
   //! Hades: the configuration made again when Kodi's picture moves to another output
   void ProcessPictureChange(void);
   //! Hades: libCEC told whether a route to Kodi takes the TV's input through this adapter
