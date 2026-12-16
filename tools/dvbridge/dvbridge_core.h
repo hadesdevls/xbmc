@@ -316,11 +316,18 @@ struct dvbridge_reading {
  * (6.1.9). Where they do not, the level 1 block alone is taken: Dolby's tools write a black shot of content
  * mapping v4.0 as level 1 at the floors of v2.9 with offsets that bring it to 0, 0, 0, which 6.1.9 does not
  * take, and libplacebo would take a maximum of 0 as no metadata at all (and map from the mastering
- * display's peak). Only the mapping of a picture to a display reads this (dvbridge_level1_effective());
+ * display's peak). Hades: a minimum that its offset takes below 0 is the one exception, taken as 0 with the rest of
+ * the block kept, as a licensed decoder takes it (measured, 2.0: a level 3 block whose min offset of -64 took a level
+ * 1 minimum of 0 below 0, with an avg offset of +64, gave the decoder's tone table of the avg offset alone, bit for
+ * bit, mapping to 100, 1000 and 1202 cd/m2; the min offset alone left it as without level 3; where a minimum of 62
+ * stayed above 0 with an offset of -16, the offset moved the decoder's shadows). Until 2.0 the whole block was refused
+ * there.
+ * The minimum is not read by the mapping (dvbridge_display_mapping()): only whether the block is taken depends on it.
+ * Only the mapping of a picture to a display reads this (dvbridge_level1_effective());
  * the metadata sent to a display are the RPU's, untouched. */
 struct dvbridge_level1 {
     bool level3;         /* the metadata have a level 3 block */
-    bool applied;        /* ... and its offsets are added (the sums keep 6.1.9) */
+    bool applied;        /* ... and its offsets are added (the sums keep 6.1.9, the minimum taken as 0 at least) */
     unsigned l1[3];      /* the level 1 block: min, max, avg (codes of 4095) */
     int offset[3];       /* the level 3 block: the min, max and avg offsets in its codes, less 2048 */
     float min, max, avg; /* PQ in [0, 1]: level 1 + level 3 where applied, else level 1 */
