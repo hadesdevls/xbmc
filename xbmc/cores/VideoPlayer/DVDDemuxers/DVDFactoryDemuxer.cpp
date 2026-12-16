@@ -20,6 +20,7 @@
 #ifdef HAVE_LIBBLURAY
 #include "DVDDemuxBluray3D.h"
 #include "DVDInputStreams/DVDInputStreamBluray.h"
+#include "cores/VideoPlayer/MultiviewChoice.h"
 #include "ServiceBroker.h"
 #include "guilib/StereoscopicsManager.h"
 #include "settings/Settings.h"
@@ -87,12 +88,17 @@ CDVDDemux* CDVDFactoryDemuxer::CreateDemuxer(const std::shared_ptr<CDVDInputStre
   if (!fileinfo && pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY))
   {
     const auto bluray{std::dynamic_pointer_cast<CDVDInputStreamBluray>(pInputStream)};
-    const int playbackMode{CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-        CSettings::SETTING_VIDEOPLAYER_STEREOSCOPICPLAYBACKMODE)};
 
-    if (bluray && bluray->IsStereoscopicDisc() && playbackMode != STEREOSCOPIC_PLAYBACK_MODE_MONO)
+    // Hades: where the second view of a disc is wanted (KODI::MULTIVIEW::DiscWanted(), as it was
+    // decided when the disc was opened, which is also what the disc was told of the player:
+    // the setting for the two views, the display, the decoder, and the playback mode that was
+    // asked here) and the disc declares 3D content. Every other disc gets the demuxer below, as
+    // it always did.
+    if (bluray && KODI::MULTIVIEW::DiscSecondView(bluray->IsSecondViewWanted(),
+                                                  bluray->IsStereoscopicDisc(), fileinfo))
     {
-      CLog::Log(LOGDEBUG, "DVDFactoryDemuxer: Stereoscopic Blu-ray. Creating 3D demuxer.");
+      CLog::Log(LOGINFO, "DVDFactoryDemuxer: the disc declares 3D content: it is read by the "
+                         "demuxer that reads the second view too");
 
       std::unique_ptr<CDVDDemuxBluray3D> demuxer(new CDVDDemuxBluray3D());
       if (demuxer->Open(pInputStream))

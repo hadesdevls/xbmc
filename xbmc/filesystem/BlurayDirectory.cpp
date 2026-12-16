@@ -19,6 +19,8 @@
 #include "bluray/MPLSParser.h"
 #include "bluray/PlaylistStructure.h"
 #include "bluray/StreamParser.h"
+#include "cores/VideoPlayer/MultiviewChoice.h"
+#include "cores/VideoPlayer/MultiviewDisc.h"
 #include "filesystem/BlurayCallback.h"
 #include "filesystem/Directory.h"
 #include "filesystem/DirectoryFactory.h"
@@ -166,6 +168,17 @@ bool GetPlaylistInfoFromDisc(const CURL& url,
   }
 
   CStreamParser::ConvertBlurayPlaylistInformation(bpi, playlistInformation, streams, streamDetails);
+
+  // Hades: what a playlist says of its second view counts in the comparisons of playlists
+  // (RemoveDuplicatePlaylists() here, IsSamePresentation() and IsRicherPresentation() in
+  // CDiscDirectoryHelper) only where the second view of a disc is wanted. Elsewhere a playlist
+  // is compared as the playlist without a second view that it was until now, and the playlist
+  // that is kept and chosen is the one that always was.
+  if (!KODI::MULTIVIEW::PlaylistSecondView(KODI::MULTIVIEW::DiscSecondViewWanted()))
+  {
+    playlistInformation.dependentViewClips.clear();
+    playlistInformation.baseViewIsRightEye = false;
+  }
 
   return true;
 }

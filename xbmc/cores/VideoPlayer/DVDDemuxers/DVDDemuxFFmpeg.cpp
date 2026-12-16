@@ -21,6 +21,9 @@
 #include "cores/FFmpeg.h"
 #include "cores/MenuType.h"
 #include "cores/VideoPlayer/MultiviewChoice.h"
+#ifdef HAVE_LIBBLURAY
+#include "DVDInputStreams/DVDInputStreamBlurayFile.h"
+#endif
 #include "filesystem/CurlFile.h"
 #include "filesystem/Directory.h"
 #include "filesystem/File.h"
@@ -492,7 +495,15 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
   // view of a 3D Blu-ray codes its slices as NAL 20, which the H.264 parser does not treat
   // as a picture start, so it would never find a frame boundary. Fall back to the container
   // framing, which on a Blu-ray is one access unit per PES packet.
-  const bool noParse = pInput->GetProperty("noparse").asBoolean(false);
+  // Hades: ... and only the stream that reads such a clip is taken so, whatever an item says
+  // of itself: an item can come from anywhere (an add-on names the properties of what it
+  // plays), and no other stream is to change its way through here.
+#ifdef HAVE_LIBBLURAY
+  const bool noParse = pInput->GetProperty("noparse").asBoolean(false) &&
+                       std::dynamic_pointer_cast<CDVDInputStreamBlurayFile>(pInput) != nullptr;
+#else
+  const bool noParse = false;
+#endif
   if (noParse)
   {
     m_pFormatContext->flags |= AVFMT_FLAG_NOPARSE | AVFMT_FLAG_NOFILLIN;

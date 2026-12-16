@@ -16,6 +16,8 @@
 #include "LangInfo.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "cores/VideoPlayer/MultiviewChoice.h"
+#include "cores/VideoPlayer/MultiviewDisc.h"
 #include "filesystem/BlurayCallback.h"
 #include "filesystem/SpecialProtocol.h"
 #include "filesystem/bluray/MPLSParser.h"
@@ -156,6 +158,9 @@ bool CDVDInputStreamBluray::Open()
   bool openDisc = false;
   bool resumable = true;
 
+  // Hades: (the root for Kodi's own reading of a playlist: see where it is set, below)
+  m_vfsRoot.clear();
+
   // The item was selected via the simple menu
   if (URIUtils::IsProtocol(strPath, "bluray"))
   {
@@ -200,9 +205,11 @@ bool CDVDInputStreamBluray::Open()
     // libbluray reads the image through our block callback and so needs no path, but
     // Kodi's own MPLS parser does - it reads the playlist to find the 3D extension data
     // that libbluray parses but does not expose.
+    // Hades: it is kept apart from the root that the disc is opened with, which stays what it
+    // was for an image (empty).
     CURL udfUrl("udf://");
     udfUrl.SetHostName(m_item.GetDynPath());
-    root = udfUrl.Get();
+    m_vfsRoot = udfUrl.Get();
   }
   else if (VIDEO::IsProtectedBlurayDisc(m_item))
   {
@@ -235,7 +242,8 @@ bool CDVDInputStreamBluray::Open()
 
   // Keep the VFS form, including any trailing slash, before it is trimmed below - a
   // udf:// root needs it to parse back into protocol and host name.
-  m_vfsRoot = root;
+  if (m_vfsRoot.empty())
+    m_vfsRoot = root;
 
   // root should not have trailing slash
   URIUtils::RemoveSlashAtEnd(root);
@@ -250,6 +258,11 @@ bool CDVDInputStreamBluray::Open()
     CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - failed to initialize libbluray");
     return false;
   }
+
+  // Hades: whether the second view of a 3D disc is wanted is decided once, here: for what the
+  // disc is told of the player, for the reading of its playlists and for its demuxer.
+  const char* notWanted = nullptr;
+  m_secondViewWanted = KODI::MULTIVIEW::DiscSecondViewWanted(&notWanted);
 
   SetupPlayerSettings();
 
@@ -307,6 +320,25 @@ bool CDVDInputStreamBluray::Open()
   }
 
   m_stereoscopicDisc = disc_info->content_exist_3D != 0;
+
+#if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 1, 0))
+  // Hades: the profile that was held back for a 3D disc (SetupPlayerSettings()) is announced
+  // now to every disc that declares no 3D content. Nothing of the disc has played yet, and
+  // libbluray read the profile register in between only for a disc that declares 3D content:
+  // any other disc has the registers that it always had.
+  if (KODI::MULTIVIEW::ProfileAfterOpen(m_secondViewWanted, m_stereoscopicDisc))
+    bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_6_v3_1);
+#endif
+
+  if (m_stereoscopicDisc && m_secondViewWanted)
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - the disc declares 3D content: it was left "
+                       "to choose the profile of a 3D player, and the second view of what it "
+                       "plays is read where a playlist names one");
+  else if (m_stereoscopicDisc)
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - the disc declares 3D content, and its "
+                       "second view is not read ({}): it plays as before, as on a player "
+                       "without 3D",
+              notWanted ? notWanted : "it is not wanted");
 
   if (disc_info->bluray_detected)
   {
@@ -1261,6 +1293,11 @@ void CDVDInputStreamBluray::UpdatePlaylistInformation()
   m_playlistInfoValid = false;
   m_playlistInfo = {};
 
+  // Hades: only for a disc whose second view is to be read. Any other disc is not asked for
+  // anything that it was not asked for before.
+  if (!KODI::MULTIVIEW::DiscSecondView(m_secondViewWanted, m_stereoscopicDisc, false))
+    return;
+
   if (m_vfsRoot.empty() || m_playlist > MAX_PLAYLIST_ID)
     return;
 
@@ -1275,16 +1312,25 @@ void CDVDInputStreamBluray::UpdatePlaylistInformation()
   if (!XFILE::CMPLSParser::ReadMPLS(url, m_playlist, m_playlistInfo, m_clipCache,
                                     XFILE::StreamDetails::DEFER))
   {
-    CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - could not read playlist {} for 3D information",
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray - could not read playlist {} for 3D information: "
+                       "its base view plays alone",
               m_playlist);
     return;
   }
 
   m_playlistInfoValid = true;
 
+  // Hades: one line for each playlist of such a disc, with the eye of the base view as Kodi
+  // reads it from the playlist and as libbluray does
   if (!m_playlistInfo.extensionSubPlayItems.empty())
-    CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - playlist {} has {} stereoscopic sub play item(s)",
-              m_playlist, m_playlistInfo.extensionSubPlayItems.size());
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - playlist {} has {} stereoscopic sub play item(s); "
+              "MVC_Base_view_R_flag {} (libbluray: {})",
+              m_playlist, m_playlistInfo.extensionSubPlayItems.size(),
+              m_playlistInfo.baseViewIsRightEye ? 1 : 0,
+              m_titleInfo ? (m_titleInfo->mvc_base_view_r_flag ? "1" : "0") : "no title");
+  else
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray - playlist {} names no second view", m_playlist);
 }
 
 bool CDVDInputStreamBluray::IsStereoscopic() const
@@ -1558,6 +1604,13 @@ void CDVDInputStreamBluray::SetupPlayerSettings()
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_5_v2_4);
 #elif (BLURAY_VERSION < BLURAY_VERSION_CODE(1, 1, 0))
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_6_v3_1);
+#else
+  // Hades: ... unless the second view of a 3D disc is not wanted here (the setting, the
+  // display, this build: KODI::MULTIVIEW::DiscWanted()). The profile is then announced as it
+  // always was, and every disc finds the player that it found until now. Where it is wanted,
+  // a disc that turns out to declare no 3D content has it announced once it is open (Open()).
+  if (KODI::MULTIVIEW::ProfileBeforeOpen(m_secondViewWanted))
+    bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_6_v3_1);
 #endif
 
   const std::string audioLang{g_langInfo.GetDVDAudioLanguage().AsIso6392T()};
