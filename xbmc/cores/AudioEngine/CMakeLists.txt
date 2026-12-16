@@ -47,6 +47,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEAudioFormat.h
             Utils/AEBackCentre.h
             Utils/AEBitstreamPacker.h
+            Utils/AECardPlace.h
             Utils/AEChannelData.h
             Utils/AEChannelInfo.h
             Utils/AEDeviceInfo.h

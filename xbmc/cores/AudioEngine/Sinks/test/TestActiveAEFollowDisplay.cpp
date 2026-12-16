@@ -7,6 +7,7 @@
  */
 
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEFollowDisplay.h"
+#include "cores/AudioEngine/Utils/AECardPlace.h"
 
 #include <cstdint>
 #include <string>
@@ -1007,4 +1008,146 @@ TEST(TestActiveAEFollowDisplay, Issue43TheChosenOutputStaysWhileItsDisplayIsAway
   EXPECT_FALSE(KeptWhileItsDisplayIsAway(away, AVR, automatic));
   EXPECT_FALSE(KeptWhileItsDisplayIsAway(Issue43(), AVR, d));
   EXPECT_FALSE(KeptWhileItsDisplayIsAway(away, "hdmi:CARD=HDMI,DEV=5", d));
+}
+
+namespace
+{
+// Hades: a report of 2026-12-04 (1.3.1, AR glasses on USB-C, an Xreal Air 1): the EDID of the glasses
+// declares no audio, and their sound is a USB sound card named "Air"; the setting named an HDMI output
+// of the Radeon, kept with the TV it was first seen with (a Philips), which was away
+DisplayIdentity Identity(uint16_t maker, uint16_t product, const char* model)
+{
+  DisplayIdentity d;
+  d.maker = maker;
+  d.product = product;
+  d.model = model;
+  return d;
+}
+const DisplayIdentity XREAL_AIR = Identity(0x3647, 0x3132, "Air"); // MRG
+const DisplayIdentity PHILIPS_FTV = Identity(0x410C, 0x0000, "PHILIPS FTV"); // PHL
+
+FollowCandidate Usb(const char* name, const char* card, bool usb = true)
+{
+  FollowCandidate c = Output(name, UNKNOWN);
+  c.usbCard = usb;
+  c.cardName = card;
+  return c;
+}
+
+std::vector<FollowCandidate> Glasses()
+{
+  return {Output("hdmi:CARD=HDMI,DEV=0", ABSENT), Output("hdmi:CARD=NVidia,DEV=0", ABSENT),
+          Usb("@:CARD=Generic_1,DEV=0", "HD-Audio Generic", false), Usb("@:CARD=Air,DEV=0", "Air")};
+}
+
+int Glasses(const std::vector<FollowCandidate>& outputs,
+            const DisplayIdentity& driven,
+            DisplayInUseChoice& choice)
+{
+  return OutputForDisplayInUse(outputs, "hdmi:CARD=NVidia,DEV=0", true, {}, driven, false, choice);
+}
+} // namespace
+
+TEST(TestActiveAEFollowDisplay, ArGlassesOnUsbHaveTheSoundOfTheDisplayInUse)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // the setting from before, kept with the TV that is away (not the user's choice)
+  EXPECT_EQ(3, OutputForDisplayInUse(Glasses(), "hdmi:CARD=HDMI,DEV=2", true, PHILIPS_FTV,
+                                     XREAL_AIR, false, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::DISPLAY_IN_USE);
+  // ... and the output with nothing on it that Kodi fell back to
+  EXPECT_EQ(3, Glasses(Glasses(), XREAL_AIR, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::DISPLAY_IN_USE);
+  // the names compared with the case aside
+  EXPECT_EQ(3, Glasses(Glasses(), Identity(0x3647, 0x3132, "AIR"), choice));
+}
+
+TEST(TestActiveAEFollowDisplay, OnlyTheUsbCardOfTheNameOfTheDisplayIsItsSound)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // a card of that name that is not a USB one
+  std::vector<FollowCandidate> outputs = Glasses();
+  outputs[3].usbCard = false;
+  EXPECT_EQ(-1, Glasses(outputs, XREAL_AIR, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+  // a USB card of another name
+  outputs = Glasses();
+  outputs[3].cardName = "USB Audio";
+  EXPECT_EQ(-1, Glasses(outputs, XREAL_AIR, choice));
+  // another output of the card than its default one
+  outputs = Glasses();
+  outputs[3].name = "surround21:CARD=Air,DEV=0";
+  EXPECT_EQ(-1, Glasses(outputs, XREAL_AIR, choice));
+  // two such cards
+  outputs = Glasses();
+  outputs.push_back(Usb("@:CARD=Air_1,DEV=0", "Air"));
+  EXPECT_EQ(-1, Glasses(outputs, XREAL_AIR, choice));
+  // a display that gives itself no name
+  EXPECT_EQ(-1, Glasses(Glasses(), Identity(0x3647, 0x3132, ""), choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+}
+
+TEST(TestActiveAEFollowDisplay, ADisplayWithSoundOnItsOwnOutputKeepsIt)
+{
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // its output by its ELD
+  std::vector<FollowCandidate> outputs = Glasses();
+  outputs[0] = Card("hdmi:CARD=HDMI,DEV=0", "hdmi:HDMI", PRESENT, XREAL_AIR);
+  EXPECT_EQ(0, Glasses(outputs, XREAL_AIR, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::DISPLAY_IN_USE);
+  // two outputs that have it by their ELD: neither, and not the USB card either
+  outputs[1] = Card("hdmi:CARD=NVidia,DEV=0", "hdmi:NVidia", PRESENT, XREAL_AIR);
+  EXPECT_EQ(-1, OutputForDisplayInUse(outputs, "hdmi:CARD=HDMI,DEV=2", true, {}, XREAL_AIR, false,
+                                      choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::NONE);
+  // the output that the user chose, its display there: kept
+  outputs = Glasses();
+  outputs[0] = Card("hdmi:CARD=HDMI,DEV=0", "hdmi:HDMI", PRESENT, PHILIPS_FTV);
+  EXPECT_EQ(-1, User(outputs, "hdmi:CARD=HDMI,DEV=0", PHILIPS_FTV, XREAL_AIR, choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::USER_OUTPUT);
+}
+
+// Where a sound card is, by the way of its device in sysfs (CAESinkALSA::EnumerateDevice() reads it
+// for each card): what tells the USB sound card of AR glasses from the others
+TEST(TestActiveAEFollowDisplay, ASoundCardOnUsbIsKnownByTheBusOnItsWay)
+{
+  using AE::CARD_PLACE::PlaceOf;
+  // glasses on the USB controller of a Ryzen APU (the way of their interfaces in the dmesg of a
+  // report with 1.3.1: ".../0000:66:00.3/usb5/5-1/5-1:1.6")
+  AE::CARD_PLACE::Place place =
+      PlaceOf("/sys/devices/pci0000:00/0000:00:08.3/0000:66:00.3/usb5/5-1/5-1:1.0");
+  EXPECT_TRUE(place.onUsb);
+  EXPECT_EQ("/sys/devices/pci0000:00/0000:00:08.3/0000:66:00.3", place.pciDevice);
+  // behind a hub
+  place = PlaceOf("/sys/devices/pci0000:00/0000:00:14.0/usb3/3-2/3-2.4/3-2.4:1.0");
+  EXPECT_TRUE(place.onUsb);
+  EXPECT_EQ("/sys/devices/pci0000:00/0000:00:14.0", place.pciDevice);
+  // on a USB controller that is no PCI device
+  place = PlaceOf("/sys/devices/platform/soc/dwc3.0/usb1/1-1/1-1:1.0");
+  EXPECT_TRUE(place.onUsb);
+  EXPECT_EQ("", place.pciDevice);
+}
+
+TEST(TestActiveAEFollowDisplay, ASoundCardOfTheGraphicsOrOfTheBoardIsNoUsbOne)
+{
+  using AE::CARD_PLACE::PlaceOf;
+  // the HD Audio controller of an NVIDIA card: the nearest PCI device, not the port above it
+  AE::CARD_PLACE::Place place = PlaceOf("/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.1");
+  EXPECT_FALSE(place.onUsb);
+  EXPECT_EQ("/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.1", place.pciDevice);
+  // a SOF machine driver: a platform device under the controller
+  place = PlaceOf("/sys/devices/pci0000:00/0000:00:1f.3/skl_hda_dsp_generic");
+  EXPECT_FALSE(place.onUsb);
+  EXPECT_EQ("/sys/devices/pci0000:00/0000:00:1f.3", place.pciDevice);
+}
+
+TEST(TestActiveAEFollowDisplay, OnlyTheRootHubOfABusNamesAUsbBus)
+{
+  using AE::CARD_PLACE::IsUsbBus;
+  EXPECT_TRUE(IsUsbBus("usb3"));
+  EXPECT_TRUE(IsUsbBus("usb12"));
+  EXPECT_FALSE(IsUsbBus("usb"));
+  EXPECT_FALSE(IsUsbBus("usb3-port1"));
+  EXPECT_FALSE(IsUsbBus("usbmisc"));
+  EXPECT_FALSE(IsUsbBus("3-2.4"));
 }

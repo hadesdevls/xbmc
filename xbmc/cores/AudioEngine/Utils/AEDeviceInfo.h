@@ -83,6 +83,9 @@ public:
   //! Hades: the PCI addresses of the devices that the card's device is a consumer of (the device
   //! link that the i915 audio component adds from an Intel HD Audio controller to the graphics)
   std::vector<std::string> m_cardSuppliers;
+  //! Hades: the card is a USB device, a USB sound card (CAESinkALSA, from sysfs): AR glasses on USB-C
+  //! play their sound so (ActiveAE::INTERNAL::UsbOutputOfDisplay())
+  bool m_cardOnUsb{false};
   //! Hades: whether the PCM of the output has an ELD control, which ALSA gives the PCMs of HDMI
   //! and DisplayPort outputs: YES, it plays to a graphics output; NO, it does not; UNKNOWN where
   //! it could not be asked (no card or no PCM device known, or a sink that is not ALSA)
