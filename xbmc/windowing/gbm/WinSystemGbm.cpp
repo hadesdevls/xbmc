@@ -1400,7 +1400,8 @@ bool DVModeInterlacedOr3D(const drmModeModeInfo& mode)
 // TransportModesOf(): none on an HDMI 1.4 port, cable, adapter or TV input at a lower clock than
 // 3840x2160 needs, or behind a DisplayPort dual-mode adapter of the first type; 24 to 30 Hz only on
 // an HDMI port of 300 MHz, as on Intel graphics of display version 9). The modes are the driver's,
-// which lists none that its link cannot carry.
+// which lists none that its link cannot carry; one that it carries only as YCbCr 4:2:0 is listed, and
+// the kernel refuses the tunnel on it (see TransportModesOf()).
 std::vector<DVBRIDGE::ModeTraits> DVModesOf(const CDRMConnector& connector)
 {
   std::vector<DVBRIDGE::ModeTraits> modes;
