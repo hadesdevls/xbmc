@@ -51,9 +51,9 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
 
 constexpr const char* SETTING = "videoscreen.hadesvrrvideo";
 //! nvidia-drm: the time of a flip, in ns of CLOCK_MONOTONIC_RAW (nvidia-open-kernel-modules-9076)
-constexpr const char* FLIP_TIME = "NV_FLIP_TIME_RAW_NS";
+constexpr const char* FLIP_TIME_RAW_NS = "NV_FLIP_TIME_RAW_NS";
 //! nvidia-drm: Media VRR for the mode set of the head, where the GPU has it (same patch)
-constexpr const char* MEDIA = "NV_VRR_MEDIA";
+constexpr const char* VRR_MEDIA = "NV_VRR_MEDIA";
 //! nvidia-drm: the rate of Media VRR that the flips ask for (Hz << 1, bit 0 for 1.001)
 constexpr const char* MEDIA_TARGET = "NV_VRR_MEDIA_TARGET";
 //! The rate is at least this much above the display's VRR minimum, so that no refresh comes as late

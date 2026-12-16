@@ -4293,9 +4293,9 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   {
     q.vrrCapable = connector->GetPropertyValue("vrr_capable") == 1u;
     q.crtcVrrEnabled = crtc->SupportsProperty("VRR_ENABLED");
-    q.flipTime = crtc->SupportsProperty(FLIP_TIME);
+    q.flipTime = crtc->SupportsProperty(FLIP_TIME_RAW_NS);
     q.nvidia = q.flipTime || connector->SupportsProperty(CHdmiVrrOff::PROPERTY);
-    q.media = crtc->SupportsProperty(MEDIA_TARGET) && crtc->GetPropertyValue(MEDIA) == 1u;
+    q.media = crtc->SupportsProperty(MEDIA_TARGET) && crtc->GetPropertyValue(VRR_MEDIA) == 1u;
   }
   q.hdmiVrrAllowed = HdmiVrrAllowedBySetting();
   if (const auto info = DisplayInfo())
@@ -4376,7 +4376,7 @@ void CWinSystemGbm::StageVrrMediaMode()
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
-  if (!crtc || !drm->ModesetPending() || !crtc->SupportsProperty(VRR_VIDEO::MEDIA))
+  if (!crtc || !drm->ModesetPending() || !crtc->SupportsProperty(VRR_VIDEO::VRR_MEDIA))
     return;
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
@@ -4385,11 +4385,11 @@ void CWinSystemGbm::StageVrrMediaMode()
               settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO)
           ? 1
           : 0;
-  if (crtc->GetPropertyValue(VRR_VIDEO::MEDIA) == want)
+  if (crtc->GetPropertyValue(VRR_VIDEO::VRR_MEDIA) == want)
     return;
-  if (drm->AddProperty(crtc, VRR_VIDEO::MEDIA, want))
+  if (drm->AddProperty(crtc, VRR_VIDEO::VRR_MEDIA, want))
     CLog::Log(LOGINFO, "VRR video: Media VRR is {} for the mode set of the menus ({} {})",
-              want ? "asked for" : "no longer asked for", VRR_VIDEO::MEDIA, want);
+              want ? "asked for" : "no longer asked for", VRR_VIDEO::VRR_MEDIA, want);
 }
 
 void CWinSystemGbm::StartVrrVideo(const VrrWanted& wanted)
@@ -4528,7 +4528,7 @@ std::optional<int64_t> CWinSystemGbm::PaceVrrVideo(bool videoLayer)
     // in the clock of RM's GPU-CPU time correlation (CLOCK_MONOTONIC_RAW), read beside the other
     const int64_t mono = ClockNs(CLOCK_MONOTONIC);
     const int64_t raw = ClockNs(CLOCK_MONOTONIC_RAW);
-    drm->AddProperty(crtc, FLIP_TIME, static_cast<uint64_t>(slot - (mono - raw)));
+    drm->AddProperty(crtc, FLIP_TIME_RAW_NS, static_cast<uint64_t>(slot - (mono - raw)));
   }
   else
   {
