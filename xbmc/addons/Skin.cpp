@@ -315,6 +315,13 @@ void CSkinInfo::LoadIncludes()
   CLog::Log(LOGINFO, "Loading skin includes from {}", includesPath);
   m_includes.Clear();
   m_includes.Load(includesPath);
+  // Hades: every skin is given the variables, maps and row includes of the player information of
+  // Hades (CGUIDialogHadesPlayerInfo), after its own: a definition of the skin's with the same name
+  // is the one that counts
+  const std::string hades =
+      CSpecialProtocol::TranslatePathConvertCase("special://xbmc/system/hades/HadesIncludes.xml");
+  if (CFileUtils::Exists(hades))
+    m_includes.Load(hades);
 }
 
 void CSkinInfo::LoadTimers()
