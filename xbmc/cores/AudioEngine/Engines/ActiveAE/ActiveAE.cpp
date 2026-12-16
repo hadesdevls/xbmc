@@ -62,6 +62,10 @@ constexpr double MAX_LATE_START_MS = 500.0; // late start of audio left to the p
 // pool in the middle of a correction (SyncStream()): about the length of the pool
 constexpr std::chrono::milliseconds RAW_SILENCE_WAIT_MAX{500};
 
+// Hades: the longest a PCM stream placed at its start waits for the output to start, or for the sink
+// to give back a pause (PlacePcmStart()), before its sync is averaged as Kodi has it
+constexpr std::chrono::milliseconds PCM_PLACE_WAIT_MAX{2000};
+
 // Hades: in the error state, the longest wait for a lost display to be back (DISPLAYRESET) before
 // the sink is tried again all the same. The longest change of mode measured on Hades' hardware took
 // 6.2 s (NVIDIA, leaving native Dolby Vision for a mode on FRL).
@@ -3181,6 +3185,10 @@ bool CActiveAE::RunStages()
               out = tmp;
             continue;
           }
+          // Hades: a PCM stream placed at its start waits for the output to start or for a pause
+          // to come back from the sink (PlacePcmStart()): none of it goes out meanwhile
+          if ((*it)->m_rawSilenceWait)
+            continue;
 
           (*it)->m_started = true;
 
@@ -3530,9 +3538,15 @@ bool CActiveAE::IsSyncMeasuring() const
                      });
 }
 
-bool CActiveAE::PlacesRawStart(const CActiveAEStream* stream) const
+bool CActiveAE::PlacesStart(const CActiveAEStream* stream) const
 {
-  if (m_mode != MODE_RAW || !m_settings.placeRawStart || !stream->m_pClock)
+  if (!m_settings.placeStart || !stream->m_pClock)
+    return false;
+  // decoded sound, to the sample (PlacePcmStart()); not when it is encoded (MODE_TRANSCODE): its
+  // frames of 1536 samples are only put right whole
+  if (m_mode == MODE_PCM)
+    return true;
+  if (m_mode != MODE_RAW)
     return false;
   // (TrueHD too: its MAT frames carry the time of their first unit, and its error is scaled
   // as every error of TrueHD is in SyncStream())
@@ -3553,7 +3567,7 @@ bool CActiveAE::PlacesRawStart(const CActiveAEStream* stream) const
   }
 }
 
-std::optional<double> CActiveAE::RawStartError(CActiveAEStream* stream)
+std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
 {
   // (as RunStages() measures each packet that it puts out)
   if (!stream->m_pClock || stream->m_processingBuffers->m_outputSamples.empty())
@@ -3566,6 +3580,161 @@ std::optional<double> CActiveAE::RawStartError(CActiveAEStream* stream)
   const double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
                                            buf->pkt->config.sample_rate;
   return pts - status.GetDelay() * 1000 - stream->m_pClock->GetClock();
+}
+
+// Hades: decoded sound (PCM) placed at its start (audiooutput.hadesplacestart, off by default). As
+// Kodi has it, the error is averaged over 100 ms while the first buffers go out, muted where the
+// average so far is beyond the threshold or there is none yet (the first buffer always), and is
+// then put right with a pause or with frames left out in the middle of the sound, or left to the
+// player's clock when the sound is late. Placed, none of the stream goes out until it is in place:
+// the buffer that is about to go out is measured as it goes, and has a pause before it as long as
+// the error, or loses the frames that would be late, until a measure puts it within a sample of the
+// video; every step is measured again, so the time that passes while the stream waits for its next
+// buffer counts. Late by more than the player's clock lets pass (maxpassthroughoffsyncduration,
+// 50 ms) and up to MAX_LATE_START_MS, it is left to that clock at once, as after the average; late
+// by less, that clock would not move, and the frames are left out. A stopped output is started
+// first with 1 ms of silence, and the stream waits until the sink writes: until then the time that
+// it takes to open the device is not known (CEngineStats::SinkRunning()).
+CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
+{
+  const auto now = std::chrono::steady_clock::now();
+  const auto took = [&]
+  {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(now - stream->m_rawAdjustSince)
+        .count();
+  };
+  const auto giveUp = [&](const char* why)
+  {
+    stream->m_placingPcm = false;
+    stream->m_syncState = CAESyncInfo::AESyncState::SYNC_MUTE;
+    stream->m_syncError.Flush(100ms);
+    CLog::Log(LOGWARNING,
+              "ActiveAE::SyncStream - the PCM stream is not placed at its start ({} in {} ms): "
+              "its sync is averaged as Kodi has it",
+              why, took());
+  };
+  const auto inPlace = [&](double error, bool leftToTheClock)
+  {
+    stream->m_placingPcm = false;
+    stream->m_syncState = CAESyncInfo::AESyncState::SYNC_INSYNC;
+    stream->m_syncError.Flush(1000ms);
+    stream->m_resampleIntegral = 0;
+    stream->m_processingBuffers->SetRR(1.0, m_settings.atempoThreshold);
+    if (leftToTheClock)
+    {
+      // (reported to the player at once, as after the average)
+      stream->m_syncError.Correction(error);
+      stream->m_lateStartHandedOver = true;
+    }
+    else
+      stream->m_rawLandedAt = error;
+    CLog::Log(LOGINFO,
+              "ActiveAE::SyncStream - the PCM stream is placed at its start after {} ms: {:.3f} ms "
+              "of pauses, {} frames left out; its first sample goes out {:+.3f} ms against the "
+              "video (positive: the sound ahead){}",
+              took(), stream->m_rawPauseMs, stream->m_rawDropped, error,
+              leftToTheClock ? ", left to the clock of the video, which moves to it" : "");
+  };
+
+  std::chrono::steady_clock::time_point startedAt;
+  if (!m_stats.SinkRunning(startedAt))
+  {
+    if (now - stream->m_rawAdjustSince > PCM_PLACE_WAIT_MAX)
+    {
+      giveUp("the output did not start");
+      return nullptr;
+    }
+    if (!stream->m_placingStartedOutput && m_silenceBuffers)
+    {
+      if (CSampleBuffer* silence = m_silenceBuffers->GetFreeBuffer())
+      {
+        stream->m_placingStartedOutput = true;
+        silence->pkt->nb_samples =
+            std::min(silence->pkt->max_nb_samples,
+                     std::max(1, static_cast<int>(silence->pkt->config.sample_rate / 1000)));
+        silence->pkt->pause_burst_ms = 0;
+        for (int i = 0; i < silence->pkt->planes; i++)
+          memset(silence->pkt->data[i], 0, silence->pkt->linesize);
+        stream->m_rawPauseMs +=
+            static_cast<double>(silence->pkt->nb_samples) * 1000 / silence->pkt->config.sample_rate;
+        return silence;
+      }
+    }
+    stream->m_rawSilenceWait = true;
+    return nullptr;
+  }
+
+  const std::optional<double> measured = StartError(stream);
+  if (!measured)
+  {
+    giveUp("its sound has no time");
+    return nullptr;
+  }
+  const double error = *measured;
+  CSampleBuffer* buf = stream->m_processingBuffers->m_outputSamples.front();
+  const double sampleMs = 1000.0 / buf->pkt->config.sample_rate;
+  if (fabs(error) < sampleMs)
+  {
+    inPlace(error, false);
+    return nullptr;
+  }
+
+  if (error > 0)
+  {
+    CSampleBuffer* silence = m_silenceBuffers ? m_silenceBuffers->GetFreeBuffer() : nullptr;
+    if (!silence)
+    {
+      if (now - stream->m_rawAdjustSince > PCM_PLACE_WAIT_MAX)
+        giveUp("no pause came back from the sink");
+      else
+        stream->m_rawSilenceWait = true;
+      return nullptr;
+    }
+    // (the error is a sample or more: one frame at least)
+    silence->pkt->nb_samples =
+        std::min(silence->pkt->max_nb_samples, std::max(1, static_cast<int>(error / sampleMs)));
+    silence->pkt->pause_burst_ms = 0;
+    for (int i = 0; i < silence->pkt->planes; i++)
+      memset(silence->pkt->data[i], 0, silence->pkt->linesize);
+    stream->m_rawPauseMs += silence->pkt->nb_samples * sampleMs;
+    return silence;
+  }
+
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  const double playerMoves = advanced ? advanced->m_maxPassthroughOffSyncDuration : 50.0;
+  if (!stream->m_resampleMode && -error > playerMoves && -error <= MAX_LATE_START_MS)
+  {
+    inPlace(error, true);
+    return nullptr;
+  }
+
+  // the frames that would be late are left out, before any of the stream sounds
+  const int frames = static_cast<int>(std::lround(-error / sampleMs));
+  if (frames < buf->pkt->nb_samples)
+  {
+    const int bytes =
+        frames * buf->pkt->bytes_per_sample * buf->pkt->config.channels / buf->pkt->planes;
+    for (int i = 0; i < buf->pkt->planes; i++)
+      memmove(buf->pkt->data[i], buf->pkt->data[i] + bytes, buf->pkt->linesize - bytes);
+    buf->pkt->nb_samples -= frames;
+    stream->m_rawDropped += frames;
+    // (what is left of it goes out now, measured)
+    inPlace(error + frames * sampleMs, false);
+    return nullptr;
+  }
+  // A whole buffer is left out without going to the sink: an empty one makes it write a period of
+  // its own silence (CActiveAESink, S_TOP_CONFIGURED_PLAY), which would put the sound later still.
+  // The next one is measured as it comes.
+  stream->m_rawDropped += buf->pkt->nb_samples;
+  stream->m_processingBuffers->m_outputSamples.pop_front();
+  buf->Return();
+  if (stream->m_processingBuffers->m_outputSamples.empty())
+  {
+    stream->m_rawSilenceWait = true;
+    return nullptr;
+  }
+  return PlacePcmStart(stream);
 }
 
 CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
@@ -3586,9 +3755,24 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     stream->m_lateStartHandedOver = false;
     stream->m_rawMuted = 0; // (Hades)
     stream->m_rawLandedAt.reset(); // (Hades)
+    stream->m_placingPcm = false; // (Hades)
     CLog::Log(LOGDEBUG,"ActiveAE - start sync of audio stream");
-    placeNow = PlacesRawStart(stream); // (Hades: below)
+    placeNow = PlacesStart(stream); // (Hades: below)
+    // Hades: decoded sound (PCM) placed at its start (PlacePcmStart())
+    if (placeNow && m_mode == MODE_PCM)
+    {
+      placeNow = false;
+      stream->m_placingPcm = true;
+      stream->m_placingStartedOutput = false;
+      stream->m_syncState = CAESyncInfo::AESyncState::SYNC_ADJUST;
+      stream->m_rawAdjustSince = std::chrono::steady_clock::now();
+      stream->m_rawPauseMs = 0;
+      stream->m_rawDropped = 0;
+    }
   }
+
+  if (stream->m_placingPcm) // (Hades)
+    return PlacePcmStart(stream);
 
   double error;
   double threshold = 100;
@@ -3660,11 +3844,16 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
   if (newerror && stream->m_rawLandedAt &&
       stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
   {
+    // (and a PCM stream placed at its start, PlacePcmStart())
     CLog::Log(LOGINFO,
-              "ActiveAE::SyncStream - the passthrough stream ({}) measured after its correction: "
-              "{:+.1f} ms against the video (reckoned at {:+.0f} ms; positive: the sound ahead)",
-              CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), error / scale,
-              *stream->m_rawLandedAt);
+              "ActiveAE::SyncStream - the {} measured after its correction: {:+.{}f} ms against "
+              "the video (reckoned at {:+.{}f} ms; positive: the sound ahead)",
+              m_mode == MODE_RAW ? StringUtils::Format("passthrough stream ({})",
+                                                       CAEUtil::StreamTypeToStr(
+                                                           stream->m_format.m_streamInfo.m_type))
+                                 : std::string("PCM stream"),
+              error / scale, m_mode == MODE_RAW ? 1 : 3, *stream->m_rawLandedAt,
+              m_mode == MODE_RAW ? 0 : 3);
     stream->m_rawLandedAt.reset();
   }
 
@@ -3680,7 +3869,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
   // has it (below, when it lands).
   if (placeNow)
   {
-    if (const std::optional<double> start = RawStartError(stream))
+    if (const std::optional<double> start = StartError(stream))
     {
       // (scaled, as every error of TrueHD is compared here; a pause is as long as it unscaled)
       error = *start * scale;
@@ -4463,7 +4652,7 @@ void CActiveAE::LoadSettings()
   // Hades: what the windowing system keeps on for the sound
   PublishSoundOutputs();
   // Hades: AC-3, E-AC-3, DTS and TrueHD passed through placed at their start (SyncStream())
-  m_settings.placeRawStart = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART);
+  m_settings.placeStart = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART);
 }
 
 // Hades: the outputs whose sound the engine uses, for the windowing system, which keeps on the
