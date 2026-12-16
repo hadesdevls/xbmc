@@ -2708,7 +2708,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting label: the channels of PCM limited to what the display declares (core #39880)
 msgctxt "#32110"
-msgid "Limit PCM channels to what the display declares"
+msgid "Limit PCM to what the display declares"
 msgstr ""
 
 #: system/settings/settings.xml

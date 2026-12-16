@@ -2523,8 +2523,8 @@ msgstr "Dolby Vision reconstruido, enviado como HDR10+ (metadatos medidos por Ha
 #: system/settings/settings.xml
 #. Setting label: the channels of PCM limited to what the display declares (core #39880)
 msgctxt "#32110"
-msgid "Limit PCM channels to what the display declares"
-msgstr "Limitar los canales PCM a lo que declara la pantalla"
+msgid "Limit PCM to what the display declares"
+msgstr "Limitar el PCM a lo que declara la pantalla"
 
 #: system/settings/settings.xml
 #. Setting help: the channels of PCM limited to what the display declares (core #39881)
