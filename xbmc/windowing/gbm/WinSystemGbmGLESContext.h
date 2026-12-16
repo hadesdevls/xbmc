@@ -376,7 +376,8 @@ public:
   //! Hades: the render manager chose a frame for the screen, whose time by the player's clock is
   //! dueNs (steady clock, CPresentLag). Main thread, before the pass that presents it.
   //! Hades: ... and soundNs, when its sound is played (the clock with its adjustment to the
-  //! refreshes, as the audio engine takes it): the A/V offset of the frame (m_dvAv, m_videoAv)
+  //! refreshes, as the audio engine takes it, less how far ahead of it the engine measured the
+  //! sound; 0: not known): the A/V offset of the frame (m_dvAv, m_videoAv)
   void VideoFrameChosen(int64_t dueNs, int64_t soundNs = 0)
   {
     m_lagChosenSoundNs = soundNs;

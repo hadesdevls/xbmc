@@ -69,6 +69,10 @@ protected:
   double m_timeOfPts;
   double m_syncError;
   unsigned int m_syncErrorTime;
+  //! Hades: m_syncError in its own unit for TrueHD passed through too, as the clock is told it
+  //! (TellSyncError())
+  double m_heardError = 0.0;
+  void TellSyncError(bool known);
   double m_resampleRatio = 0.0; // invalid
   CCriticalSection m_critSection;
 

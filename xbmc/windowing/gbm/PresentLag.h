@@ -109,8 +109,9 @@ public:
 
   //! Hades: the counts of a CPresentLag that was given, instead of when the clock calls for each
   //! frame, when its sound is played (the player's clock with its adjustment to the refreshes, as
-  //! the audio engine takes it: CRenderManager::PrepareNextRender()): the A/V offset of the
-  //! picture at the output, after its sound when positive
+  //! the audio engine takes it, less how far ahead of it the engine measured the sound:
+  //! CRenderManager::PrepareNextRender()): the A/V offset of the picture at the output, after its
+  //! sound when positive
   std::string AvText() const
   {
     std::string text;
@@ -130,7 +131,8 @@ public:
     if (text.empty())
       return text;
     return "the picture went out against its sound by " + text +
-           " (positive: after it; at the output of this computer, before the display)";
+           " (positive: after it; at the output of this computer, before the display; the sound "
+           "where the audio engine measured it)";
   }
 
   void Reset() { m_ways = {}; }
