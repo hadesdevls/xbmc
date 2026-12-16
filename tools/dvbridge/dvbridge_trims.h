@@ -60,9 +60,13 @@
  * film under CC BY 4.0, the one measured below: 1, 100 cd/m2; 27, 600; 37 and 38, 2000; 48 and 49, 1000); a block of another
  * index is left out. Its trim_slope, trim_offset, trim_power, trim_chroma_weight and trim_saturation_gain are
  * read as those of level 2 (12-bit codes, 2048 the trim of no change, as FFmpeg and dovi_tool carry them) and
- * drawn by the same equations. No public document defines level 8: that its five trims mean what those of
- * level 2 mean is not verified. Its other values (ms_weight, target_mid_contrast, clip_trim and the six
- * saturation and six hue vectors) have no public definition at all and are not applied. A level 2 block for
+ * drawn by the same equations. No standard defines level 8 (ETSI TS 103 572 codes the trims of level 2, not
+ * those of level 8), and what Dolby publishes about it (its colour grading guide; example metadata of its own
+ * tools, with a level 2 and a level 8 block for the same target) does not say how its five trims are coded:
+ * that they mean what those of level 2 mean is not verified. A licensed decoder that leaves the mapping to the
+ * display (one was read) passes the level 8 block on to it unchanged, so it does not tell either. The other
+ * values of level 8 (ms_weight, target_mid_contrast, clip_trim and the six saturation and six hue vectors)
+ * have no public definition at all and are not applied. A level 2 block for
  * the display goes first: level 2 is what the tools of content mapping v4.0 write for a display management
  * of ST 2094-10's kind (FFmpeg: "usually derived from level 8"), the kind this pass is.
  *

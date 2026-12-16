@@ -52,7 +52,7 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
  * level 2 is applied as SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the
  * target that a level 2 block is for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); Hades: where no
  * level 2 block is for the display, the five trims of a level 8 block for it, read as those of level 2 (no
- * public document defines level 8: dvbridge_trims.h says what is and is not applied). */
+ * standard defines level 8: dvbridge_trims.h says what is known of it and what is applied). */
 enum dvbridge_hdr10_gamut {
     DVBRIDGE_HDR10_GAMUT_BT2020 = 0,
     DVBRIDGE_HDR10_GAMUT_P3_D65 = 1,
