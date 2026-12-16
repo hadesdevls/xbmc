@@ -42,12 +42,19 @@ public:
   CLut3dGLES& operator=(const CLut3dGLES&) = delete;
 
   /*!
-   * \brief The table on the GPU (the render thread, with its context): width x height texels of 3 floats, the first
-   *        row of glTexImage2D first; false and why where the GPU does not take it (no texture is then kept)
+   * \brief The table on the GPU a part at a time (the render thread, with its context), so that no frame stalls on a
+   *        large one and no copy of it is made: Begin() makes the texture of width x height texels of 3 floats (false
+   *        and why where the GPU does not take it: no texture is then kept), Put() puts a block of it in (the slices of
+   *        blue of the LUT, each as the table has it: dvbridge_lut_atlas_slice()), Ready() once all of it is there.
+   *        Until then the table is not Valid(), and no shader takes it.
    */
-  bool Upload(const float* rgb, int width, int height, std::string& why);
+  bool Begin(int width, int height, std::string& why);
+  bool Put(const float* rgb, int x, int y, int width, int height, std::string& why);
+  void Ready() { m_ready = m_texture != 0; }
   void Release();
-  bool Valid() const { return m_texture != 0; }
+  //! the texture is made (its parts may not all be in it yet)
+  bool Started() const { return m_texture != 0; }
+  bool Valid() const { return m_texture != 0 && m_ready; }
   //! The bytes of the table on the GPU
   size_t Bytes() const { return m_bytes; }
 
@@ -87,6 +94,7 @@ public:
 private:
   GLuint m_texture{0};
   size_t m_bytes{0};
+  bool m_ready{false};
   bool m_limited{false};
   bool m_apply{true};
 };

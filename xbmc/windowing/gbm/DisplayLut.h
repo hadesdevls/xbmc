@@ -87,6 +87,9 @@ enum class Reason
   OTHER_KIND, //!< the file says it was made for another kind of picture (or the SDR LUT for another gamut)
   UNREADABLE, //!< the file could not be read (its reason in kodi.log)
   GPU_FAILED, //!< this GPU could not draw it
+  //! Hades: its file is being read off the render thread (DisplayLutLoader.h), or Kodi's renderer is putting its table
+  //! on the GPU: the picture goes without it until it is ready (nothing is said on screen)
+  LOADING,
 };
 
 //! The kind of LUT that an output takes, and whether the bridge draws it at all

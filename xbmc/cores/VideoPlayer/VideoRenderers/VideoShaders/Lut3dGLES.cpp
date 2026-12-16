@@ -13,11 +13,11 @@
 
 using namespace Shaders::GLES;
 
-bool CLut3dGLES::Upload(const float* rgb, int width, int height, std::string& why)
+bool CLut3dGLES::Begin(int width, int height, std::string& why)
 {
   why.clear();
   Release();
-  if (!rgb || width < 1 || height < 1)
+  if (width < 1 || height < 1)
   {
     why = "no table";
     return false;
@@ -26,12 +26,6 @@ bool CLut3dGLES::Upload(const float* rgb, int width, int height, std::string& wh
   // (errors of before are not this upload's; a lost context may keep giving one)
   for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
     ;
-  // the unpacking as the table is laid out (the planes of the video may leave a row length or an alignment set)
-  GLint alignment = 4, rowLength = 0;
-  glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
-  glGetIntegerv(GL_UNPACK_ROW_LENGTH, &rowLength);
-  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-  glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
   glGenTextures(1, &m_texture);
   glActiveTexture(GL_TEXTURE0 + UNIT);
   glBindTexture(GL_TEXTURE_2D, m_texture);
@@ -41,12 +35,11 @@ bool CLut3dGLES::Upload(const float* rgb, int width, int height, std::string& wh
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB32F, width, height, 0, GL_RGB, GL_FLOAT, rgb);
+  // (its storage only: the parts come with Put(); the texels between the slices are never read)
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB32F, width, height, 0, GL_RGB, GL_FLOAT, nullptr);
   const GLenum error = glGetError();
   glBindTexture(GL_TEXTURE_2D, 0);
   glActiveTexture(GL_TEXTURE0);
-  glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
-  glPixelStorei(GL_UNPACK_ROW_LENGTH, rowLength);
   if (error != GL_NO_ERROR)
   {
     why = StringUtils::Format("the GPU did not take its table as a texture of {}x{} 32-bit floats ({} MB): GL error "
@@ -64,12 +57,53 @@ bool CLut3dGLES::Upload(const float* rgb, int width, int height, std::string& wh
 #endif
 }
 
+bool CLut3dGLES::Put(const float* rgb, int x, int y, int width, int height, std::string& why)
+{
+  why.clear();
+  if (!m_texture || !rgb || width < 1 || height < 1)
+  {
+    why = "no table";
+    return false;
+  }
+#if defined(GL_ES_VERSION_3_0)
+  for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+    ;
+  // the unpacking as the table is laid out: its rows one after the other (the planes of the video may leave a row
+  // length or an alignment set)
+  GLint alignment = 4, rowLength = 0;
+  glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
+  glGetIntegerv(GL_UNPACK_ROW_LENGTH, &rowLength);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+  glActiveTexture(GL_TEXTURE0 + UNIT);
+  glBindTexture(GL_TEXTURE_2D, m_texture);
+  glTexSubImage2D(GL_TEXTURE_2D, 0, x, y, width, height, GL_RGB, GL_FLOAT, rgb);
+  const GLenum error = glGetError();
+  glBindTexture(GL_TEXTURE_2D, 0);
+  glActiveTexture(GL_TEXTURE0);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, rowLength);
+  if (error != GL_NO_ERROR)
+  {
+    why = StringUtils::Format("the GPU did not take a part of its table ({}x{} at {},{}): GL error {:#x}", width,
+                              height, x, y, error);
+    Release();
+    return false;
+  }
+  return true;
+#else
+  why = "its table is a texture of 32-bit floats, which needs OpenGL ES 3";
+  return false;
+#endif
+}
+
 void CLut3dGLES::Release()
 {
   if (m_texture)
     glDeleteTextures(1, &m_texture);
   m_texture = 0;
   m_bytes = 0;
+  m_ready = false;
 }
 
 void CLut3dGLES::SetSignal(bool limited, bool apply)
@@ -106,7 +140,7 @@ void CLut3dGLES::Bind(const Handles& handles) const
   glUniform2fv(handles.out, 1, m_out);
   // (the limited range of the output as CConvertMatrix::GetYuvMat() makes it: 64 to 940 of 1023)
   glUniform3f(handles.signal, m_limited ? (940.0f - 64.0f) / 1023.0f : 1.0f, m_limited ? 64.0f / 1023.0f : 0.0f,
-              m_apply && m_texture ? 1.0f : 0.0f);
+              m_apply && Valid() ? 1.0f : 0.0f);
 }
 
 void CLut3dGLES::Unbind()

@@ -5658,10 +5658,6 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
 }
 
 // Hades: the 3D LUT of the display (DisplayLut.h)
-void CWinSystemGbmGLESContext::LutFree::operator()(dvbridge_lut* lut) const
-{
-  dvbridge_lut_free(&lut);
-}
 
 DISPLAY_LUT::Output CWinSystemGbmGLESContext::ConversionLutOutput() const
 {
@@ -5687,46 +5683,41 @@ DISPLAY_LUT::Gamut CWinSystemGbmGLESContext::ConversionSdrGamut() const
   }
 }
 
-void CWinSystemGbmGLESContext::LoadLut(LoadedLut& l, const std::string& path, int range)
+std::shared_ptr<dvbridge_lut> CWinSystemGbmGLESContext::ReadLutFile(const std::string& path,
+                                                                     int range,
+                                                                     std::string& why)
 {
-  // (the bridges let go of the LUT that is replaced: they are given the new one, or none, as they draw)
-  if (m_dvBridge)
-    m_dvBridge->SetLut(nullptr);
-  if (m_dvConvertBridge)
-    m_dvConvertBridge->SetLut(nullptr);
-  l.lut.reset();
-  l.path = path;
-  l.range = range;
-  l.why.clear();
-  const auto start = std::chrono::steady_clock::now();
+  // (on the loader's thread: CLutLoader)
+  dvbridge_lut* lut = nullptr;
   XFILE::CFile file;
   std::vector<uint8_t> data;
   struct __stat64 st{};
   if (XFILE::CFile::Stat(path, &st) != 0 || st.st_size <= 0)
-    l.why = "the file is not there, or is empty";
+    why = "the file is not there, or is empty";
   else if (static_cast<uint64_t>(st.st_size) > DVBRIDGE_LUT_MAX_BYTES)
-    l.why = StringUtils::Format("the file is larger than {} MB", DVBRIDGE_LUT_MAX_BYTES >> 20);
+    why = StringUtils::Format("the file is larger than {} MB", DVBRIDGE_LUT_MAX_BYTES >> 20);
   else if (file.LoadFile(path, data) < 0 || data.empty())
-    l.why = "the file could not be read";
+    why = "the file could not be read";
   else
   {
-    char why[256] = {};
+    char said[256] = {};
     const dvbridge_lut_range values = range == 1 ? dvbridge_lut_range{16.0f, 235.0f} : dvbridge_lut_range{0.0f, 255.0f};
-    l.lut.reset(dvbridge_lut_parse(data.data(), data.size(), path.c_str(), values, why, sizeof(why)));
-    if (!l.lut)
-      l.why = why;
+    lut = dvbridge_lut_parse(data.data(), data.size(), path.c_str(), values, said, sizeof(said));
+    if (!lut)
+      why = said;
   }
-  const double ms =
-      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-  if (!l.lut)
-  {
-    CLog::Log(LOGWARNING, "3D LUT: {} could not be read: {}", path, l.why);
-    return;
-  }
-  const dvbridge_lut& lut = *l.lut;
+  // (the bytes of the file go now: only the converted table is kept)
+  std::vector<uint8_t>().swap(data);
+  if (!lut)
+    return nullptr;
+  return std::shared_ptr<dvbridge_lut>(lut, [](dvbridge_lut* table) { dvbridge_lut_free(&table); });
+}
+
+void CWinSystemGbmGLESContext::LutReadSay(const std::string& path, int range, const dvbridge_lut& lut, double ms)
+{
   CLog::Log(LOGINFO,
-            "3D LUT: {} read in {:.0f} ms: {}, {} points a side{}{}, input {:.0f}-{:.0f}{}, output {:.0f}-{:.0f}, "
-            "made for {} in {}{}",
+            "3D LUT: {} read in {:.0f} ms (off the render thread): {}, {} points a side{}{}, input {:.0f}-{:.0f}{}, "
+            "output {:.0f}-{:.0f}, made for {} in {}{}",
             path, ms, dvbridge_lut_format_name(lut.format), lut.size,
             lut.title[0] ? StringUtils::Format(", '{}'", lut.title) : std::string(),
             lut.shaper_two ? ", Nuke's shaper" : "", lut.in.lo, lut.in.hi,
@@ -5742,12 +5733,13 @@ const dvbridge_lut* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output output,
   {
     // (decided again twice a second at most for the same output: the settings and the display are read then)
     std::unique_lock lock(m_lutLock);
-    if (m_lutNow.made && m_lutNow.output == output && now - m_lutNow.when < std::chrono::milliseconds(500))
+    // (not while a LUT is read: it is looked for in every frame, and taken as soon as it is there)
+    if (m_lutNow.made && m_lutNow.output == output && m_lutNow.why != Reason::LOADING &&
+        now - m_lutNow.when < std::chrono::milliseconds(500))
     {
       if (m_lutNow.why != Reason::APPLIED && m_lutNow.why != Reason::GPU_FAILED)
         return nullptr;
-      const LoadedLut& l = m_luts[static_cast<int>(TakeOf(output).kind)];
-      return l.path == m_lutNow.path ? l.lut.get() : nullptr;
+      return m_lutNow.table;
     }
   }
   const Take take = TakeOf(output);
@@ -5764,15 +5756,17 @@ const dvbridge_lut* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output output,
                                                                ? CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR
                                                                : CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR));
   const dvbridge_lut* lut = nullptr;
-  // (the LUTs read are let go while the setting is off: a madVR LUT is 200 MB of floats)
-  if (!on && (m_luts[0].lut || m_luts[1].lut))
+  // (the LUTs read are let go while the setting is off: a madVR LUT is 200 MB of floats; one being read is let go of
+  // when it ends)
+  if (!on && m_lutLoader && (!m_lutAsked[0].path.empty() || !m_lutAsked[1].path.empty()))
   {
     if (m_dvBridge)
       m_dvBridge->SetLut(nullptr);
     if (m_dvConvertBridge)
       m_dvConvertBridge->SetLut(nullptr);
-    for (LoadedLut& l : m_luts)
-      l = {};
+    m_lutLoader->Clear();
+    for (LutAsked& asked : m_lutAsked)
+      asked = {};
     CLog::Log(LOGINFO, "3D LUT: turned off; the LUTs read are let go");
   }
   if (!on || d.path.empty() || output == Output::NONE)
@@ -5781,24 +5775,43 @@ const dvbridge_lut* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output output,
     d.why = take.why;
   else
   {
-    LoadedLut& l = m_luts[static_cast<int>(take.kind)];
+    const int kind = static_cast<int>(take.kind);
     const int range = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DRANGE);
-    if (l.path != d.path || l.range != range)
-      LoadLut(l, d.path, range);
-    if (!l.lut)
+    // (the bridges let go of the LUT that is replaced, before it goes: they are given the new one, or none, as they
+    // draw)
+    if (m_lutAsked[kind].path != d.path || m_lutAsked[kind].range != range)
     {
+      if (m_dvBridge)
+        m_dvBridge->SetLut(nullptr);
+      if (m_dvConvertBridge)
+        m_dvConvertBridge->SetLut(nullptr);
+      m_lutAsked[kind] = {d.path, range};
+    }
+    if (!m_lutLoader)
+      m_lutLoader = std::make_unique<CLutLoader<dvbridge_lut>>(&CWinSystemGbmGLESContext::ReadLutFile);
+    // read and converted off the render thread: the picture goes without it until it is there
+    const auto got = m_lutLoader->Want(kind, d.path, range);
+    if (got.state == CLutLoader<dvbridge_lut>::State::LOADING)
+      d.why = Reason::LOADING;
+    else if (!got.table)
+    {
+      if (got.fresh)
+        CLog::Log(LOGWARNING, "3D LUT: {} could not be read: {}", d.path, got.why);
       d.why = Reason::UNREADABLE;
-      d.detail = l.why;
+      d.detail = got.why;
     }
     else
     {
-      d.why = Fits(take.kind, l.lut->signal, l.lut->gamut,
+      if (got.fresh)
+        LutReadSay(d.path, range, *got.table, got.ms);
+      d.why = Fits(take.kind, got.table->signal, got.table->gamut,
                    GamutOfSetting(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT)), sdrOutput,
                    &d.detail);
       if (d.why == Reason::NONE)
       {
         d.why = Reason::APPLIED;
-        lut = l.lut.get();
+        lut = got.table.get();
+        d.table = lut;
       }
     }
   }
@@ -5807,7 +5820,7 @@ const dvbridge_lut* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output output,
   return lut;
 }
 
-void CWinSystemGbmGLESContext::LutDrawn(bool drawn, bool applied, bool failed)
+void CWinSystemGbmGLESContext::LutDrawn(bool drawn, bool applied, bool failed, bool pending)
 {
   using DISPLAY_LUT::Reason;
   LutDecision d;
@@ -5815,9 +5828,15 @@ void CWinSystemGbmGLESContext::LutDrawn(bool drawn, bool applied, bool failed)
     std::unique_lock lock(m_lutLock);
     if (!drawn || !m_lutNow.made)
       return;
+    // (Kodi's renderer still putting the table on the GPU, a part in each frame: loading, the picture without it)
+    if (m_lutNow.why == Reason::APPLIED && pending && !failed)
+    {
+      m_lutNow.why = Reason::LOADING;
+      m_lutNow.detail = "its table is being put on the GPU";
+    }
     // (a LUT that the bridge did not apply is never said to be: a GPU that could not draw it, or a bridge that did
     // not take it)
-    if (m_lutNow.why == Reason::APPLIED && (failed || !applied))
+    else if (m_lutNow.why == Reason::APPLIED && (failed || !applied))
     {
       m_lutNow.why = Reason::GPU_FAILED;
       m_lutNow.detail = failed ? "a render with it failed on this GPU; the picture is drawn without it"
@@ -5845,6 +5864,8 @@ std::string CWinSystemGbmGLESContext::LutWords(DISPLAY_LUT::Reason why)
       return CGUIUtils::GetHadesString(62818, 54818);
     case Reason::GPU_FAILED:
       return CGUIUtils::GetHadesString(62819, 54819);
+    case Reason::LOADING:
+      return CGUIUtils::GetHadesString(62821, 54821);
     default:
       return {};
   }
@@ -5870,9 +5891,11 @@ void CWinSystemGbmGLESContext::LutSay(const LutDecision& d)
                                         "plane of the display or by a renderer of its own, without Kodi's video shaders, "
                                         "which apply the LUT",
                                         "the file was made for another kind of picture",
-                                        "the file could not be read", "this GPU could not draw it"};
+                                        "the file could not be read", "this GPU could not draw it",
+                                        "it is being read, or its table put on the GPU: the picture goes without it "
+                                        "until it is ready"};
   static_assert(sizeof(outputs) / sizeof(*outputs) == static_cast<size_t>(Output::PRIME) + 1 &&
-                    sizeof(reasons) / sizeof(*reasons) == static_cast<size_t>(Reason::GPU_FAILED) + 1,
+                    sizeof(reasons) / sizeof(*reasons) == static_cast<size_t>(Reason::LOADING) + 1,
                 "a text for each output and reason of DisplayLut.h");
   const std::string told = StringUtils::Format("{}|{}|{}|{}", d.path, static_cast<int>(d.why),
                                                static_cast<int>(d.output), d.key);
