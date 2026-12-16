@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <vector>
 
 extern "C"
 {
@@ -20,17 +21,21 @@ extern "C"
 #include <libavutil/rational.h>
 }
 
+struct AVCodecParameters;
 struct AVFormatContext;
 
 /*!
  * \brief Joins the two video tracks of a Dolby Vision stream into the one-track form
  *
- * UHD Blu-ray carries Dolby Vision profile 7 in two video tracks of the transport stream: the
- * base layer, and the enhancement layer with the RPU. A player that opens the first video track
- * plays HDR10. Everything after the demuxer (the decoder, the split and the pairing of the
- * layers) takes the one-track form that dovi_tool makes of the two and that Matroska files
- * carry: after the units of the base layer of an access unit come the units of the enhancement
- * layer, each inside a unit of type 63, and the RPU, a unit of type 62, as it is.
+ * Dolby Vision profile 7 can come in two video tracks: the base layer, and the enhancement layer
+ * with the RPU. UHD Blu-ray carries it so in its transport stream, Matroska files made of a disc
+ * may keep the two tracks, and MP4 files have them so in the dual-track carriage of Dolby's
+ * specification (Annex C of "Dolby Vision Streams Within the ISO Base Media File Format"). A
+ * player that opens the first video track plays HDR10. Everything after the demuxer (the decoder,
+ * the split and the pairing of the layers) takes the one-track form that dovi_tool makes of the
+ * two and that one-track Matroska files carry: after the units of the base layer of an access unit
+ * come the units of the enhancement layer, each inside a unit of type 63, and the RPU, a unit of
+ * type 62, as it is.
  *
  * This class finds the two tracks and makes that form while the stream is read. The two tracks
  * have their access units in the same order and with the same decoding times (not the same
@@ -38,7 +43,9 @@ struct AVFormatContext;
  * of the decoded pictures resolves; for it a joined packet says when its enhancement access
  * unit is presented, see LAYER_TIME). An access unit that has no time of its own (a PES packet may
  * hold more than one) has the time that follows from the unit before it in its track: that time
- * plus that duration.
+ * plus that duration. Matroska gives no decoding times at all; there the time by which two packets
+ * pair is made from the presentation times of each track (see REORDER). The times of the
+ * enhancement track are taken to the time base of the base track.
  *
  * A base packet waits for the enhancement packet of its decoding time and goes out alone when the
  * enhancement layer has none for it:
@@ -52,8 +59,10 @@ struct AVFormatContext;
  * hence no fixed short wait: while the enhancement layer keeps coming, a base packet waits for
  * its own.
  *
- * Both tracks must be start-code streams (Annex B), as a transport stream gives them.
- * No part of this depends on Kodi, so that the same file is tested outside of it.
+ * The units of both tracks are framed as their container frames them: start codes (Annex B) in a
+ * transport stream; in MP4 and Matroska a length before each unit, with an hvcC record. A joined
+ * packet keeps the framing of the base track. No part of this depends on Kodi, so that the same
+ * file is tested outside of it.
  */
 class CDVLayerMerge
 {
@@ -63,6 +72,15 @@ public:
   CDVLayerMerge(const CDVLayerMerge&) = delete;
   CDVLayerMerge& operator=(const CDVLayerMerge&) = delete;
 
+  //! \brief The containers whose two tracks are joined
+  enum class Container
+  {
+    NONE,
+    TRANSPORT_STREAM,
+    MP4,
+    MATROSKA,
+  };
+
   //! \brief What Find() found
   struct Layers
   {
@@ -70,24 +88,55 @@ public:
     {
       NONE, //!< no pair of tracks
       JOINED, //!< a pair that is joined
-      NOT_START_CODES, //!< a pair whose tracks are not start-code streams: not joined
-      WRONG_SIZE, //!< a Blu-ray pair whose second track is no enhancement layer: not joined
+      FRAMING, //!< a pair whose units are not framed as its container frames them: not joined
+      WRONG_SIZE, //!< a pair whose second track has not the size of an enhancement layer
     };
     Result result = Result::NONE;
+    Container container = Container::NONE;
     int base = -1; //!< stream index of the base layer of the pair (joined or not)
     int enhancement = -1; //!< stream index of its enhancement layer
-    //! known by the Dolby Vision descriptor of the enhancement track; else by the stream numbers
-    //! that the Blu-ray format gives to the two layers
+    //! known by the Dolby Vision record of the enhancement track; else (a disc) by the stream
+    //! numbers that the Blu-ray format gives to the two layers
     bool described = false;
     AVRational rate{0, 1}; //!< frame rate of the base layer, 0 when not known
     AVDOVIDecoderConfigurationRecord record{}; //!< of the one-track form, when joined
+    //! bytes of the length before each unit of each track; 0: start codes
+    int baseLengthSize = 0;
+    int enhancementLengthSize = 0;
+    //! the container gives the packets their decoding times (a transport stream, MP4); Matroska
+    //! does not
+    bool decodingTimes = true;
   };
 
   /*!
-   * \brief Look for the two tracks in the stream groups of a transport stream
+   * \brief Look for the two tracks in the stream groups that libavformat makes of them
+   *
+   * libavformat groups them by the Dolby Vision descriptor of the enhancement track of a
+   * transport stream, or by the stream numbers of a Blu-ray stream; by the 'vdep' reference of
+   * an MP4 enhancement track with its Dolby Vision sample entry and record; and in Matroska,
+   * which has no such reference, by the Dolby Vision record of the enhancement track when there
+   * is exactly one other HEVC track. For MP4 and Matroska the enhancement track must also have
+   * the size of an enhancement layer of the base track.
    * \param program index of the program that plays; any other value: all streams play
    */
   static Layers Find(AVFormatContext* context, unsigned int program);
+
+  /*!
+   * \brief The framing of a track: the bytes of the length before each unit when its codec
+   *        parameters have an hvcC record, 0 for start codes. As libavcodec tells them apart: such
+   *        a record starts with its version, 1.
+   */
+  static int LengthSize(const AVCodecParameters* parameters);
+
+  /*!
+   * \brief Whether these bytes are an hvcC record that the decoder of the enhancement layer can
+   *        take as its configuration (the one of the enhancement track of a pair in MP4 or
+   *        Matroska, which may hold its parameter sets)
+   */
+  static bool IsConfigurationRecord(const uint8_t* data, int size);
+
+  //! \brief Take what Find() found of the pair that is read: its rate, framing and times
+  void Configure(const Layers& layers);
 
   /*!
    * \brief av_read_frame() with the two tracks joined
@@ -176,6 +225,23 @@ public:
   static constexpr unsigned int SILENT = 60; //!< base packets without any enhancement packet
 
   /*!
+   * \brief For the times that are made from the presentation times (Matroska): how many
+   *        pictures of a track may precede a picture in decoding order and follow it in output
+   *        order, at most
+   *
+   * Each track presents one picture at each time. From a random-access picture of a track on,
+   * the n-th of the times that its packets present, in order, is therefore the same for the n-th
+   * access unit from there in both tracks, also where the base and the enhancement picture of an
+   * access unit are presented at different times; it is the time by which the two packets of that
+   * access unit pair. It is known once REORDER more packets of the track came. HEVC allows 15
+   * (sps_max_num_reorder_pics); one more changes nothing but how long a packet waits for its
+   * time. The packets of a track before its first random-access picture (after a seek) have no
+   * time, and base packets do not wait for an enhancement layer that brought as many packets as
+   * SetSilent() says without one (no layer starts that late).
+   */
+  static constexpr size_t REORDER = 16;
+
+  /*!
    * \brief After how many base packets without any enhancement packet the enhancement layer is
    *        silent
    *
@@ -191,10 +257,19 @@ public:
 
   /*!
    * \brief Append the units of an enhancement-layer access unit to a base-layer packet
-   * \return false when the enhancement layer is not a sequence of units or there is no memory;
-   *         the base packet is then unchanged
+   * \param baseLengthSize framing of the base packet, and of what is appended: the bytes of the
+   *        length before each unit, 0 for start codes
+   * \param enhancementLengthSize framing of the enhancement access unit
+   * \return false when the enhancement layer is not a sequence of units, has a unit of type 63
+   *         (no enhancement layer has one: such a track would be the one-track form itself), a
+   *         unit does not fit the length of the base framing, or there is no memory; the base
+   *         packet is then unchanged
    */
-  static bool Append(AVPacket* base, const uint8_t* enhancement, size_t size);
+  static bool Append(AVPacket* base,
+                     const uint8_t* enhancement,
+                     size_t size,
+                     int baseLengthSize = 0,
+                     int enhancementLengthSize = 0);
 
   /*!
    * \brief The level of a Dolby Vision stream (Dolby Vision Profiles and Levels): the first one
@@ -216,8 +291,9 @@ private:
   struct Waiting
   {
     AVPacket* packet = nullptr;
-    int64_t time = 0; //!< AV_NOPTS_VALUE when it is not known
+    int64_t time = 0; //!< in the time base of the base track; AV_NOPTS_VALUE when not known
     int64_t slack = 0; //!< 0 for a time of its own; half a duration for one that follows
+    bool pending = false; //!< its time is made from presentation times and not known yet
   };
 
   //! The packets of a track that wait, and what gives the next one its time when it has none
@@ -227,9 +303,16 @@ private:
     int64_t time = 0; //!< of the last packet read
     int64_t duration = 0; //!< of the last packet read
     bool known = false; //!< time and duration are of a packet read since the last Clear()
+    // times made from the presentation times (Matroska):
+    bool started = false; //!< a random-access packet of the track came since the last Clear()
+    unsigned int unstarted = 0; //!< packets of the track before that one
+    std::vector<int64_t> presented; //!< a heap (least first) of the times not given yet
+    int lengthSize = 0; //!< framing of the units of the track, to find a random-access picture
   };
 
-  static bool Queue(Track& track, AVPacket* packet);
+  bool Queue(Track& track, AVPacket* packet, bool enhancement);
+  void GiveTimes(Track& track, size_t keep);
+  int64_t ToBase(int64_t time) const;
   void AttachLayerTime(AVPacket* base, int64_t enhancementPts) const;
   static bool SetLayerTime(AVPacket* packet, const char* value);
   static void Forget(Track& track);
@@ -246,5 +329,6 @@ private:
   bool m_absent = false; //!< the layer went silent without ever having had a packet
   bool m_any = false; //!< an enhancement packet has come
   bool m_end = false; //!< the input ended and what waits is going out
+  bool m_fromPresentation = false; //!< the times are made from presentation times (REORDER)
   Counts m_counts;
 };

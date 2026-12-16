@@ -34,6 +34,13 @@ constexpr uint8_t START_CODE[4] = {0, 0, 0, 1};
 // the enhancement layer in the one-track form.
 constexpr uint8_t WRAP[2] = {0x7e, 0x01};
 constexpr unsigned int NAL_RPU = 62;
+constexpr unsigned int NAL_WRAPPED = 63;
+// the unit types of a random-access picture (IRAP: BLA, IDR, CRA, and the two reserved ones)
+constexpr unsigned int NAL_IRAP_FIRST = 16;
+constexpr unsigned int NAL_IRAP_LAST = 23;
+// the most an hvcC record of an enhancement track is taken to be (as Kodi's demuxer takes the one
+// of a one-track stream)
+constexpr int RECORD_MAX = 1024 * 1024;
 
 // The position of the next 00 00 01 at or after from, or size when there is none.
 size_t FindStartCode(const uint8_t* data, size_t size, size_t from)
@@ -50,7 +57,7 @@ size_t FindStartCode(const uint8_t* data, size_t size, size_t from)
 // one: something other than zeros before the first start code, a unit shorter than its header, or
 // a unit with the forbidden bit set.
 template<typename F>
-bool ForEachUnit(const uint8_t* data, size_t size, F&& unit)
+bool ForEachStartCodeUnit(const uint8_t* data, size_t size, F&& unit)
 {
   size_t code = FindStartCode(data, size, 0);
   if (code == size)
@@ -81,14 +88,77 @@ bool ForEachUnit(const uint8_t* data, size_t size, F&& unit)
   return true;
 }
 
-// Whether the packets of a stream are start-code streams (Annex B) and not length-prefixed units
-// with their parameter sets in an hvcC record. As libavcodec tells them apart: such a record
-// starts with its version, 1.
-bool IsAnnexB(const AVCodecParameters* par)
+// Calls unit(pointer, size) for each unit of a buffer that has a length of lengthSize bytes before
+// each unit (MP4, Matroska), or of a start-code stream when lengthSize is 0. A length of 0 is no
+// unit, and fewer bytes at the end than a length are left, as libavcodec leaves them. False when
+// the buffer is no such stream: a length beyond its end, a unit shorter than its header, a unit
+// with the forbidden bit set, or no unit at all.
+template<typename F>
+bool ForEachUnit(const uint8_t* data, size_t size, int lengthSize, F&& unit)
 {
-  return !(par->extradata && par->extradata_size >= 23 && par->extradata[0] == 1);
+  if (lengthSize == 0)
+    return ForEachStartCodeUnit(data, size, unit);
+  if (!data || lengthSize < 0 || lengthSize > 4)
+    return false;
+
+  const size_t prefix = static_cast<size_t>(lengthSize);
+  bool any = false;
+  size_t i = 0;
+  while (size - i >= prefix)
+  {
+    size_t length = 0;
+    for (size_t k = 0; k < prefix; ++k)
+      length = length << 8 | data[i + k];
+    i += prefix;
+    if (length > size - i)
+      return false;
+    if (length == 0)
+      continue;
+    if (length < 2 || (data[i] & 0x80))
+      return false;
+    unit(data + i, length);
+    any = true;
+    i += length;
+  }
+  return any;
+}
+
+// Whether an access unit holds a picture that a decoder can start at (a unit of an IRAP type).
+bool RandomAccess(const uint8_t* data, size_t size, int lengthSize)
+{
+  bool found = false;
+  if (data && size > 0)
+    ForEachUnit(data, size, lengthSize,
+                [&found](const uint8_t* unit, size_t)
+                {
+                  const unsigned int type = (unit[0] >> 1) & 0x3f;
+                  found |= type >= NAL_IRAP_FIRST && type <= NAL_IRAP_LAST;
+                });
+  return found;
+}
+
+bool SameTimeBase(AVRational a, AVRational b)
+{
+  return a.num > 0 && a.den > 0 && b.num > 0 && b.den > 0 && av_cmp_q(a, b) == 0;
+}
+
+bool KnownTimeBase(AVRational a)
+{
+  return a.num > 0 && a.den > 0;
 }
 } // unnamed namespace
+
+int CDVLayerMerge::LengthSize(const AVCodecParameters* parameters)
+{
+  if (!parameters || !IsConfigurationRecord(parameters->extradata, parameters->extradata_size))
+    return 0;
+  return (parameters->extradata[21] & 3) + 1;
+}
+
+bool CDVLayerMerge::IsConfigurationRecord(const uint8_t* data, int size)
+{
+  return data && size >= 23 && size <= RECORD_MAX && data[0] == 1;
+}
 
 uint8_t CDVLayerMerge::Level(int width, int height, AVRational rate)
 {
@@ -142,9 +212,18 @@ bool CDVLayerMerge::EnhancementSize(int baseWidth, int baseHeight, int width, in
 CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int program)
 {
   Layers refused;
+  if (!context || !context->iformat || !context->iformat->name)
+    return refused;
 
-  // The join is made for, and tested with, the start-code streams of a transport stream.
-  if (!context || !context->iformat || std::strcmp(context->iformat->name, "mpegts") != 0)
+  // the names of the demuxers of libavformat that group the two tracks
+  Container container = Container::NONE;
+  if (std::strcmp(context->iformat->name, "mpegts") == 0)
+    container = Container::TRANSPORT_STREAM;
+  else if (std::strcmp(context->iformat->name, "mov,mp4,m4a,3gp,3g2,mj2") == 0)
+    container = Container::MP4;
+  else if (std::strcmp(context->iformat->name, "matroska,webm") == 0)
+    container = Container::MATROSKA;
+  else
     return refused;
 
   const auto played = [context, program](const AVStream* stream)
@@ -175,6 +254,7 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     const AVCodecParameters* e = enhancement->codecpar;
 
     Layers layers;
+    layers.container = container;
     layers.base = base->index;
     layers.enhancement = enhancement->index;
     layers.rate = av_guess_frame_rate(context, base, nullptr);
@@ -186,11 +266,29 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     layers.described = sideData && sideData->size >= sizeof(AVDOVIDecoderConfigurationRecord);
     if (layers.described)
     {
-      // the Dolby Vision descriptor of the enhancement track
+      // The Dolby Vision record of the enhancement track (the descriptor in a transport stream):
+      // profile 7, with the enhancement layer and the RPU. It says that the track has no base
+      // layer; in Matroska files that are found in use it says that it has one (libavformat's
+      // matroskadec.c groups them all the same), so there the flag does not count.
       std::memcpy(&layers.record, sideData->data, sizeof(layers.record));
-      if (layers.record.dv_profile != 7 || layers.record.bl_present_flag ||
-          !layers.record.el_present_flag || !layers.record.rpu_present_flag)
+      if (layers.record.dv_profile != 7 || !layers.record.el_present_flag ||
+          !layers.record.rpu_present_flag ||
+          (container != Container::MATROSKA && layers.record.bl_present_flag))
         continue;
+      // libavformat pairs MP4 tracks by a reference, Matroska tracks by the records only: a
+      // second HEVC track of another size than an enhancement layer has is none.
+      if (container != Container::TRANSPORT_STREAM &&
+          !EnhancementSize(b->width, b->height, e->width, e->height))
+      {
+        layers.result = Layers::Result::WRONG_SIZE;
+        refused = layers;
+        continue;
+      }
+    }
+    else if (container != Container::TRANSPORT_STREAM)
+    {
+      // an MP4 or Matroska pair is only known by the record (none: libavformat made no group)
+      continue;
     }
     else
     {
@@ -212,12 +310,19 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
       layers.record.dv_bl_signal_compatibility_id = 6; // the base layer of a Blu-ray is HDR10
     }
 
-    if (!IsAnnexB(b) || !IsAnnexB(e))
+    // A transport stream has start codes; MP4 and Matroska a length before each unit, with an
+    // hvcC record. Both tracks are framed as their container frames them.
+    layers.baseLengthSize = LengthSize(b);
+    layers.enhancementLengthSize = LengthSize(e);
+    const bool startCodes = container == Container::TRANSPORT_STREAM;
+    if ((layers.baseLengthSize == 0) != startCodes ||
+        (layers.enhancementLengthSize == 0) != startCodes)
     {
-      layers.result = Layers::Result::NOT_START_CODES;
+      layers.result = Layers::Result::FRAMING;
       refused = layers;
       continue;
     }
+    layers.decodingTimes = container != Container::MATROSKA;
 
     // The record of the one-track form: both layers in one stream. The descriptor of the
     // enhancement track has ones in the bits that newer streams use for the compression of the
@@ -242,6 +347,17 @@ void CDVLayerMerge::Forget(Track& track)
     av_packet_free(&waiting.packet);
   track.waiting.clear();
   track.known = false;
+  track.started = false;
+  track.unstarted = 0;
+  track.presented.clear();
+}
+
+void CDVLayerMerge::Configure(const Layers& layers)
+{
+  SetRate(layers.rate);
+  m_base.lengthSize = layers.baseLengthSize;
+  m_enhancement.lengthSize = layers.enhancementLengthSize;
+  m_fromPresentation = !layers.decodingTimes;
 }
 
 void CDVLayerMerge::Clear()
@@ -270,40 +386,112 @@ void CDVLayerMerge::SetRate(AVRational rate)
       std::clamp<int64_t>(packets, 0, static_cast<int64_t>(MAX_WAITING))));
 }
 
+// A time of the enhancement track in the time base of the base track (as it is when the two are
+// the same or not known; AV_NOPTS_VALUE when it does not fit).
+int64_t CDVLayerMerge::ToBase(int64_t time) const
+{
+  if (time == AV_NOPTS_VALUE || !KnownTimeBase(m_timeBase) ||
+      !KnownTimeBase(m_enhancementTimeBase) || SameTimeBase(m_timeBase, m_enhancementTimeBase))
+    return time;
+  return av_rescale_q(time, m_enhancementTimeBase, m_timeBase);
+}
+
 // The decoding time of an access unit is its own, or, when its PES packet gave it none (it was
 // not the first one in it), the one that follows from the unit before it in the track: that time
 // plus that duration. The duration is a rounded number, so a time that follows is only known to
 // half a duration.
-bool CDVLayerMerge::Queue(Track& track, AVPacket* packet)
+//
+// In Matroska the packets have no decoding times. There the time is made from the presentation
+// times (see REORDER): from a random-access packet of the track on, the times of its packets go
+// into a heap, and each time the heap holds more than REORDER of them, the least one is the time
+// of the oldest packet that waits for one. Packets of the track before such a packet have none.
+//
+// The times of the enhancement track are taken to the time base of the base track, with a slack
+// of one more for the rounding of that.
+bool CDVLayerMerge::Queue(Track& track, AVPacket* packet, bool enhancement)
 {
   Waiting waiting;
-  waiting.time = packet->dts;
-  if (packet->dts == AV_NOPTS_VALUE && track.known && track.time != AV_NOPTS_VALUE &&
-      track.duration > 0 && track.time <= std::numeric_limits<int64_t>::max() - track.duration)
-  {
-    waiting.time = track.time + track.duration;
-    waiting.slack = track.duration / 2;
-  }
-  track.time = waiting.time;
-  track.duration = packet->duration;
-  track.known = true;
-
   waiting.packet = av_packet_alloc();
   if (!waiting.packet)
   {
     av_packet_unref(packet);
     return false;
   }
+
+  const bool converted = enhancement && KnownTimeBase(m_timeBase) &&
+                         KnownTimeBase(m_enhancementTimeBase) &&
+                         !SameTimeBase(m_timeBase, m_enhancementTimeBase);
+  if (m_fromPresentation)
+  {
+    waiting.time = AV_NOPTS_VALUE;
+    if (!track.started)
+      track.started = RandomAccess(packet->data, static_cast<size_t>(std::max(packet->size, 0)),
+                                   track.lengthSize);
+    if (!track.started && track.unstarted < std::numeric_limits<unsigned int>::max())
+      ++track.unstarted;
+    const int64_t pts = enhancement ? ToBase(packet->pts) : packet->pts;
+    if (track.started && pts != AV_NOPTS_VALUE)
+    {
+      track.presented.push_back(pts);
+      std::push_heap(track.presented.begin(), track.presented.end(), std::greater<int64_t>());
+      waiting.pending = true;
+      // the two times of an access unit are the same but for the rounding of a time base: a
+      // quarter of a duration takes that, and is far from the time of the next picture
+      const int64_t duration = enhancement ? ToBase(packet->duration) : packet->duration;
+      waiting.slack = (duration > 0 ? duration / 4 : 0) + (converted ? 1 : 0);
+    }
+  }
+  else
+  {
+    waiting.time = packet->dts;
+    if (packet->dts == AV_NOPTS_VALUE && track.known && track.time != AV_NOPTS_VALUE &&
+        track.duration > 0 && track.time <= std::numeric_limits<int64_t>::max() - track.duration)
+    {
+      waiting.time = track.time + track.duration;
+      waiting.slack = track.duration / 2;
+    }
+    track.time = waiting.time;
+    track.duration = packet->duration;
+    track.known = true;
+    if (converted)
+    {
+      waiting.time = ToBase(waiting.time);
+      waiting.slack = waiting.time == AV_NOPTS_VALUE
+                          ? 0
+                          : std::max<int64_t>(ToBase(waiting.slack), 0) + 1;
+    }
+  }
+
   av_packet_move_ref(waiting.packet, packet);
   track.waiting.push_back(waiting);
+  if (m_fromPresentation)
+    GiveTimes(track, REORDER);
   return true;
+}
+
+// The least times of the heap go to the oldest packets that wait for theirs, until it holds keep
+// of them. Each packet that waits for a time put one in the heap, so there is always one.
+void CDVLayerMerge::GiveTimes(Track& track, size_t keep)
+{
+  while (track.presented.size() > keep)
+  {
+    std::pop_heap(track.presented.begin(), track.presented.end(), std::greater<int64_t>());
+    const int64_t time = track.presented.back();
+    track.presented.pop_back();
+    const auto it = std::find_if(track.waiting.begin(), track.waiting.end(),
+                                 [](const Waiting& waiting) { return waiting.pending; });
+    if (it == track.waiting.end())
+      continue;
+    it->time = time;
+    it->pending = false;
+  }
 }
 
 bool CDVLayerMerge::PushBase(AVPacket* packet)
 {
   if (m_silent < m_silentAfter && ++m_silent == m_silentAfter && !m_any)
     m_absent = true;
-  return Queue(m_base, packet);
+  return Queue(m_base, packet, false);
 }
 
 bool CDVLayerMerge::PushEnhancement(AVPacket* packet)
@@ -311,25 +499,42 @@ bool CDVLayerMerge::PushEnhancement(AVPacket* packet)
   m_silent = 0;
   m_any = true;
   m_absent = false;
+  // (the oldest packet has its time: fewer than MAX_QUEUED wait for theirs, see GiveTimes())
   if (m_enhancement.waiting.size() >= MAX_QUEUED)
   {
     av_packet_free(&m_enhancement.waiting.front().packet);
     m_enhancement.waiting.pop_front();
     m_counts.dropped++;
   }
-  return Queue(m_enhancement, packet);
+  return Queue(m_enhancement, packet, true);
 }
 
-bool CDVLayerMerge::Append(AVPacket* base, const uint8_t* enhancement, size_t size)
+bool CDVLayerMerge::Append(AVPacket* base,
+                           const uint8_t* enhancement,
+                           size_t size,
+                           int baseLengthSize,
+                           int enhancementLengthSize)
 {
-  if (!base || base->size < 0 || !enhancement || size == 0)
+  if (!base || base->size < 0 || !enhancement || size == 0 || baseLengthSize < 0 ||
+      baseLengthSize > 4 || enhancementLengthSize < 0 || enhancementLengthSize > 4)
     return false;
 
+  // what comes before each unit in the framing of the base packet, and the most a length says
+  const size_t prefix = baseLengthSize ? static_cast<size_t>(baseLengthSize) : sizeof(START_CODE);
+  const uint64_t most = baseLengthSize ? (UINT64_C(1) << (8 * baseLengthSize)) - 1 : UINT64_MAX;
   size_t extra = 0;
-  if (!ForEachUnit(enhancement, size, [&extra](const uint8_t* unit, size_t length) {
-        const unsigned int type = (unit[0] >> 1) & 0x3f;
-        extra += sizeof(START_CODE) + (type == NAL_RPU ? 0 : sizeof(WRAP)) + length;
-      }))
+  bool wrapped = false;
+  bool fits = true;
+  if (!ForEachUnit(enhancement, size, enhancementLengthSize,
+                   [&](const uint8_t* unit, size_t length)
+                   {
+                     const unsigned int type = (unit[0] >> 1) & 0x3f;
+                     wrapped |= type == NAL_WRAPPED;
+                     const size_t body = (type == NAL_RPU ? 0 : sizeof(WRAP)) + length;
+                     fits &= body <= most;
+                     extra += prefix + body;
+                   }) ||
+      wrapped || !fits)
     return false;
 
   if (extra == 0 ||
@@ -342,18 +547,29 @@ bool CDVLayerMerge::Append(AVPacket* base, const uint8_t* enhancement, size_t si
     return false;
 
   uint8_t* out = base->data + before;
-  ForEachUnit(enhancement, size, [&out](const uint8_t* unit, size_t length) {
-    const unsigned int type = (unit[0] >> 1) & 0x3f;
-    std::memcpy(out, START_CODE, sizeof(START_CODE));
-    out += sizeof(START_CODE);
-    if (type != NAL_RPU)
-    {
-      std::memcpy(out, WRAP, sizeof(WRAP));
-      out += sizeof(WRAP);
-    }
-    std::memcpy(out, unit, length);
-    out += length;
-  });
+  ForEachUnit(enhancement, size, enhancementLengthSize,
+              [&out, baseLengthSize](const uint8_t* unit, size_t length)
+              {
+                const unsigned int type = (unit[0] >> 1) & 0x3f;
+                const size_t body = (type == NAL_RPU ? 0 : sizeof(WRAP)) + length;
+                if (baseLengthSize)
+                {
+                  for (int k = baseLengthSize - 1; k >= 0; --k)
+                    *out++ = static_cast<uint8_t>(body >> (8 * k));
+                }
+                else
+                {
+                  std::memcpy(out, START_CODE, sizeof(START_CODE));
+                  out += sizeof(START_CODE);
+                }
+                if (type != NAL_RPU)
+                {
+                  std::memcpy(out, WRAP, sizeof(WRAP));
+                  out += sizeof(WRAP);
+                }
+                std::memcpy(out, unit, length);
+                out += length;
+              });
   return true;
 }
 
@@ -541,18 +757,32 @@ bool CDVLayerMerge::Passed() const
 
 bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
 {
+  if (end)
+  {
+    // no more packets come to make the times of the last ones
+    GiveTimes(m_base, 0);
+    GiveTimes(m_enhancement, 0);
+  }
   if (m_base.waiting.empty())
     return false;
 
   Waiting base = m_base.waiting.front();
+  // its time comes with the packets of its track that follow it
+  if (base.pending)
+    return false;
+
   const auto match =
       std::find_if(m_enhancement.waiting.begin(), m_enhancement.waiting.end(),
                    [&base](const Waiting& enhancement) { return SameUnit(base, enhancement); });
 
   if (match == m_enhancement.waiting.end())
   {
-    // Its enhancement packet may still come; but a packet whose time is not known has none.
-    if (base.time != AV_NOPTS_VALUE && !end && m_silent < m_silentAfter &&
+    // Its enhancement packet may still come; but a packet whose time is not known has none, and
+    // an enhancement layer that brought SetSilent() packets without a picture to start at gives
+    // none a time (REORDER).
+    const bool unstarted = m_fromPresentation && !m_enhancement.started &&
+                           m_enhancement.unstarted >= m_silentAfter;
+    if (base.time != AV_NOPTS_VALUE && !end && m_silent < m_silentAfter && !unstarted &&
         m_base.waiting.size() < MAX_WAITING && !Passed())
       return false;
 
@@ -572,8 +802,8 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
     AVPacket* enhancement = match->packet;
     m_enhancement.waiting.erase(m_enhancement.waiting.begin(), match + 1);
 
-    if (Append(base.packet, enhancement->data,
-               static_cast<size_t>(std::max(enhancement->size, 0))))
+    if (Append(base.packet, enhancement->data, static_cast<size_t>(std::max(enhancement->size, 0)),
+               m_base.lengthSize, m_enhancement.lengthSize))
     {
       m_counts.joined++;
       AttachLayerTime(base.packet, enhancement->pts);
