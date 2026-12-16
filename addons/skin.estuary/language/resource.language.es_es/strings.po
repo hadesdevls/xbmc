@@ -6817,14 +6817,14 @@ msgstr "{} ajustes de LibreELEC Hades han vuelto a su valor por defecto."
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadesplacestart" (core #63460)
 msgctxt "#55460"
-msgid "Place sound at its start (test)"
-msgstr "Colocar el sonido al empezar (prueba)"
+msgid "Place decoded sound at its start (test)"
+msgstr "Colocar el sonido decodificado al empezar (prueba)"
 
 #: system/settings/settings.xml
 #. Hades: help of setting "audiooutput.hadesplacestart" (core #63461)
 msgctxt "#55461"
-msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of the sound is measured over a fraction of a second and then put right. AC-3, E-AC-3, DTS and TrueHD that are passed through go out as silence meanwhile; decoded sound (PCM) can be muted meanwhile, or have a short pause or a few milliseconds left out once it is measured. On: the first packet or sample is placed against the picture as it goes out, with a pause as long as the error or the part that would be late left out, and none of the rest is lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on."
-msgstr "Desactivado (el valor por defecto, como en Kodi): al empezar, saltar o cambiar de pista, la sincronía del sonido se mide durante una fracción de segundo y después se corrige. AC-3, E-AC-3, DTS y TrueHD en paso directo salen como silencio mientras tanto; el sonido decodificado (PCM) puede quedar en silencio mientras tanto, o tener una pausa corta o perder unos milisegundos cuando ya se ha medido. Activado: el primer paquete o la primera muestra se coloca frente a la imagen al salir, con una pausa tan larga como el error o sin la parte que llegaría tarde, y no se pierde nada más. Depende del retardo que indica la salida de audio, que no se ha probado en todos los equipos: compara en el registro la línea \"measured after its correction\" con el ajuste desactivado y activado."
+msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of decoded sound (PCM) is measured over a fraction of a second and then put right: the sound can be muted meanwhile, or have a short pause or a few milliseconds left out once it is measured. On: its first sample is placed against the picture as it goes out, with a pause as long as the error or the part that would be late left out, and none of the rest is lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on. Sound that is passed through (AC-3, E-AC-3, DTS, TrueHD) is always placed this way, so none of its beginning goes out as silence."
+msgstr "Desactivado (el valor por defecto, como en Kodi): al empezar, saltar o cambiar de pista, la sincronía del sonido decodificado (PCM) se mide durante una fracción de segundo y después se corrige: el sonido puede quedar en silencio mientras tanto, o tener una pausa corta o perder unos milisegundos cuando ya se ha medido. Activado: su primera muestra se coloca frente a la imagen al salir, con una pausa tan larga como el error o sin la parte que llegaría tarde, y no se pierde nada más. Depende del retardo que indica la salida de audio, que no se ha probado en todos los equipos: compara en el registro la línea \"measured after its correction\" con el ajuste desactivado y activado. El sonido en paso directo (AC-3, E-AC-3, DTS y TrueHD) se coloca siempre así, de modo que nada de su principio sale como silencio."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadesbeyondeld" (core #63462)

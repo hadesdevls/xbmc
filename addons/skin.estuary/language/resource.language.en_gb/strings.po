@@ -7003,13 +7003,13 @@ msgid "{} settings of LibreELEC Hades are back to their defaults."
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadesplacestart" (core #63460)
 msgctxt "#55460"
-msgid "Place sound at its start (test)"
+msgid "Place decoded sound at its start (test)"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: help of setting "audiooutput.hadesplacestart" (core #63461)
 msgctxt "#55461"
-msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of the sound is measured over a fraction of a second and then put right. AC-3, E-AC-3, DTS and TrueHD that are passed through go out as silence meanwhile; decoded sound (PCM) can be muted meanwhile, or have a short pause or a few milliseconds left out once it is measured. On: the first packet or sample is placed against the picture as it goes out, with a pause as long as the error or the part that would be late left out, and none of the rest is lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on."
+msgid "Off (the default, as in Kodi): at a start, a seek or a change of track, the sync of decoded sound (PCM) is measured over a fraction of a second and then put right: the sound can be muted meanwhile, or have a short pause or a few milliseconds left out once it is measured. On: its first sample is placed against the picture as it goes out, with a pause as long as the error or the part that would be late left out, and none of the rest is lost. It relies on the delay that the audio output reports, which has not been tried on every device: compare the line \"measured after its correction\" in the log with it off and on. Sound that is passed through (AC-3, E-AC-3, DTS, TrueHD) is always placed this way, so none of its beginning goes out as silence."
 msgstr ""
 
 #: system/settings/settings.xml

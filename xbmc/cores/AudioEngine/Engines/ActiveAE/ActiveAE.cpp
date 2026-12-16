@@ -3913,14 +3913,23 @@ bool CActiveAE::IsSyncMeasuring() const
 
 bool CActiveAE::PlacesStart(const CActiveAEStream* stream) const
 {
-  if (!m_settings.placeStart || !stream->m_pClock)
+  if (!stream->m_pClock)
     return false;
-  // decoded sound, to the sample (PlacePcmStart()); not when it is encoded (MODE_TRANSCODE): its
-  // frames of 1536 samples are only put right whole
+  // decoded sound, to the sample (PlacePcmStart()), with the setting; not when it is encoded
+  // (MODE_TRANSCODE): its frames of 1536 samples are only put right whole
   if (m_mode == MODE_PCM)
-    return true;
+    return m_settings.placeStart;
   if (m_mode != MODE_RAW)
     return false;
+  // Passthrough always (1.3.1). Measured as Kodi has it, every packet of the stream went out as a
+  // pause of its length while its error was averaged, at every start, seek and change of track:
+  // the beginning was never heard (6 packets of TrueHD, 120 ms, at each start and seek of a
+  // kodi.log of 1.3 on NVIDIA HDMI to a sound bar; 15 of TrueHD, 300 ms, and 9 of E-AC-3, 288 ms,
+  // on the simulated device), and the stream then started 3 to 38 ms off the video, put right with
+  // a pause or packets left out that cut the sound once more. Placed, the first packet goes out
+  // where the video is, behind a pause as long as the error (or with the packets that would be late
+  // left out), and none of the rest is lost. The measure relies on the delay that the output tells,
+  // as the average does; the first average after it is logged ("measured after its correction").
   // (TrueHD too: its MAT frames carry the time of their first unit, and its error is scaled
   // as every error of TrueHD is in SyncStream())
   switch (stream->m_format.m_streamInfo.m_type)
@@ -4277,8 +4286,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     stream->m_rawLandedAt.reset();
   }
 
-  // Hades: a passthrough stream placed at its start (setting audiooutput.hadesplacestart, off by
-  // default). As Kodi has it, the error is averaged first (100 ms and more) while every packet of
+  // Hades: a passthrough stream placed at its start (always since 1.3.1: PlacesStart()). As Kodi
+  // has it, the error is averaged first (100 ms and more) while every packet of
   // the stream goes out as a pause of its length, and then corrected: the sound of those packets
   // is lost (9 packets of AC-3, 288 ms, on the simulated device). Placed, the packet that is about
   // to go out is measured against the clock of the video as it goes, and the correction starts
