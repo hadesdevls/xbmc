@@ -61,6 +61,58 @@ typedef struct
   uint64_t writePosition;
 } HttpFileDownloadContext;
 
+namespace
+{
+//! Hades: the server whose request this thread answers (AnswerToConnection()), and what is to run
+//! once that request has been answered (CWebServer::AfterThisRequest(), RequestCompleted()). With
+//! MHD_USE_THREAD_PER_CONNECTION, a connection's handler and its completion run on its own thread.
+struct AnsweringThread
+{
+  const CWebServer* server = nullptr;
+  std::vector<std::function<void()>> afterRequest;
+};
+thread_local AnsweringThread answeringThread;
+
+class CAnsweringScope
+{
+public:
+  explicit CAnsweringScope(const CWebServer* server) : m_previous(answeringThread.server)
+  {
+    answeringThread.server = server;
+  }
+  ~CAnsweringScope() { answeringThread.server = m_previous; }
+  CAnsweringScope(const CAnsweringScope&) = delete;
+  CAnsweringScope& operator=(const CAnsweringScope&) = delete;
+
+private:
+  const CWebServer* m_previous;
+};
+
+void RunOnAppThread(std::function<void()> action)
+{
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  if (!messenger)
+    return;
+
+  struct Call
+  {
+    KODI::MESSAGING::ThreadMessageCallback message;
+    std::function<void()> action;
+  };
+  auto* call = new Call{};
+  call->action = std::move(action);
+  call->message.userptr = call;
+  // freed if Kodi stops before it is run
+  call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
+  call->message.callback = [](void* data)
+  {
+    const std::unique_ptr<Call> owned(static_cast<Call*>(data));
+    owned->action();
+  };
+  messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
+}
+} // namespace
+
 CWebServer::CWebServer()
   : m_authenticationUsername("kodi"),
     m_authenticationPassword(""),
@@ -165,6 +217,8 @@ MHD_RESULT CWebServer::AnswerToConnection(void* cls,
   CWebServer* webServer = reinterpret_cast<CWebServer*>(cls);
   // Stop() may be waiting on the app thread for this request
   const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(webServer->m_stopRequests);
+  // Hades: what the handler does may want to stop this server (IsAnsweringRequest())
+  const CAnsweringScope answeringScope(webServer);
 
   ConnectionHandler* connectionHandler = reinterpret_cast<ConnectionHandler*>(*con_cls);
   HTTPMethod methodType = GetHTTPMethod(method);
@@ -176,6 +230,35 @@ MHD_RESULT CWebServer::AnswerToConnection(void* cls,
 
   return webServer->HandlePartialRequest(connection, connectionHandler, request, upload_data,
                                          upload_data_size, con_cls);
+}
+
+bool CWebServer::IsAnsweringRequest() const
+{
+  return answeringThread.server == this;
+}
+
+void CWebServer::AfterThisRequest(std::function<void()> action)
+{
+  if (!IsAnsweringRequest())
+  {
+    m_logger->error("AfterThisRequest() outside a request of this server: not delayed");
+    RunOnAppThread(std::move(action));
+    return;
+  }
+  answeringThread.afterRequest.push_back(std::move(action));
+}
+
+void CWebServer::RequestCompleted(void* /* cls */,
+                                  struct MHD_Connection* /* connection */,
+                                  void** /* con_cls */,
+                                  enum MHD_RequestTerminationCode /* toe */)
+{
+  // the response has been sent (MHD_REQUEST_TERMINATED_COMPLETED_OK) or the connection has ended:
+  // what the request left is run on the application thread, where it may stop this server
+  std::vector<std::function<void()>> actions;
+  actions.swap(answeringThread.afterRequest);
+  for (auto& action : actions)
+    RunOnAppThread(std::move(action));
 }
 
 MHD_RESULT CWebServer::HandlePartialRequest(struct MHD_Connection* connection,
@@ -1222,7 +1305,8 @@ struct MHD_Daemon* CWebServer::StartMHD(unsigned int flags, int port)
 
         MHD_OPTION_EXTERNAL_LOGGER, &logFromMHD, 0, MHD_OPTION_CONNECTION_LIMIT, 512,
         MHD_OPTION_CONNECTION_TIMEOUT, timeout, MHD_OPTION_URI_LOG_CALLBACK,
-        &CWebServer::UriRequestLogger, this, MHD_OPTION_THREAD_STACK_SIZE, m_thread_stacksize,
+        &CWebServer::UriRequestLogger, this, MHD_OPTION_NOTIFY_COMPLETED,
+        &CWebServer::RequestCompleted, this, MHD_OPTION_THREAD_STACK_SIZE, m_thread_stacksize,
         MHD_OPTION_HTTPS_MEM_KEY, m_key.c_str(), MHD_OPTION_HTTPS_MEM_CERT, m_cert.c_str(),
         MHD_OPTION_HTTPS_PRIORITIES, ciphers, MHD_OPTION_END);
 
@@ -1243,7 +1327,8 @@ struct MHD_Daemon* CWebServer::StartMHD(unsigned int flags, int port)
 
       MHD_OPTION_EXTERNAL_LOGGER, &logFromMHD, 0, MHD_OPTION_CONNECTION_LIMIT, 512,
       MHD_OPTION_CONNECTION_TIMEOUT, timeout, MHD_OPTION_URI_LOG_CALLBACK,
-      &CWebServer::UriRequestLogger, this, MHD_OPTION_THREAD_STACK_SIZE, m_thread_stacksize,
+      &CWebServer::UriRequestLogger, this, MHD_OPTION_NOTIFY_COMPLETED,
+      &CWebServer::RequestCompleted, this, MHD_OPTION_THREAD_STACK_SIZE, m_thread_stacksize,
       MHD_OPTION_END);
 }
 
@@ -1311,6 +1396,14 @@ bool CWebServer::Stop()
 {
   if (!m_running)
     return true;
+
+  // Hades: on a thread that answers a request of this server, MHD_stop_daemon() would wait for
+  // that thread for ever (the caller defers the stop: AfterThisRequest())
+  if (IsAnsweringRequest())
+  {
+    m_logger->error("cannot stop on a thread that answers one of its requests");
+    return false;
+  }
 
   // MHD_stop_daemon() waits for the requests under way
   m_stopRequests.Set();
