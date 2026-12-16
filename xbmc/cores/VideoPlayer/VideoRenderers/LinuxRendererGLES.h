@@ -341,6 +341,8 @@ protected:
   //! A shader with the LUT could not be made on this GPU, and was made without it (which: what it is, for the log): the
   //! LUT is not tried again for this video until another one is chosen
   void Lut3dShaderFailed(const char* which);
+  //! Hades: the texture of Kodi's dither for the pictures of the LUT where videoscreen.dither is off (made once)
+  bool LutDitherTexture();
   Shaders::GLES::CLut3dGLES m_lut3d;
   //! the LUT of the window system whose table m_lut3d holds (compared, never read: the window system keeps it), and the
   //! signature of its file
@@ -352,6 +354,8 @@ protected:
   //! the shaders are made with it (and with its 1D LUT: Hades, gles_lut3d_curve.frag)
   bool m_lut3dShaders = false;
   bool m_lut3dCurveShaders = false;
+  //! Hades: those shaders dither into the 8-bit window where Kodi's own dither is off (LutDitherTexture())
+  bool m_lutDither = false;
   //! the picture in hand is drawn into the window (Lut3dTake() asked the window system), and the LUT it gave was
   //! refused by this GPU
   bool m_lut3dTaken = false;
