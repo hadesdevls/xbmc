@@ -69,12 +69,17 @@ namespace GPUSENSORS
 {
 class CSampler;
 }
+namespace GPUPOWER
+{
+class CGPUPowerProfile;
+}
 
 class CWinSystemGbmGLESContext : public CWinSystemGbmEGLContext, public CRenderSystemGLES
 {
 public:
   CWinSystemGbmGLESContext();
-  // Hades: defined where GPUSENSORS::CSampler is whole (GPUSensors.h is not for every includer)
+  // Hades: defined where GPUSENSORS::CSampler and GPUPOWER::CGPUPowerProfile are whole
+  // (GPUSensors.h and GPUPowerProfile.h are not for every includer)
   ~CWinSystemGbmGLESContext() override;
 
   static void Register();
@@ -405,6 +410,10 @@ private:
   //! dialog closes)
   std::unique_ptr<GPUSENSORS::CSampler> m_gpuSensors;
   std::string m_gpuSensorsHow; //!< where the values came from, as last written to the log
+  //! Hades: amdgpu's power profile while the Dolby Vision bridge draws, and its clock for the log
+  //! (GPUPOWER::CGPUPowerProfile: made with the window system, for the GPU that Kodi draws with)
+  std::unique_ptr<GPUPOWER::CGPUPowerProfile> m_gpuPower;
+  unsigned int m_gpuPowerSerial{0}; //!< the last converted picture told to it as drawn
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   //! Hades: HDR10 measured as Dolby Vision (DVMeasurePicture(), DVMeasuredMetadata()): the

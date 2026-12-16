@@ -174,6 +174,13 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! did not change, instead of converting it again (video/dvguicache; the same bytes). Off for a
     //! measurement of what that saves; video/dvguicachecheck packs those again and compares them
     bool m_videoDVGuiCache;
+    //! Hades: amdgpu's COMPUTE power profile while the Dolby Vision bridge draws, where the driver
+    //! has power profiles (video/dvgpuprofile; the same bytes, at a higher clock). Off for a
+    //! measurement of what it gives
+    bool m_videoDVGpuProfile;
+    //! Hades: amdgpu's performance level "high" while the bridge draws, where the driver has no
+    //! power profiles (video/dvgpuforcehigh; more power used). Off by default
+    bool m_videoDVGpuForceHigh;
     bool m_videoDVGuiCacheCheck;
     //! Hades: the GUI over a picture of native Dolby Vision in YCbCr, in a frame presented a frame
     //! ahead, composited by the packer of the transport from the GUI texture, without the 3840x2160
