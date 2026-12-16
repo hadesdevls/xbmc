@@ -227,6 +227,10 @@ inline std::string HeadCode(const SummaryInput& in)
   // the connector does not say what it is told: an SDR file is SDR whatever it says
   if (in.signal.empty() && in.source == "sdr")
     return "sdr";
+  // ... and an HDR file whose display Kodi knows it does not tell that it is HDR (hdrNotSent: no HDR
+  // property on the connector, no HDR in the EDID, ...) goes out as SDR all the same
+  if (in.signal.empty() && hdr && !in.hdrNotSent.empty())
+    return "hdr_lost";
   return "";
 }
 
