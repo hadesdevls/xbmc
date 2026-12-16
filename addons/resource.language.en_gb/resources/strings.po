@@ -26535,7 +26535,7 @@ msgstr ""
 #. output driver can send it (one sentence: the details are in the log); translated in Estuary (#51922)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#59872"
-msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Display to use Low-Latency."
+msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Dolby Vision to use Low-Latency."
 msgstr ""
 
 #. Hades: label of the setting of the depth of the link for HDR10 and HLG (NVIDIA)
@@ -28612,7 +28612,7 @@ msgstr ""
 #: xbmc/network/ProjectorControl.cpp
 #. Hades: the projector control: {0} the protocol; translated in Estuary (#54755)
 msgctxt "#62755"
-msgid "{0} asks for a password. Write its network password in System > Display, Projector control over the network."
+msgid "{0} asks for a password. Write its network password in System > Projector, Projector control over the network."
 msgstr ""
 
 #: xbmc/network/ProjectorControl.cpp
