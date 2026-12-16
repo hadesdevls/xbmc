@@ -75,12 +75,22 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurface(gbm_surface* surface) : m_surfac
 {
 }
 
+std::unique_ptr<CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer> CGBMUtils::CGBMDevice::
+    CGBMSurface::MakeBuffer() const
+{
+  if (m_own)
+    return std::make_unique<CGBMSurfaceBuffer>(m_own);
+  return std::make_unique<CGBMSurfaceBuffer>(m_surface);
+}
+
 CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer& CGBMUtils::CGBMDevice::CGBMSurface::
     LockFrontBuffer()
 {
-  m_buffers.emplace(std::make_unique<CGBMSurfaceBuffer>(m_surface));
+  m_buffers.emplace(MakeBuffer());
+  if (m_buffers.back()->Own())
+    ++m_ownQueued;
 
-  if (!static_cast<bool>(gbm_surface_has_free_buffers(m_surface)))
+  if (!HasFreeBuffers())
   {
     m_mostHeld = std::max(m_mostHeld, m_buffers.size()); // (Hades: MostHeld())
     /*
@@ -91,7 +101,22 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer& CGBMUtils::CGBMDevice::CG
     std::call_once(flag, [this]()
                    { CLog::Log(LOGDEBUG, "CGBMUtils - using {} buffers", m_buffers.size()); });
 
-    m_buffers.pop();
+    // Hades: while the queue holds buffers of both kinds, the window's and those that stand for
+    // them (IOwnBuffers), giving back one of the other kind frees none of the kind that is drawn
+    // into: the oldest are given back until one is free, never the newest. They are older than the
+    // one on the screen, whose flip came before this buffer is committed, as with one kind alone.
+    // With buffers of one kind, one is given back, as before. (Of both kinds as the lock began: the
+    // last one of the other kind given back does not end it, while none is free.)
+    const bool mixed = m_own || m_ownQueued > 0;
+    const auto giveBack = [this]
+    {
+      if (m_buffers.front()->Own())
+        --m_ownQueued;
+      m_buffers.pop();
+    };
+    giveBack();
+    while (mixed && m_buffers.size() > 1 && !HasFreeBuffers())
+      giveBack();
   }
 
   return *m_buffers.back();
@@ -102,11 +127,17 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer::CGBMSurfaceBuffer(gbm_sur
 {
 }
 
+CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer::CGBMSurfaceBuffer(
+    const std::shared_ptr<IOwnBuffers>& own)
+  : m_buffer(own ? own->LockFront() : nullptr), m_own(own), m_ownBuffer(true)
+{
+}
+
 gbm_bo* CGBMUtils::CGBMDevice::CGBMSurface::LockTransactionalBuffer()
 {
   if (m_pendingBuffer)
     return nullptr;
-  auto buffer = std::make_unique<CGBMSurfaceBuffer>(m_surface);
+  auto buffer = MakeBuffer();
   if (!buffer->Get())
     return nullptr;
   m_pendingBuffer = std::move(buffer);
@@ -123,6 +154,7 @@ void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer(bool presen
     // wait never is the first of a transactional mode: the queue is empty by then.)
     while (!m_buffers.empty())
       m_buffers.pop();
+    m_ownQueued = 0; // (Hades)
     // The buffer that the commit before this one retired left the screen with the flip of
     // that commit, which the caller has waited for; and with a blocking commit, the buffer
     // that was the scanout has left it too.
@@ -137,6 +169,9 @@ void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer(bool presen
 
 bool CGBMUtils::CGBMDevice::CGBMSurface::HasFreeBuffers() const
 {
+  // (Hades: of the buffers that are drawn into: those that stand for the window's, when there are)
+  if (m_own)
+    return m_own->HasFree();
   return static_cast<bool>(gbm_surface_has_free_buffers(m_surface));
 }
 
@@ -144,11 +179,21 @@ void CGBMUtils::CGBMDevice::CGBMSurface::EndTransactionalMode()
 {
   // Transfer the restored scanout to the ordinary queue without unlocking it.
   if (!m_pendingBuffer && m_scanoutBuffer)
+  {
+    if (m_scanoutBuffer->Own()) // (Hades)
+      ++m_ownQueued;
     m_buffers.push(std::move(m_scanoutBuffer));
+  }
 }
 
 CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer::~CGBMSurfaceBuffer()
 {
+  if (m_ownBuffer)
+  {
+    if (const auto own = m_own.lock(); own && m_buffer)
+      own->Release(m_buffer);
+    return;
+  }
   if (m_surface && m_buffer)
     gbm_surface_release_buffer(m_surface, m_buffer);
 }

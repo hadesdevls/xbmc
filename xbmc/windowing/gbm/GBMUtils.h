@@ -21,6 +21,24 @@ namespace GBM
 {
 
 /**
+ * @brief Hades: buffers that stand for those of the window's gbm_surface, with its semantics: the
+ * buffer drawn last is locked for scanout, a locked buffer is given back when Kodi no longer holds
+ * it, and a new frame is drawn into a buffer that is neither (COwnScanout)
+ */
+class IOwnBuffers
+{
+public:
+  virtual ~IOwnBuffers() = default;
+  //! The buffer drawn last, locked; the one locked last again when none was drawn since (a flip
+  //! to the same buffer); nullptr when none was ever drawn
+  virtual gbm_bo* LockFront() = 0;
+  //! A buffer that LockFront() gave is not held by Kodi any more (once for each time it gave it)
+  virtual void Release(gbm_bo* bo) = 0;
+  //! A buffer is left to draw the next frame into
+  virtual bool HasFree() const = 0;
+};
+
+/**
  * @brief A wrapper for gbm c classes to allow OOP and RAII.
  *
  */
@@ -106,6 +124,8 @@ public:
         CGBMSurfaceBuffer(const CGBMSurfaceBuffer&) = delete;
         CGBMSurfaceBuffer& operator=(const CGBMSurfaceBuffer&) = delete;
         explicit CGBMSurfaceBuffer(gbm_surface* surface);
+        //! Hades: the front buffer of buffers that stand for the window's (IOwnBuffers)
+        explicit CGBMSurfaceBuffer(const std::shared_ptr<IOwnBuffers>& own);
         ~CGBMSurfaceBuffer();
 
         /**
@@ -114,10 +134,16 @@ public:
          * @return gbm_bo* A pointer to the underlying gbm_bo
          */
         gbm_bo* Get() const { return m_buffer; }
+        //! Hades: one of the buffers that stand for the window's
+        bool Own() const { return m_ownBuffer; }
 
       private:
         gbm_surface* m_surface{nullptr};
         gbm_bo* m_buffer{nullptr};
+        //! Hades: given back to these, while they exist (a buffer of buffers that are gone is not
+        //! used: only the newest of the queue is handed out)
+        std::weak_ptr<IOwnBuffers> m_own;
+        bool m_ownBuffer{false};
       };
 
       /**
@@ -143,6 +169,10 @@ public:
       // Kodi hold. 0 while it has not said so.
       size_t MostHeld() const { return m_mostHeld; }
       void EndTransactionalMode();
+      //! Hades: from now on the buffers that are locked, given back and drawn into are these, which
+      //! stand for the window's; nullptr: the window's again. Buffers of the other kind that the
+      //! queue holds are given back as the queue goes on (LockFrontBuffer()).
+      void SetOwnBuffers(std::shared_ptr<IOwnBuffers> own) { m_own = std::move(own); }
 
     private:
       gbm_surface* m_surface{nullptr};
@@ -151,6 +181,10 @@ public:
       std::unique_ptr<CGBMSurfaceBuffer> m_pendingBuffer;
       std::unique_ptr<CGBMSurfaceBuffer> m_retiredBuffer;
       size_t m_mostHeld{0};
+      std::shared_ptr<IOwnBuffers> m_own; //!< (Hades) SetOwnBuffers()
+      size_t m_ownQueued{0}; //!< (Hades) buffers of IOwnBuffers in m_buffers
+      //! (Hades) a lock of the front buffer of the kind that is drawn into
+      std::unique_ptr<CGBMSurfaceBuffer> MakeBuffer() const;
     };
 
     /**

@@ -20,8 +20,10 @@ if(TARGET ${APP_NAME_LC}::OpenGl)
   list(APPEND HEADERS WinSystemGbmGLContext.h)
 endif()
 if(TARGET ${APP_NAME_LC}::OpenGLES)
-  list(APPEND SOURCES WinSystemGbmGLESContext.cpp)
+  list(APPEND SOURCES WinSystemGbmGLESContext.cpp
+                      OwnScanout.cpp)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
+                      OwnScanout.h
                       DVEngineSettings.h
                       DVPathChoice.h)
 endif()
