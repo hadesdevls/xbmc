@@ -450,6 +450,15 @@ private:
   std::atomic<bool> m_dvPlusSending{false};
   void DVPlusMeasure(const CDVBridgeGLES::Layer& layer, const CDVMetadataBuffer& metadata);
   void DVPlusEnd();
+  //! Hades: the first picture of a video in the commit of its mode, where the driver needs HDR10+
+  //! there (CDVPlusModeStart): waits for its measurement, else provisional metadata. True when
+  //! this picture was that one.
+  bool DVPlusModeStart(const CDVBridgeGLES::Layer& layer, const CDVMetadataBuffer& metadata);
+  bool m_dvPlusModeStartDone = false; //!< ... looked at in this video already
+  //! ... the provisional metadata sent with it, kept until the first measurement
+  //! (CDVPlusModeStart::KeepProvisional()), and the pictures sent with them since
+  std::optional<std::array<uint8_t, 27>> m_dvPlusProvisional;
+  unsigned int m_dvPlusProvisionalFrames = 0;
   //! Hades: the mapping of Dolby Vision Low-Latency (TakeDVLowLatencyMapping()), and whether one was
   //! taken yet; render thread
   dvbridge_hdr10_mapping m_dvLowLatencyMapping{};

@@ -315,6 +315,9 @@ protected:
   //! version its block declares, 1 at most (what Kodi codes), where the connector has
   //! HDR10PLUS_VSIF; -1 where none may (CHDR10PlusOutput::VersionFits())
   int HDR10PlusOutputVersion() const;
+  //! Hades: the request of this frame is the commit of the mode of the video, with its HDR
+  //! signalling: an HDR10+ payload goes with it (CHDR10PlusOutput::WithMode())
+  bool HDR10PlusWithModeNow() const;
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
