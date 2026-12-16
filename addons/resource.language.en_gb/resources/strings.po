@@ -29122,7 +29122,7 @@ msgstr ""
 #. Hades: the question of "videoscreen.hadesreset": how many settings go back ({} is the number); translated in Estuary (#55714)
 #: system/settings/settings.xml
 msgctxt "#63714"
-msgid "{} settings of LibreELEC Hades will go back to their defaults. The connection to a projector, the files of the 3D LUTs, Kodi's own settings and the settings of LibreELEC do not change."
+msgid "{} settings of LibreELEC Hades will go back to their defaults. Kodi's and LibreELEC's own settings, the connection to a projector and the 3D LUT files stay as they are."
 msgstr ""
 
 #. Hades: what "videoscreen.hadesreset" says when nothing would change; translated in Estuary (#55715)
@@ -29134,7 +29134,7 @@ msgstr ""
 #. Hades: added to the question of "videoscreen.hadesreset" where a boot option changes; translated in Estuary (#55716)
 #: system/settings/settings.xml
 msgctxt "#63716"
-msgid "Some of them apply from the next start: LibreELEC Hades asks whether to restart."
+msgid "Some apply from the next start, and ask whether to restart."
 msgstr ""
 
 #. Hades: the notification after "videoscreen.hadesreset" ({} is the number); translated in Estuary (#55717)
