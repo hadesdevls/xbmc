@@ -3226,6 +3226,10 @@ void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbr
     /* (Hades: the key of a picture that a texture of hdr10 holds names the upscaler by its address, and the caller
      * may load another one into the same: nothing drawn before is taken, dvbridge_render_set_picture()) */
     r->hdr10_holds[0] = r->hdr10_holds[1] = false;
+    /* (Hades, 2.0: and so does the key of what the render before left for the next frame with something drawn over
+     * it, which takes the luma as the upscaler drew it: an upscaler handed over while a video plays, with the OSD over
+     * a pause, draws that picture again with it, reuse_same()) */
+    r->reuse_kind = REUSE_NONE;
 }
 
 bool dvbridge_render_upscaled(const struct dvbridge_renderer *r)
