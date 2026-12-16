@@ -506,6 +506,10 @@ protected:
   bool m_aeMuted;
   bool m_aeGUISoundForce;
 
+  // Hades: a GUI sound whose samples did not fit the packet they were to be mixed into was told of
+  // in the log (MixSounds())
+  bool m_soundMismatchTold{false};
+
   float m_targetBufferLevel{0.0f};
   float m_initialTargetBufferLevel{0.0f};
 };

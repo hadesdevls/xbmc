@@ -56,6 +56,33 @@ constexpr double MAX_LATE_START_MS = 500.0; // late start of audio left to the p
 // 6.2 s (NVIDIA, leaving native Dolby Vision for a mode on FRL).
 constexpr std::chrono::milliseconds DISPLAY_LOST_RETRY{10000};
 
+// Hades: whether the samples of a GUI sound, as it was converted, are those of a packet: the same
+// sample format, number of channels and of planes (CActiveAE::MixSounds())
+bool SoundFitsPacket(const CSoundPacket* sound, const CSoundPacket& packet)
+{
+  return sound && sound->data && sound->planes == packet.planes &&
+         sound->config.channels == packet.config.channels && sound->config.fmt == packet.config.fmt;
+}
+
+// ... and whether mixing them into it stays within them all the same: MixSounds() takes as many
+// planes as the packet has, and reads from each as many values a frame as a plane of the packet has
+bool SoundSafeInPacket(const CSoundPacket* sound, const CSoundPacket& packet)
+{
+  return sound && sound->data && packet.planes >= 1 && packet.planes <= sound->planes &&
+         packet.config.channels * sound->planes <= sound->config.channels * packet.planes &&
+         av_get_bytes_per_sample(sound->config.fmt) == av_get_bytes_per_sample(packet.config.fmt);
+}
+
+std::string SoundPacketText(const CSoundPacket* packet)
+{
+  if (!packet)
+    return "none";
+  const char* format = av_get_sample_fmt_name(packet->config.fmt);
+  return StringUtils::Format("{} channels in {} planes, {}, {} Hz", packet->config.channels,
+                             packet->planes, format ? format : "no format",
+                             packet->config.sample_rate);
+}
+
 //! \brief Retry interval for a sink that will not open, doubling to a ceiling.
 //! A device that returns announces itself, so only a fault that clears by itself needs the
 //! interval to stay short.
@@ -2946,6 +2973,39 @@ void CActiveAE::MixSounds(CSoundPacket &dstSample)
   {
     if (!it->sound->IsConverted())
       ResampleSound(it->sound);
+    // Hades: a sound is mixed into a packet of the format that it was converted for. Mixed into
+    // one of more planes or channels, the loop below takes pointers to planes that the sound does
+    // not have and reads past its samples. Issue #4 had Kodi end on a SIGSEGV in SSEMulAddArray()
+    // called from here, idle after a video, with the engine encoding to Dolby Digital; what led to
+    // it is not known. Such a sound is converted again for the format of the engine; one that would
+    // still be read past its samples is left out (one that would not is mixed as before), and the
+    // log says it once.
+    if (!SoundFitsPacket(it->sound->GetSound(false), dstSample))
+    {
+      const std::string before = SoundPacketText(it->sound->GetSound(false));
+      it->sound->SetConverted(false);
+      ResampleSound(it->sound);
+      const bool fits = SoundFitsPacket(it->sound->GetSound(false), dstSample);
+      const bool safe = SoundSafeInPacket(it->sound->GetSound(false), dstSample);
+      if (!m_soundMismatchTold)
+      {
+        m_soundMismatchTold = true;
+        CLog::Log(LOGWARNING,
+                  "ActiveAE - a GUI sound converted for {} was to be mixed into a packet of {} "
+                  "(mode {}, {} streams, the engine's format {} channels, {}): {}",
+                  before, SoundPacketText(&dstSample), static_cast<int>(m_mode), m_streams.size(),
+                  m_internalFormat.m_channelLayout.Count(),
+                  CAEUtil::DataFormatToStr(m_internalFormat.m_dataFormat),
+                  fits   ? "converted again for it"
+                  : safe ? "converted again, and mixed as before though it does not fit"
+                         : "it is not played");
+      }
+      if (!safe)
+      {
+        it = m_sounds_playing.erase(it);
+        continue;
+      }
+    }
     int available_samples = it->sound->GetSound(false)->nb_samples - it->samples_played;
     int mix_samples = std::min(max_samples, available_samples);
     int start = it->samples_played *
