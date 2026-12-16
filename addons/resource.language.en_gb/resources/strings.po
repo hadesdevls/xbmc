@@ -28341,13 +28341,13 @@ msgstr ""
 #. Hades: value of setting "videoscreen.hadesdvconverter"; translated in Estuary (#52902)
 #: system/settings/settings.xml
 msgctxt "#61302"
-msgid "Automatic (boards where it was seen working)"
+msgid "Automatic (converters seen working)"
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvconverter"; translated in Estuary (#52903)
 #: system/settings/settings.xml
 msgctxt "#61303"
-msgid "On (try it on any board)"
+msgid "On (try any converter)"
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvconverter"; translated in Estuary (#52904)

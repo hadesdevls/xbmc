@@ -3771,14 +3771,14 @@ msgstr "Xi boards għandhom konvertitur minn DisplayPort għal HDMI bejn il-port
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Awtomatiku (boards fejn deher jaħdem)"
+msgid "Automatic (converters seen working)"
+msgstr "Awtomatiku (konvertituri fejn deher jaħdem)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Mixgħul (pprovah fuq kull board)"
+msgid "On (try any converter)"
+msgstr "Mixgħul (ipprova kull konvertitur)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

@@ -3760,14 +3760,14 @@ msgstr "Một số bo mạch có bộ chuyển đổi DisplayPort sang HDMI gi�
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Tự động (bo mạch đã thấy hoạt động)"
+msgid "Automatic (converters seen working)"
+msgstr "Tự động (bộ chuyển đổi đã thấy hoạt động)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Bật (thử trên mọi bo mạch)"
+msgid "On (try any converter)"
+msgstr "Bật (thử mọi bộ chuyển đổi)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

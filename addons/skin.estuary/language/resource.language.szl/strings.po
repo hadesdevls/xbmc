@@ -3760,14 +3760,14 @@ msgstr "Niykere płyty główne majōm kōnwerter DisplayPort na HDMI miyndzy po
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automatycznie (płyty, kaj widziano, że dziŏłŏ)"
+msgid "Automatic (converters seen working)"
+msgstr "Automatycznie (kōnwertery, kaj widziano, że dziŏłŏ)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Włōnczōne (sprōbuj na kożdyj płycie)"
+msgid "On (try any converter)"
+msgstr "Włōnczōne (sprōbuj kożdy kōnwerter)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

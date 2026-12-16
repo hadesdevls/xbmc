@@ -3771,14 +3771,14 @@ msgstr "Beberapa papan memiliki konverter DisplayPort ke HDMI di antara port gra
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Otomatis (papan yang terlihat berfungsi)"
+msgid "Automatic (converters seen working)"
+msgstr "Otomatis (konverter yang terlihat berfungsi)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Aktif (coba di papan apa pun)"
+msgid "On (try any converter)"
+msgstr "Aktif (coba konverter apa pun)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

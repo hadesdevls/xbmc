@@ -3760,14 +3760,14 @@ msgstr "Joissakin emolevyissä on DisplayPort–HDMI-muunnin grafiikkaportin ja 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automaattinen (emolevyt, joilla sen on nähty toimivan)"
+msgid "Automatic (converters seen working)"
+msgstr "Automaattinen (muuntimet, joiden on nähty toimivan)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Päällä (kokeile millä tahansa emolla)"
+msgid "On (try any converter)"
+msgstr "Päällä (kokeile mitä tahansa muunninta)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

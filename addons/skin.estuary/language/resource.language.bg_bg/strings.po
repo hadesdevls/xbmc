@@ -3760,14 +3760,14 @@ msgstr "Някои платки имат конвертор от DisplayPort к�
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Автоматично (платки, където е видяно да работи)"
+msgid "Automatic (converters seen working)"
+msgstr "Автоматично (конвертори, видяни да работят)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Включено (опитайте на всяка платка)"
+msgid "On (try any converter)"
+msgstr "Включено (опитайте всеки конвертор)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

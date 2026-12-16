@@ -3760,14 +3760,14 @@ msgstr "有些主板在显卡接口和 HDMI 插口之间有一个 DisplayPort �
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "自动（已见到其正常工作的主板）"
+msgid "Automatic (converters seen working)"
+msgstr "自动（已见到其正常工作的转换器）"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "开启（在任何主板上尝试）"
+msgid "On (try any converter)"
+msgstr "开启（尝试任何转换器）"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

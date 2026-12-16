@@ -3772,14 +3772,14 @@ msgstr "Баъзе платаҳо байни порти графикӣ ва со
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Худкор (платаҳое, ки кор карданашон дида шудааст)"
+msgid "Automatic (converters seen working)"
+msgstr "Худкор (табдилдиҳандаҳое, ки кор карданашон дида шудааст)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Фаъол (дар ҳар плата санҷед)"
+msgid "On (try any converter)"
+msgstr "Фаъол (ҳар табдилдиҳандаро санҷед)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)
