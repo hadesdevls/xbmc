@@ -32,8 +32,8 @@ static double peak_pq(float nits)
 unsigned dvbridge_scene_map_peak_code(float nits)
 {
     /* rounded down: a code above the peak would map from above it, and compress what the display can show a little
-     * more than the static metadata do (the white of 1000 cd/m2 is 3078.7 codes); a scene held at it is mapped from
-     * the peak itself (dvbridge_scene_map_next()) */
+     * more than the static metadata do (the white of 1000 cd/m2 is 3078.7 codes); a scene held at it is mapped by
+     * the static metadata themselves (dvbridge_scene_map::at_peak) */
     const double c = floor(peak_pq(nits) * 4095);
     return c < 0 ? 0 : c > 4095 ? 4095 : (unsigned)c;
 }
@@ -100,12 +100,15 @@ bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge
             s->max = next;
         }
     }
-    if (!s->present || !s->max)
+    if (!s->present || !s->max) {
+        s->at_peak = false;
         return false;
+    }
     if (held_down)
         s->bounded++;
-    /* (held at the static peak: mapped from the peak itself, as the static metadata map, not from the code under
-     * it: a picture at the film's white is mapped as without the setting) */
-    *max_out = s->max >= bound ? (float)peak_pq(picture->static_peak) : (float)s->max / 4095.0f;
+    /* (held at the static peak: mapped by the static metadata themselves, not from the code under the peak nor from
+     * the peak converted again: a picture at the film's white is mapped as without the setting, byte for byte) */
+    s->at_peak = s->max >= bound;
+    *max_out = s->at_peak ? (float)peak_pq(picture->static_peak) : (float)s->max / 4095.0f;
     return true;
 }

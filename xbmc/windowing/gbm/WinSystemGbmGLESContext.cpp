@@ -7273,6 +7273,8 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   plain.scene.max_pq = max;
   plain.scene.avg_pq =
       plain.scene.present && m_sceneMap.avg > 0 ? static_cast<float>(m_sceneMap.avg) / 4095.0f : 0.0f;
+  // (held at the static peak: mapped by the static metadata themselves, byte for byte)
+  plain.scene.at_peak = plain.scene.present && m_sceneMap.at_peak;
   ++m_sceneFrames;
   m_sceneLate += measured ? 0 : 1;
   if (plain.scene.present && !m_sceneTold)

@@ -185,12 +185,15 @@ struct dvbridge_plain {
      * picture: PL_HDR_METADATA_CIE_Y) instead of the static HDR10 metadata. Only for a PQ picture that is mapped and
      * has no HDR10+ statistics (the studio's own come first). present false: none, and the picture is mapped as
      * before, bit for bit. avg_pq: the average of the scene (of maxRGB, PQ in (0, 1)) as its first pictures have
-     * it, for a mapping that asks for libplacebo's dynamic target (dvbridge_hdr10_mapping::brightness); 0: none. */
-#define DVBRIDGE_RENDER_PLAIN_SCENE 3
+     * it, for a mapping that asks for libplacebo's dynamic target (dvbridge_hdr10_mapping::brightness); 0: none.
+     * at_peak: the scene is held at the static peak (dvbridge_scene_map::at_peak), and the picture is mapped by its
+     * static metadata themselves, byte for byte as without the setting (avg_pq still serves the dynamic target). */
+#define DVBRIDGE_RENDER_PLAIN_SCENE 4
     struct {
         bool present;
         float max_pq;
         float avg_pq;
+        bool at_peak;
     } scene;
     /* Hades: an SDR picture drawn as it is, for an upscaler (dvbridge_render_set_upscaler()): its matrix
      * (DVBRIDGE_PLAIN_SDR_*) and its primaries (DVBRIDGE_PLAIN_PRIM_*), the BT.1886 transfer; it goes out in
