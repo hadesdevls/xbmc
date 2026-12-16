@@ -33,6 +33,7 @@
 #endif
 #include "drm/DRMLegacy.h"
 #include "drm/NvidiaDualMode.h"
+#include "settings/AdvancedSettings.h"
 #include "drm/OffScreenModeSetting.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
@@ -601,6 +602,10 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   if (!std::exchange(m_displayLostSent, false))
     OnLostDevice();
 
+  // Hades: whether this change of mode goes out with the head turned off and on (asked of the mode
+  // on the screen, before res is selected)
+  const bool fromScratch = ModeChangeRestarts(res);
+
   if (!m_DRM->SetMode(res))
   {
     CLog::Log(LOGERROR, "CWinSystemGbm::{} - failed to set DRM mode", __FUNCTION__);
@@ -634,7 +639,14 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   // This existing GBM synchronization is required for ordinary HDR as well;
   // it does not set DV signaling or override Kodi's HDR/SDR policy.
   if (result && std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
-    FlipPage(true, false, false);
+  {
+    // Hades: on a dual-mode DisplayPort connector that nvidia-drm drives as HDMI, with the head
+    // turned off and on, so that the link starts from scratch in the new mode
+    if (fromScratch)
+      FlipModeFromScratch(res);
+    else
+      FlipPage(true, false, false);
+  }
 
   // Hades: where a 3D mode was asked for, or the output was in one, what it is in now
   CheckStereoInfoFrame();
@@ -1995,7 +2007,12 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   // display engine ("Lost display notification"), and from then on no flip came and the head
   // could not be set again. With the next mode in the same commit the output changes once, as
   // when an HDR10 video ends; that mode is another one, so the head is set from scratch anyway.
-  if (valid && restore && !withMode && drm->IsActive() &&
+  // Hades: ... but where every change of mode goes out with the head turned off and on (a dual-mode
+  // DisplayPort connector, ModeFromScratch()): there the restoration with the mode that Kodi sets
+  // next goes out so too, one bring-up of the head and the link in the new mode; in place, the TV
+  // took no change of the rate there (issue #4)
+  const bool fromScratch = withMode && state.CapturedLinkFromScratch() && ModeFromScratch();
+  if (valid && restore && (!withMode || fromScratch) && drm->IsActive() &&
       state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA)
   {
     drm->SetActive(false);
@@ -2010,7 +2027,10 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
       accepted = drm->FlipPageTransactional(stage(true) ? bo : nullptr, true);
       if (accepted)
         CLog::Log(LOGINFO, "DVBridge: output turned off and on again to leave native Dolby "
-                           "Vision");
+                           "Vision{}",
+                  fromScratch ? ", with the change of mode that follows, so that the link starts "
+                                "from scratch in it"
+                              : "");
       else
         CLog::Log(state.TakeRestartNotice() ? LOGWARNING : LOGDEBUG,
                   "DVBridge: turning the output on again after native Dolby Vision was refused");
@@ -2191,6 +2211,7 @@ CModeChangeHold::Change CWinSystemGbm::ModeChangeOf(const RESOLUTION_INFO& res) 
   change.captured = NativeDVOutputInUse();
   change.timingChanges = OtherTiming(res);
   change.linkFromScratch = DVLinkFromScratch();
+  change.modeFromScratch = ModeFromScratch();
   return change;
 }
 
@@ -2202,6 +2223,67 @@ bool CWinSystemGbm::DVLinkFromScratch() const
     return false;
   return NVIDIA_DUAL_MODE::LinkFromScratch(
       "DP", connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY));
+}
+
+bool CWinSystemGbm::ModeFromScratch() const
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  return (!advanced || advanced->m_videoDualModeRestart) && DVLinkFromScratch();
+}
+
+bool CWinSystemGbm::ModeChangeRestarts(const RESOLUTION_INFO& res) const
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector || !connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY))
+    return false;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  return NVIDIA_DUAL_MODE::ModeChangeRestarts(
+      connector->GetType(), connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY),
+      !advanced || advanced->m_videoDualModeRestart, drm->IsActive(), OtherTiming(res));
+}
+
+void CWinSystemGbm::FlipModeFromScratch(const RESOLUTION_INFO& res)
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto on = [&drm]
+  { return drm->GetCrtc() && drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0; };
+  const std::string name = drm->GetConnector() ? drm->GetConnector()->GetName() : "none";
+  // The new mode with the head off, with the frame that the change of mode shows; then on again:
+  // NVKMS brings the head and the link up from scratch in the new mode, as when native Dolby Vision
+  // leaves (FlipDVBridgePage()). A refusal of the first commit falls back to the request before it
+  // (the head on, the mode before): the second one then makes the change in place, as before.
+  drm->SetActive(false);
+  FlipPage(true, false, false);
+  const bool off = !drm->LastCommitRefused() && !on();
+  drm->SetActive(true);
+  FlipPage(false, false, false);
+  if (on())
+  {
+    if (off)
+      CLog::Log(LOGINFO,
+                "The change of mode to {}x{} @ {:.3f} Hz went out with the output turned off and on "
+                "again on connector {}, so that its link starts from scratch in the new mode (a "
+                "dual-mode DisplayPort connector that the graphics card drives as HDMI; "
+                "advancedsettings.xml: dualmoderestart)",
+                res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name);
+    else
+      CLog::Log(LOGWARNING,
+                "Turning the output off for the change of mode to {}x{} @ {:.3f} Hz was refused on "
+                "connector {}: the mode went out in place, as before",
+                res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name);
+    return;
+  }
+  // The driver can refuse to turn it on: it is asked again with the frames after it, after 1 s and
+  // then less often (OutputLeftOff()), as after a flip that did not come
+  CLog::Log(LOGERROR,
+            "The output could not be turned on again after the change of mode to {}x{} @ {:.3f} Hz "
+            "on connector {}: it is asked to again, after 1 s and then less often",
+            res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name);
+  drm->AllowModeset();
+  OutputLeftOff();
 }
 
 bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const

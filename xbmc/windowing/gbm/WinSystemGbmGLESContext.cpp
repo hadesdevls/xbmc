@@ -1032,6 +1032,13 @@ void CWinSystemGbmGLESContext::FlipCame()
             stalls, m_flipRecovery.Resets());
 }
 
+void CWinSystemGbmGLESContext::OutputLeftOff()
+{
+  m_flipOutputOff = true;
+  m_flipOutputTry = std::chrono::steady_clock::now();
+  m_flipOutputWait = 1s;
+}
+
 void CWinSystemGbmGLESContext::FlipOutputOn()
 {
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);

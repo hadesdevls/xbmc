@@ -79,4 +79,21 @@ inline bool EntersInMode(std::optional<bool> modeOnCrtc, bool modeCommitted)
 {
   return modeOnCrtc.value_or(modeCommitted);
 }
+
+/*!
+ * Hades: whether a change of mode on this connector goes out with the head turned off and on, so
+ * that NVKMS brings the head and the link up from scratch in the new mode, as native Dolby Vision
+ * enters and leaves there: a DisplayPort connector that the card drives as HDMI
+ * (LinkFromScratch()), the output meant to be on, another mode, and video/dualmoderestart on (the
+ * default). Through the HDMI port of the HP ZBook 17 G6 (issue #4) a change of the refresh rate
+ * made on a running head did not reach the TV, which went on showing the rate before (a 23.976 Hz
+ * video at 60 Hz) while the DRM state had the new mode; through a USB-C to HDMI adapter of the same
+ * laptop it did; and with 1.0 RC4, whose exit from native output turned the head off and on in the
+ * mode of the video, the rate was taken at least sometimes. An HDMI connector is not one.
+ */
+inline bool ModeChangeRestarts(std::string_view type, std::optional<uint64_t> dualModeTmds,
+                               bool setting, bool active, bool otherTiming)
+{
+  return setting && active && otherTiming && LinkFromScratch(type, dualModeTmds);
+}
 } // namespace NVIDIA_DUAL_MODE

@@ -91,6 +91,10 @@ public:
     //! DisplayPort connector of nvidia-drm: NVIDIA_DUAL_MODE::LinkFromScratch()): its transport
     //! does not go out with a change of mode, which goes out alone first
     bool linkFromScratch = false;
+    //! Hades: a change of mode on this connector goes out with the head turned off and on
+    //! (NVIDIA_DUAL_MODE::ModeChangeRestarts()): it goes out alone first, and the HDR signalling
+    //! of the video after it, as the transport of native Dolby Vision does there
+    bool modeFromScratch = false;
   };
 
   static bool Possible(const Change& c)
@@ -113,10 +117,12 @@ public:
   }
 
   //! START: a change of mode made for a video that opens is held for its output (Hades: not for
-  //! native Dolby Vision where it brings the link up from scratch: the mode goes out alone)
+  //! native Dolby Vision where it brings the link up from scratch: the mode goes out alone; nor
+  //! for HDR signalling where the change of mode goes out with the head turned off and on)
   static bool StartHolds(Video video, const Change& c)
   {
-    return (video == Video::HDR || (video == Video::NATIVE_DV && !c.linkFromScratch)) &&
+    return ((video == Video::HDR && !c.modeFromScratch) ||
+            (video == Video::NATIVE_DV && !c.linkFromScratch)) &&
            Possible(c);
   }
 
