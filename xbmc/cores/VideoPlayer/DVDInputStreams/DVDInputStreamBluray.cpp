@@ -1447,22 +1447,29 @@ void CDVDInputStreamBluray::OverlayClear(SPlane& plane, int x, int y, int w, int
 #endif
 }
 
+bool CDVDInputStreamBluray::ImageShows(const CDVDOverlayImage& image)
+{
+  if (!image.palette.empty())
+    return true;
+  // ARGB as libbluray gives it: one 32-bit word for each pixel, alpha in its top byte
+  const size_t count = image.pixels.size() / 4;
+  for (size_t i = 0; i < count; ++i)
+  {
+    uint32_t pixel;
+    memcpy(&pixel, image.pixels.data() + i * 4, sizeof(pixel));
+    if (pixel >> 24)
+      return true;
+  }
+  return false;
+}
+
 bool CDVDInputStreamBluray::PlaneShows(const SPlane& plane)
 {
 #if(BD_OVERLAY_INTERFACE_VERSION >= 2)
   for (const SOverlay& o : plane.o)
   {
-    if (!o->palette.empty())
+    if (ImageShows(*o))
       return true;
-    // ARGB as libbluray gives it: one 32-bit word for each pixel, alpha in its top byte
-    const size_t count = o->pixels.size() / 4;
-    for (size_t i = 0; i < count; ++i)
-    {
-      uint32_t pixel;
-      memcpy(&pixel, o->pixels.data() + i * 4, sizeof(pixel));
-      if (pixel >> 24)
-        return true;
-    }
   }
 #endif
   return false;
@@ -1479,13 +1486,20 @@ void CDVDInputStreamBluray::OverlayFlush(int64_t pts)
   group->SetOverlayContainerFlushable(false);
 
   std::unique_lock lock(m_overlayLock);
-  // Hades: back to front - the HAVi background (2), when shown, then PG (0), then IG (1)
+  // Hades: back to front - the HAVi background (2), when shown, then PG (0), then IG (1). An
+  // image that is fully transparent draws nothing and is not given to the player: a BD-J disc
+  // keeps its plane open, and fully transparent, through the film, and it was drawn over every
+  // frame of it (the GUI composite over HDR, the picture of native Dolby Vision drawn over). The
+  // planes keep it, for what is drawn over it next.
   for (const int planeIdx : {2, 0, 1})
   {
     if (planeIdx == 2 && !m_bgVisible)
       continue;
     for (const SOverlay& o : m_planes[planeIdx].o)
-      group->m_overlays.push_back(o);
+    {
+      if (ImageShows(*o))
+        group->m_overlays.push_back(o);
+    }
   }
 
   m_player->OnDiscNavResult(static_cast<void*>(&group), BD_EVENT_MENU_OVERLAY);
