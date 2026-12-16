@@ -5275,3 +5275,15 @@ msgstr ""
 msgctxt "#54925"
 msgid "The range of the picture sent to the display. Auto (the default): as the graphics driver chooses; a range that Kodi asked for before is given back to it. Full (0-255): the whole range, and the display is told so where it can be told; for a PC monitor, or a TV set to its full range or PC mode. Limited (16-235): for a regular HDMI TV; the graphics driver makes it where it can, so that the picture is compressed only once, and Kodi makes it itself where the driver cannot. Native Dolby Vision always goes out in full range, whatever this says. Applies at once in the menus; while a video plays, when it ends."
 msgstr ""
+
+#: xbmc/peripherals/devices/PeripheralCecAdapter.cpp
+#. Hades: the first line of the settings of a CEC adapter that is on another output than Kodi's picture (a button: a press shows #54341) (core #62340)
+msgctxt "#54340"
+msgid "TV remote: not through this adapter"
+msgstr ""
+
+#: xbmc/peripherals/devices/PeripheralCecAdapter.cpp
+#. Hades: what a press of #54340 shows: {0} the output of the CEC adapter (DP-1...), {1} the output of Kodi's picture (HDMI-A-3...) (core #62341)
+msgctxt "#54341"
+msgid "This CEC adapter is on {0}, and Kodi's picture is on {1}. The TV sends the keys of its remote to the device on the input you are watching, so they do not reach Kodi through this adapter, and Kodi does not switch the TV's input through it either. For the remote, CEC has to travel on the same cable as the picture: take the picture from the output that has CEC, or put a USB CEC adapter (Pulse-Eight) between the graphics card and the TV. If you connected it this way on purpose, for an AV receiver, nothing needs to change."
+msgstr ""

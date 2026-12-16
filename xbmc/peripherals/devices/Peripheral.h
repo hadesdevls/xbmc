@@ -19,9 +19,11 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <queue>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 class CDateTime;
@@ -249,6 +251,15 @@ public:
   virtual std::vector<std::shared_ptr<CSetting>> GetSettings(void) const;
 
   virtual bool ErrorOccured(void) const { return m_bError; }
+
+  /*!
+   * \brief Hades: a note of this peripheral for its settings dialog, where it has one now: the
+   * label of a line shown first in the dialog (a string id), and the text that a press of it shows
+   */
+  virtual std::optional<std::pair<int, std::string>> GetSettingsNote() const
+  {
+    return std::nullopt;
+  }
 
   virtual void RegisterJoystickDriverHandler(KODI::JOYSTICK::IDriverHandler* handler,
                                              bool bPromiscuous)

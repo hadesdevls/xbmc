@@ -120,6 +120,9 @@ public:
   // CPeripheral callbacks
   void OnSettingChanged(const std::string& strChangedSetting) override;
   void OnDeviceRemoved(void) override;
+  //! Hades: on another output than Kodi's picture, that the TV's remote does not reach Kodi
+  //! through this adapter (issue #24)
+  std::optional<std::pair<int, std::string>> GetSettingsNote() const override;
 
   // input
   int GetButton(void);
@@ -166,6 +169,9 @@ private:
   //! Hades: libCEC told whether a route to Kodi takes the TV's input through this adapter
   //! (CECSetTakesNoTvInput() of libcec-9015): not through an adapter of another output
   void TellTakesNoTvInput(void);
+  //! Hades: the name of a DRM connector (DP-1...) from the number of its card and its id; empty
+  //! where sysfs does not say
+  static std::string ConnectorName(unsigned int card, uint32_t connectorId);
 
   void PushCecKeypress(const CEC::cec_keypress& key);
   void PushCecKeypress(const CecButtonPress& key);
@@ -250,6 +256,10 @@ private:
   uint64_t m_pictureGeneration{0};
   CEC_PICTURE::TvInput m_userTvInput;
   std::string m_pictureTold;
+  //! Hades: GetSettingsNote(): the outputs of the adapter and of the picture while they differ
+  mutable std::mutex m_noteLock;
+  std::string m_noteAdapter;
+  std::string m_notePicture;
 };
 
 class CPeripheralCecAdapterUpdateThread : public CThread
