@@ -767,8 +767,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         if (fd != -1)
         {
 #ifdef HAVE_DVBRIDGE
-          // Hades: (EGL takes this fence; a copy of it says when that flip came, CPresentLag)
-          if (m_videoLagPendingNs > 0)
+          // Hades: (EGL takes this fence; a copy of it says when that flip came, CPresentLag; and,
+          // for Dolby Vision sent as HDR10+, where the vblanks are: m_dvPlusClock)
+          if (m_videoLagPendingNs > 0 || m_dvPlusOn == 1)
             lagFd = dup(fd);
 #endif
           m_eglFence->CreateKMSFence(fd);
@@ -800,13 +801,27 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
           // Hades: when the flip of the frame before came, against the player's clock (it has
           // come: the copy of its fence is read at once, and closed)
-          if (int64_t flippedNs = 0;
-              lagFd >= 0 && WaitFence(std::exchange(lagFd, -1), 0, &flippedNs) && flippedNs > 0)
-            m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
+          if (lagFd >= 0)
+          {
+            int64_t flippedNs = 0;
+            if (WaitFence(std::exchange(lagFd, -1), 0, &flippedNs) && flippedNs > 0 &&
+                m_videoLagPendingNs > 0)
+              m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
+            // (Hades: the vblank it came at anchors the grid of the next ones; a time that cannot
+            // be read takes the anchor away)
+            if (m_dvPlusOn == 1)
+              m_dvPlusClock.Flipped(flippedNs, DVPlusPeriodNs());
+          }
 #endif
         }
-        else if (FlipStalled())
-          async = false;
+        else
+        {
+#ifdef HAVE_DVBRIDGE
+          m_dvPlusClock.Lost(); // (Hades: a flip that did not come times nothing)
+#endif
+          if (FlipStalled())
+            async = false;
+        }
         m_DRM->SetInFenceFd(fd);
       }
 #endif
@@ -817,6 +832,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // Hades: an output that FlipStalled() turned off and could not turn on again
     if (m_flipOutputOff)
       FlipOutputOn();
+#ifdef HAVE_DVBRIDGE
+    // Hades: a commit that changes the mode moves the vblanks: the flips before it count no more
+    if (const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+        atomic && atomic->ModesetPending())
+      m_dvPlusClock.Lost();
+#endif
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
 #ifdef HAVE_DVBRIDGE
     // Hades: the frame of this commit, whose flip comes before the next commit (async), or came
@@ -1919,8 +1940,18 @@ void CWinSystemGbmGLESContext::DVPlusEnd()
   m_dvPlusFrames = 0;
   m_dvPlusStartPts = DVD_NOPTS_VALUE;
   m_dvPlusStartsWaited = m_dvPlusStartsLate = m_dvPlusStartsNoTime = 0;
+  m_dvPlusStartsByVBlank = m_dvPlusStartsByFlip = 0;
   m_dvPlusNoVBlankTold = false;
+  m_dvPlusClock.Lost();
   m_dvPlusSending = false;
+}
+
+int64_t CWinSystemGbmGLESContext::DVPlusPeriodNs() const
+{
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  return mode && mode->clock && mode->htotal && mode->vtotal
+             ? static_cast<int64_t>(1e9 * mode->htotal * mode->vtotal / (mode->clock * 1000.0))
+             : 0;
 }
 
 void CWinSystemGbmGLESContext::DVPlusCollect()
@@ -2019,11 +2050,12 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
     dvbridge_dvplus_get_counts(m_dvPlus.get(), &c);
     CLog::Log(LOGINFO,
               "DVBridge: Dolby Vision sent as HDR10+: so far {} pictures with HDR10+ and {} without, "
-              "{} scenes ({} first pictures with their own measurement, {} not measured by the "
-              "vblank, {} without a vblank to wait by), {} changes within a scene, {} pictures "
-              "measured, {} dropped; now {}",
-              c.sent, c.unsent, c.scenes, m_dvPlusStartsWaited, m_dvPlusStartsLate,
-              m_dvPlusStartsNoTime, c.changes, c.measured, c.dropped,
+              "{} scenes ({} first pictures with their own measurement, {} timed by the vblank "
+              "and {} by the last flip; {} not measured by the next refresh, {} with nothing to "
+              "time it by), {} changes within a scene, {} pictures measured, {} dropped; now {}",
+              c.sent, c.unsent, c.scenes, m_dvPlusStartsWaited, m_dvPlusStartsByVBlank,
+              m_dvPlusStartsByFlip, m_dvPlusStartsLate, m_dvPlusStartsNoTime, c.changes,
+              c.measured, c.dropped,
               send ? StringUtils::Format("maxRGB average {:.1f}, 99.98 % {:.1f} cd/m2",
                                          stats.average / 10.0, stats.percentiles[8] / 10.0)
                    : std::string("nothing (the frames go out as HDR10)"));
@@ -2090,23 +2122,23 @@ void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
   // dvbridge_dvplus_wait_budget(): the commit is then made by that vblank, as without waiting), and
   // goes out with its scene's own; where it does not come by then, as it was.
   m_dvPlusStartPts = DVD_NOPTS_VALUE;
-  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
-  const int64_t period =
-      mode && mode->clock && mode->htotal && mode->vtotal
-          ? static_cast<int64_t>(1e9 * mode->htotal * mode->vtotal / (mode->clock * 1000.0))
-          : 0;
-  const int64_t vblank = DVPlusLastVBlankNs();
+  // (the next vblank by the vblank ioctl, or where it has none, nvidia-drm with its defaults, by
+  // the last flip and the period of the mode: CDVPlusClock)
+  const int64_t period = DVPlusPeriodNs();
+  CDVPlusClock::Source timedBy = CDVPlusClock::Source::NONE;
+  const int64_t anchor = m_dvPlusClock.Anchor(DVPlusLastVBlankNs(), period, &timedBy);
   const int64_t budget =
-      dvbridge_dvplus_wait_budget(SteadyNowNs(), vblank, period, DVBRIDGE_DVPLUS_WAIT_MARGIN);
+      dvbridge_dvplus_wait_budget(SteadyNowNs(), anchor, period, DVBRIDGE_DVPLUS_WAIT_MARGIN);
   if (budget <= 0)
   {
     ++m_dvPlusStartsNoTime;
-    if (!vblank && !m_dvPlusNoVBlankTold)
+    if (timedBy == CDVPlusClock::Source::NONE && !m_dvPlusNoVBlankTold)
     {
       m_dvPlusNoVBlankTold = true;
-      CLog::Log(LOGINFO, "DVBridge: Dolby Vision sent as HDR10+: the vblanks of the output cannot "
-                         "be read, so the first picture of a scene does not wait for its own "
-                         "measurement: it goes out with the metadata of the scene before");
+      CLog::Log(LOGINFO, "DVBridge: Dolby Vision sent as HDR10+: neither the vblanks nor the flips "
+                         "of the output can be timed now, so the first picture of a scene does not "
+                         "wait for its own measurement: it goes out with the metadata of the scene "
+                         "before, until a flip is timed");
     }
     return;
   }
@@ -2124,6 +2156,7 @@ void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
   if (const auto payload = KODI::UTILS::HDR10PLUS::MakeVsif(made))
   {
     ++m_dvPlusStartsWaited;
+    ++(timedBy == CDVPlusClock::Source::VBLANK ? m_dvPlusStartsByVBlank : m_dvPlusStartsByFlip);
     SetHDR10Plus(payload);
   }
 }

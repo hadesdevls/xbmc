@@ -32,6 +32,7 @@
 #include "DVPresentStall.h"
 #include "DVRepeatKeep.h"
 #include "DVStepDown.h"
+#include "DVPlusClock.h"
 #include "DVVerify.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeLink.h"
@@ -416,6 +417,13 @@ private:
   double m_dvPlusStartPts = DVD_NOPTS_VALUE;
   unsigned int m_dvPlusStartsWaited = 0, m_dvPlusStartsLate = 0, m_dvPlusStartsNoTime = 0;
   bool m_dvPlusNoVBlankTold = false;
+  //! ... of those that did, how many by the vblank and how many by the last flip (m_dvPlusClock)
+  unsigned int m_dvPlusStartsByVBlank = 0, m_dvPlusStartsByFlip = 0;
+  //! where the vblanks are: the vblank ioctl, else the last flip (PresentRender() gives it the
+  //! flips, while Dolby Vision goes out as HDR10+)
+  CDVPlusClock m_dvPlusClock;
+  //! the period of the mode now, ns (0: not known)
+  int64_t DVPlusPeriodNs() const;
   void DVPlusCollect();
   //! the time of the last vblank of the output (CLOCK_MONOTONIC, ns), 0 where it cannot be had
   int64_t DVPlusLastVBlankNs() const;
