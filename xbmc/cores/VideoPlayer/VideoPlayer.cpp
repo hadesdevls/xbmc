@@ -920,7 +920,11 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
 {
   CLog::Log(LOGINFO, "VideoPlayer::OpenFile: {}", CURL::GetRedacted(file.GetPath()));
 
-  if (IsRunning())
+  // Hades: whether the thread takes the request, decided in one step with its own decision to take
+  // no more as it ends (TakeOpensNoMore()). A request put while the thread ended was lost before:
+  // the thread ended with the file before it, and that file's end played on.
+  std::unique_lock openLock(m_openSection);
+  if (IsRunning() && m_takingOpens)
   {
     CDVDMsgOpenFile::FileParams params;
     params.m_item = file;
@@ -933,6 +937,24 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
 
     return true;
   }
+  if (IsRunning())
+  {
+    // Hades: the thread ends, and takes no more requests: once it has ended, another one plays
+    // this file. What it still waits for (the last pictures, the buffers of the streams) is not
+    // waited for: another file is to be played. It is let in the GUI while it ends.
+    openLock.unlock();
+    CLog::Log(LOGINFO, "VideoPlayer: the playback before this one ends: this one opens after it");
+    m_bAbortRequest = true;
+    if (auto system = CServiceBroker::GetWinSystem(); system != nullptr)
+    {
+      CSingleExit exitlock(system->GetGfxContext());
+      StopThread();
+    }
+    else
+      StopThread();
+    openLock.lock();
+  }
+  m_takingOpens = true;
 
   m_item = file;
   m_playerOptions = options;
@@ -2187,6 +2209,32 @@ void CVideoPlayer::Process()
 
   Prepare();
 
+  // Hades: the loop plays the file, and the files asked for meanwhile (HandleMessages()); as it
+  // ends, one asked for at that moment is played too (TakeOpensNoMore())
+  do
+    PlayLoop();
+  while (!TakeOpensNoMore());
+}
+
+bool CVideoPlayer::TakeOpensNoMore()
+{
+  // Hades: decided in one step with OpenFile()'s decision to give the thread a request: a request
+  // given to it before is played (the loop again: HandleMessages() opens it), and one asked for
+  // after waits for this thread to end and is played by another one. Not after a close.
+  std::unique_lock lock(m_openSection);
+  if (!m_bCloseRequest && !m_bStop && OpenFilePending())
+  {
+    CLog::Log(LOGINFO, "VideoPlayer: another file was asked for as this one ended: it is opened");
+    m_bAbortRequest = false;
+    m_error = false;
+    return false;
+  }
+  m_takingOpens = false;
+  return true;
+}
+
+void CVideoPlayer::PlayLoop()
+{
   std::optional<std::chrono::steady_clock::time_point> emptySince;
 
   while (!m_bAbortRequest)

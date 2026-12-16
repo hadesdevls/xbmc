@@ -553,6 +553,14 @@ protected:
   void SetInputForAbort(CDVDInputStream* input);
   //! Hades: Prepare() could not open the file: an error, unless another file is asked for
   void PrepareFailed();
+  //! Hades: the loop of Process(): plays the file, and those asked for meanwhile
+  void PlayLoop();
+  /*!
+   * \brief Hades: as the loop ends: false where another file was asked for meanwhile (the loop
+   *        runs again and opens it); otherwise the thread takes no more requests from now on, and
+   *        OpenFile() waits for it to end and starts another one (m_openSection)
+   */
+  bool TakeOpensNoMore();
   bool IsInMenuInternal() const;
   void SynchronizeDemuxer();
   bool IsNearStreamEnd(std::chrono::milliseconds time) const;
@@ -879,6 +887,10 @@ protected:
   std::atomic<bool> m_supersede{false}; // another file is asked for while this one held the thread
   CCriticalSection m_inputAbortSection;
   CDVDInputStream* m_inputForAbort{nullptr};
+  //! Hades: OpenFile() gives a request to the thread while m_takingOpens (set as it starts the
+  //! thread, cleared by TakeOpensNoMore() as the thread ends); both under m_openSection
+  CCriticalSection m_openSection;
+  bool m_takingOpens{false};
 
   CEdl m_Edl;
   bool m_SkipCommercials;
