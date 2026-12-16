@@ -2643,7 +2643,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help: Dolby Vision without its trims (core #40921)
 msgctxt "#32095"
-msgid "Dolby Vision data include the colourist's fine-tuning (trims): how each scene was adjusted for displays of a few given peak brightnesses. They are sent to your display unless this is on. Turn it on only if your display shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone. The picture that is sent does not change. Off by default. Takes effect from the next video."
+msgid "Dolby Vision metadata carries the trims of the film: how the colourist mapped each scene to displays of a few given peak brightnesses (levels 2 and 8 of the metadata). The display is sent them unless this is on. Turn it on only for a display that shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone, as it does with metadata that has no trims. The picture that is sent does not change. It also turns off the level 2 trims in the mapping that LibreELEC Hades makes of Dolby Vision to the display's own peak (Low-Latency, HDR10 and SDR outputs), which are used only for the display that a trim pass was made for (SMPTE ST 2094-10). Applies from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
