@@ -83,11 +83,12 @@ bool CAudioDecoder::Create(const CFileItem& file,
   // get correct cache size
   const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
   unsigned int filecache = settings->GetInt(CSettings::SETTING_CACHEAUDIO_INTERNET);
-  if ( file.IsHD() )
+  const std::string& path{file.GetDynPath()};
+  if (URIUtils::IsHD(path))
     filecache = settings->GetInt(CSettings::SETTING_CACHE_HARDDISK);
-  else if ( file.IsOnDVD() )
+  else if (URIUtils::IsOnDVD(path) || file.GetDriveType() == SourceType::OPTICAL_DISC)
     filecache = settings->GetInt(CSettings::SETTING_CACHEAUDIO_DVDROM);
-  else if (URIUtils::IsOnLAN(file.GetPath()))
+  else if (URIUtils::IsOnLAN(path))
     filecache = settings->GetInt(CSettings::SETTING_CACHEAUDIO_LAN);
 
   // create our codec
