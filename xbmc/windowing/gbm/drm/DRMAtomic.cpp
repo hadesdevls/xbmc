@@ -79,6 +79,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   if (!strict && m_otherOutputsOff && std::chrono::steady_clock::now() >= *m_otherOutputsOff)
   {
     m_otherOutputsOff.reset();
+    // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
+    DisableOtherDevices();
     if (DisableOtherOutputs(flags))
       tells = false;
   }
@@ -111,7 +113,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // those outputs lit but black. Keep them a few seconds, so that the notice on their
     // console stays readable, then turn the outputs off (DisableOtherOutputs).
     constexpr auto noticeTime = std::chrono::seconds(10);
-    if (std::ranges::any_of(GetCrtcs(), [this](const auto& crtc)
+    if (HasOtherDevices() ||
+        std::ranges::any_of(GetCrtcs(), [this](const auto& crtc)
                             { return crtc.get() != m_crtc &&
                                      crtc->GetPropertyValue("ACTIVE").value_or(0) != 0; }))
       m_otherOutputsOff = std::chrono::steady_clock::now() + noticeTime;

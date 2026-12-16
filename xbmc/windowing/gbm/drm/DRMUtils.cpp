@@ -705,6 +705,7 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
   drmDevicePtr chosen = nullptr;
   m_deviceName.clear();
   m_otherOutputs.clear();
+  m_otherDeviceNodes.clear();
   if (needConnector)
   {
     std::string asked = "Default";
@@ -728,6 +729,12 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
         {
           if (static_cast<int>(i) != best && !outputs[i].empty())
             m_otherOutputs.emplace_back(outputs[i]);
+
+          // A device that is not used and drives a display, whether Kodi could use it or not:
+          // that display is turned off once Kodi is up (DisableOtherDevices()).
+          if (static_cast<int>(i) != best &&
+              std::ranges::any_of(found[i].outputs, [](const DRMOutput& o) { return o.usable; }))
+            m_otherDeviceNodes.emplace_back(found[i].device->nodes[DRM_NODE_PRIMARY]);
         }
       }
     }
@@ -1025,8 +1032,68 @@ bool CDRMUtils::RestoreOriginalMode()
   return true;
 }
 
+void CDRMUtils::DisableOtherDevices()
+{
+  for (const std::string& node : m_otherDeviceNodes)
+  {
+    // Nothing else has that device open (Kodi runs without a display server), so this is its
+    // master, which turning its outputs off takes.
+    const int fd = open(node.c_str(), O_RDWR | O_CLOEXEC);
+    if (fd < 0)
+    {
+      CLog::LogF(LOGWARNING, "{}: {}", node, strerror(errno));
+      continue;
+    }
+
+    int off = 0;
+    int kept = 0;
+    if (drmModeResPtr resources = drmModeGetResources(fd))
+    {
+      for (int i = 0; i < resources->count_crtcs; i++)
+      {
+        drmModeCrtcPtr crtc = drmModeGetCrtc(fd, resources->crtcs[i]);
+        const bool on = crtc && crtc->mode_valid;
+        drmModeFreeCrtc(crtc);
+        if (!on)
+          continue;
+
+        // (a CRTC with no framebuffer and no mode drives nothing: its display goes to standby)
+        if (drmModeSetCrtc(fd, resources->crtcs[i], 0, 0, 0, nullptr, 0, nullptr) == 0)
+          ++off;
+        else
+          ++kept;
+      }
+      drmModeFreeResources(resources);
+    }
+
+    if (off > 0)
+    {
+      // Held open: when the last one to have a device open closes it, the kernel puts its
+      // console back on it, and the display with it. That is what happens when Kodi ends.
+      CLog::LogF(LOGINFO, "{}: turned off {} output(s) that Kodi does not use{}", node, off,
+                 kept > 0 ? "; another stays on, the driver refused" : "");
+      m_otherDeviceFds.emplace_back(fd);
+    }
+    else
+    {
+      if (kept > 0)
+        CLog::LogF(LOGWARNING, "{}: its outputs stay on, the driver refused: {}", node,
+                   strerror(errno));
+      close(fd);
+    }
+  }
+
+  m_otherDeviceNodes.clear();
+}
+
 void CDRMUtils::DestroyDrm()
 {
+  // (their displays come on again with the console: see DisableOtherDevices())
+  for (const int fd : m_otherDeviceFds)
+    close(fd);
+  m_otherDeviceFds.clear();
+  m_otherDeviceNodes.clear();
+
   RestoreOriginalMode();
 
   if (drmAuthMagic(m_fd, 0) == EINVAL)
