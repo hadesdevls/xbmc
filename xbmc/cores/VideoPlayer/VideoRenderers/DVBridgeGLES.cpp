@@ -7,6 +7,7 @@
 #include <string_view>
 #include "DVBridgeShaders.h"
 #include "ServiceBroker.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
@@ -62,6 +63,30 @@ void LogPlacebo(void* priv, pl_log_level level, const char* msg)
   {
   }
 }
+
+// Hades: the GL state that Kodi's own drawing goes on with when a picture is reconstructed in
+// the middle of its frame, as it is for output as HDR10 (the GUI is drawn over the video
+// afterwards, with client-side vertex arrays and the viewport of the window). libplacebo leaves
+// its own state, when it is set up and when it draws. Put back when this goes out of scope
+// (dvbridge_gl_state: what is kept is listed there, and tested with the engine).
+class CKeptGLState
+{
+public:
+  CKeptGLState() { dvbridge_gl_state_save(&m_state); }
+  ~CKeptGLState() { dvbridge_gl_state_restore(&m_state); }
+  CKeptGLState(const CKeptGLState&) = delete;
+  CKeptGLState& operator=(const CKeptGLState&) = delete;
+
+private:
+  dvbridge_gl_state m_state{};
+};
+
+bool SameView(const dvbridge_view& a, const dvbridge_view& b)
+{
+  return a.src_x0 == b.src_x0 && a.src_y0 == b.src_y0 && a.src_x1 == b.src_x1 &&
+         a.src_y1 == b.src_y1 && a.dst_x == b.dst_x && a.dst_y == b.dst_y &&
+         a.dst_width == b.dst_width && a.dst_height == b.dst_height;
+}
 } // namespace
 
 CDVBridgeGLES::~CDVBridgeGLES()
@@ -69,6 +94,7 @@ CDVBridgeGLES::~CDVBridgeGLES()
   CDVPlaybackInfo::presented.store(0);
   glDeleteFramebuffers(1, &m_framebuffer);
   dvbridge_gl_packer_destroy(m_packer);
+  dvbridge_gl_copier_destroy(m_copier);
   dvbridge_renderer_destroy(m_renderer);
   if (m_gl)
     pl_tex_destroy(m_gl->gpu, &m_scanout);
@@ -403,6 +429,204 @@ unsigned int CDVBridgeGLES::GetPQFramebuffer()
   const bool valid = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, previous);
   return valid ? m_framebuffer : 0;
+}
+
+bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
+{
+  if (m_gl)
+    return m_conversion && m_renderer && m_copier;
+  pl_opengl_params params{};
+  params.get_proc_addr = reinterpret_cast<pl_voidfunc_t (*)(const char*)>(eglGetProcAddress);
+  params.egl_display = eglGetCurrentDisplay();
+  params.egl_context = eglGetCurrentContext();
+  params.allow_software = allowSoftware;
+  if (params.egl_context == EGL_NO_CONTEXT)
+    return Fail("egl-context");
+  // Kodi goes on drawing its frame after this, and libplacebo changes the GL state when it
+  // looks at what the context can do.
+  const CKeptGLState kept;
+  if (!m_log)
+  {
+    pl_log_params logging{};
+    logging.log_cb = LogPlacebo;
+    logging.log_priv = &m_logMessages;
+    logging.log_level = PL_LOG_WARN;
+    m_log = pl_log_create(PL_API_VER, &logging);
+  }
+  m_gl = pl_opengl_create(m_log, &params);
+  if (!m_gl)
+    return Fail("libplacebo-opengl");
+  m_conversion = true;
+  m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
+  m_copier = dvbridge_gl_copier_create();
+  CLog::Log(LOGDEBUG, "DVBridge: GL initialized for output as HDR10 renderer={} copier={}",
+            m_renderer != nullptr, m_copier != nullptr);
+  if (!m_renderer || !m_copier)
+    return Fail("renderer-or-copier-initialization");
+  return true;
+}
+
+bool CDVBridgeGLES::PrepareConversion(const Layer& base,
+                                      const AVFrame* enhancement,
+                                      const CDVMetadataBuffer& metadata,
+                                      dvbridge_view view,
+                                      int width,
+                                      int height,
+                                      unsigned int serial)
+{
+  // The same picture for the same place again: the texture holds it. One that could not be
+  // reconstructed is tried again (what failed may have passed), and counts once.
+  const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
+                     height == m_convertAskedHeight && SameView(view, m_convertAsked);
+  if (again && m_convertDrawn)
+    return true;
+  m_convertSerial = serial;
+  m_convertAsked = view;
+  m_convertAskedWidth = width;
+  m_convertAskedHeight = height;
+  m_convertDrawn = false;
+  if (!m_conversion || !m_renderer || !metadata.Data())
+  {
+    m_convertFailed += again ? 0 : 1;
+    return Fail("renderer-or-metadata-missing");
+  }
+  // Kodi goes on drawing its frame after this (the GUI over the video).
+  const CKeptGLState kept;
+  dvbridge_gl_frame bl{}, el{};
+  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes))
+  {
+    m_convertFailed += again ? 0 : 1;
+    return Fail("base-layer-import");
+  }
+  // The enhancement layer as for native output: a picture that cannot be had is left out (the
+  // residual of a FEL picture is then omitted), not a reason to lose the frame.
+  dvbridge_dmabuf imported{};
+  bool mapped = false;
+  bool layered = false;
+  double elPts = std::numeric_limits<double>::quiet_NaN();
+  if (enhancement)
+  {
+    mapped = dvbridge_dmabuf_import(&imported, enhancement);
+    if (mapped)
+      layered = dvbridge_gl_frame_import(&el, m_gl->gpu, imported.layout, enhancement->width,
+                                         enhancement->height, imported.planes);
+    if (layered)
+    {
+      bl.frame.enhancement_layer = &el.frame;
+      elPts = static_cast<double>(enhancement->pts);
+    }
+    else if (mapped)
+      Fail("enhancement-layer-import");
+    else
+      Fail((std::string("enhancement-dmabuf-import ") + dvbridge_dmabuf_last_error()).c_str());
+  }
+  const bool drawn = dvbridge_render_hdr10(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
+                                           base.pts, elPts, view, width, height);
+  if (drawn)
+  {
+    // FEL only when the mapping that the renderer used reconstructs residuals, as for native
+    // output
+    const bool omitted = dvbridge_render_residual_omitted(m_renderer);
+    dvbridge_color color{};
+    const bool fel = layered && !omitted &&
+                     dvbridge_map_color(&color, metadata.Data(), metadata.Size(), true, nullptr) &&
+                     color.dovi.nlq_active;
+    m_convertView = view;
+    m_convertWidth = width;
+    m_convertHeight = height;
+    m_convertedFel += fel ? 1 : 0;
+    m_convertLayers = fel ? "FEL" : omitted ? "FELGAP" : layered ? "MEL" : "BL";
+    m_convertInfo = CDVPlaybackInfo::HDR10 | (fel ? CDVPlaybackInfo::FEL : 0u);
+    if (!m_converted++)
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision reconstructed for output as HDR10: base {}x{}, {}, into "
+                "{}x{} of a {}x{} output",
+                base.width, base.height,
+                fel       ? "with the residual of its enhancement layer"
+                : omitted ? "without the residual of its enhancement layer, which is missing"
+                : layered ? "with an enhancement layer that carries no residual"
+                          : "no enhancement layer",
+                view.dst_width, view.dst_height, width, height);
+  }
+  if (layered)
+    dvbridge_gl_frame_release(&el);
+  if (mapped)
+    dvbridge_dmabuf_release(&imported);
+  dvbridge_gl_frame_release(&bl);
+  if (!drawn)
+  {
+    // libplacebo keeps what failed turned off until its errors are reset
+    m_convertFailed += again ? 0 : 1;
+    dvbridge_renderer_reset(m_renderer);
+    return Fail("metadata-validation-or-reconstruction");
+  }
+  if (m_failures.Count())
+    m_failures.Reset();
+  m_convertDrawn = true;
+  return true;
+}
+
+bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer, int width, int height, bool limited)
+{
+  // The picture just reconstructed, or the one before it when nothing of this one was drawn: the
+  // texture still holds that one, at its place. None when the draw of this one failed.
+  const pl_tex picture = m_renderer ? dvbridge_render_hdr10_last(m_renderer) : nullptr;
+  if (!picture || !m_copier || width != m_convertWidth || height != m_convertHeight)
+    return false;
+  const unsigned int texture = pl_opengl_unwrap(m_gl->gpu, picture, nullptr, nullptr, nullptr);
+  if (!texture || !dvbridge_gl_copy(m_copier, texture, framebuffer, width, height,
+                                    m_convertView.dst_x, m_convertView.dst_y,
+                                    m_convertView.dst_width, m_convertView.dst_height, true,
+                                    limited))
+    return false;
+  // the picture is in the frame that goes out next
+  CDVPlaybackInfo::presented.store(m_convertInfo);
+  return true;
+}
+
+void CDVBridgeGLES::LogConversion() const
+{
+  if (m_converted || m_convertFailed)
+    CLog::Log(LOGINFO,
+              "DVBridge: {} pictures were reconstructed for output as HDR10, {} of them with the "
+              "residual of their enhancement layer; {} could not be",
+              m_converted, m_convertedFel, m_convertFailed);
+}
+
+bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture, VideoPicture& output)
+{
+  output.SetParams(picture);
+  output.color_transfer = AVCOL_TRC_SMPTE2084;
+  output.color_primaries = AVCOL_PRI_BT2020;
+  output.color_space = AVCOL_SPC_BT2020_NCL;
+  output.colorBits = 10;
+  if (!output.hasDisplayMetadata)
+    output.displayMetadata = {};
+  // What the stream says of its light levels and of the luminance of its mastering display, it
+  // says of its base layer, which is another picture: of this one they are what its Dolby
+  // Vision metadata gives, and not known where that gives none.
+  output.hasLightMetadata = false;
+  output.lightMetadata = {};
+  output.displayMetadata.has_luminance = 0;
+  // (a function has the name of the structure too, which hides it in C++)
+  struct dvbridge_hdr10_static fixed{};
+  if (!picture.doviMetadata.Data() ||
+      !dvbridge_hdr10_static(&fixed, picture.doviMetadata.Data(), picture.doviMetadata.Size()))
+    return picture.doviMetadata.Data() != nullptr;
+  output.hasDisplayMetadata = true;
+  output.displayMetadata.has_luminance = 1;
+  output.displayMetadata.max_luminance = av_make_q(static_cast<int>(fixed.max_luminance), 1);
+  output.displayMetadata.min_luminance = av_make_q(static_cast<int>(fixed.min_luminance), 10000);
+  output.hasLightMetadata = fixed.max_cll != 0 || fixed.max_fall != 0;
+  output.lightMetadata.MaxCLL = fixed.max_cll;
+  output.lightMetadata.MaxFALL = fixed.max_fall;
+  CLog::Log(LOGINFO,
+            "DVBridge: the HDR10 output of a reconstructed Dolby Vision picture: mastering "
+            "display {} to {} cd/m2 ({}), MaxCLL {} MaxFALL {}",
+            static_cast<double>(fixed.min_luminance) / 10000.0, fixed.max_luminance,
+            fixed.level6 ? "level 6 of the metadata" : "the range of the source", fixed.max_cll,
+            fixed.max_fall);
+  return true;
 }
 
 bool CDVBridgeGLES::Presented(bool success)

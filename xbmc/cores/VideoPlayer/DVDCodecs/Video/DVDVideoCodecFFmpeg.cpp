@@ -393,6 +393,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // The stream is set up for native output (dual-layer decoding) when a transport mode can carry
   // it, also before the output switches to that mode.
   m_dvNativeOutput = DVBRIDGE::WantsNativeOutputMode(hints);
+  // ... or to be reconstructed and sent as HDR10 where native output is not to be had: its
+  // pictures keep their Dolby Vision metadata, and the stream its enhancement layer.
+  m_dvConvert = DVBRIDGE::ConversionEligible(hints);
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
 #endif
@@ -614,6 +617,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvRpuBack = DV_RPU_BACK;
   m_dvRpuReturns = 0;
   m_dvNativeOutput = false;
+  m_dvConvert = false;
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
 #endif
@@ -904,16 +908,18 @@ void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base, const AVFrame*
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 {
-  if (!m_dvNativeOutput || picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
+  if (!(m_dvNativeOutput || m_dvConvert) ||
+      picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
     return;
   // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
   // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
   // returns to native output as soon as the metadata is steadily back. Native output is not
   // disabled. A picture that carries the previous RPU again (its access unit had
   // none) is still drawn with it, but counts as missing: a stretch without RPUs must not go on
-  // with stale metadata. Except in profile 5: its base layer has no ordinary rendition
-  // (IPTPQc2), so the previous RPU is the best there is.
-  const bool repeatedIsMissing = m_hints.dovi.dv_profile != 5;
+  // with stale metadata. Except where the base layer is no picture by itself (profile 5, in
+  // IPTPQc2): it has no ordinary rendition, so the previous RPU is the best there is.
+  const bool repeatedIsMissing = !DVBRIDGE::BaseLayerIsNoPicture(
+      m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
   if (!picture->doviMetadata.Data() || (picture->doviRpuRepeated && repeatedIsMissing))
   {
     m_dvPresentRpu = 0;
@@ -932,9 +938,8 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
     m_dvMissingRpu = 0;
     if (m_dvOrdinary && ++m_dvPresentRpu == m_dvRpuBack)
     {
-      CLog::Log(LOGINFO, "DV: Dolby Vision metadata is back ({} consecutive pictures); native "
-                         "output again",
-                m_dvRpuBack);
+      CLog::Log(LOGINFO, "DV: Dolby Vision metadata is back ({} consecutive pictures); {} again",
+                m_dvRpuBack, m_dvNativeOutput ? "native output" : "reconstructed for HDR10");
       ++m_dvRpuReturns;
       m_dvOrdinary = false;
     }
@@ -1646,7 +1651,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   // (VideoPicture::IsSameParams()): the renderer is made again, which ends native Dolby Vision
   // output and starts it again, two changes of the display mode in the middle of the video.
   // A stream set up for native output keeps the last metadata it carried; a new SEI replaces it.
-  else if (m_dvNativeOutput && m_dvDisplayMetadata)
+  else if ((m_dvNativeOutput || m_dvConvert) && m_dvDisplayMetadata)
   {
     pVideoPicture->displayMetadata = *m_dvDisplayMetadata;
     pVideoPicture->hasDisplayMetadata = true;
@@ -1667,7 +1672,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
 #endif
   }
 #ifdef HAVE_DVBRIDGE
-  else if (m_dvNativeOutput && m_dvLightMetadata)
+  else if ((m_dvNativeOutput || m_dvConvert) && m_dvLightMetadata)
   {
     pVideoPicture->lightMetadata = *m_dvLightMetadata;
     pVideoPicture->hasLightMetadata = true;
@@ -1713,6 +1718,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
                                      : m_pFrame->best_effort_timestamp;
   pVideoPicture->doviSourceTimed = m_pFrame->pts != AV_NOPTS_VALUE;
   pVideoPicture->doviSourceEpoch = reinterpret_cast<uintptr_t>(m_pFrame->opaque);
+  pVideoPicture->doviConvert = m_dvConvert;
   pVideoPicture->doviRpuRepeated = false;
   pVideoPicture->doviRpu.Reset();
 #else

@@ -14,6 +14,8 @@ extern "C"
 #include "dvbridge_dmabuf.h"
 }
 
+struct VideoPicture;
+
 class CDVBridgeGLES
 {
 public:
@@ -78,6 +80,44 @@ public:
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY);
   bool Presented(bool success);
 
+  // Hades: a Dolby Vision picture reconstructed for output as HDR10. A bridge is set up for
+  // this or for native output, not for both.
+  bool InitializeConversion(bool allowSoftware = false);
+  //! Reconstruct the picture at its place in a picture of the size of the output
+  //! \param serial tells this picture from every other one that comes here, never 0: Kodi
+  //!        draws its frame at every refresh, also while it is paused, and a picture that is
+  //!        asked for again at the same place is not reconstructed again
+  //! \return false when it could not be. The picture before it is still there when nothing of
+  //!         this one was drawn (its metadata does not hold, a layer cannot be imported); when
+  //!         the draw itself failed there is no whole picture, and CopyConversion() fails
+  //!         until one is drawn. Such a picture is tried again when it is asked for again.
+  bool PrepareConversion(const Layer& base,
+                         const AVFrame* enhancement,
+                         const CDVMetadataBuffer& metadata,
+                         dvbridge_view view,
+                         int width,
+                         int height,
+                         unsigned int serial);
+  //! Copy the last picture that was reconstructed into a framebuffer of that size whose first
+  //! row is the bottom one, at its place
+  //! \param limited into the limited range, as Kodi's video goes when its output is set to it
+  bool CopyConversion(unsigned int framebuffer, int width, int height, bool limited);
+  //! What was reconstructed with this bridge, for the log
+  void LogConversion() const;
+  //! The layers of the last picture that was reconstructed, as the player information names
+  //! them (PresentedDetail): "FEL", "FELGAP", "MEL", "BL"; "" before the first one
+  const char* ConversionLayers() const { return m_convertLayers; }
+  /*!
+   * \brief What an HDR10 output is told of such a picture
+   * \param[out] output the picture as it is sent: PQ, BT.2020, 10 bits; the luminance of the
+   *             mastering display and the light levels of its Dolby Vision metadata, which
+   *             describe the picture that is sent, and none where that metadata gives none
+   *             (those of the stream describe its base layer); the primaries of the stream, if
+   *             it has them
+   * \return whether the picture had Dolby Vision metadata to take those from
+   */
+  static bool ConversionOutput(const VideoPicture& picture, VideoPicture& output);
+
 private:
   bool Fail(const char* stage);
   void LogEarlyMask(bool packed);
@@ -102,4 +142,21 @@ private:
   unsigned int m_l1Changes = 0;
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
+  bool m_conversion = false; //!< set up by InitializeConversion()
+  dvbridge_gl_copier* m_copier = nullptr;
+  dvbridge_view m_convertView{}; //!< of the last picture that was reconstructed
+  int m_convertWidth = 0;
+  int m_convertHeight = 0;
+  //! The last picture that came to be reconstructed: its serial (0: none), where it was to go,
+  //! and whether it was reconstructed
+  unsigned int m_convertSerial = 0;
+  dvbridge_view m_convertAsked{};
+  int m_convertAskedWidth = 0;
+  int m_convertAskedHeight = 0;
+  bool m_convertDrawn = false;
+  unsigned int m_converted = 0; //!< pictures reconstructed for output as HDR10
+  unsigned int m_convertedFel = 0; //!< ... with the residual of their enhancement layer
+  unsigned int m_convertFailed = 0; //!< ... that could not be
+  const char* m_convertLayers = ""; //!< see ConversionLayers()
+  unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
 };

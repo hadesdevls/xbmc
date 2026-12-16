@@ -55,7 +55,8 @@ public:
 #ifdef HAVE_DVBRIDGE
   bool NeedsDVEnhancement() const
   {
-    return m_dvNativeOutput && m_hints.dovi.dv_profile == 7 && m_hints.dovi.el_present_flag;
+    return (m_dvNativeOutput || m_dvConvert) && m_hints.dovi.dv_profile == 7 &&
+           m_hints.dovi.el_present_flag;
   }
 #endif
 
@@ -92,6 +93,8 @@ protected:
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
   bool m_dvNativeOutput{false};
+  //! Hades: the stream is reconstructed and sent as HDR10 where it is not sent natively
+  bool m_dvConvert{false};
   //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
   std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
   std::optional<AVContentLightMetadata> m_dvLightMetadata;

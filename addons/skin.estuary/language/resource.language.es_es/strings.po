@@ -1134,3 +1134,33 @@ msgstr "Vídeo de 10 bits a profundidad completa (NVIDIA)"
 msgctxt "#31695"
 msgid "NVIDIA graphics cards give Kodi no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
 msgstr "Las tarjetas NVIDIA no dan a Kodi una salida de 10 bits, solo una de 8 bits y otra de 16 bits en coma flotante. Con esta opción, el vídeo HDR10, HLG y cualquier otro de 10 bits sale por la de 16 bits, sin las bandas de los 8 bits. Desactívela si ese vídeo se ve con colores incorrectos o en negro: volverá a salir por la de 8 bits, como antes. Dolby Vision no cambia. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Setting label: Dolby Vision reconstructed and sent as HDR10 on a display without Dolby Vision
+msgctxt "#31696"
+msgid "Dolby Vision as HDR10 when needed"
+msgstr "Dolby Vision como HDR10 cuando hace falta"
+
+#: system/settings/settings.xml
+#. Setting help of #31696
+msgctxt "#31697"
+msgid "When Dolby Vision cannot be sent as such (a display without it, or a TV input in its game mode): a Dolby Vision video whose base picture is not HDR10 (profile 5, as streaming services use it) is rebuilt from its Dolby Vision data and sent as HDR10; without this it plays with wrong colours. Other Dolby Vision videos play their HDR10 picture, as before. Turn it off if such a video shows a black or broken picture. Applies from the next video."
+msgstr "Cuando Dolby Vision no se puede enviar como tal (una pantalla sin él, o una entrada de la TV en modo juego): un vídeo Dolby Vision cuya imagen base no es HDR10 (perfil 5, el de los servicios de streaming) se reconstruye con sus datos Dolby Vision y se envía como HDR10; sin esto se ve con colores incorrectos. Los demás vídeos Dolby Vision reproducen su imagen HDR10, como antes. Desactívela si un vídeo así se ve en negro o roto. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Setting label: also Dolby Vision with an enhancement layer (profile 7)
+msgctxt "#31698"
+msgid "Also with an enhancement layer"
+msgstr "También con capa de mejora"
+
+#: system/settings/settings.xml
+#. Setting help of #31698
+msgctxt "#31699"
+msgid "When Dolby Vision cannot be sent as such: also rebuild Dolby Vision videos that have an enhancement layer (profile 7, from UHD Blu-ray) and send them as HDR10, instead of playing their HDR10 picture. What is sent is the Dolby Vision master, which the display then adapts as plain HDR10: it is not always better than the HDR10 version of the disc, and it asks more of the graphics card. Applies from the next video."
+msgstr "Cuando Dolby Vision no se puede enviar como tal: reconstruye también los vídeos Dolby Vision con capa de mejora (perfil 7, de UHD Blu-ray) y los envía como HDR10, en lugar de reproducir su imagen HDR10. Lo que se envía es el máster Dolby Vision, que la pantalla adapta como HDR10 corriente: no siempre se ve mejor que la versión HDR10 del disco, y exige más a la tarjeta gráfica. Se aplica desde el siguiente vídeo."
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Player information, Dolby Vision output: reconstructed and sent as HDR10
+msgctxt "#31700"
+msgid "Dolby Vision rebuilt, sent as HDR10"
+msgstr "Dolby Vision reconstruido, enviado como HDR10"

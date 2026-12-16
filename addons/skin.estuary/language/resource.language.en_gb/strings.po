@@ -1280,3 +1280,33 @@ msgstr ""
 msgctxt "#31695"
 msgid "NVIDIA graphics cards give Kodi no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: Dolby Vision reconstructed and sent as HDR10 on a display without Dolby Vision
+msgctxt "#31696"
+msgid "Dolby Vision as HDR10 when needed"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #31696
+msgctxt "#31697"
+msgid "When Dolby Vision cannot be sent as such (a display without it, or a TV input in its game mode): a Dolby Vision video whose base picture is not HDR10 (profile 5, as streaming services use it) is rebuilt from its Dolby Vision data and sent as HDR10; without this it plays with wrong colours. Other Dolby Vision videos play their HDR10 picture, as before. Turn it off if such a video shows a black or broken picture. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: also Dolby Vision with an enhancement layer (profile 7)
+msgctxt "#31698"
+msgid "Also with an enhancement layer"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #31698
+msgctxt "#31699"
+msgid "When Dolby Vision cannot be sent as such: also rebuild Dolby Vision videos that have an enhancement layer (profile 7, from UHD Blu-ray) and send them as HDR10, instead of playing their HDR10 picture. What is sent is the Dolby Vision master, which the display then adapts as plain HDR10: it is not always better than the HDR10 version of the disc, and it asks more of the graphics card. Applies from the next video."
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Player information, Dolby Vision output: reconstructed and sent as HDR10
+msgctxt "#31700"
+msgid "Dolby Vision rebuilt, sent as HDR10"
+msgstr ""

@@ -3347,6 +3347,35 @@
         <default>true</default>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvashdr10" type="boolean" label="39989" help="39990">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+        </dependencies>
+        <level>2</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadesdvashdr10fel" type="boolean" parent="videoscreen.hadesdvashdr10" label="39991" help="39992">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="enable" setting="videoscreen.hadesdvashdr10" operator="is">true</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       </group>
       <group id="3" label="14126">
         <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">

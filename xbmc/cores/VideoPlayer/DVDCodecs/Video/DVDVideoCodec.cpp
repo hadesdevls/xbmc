@@ -55,6 +55,7 @@ void VideoPicture::Reset()
 #ifdef HAVE_DVBRIDGE
   doviSourceTimed = false;
   doviSourceEpoch = 0;
+  doviConvert = false;
   doviEnhancement.reset();
   doviRpuRepeated = false;
   doviRpu.Reset();

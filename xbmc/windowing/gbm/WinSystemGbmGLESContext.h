@@ -81,6 +81,32 @@ public:
                        const CDVMetadataBuffer& metadata,
                        dvbridge_geometry geometry);
   bool EndDVBridge();
+  //! Hades: a Dolby Vision picture that is not sent natively can be reconstructed and sent as
+  //! HDR10 in this video: Kodi's own HDR output is on and takes HDR10 (by what Kodi read of the
+  //! display when it started, as for any HDR10 video), as it was when the video started, and
+  //! nothing has failed (any thread)
+  bool SupportsDVConversion() const { return m_dvConvertDisplay && !m_dvConvertDisabled; }
+  /*!
+   * \brief Hades: reconstruct a Dolby Vision picture and draw it in the window, for output as
+   *        HDR10 (render thread, with the window as the framebuffer in use)
+   * \param source the part of the picture that Kodi shows
+   * \param dest where Kodi shows it; cut to the window, and to whole pixels
+   * \param serial of the picture (CDVBridgeGLES::PrepareConversion())
+   * \return 1: this picture; 0: it could not be reconstructed, and the one before it is in its
+   *         place; -1: nothing was drawn
+   */
+  int RenderDVConversion(const CDVBridgeGLES::Layer& layer,
+                         const AVFrame* enhancement,
+                         const CDVMetadataBuffer& metadata,
+                         const CRect& source,
+                         const CRect& dest,
+                         unsigned int serial);
+  //! No renderer draws that way any more: what it took is given back (render thread)
+  void EndDVConversion();
+  //! It failed: not used again in this video (any thread)
+  void DisableDVConversion(const char* reason);
+  //! A new video starts (VideoPlayer, after DVNewVideo() has looked at the display)
+  void DVConversionNewVideo();
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
   void DVBridgeFrameShown(bool shown, double pts);
@@ -130,6 +156,13 @@ private:
   int m_compositeWhiteFailed{0};
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
+  //! Hades: the bridge that reconstructs for output as HDR10. Apart from the one of native
+  //! output, whose state it does not touch.
+  std::unique_ptr<CDVBridgeGLES> m_dvConvertBridge;
+  std::atomic<bool> m_dvConvertDisabled{false};
+  std::atomic<bool> m_dvConvertDisplay{false}; //!< see SupportsDVConversion()
+  //! when a picture was last drawn that way (render thread), for the player information
+  std::chrono::steady_clock::time_point m_dvConvertShown{};
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore

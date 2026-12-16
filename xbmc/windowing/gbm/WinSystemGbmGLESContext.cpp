@@ -153,6 +153,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   if (!EndDVBridge())
     return false;
   m_dvBridge.reset();
+  EndDVConversion();
 #endif
   if (res.iWidth != m_nWidth || res.iHeight != m_nHeight)
   {
@@ -717,7 +718,130 @@ bool DVBRIDGE::DisplayTakesRate(double refresh)
 void DVBRIDGE::NewVideo()
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+  {
     window->VideoStarted(window->DVNewVideo());
+    window->DVConversionNewVideo();
+  }
+}
+
+namespace
+{
+DVBRIDGE::ConversionSetting ConversionSettingNow()
+{
+  using DVBRIDGE::ConversionSetting;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10))
+    return ConversionSetting::NEEDED;
+  if (!settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10))
+    return ConversionSetting::NEVER;
+  return settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10FEL) &&
+                 settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10FEL)
+             ? ConversionSetting::ALSO_ENHANCEMENT
+             : ConversionSetting::NEEDED;
+}
+} // namespace
+
+bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream)
+{
+  // Only where the picture can be sent as HDR10: on an output that does not take it, the stream
+  // goes to the decoder it went to before, which decodes it as before.
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->SupportsDVConversion() &&
+         ConversionEligible(ConversionSettingNow(), stream.dovi.dv_profile,
+                            stream.dovi.dv_bl_signal_compatibility_id,
+                            stream.dovi.el_present_flag != 0,
+                            (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
+                            !stream.stereo_mode.empty());
+}
+
+bool DVBRIDGE::WantsConversion(const VideoPicture* picture)
+{
+  // Not by whether this picture has its metadata: one without it is only not reconstructed, and
+  // the decoder moves a stream whose metadata stays missing to the ordinary output by changing
+  // its hdrType.
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && picture && picture->doviConvert &&
+         picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION &&
+         !(picture->iFlags & DVP_FLAG_INTERLACED) && picture->stereoMode.empty() &&
+         window->SupportsDVConversion();
+}
+
+void DVBRIDGE::ConversionFailed(const char* reason)
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DisableDVConversion(reason);
+}
+
+void CWinSystemGbmGLESContext::DVConversionNewVideo()
+{
+  // The display as Kodi's own HDR output takes it, which is the output the picture goes through:
+  // by the setting, and by what Kodi read of the display when it started (that is not read again
+  // for a video; only what the display says of Dolby Vision is).
+  m_dvConvertDisplay = m_renderableType == EGL_OPENGL_ES3_BIT && IsHDRDisplaySettingEnabled() &&
+                       GetDisplayHDRCapabilities().SupportsHDR10();
+  m_dvConvertDisabled = false;
+}
+
+void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
+{
+  if (!m_dvConvertDisabled.exchange(true))
+    CLog::Log(LOGWARNING,
+              "DVBridge: Dolby Vision is not reconstructed for output as HDR10 in this video "
+              "({}); it plays as Kodi plays it",
+              reason);
+}
+
+void CWinSystemGbmGLESContext::EndDVConversion()
+{
+  if (!m_dvConvertBridge)
+    return;
+  m_dvConvertBridge->LogConversion();
+  m_dvConvertBridge.reset();
+  m_dvConvertShown = {};
+  PublishDVInfo(true);
+}
+
+int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& layer,
+                                                 const AVFrame* enhancement,
+                                                 const CDVMetadataBuffer& metadata,
+                                                 const CRect& source,
+                                                 const CRect& dest,
+                                                 unsigned int serial)
+{
+  // Where the picture goes: the part of the source that Kodi shows, at the place Kodi gives it.
+  const DVBRIDGE::ConversionPlace place =
+      DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
+                                dest.x2, dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+  if (!place.valid)
+    return -1;
+  dvbridge_view view{};
+  view.src_x0 = place.srcX0;
+  view.src_y0 = place.srcY0;
+  view.src_x1 = place.srcX1;
+  view.src_y1 = place.srcY1;
+  view.dst_x = place.dstX;
+  view.dst_y = place.dstY;
+  view.dst_width = place.dstWidth;
+  view.dst_height = place.dstHeight;
+
+  // Only into the window, whose size and rows are known here.
+  GLint target = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+  if (target != 0)
+    return -1;
+  if (!m_dvConvertBridge)
+    m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
+  if (!m_dvConvertBridge->InitializeConversion())
+    return -1;
+  const bool reconstructed = m_dvConvertBridge->PrepareConversion(
+      layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial);
+  // ... or the picture before it, when this one could not be reconstructed and that one is
+  // still whole
+  if (!m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor()))
+    return -1;
+  m_dvConvertShown = std::chrono::steady_clock::now();
+  return reconstructed ? 1 : 0;
 }
 
 void DVBRIDGE::VideoOpened()
@@ -998,8 +1122,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
 
   // Every key is always set, empty when it does not apply, so that stale values are cleared.
   const bool native = m_dvSignalling;
+  // Hades: reconstructed and sent as HDR10, when a picture was drawn that way in the last second
+  const bool converted = !native && m_dvConvertBridge &&
+                         now - m_dvConvertShown < std::chrono::seconds(1);
   std::map<std::string, std::string> info{
-      {"hades.dv.state", native ? "native" : ""},
+      {"hades.dv.state", native ? "native" : converted ? "hdr10" : ""},
       {"hades.dv.reason", native ? "" : NativeDVOutputReason()},
       {"hades.dv.display", DisplayDolbyVisionSupport()},
       {"hades.dv.layers", ""}, {"hades.dv.cm", ""}, {"hades.dv.l1", ""}, {"hades.dv.l2", ""},
@@ -1024,14 +1151,16 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (d.l6[0] >= 0)
       info["hades.dv.l6"] = StringUtils::Format("{} / {}", d.l6[0], d.l6[1]);
   }
-  if (native)
+  if (converted)
+    info["hades.dv.layers"] = m_dvConvertBridge->ConversionLayers();
+  if (native || converted)
   {
     if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
         mode && mode->htotal && mode->vtotal)
       info["hades.dv.mode"] = StringUtils::Format(
           "{}x{} @ {:.3f} Hz", mode->hdisplay, mode->vdisplay,
           mode->clock * 1000.0 / (static_cast<double>(mode->htotal) * mode->vtotal));
-    if (m_dvLastWindow.valid)
+    if (native && m_dvLastWindow.valid)
     {
       info["hades.dv.shown"] = std::to_string(m_dvLastWindow.shown);
       info["hades.dv.notshown"] = std::to_string(m_dvLastWindow.notShown);
@@ -1359,6 +1488,7 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
   if (!EndDVBridge())
     return false;
   m_dvBridge.reset();
+  EndDVConversion();
   return CWinSystemGbmEGLContext::DestroyWindowSystem();
 }
 #endif

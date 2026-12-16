@@ -92,6 +92,9 @@ public:
   //! came (CDVDVideoCodecFFmpeg::AddData()): pictures and enhancement pictures of different
   //! counts are not paired by their times
   uintptr_t doviSourceEpoch = 0;
+  //! the picture is of a stream that is reconstructed and sent as HDR10 where it is not sent
+  //! natively (DVBRIDGE::ConversionEligible())
+  bool doviConvert = false;
   std::shared_ptr<AVFrame> doviEnhancement;
   //! doviMetadata is the previous RPU, repeated by FFmpeg for an access unit that carried none
   bool doviRpuRepeated = false;
