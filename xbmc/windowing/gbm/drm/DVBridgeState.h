@@ -2,6 +2,9 @@
 #pragma once
 
 #include "DRMObject.h"
+#include "DVHdmi14b.h"
+
+#include <array>
 #include <string>
 #include <utility>
 #include <vector>
@@ -32,6 +35,12 @@ public:
   //! kernel: DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9975 to 9977; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
   //! nvidia-open-kernel-modules-9030)
   static bool SupportsLowLatency(CDRMConnector& connector);
+  //! Hades: ... and the older signalling, the HDMI 1.4b vendor InfoFrame (DVHdmi14b.h; the kernel:
+  //! DVBRIDGE_DV_HDMI14B_LAB; nvidia-drm: NV_HDMI_DV_HDMI14B, nvidia-open-kernel-modules-9045 and
+  //! nvidia-legacy-open-9058)
+  static bool SupportsHdmi14b(CDRMConnector& connector);
+  //! Hades: the HDMI_VIC of a mode, which that InfoFrame names (DV_HDMI14B::HdmiVic())
+  static unsigned int Hdmi14bVic(const drmModeModeInfo& mode);
   //! A Kodi that ended during native output (killed or crashed) leaves the transport set on the
   //! connector: stage its reset for the first modeset of this session.
   static void ClearLeftover(CDRMAtomic& drm);
@@ -41,7 +50,14 @@ public:
   //!        or 0. The only one that may be on the connector; it is not put back afterwards.
   //! \param lowLatency Hades: the tunnel carries Dolby Vision Low-Latency (SupportsLowLatency()):
   //!        the kernel or the module says so in the InfoFrames, the metadata of the frames is none
-  bool Capture(CDRMAtomic& drm, uint64_t ownVsif = 0, bool lowLatency = false);
+  //! \param hdmi14b Hades: the tunnel is signalled with the HDMI 1.4b vendor InfoFrame
+  //!        (SupportsHdmi14b()): the kernel makes it for the mode of each commit; for nvidia-drm it
+  //!        is made here, and again by Stage() for the mode of a commit that changes it. Never with
+  //!        lowLatency.
+  bool Capture(CDRMAtomic& drm,
+               uint64_t ownVsif = 0,
+               bool lowLatency = false,
+               bool hdmi14b = false);
   bool Stage(CDRMAtomic& drm, bool restore);
   void Restored()
   {
@@ -50,6 +66,10 @@ public:
     m_transportLive = false;
     m_backend = Backend::NONE;
     m_lowLatency = false;
+    m_hdmi14b = false;
+    m_hdmi14bVic = -1;
+    for (auto& blob : m_hdmi14bVsif)
+      blob.Reset();
     m_restartNotice = true;
     m_linkFromScratch = false;
     m_entryRestart = true;
@@ -63,6 +83,8 @@ public:
   Backend CapturedBackend() const { return m_backend; }
   //! Hades: the captured output sends Dolby Vision Low-Latency
   bool CapturedLowLatency() const { return Captured() && m_lowLatency; }
+  //! Hades: the captured output signals Dolby Vision with the HDMI 1.4b vendor InfoFrame
+  bool CapturedHdmi14b() const { return Captured() && m_hdmi14b; }
   //! True once per capture, so that a refused restart of the output, retried once a second while
   //! the display refuses it, is logged as a warning only once.
   bool TakeRestartNotice() { return std::exchange(m_restartNotice, false); }
@@ -97,6 +119,16 @@ private:
   bool m_restartNotice = true;
   std::string m_captureFailure;
   bool m_lowLatency = false;
+  //! Hades: the HDMI 1.4b vendor InfoFrame (Capture(): hdmi14b); on nvidia-drm, its blob for each
+  //! HDMI_VIC that a mode of this capture has had (kept while it is captured: a commit refused
+  //! after a change of mode goes back to the blob of before), and the HDMI_VIC of the one staged
+  //! last (-1: none)
+  bool m_hdmi14b = false;
+  std::array<CDRMPropertyBlob, DV_HDMI14B::HDMI_VICS> m_hdmi14bVsif;
+  int m_hdmi14bVic = -1;
+  //! ... the transport value of NV_HDMI_VSIF_METADATA for the mode that the commit sets (the mode
+  //! selected): false when its blob could not be made
+  bool UseHdmi14bVsif(CDRMAtomic& drm);
   bool m_linkFromScratch = false; //!< Hades: see CapturedLinkFromScratch()
   bool m_entryRestart = true;
   bool m_entryNotice = true;

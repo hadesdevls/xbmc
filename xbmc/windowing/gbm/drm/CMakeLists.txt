@@ -26,6 +26,7 @@ set(HEADERS DRMAtomic.h
 if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES DVBridgeState.cpp)
   list(APPEND HEADERS DVBridgeRefused.h
-                      DVBridgeState.h)
+                      DVBridgeState.h
+                      DVHdmi14b.h)
 endif()
 core_add_library(windowing_gbm_drm)

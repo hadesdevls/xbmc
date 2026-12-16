@@ -57,6 +57,27 @@ bool CDVBridgeState::SupportsLowLatency(CDRMConnector& connector)
   }
 }
 
+bool CDVBridgeState::SupportsHdmi14b(CDRMConnector& connector)
+{
+  switch (GetBackend(connector))
+  {
+    case Backend::KERNEL:
+      return connector.SupportsProperty("DVBRIDGE_DV_HDMI14B_LAB");
+    case Backend::NVIDIA:
+      return connector.SupportsProperty("NV_HDMI_DV_HDMI14B");
+    default:
+      return false;
+  }
+}
+
+unsigned int CDVBridgeState::Hdmi14bVic(const drmModeModeInfo& mode)
+{
+  const bool interlacedOr3D =
+      (mode.flags & (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN | DRM_MODE_FLAG_3D_MASK)) != 0;
+  return DV_HDMI14B::HdmiVic(mode.hdisplay, mode.vdisplay, mode.clock, mode.htotal, mode.vtotal,
+                             interlacedOr3D);
+}
+
 void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
 {
   auto* connector = drm.GetConnector();
@@ -68,11 +89,13 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
                           "cleared with the first modeset",
               CHDR10PlusOutput::PROPERTY);
   // Only when a transport signal proves it: otherwise nothing here is touched.
-  // (Hades: and the Low-Latency of either, which goes with them)
+  // (Hades: and the Low-Latency or the HDMI 1.4b signalling of either, which go with them)
   const bool kernel = connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB").value_or(0) != 0 ||
-                      connector->GetPropertyValue("DVBRIDGE_DV_LOW_LATENCY_LAB").value_or(0) != 0;
+                      connector->GetPropertyValue("DVBRIDGE_DV_LOW_LATENCY_LAB").value_or(0) != 0 ||
+                      connector->GetPropertyValue("DVBRIDGE_DV_HDMI14B_LAB").value_or(0) != 0;
   const bool nvidia = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != 0 ||
-                      connector->GetPropertyValue("NV_HDMI_DV_LOW_LATENCY").value_or(0) != 0;
+                      connector->GetPropertyValue("NV_HDMI_DV_LOW_LATENCY").value_or(0) != 0 ||
+                      connector->GetPropertyValue("NV_HDMI_DV_HDMI14B").value_or(0) != 0;
   if (!kernel && !nvidia)
     return;
   // (On nvidia-drm it may also be the vendor InfoFrame of Kodi's 3D output, which uses the same
@@ -86,11 +109,15 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
     drm.AddProperty(connector, "DVBRIDGE_DV_STANDARD_LAB", 0);
   if (kernel && connector->SupportsProperty("DVBRIDGE_DV_LOW_LATENCY_LAB"))
     drm.AddProperty(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 0);
+  if (kernel && connector->SupportsProperty("DVBRIDGE_DV_HDMI14B_LAB"))
+    drm.AddProperty(connector, "DVBRIDGE_DV_HDMI14B_LAB", 0);
   if (nvidia)
     drm.AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0);
   // (both in the one commit: nvidia-drm takes neither without the other)
   if (nvidia && connector->SupportsProperty("NV_HDMI_DV_LOW_LATENCY"))
     drm.AddProperty(connector, "NV_HDMI_DV_LOW_LATENCY", 0);
+  if (nvidia && connector->SupportsProperty("NV_HDMI_DV_HDMI14B"))
+    drm.AddProperty(connector, "NV_HDMI_DV_HDMI14B", 0);
   // The transport limited the link to 8 bpc without dither; the ordinary output sets neither.
   if (auto limits = connector->GetRangePropertyLimits("max bpc"))
     drm.AddProperty(connector, "max bpc", limits->second);
@@ -111,7 +138,7 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   }
 }
 
-bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
+bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency, bool hdmi14b)
 {
   // Hades: what stands in the way is said (CaptureFailure()); nothing else changes with it
   m_captureFailure.clear();
@@ -135,6 +162,13 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
   // Hades: Low-Latency only where the backend has it (fail closed: no other signal instead)
   if (lowLatency && !SupportsLowLatency(*connector))
     return fail("the driver of the connector cannot send Dolby Vision Low-Latency");
+  // Hades: ... and the HDMI 1.4b signalling likewise, never with Low-Latency (the drivers refuse
+  // the two together)
+  if (hdmi14b && lowLatency)
+    return fail("Low-Latency and the HDMI 1.4b signalling are asked for together");
+  if (hdmi14b && !SupportsHdmi14b(*connector))
+    return fail("the driver of the connector cannot send the older Dolby Vision signalling, the "
+                "HDMI 1.4b vendor InfoFrame");
   if (backend == Backend::KERNEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
     return fail("DVBRIDGE_DV_STANDARD_LAB is set on the connector already");
   // Nothing else may already be sending its own HDMI vendor InfoFrame through the property.
@@ -146,6 +180,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
     return fail("another HDMI vendor InfoFrame is set on the connector (NV_HDMI_VSIF_METADATA)");
 
   std::vector<Property> saved;
+  // Hades: the HDMI 1.4b vendor InfoFrame for nvidia-drm, of the mode selected (UseHdmi14bVsif())
+  std::array<CDRMPropertyBlob, DV_HDMI14B::HDMI_VICS> hdmi14bVsif;
+  unsigned int hdmi14bVic = 0;
   const auto save = [&](CDRMObject* object, const char* name, uint64_t transport,
                         bool required, bool blob, const char* enumName = nullptr) {
     const auto lacks = [&](const std::string& what)
@@ -191,6 +228,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
     if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
         // Hades: the tunnel carries Low-Latency (linux-9975 to 9977)
         (lowLatency && !save(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 1, true, false)) ||
+        // Hades: ... or is signalled with the HDMI 1.4b vendor InfoFrame, which the kernel makes
+        // for the mode of each commit
+        (hdmi14b && !save(connector, "DVBRIDGE_DV_HDMI14B_LAB", 1, true, false)) ||
         !save(connector, "HDR_OUTPUT_METADATA", 0, false, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
@@ -204,11 +244,29 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
   }
   else
   {
-    const uint8_t* payload = lowLatency ? DOLBY_VSIF_PAYLOAD_LOW_LATENCY : DOLBY_VSIF_PAYLOAD;
-    CDRMPropertyBlob vsif(drm.GetFileDescriptor(), payload, sizeof(DOLBY_VSIF_PAYLOAD));
-    if (!vsif.IsValid())
-      return fail("the blob of the Dolby vendor InfoFrame could not be made");
-    if (!save(connector, "NV_HDMI_VSIF_METADATA", vsif.Get(), true, true))
+    // Hades: with the HDMI 1.4b signalling, the HDMI vendor InfoFrame that names the HDMI_VIC of
+    // the mode selected (NVKMS refuses one that is not that of the mode of its commit): made here,
+    // kept apart, and made again for the mode of a commit that changes it (Stage())
+    CDRMPropertyBlob vsif;
+    if (hdmi14b)
+    {
+      const auto* mode = drm.GetSelectedMode();
+      hdmi14bVic = mode ? Hdmi14bVic(*mode) : 0;
+      const auto payload = DV_HDMI14B::Payload(hdmi14bVic);
+      hdmi14bVsif[hdmi14bVic] =
+          CDRMPropertyBlob(drm.GetFileDescriptor(), payload.data(), payload.size());
+      if (!hdmi14bVsif[hdmi14bVic].IsValid())
+        return fail("the blob of the HDMI 1.4b vendor InfoFrame could not be made");
+    }
+    else
+    {
+      const uint8_t* payload = lowLatency ? DOLBY_VSIF_PAYLOAD_LOW_LATENCY : DOLBY_VSIF_PAYLOAD;
+      vsif = CDRMPropertyBlob(drm.GetFileDescriptor(), payload, sizeof(DOLBY_VSIF_PAYLOAD));
+      if (!vsif.IsValid())
+        return fail("the blob of the Dolby vendor InfoFrame could not be made");
+    }
+    if (!save(connector, "NV_HDMI_VSIF_METADATA",
+              hdmi14b ? hdmi14bVsif[hdmi14bVic].Get() : vsif.Get(), true, true))
       return false;
     saved.back().transportBlob = std::move(vsif);
     if (vsifOwn)
@@ -221,7 +279,11 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
     // No "Broadcast RGB" on nvidia-drm: RGB output is full range by default, and the AVI
     // InfoFrame says so when the sink can select the RGB range (checked from the EDID).
     // (Hades: with Low-Latency, NVKMS says YCbCr 4:2:2 there instead, nvidia-open-kernel-modules-9030)
+    // (Hades: with the HDMI 1.4b signalling, NVKMS sends AVI VIC 0 in the modes of an HDMI_VIC,
+    // nvidia-open-kernel-modules-9045; nvidia-drm takes that InfoFrame only with the property, 8
+    // bpc, the default colorimetry and no HDR metadata)
     if ((lowLatency && !save(connector, "NV_HDMI_DV_LOW_LATENCY", 1, true, false)) ||
+        (hdmi14b && !save(connector, "NV_HDMI_DV_HDMI14B", 1, true, false)) ||
         !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "dithering mode", 0, true, false, "off") ||
@@ -280,6 +342,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
   m_owner = &drm;
   m_backend = backend;
   m_lowLatency = lowLatency;
+  m_hdmi14b = hdmi14b;
+  m_hdmi14bVsif = std::move(hdmi14bVsif);
+  m_hdmi14bVic = hdmi14b && backend == Backend::NVIDIA ? static_cast<int>(hdmi14bVic) : -1;
   // Hades: a dual-mode DisplayPort connector that nvidia-drm drives as HDMI brings its link up from
   // scratch for native output (NVIDIA_DUAL_MODE::LinkFromScratch()); an HDMI one does not
   {
@@ -299,14 +364,54 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
               property.object->GetId(), property.name, property.original, property.transport);
   CLog::Log(LOGDEBUG,
             "DVBridge: output state captured connector={} crtc={} plane={} properties={} "
-            "low_latency={}",
-            connector->GetId(), crtc->GetId(), plane->GetId(), m_saved.size(), lowLatency);
+            "low_latency={} hdmi14b={}",
+            connector->GetId(), crtc->GetId(), plane->GetId(), m_saved.size(), lowLatency, hdmi14b);
   return true;
+}
+
+bool CDVBridgeState::UseHdmi14bVsif(CDRMAtomic& drm)
+{
+  const auto* mode = drm.GetSelectedMode();
+  const unsigned int vic = mode ? Hdmi14bVic(*mode) : 0;
+  if (static_cast<int>(vic) == m_hdmi14bVic)
+    return true;
+  auto& blob = m_hdmi14bVsif[vic];
+  if (!blob.IsValid())
+  {
+    const auto payload = DV_HDMI14B::Payload(vic);
+    blob = CDRMPropertyBlob(drm.GetFileDescriptor(), payload.data(), payload.size());
+    if (!blob.IsValid())
+    {
+      CLog::Log(LOGERROR, "DVBridge: the blob of the HDMI 1.4b vendor InfoFrame of HDMI_VIC {} "
+                          "could not be made",
+                vic);
+      return false;
+    }
+  }
+  for (auto& property : m_saved)
+  {
+    if (property.name == "NV_HDMI_VSIF_METADATA")
+    {
+      property.transport = blob.Get();
+      CLog::Log(LOGDEBUG,
+                "DVBridge: the HDMI 1.4b vendor InfoFrame names HDMI_VIC {} (was {}), for the "
+                "mode {}x{} ({} kHz)",
+                vic, m_hdmi14bVic, mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0,
+                mode ? mode->clock : 0);
+      m_hdmi14bVic = static_cast<int>(vic);
+      return true;
+    }
+  }
+  return false;
 }
 
 bool CDVBridgeState::Stage(CDRMAtomic& drm, bool restore)
 {
   if (!Captured() || m_owner != &drm || m_saved.front().object != drm.GetConnector())
+    return false;
+  // Hades: the HDMI 1.4b vendor InfoFrame of nvidia-drm names the HDMI_VIC of the mode that this
+  // commit sets: it changes in the same commit as the mode (restored, it goes with the rest)
+  if (!restore && m_hdmi14b && m_backend == Backend::NVIDIA && !UseHdmi14bVsif(drm))
     return false;
   bool valid = true;
   for (const auto& property : m_saved)
