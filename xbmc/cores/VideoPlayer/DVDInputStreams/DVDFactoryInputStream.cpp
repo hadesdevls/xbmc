@@ -32,7 +32,6 @@
 #include "filesystem/HttpSourceMemory.h"
 #include "filesystem/IFileTypes.h"
 #include "storage/MediaManager.h"
-#include "utils/DiscsUtils.h"
 #include "utils/FileUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
@@ -205,18 +204,16 @@ std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVide
       }
     }
 
-    // Hades: the address led to a disc image (its extension, or its type): opened as a disc, which
-    // the file reader cannot play; normally CApplicationPlay found it before (DetectDiscImage())
+    // Hades: the address led to a disc image (its extension, or its type), which the file reader
+    // cannot play: the factory once more with where it leads, whose own branch of a disc image
+    // above opens it as one on a disk (its external audio was looked for already); normally
+    // CApplicationPlay found it before (DetectDiscImage())
     if (finalFileitem.IsDiscImage())
     {
       CLog::Log(LOGINFO, "CDVDFactoryInputStream - {} leads to a disc image, {}: opened as a disc",
                 XFILE::CHttpSourceMemory::ShortForLog(fileitem.GetDynPath()),
                 XFILE::CHttpSourceMemory::ShortForLog(finalFileitem.GetDynPath()));
-#ifdef HAVE_LIBBLURAY
-      if (::UTILS::DISCS::IsBlurayDiscImage(finalFileitem))
-        return std::make_shared<CDVDInputStreamBluray>(pPlayer, finalFileitem);
-#endif
-      return std::make_shared<CDVDInputStreamNavigator>(pPlayer, finalFileitem);
+      return CreateInputStream(pPlayer, finalFileitem, false);
     }
 
     if (finalFileitem.IsType(".m3u8"))
