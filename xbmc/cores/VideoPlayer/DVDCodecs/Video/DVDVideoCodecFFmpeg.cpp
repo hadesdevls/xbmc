@@ -1726,13 +1726,15 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
       if (!pVideoPicture->doviMetadata.Assign(sd->data, sd->size))
         CLog::Log(LOGWARNING, "Unable to retain Dolby Vision picture metadata");
 #ifdef HAVE_DVBRIDGE
-      // FFmpeg attaches the last parsed RPU again to a picture whose access unit carried none;
-      // only the raw RPU buffer, attached with a parsed RPU, tells them apart. It is kept while
-      // an enhancement layer is decoded: the enhancement picture paired with this one may bring
-      // another RPU (UseLayerDVMetadata()).
+      // FFmpeg's HEVC decoder attaches the last parsed RPU again to a picture whose access unit
+      // carried none; only the raw RPU buffer, attached with a parsed RPU, tells them apart. It
+      // is kept while an enhancement layer is decoded: the enhancement picture paired with this
+      // one may bring another RPU (UseLayerDVMetadata()). An AV1 picture never comes with that
+      // buffer, and its metadata is always its own (DVBRIDGE::RpuRepeated()).
       const AVFrameSideData* coded =
           av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
-      pVideoPicture->doviRpuRepeated = !coded;
+      pVideoPicture->doviRpuRepeated = DVBRIDGE::RpuRepeated(
+          m_pCodecContext->codec_id == AV_CODEC_ID_HEVC, coded != nullptr);
       if (coded && m_dvFel && !m_dvSoftware)
         pVideoPicture->doviRpu.Assign(coded->data, coded->size);
 #endif
