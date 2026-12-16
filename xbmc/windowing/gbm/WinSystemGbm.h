@@ -256,6 +256,13 @@ public:
   //! with a version 1 Dolby Vision block that does not advertise 2160p60.
   bool NativeDVTakesRate(double refresh) const;
 #endif
+  //! Hades: the display information that the player information says what the display declares
+  //! from (hades.tv.*): that of the Dolby Vision decisions, which DisplayModel() names, else Kodi's
+  std::shared_ptr<const UTILS::CDisplayInfo> DeclaredDisplay() const
+  {
+    auto info = DVDisplayInfo();
+    return info ? info : DisplayInfo();
+  }
 
   bool CanDoWindowed() override { return false; }
   void UpdateResolutions() override;

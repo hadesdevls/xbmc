@@ -8,6 +8,7 @@
 
 #include "DisplayInfo.h"
 
+#include "utils/EdidFreeSync.h"
 #include "utils/EdidHdr10Plus.h"
 #include "utils/EdidYcbcr422.h"
 #include "utils/StringUtils.h"
@@ -519,6 +520,8 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   FreeSyncRange(edid, m_freeSyncMin, m_freeSyncMax);
   // Hades: and what NVIDIA's driver names 4K modes by (GetHdmiVicSink())
   m_hdmiVicSink = HdmiVicSinkOf(edid);
+  // Hades: and FreeSync over HDMI, by AMD's block (DeclaresFreeSync())
+  m_freeSync = EdidDeclaresFreeSync(edid);
 }
 
 CDisplayInfo::~CDisplayInfo() = default;
@@ -546,6 +549,27 @@ bool CDisplayInfo::IsValid() const
 
   return true;
 }
+
+namespace
+{
+// Hades: what an HDMI Forum block declares (HdmiForumSink): of two (an HF-VSDB and an HF-SCDB), the
+// most that either says, and the VRR range of the first that gives one
+void TakeHdmiForum(HdmiForumSink& sink, const di_cta_hdmi_scds& scds)
+{
+  sink.declared = true;
+  sink.maxFrlRate = std::max(sink.maxFrlRate, static_cast<unsigned int>(scds.max_frl_rate));
+  if (scds.max_tmds_char_rate_mhz > 0)
+    sink.maxTmdsMhz =
+        std::max(sink.maxTmdsMhz, static_cast<unsigned int>(scds.max_tmds_char_rate_mhz));
+  sink.allm |= scds.supports_allm;
+  sink.qms |= scds.supports_qms;
+  if (scds.vrr_min_hz > 0 && sink.vrrMinHz == 0)
+  {
+    sink.vrrMinHz = static_cast<unsigned int>(scds.vrr_min_hz);
+    sink.vrrMaxHz = scds.vrr_max_hz > 0 ? static_cast<unsigned int>(scds.vrr_max_hz) : 0;
+  }
+}
+} // namespace
 
 void CDisplayInfo::Parse()
 {
@@ -598,7 +622,7 @@ void CDisplayInfo::Parse()
             }
             case DI_CTA_DATA_BLOCK_VENDOR_HDMI_FORUM:
             {
-              // Hades: HDMI VRR (SupportsHdmiVrr())
+              // Hades: HDMI VRR (SupportsHdmiVrr()), and all the block declares (GetHdmiForumSink())
               const auto* hf = di_cta_data_block_get_vendor_hdmi_forum(block);
               m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
               // Hades: its range and QMS (HdmiVrrMin())
@@ -608,6 +632,8 @@ void CDisplayInfo::Parse()
                 m_hdmiVrrMax = hf->scds.vrr_max_hz;
               }
               m_qms |= hf && hf->scds.supports_qms;
+              if (hf)
+                TakeHdmiForum(m_hdmiForum, hf->scds);
               break;
             }
             case DI_CTA_DATA_BLOCK_HDMI_SINK_CAP:
@@ -620,6 +646,8 @@ void CDisplayInfo::Parse()
                 m_hdmiVrrMax = hf->scds.vrr_max_hz;
               }
               m_qms |= hf && hf->scds.supports_qms;
+              if (hf)
+                TakeHdmiForum(m_hdmiForum, hf->scds);
               break;
             }
             case DI_CTA_DATA_BLOCK_VIDEO_CAP:
@@ -734,6 +762,19 @@ void CDisplayInfo::LogInfo() const
             m_qms ? "declared" : "not declared",
             m_freeSyncMin > 0 ? StringUtils::Format("{} to {} Hz", m_freeSyncMin, m_freeSyncMax)
                               : std::string("not declared"));
+  // Hades: what its HDMI Forum block and AMD's block declare, as the player information says it
+  if (m_hdmiForum.declared)
+    CLog::Log(LOGINFO,
+              "[display-info] hdmi forum block: FRL rate {} (0: TMDS only), TMDS up to {} MHz, "
+              "ALLM {}, QMS {}, VRR {}",
+              m_hdmiForum.maxFrlRate, m_hdmiForum.maxTmdsMhz ? m_hdmiForum.maxTmdsMhz : 340u,
+              m_hdmiForum.allm ? "yes" : "no", m_hdmiForum.qms ? "yes" : "no",
+              !m_hdmiForum.vrrMinHz ? std::string("none")
+              : m_hdmiForum.vrrMaxHz
+                  ? StringUtils::Format("{} to {} Hz", m_hdmiForum.vrrMinHz, m_hdmiForum.vrrMaxHz)
+                  : StringUtils::Format("from {} Hz", m_hdmiForum.vrrMinHz));
+  if (m_freeSync)
+    CLog::Log(LOGINFO, "[display-info] freesync: declared (AMD's block)");
 
   if (m_hdr_static_metadata)
   {

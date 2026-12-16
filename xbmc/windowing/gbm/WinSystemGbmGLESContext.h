@@ -713,6 +713,10 @@ private:
   KODI::UTILS::PLAYERINFO::CChangeFlash m_infoFlash;
   std::string m_playerInfoDriver; //!< the name of the DRM driver, asked once
   std::string m_playerInfoDriverVersion; //!< its version (the NVIDIA driver's own), asked once
+  //! Hades: what the display declares (hades.tv.*), taken again only when the display information
+  //! is another one (DeclaredDisplay(): another display, or another EDID), not at each publication
+  std::shared_ptr<const KODI::UTILS::CDisplayInfo> m_playerInfoDisplay;
+  std::map<std::string, std::string> m_playerInfoDeclares;
   //! Hades: the use and the temperature of the GPU that draws, read by a thread of their own
   //! (GPUSENSORS::CSampler: made when the dialog is first shown; what it opens is let go when the
   //! dialog closes)

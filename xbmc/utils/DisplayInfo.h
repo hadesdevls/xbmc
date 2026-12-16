@@ -124,6 +124,22 @@ struct DolbyVideoBlock
   unsigned int hdmi14bDmVersion = 0;
 };
 
+//! Hades: what a display declares in its HDMI Forum block (the HF-VSDB of HDMI 2.1, or the HF-SCDB
+//! of HDMI 2.1a), as libdisplay-info reads it (di_cta_hdmi_scds): for the player information (what
+//! the TV declares). Of an EDID with both, the most that either says.
+struct HdmiForumSink
+{
+  bool declared = false; //!< the EDID has one
+  //! Max_FRL_Rate: 0 (no FRL: TMDS only) to 6 (4 lanes at 12 Gb/s), the numbers of the FRL rate of
+  //! NV_OUTPUT_LINK too (HOTPLUG_RELINK::FrlLanesAndGbps())
+  unsigned int maxFrlRate = 0;
+  unsigned int maxTmdsMhz = 0; //!< Max_TMDS_Character_Rate; 0 where it is 340 MHz or less
+  bool allm = false; //!< Auto Low-Latency Mode
+  bool qms = false; //!< Quick Media Switching (QMS-VRR, HDMI 2.1a)
+  unsigned int vrrMinHz = 0; //!< VRRmin; 0: no HDMI VRR
+  unsigned int vrrMaxHz = 0; //!< VRRmax; 0 where the block gives none
+};
+
 //! Hades: cd/m2 of a 12-bit PQ signal level (SMPTE ST 2084 EOTF of level / 4095), as the Dolby
 //! VSVDB gives the black and the peak of its target display
 double PqLevelToNits(unsigned int level);
@@ -169,6 +185,11 @@ public:
   bool DeclaresQms() const { return m_qms; }
   int FreeSyncMin() const { return m_freeSyncMin; }
   int FreeSyncMax() const { return m_freeSyncMax; }
+  //! Hades: what the display declares in its HDMI Forum block, for the player information
+  const HdmiForumSink& GetHdmiForumSink() const { return m_hdmiForum; }
+  //! Hades: the display declares FreeSync over HDMI: AMD's vendor-specific data block is in the
+  //! EDID (EdidDeclaresFreeSync()), for the player information
+  bool DeclaresFreeSync() const { return m_freeSync; }
   //! Hades: what decides whether NVIDIA's driver names a 4K mode by an HDMI VIC and puts its CTA VIC in the
   //! AVI InfoFrame with HDR10+ (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus()), read from the raw EDID
   const HdmiVicSink& GetHdmiVicSink() const { return m_hdmiVicSink; }
@@ -304,6 +325,8 @@ private:
   bool m_qms = false;
   int m_freeSyncMin = 0;
   int m_freeSyncMax = 0;
+  HdmiForumSink m_hdmiForum; //!< Hades: see GetHdmiForumSink()
+  bool m_freeSync = false; //!< Hades: see DeclaresFreeSync()
   bool m_ycbcr422 = false; //!< Hades: see SupportsYCbCr422()
   HdmiVicSink m_hdmiVicSink; //!< Hades: see GetHdmiVicSink()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
