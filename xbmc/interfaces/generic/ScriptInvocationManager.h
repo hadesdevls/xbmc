@@ -177,6 +177,10 @@ private:
   //! Give back a reused invoker that wasn't run
   void Unreserve(const std::shared_ptr<ILanguageInvoker>& languageInvoker);
 
+  //! Give back the invoker that GetReusablePluginHandle() kept for a plugin handle, when the
+  //! script of the call isn't run
+  void UnreserveHandle(int pluginHandle);
+
   //! A reused invoker between GetLanguageInvoker() and ExecuteAsync()
   struct ReservedInvoker
   {
