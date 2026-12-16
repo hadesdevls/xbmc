@@ -28438,7 +28438,7 @@ msgstr ""
 #: xbmc/network/ProjectorControl.cpp
 #. Hades: the projector control: label of videoscreen.hadesprojectormodesdr; translated in Estuary (#54730)
 msgctxt "#62730"
-msgid "Picture mode for SDR"
+msgid "Picture mode for SDR video"
 msgstr ""
 
 #: xbmc/network/ProjectorControl.cpp
@@ -28468,7 +28468,7 @@ msgstr ""
 #: xbmc/network/ProjectorControl.cpp
 #. Hades: the projector control: help of the picture modes for SDR, HDR10 and HLG; translated in Estuary (#54735)
 msgctxt "#62735"
-msgid "The picture mode (or user mode) that Hades selects on the projector when this kind of signal starts, once the projector has locked onto it; the menus are SDR. It is sent once at each change: a mode you then choose with the projector's remote stays until the signal changes. Leave it as it is: Hades does not touch it. The list has the modes of every model of the brand: a model refuses a mode it does not have, and kodi.log says so."
+msgid "The picture mode (or user mode) that Hades selects on the projector when this kind of signal starts, once the projector has locked onto it. The menus and SDR in BT.2020 take the mode for SDR video unless they have one of their own. It is sent once at each change: a mode you then choose with the projector's remote stays until the signal changes. Leave it as it is: Hades does not touch it. The list has the modes of every model of the brand: a model refuses a mode it does not have, and kodi.log says so."
 msgstr ""
 
 #: xbmc/network/ProjectorControl.cpp
@@ -28499,6 +28499,48 @@ msgstr ""
 #. Hades: the projector control: value of videoscreen.hadesprojectorlenswidest; translated in Estuary (#54740)
 msgctxt "#62740"
 msgid "None"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: label of videoscreen.hadesprojectormodemenus; translated in Estuary (#54741)
+msgctxt "#62741"
+msgid "Picture mode for the menus"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: help of videoscreen.hadesprojectormodemenus; translated in Estuary (#54742)
+msgctxt "#62742"
+msgid "The picture mode for the menus, while no video plays (a video paused with its controls shown still plays). For example a user mode in Rec.709 or DCI for the menus, and another in BT.2020 for videos. It is sent once the projector has locked onto the signal of the menus, a few seconds after a video ends: the next video of a playlist, which starts before that, does not change the mode. As for SDR video: the menus take the mode for SDR video, and nothing is sent when an SDR video ends (the default). Leave it as it is: Hades does not touch it."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: label of videoscreen.hadesprojectormodesdr2020; translated in Estuary (#54743)
+msgctxt "#62743"
+msgid "Picture mode for SDR in BT.2020"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: help of videoscreen.hadesprojectormodesdr2020; translated in Estuary (#54744)
+msgctxt "#62744"
+msgid "The picture mode for a video that goes out as SDR in BT.2020: HDR that Hades maps to SDR in BT.2020 (\"HDR to SDR: gamut of the output\" at BT.2020), and an SDR video of BT.2020 sent as it is (\"Keep the wide colours of SDR videos (BT.2020)\"). For example a user mode with the BT.2020 colour profile. As for SDR video: the mode for SDR video (the default). Leave it as it is: Hades does not touch it. A model refuses a mode it does not have, and kodi.log says so."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: value of the picture modes of the menus and of SDR in a wide gamut: the mode for SDR video; translated in Estuary (#54745)
+msgctxt "#62745"
+msgid "As for SDR video"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: label of videoscreen.hadesprojectormodesdrp3; translated in Estuary (#54746)
+msgctxt "#62746"
+msgid "Picture mode for SDR in DCI-P3"
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: help of videoscreen.hadesprojectormodesdrp3; translated in Estuary (#54747)
+msgctxt "#62747"
+msgid "The picture mode for HDR that Hades maps to SDR in DCI-P3 (\"HDR to SDR: gamut of the output\" at DCI-P3 (D65)). For example a user mode with a DCI colour profile. As for SDR video: the mode for SDR video (the default). Leave it as it is: Hades does not touch it. A model refuses a mode it does not have, and kodi.log says so."
 msgstr ""
 
 #: xbmc/network/ProjectorControl.cpp

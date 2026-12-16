@@ -659,6 +659,13 @@ public:
       "videoscreen.hadesprojectormodedv";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODE3D =
       "videoscreen.hadesprojectormode3d";
+  //! Hades: the picture modes of the menus and of SDR in BT.2020 and DCI-P3 (-2: that of SDR video)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODEMENUS =
+      "videoscreen.hadesprojectormodemenus";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODESDR2020 =
+      "videoscreen.hadesprojectormodesdr2020";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODESDRP3 =
+      "videoscreen.hadesprojectormodesdrp3";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

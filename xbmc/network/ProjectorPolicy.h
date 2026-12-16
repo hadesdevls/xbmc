@@ -234,7 +234,8 @@ private:
   double m_since = 0.0;
 };
 
-//! The kinds of signal that have a picture mode of their own
+//! The kinds of signal that have a picture mode of their own (Hades: the menus and SDR in a wide
+//! gamut where the user gave them one, KindOf())
 enum class Signal
 {
   NONE,
@@ -243,7 +244,12 @@ enum class Signal
   HLG,
   DOLBY_VISION,
   THREE_D,
+  MENUS,
+  SDR_BT2020,
+  SDR_P3,
 };
+//! the size of a table of a value for each kind (Signal as its index)
+constexpr int SIGNAL_KINDS = 9;
 
 inline const char* SignalName(Signal s)
 {
@@ -251,6 +257,12 @@ inline const char* SignalName(Signal s)
   {
     case Signal::SDR:
       return "SDR";
+    case Signal::MENUS:
+      return "SDR of the menus";
+    case Signal::SDR_BT2020:
+      return "SDR in BT.2020";
+    case Signal::SDR_P3:
+      return "SDR in DCI-P3";
     case Signal::HDR10:
       return "HDR10";
     case Signal::HLG:
@@ -284,6 +296,30 @@ inline Signal SignalOf(const std::string& source, const std::string& output, boo
   if (output == "sdr")
     return Signal::SDR;
   return Signal::NONE;
+}
+
+//! Hades: the value of a picture mode of the menus or of SDR in a wide gamut that takes the mode of
+//! SDR video (its default: those kinds are then SDR, as before)
+constexpr int AS_SDR_VIDEO = -2;
+
+/*!
+ * \brief Hades: the kind whose picture mode is followed. An SDR signal is the menus where no video
+ *        plays (a video paused with its controls shown plays), and SDR in BT.2020 or DCI-P3 where the
+ *        video's SDR picture goes out in that gamut (gamut: 1 BT.2020, 2 DCI-P3, FeedGamut()), each
+ *        where the user gave it a mode of its own (own*); SDR otherwise. Any other signal as it is.
+ */
+inline Signal KindOf(
+    Signal signal, bool video, int gamut, bool ownMenus, bool ownBt2020, bool ownP3)
+{
+  if (signal != Signal::SDR)
+    return signal;
+  if (!video)
+    return ownMenus ? Signal::MENUS : Signal::SDR;
+  if (gamut == 1 && ownBt2020)
+    return Signal::SDR_BT2020;
+  if (gamut == 2 && ownP3)
+    return Signal::SDR_P3;
+  return Signal::SDR;
 }
 
 class CSignalFollow
