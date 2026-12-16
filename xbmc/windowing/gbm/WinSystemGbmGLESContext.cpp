@@ -8,6 +8,8 @@
 
 #include "WinSystemGbmGLESContext.h"
 
+#include "GPUSensors.h"
+#include "LangInfo.h"
 #include "OptionalsReg.h"
 #include "ServiceBroker.h"
 #include "cores/RetroPlayer/process/gbm/RPProcessInfoGbm.h"
@@ -50,6 +52,7 @@ extern "C"
 #include "utils/UDMABufferObject.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
+#include "utils/Temperature.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
@@ -69,6 +72,7 @@ extern "C"
 #include <utility>
 
 #include <drm_fourcc.h>
+#include <sys/stat.h>
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 #ifdef HAVE_DVBRIDGE
@@ -161,6 +165,9 @@ CWinSystemGbmGLESContext::CWinSystemGbmGLESContext()
   : CWinSystemGbmEGLContext(EGL_PLATFORM_GBM_MESA, "EGL_MESA_platform_gbm")
 {
 }
+
+// (the thread of the GPU's sensors, when there is one, ends after the reading it may be taking)
+CWinSystemGbmGLESContext::~CWinSystemGbmGLESContext() = default;
 
 void CWinSystemGbmGLESContext::Register()
 {
@@ -3870,7 +3877,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.audio.format", ""},  {"hades.audio.channels", ""}, {"hades.audio.rate", ""},
       {"hades.audio.bits", ""},    {"hades.audio.srcrate", ""}, {"hades.audio.srcbits", ""},
       {"hades.audio.bitrate", ""}, {"hades.video.size", ""},    {"hades.video.bitrate", ""},
-      {"hades.sys.cpu", ""},       {"hades.sys.memory", ""}};
+      {"hades.sys.cpu", ""},       {"hades.sys.memory", ""},    {"hades.sys.gpu", ""},
+      {"hades.sys.gputemp", ""},   {"hades.sys.gpuread", ""}};
+  // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
+  if (!shown && m_gpuSensors)
+    m_gpuSensors->Release();
   if (shown)
   {
     // The display and the output: the mode that is set, and the properties of the connector as
@@ -4083,6 +4094,34 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       info["hades.sys.memory"] = StringUtils::Format(
           "{} / {}", static_cast<unsigned int>((memory.totalPhys - memory.availPhys) / MB),
           static_cast<unsigned int>(memory.totalPhys / MB));
+
+    // The use and the temperature of the GPU that draws, as its driver gives them (GPUSENSORS):
+    // read by a thread of their own, which this one asks and never waits for; what is shown is
+    // its last whole reading, so up to a reading (500 ms) old. hades.sys.gpuread once there is
+    // one; a value that the driver does not give stays empty. The temperature in the unit of the
+    // region, as System.CPUTemperature has it.
+    struct stat node{};
+    if (fd >= 0 && fstat(fd, &node) == 0 && S_ISCHR(node.st_mode))
+    {
+      if (!m_gpuSensors)
+        m_gpuSensors = std::make_unique<GPUSENSORS::CSampler>(GPUSENSORS::CSampler::Options{});
+      m_gpuSensors->Request(node.st_rdev);
+      const GPUSENSORS::Reading reading = m_gpuSensors->Last(node.st_rdev);
+      if (reading.read)
+      {
+        info["hades.sys.gpuread"] = "yes";
+        if (reading.busy)
+          info["hades.sys.gpu"] = std::to_string(*reading.busy);
+        if (reading.celsius)
+          info["hades.sys.gputemp"] =
+              g_langInfo.GetTemperatureAsString(CTemperature::CreateFromCelsius(*reading.celsius));
+        if (reading.how != m_gpuSensorsHow)
+        {
+          m_gpuSensorsHow = reading.how;
+          CLog::Log(LOGINFO, "Player information: {}", reading.how);
+        }
+      }
+    }
   }
   for (const auto& [key, value] : info)
   {

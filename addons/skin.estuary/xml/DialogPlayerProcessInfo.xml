@@ -405,6 +405,12 @@
 					<param name="value" value="$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature, · ,]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))"/>
 				</include>
+				<!-- the GPU that draws: its use and temperature, as its driver gives them -->
+				<include content="HadesInfoRow">
+					<param name="name" value="GPU"/>
+					<param name="value" value="$VAR[HadesSysGpuVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.sys.gpuread))"/>
+				</include>
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31852]"/>
 					<param name="value" value="$INFO[System.Memory(used.percent)]$INFO[Window(Home).Property(hades.sys.memory), · , MB]"/>
