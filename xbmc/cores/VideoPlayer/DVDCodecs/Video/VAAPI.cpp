@@ -9,6 +9,7 @@
 #include "VAAPI.h"
 
 #include "DVDVideoCodec.h"
+#include "HevcDpb.h"
 #include "ServiceBroker.h"
 #include "VAAPIStreamFormat.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
@@ -58,6 +59,18 @@ extern "C" {
 
 using namespace VAAPI;
 using namespace std::chrono_literals;
+using KODI::VIDEOPLAYER::CHevcDpb;
+
+namespace
+{
+// Hades: a stream of this process whose surfaces ran out with the pool sized from its level (the
+// decoder waited for one that nothing was going to give back): the next decoder takes the 16
+// references that it always had
+std::atomic<bool> g_hevcFullPool{false};
+// ... frames without a surface in a row after which that is taken to be so (about ten seconds at
+// 60 Hz; a pool that is only busy gives one back within a few frames)
+constexpr int HEVC_STARVED_FRAMES = 600;
+} // namespace
 
 #define NUM_RENDER_PICS 7
 
@@ -763,7 +776,19 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
       m_vaapiConfig.maxReferences = 5;
   }
   else if (avctx->codec_id == AV_CODEC_ID_HEVC)
+  {
     m_vaapiConfig.maxReferences = 16;
+    // Hades: not the 16 of a picture a fourth the size of what its level allows, but the DPB of
+    // its level (ITU-T H.265 A.4.2) and a spare; 16 where anything does not add up
+    if (!g_hevcFullPool.load(std::memory_order_relaxed))
+    {
+      m_hevcDpb = CHevcDpb::MaxDpbSize(avctx->profile, avctx->level, avctx->coded_width,
+                                       avctx->coded_height);
+      m_vaapiConfig.maxReferences = CHevcDpb::References(avctx->profile, avctx->level,
+                                                         avctx->coded_width, avctx->coded_height);
+      m_hevcReduced = m_vaapiConfig.maxReferences < 16;
+    }
+  }
   else if (avctx->codec_id == AV_CODEC_ID_VP9)
     m_vaapiConfig.maxReferences = 8;
   else if (avctx->codec_id == AV_CODEC_ID_AV1)
@@ -787,6 +812,31 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
   {
     m_vaapiConfig.maxReferences += 6;
     m_vaapiOutput.ReserveRenderPictures(NUM_RENDER_PICS + 6);
+  }
+  if (avctx->codec_id == AV_CODEC_ID_HEVC)
+  {
+    const auto* dvOwner = dynamic_cast<CDVDVideoCodecFFmpeg*>(
+        static_cast<ICallbackHWAccel*>(avctx->opaque));
+    const bool dvEnhancement = dvOwner && dvOwner->NeedsDVEnhancement();
+    const int surfaces = static_cast<int>(m_vaapiConfig.maxReferences);
+    const int before = 16 + 6 + (dvEnhancement ? 6 : 0);
+    std::string why;
+    if (m_hevcReduced)
+      why = StringUtils::Format("a DPB of at most {} pictures at that level, {} spare, 6 for the "
+                                "player{}; {} before, about {} MiB less of video memory with "
+                                "nvidia-vaapi-driver",
+                                m_hevcDpb, CHevcDpb::SPARE,
+                                dvEnhancement ? ", 6 for the enhancement layer" : "", before,
+                                (before - surfaces) * 24);
+    else if (g_hevcFullPool.load(std::memory_order_relaxed))
+      why = "the surfaces of an earlier stream of this session ran out with fewer: the 16 "
+            "references it always had";
+    else
+      why = "the level and the size of the pictures do not give a smaller DPB: the 16 references "
+            "it always had";
+    CLog::Log(LOGINFO, "VAAPI: HEVC {}x{} profile {} level {:.1f}: {} surfaces ({})",
+              avctx->coded_width, avctx->coded_height, avctx->profile, avctx->level / 30.0,
+              surfaces, why);
   }
 #endif
 
@@ -952,6 +1002,18 @@ int CDecoder::FFGetBuffer(AVCodecContext *avctx, AVFrame *pic, int flags)
     CLog::Log(LOGWARNING, "VAAPI::FFGetBuffer - no surface available - dec: {}, render: {}",
               decoded, render);
     va->m_getBufferError++;
+    // Hades: the pool was sized from the level of the stream (HEVC) and nothing gives a surface
+    // back: this stream went beyond its level. The next decoder of the session has the 16
+    // references it always had.
+    if (va->m_hevcReduced && va->m_getBufferError == HEVC_STARVED_FRAMES)
+    {
+      g_hevcFullPool.store(true, std::memory_order_relaxed);
+      CLog::Log(LOGERROR,
+                "VAAPI::FFGetBuffer - no surface for {} frames in a row with a pool of {} sized "
+                "from the level of the stream (a DPB of at most {}): the decoders opened from now "
+                "on in this session have the 16 references they always had",
+                HEVC_STARVED_FRAMES, va->m_videoSurfaces.Size(), va->m_hevcDpb);
+    }
     return -1;
   }
 
