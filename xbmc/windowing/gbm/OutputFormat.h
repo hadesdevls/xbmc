@@ -35,7 +35,7 @@ namespace KODI::WINDOWING::GBM
  * carry in the format or at the depth that the user chose must not stop the change of mode of a
  * video: the request that the driver refuses is tested again without the choice (CDRMAtomic: a
  * "soft" property), goes out as with Automatic, and the log says so. Native Dolby Vision, whose
- * tunnel is RGB at 8 bits, sets AUTO and 8 itself and puts back what it found (CDVBridgeState).
+ * tunnel is RGB at 8 bits, sets AUTO and 8 itself and puts back what it found (COutputHandover).
  *
  * Nothing of DRM is here: a test runs it on the host.
  */

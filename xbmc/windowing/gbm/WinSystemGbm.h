@@ -58,7 +58,7 @@ namespace WINDOWING
 {
 namespace GBM
 {
-class CDVBridgeState;
+class COutputHandover;
 class CDRMAtomic;
 class CDRMDisplayWatch;
 
@@ -117,7 +117,7 @@ public:
   };
   //! \param withMode (Hades) a restoration goes out with the mode that is set for it, in the same
   //!        commit, instead of turning the output off and on in the mode of the video
-  bool FlipDVBridgePage(CDVBridgeState& state,
+  bool FlipDVBridgePage(COutputHandover& state,
                         bool restore,
                         DVFlip* flip = nullptr,
                         bool withMode = false);
@@ -125,7 +125,7 @@ public:
   //! properties of the transport), in a commit that waits for its flip: what paces a picture that
   //! is kept on the screen where no vblank can (video/dvkeepbycommit). False when it was refused,
   //! or there is no such frame.
-  bool FlipDVBridgeAgain(CDVBridgeState& state);
+  bool FlipDVBridgeAgain(COutputHandover& state);
   //! Hades: what keeps a transport frame from going out in the mode on the output without a
   //! modeset, as FlipDVBridgePage() commits one, asked before it is drawn
   //! (DVBRIDGE::EndOfStreamUnfit()); nullptr where nothing does
@@ -135,13 +135,13 @@ public:
   //! is captured for native output and on, and res is another mode of the size of the window, not
   //! a 3D output. Hades: ... or of another size, after its window is made, where every change of
   //! mode goes out with the head turned off and on (DVRestoreInNewWindow())
-  bool DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const;
+  bool DVModeChangeJoins(const COutputHandover& state, const RESOLUTION_INFO& res) const;
   //! Hades: ... the second way: res needs a window of another size, on a connector where every
   //! change of mode goes out with the head turned off and on (CModeChangeHold::DVRestoreInNewWindow())
-  bool DVRestoreInNewWindow(const CDVBridgeState& state, const RESOLUTION_INFO& res) const;
+  bool DVRestoreInNewWindow(const COutputHandover& state, const RESOLUTION_INFO& res) const;
   //! Hades: ... and the resolution that Kodi goes back to when a video stops
   //! (CGraphicContext::SetFullScreenVideo()) is such a mode
-  bool DVEndWaitsForMode(const CDVBridgeState& state) const;
+  bool DVEndWaitsForMode(const COutputHandover& state) const;
   //! Wait for the GPU work of the frame: before a commit that carries no fence for it
   virtual void FinishDVBridgeRendering() {}
   //! Wait for the flip of the last transport frame, if its commit did not: before a commit
@@ -226,7 +226,7 @@ public:
   //! set is not one of the transport), noratemode (the mode is not a transport mode, and the output
   //! has none at its refresh rate: DVBRIDGE::ModeReason()), and, in place of failed when the driver
   //! said why it refused (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused; or
-  //! capture (the output lacks something that native output needs: CDVBridgeState::Capture()).
+  //! capture (the output lacks something that native output needs: COutputHandover::TakeOver()).
   //! Hades: lloff (the display offers Dolby Vision Low-Latency only, and it is turned off) and
   //! lldriver (the driver cannot send it); hdmi14bdriver (the HDMI 1.4b signalling is turned on for
   //! a display that asks for it, and the driver cannot send it).
@@ -467,7 +467,7 @@ protected:
   //! \brief Hades: the HDMI vendor InfoFrame that the driver has from here to tell the display
   //! that a 3D layout ended (its blob), or 0. Native Dolby Vision output on nvidia-drm, which
   //! uses the same property and takes it only while nothing else has it, may take it from
-  //! this one (CDVBridgeState::Capture()).
+  //! this one (COutputHandover::TakeOver()).
   uint32_t EndedStereoInfoFrame() const
   {
     return m_stereoInfoFrameEnds ? m_stereoInfoFrame.Get() : 0;
@@ -555,7 +555,7 @@ protected:
   CModeChangeHold::Change ModeChangeOf(const RESOLUTION_INFO& res) const;
   //! Hades: ... as the restoration of native Dolby Vision that state has captured sees it
   //! (DVModeChangeJoins())
-  CModeChangeHold::Change DVRestoreChangeOf(const CDVBridgeState& state,
+  CModeChangeHold::Change DVRestoreChangeOf(const COutputHandover& state,
                                             const RESOLUTION_INFO& res) const;
   //! ... START: res is chosen as SetFullScreen() does, but nothing is committed: the mode goes out
   //! with the next commit, and the other subsystems are told of it then (m_modeAnnounce). False,
@@ -672,7 +672,7 @@ protected:
   std::atomic<bool> m_dvConverterChoice{false};
   void ReadDVConverterOutput(CDRMConnector& connector);
   //! Hades: videoscreen.hadesdvconverter (DV_CONVERTER::Use), read as m_dvTurnedOff is: -1 not read
-  //! yet; it also tells CDVBridgeState, whose backend follows it
+  //! yet; it also tells COutputHandover, whose backend follows it
   mutable std::atomic<int> m_dvConverterUse{-1};
   int DVConverterUse() const;
   //! Hades: the depth of the link with HDR10 on in the modes of this display, as its driver said

@@ -29,7 +29,7 @@ namespace KODI::WINDOWING::GBM
  * and none of the rest, so a colour matrix or a gamma or degamma table of a compositor that does
  * colour management or a night light, or variable refresh on, stays on the output under Kodi's
  * picture, for SDR and for HDR10 (native Dolby Vision saves and clears them itself:
- * CDVBridgeState). A connector or a CRTC that none had before Kodi has none of them.
+ * COutputHandover). A connector or a CRTC that none had before Kodi has none of them.
  *
  * Only what is set is cleared: a property that is there and zero is not part of the commit, so a
  * start on an output that nothing used goes out as before this existed.

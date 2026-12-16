@@ -49,7 +49,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeLink.h"
-#include "drm/DVBridgeState.h"
+#include "drm/OutputHandover.h"
 #include "utils/DVBridgeDiagnosticState.h"
 #include "utils/HadesPlayerInfo.h"
 #include "utils/PlaybackMode.h"
@@ -161,14 +161,14 @@ public:
                         const CRect& dest);
   //! Hades: the reason code of the player information for the last BeginDVBridge() that was
   //! rejected, where it has one of its own ("capture": the output state could not be captured,
-  //! CDVBridgeState::CaptureFailure() says why in the log); "" otherwise
+  //! COutputHandover::TakeOverFailure() says why in the log); "" otherwise
   const char* DVBeginRejectedCode() const { return m_dvBeginCode; }
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
-  bool DVBridgeCaptured() const { return m_dvState.Captured(); }
+  bool DVBridgeCaptured() const { return m_outputHandover.HoldsOutput(); }
   //! (not while the restoration waits for the change of mode after a video: no frame is there)
   bool HasCaptureFramebuffer() const override
   {
-    return m_dvState.Captured() && !m_dvEndDeferred && !m_dvHandOver && !m_dvStartWaits;
+    return m_outputHandover.HoldsOutput() && !m_dvEndDeferred && !m_dvHandOver && !m_dvStartWaits;
   }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
@@ -342,7 +342,7 @@ public:
    */
   dvbridge_hdr10_mapping TakeDVLowLatencyMapping(const VideoPicture& picture);
   //! Hades: native output started with the HDMI 1.4b signalling
-  //! (CDVBridgeState::CapturedHdmi14b()): the log says what goes out, and which setting to turn off
+  //! (COutputHandover::HeldHdmi14b()): the log says what goes out, and which setting to turn off
   //! where the TV shows wrong colours
   void TellHdmi14bStart() const;
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
@@ -405,7 +405,7 @@ protected:
   bool CreateContext() override;
 #ifdef HAVE_DVBRIDGE
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
-  bool NativeDVOutputInUse() const override { return m_dvState.Captured(); }
+  bool NativeDVOutputInUse() const override { return m_outputHandover.HoldsOutput(); }
   //! Hades: Dolby Vision sent as HDR10+ is on for the video (its first payload comes once its first
   //! picture is measured: CHdmiVrrOff wants to know in the commit of the mode)
   bool HDR10PlusExpected() const override { return m_dvPlusOn == 1; }
@@ -770,7 +770,7 @@ private:
   //! Hades: ... whether that frame goes before the restoration that comes (DVBRIDGE::
   //! EndOfStreamFrame(): the setting, the transport on the output, not Low-Latency, not sent yet)
   bool DVEndOfStreamWanted() const;
-  CDVBridgeState m_dvState;
+  COutputHandover m_outputHandover;
   std::atomic<bool> m_dvRendererNative{false};
   //! Hades: HDR over the tunnel (Hdr10TunnelWanted()): what the ordinary output sends in a mode,
   //! asked
@@ -837,7 +837,7 @@ private:
    * plays, each frame that Kodi draws of its GUI goes out in the transport of native output, made PQ at the
    * GUI's white in HDR by the LUTs that compose it over HDR video (CompositeGui()), over black, with static
    * metadata (CDVBridgeGLES::PrepareGraphics(), dvbridge_graphics.h): PresentDVMenus(). The output is captured
-   * for them (m_dvState) and no renderer draws natively. A native Dolby Vision video takes it over
+   * for them (m_outputHandover) and no renderer draws natively. A native Dolby Vision video takes it over
    * (SetVideoOutput(), DVMenusHandToVideo(); a change of mode for it moves the transport, DVModeMoves()) and
    * gives it back at its end (EndDVBridgeAfterVideo(), DVMenusAfterVideo()); any other video, a change to a
    * mode that cannot carry them, and anything that CDVMenus::Stays() names, end them with a restoration of the

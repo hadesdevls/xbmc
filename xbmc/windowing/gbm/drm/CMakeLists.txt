@@ -25,9 +25,11 @@ set(HEADERS DRMAtomic.h
             OffScreenModeSetting.h)
 
 if(ENABLE_DVBRIDGE)
-  list(APPEND SOURCES DVBridgeState.cpp)
+  list(APPEND SOURCES OutputHandover.cpp)
   list(APPEND HEADERS DVBridgeRefused.h
-                      DVBridgeState.h
-                      DVHdmi14b.h)
+                      OutputHandover.h
+                      DVHdmi14b.h
+                      LibdrmKms.h
+                      OutputState.h)
 endif()
 core_add_library(windowing_gbm_drm)
