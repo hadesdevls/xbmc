@@ -51,6 +51,19 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
     drm.AddProperty(connector, "max bpc", limits->second);
   if (auto dither = connector->GetPropertyEnumValue("dithering mode", "auto"))
     drm.AddProperty(connector, "dithering mode", *dither);
+  // It also forced full-range RGB and opaque, unblended planes; the ordinary output never sets
+  // these either, so they go back to the drivers' defaults.
+  if (auto range = connector->GetPropertyEnumValue("Broadcast RGB", "Automatic"))
+    drm.AddProperty(connector, "Broadcast RGB", *range);
+  for (auto* plane : {drm.GetGuiPlane(), drm.GetVideoPlane()})
+  {
+    if (!plane)
+      continue;
+    if (auto blend = plane->GetPropertyEnumValue("pixel blend mode", "Pre-multiplied"))
+      drm.AddProperty(plane, "pixel blend mode", *blend);
+    if (auto alpha = plane->GetRangePropertyLimits("alpha"))
+      drm.AddProperty(plane, "alpha", alpha->second);
+  }
 }
 
 bool CDVBridgeState::Capture(CDRMAtomic& drm)

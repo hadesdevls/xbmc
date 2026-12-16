@@ -720,7 +720,12 @@ bool CDRMUtils::FindConnector()
     // With several displays connected, prefer an HDMI output, where the TV normally is,
     // over DisplayPort monitors; otherwise the first connected output, as before.
     const auto usable = [](auto& conn) { return conn->GetEncoderId() > 0 && conn->IsConnected(); };
-    const auto hdmi = [&usable](auto& conn) { return usable(conn) && conn->GetType() == "HDMI-A"; };
+    // A head-mounted display ("non-desktop") is never the preferred output.
+    const auto hdmi = [&usable](auto& conn)
+    {
+      return usable(conn) && conn->GetType() == "HDMI-A" &&
+             conn->GetPropertyValue("non-desktop").value_or(0) == 0;
+    };
     // With two HDMI cables to one TV (an input set up for games, another for films), prefer
     // the output whose display advertises Dolby Vision Standard.
     connector = std::ranges::find_if(m_connectors,
