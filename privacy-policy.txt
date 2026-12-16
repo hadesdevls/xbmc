@@ -16,7 +16,7 @@ What it contacts when you use it:
 
     • If you make a library of films, series or music, the information providers that come with Kodi ask their services for what they show: The Movie Database, fanart.tv, TheAudioDB, MusicBrainz, AllMusic and others.
     • If you play an audio CD, Kodi asks gnudb.org for its titles. A setting in Settings, Player, Discs turns that off.
-    • If you tell the settings of LibreELEC to send a log (System, Submit Log), the log goes to the paste service of LibreELEC (paste.libreelec.tv) and is kept there under the address that you are shown. Nothing is sent before you choose that.
+    • If you tell the settings of LibreELEC to send a log (System, Submit Log), they ask where it goes. Kept on this system, which is what they offer first, it goes nowhere: it is written to the storage of the system (your drive; memory where the system keeps its storage there, as in live mode) after a filter that cuts addresses down to their server, takes out what it takes for a key or a password, and leaves out the lines that are too long for it. Uploaded, it goes as it is to the paste service of LibreELEC (paste.libreelec.tv) and is kept there under the address that you are shown. Nothing is sent before you choose that.
     • Whatever the add-ons that you install contact.
 
 Those servers see your network address and what the program that asks says of itself. The media centre says "Kodi" with its version and "LibreELEC" with its own: to them this build looks like Kodi on LibreELEC. Their own privacy policies apply to that.
