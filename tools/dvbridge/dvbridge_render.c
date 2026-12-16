@@ -13,6 +13,7 @@
 #include "dvbridge_gl_pack.h"
 #include "dvbridge_placebo.h"
 #include "dvbridge_source.h"
+#include "dvbridge_upscale.h"
 #include <libavutil/dovi_meta.h>
 #include <libplacebo/shaders/custom.h>
 #include <libplacebo/opengl.h>
@@ -238,6 +239,13 @@ struct dvbridge_renderer {
     size_t gamut_held_bytes;
     struct dvbridge_gamut_made gamut_made;
     bool gamut_other, gamut_ahead_off;
+    /* Hades: the upscaler of the pictures of dvbridge_render_hdr10() and dvbridge_render_plain()
+     * (dvbridge_render_set_upscaler(); NULL: none), and whether the last of them was drawn with it */
+    const struct dvbridge_upscaler *upscaler;
+    bool upscaled;
+    /* ... a render with it failed on this GPU (libplacebo turned one of its shaders off): the pictures are drawn
+     * without it until another one is set (upscale_retry()) */
+    bool upscale_tried, upscale_failed;
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -2503,6 +2511,40 @@ static bool value_within(float v, float lo, float hi)
     return isfinite(v) && v >= lo && v <= hi;
 }
 
+void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbridge_upscaler *u)
+{
+    if (!r)
+        return;
+    if (u != r->upscaler)
+        r->upscale_failed = false;
+    r->upscaler = u;
+    r->upscaled = false;
+}
+
+bool dvbridge_render_upscaled(const struct dvbridge_renderer *r)
+{
+    return r && r->upscaled;
+}
+
+bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *r)
+{
+    return r && r->upscale_failed;
+}
+
+/* Hades: after a render with the upscaler's shaders that failed: whether to make it again without them (they are
+ * noted as failed until another upscaler is set, and the errors that libplacebo keeps reset). The caller makes it
+ * again; where that draws, the shaders were why. A picture is never lost to a shader that this GPU cannot draw. */
+static bool upscale_retry(struct dvbridge_renderer *r, bool ok)
+{
+    if (ok || !r->upscale_tried)
+        return false;
+    r->upscale_failed = true;
+    r->upscale_tried = false;
+    pl_renderer_reset_errors(r->renderer, NULL);
+    dvbridge_gl_drain_errors();
+    return true;
+}
+
 void dvbridge_render_set_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_plain_hdr10plus *h)
 {
     if (!r)
@@ -2782,6 +2824,31 @@ static bool plain_color(struct dvbridge_color *out, const struct dvbridge_plain 
             return false;
     if (p->max_luma && p->min_luma >= p->max_luma)
         return false;
+    /* Hades: an SDR picture (dvbridge_plain::sdr): its matrix and primaries, BT.1886, no HDR metadata */
+    if (p->sdr != DVBRIDGE_PLAIN_HDR) {
+        enum pl_color_system sys;
+        enum pl_color_primaries prim;
+        switch (p->sdr) {
+        case DVBRIDGE_PLAIN_SDR_BT709: sys = PL_COLOR_SYSTEM_BT_709; break;
+        case DVBRIDGE_PLAIN_SDR_BT601: sys = PL_COLOR_SYSTEM_BT_601; break;
+        case DVBRIDGE_PLAIN_SDR_BT2020: sys = PL_COLOR_SYSTEM_BT_2020_NC; break;
+        default: return false;
+        }
+        switch (p->sdr_primaries) {
+        case DVBRIDGE_PLAIN_PRIM_BT709: prim = PL_COLOR_PRIM_BT_709; break;
+        case DVBRIDGE_PLAIN_PRIM_BT601_625: prim = PL_COLOR_PRIM_BT_601_625; break;
+        case DVBRIDGE_PLAIN_PRIM_BT601_525: prim = PL_COLOR_PRIM_BT_601_525; break;
+        case DVBRIDGE_PLAIN_PRIM_BT2020: prim = PL_COLOR_PRIM_BT_2020; break;
+        default: return false;
+        }
+        if (p->hlg)
+            return false;
+        *out = (struct dvbridge_color){
+            .color = {.primaries = prim, .transfer = PL_COLOR_TRC_BT_1886},
+            .repr = {.sys = sys, .levels = p->full_range ? PL_COLOR_LEVELS_FULL : PL_COLOR_LEVELS_LIMITED},
+        };
+        return true;
+    }
     *out = (struct dvbridge_color){
         .color = {.primaries = PL_COLOR_PRIM_BT_2020,
                   .transfer = p->hlg ? PL_COLOR_TRC_HLG : PL_COLOR_TRC_PQ,
@@ -2836,6 +2903,13 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     struct dvbridge_color mapped;
     if (plain && !plain_color(&mapped, plain)) {
         r->not_drawn = "the colour of the picture (HDR10 or HLG) could not be mapped";
+        return false;
+    }
+    /* Hades: an SDR picture is drawn as it is (for an upscaler): never through a mapping to a display, which is
+     * made for HDR, nor into the tunnel */
+    const bool sdr = plain && plain->sdr != DVBRIDGE_PLAIN_HDR;
+    if (sdr && (r->hdr10_mapping.enabled || r->tunnel)) {
+        r->not_drawn = "an SDR picture is drawn as it is, and a mapping to a display, or HDR over the tunnel, is on";
         return false;
     }
     if (!plain && !map_layers(r, &mapped, source, metadata, bytes, &paired)) {
@@ -2894,6 +2968,18 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         .color = mapped.color,
         .crop = {view.dst_x, view.dst_y, view.dst_x + view.dst_width, view.dst_y + view.dst_height},
     };
+    /* Hades: an SDR picture goes out in BT.709, as Kodi's own shaders draw one without HDR (the primaries of
+     * BT.601 or BT.2020 converted in linear light and clipped, CConvertMatrix): the same conversion, no gamut
+     * mapping */
+    struct pl_color_map_params sdr_map;
+    if (sdr) {
+        target.color.primaries = PL_COLOR_PRIM_BT_709;
+        sdr_map = pl_color_map_default_params;
+        sdr_map.gamut_mapping = &pl_gamut_map_clip;
+        sdr_map.tone_mapping_function = &pl_tone_map_clip;
+        sdr_map.inverse_tone_mapping = false;
+        sdr_map.gamut_expansion = false;
+    }
     /* (the levels step down the reconstruction: a plain picture has none) */
     bool ccm_composed = false;
     struct pl_render_params params = base_params(r, &ccm_composed, plain ? 0 : r->step);
@@ -2901,6 +2987,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
     if (plain)
         params.dovi_ccm_bl_transfer = PL_COLOR_TRC_UNKNOWN;
+    if (sdr)
+        params.color_map_params = &sdr_map;
     struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f};
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
@@ -2997,12 +3085,30 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             r->clean_place[3] = place.height;
         }
     }
+    /* Hades: the upscaler's shaders (dvbridge_render_set_upscaler()), after the bridge's own hooks: a plain
+     * picture only (the planes of a Dolby Vision one are composed after the stage where the shaders read its
+     * luma), not into the tunnel, and not after they failed on this GPU. They read the luma as it is coded (the
+     * signal: SDR, PQ or HLG), before anything is mapped. */
+    const struct dvbridge_upscaler *up = r->upscaler;
+    const bool upscale = plain && !tunnel && up && up->method != DVBRIDGE_UPSCALE_OFF && up->num_hooks > 0 &&
+                         !r->upscale_failed;
+    const struct pl_hook *with_upscaler[4 + DVBRIDGE_UPSCALE_HOOKS];
+    if (upscale && params.num_hooks <= 4) {
+        for (int i = 0; i < params.num_hooks; ++i)
+            with_upscaler[i] = params.hooks[i];
+        for (int i = 0; i < up->num_hooks; ++i)
+            with_upscaler[params.num_hooks + i] = up->hooks[i];
+        params.hooks = with_upscaler;
+        params.num_hooks += up->num_hooks;
+    }
+    r->upscale_tried = upscale && params.hooks == with_upscaler;
     time_render(r, &params);
     const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
     bool ok = rendered && (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped) &&
               (!trim.on || trim.called);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     const bool clean = !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    r->upscaled = r->upscale_tried && rendered && clean;
     if (!rendered)
         r->not_drawn = WHY_PLACEBO;
     else if (!ok)
@@ -3081,6 +3187,9 @@ bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *s
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, false);
     r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
+    /* Hades: without the upscaler's shaders where a render with them failed */
+    if (upscale_retry(r, r->hdr10_ready))
+        r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (gamut_table_retry(r, fine, r->hdr10_ready)) {
         r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);

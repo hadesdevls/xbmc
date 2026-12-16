@@ -1,0 +1,75 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+#ifndef DVBRIDGE_UPSCALE_H
+#define DVBRIDGE_UPSCALE_H
+/* Hades: the upscalers that an expert can choose instead of Kodi's own scaling (videoplayer.hadesupscaler*), off
+ * by default. Each is a set of mpv user shaders (the hook format that libplacebo reads,
+ * pl_mpv_user_shader_parse()) drawn by libplacebo's renderer in the bridge, with the picture
+ * (dvbridge_render_set_upscaler()): they double the luma of the picture, and what is left to its size on the
+ * screen, and its chroma, is scaled as the bridge scales any other picture (libplacebo's Lanczos 3).
+ *
+ * Which ones, and why (measured on the host with libplacebo's renderer, Mesa's software OpenGL ES 3.1: pictures
+ * made smaller and drawn back at their size, PSNR and SSIM of the luma against the original, and Delta E ITP for
+ * HDR10, when the upscalers were chosen for 1.1):
+ * - RAVU lite, radius 4 (bjin/mpv-prescalers): nearer to the original than Lanczos 3 at its edges (+0.1 to
+ *   +1.3 dB of PSNR), about the same elsewhere, at 2 to 3 times its cost;
+ * - FSRCNNX x2 8-0-4-1 (igv/FSRCNN-TensorFlow): much nearer at the edges (+0.3 to +3.4 dB), the same in Delta E ITP
+ *   on film in HDR10, at 5 to 13 times the cost of Lanczos 3 (it lifts very smooth dark gradients by a fifth
+ *   of a code: a synthetic test picture showed it);
+ * - FSRCNNX x2 16-0-4-1: the nearest of all, on film, on animation and on HDR10 (+0.4 to +4.7 dB, and the lowest
+ *   Delta E ITP), at 14 to 38 times the cost of Lanczos 3 (a graphics card, not a small integrated one).
+ * Not taken, by the same measurements: FSR 1 with or without RCAS (farther than Lanczos 3 on animation, about the
+ * same on film), Anime4K (farther than Lanczos 3 on animation at 2x, and it changes flat areas of film), NNEDI3
+ * (its picture lands a pixel away at 2x), the EWA filters of libplacebo (no nearer than Lanczos 3 but at 2x on
+ * film); ArtCNN needs compute shaders, which libplacebo's OpenGL ES backend does not give.
+ *
+ * The shader files are third-party, kept byte for byte as their authors publish them, with their licences
+ * (LGPL-3.0-or-later, all three), in Kodi's system folder (system/hades/upscalers, SOURCES.md there); this reads them
+ * from the folder it is given. Nothing here holds GL state; the hooks are of the GPU they are loaded for and freed
+ * with dvbridge_upscale_free() before it is destroyed. */
+#include <stdbool.h>
+#include <stddef.h>
+
+#include <libplacebo/gpu.h>
+#include <libplacebo/renderer.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The values of the settings (stable: they are kept in guisettings.xml) */
+enum dvbridge_upscale_method {
+    DVBRIDGE_UPSCALE_OFF = 0,       /* Kodi's own scaling */
+    DVBRIDGE_UPSCALE_RAVU = 1,      /* RAVU lite, radius 4 */
+    DVBRIDGE_UPSCALE_FSRCNNX8 = 2,  /* FSRCNNX x2 8-0-4-1 */
+    DVBRIDGE_UPSCALE_FSRCNNX16 = 3, /* FSRCNNX x2 16-0-4-1 */
+    DVBRIDGE_UPSCALE_COUNT
+};
+
+#define DVBRIDGE_UPSCALE_HOOKS 2
+
+struct dvbridge_upscaler {
+    int method; /* enum dvbridge_upscale_method; OFF: nothing to draw with */
+    const struct pl_hook *hooks[DVBRIDGE_UPSCALE_HOOKS];
+    int num_hooks;
+};
+
+/* A short name for the log ("FSRCNNX x2 (16-0-4-1)"), or NULL for an unknown method */
+const char *dvbridge_upscale_name(int method);
+/* The shader files the method reads, in the order they are drawn (NULL-terminated) */
+const char *const *dvbridge_upscale_files(int method);
+/* Loads the shaders of method for gpu from the folder dir (a local path). On failure nothing is kept, *u is OFF,
+ * and why (why_len bytes) says what failed. OFF loads nothing and succeeds. */
+bool dvbridge_upscale_load(struct dvbridge_upscaler *u, pl_gpu gpu, int method, const char *dir, char *why,
+                           size_t why_len);
+void dvbridge_upscale_free(struct dvbridge_upscaler *u);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

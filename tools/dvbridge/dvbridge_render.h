@@ -174,7 +174,42 @@ struct dvbridge_plain {
      * is (no mapping). */
 #define DVBRIDGE_RENDER_PLAIN_HDR10PLUS 1
     struct dvbridge_plain_hdr10plus hdr10plus;
+    /* Hades: an SDR picture drawn as it is, for an upscaler (dvbridge_render_set_upscaler()): its matrix
+     * (DVBRIDGE_PLAIN_SDR_*) and its primaries (DVBRIDGE_PLAIN_PRIM_*), the BT.1886 transfer; it goes out in
+     * BT.709, as Kodi's shaders draw an SDR picture (the primaries converted and clipped), and nothing is mapped
+     * (a mapping that is on refuses it). DVBRIDGE_PLAIN_HDR (0): an HDR10 or HLG picture, as before. */
+#define DVBRIDGE_RENDER_PLAIN_SDR 1
+    int sdr;
+    int sdr_primaries;
 };
+enum {
+    DVBRIDGE_PLAIN_HDR = 0,
+    DVBRIDGE_PLAIN_SDR_BT709 = 1,  /* the BT.709 matrix */
+    DVBRIDGE_PLAIN_SDR_BT601 = 2,  /* the BT.601 matrix */
+    DVBRIDGE_PLAIN_SDR_BT2020 = 3, /* the BT.2020 matrix for non-constant luminance */
+};
+enum {
+    DVBRIDGE_PLAIN_PRIM_BT709 = 0,
+    DVBRIDGE_PLAIN_PRIM_BT601_625 = 1, /* BT.470 B/G (PAL) */
+    DVBRIDGE_PLAIN_PRIM_BT601_525 = 2, /* SMPTE 170M (NTSC) */
+    DVBRIDGE_PLAIN_PRIM_BT2020 = 3,
+};
+/* Hades: the upscaler that the following pictures of dvbridge_render_plain() are drawn with (dvbridge_upscale.h):
+ * its shaders run on the luma of the picture as it is coded, before anything is mapped, and what is left to the
+ * size of its place is scaled as before. The caller keeps it alive while it is set. NULL, or an OFF one: none, and
+ * every picture is drawn as before, bit for bit. Not for Dolby Vision (reconstructed or native), nor for HDR over
+ * the tunnel. */
+#define DVBRIDGE_RENDER_UPSCALER 1
+struct dvbridge_upscaler;
+void dvbridge_render_set_upscaler(struct dvbridge_renderer *renderer, const struct dvbridge_upscaler *upscaler);
+/* Hades: the last render of dvbridge_render_plain() drew its picture with the upscaler's shaders given to
+ * libplacebo, and libplacebo turned none of them off (a shader has its own
+ * conditions as well: RAVU runs only for a picture drawn more than 1.41 times its size in width and height,
+ * FSRCNNX more than 1.3 times) */
+bool dvbridge_render_upscaled(const struct dvbridge_renderer *renderer);
+/* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render
+ * failed with them and drew without them): the pictures are drawn without them until another upscaler is set */
+bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_plain(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                           const struct dvbridge_plain *plain, struct dvbridge_view view,
                           int width, int height);
