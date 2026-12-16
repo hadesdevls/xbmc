@@ -80,7 +80,9 @@ public:
       params(std::move(other.params)),
       waitEvent(std::move(other.waitEvent)),
       result(std::move(other.result)),
-      claimed(std::move(other.claimed))
+      claimed(std::move(other.claimed)),
+      callbackDiscard(other.callbackDiscard),
+      callbackData(other.callbackData)
   {
   }
 
@@ -98,6 +100,8 @@ public:
     waitEvent = other.waitEvent;
     result = other.result;
     claimed = other.claimed;
+    callbackDiscard = other.callbackDiscard;
+    callbackData = other.callbackData;
     return *this;
   }
 
@@ -115,6 +119,8 @@ public:
     waitEvent = std::move(other.waitEvent);
     result = std::move(other.result);
     claimed = std::move(other.claimed);
+    callbackDiscard = other.callbackDiscard;
+    callbackData = other.callbackData;
     return *this;
   }
 
@@ -144,6 +150,9 @@ protected:
   std::shared_ptr<std::atomic<int>> result;
   //! set by whichever of processing or an aborting sender gets there first
   std::shared_ptr<std::atomic<bool>> claimed;
+  //! TMSG_CALLBACK: the discard of its ThreadMessageCallback and its data, taken as it is sent
+  void (*callbackDiscard)(void* userptr) = nullptr;
+  void* callbackData = nullptr;
 };
 }
 }

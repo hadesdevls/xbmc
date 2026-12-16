@@ -11299,7 +11299,15 @@ CGUIInfoManager::~CGUIInfoManager() = default;
 
 void CGUIInfoManager::Initialize()
 {
-  CServiceBroker::GetAppMessenger()->RegisterReceiver(this);
+  // Hades: what OnApplicationMessage() frees of a message that is never processed (a request
+  // given up as its server stops, or a message left in the queue as Kodi stops)
+  CServiceBroker::GetAppMessenger()->RegisterReceiver(
+      this,
+      [](KODI::MESSAGING::ThreadMessage& msg)
+      {
+        if (msg.dwMessage == TMSG_UPDATE_CURRENT_ITEM)
+          delete static_cast<CFileItem*>(msg.lpVoid);
+      });
 }
 
 /// \brief Translates a string as given by the skin into an int that we use for more
@@ -13107,6 +13115,7 @@ int CGUIInfoManager::GetMessageMask()
 
 void CGUIInfoManager::OnApplicationMessage(KODI::MESSAGING::ThreadMessage* pMsg)
 {
+  // (Hades: a payload freed here is freed by the discard of Initialize() too)
   switch (pMsg->dwMessage)
   {
     case TMSG_GUI_INFOLABEL:

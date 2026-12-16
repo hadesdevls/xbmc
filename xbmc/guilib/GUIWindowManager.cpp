@@ -84,6 +84,23 @@ constexpr int MAX_BUFFER_AGE = 10;
 // Hades: the modal dialog that makes Kodi discard actions while it closes (there is one window
 // manager; only the application thread uses it)
 CClosingWatch s_closingWatch;
+
+// Hades: frees what OnApplicationMessage() frees of a message that is never processed (a request
+// given up as its server stops, or a message left in the queue as Kodi stops)
+void DiscardPayload(KODI::MESSAGING::ThreadMessage& msg)
+{
+  switch (msg.dwMessage)
+  {
+    case TMSG_GUI_ACTION:
+      delete static_cast<CAction*>(msg.lpVoid);
+      break;
+    case TMSG_GUI_MESSAGE:
+      delete static_cast<CGUIMessage*>(msg.lpVoid);
+      break;
+    default:
+      break;
+  }
+}
 } // namespace
 
 // Dialog includes
@@ -245,7 +262,7 @@ void CGUIWindowManager::Initialize()
     preload.push_back(WINDOW_DIALOG_HADES_PLAYER_INFO);
   m_preload.Reset(std::move(preload));
 
-  CServiceBroker::GetAppMessenger()->RegisterReceiver(this);
+  CServiceBroker::GetAppMessenger()->RegisterReceiver(this, DiscardPayload);
 }
 
 void CGUIWindowManager::CreateWindows()
@@ -1102,6 +1119,7 @@ bool CGUIWindowManager::SwitchToFullScreen(bool force /* = false */)
 
 void CGUIWindowManager::OnApplicationMessage(ThreadMessage* pMsg)
 {
+  // (Hades: a payload freed here is freed by DiscardPayload() too)
   switch (pMsg->dwMessage)
   {
   case TMSG_GUI_DIALOG_OPEN:

@@ -138,7 +138,7 @@ enum : int
 // Something for the application thread to do. It is posted and never waited for: the result is
 // looked for (CDRMDisplayWatch::CallApp()). It keeps itself until it has been done, so that it
 // is there whatever has become of the watch by then; one that is still in the queue when Kodi
-// stops is never done, and stays behind.
+// stops is never done, and lets itself go (Discard()).
 struct AppCall
 {
   enum : int
@@ -174,6 +174,13 @@ struct AppCall
       CLog::LogF(LOGERROR, "{}", error.what());
     }
     call->result.store(result);
+  }
+
+  // not to be run any more (Kodi stops): it is kept by the watch, if that still looks for the
+  // result, and by nothing else
+  static void Discard(void* data)
+  {
+    const std::shared_ptr<AppCall> call = std::move(static_cast<AppCall*>(data)->self);
   }
 };
 
@@ -930,6 +937,7 @@ int CDRMDisplayWatch::CallApp(std::function<int()> work, std::chrono::seconds to
   call->message.callback = &AppCall::Run;
   call->message.userptr = call.get();
   call->self = call;
+  call->message.discard = &AppCall::Discard;
   messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
 
   // It is given up only while it has not been got to: once it runs it is left to end (the

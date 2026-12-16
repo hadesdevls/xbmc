@@ -63,6 +63,8 @@ bool PostToApplication(std::function<void()> task)
   };
   auto* callback = new Callback{{}, std::move(task)};
   callback->message.userptr = callback;
+  // (Hades: freed if Kodi stops before it is run)
+  callback->message.discard = [](void* data) { delete static_cast<Callback*>(data); };
   callback->message.callback = [](void* data)
   {
     std::unique_ptr<Callback> callback(static_cast<Callback*>(data));

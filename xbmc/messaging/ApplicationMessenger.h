@@ -159,7 +159,16 @@ struct ThreadMessageCallback
 {
   void (*callback)(void *userptr);
   void *userptr;
+  //! For a callback that owns userptr and frees it when it runs: frees it instead if the message
+  //! is never processed (see CApplicationMessenger::RegisterReceiver()). Read as it is sent.
+  void (*discard)(void* userptr) = nullptr;
 };
+
+/*!
+ * \brief Frees the payload of a message that is never processed, as its handler would have
+ * \sa CApplicationMessenger::RegisterReceiver
+ */
+using PayloadDiscard = void (*)(ThreadMessage& msg);
 
 /*!
  * \class CApplicationMessenger ApplicationMessenger.h "messaging/ApplicationMessenger.h"
@@ -319,7 +328,8 @@ public:
    * For a thread that the app thread may itself be waiting on. If abortEvent is set before the
    * app thread takes the message, the message is dropped and never processed. If it is already
    * being processed, this still waits for it to finish. On the app thread it is processed straight
-   * away. Either way the payload is not touched once this returns.
+   * away. Either way what the payload points to that belongs to the caller is not touched once
+   * this returns; one that the handler would have freed is freed (RegisterReceiver()).
    *
    * \param [in] messageId defined further up in this file
    * \param [in] param1 value depends on the message being sent
@@ -443,8 +453,15 @@ public:
   /*!
    * \brief This should be called any class implementing \sa IMessageTarget before it
    * can receive any messages
+   *
+   * A message may be discarded without being processed: when its sender stops waiting for it
+   * (SendMsgAbortable(), CStopScope) or when the messenger stops. A target whose handler frees a
+   * payload of its messages gives discard, which frees exactly what the handler frees and nothing
+   * that belongs to the sender. It is called without the target, which may be gone by then, so
+   * it is a function of its own. The payload of TMSG_CALLBACK is freed by the discard of its
+   * ThreadMessageCallback.
    */
-  void RegisterReceiver(IMessageTarget* target);
+  void RegisterReceiver(IMessageTarget* target, PayloadDiscard discard = nullptr);
 
   /*!
    * \brief Set the UI thread id to avoid messenger being dependent on
@@ -481,10 +498,18 @@ private:
   int SendMsg(ThreadMessage&& msg, bool wait);
   /*!
    * \brief Queue a message, unless message processing was stopped
-   * \return true if the message now belongs to the queue, false if it was deleted
+   * \return true if the message now belongs to the queue, false if it was discarded and deleted
    */
   bool Enqueue(ThreadMessage* msg);
   void ProcessMessage(ThreadMessage *pMsg);
+  /*!
+   * \brief Frees what the handler of a message that is never processed would have freed
+   *
+   * Called once for each such message, without m_critSection held.
+   */
+  void Discard(ThreadMessage& msg);
+  //! TMSG_CALLBACK: takes the discard of its ThreadMessageCallback into the message
+  static void TakeCallbackDiscard(ThreadMessage& msg);
   /*!
    * \brief Waits for a message sent with CStopScope until it is processed or stop is set
    * \return false if it is given up (see CStopScope), true if it is to be waited for to the end
@@ -497,6 +522,8 @@ private:
   std::queue<ThreadMessage*> m_vecWindowMessages; /*!< queue for UI messages */
   std::vector<std::shared_ptr<CEvent>> m_openDialogs; /*!< who waits for the dialogs being shown */
   std::map<int, IMessageTarget*> m_mapTargets; /*!< a map of registered receivers indexed on the message mask*/
+  //! what frees a payload of each mask (RegisterReceiver())
+  std::map<int, PayloadDiscard> m_discards;
   CCriticalSection m_critSection;
   std::thread::id m_guiThreadId;
   std::thread::id m_processThreadId;

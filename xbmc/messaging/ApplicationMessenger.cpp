@@ -70,42 +70,65 @@ CApplicationMessenger::~CApplicationMessenger()
 
 void CApplicationMessenger::Stop()
 {
-  std::unique_lock lock(m_critSection);
+  {
+    std::unique_lock lock(m_critSection);
 
-  // with the lock, so that no message is queued after Cleanup()
-  m_bStop = true;
+    // with the lock, so that no message is queued after Cleanup()
+    m_bStop = true;
 
-  for (const auto& waitEvent : m_openDialogs)
-    waitEvent->Set();
+    for (const auto& waitEvent : m_openDialogs)
+      waitEvent->Set();
+  }
 
   Cleanup();
 }
 
 void CApplicationMessenger::Cleanup()
 {
-  std::unique_lock lock(m_critSection);
-
-  while (!m_vecMessages.empty())
+  // taken out with the lock, discarded without it: freeing a payload may need a lock that a
+  // thread holds while it waits to queue a message
+  std::queue<ThreadMessage*> messages;
+  std::queue<ThreadMessage*> windowMessages;
   {
-    ThreadMessage* pMsg = m_vecMessages.front();
-
-    if (pMsg->waitEvent)
-      pMsg->waitEvent->Set();
-
-    delete pMsg;
-    m_vecMessages.pop();
+    std::unique_lock lock(m_critSection);
+    std::swap(messages, m_vecMessages);
+    std::swap(windowMessages, m_vecWindowMessages);
   }
 
-  while (!m_vecWindowMessages.empty())
+  for (auto* queue : {&messages, &windowMessages})
   {
-    ThreadMessage* pMsg = m_vecWindowMessages.front();
+    while (!queue->empty())
+    {
+      ThreadMessage* pMsg = queue->front();
+      queue->pop();
 
-    if (pMsg->waitEvent)
-      pMsg->waitEvent->Set();
+      Discard(*pMsg);
+      if (pMsg->waitEvent)
+        pMsg->waitEvent->Set();
 
-    delete pMsg;
-    m_vecWindowMessages.pop();
+      delete pMsg;
+    }
   }
+}
+
+void CApplicationMessenger::Discard(ThreadMessage& msg)
+{
+  if (msg.dwMessage == TMSG_CALLBACK)
+  {
+    if (msg.callbackDiscard)
+      msg.callbackDiscard(msg.callbackData);
+    return;
+  }
+
+  PayloadDiscard discard = nullptr;
+  {
+    std::unique_lock lock(m_critSection);
+    const auto it = m_discards.find(msg.dwMessage & TMSG_MASK_MESSAGE);
+    if (it != m_discards.end())
+      discard = it->second;
+  }
+  if (discard)
+    discard(msg);
 }
 
 int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
@@ -141,9 +164,13 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
     }
   }
 
+  TakeCallbackDiscard(message);
 
   if (m_bStop)
+  {
+    Discard(message);
     return -1;
+  }
 
   ThreadMessage* msg = new ThreadMessage(std::move(message));
 
@@ -204,19 +231,33 @@ CApplicationMessenger::CStopScope::~CStopScope()
 
 bool CApplicationMessenger::Enqueue(ThreadMessage* msg)
 {
-  std::unique_lock lock(m_critSection);
-  if (m_bStop)
   {
-    delete msg;
-    return false;
+    std::unique_lock lock(m_critSection);
+    if (!m_bStop)
+    {
+      if (msg->dwMessage == TMSG_GUI_MESSAGE)
+        m_vecWindowMessages.push(msg);
+      else
+        m_vecMessages.push(msg);
+
+      return true;
+    }
   }
 
-  if (msg->dwMessage == TMSG_GUI_MESSAGE)
-    m_vecWindowMessages.push(msg);
-  else
-    m_vecMessages.push(msg);
+  Discard(*msg);
+  delete msg;
+  return false;
+}
 
-  return true;
+void CApplicationMessenger::TakeCallbackDiscard(ThreadMessage& msg)
+{
+  // read now: a callback that does not own what it points to may be gone when it is discarded
+  if (msg.dwMessage == TMSG_CALLBACK && msg.lpVoid)
+  {
+    const auto* callback = static_cast<const ThreadMessageCallback*>(msg.lpVoid);
+    msg.callbackDiscard = callback->discard;
+    msg.callbackData = callback->userptr;
+  }
 }
 
 int CApplicationMessenger::SendMsg(uint32_t messageId)
@@ -238,12 +279,18 @@ bool CApplicationMessenger::SendMsgAbortable(
     return true;
   }
 
+  ThreadMessage message{messageId, param1, param2, payload};
+  TakeCallbackDiscard(message);
+
   if (m_bStop || abortEvent.Signaled())
+  {
+    Discard(message);
     return false;
+  }
 
   auto waitEvent = std::make_shared<CEvent>(true);
   auto claimed = std::make_shared<std::atomic<bool>>(false);
-  ThreadMessage* msg = new ThreadMessage{messageId, param1, param2, payload};
+  ThreadMessage* msg = new ThreadMessage(std::move(message));
   msg->waitEvent = waitEvent;
   msg->claimed = claimed;
   if (!Enqueue(msg)) // msg may be deleted from here on
@@ -340,7 +387,10 @@ void CApplicationMessenger::ProcessMessage(ThreadMessage *pMsg)
 {
   // the sender gave up waiting and dropped it
   if (pMsg->claimed && pMsg->claimed->exchange(true))
+  {
+    Discard(*pMsg);
     return;
+  }
 
   //special case for this that we handle ourselves
   if (pMsg->dwMessage == TMSG_CALLBACK)
@@ -408,10 +458,13 @@ void CApplicationMessenger::SendGUIMessage(const CGUIMessage &message, int windo
   SendMsg(std::move(tMsg), waitResult);
 }
 
-void CApplicationMessenger::RegisterReceiver(IMessageTarget* target)
+void CApplicationMessenger::RegisterReceiver(IMessageTarget* target, PayloadDiscard discard)
 {
   std::unique_lock lock(m_critSection);
-  m_mapTargets.insert(std::make_pair(target->GetMessageMask(), target));
+  const int mask = target->GetMessageMask();
+  m_mapTargets.insert(std::make_pair(mask, target));
+  if (discard)
+    m_discards.insert(std::make_pair(mask, discard));
 }
 
 bool CApplicationMessenger::IsProcessThread() const
