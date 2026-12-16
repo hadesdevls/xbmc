@@ -3350,6 +3350,30 @@ msgctxt "#33001"
 msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, inside the RGB 8-bit signal that Dolby Vision uses, with its HDR metadata as always: the colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics); anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr "A 3840x2160 y 50 o 60 Hz, HDMI 2.0 no lleva RGB a 10 bits, así que el controlador gráfico envía el HDR como YCbCr 4:2:0 a 10 bits (o RGB a 8 bits). Con esto activado, un vídeo HDR10, HLG o HDR10+ sale en cambio como YCbCr 4:2:2 a 12 bits, dentro de la señal RGB de 8 bits que usa Dolby Vision, con sus metadatos HDR como siempre: el color de lo que Hades dibuja sobre el vídeo (subtítulos, la información en pantalla) conserva el doble de detalle, y el vídeo se lleva exactamente. Solo se usa donde la pantalla dice que admite 4:2:2, el controlador puede enviarlo y nada más tiene la salida (gráficas Intel y AMD); lo que no pueda admitir sale como antes, y el registro dice por qué. Se aplica con el siguiente vídeo. Desactivado: el HDR sale siempre como antes."
 
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, the colour of the film in the player information: after primaries that the video does not state and Kodi chose by the size of the picture, in brackets: \"BT.709 (assumed)\"
+msgctxt "#32007"
+msgid "assumed"
+msgstr "supuesto"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, the colour of the film in the player information: its range, full (0-255 in 8 bits)
+msgctxt "#32008"
+msgid "full range"
+msgstr "rango completo"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, the colour of the film in the player information: its range, limited (16-235 in 8 bits)
+msgctxt "#32009"
+msgid "limited range"
+msgstr "rango limitado"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, the colour of the film in the player information: a linear transfer function
+msgctxt "#32010"
+msgid "linear"
+msgstr "lineal"
+
 #. Hades: label of setting "audiooutput.hadesgpuhold" (core #41850)
 msgctxt "#32950"
 msgid "Keep the graphics card at full speed while HD audio plays through"
