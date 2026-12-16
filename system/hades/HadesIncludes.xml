@@ -283,6 +283,9 @@
 	<variable name="HadesSourceFormatVar">
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10) + String.IsEqual(Window(Home).Property(hades.video.hdr10plus),yes)">HDR10+</value>
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[HadesHdrMap, VideoPlayer.HdrType]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.src.hdrtype),hlg)">HLG</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.src.hdrtype),hdr10plus)">HDR10+</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.src.hdrtype),hdr10)">HDR10</value>
 		<value>SDR</value>
 	</variable>
 	<variable name="HadesSubtitleCodecVar">

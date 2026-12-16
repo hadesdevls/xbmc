@@ -7802,12 +7802,16 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.out.eotf", CHDROutputRead::Label(ReadOutputEotf())}};
   // Hades: what the video stream is (COREELEC::StreamHdrName()), and its Dolby Vision configuration
   // record where that is its own, not made by Hades of its HDR10+ metadata or measured from its
-  // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened
+  // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened. (Hades: and,
+  // where the stream says nothing of HDR, what its decoded picture is: SourceHdrType())
   {
+    const int decodedTransfer = GetSourceColour().transfer;
     std::unique_lock lock(g_dvStreamLabelsLock);
     // (Hades: an HLG stream sent as Dolby Vision is named as the HLG it is: StreamHdrName())
-    info["hades.src.hdrtype"] = KODI::GUILIB::GUIINFO::COREELEC::StreamHdrName(
-        g_dvStreamHdr, g_dvStreamOrigin, HDR10PlusInVideo());
+    info["hades.src.hdrtype"] = KODI::UTILS::PLAYERINFO::SourceHdrType(
+        KODI::GUILIB::GUIINFO::COREELEC::StreamHdrName(g_dvStreamHdr, g_dvStreamOrigin,
+                                                       HDR10PlusInVideo()),
+        g_dvStreamRecord.profile, decodedTransfer, HDR10PlusInVideo());
     if (info["hades.src.hdrtype"] == "dolbyvision" && g_dvStreamRecord.profile != 0)
       info["hades.src.dv"] = KODI::GUILIB::GUIINFO::COREELEC::FormatStreamDV(g_dvStreamRecord);
   }

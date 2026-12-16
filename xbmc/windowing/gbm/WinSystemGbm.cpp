@@ -4447,6 +4447,7 @@ void CWinSystemGbm::NoteSourceColour(const VideoPicture* picture)
         picture->m_originalColorPrimaries == AVCOL_PRI_UNSPECIFIED &&
             picture->color_primaries != AVCOL_PRI_UNSPECIFIED);
     now.matrix = MatrixText(static_cast<int>(picture->color_space));
+    now.transfer = static_cast<int>(picture->color_transfer);
     if (const AVMasteringDisplayMetadata* mastering = KODI::UTILS::GetMasteringDisplayMetadata(*picture);
         mastering && mastering->has_luminance)
       now.mastering = StringUtils::Format("{} / {:.4f}", std::lround(av_q2d(mastering->max_luminance)),
