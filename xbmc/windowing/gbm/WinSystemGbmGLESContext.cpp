@@ -387,6 +387,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // metadata is indexed from the top-left of the HDMI raster.
     if (m_dvFrame && m_dvBridge && m_dvBridge->Pack(0, m_nWidth, m_nHeight, true, cover))
     {
+      // Hades: whether its pixels drawn over were converted with the simplified rounding under the
+      // GUI (CDVGuiRound): its time and its presentation count for that rounding
+      m_dvGuiRounded = m_dvBridge->GuiSimplified();
+      m_dvStepFrame.rounded = m_dvGuiRounded;
+      if (auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex]; timer.begun)
+        timer.rounded = m_dvGuiRounded;
       DVGpuTimerMark(false);
       // Hades: the transport of this frame as it goes out (video/dvverify), after the time of its
       // GPU work is taken: compared with the reference of its check, drawn before it, or copied
@@ -2463,6 +2469,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                      !captures->TakeActive(CaptureContent::VIDEO).empty());
   const bool overlayFree =
       m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays && !captured;
+  // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
+  // pixels drawn over can be converted with the simplified rounding under the GUI (CDVGuiRound)
+  const bool guiElements = m_guiWillRender && GetGUIElementCount() > 0;
+  const bool guiFrame = guiElements && !captured;
   // What earlier sessions found with this GPU, driver and build, before the first frame; and the
   // automatic choices begin this output as its settings say (before the times of its frames are
   // taken, with the first of them: there are none to take then)
@@ -2502,12 +2512,20 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     m_dvStepSeeksSeen = seeks;
     for (auto& step : m_dvStep.Now())
       step.Seeked();
+    m_dvGuiRound.Seeked();
   }
   // The fidelity step-down level of this frame, by its format and by the levels that change
   // anything for it: the way of drawing it is chosen, and its time measured, with it
   m_dvStepLevel = DVStepLevel(layered, foreseen,
                               m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(foreseen)));
   m_dvBridge->SetStepLevel(m_dvStepLevel);
+  // Hades: the pixels drawn over the picture of a frame with GUI elements are converted with the
+  // simplified rounding where the frames with GUI elements of its format and level were measured
+  // not to keep up with the exact one (CDVGuiRound), and where Kodi chooses the fidelity (the
+  // settings of the step-down). The bridge draws it only for a picture of profile 5 in the source
+  // transport, with its programs made; anything else, and every other frame, the exact rounding.
+  m_dvBridge->SimplifyGui(guiFrame && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0 &&
+                          m_dvGuiRound.Simplified(foreseen, m_dvStepLevel, DVRefreshPeriodMs()));
   // (as the setting gives it, or as measured for its load). Hades: a picture that goes out as
   // certified source devices send it is drawn directly whenever nothing is over it (unless the
   // setting asks for the composed way): that way is the composition of its planes and their
@@ -2681,8 +2699,12 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // in (the level was chosen with those of the frame before: a frame of another transport counts
     // for its own, CDVStepDown::Measured())
     const unsigned int ladder = m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(load));
+    // Hades: a frame with GUI elements whose picture the simplified rounding under the GUI can
+    // draw (as it was drawn: profile 5 in the source transport), while the video plays, is one
+    // that the decision of that rounding takes (CDVGuiRound)
+    const bool guiMeasured = guiFrame && !still && m_dvBridge->GuiSimplifiable();
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load, !still,
-                  comparing, ladder);
+                  comparing, ladder, guiMeasured, !guiElements && !still);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
@@ -2692,6 +2714,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // Hades: (not when work that is not the frame's own went to the GPU before it: when it is
     // presented says nothing of whether the frames keep up)
     m_dvStepFrame.measured = measured && !m_dvExtraWork && !m_dvVerifyPending;
+    m_dvStepFrame.gui = guiMeasured && !m_dvExtraWork && !m_dvVerifyPending;
   }
   m_dvExtraWork = false;
   const double prepareMs = std::chrono::duration<double, std::milli>(
@@ -3170,6 +3193,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""},
       {"hades.dv.fel", ""}, {"hades.dv.gpu", ""}, {"hades.dv.headroom", ""},
       {"hades.dv.path", ""}, {"hades.dv.ahead", ""}, {"hades.dv.step", ""},
+      {"hades.dv.guiround", ""},
       // Hades: for the overview page of the player information
       {"hades.dv.l1pq", ""}, {"hades.dv.source", ""}, {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
@@ -3316,6 +3340,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
         info["hades.dv.path"] = m_dvPlainDirect ? "direct" : "composed";
       info["hades.dv.ahead"] = m_dvAheadShown ? "yes" : "no";
       info["hades.dv.step"] = std::to_string(m_dvStepLevel);
+      // Hades: the last frame (with GUI elements: this page is one) was drawn with the simplified
+      // rounding under the GUI (CDVGuiRound)
+      if (m_dvGuiRounded)
+        info["hades.dv.guiround"] = "yes";
     }
   }
   for (const auto& [key, value] : info)
@@ -3453,6 +3481,42 @@ void CWinSystemGbmGLESContext::DVStepPresented(const DVStepFrame& frame,
 {
   if (frame.valid && frame.measured && m_dvStepForced < 0 && m_dvStepAuto)
     m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace, frame.ladder);
+  // Hades: ... and for the simplified rounding under the GUI, a frame with GUI elements
+  if (frame.valid && frame.gui && m_dvStepForced < 0 && m_dvStepAuto)
+    m_dvGuiRound.Presented(frame.format, frame.level, frame.rounded, late, pace,
+                           DVRefreshPeriodMs());
+}
+
+void CWinSystemGbmGLESContext::DVGuiRoundReport(const CDVGuiRound::Step& step,
+                                                uint64_t format,
+                                                int level)
+{
+  if (step.change == CDVGuiRound::Change::NONE)
+    return;
+  // which frames, and what the window that decided found
+  const std::string which = StringUtils::Format(
+      "{}/64 of the picture active, fidelity step-down level {}", CDVFrameLoad::Active64ths(format),
+      level);
+  const std::string window =
+      step.pace == CDVStepDown::Pace::AHEAD
+          ? StringUtils::Format("presented a frame ahead, {} of {} refreshes missed", step.lost,
+                                step.presented)
+          : StringUtils::Format("presented the way that waits, {} of {} frames over {:.1f} ms, {} "
+                                "of {} refreshes missed",
+                                step.over, step.frames, step.budgetMs, step.lost, step.presented);
+  if (step.change == CDVGuiRound::Change::ON)
+    CLog::Log(LOGINFO,
+              "DVBridge: P5 frames with GUI elements: {:.1f} ms of {:.1f} ms, the rounding of the "
+              "conversion under the GUI is simplified (at most 1 code in near-ties) from now on; "
+              "the frames without GUI elements and the pixels not drawn over are as before ({}; "
+              "{})",
+              step.averageMs, step.periodMs, which, window);
+  else
+    CLog::Log(LOGINFO,
+              "DVBridge: P5 frames with GUI elements: {:.1f} ms of {:.1f} ms with the exact "
+              "rounding (by what the simplified one takes now, {:.1f} ms), which fits with room to "
+              "spare: the rounding of the conversion under the GUI is exact again ({}; {})",
+              step.estimateMs, step.periodMs, step.averageMs, which, window);
 }
 
 void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
@@ -3564,11 +3628,16 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
                                              uint64_t load,
                                              bool playing,
                                              bool comparing,
-                                             unsigned int ladder)
+                                             unsigned int ladder,
+                                             bool gui,
+                                             bool guiFree)
 {
   auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
   if (timer.begun)
   {
+    timer.gui = gui;
+    timer.rounded = false; // (told once it is packed)
+    timer.guiFree = guiFree;
     timer.ladder = ladder;
     timer.playing = playing;
     timer.measured = measured;
@@ -3775,6 +3844,18 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
                   m_dvAhead.Average(), timer.step, period,
                   change == CDVAhead::Change::NEEDED ? "now" : "no longer");
     }
+    // Hades: the simplified rounding under the GUI (CDVGuiRound), where Kodi chooses the fidelity:
+    // the frames with GUI elements whose picture it can draw are measured, and one without GUI
+    // elements while the video plays leaves out the first ones that come after it
+    if (m_dvStepForced < 0 && m_dvStepAuto)
+    {
+      if (timer.gui)
+        DVGuiRoundReport(m_dvGuiRound.Measured(timer.load, timer.step, timer.rounded, ms,
+                                               DVRefreshPeriodMs(), DVStepPace()),
+                         timer.load, timer.step);
+      else if (timer.guiFree)
+        m_dvGuiRound.Plain();
+    }
     // what is being measured of the other kind of stream waits meanwhile
     m_dvPath.Now()[!timer.layered].Interrupted();
     m_dvStep.Now()[!timer.layered].Interrupted();
@@ -3842,6 +3923,8 @@ void CWinSystemGbmGLESContext::DVGpuTimerReset()
   }
   for (auto& step : m_dvStep.Kept())
     step.Restart();
+  m_dvGuiRound.Restart();
+  m_dvGuiRounded = false;
   for (auto& load : m_dvPathLoad)
     load.Reset();
   m_dvResidualLost = false;

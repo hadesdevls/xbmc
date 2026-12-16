@@ -979,8 +979,11 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),3)">$LOCALIZE[32052]</value>
 	</variable>
 	<!-- (the fidelity step-down level of native Dolby Vision frames, hades.dv.step: 0 is the
-	     faithful picture) -->
+	     faithful picture; and, while the frames with GUI elements of a profile 5 picture convert
+	     the pixels drawn over with the simplified rounding, hades.dv.guiround, that it does) -->
 	<variable name="HadesInfoDVStepVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31865] · $LOCALIZE[31873]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)] · $LOCALIZE[31873]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0)">$LOCALIZE[31865]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)]</value>
 	</variable>
