@@ -136,6 +136,13 @@ protected:
 #ifdef HAVE_DVBRIDGE
   // Failure is terminal for this frame: never silently use the ordinary shader.
   virtual bool RenderDVBridge(int idx) { return false; }
+  //! Whether this renderer can draw the picture natively now: its surface, orientation and
+  //! geometry. The base renderer (pictures in system memory) cannot.
+  virtual bool CanRenderDVBridge(const VideoPicture& picture) const { return false; }
+  //! The picture asks for native output and this renderer can draw it natively.
+  bool WantsDVBridge(const VideoPicture& picture) const;
+  //! Native output starts or ends with this picture: the renderer is configured again.
+  bool DVBridgeConfigChanged(const VideoPicture& picture) const;
   std::atomic<bool> m_dvRequested{false};
 #endif
   virtual void AfterRenderHook(int idx) {}

@@ -655,7 +655,11 @@ bool CWinSystemGbmGLESContext::DVBridgeRequested(const VideoPicture* picture)
 
 int CWinSystemGbmGLESContext::VideoOutputBitDepth(const VideoPicture* picture) const
 {
-  return DVBridgeRequested(picture) ? 8 : CWinSystemGbmEGLContext::VideoOutputBitDepth(picture);
+  // A picture that the renderer does not draw natively (system-memory frames, zoom, a mode that
+  // cannot carry the transport) keeps the ordinary output depth.
+  return m_dvRendererNative && DVBridgeRequested(picture)
+             ? 8
+             : CWinSystemGbmEGLContext::VideoOutputBitDepth(picture);
 }
 
 bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage)

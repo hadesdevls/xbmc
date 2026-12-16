@@ -33,6 +33,10 @@ namespace VAAPI
 class IVaapiWinSystem;
 }
 
+#ifdef HAVE_DVBRIDGE
+struct dvbridge_geometry;
+#endif
+
 class CRendererVAAPIGLES : public CLinuxRendererGLES
 {
 public:
@@ -54,6 +58,13 @@ protected:
   bool RenderHook(int idx) override;
 #ifdef HAVE_DVBRIDGE
   bool RenderDVBridge(int idx) override;
+  bool CanRenderDVBridge(const VideoPicture& picture) const override;
+  //! Where the picture goes in the 3840x2160 transport raster; false when it cannot be drawn
+  //! natively (zoom, stretch, a shift out of the raster). Render thread.
+  bool DVGeometry(dvbridge_geometry& geometry) const;
+  //! Also publishes whether the geometry allows native output, for the player thread.
+  void ManageRenderArea() override;
+  std::atomic<bool> m_dvGeometryUsable{false};
 #endif
   void AfterRenderHook(int idx) override;
 

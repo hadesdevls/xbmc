@@ -210,16 +210,23 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // frame is loaded after every call to Configure().
   m_bValidated = false;
 
+#ifdef HAVE_DVBRIDGE
+  // Decided before the output transition: SetVideoOutput() chooses the 8-bit transport format
+  // only for a picture that this renderer draws natively.
+  auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+      CServiceBroker::GetWinSystem());
+  if (dvWindow)
+    dvWindow->SetDVBridgeRendererNative(WantsDVBridge(picture));
+#endif
+
   if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
   {
     CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
 #ifdef HAVE_DVBRIDGE
     // Fail closed: keep the video on the ordinary output rather than unconfigured.
-    auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-        CServiceBroker::GetWinSystem());
-    if (window && KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture))
+    if (dvWindow && WantsDVBridge(picture))
     {
-      window->DisableNativeDVOutput("the Dolby Vision output mode could not be set");
+      dvWindow->DisableNativeDVOutput("the Dolby Vision output mode could not be set");
       if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
         CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
     }
@@ -229,7 +236,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
 
 #ifdef HAVE_DVBRIDGE
-  m_dvRequested = KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture);
+  m_dvRequested = WantsDVBridge(picture);
   if (m_dvRequested)
   {
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
@@ -267,14 +274,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
 {
 #ifdef HAVE_DVBRIDGE
-  // Native Dolby Vision was disabled during playback: reconfigure for the ordinary output.
-  // A single picture without Dolby Vision metadata is only not drawn; the decoder moves a
-  // stream whose metadata stays missing to the ordinary output by changing its hdrType.
-  if (m_dvRequested)
-    if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-            CServiceBroker::GetWinSystem());
-        window && window->NativeDVOutputDisabled())
-      return true;
+  if (DVBridgeConfigChanged(picture))
+    return true;
 #endif
   if (picture.videoBuffer->GetFormat() != m_format)
   {
@@ -283,6 +284,32 @@ bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
 
   return false;
 }
+
+#ifdef HAVE_DVBRIDGE
+bool CLinuxRendererGLES::WantsDVBridge(const VideoPicture& picture) const
+{
+  return KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture) &&
+         CanRenderDVBridge(picture);
+}
+
+bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) const
+{
+  // Native output follows what the pictures ask for and what this renderer can draw now. It
+  // starts with a picture that asks for it: the first pictures may come without their RPU, or
+  // the output may switch to a transport mode after the renderer was configured. It ends when
+  // the output mode, the geometry (zoom, stretch, shift) or a session-wide disable no longer
+  // allows it; that is not a failure, and native output starts again when they allow it. A
+  // picture without Dolby Vision metadata is only not drawn and does not end it: the decoder
+  // moves a stream whose metadata stays missing to the ordinary output by changing its hdrType.
+  // The conditions change only with the mode, the view settings or a failure (which disables
+  // native output for the session), so this cannot alternate from picture to picture.
+  if (!m_dvRequested)
+    return WantsDVBridge(picture);
+  const auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return !window || !window->SupportsNativeDVOutput() || !CanRenderDVBridge(picture);
+}
+#endif
 
 int CLinuxRendererGLES::NextYUVTexture()
 {
@@ -1137,6 +1164,9 @@ void CLinuxRendererGLES::UnInit()
     }
     m_dvRequested = false;
   }
+  if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    window->SetDVBridgeRendererNative(false);
 #endif
 
   // YUV textures
