@@ -153,8 +153,16 @@ inline Gamut GamutOfSetting(int value)
  * \param signal, gamut what the file says (SIGNAL_UNKNOWN, GAMUT_UNKNOWN: it says nothing)
  * \param sdrMadeFor of an SDR LUT whose file says nothing: the gamut that videoscreen.hadeslut3dsdrgamut says
  * \param sdrOutput the gamut of the SDR output (the container of HDR mapped to SDR; BT.709 for any other SDR)
+ * \param perChannel Hades: the LUT is a 1D LUT alone (a .cube of LUT_1D_SIZE alone, ArgyllCMS's .cal): a curve of
+ *        each channel, which mixes no primaries and so fits an SDR output of any gamut (its signal is still checked)
  */
-inline Reason Fits(Kind kind, int signal, int gamut, Gamut sdrMadeFor, Gamut sdrOutput, std::string* why = nullptr)
+inline Reason Fits(Kind kind,
+                   int signal,
+                   int gamut,
+                   Gamut sdrMadeFor,
+                   Gamut sdrOutput,
+                   std::string* why = nullptr,
+                   bool perChannel = false)
 {
   const auto say = [why](const std::string& text) {
     if (why)
@@ -176,7 +184,7 @@ inline Reason Fits(Kind kind, int signal, int gamut, Gamut sdrMadeFor, Gamut sdr
     return say(signal == SIGNAL_PQ ? "the file says it is a LUT of PQ (HDR), and the picture goes out as SDR"
                                    : "the file says it is a LUT of HLG, and the picture goes out as SDR");
   const Gamut madeFor = gamut != GAMUT_UNKNOWN ? static_cast<Gamut>(gamut) : sdrMadeFor;
-  if (madeFor != sdrOutput)
+  if (!perChannel && madeFor != sdrOutput)
   {
     static const char* const names[4] = {"?", "BT.709", "DCI-P3", "BT.2020"};
     return say(std::string("the LUT is made for SDR in ") + names[madeFor] + (gamut != GAMUT_UNKNOWN ? " (its file says so)" : " (the setting says so)") +
