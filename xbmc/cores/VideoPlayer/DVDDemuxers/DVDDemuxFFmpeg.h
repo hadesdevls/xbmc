@@ -133,6 +133,10 @@ public:
   //! SeekTime() does, so that TimelineJumps() is known before a seek at the start of playback
   void PrepareTimeline();
   int GetStreamLength() override;
+  //! Hades: the length of the parts of the file less also \p found, the sum of the jumps of its times that
+  //! playback met and ScanTimeline() did not find (DVD time); GetStreamLength() where the length of the file is
+  //! not the time between its first and last timestamps
+  int TimelineLength(double found);
   CDemuxStream* GetStream(int iStreamId) const override;
   std::vector<CDemuxStream*> GetStreams() const override;
   int GetNrOfStreams() const override;
@@ -476,6 +480,9 @@ protected:
   void ScanTimeline();
   std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> m_timelineJumps;
   int m_timelineLength = -1;
+  //! Hades: the time between the first and the last timestamps of the file (DVD time), where its length is that
+  //! (MPEG-TS and MPEG-PS read by ScanTimeline())
+  std::optional<double> m_timelineSpan;
   double m_startTime = 0;
 #ifdef HAVE_LIBBLURAY
   // Hades: the timeline of a Blu-ray playlist played directly (ConvertBlurayTimestamps())

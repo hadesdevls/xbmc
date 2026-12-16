@@ -877,6 +877,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
   m_offset_pts = 0.0;
   m_timeline.Reset(); // (Hades)
   m_timelineSeeded = false; // (Hades)
+  m_timelineFoundApart = true; // (Hades)
   OffsetReadAnew(); // (Hades)
   m_playSpeed = DVD_PLAYSPEED_NORMAL;
   m_streamPlayerSpeed = DVD_PLAYSPEED_NORMAL;
@@ -1374,6 +1375,7 @@ bool CVideoPlayer::OpenDemuxStream()
   m_timeline.Reset(); // (Hades)
   OffsetReadAnew(); // (Hades)
   m_timelineSeeded = false; // (Hades)
+  m_timelineFoundApart = true; // (Hades)
   SeedTimeline();
 
   if (m_updateStreamDetails)
@@ -2026,6 +2028,7 @@ void CVideoPlayer::Prepare()
   m_offset_pts = 0;
   m_timeline.Reset(); // (Hades)
   m_timelineSeeded = false; // (Hades)
+  m_timelineFoundApart = true; // (Hades)
   OffsetReadAnew(); // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
@@ -3041,7 +3044,7 @@ CacheInfo CVideoPlayer::GetCachingTimes()
     return info;
 
   double queueTime = GetQueueTime();
-  double play_sbp = DVD_MSEC_TO_TIME(m_pDemuxer->GetStreamLength()) / length;
+  double play_sbp = DVD_MSEC_TO_TIME(DemuxStreamLength()) / length; // (Hades: DemuxStreamLength())
   double queued = 1000.0 * queueTime / play_sbp;
 
   info.level = 0.0;
@@ -3812,11 +3815,17 @@ void CVideoPlayer::SeedTimeline()
   if (ffmpeg && !ffmpeg->TimelineReady())
     return;
   m_timelineSeeded = true;
-  if (!ffmpeg || m_pInputStream->GetIPosTime() || m_timeline.HasJumps())
+  if (!ffmpeg || m_pInputStream->GetIPosTime())
     return;
   const auto jumps = ffmpeg->TimelineJumps();
   if (jumps.empty())
     return;
+  if (m_timeline.HasJumps())
+  {
+    // (the jumps that playback found can be those of the demuxer, which its length has already)
+    m_timelineFoundApart = false;
+    return;
+  }
   m_timeline.Seed(jumps);
   CLog::Log(LOGDEBUG, "VideoPlayer: the file has {} parts, known before playback meets them",
             m_timeline.Parts());
@@ -3883,7 +3892,7 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
       // (KODI::VIDEOPLAYER::TIMELINE_MAP)
       if (!m_pInputStream->GetIPosTime())
         correction = m_timeline.Found(pPacket->dts - correction, m_offset_pts + correction,
-                                      LastPacketPosition()) -
+                                      correction, LastPacketPosition()) -
                      m_offset_pts;
       m_offset_pts += correction;
       UpdateCorrection(pPacket, correction);
@@ -3928,6 +3937,23 @@ std::chrono::milliseconds CVideoPlayer::GetEdlTime(const CCurrentStream& current
   return std::chrono::milliseconds(DVD_TIME_TO_MSEC(current.dts + m_offset_pts));
 }
 
+// Hades: the demuxer's length of the file, less also the jumps of its times that playback has met and the scan
+// of the file did not find (KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineMap::FoundGap(),
+// CDVDDemuxFFmpeg::TimelineLength()): the length shown is right as soon as playback crosses each one
+int CVideoPlayer::DemuxStreamLength() const
+{
+  if (!m_pDemuxer)
+    return 0;
+  if (m_timelineFoundApart && m_pInputStream && !m_pInputStream->GetIPosTime())
+  {
+    const double found = m_timeline.FoundGap();
+    auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+    if (found != 0.0 && ffmpeg)
+      return ffmpeg->TimelineLength(found);
+  }
+  return m_pDemuxer->GetStreamLength();
+}
+
 std::chrono::milliseconds CVideoPlayer::GetSourceStreamLength() const
 {
   // Sources played through an input stream that provides its own timings (eg. bluray:// and
@@ -3935,7 +3961,7 @@ std::chrono::milliseconds CVideoPlayer::GetSourceStreamLength() const
   // GetStreamLength() reports 0. Fall back to the input stream, which knows the real length.
   if (m_pDemuxer)
   {
-    if (const auto length{std::chrono::milliseconds(m_pDemuxer->GetStreamLength())}; length > 0ms)
+    if (const auto length{std::chrono::milliseconds(DemuxStreamLength())}; length > 0ms)
       return length;
   }
 
@@ -8295,7 +8321,7 @@ void CVideoPlayer::UpdatePlayState(double timeout)
 
   if (m_pDemuxer)
   {
-    const std::chrono::milliseconds rawStreamLength{m_pDemuxer->GetStreamLength()};
+    const std::chrono::milliseconds rawStreamLength{DemuxStreamLength()}; // (Hades)
 
     state.chapters.clear();
     state.rawChapters.clear();

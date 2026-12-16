@@ -602,6 +602,7 @@ protected:
   bool CheckSceneSkip(const CCurrentStream& current);
   std::chrono::milliseconds GetEdlTime(const CCurrentStream& current) const;
   std::chrono::milliseconds GetSourceStreamLength() const;
+  int DemuxStreamLength() const;
   bool CheckPlayerInit(CCurrentStream& current);
   void UpdateCorrection(DemuxPacket* pkt, double correction);
   void UpdateTimestamps(CCurrentStream& current, DemuxPacket* pPacket);
@@ -814,6 +815,8 @@ protected:
   KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineMap m_timeline;
   //! Hades: the parts found by the demuxer are in m_timeline, or none will be (SeedTimeline())
   bool m_timelineSeeded{false};
+  //! Hades: the jumps that playback put in m_timeline are not in the demuxer's length (DemuxStreamLength())
+  bool m_timelineFoundApart{true};
   void SeedTimeline();
 
   CDVDMessageQueue m_messenger;
