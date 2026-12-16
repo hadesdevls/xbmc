@@ -60,6 +60,8 @@ struct ClockRead
 {
   Clock::time_point at;
   double clockMs{0};
+  //! when it read clockMs, where that is not at (the clock had stood still: NoteClock())
+  std::optional<Clock::time_point> readAt{};
 };
 
 //! A reading older than this tells nothing of when the clock stopped
@@ -70,20 +72,30 @@ constexpr double CLOCK_READ_MAX_AGE_MS = 1000.0;
 //! changes nothing. One that moved less than the time since the last reading stopped in between,
 //! after it ran that much: it reached its value then, not at this reading. Any other (a clock that
 //! ran, jumped ahead or went back) is kept as it is.
+//! The time since is that of the last reading itself, not of where the clock was put at it: a clock
+//! that the player moved back while it ran (CVideoPlayerAudio, SYNC_DISCON) reads as one that stood
+//! still for that long, and measured from there, every reading after it read the same stand, until
+//! a pause took it for time with the picture stopped and brought the sound back that much late.
+//! Against the reading before it, the next reading of a clock that runs puts it right.
 inline void NoteClock(std::optional<ClockRead>& last, Clock::time_point at, double clockMs)
 {
   if (last && clockMs == last->clockMs)
+  {
+    if (last->at != at)
+      last->readAt = at;
     return;
+  }
   if (last && clockMs > last->clockMs)
   {
-    const double since = std::chrono::duration<double, std::milli>(at - last->at).count();
+    const Clock::time_point from = last->readAt.value_or(last->at);
+    const double since = std::chrono::duration<double, std::milli>(at - from).count();
     const double ran = clockMs - last->clockMs;
     // (1 ms and 1 % of slack: the clock is adjusted a little to the display)
     if (ran + 1.0 + since * 0.01 < since)
     {
-      last = ClockRead{last->at + std::chrono::duration_cast<Clock::duration>(
-                                      std::chrono::duration<double, std::milli>(ran)),
-                       clockMs};
+      last = ClockRead{from + std::chrono::duration_cast<Clock::duration>(
+                                  std::chrono::duration<double, std::milli>(ran)),
+                       clockMs, at};
       return;
     }
   }

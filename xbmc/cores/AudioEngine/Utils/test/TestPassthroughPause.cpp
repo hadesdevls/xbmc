@@ -136,6 +136,37 @@ TEST(TestPassthroughPause, TheClockStoppedBetweenTwoReadings)
   EXPECT_DOUBLE_EQ(1900.0, last->clockMs);
 }
 
+TEST(TestPassthroughPause, AClockMovedBackWhileItRanDoesNotStandStillAfter)
+{
+  // it runs, read every 20 ms; at 50 ms the player moves it back by 30 ms (it follows a start that
+  // was off) and it runs on; it stops at 170 ms
+  std::optional<ClockRead> last;
+  NoteClock(last, At(0), 1000.0);
+  NoteClock(last, At(40), 1040.0);
+  NoteClock(last, At(60), 1030.0); // went back: taken as it reads
+  EXPECT_EQ(At(60), last->at);
+  NoteClock(last, At(80), 1050.0);
+  NoteClock(last, At(100), 1070.0);
+  NoteClock(last, At(160), 1130.0);
+  EXPECT_EQ(At(160), last->at);
+  NoteClock(last, At(180), 1140.0);
+  NoteClock(last, At(200), 1140.0);
+  ASSERT_TRUE(FrozenFor(last, At(200), 1140.0));
+  EXPECT_NEAR(30.0, *FrozenFor(last, At(200), 1140.0), 1e-9);
+  // moved back by less than it ran between two readings: one reading reads a stand, the next
+  // one puts it right
+  last.reset();
+  NoteClock(last, At(0), 1000.0);
+  NoteClock(last, At(20), 1020.0);
+  NoteClock(last, At(70), 1040.0); // ran 50 ms, moved back by 30
+  EXPECT_EQ(At(40), last->at);
+  NoteClock(last, At(90), 1060.0);
+  EXPECT_EQ(At(90), last->at);
+  NoteClock(last, At(110), 1080.0);
+  NoteClock(last, At(130), 1080.0); // it stopped at 110 ms
+  EXPECT_NEAR(20.0, *FrozenFor(last, At(130), 1080.0), 1e-9);
+}
+
 TEST(TestPassthroughPause, HowLongTheClockStood)
 {
   std::optional<ClockRead> last;
