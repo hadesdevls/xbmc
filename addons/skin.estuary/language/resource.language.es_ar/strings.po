@@ -2187,8 +2187,8 @@ msgstr "Dolby Vision para teles antiguas (HDMI 1.4b)"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvhdmi14b" (core #59879)
 msgctxt "#51924"
-msgid "Some TVs from 2016 (LG OLED among them) and a few later ones ask for an older way of signalling Dolby Vision. With this on, Hades sends Dolby Vision to this TV that way instead of HDR10. Whether your TV accepts it cannot be checked from here: if the colours look wrong, turn this off. Shown only for a TV that asks for that signalling. Off by default. Takes effect from the next video."
-msgstr "Algunas teles de 2016 (entre ellas LG OLED) y unas pocas posteriores piden una forma antigua de señalizar el Dolby Vision. Si lo activás, Hades envía el Dolby Vision a esta tele así, en lugar de HDR10. Desde aquí no se puede comprobar si tu tele lo acepta: si los colores se ven mal, desactivalo. Solo se muestra para una tele que pide esa señalización. Viene desactivado. Se aplica desde el siguiente video."
+msgid "Some TVs from 2016 (LG OLED among them) and a few later ones ask for an older way of signalling Dolby Vision. With this on, Hades sends Dolby Vision to this TV that way instead of HDR10. Whether your TV accepts it cannot be checked from here: if the colours look wrong, turn this off. Shown for a TV that asks for that signalling, and for any display at the Expert level. Off by default. Takes effect from the next video."
+msgstr "Algunas teles de 2016 (entre ellas LG OLED) y unas pocas posteriores piden una forma antigua de señalizar el Dolby Vision. Si lo activás, Hades envía el Dolby Vision a esta tele así, en lugar de HDR10. Desde aquí no se puede comprobar si tu tele lo acepta: si los colores se ven mal, desactivalo. Se muestra para una tele que pide esa señalización, y para cualquier pantalla en el nivel Experto. Viene desactivado. Se aplica desde el siguiente video."
 
 #: addons/skin.estuary/xml/Variables.xml
 #. How the signal is sent, on the Dolby Vision page of the player information: Dolby Vision Low-Latency, the picture mapped to the display by LibreELEC Hades
@@ -2581,8 +2581,8 @@ msgstr "Dolby Vision para los menús"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvmenus" (core #60991)
 msgctxt "#52191"
-msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown only for a TV that takes Dolby Vision, with the menus at 3840x2160. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. Off by default."
-msgstr "Mantiene la tele en Dolby Vision mientras se ven los menús, de modo que un video Dolby Vision empieza, y vuelve a los menús, sin que la tele cambie su modo de imagen. Cualquier otro video (SDR, HDR10, HDR10+, HLG) hace que la tele cambie una vez más al empezar y otra al terminar. Los menús se envían con un brillo fijo (el blanco de 'Brillo de la interfaz y los subtítulos en HDR') y la tele los muestra en su modo de imagen Dolby Vision, que puede verse distinto del SDR. Mientras cambian los menús, el chip gráfico convierte cada fotograma. Solo se muestra para una tele con Dolby Vision, con los menús a 3840x2160. Al activarlo, una pregunta te pide confirmar que la imagen se ve bien; si no respondés Sí en 15 segundos vuelve a desactivado por sí solo, así que una imagen negra no necesita control remoto para salir de ella. Viene desactivado."
+msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown for a TV that takes Dolby Vision, with the menus at 3840x2160, and for any display at the Expert level. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. Off by default."
+msgstr "Mantiene la tele en Dolby Vision mientras se ven los menús, de modo que un video Dolby Vision empieza, y vuelve a los menús, sin que la tele cambie su modo de imagen. Cualquier otro video (SDR, HDR10, HDR10+, HLG) hace que la tele cambie una vez más al empezar y otra al terminar. Los menús se envían con un brillo fijo (el blanco de 'Brillo de la interfaz y los subtítulos en HDR') y la tele los muestra en su modo de imagen Dolby Vision, que puede verse distinto del SDR. Mientras cambian los menús, el chip gráfico convierte cada fotograma. Se muestra para una tele con Dolby Vision, con los menús a 3840x2160, y para cualquier pantalla en el nivel Experto. Al activarlo, una pregunta te pide confirmar que la imagen se ve bien; si no respondés Sí en 15 segundos vuelve a desactivado por sí solo, así que una imagen negra no necesita control remoto para salir de ella. Viene desactivado."
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row on the Dolby Vision page: whether the menus went out in Dolby Vision before this video (hades.dv.menus)
@@ -6732,8 +6732,8 @@ msgstr "Dolby Vision"
 
 #. Hades, help of the category "dolbyvision" (core #63701)
 msgctxt "#55701"
-msgid "How Dolby Vision videos go out: to a TV that takes Dolby Vision, as HDR10 to a display that does not, and other HDR videos sent as Dolby Vision."
-msgstr "Cómo salen los videos Dolby Vision: a una tele con Dolby Vision, como HDR10 a una pantalla sin él, y otros videos HDR enviados como Dolby Vision."
+msgid "How Dolby Vision videos go out: to a TV that takes Dolby Vision, as HDR10 to a display that does not, and other HDR videos sent as Dolby Vision. The settings for a TV with Dolby Vision appear when one is connected, and for any display at the Expert level."
+msgstr "Cómo salen los videos Dolby Vision: a una tele con Dolby Vision, como HDR10 a una pantalla sin él, y otros videos HDR enviados como Dolby Vision. Los ajustes para una tele con Dolby Vision aparecen cuando hay una conectada, y para cualquier pantalla en el nivel Experto."
 
 #. Hades, label of the category "hdr" (System) (core #63702)
 msgctxt "#55702"
@@ -6742,8 +6742,8 @@ msgstr "HDR"
 
 #. Hades, help of the category "hdr" (core #63703)
 msgctxt "#55703"
-msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display."
-msgstr "Si se usa el HDR de la pantalla, cómo se convierten los videos HDR a SDR, el brillo de los menús en HDR y lo que la tarjeta gráfica envía a la pantalla."
+msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display. The settings for an HDR display appear when one is connected, and for any display at the Expert level."
+msgstr "Si se usa el HDR de la pantalla, cómo se convierten los videos HDR a SDR, el brillo de los menús en HDR y lo que la tarjeta gráfica envía a la pantalla. Los ajustes para una pantalla HDR aparecen cuando hay una conectada, y para cualquier pantalla en el nivel Experto."
 
 #. Hades, label of the category "projector" (System) (core #63704)
 msgctxt "#55704"

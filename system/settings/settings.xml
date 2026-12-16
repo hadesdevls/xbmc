@@ -3770,7 +3770,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>2</level>
         <default>true</default>
@@ -3787,7 +3792,12 @@
         <default>false</default>
         <dependencies>
           <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
-          <dependency type="visible" on="property" name="supportsdvmenus"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdvmenus" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <control type="toggle" />
       </setting>
@@ -3801,7 +3811,12 @@
         <level>2</level>
         <default>false</default>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
         </dependencies>
         <control type="toggle" />
@@ -3961,7 +3976,12 @@
         <default>false</default>
         <dependencies>
           <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
-          <dependency type="visible" on="property" name="supportsdvhdmi14b"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdvhdmi14b" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <control type="toggle" />
       </setting>
@@ -4050,7 +4070,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
         </dependencies>
         <level>3</level>
@@ -4122,7 +4147,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
         </dependencies>
         <level>2</level>
@@ -4158,7 +4188,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
         </dependencies>
         <level>2</level>
@@ -4175,7 +4210,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
         </dependencies>
         <level>2</level>
@@ -4197,7 +4237,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdv" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
         </dependencies>
         <level>3</level>
@@ -4220,7 +4265,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>2</level>
         <default>true</default>
@@ -4234,7 +4284,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <!-- Hades: while Dolby Vision as HDR10 is mapped to the display, every stream is -->
           <dependency type="enable">
             <and>
@@ -4255,7 +4310,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <!-- Hades: HDR10+ describes the picture as it was mastered, which the display maps: not
                while Dolby Vision as HDR10 is mapped to the display -->
           <dependency type="enable">
@@ -4277,7 +4337,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>3</level>
         <default>0</default> <!-- as mastered: the display maps it -->
@@ -4297,7 +4362,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvhdr10map" operator="!is">0</dependency>
         </dependencies>
         <level>3</level>
@@ -4319,7 +4389,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvhdr10map" operator="!is">0</dependency>
         </dependencies>
         <level>3</level>
@@ -4341,7 +4416,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvhdr10map" operator="!is">0</dependency>
         </dependencies>
         <level>3</level>
@@ -4365,7 +4445,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadesdvhdr10map" operator="!is">0</dependency>
         </dependencies>
         <level>3</level>
@@ -4389,7 +4474,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>3</level>
         <default>0</default>
@@ -4426,7 +4516,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>3</level>
         <default>false</default>
@@ -4440,7 +4535,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="videoscreen.hadeshdr10limiton" operator="is">true</dependency>
         </dependencies>
         <level>3</level>
@@ -4674,7 +4774,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
           <dependency type="enable" setting="winsystem.ishdrdisplay">true</dependency>
         </dependencies>
         <level>2</level>
@@ -4830,7 +4935,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>2</level>
         <default>100</default>
@@ -4851,7 +4961,12 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="ishdrdisplay" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
         </dependencies>
         <level>3</level>
         <default>0</default>
