@@ -27287,6 +27287,18 @@ msgctxt "#41097"
 msgid "Something else is writing to the boot partition right now. Try again in a moment."
 msgstr ""
 
+#. Hades: text of the question when a display is connected to an output of the graphics card in use and Kodi moves there while it runs, by itself without an answer; {0} is the output, {1} the seconds; in place of #39984; translated in Estuary (#33170)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#41070"
+msgid "A display was connected to {0}. With no answer, Hades shows itself there in {1} seconds."
+msgstr ""
+
+#. Hades: text of the same question where Kodi does not move by itself (something plays, or it moved by itself often enough); {0} is the output; in place of #39980; translated in Estuary (#33171)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#41071"
+msgid "A display was connected to {0}. Hades can show itself there now."
+msgstr ""
+
 
 #: system/settings/settings.xml
 #. label of setting "videoscreen.hadesplaybackmode"; translated in Estuary (#32502)

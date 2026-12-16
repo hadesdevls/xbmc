@@ -822,6 +822,17 @@ private:
    *        nothing changed on the screen, and Kodi goes back to the output it was on.
    */
   OutputMoved MoveOutputTo(CDRMConnector* target, const char* why);
+  /*!
+   * \brief Hades: a display was connected to an output of the device in use, and the display watch
+   *        takes it while Kodi runs (CDRMDisplayWatch::LiveMover, HowToTake()): MoveOutputTo(), on
+   *        the thread that draws, under the conditions of a change of the Monitor setting (the
+   *        output carries the interface alone, the display of Kodi is awake, no video plays; music
+   *        only where the user said to move), and only where a start would take that very output
+   *        with the outputs as the kernel has them now (OutputMoveFor()). Anything else is told in
+   *        why, and a start of Kodi takes the display, as it always did.
+   * \param output the name of the output, \param asked the user said to move
+   */
+  DRMLiveMove MoveForDisplayWatch(const std::string& output, bool asked, std::string& why);
   //! ... what Kodi knows of its output becomes what it knows of this one, as at a start
   //! (InitWindowSystem()): the information of its display, its 3D, its HDR choices; the
   //! colorimetry and the HDR signalling of the interface are queued for it
