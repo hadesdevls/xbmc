@@ -2186,9 +2186,14 @@
 				<orientation>horizontal</orientation>
 				<itemgap>-34</itemgap>
 				<onup>Close</onup>
+				<!-- Down goes to the button of the page where it has one, and closes the panel where it has none.
+				     Kodi runs every action of a direction whose condition holds and only then moves the focus
+				     (CGUIAction::ExecuteActions(), CGUIWindow::OnMove()): a Close without a condition next to the
+				     moves closed the panel before the button had the focus, so it was never reached with keys,
+				     a remote or Yatse. -->
 				<ondown condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + Control.IsVisible(5561)">5561</ondown>
 				<ondown condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) + Control.IsVisible(5560)">5560</ondown>
-				<ondown>Close</ondown>
+				<ondown condition="![String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + Control.IsVisible(5561)] + ![String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) + Control.IsVisible(5560)]">Close</ondown>
 				<usecontrolcoords>true</usecontrolcoords>
 				<control type="button" id="5556">
 					<width>190</width>
