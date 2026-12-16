@@ -601,6 +601,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values
   if (labelId >= 39830 && labelId <= 39847)
     return CGUIUtils::GetHadesString(labelId, 31770 + (labelId - 39830));
+  // the tone mapping method of a reference display (the video settings of the player)
+  if (labelId == 39827)
+    return CGUIUtils::GetHadesString(39827, 31714);
   // the output of the Dolby Vision video that plays (the video settings of the player)
   if (labelId >= 39820 && labelId <= 39826)
     return CGUIUtils::GetHadesString(labelId, 31762 + (labelId - 39820));

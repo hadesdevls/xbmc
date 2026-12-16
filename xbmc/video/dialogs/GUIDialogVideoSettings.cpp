@@ -468,6 +468,8 @@ void CGUIDialogVideoSettings::InitializeSettings()
     entries.emplace_back(36555, VS_TONEMAPMETHOD_REINHARD);
     entries.emplace_back(36557, VS_TONEMAPMETHOD_ACES);
     entries.emplace_back(36558, VS_TONEMAPMETHOD_HABLE);
+    // (Hades: translated in Estuary, CGUIDialogSettingsBase::GetLocalizedString())
+    entries.emplace_back(39827, VS_TONEMAPMETHOD_BT2390);
 
     AddSpinner(groupVideo, SETTING_VIDEO_TONEMAP_METHOD, 36553, SettingLevel::Basic,
                videoSettings.m_ToneMapMethod, entries, false, visible);

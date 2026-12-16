@@ -1401,6 +1401,12 @@ msgctxt "#31713"
 msgid "Dolby Vision rebuilt, mapped to SDR"
 msgstr ""
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Video settings of the player, a value of the tone mapping method: that of a reference display (the bridge's mapping, ITU-R BT.2390); the core string #39827
+msgctxt "#31714"
+msgid "Reference (BT.2390)"
+msgstr ""
+
 #: addons/skin.estuary/xml/SettingsSystemInfo.xml
 #. Name of the page of the system information that says what this build is (core #39958)
 msgctxt "#31719"
