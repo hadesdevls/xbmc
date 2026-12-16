@@ -45,8 +45,6 @@ inline constexpr const char* DECODER_NAME = "h264_mvc";
 //! The option of that decoder that names the views to output, and its value for all of them
 inline constexpr const char* DECODER_VIEWS_OPTION = "view_ids";
 inline constexpr const char* DECODER_ALL_VIEWS = "-1";
-//! ... and the option in which it lists the views of the stream, the base view first
-inline constexpr const char* DECODER_VIEW_LIST_OPTION = "view_ids_available";
 
 //! The stereo mode of the picture that is made of the two views
 inline constexpr const char* PACKED_STEREO_MODE = "left_right";
@@ -272,8 +270,10 @@ struct View
  *
  * The decoder names the view of each picture when it outputs more than one view; a picture
  * without that name is the only view of its access unit, the base view. The base view of the
- * others is the first one of the list of views that the decoder gives, and where it gives no
- * list, the view of the first picture that had a name.
+ * others is the view of the first picture that had a name: the decoder gives the base view of
+ * an access unit before its other view, and gives no other view before it has given a base
+ * view. (The decoder also lists the views of the stream, the base view first, but not where
+ * its user can read the list while it decodes with several threads.)
  */
 inline bool IsBase(const View& view, int baseId)
 {

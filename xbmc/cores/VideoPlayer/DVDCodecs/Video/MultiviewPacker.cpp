@@ -14,12 +14,10 @@
 
 extern "C"
 {
-#include <libavcodec/avcodec.h>
 #include <libavutil/avutil.h>
 #include <libavutil/dict.h>
 #include <libavutil/frame.h>
 #include <libavutil/imgutils.h>
-#include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
 }
 
@@ -45,22 +43,6 @@ View Describe(const AVFrame* frame)
   view.height = frame->height;
   view.format = frame->format;
   return view;
-}
-
-// The base view is the first of the views that the decoder lists. Where it lists none, it is
-// the view of the picture that asks, the first one that came with the name of its view.
-int BaseView(AVCodecContext* decoder, int asking)
-{
-  unsigned int count = 0;
-  int64_t first = 0;
-  if (decoder &&
-      av_opt_get_array_size(decoder, DECODER_VIEW_LIST_OPTION, AV_OPT_SEARCH_CHILDREN, &count) >=
-          0 &&
-      count > 0 &&
-      av_opt_get_array(decoder, DECODER_VIEW_LIST_OPTION, AV_OPT_SEARCH_CHILDREN, 0, 1,
-                       AV_OPT_TYPE_INT64, &first) >= 0)
-    return static_cast<int>(first);
-  return asking;
 }
 } // namespace
 
@@ -183,12 +165,13 @@ CMultiviewPacker::Result CMultiviewPacker::Out(AVFrame* frame, bool packed, bool
   return Result::PICTURE;
 }
 
-CMultiviewPacker::Result CMultiviewPacker::Add(AVFrame* frame, AVCodecContext* decoder)
+CMultiviewPacker::Result CMultiviewPacker::Add(AVFrame* frame)
 {
   const View view = Describe(frame);
   if (view.hasId && !m_baseId)
   {
-    m_baseId = BaseView(decoder, view.id);
+    // the first picture that names its view is a base view (see KODI::MULTIVIEW::IsBase())
+    m_baseId = view.id;
     CLog::Log(LOGINFO,
               "CMultiviewPacker: the decoder gives the views of the stream; view {} is the base "
               "view, which is the {} eye",
