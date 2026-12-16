@@ -203,6 +203,7 @@ void CAdvancedSettings::Initialize()
   m_videoUseTimeSeeking = true;
   m_videoDVEarlyMask = true;
   m_videoDVDrawnTiles = true;
+  m_videoDVLLPattern = false;
   m_videoDVCCMComposer = true;
   m_videoDVAheadAlways = false;
   m_videoDVStepDown = -1;
@@ -717,6 +718,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "usetimeseeking", m_videoUseTimeSeeking);
     XMLUtils::GetBoolean(pElement, "dvearlymask", m_videoDVEarlyMask);
     XMLUtils::GetBoolean(pElement, "dvdrawntiles", m_videoDVDrawnTiles);
+    XMLUtils::GetBoolean(pElement, "dvllpattern", m_videoDVLLPattern);
     XMLUtils::GetBoolean(pElement, "dvccmcomposer", m_videoDVCCMComposer);
     XMLUtils::GetBoolean(pElement, "dvaheadalways", m_videoDVAheadAlways);
     XMLUtils::GetInt(pElement, "dvstepdown", m_videoDVStepDown, 0, 3);

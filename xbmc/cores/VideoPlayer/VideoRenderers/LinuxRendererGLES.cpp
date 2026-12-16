@@ -224,7 +224,12 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   if (dvWindow)
   {
     m_dvOutputRestores = dvWindow->DVOutputRestores();
-    dvWindow->SetDVBridgeRendererNative(WantsDVBridge(picture));
+    const bool native = WantsDVBridge(picture);
+    dvWindow->SetDVBridgeRendererNative(native);
+    // Hades: ... and how Dolby Vision Low-Latency maps its pictures to the display, where it is that
+    // (from the static metadata of the picture: the gamut of its mastering display)
+    if (native && dvWindow->NativeDVLowLatency())
+      dvWindow->TakeDVLowLatencyMapping(picture);
   }
   // Hades: a Dolby Vision picture that is not drawn natively and is reconstructed for output as
   // HDR10. The output is set up for what is sent (PQ in BT.2020, 10 bits, the static metadata of

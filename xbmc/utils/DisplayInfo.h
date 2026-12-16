@@ -64,12 +64,12 @@ struct DolbyVideoBlock
   bool standard = false; //!< Dolby Vision Standard with the Dolby vendor InfoFrame
   bool at2160p60 = false;
 
-  //! Hades: Dolby Vision Low-Latency (source-led), read for information only (nothing decides by
-  //! it). The source maps the picture to the display described below and sends it as YCbCr 4:2:2
-  //! 12-bit with the low-latency bit of the Dolby vendor InfoFrame. A version 2 block of 12 bytes
-  //! or more always has it (its interface field adds the Standard mode and LL-HDMI to it); a
-  //! 12-byte version 1 block has it with the low-latency field 1, the value that also means the
-  //! Dolby vendor InfoFrame for the Standard mode.
+  //! Hades: Dolby Vision Low-Latency (source-led): the source maps the picture to the display
+  //! described below and sends it as YCbCr 4:2:2 12-bit with the low-latency bit of the Dolby
+  //! vendor InfoFrame (native output does so where the display has no Standard mode and the user
+  //! turns it on). A version 2 block of 12 bytes or more always has it (its interface field adds
+  //! the Standard mode and LL-HDMI to it); a 12-byte version 1 block has it with the low-latency
+  //! field 1, the value that also means the Dolby vendor InfoFrame for the Standard mode.
   bool lowLatency = false;
   //! Version 2, interface 1 or 3: also LL-HDMI, low latency as RGB or YCbCr 4:4:4 at the depth of
   //! lowLatency444Bits (libdisplay-info names the two fields mode_low_latency_hdmi and yuv444)
@@ -140,10 +140,17 @@ public:
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version < 2;
   }
   //! Hades: the display takes Dolby Vision Low-Latency (DolbyVideoBlock::lowLatency), with or
-  //! without the Standard mode. Read for information only.
+  //! without the Standard mode: by the rule of the kernel backends for it (drm_dvbridge_ll_edid(),
+  //! which a host test compares with this one)
   bool SupportsLowLatencyDolbyVision() const
   {
     return m_dolbyVideo.valid && m_dolbyVideo.lowLatency;
+  }
+  //! ... at 2160p above 30 Hz: always with a version 2 block, with the 12-byte version 1 block only
+  //! when it advertises 2160p60
+  bool SupportsLowLatencyDolbyVision2160p60() const
+  {
+    return SupportsLowLatencyDolbyVision() && m_dolbyVideo.at2160p60;
   }
   //! Dolby Vision Low-Latency only: a version 2 block of 12 bytes or more without the Standard
   //! interface. A TV input in its game mode advertises it (LG with Quick Frame Transport), and so

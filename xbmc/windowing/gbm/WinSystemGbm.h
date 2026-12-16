@@ -118,6 +118,15 @@ public:
   //! (3840x2160 at 23.976 to 60 Hz) even if the current mode is another one: that query does not
   //! change the verdict that is logged and shown in the player information.
   bool SupportsNativeDVOutput(bool anyMode = false) const;
+  //! Hades: native output is Dolby Vision Low-Latency (player-led): it is turned on in the settings
+  //! (videoscreen.hadesdvlowlatency, as read when the last video started) and the display offers Dolby
+  //! Vision Low-Latency only (CDisplayInfo::SupportsLowLatencyDolbyVisionOnly(): a TV input in its
+  //! game mode). A display that takes Dolby Vision Standard keeps it. Whether the output's driver can
+  //! send it is for SupportsNativeDVOutput() to say ("lldriver").
+  bool NativeDVLowLatency() const;
+  //! Hades: the display's Dolby VSVDB as the Dolby Vision decisions read it (valid false without
+  //! display information): the target of the mapping of Low-Latency
+  UTILS::DolbyVideoBlock DVDolbyVideoBlock() const;
   //! Hades: native Dolby Vision output can be had with the settings as they are: possible in a
   //! transport mode (SupportsNativeDVOutput(true)), and not kept from every one by a refresh rate
   //! that is not adjusted to the video and is none of the transport's (Dolby Vision never changes
@@ -159,6 +168,8 @@ public:
   //! has none at its refresh rate: DVBRIDGE::ModeReason()), and, in place of failed when the driver
   //! said why it refused (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused; or
   //! capture (the output lacks something that native output needs: CDVBridgeState::Capture()).
+  //! Hades: lloff (the display offers Dolby Vision Low-Latency only, and it is turned off) and
+  //! lldriver (the driver cannot send it).
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
   //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
@@ -353,6 +364,10 @@ protected:
   //! when the last video started (DVNewVideo()), or when first asked: -1 not read yet
   mutable std::atomic<int> m_dvTurnedOff{-1};
   bool DVTurnedOff() const;
+  //! Hades: Dolby Vision Low-Latency is turned on in the settings (videoscreen.hadesdvlowlatency),
+  //! read as m_dvTurnedOff is: -1 not read yet
+  mutable std::atomic<int> m_dvLowLatencyOn{-1};
+  bool DVLowLatencyOn() const;
   unsigned int m_dvRetryWait{0}; //!< videos still to start before native output is tried again
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
   std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)

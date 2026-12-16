@@ -28,6 +28,10 @@ public:
     NVIDIA,
   };
   static Backend GetBackend(CDRMConnector& connector);
+  //! Hades: the backend of the connector can send Dolby Vision Low-Latency over its tunnel (the
+  //! kernel: DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9975 to 9977; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
+  //! nvidia-open-kernel-modules-9030)
+  static bool SupportsLowLatency(CDRMConnector& connector);
   //! A Kodi that ended during native output (killed or crashed) leaves the transport set on the
   //! connector: stage its reset for the first modeset of this session.
   static void ClearLeftover(CDRMAtomic& drm);
@@ -35,7 +39,9 @@ public:
   //! \param ownVsif (nvidia-drm) the blob of an HDMI vendor InfoFrame that Kodi gave the driver
   //!        itself and that says nothing of the picture (its 3D output: the end of a 3D layout),
   //!        or 0. The only one that may be on the connector; it is not put back afterwards.
-  bool Capture(CDRMAtomic& drm, uint64_t ownVsif = 0);
+  //! \param lowLatency Hades: the tunnel carries Dolby Vision Low-Latency (SupportsLowLatency()):
+  //!        the kernel or the module says so in the InfoFrames, the metadata of the frames is none
+  bool Capture(CDRMAtomic& drm, uint64_t ownVsif = 0, bool lowLatency = false);
   bool Stage(CDRMAtomic& drm, bool restore);
   void Restored()
   {
@@ -43,6 +49,7 @@ public:
     m_owner = nullptr;
     m_transportLive = false;
     m_backend = Backend::NONE;
+    m_lowLatency = false;
     m_restartNotice = true;
   }
   bool Captured() const { return !m_saved.empty(); }
@@ -51,6 +58,8 @@ public:
   const std::string& CaptureFailure() const { return m_captureFailure; }
   //! The backend of the captured output (NONE when nothing is captured).
   Backend CapturedBackend() const { return m_backend; }
+  //! Hades: the captured output sends Dolby Vision Low-Latency
+  bool CapturedLowLatency() const { return Captured() && m_lowLatency; }
   //! True once per capture, so that a refused restart of the output, retried once a second while
   //! the display refuses it, is logged as a warning only once.
   bool TakeRestartNotice() { return std::exchange(m_restartNotice, false); }
@@ -75,5 +84,6 @@ private:
   Backend m_backend = Backend::NONE;
   bool m_restartNotice = true;
   std::string m_captureFailure;
+  bool m_lowLatency = false;
 };
 }

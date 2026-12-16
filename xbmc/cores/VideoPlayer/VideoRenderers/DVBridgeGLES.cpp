@@ -463,6 +463,10 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   UseComposerSetting();
   // Hades: the transport that UseSourceTransport() asked for, also for a renderer made after it
   dvbridge_render_use_source_transport(m_renderer, m_sourceWanted);
+  // ... and Low-Latency (SetLowLatency())
+  if (!dvbridge_render_set_low_latency(m_renderer, m_lowLatencyOn ? &m_lowLatency : nullptr))
+    m_lowLatencyOn = false;
+  dvbridge_render_set_ll_pattern(m_renderer, m_lowLatencyOn && m_llPattern);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -612,7 +616,10 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     // reason (a scaled picture, one that libplacebo does not compose as CCM 001 does...)
     const char* why = nullptr;
     const bool sourceTransport = dvbridge_render_source(m_renderer, &why);
-    m_pendingDetail.transport = sourceTransport ? 0 : m_sourceWanted ? 2 : 1;
+    m_pendingDetail.transport = m_lowLatencyOn     ? 3
+                                : sourceTransport ? 0
+                                : m_sourceWanted  ? 2
+                                                  : 1;
     m_pendingDetail.signalColorSpace = av_dovi_get_color(parsed)->signal_color_space;
     if (!sourceTransport && m_sourceWanted && why && why != m_sourceWhyLogged)
     {
@@ -662,8 +669,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     m_pendingDetail.source[0] = source->source_min_pq;
     m_pendingDetail.source[1] = source->source_max_pq;
     unsigned int area[4];
-    const int sent = dvbridge_sent_blocks(dvbridge_render_candidate(m_renderer),
-                                          m_pendingDetail.sent, PresentedDetail::MAX_BLOCKS, area);
+    // (Hades: Low-Latency sends no metadata: nothing of it is shown as sent)
+    const int sent = m_lowLatencyOn ? -1
+                                    : dvbridge_sent_blocks(dvbridge_render_candidate(m_renderer),
+                                                           m_pendingDetail.sent,
+                                                           PresentedDetail::MAX_BLOCKS, area);
     if (sent >= 0 && sent <= static_cast<int>(PresentedDetail::MAX_BLOCKS))
     {
       m_pendingDetail.sentCount = sent;
@@ -686,7 +696,10 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                 (m_pendingInfo & CDVPlaybackInfo::CM4) ? "v4.0" : "v2.9",
                 DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
                 geometry.width, geometry.height, m_direct ? "packed" : "float-composition",
-                m_pendingDetail.transport == 0
+                m_pendingDetail.transport == 3
+                    ? "as Dolby Vision Low-Latency (mapped to the display, YCbCr 4:2:2 at 12 bits, "
+                      "no metadata)"
+                : m_pendingDetail.transport == 0
                     ? (m_pendingDetail.signalColorSpace == 2
                            ? "as certified source devices send it (the composer's picture, ICtCp)"
                            : "as certified source devices send it (the composer's picture, YCbCr)")
@@ -1061,6 +1074,38 @@ void CDVBridgeGLES::UseSourceTransport(bool use)
 {
   m_sourceWanted = use;
   dvbridge_render_use_source_transport(m_renderer, use);
+}
+
+bool CDVBridgeGLES::SetLowLatency(const dvbridge_hdr10_mapping* mapping)
+{
+  const bool was = m_lowLatencyOn;
+  m_lowLatencyOn = mapping != nullptr;
+  m_lowLatency = mapping ? *mapping : dvbridge_hdr10_mapping{};
+  const auto component = CServiceBroker::GetSettingsComponent();
+  m_llPattern = component && component->GetAdvancedSettings() &&
+                component->GetAdvancedSettings()->m_videoDVLLPattern;
+  bool taken = true;
+  if (m_renderer)
+  {
+    taken = dvbridge_render_set_low_latency(m_renderer, mapping);
+    dvbridge_render_set_ll_pattern(m_renderer, taken && mapping && m_llPattern);
+  }
+  else if (mapping)
+  {
+    // (taken by the renderer once there is one: Initialize())
+    taken = dvbridge_hdr10_mapping_valid(mapping) && mapping->enabled &&
+            mapping->target == DVBRIDGE_HDR10_TARGET_HDR10;
+  }
+  if (!taken)
+    m_lowLatencyOn = false;
+  if (m_lowLatencyOn != was || (m_lowLatencyOn && m_llPattern))
+    CLog::Log(LOGINFO, "DVBridge: native output {}{}",
+              m_lowLatencyOn ? "is Dolby Vision Low-Latency" : "is no longer Low-Latency",
+              m_lowLatencyOn && m_llPattern
+                  ? ", with the test pattern in place of the picture (advancedsettings.xml, "
+                    "dvllpattern)"
+                  : "");
+  return taken;
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

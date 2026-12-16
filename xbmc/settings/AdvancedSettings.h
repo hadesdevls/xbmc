@@ -170,6 +170,9 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: the Dolby Vision renderer makes the picture that the GUI is drawn over only where the
     //! GUI reaches (video/dvdrawntiles; the same bytes). Off for a measurement of what that saves
     bool m_videoDVDrawnTiles;
+    //! Hades: native Dolby Vision Low-Latency shows a test pattern in place of the picture
+    //! (video/dvllpattern), for a first look at a display (dvbridge_render_set_ll_pattern())
+    bool m_videoDVLLPattern;
     //! Hades: the Dolby Vision renderer composes the picture as ETSI GS CCM 001 does
     //! (video/dvccmcomposer). Off: libplacebo's own reshaping, to compare on hardware
     bool m_videoDVCCMComposer;
