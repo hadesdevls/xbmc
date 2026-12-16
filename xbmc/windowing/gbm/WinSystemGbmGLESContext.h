@@ -51,6 +51,7 @@
 #include "drm/DVBridgeLink.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
+#include "utils/HadesPlayerInfo.h"
 #include "utils/PlaybackMode.h"
 
 #include <deque>
@@ -550,6 +551,9 @@ private:
   bool m_playerInfoShown{false};
   std::chrono::steady_clock::time_point m_playerInfoTime{};
   std::map<std::string, std::string> m_playerInfoPublished;
+  //! Hades: the values of the player information that changed a moment ago (lit for 750 ms of the
+  //! two beats a second that publish them), from both publications
+  KODI::UTILS::PLAYERINFO::CChangeFlash m_infoFlash;
   std::string m_playerInfoDriver; //!< the name of the DRM driver, asked once
   //! Hades: the use and the temperature of the GPU that draws, read by a thread of their own
   //! (GPUSENSORS::CSampler: made when the dialog is first shown; what it opens is let go when the
