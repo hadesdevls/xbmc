@@ -220,6 +220,20 @@ bool dvbridge_render_upscaled(const struct dvbridge_renderer *renderer);
 /* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render
  * failed with them and drew without them): the pictures are drawn without them until another upscaler is set */
 bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *renderer);
+/* Hades: the 3D LUT of the display (dvbridge_lut.h), the last step of the colour of the pictures that this renderer
+ * maps to a display or draws as they are: those of dvbridge_render_hdr10() and dvbridge_render_plain() (not into the
+ * tunnel) and those of Dolby Vision Low-Latency (dvbridge_render_set_low_latency()); never a frame of native Dolby
+ * Vision that the display maps itself (that tunnel is bit-exact), whatever is set. The caller sets the LUT made for
+ * the kind of the output (SDR or HDR), keeps it while it is set, and NULL (the default) draws every picture as
+ * before, bit for bit. A render with it that fails on this GPU is made again without it: the pictures go on without
+ * it until another one is set (dvbridge_render_lut_failed()), and the caller says so. */
+#define DVBRIDGE_RENDER_LUT 1
+struct dvbridge_lut;
+void dvbridge_render_set_lut(struct dvbridge_renderer *renderer, const struct dvbridge_lut *lut);
+/* ... the last picture drawn had it */
+bool dvbridge_render_lut_applied(const struct dvbridge_renderer *renderer);
+/* ... a render with it failed on this GPU: the pictures are drawn without it */
+bool dvbridge_render_lut_failed(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_plain(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                           const struct dvbridge_plain *plain, struct dvbridge_view view,
                           int width, int height);
