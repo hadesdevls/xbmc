@@ -249,6 +249,19 @@ pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *renderer);
  * reconstructed, in place of nothing. */
 #define DVBRIDGE_RENDER_HDR10_KEPT 1
 pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *renderer);
+/* Hades: the picture that the next dvbridge_render_hdr10() or dvbridge_render_plain() draws, as the caller tells it
+ * from every other one (Kodi: its serial, the same for the views of a 3D picture), or 0: not named. A picture named
+ * is kept, with everything it was drawn from, in the texture it was drawn into, and the renderer keeps two: a
+ * render later of the same picture from the same inputs (the same textures of its planes, place, size of the output,
+ * metadata or colour, mapping, LUT, step-down level, upscaler and every other setting that the render reads, and the
+ * same form, codes or floats) takes that texture as it is and draws nothing: the same bytes. So the two views of a
+ * 3D picture, each drawn into its eye at every refresh, are each drawn once for as long as the picture is shown (a
+ * 24p video in a 60 Hz mode, the pause). Anything that differs draws it again; a texture drawn into, made again or
+ * given another form holds nothing. dvbridge_render_reused() then says that the render took it. For that render
+ * only: 0 after it. Not over the tunnel (which has its own, dvbridge_render_allow_reuse()), and nothing where
+ * reuse is turned off. */
+#define DVBRIDGE_RENDER_PICTURE 1
+void dvbridge_render_set_picture(struct dvbridge_renderer *renderer, uint64_t picture);
 /* Hades: what the pictures of dvbridge_render_hdr10() and dvbridge_render_plain() are copied to: the
  * levels of that framebuffer (dvbridge_gl_copy_levels()) and the range the copy writes. Where that is
  * a 10-bit fixed-point target in full range (levels 1023, not limited), a picture is kept as the
@@ -442,7 +455,8 @@ bool dvbridge_render_identity_planes(const struct dvbridge_renderer *renderer);
  * shown for more than one refresh with something over it, no longer compose and convert the
  * picture at every refresh. reuse (the default): allowed; turned off to measure what it saves, and
  * by the host test, to compare. reused: the last render took it (such a frame costs less than the
- * render of a picture, and is not one to measure the cost of a picture by). The caller tells the
+ * render of a picture, and is not one to measure the cost of a picture by), Hades: or the picture that
+ * a texture of dvbridge_render_hdr10() held (dvbridge_render_set_picture()). The caller tells the
  * renderer when it draws into the picture (dvbridge_render_texture_drawn()). */
 /* Hades: how the mapping to a display (libplacebo's colour mapping) of this renderer takes the PQ curves:
  * 1 read from tables made in double precision (libplacebo-9982), -1 computed with pow() (this GPU does not

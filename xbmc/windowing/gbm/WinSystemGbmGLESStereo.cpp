@@ -226,6 +226,7 @@ int CWinSystemGbmGLESContext::RenderStereoParts(
     const CDVBridgeGLES::Layer& layer,
     const CRect& source,
     const CRect& dest,
+    unsigned int serial,
     const std::function<int(const CDVBridgeGLES::Layer&, const CRect&, const CRect&)>& draw)
 {
   auto& gfx = GetGfxContext();
@@ -256,9 +257,10 @@ int CWinSystemGbmGLESContext::RenderStereoParts(
     part.stereo = 0;
     part.width = parts[i].size.width;
     part.height = parts[i].size.height;
-    if (!dvbridge_gl_part_copy(&m_stereoParts[parts[i].view], layer.layout, layer.width,
-                               layer.height, layer.planes, parts[i].x, parts[i].y, part.width,
-                               part.height, part.planes))
+    // (once for a picture shown for more than one refresh: the part already holds this view of it)
+    if (!dvbridge_gl_part_copy_of(&m_stereoParts[parts[i].view], serial, layer.layout, layer.width,
+                                  layer.height, layer.planes, parts[i].x, parts[i].y, part.width,
+                                  part.height, part.planes))
     {
       if (!std::exchange(m_stereoPartFailTold, true))
         CLog::Log(

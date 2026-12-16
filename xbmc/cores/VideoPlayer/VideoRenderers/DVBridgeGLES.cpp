@@ -2709,6 +2709,10 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     else
       Fail((std::string("enhancement-dmabuf-import ") + dvbridge_dmabuf_last_error()).c_str());
   }
+  // Hades: named by its serial: a picture that the renderer drew from the same inputs into the other of its two
+  // textures is taken from there (the other eye's view of a 3D picture is drawn between the refreshes that show this
+  // one again, so the test above does not find it)
+  dvbridge_render_set_picture(m_renderer, serial);
   const bool drawn = dvbridge_render_hdr10(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                            base.pts, elPts, view, width, height);
   LogNotes();
@@ -2823,6 +2827,8 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
     m_plainFailed += again ? 0 : 1;
     return Fail("plain-picture-import");
   }
+  // Hades: named by its serial, as in PrepareConversion()
+  dvbridge_render_set_picture(m_renderer, serial);
   const bool drawn = dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, width, height);
   LogNotes();
   dvbridge_gl_frame_release(&bl);

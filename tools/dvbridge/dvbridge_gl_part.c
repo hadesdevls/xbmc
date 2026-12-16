@@ -75,6 +75,8 @@ bool dvbridge_gl_part_copy(struct dvbridge_gl_part *part, enum dvbridge_gl_layou
     if (!part || !planes || !out || width <= 0 || height <= 0 || x < 0 || y < 0 || w <= 0 || h <= 0 ||
         x + w > width || y + h > height)
         return false;
+    /* (Hades: what it held is copied over: dvbridge_gl_part_copy_of()) */
+    part->picture = 0;
     memset(out, 0, 3 * sizeof(*out));
     int count = 0;
     bool subsampled = true;
@@ -138,5 +140,31 @@ bool dvbridge_gl_part_copy(struct dvbridge_gl_part *part, enum dvbridge_gl_layou
         return false;
     }
     part->planes = count;
+    return true;
+}
+
+bool dvbridge_gl_part_copy_of(struct dvbridge_gl_part *part, uint64_t picture, enum dvbridge_gl_layout layout,
+                              int width, int height, const struct dvbridge_gl_plane planes[3], int x, int y, int w,
+                              int h, struct dvbridge_gl_plane out[3])
+{
+    if (part && planes && out && picture && part->picture == picture && part->layout == (int)layout &&
+        part->width == width && part->height == height && part->x == x && part->y == y && part->w == w &&
+        part->h == h && !memcmp(part->from, planes, sizeof(part->from))) {
+        memset(out, 0, 3 * sizeof(*out));
+        for (int i = 0; i < part->planes; ++i)
+            out[i] = (struct dvbridge_gl_plane){part->textures[i], part->widths[i], part->heights[i]};
+        return true;
+    }
+    if (!dvbridge_gl_part_copy(part, layout, width, height, planes, x, y, w, h, out))
+        return false;
+    part->picture = picture;
+    part->layout = (int)layout;
+    part->width = width;
+    part->height = height;
+    part->x = x;
+    part->y = y;
+    part->w = w;
+    part->h = h;
+    memcpy(part->from, planes, sizeof(part->from));
     return true;
 }

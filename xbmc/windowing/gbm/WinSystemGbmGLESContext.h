@@ -1017,11 +1017,13 @@ private:
   mutable std::atomic<bool> m_hdrAsSdrTold{false};
   //! Hades: a 3D video (KODI::UTILS::STEREO3D): drawn by the bridge a view at a time (RenderStereoParts(): the
   //! textures of each view, the part being drawn, and the step-down level of the first view of the frame), what
-  //! the choice for 3D video did (said once a video), and what the video goes out as (NoteStereoVideo())
+  //! the choice for 3D video did (said once a video), and what the video goes out as (NoteStereoVideo()); serial: of
+  //! the picture (CDVBridgeGLES::PrepareConversion()), whose views are copied out once while it is shown
   int RenderStereoParts(
       const CDVBridgeGLES::Layer& layer,
       const CRect& source,
       const CRect& dest,
+      unsigned int serial,
       const std::function<int(const CDVBridgeGLES::Layer&, const CRect&, const CRect&)>& draw);
   bool PartCopyAvailable() const;
   void StereoPartsLetGo();
