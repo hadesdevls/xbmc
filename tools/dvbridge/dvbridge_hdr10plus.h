@@ -1,4 +1,10 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-3.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 #ifndef DVBRIDGE_HDR10PLUS_H
 #define DVBRIDGE_HDR10PLUS_H
 /* Hades: Dolby Vision metadata made from the HDR10+ metadata of a picture (SMPTE ST 2094-40:2020), for a display
