@@ -1766,10 +1766,8 @@ void CPeripheralCecAdapterUpdateThread::UpdateTvVolumeTarget(void)
   m_adapter->SetTvVolumeTarget(target);
 }
 
-std::string CPeripheralCecAdapterUpdateThread::UpdateAudioSystemStatus(void)
+bool CPeripheralCecAdapterUpdateThread::UpdateAudioSystemStatus(void)
 {
-  std::string strAmpName;
-
   /* the TV takes over whenever the amp is not handling volume, so settle on it first */
   UpdateTvVolumeTarget();
 
@@ -1777,26 +1775,34 @@ std::string CPeripheralCecAdapterUpdateThread::UpdateAudioSystemStatus(void)
   {
     CLog::Log(LOGDEBUG, "{} - no CEC capable amplifier found", __FUNCTION__);
     m_adapter->SetAmpControlsVolume(false);
-    return strAmpName;
+    return false;
   }
 
-  // request the OSD name of the amp
-  std::string ampName(m_adapter->m_cecAdapter->GetDeviceOSDName(CECDEVICE_AUDIOSYSTEM));
-  strAmpName += ampName;
+  /* with volume commands over CEC set to none the amp never gets the volume, whatever it
+     answers. an amp that answers slowly or not at all would only hold up the remote. */
+  if (m_adapter->GetSettingInt("volume_control") == LOCALISED_ID_NONE)
+  {
+    CLog::Log(LOGINFO,
+              "{} - CEC capable amplifier found; volume commands over CEC are set to none, so it "
+              "is not asked for its audio state",
+              __FUNCTION__);
+    m_adapter->SetAmpControlsVolume(false);
+    return true;
+  }
 
 #if CEC_LIB_HAS_SYSTEM_AUDIO_MODE_STATUS
   /* an amp only acts on volume keypresses while system audio mode is on. handing it the volume
      while it is off leaves the user with no working volume control at all. */
   if (m_adapter->m_cecAdapter->SystemAudioModeStatus() != CEC_SYSTEM_AUDIO_STATUS_ON)
   {
-    CLog::Log(LOGDEBUG, "{} - CEC capable amplifier found ({}), but system audio mode is off",
-              __FUNCTION__, ampName);
+    CLog::Log(LOGDEBUG, "{} - CEC capable amplifier found, but system audio mode is off",
+              __FUNCTION__);
     m_adapter->SetAmpControlsVolume(false);
-    return strAmpName;
+    return true;
   }
 #endif
 
-  CLog::Log(LOGDEBUG, "{} - CEC capable amplifier found ({})", __FUNCTION__, ampName);
+  CLog::Log(LOGDEBUG, "{} - CEC capable amplifier found", __FUNCTION__);
 
   m_adapter->SetAmpControlsVolume(true);
 
@@ -1806,11 +1812,13 @@ std::string CPeripheralCecAdapterUpdateThread::UpdateAudioSystemStatus(void)
     m_adapter->SetAmpMuted((audioStatus & CEC_AUDIO_MUTE_STATUS_MASK) ==
                            CEC_AUDIO_MUTE_STATUS_MASK);
 
-  return strAmpName;
+  return true;
 }
 
 bool CPeripheralCecAdapterUpdateThread::SetInitialConfiguration(void)
 {
+  const auto start = std::chrono::steady_clock::now();
+
   // the option to make XBMC the active source is set
   if (m_configuration.bActivateSource == 1)
     m_adapter->m_cecAdapter->SetActiveSource();
@@ -1829,17 +1837,25 @@ bool CPeripheralCecAdapterUpdateThread::SetInitialConfiguration(void)
 
   UpdateMenuLanguage();
 
-  // request the OSD name of the TV
-  std::string strNotification;
-  std::string tvName(m_adapter->m_cecAdapter->GetDeviceOSDName(CECDEVICE_TV));
-  strNotification = StringUtils::Format(
-      "{}: {}", CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36016), tvName);
-
-  std::string strAmpName = UpdateAudioSystemStatus();
-  if (!strAmpName.empty())
-    strNotification += StringUtils::Format("- {}", strAmpName);
+  const bool bAmpFound = UpdateAudioSystemStatus();
 
   m_adapter->m_bIsReady = true;
+  const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - start);
+  CLog::Log(LOGINFO, "{} - CEC remote keys accepted {} ms after the connection was opened",
+            __FUNCTION__, elapsed.count());
+
+  /* the names are only shown in the notification, so they are asked for once the keys are
+     accepted: a device that answers slowly or not at all no longer holds up the remote */
+  std::string strNotification = StringUtils::Format(
+      "{}: {}", CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36016),
+      m_adapter->m_cecAdapter->GetDeviceOSDName(CECDEVICE_TV));
+  if (bAmpFound)
+  {
+    const std::string ampName(m_adapter->m_cecAdapter->GetDeviceOSDName(CECDEVICE_AUDIOSYSTEM));
+    CLog::Log(LOGDEBUG, "{} - CEC capable amplifier: {}", __FUNCTION__, ampName);
+    strNotification += StringUtils::Format(" - {}", ampName);
+  }
 
   // and let the gui know that we're done
   CGUIDialogKaiToast::QueueNotification(
