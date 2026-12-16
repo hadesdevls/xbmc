@@ -4889,7 +4889,12 @@ void CWinSystemGbm::StageOutputFormat()
   if (!m_outputFormatChoice)
     return;
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  // (this is asked with each frame: only a request with a mode set takes the colour format, and
+  // not while native output owns it, OUTPUT_FORMAT::Stage(); nothing of the settings or of the
+  // mode is looked at for the others)
+  if (!drm || !drm->ModesetPending() || NativeDVOutputInUse())
+    return;
+  CDRMConnector* connector = drm->GetConnector();
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!connector || !settings)
