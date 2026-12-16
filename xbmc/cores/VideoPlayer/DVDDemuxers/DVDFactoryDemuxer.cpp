@@ -24,7 +24,8 @@
 #endif
 
 CDVDDemux* CDVDFactoryDemuxer::CreateDemuxer(const std::shared_ptr<CDVDInputStream>& pInputStream,
-                                             bool fileinfo)
+                                             bool fileinfo,
+                                             std::function<bool()> cancel)
 {
   if (!pInputStream)
     return NULL;
@@ -120,6 +121,7 @@ CDVDDemux* CDVDFactoryDemuxer::CreateDemuxer(const std::shared_ptr<CDVDInputStre
 #endif
 
   std::unique_ptr<CDVDDemuxFFmpeg> demuxer(new CDVDDemuxFFmpeg());
+  demuxer->SetCancelCheck(std::move(cancel));
   if (demuxer->Open(pInputStream, fileinfo))
     return demuxer.release();
   else

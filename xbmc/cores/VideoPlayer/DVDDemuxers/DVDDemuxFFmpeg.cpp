@@ -239,6 +239,9 @@ bool CDVDDemuxFFmpeg::Aborted()
   if (m_abortRequested)
     return true;
 
+  if (m_cancelCheck && m_cancelCheck())
+    return true;
+
   if (m_timeout.IsTimePast())
     return true;
 
