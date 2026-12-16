@@ -154,6 +154,9 @@ using OutputKey = std::pair<std::string, std::string>;
  * hades-keep-outputs. An audio output that no
  * graphics output carries (analog, S/PDIF, USB) keeps nothing.
  *
+ * \param kept (Hades) the outputs that hades-keep-outputs keeps on, whatever lightOthers says: what
+ *        they carry stays in the decision, and the audio engine keeps its sound on them
+ *        (ActiveAE::CActiveAE::KeptOnByUser()); nullptr: none
  * \param lightOthers the Expert setting "Keep the display of the audio output on"
  *        (audiooutput.hadeslightforsound). Off, its default: only the display in use is lit, and
  *        nothing is kept on for any sound, not even the output with the picture, which is on
@@ -169,7 +172,8 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
                                      bool published,
                                      const std::vector<GraphicsDevice>& devices,
                                      const OutputKey& picture = {},
-                                     bool lightOthers = true)
+                                     bool lightOthers = true,
+                                     const CKeepOutputs* kept = nullptr)
 {
   SoundDecision decision;
   const auto keep = [&decision](const GraphicsDevice& device, const GraphicsOutput& output,
@@ -246,14 +250,16 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
   for (const GraphicsDevice& device : devices)
     all.push_back(&device);
 
-  // (lightOthers off: nothing is kept on for its sound, and what would have been is said)
+  // (lightOthers off: nothing is kept on for its sound, and what would have been is said; but an
+  // output that hades-keep-outputs keeps on is on anyway, and its sound stays on it)
+  const auto byFile = [kept](const SoundKeep& k) { return kept && kept->Keeps(k.node, k.output); };
   const auto finish = [&]()
   {
     if (lightOthers)
       return;
     for (const SoundKeep& k : decision.keep)
     {
-      if (k.node == picture.first && k.output == picture.second)
+      if ((k.node == picture.first && k.output == picture.second) || byFile(k))
         continue;
       std::string why;
       for (const std::string& w : k.why)
@@ -265,7 +271,7 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
           " (\"Keep the display of the audio output on\" is off: only the display in use is lit, "
           "and the sound goes to its own output)");
     }
-    decision.keep.clear();
+    std::erase_if(decision.keep, [&byFile](const SoundKeep& k) { return !byFile(k); });
     if (published)
       decision.notes.push_back("only the display in use is lit (" + pictureText +
                                "); the outputs that could carry sound, each with its display: " +

@@ -10,6 +10,7 @@
 
 #include "ActiveAEDeviceChange.h"
 #include "ActiveAEFollowDisplay.h"
+#include "ActiveAEKeptOutputs.h"
 #include "ActiveAESettings.h"
 #include "utils/DisplayIdentity.h"
 #include "utils/SoundOutputs.h"
@@ -26,6 +27,7 @@
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/AudioEngine/Utils/TrueHDSyncScale.h"
 #include "cores/DataCacheCore.h"
+#include "filesystem/SpecialProtocol.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -3811,7 +3813,93 @@ INTERNAL::SoundDisplays CActiveAE::DisplaysFor(const std::string& device, bool p
                                       : CSettings::SETTING_AUDIOOUTPUT_HADESDEVICEDISPLAY));
   if (kept && !dev.driver.empty() && kept->device == dev.driver + ':' + dev.name)
     displays.remembered = kept->identity;
+  // Hades: an output that hades-keep-outputs keeps on is lit for its sound as with the setting on
+  // (issue #24: its sound went to the display in use while the windowing system kept it on)
+  if (!displays.lightOthers && KeptOnByUser(device, displays.remembered))
+    displays.lightOthers = true;
   return displays;
+}
+
+namespace
+{
+// Hades: the outputs that the user keeps on (hades-keep-outputs, in the userdata folder), read once,
+// as the windowing system reads them (CDRMUtils, KeptOutputs())
+const KODI::WINDOWING::GBM::KEEP_OUTPUTS::CKeepOutputs& UserKeptOutputs()
+{
+  static const KODI::WINDOWING::GBM::KEEP_OUTPUTS::CKeepOutputs kept = []
+  {
+    KODI::WINDOWING::GBM::KEEP_OUTPUTS::CKeepOutputs list;
+    std::ifstream in(CSpecialProtocol::TranslatePath("special://masterprofile/hades-keep-outputs"));
+    if (in)
+      list.Parse(in);
+    return list;
+  }();
+  return kept;
+}
+} // unnamed namespace
+
+bool CActiveAE::KeptOnByUser(const std::string& device,
+                             const KODI::UTILS::DisplayIdentity& remembered) const
+{
+  const auto& file = UserKeptOutputs();
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  if (!file.Any() || dev.driver.empty() || dev.name.empty())
+    return false;
+
+  // The sound output as PublishSoundOutputs() says it to the windowing system: where its card is,
+  // and its display (the one the setting was chosen with first, as OutputForDisplayInUse() takes
+  // it; else the one it has now; else the last one it had in this run)
+  KODI::UTILS::SoundOutput sound;
+  sound.device = dev.driver + ':' + dev.name;
+  const std::vector<std::pair<std::string, CAEDeviceInfo>> listed = m_sink.ListedOutputs();
+  const auto info =
+      std::ranges::find_if(listed, [&sound](const auto& l) { return l.first == sound.device; });
+  const auto seen = m_soundSeen.find(sound.device);
+  if (info != listed.end())
+  {
+    sound.card = info->second.m_cardDevice;
+    sound.cardSuppliers = info->second.m_cardSuppliers;
+    if (info->second.m_display == CAEDeviceInfo::Display::PRESENT)
+      sound.identity = info->second.m_displayIdentity;
+  }
+  if (remembered.Known())
+    sound.identity = remembered;
+  if (seen != m_soundSeen.end())
+  {
+    if (!sound.identity.Known())
+      sound.identity = seen->second.identity;
+    if (sound.card.empty())
+    {
+      sound.card = seen->second.card;
+      sound.cardSuppliers = seen->second.suppliers;
+    }
+  }
+
+  const std::optional<ActiveAE::KEPT::KeptOutput> kept = ActiveAE::KEPT::KeptOutputOfSound(
+      sound, ActiveAE::KEPT::KeptGraphicsOutputs(file, "/sys/class/drm"));
+
+  // in the log when it changes
+  const std::string told = kept ? kept->node + ' ' + kept->output : std::string("none");
+  std::unique_lock lock(m_keptByUserLock);
+  std::string& before = m_keptByUserTold[sound.device];
+  if (before != told)
+  {
+    before = told;
+    if (kept)
+      CLog::Log(LOGINFO,
+                "ActiveAE - hades-keep-outputs keeps {} {} on, which has the display of '{}' ({}): "
+                "its sound stays on that output, as with \"Keep the display of the audio output "
+                "on\"",
+                kept->node, kept->output, sound.device, sound.identity.Describe());
+    else
+      CLog::Log(LOGINFO,
+                "ActiveAE - hades-keep-outputs keeps outputs on ({}), and none of them is certain to "
+                "carry the sound of '{}' ({}; its sound card {}): its sound follows the display in "
+                "use, unless \"Keep the display of the audio output on\" is on",
+                file.Describe(), sound.device, sound.identity.Describe(),
+                sound.card.empty() ? std::string("not known") : sound.card);
+  }
+  return kept.has_value();
 }
 
 void CActiveAE::LoadSettings()

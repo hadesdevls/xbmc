@@ -346,6 +346,12 @@ protected:
   //! (INTERNAL::OutputForDisplayInUse()): the one remembered for that value of the setting, the
   //! one Kodi shows its picture on, and the expert setting that lights another one for its sound
   INTERNAL::SoundDisplays DisplaysFor(const std::string& device, bool passthrough) const;
+  //! Hades: whether hades-keep-outputs keeps on the graphics output that carries the sound of a
+  //! device setting (ActiveAEKeptOutputs.h): it is lit then as with "Keep the display of the audio
+  //! output on" (DisplaysFor())
+  //! \param remembered the display that the setting was chosen with (SoundDisplays::remembered)
+  bool KeptOnByUser(const std::string& device,
+                    const KODI::UTILS::DisplayIdentity& remembered) const;
   //! Hades: says the outputs whose sound is used to the windowing system
   //! (KODI::UTILS::CSoundOutputsInUse), which keeps on the graphics output that carries it
   void PublishSoundOutputs();
@@ -476,6 +482,10 @@ protected:
   //! call.
   std::string m_passthroughInUse;
   mutable CCriticalSection m_passthroughInUseLock;
+  //! Hades: what KeptOnByUser() last logged for each output ("driver:name"); it runs from const
+  //! methods, on more than one thread
+  mutable CCriticalSection m_keptByUserLock;
+  mutable std::map<std::string, std::string> m_keptByUserTold;
   bool m_bStateMachineSelfTrigger;
   std::chrono::milliseconds m_extTimeout;
   bool m_extError;
