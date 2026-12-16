@@ -2541,16 +2541,10 @@ void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited)
 
 void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
 {
+  // (Hades: every value of the mapping: the trims of "leave out the trims" were left out of this
+  // comparison, and a change of that setting alone kept the pictures on the old pass)
   const bool same =
-      m_convertMappingSet && mapping.enabled == m_convertMapping.enabled &&
-      (!mapping.enabled ||
-       (mapping.peak == m_convertMapping.peak && mapping.gamut == m_convertMapping.gamut &&
-        mapping.curve == m_convertMapping.curve && mapping.target == m_convertMapping.target &&
-        mapping.gamma22 == m_convertMapping.gamma22 &&
-        mapping.source_known == m_convertMapping.source_known &&
-        (!mapping.source_known ||
-         std::equal(std::begin(mapping.source_xy), std::end(mapping.source_xy),
-                    std::begin(m_convertMapping.source_xy)))));
+      m_convertMappingSet && dvbridge_hdr10_mapping_same(&mapping, &m_convertMapping);
   if (same || !m_renderer)
     return;
   m_convertMappingSet = true;
