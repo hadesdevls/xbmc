@@ -875,6 +875,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
   m_bAbortRequest = false;
   m_offset_pts = 0.0;
   m_timeline.Reset(); // (Hades)
+  OffsetReadAnew(); // (Hades)
   m_playSpeed = DVD_PLAYSPEED_NORMAL;
   m_streamPlayerSpeed = DVD_PLAYSPEED_NORMAL;
   m_caching = CACHESTATE_DONE;
@@ -1365,6 +1366,7 @@ bool CVideoPlayer::OpenDemuxStream()
 
   m_offset_pts = 0;
   m_timeline.Reset(); // (Hades)
+  OffsetReadAnew(); // (Hades)
 
   if (m_updateStreamDetails)
   {
@@ -2015,6 +2017,7 @@ void CVideoPlayer::Prepare()
   m_SpeedState.Reset(DVD_NOPTS_VALUE);
   m_offset_pts = 0;
   m_timeline.Reset(); // (Hades)
+  OffsetReadAnew(); // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
 
@@ -3761,6 +3764,7 @@ double CVideoPlayer::SeekIntoPart(double targetPlayer,
           targetPlayer / DVD_TIME_BASE, landed);
   }
   m_offset_pts = partOffset;
+  OffsetReadAnew(); // (Hades)
   CLog::Log(
       LOGDEBUG,
       "VideoPlayer: seek in a file of {} parts: {:.3f} s of the player is {:.3f} s of the demuxer",
@@ -3833,6 +3837,12 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
       m_offset_pts += correction;
       UpdateCorrection(pPacket, correction);
       lastdts = pPacket->dts;
+      // Hades: the pictures from this one on were read with the new offset; those before it, shown
+      // later, with the one before (GetSubtitlePlaneOffset())
+      {
+        std::unique_lock lock(m_offsetMetadataSection);
+        m_offsetRead.Changed(pPacket->dts, m_offset_pts);
+      }
       CLog::Log(LOGDEBUG, "CVideoPlayer::CheckContinuity - update correction: {:f}", correction);
       if (current.avsync == CCurrentStream::AV_SYNC_CHECK)
         current.avsync = CCurrentStream::AV_SYNC_CONT;
@@ -4648,6 +4658,7 @@ void CVideoPlayer::HandleMessages()
         {
           start -= partOffset;
           m_offset_pts = partOffset;
+          OffsetReadAnew(); // (Hades)
         }
 
         m_State.dts = start;
@@ -6810,7 +6821,17 @@ std::optional<int> CVideoPlayer::GetSubtitlePlaneOffset(double pts)
 
   // The store is keyed by the demuxer's timestamps and this is a presentation time, which
   // ReadPacket() has already had m_offset_pts taken off (see UpdateCorrection).
-  return m_offsetMetadata->GetOffset(pts + m_offset_pts, static_cast<unsigned int>(sequence));
+  // Hades: ... the offset that this picture was read with: the player reads seconds ahead, and
+  // across a jump of the times (the next clip of the playlist) m_offset_pts is already the one of
+  // the pictures read after it (KODI::VIDEOPLAYER::PTS_OFFSET)
+  return m_offsetMetadata->GetOffset(pts + m_offsetRead.At(pts),
+                                     static_cast<unsigned int>(sequence));
+}
+
+void CVideoPlayer::OffsetReadAnew()
+{
+  std::unique_lock lock(m_offsetMetadataSection);
+  m_offsetRead.Reset(m_offset_pts);
 }
 
 bool CVideoPlayer::SubtitleDepthFromDisc()
@@ -7057,6 +7078,8 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
   // Hades: the reading goes on from elsewhere: the subtitle packets kept for a switch of stream
   // begin again at what is read next
   m_subtitleTracks.Reset();
+  // Hades: ... and nothing read before is shown: what is, is read with the offset of now
+  OffsetReadAnew();
 
   // Hades: what was read and will not be shown: the BD-J application gets what was held for
   // it now (a seek, a jump), as without presentation timing

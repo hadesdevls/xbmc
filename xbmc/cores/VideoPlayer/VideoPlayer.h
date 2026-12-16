@@ -15,6 +15,7 @@
 #include "FileItem.h"
 #include "FilmMemoryItem.h"
 #include "IVideoPlayer.h"
+#include "PtsOffsetHistory.h"
 #include "SeekLeftOut.h"
 #include "SeekPending.h"
 #include "SourceRate.h"
@@ -991,4 +992,9 @@ protected:
   std::optional<std::chrono::milliseconds> EditionSavedPosition(const std::string& state,
                                                                 std::chrono::milliseconds saved);
   mutable CCriticalSection m_offsetMetadataSection;
+  //! Hades: the offset each picture shown was read with (under m_offsetMetadataSection):
+  //! GetSubtitlePlaneOffset(), KODI::VIDEOPLAYER::PTS_OFFSET
+  KODI::VIDEOPLAYER::PTS_OFFSET::CHistory m_offsetRead;
+  //! Hades: m_offset_pts set anew: every picture from now on is read with it
+  void OffsetReadAnew();
 };
