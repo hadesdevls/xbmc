@@ -42,6 +42,72 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
     return true;
 }
 
+bool dvbridge_hdr10_gamut_xy(enum dvbridge_hdr10_gamut gamut, float xy[8])
+{
+    enum pl_color_primaries prim;
+    switch (gamut) {
+    case DVBRIDGE_HDR10_GAMUT_BT2020: prim = PL_COLOR_PRIM_BT_2020; break;
+    case DVBRIDGE_HDR10_GAMUT_P3_D65: prim = PL_COLOR_PRIM_DISPLAY_P3; break;
+    case DVBRIDGE_HDR10_GAMUT_BT709:  prim = PL_COLOR_PRIM_BT_709; break;
+    default: return false;
+    }
+    if (!xy)
+        return false;
+    const struct pl_raw_primaries *p = pl_raw_primaries_get(prim);
+    const struct pl_cie_xy points[4] = {p->red, p->green, p->blue, p->white};
+    for (int i = 0; i < 4; ++i) {
+        xy[2 * i] = points[i].x;
+        xy[2 * i + 1] = points[i].y;
+    }
+    return true;
+}
+
+bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
+{
+    if (!m)
+        return false;
+    if (!m->enabled)
+        return true;
+    if (!(m->peak >= DVBRIDGE_HDR10_PEAK_MIN && m->peak <= DVBRIDGE_HDR10_PEAK_MAX))
+        return false;
+    float xy[8];
+    if (!dvbridge_hdr10_gamut_xy(m->gamut, xy))
+        return false;
+    if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390)
+        return false;
+    if (m->source_known) {
+        for (int i = 0; i < 8; ++i)
+            if (!(m->source_xy[i] > 0.0f && m->source_xy[i] < 1.0f))
+                return false;
+        const struct pl_raw_primaries p = {
+            .red = {m->source_xy[0], m->source_xy[1]}, .green = {m->source_xy[2], m->source_xy[3]},
+            .blue = {m->source_xy[4], m->source_xy[5]}, .white = {m->source_xy[6], m->source_xy[7]}};
+        if (!pl_primaries_valid(&p))
+            return false;
+    }
+    return true;
+}
+
+bool dvbridge_hdr10_static_mapped(struct dvbridge_hdr10_static *out, const void *metadata,
+                                  size_t bytes, const struct dvbridge_hdr10_mapping *m)
+{
+    if (!out || !m || !m->enabled || !dvbridge_hdr10_mapping_valid(m))
+        return false;
+    struct dvbridge_hdr10_static source;
+    if (!dvbridge_hdr10_static(&source, metadata, bytes))
+        return false;
+    const unsigned peak = (unsigned)(m->peak + 0.5f);
+    *out = (struct dvbridge_hdr10_static){0};
+    out->level6 = source.level6;
+    out->max_luminance = peak;
+    /* the black of the source, below the peak (a mastering display of a black level at or above
+     * the peak of this display is not one whose black can be kept: then not known) */
+    out->min_luminance = source.min_luminance < peak * 10000u ? source.min_luminance : 0;
+    out->max_cll = peak;
+    out->max_fall = 0;
+    return true;
+}
+
 bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
                        size_t bytes, bool enhancement_layer_paired, bool *residual_omitted)
 {

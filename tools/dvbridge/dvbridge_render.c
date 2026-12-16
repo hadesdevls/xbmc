@@ -26,6 +26,8 @@ struct dvbridge_renderer {
      * drew it, and whether the texture holds a whole picture (that one or an earlier one) */
     pl_tex hdr10;
     bool hdr10_ready, hdr10_whole;
+    /* Hades: its mapping to the display (dvbridge_render_hdr10_mapping()); off when calloc'd */
+    struct dvbridge_hdr10_mapping hdr10_mapping;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
     bool ready;
@@ -635,6 +637,31 @@ static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params 
     return (struct pl_hook_res){.failed = !*called, .output = PL_HOOK_SIG_NONE};
 }
 
+/* Hades: the same, and no channel above the peak of the display that the picture is mapped to
+ * (dvbridge_render_hdr10_mapping()): what the output is told (dvbridge_hdr10_static_mapped()).
+ * The curve maps the brightest of the scene as its level 1 metadata gives it to that peak; what is
+ * brighter than the metadata says, or a scene that fits and has a few pixels above it, would
+ * otherwise go out above it, and the display would clip it. */
+struct display_clamp {
+    bool called;
+    float peak; /* in PQ */
+};
+
+static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_params *p)
+{
+    struct display_clamp *c = priv;
+    struct pl_shader_var var = {.var = pl_var_float("dvbridge_peak"), .data = &c->peak,
+                                .dynamic = true};
+    const struct pl_custom_shader shader = {
+        .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+        .body = "color = clamp(color, 0.0, 1.0);\n"
+                "color.rgb = min(color.rgb, vec3(dvbridge_peak));",
+        .variables = &var, .num_variables = 1,
+        .description = "DV picture within the peak of the display it is mapped to"};
+    c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
+}
+
 static bool view_fits(struct dvbridge_view view, const struct pl_frame *source, int width,
                       int height)
 {
@@ -645,6 +672,57 @@ static bool view_fits(struct dvbridge_view view, const struct pl_frame *source, 
            view.src_y1 - view.src_y0 >= 1 && view.src_x0 >= source->crop.x0 &&
            view.src_y0 >= source->crop.y0 && view.src_x1 <= source->crop.x1 &&
            view.src_y1 <= source->crop.y1;
+}
+
+bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *r,
+                                   const struct dvbridge_hdr10_mapping *mapping)
+{
+    if (!r)
+        return false;
+    const bool valid = !mapping || dvbridge_hdr10_mapping_valid(mapping);
+    if (mapping && valid)
+        r->hdr10_mapping = *mapping;
+    else
+        r->hdr10_mapping = (struct dvbridge_hdr10_mapping){0};
+    return valid;
+}
+
+/* Hades: the colour spaces and the parameters of a picture mapped to the display (a valid mapping
+ * that is on). The source keeps what dvbridge_map_color() gave it, the level 1 metadata among it,
+ * which libplacebo takes as the brightest and the average of the scene (PL_HDR_METADATA_CIE_Y);
+ * where the stream says it, the gamut of its mastering display is added. The target is the same
+ * signal, BT.2020 with PQ, of a display of the given peak and gamut. Black is not adapted: with a
+ * black level on either side, libplacebo would map the black of the source to that of the target,
+ * and its gamut table, which starts at the target's black, lifts anything darker to it (the
+ * pixels below the mastering display's black of the test stream went from 0.00002 to 0.005
+ * cd/m2). The display's black is not known, and the picture's black is to go out as mastered:
+ * both sides are given PQ black (PL_COLOR_HDR_BLACK, "infinite contrast"). The rest is
+ * libplacebo's defaults: no measurement of the picture (the renderer is given none), no inverse
+ * tone mapping, no expansion of the gamut. */
+static void map_to_display(const struct dvbridge_hdr10_mapping *m, struct pl_color_space *source,
+                           struct pl_color_space *target, struct pl_color_map_params *params)
+{
+    if (m->source_known)
+        source->hdr.prim = (struct pl_raw_primaries){
+            .red = {m->source_xy[0], m->source_xy[1]}, .green = {m->source_xy[2], m->source_xy[3]},
+            .blue = {m->source_xy[4], m->source_xy[5]}, .white = {m->source_xy[6], m->source_xy[7]}};
+    source->hdr.min_luma = PL_COLOR_HDR_BLACK;
+    float xy[8];
+    dvbridge_hdr10_gamut_xy(m->gamut, xy);
+    *target = (struct pl_color_space){
+        .primaries = PL_COLOR_PRIM_BT_2020,
+        .transfer = PL_COLOR_TRC_PQ,
+        .hdr = {.min_luma = PL_COLOR_HDR_BLACK, .max_luma = m->peak,
+                .prim = {.red = {xy[0], xy[1]}, .green = {xy[2], xy[3]}, .blue = {xy[4], xy[5]},
+                         .white = {xy[6], xy[7]}}},
+    };
+    *params = pl_color_map_default_params;
+    params->tone_mapping_function =
+        m->curve == DVBRIDGE_HDR10_CURVE_BT2390 ? &pl_tone_map_bt2390 : &pl_tone_map_spline;
+    params->gamut_mapping = &pl_gamut_map_perceptual;
+    params->metadata = PL_HDR_METADATA_ANY;
+    params->inverse_tone_mapping = false;
+    params->gamut_expansion = false;
 }
 
 static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
@@ -691,7 +769,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     image.icc = NULL;
     image.lut = NULL;
     image.crop = (pl_rect2df){view.src_x0, view.src_y0, view.src_x1, view.src_y1};
-    /* The same colour space on both sides: the picture is reconstructed and not mapped. */
+    /* The same colour space on both sides: the picture is reconstructed and not mapped (unless it
+     * is mapped to the display, below). */
     struct pl_frame target = {
         .num_planes = 1,
         .planes = {{.texture = r->hdr10, .components = 4, .component_mapping = {0, 1, 2, 3}}},
@@ -714,9 +793,24 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
+    /* Hades: or mapped to the display, where that is asked for (dvbridge_render_hdr10_mapping()),
+     * and then held within its peak */
+    struct pl_color_map_params mapping;
+    struct display_clamp to_display = {0};
+    const struct pl_hook display_hook = {
+        .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &to_display,
+        .hook = clamp_to_display, .signature = 0x4456424844523131ULL};
+    const struct pl_hook *display_hooks[] = {&display_hook};
+    if (r->hdr10_mapping.enabled) {
+        map_to_display(&r->hdr10_mapping, &image.color, &target.color, &mapping);
+        params.color_map_params = &mapping;
+        to_display.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->hdr10_mapping.peak);
+        params.hooks = display_hooks;
+    }
     /* from here on the texture may hold a part of this picture over the one before it */
     r->hdr10_whole = false;
-    bool ok = pl_render_image(r->renderer, &image, &target, &params) && clamped;
+    bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
+              (r->hdr10_mapping.enabled ? to_display.called : clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     r->hdr10_whole = ok && !errors.errors && !errors.num_disabled_hooks;
     return r->hdr10_whole;
