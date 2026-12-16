@@ -1168,8 +1168,11 @@ void CTCPServer::CWebSocketClient::Send(const char *data, unsigned int size)
   // are queued together.
   std::unique_lock lock(m_critSection);
 
-  const CWebSocketMessage *msg = m_websocket->Send(WebSocketTextFrame, data, size);
-  if (msg == NULL || !msg->IsComplete())
+  // The message is new and the caller's, frames and their data with it: CTCPClient::Send() copies
+  // what it queues
+  const std::unique_ptr<const CWebSocketMessage> msg(
+      m_websocket->Send(WebSocketTextFrame, data, size));
+  if (!msg || !msg->IsComplete())
     return;
 
   std::vector<const CWebSocketFrame *> frames = msg->GetFrames();
@@ -1245,7 +1248,7 @@ void CTCPServer::CWebSocketClient::Disconnect()
     {
       // Already framed, so it bypasses Send(), which would wrap it in a text frame. Only what the
       // socket takes now is written: it is not worth waiting for a peer that has stopped reading.
-      const CWebSocketFrame* closeFrame = m_websocket->Close();
+      const std::unique_ptr<const CWebSocketFrame> closeFrame(m_websocket->Close());
       if (closeFrame)
         CTCPClient::Send(closeFrame->GetFrameData(),
                          static_cast<unsigned int>(closeFrame->GetFrameLength()));
