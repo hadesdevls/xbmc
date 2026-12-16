@@ -25339,7 +25339,13 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39986
+#empty strings from id 39950 to 39985
+
+#. Hades: notification when another monitor is chosen in the settings; translated in Estuary (#31703)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39986"
+msgid "The display changes when Kodi is started again."
+msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvahead"; translated in Estuary (#31701)
 #: system/settings/settings.xml

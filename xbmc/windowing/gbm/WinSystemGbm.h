@@ -163,6 +163,7 @@ public:
   std::shared_ptr<CDRMUtils> GetDrm() const { return m_DRM; }
 
   std::vector<std::string> GetConnectedOutputs() override;
+  void MoveToScreen(unsigned int screenIdx) override;
 
 protected:
   void OnLostDevice();

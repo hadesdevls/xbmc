@@ -101,6 +101,8 @@ public:
   bool HasQuirk(int quirk) const { return m_drm_quirks & quirk; }
 
   std::vector<std::string> GetConnectedConnectorNames();
+  //! Whether an output named in the settings is the one in use
+  bool IsCurrentOutput(const std::string& asked);
 
   virtual RESOLUTION_INFO GetCurrentMode();
   virtual std::vector<RESOLUTION_INFO> GetModes();

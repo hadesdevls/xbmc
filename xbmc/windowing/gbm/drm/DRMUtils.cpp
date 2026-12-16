@@ -1212,6 +1212,15 @@ std::vector<RESOLUTION_INFO> CDRMUtils::GetModes()
   return resolutions;
 }
 
+bool CDRMUtils::IsCurrentOutput(const std::string& asked)
+{
+  if (!m_connector)
+    return false;
+
+  const std::string device = m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName;
+  return IsAskedOutput(Describe(*m_connector, device, false), asked);
+}
+
 std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()
 {
   // The connected outputs of this device, as they always were offered, and after them those of
