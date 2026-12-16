@@ -58,6 +58,12 @@ extern "C"
 
     //! @brief Empty packet replacing input the demuxer read and dropped.
     bool m_inputDropped{false};
+
+    //! @brief Hades: the time of this packet on the timeline of its title (a Blu-ray playlist as a
+    //! reference player shows it: the time a subtitle file made for the film is timed to), less
+    //! its time as the demuxer gives it (pts, else dts); DVD_NOPTS_VALUE where the input does not
+    //! know it. With the disc's menus the packets keep the clock of their clip, and the two differ.
+    double titleShift{DVD_NOPTS_VALUE};
   };
 
 #ifdef __cplusplus

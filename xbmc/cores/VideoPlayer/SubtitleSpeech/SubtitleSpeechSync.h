@@ -61,8 +61,9 @@ public:
 
   //! the audio stream that plays now (from the player's thread); a codec of none: no audio
   void SetAudio(const CDVDStreamInfo& hints);
-  //! a packet of that stream as demuxed, on the player's time; copied, never waits
-  void AddAudio(const DemuxPacket& packet);
+  //! a packet of that stream as demuxed, on the player's time; copied, never waits. `titleShift`
+  //! the title's time less the player's (DemuxPacket::titleShift): the lines are timed to the title
+  void AddAudio(const DemuxPacket& packet, double titleShift = 0.0);
   //! the player seeks: the sound starts again elsewhere
   void Flush();
   //! the subtitles shown: of a text file (its libass track), or none/not from a file (nullptr)

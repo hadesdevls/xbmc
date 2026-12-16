@@ -278,6 +278,9 @@ protected:
   //! Hades: a packet of the primary video presented before the IN time of its play item, which
   //! libbluray gave for the pictures after it, is decoded and not presented (BlurayPreroll.h)
   void MarkBlurayPreroll(DemuxPacket* packet, const AVStream* stream);
+  //! Hades: the time of a packet of a Blu-ray on the title's timeline, from the play item it was
+  //! read in, whatever timeline the packet is on (DemuxPacket::titleShift)
+  void SetBlurayTitleShift(DemuxPacket* packet, const AVStream* stream);
 #endif
   bool IsProgramChange();
   unsigned int HLSSelectProgram();
@@ -526,6 +529,8 @@ protected:
   //! Hades: m_pInput, when libbluray gives the video of a play item from before its IN time
   //! (MarkBlurayPreroll()); with m_blurayReadBase and m_blurayReadPos
   CDVDInputStreamBluray* m_blurayPrerollInput{nullptr};
+  //! Hades: m_pInput, a Blu-ray (SetBlurayTitleShift()); with m_blurayReadBase and m_blurayReadPos
+  CDVDInputStreamBluray* m_blurayItemInput{nullptr};
   uint64_t m_blurayPrerolled{0}; //!< packets marked to be decoded and not presented
 #endif
   std::vector<ChapterFFmpeg> m_chapters;

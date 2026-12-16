@@ -228,6 +228,14 @@ public:
   std::optional<uint64_t> GetPresentationStart(uint64_t readPos) const;
 
   /*!
+   * \brief Hades: the play item that a byte returned by Read() was read for, in both modes and
+   *        whatever timeline its packets go on: its IN time and where it starts in the title
+   *        (90 kHz), for the time of its packets on the title's timeline
+   *        (DemuxPacket::titleShift); nothing when not known.
+   */
+  std::optional<KODI::BLURAYTIMELINE::ClipTime> GetPlayItemTime(uint64_t readPos) const;
+
+  /*!
    * \brief Whether the playing title carries a stereoscopic (MVC) sub-path.
    *
    * The 3D extension sub-path is declared in the playlist extension data, which libbluray
@@ -654,6 +662,8 @@ protected:
     std::optional<KODI::BLURAYTIMELINE::ClipTime> m_navKept;
     //! Hades: the IN time of the play item of each byte that Read() returned (GetPresentationStart())
     KODI::BLURAYPREROLL::CPresentationStarts m_presentationStarts;
+    //! Hades: the times of the play item of each byte that Read() returned (GetPlayItemTime())
+    KODI::BLURAYTIMELINE::CClipSpans m_playItemTimes;
     //! Hades: libbluray took BLURAY_PLAYER_SETTING_VIDEO_PREROLL (BlurayPreroll.h)
     bool m_videoPreroll{false};
     //! Hades: a playlist played directly, a play item that does not join the one before seamlessly:
@@ -664,7 +674,7 @@ protected:
     std::vector<uint8_t> m_heldBytes;
     //! Hades: navigation mode, guards m_clipSpans, m_navAnchor, m_navKept, m_connections and
     //! m_connectionsPlaylist: the events of the disc are also processed by the thread of the
-    //! application (UserInput()). Also m_presentationStarts, in both modes.
+    //! application (UserInput()). Also m_presentationStarts and m_playItemTimes, in both modes.
     mutable CCriticalSection m_navTimelineLock;
     //! Hades: whether the demuxer reading puts its packets on the timeline (SetTimelineReader())
     std::atomic<bool> m_timelineReader{false};

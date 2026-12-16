@@ -80,4 +80,56 @@ private:
   std::deque<Change> m_changes{{-std::numeric_limits<double>::infinity(), 0.0}};
 };
 
+/*!
+ * \brief Hades: the time of the title less the player's time, of the pictures from each time of the
+ *        player on (DemuxPacket::titleShift of the video packets, with the offset the player took
+ *        off them): the lines of a subtitle file are timed to the title
+ *
+ * A Blu-ray played from its menus keeps the clock of its clips (the disc's graphics are timed to
+ * it), and the player's clock runs ahead of the title by the IN time of the play item it opened
+ * with: a subtitle file asked for with the player's time showed its lines that much early. The
+ * shift is the same through a playlist (the player keeps its time going across a join, as the title
+ * does), and changes where the reading begins again: what is read first after that is of every
+ * picture shown from then on.
+ */
+class CTitleShift
+{
+public:
+  //! The reading begins anew (a seek, a flush): nothing read before is shown
+  void Anew() { m_known = false; }
+
+  //! A new file: no shift until its packets tell one (a file that is not a Blu-ray tells none)
+  void Forget()
+  {
+    m_history.Reset(0.0);
+    m_known = false;
+  }
+
+  //! A video packet of the player's time `dts`, whose title is `shift` later; under a
+  //! millisecond is the rounding of the times
+  void Note(double dts, double shift, double millisecond)
+  {
+    if (!m_known)
+    {
+      m_history.Reset(shift);
+      m_known = true;
+      m_last = shift;
+      return;
+    }
+    if (shift - m_last < millisecond && m_last - shift < millisecond)
+      return;
+    m_history.Changed(dts, shift);
+    m_last = shift;
+  }
+
+  //! The shift of a picture of this time, in the player's time: 0 where none was ever told (no
+  //! input that knows its title's time)
+  double At(double pts) const { return m_history.At(pts); }
+
+private:
+  CHistory m_history;
+  bool m_known{false};
+  double m_last{0.0};
+};
+
 } // namespace KODI::VIDEOPLAYER::PTS_OFFSET

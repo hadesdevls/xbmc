@@ -29,7 +29,11 @@ public:
   CVideoPlayerSubtitle(CDVDOverlayContainer* pOverlayContainer, CProcessInfo &processInfo);
   ~CVideoPlayerSubtitle() override;
 
-  void Process(double pts, double offset);
+  /*!
+   * \param titleShift Hades: the time of the title less the player's, of the picture shown now
+   *        (DemuxPacket::titleShift): the lines of a subtitle file are drawn on the title's time
+   */
+  void Process(double pts, double offset, double titleShift = 0.0);
   void Flush();
   void FindSubtitles(const char* strFilename);
   int GetSubtitleCount();

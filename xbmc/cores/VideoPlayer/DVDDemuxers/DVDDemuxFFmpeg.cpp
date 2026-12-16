@@ -501,9 +501,16 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     m_blurayNavigation = false;
     m_blurayPrerollInput = nullptr;
     m_blurayPrerolled = 0;
+    m_blurayItemInput = nullptr;
     if (m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY))
     {
       const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInput);
+      // Hades: the time of each packet on the title's timeline, in both modes (SetBlurayTitleShift())
+      if (bluray)
+      {
+        m_blurayItemInput = bluray.get();
+        m_blurayReadBase = bluray->GetReadPos();
+      }
       // (with the disc's menus, the input keeps a seamless join only where this demuxer puts
       // the packets on the timeline: BlurayJoin.h)
       if (bluray)
@@ -2830,6 +2837,38 @@ void CDVDDemuxFFmpeg::ConvertBlurayTimestamps(DemuxPacket* packet, const AVStrea
   packet->dts = toTitle(m_pkt.pkt.dts);
 }
 
+void CDVDDemuxFFmpeg::SetBlurayTitleShift(DemuxPacket* packet, const AVStream* stream)
+{
+  // of the time that names the packet: its presentation time, else its decoding time
+  const bool hasPts = m_pkt.pkt.pts != AV_NOPTS_VALUE;
+  const int64_t timestamp = hasPts ? m_pkt.pkt.pts : m_pkt.pkt.dts;
+  const double given = hasPts ? packet->pts : packet->dts;
+  if (timestamp == AV_NOPTS_VALUE || given == DVD_NOPTS_VALUE)
+    return;
+
+  // a packet without a position is of the play item of its stream's last packet
+  const auto readPos =
+      m_blurayReadPos.try_emplace(m_pkt.pkt.stream_index, m_blurayItemInput->GetReadPos()).first;
+  if (m_pkt.pkt.pos >= 0)
+    readPos->second = m_blurayReadBase + static_cast<uint64_t>(m_pkt.pkt.pos);
+
+  const auto item = m_blurayItemInput->GetPlayItemTime(readPos->second);
+  if (!item)
+    return;
+
+  // its distance from the IN time of its play item, on the clock of its clip, plus where the play
+  // item starts in the title (BlurayTitleTime.h), against the time the packet was given: with the
+  // disc's menus the clock of its clip (ConvertTimestamp()), else the title's (ConvertBlurayTimestamps())
+  constexpr AVRational CLIP_TIME_BASE = {1, 90000};
+  const int64_t inTime =
+      av_rescale_q(static_cast<int64_t>(item->inTime), CLIP_TIME_BASE, stream->time_base);
+  const int64_t startTime =
+      av_rescale_q(static_cast<int64_t>(item->startTime), CLIP_TIME_BASE, stream->time_base);
+  packet->titleShift = KODI::BLURAYTIMELINE::TitleShift(
+      timestamp, given, inTime, startTime, stream->time_base.num, stream->time_base.den,
+      stream->pts_wrap_bits, DVD_TIME_BASE);
+}
+
 void CDVDDemuxFFmpeg::MarkBlurayPreroll(DemuxPacket* packet, const AVStream* stream)
 {
   // the primary video (PIDs 0x1011 to 0x101f, the streams libbluray gives from before IN), with
@@ -3016,6 +3055,8 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
             ConvertBlurayTimestamps(pPacket, stream);
           if (m_blurayPrerollInput)
             MarkBlurayPreroll(pPacket, stream);
+          if (m_blurayItemInput)
+            SetBlurayTitleShift(pPacket, stream);
 #endif
           pPacket->duration = DVD_SEC_TO_TIME((double)m_pkt.pkt.duration * stream->time_base.num /
                                               stream->time_base.den);

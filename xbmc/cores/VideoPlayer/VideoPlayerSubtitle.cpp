@@ -264,9 +264,14 @@ void CVideoPlayerSubtitle::CloseStream(bool bWaitForBuffers)
     m_pOverlayContainer->ClearSubtitles();
 }
 
-void CVideoPlayerSubtitle::Process(double pts, double offset)
+void CVideoPlayerSubtitle::Process(double pts, double offset, double titleShift)
 {
   std::unique_lock lock(m_section);
+
+  // Hades: the lines of the file are timed to the title, and libass is asked with the player's time
+  // of each picture (CRenderer::Render())
+  if (m_fileLibass)
+    m_fileLibass->SetTimeShift(titleShift);
 
   if (m_pSubtitleFileParser)
   {

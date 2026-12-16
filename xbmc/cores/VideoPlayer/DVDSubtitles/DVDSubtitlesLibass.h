@@ -12,6 +12,7 @@
 #include "threads/CriticalSection.h"
 #include "utils/ColorUtils.h"
 
+#include <atomic>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -51,6 +52,13 @@ public:
                          KODI::SUBTITLES::STYLE::renderOpts opts,
                          const std::shared_ptr<struct KODI::SUBTITLES::STYLE::style>& subStyle,
                          int* changes = NULL);
+
+  /*!
+   * \brief Hades: what RenderImage() adds to the time it is asked for (DVD time base): the lines
+   *        of a subtitle file are timed to the title, and the player's clock is not on the
+   *        title's timeline everywhere (a Blu-ray played from its menus: DemuxPacket::titleShift)
+   */
+  void SetTimeShift(double shift) { m_timeShift = shift; }
 
   ASS_Event* GetEvents();
 
@@ -173,6 +181,7 @@ private:
 
   ASS_Library* m_library = nullptr;
   ASS_Track* m_track = nullptr;
+  std::atomic<double> m_timeShift{0.0}; //!< Hades: SetTimeShift()
   ASS_Renderer* m_renderer = nullptr;
   mutable CCriticalSection m_section;
   ASSSubType m_subtitleType{NATIVE};

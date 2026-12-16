@@ -1023,4 +1023,14 @@ protected:
   KODI::VIDEOPLAYER::PTS_OFFSET::CHistory m_offsetRead;
   //! Hades: m_offset_pts set anew: every picture from now on is read with it
   void OffsetReadAnew();
+  //! Hades: the time of the title less the player's, of the pictures from each time of the player
+  //! on (DemuxPacket::titleShift, of the video packets): the lines of a subtitle file are timed to
+  //! the title. On the player's thread.
+  KODI::VIDEOPLAYER::PTS_OFFSET::CTitleShift m_titleShift;
+  double m_titleShiftTold{0.0}; //!< Hades: the shift the log last told, for this file
+  //! Hades: of a packet, the time of its title less the player's; 0 where not known
+  static double TitleShiftOf(const DemuxPacket& packet)
+  {
+    return packet.titleShift != DVD_NOPTS_VALUE ? packet.titleShift + packet.m_ptsOffset : 0.0;
+  }
 };
