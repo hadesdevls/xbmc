@@ -37,4 +37,10 @@ bool WantsNativeOutput(const VideoPicture* picture);
 //! up for it (dual-layer decoding, mode selection) before the output switches to that mode.
 bool WantsNativeOutputMode(const CDVDStreamInfo& stream);
 bool WantsNativeOutputMode(const VideoPicture* picture);
+//! A new video starts (VideoPlayer, once per file, before its input and streams open): the display
+//! is looked at again and, when it changed, native output disabled by a failure is tried with it.
+void NewVideo();
+//! The video opened (its input and demuxer): after a failure, it counts towards trying native
+//! output again.
+void VideoOpened();
 } // namespace DVBRIDGE

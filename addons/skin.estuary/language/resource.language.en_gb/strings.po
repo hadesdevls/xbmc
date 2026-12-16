@@ -1032,7 +1032,13 @@ msgstr ""
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: native output failed earlier
 msgctxt "#31654"
-msgid "disabled until Kodi restarts, after a failure"
+msgid "failed; tried again with a later video"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the TV EDID could not be read when the video started
+msgctxt "#31688"
+msgid "EDID not readable; tried with the next video"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml

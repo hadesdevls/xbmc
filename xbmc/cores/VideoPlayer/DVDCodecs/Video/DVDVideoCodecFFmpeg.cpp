@@ -64,7 +64,7 @@ extern "C" {
 namespace
 {
 // Consecutive Dolby Vision pictures without their RPU after which the stream leaves native output
-// (a single one is not drawn; many would end in DisableNativeDVOutput() for the whole session).
+// (a single one is not drawn; many would end in DisableNativeDVOutput(), until a later video).
 constexpr unsigned int DV_MISSING_RPU_MAX = 12;
 
 // Consecutive pictures with Dolby Vision metadata after which a stream that left native output
@@ -805,7 +805,7 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
   // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
   // returns to native output as soon as the metadata is steadily back. Native output is not
-  // disabled for the session. A picture that carries the previous RPU again (its access unit had
+  // disabled. A picture that carries the previous RPU again (its access unit had
   // none) is still drawn with it, but counts as missing: a stretch without RPUs must not go on
   // with stale metadata. Except in profile 5: its base layer has no ordinary rendition
   // (IPTPQc2), so the previous RPU is the best there is.

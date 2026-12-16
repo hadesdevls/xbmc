@@ -1438,6 +1438,15 @@ void CVideoPlayer::CheckBetterStream(CCurrentStream& current, CDemuxStream* stre
 
 void CVideoPlayer::Prepare()
 {
+#ifdef HAVE_DVBRIDGE
+  // a new video, before its input and streams open: the display is looked at again and, when it
+  // changed, native Dolby Vision output disabled by a failure is tried with it (never during a
+  // video); the Dolby Vision intent of the previous file is gone (the next file of a playlist
+  // reuses this player without closing its video stream)
+  DVBRIDGE::NewVideo();
+  m_renderManager.SetNativeDVStream(false);
+  m_dvNewFile = true;
+#endif
   CFFmpegLog::SetLogLevel(1);
   SetPlaySpeed(DVD_PLAYSPEED_NORMAL);
   m_processInfo->SetSpeed(1.0);
@@ -1493,6 +1502,11 @@ void CVideoPlayer::Prepare()
     m_error = true;
     return;
   }
+
+#ifdef HAVE_DVBRIDGE
+  // the video opened: after an earlier failure, it counts towards trying native output again
+  DVBRIDGE::VideoOpened();
+#endif
 
   if (m_processInfo)
     m_processInfo->SetStateStreaming(EvaluateIsStreaming());
@@ -4686,10 +4700,12 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
 
   bool nativeDV = false;
 #ifdef HAVE_DVBRIDGE
-  if (m_CurrentVideo.id < 0)
+  if (m_CurrentVideo.id < 0 || m_dvNewFile)
   {
     // for native Dolby Vision output in a transport mode, whatever the current mode; the mode
-    // chosen for the stream holds for the whole stream
+    // chosen for the stream holds for the whole stream. Also for the first video stream of the
+    // next file of a playlist, which reuses the open video stream (m_CurrentVideo.id >= 0).
+    m_dvNewFile = false;
     nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);
     m_renderManager.SetNativeDVStream(nativeDV);
   }

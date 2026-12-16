@@ -669,6 +669,18 @@ bool DVBRIDGE::WantsNativeOutputMode(const VideoPicture* picture)
   return PictureEligible(picture, true);
 }
 
+void DVBRIDGE::NewVideo()
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DVNewVideo();
+}
+
+void DVBRIDGE::VideoOpened()
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DVVideoOpened();
+}
+
 bool CWinSystemGbmGLESContext::DVBridgeRequested(const VideoPicture* picture)
 {
   return DVBRIDGE::WantsNativeOutput(picture);
@@ -699,7 +711,7 @@ bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage)
 bool CWinSystemGbmGLESContext::BeginDVBridge()
 {
   if (NativeDVOutputDisabled())
-    return DVBridgeBeginRejected("disabled-until-kodi-restarts");
+    return DVBridgeBeginRejected("disabled-after-a-failure");
   if (m_nWidth != 3840 || m_nHeight != 2160 || GetOutputBitDepth() != 8 ||
       m_renderableType != EGL_OPENGL_ES3_BIT)
     return DVBridgeBeginRejected("output-mode-depth-or-gles3");
@@ -805,6 +817,9 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
 {
   m_dvFrame = false;
   m_dvFailedFrames = 0;
+  m_dvShownTime = {};
+  m_dvLastShownPts = DVD_NOPTS_VALUE;
+  m_dvWorked = false;
   // Never reset Kodi's ordinary HDR GUI compositor unless we owned DV output.
   if (!m_dvState.Captured())
     return true;
@@ -1070,6 +1085,23 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
   {
     m_dvFailedFrames = 0;
     m_dvLastFailedPts = DVD_NOPTS_VALUE;
+    // A minute of playback shown natively (the time between distinct frames, at most 100 ms each,
+    // so a pause does not count; a few frames that could not be shown do not start it again):
+    // native output works, and a later failure waits only for the next video.
+    if (!m_dvWorked && pts != DVD_NOPTS_VALUE && pts != m_dvLastShownPts)
+    {
+      const auto now = std::chrono::steady_clock::now();
+      if (m_dvLastShownPts != DVD_NOPTS_VALUE)
+        m_dvShownTime += std::min<std::chrono::steady_clock::duration>(
+            now - m_dvLastShownAt, std::chrono::milliseconds(100));
+      m_dvLastShownPts = pts;
+      m_dvLastShownAt = now;
+      if (m_dvShownTime >= std::chrono::minutes(1))
+      {
+        m_dvWorked = true;
+        DVOutputWorked();
+      }
+    }
     return;
   }
   // The same picture drawn again (paused, or kept by a flush that saves the buffers since
@@ -1080,10 +1112,19 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
   const auto now = std::chrono::steady_clock::now();
   if (m_dvFailedFrames++ == 0)
     m_dvFirstFailedFrame = now;
+  // Frames that cannot be shown, three in a row, start the minute of working output again.
+  if (m_dvFailedFrames >= 3)
+  {
+    m_dvShownTime = {};
+    m_dvLastShownPts = DVD_NOPTS_VALUE;
+  }
   if (NativeDVOutputDisabled() || m_dvFailedFrames < minFailedFrames ||
       now - m_dvFirstFailedFrame < minFailureTime)
     return;
   m_dvFailedFrames = 0;
+  m_dvShownTime = {};
+  m_dvLastShownPts = DVD_NOPTS_VALUE;
+  m_dvWorked = false;
   DisableNativeDVOutput("Dolby Vision frames could not be shown for two seconds");
   // Restore the ordinary output now; the renderer is reconfigured with the next picture.
   if (m_dvState.Captured())
