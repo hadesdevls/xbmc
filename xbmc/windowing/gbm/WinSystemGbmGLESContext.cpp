@@ -8064,7 +8064,8 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
     mode.mode = StringUtils::Format("{}x{} @ {:.3f} Hz", selected->hdisplay, selected->vdisplay,
                                     selected->clock * 1000.0 /
                                         (static_cast<double>(selected->htotal) * selected->vtotal));
-  const std::string text = m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing, mode);
+  const std::string text = m_modeAnnouncer.Update(
+      CTimeUtils::GetFrameTime(), playing, m_playbackStarts.load(std::memory_order_relaxed), mode);
   if (text.empty() || !on)
     return;
   CLog::Log(LOGINFO, "Playback mode: {}", text);

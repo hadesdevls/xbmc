@@ -830,6 +830,10 @@ bool CApplicationMessageHandling::OnMessage(const CGUIMessage& message)
 
     case GUI_MSG_PLAYBACK_AVSTARTED:
     {
+      // Hades: the window system is told that a video began (its notice of the playback mode),
+      // also the next one of a playlist, which the player opens without stopping
+      if (auto* winSystem = CServiceBroker::GetWinSystem())
+        winSystem->PlaybackAVStarted();
       CVariant param;
       param["player"]["speed"] = 1;
       param["player"]["playerid"] =

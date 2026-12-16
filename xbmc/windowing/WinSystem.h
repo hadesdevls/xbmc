@@ -434,6 +434,10 @@ public:
   // Hades: a frame goes to the screen: its GUI pass drew, or was left out (GuiPassSkipped()); for
   // the frame counter of the GUI (System.FPS)
   virtual bool FrameShown(bool rendered) const { return rendered; }
+  // Hades: a playback has begun, its first picture or sound is out (GUI_MSG_PLAYBACK_AVSTARTED,
+  // on the thread of the interface): also the next video of a playlist, which the player opens
+  // without stopping
+  virtual void PlaybackAVStarted() {}
 
   /*!
    * \brief Gets debug info from video renderer for use in "Debug Info OSD" (Alt + O)
