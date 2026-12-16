@@ -6,7 +6,7 @@
 #  SPDX-License-Identifier: GPL-2.0-or-later
 #  See LICENSES/README.md for more information.
 #
-# Makes the player information of Hades (the overview page and the Dolby Vision page that Estuary shows in its
+# Makes the player information of Hades (the overview page and the Dolby Vision pages that Estuary shows in its
 # DialogPlayerProcessInfo.xml) available to every skin, from Estuary's own files, so that there is one source:
 #
 #   system/hades/HadesIncludes.xml          the variables and maps that those pages use, and their row includes,
@@ -225,20 +225,22 @@ overview = groups[0]
 kodi_pages = groups[1]
 if "5556" not in (overview.findtext("visible") or ""):
     fail("the first group of DialogPlayerProcessInfo.xml is not the overview page any more")
-# of Kodi's pages: the background, the Dolby Vision page (5555) and its tab with the overview's
+# of Kodi's pages: the background, the two Dolby Vision pages (5555 and 5557) and their tabs with the overview's
+DV_PAGES = ("5555", "5557")
 pages = copy.deepcopy(kodi_pages)
 for c in list(pages):
     vis = c.findtext("visible") or ""
-    keep = c.tag != "control" or (c.get("type") == "image") or "5555" in vis or c.get("id") == "5550"
+    keep = c.tag != "control" or (c.get("type") == "image") or any(p in vis for p in DV_PAGES) or \
+        c.get("id") == "5550"
     if not keep:
         pages.remove(c)
 tabs = [c for c in pages if c.get("id") == "5550"]
 if len(tabs) != 1:
     fail("the tabs of DialogPlayerProcessInfo.xml are not where they were")
 for b in list(tabs[0]):
-    if b.tag == "control" and b.get("id") not in ("5556", "5555"):
+    if b.tag == "control" and b.get("id") not in ("5556",) + DV_PAGES:
         tabs[0].remove(b)
-if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556", "5555"]:
+if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556"] + list(DV_PAGES):
     fail("the overview and Dolby Vision tabs are not where they were")
 # (the tab buttons go up and down to close the dialog, as in Estuary)
 

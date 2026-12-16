@@ -2589,3 +2589,9 @@ msgstr "No se pudo cargar ningún entorno de ejecución de Java desde {0}: vuelv
 msgctxt "#32122"
 msgid "Java is there, but not the Java part of libbluray {0} (libbluray-j2se-{0}.jar) that this system needs, so Blu-ray Java menus cannot run: the jar of another libbluray version cannot be used."
 msgstr "Java está, pero no la parte Java de libbluray {0} (libbluray-j2se-{0}.jar) que necesita este sistema, así que los menús Java de los Blu-ray no pueden funcionar: el jar de otra versión de libbluray no sirve."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Player information: the tab of the second Dolby Vision page, the metadata of the pictures and how they are drawn and shown (skin only)
+msgctxt "#32170"
+msgid "Dolby Vision: pictures"
+msgstr "Dolby Vision: imágenes"

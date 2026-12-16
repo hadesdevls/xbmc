@@ -2589,3 +2589,9 @@ msgstr "8 bits"
 msgctxt "#32118"
 msgid "Dolby Vision measured from the HDR10 picture"
 msgstr "Dolby Vision medido de la imagen HDR10"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Player information: the tab of the second Dolby Vision page, the metadata of the pictures and how they are drawn and shown (skin only)
+msgctxt "#32170"
+msgid "Dolby Vision: pictures"
+msgstr "Dolby Vision: imágenes"
