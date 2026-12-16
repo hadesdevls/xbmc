@@ -540,6 +540,8 @@ private:
     double flipGapMaxMs = 0;
     unsigned int fel = 0; //!< presentations with the FEL residual reconstructed
     unsigned int felWithoutLayer = 0; //!< FEL presentations without it (resynchronizing)
+    //! Hades: presentations of a picture composed by libplacebo's reshaping, not as CCM 001 does
+    unsigned int reshaped = 0;
     unsigned int gpuFrames = 0;
     double gpuSumMs = 0;
     double gpuMaxMs = 0;
