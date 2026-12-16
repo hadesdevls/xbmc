@@ -2775,8 +2775,8 @@
 					</include>
 					<include content="HadesPanelRowWide">
 						<param name="name" value="$ADDON[skin.estuary 51676]"/>
-						<param name="value" value="$INFO[Player.Process(videolivebitrate),$LOCALIZE[291] ]$INFO[Player.Process(audiolivebitrate),  $LOCALIZE[292] ]"/>
-						<param name="visible" value="!String.IsEmpty(Player.Process(videolivebitrate))"/>
+						<param name="value" value="$VAR[HadesLiveBitrateVar]"/>
+						<param name="visible" value="[Player.HasVideo + !String.IsEmpty(Player.Process(videolivebitrate))] | [!Player.HasVideo + !String.IsEmpty(Player.Process(audiolivebitrate))]"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="530"/>
 						<param name="namewidth" value="240"/>
