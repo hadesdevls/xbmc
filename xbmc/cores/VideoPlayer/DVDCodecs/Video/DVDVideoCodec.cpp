@@ -77,6 +77,7 @@ void VideoPicture::Reset()
   doviRpu.Reset();
 #endif
 
+  decodeOnly = false;
   hasDisplayMetadata = false;
   hasLightMetadata = false;
   hdr10PlusVsif.reset();

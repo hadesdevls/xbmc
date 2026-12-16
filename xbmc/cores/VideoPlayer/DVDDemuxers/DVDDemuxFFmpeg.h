@@ -232,6 +232,9 @@ protected:
 #ifdef HAVE_LIBBLURAY
   //! Hades: a packet of a playlist played directly, on the playlist's timeline (BlurayTitleTime.h)
   void ConvertBlurayTimestamps(DemuxPacket* packet, const AVStream* stream);
+  //! Hades: a packet of the primary video presented before the IN time of its play item, which
+  //! libbluray gave for the pictures after it, is decoded and not presented (BlurayPreroll.h)
+  void MarkBlurayPreroll(DemuxPacket* packet, const AVStream* stream);
 #endif
   bool IsProgramChange();
   unsigned int HLSSelectProgram();
@@ -416,6 +419,10 @@ protected:
   bool m_blurayTitleTimeMissed{false};
   //! with the disc's menus: only the play items kept at a seamless join are on the timeline
   bool m_blurayNavigation{false};
+  //! Hades: m_pInput, when libbluray gives the video of a play item from before its IN time
+  //! (MarkBlurayPreroll()); with m_blurayReadBase and m_blurayReadPos
+  CDVDInputStreamBluray* m_blurayPrerollInput{nullptr};
+  uint64_t m_blurayPrerolled{0}; //!< packets marked to be decoded and not presented
 #endif
   std::vector<ChapterFFmpeg> m_chapters;
 };

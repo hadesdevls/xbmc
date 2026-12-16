@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "BlurayPreroll.h"
 #include "BlurayStateSerializer.h"
 #include "BlurayTitleTime.h"
 #include "DVDInputStream.h"
@@ -175,6 +176,19 @@ public:
    *        keeps the streams only where it does (BlurayJoin.h).
    */
   void SetTimelineReader(bool on) { m_timelineReader = on; }
+
+  /*!
+   * \brief Hades: libbluray gives the primary video of a play item from the random-access picture
+   *        at or before its IN time (BlurayPreroll.h): the pictures presented before IN are for the
+   *        decoder only.
+   */
+  bool HasVideoPreroll() const { return m_videoPreroll; }
+
+  /*!
+   * \brief Hades: the IN time (90 kHz, on the clock of its clip) of the play item that a byte
+   *        returned by Read() was read for, in both modes (BlurayPreroll.h); nothing when not known.
+   */
+  std::optional<uint64_t> GetPresentationStart(uint64_t readPos) const;
 
   /*!
    * \brief Whether the playing title carries a stereoscopic (MVC) sub-path.
@@ -556,9 +570,13 @@ protected:
     //! Hades: navigation mode, the time of the play item that KeepStreamsAtJoin() kept, for
     //! NavPlayItem()
     std::optional<KODI::BLURAYTIMELINE::ClipTime> m_navKept;
+    //! Hades: the IN time of the play item of each byte that Read() returned (GetPresentationStart())
+    KODI::BLURAYPREROLL::CPresentationStarts m_presentationStarts;
+    //! Hades: libbluray took BLURAY_PLAYER_SETTING_VIDEO_PREROLL (BlurayPreroll.h)
+    bool m_videoPreroll{false};
     //! Hades: navigation mode, guards m_clipSpans, m_navAnchor, m_navKept, m_connections and
     //! m_connectionsPlaylist: the events of the disc are also processed by the thread of the
-    //! application (UserInput())
+    //! application (UserInput()). Also m_presentationStarts, in both modes.
     mutable CCriticalSection m_navTimelineLock;
     //! Hades: whether the demuxer reading puts its packets on the timeline (SetTimelineReader())
     std::atomic<bool> m_timelineReader{false};

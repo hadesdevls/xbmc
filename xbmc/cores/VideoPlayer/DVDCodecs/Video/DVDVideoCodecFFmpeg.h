@@ -81,6 +81,8 @@ protected:
   void ResetWithin();
   //! Hades: an HEVC stream that goes on after its decoder was drained in the middle of it
   CDrainRestart m_drainRestart;
+  //! Hades: pictures decoded and left out, not presented (VideoPicture::decodeOnly)
+  uint64_t m_decodeOnlyLeftOut{0};
   //! Hades: HDR10+ across pictures without metadata of their own
   KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
   //! Hades: the HDR10 static metadata that the stream carried in band, for its pictures that come

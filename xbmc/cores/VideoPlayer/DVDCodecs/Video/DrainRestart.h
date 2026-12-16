@@ -77,6 +77,7 @@ public:
     double dts = 0.0; //!< DemuxPacket::dts
     double ptsOffset = 0.0; //!< DemuxPacket::m_ptsOffset
     bool recoveryPoint = false; //!< DemuxPacket::recoveryPoint
+    bool decodeOnly = false; //!< DemuxPacket::decodeOnly
   };
 
   //! A packet kept: a copy of the packet as the decoder was given it (data and side data), what came

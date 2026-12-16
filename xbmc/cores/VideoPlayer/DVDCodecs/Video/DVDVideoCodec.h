@@ -157,6 +157,10 @@ public:
   CDVMetadataBuffer doviRpu;
 #endif
 
+  //! Hades: the picture of a packet that is decoded and not presented (DemuxPacket::decodeOnly):
+  //! the decoder that sets it leaves the picture out (CDVDVideoCodecFFmpeg::GetPicture())
+  bool decodeOnly = false;
+
   bool hasDisplayMetadata = false;
   AVMasteringDisplayMetadata displayMetadata;
   bool hasLightMetadata = false;

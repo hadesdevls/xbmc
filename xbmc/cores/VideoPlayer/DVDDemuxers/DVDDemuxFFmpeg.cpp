@@ -457,6 +457,8 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     m_blurayReadPos.clear();
     m_blurayTitleTimeMissed = false;
     m_blurayNavigation = false;
+    m_blurayPrerollInput = nullptr;
+    m_blurayPrerolled = 0;
     if (m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY))
     {
       const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInput);
@@ -464,6 +466,14 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
       // the packets on the timeline: BlurayJoin.h)
       if (bluray)
         bluray->SetTimelineReader(m_blurayTitleTimeWanted);
+      // Hades: the pictures of a play item before its IN time, which libbluray gives for the
+      // ones after them, are marked by the position of their packets (BlurayPreroll.h), whether
+      // or not the packets go on the timeline (the base view of a 3D disc does not)
+      if (bluray && bluray->HasVideoPreroll())
+      {
+        m_blurayPrerollInput = bluray.get();
+        m_blurayReadBase = bluray->GetReadPos();
+      }
       if (bluray && m_blurayTitleTimeWanted)
       {
         m_blurayTitleInput = bluray.get();
@@ -2185,6 +2195,38 @@ void CDVDDemuxFFmpeg::ConvertBlurayTimestamps(DemuxPacket* packet, const AVStrea
   packet->pts = toTitle(m_pkt.pkt.pts);
   packet->dts = toTitle(m_pkt.pkt.dts);
 }
+
+void CDVDDemuxFFmpeg::MarkBlurayPreroll(DemuxPacket* packet, const AVStream* stream)
+{
+  // the primary video (PIDs 0x1011 to 0x101f, the streams libbluray gives from before IN), with
+  // its time as the transport stream gives it
+  if (stream->codecpar->codec_type != AVMEDIA_TYPE_VIDEO || stream->id < 0x1011 ||
+      stream->id > 0x101f || m_pkt.pkt.pts == AV_NOPTS_VALUE)
+    return;
+
+  // a packet without a position is of the play item of its stream's last packet
+  const auto readPos =
+      m_blurayReadPos.try_emplace(m_pkt.pkt.stream_index, m_blurayPrerollInput->GetReadPos()).first;
+  if (m_pkt.pkt.pos >= 0)
+    readPos->second = m_blurayReadBase + static_cast<uint64_t>(m_pkt.pkt.pos);
+
+  const std::optional<uint64_t> inTime =
+      m_blurayPrerollInput->GetPresentationStart(readPos->second);
+  if (!inTime)
+    return;
+  constexpr AVRational CLIP_TIME_BASE = {1, 90000};
+  const int64_t pts = av_rescale_q(m_pkt.pkt.pts, stream->time_base, CLIP_TIME_BASE);
+  if (!KODI::BLURAYPREROLL::BeforeIn(pts, *inTime))
+    return;
+
+  packet->decodeOnly = true;
+  if (++m_blurayPrerolled <= 3 || m_blurayPrerolled % 100 == 0)
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: the picture at {:.3f} s of its clip is before the IN time of its "
+              "play item ({:.3f} s): decoded for the pictures after it, not presented ({} so far)",
+              static_cast<double>(pts) / 90000.0, static_cast<double>(*inTime) / 90000.0,
+              m_blurayPrerolled);
+}
 #endif
 
 void CDVDDemuxFFmpeg::LogReadTimeout() const
@@ -2337,6 +2379,8 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
 #ifdef HAVE_LIBBLURAY
           if (m_blurayTitleInput)
             ConvertBlurayTimestamps(pPacket, stream);
+          if (m_blurayPrerollInput)
+            MarkBlurayPreroll(pPacket, stream);
 #endif
           pPacket->duration = DVD_SEC_TO_TIME((double)m_pkt.pkt.duration * stream->time_base.num /
                                               stream->time_base.den);
