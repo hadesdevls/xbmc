@@ -41,6 +41,8 @@ class CVideoReferenceClock : CThread
     void UpdateClockInternal(int NrVBlanks, bool CheckMissed);
     double  UpdateInterval() const;
     int64_t TimeOfNextVblank() const;
+    //! Hades: GetTime() with m_CritSection held, at the system time Now
+    int64_t TimeLocked(int64_t Now, bool interpolated);
 
     int64_t m_CurrTime;          //the current time of the clock when using vblank as clock source
     int64_t m_LastIntTime;       //last interpolated clock value, to make sure the clock doesn't go backwards
@@ -53,6 +55,9 @@ class CVideoReferenceClock : CThread
     int     m_MissedVblanks;     //number of clock updates missed by the vblank clock
     int     m_TotalMissedVblanks;//total number of clock updates missed, used by codec information screen
     int64_t m_VblankTime;        //last time the clock was updated when using vblank as clock
+    //! Hades: how far the clock is ahead of the system clock while it runs from it, after its
+    //! vblanks stopped (0 before they ever ran): Process(), TimeLocked()
+    int64_t m_hostOffset = 0;
 
     const bool m_alwaysRun;
 

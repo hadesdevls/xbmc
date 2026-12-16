@@ -17,7 +17,18 @@
 #include "windowing/VideoSync.h"
 #include "windowing/WinSystem.h"
 
+#include <algorithm>
+#include <chrono>
 #include <mutex>
+
+using namespace std::chrono_literals;
+
+namespace
+{
+// Hades: a setup of the vblanks that fails is tried again this many times in a row, half a second
+// apart, before the clock runs from the system clock for good (Process())
+constexpr int SETUP_TRIES = 5;
+} // namespace
 
 CVideoReferenceClock::CVideoReferenceClock(bool alwaysRun /* = false */)
   : CThread("RefClock"),
@@ -66,6 +77,7 @@ void CVideoReferenceClock::Process()
 {
   bool SetupSuccess = false;
   int64_t Now;
+  int failedSetups = 0; // (Hades)
 
   while(!m_bStop)
   {
@@ -79,8 +91,12 @@ void CVideoReferenceClock::Process()
 
     std::unique_lock SingleLock(m_CritSection);
     Now = CurrentHostCounter();
-    m_CurrTime = Now;
-    m_LastIntTime = m_CurrTime;
+    // Hades: the clock goes on from the time it gave last (m_hostOffset: how far it was ahead of the
+    // system clock when its vblanks stopped; nothing the first time). Set to the system clock, it
+    // jumped by what it had gone apart from it: 7.2 s back after two hours at the speed of 24 fps
+    // for a video of 23.976
+    m_CurrTime = Now + m_hostOffset;
+    m_LastIntTime = std::max(m_LastIntTime, m_CurrTime);
     m_CurrTimeFract = 0.0;
     m_ClockSpeed = 1.0;
     m_TotalMissedVblanks = 0;
@@ -107,6 +123,12 @@ void CVideoReferenceClock::Process()
     }
 
     SingleLock.lock();
+    // Hades: from the system clock, from the time that the clock of the vblanks gave last
+    if (m_UseVblank)
+    {
+      const int64_t hostNow = CurrentHostCounter();
+      m_hostOffset = TimeLocked(hostNow, true) - hostNow;
+    }
     m_UseVblank = false;                       //we're back to using the systemclock
     SingleLock.unlock();
 
@@ -117,8 +139,23 @@ void CVideoReferenceClock::Process()
       m_pVideoSync.reset();
     }
 
+    // Hades: a setup that fails (a display that changes its mode, a driver busy a moment) is tried
+    // again, half a second apart, SETUP_TRIES times in a row: the thread ended at the first one, and
+    // the clock ran from the system clock until Kodi was started again. A stop ends the wait.
     if (!SetupSuccess)
-      break;
+    {
+      if (++failedSetups >= SETUP_TRIES)
+      {
+        CLog::Log(LOGWARNING,
+                  "CVideoReferenceClock: the vblanks could not be set up {} times in a "
+                  "row: the clock runs from the system clock",
+                  failedSetups);
+        break;
+      }
+      m_vsyncStopEvent.Wait(500ms);
+      continue;
+    }
+    failedSetups = 0;
   }
 }
 
@@ -140,7 +177,11 @@ void CVideoReferenceClock::UpdateClockInternal(int NrVBlanks, bool CheckMissed)
   {
     m_MissedVblanks += NrVBlanks;      //tell the vblank clock how many vblanks it missed
     m_TotalMissedVblanks += NrVBlanks; //for the codec information screen
-    m_VblankTime += m_SystemFrequency * static_cast<int64_t>(NrVBlanks) / MathUtils::round_int(m_RefreshRate); //set the vblank time forward
+    // (Hades: from the refresh rate as it is; rounded to a whole number, each vblank of 23.976 Hz
+    // came 42 microseconds early)
+    m_VblankTime += static_cast<int64_t>(static_cast<double>(m_SystemFrequency) *
+                                         static_cast<double>(NrVBlanks) /
+                                         m_RefreshRate); //set the vblank time forward
   }
 
   if (NrVBlanks > 0) //update the clock with the adjusted frequency if we have any vblanks
@@ -166,14 +207,16 @@ double CVideoReferenceClock::UpdateInterval() const
 int64_t CVideoReferenceClock::GetTime(bool interpolated /* = true*/)
 {
   std::unique_lock SingleLock(m_CritSection);
+  return TimeLocked(CurrentHostCounter(), interpolated);
+}
 
+int64_t CVideoReferenceClock::TimeLocked(int64_t Now, bool interpolated)
+{
   //when using vblank, get the time from that, otherwise use the systemclock
   if (m_UseVblank)
   {
     int64_t  NextVblank;
-    int64_t  Now;
 
-    Now = CurrentHostCounter();        //get current system time
     NextVblank = TimeOfNextVblank();   //get time when the next vblank should happen
 
     while(Now >= NextVblank)  //keep looping until the next vblank is in the future
@@ -203,7 +246,8 @@ int64_t CVideoReferenceClock::GetTime(bool interpolated /* = true*/)
   }
   else
   {
-    return CurrentHostCounter();
+    // (Hades: from where the clock of the vblanks left it, Process())
+    return Now + m_hostOffset;
   }
 }
 
@@ -263,7 +307,9 @@ double CVideoReferenceClock::GetRefreshRate(double* interval /*= NULL*/)
 //increase that by 30% to allow for errors
 int64_t CVideoReferenceClock::TimeOfNextVblank() const
 {
-  return m_VblankTime + (m_SystemFrequency / MathUtils::round_int(m_RefreshRate) * MAXVBLANKDELAY / 10LL);
+  // (Hades: from the refresh rate as it is, as UpdateClockInternal())
+  return m_VblankTime + static_cast<int64_t>(static_cast<double>(m_SystemFrequency) /
+                                             m_RefreshRate * MAXVBLANKDELAY / 10.0);
 }
 
 //for the codec information screen
