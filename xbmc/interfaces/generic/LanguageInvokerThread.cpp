@@ -106,6 +106,10 @@ bool CLanguageInvokerThread::stop(bool wait)
   if (m_invoker == NULL)
     return false;
 
+  // One at a time, as the invoker tells only one of them that the script has ended, and the one
+  // that waits for the thread ends with it. The thread that is stopped doesn't need this lock.
+  std::unique_lock lock(m_stopSection);
+
   if (!CThread::IsRunning())
     return false;
 

@@ -49,16 +49,18 @@ CScriptInvocationManager& CScriptInvocationManager::GetInstance()
 
 void CScriptInvocationManager::Process()
 {
+  // destroyed without the lock, as that waits for the thread to end
+  std::vector<std::shared_ptr<CLanguageInvokerThread>> done;
+
   std::unique_lock lock(m_critSection);
 
   // go through all active threads and find and remove all which are done
   std::erase_if(m_scripts,
-                [&paths = m_scriptPaths](const auto& it)
+                [&done](auto& it)
                 {
-                  const auto& [key, script] = it;
-                  if (script.done)
-                    paths.erase(script.script);
-                  return script.done;
+                  if (it.second.done)
+                    done.emplace_back(std::move(it.second.thread));
+                  return it.second.done;
                 });
 
   // we can leave the lock now
@@ -85,7 +87,6 @@ void CScriptInvocationManager::Uninitialize()
                          [](const auto& script) { return script.second; });
 
   m_scripts.clear();
-  m_scriptPaths.clear();
 
   // we can leave the lock now
   lock.unlock();
@@ -334,7 +335,6 @@ int CScriptInvocationManager::ExecuteAsync(
 
   LanguageInvokerThread thread = {newThread, script, false};
   m_scripts.insert(std::make_pair(newThread->GetId(), thread));
-  m_scriptPaths.insert(std::make_pair(script, newThread->GetId()));
   // After we leave the lock, m_lastInvokerThread can be released -> copy!
   auto invokerThread = newThread;
   lock.unlock();
@@ -444,11 +444,7 @@ bool CScriptInvocationManager::Stop(const std::string &scriptPath, bool wait /* 
   int scriptId = -1;
   {
     std::unique_lock lock(m_critSection);
-    const auto script = m_scriptPaths.find(scriptPath);
-    if (script == m_scriptPaths.end())
-      return false;
-
-    scriptId = script->second;
+    scriptId = getScriptId(scriptPath);
   }
 
   return Stop(scriptId, wait);
@@ -467,11 +463,7 @@ bool CScriptInvocationManager::IsRunning(int scriptId) const
 bool CScriptInvocationManager::IsRunning(const std::string& scriptPath) const
 {
   std::unique_lock lock(m_critSection);
-  const auto it = m_scriptPaths.find(scriptPath);
-  if (it == m_scriptPaths.end())
-    return false;
-
-  return IsRunning(it->second);
+  return IsRunning(getScriptId(scriptPath));
 }
 
 void CScriptInvocationManager::OnExecutionDone(int scriptId)
@@ -483,6 +475,14 @@ void CScriptInvocationManager::OnExecutionDone(int scriptId)
   const auto script = m_scripts.find(scriptId);
   if (script != m_scripts.end())
     script->second.done = true;
+}
+
+int CScriptInvocationManager::getScriptId(const std::string& scriptPath) const
+{
+  const auto it =
+      std::ranges::find_if(m_scripts, [&scriptPath](const auto& script)
+                           { return !script.second.done && script.second.script == scriptPath; });
+  return it != m_scripts.end() ? it->first : -1;
 }
 
 CScriptInvocationManager::LanguageInvokerThread CScriptInvocationManager::getInvokerThread(int scriptId) const
