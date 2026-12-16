@@ -2322,6 +2322,10 @@ bool CDVDInputStreamBluray::OpenStream(CFileItem &item)
 {
   m_pstream = std::make_unique<CDVDInputStreamFile>(
       item, XFILE::READ_TRUNCATED | XFILE::READ_BITRATE | XFILE::READ_NO_CACHE);
+  // Hades: for a player, a read of the image that fails with an I/O error is tried again, and
+  // Abort() of this stream stops the tries
+  if (m_player)
+    m_pstream->RetryFailedReads(&m_aborted);
 
   if (!m_pstream->Open())
   {

@@ -30,8 +30,25 @@ public:
   //! Hades: ends the wait of a read that is tried again (CPosixFile::SetReadRetry())
   void Abort() override;
 
+  /*!
+   * \brief Hades: called before Open() by a player: a read of a file on a drive of this machine
+   *        that fails with EIO is tried again (CPosixFile::SetReadRetry()). The tries stop when
+   *        abort is set, or this stream's Abort() when it is null: a stream inside another one
+   *        (the image of a Blu-ray or a DVD) is given the flag of the outer stream, whose Abort()
+   *        the player calls. Readers that are not a player (thumbnails, stream details) do not
+   *        ask: nothing would stop their tries.
+   */
+  void RetryFailedReads(const std::atomic<bool>* abort = nullptr)
+  {
+    m_retryReads = true;
+    m_retryAbort = abort;
+  }
+
 protected:
   XFILE::CFile* m_pFile = nullptr;
   bool m_eof = false;
   unsigned int m_flags = 0;
+  //! Hades: RetryFailedReads()
+  bool m_retryReads = false;
+  const std::atomic<bool>* m_retryAbort = nullptr;
 };

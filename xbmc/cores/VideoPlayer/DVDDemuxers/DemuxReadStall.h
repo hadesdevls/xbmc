@@ -30,6 +30,13 @@ public:
   //! of a file take milliseconds
   static constexpr std::chrono::milliseconds STALL{1000};
 
+  //! The inputs whose reads are reads of files of this machine: a file, or a disc (Blu-ray, DVD)
+  //! read from an image or a folder, on a local path. Streams and network paths are left as they were.
+  static bool LocalInput(bool file, bool disc, bool localPath)
+  {
+    return (file || disc) && localPath;
+  }
+
   //! Before a read of the input: what the deadline has left, when it runs.
   void Begin(const XbmcThreads::EndTime<>& deadline)
   {
