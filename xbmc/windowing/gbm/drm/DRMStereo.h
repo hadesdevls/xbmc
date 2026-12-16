@@ -584,8 +584,12 @@ inline Edid3D Parse(std::span<const uint8_t> edid)
     if (block[0] != 0x02 || block[1] < 3 || !sumsToZero(block))
       continue;
 
-    // the data blocks lie between byte 4 and the first detailed timing
-    const std::size_t end = std::min<std::size_t>(block[2], BLOCK - 1);
+    // The data blocks lie between byte 4 and the first detailed timing, whose place byte 2
+    // tells. Less than 4 says that there are none; a place past the checksum is no extension
+    // to read, and the kernel does not read such a one either.
+    if (block[2] < 4 || block[2] > BLOCK - 1)
+      continue;
+    const std::size_t end = block[2];
     for (std::size_t i = 4; i < end;)
     {
       const unsigned int tag = block[i] >> 5;
