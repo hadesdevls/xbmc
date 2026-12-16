@@ -177,7 +177,7 @@ inline std::vector<uint32_t> PaletteFromSource(const std::vector<uint32_t>& sour
  * application (or a menu of HDMV) that shows a page before the first play item of a playlist draws
  * it in the range the disc declares for its start (index.bdmv), and some Ultra HD discs declare SDR
  * there although their film, and the graphics they draw, are HDR10 (issue #211 of CroqueMr's build,
- * by fandangos: The Call of the Wild, Avatar: Fire and Ash, The Devil Wears Prada 2). When the play
+ * by fandangos: three Ultra HD discs). When the play
  * item then tells PQ, the page stayed as it was drawn, taken as SDR: its white a grey at about a
  * quarter of its brightness, until the disc drew it again. An image whose colours come from a
  * palette has them made again from the palette as the disc gave it (CDVDOverlayImage::paletteSource);

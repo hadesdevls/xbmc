@@ -883,7 +883,7 @@
 	<!-- (Hades: an HDR10 stream whose frames carry HDR10+ metadata, hades.video.hdr10plus, is HDR10+:
 	     VideoPlayer.HdrType is the stream's, as the demuxer says it) -->
 	<!-- (Hades: a stream that says nothing of HDR, whose decoded picture is HLG or PQ, as an add-on's
-	     stream of YouTube in HLG may be: hades.src.hdrtype, from its picture) -->
+	     HLG stream may be: hades.src.hdrtype, from its picture) -->
 	<variable name="HadesSourceFormatVar">
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10) + String.IsEqual(Window(Home).Property(hades.video.hdr10plus),yes)">HDR10+</value>
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[DefaultHdrMap, VideoPlayer.HdrType]</value>

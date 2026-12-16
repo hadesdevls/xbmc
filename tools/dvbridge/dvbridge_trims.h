@@ -63,8 +63,8 @@
  * and gamma tone mapping adjustments. The output adjusted color components are then scaled by the
  * same factor, producing linear light output in units of cd/m2". That is what this pass does
  * (dvbridge_trim_apply(), DVBRIDGE_TRIM_GLSL), on the output of the bridge's own curve in place of
- * that of (7). Measured against a studio's own grade for that target (Netflix Open Content
- * "Sparks", CC BY 4.0: the 4000 cd/m2 master, the Dolby Vision metadata of its colourist, CM
+ * that of (7). Measured against a studio's own grade for that target (an open test film under
+ * CC BY 4.0: the 4000 cd/m2 master, the Dolby Vision metadata of its colourist, CM
  * version 2.9, and the studio's HDR10 version of 1000 cd/m2; six frames of six shots, five with a
  * block for 1000 cd/m2, all near the identity: S 1.002 to 1.038, O -0.0115 to -0.0005, P 0.990 to
  * 1.007), the pass took the pictures away from the grade in place of towards it: Delta E ITP

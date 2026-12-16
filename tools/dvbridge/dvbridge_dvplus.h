@@ -35,7 +35,7 @@
  * Within a scene they change only when a value that the HDR10+ InfoFrame carries (in units of 16 cd/m2) would change
  * and the value itself has moved by more than params.pq_step in PQ, and then only params.interval measured pictures
  * after the last change, unless a value moves by more than params.big_step: the display's mapping is not moved by every
- * picture, nor by a value that wavers at the edge of a code. Measured on Cosmos Laundromat (17 520 pictures, the 100
+ * picture, nor by a value that wavers at the edge of a code. Measured on an open test film (17 520 pictures, the 100
  * scenes of its Dolby Vision metadata) against the ideal (each scene's statistics with all of its pictures known, from
  * every pixel, in float64): 2.9 codes off on average over the eight values, the first pictures of scenes 6.2 (14.8 with
  * the scene before, 31.9 from level 1), 31 changes within a scene per 1000 pictures; a picture measured on its own (no

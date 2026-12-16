@@ -71,9 +71,9 @@ struct dvbridge_measured_params {
      * mapping v2.9, DVBRIDGE_MEASURED_AVG_FLOOR, by default; 0, none (an expert switch,
      * video/dvmeasurednoavgfloor). The tops of the minimum (12) and the floor of the maximum (2081) stay. Why
      * dovi_tool has that floor is not known: Dolby's own analysis writes averages of 0 to 812 (the XML of
-     * Cosmos Laundromat), and without it the average sent came nearer to that of the studio in Cosmos
-     * (296.5 to 169.0 codes from it on average, picture by picture) and in the shots of Sol Levante (182.6 to
-     * 173.8), but not picture by picture in Sol Levante (210.8 to 218.8). */
+     * an open test film), and without it the average sent came nearer to that of the studio in that film
+     * (296.5 to 169.0 codes from it on average, picture by picture) and in the shots of another (182.6 to
+     * 173.8), but not picture by picture in that other one (210.8 to 218.8). */
     unsigned avg_floor;
 };
 #define DVBRIDGE_MEASURED_AVG_FLOOR 819
