@@ -25664,7 +25664,7 @@ msgctxt "#39874"
 msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Automatic (the default): as many as the TV and the picture mode allow, 10 or 12. 8 bits: never more than 8; some TVs with an 8-bit panel show less banding that way. SDR and native Dolby Vision are not affected. Takes effect from the next video."
 msgstr ""
 
-#. Hades: value of the setting of the depth of HDR: as many bits as the display and the mode take
+#. Hades: value of the setting of the depth of HDR: as many bits as the display and the mode take; also the "Automatic" of the 3D MVC, 3D output, HDR10 adapted to the display, Dolby Vision drawing path and Dolby Vision fidelity step-down settings
 #: system/settings/settings.xml
 msgctxt "#39875"
 msgid "Automatic"
