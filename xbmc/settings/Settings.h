@@ -441,6 +441,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLALWAYS = "videoscreen.hadesdvllalways";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLMANUAL = "videoscreen.hadesdvllmanual";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLPEAK = "videoscreen.hadesdvllpeak";
+  //! Hades: the peak that the content mapping v4.0 is decided against, set by hand (cd/m2)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40MANUAL = "videoscreen.hadesdvcm40manual";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40PEAK = "videoscreen.hadesdvcm40peak";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLGAMUT = "videoscreen.hadesdvllgamut";
   //! Hades: ... and its black, cd/m2 (0: the black of the source kept)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLBLACK = "videoscreen.hadesdvllblack";

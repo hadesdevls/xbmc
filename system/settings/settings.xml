@@ -3743,6 +3743,48 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the peak that the automatic choices of the content mapping v4.0 are decided against,
+           where the TV's Dolby block declares a wrong one -->
+      <setting id="videoscreen.hadesdvcm40manual" type="boolean" parent="videoscreen.hadesdvcm40" label="41120" help="41121">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadesdvcm40peak" type="integer" parent="videoscreen.hadesdvcm40manual" label="41122" help="41123">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>1000</default>
+        <constraints>
+          <minimum>40</minimum>
+          <step>10</step>
+          <maximum>4000</maximum>
+        </constraints>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvcm40manual" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="spinner" format="string">
+          <formatlabel>39838</formatlabel>
+        </control>
+      </setting>
       </group>
       <group id="8" label="41106">
       <setting id="videoscreen.hadesdvashdr10" type="boolean" label="39989" help="39990">

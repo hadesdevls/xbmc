@@ -8,6 +8,7 @@
 
 #include "WinSystemGbmGLESContext.h"
 
+#include "DVPeak.h"
 #include "GPUPowerProfile.h"
 #include "GPUSensors.h"
 #include "LangInfo.h"
@@ -4776,13 +4777,24 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
     if (dv.valid && dv.version == 2)
       peak = dv.targetMaxPq;
     else if (dv.valid && dv.targetMaxNits > 0)
-    {
       // (a version 1 block gives cd/m2: as a 12-bit PQ level, SMPTE ST 2084)
-      const double m1 = 2610.0 / 16384, m2 = 2523.0 / 4096 * 128, c1 = 3424.0 / 4096,
-                   c2 = 2413.0 / 4096 * 32, c3 = 2392.0 / 4096 * 32;
-      const double y = std::pow(std::min(10000.0, static_cast<double>(dv.targetMaxNits)) / 10000.0, m1);
-      peak = static_cast<unsigned int>(
-          std::lround(4095 * std::pow((c1 + c2 * y) / (1 + c3 * y), m2)));
+      peak = NitsToPqLevel(dv.targetMaxNits);
+    // Hades: ... or the peak set by hand, for a TV whose Dolby block declares a wrong one
+    // (videoscreen.hadesdvcm40manual)
+    if (BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVCM40MANUAL, false))
+    {
+      const int nits = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVCM40PEAK)
+                           ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVCM40PEAK)
+                           : 1000;
+      const unsigned int declared = peak;
+      peak = Cm40Peak(declared, true, nits);
+      CLog::Log(LOGINFO,
+                "DVBridge: the content mapping v4.0 is decided against a peak of {} cd/m2 set by "
+                "hand (videoscreen.hadesdvcm40peak), not the {} that the Dolby block of the TV "
+                "declares",
+                std::clamp(nits, 40, 4000),
+                declared ? StringUtils::Format("{:.0f} cd/m2", UTILS::PqLevelToNits(declared))
+                         : std::string("none"));
     }
     m_dvBridge->UseContentMapping(mode, peak);
   }
