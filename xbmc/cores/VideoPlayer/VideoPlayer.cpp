@@ -5278,6 +5278,12 @@ bool CVideoPlayer::RereadSubtitleData()
   m_CurrentAudio.replaying = m_CurrentAudio.id >= 0;
   m_CurrentVideo.replaying = m_CurrentVideo.id >= 0;
 
+  // Hades: the text lines on screen now that are stored before where the demuxer reads again, as
+  // after a seek (SubtitleSeekSearch.h): FlushBuffers() starts that search, and a re-read has none.
+  // The target is the one a seek to this time would give it.
+  StartSubtitleSearch(DVD_MSEC_TO_TIME(static_cast<double>(time.count())) -
+                      m_VideoPlayerVideo->GetSubtitleDelay());
+
   CLog::LogF(LOGDEBUG, "re-reading subtitle data from demuxer time {}", time.count());
   return true;
 }
