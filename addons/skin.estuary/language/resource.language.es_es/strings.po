@@ -5520,12 +5520,17 @@ msgctxt "#54521"
 msgid "Direct"
 msgstr "Directa"
 
-#. Hades, system page of the player information, row "Connection": the EDID comes through a sound bar, an AV receiver or a switch, so what the rows above say is what that device declares (the HDMI address follows, as "(2.2.0.0)"). One line of about 410 pixels with the address
+#. Hades, system page of the player information, row "Connection": the EDID comes through a sound bar, an AV receiver or a switch, so what the rows above say is what that device declares (the HDMI address follows, as "(2.2.0.0)"). One line of 405 pixels in font12 with the address
 msgctxt "#54522"
-msgid "Via a sound bar or receiver"
-msgstr "Por barra de sonido o receptor"
+msgid "Via sound bar/receiver"
+msgstr "Por barra o receptor"
 
-#. Hades, system page of the player information, what the TV declares: the name of the row of the sound formats of its EDID (TrueHD, DD+, DTS-HD, DTS, AC-3, PCM and its channels)
+#. Hades, system page of the player information, what the TV declares: the name of the row of the sound formats of its EDID (TrueHD, DD+, DTS-HD, DTS, PCM and its channels; AC-3, which every display with sound takes, is left out)
 msgctxt "#54523"
 msgid "Sound"
 msgstr "Sonido"
+
+#. Hades, system page of the player information, what the TV declares: the name of the row of ALLM, QMS and FreeSync, those that the EDID declares (the names are the same in every language)
+msgctxt "#54524"
+msgid "Also declares"
+msgstr "También declara"

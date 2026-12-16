@@ -96,9 +96,9 @@ struct EdidHdmiPath
   bool Declares(unsigned int code) const { return code < 32 && (audioFormats >> code) & 1; }
 
   /*!
-   * \brief The sound formats that matter for a film, by their short names, the same in every language: "TrueHD, DD+,
-   *        DTS-HD, DTS, AC-3, PCM 8 ch"; "" where the EDID declares none (no audio data block: the display takes
-   *        two channels of PCM, or no sound at all)
+   * \brief The sound formats that tell displays and devices apart, by their short names, the same in every language:
+   *        "TrueHD, DD+, DTS-HD, DTS, PCM 8 ch" (AC-3, which every display with sound takes, is left out); "" where
+   *        the EDID declares none of them (no audio data block: the display takes two channels of PCM, or no sound)
    */
   std::string AudioText() const
   {
@@ -117,8 +117,6 @@ struct EdidHdmiPath
       add("DTS-HD");
     if (Declares(DTS))
       add("DTS");
-    if (Declares(AC3))
-      add("AC-3");
     if (Declares(LPCM) && pcmChannels)
     {
       add("PCM ");

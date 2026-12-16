@@ -12211,9 +12211,15 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
     if (forum.maxTmdsMhz)
       keys["hades.tv.tmdsmhz"] = std::to_string(forum.maxTmdsMhz);
   }
-  keys["hades.tv.allm"] = forum.allm ? "yes" : "no";
-  keys["hades.tv.qms"] = forum.qms ? "yes" : "no";
-  keys["hades.tv.freesync"] = display->DeclaresFreeSync() ? "yes" : "no";
+  // (ALLM, QMS and FreeSync on one row of the page: those declared, "none" without any)
+  std::vector<std::string> features;
+  if (forum.allm)
+    features.emplace_back("ALLM");
+  if (forum.qms)
+    features.emplace_back("QMS");
+  if (display->DeclaresFreeSync())
+    features.emplace_back("FreeSync");
+  keys["hades.tv.features"] = features.empty() ? "none" : StringUtils::Join(features, ", ");
   // ("direct", "through", or nothing where the address says nothing: an EDID without HDMI VSDB, 0.0.0.0, F.F.F.F)
   const KODI::UTILS::EdidHdmiPath& path = display->GetHdmiPath();
   if (path.Between() >= 0)
@@ -12324,9 +12330,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.tv.frllanes", ""},
       {"hades.tv.frlgbps", ""},
       {"hades.tv.tmdsmhz", ""},
-      {"hades.tv.allm", ""},
-      {"hades.tv.qms", ""},
-      {"hades.tv.freesync", ""},
+      {"hades.tv.features", ""},
       {"hades.tv.path", ""},
       {"hades.tv.address", ""},
       {"hades.tv.audio", ""},
