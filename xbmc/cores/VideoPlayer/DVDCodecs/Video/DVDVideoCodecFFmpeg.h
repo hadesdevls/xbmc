@@ -32,6 +32,7 @@ extern "C"
 #include <libswscale/swscale.h>
 }
 
+class CMultiviewPacker;
 class CVideoBufferPoolFFmpeg;
 
 class CDVDVideoCodecFFmpeg : public CDVDVideoCodec, public ICallbackHWAccel
@@ -101,6 +102,12 @@ protected:
 #endif
   void Dispose();
   CDVDVideoCodec::VCReturn HandleHwFatal();
+  bool OpenWithoutMultiview(CDVDStreamInfo& hints,
+                            CDVDCodecOptions& options,
+                            int decoderState,
+                            const char* reason);
+  int ReceiveMultiviewFrame(int result);
+  CDVDVideoCodec::VCReturn LeaveMultiview();
   static enum AVPixelFormat GetFormat(struct AVCodecContext * avctx, const AVPixelFormat * fmt);
 
   int  FilterOpen(const std::string& filters, bool scale);
@@ -155,6 +162,13 @@ protected:
   CDVDCodecOptions m_options;
   bool m_exportDoviRpu = false;
   std::map<int64_t, std::vector<uint8_t>> m_av1DoviRpus; // by packet pts
+
+  //! Hades: while the two views of a stream that codes its eyes as two views (H.264 MVC) come
+  //! from the decoder of both views, what makes one picture of them (see KODI::MULTIVIEW)
+  std::shared_ptr<CMultiviewPacker> m_multiview;
+  //! ... and that this decoder could not be had for the stream, or was given up: its base view
+  //! is decoded as any other stream. It outlives Dispose(), as the state of the decoder does.
+  bool m_multiviewFailed = false;
 
   struct CDropControl
   {

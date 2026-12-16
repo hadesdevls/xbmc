@@ -289,6 +289,11 @@ int CDVDVideoCodecDRMPRIME::GetBuffer(struct AVCodecContext* avctx, AVFrame* fra
 
 bool CDVDVideoCodecDRMPRIME::Open(CDVDStreamInfo& hints, CDVDCodecOptions& options)
 {
+  // Hades: the two views of a stream that codes its eyes as two views (H.264 MVC) are decoded
+  // and put together by CDVDVideoCodecFFmpeg, which also plays its base view where they cannot
+  if (hints.multiview)
+    return false;
+
   const AVCodec* pCodec = FindDecoder(hints);
   if (!pCodec)
   {
