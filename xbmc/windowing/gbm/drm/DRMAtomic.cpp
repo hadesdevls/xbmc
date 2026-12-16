@@ -22,6 +22,7 @@
 #include "utils/log.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
 #include "windowing/gbm/HdmiVrrOff.h"
+#include "windowing/gbm/ModesetReport.h"
 #include "windowing/gbm/RgbRange.h"
 
 #include <algorithm>
@@ -519,11 +520,41 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                   { AddProperty(object, name, value); });
   }
 
+  // Hades: over which link the output goes before a change of mode, where nvidia-drm says it
+  // (NV_OUTPUT_LINK), for the line of the change in the log (CModesetReport)
+  const bool reportsLink =
+      modeset && m_connector && m_connector->SupportsProperty("NV_OUTPUT_LINK");
+  const std::optional<uint64_t> linkBefore =
+      reportsLink ? m_connector->ReadPropertyValue("NV_OUTPUT_LINK") : std::nullopt;
   const auto commitStart = std::chrono::steady_clock::now();
   ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags, nullptr);
   // Hades: how long a commit that changes the mode took, for the report of a slow pass of the GUI
   if (modeset)
     CModeChangeTime::Add(commitStart);
+  // Hades: ... and one line for each change of mode that nvidia-drm took: how long its commit took
+  // and over which link the output went before it and goes now (CModesetReport)
+  if (reportsLink && ret == 0)
+  {
+    const double ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - commitStart)
+            .count();
+    const std::optional<uint64_t> linkAfter = m_connector->ReadPropertyValue("NV_OUTPUT_LINK");
+    const double hz =
+        (m_mode && m_mode->htotal && m_mode->vtotal)
+            ? m_mode->clock * 1000.0 / (static_cast<double>(m_mode->htotal) * m_mode->vtotal)
+            : 0.0;
+    const bool slow = CModesetReport::Slow(ms);
+    CLog::Log(slow ? LOGWARNING : LOGINFO,
+              "Change of mode on {} to {}x{} @ {:.3f} Hz{}: the driver took its commit in {:.0f} "
+              "ms; the output went over {} and goes over {} now{}",
+              m_connector->GetName(), m_mode ? m_mode->hdisplay : 0, m_mode ? m_mode->vdisplay : 0,
+              hz, m_active ? "" : " (output off)", ms, CModesetReport::LinkText(linkBefore),
+              CModesetReport::LinkText(linkAfter),
+              slow ? " (slow: nvidia-drm waits up to 3 s for the flip of a commit, and NVIDIA's "
+                     "driver up to 3 s for the display engine to finish a mode set; the kernel "
+                     "log says what they did, in its lines \"Hades: head\")"
+                   : "");
+  }
   // Hades: (the time of a commit that does not wait for its flip is the time of the ioctl; one that
   // waits takes the rest of the refresh)
   if (frame && (flags & DRM_MODE_ATOMIC_NONBLOCK))
