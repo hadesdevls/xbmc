@@ -11,6 +11,7 @@ set(HEADERS Key.h
             KeyboardEasterEgg.h
             KeyboardLayout.h
             KeyboardLayoutManager.h
+            ShiftKept.h
             KeyboardStat.h
             KeyboardSymbols.h
             KeyboardTranslator.h
