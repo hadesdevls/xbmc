@@ -321,6 +321,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     KODI::TIME::Sleep(10ms);
   }
 
+  CheckFloatOutput(rendered);
   SendDisplayReset();
 }
 
@@ -715,7 +716,7 @@ bool DVBRIDGE::DisplayTakesRate(double refresh)
 void DVBRIDGE::NewVideo()
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
-    window->DVNewVideo();
+    window->VideoStarted(window->DVNewVideo());
 }
 
 void DVBRIDGE::VideoOpened()

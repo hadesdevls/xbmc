@@ -1268,3 +1268,15 @@ msgstr ""
 msgctxt "#31693"
 msgid "This HDMI input is in HDMI 1.4 mode: full-quality 4K only up to 30 Hz. For 4K at 50 and 60 Hz, turn on the enhanced HDMI format of this input in the settings of the TV or AV receiver (LG: HDMI Deep Colour), then restart the system."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: video of more than 8 bits through the 16-bit floating-point output of NVIDIA
+msgctxt "#31694"
+msgid "10-bit video at full depth (NVIDIA)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #31694
+msgctxt "#31695"
+msgid "NVIDIA graphics cards give Kodi no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
+msgstr ""

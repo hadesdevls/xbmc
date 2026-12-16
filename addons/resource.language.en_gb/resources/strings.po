@@ -25339,7 +25339,19 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39994
+#empty strings from id 39950 to 39992
+
+#. Hades: label of setting "videoscreen.hadesfloatoutput"; translated in Estuary (#31694)
+#: system/settings/settings.xml
+msgctxt "#39993"
+msgid "10-bit video at full depth (NVIDIA)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesfloatoutput"; translated in Estuary (#31695)
+#: system/settings/settings.xml
+msgctxt "#39994"
+msgid "NVIDIA graphics cards give Kodi no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
+msgstr ""
 
 #. Hades: notification when an HDR TV input is in its HDMI 1.4 compatibility mode; translated in Estuary (#31693)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp

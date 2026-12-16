@@ -22,6 +22,7 @@
 
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -84,7 +85,9 @@ public:
   //! again and, when it changed, native output disabled by a failure is tried with this video. Only
   //! here and in DVVideoOpened(), so that whether native output is possible never changes in the
   //! middle of a video, whose decoder is set up for it or not when the video opens.
-  void DVNewVideo();
+  //! \return whether the display is connected again or has another EDID. Never for a display
+  //!         that is not looked at again (see CheckDisplayChange()).
+  bool DVNewVideo();
   //! The video opened (its input and demuxer, before its streams): after a failure, it counts
   //! towards trying native output again. A video that does not open does not count.
   void DVVideoOpened();
@@ -146,6 +149,9 @@ public:
 protected:
   void OnLostDevice();
   void OnResetDisplay();
+  //! \brief Queue again the colorimetry and the HDR metadata that were queued last: the driver
+  //! takes them with a flip, and they are dropped with a flip that it refuses.
+  void RequeueOutputProperties();
 
   std::unique_ptr<CVideoSync> GetVideoSync(CVideoReferenceClock* clock) override;
 
@@ -165,7 +171,9 @@ protected:
   //! hotplug handling found). A changed EDID replaces the display information of the Dolby Vision
   //! decisions (DVDisplayInfo); one that cannot be read blocks native output for this video only.
   //! True when the display is connected again or what native output depends on changed.
-  bool CheckDisplayChange();
+  //! \param[out] another the display is connected again or has another EDID, whatever changed
+  //!             in it
+  bool CheckDisplayChange(bool& another);
   //! The last look at the display found it disconnected.
   bool DisplayDisconnected() const { return m_displayGone.load(); }
   mutable std::mutex m_dvOutputStatusLock;
@@ -205,6 +213,9 @@ private:
   void MigrateLimitedRangeSetting();
 
   CDRMPropertyBlob m_hdrBlob;
+  //! The values queued last for the Colorspace and HDR_OUTPUT_METADATA of the connector, if any
+  std::optional<uint64_t> m_queuedColorspace;
+  std::optional<uint64_t> m_queuedHdrMetadata;
   KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
   KODI::UTILS::Colorimetry m_colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 

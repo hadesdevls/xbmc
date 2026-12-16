@@ -3333,6 +3333,20 @@
           <formatlabel>14047</formatlabel>
         </control>
       </setting>
+      <setting id="videoscreen.hadesfloatoutput" type="boolean" label="39993" help="39994">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportsfloatoutput"/>
+        </dependencies>
+        <level>3</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
       </group>
       <group id="3" label="14126">
         <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">

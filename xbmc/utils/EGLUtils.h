@@ -196,7 +196,15 @@ public:
   bool CreateSurface(EGLNativeWindowType nativeWindow, EGLint HDRcolorSpace = EGL_NONE);
   bool CreatePlatformSurface(void* nativeWindow, EGLNativeWindowType nativeWindowLegacy);
   bool InitializeDisplay(EGLint renderingApi);
-  bool ChooseConfig(EGLint renderableType, EGLint visualId = 0, bool hdr = false, int alpha = 8);
+  /*!
+   * \param floating a config of floating-point components, as the main config (hdr asks for one
+   *        as the separate HDR config)
+   */
+  bool ChooseConfig(EGLint renderableType,
+                    EGLint visualId = 0,
+                    bool hdr = false,
+                    int alpha = 8,
+                    bool floating = false);
   bool CreateContext(CEGLAttributesVec contextAttribs);
   bool BindContext();
   void Destroy();

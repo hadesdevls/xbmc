@@ -608,21 +608,24 @@ void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
                             " videos after this one, or the next one if the display changes");
 }
 
-void CWinSystemGbm::DVNewVideo()
+bool CWinSystemGbm::DVNewVideo()
 {
-  if (!CheckDisplayChange())
-    return;
+  // what native output does not depend on may have changed too, which the caller is told
+  bool another = false;
+  if (!CheckDisplayChange(another))
+    return another;
   std::unique_lock lock(m_dvRetryLock);
   m_dvRetryBackoff = 0;
   m_dvRetryWait = 0;
   if (!m_dvDisabled.exchange(false))
-    return;
+    return true;
   if (m_dvEdidUnread)
     CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is allowed again after the display "
                        "changed, from the next video whose EDID can be read");
   else
     CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is tried again with this video, "
                        "after the display changed");
+  return true;
 }
 
 void CWinSystemGbm::DVVideoOpened()
@@ -664,8 +667,9 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
                                         CGUIUtils::GetHadesString(39999, 31689), 15000);
 }
 
-bool CWinSystemGbm::CheckDisplayChange()
+bool CWinSystemGbm::CheckDisplayChange(bool& another)
 {
+  another = false;
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   if (!connector)
     return false;
@@ -693,6 +697,7 @@ bool CWinSystemGbm::CheckDisplayChange()
     return false;
   }
   const bool back = m_displayGone.exchange(false);
+  another = back;
   if (back)
     CLog::Log(LOGINFO, "DVBridge: the display is connected again");
   // The contents are compared: the kernel can give a new EDID the id of an earlier one.
@@ -722,6 +727,7 @@ bool CWinSystemGbm::CheckDisplayChange()
   if (edid == m_displayEdid)
     return back;
   m_displayEdid = edid;
+  another = true;
   {
     std::unique_lock lock(m_infoLock);
     m_dvInfo = changed;
@@ -1020,6 +1026,7 @@ void CWinSystemGbm::SetColorimetry(const VideoPicture* videoPicture)
                KODI::UTILS::ColorimetryToString(colorimetry));
     drm->AddProperty(connector, "Colorspace", colorspace.value());
     drm->SetActive(true);
+    m_queuedColorspace = colorspace.value();
   }
 }
 
@@ -1051,6 +1058,7 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
       CLog::LogF(LOGDEBUG, "clearing HDR_OUTPUT_METADATA");
       drm->AddProperty(connector, "HDR_OUTPUT_METADATA", 0);
       drm->SetActive(true);
+      m_queuedHdrMetadata = 0;
 
       m_hdrBlob.Reset();
     }
@@ -1147,9 +1155,24 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 
     drm->AddProperty(connector, "HDR_OUTPUT_METADATA", m_hdrBlob.Get());
     drm->SetActive(true);
+    m_queuedHdrMetadata = m_hdrBlob.Get();
   }
 
   return m_hdrBlob.IsValid();
+}
+
+void CWinSystemGbm::RequeueOutputProperties()
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector)
+    return;
+
+  if (m_queuedColorspace)
+    drm->AddProperty(connector, "Colorspace", *m_queuedColorspace);
+  if (m_queuedHdrMetadata)
+    drm->AddProperty(connector, "HDR_OUTPUT_METADATA", *m_queuedHdrMetadata);
+  drm->AllowModeset();
 }
 
 std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DisplayInfo() const

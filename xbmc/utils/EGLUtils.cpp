@@ -271,7 +271,8 @@ bool CEGLContextUtils::InitializeDisplay(EGLint renderingApi)
   return true;
 }
 
-bool CEGLContextUtils::ChooseConfig(EGLint renderableType, EGLint visualId, bool hdr, int alpha)
+bool CEGLContextUtils::ChooseConfig(
+    EGLint renderableType, EGLint visualId, bool hdr, int alpha, bool floating)
 {
   EGLint numMatched{0};
 
@@ -295,8 +296,14 @@ bool CEGLContextUtils::ChooseConfig(EGLint renderableType, EGLint visualId, bool
                {EGL_RENDERABLE_TYPE, renderableType}});
 
   EGLConfig* currentConfig(hdr ? &m_eglHDRConfig : &m_eglConfig);
+  // put back when no config has the visual asked for: the surface in use was made with it
+  const EGLConfig previousConfig = *currentConfig;
 
-  if (hdr)
+  // a config of floating-point components is only found when it is asked for
+  if (floating && !CEGLUtils::HasExtension(m_eglDisplay, "EGL_EXT_pixel_format_float"))
+    return false;
+
+  if (hdr || floating)
 #if EGL_EXT_pixel_format_float
     attribs.Add({{EGL_COLOR_COMPONENT_TYPE_EXT, EGL_COLOR_COMPONENT_TYPE_FLOAT_EXT}});
 #else
@@ -314,7 +321,7 @@ bool CEGLContextUtils::ChooseConfig(EGLint renderableType, EGLint visualId, bool
 
   if (errorMsg)
   {
-    if (!hdr)
+    if (!hdr && !floating)
     {
       CEGLUtils::Log(LOGERROR, errorMsg);
       Destroy();
@@ -342,6 +349,7 @@ bool CEGLContextUtils::ChooseConfig(EGLint renderableType, EGLint visualId, bool
   if (visualId != 0 && visualId != id)
   {
     CLog::Log(LOGDEBUG, "failed to find EGL config with EGL_NATIVE_VISUAL_ID={}", visualId);
+    *currentConfig = previousConfig;
     return false;
   }
 

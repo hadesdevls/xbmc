@@ -13,6 +13,7 @@
 #include "utils/EGLUtils.h"
 #include "windowing/linux/WinSystemEGL.h"
 
+#include <atomic>
 #include <memory>
 
 namespace KODI
@@ -38,6 +39,20 @@ public:
   }
   int GetBufferAge() override { return m_eglContext.GetBufferAge(); }
   int GetOutputBitDepth() const override { return m_eglContext.GetConfigAttrib(EGL_RED_SIZE); }
+  bool HasFloatOutput() const override;
+  bool SupportsFloatOutput() const override { return m_floatOutputSupported; }
+  //! \brief A new video starts (any thread): a half-float output that failed in the last one
+  //! is tried again with it
+  //! \param displayChanged the display is connected again or has another EDID (DVNewVideo()):
+  //!        what failed before counts no more. That is seen only for a display that has offered
+  //!        Dolby Vision since Kodi started: no other one is looked at again, as in Kodi, and
+  //!        with those a half-float output that keeps failing waits its videos out.
+  void VideoStarted(bool displayChanged)
+  {
+    if (displayChanged)
+      ++m_displayChanges;
+    ++m_videosStarted;
+  }
 
   bool BindTextureUploadContext() override;
   bool UnbindTextureUploadContext() override;
@@ -59,9 +74,38 @@ protected:
   bool ChooseEGLConfig(EGLint renderableType, int bitDepth = 8);
   virtual bool CreateContext() = 0;
   virtual int VideoOutputBitDepth(const VideoPicture* picture) const;
+  //! \brief A half-float output may be chosen for video of more than 8 bits (see the definition)
+  bool FloatOutputUsable() const;
+  //! \brief Replace the output surface by one of another format; the EGL context stays
+  //! \param[out] bo the buffer of its first swap, what the plane is given next
+  bool CreateOutputSurface(uint32_t format, struct gbm_bo*& bo);
+  //! \brief The plane that shows the output takes the format of the buffers of a new surface
+  void SetOutputPlaneFormat(struct gbm_bo* bo);
+  //! \brief The half-float output could not be used: it is not chosen again for this video
+  void FloatOutputFailed(const char* reason);
+  //! \brief Once in every presentation pass: when the driver refused a commit and the output is
+  //! a half-float one, the 8-bit output is put back
+  //! \param rendered a buffer was flipped in this pass
+  void CheckFloatOutput(bool rendered);
 
   EGLint m_renderableType{0};
   bool m_highBitDepthReported{false};
+  //! The driver has a half-float output (nvidia-drm). Set with the window; other threads ask
+  std::atomic<bool> m_floatOutputSupported{false};
+  std::atomic<unsigned int> m_videosStarted{0}; //!< see VideoStarted()
+  std::atomic<unsigned int> m_displayChanges{0}; //!< see VideoStarted()
+  unsigned int m_floatOutputVideo{0}; //!< the m_videosStarted that the ones below belong to
+  unsigned int m_floatOutputDisplay{0}; //!< the m_displayChanges that the failures belong to
+  //! A flip of a half-float buffer was accepted in this video, in a pass in which the driver
+  //! took every commit
+  bool m_floatOutputShown{false};
+  //! The half-float output is not chosen in this video
+  bool m_floatOutputBlocked{false};
+  //! The videos it was last tried with, one after the other, in which it failed
+  unsigned int m_floatOutputFailures{0};
+  //! Videos still to start before it is tried again, once it has failed in
+  //! FLOAT_OUTPUT_ATTEMPTS in a row
+  unsigned int m_floatOutputWait{0};
 
   std::unique_ptr<KODI::UTILS::EGL::CEGLFence> m_eglFence;
 
