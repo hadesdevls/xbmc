@@ -12,9 +12,12 @@
 #include "OptionalsReg.h"
 #include "ServiceBroker.h"
 #include "VideoSyncGbm.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/VideoReferenceClock.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "drm/DRMAtomic.h"
+#include "drm/DRMDisplayWatch.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeState.h"
@@ -288,6 +291,11 @@ bool CWinSystemGbm::InitWindowSystem()
 
   SetHDR(nullptr);
 
+  // From here on, a display that is connected later is followed.
+  m_displayWatch = std::make_unique<CDRMDisplayWatch>(
+      m_DRM->OutputInUse(), settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR),
+      m_DRM->OutputsAtStart());
+
   CLog::Log(LOGDEBUG, "CWinSystemGbm::{} - initialized DRM", __FUNCTION__);
   return CWinSystemBase::InitWindowSystem();
 }
@@ -296,6 +304,7 @@ bool CWinSystemGbm::DestroyWindowSystem()
 {
   CLog::Log(LOGDEBUG, "CWinSystemGbm::{} - deinitialized DRM", __FUNCTION__);
 
+  m_displayWatch.reset();
   m_libinput.reset();
 
   return true;
@@ -892,6 +901,46 @@ void CWinSystemGbm::NotifyLimitedInput()
                         "the user is told");
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "HDMI",
                                         CGUIUtils::GetHadesString(39995, 31693), 20000);
+}
+
+void CWinSystemGbm::FollowDisplays()
+{
+  if (!m_displayWatch)
+    return;
+
+  const bool notice = m_displayWatch->NoticeDue();
+  if (!notice && !m_displayWatch->Asking())
+    return;
+
+  // (nothing is told before the skin and its language files are loaded)
+  const auto gui = CServiceBroker::GetGUI();
+  const bool interfaceUp = gui && gui->GetSkinInfo();
+
+  if (notice && interfaceUp)
+  {
+    const std::vector<std::string> outputs = m_displayWatch->TakeNotice();
+    if (!outputs.empty())
+    {
+      std::string text = CGUIUtils::GetHadesString(39981, 31708);
+      StringUtils::Replace(text, "{0}", StringUtils::Join(outputs, ", "));
+      CGUIDialogKaiToast::QueueNotification(
+          CGUIDialogKaiToast::Info,
+          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246), text, 15000);
+    }
+  }
+
+  if (!m_displayWatch->Asking())
+    return;
+
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const bool playingVideo = player && player->IsPlayingVideo();
+
+  std::string asked = "Default";
+  const auto settingsComponent = CServiceBroker::GetSettingsComponent();
+  if (settingsComponent && settingsComponent->GetSettings())
+    asked = settingsComponent->GetSettings()->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
+
+  m_displayWatch->Tell(interfaceUp, playingVideo, asked);
 }
 
 void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)

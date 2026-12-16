@@ -113,6 +113,20 @@ public:
   //! Whether, with this output named in the settings, Kodi would show itself on another output
   //! than the one in use when it is started again
   bool WouldUseAnotherOutput(const std::string& asked);
+  //! The output that Kodi shows itself on, as the choice among the outputs looks at it
+  //! (DRMOutputChoice.h); one without a name when Kodi shows itself on none
+  DRMOutput OutputInUse();
+  //! The outputs of every graphics device as they were when this one was opened for its output,
+  //! in the order of LookAtOutputs(): what a later look is compared with. Empty when no output
+  //! was looked for (Kodi shows itself on none).
+  const std::vector<std::vector<DRMOutput>>& OutputsAtStart() const { return m_outputsAtStart; }
+  //! The outputs of every graphics device as they are now, in the order in which the devices
+  //! are looked at when Kodi starts; those of a device that Kodi cannot show itself with are
+  //! left out. Each device is opened for the question and closed again (the one in use through
+  //! a second handle, which is not its master). An output that is asked reads its display
+  //! again, which can take its driver a while: not for the thread that draws, and not while a
+  //! video plays (CDRMDisplayWatch sees to both).
+  static std::vector<std::vector<DRMOutput>> LookAtOutputs();
 
   virtual RESOLUTION_INFO GetCurrentMode();
   virtual std::vector<RESOLUTION_INFO> GetModes();
@@ -175,6 +189,9 @@ private:
   int m_drm_quirks{0};
   static inline bool m_chosenAmongDevices{false};
   static inline bool m_useFirstDevice{false};
+  //! Whether the device was last asked for with atomic modesetting (OpenDrm()): a later look at
+  //! the devices (LookAtOutputs()) leaves out the same ones
+  static inline bool m_atomicAsked{false};
   //! What tells this device from the others in the name of an output (DRMOutputChoice.h), when
   //! it was chosen among several. Empty when there was nothing to choose: it is the driver then.
   std::string m_deviceName;
@@ -188,6 +205,7 @@ private:
   std::vector<std::string> m_otherDeviceNodes;
   //! Those devices, held open once their outputs were turned off
   std::vector<int> m_otherDeviceFds;
+  std::vector<std::vector<DRMOutput>> m_outputsAtStart; //!< see OutputsAtStart()
   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;
