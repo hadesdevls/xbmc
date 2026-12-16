@@ -40,6 +40,22 @@ public:
   //! The prepared frame is in the PQ texture (full-precision path), so it can take overlays;
   //! a directly packed frame has no PQ picture to draw into.
   bool Composable() const { return m_prepared && !m_direct; }
+
+  //! What the last presented Dolby Vision frame carried, for the player information.
+  struct PresentedDetail
+  {
+    bool valid = false;
+    bool enhancement = false; //!< an enhancement layer was decoded (FEL or MEL)
+    bool fel = false; //!< the enhancement layer reconstructs residuals (NLQ active)
+    bool cm4 = false; //!< content mapping v4.0 levels are present
+    int l1[3] = {-1, -1, -1}; //!< L1 min, avg, max as 12-bit PQ codes; -1 when absent
+    int l2Trims = 0;
+    int l5[4] = {-1, -1, -1, -1}; //!< L5 left, right, top, bottom offsets
+    int l6[2] = {-1, -1}; //!< L6 MaxCLL, MaxFALL in cd/m2
+  };
+  const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
+  //! Presented frames whose L1 differed from the previous presented frame, since the last call.
+  unsigned int TakeL1Changes();
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY);
   bool Presented(bool success);
 
@@ -56,6 +72,9 @@ private:
   bool m_directUsable = true;
   bool m_prepared = false;
   bool m_packed = false;
+  PresentedDetail m_pendingDetail;
+  PresentedDetail m_presentedDetail;
+  unsigned int m_l1Changes = 0;
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
 };

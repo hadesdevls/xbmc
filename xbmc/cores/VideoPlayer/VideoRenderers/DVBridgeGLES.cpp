@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "DVBridgeGLES.h"
+
+#include <algorithm>
+#include <iterator>
 #include "DVBridgeShaders.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "utils/log.h"
@@ -90,6 +93,9 @@ void CDVBridgeGLES::Reset()
   m_reportedFrame = false;
   CDVPlaybackInfo::presented.store(0);
   m_pendingInfo = 0;
+  m_pendingDetail = {};
+  m_presentedDetail = {};
+  m_l1Changes = 0;
   m_prepared = m_packed = false;
   m_direct = false;
   dvbridge_renderer_reset(m_renderer);
@@ -145,12 +151,38 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                      dvbridge_map_color(&color, metadata.Data(), metadata.Size(), true) &&
                      color.dovi.nlq_active;
     m_pendingInfo = CDVPlaybackInfo::HDMI | (fel ? CDVPlaybackInfo::FEL : 0u);
+    m_pendingDetail = {};
+    m_pendingDetail.valid = true;
+    m_pendingDetail.enhancement = enhancement != nullptr;
+    m_pendingDetail.fel = fel;
     for (int i = 0; i < parsed->num_ext_blocks; ++i)
     {
-      const auto level = av_dovi_get_ext(parsed, i)->level;
+      const auto* ext = av_dovi_get_ext(parsed, i);
+      const auto level = ext->level;
       if (level == 3 || level == 8 || level == 9 || level == 10 || level == 11 || level == 254)
         m_pendingInfo |= CDVPlaybackInfo::CM4;
+      if (level == 1)
+      {
+        m_pendingDetail.l1[0] = ext->l1.min_pq;
+        m_pendingDetail.l1[1] = ext->l1.avg_pq;
+        m_pendingDetail.l1[2] = ext->l1.max_pq;
+      }
+      else if (level == 2)
+        m_pendingDetail.l2Trims++;
+      else if (level == 5)
+      {
+        m_pendingDetail.l5[0] = ext->l5.left_offset;
+        m_pendingDetail.l5[1] = ext->l5.right_offset;
+        m_pendingDetail.l5[2] = ext->l5.top_offset;
+        m_pendingDetail.l5[3] = ext->l5.bottom_offset;
+      }
+      else if (level == 6)
+      {
+        m_pendingDetail.l6[0] = ext->l6.max_cll;
+        m_pendingDetail.l6[1] = ext->l6.max_fall;
+      }
     }
+    m_pendingDetail.cm4 = (m_pendingInfo & CDVPlaybackInfo::CM4) != 0;
     if (!m_reportedFrame)
     {
       CLog::Log(LOGDEBUG,
@@ -217,6 +249,13 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
   return m_packed;
 }
 
+unsigned int CDVBridgeGLES::TakeL1Changes()
+{
+  const unsigned int changes = m_l1Changes;
+  m_l1Changes = 0;
+  return changes;
+}
+
 unsigned int CDVBridgeGLES::GetPQFramebuffer()
 {
   const auto texture = GetPQTexture();
@@ -237,6 +276,15 @@ bool CDVBridgeGLES::Presented(bool success)
 {
   const bool committed = success && m_prepared && m_packed && dvbridge_render_commit(m_renderer);
   CDVPlaybackInfo::presented.store(committed ? m_pendingInfo : 0);
+  if (committed && m_pendingDetail.valid)
+  {
+    if (m_presentedDetail.valid &&
+        !std::equal(std::begin(m_pendingDetail.l1), std::end(m_pendingDetail.l1),
+                    std::begin(m_presentedDetail.l1)))
+      m_l1Changes++;
+    m_presentedDetail = m_pendingDetail;
+  }
+  m_pendingDetail = {};
   if (committed && m_failures.Count())
   {
     CLog::Log(LOGDEBUG, "DVBridge: rendering recovered previous_failures={}", m_failures.Count());
