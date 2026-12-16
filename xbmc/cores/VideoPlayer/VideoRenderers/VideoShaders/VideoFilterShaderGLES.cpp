@@ -207,11 +207,13 @@ void ConvolutionFilterShader::OnCompiledAndLinked()
 void ConvolutionFilterShader::SetDitherUniforms(bool enabled,
                                                 GLuint ditherTex,
                                                 unsigned int ditherDepth,
-                                                int ditherSize)
+                                                int ditherSize,
+                                                float ditherQuant)
 {
   m_ditherEnabled = enabled;
   m_ditherTex = ditherTex;
   m_ditherDepth = ditherDepth;
+  m_ditherQuant = ditherQuant;
   m_ditherSize = ditherSize;
 }
 
@@ -236,7 +238,7 @@ bool ConvolutionFilterShader::OnEnabled()
     glActiveTexture(GL_TEXTURE3);
     glBindTexture(GL_TEXTURE_2D, m_ditherTex);
     glActiveTexture(GL_TEXTURE0);
-    glUniform1f(m_hDitherQuant, (1 << m_ditherDepth) - 1.0f);
+    glUniform1f(m_hDitherQuant, m_ditherQuant > 0.0f ? m_ditherQuant : (1 << m_ditherDepth) - 1.0f);
     glUniform2f(m_hDitherSize, static_cast<float>(m_ditherSize), static_cast<float>(m_ditherSize));
     VerifyGLState();
   }
