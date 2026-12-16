@@ -86,6 +86,10 @@ public:
   std::shared_ptr<AVMasteringDisplayMetadata> masteringMetadata;
   std::shared_ptr<AVContentLightMetadata> contentLightMetadata;
   std::string stereo_mode; // stereoscopic 3d mode
+  //! Hades: the two eyes are coded as two views (H.264 MVC), decoded by a decoder of its own
+  //! and put side by side (see KODI::MULTIVIEW); and whether the base view is the right eye
+  bool multiview{false};
+  bool multiviewBaseRight{false};
   AVDOVIDecoderConfigurationRecord dovi{};
 #ifdef HAVE_DVBRIDGE
   FFmpegExtraData doviELConfig;
