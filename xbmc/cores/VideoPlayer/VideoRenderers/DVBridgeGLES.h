@@ -207,6 +207,15 @@ public:
     BARS, //!< something was: every edge that has bars (the GPU not waited for)
   };
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover = Cover::NONE);
+  //! Hades: a transport frame that marks the end of the signal (video/dveos): black, with the
+  //! packets of the last frame with EOS set (dvbridge_eos.h), into framebuffer as Pack() packs.
+  //! packets: how many; false, with why, where there is no frame whose packets it can take.
+  bool DrawEndOfStream(unsigned int framebuffer,
+                       int width,
+                       int height,
+                       bool flipY,
+                       unsigned int& packets,
+                       const char*& why);
   bool Presented(bool success);
   //! Hades: something was drawn into the PQ picture (GetPQFramebuffer()): the GUI, subtitles. Its
   //! area outside the place of the video is cleared again before the next picture; it is not
@@ -461,6 +470,7 @@ private:
   unsigned int m_displayManagement = 0; //!< see UseDisplayManagement()
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
+  dvbridge_gl_eos* m_eos = nullptr; //!< Hades: see DrawEndOfStream()
   dvbridge_view m_convertView{}; //!< of the last picture that was reconstructed
   int m_convertWidth = 0;
   int m_convertHeight = 0;
