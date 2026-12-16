@@ -17,6 +17,7 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "application/FrameMoveGuardLock.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
@@ -33,6 +34,8 @@
 #include "settings/SettingsComponent.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
+
+#include <memory>
 
 using namespace KODI;
 using namespace KODI::GUILIB;
@@ -591,8 +594,18 @@ bool CMusicGUIInfo::GetPlaylistInfo(std::string& value, const CGUIInfo& info) co
     index = CServiceBroker::GetPlaylistPlayer().GetNextItemIdx(index);
   }
 
-  // in one step: another thread can change the playlist after its size is read
-  const CFileItemPtr playlistItem = playlist.Get(index);
+  // Hades: the item is the playlist's, which the main thread reads and changes. On another thread
+  // (xbmc.getInfoLabel() of a Python add-on) the label comes from a copy, made with the frame move
+  // guard held, and what is loaded for it (art, tag) stays in the copy: it was written into the
+  // item while the main thread read it.
+  CFileItemPtr playlistItem;
+  {
+    const CFrameMoveGuardLock guard;
+    // in one step: another thread can change the playlist after its size is read
+    playlistItem = playlist.Get(index);
+    if (playlistItem && guard.Held())
+      playlistItem = std::make_shared<CFileItem>(*playlistItem);
+  }
   if (!playlistItem)
     return false;
 
