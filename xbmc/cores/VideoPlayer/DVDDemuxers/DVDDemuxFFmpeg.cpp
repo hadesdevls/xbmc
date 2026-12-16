@@ -2996,6 +2996,8 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
 #endif
           pPacket->duration = DVD_SEC_TO_TIME((double)m_pkt.pkt.duration * stream->time_base.num /
                                               stream->time_base.den);
+          // Hades: whether decoding can start at this packet (DemuxPacket::keyFrame)
+          pPacket->keyFrame = (m_pkt.pkt.flags & AV_PKT_FLAG_KEY) != 0;
 
 #ifdef HAVE_DVBRIDGE
           // A packet of two joined tracks says when its enhancement access unit is presented by

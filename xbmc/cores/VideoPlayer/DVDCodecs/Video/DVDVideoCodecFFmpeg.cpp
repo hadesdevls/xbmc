@@ -1619,6 +1619,11 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
                    : static_cast<int64_t>(packet.pts / DVD_TIME_BASE * AV_TIME_BASE);
   avpkt->side_data = static_cast<AVPacketSideData*>(packet.pSideData);
   avpkt->side_data_elems = packet.iSideDataElems;
+  // Hades: the demuxer's key flag, from which the decoders of formats without a frame type of
+  // their own take their key frames (without it no picture of theirs was ever shown here) and by
+  // which some decode a key packet (DemuxPacket::keyFrame)
+  if (packet.keyFrame)
+    avpkt->flags |= AV_PKT_FLAG_KEY;
 
   const bool sendAgain =
       SendPacket(avpkt, {packet.dts, packet.m_ptsOffset, packet.recoveryPoint, packet.decodeOnly});
