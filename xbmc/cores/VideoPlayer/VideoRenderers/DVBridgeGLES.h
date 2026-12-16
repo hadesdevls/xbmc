@@ -424,12 +424,16 @@ public:
   //! (dvbridge_render_set_gui_in_place()); 0: the caller composites it (CompositeGui()), as before.
   //! Hades: inPlaceGamma, the tone curve of that composite (CGuiCompositeShaderGLES::GetGamma(): a pure
   //! power, or 0 for the sRGB EOTF), which the packer draws the same way.
+  //! Hades: standardPeak, the same white where the packer of the converted transport is to composite
+  //! the GUI as it packs a frame of standard Dolby Vision that goes out converted, in any frame, also
+  //! one whose level 5 block is measured (dvbridge_render_set_gui_in_place_standard()); 0: not.
   void SetDrawnOver(unsigned int guiTexture,
                     int width,
                     int height,
                     uint64_t composite = 0,
                     float inPlacePeak = 0.0f,
-                    float inPlaceGamma = 0.0f);
+                    float inPlaceGamma = 0.0f,
+                    float standardPeak = 0.0f);
   //! Hades: the packer composites the GUI over the prepared frame itself (SetDrawnOver()): nothing is
   //! to be drawn into the PQ picture for it. False once the picture is made whole (CompletePicture()).
   bool GuiInPlace() const;
@@ -841,8 +845,8 @@ private:
   //! Hades: the 3D LUT of the display (SetLut()); the caller's
   const dvbridge_lut* m_lut = nullptr;
   dvbridge_gl_packer* m_packer = nullptr;
-  //! Hades: a pack that composites the GUI (Low-Latency) failed on this GPU (said once in the log)
-  bool m_lowLatencyGuiFailedSaid = false;
+  //! Hades: a pack that composites the GUI failed on this GPU (said once in the log)
+  bool m_packerGuiFailedSaid = false;
   pl_tex m_scanout = nullptr;
   bool m_direct = false;
   bool m_directUsable = true;

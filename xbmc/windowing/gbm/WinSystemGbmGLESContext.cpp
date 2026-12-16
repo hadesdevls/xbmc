@@ -3612,6 +3612,23 @@ void CWinSystemGbmGLESContext::CompositeGui()
                     "video/dvguiinplace)");
         }
       }
+      // Hades: (standard Dolby Vision, a frame that goes out converted: the packer of the converted
+      // transport, RenderDVBridge())
+      else if (!m_dvBridge->SourceTransport())
+      {
+        if (!m_dvGuiInPlaceStandardSaid)
+        {
+          m_dvGuiInPlaceStandardSaid = true;
+          CLog::Log(LOGINFO,
+                    "DVBridge: the GUI over a picture that goes out converted is composited by the "
+                    "packer of the transport as it packs, from the GUI texture, with the arithmetic "
+                    "of the GUI composite: not into the 3840x2160 picture in 32-bit floats, which "
+                    "the composite read and wrote and the next frame cleared again where the GUI "
+                    "was over its bars; the level 5 block measured from the GUI texture (the same "
+                    "bytes wherever the GUI covers nothing, measured on the software bridge; "
+                    "video/dvguiinplace)");
+        }
+      }
       else if (!m_dvGuiInPlaceSaid)
       {
         m_dvGuiInPlaceSaid = true;
@@ -10080,15 +10097,30 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // of a picture that does not fill the raster, are not made. Measured on the software bridge with
   // Kodi's composite: the same bytes with a GUI over 10, 40 and 100 % of the screen (idea:
   // CroqueMr's CB1, #197)
+  // Hades: and with standard Dolby Vision, in every frame that goes out converted, presented a frame
+  // ahead or not, the packer of the converted transport composites the GUI as it packs the frame with
+  // its metadata, where it has the program for it (CDVBridgeGLES::SetDrawnOver(),
+  // dvbridge_gl_pack_gui()); the level 5 block of a frame that measures what is drawn over the bars
+  // measures it from the GUI texture, as from the picture with the GUI composited into it
+  // (dvbridge_source_cover_gui()). The same bytes wherever the GUI covers nothing.
   float guiInPlace = 0.0f;
+  float guiInPlaceStandard = 0.0f;
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid() && m_compositeShader &&
       m_compositeShader->IsPQ() && !m_compositeLimited &&
-      (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace) &&
-      (m_dvBridge->LowLatency() || DVAheadWanted()) &&
-      m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT)
+      (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace))
   {
+    // (the source transport reads the GUI in place only in the frames presented a frame ahead,
+    // whose level 5 block takes the box of what is drawn: not in the frame that makes a held change
+    // of mode, which waits)
+    const bool sourceInPlace =
+        m_dvBridge->LowLatency() ||
+        (DVAheadWanted() &&
+         m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT);
     if (m_compositeShader->IsExact())
-      guiInPlace = m_compositeShader->GetPQPeak();
+    {
+      guiInPlace = sourceInPlace ? m_compositeShader->GetPQPeak() : 0.0f;
+      guiInPlaceStandard = !m_dvBridge->LowLatency() ? m_compositeShader->GetPQPeak() : 0.0f;
+    }
     else if (!m_dvGuiInPlaceNotExactSaid)
     {
       m_dvGuiInPlaceNotExactSaid = true;
@@ -10102,7 +10134,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid())
     m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
                              m_compositeShader ? m_compositeRevision : 0, guiInPlace,
-                             m_compositeShader ? m_compositeShader->GetGamma() : 0.0f);
+                             m_compositeShader ? m_compositeShader->GetGamma() : 0.0f,
+                             guiInPlaceStandard);
   else
     m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);

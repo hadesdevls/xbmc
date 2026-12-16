@@ -56,13 +56,14 @@ enum {
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
  * queries in flight, read when they have come back (as libplacebo does with its own) */
 enum { TIMER_ROWS, TIMER_PICTURE, TIMER_PACK_SOURCE, TIMER_PACK_CONVERTED, TIMER_PACK_LL_GUI,
-       PASS_TIMERS };
+       TIMER_PACK_STD_GUI, PASS_TIMERS };
 static const char *const TIMER_NAMES[PASS_TIMERS] = {
     "bridge: 4:2:2 rows (source transport)",
     "bridge: picture drawn over (source transport)",
     "bridge: packing (source transport)",
     "bridge: packing (converted transport)",
-    "bridge: packing with GUI (Low-Latency)"};
+    "bridge: packing with GUI (Low-Latency)",
+    "bridge: packing with GUI (converted transport)"};
 #define TIMER_QUERIES 8
 #ifndef GL_TIME_ELAPSED_EXT
 #define GL_TIME_ELAPSED_EXT 0x88BF
@@ -299,6 +300,14 @@ struct dvbridge_renderer {
      * texture, with this white and tone curve; 0: the caller composites the GUI over the picture */
     unsigned ll_gui;
     float ll_gui_peak, ll_gui_gamma;
+    /* Hades: standard Dolby Vision: the GUI white and tone curve asked for the next frame
+     * (dvbridge_render_set_gui_in_place_standard(); 0: not asked); and the picture prepared last takes
+     * Kodi's GUI composited by the packer of the converted transport as it packs it with its metadata
+     * (dvbridge_gl_pack_gui()), from this GUI texture, with this white and tone curve; 0: the caller
+     * composites the GUI over the picture */
+    float std_inplace_peak, std_inplace_gamma;
+    unsigned std_gui;
+    float std_gui_peak, std_gui_gamma;
     /* Hades: Dolby Vision Low-Latency (dvbridge_render_set_low_latency()): the picture mapped to
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
@@ -995,6 +1004,7 @@ void dvbridge_renderer_recover(struct dvbridge_renderer *r)
     r->hdr10_ready = false;
     r->tunnel_frame = false;
     r->ll_gui = 0;
+    r->std_gui = 0;
     /* Hades: nothing of the render before is taken by the next one (render()) */
     r->reuse_kind = REUSE_NONE;
     r->rgb_kept_valid = false;
@@ -2177,6 +2187,24 @@ static void hlg_to_pq(struct pl_frame *image, struct pl_frame *target)
     };
 }
 
+/* Hades: the GUI of the frame drawn now is to be composited by the packer of the converted
+ * transport as it packs, where that frame goes out converted (dvbridge_render_rgb() decides it for
+ * the picture it drew): asked for with Low-Latency (dvbridge_render_set_gui_in_place()) or with
+ * standard Dolby Vision (dvbridge_render_set_gui_in_place_standard()), with a white and a tone curve
+ * that the packing takes; for standard Dolby Vision, only where the level 5 block can be measured
+ * from the GUI texture as from the picture with the GUI composited into it
+ * (dvbridge_source_can_cover_gui()), or where nothing measures it (no packer of the source transport:
+ * every edge with bars, as without it). Nothing is drawn into the picture for that GUI. */
+static bool gui_by_packer(const struct dvbridge_renderer *r)
+{
+    if (!r->drawn_gui)
+        return false;
+    if (r->low_latency)
+        return dvbridge_gl_pack_gui_curve(r->inplace_peak, r->inplace_gamma);
+    return dvbridge_gl_pack_gui_curve(r->std_inplace_peak, r->std_inplace_gamma) &&
+           (!r->source_packer || dvbridge_source_can_cover_gui(r->source_packer));
+}
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip,
@@ -2194,6 +2222,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->packed = packed != NULL;
     r->gui_drawn = 0;
     r->ll_gui = 0; /* (Hades: set by dvbridge_render_rgb() for the picture it draws) */
+    r->std_gui = 0; /* (Hades: and so is this) */
     r->ll_curve_drawn = r->ll_curve_held = false; /* (Hades: dvbridge_render_hdr10plus_curve()) */
     r->curve_given = r->curve_noted = r->curve_fits = false; /* (Hades: dvbridge_render_hdr10plus_fits()) */
     r->upscaled = r->upscale_tried = false; /* (Hades: dvbridge_render_upscaled()) */
@@ -2460,7 +2489,8 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
      * same way (a pause with the OSD over it, a picture drawn again for another refresh): rgb as that
      * render left it, where nothing was drawn into it since; else the copy of it that the first render
      * of the same picture again kept (rgb_kept), where the caller composited the GUI into it. The
-     * same inputs, the same bytes: it is not drawn again. */
+     * same inputs, the same bytes: it is not drawn again. Hades: a GUI that the packer composites as
+     * it packs (gui_by_packer()) is not drawn into rgb: a frame under it takes rgb itself. */
     if (key)
         memcpy(key->margins, margins, sizeof(key->margins));
     const bool repeat = !packed && reuse_same(r, left, REUSE_CONVERTED, key, metadata, bytes);
@@ -2545,9 +2575,14 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     /* Hades: what this render leaves for the next one (above). The first render of a picture drawn
      * again, into which the caller had drawn, keeps a copy of what it drew (132 MB at 3840x2160, made
      * once, until the stream ends: dvbridge_renderer_reset()); a picture of another key leaves no copy
-     * of it. Where the copy cannot be made, such a picture is drawn again each time, as before. */
+     * of it. Where the copy cannot be made, such a picture is drawn again each time, as before.
+     * Hades: not where the packer composites the GUI of this frame (gui_by_packer()): nothing is drawn
+     * into rgb for it, so the frames that draw it again under that GUI take rgb itself, and a copy
+     * would be 132 MB kept and copied for nothing. (Where something else is drawn into it, PQ
+     * subtitles that give the composite back to the caller, the picture is drawn again, as where the
+     * copy cannot be made.) */
     if (r->ready && !packed) {
-        if (repeat && !reused) {
+        if (repeat && !reused && !gui_by_packer(r)) {
             if (!r->rgb_kept)
                 r->rgb_kept = pl_tex_create(r->gpu, pl_tex_params(.w = r->rgb->params.w,
                     .h = r->rgb->params.h, .format = r->rgb->params.format, .sampleable = true,
@@ -2660,10 +2695,25 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->ll_gui_peak = r->inplace_peak;
         r->ll_gui_gamma = r->inplace_gamma;
     }
+    /* Hades: standard Dolby Vision, a frame that goes out converted (the packer of the source
+     * transport composites the GUI itself where that is asked: dvbridge_render_set_gui_in_place()):
+     * Kodi's GUI composited by the packer of the converted transport as it packs the frame with its
+     * metadata, where it is asked for this frame (dvbridge_render_set_gui_in_place_standard(): the
+     * caller asks only where its packer can, and where its composite converts exactly) and
+     * gui_by_packer() takes it. The picture is drawn whole as always and nothing is drawn into it;
+     * the caller then does not composite the GUI (dvbridge_render_gui_in_place()). */
+    if (r) {
+        r->std_gui = ok && !r->low_latency && !r->source && r->pending && gui_by_packer(r)
+                         ? r->drawn_gui
+                         : 0;
+        r->std_gui_peak = r->std_inplace_peak;
+        r->std_gui_gamma = r->std_inplace_gamma;
+    }
     /* Hades: what was to be drawn over this frame (dvbridge_render_set_drawn()) is this frame's */
     if (r) {
         r->drawn_gui = 0;
         r->inplace_peak = 0.0f;
+        r->std_inplace_peak = 0.0f;
     }
     return ok;
 }
@@ -2681,6 +2731,8 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
         r->drawn_gui = 0;
         r->inplace_peak = 0.0f;
         r->ll_gui = 0;
+        r->std_inplace_peak = 0.0f;
+        r->std_gui = 0;
     }
     /* (Hades: the converted transport's direct way also needs quad operations and a picture that
      * fills the raster, which render() checks: the source transport packs a picture drawn at its own
@@ -3773,6 +3825,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     r->reused = false;
     if (!r->tunnel)
         r->rgb_kept_valid = false;
+    /* (Hades: the GUI that the packer of the converted transport composites is that of a frame of
+     * dvbridge_render_rgb(), never of this one) */
+    r->std_gui = 0;
     /* (HDR over the tunnel: a picture that is not drawn leaves no frame to pack) */
     if (r->tunnel) {
         r->tunnel_frame = false;
@@ -5061,6 +5116,14 @@ void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *r, float peak, f
     }
 }
 
+void dvbridge_render_set_gui_in_place_standard(struct dvbridge_renderer *r, float peak, float gamma)
+{
+    if (r) {
+        r->std_inplace_peak = peak;
+        r->std_inplace_gamma = gamma;
+    }
+}
+
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *r)
 {
     /* Hades: (Low-Latency: composited by the packer of the converted transport,
@@ -5068,7 +5131,22 @@ bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *r)
     if (r && r->ready && r->low_latency && !r->packed && !r->source && !r->tunnel_frame &&
         r->ll_gui)
         return true;
+    /* Hades: (standard Dolby Vision, a frame that goes out converted: so too, as it packs it with its
+     * metadata) */
+    if (r && r->ready && !r->low_latency && !r->packed && !r->source && !r->tunnel_frame &&
+        r->std_gui)
+        return true;
     return r && r->ready && r->source && dvbridge_source_gui_in_placed(r->source_packer);
+}
+
+bool dvbridge_render_kept(const struct dvbridge_renderer *r)
+{
+    return r && r->rgb_kept;
+}
+
+bool dvbridge_render_can_cover_gui(const struct dvbridge_renderer *r)
+{
+    return r && (!r->source_packer || dvbridge_source_can_cover_gui(r->source_packer));
 }
 
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *r)
@@ -5126,6 +5204,12 @@ bool dvbridge_render_complete(struct dvbridge_renderer *r)
      * subtitles, which the GUI covers), as before (dvbridge_render_gui_in_place() then says so) */
     if (r && r->low_latency && r->ll_gui) {
         r->ll_gui = 0;
+        return true;
+    }
+    /* Hades: so too with standard Dolby Vision, a frame that goes out converted, whose picture is
+     * whole as well */
+    if (r && !r->low_latency && r->std_gui) {
+        r->std_gui = 0;
         return true;
     }
     /* only the composed way of the source transport makes its picture in tiles */
@@ -5310,7 +5394,12 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
             edges = dvbridge_cover_edges(margins, r->cover_box);
             known = r->cover_supposed ? DVBRIDGE_DV_COVER_GUESS : DVBRIDGE_DV_COVER_MEASURED;
         } else if (cover == DVBRIDGE_COVER_MEASURE && r->source_packer &&
-                   dvbridge_source_cover(r->source_packer, rgb, margins, &edges))
+                   (r->std_gui
+                        /* (Hades: the GUI that the packer composites as it packs is not in the
+                         * picture: measured from its texture, as its composite would draw it) */
+                        ? dvbridge_source_cover_gui(r->source_packer, rgb, r->std_gui, margins,
+                                                    &edges)
+                        : dvbridge_source_cover(r->source_packer, rgb, margins, &edges)))
             known = DVBRIDGE_DV_COVER_MEASURED;
         else
             edges = bars;
@@ -5333,7 +5422,10 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
     if (!r->source) {
         unsigned count = 0;
         const uint32_t *packets = dvbridge_packets(r->pending, &count);
-        timer_begin(r, TIMER_PACK_CONVERTED);
+        /* Hades: with Kodi's GUI composited as it is packed where the frame takes it
+         * (dvbridge_render_rgb()) */
+        const int timer = r->std_gui ? TIMER_PACK_STD_GUI : TIMER_PACK_CONVERTED;
+        timer_begin(r, timer);
         /* Hades: the black lifted (dvbridge_render_set_black_lift()), in standard output only */
         dvbridge_gl_packer_black_lift(packer, r->low_latency ? 0u : r->black_lift);
         /* Hades: more brightness (dvbridge_render_set_brighter()): the converted transport is in ITU-R BT.2100 narrow
@@ -5343,8 +5435,12 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
             brighter_codes(r, 256u, 3504.0, bright);
             dvbridge_gl_packer_brighter(packer, bright);
         }
-        const bool packed = dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
-        timer_end(r, TIMER_PACK_CONVERTED);
+        const bool packed =
+            r->std_gui ? dvbridge_gl_pack_gui(packer, rgb, r->std_gui, r->std_gui_peak,
+                                              r->std_gui_gamma, framebuffer, width, height, packets,
+                                              count, flip)
+                       : dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
+        timer_end(r, timer);
         /* Hades: a frame sent converted at level 1 of the conversion under the GUI */
         r->gui_drawn = packed && r->gui_converted ? 1 : 0;
         return packed;
@@ -5359,6 +5455,7 @@ bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata,
     /* as render() begins: nothing of the frame before is left */
     r->ready = false;
     r->ll_gui = 0;
+    r->std_gui = 0;
     r->tunnel_frame = false;
     reuse_forget(r); /* (Hades: it draws into rgb) */
     r->refused = NULL;

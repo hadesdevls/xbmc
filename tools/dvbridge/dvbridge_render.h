@@ -894,6 +894,30 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
 void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak, float gamma);
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *renderer);
+/* Hades: standard (TV-led) Dolby Vision: Kodi's GUI composited by the packer of the converted transport
+ * as it packs the frame with its metadata (dvbridge_gl_pack_gui()), for the next frame that is composed
+ * with a GUI of dvbridge_render_set_drawn() and goes out converted (not in the source transport, whose
+ * packer composites it itself where dvbridge_render_set_gui_in_place() asks): peak and gamma as that
+ * call's (0: not asked; the caller asks only where the packer it gives dvbridge_render_pack() has the
+ * program, dvbridge_gl_packer_gui(), and where its composite converts exactly). The picture is drawn
+ * whole as always and nothing is drawn into it; the caller then does not composite the GUI
+ * (dvbridge_render_gui_in_place() says so for that frame), and dvbridge_render_complete() gives the
+ * composite back. With DVBRIDGE_COVER_MEASURE the edges drawn over are measured from the GUI texture as
+ * its composite would draw them (dvbridge_source_cover_gui()); only where the packer of the source
+ * transport has that pass, or where there is no such packer (every edge with bars, as without it). A
+ * pack so that fails is not packed, and the packer never packs so again. Not with Low-Latency, which
+ * dvbridge_render_set_gui_in_place() asks for. */
+#define DVBRIDGE_RENDER_GUI_IN_PLACE_STANDARD 1
+void dvbridge_render_set_gui_in_place_standard(struct dvbridge_renderer *renderer, float peak,
+                                               float gamma);
+/* Hades: the edges drawn over can be measured from the GUI texture on this GPU (the pass was made, and
+ * its blend rounds as the pass supposes: dvbridge_source_can_cover_gui()), or nothing measures them:
+ * dvbridge_render_set_gui_in_place_standard() is taken where the frame goes out converted. */
+bool dvbridge_render_can_cover_gui(const struct dvbridge_renderer *renderer);
+/* Hades: (for tests) whether the renderer holds a copy of a converted picture drawn again, which the
+ * caller drew into (render(): 132 MB, until the stream ends) */
+#define DVBRIDGE_RENDER_KEPT 1
+bool dvbridge_render_kept(const struct dvbridge_renderer *renderer);
 /* Hades: the tile mask of what is drawn over the prepared frame (dvbridge_source_tiles_request(),
    _poll()):
  * only for a frame prepared in the source transport with its GUI told (dvbridge_render_set_drawn())
