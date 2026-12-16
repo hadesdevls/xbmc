@@ -673,6 +673,16 @@ void CDVDInputStreamBluray::ProcessEvent() {
 
   case BD_EVENT_DISCONTINUITY:
     CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_DISCONTINUITY");
+    // Hades: a playlist played directly: the player opens its demuxer and its streams again for the
+    // play item, which gets the bytes of the read that told it (Read()), as with the disc's menus.
+    // The demuxer reset (DEMUXER_RESET) came after the demuxer of the play item before had read
+    // those first bytes: the new one began inside the play item's first picture.
+    if (!m_navmode)
+    {
+      m_directJoin = true;
+      m_directJoinParam = m_event.param;
+      break;
+    }
     m_player->OnDiscNavResult(&m_event.param, BD_EVENT_DISCONTINUITY);
     m_hold = HOLD_NONE;
     break;
@@ -998,7 +1008,22 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
   }
   else
   {
+    // Hades: a play item that does not join the one before seamlessly: the demuxer of the one
+    // before ends here, and the player opens its demuxer and streams again (NextStream()); the new
+    // demuxer gets the first bytes of the play item, held
+    if (m_hold == HOLD_HELD)
+      return 0;
+    if (!m_heldBytes.empty())
+    {
+      const int held = std::min(buf_size, static_cast<int>(m_heldBytes.size()));
+      std::memcpy(buf, m_heldBytes.data(), static_cast<size_t>(held));
+      m_heldBytes.erase(m_heldBytes.begin(), m_heldBytes.begin() + held);
+      m_readPos += static_cast<uint64_t>(held);
+      m_hold = HOLD_NONE;
+      return held;
+    }
     unsigned int readErrors{0};
+    m_directJoin = false;
     do
     {
       if (m_aborted || HasGivenUpReading())
@@ -1014,8 +1039,28 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
       // A unit libbluray skips as broken is reported and read as nothing, which the demuxer would
       // take for the end of the title
     } while (result == 0 && m_readErrors > readErrors);
+    if (m_directJoin)
+    {
+      m_directJoin = false;
+      if (result > 0)
+      {
+        m_heldBytes.assign(buf, buf + result);
+        m_hold = HOLD_HELD;
+        CLog::Log(LOGINFO,
+                  "CDVDInputStreamBluray - play item {} does not join the one before seamlessly: "
+                  "the player opens its streams again for it, its demuxer with its first bytes",
+                  m_playItem.load());
+        return 0;
+      }
+      // (nothing read with it: the demuxer is reset, as before)
+      m_player->OnDiscNavResult(&m_directJoinParam, BD_EVENT_DISCONTINUITY);
+    }
     if (result > 0)
+    {
       m_readPos += static_cast<uint64_t>(result);
+      if (m_hold == HOLD_DATA)
+        m_hold = HOLD_NONE;
+    }
   }
   return result;
 }
@@ -1028,6 +1073,15 @@ void CDVDInputStreamBluray::BeginClipSpan(bool restart)
     if (restart)
       NavRestart();
     return;
+  }
+
+  // Hades: a seek between a play item that does not join seamlessly and its demuxer: the bytes held
+  // for it are of before the seek, and the demuxer opened next reads from where it landed
+  if (restart)
+  {
+    m_heldBytes.clear();
+    if (m_hold == HOLD_HELD)
+      m_hold = HOLD_DATA;
   }
 
   std::optional<KODI::BLURAYTIMELINE::ClipTime> time;
@@ -2074,6 +2128,14 @@ CDVDInputStream::ENextStream CDVDInputStreamBluray::NextStream()
 {
   // Hades: (the events of the disc are taken by one thread at a time)
   std::unique_lock lock(m_eventLock);
+  // Hades: a playlist played directly opens its demuxer again for a play item that does not join
+  // the one before seamlessly (Read())
+  if (!m_navmode && !m_aborted && !HasGivenUpReading() &&
+      (m_hold == HOLD_HELD || m_hold == HOLD_DATA))
+  {
+    m_hold = HOLD_DATA;
+    return NEXTSTREAM_OPEN;
+  }
   if (!m_navmode || m_aborted || m_hold == HOLD_ERROR || HasGivenUpReading())
     return NEXTSTREAM_NONE;
 

@@ -574,6 +574,12 @@ protected:
     KODI::BLURAYPREROLL::CPresentationStarts m_presentationStarts;
     //! Hades: libbluray took BLURAY_PLAYER_SETTING_VIDEO_PREROLL (BlurayPreroll.h)
     bool m_videoPreroll{false};
+    //! Hades: a playlist played directly, a play item that does not join the one before seamlessly:
+    //! the read told it (BD_EVENT_DISCONTINUITY), with its parameter
+    bool m_directJoin{false};
+    uint32_t m_directJoinParam{0};
+    //! Hades: ... and the first bytes of the play item, held for the demuxer opened for it (Read())
+    std::vector<uint8_t> m_heldBytes;
     //! Hades: navigation mode, guards m_clipSpans, m_navAnchor, m_navKept, m_connections and
     //! m_connectionsPlaylist: the events of the disc are also processed by the thread of the
     //! application (UserInput()). Also m_presentationStarts, in both modes.
