@@ -2736,19 +2736,17 @@ bool DVBRIDGE::WantsHdr10Adapt(const VideoPicture* picture)
   return window && picture && window->Hdr10AdaptWanted(*picture);
 }
 
-bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
+HDR10_ADAPT::CState::Snapshot CWinSystemGbmGLESContext::Hdr10AdaptDecide(const VideoPicture& picture,
+                                                                         bool& peakSet)
 {
-  // (a picture of Dolby Vision is never asked this: it goes its own way, native or reconstructed)
-  if (picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
-    return false;
-  if (!m_hdr10AdaptDecided.exchange(true))
+  namespace A = HDR10_ADAPT;
+  A::CState::Snapshot s;
+  const auto settings = SettingsNow();
+  const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
+                       ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
+                       : 0;
+  s.mode = mode == 1 ? A::Mode::ALWAYS : mode == 2 ? A::Mode::AUTOMATIC : A::Mode::OFF;
   {
-    namespace A = HDR10_ADAPT;
-    const auto settings = SettingsNow();
-    const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
-                         ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
-                         : 0;
-    m_hdr10AdaptMode = mode == 1 ? A::Mode::ALWAYS : mode == 2 ? A::Mode::AUTOMATIC : A::Mode::OFF;
     A::Picture p;
     p.pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
     p.bt2020 = picture.color_primaries == AVCOL_PRI_BT2020;
@@ -2770,30 +2768,49 @@ bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
     d.peakSet = mapSet;
     d.peak = mapSet ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK)
                     : DisplayHdrPeak();
-    m_hdr10Adapt = A::Decide(m_hdr10AdaptMode, p, d);
-    m_hdr10AdaptStats = {};
-    m_hdr10AdaptStats.start = std::chrono::steady_clock::now();
-    // (told where there is something to say: not with the setting off, nor for a video that is not
-    // HDR10)
-    if (m_hdr10Adapt.verdict != A::Verdict::OFF && m_hdr10Adapt.verdict != A::Verdict::NOT_HDR10)
-      CLog::Log(LOGINFO,
-                "DVBridge: HDR10 adapted to the display ({}, videoscreen.hadeshdr10adapt): {}; the "
-                "video's peak {} ({}), the display's {} ({}){}",
-                m_hdr10AdaptMode == A::Mode::ALWAYS ? "always" : "automatic",
-                A::Why(m_hdr10Adapt.verdict),
-                m_hdr10Adapt.sourcePeak > 0
-                    ? StringUtils::Format("{:.0f} cd/m2", m_hdr10Adapt.sourcePeak)
-                    : std::string("not given"),
-                m_hdr10Adapt.fromMaxCll ? "its MaxCLL" : "its mastering display",
-                A::Usable(m_hdr10Adapt.displayPeak)
-                    ? StringUtils::Format("{:.0f} cd/m2", m_hdr10Adapt.displayPeak)
-                    : std::string("not given"),
-                d.peakSet ? "set for the mapping to the display" : "of its EDID",
-                picture.hdr10PlusVsif && m_hdr10Adapt.verdict == A::Verdict::ADAPTED
-                    ? "; its HDR10+ metadata are not sent with the mapped picture"
-                    : "");
+    peakSet = d.peakSet;
+    s.decision = A::Decide(s.mode, p, d);
   }
-  return m_hdr10Adapt.verdict == HDR10_ADAPT::Verdict::ADAPTED && !m_plainDisabled &&
+  return s;
+}
+
+void CWinSystemGbmGLESContext::Hdr10AdaptTell(const HDR10_ADAPT::CState::Snapshot& s, bool peakSet,
+                                              bool hdr10Plus) const
+{
+  namespace A = HDR10_ADAPT;
+  // (told where there is something to say: not with the setting off, nor for a video that is not
+  // HDR10)
+  if (s.decision.verdict == A::Verdict::OFF || s.decision.verdict == A::Verdict::NOT_HDR10)
+    return;
+  CLog::Log(LOGINFO,
+            "DVBridge: HDR10 adapted to the display ({}, videoscreen.hadeshdr10adapt): {}; the "
+            "video's peak {} ({}), the display's {} ({}){}",
+            s.mode == A::Mode::ALWAYS ? "always" : "automatic", A::Why(s.decision.verdict),
+            s.decision.sourcePeak > 0 ? StringUtils::Format("{:.0f} cd/m2", s.decision.sourcePeak)
+                                      : std::string("not given"),
+            s.decision.fromMaxCll ? "its MaxCLL" : "its mastering display",
+            A::Usable(s.decision.displayPeak)
+                ? StringUtils::Format("{:.0f} cd/m2", s.decision.displayPeak)
+                : std::string("not given"),
+            peakSet ? "set for the mapping to the display" : "of its EDID",
+            hdr10Plus && s.decision.verdict == A::Verdict::ADAPTED
+                ? "; its HDR10+ metadata are not sent with the mapped picture"
+                : "");
+}
+
+bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
+{
+  // (a picture of Dolby Vision is never asked this: it goes its own way, native or reconstructed)
+  if (picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return false;
+  // Hades: decided once a video: the first caller decides in local and publishes it, one that comes
+  // meanwhile uses its own (HDR10_ADAPT::CState; the second independent review of 1.0 RC6, R-A1)
+  bool peakSet = false, published = false;
+  const HDR10_ADAPT::CState::Snapshot s =
+      m_hdr10Adapt.Get([&] { return Hdr10AdaptDecide(picture, peakSet); }, &published);
+  if (published)
+    Hdr10AdaptTell(s, peakSet, picture.hdr10PlusVsif.has_value());
+  return s.decision.verdict == HDR10_ADAPT::Verdict::ADAPTED && !m_plainDisabled &&
          m_dvConvertDisplay;
 }
 
@@ -2802,7 +2819,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
   dvbridge_hdr10_mapping mapping{};
   mapping.enabled = true;
   mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
-  mapping.peak = static_cast<float>(m_hdr10Adapt.displayPeak);
+  // (the decision of this video, as Hdr10AdaptWanted() takes it)
+  bool peakSet = false, published = false;
+  const HDR10_ADAPT::CState::Snapshot s =
+      m_hdr10Adapt.Get([&] { return Hdr10AdaptDecide(picture, peakSet); }, &published);
+  if (published)
+    Hdr10AdaptTell(s, peakSet, picture.hdr10PlusVsif.has_value());
+  mapping.peak = static_cast<float>(s.decision.displayPeak);
   mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT2020;
   mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390;
   // (the gamut and the curve of the mapping to the display where that is on: the same display)
@@ -2975,7 +2998,7 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_dvConvertDisabled = false;
   m_plainDisabled = false;
   // Hades: HDR10 adapted to the display is decided again for each video
-  m_hdr10AdaptDecided = false;
+  m_hdr10Adapt.Reset();
   // Hades: the depth of the output is asked again in each video
   ResetOutputDepth();
   // Hades: and Dolby Vision sent as HDR10+ starts again (render thread: DVConversionHDR10Plus())
@@ -3933,6 +3956,13 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
                        m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_HDR10;
   if (adapted)
   {
+    // (of this video: begun again here, on the render thread, where it is kept)
+    if (const uint32_t video = m_hdr10Adapt.Video(); video != m_hdr10AdaptStatsVideo)
+    {
+      m_hdr10AdaptStatsVideo = video;
+      m_hdr10AdaptStats = {};
+      m_hdr10AdaptStats.start = std::chrono::steady_clock::now();
+    }
     Hdr10AdaptTimerCollect();
     Hdr10AdaptTimerMark(true);
   }
@@ -3948,7 +3978,10 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
     ++(!copied ? m_hdr10AdaptStats.notMapped : mapped ? m_hdr10AdaptStats.mapped
                                                       : m_hdr10AdaptStats.kept);
     if (copied)
-      m_hdr10AdaptShown = std::chrono::steady_clock::now();
+      m_hdr10AdaptShownNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                    std::chrono::steady_clock::now().time_since_epoch())
+                                    .count(),
+                                std::memory_order_relaxed);
     Hdr10AdaptStatsLog(false);
   }
   if (!copied)
@@ -8492,16 +8525,18 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
   // last second (a renderer that cannot, or a failure: kodi.log says which)
   info["hades.out.adapt"] = "";
   info["hades.out.adaptpeaks"] = "";
-  if (m_hdr10AdaptDecided)
+  if (const HDR10_ADAPT::CState::Snapshot adapt = m_hdr10Adapt.Read(); adapt.ready)
   {
-    const char* code = HDR10_ADAPT::Code(m_hdr10Adapt.verdict, m_hdr10AdaptMode);
-    if (m_hdr10Adapt.verdict == HDR10_ADAPT::Verdict::ADAPTED &&
-        now - m_hdr10AdaptShown > std::chrono::seconds(1))
+    const char* code = HDR10_ADAPT::Code(adapt.decision.verdict, adapt.mode);
+    const int64_t nowNs =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+    if (adapt.decision.verdict == HDR10_ADAPT::Verdict::ADAPTED &&
+        nowNs - m_hdr10AdaptShownNs.load(std::memory_order_relaxed) > 1000000000)
       code = "no";
     info["hades.out.adapt"] = code;
-    if (*code && m_hdr10Adapt.sourcePeak > 0 && HDR10_ADAPT::Usable(m_hdr10Adapt.displayPeak))
+    if (*code && adapt.decision.sourcePeak > 0 && HDR10_ADAPT::Usable(adapt.decision.displayPeak))
       info["hades.out.adaptpeaks"] = StringUtils::Format(
-          "{:.0f} > {:.0f}", m_hdr10Adapt.sourcePeak, m_hdr10Adapt.displayPeak);
+          "{:.0f} > {:.0f}", adapt.decision.sourcePeak, adapt.decision.displayPeak);
   }
   for (const auto& [key, value] : info)
   {
