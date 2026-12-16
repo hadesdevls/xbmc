@@ -26,8 +26,9 @@ public:
   //! (Hades: 5, OutputChoice::HDR10PLUS, for a video with both Dolby Vision and HDR10+; from 1.0
   //! RC7, 7, OutputChoice::REBUILT_HDR10PLUS. A text written by 1.0 RC6 reads as it was written,
   //! its 1 (HDR10) as well: what that does is told in OutputChoice. Read by 1.0 RC6, a line of 6 or
-  //! 7 is left out, and gone when it writes the text again)
-  static constexpr int MAX_CHOICE = 7;
+  //! 7 is left out, and gone when it writes the text again. After 1.0, 8, OutputChoice::SDR: read by
+  //! 1.0, a line of 8 is left out the same way)
+  static constexpr int MAX_CHOICE = 8;
 
   //! A key as this memory takes it
   static bool ValidKey(const std::string& key)

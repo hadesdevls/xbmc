@@ -134,6 +134,12 @@ public:
   //! decoder when it opens, so that the pictures decoded before a change keep the output they had
   //! until the first one after it comes
   bool doviNoNative = false;
+  //! Hades: the picture is of a stream for which the user chose to send the video as SDR
+  //! (DVBRIDGE::OutputChoice::SDR): an HDR picture of it goes out without HDR signalling, mapped
+  //! to SDR. Set by the decoder when it opens, as doviNoNative, so that the pictures decoded before
+  //! a change keep the output they had until the first one after it comes. Of any HDR picture, not
+  //! only of Dolby Vision
+  bool hdrAsSdrChosen = false;
   std::shared_ptr<AVFrame> doviEnhancement;
   //! Hades: the picture has an enhancement picture that was not decoded, because the RPUs of the
   //! stream say that the layer carries no residual (MEL): it is drawn as a picture whose

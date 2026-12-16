@@ -72,6 +72,7 @@ void VideoPicture::Reset()
   doviBaseRefused = false;
   doviConvertSdr = false;
   doviNoNative = false;
+  hdrAsSdrChosen = false;
   doviEnhancement.reset();
   doviLayerNotDecoded = false;
   doviRpuRepeated = false;

@@ -378,8 +378,10 @@
 		<value condition="Control.HasFocus(70054) + Playlist.IsRandom">$LOCALIZE[590]: $LOCALIZE[16041]</value>
 		<value condition="Control.HasFocus(70054)">$LOCALIZE[590]: $LOCALIZE[16039]</value>
 		<value condition="Control.HasFocus(70055)">$LOCALIZE[24013]</value>
-		<!-- Hades: the button of "Dolby Vision output (this video)" of the video OSD -->
-		<value condition="Control.HasFocus(70056)">$LOCALIZE[31762]</value>
+		<!-- Hades: the button of "Dolby Vision output (this video)" of the video OSD; of "HDR output (this video)"
+		     for an HDR video that is not Dolby Vision (the name the list has: CGUIDialogVideoSettings) -->
+		<value condition="Control.HasFocus(70056) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)">$LOCALIZE[31762]</value>
+		<value condition="Control.HasFocus(70056)">$ADDON[skin.estuary 33942]</value>
 	</variable>
 	<variable name="SkinSettingsHelpTextVar">
 		<value condition="Container(9000).HasFocus(1)">$LOCALIZE[31129]</value>

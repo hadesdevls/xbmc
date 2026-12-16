@@ -249,6 +249,15 @@ public:
   //! Hades: ... and it can be mapped to SDR by the bridge in this video, as on an output that takes
   //! no HDR (SupportsPlainMapping()): OpenGL ES 3, and the mapping has not failed (any thread)
   bool PlainMappingChosen(const VideoPicture& picture) const;
+  //! Hades: "As SDR" can be chosen for an HDR video in this video (DVBRIDGE::OutputChoice::SDR,
+  //! VideoPicture::hdrAsSdrChosen): the output would send its HDR (Kodi's HDR output is on and the
+  //! display takes HDR, as it was when the video started); elsewhere every HDR video goes out as SDR
+  //! anyway. Any thread.
+  bool HdrAsSdrChoosable() const { return m_hdrOutputOn.load(std::memory_order_relaxed); }
+  //! Hades: ... and a Dolby Vision picture can be reconstructed and mapped to SDR for that choice
+  //! (DVBRIDGE::ConversionTarget::SDR on an output that takes HDR): OpenGL ES 3, and nothing has
+  //! failed (any thread)
+  bool DVConversionToSdrChosen() const;
   //! Hades: the setting HdrAsSdr() decides by in this video (DVBRIDGE::HdrAsSdr), and whether a
   //! picture of it was sent as SDR so (for the player information); any thread
   int HdrAsSdrSetting() const { return m_hdrAsSdr.load(std::memory_order_relaxed); }
@@ -733,6 +742,9 @@ private:
   //! it (said in the log then, once): HdrAsSdr()
   std::atomic<int> m_hdrAsSdr{0};
   mutable std::atomic<bool> m_hdrAsSdrTold{false};
+  //! Hades: the output would send the HDR of a video, as it was when the video started:
+  //! HdrAsSdrChoosable()
+  std::atomic<bool> m_hdrOutputOn{false};
   //! Hades: HDR10 adapted to the display (Hdr10AdaptWanted()): decided in this video (a new video,
   //! any thread), what was decided and with what setting (render thread), when a picture was last
   //! drawn so (for the player information), and what it costs (the line of every 10 s: the pictures
