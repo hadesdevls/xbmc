@@ -105,6 +105,29 @@ std::optional<uint64_t> CDRMObject::GetPropertyEnumValue(std::string_view name,
   return {};
 }
 
+std::optional<std::string> CDRMObject::GetPropertyEnumName(std::string_view name,
+                                                           uint64_t value) const
+{
+  auto property =
+      std::ranges::find_if(m_propsInfo, [&name](const auto& prop) { return prop->name == name; });
+
+  if (property == m_propsInfo.end())
+    return {};
+
+  auto prop = property->get();
+
+  if (!static_cast<bool>(drm_property_type_is(prop, DRM_MODE_PROP_ENUM)))
+    return {};
+
+  for (int j = 0; j < prop->count_enums; j++)
+  {
+    if (prop->enums[j].value == value)
+      return std::string(prop->enums[j].name);
+  }
+
+  return {};
+}
+
 std::optional<uint64_t> CDRMObject::GetPropertyValue(std::string_view name) const
 {
   auto property =

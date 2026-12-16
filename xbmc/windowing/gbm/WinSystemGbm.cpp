@@ -1266,6 +1266,19 @@ std::string CWinSystemGbm::DisplayDolbyVisionSupport() const
   return info->SupportsDolbyVision() ? "lowlatency" : "none";
 }
 
+std::string CWinSystemGbm::DisplayModel() const
+{
+  const auto info = DVDisplayInfo();
+  if (!info)
+    return "";
+  // ("unknown" is what CDisplayInfo keeps when the EDID names none)
+  if (!info->GetModel().empty() && info->GetModel() != "unknown")
+    return info->GetModel();
+  if (!info->GetMake().empty() && info->GetMake() != "unknown")
+    return info->GetMake();
+  return "";
+}
+
 bool CWinSystemGbm::NativeDVTakesRate(double refresh) const
 {
   const auto info = DVDisplayInfo();

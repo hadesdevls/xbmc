@@ -825,6 +825,122 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),lowlatency)">$LOCALIZE[31669]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),none)">$LOCALIZE[31670]</value>
 	</variable>
+	<!-- Hades: the overview page of the player information (fed by WinSystemGbmGLESContext) -->
+	<variable name="HadesSourceFormatVar">
+		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[DefaultHdrMap, VideoPlayer.HdrType]</value>
+		<value>SDR</value>
+	</variable>
+	<variable name="HadesOutSignalVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[31652]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">HDR10 (PQ)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">HLG</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">HDR (gamma)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">SDR</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<variable name="HadesOutDisplayVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.display))">$INFO[Window(Home).Property(hades.out.display)]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<variable name="HadesOutColorspaceVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),Default)">$LOCALIZE[31826]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),BT2020_RGB)">BT.2020 RGB</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),BT2020_YCC)">BT.2020 YCbCr</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),DCI-P3_RGB_D65)">P3-D65 RGB</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.colorspace))">$INFO[Window(Home).Property(hades.out.colorspace)]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<variable name="HadesOutFbVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.plane),video)">$LOCALIZE[31830]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.fbdepth),16f)">$LOCALIZE[31831]$INFO[Window(Home).Property(hades.out.fbformat), (,)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.fbdepth))">RGB $INFO[Window(Home).Property(hades.out.fbdepth)] bits$INFO[Window(Home).Property(hades.out.fbformat), (,)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.fbformat))">$INFO[Window(Home).Property(hades.out.fbformat)]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<!-- (the bits per colour of the link are reported by no driver: "fixed", exactly that many;
+	     "upto", at most that many, the driver chooses; "driver", the driver chooses) -->
+	<variable name="HadesOutDepthVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),fixed)">$INFO[Window(Home).Property(hades.out.depth)] bits ($LOCALIZE[31867])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),upto)">$LOCALIZE[31868] $INFO[Window(Home).Property(hades.out.depth)] bits; $LOCALIZE[31869]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),driver)">$LOCALIZE[31869]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<variable name="HadesOutPrimariesVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),p3)">P3-D65</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),bt2020)">BT.2020</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),bt709)">BT.709</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),other)">$LOCALIZE[31855]</value>
+		<value>$LOCALIZE[31834]</value>
+	</variable>
+	<variable name="HadesOutMasteringVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.mastering))">$INFO[Window(Home).Property(hades.out.mastering),, nits]</value>
+		<value>$LOCALIZE[31834]</value>
+	</variable>
+	<variable name="HadesOutCllVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.cll),none)">$LOCALIZE[31834]</value>
+		<value>$INFO[Window(Home).Property(hades.out.cll),, nits]</value>
+	</variable>
+	<variable name="HadesAudioBitstreamVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),truehd) + String.IsEqual(VideoPlayer.AudioCodec,truehd_atmos)">TrueHD Atmos</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),truehd)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),eac3) + String.IsEqual(VideoPlayer.AudioCodec,eac3_ddp_atmos)">DD+ Atmos</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),eac3)">Dolby Digital+</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),ac3)">Dolby Digital</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),dtshd_ma) + String.StartsWith(VideoPlayer.AudioCodec,dtshd_ma_x)">DTS:X</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),dtshd)">DTS-HD</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),dts)">DTS</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),mlp)">MLP</value>
+		<value>$INFO[Window(Home).Property(hades.audio.format)]</value>
+	</variable>
+	<!-- the bitstream is the source's own (passthrough) when it is of its kind; else Kodi's
+	     encoder made it from the decoded audio (AC-3 or E-AC-3 transcoding) -->
+	<variable name="HadesAudioBitstreamHowVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),truehd) + String.StartsWith(VideoPlayer.AudioCodec,truehd)">$LOCALIZE[31820]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),eac3) + String.StartsWith(VideoPlayer.AudioCodec,eac3)">$LOCALIZE[31820]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),ac3) + String.IsEqual(VideoPlayer.AudioCodec,ac3)">$LOCALIZE[31820]</value>
+		<value condition="String.StartsWith(Window(Home).Property(hades.audio.format),dts) + String.StartsWith(VideoPlayer.AudioCodec,dts)">$LOCALIZE[31820]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),mlp) + String.IsEqual(VideoPlayer.AudioCodec,mlp)">$LOCALIZE[31820]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),ac3) | String.IsEqual(Window(Home).Property(hades.audio.format),eac3)">$LOCALIZE[31857]</value>
+	</variable>
+	<variable name="HadesAudioOutVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$LOCALIZE[31822]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$LOCALIZE[31821]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$VAR[HadesAudioBitstreamHowVar, (,)]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<variable name="HadesAudioSignalVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">IEC 61937 · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz] · $LOCALIZE[31823]</value>
+		<value>PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits), · , bits]</value>
+	</variable>
+	<variable name="HadesPlayerInfoSubVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.path))">$INFO[Window(Home).Property(hades.out.mode),, · ]$VAR[HadesAudioOutVar]</value>
+		<value>$INFO[Window(Home).Property(hades.out.mode)]</value>
+	</variable>
+	<variable name="HadesDVL2Var">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l2),0)">$LOCALIZE[31838]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.l2)]$INFO[Window(Home).Property(hades.dv.l2targets),: , nits]</value>
+	</variable>
+	<!-- (HadesDVLayersVar, in the room of a row of the overview page) -->
+	<variable name="HadesDVLayersShortVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FELGAP)">BL ($LOCALIZE[31861])</value>
+		<value>$VAR[HadesDVLayersVar]</value>
+	</variable>
+	<variable name="HadesDVNotSentVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.notsent),none)">$LOCALIZE[31838]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.notsent)]</value>
+	</variable>
+	<!-- (the fidelity step-down level of native Dolby Vision frames, hades.dv.step: 0 is the
+	     faithful picture) -->
+	<variable name="HadesInfoDVStepVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0)">$LOCALIZE[31865]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)]</value>
+	</variable>
+	<variable name="HadesInfoSampleVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.srcbits))">$INFO[Window(Home).Property(hades.audio.srcbits),, bits]$INFO[Window(Home).Property(hades.audio.srcrate), · , Hz]</value>
+		<value>$INFO[Window(Home).Property(hades.audio.srcrate),, Hz]</value>
+	</variable>
 	<variable name="VideoHDRType1Var">
 		<value>$MAP[DefaultHdrMap, ListItem.Property(HdrType.1)]</value>
 	</variable>

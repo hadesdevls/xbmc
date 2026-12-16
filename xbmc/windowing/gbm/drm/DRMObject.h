@@ -16,6 +16,7 @@
 #include <cstring>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -43,6 +44,8 @@ public:
   uint32_t GetPropertyId(std::string_view name) const;
   std::optional<uint64_t> GetPropertyEnumValue(std::string_view name,
                                                std::string_view valueName) const;
+  //! Hades: the name of a value of an enum property, as the driver names it
+  std::optional<std::string> GetPropertyEnumName(std::string_view name, uint64_t value) const;
 
   bool SetProperty(std::string_view name, uint64_t value);
   bool SupportsProperty(std::string_view name);

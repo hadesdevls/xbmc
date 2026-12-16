@@ -4,9 +4,423 @@
 	<defaultcontrol always="true">5553</defaultcontrol>
 	<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
 	<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-	<onload condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">SetFocus(5555)</onload>
+	<!-- Hades: a video opens on the overview page (5556); Kodi's pages stay a press away -->
+	<onload condition="Player.HasVideo">SetFocus(5556)</onload>
 	<onunload>ClearProperty(PlayerInfoDialogFocus,Home)</onunload>
 	<controls>
+		<!-- Hades: the overview page. Its values come from Kodi's own labels and from the
+		     hades.* properties of the Home window (WinSystemGbmGLESContext); one that is not
+		     known says so. Before Kodi's group, whose tab buttons it moves up into its header. -->
+		<control type="group">
+			<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)</visible>
+			<animation effect="fade" start="0" end="100" time="200">Visible</animation>
+			<animation effect="slide" end="0,-20" time="150" condition="VideoPlayer.Content(LiveTV)">conditional</animation>
+			<control type="image">
+				<left>0</left>
+				<top>120</top>
+				<width>100%</width>
+				<height>835</height>
+				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>128</top>
+				<width>720</width>
+				<height>52</height>
+				<aligny>center</aligny>
+				<font>font30_title</font>
+				<shadowcolor>black</shadowcolor>
+				<label>$VAR[HadesOutSignalVar]</label>
+			</control>
+			<control type="label">
+				<left>40</left>
+				<top>178</top>
+				<width>720</width>
+				<height>40</height>
+				<aligny>center</aligny>
+				<font>font12</font>
+				<textcolor>grey</textcolor>
+				<shadowcolor>black</shadowcolor>
+				<label>$VAR[HadesPlayerInfoSubVar]</label>
+			</control>
+			<!-- the source: video and audio -->
+			<control type="grouplist">
+				<left>40</left>
+				<top>236</top>
+				<width>590</width>
+				<height>712</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31862]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31805]"/>
+					<param name="value" value="$VAR[HadesSourceFormatVar]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31806]"/>
+					<param name="value" value="$VAR[VideoCodecVar]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31807]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), · , fps]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.size))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31808]"/>
+					<param name="value" value="$INFO[Player.Process(videodar),,:1]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(videodar))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31809]"/>
+					<param name="value" value="$INFO[Player.Process(pixformat)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(pixformat))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31810]"/>
+					<param name="value" value="$INFO[Player.Process(videodecoder)]$VAR[VideoHWDecoder, (,)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31811]"/>
+					<param name="value" value="$INFO[Player.Process(deintmethod)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31812]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.video.bitrate),, Mb/s]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.bitrate))"/>
+				</include>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31863]"/>
+					<param name="top" value="14"/>
+				</include>
+				<include content="HadesInfoNote">
+					<param name="label" value="$LOCALIZE[31838]"/>
+					<param name="visible" value="String.IsEmpty(VideoPlayer.AudioCodec)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31806]"/>
+					<param name="value" value="$VAR[AudioCodecVar]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31813]"/>
+					<param name="value" value="$INFO[VideoPlayer.AudioChannels]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioChannels)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31814]"/>
+					<param name="value" value="$INFO[Player.Process(audiochannels)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audiochannels))"/>
+					<param name="font" value="font10"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31815]"/>
+					<param name="value" value="$VAR[HadesInfoSampleVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.srcrate))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31810]"/>
+					<param name="value" value="$INFO[Player.Process(audiodecoder)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31816]"/>
+					<param name="value" value="$VAR[HadesAudioOutVar]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31817]"/>
+					<param name="value" value="$VAR[HadesAudioSignalVar]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31812]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.audio.bitrate),, Kb/s]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.bitrate))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31818]"/>
+					<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31819]"/>
+					<param name="value" value="$INFO[VideoPlayer.SubtitlesLanguage]$VAR[SubtitleCodecVar, · ,]"/>
+					<param name="visible" value="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled"/>
+				</include>
+			</control>
+			<!-- Dolby Vision, and the HDR metadata that the display is sent -->
+			<control type="grouplist">
+				<left>665</left>
+				<top>236</top>
+				<width>590</width>
+				<height>712</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31650]"/>
+					<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision)"/>
+				</include>
+				<!-- (native output has a short name; the others take the column) -->
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31651]"/>
+					<param name="value" value="$VAR[HadesDVOutputVar]"/>
+					<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31651]"/>
+					<param name="value" value="$VAR[HadesDVOutputVar]"/>
+					<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31681]"/>
+					<param name="value" value="$VAR[HadesDVReasonVar]"/>
+					<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31661]"/>
+					<param name="value" value="$INFO[VideoPlayer.HdrDetail,P]"/>
+					<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31660]"/>
+					<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
+					<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31835]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.fel),, (10 s)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.fel))"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31667]"/>
+					<param name="value" value="$VAR[HadesDVDisplayVar]"/>
+					<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEqual(Window(Home).Property(hades.dv.state),native) + !String.IsEmpty(Window(Home).Property(hades.dv.display))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31671]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown), · , $LOCALIZE[31673]]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.shown))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31674]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.gap),, ms]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gap))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31675]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1changes)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1changes))"/>
+				</include>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31802]"/>
+					<param name="top" value="14"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.blocks))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31836]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31662]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1),, nits]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="L1 PQ"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1pq)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1pq))"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31837]"/>
+					<param name="value" value="$VAR[HadesDVL2Var]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l2))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31839]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l5))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31840]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
+					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),rpu)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31841]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
+					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),picture)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31663]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.l6),, nits]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l6))"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31842]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.blocks)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.blocks))"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31843]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31844]"/>
+					<param name="value" value="$VAR[HadesDVNotSentVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.notsent))"/>
+				</include>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31803]"/>
+					<param name="top" value="14"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31833]"/>
+					<param name="value" value="$VAR[HadesOutMasteringVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31860]"/>
+					<param name="value" value="$VAR[HadesOutPrimariesVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="MaxCLL / MaxFALL"/>
+					<param name="value" value="$VAR[HadesOutCllVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+				</include>
+				<include content="HadesInfoHeading">
+					<param name="label" value="HDR"/>
+					<param name="visible" value="!String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+				</include>
+				<include content="HadesInfoNote">
+					<param name="label" value="$LOCALIZE[31854]"/>
+					<param name="visible" value="String.IsEmpty(VideoPlayer.HdrType) + String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
+				</include>
+				<include content="HadesInfoNote">
+					<param name="label" value="$LOCALIZE[31858]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType) + !String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEmpty(Window(Home).Property(hades.out.cll)) + String.IsEqual(Window(Home).Property(hades.out.signal),sdr)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31803]"/>
+					<param name="value" value="$LOCALIZE[31853]"/>
+					<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType) + !String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEmpty(Window(Home).Property(hades.out.cll)) + String.IsEmpty(Window(Home).Property(hades.out.signal))"/>
+				</include>
+			</control>
+			<!-- what the display is sent, the work of drawing it, and the system -->
+			<control type="grouplist">
+				<left>1290</left>
+				<top>236</top>
+				<width>590</width>
+				<height>712</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31801]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31667]"/>
+					<param name="value" value="$VAR[HadesOutDisplayVar]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31651]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.out.connector)]$INFO[Window(Home).Property(hades.out.driver), · ,]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.connector))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31824]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.out.mode)]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.mode))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31665]"/>
+					<param name="value" value="$VAR[HadesOutSignalVar]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31825]"/>
+					<param name="value" value="$VAR[HadesOutColorspaceVar]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31827]"/>
+					<param name="value" value="$LOCALIZE[31828]"/>
+					<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31829]"/>
+					<param name="value" value="$VAR[HadesOutFbVar]"/>
+					<param name="visible" value="!String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
+				</include>
+				<include content="HadesInfoRowWide">
+					<param name="name" value="$LOCALIZE[31832]"/>
+					<param name="value" value="$VAR[HadesOutDepthVar]"/>
+				</include>
+				<include content="HadesInfoHeading">
+					<param name="label" value="$LOCALIZE[31804]"/>
+					<param name="top" value="14"/>
+				</include>
+				<!-- the timing of native Dolby Vision frames (fed with the Dolby Vision page's
+				     hades.dv.gpu, .headroom, .path, .ahead, .step) -->
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31740]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31741]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.dv.headroom),, ms]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.headroom))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31847]"/>
+					<param name="value" value="$VAR[HadesDVPathVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.path))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31850]"/>
+					<param name="value" value="$VAR[HadesDVAheadVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.ahead))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31851]"/>
+					<param name="value" value="$VAR[HadesInfoDVStepVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.step))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="CPU"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature, · ,]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31852]"/>
+					<param name="value" value="$INFO[System.Memory(used.percent)]$INFO[Window(Home).Property(hades.sys.memory), · , MB]"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31864]"/>
+					<param name="value" value="$INFO[Player.CacheLevel,,%]"/>
+					<param name="visible" value="!String.IsEmpty(Player.CacheLevel)"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31677]"/>
+					<param name="value" value="$INFO[Player.Process(videoqueuelevel),,%]$INFO[Player.Process(videoqueuedatalevel), · $LOCALIZE[31856] ,%]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(videoqueuelevel))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[31678]"/>
+					<param name="value" value="$INFO[Player.Process(audioqueuelevel),,%]$INFO[Player.Process(audioqueuedatalevel), · $LOCALIZE[31856] ,%]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audioqueuelevel)) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
+				</include>
+			</control>
+		</control>
 		<control type="group">
 			<bottom>0</bottom>
 			<height>250</height>
@@ -17,6 +431,7 @@
 				<top>-220</top>
 				<height>330</height>
 				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
+				<visible>!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)</visible>
 			</control>
 			<control type="grouplist">
 				<left>50</left>
@@ -558,7 +973,7 @@
 			<control type="grouplist" id="5550">
 				<right>20</right>
 				<top>-310</top>
-				<width>1000</width>
+				<width>1500</width>
 				<height>100</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
@@ -566,6 +981,16 @@
 				<onup>Close</onup>
 				<ondown>Close</ondown>
 				<usecontrolcoords>true</usecontrolcoords>
+				<!-- Hades: on the overview page the buttons are in its header -->
+				<animation effect="slide" end="0,-395" time="200" tween="cubic" easing="out" condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)">conditional</animation>
+				<control type="button" id="5556">
+					<width>auto</width>
+					<height>100</height>
+					<textoffsetx>40</textoffsetx>
+					<label>$LOCALIZE[31800]</label>
+					<visible>Player.HasVideo</visible>
+					<onfocus>SetProperty(PlayerInfoDialogFocus,5556,Home)</onfocus>
+				</control>
 				<control type="button" id="5551">
 					<width>auto</width>
 					<height>100</height>
