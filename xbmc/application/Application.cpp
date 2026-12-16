@@ -140,6 +140,7 @@
 #include "utils/ContentUtils.h"
 #include "utils/FileExtensionProvider.h"
 #include "utils/LangCodeExpander.h"
+#include "utils/MemUtils.h"
 #include "utils/PlayerUtils.h"
 #include "utils/RegExp.h"
 #include "utils/Screenshot.h"
@@ -332,12 +333,17 @@ bool CApplication::Create()
   // Log Cache GUI settings (replacement of cache in advancedsettings.xml)
   const auto settings = settingsComponent->GetSettings();
   const float readFactor = settings->GetInt(CSettings::SETTING_FILECACHE_READFACTOR) / 100.0f;
+  KODI::MEMORY::MemoryStatus memory{};
+  KODI::MEMORY::GetMemoryStatus(&memory);
+  const auto memorySize = std::static_pointer_cast<const CSettingInt>(
+      settings->GetSetting(CSettings::SETTING_FILECACHE_MEMORYSIZE));
   CLog::Log(LOGINFO,
             "New Cache GUI Settings (replacement of cache in advancedsettings.xml) are:\n  Buffer "
-            "Mode: {}\n  Memory Size: {} MB\n  Read "
+            "Mode: {}\n  Memory Size: {} MB (default {} MB for {} MiB of RAM)\n  Read "
             "Factor: {:.2f} x {}\n  Chunk Size : {} bytes",
             settings->GetInt(CSettings::SETTING_FILECACHE_BUFFERMODE),
-            settings->GetInt(CSettings::SETTING_FILECACHE_MEMORYSIZE), readFactor,
+            settings->GetInt(CSettings::SETTING_FILECACHE_MEMORYSIZE),
+            memorySize ? memorySize->GetDefault() : 0, memory.totalPhys / (1024 * 1024), readFactor,
             (readFactor < 1.0f) ? "(adaptive)" : "",
             settings->GetInt(CSettings::SETTING_FILECACHE_CHUNKSIZE));
 
