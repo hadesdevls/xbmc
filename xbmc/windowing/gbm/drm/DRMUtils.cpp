@@ -23,6 +23,7 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/Mode48.h"
 #include "windowing/gbm/ModeListRefresh.h"
 
 #include <algorithm>
@@ -379,6 +380,36 @@ CDRMUtils::~CDRMUtils()
   DestroyDrm();
 }
 
+namespace
+{
+// Hades: "Try 48 Hz on this display" (windowing/Mode48.h): the 48 Hz mode (with ntsc, 47.952 Hz)
+// made of a 24 Hz mode of CTA-861, the same timing at twice its clock
+bool MakeDoubled(const drmModeModeInfo& base, bool ntsc, drmModeModeInfo& made)
+{
+  using namespace KODI::WINDOWING;
+  MODE48::Timing timing;
+  timing.clock = static_cast<int>(base.clock);
+  timing.hdisplay = base.hdisplay;
+  timing.hsyncStart = base.hsync_start;
+  timing.hsyncEnd = base.hsync_end;
+  timing.htotal = base.htotal;
+  timing.vdisplay = base.vdisplay;
+  timing.vsyncStart = base.vsync_start;
+  timing.vsyncEnd = base.vsync_end;
+  timing.vtotal = base.vtotal;
+  timing.flags = base.flags;
+  const std::optional<MODE48::Timing> doubled = MODE48::Doubled(timing, ntsc);
+  if (!doubled)
+    return false;
+  made = base;
+  made.clock = static_cast<uint32_t>(doubled->clock);
+  // (rounded, as the kernel gives the 1/1.001 variant of a mode: drm_mode_vrefresh())
+  made.vrefresh = 48;
+  made.type = DRM_MODE_TYPE_USERDEF;
+  return true;
+}
+} // namespace
+
 bool CDRMUtils::SetMode(const RESOLUTION_INFO& res)
 {
   // Hades: CheckConnector() may read the connector again; of what was read before, what can no
@@ -391,7 +422,32 @@ bool CDRMUtils::SetMode(const RESOLUTION_INFO& res)
     return false;
   }
 
-  m_mode = m_connector->GetModeForIndex(std::atoi(res.strId.c_str()));
+  // Hades: a 48 Hz mode made for a video ("Try 48 Hz on this display"), which is in no list: made
+  // again of the 24 Hz mode it was made of, which must still be at its place
+  if (!res.strDoubledFrom.empty())
+  {
+    int place = -1;
+    int clock = 0;
+    bool ntsc = false;
+    drmModeModeInfo* slot = m_mode == &m_doubled[0] ? &m_doubled[1] : &m_doubled[0];
+    const drmModeModeInfo* base = nullptr;
+    if (KODI::WINDOWING::MODE48::ParseDoubledFrom(res.strDoubledFrom, place, clock, ntsc) &&
+        place < m_connector->GetModesCount())
+      base = m_connector->GetModeForIndex(place);
+    if (!base || static_cast<int>(base->clock) != clock || base->hdisplay != res.iScreenWidth ||
+        base->vdisplay != res.iScreenHeight || !MakeDoubled(*base, ntsc, *slot))
+    {
+      CLog::LogF(LOGERROR, "the 48 Hz mode {} cannot be made: the mode it was made of is no "
+                           "longer at its place ({})",
+                 res.strMode, res.strDoubledFrom);
+      m_connector->ForgetBefore({was});
+      return false;
+    }
+    m_mode = slot;
+    m_doubledOutcome.store(KODI::WINDOWING::MODE48::OUTCOME_PENDING, std::memory_order_release);
+  }
+  else
+    m_mode = m_connector->GetModeForIndex(std::atoi(res.strId.c_str()));
   m_width = res.iWidth;
   m_height = res.iHeight;
   m_connector->ForgetBefore({was, m_mode});
@@ -404,6 +460,12 @@ bool CDRMUtils::SetMode(const RESOLUTION_INFO& res)
 
 void CDRMUtils::ReselectMode(const drmModeModeInfo* mode)
 {
+  // (Hades: a 48 Hz mode made for a video is in no read of the connector: SetMode())
+  if (mode && (mode == &m_doubled[0] || mode == &m_doubled[1]))
+  {
+    m_mode = mode == &m_doubled[0] ? &m_doubled[0] : &m_doubled[1];
+    return;
+  }
   for (int i = 0; m_connector && mode && i < m_connector->GetModesCount(); i++)
   {
     if (m_connector->GetModeForIndex(i) == mode)
@@ -412,6 +474,31 @@ void CDRMUtils::ReselectMode(const drmModeModeInfo* mode)
       return;
     }
   }
+}
+
+bool CDRMUtils::DoubledModeInfo(int place, bool ntsc, RESOLUTION_INFO& info)
+{
+  const std::vector<drmModeModeInfo> modes = GetConnectorModes();
+  if (place < 0 || place >= static_cast<int>(modes.size()))
+    return false;
+  drmModeModeInfo made;
+  if (!MakeDoubled(modes[static_cast<size_t>(place)], ntsc, made))
+    return false;
+  info = GetResolutionInfo(&made);
+  info.strDoubledFrom = KODI::WINDOWING::MODE48::DoubledFrom(
+      place, static_cast<int>(modes[static_cast<size_t>(place)].clock), ntsc);
+  return true;
+}
+
+void CDRMUtils::DoubledModeShown(bool shown)
+{
+  if (m_mode != &m_doubled[0] && m_mode != &m_doubled[1])
+    return;
+  int pending = KODI::WINDOWING::MODE48::OUTCOME_PENDING;
+  m_doubledOutcome.compare_exchange_strong(
+      pending, shown ? KODI::WINDOWING::MODE48::OUTCOME_SHOWN
+                     : KODI::WINDOWING::MODE48::OUTCOME_REFUSED,
+      std::memory_order_acq_rel);
 }
 
 std::vector<drmModeModeInfo> CDRMUtils::GetConnectorModes() const

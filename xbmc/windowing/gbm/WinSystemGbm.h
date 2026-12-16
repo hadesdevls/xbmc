@@ -356,6 +356,8 @@ public:
   void EndVideoAtOwnRate() override;
   void ForgetVideoAtOwnRate() override;
   int64_t ResolutionClockKHz(RESOLUTION res) const override;
+  bool DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& made) const override;
+  int DoubledModeOutcome() const override;
   KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const override;
   std::string ScreenModeFor(const std::string& setting) override;
   void ScreenModeChosen(const std::string& mode) override;

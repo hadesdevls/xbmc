@@ -162,6 +162,17 @@ public:
   //! \brief Hades: the pixel clock of the mode of a resolution, in kHz; 0 where it is not known
   //! ("Adjust display resolution", windowing/VideoSizeMode.h). Any thread.
   virtual int64_t ResolutionClockKHz(RESOLUTION res) const { return 0; }
+  //! \brief Hades: "Try 48 Hz on this display" (windowing/Mode48Trial.h): the resolution of the
+  //! 48 Hz mode (with ntsc, 47.952 Hz) made of the display's own mode of base, a 24 Hz mode of
+  //! CTA-861, with what it is made of in strDoubledFrom and no strId; false where none can be
+  //! made (by default). Any thread.
+  virtual bool DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& made) const
+  {
+    return false;
+  }
+  //! \brief Hades: what became of the mode made last that was set (MODE48::OUTCOME_*): not known
+  //! yet, on the output, or refused by the driver. Any thread.
+  virtual int DoubledModeOutcome() const { return 0; }
   //! \brief Hades: what the output and the display allow of a mode for a video: the display's VRR
   //! range and the driver's rules for it, and the floor and ceiling of the pixel clock that its link
   //! puts (VIDEO_SIZE::VrrLink: nothing known by default). Any thread.

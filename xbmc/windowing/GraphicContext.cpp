@@ -27,6 +27,7 @@
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
 #include "utils/log.h"
+#include "windowing/Mode48Trial.h"
 
 #include <cassert>
 #include <mutex>
@@ -446,7 +447,9 @@ bool CGraphicContext::IsValidResolution(RESOLUTION res)
     return true;
   }
 
-  return false;
+  // Hades: ... and one made for a video, with the list that the display has now
+  // (CDisplaySettings::AddDoubled())
+  return CDisplaySettings::GetInstance().IsLiveDoubled(res);
 }
 
 // call SetVideoResolutionInternal and ensure its done from mainthread
@@ -581,6 +584,11 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res,
       m_Resolution = RES_DESKTOP;
     }
   }
+
+  // Hades: "Try 48 Hz on this display": the change to a mode made for a video was made, or not
+  // (windowing/Mode48Trial.h: it follows the mode to the output and asks, without blocking)
+  if (CDisplaySettings::IsDoubled(res))
+    KODI::WINDOWING::MODE48::CMode48::Changed(res, switched);
 }
 
 void CGraphicContext::ResolutionSwitched(const RESOLUTION_INFO& info)

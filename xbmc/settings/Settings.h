@@ -529,6 +529,8 @@ public:
   //! Hades: the test of Dolby Vision through the converter (an action: CWinSystemGbm)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST =
       "videoscreen.hadesdvconvertertest";
+  //! Hades (2.0): "Try 48 Hz on this display": windowing/Mode48Trial.h
+  static constexpr auto SETTING_VIDEOSCREEN_HADESTRY48HZ = "videoscreen.hadestry48hz";
   //! Hades: the kernel options of the boot menus (windowing/gbm/drm/BootOption.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRGMP = "videoscreen.hadeshdrgmp";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVDCE = "videoscreen.hadesdvdce";
