@@ -434,6 +434,115 @@ const AVDOVIMetadata *dvbridge_hdr10plus_next_of(struct dvbridge_hdr10plus_scene
     return made;
 }
 
+bool dvbridge_hdr10plus_plain(const AVDynamicHDRPlus *m, struct dvbridge_plain_hdr10plus *out,
+                              const char **why, const char **curve_why)
+{
+    const char *unused = NULL;
+    if (!why)
+        why = &unused;
+    if (!curve_why)
+        curve_why = &unused;
+    *why = NULL;
+    *curve_why = NULL;
+    if (!out)
+        return false;
+    memset(out, 0, sizeof(*out));
+    if (!m || m->num_windows < 1) {
+        *why = "the metadata have no processing window";
+        return false;
+    }
+    if (m->application_version > 1) {
+        *why = "an application version above 1";
+        return false;
+    }
+    const AVHDRPlusColorTransformParams *w = &m->params[0];
+    double scl[3], top = 0, average;
+    for (int c = 0; c < 3; ++c) {
+        if (!value(w->maxscl[c], &scl[c])) {
+            *why = "a MaxSCL out of its range";
+            return false;
+        }
+        if (scl[c] > top)
+            top = scl[c];
+    }
+    if (!value(w->average_maxrgb, &average)) {
+        *why = "an average of maxRGB out of its range";
+        return false;
+    }
+    /* ST 2094-40 B.3: the brightest is the highest MaxSCL, or, where that is 0, the last percentile of maxRGB */
+    if (!(top > 0)) {
+        const unsigned n = w->num_distribution_maxrgb_percentiles;
+        double last = 0;
+        if (n >= 1 && n <= 15 && value(w->distribution_maxrgb[n - 1].percentile, &last) && last > 0)
+            scl[0] = scl[1] = scl[2] = top = last;
+    }
+    if (!(top > 0)) {
+        *why = "no brightest (every MaxSCL is 0, and so is the last percentile of maxRGB)";
+        return false;
+    }
+    if (!(average > 0)) {
+        *why = "an average of maxRGB of 0";
+        return false;
+    }
+    out->present = true;
+    for (int c = 0; c < 3; ++c)
+        out->scene_max[c] = (float)(scl[c] * 10000.0);
+    out->scene_avg = (float)(average * 10000.0);
+
+    if (!w->tone_mapping_flag)
+        return true;
+    struct dvbridge_plain_hdr10plus c = *out;
+    const AVRational t = m->targeted_system_display_maximum_luminance;
+    const double target = t.den > 0 ? av_q2d(t) : 0;
+    const int anchors = w->num_bezier_curve_anchors;
+    double kx, ky;
+    if (!(target >= 1 && target <= 10000))
+        *curve_why = "its targeted system display has no luminance of 1 to 10000 cd/m2";
+    else if (anchors < 0 || anchors > (m->application_version == 1 ? 9 : 15))
+        *curve_why = "more Bezier curve anchors than its application version allows";
+    else if (!value(w->knee_point_x, &kx) || !value(w->knee_point_y, &ky))
+        *curve_why = "a knee point out of its range";
+    if (*curve_why)
+        return true;
+    c.curve = true;
+    c.target = (float)target;
+    c.knee_x = (float)kx;
+    c.knee_y = (float)ky;
+    if (anchors == 0) {
+        /* (N = 1, B1(t) = t: the same curve of order 2, dvbridge_hdr10plus_map.h) */
+        c.anchors = 1;
+        c.anchor[0] = 0.5f;
+    } else {
+        c.anchors = (unsigned)anchors;
+        for (int i = 0; i < anchors; ++i) {
+            double a;
+            if (!value(w->bezier_curve_anchors[i], &a)) {
+                *curve_why = "a Bezier curve anchor out of its range";
+                return true;
+            }
+            c.anchor[i] = (float)a;
+        }
+    }
+    /* never going down (8.7.4 (2)): anchors that never go down are enough; else the curve itself is checked */
+    bool rising = c.anchor[0] >= 0;
+    for (unsigned i = 1; i < c.anchors; ++i)
+        rising = rising && c.anchor[i] >= c.anchor[i - 1];
+    rising = rising && c.anchor[c.anchors - 1] <= 1;
+    if (!rising) {
+        double before = dvbridge_hdr10plus_curve_at(&c, 0);
+        for (int i = 1; i <= 1024 && !*curve_why; ++i) {
+            const double now = dvbridge_hdr10plus_curve_at(&c, i / 1024.0);
+            if (now < before - 1e-9)
+                *curve_why = "a tone curve that goes down (ST 2094-40 8.7.4, equation (2))";
+            before = now;
+        }
+        if (*curve_why)
+            return true;
+    }
+    *out = c;
+    return true;
+}
+
 void dvbridge_hdr10plus_units(const uint8_t *data, size_t size, int length_size,
                               bool (*found)(const uint8_t *unit, size_t size, void *context), void *context)
 {

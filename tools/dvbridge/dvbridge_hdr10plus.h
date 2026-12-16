@@ -23,6 +23,8 @@
 #include <libavutil/hdr_dynamic_metadata.h>
 #include <libavutil/mastering_display_metadata.h>
 
+#include "dvbridge_hdr10plus_map.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -114,6 +116,19 @@ const AVDOVIMetadata *dvbridge_hdr10plus_next_of(struct dvbridge_hdr10plus_scene
                                                  const AVMasteringDisplayMetadata *mastering,
                                                  const AVContentLightMetadata *light, size_t *size,
                                                  bool *repeated, unsigned *of);
+
+/* Hades: the HDR10+ metadata of a picture that the bridge maps to a display itself, as the mapping takes them
+ * (dvbridge_hdr10plus_map.h), from those of processing window 0. false, and *out all 0, where there are no
+ * statistics to map by: no metadata or no window, an application version above 1 (ST 2094-40 9.1: 0 or 1), a
+ * value out of its range (8.3 to 8.5: [0, 1] of 10000 cd/m2), no brightest (every MaxSCL 0 and no last
+ * percentile above 0) or an average of maxRGB of 0; *why then says which (a fixed text). The tone curve is
+ * taken where the metadata carry one (tone_mapping_flag) that ST 2094-40 allows: a targeted system display of
+ * 1 to 10000 cd/m2 (7.1), at most 15 anchors and at most 9 in application version 1 (8.7.3), every value in
+ * [0, 1] (8.7.2, 8.7.3), and a curve that never goes down (the condition of 8.7.4, equation (2): f_N checked at
+ * 1025 points of s where its anchors go down anywhere). A curve that is not taken leaves the statistics
+ * (out->curve false) and *curve_why says why (NULL: there was none). why and curve_why may be NULL. */
+bool dvbridge_hdr10plus_plain(const AVDynamicHDRPlus *metadata, struct dvbridge_plain_hdr10plus *out,
+                              const char **why, const char **curve_why);
 
 /* The units of an access unit (a length of length_size bytes before each, or start codes with 0), each to
  * found(unit, size, context) from its header, until it returns false (dvbridge_rpu_units()): for the probe of a

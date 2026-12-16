@@ -40,6 +40,8 @@ enum {
     NOTE_TRIM_IDENTITY = 2048,
     NOTE_TRIM_NONE = 4096,
     NOTE_TRIM_FAILED = 8192,
+    NOTE_HDR10PLUS_CURVE = 16384,
+    NOTE_HDR10PLUS_STATISTICS = 32768,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -634,6 +636,9 @@ static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hd
                            struct pl_color_space *source, struct pl_color_space *target,
                            struct pl_color_map_params *params,
                            const struct dvbridge_level1 *level1);
+static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
+                          struct pl_color_space *source, struct pl_color_map_params *params,
+                          const struct dvbridge_plain_hdr10plus *h);
 static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, const void *metadata,
                                                   size_t bytes, struct dvbridge_level1 *level1);
 static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
@@ -768,6 +773,8 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->trim_identity = r->fresh & NOTE_TRIM_IDENTITY;
     notes->trim_none = r->fresh & NOTE_TRIM_NONE;
     notes->trim_failed = r->fresh & NOTE_TRIM_FAILED;
+    notes->hdr10plus_curve = r->fresh & NOTE_HDR10PLUS_CURVE;
+    notes->hdr10plus_statistics = r->fresh & NOTE_HDR10PLUS_STATISTICS;
     r->fresh = 0;
     return true;
 }
@@ -2221,6 +2228,63 @@ bool dvbridge_render_gamut_made(const struct dvbridge_renderer *r, struct dvbrid
     return true;
 }
 
+/* Hades: the mapping of a plain picture (map_to_display(), already made) guided by its HDR10+ metadata
+ * (dvbridge_plain::hdr10plus; dvbridge_hdr10plus_map.h says what this does and why). libplacebo is given the
+ * statistics as HDR10+ dynamic metadata and told to map by them (PL_HDR_METADATA_HDR10PLUS): it takes the
+ * scene's brightest as the brightest of the three MaxSCL (pl_shader_color_map_ex(): the tone curve covers the
+ * channel values, not only their luminance) and the average from the average of maxRGB; the static HDR10
+ * metadata are no longer what the curve maps from (the gamut of the mastering display still bounds the
+ * colours). With a tone curve, the curve of the mapping is the picture's own (pl_tone_map_st2094_40, its
+ * Bezier curve given as the reference OOTF); without one, the curve of the mapping (BT.2390 or the spline) from
+ * that brightest. Nothing changes for a picture without them: the same parameters as before, bit for bit. The
+ * table of the curve (in PQ, libplacebo's: 1024 entries for the picture's own curve, below, else 256) is made
+ * again only where the metadata change, once a scene, not for each frame (pl_tone_map_params_equal()); the gamut
+ * table does not depend on them. */
+static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
+                          struct pl_color_space *source, struct pl_color_map_params *params,
+                          const struct dvbridge_plain_hdr10plus *h)
+{
+    if (!h || !h->present)
+        return;
+    /* The brightest is given in all three components. libplacebo takes the range of the curve as the luminance
+     * of the three (CIE Y) before it raises it to the highest of them, and caps the peak of the output by the
+     * former (pl_tone_map_params_infer(), pl_shader_color_map_ex()): a display brighter than that luminance was
+     * mapped to it. Measured on the software bridge with MaxSCL 1783, 1689.5 and 1425.2 cd/m2 on a display of
+     * 1783: its peak came out at 1698 (the luminance of the three), every picture 5 % darker, where nothing is
+     * to be mapped; a saturated scene (MaxSCL 1000, 200, 100: 404) would have gone out at less than half of a
+     * display of 1000 that holds it. The highest of the three is what ST 2094-40 B.3 normalizes by, and what
+     * libplacebo's curve is applied to (the maxRGB of each pixel); the average of maxRGB is then the average of
+     * that same measure. */
+    float brightest = h->scene_max[0];
+    for (int i = 1; i < 3; ++i)
+        brightest = h->scene_max[i] > brightest ? h->scene_max[i] : brightest;
+    for (int i = 0; i < 3; ++i)
+        source->hdr.scene_max[i] = brightest;
+    source->hdr.scene_avg = h->scene_avg;
+    params->metadata = PL_HDR_METADATA_HDR10PLUS;
+    const bool curve = h->curve && h->anchors >= 1 && h->anchors <= DVBRIDGE_HDR10PLUS_ANCHORS_MAX;
+    if (curve) {
+        source->hdr.ootf = (struct pl_hdr_bezier){
+            .target_luma = h->target, .knee_x = h->knee_x, .knee_y = h->knee_y,
+            .num_anchors = (uint8_t)h->anchors};
+        for (unsigned i = 0; i < h->anchors; ++i)
+            source->hdr.ootf.anchors[i] = h->anchor[i];
+        params->tone_mapping_function = &pl_tone_map_st2094_40;
+        /* the table of the curve at 1024 entries instead of 256: a Bezier curve with a knee is not one that 256
+         * entries interpolated linearly in PQ follow closely. Measured on the software bridge against the curve
+         * of ST 2094-40 computed exactly (a neutral ramp of every 10-bit code, 21 curves and displays): at
+         * most 0.10 to 2.55 codes of 12-bit PQ with 256 (the largest at a knee point), 0.04 to 0.56 with 1024;
+         * the mean 0.01 to 0.02 either way. The table is made once a scene; a frame costs the same. */
+        params->lut_size = 1024;
+    }
+    if (note(r, curve ? NOTE_HDR10PLUS_CURVE : NOTE_HDR10PLUS_STATISTICS)) {
+        r->notes.hdr10plus = *h;
+        r->notes.hdr10plus.curve = curve;
+        r->notes.hdr10plus_peak = m->peak;
+        r->notes.hdr10plus_sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
+    }
+}
+
 /* Hades: the trim pass of the metadata of a picture mapped to a display
    (dvbridge_hdr10_mapping::trims): the pass
  * to draw, or false: none (the picture is mapped as before, bit for bit). The log notes (once each
@@ -2570,6 +2634,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         struct dvbridge_level1 level1;
         map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping,
                        level1_noted(r, metadata, bytes, &level1));
+        /* Hades: a plain PQ picture with HDR10+ metadata: guided by them (dvbridge_hdr10plus_map.h) */
+        if (plain && !plain->hlg)
+            map_hdr10plus(r, &r->hdr10_mapping, &image.color, &mapping, &plain->hdr10plus);
         params.color_map_params = &mapping;
         if (!plain)
             trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);

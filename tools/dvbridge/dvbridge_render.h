@@ -12,6 +12,7 @@
 #define DVBRIDGE_RENDER_H
 #include <libplacebo/renderer.h>
 #include "dvbridge_core.h"
+#include "dvbridge_hdr10plus_map.h"
 #include "dvbridge_passtime.h"
 #include "dvbridge_trims.h"
 
@@ -88,6 +89,16 @@ struct dvbridge_render_notes {
     bool trim_failed;
     struct dvbridge_trim trim;
     float trim_peak;
+    /* Hades: the first picture of the stream mapped by its HDR10+ metadata (dvbridge_plain::hdr10plus), once
+     * each: hdr10plus_curve, by its tone curve; hdr10plus_statistics, by the curve of the mapping from the
+     * scene's brightest of its statistics (a picture whose HDR10+ metadata carry no usable curve). hdr10plus:
+     * that picture's metadata, hdr10plus_peak the peak of the display it was mapped to (cd/m2; for SDR, the
+     * white), hdr10plus_sdr whether to SDR. */
+#define DVBRIDGE_RENDER_HDR10PLUS_NOTE 1
+    bool hdr10plus_curve, hdr10plus_statistics;
+    struct dvbridge_plain_hdr10plus hdr10plus;
+    float hdr10plus_peak;
+    bool hdr10plus_sdr;
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);
@@ -140,6 +151,12 @@ struct dvbridge_plain {
     float min_luma;     /* ... and black */
     float max_cll;      /* the content light levels, cd/m2 (0: not known) */
     float max_fall;
+    /* Hades: the HDR10+ metadata of the picture, which guide its mapping to a display where it is mapped
+     * (dvbridge_hdr10plus_map.h; of a PQ picture only). All 0 (present false): none, and the picture is mapped
+     * by its static HDR10 metadata above, as before, bit for bit. Not read where the picture is drawn as it
+     * is (no mapping). */
+#define DVBRIDGE_RENDER_PLAIN_HDR10PLUS 1
+    struct dvbridge_plain_hdr10plus hdr10plus;
 };
 bool dvbridge_render_plain(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                           const struct dvbridge_plain *plain, struct dvbridge_view view,
