@@ -184,6 +184,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           m_dvStats = {};
           m_dvStats.start = std::chrono::steady_clock::now();
           m_dvLastWindow = {};
+          m_dvDiscards.store(0, std::memory_order_relaxed);
           if (m_dvBridge)
             m_dvBridge->TakeL1Changes();
         }
@@ -830,12 +831,13 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   CLog::Log(LOGINFO,
             "DVBridge: {}: {} frames shown, {} not shown, {} composed with GUI elements; "
             "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
-            "longest gap between shown frames {:.1f} ms; {} renderer flushes (seeks, stream "
-            "changes)",
+            "longest gap between shown frames {:.1f} ms; {} renderer flushes, {} buffer discards "
+            "(seeks, stream changes, decoder resets)",
             period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
-            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.flushes);
+            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.flushes,
+            m_dvDiscards.exchange(0, std::memory_order_relaxed));
   m_dvLastWindow.valid = true;
   m_dvLastWindow.shown = m_dvStats.shown;
   m_dvLastWindow.notShown = m_dvStats.notShown;

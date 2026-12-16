@@ -14,6 +14,7 @@
 #include "utils/EGLUtils.h"
 
 #include <chrono>
+#include <atomic>
 #include <map>
 #include <memory>
 #ifdef HAVE_DVBRIDGE
@@ -77,6 +78,9 @@ public:
     if (m_dvSignalling)
       m_dvStats.flushes++;
   }
+  //! Queued pictures were discarded (every seek, stream change and decoder reset); counted in
+  //! the DV statistics. Called from the video player thread.
+  void DVBridgeDiscarded() { m_dvDiscards.fetch_add(1, std::memory_order_relaxed); }
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
 #endif
@@ -135,6 +139,7 @@ private:
     std::chrono::steady_clock::time_point lastShown;
   } m_dvStats;
   void LogDVStats(const char* period);
+  std::atomic<unsigned int> m_dvDiscards{0};
   //! The last complete 10-s window of DVStats, for the player information.
   struct DVWindow
   {
