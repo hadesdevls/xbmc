@@ -2607,89 +2607,12 @@ static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, c
     return level1;
 }
 
-/* Hades: map_to_display() without the renderer: the sizes of its gamut mapping table given (size).
- * gamut_ahead_start() takes the same, so that the table it makes ahead is the one the mapping
- * needs. */
-static void display_mapping(const struct dvbridge_hdr10_mapping *m, const int *size,
-                            struct pl_color_space *source, struct pl_color_space *target,
-                            struct pl_color_map_params *params,
-                            const struct dvbridge_level1 *level1)
-{
-    /* Hades: the brightest and the average of the scene that libplacebo maps by
-     * (PL_HDR_METADATA_CIE_Y: max_pq_y, avg_pq_y; it does not read the minimum) are those of level 1
-     * with the offsets of level 3 where the metadata have them and ST 2094-10 6.1.9 allows them
-     * (dvbridge_level1_effective()); without level 3 they stay as dvbridge_map_color() set them, so
-     * that such a picture is mapped as before, bit for bit. Measured on the software bridge (1.0 RC5): with
-     * the level 3 offsets of the streams at hand (the averages under the floors of content mapping v2.9,
-     * and black shots) BT.2390, spline and SDR give the same bytes; an offset that a colourist sets
-     * moves the mapping as it moves level 1. */
-    if (level1 && level1->applied) {
-        source->hdr.max_pq_y = level1->max;
-        source->hdr.avg_pq_y = level1->avg;
-    }
-    if (m->source_known)
-        source->hdr.prim = (struct pl_raw_primaries){
-            .red = {m->source_xy[0], m->source_xy[1]}, .green = {m->source_xy[2], m->source_xy[3]},
-            .blue = {m->source_xy[4], m->source_xy[5]}, .white = {m->source_xy[6], m->source_xy[7]}};
-    source->hdr.min_luma = PL_COLOR_HDR_BLACK;
-    float xy[8];
-    /* Hades: or a display's own (DVBRIDGE_HDR10_GAMUT_CUSTOM: Low-Latency), inside BT.2020 */
-    if (m->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM)
-        dvbridge_hdr10_custom_xy(m, xy);
-    else
-        dvbridge_hdr10_gamut_xy(m->gamut, xy);
-    const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
-    *target = (struct pl_color_space){
-        .primaries = sdr ? dvbridge_sdr_primaries(m) : PL_COLOR_PRIM_BT_2020,
-        .transfer = sdr ? dvbridge_sdr_transfer(m) : PL_COLOR_TRC_PQ,
-        .hdr = {.min_luma = PL_COLOR_HDR_BLACK, .max_luma = m->peak,
-                .prim = {.red = {xy[0], xy[1]}, .green = {xy[2], xy[3]}, .blue = {xy[4], xy[5]},
-                         .white = {xy[6], xy[7]}}},
-    };
-    *params = pl_color_map_default_params;
-    params->tone_mapping_function =
-        m->curve == DVBRIDGE_HDR10_CURVE_BT2390 ||
-                m->curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
-            ? &pl_tone_map_bt2390
-            : &pl_tone_map_spline;
-    /* Hades: the BT.2390 curve with the knee of the EETF of ITU-R BT.2390, KS = 1.5 maxLum - 0.5
-     * (DVBRIDGE_BT2390_KNEE_OFFSET): up to that knee the picture goes out as mastered, and only what is above it
-     * is compressed. With libplacebo's default offset of 1.0 (KS = 2 maxLum - 1) the roll-off began far lower:
-     * a master of 1000 cd/m2 shown on an SDR output with its white at 203 cd/m2 was compressed from 36 cd/m2 up
-     * instead of from 88, its 100 cd/m2 came out at 86.7 instead of 99.3, and one of 4000 cd/m2 was compressed
-     * from 5.8 cd/m2 up instead of from 40. The spline does not read the offset, nor does the curve of an HDR10+
-     * picture's own metadata, which takes the place of this one (map_hdr10plus()); the gamut mapping table does
-     * not depend on it (pl_color_map_gamut_table() keys the table by the gamut mapping alone), so the one made
-     * ahead (gamut_ahead_start(), the same parameters) is still the one the mapping asks for.
-     * DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO, the user's choice, keeps libplacebo's knee: the
-     * parameters of the BT.2390 curve before the report's knee, bit for bit. */
-    if (m->curve == DVBRIDGE_HDR10_CURVE_BT2390)
-        params->tone_constants.knee_offset = DVBRIDGE_BT2390_KNEE_OFFSET;
-    params->gamut_mapping = &pl_gamut_map_perceptual;
-    params->metadata = PL_HDR_METADATA_ANY;
-    params->inverse_tone_mapping = false;
-    params->gamut_expansion = false;
-    /* Hades: the table of the gamut mapping at twice libplacebo's resolution in each dimension
-     * (96x64x512 entries of intensity, chroma and hue instead of 48x32x256). The GPU reads it with
-     * linear interpolation, and where the mapping folds a colour onto the edge of the target's gamut
-     * (a component at 0) an interpolated entry lands inside it: the dark component comes out lit,
-     * and the steep EOTF near black shows it. Against libplacebo's mapping computed exactly, a
-     * profile 5 chart mapped to SDR differed by at most 2.2 Delta E ITP (99.9 %: 1.3); now 1.1
-     * (0.5). The table is 24 MB instead of 3, is made once for a video (on one core of the build
-     * machine, 0.6 s instead of 0.08 s; its work is spread over the cores there is), and a picture
-     * costs as much to draw as with the smaller one. (Hades: GAMUT_STANDARD; the finer one where it
-     * is asked for, gamut_table_size().) */
-    params->lut3d_size[0] = size[0];
-    params->lut3d_size[1] = size[1];
-    params->lut3d_size[2] = size[2];
-}
-
 static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                            struct pl_color_space *source, struct pl_color_space *target,
                            struct pl_color_map_params *params,
                            const struct dvbridge_level1 *level1)
 {
-    display_mapping(m, gamut_table_size(r), source, target, params, level1);
+    dvbridge_display_mapping(m, gamut_table_size(r), source, target, params, level1);
     /* Hades: the gamut mapping table made ahead, where it is the one this mapping needs (the same
      * table, byte for byte: libplacebo makes it otherwise, as before) */
     params->gamut_table_source = &r->gamut_source;
@@ -2748,7 +2671,7 @@ static bool gamut_ahead_start(struct dvbridge_renderer *r, const struct dvbridge
     struct pl_color_space target;
     struct pl_color_map_params params;
     const bool fine = r->gamut_asked == DVBRIDGE_GAMUT_TABLE_FINE && !r->gamut_fine_failed;
-    display_mapping(m, fine ? GAMUT_FINE : GAMUT_STANDARD, &source, &target, &params, NULL);
+    dvbridge_display_mapping(m, fine ? GAMUT_FINE : GAMUT_STANDARD, &source, &target, &params, NULL);
     struct pl_gamut_table table;
     if (!pl_color_map_gamut_table(r->gpu, &params, source, target, &table))
         return false;
@@ -2907,9 +2830,9 @@ static bool value_within(float v, float lo, float hi)
 
 /* Hades: the mapping of a plain PQ picture (map_to_display(), already made) guided by its own scene as measured
  * (dvbridge_plain::scene, dvbridge_scene_map.h): libplacebo is given the brightest and the average of the scene as
- * the CIE Y metadata it maps by, as display_mapping() gives it the level 1 of a Dolby Vision picture shown as
+ * the CIE Y metadata it maps by, as dvbridge_display_mapping() gives it the level 1 of a Dolby Vision picture shown as
  * HDR10, instead of the static metadata of the whole film (the gamut of its mastering display still bounds the
- * colours). The mapping asks for any metadata (PL_HDR_METADATA_ANY, display_mapping()), and libplacebo takes the
+ * colours). The mapping asks for any metadata (PL_HDR_METADATA_ANY, dvbridge_display_mapping()), and libplacebo takes the
  * CIE Y pair over the static values wherever both are above 0 (pl_color_space_nominal_luma_ex()). A scene that
  * does not hold (a value outside (0, 1], an average above the brightest) is not taken: the picture is mapped by its
  * static metadata, as before, bit for bit. The tone curve's table is made again only where the values change

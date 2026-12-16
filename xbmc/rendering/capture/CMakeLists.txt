@@ -19,3 +19,9 @@ set(HEADERS CaptureBlit.h
             VideoFrameCapture.h)
 
 core_add_library(rendering_capture)
+if(ENABLE_DVBRIDGE)
+  # Hades: the SDR copy of an HDR screenshot is tone mapped as the SDR output maps the picture
+  # (dvbridge_sdr_tone_new(), CaptureConvert.cpp)
+  # (HAVE_DVBRIDGE is defined for all of Kodi; the bridge's headers and libplacebo come with its library)
+  target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
+endif()
