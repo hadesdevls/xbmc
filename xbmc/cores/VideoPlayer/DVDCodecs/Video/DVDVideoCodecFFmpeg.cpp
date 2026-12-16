@@ -825,6 +825,19 @@ void CDVDVideoCodecFFmpeg::Dispose()
               skip.decoded, skip.not_decoded, skip.not_needed, skip.wanted, skip.stops,
               skip.resumes, skip.kept ? "; it is decoded for good in this stream: " : "",
               skip.kept ? skip.kept : "");
+  // Hades: the surfaces of the enhancement layer: the most that its decoder, the module's queue and the pictures on
+  // their way to the screen held at once, of what pool, and how many pictures of the layer found none free (each
+  // time the layer started again, and the line of the resynchronization says why)
+  dvbridge_fel_surfaces surfaces{};
+  dvbridge_fel_surface_counts(m_dvFel.get(), &surfaces);
+  if (surfaces.peak || surfaces.none_free)
+    CLog::Log(LOGINFO,
+              "DV FEL: at most {} surfaces of the enhancement layer were held at once ({}{}); {} pictures of the "
+              "layer found none free{}",
+              surfaces.peak,
+              surfaces.pool ? "of the fixed pool of its decoder, " : "its decoder's pool grows as they are needed",
+              surfaces.pool ? std::to_string(surfaces.pool) : std::string(), surfaces.none_free,
+              surfaces.uncounted ? "; some pictures could not be counted" : "");
   m_dvNotDecoded = 0;
   m_dvNotDecodedLogged = false;
   m_dvDecodedAgain = 0;
