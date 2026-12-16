@@ -2340,13 +2340,19 @@ bool CWinSystemGbmGLESContext::DestroyRenderSystem()
 #ifdef HAVE_DVBRIDGE
 namespace
 {
-bool NativeDVEligible(bool source, bool software, bool interlaced, bool stereo, bool anyMode)
+bool NativeDVEligible(bool source,
+                      bool software,
+                      bool interlaced,
+                      bool stereo,
+                      bool anyMode,
+                      bool fitsRaster = true)
 {
   if (!source || software)
     return false;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   const bool available = window && window->SupportsNativeDVOutput(anyMode);
-  return DVBRIDGE::Eligible(available, available, source, software, interlaced, stereo);
+  return DVBRIDGE::Eligible(available, available, source, software, interlaced, stereo,
+                            fitsRaster);
 }
 
 // Hades: the output that the user chose for the video that plays (DVBRIDGE::OutputChoice)
@@ -2397,15 +2403,24 @@ bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
   // (Hades: nor a video sent as the HDR10+ it also is: CDVDStreamInfo::doviHdr10PlusWins)
   const bool chosen =
       DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()) && !stream.doviHdr10PlusWins;
+  // (Hades: not a picture bigger than the raster that the output carries, decided here, before the
+  // display enters Dolby Vision: DVBRIDGE::SourceFitsRaster())
+  const bool fits = DVBRIDGE::SourceFitsRaster(stream.width, stream.height);
+  if (!fits && stream.dovi.dv_profile != 0 && !anyMode)
+    CLog::Log(LOGINFO,
+              "DVBridge: native Dolby Vision output is not used for this video: its picture is "
+              "{}x{}, and the output carries at most 3840x2160. It plays as Kodi plays it",
+              stream.width, stream.height);
   const bool eligible = chosen && NativeDVEligible(stream.dovi.dv_profile != 0, software,
                                                    stream.interlaced, !stream.stereo_mode.empty(),
-                                                   anyMode);
+                                                   anyMode, fits);
   CLog::Log(LOGDEBUG,
             "DVBridge: stream selection codec={} profile={} level={} software={} interlaced={} "
-            "stereo={} any_mode={} chosen={} selected={}; selection is provisional until kernel "
-            "atomic validation",
+            "stereo={} any_mode={} chosen={} fits_raster={} selected={}; selection is provisional "
+            "until kernel atomic validation",
             static_cast<int>(stream.codec), stream.dovi.dv_profile, stream.dovi.dv_level,
-            software, stream.interlaced, !stream.stereo_mode.empty(), anyMode, chosen, eligible);
+            software, stream.interlaced, !stream.stereo_mode.empty(), anyMode, chosen, fits,
+            eligible);
   return eligible;
 }
 
@@ -2416,7 +2431,9 @@ bool PictureEligible(const VideoPicture* picture, bool anyMode)
   return picture && !picture->doviNoNative && !picture->doviBaseRefused &&
          NativeDVEligible(picture->doviMetadata.Data() != nullptr, false,
                           (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
-                          !picture->stereoMode.empty(), anyMode);
+                          !picture->stereoMode.empty(), anyMode,
+                          DVBRIDGE::SourceFitsRaster(static_cast<int>(picture->iWidth),
+                                                     static_cast<int>(picture->iHeight)));
 }
 } // namespace
 
