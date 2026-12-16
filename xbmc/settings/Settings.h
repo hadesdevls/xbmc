@@ -415,6 +415,10 @@ public:
   //! Not shown: which way of drawing a Dolby Vision frame is the faster one, as found with each
   //! GPU, driver and build (see CDVPathMemory). Emptied, it is found again.
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATH = "videoscreen.hadesdvpath";
+  //! Hades: stereoscopic 3D over HDMI. While the eyes are drawn one above the other or side by
+  //! side, the display is given the mode that says so, or is told by the vendor InfoFrame
+  //! (0: never, 1: where the display and the driver have it). See DRMStereo.h.
+  static constexpr auto SETTING_VIDEOSCREEN_HADES3DOUTPUT = "videoscreen.hades3doutput";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

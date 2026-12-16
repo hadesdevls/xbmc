@@ -1226,6 +1226,18 @@ msgid "the view settings (zoom, stretch or shift)"
 msgstr "los ajustes de vista (zoom, estirar o mover)"
 
 #: system/settings/settings.xml
+#. Setting label: a 3D display is told of the layout of a stereoscopic picture over HDMI
+msgctxt "#31711"
+msgid "Switch the display to 3D (HDMI)"
+msgstr "Poner la pantalla en 3D (HDMI)"
+
+#: system/settings/settings.xml
+#. Setting help of #31711
+msgctxt "#31712"
+msgid "With a 3D TV or projector. While Kodi shows a video in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Kodi then draws over/under, whatever was asked for); else the half format that is drawn. The refresh rate is the one the video gets anyway. Off: the two halves go out as an ordinary 2D picture and the display is switched to 3D by hand, as before. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies from the next change of the 3D mode."
+msgstr "Con una tele o un proyector 3D. Mientras Kodi muestra un vídeo en un modo 3D partido (uno sobre otro o lado a lado), se le indica a la pantalla por HDMI y esta pasa a 3D sola. Se usa «frame packing», que conserva los dos ojos a resolución completa, donde la pantalla y el controlador gráfico lo tienen (Kodi dibuja entonces uno sobre otro, se haya pedido lo que se haya pedido); si no, el formato de media resolución que se dibuja. La frecuencia de refresco es la que el vídeo tendría igualmente. Desactivado: las dos mitades salen como una imagen 2D normal y la pantalla se pone en 3D a mano, como antes. Desactívelo si un vídeo 3D se ve negro o roto. Sin una pantalla 3D no cambia nada. Se aplica desde el siguiente cambio del modo 3D."
+
+#: system/settings/settings.xml
 #. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
 msgctxt "#31721"
 msgid "Decode both views of 3D Blu-ray video (MVC)"
