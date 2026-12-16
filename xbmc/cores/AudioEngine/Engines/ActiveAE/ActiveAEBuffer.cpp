@@ -12,6 +12,7 @@
 #include "ActiveAEFilter.h"
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/AudioEngine/Utils/AudioSettingsLive.h"
 
 #include <memory>
 
@@ -360,13 +361,20 @@ void CActiveAEBufferPoolResample::ConfigureResampler(bool normalizelevels,
     normalize = false;
   }
 
-  if (m_normalize != normalize || m_resampleQuality != quality)
+  // (Hades: and the upmix of stereo and the LFE in a downmix, which are the resampler's too:
+  // m_resampler->Init(); see AudioSettingsLive.h)
+  if (LIVEAUDIO::SETTINGS::RemakeResampler(m_resampler != nullptr, m_normalize != normalize,
+                                           m_resampleQuality != quality,
+                                           m_stereoUpmix != stereoupmix,
+                                           m_mixSubLevel != sublevel))
   {
     m_changeResampler = true;
   }
 
   m_resampleQuality = quality;
   m_normalize = normalize;
+  m_stereoUpmix = stereoupmix;
+  m_mixSubLevel = sublevel;
 }
 
 float CActiveAEBufferPoolResample::GetDelay()
