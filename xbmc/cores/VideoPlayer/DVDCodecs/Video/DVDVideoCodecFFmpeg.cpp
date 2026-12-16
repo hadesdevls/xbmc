@@ -2152,21 +2152,22 @@ void CDVDVideoCodecFFmpeg::CheckDVBaseLayer(VideoPicture* picture,
   m_dvBaseDeclaredPq = pq;
   if (pq)
     CLog::Log(LOGINFO,
-              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4), and its "
-              "RPU declares its HDR picture in SMPTE ST 2084 at {} bits: it is composed as ETSI GS "
-              "CCM 001 composes a base layer in ST 2084 (the reshaping of the RPU takes the HLG signal "
-              "there)",
+              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4 or "
+              "10.4), and its RPU declares its HDR picture in SMPTE ST 2084 at {} bits: it is "
+              "composed as ETSI GS CCM 001 composes a base layer in ST 2084 (the reshaping of the "
+              "RPU takes the HLG signal there)",
               static_cast<int>(header.vdr_bit_depth));
   else
-    CLog::Log(LOGWARNING,
-              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4), and its "
-              "RPU does not declare its HDR picture in SMPTE ST 2084 (signal_eotf {} with parameters "
-              "{} {} {}, signal_bit_depth {}, vdr_bit_depth {}): ETSI GS CCM 001 does not say how such "
-              "a picture is composed, so it is neither sent as native Dolby Vision nor reconstructed "
-              "for output as HDR10; it plays as Kodi plays HLG",
-              color.signal_eotf, color.signal_eotf_param0, color.signal_eotf_param1,
-              color.signal_eotf_param2, static_cast<int>(color.signal_bit_depth),
-              static_cast<int>(header.vdr_bit_depth));
+    CLog::Log(
+        LOGWARNING,
+        "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4 or "
+        "10.4), and its RPU does not declare its HDR picture in SMPTE ST 2084 (signal_eotf {} "
+        "with parameters {} {} {}, signal_bit_depth {}, vdr_bit_depth {}): ETSI GS CCM 001 "
+        "does not say how such a picture is composed, so it is neither sent as native Dolby "
+        "Vision nor reconstructed for output as HDR10; it plays as Kodi plays HLG",
+        color.signal_eotf, color.signal_eotf_param0, color.signal_eotf_param1,
+        color.signal_eotf_param2, static_cast<int>(color.signal_bit_depth),
+        static_cast<int>(header.vdr_bit_depth));
 }
 
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pVideoPicture)
