@@ -4593,6 +4593,27 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
                         : std::string("not taken: it leaves no picture of the stream's size"));
         }
         st->fAspect = SelectAspect(pStream, st->bForcedAspect);
+        // Hades: a Matroska file that gives the part it shows the display size of the whole
+        // picture (ContainerCrop.h: DisplaySizeOfTheWhole()): the pixels of the codec, else square
+        // ones, so that the part keeps its own shape. Not in 3D, whose display size is of the eyes.
+        if (m_bMatroska && st->crop.Any() &&
+            !av_dict_get(pStream->metadata, "stereo_mode", nullptr, 0) &&
+            KODI::CONTAINER_CROP::DisplaySizeOfTheWhole(st->crop, st->iWidth, st->iHeight,
+                                                        pStream->sample_aspect_ratio.num,
+                                                        pStream->sample_aspect_ratio.den))
+        {
+          const AVRational codec{pStream->codecpar->sample_aspect_ratio};
+          st->fAspect = codec.num > 0 && codec.den > 0 &&
+                                av_cmp_q(codec, pStream->sample_aspect_ratio) != 0
+                            ? av_q2d(codec)
+                            : 1.0;
+          CLog::Log(LOGINFO,
+                    "CDVDDemuxFFmpeg::AddStream - stream {}: the file gives the part it shows the "
+                    "display size of the whole picture ({}:{} pixels would stretch it to {}x{}): "
+                    "pixels of {:.4f} taken",
+                    pStream->index, pStream->sample_aspect_ratio.num,
+                    pStream->sample_aspect_ratio.den, st->iWidth, st->iHeight, st->fAspect);
+        }
         if (pStream->codecpar->height)
           st->fAspect *=
               static_cast<double>(KODI::CONTAINER_CROP::ShownWidth(st->crop, st->iWidth)) /
