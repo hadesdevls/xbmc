@@ -106,6 +106,12 @@ public:
   //! the thread that draws, which posts the look to the application thread (RefreshModes()).
   //! While no such event came, nothing at all is done.
   void LookAtModes();
+  //! Hades: a commit of the ordinary output that is due and waits for a frame (CDRMAtomic::CommitDue():
+  //! a change of mode that the driver refused, asked for again; the outputs that Kodi does not use
+  //! turned off): where this pass draws none (frameComes false), the interface is marked dirty, so
+  //! that the next pass draws one and its commit carries them. Called for every pass by the thread
+  //! that draws; nothing while native Dolby Vision has the output.
+  void AskFrameForCommit(bool frameComes);
   //! Hades: ... the look: the display probed, and where it has other modes, the resolutions made
   //! again of them, every choice the one a start makes with them (application thread)
   void RefreshModes();

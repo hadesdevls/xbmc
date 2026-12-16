@@ -91,6 +91,11 @@ public:
   bool TakeModesetGivenUp() override { return std::exchange(m_modesetGivenUp, false); }
   //! Hades: a change of mode that the driver refused waits to be asked for again (CModesetRetry)
   bool ModesetRetryPending() const { return m_modesetRetry.Pending(); }
+  //! Hades: a commit of the ordinary output is due now that only a frame carries: a change of mode
+  //! that the driver refused, asked for again (CModesetRetry), or the turning off of the outputs
+  //! that Kodi does not use. An interface with nothing that changes draws no frame, and they waited
+  //! for one (the window system asks for it: CWinSystemGbm::AskFrameForCommit())
+  bool CommitDue() const;
   //! Hades: the next commit would carry more than a framebuffer: properties added since the last
   //! one, or a modeset that is pending
   bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }

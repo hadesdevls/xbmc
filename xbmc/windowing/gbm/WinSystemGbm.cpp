@@ -3229,6 +3229,17 @@ const char* CWinSystemGbm::ModesInTheWay()
   return MODELIST::InTheWay(busy);
 }
 
+void CWinSystemGbm::AskFrameForCommit(bool frameComes)
+{
+  if (frameComes || NativeDVOutputInUse())
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm || !drm->CommitDue())
+    return;
+  if (auto* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
+}
+
 void CWinSystemGbm::LookAtModes()
 {
   // Nothing at all while no hot-plug event of the device in use came since the last look: two

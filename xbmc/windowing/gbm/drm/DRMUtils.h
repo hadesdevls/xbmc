@@ -20,6 +20,7 @@
 #include "windowing/gbm/GBMUtils.h"
 
 #include <atomic>
+#include <chrono>
 #include <optional>
 #include <set>
 #include <string>
@@ -377,9 +378,15 @@ protected:
   //! Hades: whether ReconsiderSoundOutputs() has something to do
   bool SoundOutputsChanged() const;
   //! Hades: whether the turning off of the outputs that Kodi does not use waits a while more for
-  //! the audio engine to say which audio outputs it uses (5 s each time, six times at most)
+  //! the audio engine to say which audio outputs it uses (looked at again each SOUND_RECHECK,
+  //! SOUND_WAIT at most from the first wait)
   bool WaitsForSoundOutputs();
-  static constexpr int SOUND_WAITS = 6; //!< see WaitsForSoundOutputs()
+  static constexpr std::chrono::seconds SOUND_WAIT{30}; //!< see WaitsForSoundOutputs()
+  //! (1 s: a change of mode that waits for those outputs, CDRMAtomic::DrmAtomicCommit(), goes out
+  //! within a second of the engine's answer; it was 5 s, with no mode waiting)
+  static constexpr std::chrono::seconds SOUND_RECHECK{1};
+  //! Hades: the wait of WaitsForSoundOutputs() is over (the engine never said)
+  bool SoundWaitOver() const;
   //! Hades: a move to another output (PlanOutputMove()) follows the outputs that carry the sound in
   //! use as the turning off does: decided now when the audio engine has said them and nothing was
   //! turned off yet (with the file alone while the turning off would still wait for the engine)
@@ -420,8 +427,8 @@ protected:
   std::vector<std::string> m_otherDeviceFdNodes;
   //! Hades: what DecideSoundOutputs() said last of what was not certain, so that it is said once
   std::vector<std::string> m_soundNotesTold;
-  //! Hades: how many times DisableOtherDevices() waited for the audio engine to say its outputs
-  int m_soundWaits{0};
+  //! Hades: when DisableOtherDevices() first waited for the audio engine to say its outputs
+  std::optional<std::chrono::steady_clock::time_point> m_soundWaitSince;
   //! Hades: says, once, which entries of hades-keep-outputs name none of the outputs of this
   //! device and of those that DisableOtherDevices() looked at, and which outputs of this device
   //! that it names drive nothing (DisableOtherOutputs() says what became of the others)
