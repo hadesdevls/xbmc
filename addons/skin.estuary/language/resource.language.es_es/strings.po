@@ -4957,3 +4957,9 @@ msgstr "Activado, a la frecuencia del modo"
 msgctxt "#54303"
 msgid "Not on: the mode follows the video"
 msgstr "No activo: el modo sigue al vídeo"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades: notice when the flips do not come back after a change of mode to HDMI FRL and the menus go to a mode over TMDS: {0} the mode that did not come back, {1} the mode of the menus now (core #62300)
+msgctxt "#54305"
+msgid "The picture did not come back in {0}: the menus go on in {1} for now. Your resolution stays as you chose it."
+msgstr "La imagen no volvió en {0}: los menús siguen en {1} por ahora. Tu resolución queda como la elegiste."

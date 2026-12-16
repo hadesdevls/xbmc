@@ -131,6 +131,13 @@ public:
   //! Hades: the last commit did not go out as it was asked: the driver refused it, or its test
   //! (the frame then went out with the request before it), or there was no framebuffer
   bool LastCommitRefused() const { return m_lastCommitRefused; }
+  //! Hades: when the driver last took a commit that changed the mode, whichever way it went out
+  //! (FlipPage(), FlipPageTransactional() of native Dolby Vision and its end, the output turned off
+  //! and on): FRL_MODE_CHANGE::Fallback()
+  std::optional<std::chrono::steady_clock::time_point> LastModesetAt() const
+  {
+    return m_lastModesetAt;
+  }
   //! Hades: the error (an errno) of the last test that the driver refused while the request
   //! carried an HDR10+ InfoFrame, which was then tested again without it; nothing since it was
   //! asked last
@@ -192,6 +199,10 @@ public:
 private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,
                        bool strict = false);
+  //! Hades: the output turned off in a commit of its own, before the change of mode from TMDS to
+  //! HDMI FRL that the request carries (FRL_MODE_CHANGE::OffFirst(), FrlModeChange.h); a refusal
+  //! leaves the change of mode in one commit, as before
+  void CommitOutputOffFirst(std::optional<uint64_t> linkBefore);
   void FinishRequest(bool accepted);
   //! \return whether there was an output to turn off: the commit then carries that too
   //! \param mode (Hades) how an output that the user keeps on is left (KEEP_OUTPUTS::KeepMode):
@@ -303,6 +314,7 @@ private:
   bool m_flipRefused = false;
   bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
   bool m_lastCommitRefused = false; //!< Hades: see LastCommitRefused()
+  std::optional<std::chrono::steady_clock::time_point> m_lastModesetAt; //!< Hades: LastModesetAt()
   bool m_bufferTaken = true; //!< Hades: see LastBufferTaken()
   std::optional<int> m_hdr10PlusTestError; //!< Hades: see TakeHDR10PlusTestError()
   uint64_t m_requestGeneration = 0; //!< Hades: see RequestGeneration()

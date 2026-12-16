@@ -20,6 +20,7 @@
 #include "utils/ModeChangeTime.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
+#include "windowing/gbm/FrlModeChange.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
 #include "windowing/gbm/HdmiVrrOff.h"
 #include "windowing/gbm/ModesetReport.h"
@@ -526,6 +527,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       modeset && m_connector && m_connector->SupportsProperty("NV_OUTPUT_LINK");
   const std::optional<uint64_t> linkBefore =
       reportsLink ? m_connector->ReadPropertyValue("NV_OUTPUT_LINK") : std::nullopt;
+  // Hades: a change of mode from TMDS to HDMI FRL goes out in two commits, the output off first
+  // (FrlModeChange.h); not where the test of this request was refused and the one before it goes
+  // out in its place, which changes no mode
+  if (reportsLink && !fellBack &&
+      FRL_MODE_CHANGE::OffFirst(linkBefore, m_mode ? m_mode->clock : 0, m_active, moving))
+    CommitOutputOffFirst(linkBefore);
   const auto commitStart = std::chrono::steady_clock::now();
   ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags, nullptr);
   // Hades: how long a commit that changes the mode took, for the report of a slow pass of the GUI
@@ -627,9 +634,53 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // Hades: the request assembled with a modeset carried the selected mode in MODE_ID; the one
   // before it, which a refused test fell back to, left the mode as it was
   m_committedMode.Accepted((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0 && !fellBack, m_mode);
+  // Hades: when a change of mode went out (FRL_MODE_CHANGE::Fallback())
+  if (modeset && !fellBack)
+    m_lastModesetAt = std::chrono::steady_clock::now();
   m_dvFrameTest.Accepted(strict, modeset);
   FinishRequest(true);
   return true;
+}
+
+void CDRMAtomic::CommitOutputOffFirst(std::optional<uint64_t> linkBefore)
+{
+  const double hz = (m_mode && m_mode->htotal && m_mode->vtotal)
+                        ? m_mode->clock * 1000.0 /
+                              (static_cast<double>(m_mode->htotal) * m_mode->vtotal)
+                        : 0.0;
+  const std::string name = m_connector ? m_connector->GetName() : "none";
+  CDRMAtomicRequest off;
+  if (!m_crtc || !off.AddProperty(m_crtc, "ACTIVE", 0))
+  {
+    CLog::Log(LOGWARNING,
+              "Change of mode on {} to {}x{} @ {:.3f} Hz over HDMI FRL: the output could not be "
+              "asked to go off first; the change of mode goes out in one commit",
+              name, m_mode ? m_mode->hdisplay : 0, m_mode ? m_mode->vdisplay : 0, hz);
+    return;
+  }
+  const auto start = std::chrono::steady_clock::now();
+  const int ret = drmModeAtomicCommit(m_fd, off.Get(), DRM_MODE_ATOMIC_ALLOW_MODESET, nullptr);
+  const int error = errno;
+  const double ms =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  if (ret != 0)
+  {
+    CLog::Log(LOGWARNING,
+              "Change of mode on {} to {}x{} @ {:.3f} Hz over HDMI FRL: the driver refused to turn "
+              "the output off first ({}, {:.0f} ms); the change of mode goes out in one commit, as "
+              "before",
+              name, m_mode ? m_mode->hdisplay : 0, m_mode ? m_mode->vdisplay : 0, hz,
+              strerror(error), ms);
+    return;
+  }
+  off.CacheProperties();
+  CLog::Log(LOGINFO,
+            "Change of mode on {} from {} to {}x{} @ {:.3f} Hz, which goes over HDMI FRL: the "
+            "output turned off first, in a commit of its own that took {:.0f} ms; the new mode "
+            "goes out in the next one (the head starts over FRL from an output that is off: "
+            "FrlModeChange.h)",
+            name, CModesetReport::LinkText(linkBefore), m_mode ? m_mode->hdisplay : 0,
+            m_mode ? m_mode->vdisplay : 0, hz, ms);
 }
 
 CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& add,
