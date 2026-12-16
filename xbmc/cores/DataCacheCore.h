@@ -90,10 +90,16 @@ public:
     int bedChannels = 0; //!< ... the channels of its beds
     std::string bedName; //!< ... and their layout ("7.1.2", "LFE"; empty without a bed)
     int dynamicObjects = 0; //!< ... and its dynamic objects
-    std::optional<int> dialnorm; //!< its dialogue level, dB
+    std::optional<int> dialogueLevel; //!< AC-3, E-AC-3: the level of its dialogue, dBFS
+    std::optional<int> dialnormGain; //!< DTS: its dialogue normalisation gain, dB
   };
   void SetAudioPresentation(SAudioPresentation presentation);
   SAudioPresentation GetAudioPresentation();
+  //! Hades: what passthrough sends in place of the dialogue normalisation of the stream
+  //! (audiooutput.hadesdialnorm, cores/AudioEngine/Utils/DialnormOverride.h), in the unit of the
+  //! stream's own; nothing while it sends what the stream says
+  void SetAudioDialnormSent(std::optional<int> sent);
+  std::optional<int> GetAudioDialnormSent();
 
   // player subtitle info
   void SetSubtitleDecoderName(std::string name);
@@ -270,6 +276,7 @@ protected:
     int queueLevel;
     int queueDataLevel;
     SAudioPresentation presentation;
+    std::optional<int> dialnormSent;
   } m_playerAudioInfo;
 
   CCriticalSection m_subtitlePlayerSection;

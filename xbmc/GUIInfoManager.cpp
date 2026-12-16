@@ -1377,20 +1377,36 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///   \table_row3{   <b>`Player.Process(audio.dialnorm)`</b>,
 ///                  \anchor Player_Process_audio_dialnorm
 ///                  _string_,
-///     @return The dialogue level (dialnorm) that the audio stream that plays says it has\, as
-///     `-27 dB`: AC-3\, E-AC-3 and DTS (its core\, or its Rev2 auxiliary data). Empty while it is
-///     not known\, when the stream says none\, and for TrueHD (what its codes mean is not public).
-///     Hades never changes it: it is what a decoder that follows it applies. Named as in the
-///     CoreELEC builds that have it (avdvplus).
+///     @return The dialogue normalisation that the audio stream that plays says it has\, with
+///     its unit\, which is not the same thing in each format: for AC-3 and E-AC-3 the level of the
+///     dialogue below full scale\, as `-27 dBFS` (a receiver lowers the sound by its distance to
+///     -31 dBFS); for DTS (its core\, or its Rev2 auxiliary data) the dialogue normalisation gain
+///     that a decoder applies\, as `-10 dB`. Empty while it is not known\, when the stream says
+///     none\, and for TrueHD (what its codes mean is not public). It is the stream's: what
+///     passthrough sends in its place with "Dialogue normalisation at 0 dB in passthrough" is
+///     `Player.Process(audiodialnormsent)`. Named as in the CoreELEC builds that have it (avdvplus).
 ///     <p><hr>
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_audio_dialnorm `Player.Process(audio.dialnorm)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(audiodialoguelevel)`</b>,
+///                  \anchor Player_Process_audiodialoguelevel
+///                  _string_,
+///     @return The level of the dialogue that an AC-3 or E-AC-3 stream says it has\, as
+///     `-27 dBFS`; empty for other formats. `Player.Process(audiodialnormgain)` is the dialogue
+///     normalisation gain of a DTS stream\, as `-10 dB`\, empty for other formats.
+///     `Player.Process(audiodialnormsent)` is what passthrough sends in place of either with
+///     "Dialogue normalisation at 0 dB in passthrough" (`-31 dBFS`\, `0 dB`)\, empty while it
+///     sends what the stream says.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_audiodialoguelevel `Player.Process(audiodialoguelevel)`\endlink
 ///     <p>
 ///   }
 /// \table_end
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 29> player_process = {{
+constexpr std::array<InfoMap, 32> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1421,6 +1437,9 @@ constexpr std::array<InfoMap, 29> player_process = {{
     {"audio.object.count",  PLAYER_PROCESS_AUDIO_OBJECT_COUNT},
     {"audio.dialnorm",      PLAYER_PROCESS_AUDIO_DIALNORM},
     {"audiobedlayout",      PLAYER_PROCESS_AUDIO_BED_LAYOUT},
+    {"audiodialoguelevel",  PLAYER_PROCESS_AUDIO_DIALOGUE_LEVEL},
+    {"audiodialnormgain",   PLAYER_PROCESS_AUDIO_DIALNORM_GAIN},
+    {"audiodialnormsent",   PLAYER_PROCESS_AUDIO_DIALNORM_SENT},
 }};
 // clang-format on
 

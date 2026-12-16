@@ -123,10 +123,17 @@
 					<param name="value" value="$VAR[HadesAudioObjectsVar]"/>
 					<param name="visible" value="!String.IsEmpty(Player.Process(audio.object.count))"/>
 				</include>
+				<!-- (Hades: the dialogue level of Dolby, the dialogue normalisation gain of DTS, and what
+				     passthrough sends in its place with "Dialogue normalisation at 0 dB in passthrough") -->
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[32244]"/>
-					<param name="value" value="$INFO[Player.Process(audio.dialnorm)]"/>
-					<param name="visible" value="!String.IsEmpty(Player.Process(audio.dialnorm))"/>
+					<param name="value" value="$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($LOCALIZE[32365] ,)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audiodialoguelevel))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32364]"/>
+					<param name="value" value="$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($LOCALIZE[32365] ,)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audiodialnormgain))"/>
 				</include>
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31815]"/>

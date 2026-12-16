@@ -12,6 +12,7 @@
 #include "DVDStreamInfo.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Utils/PackerMAT.h"
+#include "cores/DataCacheCore.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"
@@ -250,10 +251,19 @@ void CDVDAudioCodecPassthrough::Dialnorm()
                          "left as the stream says: nothing public describes its dialogue norm");
     m_dialnormOn = on;
   }
-  if (!on || trueHD)
+  if (on && !trueHD)
+    if (const auto line = m_dialnorm.Apply(m_buffer, m_dataSize))
+      CLog::Log(LOGINFO, "CDVDAudioCodecPassthrough: {}", *line);
+  // what the player information says is sent in place of the stream's own
+  PublishDialnormSent(on && !trueHD ? m_dialnorm.Sent() : std::nullopt);
+}
+
+void CDVDAudioCodecPassthrough::PublishDialnormSent(std::optional<int> sent)
+{
+  if (sent == m_dialnormSent)
     return;
-  if (const auto line = m_dialnorm.Apply(m_buffer, m_dataSize))
-    CLog::Log(LOGINFO, "CDVDAudioCodecPassthrough: {}", *line);
+  m_dialnormSent = sent;
+  CServiceBroker::GetDataCacheCore().SetAudioDialnormSent(sent);
 }
 
 void CDVDAudioCodecPassthrough::DialnormSummary()
@@ -265,6 +275,7 @@ void CDVDAudioCodecPassthrough::DialnormSummary()
               m_dialnorm.Rewritten(), m_dialnorm.Frames());
   m_dialnorm.Reset();
   m_dialnormOn.reset();
+  PublishDialnormSent(std::nullopt);
 }
 
 unsigned int CDVDAudioCodecPassthrough::PackTrueHD()

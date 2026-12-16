@@ -335,6 +335,20 @@ CDataCacheCore::SAudioPresentation CDataCacheCore::GetAudioPresentation()
   return m_playerAudioInfo.presentation;
 }
 
+void CDataCacheCore::SetAudioDialnormSent(std::optional<int> sent)
+{
+  std::unique_lock lock(m_audioPlayerSection);
+
+  m_playerAudioInfo.dialnormSent = sent;
+}
+
+std::optional<int> CDataCacheCore::GetAudioDialnormSent()
+{
+  std::unique_lock lock(m_audioPlayerSection);
+
+  return m_playerAudioInfo.dialnormSent;
+}
+
 void CDataCacheCore::SetAudioLiveBitRate(int bitRate)
 {
   std::unique_lock lock(m_audioPlayerSection);
