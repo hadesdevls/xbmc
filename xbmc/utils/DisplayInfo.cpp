@@ -38,6 +38,13 @@ namespace
 //   same Dolby vendor InfoFrame (0 there, the 15-byte form and version 0 mean the HDMI 1.4b
 //   vendor InfoFrame), of any display management version (Hades: a display of 2 or 3 is sent the
 //   content mapping v2.9 part of the metadata, which it reads: dvbridge_set_display_management()).
+// - Hades: the HDMI 1.4b vendor InfoFrame with the tunnel of the Standard mode is what the HDMI
+//   transmitter of Amlogic sends for the other forms (hdmitx_set_vsif_pkt(): "ver0 and ver1_15 and
+//   ver1_12bit with ll= 0 use hdmi 1.4b VSIF"), which its EDID reader takes as version 0 with a
+//   payload of 0x19 bytes and version 1 with 0x0E, or 0x0B with the low-latency field 0
+//   (hdmi14bAsked). With QS in a video capability data block anywhere in the EDID, as the Standard
+//   tunnel needs it (hdmi14b). Read at the end of the walk, which goes over every block and checks
+//   each as above; nothing else of the result depends on it.
 DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
 {
   static constexpr uint8_t magic[8] = {0, 255, 255, 255, 255, 255, 255, 0};
@@ -47,6 +54,10 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
     return {};
   DolbyVideoBlock result;
   unsigned int found = 0;
+  // Hades: for the HDMI 1.4b verdict (at the end): the payload of the Dolby VSVDB, and whether a
+  // video capability data block says QS
+  const uint8_t* dolby = nullptr;
+  bool qs = false;
   for (size_t block = 0; block < size / 128; ++block)
   {
     const uint8_t* b = edid.data() + block * 128;
@@ -68,12 +79,17 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
       const uint8_t* data = b + pos + 1;
       if (pos + len + 1 > end)
         return {};
+      // Hades: video capability data block (extended tag 0) with QS, of a payload of two bytes as
+      // the kernel reads it
+      if ((b[pos] >> 5) == 7 && len == 2 && data[0] == 0 && (data[1] & 0x40))
+        qs = true;
       // Extended vendor-specific video data block, little-endian Dolby OUI
       if ((b[pos] >> 5) == 7 && len >= 4 && data[0] == 1 && data[1] == 0x46 && data[2] == 0xd0 &&
           data[3] == 0)
       {
         if (++found != 1 || len < 5)
           return {};
+        dolby = data;
         result.valid = true;
         result.length = len;
         result.version = data[4] >> 5;
@@ -128,6 +144,23 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
         }
       }
       pos += len + 1;
+    }
+  }
+  // Hades: the HDMI 1.4b vendor InfoFrame (above), once the whole EDID is known to be valid with
+  // this block its only Dolby VSVDB
+  if (dolby)
+  {
+    const unsigned int len = result.length;
+    if ((result.version == 0 && len == 25) || (result.version == 1 && len == 14) ||
+        (result.version == 1 && len == 11 && (dolby[7] & 3) == 0))
+    {
+      result.hdmi14bAsked = true;
+      result.hdmi14b = qs;
+      result.hdmi14bAt2160p60 = (dolby[4] & 2) != 0;
+      // Version 1: the field of dmVersion. Version 0: the byte of its major and minor version,
+      // after the flags (dolby[4]), the 12 of the primaries and the white point and the 3 of the
+      // target's levels (Amlogic's hdmi_tx_edid.c), whose major version the metadata go by
+      result.hdmi14bDmVersion = result.version == 1 ? ((dolby[4] >> 2) & 7) + 2 : dolby[20] >> 4;
     }
   }
   return result;

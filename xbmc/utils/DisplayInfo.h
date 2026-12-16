@@ -88,6 +88,21 @@ struct DolbyVideoBlock
   //! Its primaries, CIE 1931 xy of red, green and blue (version 2, and version 1 in its 12-byte
   //! form), all 0 when not read
   double redX = 0, redY = 0, greenX = 0, greenY = 0, blueX = 0, blueY = 0;
+
+  //! Hades: the block asks for the older signalling, the HDMI 1.4b vendor InfoFrame (24 bytes, OUI
+  //! 00-0C-03) with the tunnel of the Standard mode, in one of its three forms: version 0 of 26
+  //! bytes, version 1 of 15 bytes, or version 1 of 12 bytes with the low-latency field 0 (TVs of
+  //! 2016, LG OLED among them, and some later ones). Every block of the EDID valid, as above, and
+  //! the block the only Dolby VSVDB. The fields above keep what they say without it.
+  bool hdmi14bAsked = false;
+  //! ... and the EDID lets the source select the RGB quantization range (a video capability data
+  //! block with QS anywhere in it), which the full range RGB of the tunnel's AVI InfoFrame needs:
+  //! a display that native output can send that signalling to
+  bool hdmi14b = false;
+  bool hdmi14bAt2160p60 = false; //!< ... the 2160p60 bit of that block
+  //! ... the version of Dolby Vision display management of that block: of version 1, its field + 2
+  //! (as dmVersion); of version 0, its major version (2: the blocks known say 2.8 and 2.12)
+  unsigned int hdmi14bDmVersion = 0;
 };
 
 //! Hades: cd/m2 of a 12-bit PQ signal level (SMPTE ST 2084 EOTF of level / 4095), as the Dolby
@@ -144,6 +159,23 @@ public:
   bool SupportsLegacyDolbyVisionOnly() const
   {
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version < 2;
+  }
+  //! Hades: Dolby Vision with that older signalling, over the tunnel of the Standard mode: the
+  //! block asks for it (DolbyVideoBlock::hdmi14bAsked) and the display lets the source select the
+  //! RGB range (DolbyVideoBlock::hdmi14b), the rule that the kernel backends follow for it. Native
+  //! output sends it only where the user turns it on (videoscreen.hadesdvhdmi14b): whether a
+  //! display takes it cannot be known from here.
+  bool SupportsHdmi14bDolbyVision() const { return m_dolbyVideo.hdmi14b; }
+  //! ... at 2160p above 30 Hz: with the 2160p60 bit of the block
+  bool SupportsHdmi14bDolbyVision2160p60() const
+  {
+    return m_dolbyVideo.hdmi14b && m_dolbyVideo.hdmi14bAt2160p60;
+  }
+  //! ... the version of Dolby Vision display management that its block gives (2 and up), 0 without
+  //! it: which content mapping the display reads
+  unsigned int Hdmi14bDolbyVisionDmVersion() const
+  {
+    return m_dolbyVideo.hdmi14b ? m_dolbyVideo.hdmi14bDmVersion : 0;
   }
   //! Hades: the display takes Dolby Vision Low-Latency (DolbyVideoBlock::lowLatency), with or
   //! without the Standard mode: by the rule of the kernel backends for it (drm_dvbridge_ll_edid(),
