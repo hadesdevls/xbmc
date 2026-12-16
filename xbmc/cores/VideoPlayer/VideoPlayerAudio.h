@@ -18,8 +18,11 @@
 #include "threads/Thread.h"
 #include "utils/BitstreamStats.h"
 
+#include <atomic>
+#include <chrono>
 #include <list>
 #include <mutex>
+#include <optional>
 #include <utility>
 
 
@@ -81,6 +84,12 @@ protected:
   //! codec changes, in which case we may want to switch passthrough on/off.
   bool SwitchCodecIfNeeded();
   void SetSyncType(bool passthrough);
+  //! \brief Creates the output for the frame, in place of the one there is.
+  void SetupOutput(const DVDAudioFrame& audioframe);
+  //! \brief Whether the output may be created now (see m_outputWorks).
+  bool OutputRetryDue() const;
+  //! \brief The output could not be created, or the engine has no sink for it.
+  void OutputNotWorking();
 
   CDVDMessageQueue m_messageQueue;
   CDVDMessageQueue& m_messageParent;
@@ -119,6 +128,35 @@ protected:
   SInfo            m_info;
 
   bool m_displayReset = false;
+
+  // Without an output the frame in hand could never go: it was offered again and again, the queue
+  // of this player filled up, the demuxer stopped reading (it does while a queue is full) and
+  // the video starved with the clock running: a black picture under a time bar that moves.
+  // Until an output has taken data of the stream:
+  // - the output is tried again twice a second;
+  // - once the engine has said for a moment that it has no sink (IAE::HasNoSink()), the frames
+  //   are dropped as their time comes, so that the video plays; if that lasts, the player is
+  //   told (PLAYER_AUDIO_OUTPUT_FAILED), and it closes the stream;
+  // - otherwise (an engine that is suspended while the display changes its mode, or busy
+  //   opening its sink, or without it for an instant) the frame waits, as before.
+  // An output that has worked is left to the engine, as before.
+  bool m_outputWorks = false; //!< the output has taken data of this stream
+  bool m_outputFailed = false; //!< the player was told
+  //! the engine accepted the stream and then had no sink for it: it is the stream (its device,
+  //! its format) that it cannot play
+  bool m_outputAccepted = false;
+  std::optional<std::chrono::steady_clock::time_point> m_outputFailingSince; //!< no output since
+  //! the engine says without interruption that it has no sink since
+  std::optional<std::chrono::steady_clock::time_point> m_noSinkSeen;
+  //! the output fails for want of a sink since (an engine that has a sink only until it gets
+  //! the stream does not interrupt it)
+  std::optional<std::chrono::steady_clock::time_point> m_noSinkSince;
+  std::chrono::steady_clock::time_point m_outputRetry;
+  //! Another stream is on its way from the player (the thread stays): what is found about the
+  //! output from now on is about the stream that it replaces, and is not reported. Set, and
+  //! checked together with the report, under the lock.
+  std::atomic<bool> m_streamChange{false};
+  CCriticalSection m_reportLock;
   unsigned int m_disconAdjustTimeMs = 50; // maximum sync-off before adjusting
   int m_disconAdjustCounter = 0;
 };

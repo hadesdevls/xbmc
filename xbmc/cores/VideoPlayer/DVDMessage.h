@@ -54,6 +54,7 @@ public:
     PLAYER_REPORT_STATE,
     PLAYER_FRAME_ADVANCE,
     PLAYER_DISPLAY_RESET,           // report display reset event
+    PLAYER_AUDIO_OUTPUT_FAILED,     // no sink for the audio stream (CDVDMsgBool: accepted before)
 
     // demuxer related messages
     DEMUXER_PACKET,                 // data packet
@@ -148,12 +149,19 @@ typedef CDVDMsgType<double> CDVDMsgDouble;
 class CDVDMsgPlayerSetAudioStream : public CDVDMsg
 {
 public:
-  explicit CDVDMsgPlayerSetAudioStream(int streamId) : CDVDMsg(PLAYER_SET_AUDIOSTREAM) { m_streamId = streamId; }
+  //! \param retry the choice is not the user's: the player opens again the stream that it
+  //! closed for want of an audio output
+  explicit CDVDMsgPlayerSetAudioStream(int streamId, bool retry = false)
+    : CDVDMsg(PLAYER_SET_AUDIOSTREAM), m_streamId(streamId), m_retry(retry)
+  {
+  }
   ~CDVDMsgPlayerSetAudioStream() override = default;
 
   int GetStreamId() { return m_streamId; }
+  bool IsRetry() const { return m_retry; }
 private:
   int m_streamId;
+  bool m_retry;
 };
 
 class CDVDMsgPlayerSetVideoStream : public CDVDMsg

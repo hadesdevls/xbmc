@@ -31,6 +31,22 @@
 
 using namespace std::chrono_literals;
 
+namespace
+{
+// An audio engine that lost its sink at a change of the display mode, or that is starting, has it
+// back within this time: longer than its own first retries (after 0.5, 1 and 2 seconds).
+constexpr auto OUTPUT_GRACE = 5s;
+constexpr auto OUTPUT_RETRY = 500ms;
+// An engine that is without its sink for less than this (it opens it again after a change of
+// the display mode) serves the stream when it has it back: nothing is dropped for it.
+constexpr auto NO_SINK_SETTLE = 1500ms;
+// A frame without an output is dropped when the clock is this near to it, about the time that
+// the output would have needed it; and when the clock is this far behind it, which no queue
+// explains (the clock jumped back): it would wait while the queue fills up.
+constexpr double DROP_AHEAD = DVD_MSEC_TO_TIME(100);
+constexpr double DROP_FAR = DVD_MSEC_TO_TIME(10000);
+} // unnamed namespace
+
 class CDVDMsgAudioCodecChange : public CDVDMsg
 {
 public:
@@ -97,7 +113,13 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
   }
 
   if(m_messageQueue.IsInited())
+  {
+    {
+      std::unique_lock lock(m_reportLock);
+      m_streamChange = true;
+    }
     m_messageQueue.Put(std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec)), 0);
+  }
   else
   {
     OpenStream(hints, std::move(codec));
@@ -134,6 +156,13 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints, std::unique_ptr<CDVDAu
   m_audioClock = 0;
   m_hasAudioTimestamp = false;
   m_stalled = m_messageQueue.GetPacketCount(CDVDMsg::DEMUXER_PACKET) == 0;
+  // a new stream: its output is judged from scratch
+  m_outputFailed = false;
+  m_outputAccepted = false;
+  m_outputFailingSince.reset();
+  m_noSinkSeen.reset();
+  m_noSinkSince.reset();
+  m_streamChange = false;
 
   m_prevsynctype = -1;
   m_synctype = SYNC_DISCON;
@@ -183,6 +212,12 @@ void CVideoPlayerAudio::CloseStream(bool bWaitForBuffers)
   }
 
   m_audioSink.Destroy(true);
+  m_outputWorks = false;
+  m_outputFailed = false;
+  m_outputAccepted = false;
+  m_outputFailingSince.reset();
+  m_noSinkSeen.reset();
+  m_noSinkSince.reset();
 
   // uninit queue
   m_messageQueue.End();
@@ -248,6 +283,10 @@ void CVideoPlayerAudio::Process()
     auto timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::duration<double, std::ratio<1>>(m_audioSink.GetCacheTime()));
 
+    // without an output there is no cache to wait for: do not spin while waiting for messages
+    if (m_outputFailingSince && timeout < 10ms)
+      timeout = 10ms;
+
     // read next packet and return -1 on error
     int priority = 1;
     //Do we want a new audio frame?
@@ -292,8 +331,10 @@ void CVideoPlayerAudio::Process()
       if (priority)
         continue;
 
+      // (an empty queue while there is no output is not a stall of the sound: the player must
+      // not stop to fill its buffers for it)
       if (m_processInfo.IsTempoAllowed(static_cast<float>(m_speed)/DVD_PLAYSPEED_NORMAL) &&
-          !m_stalled && m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
+          !m_stalled && m_syncState == IDVDStreamPlayer::SYNC_INSYNC && !m_outputFailingSince)
       {
         // while AE sync is active, we still have time to fill buffers
         if (m_syncTimer.IsTimePast())
@@ -449,6 +490,9 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::PLAYER_DISPLAY_RESET))
     {
       m_displayReset = true;
+      // an engine without a sink may get it back with the display: it has its time again
+      m_noSinkSeen.reset();
+      m_noSinkSince.reset();
     }
   }
 }
@@ -521,18 +565,14 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     // we have successfully decoded an audio frame, setup renderer to match
     if (!m_audioSink.IsValidFormat(audioframe))
     {
-      if (m_speed)
-        m_audioSink.Drain();
-
-      m_audioSink.Destroy(false);
-
-      if (!m_audioSink.Create(audioframe, m_streaminfo.codec, m_synctype == SYNC_RESAMPLE))
-        CLog::Log(LOGERROR, "{} - failed to create audio renderer", __FUNCTION__);
-
-      m_prevsynctype = -1;
-
-      if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
-        m_audioSink.Resume();
+      if (OutputRetryDue())
+        SetupOutput(audioframe);
+      else
+      {
+        // not now (see m_outputWorks), but an output of another format is never fed
+        m_audioSink.Destroy(false);
+        m_outputWorks = false;
+      }
     }
 
     m_audioSink.SetDynamicRangeCompression(
@@ -545,6 +585,16 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     double curDB = 20 * log10(clev);
     audioframe.centerMixLevel = pow(10, (curDB + m_processInfo.GetVideoSettings().m_CenterMixLevel) / 20);
     audioframe.hasDownmix = true;
+  }
+  else if (m_outputFailingSince && !m_audioSink.IsValidFormat(audioframe) && OutputRetryDue())
+  {
+    // the frame in hand waits for an output (see m_outputWorks): try again
+    SetupOutput(audioframe);
+
+    m_audioSink.SetDynamicRangeCompression(
+        static_cast<long>(m_processInfo.GetVideoSettings().m_VolumeAmplification * 100));
+
+    SetSyncType(audioframe.passthrough);
   }
 
   if (m_synctype == SYNC_DISCON)
@@ -562,7 +612,78 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     }
   }
 
-  int framesOutput = m_audioSink.AddPackets(audioframe);
+  // see m_outputWorks
+  bool drop = false;
+  if (!m_outputWorks)
+  {
+    const auto now = std::chrono::steady_clock::now();
+    if (!CServiceBroker::GetActiveAE()->HasNoSink())
+      m_noSinkSeen.reset();
+    else if (!m_noSinkSeen)
+      m_noSinkSeen = now;
+
+    const bool noSink = m_noSinkSeen && now - *m_noSinkSeen >= NO_SINK_SETTLE;
+    if (noSink && m_audioSink.IsValidFormat(audioframe))
+    {
+      // The engine accepted the stream and then could not open its sink for it (it answers
+      // before it tries). Free the stream, so that the engine can recover without it.
+      if (!m_outputFailingSince)
+        CLog::Log(LOGERROR, "{} - the audio engine has no sink for the stream", __FUNCTION__);
+      m_outputAccepted = true;
+      m_audioSink.Destroy(false);
+      OutputNotWorking();
+    }
+    drop = (noSink || m_outputFailed) && !m_audioSink.IsValidFormat(audioframe);
+
+    // The first moments without a sink: the frame waits here. AddPackets() would wait for its
+    // whole time with a stream that the engine cannot serve, and nothing is reported as started
+    // yet, so that the sound of a file that starts now is whole if the sink is back at once.
+    if (!drop && m_noSinkSeen)
+    {
+      CThread::Sleep(10ms);
+      return true;
+    }
+  }
+
+  int framesOutput = 0;
+  if (drop)
+  {
+    // The frame is dropped when its time comes, not before: the queue of this player keeps its
+    // level, and if an output appears the sound is where it has to be. It is dropped at once
+    // when its time cannot come: while no sound is played anyway (fast forward, rewind), and
+    // when the clock is far behind it.
+    const double clock = m_pClock->GetClock();
+    const bool due =
+        m_syncState == IDVDStreamPlayer::SYNC_STARTING ||
+        (m_syncState == IDVDStreamPlayer::SYNC_INSYNC &&
+         (audioframe.pts <= clock + DROP_AHEAD || audioframe.pts > clock + DROP_FAR ||
+          (m_speed != DVD_PLAYSPEED_PAUSE &&
+           !m_processInfo.IsTempoAllowed(static_cast<float>(m_speed) / DVD_PLAYSPEED_NORMAL))));
+    if (!due)
+    {
+      CThread::Sleep(10ms);
+      return true;
+    }
+    framesOutput = audioframe.nb_frames - audioframe.framesOut;
+  }
+  else
+  {
+    framesOutput = m_audioSink.AddPackets(audioframe);
+
+    if (framesOutput > 0)
+    {
+      m_outputWorks = true;
+      m_outputAccepted = false;
+      m_outputFailingSince.reset();
+      m_noSinkSeen.reset();
+      m_noSinkSince.reset();
+    }
+    else if (m_outputFailingSince && !m_audioSink.IsValidFormat(audioframe))
+    {
+      // no output yet from an engine that has a sink: the frame waits for it
+      CThread::Sleep(10ms);
+    }
+  }
 
   // guess next pts
   m_audioClock += audioframe.duration * ((double)framesOutput / audioframe.nb_frames);
@@ -596,6 +717,70 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
   }
 
   return true;
+}
+
+void CVideoPlayerAudio::SetupOutput(const DVDAudioFrame& audioframe)
+{
+  if (m_speed)
+    m_audioSink.Drain();
+
+  m_audioSink.Destroy(false);
+  m_outputWorks = false;
+
+  if (!m_audioSink.Create(audioframe, m_streaminfo.codec, m_synctype == SYNC_RESAMPLE))
+  {
+    if (!m_outputFailingSince)
+      CLog::Log(LOGERROR, "ProcessDecoderOutput - failed to create audio renderer");
+    OutputNotWorking();
+  }
+
+  m_prevsynctype = -1;
+
+  if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
+    m_audioSink.Resume();
+}
+
+bool CVideoPlayerAudio::OutputRetryDue() const
+{
+  if (m_outputFailed)
+    return false;
+
+  return !m_outputFailingSince || std::chrono::steady_clock::now() >= m_outputRetry;
+}
+
+void CVideoPlayerAudio::OutputNotWorking()
+{
+  const auto now = std::chrono::steady_clock::now();
+  if (!m_outputFailingSince)
+    m_outputFailingSince = now;
+  m_outputRetry = now + OUTPUT_RETRY;
+
+  // An engine that is suspended, or busy, gets its output in the end. Only one without a sink
+  // leaves nothing to wait for.
+  if (!CServiceBroker::GetActiveAE()->HasNoSink())
+  {
+    m_noSinkSince.reset();
+    return;
+  }
+
+  if (!m_noSinkSince)
+    m_noSinkSince = now;
+
+  if (now - *m_noSinkSince < OUTPUT_GRACE)
+    return;
+
+  {
+    std::unique_lock lock(m_reportLock);
+    if (m_streamChange)
+      return;
+
+    m_outputFailed = true;
+    m_messageParent.Put(
+        std::make_shared<CDVDMsgBool>(CDVDMsg::PLAYER_AUDIO_OUTPUT_FAILED, m_outputAccepted));
+  }
+  CLog::Log(LOGERROR, "CVideoPlayerAudio - the audio engine has had no sink for {} s: the player "
+                      "is told",
+            std::chrono::duration_cast<std::chrono::seconds>(now - *m_noSinkSince).count());
 }
 
 void CVideoPlayerAudio::SetSyncType(bool passthrough)
