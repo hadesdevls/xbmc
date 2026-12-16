@@ -34,6 +34,9 @@
 		<value condition="Window.IsActive(visualisation)">$MAP[HadesAltAudioMap, MusicPlayer.Codec]</value>
 		<value>$MAP[HadesAltAudioMap, ListItem.AudioCodec]</value>
 	</variable>
+	<variable name="HadesAudioObjectsVar">
+		<value>$INFO[Player.Process(audiobedlayout),$ADDON[skin.estuary 32251] , + ]$INFO[Player.Process(audio.object.count),, $ADDON[skin.estuary 32252]]</value>
+	</variable>
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$ADDON[skin.estuary 31822]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),syncdisplay)">$ADDON[skin.estuary 31821] ($LOCALIZE[13510]: $LOCALIZE[305])</value>
