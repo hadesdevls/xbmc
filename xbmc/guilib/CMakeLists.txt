@@ -158,6 +158,7 @@ set(HEADERS AspectRatio.h
             ISliderCallback.h
             IWindowManagerCallback.h
             SkinMapManager.h
+            StereoOutputChoice.h
             StereoscopicsManager.h
             Texture.h
             TextureBase.h

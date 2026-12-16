@@ -379,13 +379,18 @@ public:
   }
 
   /*!
-   * \brief Hades: how to draw the two eyes when they are asked for side by side
-   * \param wanted SPLIT_VERTICAL
-   * \return SPLIT_HORIZONTAL where the output takes the eyes one above the other in a layout
-   *         that keeps all of each eye (frame packing), which nothing drawn side by side can
-   *         be sent as; else what was asked for
+   * \brief Hades: how to draw the two eyes of a 3D mode that is applied
+   * \param wanted the layout to draw (the automatic mode resolved already)
+   * \param automatic it comes from the automatic mode ("Same as movie"): the layout of the video
+   * \return SPLIT_HORIZONTAL for side by side of the automatic mode where the output takes the
+   *         eyes one above the other in a layout that keeps all of each eye (frame packing),
+   *         which nothing drawn side by side can be sent as; else what was asked for: a layout
+   *         that the user chose is drawn as chosen (STEREO_OUTPUT::MayDrawForFramePacking())
    */
-  virtual RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) { return wanted; }
+  virtual RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted, bool automatic)
+  {
+    return wanted;
+  }
 
   /*!
    * \brief Hades: whether the display says that it takes stereoscopic 3D
