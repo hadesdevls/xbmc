@@ -155,6 +155,22 @@ constexpr Packing PackingOf(std::string_view mode)
   return Packing::NONE;
 }
 
+/*!
+ * \brief Whether a picture of this stereo mode is one of a 3D video: not one without a stereo mode,
+ *        nor one that says it is 2D, "mono", as Kodi has it (CStereoscopicsManager,
+ *        GetFlagsStereoMode(): drawn whole, the display left in 2D)
+ *
+ * Such is the base view alone of a stream of two views whose decoder of both was given up, its 3D
+ * gone back to 2D where the processor could not keep up (KODI::MULTIVIEW::BASE_ONLY_STEREO_MODE): it
+ * is the same picture as that of the stream played in 2D from its start, and goes to the Dolby
+ * Vision bridge as that one does. Taken for a 3D picture, it went nowhere: a Dolby Vision 3D film of
+ * profile 20 showed its base layer in IPT-PQ-c2 as it is (green and purple).
+ */
+constexpr bool IsStereo(std::string_view mode)
+{
+  return !mode.empty() && mode != "mono";
+}
+
 //! The size of one view of a picture of width x height (the whole picture where it is not packed)
 struct Size
 {
