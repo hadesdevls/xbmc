@@ -18,6 +18,7 @@
 #include "bus/PeripheralBus.h"
 #include "bus/PeripheralBusUSB.h"
 
+#include <algorithm>
 #include <mutex>
 #include <utility>
 #if defined(TARGET_ANDROID)
@@ -399,6 +400,9 @@ void CPeripherals::CreatePeripheral(CPeripheralBus& bus, const PeripheralScanRes
 
 void CPeripherals::OnDeviceAdded(const CPeripheralBus& bus, const CPeripheral& peripheral)
 {
+  // Hades: (the event scanner may wait for a device to poll)
+  m_eventScanner->Wake();
+
   OnDeviceChanged();
 
   //! @todo Improve device notifications in v18
@@ -968,6 +972,18 @@ void CPeripherals::ProcessEvents(void)
 
   for (PeripheralBusPtr& bus : busses)
     bus->ProcessEvents();
+}
+
+bool CPeripherals::HasEventSources(void)
+{
+  std::vector<PeripheralBusPtr> busses;
+  {
+    std::unique_lock lock(m_critSectionBusses);
+    busses = m_busses;
+  }
+
+  return std::ranges::any_of(busses,
+                             [](const PeripheralBusPtr& bus) { return bus->HasEventSources(); });
 }
 
 void CPeripherals::EnableButtonMapping()

@@ -32,6 +32,7 @@ public:
   bool InitializeProperties(CPeripheral& peripheral) override;
   void Initialise(void) override;
   void ProcessEvents() override;
+  bool HasEventSources() const override { return true; } // Hades: (polled as before)
 
   bool PerformDeviceScan(PeripheralScanResults& results) override;
   PeripheralScanResults GetInputDevices();

@@ -71,6 +71,8 @@ public:
                                             const int iProductId) const override;
   void GetDirectory(const std::string& strPath, CFileItemList& items) const override;
   void ProcessEvents(void) override;
+  //! Hades: an add-on has a joystick registered (the events of no other device are used)
+  bool HasEventSources(void) const override { return GetNumberOfPeripherals() > 0; }
   void EnableButtonMapping() override;
   void PowerOff(const std::string& strLocation) override;
 
