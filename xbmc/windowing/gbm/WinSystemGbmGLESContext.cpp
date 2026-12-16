@@ -93,6 +93,7 @@ extern "C"
 #include "windowing/WindowSystemFactory.h"
 #include "windowing/gbm/DVPlusModeStart.h"
 #include "windowing/gbm/DVPlusVBlank.h"
+#include "windowing/gbm/HdmiVrrOff.h"
 #include "windowing/gbm/HotplugRelink.h"
 #include "windowing/gbm/drm/DRMDisplayWatch.h"
 #include "windowing/gbm/drm/NvidiaDualMode.h"
@@ -11195,6 +11196,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.depth", ""},
       {"hades.out.plane", ""},
       {"hades.out.linkformat", ""},
+      {"hades.out.link", ""},
+      {"hades.out.frllanes", ""},
+      {"hades.out.frlgbps", ""},
+      {"hades.out.tmdsmhz", ""},
+      {"hades.out.pixelformat", ""},
+      {"hades.out.vrr", ""},
       {"hades.out.depthwhy", ""},
       {"hades.out.fbformat", ""},
       {"hades.out.fbdepth", ""},
@@ -11218,6 +11225,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.sys.gpu", ""},
       {"hades.sys.gputemp", ""},
       {"hades.sys.gpuread", ""},
+      {"hades.sys.driverversion", ""},
+      {"hades.sys.hades", ""},
+      {"hades.sys.build", ""},
+      {"hades.sys.kernel", ""},
       // (Hades: HDR10+, the video's and what the display is sent of it)
       {"hades.video.hdr10plus", ""},
       {"hades.out.hdr10plus", ""},
@@ -11272,10 +11283,23 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       if (drmVersionPtr version = drmGetVersion(fd))
       {
         m_playerInfoDriver = version->name ? version->name : "";
+        // Hades: and its version, for the system page: that of its DRM interface (amdgpu, i915,
+        // xe); nvidia-drm's says nothing of the driver, whose own the module gives
+        m_playerInfoDriverVersion =
+            StringUtils::Format("{}.{}.{}", version->version_major, version->version_minor,
+                                version->version_patchlevel);
         drmFreeVersion(version);
+      }
+      if (m_playerInfoDriver == "nvidia-drm")
+      {
+        std::ifstream file("/sys/module/nvidia/version");
+        std::string said;
+        if (std::getline(file, said) && !StringUtils::Trim(said).empty())
+          m_playerInfoDriverVersion = said;
       }
     }
     info["hades.out.driver"] = m_playerInfoDriver;
+    info["hades.sys.driverversion"] = m_playerInfoDriverVersion;
     if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
         mode && mode->htotal && mode->vtotal)
     {
@@ -11288,6 +11312,56 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     {
       info["hades.out.connector"] = connector->GetName();
       const auto value = [&](const char* name) { return connector->GetPropertyValue(name); };
+      // Hades: the connection to the TV, for the system page. The link that nvidia-drm says
+      // (NV_OUTPUT_LINK, HotplugRelink.h): FRL with its lanes and the rate of each, or TMDS with
+      // its character rate (TmdsKHz(): the pixel clock of the mode at the depth that the output
+      // goes at, NV_OUTPUT_BPC, and in its format); and that format. No other driver says it.
+      {
+        namespace RELINK = HOTPLUG_RELINK;
+        const auto link = connector->SupportsProperty("NV_OUTPUT_LINK")
+                              ? connector->ReadPropertyValue("NV_OUTPUT_LINK")
+                              : std::nullopt;
+        const RELINK::Link kind = RELINK::LinkOf(link);
+        info["hades.out.link"] = kind == RELINK::Link::TMDS             ? "tmds"
+                                 : kind == RELINK::Link::TMDS_SCRAMBLED ? "tmdsscrambled"
+                                 : kind == RELINK::Link::FRL            ? "frl"
+                                 : kind == RELINK::Link::DP             ? "dp"
+                                                                        : "unknown";
+        if (kind == RELINK::Link::FRL)
+        {
+          const auto [lanes, gbps] = RELINK::FrlLanesAndGbps(RELINK::FrlRateOf(link));
+          if (lanes)
+          {
+            info["hades.out.frllanes"] = std::to_string(lanes);
+            info["hades.out.frlgbps"] = std::to_string(gbps);
+          }
+        }
+        const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+        if ((kind == RELINK::Link::TMDS || kind == RELINK::Link::TMDS_SCRAMBLED) && selected &&
+            selected->clock)
+        {
+          const auto bpc = connector->ReadPropertyValue("NV_OUTPUT_BPC");
+          const int depth = bpc && *bpc ? static_cast<int>(*bpc) : 8;
+          const int64_t khz = RELINK::TmdsKHz(selected->clock, depth, RELINK::FormatOf(link));
+          info["hades.out.tmdsmhz"] = std::to_string((khz + 500) / 1000);
+        }
+        if (const auto format = RELINK::FormatOf(link))
+        {
+          static const char* const formats[] = {"rgb", "444", "422", "420"};
+          info["hades.out.pixelformat"] = formats[static_cast<int>(*format)];
+        }
+        // VRR: on where the CRTC is asked for it (VRR_ENABLED; Kodi does not flip with it); held
+        // off where nvidia-drm's HDMI VRR is (NV_HDMI_VRR_OFF: HDR10+ and native Dolby Vision,
+        // CHdmiVrrOff); else what the display and the driver offer (vrr_capable)
+        const auto* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
+        const auto enabled = crtc ? crtc->GetPropertyValue("VRR_ENABLED") : std::nullopt;
+        const auto heldOff = value(KODI::WINDOWING::GBM::CHdmiVrrOff::PROPERTY);
+        const auto capable = value("vrr_capable");
+        info["hades.out.vrr"] = enabled && *enabled  ? "on"
+                                : heldOff && *heldOff ? "held"
+                                : capable             ? (*capable ? "offered" : "none")
+                                                      : "unknown";
+      }
       if (const auto colorspace = value("Colorspace"))
         info["hades.out.colorspace"] =
             connector->GetPropertyEnumName("Colorspace", *colorspace).value_or("");
@@ -11498,6 +11572,33 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       info["hades.audio.bitrate"] = std::to_string(bitrate / 1000); // kb/s, as Kodi's own
     if (const int bitrate = cache.GetVideoLiveBitRate(); bitrate > 0)
       info["hades.video.bitrate"] = StringUtils::Format("{:.1f}", bitrate / 1000000.0); // Mb/s
+
+    // Hades: the versions, for the system page, read once: Hades' own (BUILDER_NAME and
+    // BUILDER_VERSION of /etc/os-release, which the image writes; the name only where it is not
+    // Hades), the build (its VERSION) and the kernel (uname)
+    static const std::array<std::string, 3> versions = []
+    {
+      std::map<std::string, std::string> os;
+      std::ifstream file("/etc/os-release");
+      for (std::string line; std::getline(file, line);)
+      {
+        const size_t equals = line.find('=');
+        if (equals == std::string::npos)
+          continue;
+        std::string text = line.substr(equals + 1);
+        if (text.size() >= 2 && text.front() == '"' && text.back() == '"')
+          text = text.substr(1, text.size() - 2);
+        os[line.substr(0, equals)] = text;
+      }
+      std::string hades = os["BUILDER_VERSION"];
+      if (!os["BUILDER_NAME"].empty() && os["BUILDER_NAME"] != "Hades")
+        hades = os["BUILDER_NAME"] + (hades.empty() ? "" : " " + hades);
+      std::string kernel = CSysInfo::GetKernelName(true) + " " + CSysInfo::GetKernelVersionFull();
+      return std::array<std::string, 3>{hades, os["VERSION"], StringUtils::Trim(kernel)};
+    }();
+    info["hades.sys.hades"] = versions[0];
+    info["hades.sys.build"] = versions[1];
+    info["hades.sys.kernel"] = versions[2];
 
     // The use of all processors, as System.CpuUsage gives it on other systems (on Linux it
     // gives each processor); the memory in use and in all, in MB as System.Memory() has them
