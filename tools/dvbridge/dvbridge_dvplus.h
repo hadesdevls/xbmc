@@ -160,7 +160,7 @@ void dvbridge_dvplus_metadata_version(const struct dvbridge_dvplus_stats *stats,
 /* Provisional statistics of a picture not measured yet, from the level 1 block of its RPU alone (false without one):
  * the quantile function linear in PQ from min_pq through avg_pq at the median to max_pq, the average of maxRGB of
  * that function, its peak max_pq. Far from what the picture holds (29 codes of the InfoFrame on average against 2.9
- * measured, in the bench of RC4), so used only where HDR10+ must be in a commit before any measurement can be
+ * measured, in the bench of 1.0 RC4), so used only where HDR10+ must be in a commit before any measurement can be
  * (CWinSystemGbmGLESContext::DVPlusModeStart(): i915 at 2160p24, 25 and 30), and replaced by the first measurement. */
 bool dvbridge_dvplus_provisional(const struct dvbridge_dvplus_rpu *rpu, struct dvbridge_dvplus_stats *stats);
 
