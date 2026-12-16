@@ -134,8 +134,10 @@ void dvbridge_measured_add(struct dvbridge_measured *m, const struct dvbridge_me
 bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbridge_measured_l1 *l1);
 /* The same where the caller knows that the picture of pts starts a scene (HDR10+ sent as Dolby Vision, at a cut of
  * its HDR10+ metadata or where the measurement takes over from them: CDVHdr10PlusFill): it starts one, whatever the
- * measurement says, and the pictures given before it and not taken go into the scene before. Where it was not
- * measured in time, the cut is the next picture's that goes into a scene (it, measured late, or the next one). */
+ * measurement says, and the pictures given before it and not taken go into the scene before. Hades: the cut is
+ * kept with its time: where that picture was not measured in time, it starts the scene when it goes into one
+ * (measured late), or the first picture after it does where it never does; a picture before it that is measured
+ * late goes into the scene before, without the cut (also where it comes after this call). */
 bool dvbridge_measured_take_cut(struct dvbridge_measured *m, double pts, struct dvbridge_measured_l1 *l1);
 /* The block columns that the next measurements are to be made over: those of the active area known now, all
  * of them before any is known */
