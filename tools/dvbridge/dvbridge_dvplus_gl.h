@@ -30,6 +30,10 @@ void dvbridge_dvplus_gl_reset(struct dvbridge_dvplus_gl *g);
  * flight, the place is not in the texture, or GL failed: the picture is not measured). */
 bool dvbridge_dvplus_gl_submit(struct dvbridge_dvplus_gl *g, unsigned texture, int width, int height, int x, int y,
                                int w, int h, double pts);
+/* Waits, for at most timeout ns, for the GPU to finish the samples of the picture of pts (queued and not taken):
+ * true when they are finished (dvbridge_dvplus_gl_collect() then gives them), false when they are not by then, or
+ * there are none of that picture. */
+bool dvbridge_dvplus_gl_wait(struct dvbridge_dvplus_gl *g, double pts, uint64_t timeout);
 /* The samples that the GPU has finished, in the order they were queued, each to done(): maxRGB of each, PQ in
  * 1/65535; one not finished stops it. Returns how many are still in flight. */
 unsigned dvbridge_dvplus_gl_collect(struct dvbridge_dvplus_gl *g,

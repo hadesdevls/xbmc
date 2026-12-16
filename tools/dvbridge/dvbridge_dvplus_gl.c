@@ -257,6 +257,20 @@ bool dvbridge_dvplus_gl_submit(struct dvbridge_dvplus_gl *g, unsigned texture, i
     return true;
 }
 
+bool dvbridge_dvplus_gl_wait(struct dvbridge_dvplus_gl *g, double pts, uint64_t timeout)
+{
+    if (!g)
+        return false;
+    for (int i = 0; i < SLOTS; ++i) {
+        struct slot *s = &g->slots[i];
+        if (!s->busy || s->pts != pts || !s->fence)
+            continue;
+        const GLenum wait = glClientWaitSync(s->fence, GL_SYNC_FLUSH_COMMANDS_BIT, (GLuint64)timeout);
+        return wait == GL_ALREADY_SIGNALED || wait == GL_CONDITION_SATISFIED;
+    }
+    return false;
+}
+
 unsigned dvbridge_dvplus_gl_collect(struct dvbridge_dvplus_gl *g,
                                     void (*done)(double pts, const uint16_t *codes, size_t count, void *context),
                                     void *context)
