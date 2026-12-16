@@ -526,6 +526,18 @@ protected:
   void OnInputWait(std::chrono::milliseconds waited);
   //! Hades: after the read of a packet: the end of such a wait, in the log
   void InputWaitEnded();
+  //! Hades: a request for another file (PLAYER_OPENFILE) waits in the queue
+  bool OpenFilePending();
+  /*!
+   * \brief Hades: from OpenFile(), after it queued the request: when the thread is held by the file
+   *        it has (opening it, or a read of a packet that has lasted HELD_READ), that file's reads
+   *        and its open end, so the request is taken now (issue #21)
+   */
+  void SupersedeHeldFile();
+  //! Hades: the input SupersedeHeldFile() may abort (this thread sets it; nullptr before it goes)
+  void SetInputForAbort(CDVDInputStream* input);
+  //! Hades: Prepare() could not open the file: an error, unless another file is asked for
+  void PrepareFailed();
   bool IsInMenuInternal() const;
   void SynchronizeDemuxer();
   bool IsNearStreamEnd(std::chrono::milliseconds time) const;
@@ -808,6 +820,15 @@ protected:
     std::chrono::milliseconds waited{0};
     std::optional<std::chrono::milliseconds> toldAt; // the notification, last at this wait
   } m_inputWait;
+
+  //! Hades: SupersedeHeldFile(). A read of a packet takes milliseconds; one that has lasted this
+  //! long waits for its drive or its source.
+  static constexpr std::chrono::milliseconds HELD_READ{500};
+  std::atomic<bool> m_preparing{false}; // Prepare() runs
+  std::atomic<int64_t> m_packetReadSince{0}; // steady_clock ticks at the start of a read of a packet
+  std::atomic<bool> m_supersede{false}; // another file is asked for while this one held the thread
+  CCriticalSection m_inputAbortSection;
+  CDVDInputStream* m_inputForAbort{nullptr};
 
   CEdl m_Edl;
   bool m_SkipCommercials;
