@@ -329,6 +329,10 @@ public:
   //! them (PresentedDetail): "FEL", "FELGAP", "MELSKIP" (a MEL layer that was not decoded),
   //! "MEL", "BL"; "" before the first one
   const char* ConversionLayers() const { return m_convertLayers; }
+  //! Hades: the GL texture of the last picture that was reconstructed whole (the one CopyConversion()
+  //! copies), its size, and the place of the picture in it (from its top left): for what measures it
+  //! (Dolby Vision sent as HDR10+). false when there is none.
+  bool ConversionPicture(unsigned int& texture, int& width, int& height, dvbridge_view& place) const;
   /*!
    * \brief What an HDR10 output is told of such a picture
    * \param[out] output the picture as it is sent: PQ, BT.2020, 10 bits; the luminance of the

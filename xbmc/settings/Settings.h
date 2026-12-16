@@ -413,6 +413,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10 = "videoscreen.hadesdvashdr10";
   //! ... and also when it has an enhancement layer (profile 7)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10FEL = "videoscreen.hadesdvashdr10fel";
+  //! Hades: ... and sent as HDR10+, with dynamic metadata measured from the rebuilt picture, where
+  //! the display takes HDR10+ (profile 8.1 is rebuilt too then)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10PLUS = "videoscreen.hadesdvashdr10plus";
   //! Hades: native Dolby Vision output at all (off: as on a display without it); from the next
   //! video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNATIVE = "videoscreen.hadesdvnative";

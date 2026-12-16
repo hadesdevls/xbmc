@@ -788,6 +788,7 @@
 	</variable>
 	<variable name="HadesDVOutputVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$LOCALIZE[31652]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$LOCALIZE[32102]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$LOCALIZE[31700]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31653]</value>

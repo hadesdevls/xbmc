@@ -3484,6 +3484,28 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvashdr10plus" type="boolean" parent="videoscreen.hadesdvashdr10" label="40926" help="40927">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <!-- Hades: HDR10+ describes the picture as it was mastered, which the display maps: not
+               while Dolby Vision as HDR10 is mapped to the display -->
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvashdr10" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvhdr10map" operator="is">0</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvhdr10map" type="integer" label="39832" help="39833">
         <requirement>
           <and>
