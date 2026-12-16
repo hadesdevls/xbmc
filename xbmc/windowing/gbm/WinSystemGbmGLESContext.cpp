@@ -347,11 +347,26 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // Hades: the commit of this frame changes nothing but the picture (CDVPresentStall): the
     // output carries the transport already, and Kodi has asked for nothing else since
     bool plainFrame = false;
+    bool copied = false; //!< Hades: the check copied the transport of this frame
     // EGL's window framebuffer has a bottom-left GL origin, while transport
     // metadata is indexed from the top-left of the HDMI raster.
     if (m_dvFrame && m_dvBridge && m_dvBridge->Pack(0, m_nWidth, m_nHeight, true))
     {
       DVGpuTimerMark(false);
+      // Hades: the transport of this frame as it goes out (video/dvverify), after the time of its
+      // GPU work is taken: compared with the reference of its check, drawn before it, or copied
+      // for a refresh that may keep it on the screen and be checked
+      if (m_dvVerifyPending)
+      {
+        copied = m_dvBridge->VerifyKeep();
+        if (copied && m_dvBridge->VerifyCompare(m_dvVerifyFrame.number))
+          DVVerifyCompared(m_dvVerifyFrame);
+        else
+          m_dvVerify.Missed();
+        m_dvVerifyPending = false;
+      }
+      else if (m_dvPrepared.clean && m_dvVerify.WantsCopy())
+        copied = m_dvBridge->VerifyKeep();
       // The way that waits: for the GPU here, and then for the flip in the commit. A frame
       // ahead (see CDVAhead): the kernel waits for the GPU, by the fence of the frame, and
       // the commit returns at once.
@@ -430,10 +445,20 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         }
       }
     }
+    // Hades: (a check whose frame was not packed: nothing to compare)
+    if (m_dvVerifyPending)
+    {
+      m_dvVerifyPending = false;
+      m_dvVerify.Missed();
+    }
+    const bool shownDirect = m_dvBridge && m_dvBridge->Direct();
     if (m_dvBridge)
       m_dvBridge->Presented(presented);
     // Hades: what the next frames can keep on the screen instead of drawing it again
     m_dvShown = presented ? m_dvPrepared : DVPicture{};
+    // ... and whether what the screen shows is what the check copied last
+    m_dvVerifyShownCopied = presented && copied && m_dvPrepared.clean;
+    m_dvVerifyShownDirect = shownDirect;
     m_dvPrepared = {};
     if (!presented)
       m_dvRepeatFlipPending = false;
@@ -1637,9 +1662,12 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   DVEngineRead();
   // Hades: whether its frames reach the display is found for this native output
   m_dvPresentStall.Reset();
-  // Hades: the warm-up, for this native output (its first frame)
+  // Hades: the warm-up and the check of the bytes, for this native output (its first frame)
   m_dvWarmed = false;
   m_dvExtraWork = false;
+  m_dvVerifyRead = false;
+  m_dvVerifyPending = false;
+  m_dvVerifyShownCopied = false;
   return true;
 }
 
@@ -1764,6 +1792,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   DVPathRecall();
   DVLearnBegin();
   DVGpuTimerCollect();
+  // Hades: the check of the bytes (video/dvverify): on for this native output, and the results
+  // of the checks that are back
+  const bool verifying = DVVerifyOn();
+  DVVerifyCollect(0);
   const bool layered = enhancement != nullptr;
   // How a frame without GUI elements is drawn goes by its load, which its metadata tells before
   // it is drawn: all but whether its enhancement picture can be used, which is taken to be as
@@ -1808,8 +1840,12 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // that changes nothing) is not imported. libplacebo leaves such a layer out before it draws
   // anything (pass_init()), so the frame is the same without it, to the bit.
   const bool layerWithoutResidual = layered && foresaw && !residual;
+  // (the metadata gives the picture bars, which are written first where the picture fills the
+  // raster: another kind of render, for the check)
+  const bool bars = foresaw && (l5[0] > 0 || l5[1] > 0 || l5[2] > 0 || l5[3] > 0);
   const auto prepareStart = std::chrono::steady_clock::now();
-  // Hades: what is not the preparation of the frame itself (the warm-up), left out of its time
+  // Hades: what is not the preparation of the frame itself (the warm-up, the reference of a
+  // check), left out of its time
   double extraMs = 0;
   // Hades: the GPU programs of the ways this native output can draw its frames, made ready with
   // its first frame (video/dvwarmup): the levels that the frames can be drawn at are the one that
@@ -1841,12 +1877,61 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // (as for a frame that draws it: what tells a picture that stands still)
     m_dvStill.Take(layer.pts,
                    std::chrono::duration<double, std::milli>(prepareStart.time_since_epoch()).count());
+    // Hades: the check of a refresh that keeps the picture on the screen: the picture that would
+    // be drawn now, against the transport that was copied when it was presented. Nothing else is
+    // drawn in this refresh.
+    if (verifying)
+    {
+      const bool shownResidual = m_dvBridge->GetPresentedDetail().fel;
+      if (DVVerifyTake(true, true, m_dvVerifyShownDirect, shownResidual, bars, layer.pts))
+      {
+        // (a picture shown without the residual that its reference has: its layer could not be
+        // imported then; another picture, not a fault)
+        if (m_dvBridge->VerifyDraw(layer, enhancement, metadata, geometry, m_dvVerifyShownDirect) &&
+            m_dvBridge->VerifyResidual() == shownResidual &&
+            m_dvBridge->VerifyCompare(m_dvVerifyFrame.number))
+        {
+          DVVerifyCompared(m_dvVerifyFrame);
+          m_dvExtraWork = true;
+        }
+        else
+          m_dvVerify.Missed();
+      }
+    }
     return true;
+  }
+  // Hades: the check of this frame: its reference is drawn now, before the time of the frame's
+  // own GPU work is taken, the way the frame is going to be drawn; its transport is compared once
+  // it is packed (PresentRender())
+  m_dvVerifyPending = false;
+  if (verifying)
+  {
+    const bool tries = frame.allowPacked && m_dvBridge->TriesDirect(geometry);
+    if (DVVerifyTake(false, overlayFree, tries, CDVFrameLoad::WithResidual(foreseen), bars,
+                     layer.pts))
+    {
+      const auto verifyStart = std::chrono::steady_clock::now();
+      m_dvVerifyPending = m_dvBridge->VerifyDraw(layer, enhancement, metadata, geometry, tries);
+      extraMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() -
+                                                           verifyStart)
+                     .count();
+      if (!m_dvVerifyPending)
+        m_dvVerify.Missed();
+    }
   }
   DVGpuTimerMark(true);
   m_dvFrame = m_dvBridge->PrepareHardware(layer, layerWithoutResidual ? nullptr : enhancement,
                                           metadata, geometry, overlayFree && direct,
                                           layerWithoutResidual);
+  // (a frame drawn another way than its reference, or without the residual that its reference
+  // has: nothing to compare it with)
+  if (m_dvVerifyPending &&
+      (!m_dvFrame || m_dvBridge->Direct() != m_dvVerifyFrame.direct ||
+       m_dvBridge->PreparedResidual() != m_dvBridge->VerifyResidual()))
+  {
+    m_dvVerifyPending = false;
+    m_dvVerify.Missed();
+  }
   if (m_dvFrame && overlayFree)
     m_dvPlainDirect = m_dvBridge->Direct() ? 1 : 0;
   if (m_dvFrame)
@@ -1884,7 +1969,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     m_dvStepFrame.level = m_dvStepLevel;
     // Hades: (not when work that is not the frame's own went to the GPU before it: when it is
     // presented says nothing of whether the frames keep up)
-    m_dvStepFrame.measured = measured && !m_dvExtraWork;
+    m_dvStepFrame.measured = measured && !m_dvExtraWork && !m_dvVerifyPending;
   }
   m_dvExtraWork = false;
   const double prepareMs = std::chrono::duration<double, std::milli>(
@@ -2072,6 +2157,8 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   m_dvShown = {};
   m_dvPrepared = {};
   m_dvRepeat = false;
+  m_dvVerifyPending = false;
+  m_dvVerifyShownCopied = false;
   m_dvFailedFrames = 0;
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
@@ -2145,6 +2232,8 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   // Hades: the warm-up is made again with the first frame of the next native output
   m_dvWarmed = false;
   m_dvExtraWork = false;
+  // Hades: the results of the checks of this native output, and what they took given back
+  DVVerifyEnd();
   if (m_dvBridge)
     m_dvBridge->Reset();
   SetGuiCompositing(0);
@@ -3148,6 +3237,133 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
   if (m_dvSignalling && end - m_dvStats.start >= std::chrono::seconds(10))
     LogDVStats("last 10 s");
   DVBridgeFrameShown(true, m_dvFramePts);
+}
+
+bool CWinSystemGbmGLESContext::DVVerifyOn()
+{
+  // Hades: <video><dvverify>N</dvverify></video> in advancedsettings.xml, read for each native
+  // output: at most N of its frames are checked. Without it nothing of the check is made.
+  if (!m_dvVerifyRead)
+  {
+    m_dvVerifyRead = true;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    const int budget = advanced ? std::max(advanced->m_videoDVVerify, 0) : 0;
+    m_dvVerify.Start(static_cast<unsigned int>(budget));
+    m_dvVerifyPending = false;
+    m_dvVerifyShownCopied = false;
+    m_dvVerifyIdentical = m_dvVerifyDiffering = m_dvVerifyLost = 0;
+    if (budget > 0)
+    {
+      if (m_dvBridge && m_dvBridge->VerifyBegin())
+        CLog::Log(LOGINFO,
+                  "DVBridge: dvverify: up to {} frames of this native output are checked against "
+                  "the same picture drawn once more with every optimisation that must not change "
+                  "its bytes turned off (advancedsettings.xml, dvverify). A check costs a second "
+                  "render and a copy of the transport; frames that keep a picture on the screen "
+                  "are checked where they come",
+                  budget);
+      else
+      {
+        CLog::Log(LOGWARNING, "DVBridge: dvverify: what the check needs could not be made (GPU "
+                              "memory): no frame of this native output is checked");
+        m_dvVerify.Start(0);
+      }
+    }
+  }
+  return m_dvVerify.On();
+}
+
+bool CWinSystemGbmGLESContext::DVVerifyTake(
+    bool kept, bool clean, bool direct, bool residual, bool bars, double pts)
+{
+  CDVVerify::Refresh refresh;
+  refresh.kept = kept;
+  refresh.clean = clean;
+  refresh.level = m_dvStepLevel;
+  refresh.kind = CDVVerify::Kind(direct, residual, m_dvStepLevel, bars, kept);
+  // room for a second render: twice the GPU time of a frame (on average, as last measured) within
+  // three quarters of what a frame has (a refresh; two when frames are presented a frame ahead)
+  const double period = DVRefreshPeriodMs();
+  const double average = m_dvAhead.Average();
+  refresh.room = average > 0 && period > 0 &&
+                 2 * average <= 0.75 * period * (m_dvAheadShown ? 2.0 : 1.0);
+  refresh.copied = m_dvVerifyShownCopied;
+  const auto why = m_dvVerify.Take(refresh, m_dvBridge->VerifyWaiting() < DVBRIDGE_VERIFY_SLOTS);
+  if (why == CDVVerify::Why::NONE)
+    return false;
+  m_dvVerifyFrame = {why, m_dvVerify.Made(), direct, kept, residual, bars, m_dvStepLevel, pts};
+  return true;
+}
+
+void CWinSystemGbmGLESContext::DVVerifyCompared(const DVVerifyCheck& check)
+{
+  // (no more than DVBRIDGE_VERIFY_SLOTS wait, with numbers one after another)
+  m_dvVerifyWaiting[check.number % m_dvVerifyWaiting.size()] = check;
+}
+
+void CWinSystemGbmGLESContext::DVVerifyCollect(unsigned int timeoutMs)
+{
+  if (!m_dvBridge || !m_dvBridge->Verifying())
+    return;
+  for (;;)
+  {
+    dvbridge_verify_result result{};
+    const int got = m_dvBridge->VerifyTake(result, timeoutMs);
+    if (got == 0 || got == -1)
+      return;
+    if (got < 0)
+    {
+      ++m_dvVerifyLost;
+      CLog::Log(LOGWARNING, "DVBridge: dvverify: a check gave no result (the GPU did not answer)");
+      continue;
+    }
+    const DVVerifyCheck& check = m_dvVerifyWaiting[result.tag % m_dvVerifyWaiting.size()];
+    const std::string what = StringUtils::Format(
+        "{}; {}{}, {}, fidelity step-down level {}{}; the picture at {:.3f} s",
+        CDVVerify::Name(check.why), check.direct ? "drawn directly" : "composed",
+        check.kept ? ", kept on the screen" : "",
+        check.residual ? "with the residual of its enhancement layer" : "without a residual",
+        check.level, check.bars ? ", with bars" : "", check.pts / DVD_TIME_BASE);
+    if (!result.differing)
+    {
+      ++m_dvVerifyIdentical;
+      CLog::Log(LOGINFO, "DVBridge: dvverify: frame {} identical ({})", check.number, what);
+      continue;
+    }
+    ++m_dvVerifyDiffering;
+    std::string where;
+    for (unsigned int i = 0; i < result.listed; ++i)
+      where += StringUtils::Format("{}{},{}{}: sent {:06x}, reference {:06x}", i ? "; " : "",
+                                   result.first[i].x, result.first[i].y,
+                                   result.first[i].metadata ? " (a metadata bit)" : "",
+                                   result.first[i].sent, result.first[i].reference);
+    CLog::Log(LOGWARNING,
+              "DVBridge: dvverify: frame {} DIFFERS: {} pixels in {} blocks of 16x16, the largest "
+              "difference {} codes of 4096; the first of the first blocks at {} ({})",
+              check.number, result.differing, result.blocks, result.largest, where, what);
+  }
+}
+
+void CWinSystemGbmGLESContext::DVVerifyEnd()
+{
+  if (!m_dvVerifyRead)
+    return;
+  m_dvVerifyRead = false;
+  if (m_dvBridge && m_dvBridge->Verifying())
+  {
+    DVVerifyCollect(2000);
+    CLog::Log(LOGINFO,
+              "DVBridge: dvverify: {} frames of this native output checked: {} identical, {} "
+              "differing, {} without a result; {} checks could not be made (the frame was drawn "
+              "another way than its reference, or the reference could not be drawn)",
+              m_dvVerifyIdentical + m_dvVerifyDiffering + m_dvVerifyLost, m_dvVerifyIdentical,
+              m_dvVerifyDiffering, m_dvVerifyLost, m_dvVerify.MissedChecks());
+    m_dvBridge->VerifyEnd();
+  }
+  m_dvVerify.Start(0);
+  m_dvVerifyPending = false;
+  m_dvVerifyShownCopied = false;
 }
 
 void CWinSystemGbmGLESContext::LogDVStats(const char* period)

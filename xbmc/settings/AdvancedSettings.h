@@ -182,6 +182,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! same way (paused, or a film at a higher refresh rate) is kept there instead
     //! (video/dvkeeprepeats). Off to have every refresh drawn, as before
     bool m_videoDVKeepRepeats;
+    //! Hades: native Dolby Vision frames checked against the same picture drawn once more with
+    //! every optimisation that must not change bytes turned off (video/dvverify; CDVVerify), for
+    //! a test on a GPU: at most this many frames in each native output. 0, the default: none, and
+    //! nothing of the check is made
+    int m_videoDVVerify;
     //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before

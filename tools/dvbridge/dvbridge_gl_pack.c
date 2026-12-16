@@ -125,7 +125,8 @@ static bool build_program(struct dvbridge_gl_packer *p, const char *vertex, cons
     return true;
 }
 
-struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
+static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *fragment,
+                                                bool allow_quad)
 {
     struct dvbridge_gl_packer *p = calloc(1, sizeof(*p));
     if (!p)
@@ -134,13 +135,23 @@ struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const c
      * where it can (DVBRIDGE_PACK_QUAD), and fetches it otherwise: the same bytes. Where that
      * does not compile or link, the shaders are made as they are written. Either program, and
      * the vertex array and sampler it draws with (make_objects()), or no packer. */
-    p->quad = fragment_quad() && build_program(p, vertex, fragment, true);
+    p->quad = allow_quad && fragment_quad() && build_program(p, vertex, fragment, true);
     if ((!p->quad && !build_program(p, vertex, fragment, false)) ||
         !make_objects(&p->vao, &p->sampler)) {
         dvbridge_gl_packer_destroy(p);
         return NULL;
     }
     return p;
+}
+
+struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
+{
+    return create_packer(vertex, fragment, true);
+}
+
+struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, const char *fragment)
+{
+    return create_packer(vertex, fragment, false);
 }
 
 void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *p)

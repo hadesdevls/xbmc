@@ -11,6 +11,10 @@ void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *packer);
  * line): fragment shaders have quad operations here. */
 #define DVBRIDGE_GL_PACKER_QUAD 1
 bool dvbridge_gl_packer_quad(const struct dvbridge_gl_packer *packer);
+/* Hades: a packer whose shaders are made as they are written (two fetches a pixel), never with
+ * quad operations: what a check of the bytes of the other form packs with (dvbridge_verify.h) */
+#define DVBRIDGE_GL_PACKER_PLAIN 1
+struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, const char *fragment);
 /* Current GLES3 context; PQ texture and destination must both be 3840x2160.
  * Destination must be linear RGB8/RGBA8, without multisampling.
  * packets: as dvbridge_packets() gives them, count of them (1 to 16). */
