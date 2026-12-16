@@ -4613,6 +4613,7 @@ void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
            connector.GetPropertyEnumValue(OUTPUT_FORMAT::PROPERTY, "AUTO"))
     m_formatProperty = OUTPUT_FORMAT::PROPERTY;
   m_outputFormatChoice = !m_formatProperty.empty();
+  m_hdr10TunnelProperty = connector.SupportsProperty("DVBRIDGE_HDR10_TUNNEL_LAB");
   const auto limits = connector.GetRangePropertyLimits("max bpc");
   m_maxBitsChoice = limits && limits->second >= 8 && !m_hdrDepthChoice;
   if (m_outputFormatChoice || m_maxBitsChoice)
