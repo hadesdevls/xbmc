@@ -44,6 +44,7 @@
 #include "utils/FontUtils.h"
 #include "utils/HdrColour.h"
 #include "utils/LanguageTag.h"
+#include "utils/LogPrivacy.h"
 #include "utils/ProgressiveVideo.h"
 #include "utils/StreamUtils.h"
 #include "utils/StringUtils.h"
@@ -1148,9 +1149,10 @@ AVDictionary* CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput()
       {
         // in the plural option expect multiple Set-Cookie values. They are passed \n delimited to FFMPEG
         av_dict_set(&options, "cookies", value.c_str(), 0);
+        // (Hades: the cookies of an account never in the log, KODI::UTILS::LOG_PRIVACY)
         CLog::Log(LOGDEBUG,
                   "CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput() adding ffmpeg option 'cookies: {}'",
-                  value);
+                  KODI::UTILS::LOG_PRIVACY::ValueForLog(name, value));
         hasCookies = true;
       }
       else if (name == "cookie")
@@ -1158,7 +1160,7 @@ AVDictionary* CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput()
         CLog::Log(
             LOGDEBUG,
             "CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput() adding ffmpeg header value 'cookie: {}'",
-            value);
+            KODI::UTILS::LOG_PRIVACY::ValueForLog(name, value));
         headers.append(it->first).append(": ").append(value).append("\r\n");
         hasCookies = true;
       }
@@ -1174,20 +1176,11 @@ AVDictionary* CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput()
                name == "x-wap-profile" || name == "x-uidh" || name == "x-csrf-token" || name == "x-request-id" ||
                name == "x-correlation-id")
       {
-        if (name == "authorization")
-        {
-          CLog::Log(LOGDEBUG,
-                    "CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput() adding custom header option '{}: "
-                    "***********'",
-                    it->first);
-        }
-        else
-        {
-          CLog::Log(
-              LOGDEBUG,
-              "CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput() adding custom header option '{}: {}'",
-              it->first, value);
-        }
+        // Hades: the value only of a header that cannot be a secret or say who someone is: not of
+        // Authorization, X-CSRF-Token, X-Forwarded-For, From, Referer... (LOG_PRIVACY)
+        CLog::Log(LOGDEBUG,
+                  "CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput() adding custom header option '{}: {}'",
+                  it->first, KODI::UTILS::LOG_PRIVACY::ValueForLog(name, value));
         headers.append(it->first).append(": ").append(value).append("\r\n");
       }
       // Any other headers that need to be sent would be user defined and should be prefixed
