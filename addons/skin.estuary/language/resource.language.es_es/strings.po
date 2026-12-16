@@ -3223,3 +3223,9 @@ msgstr "Sala luminosa"
 msgctxt "#32614"
 msgid "Projector"
 msgstr "Proyector"
+
+#: system/settings/settings.xml
+#. added to the label of "Video scaling method" (video settings): the Dolby Vision output is scaled by Hades, not by this (core #41140)
+msgctxt "#32620"
+msgid "(not used by Dolby Vision output)"
+msgstr "(no lo usa la salida Dolby Vision)"
