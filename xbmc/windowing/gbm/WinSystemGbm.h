@@ -778,6 +778,9 @@ protected:
   //! Hades: the depth of the link to the display (LinkDepth.h): the output, as read when Kodi
   //! takes it (ReadLinkDepthOutput())
   LinkDepthOutput m_linkDepth;
+  //! ... an output of amdgpu on a DisplayPort connector with DVBRIDGE_DUAL_MODE: whether a passive
+  //! adaptor is behind it is read again with each request (QueueLinkDepth())
+  bool m_linkAmdgpuDualMode = false;
   //! ... what Kodi asked for "max bpc" last (QueueLinkDepth()): queued again with what a request
   //! that is made again carries (RequeueOutputProperties())
   std::optional<uint64_t> m_linkBpc;

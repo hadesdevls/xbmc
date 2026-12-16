@@ -5221,6 +5221,7 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
   m_linkNewOutput = true;
   m_linkWaitTold = false;
   m_linkNextContent.reset();
+  m_linkAmdgpuDualMode = false;
   const auto limits = connector.GetRangePropertyLimits("max bpc");
   if (!limits || limits->second < 8)
     return;
@@ -5247,6 +5248,16 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
     m_linkDepth.managed = true;
     m_linkDepth.sdrAt8 = true;
   }
+  else if (driver == "amdgpu" && type == "DP" && limits->first <= 8 &&
+           connector.SupportsProperty(DV_DUAL_MODE::PROPERTY))
+  {
+    // Hades: amdgpu on a DisplayPort connector: SDR of 8 bits at 8 bits while a passive dual-mode
+    // adaptor is behind it (LinkDepth.h, issue 26), read again with each request (QueueLinkDepth())
+    m_linkDepth.managed = true;
+    m_linkAmdgpuDualMode = true;
+    m_linkDepth.sdrAt8 =
+        PassiveAdaptorSdrAt8(true, connector.ReadPropertyValue(DV_DUAL_MODE::PROPERTY));
+  }
   m_linkDepth.maximum = limits->second;
   // (the drivers that give a connector the top of its range of "max bpc" and keep it there: what a
   // program that had the output before Kodi left lower is put back with the first commit, as
@@ -5262,8 +5273,14 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
               "Output depth: {} ({}): Kodi sets \"max bpc\" for what it shows: {}; HDR, and SDR of "
               "more than 8 bits, at the depth the driver takes ({}); it has {} now",
               connector.GetName(), driver.empty() ? "unknown driver" : driver,
-              m_linkDepth.sdrAt8 ? "SDR of 8 bits at 8 bits, as Windows sends it"
-                                 : "SDR at the depth the driver takes (no HDMI link)",
+              m_linkAmdgpuDualMode
+                  ? (m_linkDepth.sdrAt8
+                         ? "SDR of 8 bits at 8 bits through the passive dual-mode adaptor behind "
+                           "this DisplayPort output, as Windows and Intel graphics send it there"
+                         : "SDR at the depth the driver takes (no passive dual-mode adaptor behind "
+                           "this DisplayPort output now)")
+              : m_linkDepth.sdrAt8 ? "SDR of 8 bits at 8 bits, as Windows sends it"
+                                   : "SDR at the depth the driver takes (no HDMI link)",
               m_linkDepth.maximum,
               value ? std::to_string(*value) : std::string("nothing readable"));
 }
@@ -5372,6 +5389,20 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
                               ? connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
                               : std::nullopt;
     m_linkDepth.sdrAt8 = NVIDIA_DUAL_MODE::DrivenAsHdmi("DP", dualMode);
+  }
+  // (Hades: ... and one of amdgpu has a passive dual-mode adaptor behind it or not by what is
+  // plugged into it)
+  if (m_linkAmdgpuDualMode)
+  {
+    const bool before = m_linkDepth.sdrAt8;
+    m_linkDepth.sdrAt8 =
+        PassiveAdaptorSdrAt8(true, connector->ReadPropertyValue(DV_DUAL_MODE::PROPERTY));
+    if (before != m_linkDepth.sdrAt8)
+      CLog::Log(LOGINFO,
+                "Output depth: {} now has {} passive dual-mode adaptor behind it: SDR of 8 bits "
+                "goes out {}",
+                connector->GetName(), m_linkDepth.sdrAt8 ? "a" : "no",
+                m_linkDepth.sdrAt8 ? "at 8 bits" : "at the depth the driver takes");
   }
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
