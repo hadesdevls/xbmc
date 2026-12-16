@@ -195,6 +195,10 @@ private:
     std::string leftOff;
     //! Hades: the outputs that go off, with the CRTC each was on (for BringBack())
     std::vector<std::pair<std::string, const CDRMCrtc*>> offOutputs;
+    //! Hades: one CRTC at a time (KEEP_OUTPUTS::COutputsOffRetry): the one that goes off, and
+    //! whether others are left for the next commit
+    uint32_t onlyCrtc{0};
+    bool more{false};
   };
   //! Hades: lights again, in this commit, which changes a mode, the outputs of this device whose
   //! sound is in use now and which Kodi turned off before (m_soundBringBack), as the driver takes
@@ -290,6 +294,10 @@ private:
   //! Hades: how many commits that turned them off were refused since the last mode
   //! (OtherOutputsOffRefused())
   int m_otherOutputsTries{0};
+  //! Hades: how a refusal is asked again, all at once and then one CRTC at a time
+  KEEP_OUTPUTS::COutputsOffRetry m_offRetry;
+  //! Hades: in the commit of a move every other output goes off at once, whatever was refused before
+  bool m_offAllAtOnce{false};
   //! Hades: how the next move leaves the outputs the user keeps on, as TestOutputMove() found that
   //! the driver takes it
   std::optional<KEEP_OUTPUTS::KeepMode> m_moveKeepMode;
