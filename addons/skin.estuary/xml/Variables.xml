@@ -1307,6 +1307,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$LOCALIZE[32739]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$LOCALIZE[32736]</value>
 	</variable>
+	<variable name="HadesOvDecodingVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),hw)">$LOCALIZE[32817]$INFO[Window(Home).Property(hades.video.api), (,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),sw)">$LOCALIZE[32818]</value>
+	</variable>
 	<variable name="HadesOvFilmFormatVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.vbadge))">$INFO[Window(Home).Property(hades.sum.vbadge)]</value>
 		<value>$VAR[HadesSourceFormatVar]</value>

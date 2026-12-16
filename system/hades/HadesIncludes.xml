@@ -239,6 +239,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$ADDON[skin.estuary 32783]</value>
 		<value>$ADDON[skin.estuary 32784]</value>
 	</variable>
+	<variable name="HadesOvDecodingVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),hw)">$ADDON[skin.estuary 32817]$INFO[Window(Home).Property(hades.video.api), (,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),sw)">$ADDON[skin.estuary 32818]</value>
+	</variable>
 	<variable name="HadesOvEotfVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32791]</value>
 		<value condition="String.IsEqual(Player.Process(videooutputeotf),pq)">PQ</value>

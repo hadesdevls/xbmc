@@ -9763,7 +9763,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.play.dropped", ""},
       {"hades.play.skipped", ""},
       {"hades.out.ratefit", ""},
-      {"hades.video.area", ""}};
+      {"hades.video.area", ""},
+      {"hades.video.decoding", ""},
+      {"hades.video.api", ""}};
   double modeHz = 0.0; // the refresh rate of the mode that is set
   // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
   if (!shown && m_gpuSensors)
@@ -10087,6 +10089,14 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       const auto it = m_dvPublished.find(key);
       return it == m_dvPublished.end() ? std::string() : it->second;
     };
+    // the decoder: on the graphics card (hw) or on the processor (sw), and the interface that names it
+    if (!cache.GetVideoDecoderName().empty())
+    {
+      const bool hardware = cache.IsVideoHwDecoder();
+      info["hades.video.decoding"] = hardware ? "hw" : "sw";
+      if (hardware)
+        info["hades.video.api"] = DecoderApi(cache.GetVideoDecoderName());
+    }
     info["hades.play.dropped"] = std::to_string(cache.GetVideoDropped());
     info["hades.play.skipped"] = std::to_string(cache.GetVideoSkipped());
     const SourceColour source = GetSourceColour();

@@ -4148,3 +4148,15 @@ msgstr ""
 msgctxt "#32816"
 msgid "Composer (bits BL/EL/result, maps Y/Cb/Cr)"
 msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: the video is decoded by the graphics card, then its interface in brackets
+msgctxt "#32817"
+msgid "Graphics card"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: the video is decoded by the processor
+msgctxt "#32818"
+msgid "Processor (software)"
+msgstr ""
