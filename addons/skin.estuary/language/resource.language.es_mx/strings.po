@@ -2699,3 +2699,15 @@ msgstr "BD-Live: Internet para los menús del disco"
 msgctxt "#32290"
 msgid "Lets the Java menus of a Blu-ray reach the Internet, as BD-Live discs do for trailers, extras or updates. Only addresses of the Internet over IPv4: never this system, your home network, other local addresses or IPv6, and names are resolved by Kodi. The menus run apart from Kodi in either case. Off: the disc has no network at all. kodi.log lists each connection allowed or refused."
 msgstr "Deja que los menús Java de un Blu-ray lleguen a Internet, como hacen los discos BD-Live para tráileres, extras o actualizaciones. Solo direcciones de Internet por IPv4: nunca este sistema, tu red de casa, otras direcciones locales ni IPv6, y los nombres los resuelve Kodi. Los menús se ejecutan aparte de Kodi en cualquier caso. Apagado: el disco no tiene ninguna red. kodi.log dice cada conexión permitida o rechazada."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "bluray.hadessimulate3d" (core #39892)
+msgctxt "#32340"
+msgid "Simulate a 3D display"
+msgstr "Simular una pantalla 3D"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "bluray.hadessimulate3d" (core #39893)
+msgctxt "#32341"
+msgid "For Blu-ray 3D discs that do not start, or stay on a black screen, on a display without 3D. The disc is told that the player and the display show 3D, and plays in 2D (one eye), as a 3D film plays here on such a display. A disc that would choose its 2D version may then choose the 3D one, whose menus can look different. Off: every disc is told what the display says. Where both views of 3D Blu-ray video are decoded, a disc is told so already."
+msgstr "Para discos Blu-ray 3D que no arrancan, o se quedan en negro, en una pantalla sin 3D. Al disco se le dice que el reproductor y la pantalla muestran 3D, y se reproduce en 2D (un ojo), como se reproduce aquí una película 3D en una pantalla así. Un disco que elegiría su versión 2D puede elegir entonces la 3D, cuyos menús pueden verse distintos. Apagado: a cada disco se le dice lo que dice la pantalla. Donde se decodifican las dos vistas del vídeo Blu-ray 3D, al disco ya se le dice."

@@ -592,6 +592,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // BD-Live (Player > Discs, Blu-ray): label, help
   if (labelId == 39886 || labelId == 39887)
     return CGUIUtils::GetHadesString(labelId, 32289 + (labelId - 39886));
+  // "Simulate a 3D display" (Player > Discs, Blu-ray): label, help
+  if (labelId == 39892 || labelId == 39893)
+    return CGUIUtils::GetHadesString(labelId, 32340 + (labelId - 39892));
   // the image based subtitles (Player > Subtitles): the group, labels, help
   if (labelId >= 39220 && labelId <= 39226)
     return CGUIUtils::GetHadesString(labelId, 32290 + (labelId - 39220));
