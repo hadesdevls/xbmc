@@ -150,6 +150,29 @@ private:
   //! Tell the display resources (VideoPlayer, audio engine) that the display is back after a
   //! mode switch, once the configured delay has passed.
   void SendDisplayReset();
+  /*!
+   * \brief Hades: the flip of the frame before did not come in time (PresentRender()), and is
+   *        no longer waited for. What the driver is made to do about it.
+   * \return whether the commit of this frame waits
+   */
+  bool FlipStalled();
+  //! Hades: ... it came, as flips do
+  void FlipCame();
+  //! Hades: the output that FlipStalled() turned off and could not turn on again: asked with the
+  //! commit of a frame, after 1 s and then less often (up to once a minute), until the driver
+  //! takes it
+  void FlipOutputOn();
+  bool m_flipOutputOff{false};
+  std::chrono::steady_clock::time_point m_flipOutputTry{};
+  std::chrono::steady_clock::duration m_flipOutputWait{};
+  //! Stalls of the flip, each within FLIP_STALL_WINDOW of the one before; 0 once flips have come
+  //! for that long
+  unsigned int m_flipStalls{0};
+  unsigned int m_flipStallsSeen{0}; //!< since Kodi started, for the log
+  std::chrono::steady_clock::time_point m_flipStallLast{};
+  //! Times that the output was turned off and on again for it, and when the last was
+  unsigned int m_flipResets{0};
+  std::chrono::steady_clock::time_point m_flipResetLast{};
 
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
