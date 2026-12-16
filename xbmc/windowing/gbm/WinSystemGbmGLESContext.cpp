@@ -59,6 +59,11 @@ extern "C"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "drm/DRMAtomic.h"
 #include "rendering/capture/CaptureService.h"
+
+#include <linux/sync_file.h>
+#include <poll.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 #endif
 
 #include <gbm.h>
@@ -79,6 +84,41 @@ int GuiReferenceWhite()
     return 100;
   return std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESGUIWHITE), 25, 300);
 }
+
+#ifdef HAVE_DVBRIDGE
+// How long the flip of a commit is waited for: it comes with the next refresh once the GPU has
+// finished the frame, and a commit that waits is made in its place when it does not come.
+constexpr int DV_FLIP_WAIT_MS = 1000;
+
+// Wait for a fence that the kernel gave as a file (the out-fence of a commit), and close it.
+// Returns whether it signalled; signalledNs gets when it did, by the kernel's monotonic clock,
+// if the kernel tells.
+bool WaitFence(int fd, int timeoutMs, int64_t* signalledNs = nullptr)
+{
+  const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  struct pollfd waited = {fd, POLLIN, 0};
+  int ready;
+  do
+  {
+    const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
+                          end - std::chrono::steady_clock::now()).count();
+    ready = poll(&waited, 1, static_cast<int>(std::max<long long>(left, 0)));
+  } while (ready < 0 && (errno == EINTR || errno == EAGAIN) &&
+           std::chrono::steady_clock::now() < end);
+  const bool signalled = ready > 0 && (waited.revents & POLLIN) != 0;
+  if (signalled && signalledNs)
+  {
+    struct sync_fence_info fence = {};
+    struct sync_file_info info = {};
+    info.num_fences = 1;
+    info.sync_fence_info = static_cast<__u64>(reinterpret_cast<uintptr_t>(&fence));
+    if (ioctl(fd, SYNC_IOC_FILE_INFO, &info) == 0 && info.num_fences == 1)
+      *signalledNs = static_cast<int64_t>(fence.timestamp_ns);
+  }
+  close(fd);
+  return signalled;
+}
+#endif
 } // namespace
 
 CWinSystemGbmGLESContext::CWinSystemGbmGLESContext()
@@ -196,10 +236,59 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     if (m_dvFrame && m_dvBridge && m_dvBridge->Pack(0, m_nWidth, m_nHeight, true))
     {
       DVGpuTimerMark(false);
-      glFinish();
-      if (m_eglContext.TrySwapBuffers())
+      // The way that waits: for the GPU here, and then for the flip in the commit. A frame
+      // ahead (see CDVAhead): the kernel waits for the GPU, by the fence of the frame, and
+      // the commit returns at once.
+      bool ahead = DVAheadWanted();
+      if (!ahead)
+        glFinish();
+      const bool swapped = m_eglContext.TrySwapBuffers();
+      // The fence is made after the swap, so that it also stands for what the swap itself has
+      // the GPU do with the buffer.
+      const bool fenced = ahead && swapped && DVAheadFence();
+      if (ahead && !fenced)
       {
-        presented = FlipDVBridgePage(m_dvState, false);
+        ahead = false;
+        if (swapped)
+          glFinish();
+      }
+      // The flip of the frame before, when its commit did not wait for it. It is waited for
+      // here, with this frame on its way through the GPU: the kernel takes one commit at a
+      // time, and the buffer that was on the screen until that flip is free only then. The
+      // out-fence is taken for that, or because this commit asks for one of its own, which the
+      // kernel writes over it. Where no frame is presented a frame ahead, the one that the
+      // ordinary path left stays there for it, as it always did.
+      if (fenced || m_dvAheadPending)
+      {
+        int64_t flippedNs = 0;
+        if (const int flipBefore = m_DRM->TakeOutFenceFd();
+            flipBefore >= 0 && WaitFence(flipBefore, DV_FLIP_WAIT_MS, &flippedNs))
+        {
+          if (m_dvAheadPending)
+            DVAheadFlipped(flippedNs);
+          m_dvAheadPending = false;
+        }
+      }
+      if (m_dvAheadPending)
+      {
+        // Not known to have come: this commit waits. (The drivers that use the helpers of the
+        // kernel then wait for the commit before it as well; nvidia-drm does so only after it
+        // has applied this one.) The fence of this frame goes with it all the same. Told once:
+        // while the output refuses the frames after it, nothing new is learnt of that flip.
+        ahead = false;
+        if (!m_dvAheadLost)
+        {
+          m_dvAheadLost = true;
+          DVAheadFailed("the flip of the frame before it was not reported");
+        }
+      }
+      if (swapped)
+      {
+        DVFlip flip;
+        flip.fenced = fenced;
+        flip.ahead = ahead;
+        presented = FlipDVBridgePage(m_dvState, false, &flip);
+        DVAheadEnd(presented, flip);
         if (presented && !m_dvSignalling)
         {
           m_dvSignalling = true;
@@ -272,6 +361,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       }
       // Nothing was prepared this pass (before the first frame, after a flush): no buffer swap
       // paces the loop, so wait as the ordinary path does when nothing is rendered.
+      m_dvAheadLastFlipNs = 0; // (the next flip does not follow the last one)
       KODI::TIME::Sleep(10ms);
     }
     // A mode switch while native output is captured (refresh-rate adjustment, GUI resolution)
@@ -995,7 +1085,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   if (measured && foreseen != 0 && load != foreseen)
     DVPathReport(m_dvPath[layered].Missed(foreseen), layered, foreseen, DVRefreshPeriodMs());
   if (m_dvFrame)
-    DVGpuTimerTag(measured, direct, m_dvBridge->Direct(), layered, load);
+    DVGpuTimerTag(measured, direct, m_dvBridge->Direct(), layered, load, !still);
   const double prepareMs = std::chrono::duration<double, std::milli>(
                               std::chrono::steady_clock::now() - prepareStart).count();
   m_dvStats.prepared++;
@@ -1059,6 +1149,11 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
     return true;
   if (m_dvState.Captured())
   {
+    // The flip of the last frame, when its commit did not wait for it: the restoration goes in
+    // after it. The drivers that use the helpers of the kernel would wait for it themselves;
+    // nvidia-drm applies a commit that waits at once, and waits for the flips before it only
+    // then.
+    WaitDVBridgeFlip();
     // Restore signaling with a clean ordinary framebuffer, never tunnel pixels.
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDisable(GL_SCISSOR_TEST);
@@ -1084,6 +1179,17 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
     glEnable(GL_SCISSOR_TEST);
   }
   DVGpuTimerReset();
+  // (the restoration is a commit that waits)
+  m_dvAheadPending = false;
+  m_dvAheadLost = false;
+  m_dvAheadLastFlipNs = 0;
+  m_dvAheadShown = false;
+  m_dvAheadLatencyMs = 0.0f;
+  m_dvAheadModeRead = false;
+  if (m_dvAhead.Ended())
+    CLog::Log(LOGWARNING,
+              "DVBridge: frames could not be presented a frame ahead in several videos in a row: "
+              "not tried again until Kodi is started again");
   if (m_dvSignalling)
   {
     LogDVStats("until the end");
@@ -1246,15 +1352,13 @@ double CWinSystemGbmGLESContext::DVRefreshPeriodMs() const
                              : 0.0;
 }
 
-void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
-                                             bool asked,
-                                             bool direct,
-                                             bool layered,
-                                             uint64_t load)
+void CWinSystemGbmGLESContext::DVGpuTimerTag(
+    bool measured, bool asked, bool direct, bool layered, uint64_t load, bool playing)
 {
   auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
   if (timer.begun)
   {
+    timer.playing = playing;
     timer.measured = measured;
     timer.asked = measured && asked;
     timer.direct = measured && direct;
@@ -1401,6 +1505,20 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     m_dvStats.gpuFrames++;
     m_dvStats.gpuSumMs += ms;
     m_dvStats.gpuMaxMs = std::max(m_dvStats.gpuMaxMs, ms);
+    // Whether frames call for being presented a frame ahead goes by all of them, with GUI
+    // elements or without, while the video plays.
+    if (timer.playing)
+    {
+      const double period = DVRefreshPeriodMs();
+      const auto change = m_dvAhead.Measured(ms, period);
+      if (change != CDVAhead::Change::NONE && m_dvAheadModeRead &&
+          m_dvAheadMode == CDVAhead::Mode::NEEDED)
+        CLog::Log(LOGINFO,
+                  "DVBridge: the frames take {:.1f} ms of GPU time on average, of the {:.1f} ms of "
+                  "a refresh: presenting them a frame ahead is {} called for",
+                  m_dvAhead.Average(), period,
+                  change == CDVAhead::Change::NEEDED ? "now" : "no longer");
+    }
     // what is being measured of the other kind of stream waits meanwhile
     m_dvPath[!timer.layered].Interrupted();
     if (!timer.measured)
@@ -1447,6 +1565,135 @@ void CWinSystemGbmGLESContext::DVGpuTimerReset()
   m_dvStill.Reset();
 }
 
+bool CWinSystemGbmGLESContext::DVAheadWanted()
+{
+#if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
+  // Between transport frames only: the first one sets the output up, in a commit that waits.
+  // And not while the output is meant to be off: the kernel refuses a commit that asks to be
+  // told of its flip on an output that is off and stays off.
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!m_eglFence || !drm || !drm->IsActive() || !m_dvState.TransportLive())
+    return false;
+  if (!m_dvAheadModeRead)
+  {
+    m_dvAheadModeRead = true;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    const bool on = !settings ||
+                    !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD) ||
+                    settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD);
+    m_dvAheadMode = !on                                          ? CDVAhead::Mode::NEVER
+                    : advanced && advanced->m_videoDVAheadAlways ? CDVAhead::Mode::ALWAYS
+                                                                 : CDVAhead::Mode::NEEDED;
+  }
+  return m_dvAhead.Wanted(m_dvAheadMode, DVRefreshPeriodMs());
+#else
+  return false;
+#endif
+}
+
+bool CWinSystemGbmGLESContext::DVAheadFence()
+{
+#if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
+  // A fence has its file once the commands before it are flushed.
+  m_eglFence->CreateGPUFence();
+  glFlush();
+  const int fence = m_eglFence->FlushFence();
+  if (fence >= 0)
+  {
+    m_DRM->SetInFenceFd(fence);
+    return true;
+  }
+  DVAheadFailed("the GPU gave no fence for it");
+#endif
+  return false;
+}
+
+void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
+{
+  // The time between the flips of two frames in a row, as the kernel tells them: what says
+  // whether a refresh was missed while frames are presented a frame ahead, where the time that
+  // a presentation takes says little.
+  if (ns > 0 && m_dvAheadLastFlipNs > 0 && ns > m_dvAheadLastFlipNs)
+  {
+    const double gapMs = static_cast<double>(ns - m_dvAheadLastFlipNs) / 1e6;
+    m_dvStats.flips++;
+    m_dvStats.flipGapMaxMs = std::max(m_dvStats.flipGapMaxMs, gapMs);
+    if (const double periodMs = DVRefreshPeriodMs(); periodMs > 0 && gapMs > 1.5 * periodMs)
+      m_dvStats.flipsLate++;
+  }
+  m_dvAheadLastFlipNs = ns;
+}
+
+void CWinSystemGbmGLESContext::DVAheadEnd(bool presented, const DVFlip& flip)
+{
+  // A commit that is refused without its fences too says nothing of them: the output does
+  // not take the frame at all (see DVBridgeFrameShown()).
+  if (flip.refused && presented)
+    DVAheadFailed("the commit was refused with the fence of the frame");
+  // (the times between flips are those of frames presented a frame ahead one after the other)
+  if (!presented || !flip.ahead)
+    m_dvAheadLastFlipNs = 0;
+  if (!presented)
+    return;
+  bool ahead = flip.ahead;
+  m_dvAheadPending = ahead;
+  m_dvAheadLost = false;
+  if (ahead)
+  {
+    m_dvAhead.Presented();
+    m_dvStats.ahead++;
+    // The next frame is drawn while the buffer of this one and the one on the screen are kept:
+    // that takes a third one. Without it, the flip of this frame is waited for after all.
+    auto& surface = m_GBM->GetDevice().GetSurface();
+    if (!surface.HasFreeBuffers())
+    {
+      if (const int flipNow = m_DRM->TakeOutFenceFd();
+          flipNow >= 0 && WaitFence(flipNow, DV_FLIP_WAIT_MS))
+      {
+        surface.ReleaseRetiredBuffer();
+        m_dvAheadPending = false;
+      }
+      ahead = false;
+      DVAheadFailed("the output has no third buffer", true);
+    }
+  }
+  if (ahead != m_dvAheadShown)
+  {
+    m_dvAheadShown = ahead;
+    m_dvAheadLatencyMs = ahead ? -static_cast<float>(DVRefreshPeriodMs()) : 0.0f;
+    CLog::Log(LOGINFO, "DVBridge: frames are {} presented a frame ahead",
+              ahead ? "now" : "no longer");
+  }
+}
+
+void CWinSystemGbmGLESContext::DVAheadFailed(const char* what, bool forGood)
+{
+  const bool last = m_dvAhead.Failed(forGood);
+  CLog::Log(LOGWARNING,
+            "DVBridge: a frame could not be presented a frame ahead ({}); it is presented the way "
+            "that waits{}",
+            what,
+            !last     ? ""
+            : forGood ? ", and so are all frames until Kodi is started again"
+                      : ", and so are the frames after it in this video");
+}
+
+void CWinSystemGbmGLESContext::FinishDVBridgeRendering()
+{
+  glFinish();
+}
+
+void CWinSystemGbmGLESContext::WaitDVBridgeFlip()
+{
+  m_dvAheadLastFlipNs = 0;
+  if (!m_dvAheadPending)
+    return;
+  if (const int flip = m_DRM->TakeOutFenceFd(); flip >= 0 && WaitFence(flip, DV_FLIP_WAIT_MS))
+    m_dvAheadPending = false;
+}
+
 void CWinSystemGbmGLESContext::LogDVStats(const char* period)
 {
   const unsigned int attempts = m_dvStats.shown + m_dvStats.notShown;
@@ -1454,6 +1701,8 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "DVBridge: {}: {} frames shown, {} not shown, {} composed with GUI elements; "
             "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
             "longest gap between shown frames {:.1f} ms; {} presentations over 1.5 refresh periods; "
+            "{} frames presented a frame ahead ({} times between the flips of two of them in a "
+            "row known, the longest {:.1f} ms, {} over 1.5 refresh periods); "
             "GPU avg {:.1f} ms max {:.1f} ms over {} frames (without GUI elements, the video "
             "playing: {:.1f} ms over {} drawn directly, {:.1f} ms over {} composed; {} frames "
             "with the picture standing still); {} renderer flushes, {} buffer discards "
@@ -1462,7 +1711,8 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
-            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.late,
+            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.late, m_dvStats.ahead,
+            m_dvStats.flips, m_dvStats.flipGapMaxMs, m_dvStats.flipsLate,
             m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : 0.0, m_dvStats.gpuMaxMs,
             m_dvStats.gpuFrames,
             m_dvStats.gpuDirectFrames ? m_dvStats.gpuDirectSumMs / m_dvStats.gpuDirectFrames : 0.0,

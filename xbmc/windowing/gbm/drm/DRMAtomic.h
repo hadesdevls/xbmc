@@ -41,10 +41,14 @@ public:
   void DestroyDrm() override;
   bool SupportsFencing() override { return true; }
   bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
-  // Blocking commit: rejected properties must not be paired with a new framebuffer. modeset
-  // allows a modeset (also allowed when one is pending); leave it off for commits that change
-  // neither the mode nor anything else that needs one.
-  bool FlipPageTransactional(struct gbm_bo* bo, bool modeset);
+  // A commit of a request of its own: rejected properties must not be paired with a new
+  // framebuffer. modeset allows a modeset (also allowed when one is pending); leave it off for
+  // commits that change neither the mode nor anything else that needs one. The commit waits
+  // for its flip, unless ahead is given and true and no modeset is allowed: then it returns at
+  // once, with the in-fence that the caller has set (SetInFenceFd()), and the flip is told by
+  // an out-fence (TakeOutFenceFd()). On return ahead tells whether the commit was one that
+  // does not wait.
+  bool FlipPageTransactional(struct gbm_bo* bo, bool modeset, bool* ahead = nullptr);
   bool TestFramebuffer(struct gbm_bo* bo) override;
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }

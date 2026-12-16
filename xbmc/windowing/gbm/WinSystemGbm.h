@@ -71,7 +71,25 @@ public:
   //! Called for every frame: it waits for the skin, whose language files have the text.
   void NotifyLimitedInput();
 #ifdef HAVE_DVBRIDGE
-  bool FlipDVBridgePage(CDVBridgeState& state, bool restore);
+  //! How a transport frame is committed (see CDVAhead)
+  struct DVFlip
+  {
+    //! in: an in-fence has been set for the commit (SetInFenceFd()); the commit then also
+    //! asks for the out-fence of its flip
+    bool fenced = false;
+    //! in: ... and it is not to wait for its flip; out: the commit that was accepted did not
+    bool ahead = false;
+    //! out: it was refused with its fences, and then committed without them, the way that
+    //! waits (what FlipDVBridgePage() returns is whether that one was accepted)
+    bool refused = false;
+  };
+  bool FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip = nullptr);
+  //! Wait for the GPU work of the frame: before a commit that carries no fence for it
+  virtual void FinishDVBridgeRendering() {}
+  //! Wait for the flip of the last transport frame, if its commit did not: before a commit
+  //! that changes the output (nvidia-drm applies such a commit at once, and waits for the
+  //! flips before it only then; the drivers that use the helpers of the kernel wait first)
+  virtual void WaitDVBridgeFlip() {}
   //! Native Dolby Vision output is possible now. With anyMode, possible in a transport mode
   //! (3840x2160 at 23.976 to 60 Hz) even if the current mode is another one: that query does not
   //! change the verdict that is logged and shown in the player information.
