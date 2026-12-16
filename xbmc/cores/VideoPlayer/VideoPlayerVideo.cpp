@@ -21,13 +21,19 @@
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/DisplayIdentity.h"
 #include "utils/MathUtils.h"
 #include "utils/Stereo3DVideo.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
+
+#ifdef HAVE_DVBRIDGE
+#include "DVDCodecs/Video/DVPlaybackPolicy.h"
+#endif
 
 #include <algorithm>
 #include <iomanip>
@@ -1208,9 +1214,95 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
   }
 }
 
+namespace
+{
+// Hades: what a video is, for the picture profiles (settings/HadesProfiles.h): its format, the peak of the
+// display it was mastered on and the display it plays on, from its first picture
+KODI::SETTINGS::PROFILES::Facts ProfileFactsOf(const VideoPicture& picture, const CDVDStreamInfo& hints)
+{
+  namespace P = KODI::SETTINGS::PROFILES;
+  P::Facts f;
+  switch (picture.hdrType)
+  {
+    case StreamHdrType::HDR_TYPE_DOLBYVISION:
+      f.dvProfile = hints.dovi.dv_profile;
+      f.kind = f.dvProfile == 5   ? P::Kind::DV5
+               : f.dvProfile == 7 ? P::Kind::DV7
+               : f.dvProfile == 8 ? P::Kind::DV8
+                                  : P::Kind::DV_OTHER;
+      break;
+    case StreamHdrType::HDR_TYPE_HDR10:
+      f.kind = P::Kind::HDR10;
+      break;
+    case StreamHdrType::HDR_TYPE_HDR10PLUS:
+      f.kind = P::Kind::HDR10PLUS;
+      break;
+    case StreamHdrType::HDR_TYPE_HLG:
+      f.kind = P::Kind::HLG;
+      break;
+    default:
+      // (a stream that says none while its pictures are HDR: by their transfer, as the player
+      // information names it, PLAYERINFO::SourceHdrType())
+      if (picture.color_transfer == AVCOL_TRC_SMPTE2084)
+        f.kind = P::Kind::HDR10;
+      else if (picture.color_transfer == AVCOL_TRC_ARIB_STD_B67)
+        f.kind = P::Kind::HLG;
+      break;
+  }
+  // the peak: of Dolby Vision, the source display of its metadata (source_max_pq, which content mapping
+  // v4.0 "Automatic" compares too, as the roundest luminance of its level: P::PeakOfPq()); otherwise, or
+  // without them, the mastering display metadata
+  if (f.kind == P::Kind::DV5 || f.kind == P::Kind::DV7 || f.kind == P::Kind::DV8 ||
+      f.kind == P::Kind::DV_OTHER)
+  {
+    const size_t size = picture.doviMetadata.Size();
+    if (size >= sizeof(AVDOVIMetadata))
+    {
+      const auto* metadata = reinterpret_cast<const AVDOVIMetadata*>(picture.doviMetadata.Data());
+      if (size >= sizeof(AVDOVIColorMetadata) &&
+          metadata->color_offset <= size - sizeof(AVDOVIColorMetadata))
+      {
+        const unsigned int pq = av_dovi_get_color(metadata)->source_max_pq;
+        if (pq > 0)
+        {
+          f.peak = P::PeakOfPq(pq);
+          f.peakFrom = "rpu";
+        }
+      }
+    }
+  }
+  if (f.peak <= 0 && picture.hasDisplayMetadata && picture.displayMetadata.has_luminance &&
+      picture.displayMetadata.max_luminance.num > 0 && picture.displayMetadata.max_luminance.den > 0)
+  {
+    f.peak = static_cast<int>(
+        std::lround(std::min(av_q2d(picture.displayMetadata.max_luminance), 100000.0)));
+    f.peakFrom = "mdcv";
+  }
+  const KODI::UTILS::DisplayIdentity display = KODI::UTILS::CDrivenDisplay::Get();
+  if (display.Known())
+    f.display = {false, display.maker, display.product, display.model.substr(0, P::MAX_NAME)};
+  return f;
+}
+} // namespace
+
 CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPicture* pPicture)
 {
   m_bAbortOutput = false;
+
+  // Hades: the picture profile of the video (settings/HadesProfilesKodi.h), decided once with its first
+  // picture, before its renderer is set up: the window system reads it for every picture of the video
+  {
+    unsigned int video = 0;
+#ifdef HAVE_DVBRIDGE
+    video = pPicture->doviVideo ? pPicture->doviVideo : DVBRIDGE::VideoNumber();
+#endif
+    if (!m_profilesDecided || video != m_profilesVideo)
+    {
+      m_profilesDecided = true;
+      m_profilesVideo = video;
+      KODI::SETTINGS::PROFILES::DecideFor(video, ProfileFactsOf(*pPicture, m_hints));
+    }
+  }
 
   if (m_processInfo.GetVideoStereoMode() != pPicture->stereoMode)
   {

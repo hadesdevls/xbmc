@@ -401,6 +401,8 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvblackstep",
     "videoscreen.hadesdvblacklift",
     "videoscreen.hadesdvbrighter",
+    // (the picture profiles are turned off; the profiles themselves are kept, below)
+    "videoscreen.hadesprofiles",
     "videoscreen.hadesdvavibt2020",
     "videoscreen.hadesdvkeeprepeats",
     "videoscreen.hadesdvgamutfine",
@@ -480,6 +482,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     // files of the user: the 3D LUTs
     "videoscreen.hadeslut3dsdr",
     "videoscreen.hadeslut3dhdr",
+    // ... and the picture profiles (off after the reset, above)
+    "videoscreen.hadesprofilestext",
     // a preference of language, as Kodi's own language settings that the reset does not touch
     "locale.languagevariety",
     // states that Hades keeps, not options: earlier forms of settings taken over by others, the
@@ -507,6 +511,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "videoscreen.hadespatterns",
     // (deleting what discs with BD-Live keep: an action too)
     "bluray.hadesbdliveclear",
+    // (the editor of the picture profiles: an action)
+    "videoscreen.hadesprofilesedit",
     // (the settings of LibreELEC are in its own add-on, with its own reset)
 };
 

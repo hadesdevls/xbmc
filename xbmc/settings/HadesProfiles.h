@@ -1,0 +1,768 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+/*!
+ * \file
+ * \brief Hades: picture profiles. A profile is a name, the videos it is for (their format, the peak of
+ *        the display they were mastered on, and the display they play on) and the values that some
+ *        settings of the picture take for those videos, in place of their own. One profile at most applies
+ *        to a video: the first of the list whose conditions the video meets. It is decided once, with the
+ *        first picture of the video, and said in kodi.log and in the player information.
+ *
+ * Why: a setting such as the curve of the mapping or "Brighter than mastered" is one value for every
+ * video, while a film mastered at 4000 cd/m2 and one mastered at 1000 may be wanted otherwise, on a TV
+ * and on a projector too. There are no profiles by default: nothing measured says that another value is
+ * better for another peak, so only the user makes them.
+ *
+ * A profile only sets settings that exist (Settings()), each to a value that the setting itself offers:
+ * the caller checks that against the setting's own definition in Kodi. The profiles are kept as one line
+ * of text in a hidden setting (Parse(), Serialize()); the text is read strictly, whole or not at all, and
+ * nothing in it is run. Nothing of Kodi is here: a host test runs it.
+ */
+namespace KODI::SETTINGS::PROFILES
+{
+
+//! The version of the text, its first field
+constexpr std::string_view VERSION = "v1";
+//! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
+constexpr size_t MAX_PROFILES = 16;
+constexpr size_t MAX_SETTINGS = 10;
+constexpr size_t MAX_NAME = 40;
+constexpr size_t MAX_TEXT = 16384;
+
+/*!
+ * \brief The settings that a profile can set, in the order the editor offers them: each is read after
+ *        the first picture of a video, so that a profile reaches the whole video
+ *
+ * Content mapping v4.0, the studio's trims, the black lifted and "Brighter than mastered" of Dolby
+ * Vision; the curves of Low-Latency and of Dolby Vision as HDR10 (also of HDR10 adapted to the display);
+ * and the three trades of HDR10 adapted to the display, none of them the most faithful.
+ */
+inline const std::vector<std::string>& Settings()
+{
+  static const std::vector<std::string> settings{
+      "videoscreen.hadesdvcm40",           "videoscreen.hadesdvnotrims",
+      "videoscreen.hadesdvtrimpass",       "videoscreen.hadesdvblacklift",
+      "videoscreen.hadesdvexpand",         "videoscreen.hadesdvllcurve",
+      "videoscreen.hadesdvhdr10curve",     "videoscreen.hadeshdr10brightness",
+      "videoscreen.hadeshdr10highlights",  "videoscreen.hadeshdr10specks",
+  };
+  return settings;
+}
+
+inline bool IsProfileSetting(std::string_view id)
+{
+  for (const std::string& s : Settings())
+    if (s == id)
+      return true;
+  return false;
+}
+
+//! The videos a profile is for, by their own format (not by how they go out)
+enum class Format
+{
+  ANY_HDR, //!< any HDR video: Dolby Vision, HDR10, HDR10+ or HLG
+  DV, //!< Dolby Vision, of any profile
+  DV5, //!< Dolby Vision profile 5
+  DV7, //!< Dolby Vision profile 7 (two layers)
+  DV8, //!< Dolby Vision profile 8 (8.1 on HDR10, 8.4 on HLG)
+  HDR10, //!< HDR10 without HDR10+ metadata
+  HDR10PLUS, //!< HDR10+
+  HLG, //!< HLG
+};
+
+//! The formats in the order of the editor, with the key of the text
+struct FormatKey
+{
+  Format format;
+  const char* key;
+  const char* english; //!< for kodi.log
+};
+
+inline const std::vector<FormatKey>& Formats()
+{
+  static const std::vector<FormatKey> formats{
+      {Format::ANY_HDR, "any", "any HDR video"},
+      {Format::DV, "dv", "Dolby Vision"},
+      {Format::DV5, "dv5", "Dolby Vision profile 5"},
+      {Format::DV7, "dv7", "Dolby Vision profile 7"},
+      {Format::DV8, "dv8", "Dolby Vision profile 8"},
+      {Format::HDR10, "hdr10", "HDR10"},
+      {Format::HDR10PLUS, "hdr10plus", "HDR10+"},
+      {Format::HLG, "hlg", "HLG"},
+  };
+  return formats;
+}
+
+inline const FormatKey& KeyOf(Format format)
+{
+  for (const FormatKey& f : Formats())
+    if (f.format == format)
+      return f;
+  return Formats().front();
+}
+
+//! What a video is, as a profile's format is matched against it
+enum class Kind
+{
+  SDR, //!< not HDR: no profile is for it
+  DV5,
+  DV7,
+  DV8,
+  DV_OTHER, //!< Dolby Vision of another profile, or of a profile not known
+  HDR10,
+  HDR10PLUS,
+  HLG,
+};
+
+inline bool FormatMatches(Format format, Kind kind)
+{
+  switch (format)
+  {
+    case Format::ANY_HDR:
+      return kind != Kind::SDR;
+    case Format::DV:
+      return kind == Kind::DV5 || kind == Kind::DV7 || kind == Kind::DV8 || kind == Kind::DV_OTHER;
+    case Format::DV5:
+      return kind == Kind::DV5;
+    case Format::DV7:
+      return kind == Kind::DV7;
+    case Format::DV8:
+      return kind == Kind::DV8;
+    case Format::HDR10:
+      return kind == Kind::HDR10;
+    case Format::HDR10PLUS:
+      return kind == Kind::HDR10PLUS;
+    case Format::HLG:
+      return kind == Kind::HLG;
+  }
+  return false;
+}
+
+//! The peak of mastering that a profile is for: any (also not known), or more than `above` and up to
+//! `upTo` cd/m2 (0: no upper bound). Two profiles "up to N" and "more than N" never both hold.
+struct PeakRange
+{
+  bool any = true;
+  int above = 0;
+  int upTo = 0;
+
+  bool operator==(const PeakRange&) const = default;
+};
+
+constexpr int MAX_PEAK = 10000;
+
+//! Whether a peak of mastering (cd/m2; 0 not known) is in a range: "more than" excludes its bound, "up to"
+//! includes it
+inline bool PeakMatches(const PeakRange& range, int peak)
+{
+  if (range.any)
+    return true;
+  if (peak <= 0)
+    return false;
+  return peak > range.above && (range.upTo == 0 || peak <= range.upTo);
+}
+
+namespace DETAIL
+{
+// SMPTE ST 2084
+constexpr double M1 = 2610.0 / 16384.0;
+constexpr double M2 = 2523.0 / 4096.0 * 128.0;
+constexpr double C1 = 3424.0 / 4096.0;
+constexpr double C2 = 2413.0 / 4096.0 * 32.0;
+constexpr double C3 = 2392.0 / 4096.0 * 32.0;
+
+inline double NitsOfPq(double pq)
+{
+  const double e = std::pow(std::clamp(pq, 0.0, 1.0), 1.0 / M2);
+  return 10000.0 * std::pow(std::max(e - C1, 0.0) / (C2 - C3 * e), 1.0 / M1);
+}
+
+//! The 12-bit PQ level of a luminance, rounded, as the metadata of Dolby Vision carry it
+inline int CodeOfNits(int nits)
+{
+  const double y = std::pow(nits / 10000.0, M1);
+  return static_cast<int>(std::lround(std::pow((C1 + C2 * y) / (1.0 + C3 * y), M2) * 4095.0));
+}
+} // namespace DETAIL
+
+/*!
+ * \brief The peak of a mastering display given as a 12-bit PQ level (source_max_pq of Dolby Vision), in
+ *        cd/m2: the roundest luminance whose level it is
+ *
+ * A level stands for a span of luminances (some 2 cd/m2 at 1000, 9 at 4000): 3079 is 1000.6 cd/m2 and 3696
+ * is 3999.7, while they are the levels of displays of 1000 and 4000 cd/m2. Rounded alone, a film mastered at
+ * 1000 would be "more than 1000". The peak is taken as the multiple of 1000, else of 500, 100, 50, 10, 5 or 1
+ * cd/m2 that has this level; 0 for level 0.
+ */
+inline int PeakOfPq(unsigned int pq12)
+{
+  if (pq12 == 0)
+    return 0;
+  pq12 = std::min(pq12, 4095u);
+  const double nits = DETAIL::NitsOfPq(pq12 / 4095.0);
+  for (const int step : {1000, 500, 100, 50, 10, 5, 1})
+  {
+    const int low = static_cast<int>(nits / step) * step;
+    for (const int n : {low, low + step})
+      if (n > 0 && n <= MAX_PEAK && DETAIL::CodeOfNits(n) == static_cast<int>(pq12))
+        return n;
+  }
+  return std::clamp(static_cast<int>(std::lround(nits)), 1, MAX_PEAK);
+}
+
+//! The display that a profile is for: any, or one by the maker and product of its EDID, and its
+//! name (as KODI::UTILS::SameDisplay() compares them)
+struct Display
+{
+  bool any = true;
+  uint16_t maker = 0;
+  uint16_t product = 0;
+  std::string model;
+
+  bool operator==(const Display&) const = default;
+};
+
+inline bool DisplayMatches(const Display& wanted, const Display& now)
+{
+  if (wanted.any)
+    return true;
+  if (now.any || wanted.maker == 0 || wanted.maker != now.maker || wanted.product != now.product)
+    return false;
+  return wanted.model.empty() || now.model.empty() || wanted.model == now.model;
+}
+
+//! One setting that a profile sets, and its value (a boolean as 1 or 0)
+struct Set
+{
+  std::string setting;
+  int value = 0;
+
+  bool operator==(const Set&) const = default;
+};
+
+struct Profile
+{
+  std::string name;
+  Format format = Format::ANY_HDR;
+  PeakRange peak;
+  Display display;
+  std::vector<Set> sets;
+
+  bool operator==(const Profile&) const = default;
+};
+
+namespace DETAIL
+{
+//! The bytes of a name or a display name kept as they are in the text; any other is %XX (upper case)
+inline bool Plain(unsigned char c)
+{
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' ||
+         c == '.' || c == '_' || c == '-';
+}
+
+inline std::string Encode(std::string_view text)
+{
+  static const char hex[] = "0123456789ABCDEF";
+  std::string out;
+  for (const char ch : text)
+  {
+    const auto c = static_cast<unsigned char>(ch);
+    if (Plain(c))
+      out += ch;
+    else
+    {
+      out += '%';
+      out += hex[c >> 4];
+      out += hex[c & 15];
+    }
+  }
+  return out;
+}
+
+inline int HexDigit(char c)
+{
+  if (c >= '0' && c <= '9')
+    return c - '0';
+  if (c >= 'A' && c <= 'F')
+    return c - 'A' + 10;
+  return -1;
+}
+
+//! Well-formed UTF-8 (no overlong forms, no surrogates, at most U+10FFFF)
+inline bool Utf8(std::string_view s)
+{
+  size_t i = 0;
+  while (i < s.size())
+  {
+    const auto c = static_cast<unsigned char>(s[i]);
+    size_t n = 0;
+    uint32_t cp = 0;
+    if (c < 0x80)
+    {
+      ++i;
+      continue;
+    }
+    if (c >= 0xC2 && c <= 0xDF)
+      n = 1, cp = c & 0x1F;
+    else if (c >= 0xE0 && c <= 0xEF)
+      n = 2, cp = c & 0x0F;
+    else if (c >= 0xF0 && c <= 0xF4)
+      n = 3, cp = c & 0x07;
+    else
+      return false;
+    if (i + n >= s.size())
+      return false;
+    for (size_t k = 1; k <= n; ++k)
+    {
+      const auto cc = static_cast<unsigned char>(s[i + k]);
+      if ((cc & 0xC0) != 0x80)
+        return false;
+      cp = (cp << 6) | (cc & 0x3F);
+    }
+    if ((n == 2 && cp < 0x800) || (n == 3 && (cp < 0x10000 || cp > 0x10FFFF)) ||
+        (cp >= 0xD800 && cp <= 0xDFFF))
+      return false;
+    i += n + 1;
+  }
+  return true;
+}
+
+//! The text of a name: only the bytes that are not Plain() as %XX, the result well-formed UTF-8
+//! without control characters; nothing where it is not so
+inline std::optional<std::string> Decode(std::string_view text)
+{
+  std::string out;
+  for (size_t i = 0; i < text.size(); ++i)
+  {
+    const char ch = text[i];
+    if (ch == '%')
+    {
+      if (i + 2 >= text.size())
+        return std::nullopt;
+      const int hi = HexDigit(text[i + 1]);
+      const int lo = HexDigit(text[i + 2]);
+      if (hi < 0 || lo < 0)
+        return std::nullopt;
+      const auto c = static_cast<unsigned char>(hi * 16 + lo);
+      // (one way only to write each name: a byte that may be written as itself is)
+      if (Plain(c))
+        return std::nullopt;
+      out += static_cast<char>(c);
+      i += 2;
+    }
+    else if (Plain(static_cast<unsigned char>(ch)))
+      out += ch;
+    else
+      return std::nullopt;
+  }
+  for (const char ch : out)
+  {
+    const auto c = static_cast<unsigned char>(ch);
+    if (c < 0x20 || c == 0x7F)
+      return std::nullopt;
+  }
+  if (!Utf8(out))
+    return std::nullopt;
+  return out;
+}
+
+inline std::vector<std::string_view> Split(std::string_view text, char by)
+{
+  std::vector<std::string_view> parts;
+  size_t start = 0;
+  while (true)
+  {
+    const size_t at = text.find(by, start);
+    if (at == std::string_view::npos)
+    {
+      parts.push_back(text.substr(start));
+      return parts;
+    }
+    parts.push_back(text.substr(start, at - start));
+    start = at + 1;
+  }
+}
+
+//! A whole number in decimal without a sign or leading zeros (but "0"), up to `max`
+inline std::optional<int> Number(std::string_view text, int max)
+{
+  if (text.empty() || text.size() > 9 || (text.size() > 1 && text[0] == '0'))
+    return std::nullopt;
+  int value = 0;
+  for (const char c : text)
+  {
+    if (c < '0' || c > '9')
+      return std::nullopt;
+    value = value * 10 + (c - '0');
+  }
+  if (value > max)
+    return std::nullopt;
+  return value;
+}
+
+//! ... or a negative one ("-1"), for the value of a setting
+inline std::optional<int> Integer(std::string_view text)
+{
+  if (!text.empty() && text[0] == '-')
+  {
+    const auto v = Number(text.substr(1), 999999999);
+    if (!v || *v == 0)
+      return std::nullopt;
+    return -*v;
+  }
+  return Number(text, 999999999);
+}
+
+inline std::optional<uint16_t> Hex4(std::string_view text)
+{
+  if (text.size() != 4)
+    return std::nullopt;
+  unsigned value = 0;
+  for (const char c : text)
+  {
+    const int d = HexDigit(c);
+    if (d < 0)
+      return std::nullopt;
+    value = value * 16 + static_cast<unsigned>(d);
+  }
+  return static_cast<uint16_t>(value);
+}
+
+inline std::string Hex4Of(uint16_t value)
+{
+  static const char hex[] = "0123456789ABCDEF";
+  std::string out(4, '0');
+  for (int i = 3; i >= 0; --i, value >>= 4)
+    out[static_cast<size_t>(i)] = hex[value & 15];
+  return out;
+}
+} // namespace DETAIL
+
+/*!
+ * \brief The profiles of a text, read strictly: the whole text or nothing
+ *
+ * The text is "v1", then one field per profile, each after a ';':
+ *   name ',' format ',' peak ',' display ',' setting '=' value ( '+' setting '=' value )*
+ * - name: its bytes, those other than letters, digits, ' ', '.', '_' and '-' as %XX (upper case hex);
+ *   1 to MAX_NAME bytes of UTF-8 without control characters
+ * - format: a key of Formats()
+ * - peak: '*' (any, also not known), or above '-' upTo in cd/m2, above from 0, upTo above it and up to
+ *   MAX_PEAK, or empty (no upper bound; above then more than 0)
+ * - display: '*' (any), or maker ':' product ':' name, the first two as four hex digits (upper case),
+ *   the name as a profile's name (may be empty)
+ * - setting: one of Settings(), once in a profile; value: a whole number (the caller checks it against
+ *   the setting). 1 to MAX_SETTINGS of them.
+ * An empty text is no profiles; so is "v1".
+ * \param why where the text is not read, the first reason (for kodi.log)
+ */
+inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::string* why = nullptr)
+{
+  using namespace DETAIL;
+  const auto fail = [why](const std::string& reason) -> std::optional<std::vector<Profile>>
+  {
+    if (why)
+      *why = reason;
+    return std::nullopt;
+  };
+  std::vector<Profile> profiles;
+  if (text.empty())
+    return profiles;
+  if (text.size() > MAX_TEXT)
+    return fail("longer than " + std::to_string(MAX_TEXT) + " bytes");
+  const std::vector<std::string_view> fields = Split(text, ';');
+  if (fields[0] != VERSION)
+    return fail("not of version " + std::string(VERSION));
+  if (fields.size() - 1 > MAX_PROFILES)
+    return fail("more than " + std::to_string(MAX_PROFILES) + " profiles");
+  for (size_t i = 1; i < fields.size(); ++i)
+  {
+    const std::string at = "profile " + std::to_string(i) + ": ";
+    const std::vector<std::string_view> parts = Split(fields[i], ',');
+    if (parts.size() != 5)
+      return fail(at + "not five parts");
+    Profile p;
+    const std::optional<std::string> name = Decode(parts[0]);
+    if (!name || name->empty() || name->size() > MAX_NAME)
+      return fail(at + "its name");
+    p.name = *name;
+    bool known = false;
+    for (const FormatKey& f : Formats())
+      if (parts[1] == f.key)
+      {
+        p.format = f.format;
+        known = true;
+      }
+    if (!known)
+      return fail(at + "its format");
+    if (parts[2] != "*")
+    {
+      const std::vector<std::string_view> bounds = Split(parts[2], '-');
+      if (bounds.size() != 2)
+        return fail(at + "its peak");
+      const std::optional<int> above = Number(bounds[0], MAX_PEAK - 1);
+      const std::optional<int> upTo =
+          bounds[1].empty() ? std::optional<int>(0) : Number(bounds[1], MAX_PEAK);
+      if (!above || !upTo || (*upTo != 0 && *upTo <= *above) || (*upTo == 0 && *above == 0))
+        return fail(at + "its peak");
+      p.peak = {false, *above, *upTo};
+    }
+    if (parts[3] != "*")
+    {
+      const std::vector<std::string_view> d = Split(parts[3], ':');
+      if (d.size() != 3)
+        return fail(at + "its display");
+      const std::optional<uint16_t> maker = Hex4(d[0]);
+      const std::optional<uint16_t> product = Hex4(d[1]);
+      const std::optional<std::string> model = Decode(d[2]);
+      if (!maker || *maker == 0 || !product || !model || model->size() > MAX_NAME)
+        return fail(at + "its display");
+      p.display = {false, *maker, *product, *model};
+    }
+    const std::vector<std::string_view> sets = Split(parts[4], '+');
+    if (sets.size() > MAX_SETTINGS)
+      return fail(at + "more than " + std::to_string(MAX_SETTINGS) + " settings");
+    for (const std::string_view s : sets)
+    {
+      const size_t eq = s.find('=');
+      if (eq == std::string_view::npos)
+        return fail(at + "a setting without its value");
+      const std::string id(s.substr(0, eq));
+      const std::optional<int> value = Integer(s.substr(eq + 1));
+      if (!IsProfileSetting(id))
+        return fail(at + "a setting that a profile cannot set");
+      if (!value)
+        return fail(at + "the value of " + id);
+      for (const Set& other : p.sets)
+        if (other.setting == id)
+          return fail(at + id + " twice");
+      p.sets.push_back({id, *value});
+    }
+    profiles.push_back(std::move(p));
+  }
+  return profiles;
+}
+
+//! The text of the profiles, as Parse() reads it back: the same profiles. Empty for none.
+inline std::string Serialize(const std::vector<Profile>& profiles)
+{
+  using namespace DETAIL;
+  if (profiles.empty())
+    return {};
+  std::string text(VERSION);
+  for (const Profile& p : profiles)
+  {
+    text += ';' + Encode(p.name) + ',' + KeyOf(p.format).key + ',';
+    if (p.peak.any)
+      text += '*';
+    else
+      text += std::to_string(p.peak.above) + '-' +
+              (p.peak.upTo ? std::to_string(p.peak.upTo) : std::string());
+    text += ',';
+    if (p.display.any)
+      text += '*';
+    else
+      text += Hex4Of(p.display.maker) + ':' + Hex4Of(p.display.product) + ':' + Encode(p.display.model);
+    text += ',';
+    for (size_t i = 0; i < p.sets.size(); ++i)
+      text += (i ? "+" : "") + p.sets[i].setting + '=' + std::to_string(p.sets[i].value);
+  }
+  return text;
+}
+
+//! What a video is, for the conditions of the profiles
+struct Facts
+{
+  Kind kind = Kind::SDR;
+  int dvProfile = 0; //!< of Dolby Vision, for kodi.log; 0 not known
+  //! the peak of the display it was mastered on, in cd/m2 (rounded); 0 not known
+  int peak = 0;
+  //! where the peak comes from: "rpu" (the source display of its Dolby Vision metadata), "mdcv" (its
+  //! mastering display metadata), or empty
+  std::string peakFrom;
+  //! the display it plays on (any: not known)
+  Display display;
+};
+
+//! A setting that the profile of a video sets, and the value it had
+struct Applied
+{
+  std::string setting;
+  int value = 0;
+  int was = 0;
+};
+
+//! What the profiles decided for a video
+struct Decision
+{
+  bool on = false; //!< the profiles are used (the switch)
+  size_t count = 0; //!< the profiles there are
+  int profile = -1; //!< the one that applies (its index), or -1
+  std::string name; //!< its name
+  bool forced = false; //!< chosen for the video by hand, not by its conditions
+  std::vector<Applied> applied; //!< the settings it sets
+  std::vector<std::string> notApplied; //!< those of its settings that it does not set, and why
+};
+
+/*!
+ * \brief The profile of a video and what it sets
+ * \param on the profiles are used
+ * \param valid whether a value is one that a setting offers in this Kodi (its options, minimum,
+ *        maximum and step; a boolean takes 0 and 1)
+ * \param current the value of a setting now (a boolean as 1 or 0), or nothing where this Kodi has no
+ *        such setting
+ * \param forced a profile chosen for the video by hand (its index), or -1: the first whose conditions
+ *        the video meets
+ */
+inline Decision Decide(const Facts& facts,
+                       const std::vector<Profile>& profiles,
+                       bool on,
+                       const std::function<bool(const std::string&, int)>& valid,
+                       const std::function<std::optional<int>(const std::string&)>& current,
+                       int forced = -1)
+{
+  Decision d;
+  d.on = on;
+  d.count = profiles.size();
+  if (!on)
+    return d;
+  if (forced >= 0 && static_cast<size_t>(forced) < profiles.size())
+  {
+    d.profile = forced;
+    d.forced = true;
+  }
+  else
+  {
+    for (size_t i = 0; i < profiles.size() && d.profile < 0; ++i)
+    {
+      const Profile& p = profiles[i];
+      if (FormatMatches(p.format, facts.kind) && PeakMatches(p.peak, facts.peak) &&
+          DisplayMatches(p.display, facts.display))
+        d.profile = static_cast<int>(i);
+    }
+  }
+  if (d.profile < 0)
+    return d;
+  const Profile& p = profiles[static_cast<size_t>(d.profile)];
+  d.name = p.name;
+  for (const Set& s : p.sets)
+  {
+    const std::optional<int> now = current ? current(s.setting) : std::nullopt;
+    if (!now)
+      d.notApplied.push_back(s.setting + " (not in this build)");
+    else if (!valid || !valid(s.setting, s.value))
+      d.notApplied.push_back(s.setting + "=" + std::to_string(s.value) +
+                             " (not a value that this setting offers)");
+    else
+      d.applied.push_back({s.setting, s.value, *now});
+  }
+  return d;
+}
+
+//! The value that the profile of a video gives a setting, or nothing
+inline std::optional<int> ValueFor(const Decision& d, std::string_view setting)
+{
+  for (const Applied& a : d.applied)
+    if (a.setting == setting)
+      return a.value;
+  return std::nullopt;
+}
+
+//! What a video is, in the words of kodi.log
+inline std::string FactsText(const Facts& f)
+{
+  std::string kind;
+  switch (f.kind)
+  {
+    case Kind::SDR:
+      kind = "SDR";
+      break;
+    case Kind::DV5:
+    case Kind::DV7:
+    case Kind::DV8:
+      kind = "Dolby Vision profile " + std::to_string(f.dvProfile ? f.dvProfile
+                                                      : f.kind == Kind::DV5 ? 5
+                                                      : f.kind == Kind::DV7 ? 7
+                                                                            : 8);
+      break;
+    case Kind::DV_OTHER:
+      kind = f.dvProfile ? "Dolby Vision profile " + std::to_string(f.dvProfile) : "Dolby Vision";
+      break;
+    case Kind::HDR10:
+      kind = "HDR10";
+      break;
+    case Kind::HDR10PLUS:
+      kind = "HDR10+";
+      break;
+    case Kind::HLG:
+      kind = "HLG";
+      break;
+  }
+  std::string text = kind + " video, ";
+  if (f.peak > 0)
+    text += "mastered at " + std::to_string(f.peak) + " cd/m2 (" +
+            (f.peakFrom == "rpu" ? "the source display of its Dolby Vision metadata"
+                                 : "its mastering display metadata") +
+            ")";
+  else
+    text += "peak of mastering not known";
+  text += ", on ";
+  if (f.display.any)
+    text += "a display not known";
+  else
+    text += "display " + DETAIL::Hex4Of(f.display.maker) + ":" + DETAIL::Hex4Of(f.display.product) +
+            (f.display.model.empty() ? std::string() : " \"" + f.display.model + "\"");
+  return text;
+}
+
+/*!
+ * \brief The line of kodi.log of a video: what it is, the profile that applies (or that none does, and
+ *        why), and each setting it sets with the value it had
+ */
+inline std::string LogLine(const Facts& facts, const Decision& d)
+{
+  std::string line = "Picture profiles: ";
+  if (!d.on)
+    return line + "off (Settings > System > Dolby Vision, expert level), " + std::to_string(d.count) +
+           (d.count == 1 ? " profile" : " profiles") + " kept";
+  line += "for this " + FactsText(facts) + ", ";
+  if (d.profile < 0)
+    return line + "no profile applies (" + std::to_string(d.count) +
+           (d.count == 1 ? " profile)" : " profiles)") + "; every setting is its own";
+  line += "profile " + std::to_string(d.profile + 1) + " \"" + d.name + "\" " +
+          (d.forced ? "chosen for it" : "applies");
+  if (d.applied.empty())
+    line += ", and sets nothing";
+  else
+  {
+    line += ", in place of the settings:";
+    for (size_t i = 0; i < d.applied.size(); ++i)
+      line += (i ? "; " : " ") + d.applied[i].setting + "=" + std::to_string(d.applied[i].value) +
+              " (was " + std::to_string(d.applied[i].was) + ")";
+  }
+  if (!d.notApplied.empty())
+  {
+    line += "; not set:";
+    for (size_t i = 0; i < d.notApplied.size(); ++i)
+      line += (i ? "; " : " ") + d.notApplied[i];
+  }
+  return line;
+}
+
+} // namespace KODI::SETTINGS::PROFILES

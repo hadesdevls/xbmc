@@ -173,6 +173,10 @@ protected:
   //! (CDemuxStreamVideo::filmCadence): those it marks (DVP_FLAG_FILM) go at the times that
   //! FilmTimer.h gives, at the pace of the film
   bool m_filmCadence{false};
+  //! Hades: the video whose picture profile was decided (settings/HadesProfilesKodi.h), once a video with
+  //! its first picture
+  bool m_profilesDecided{false};
+  unsigned int m_profilesVideo{0};
   KODI::VIDEOPLAYER::CFilmTimer m_filmTimer;
   CDeclaredFrameRate m_declaredFrameRate; //!< Hades: see TakeDeclaredFrameRate()
   std::list<DVDMessageListItem> m_packets;

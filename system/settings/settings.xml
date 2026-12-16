@@ -5009,6 +5009,45 @@
           <control type="toggle" />
         </setting>
       </group>
+      <!-- Hades: the picture profiles (settings/HadesProfiles.h): the values that some settings of the picture
+           take for the videos of a profile, decided once a video; none by default -->
+      <group id="5" label="60570">
+        <setting id="videoscreen.hadesprofiles" type="boolean" label="60571" help="60572">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="videoscreen.hadesprofilesedit" type="action" parent="videoscreen.hadesprofiles" label="60573" help="60574">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <control type="button" format="action" />
+        </setting>
+        <!-- (the profiles, as their text: HadesProfiles.h Parse(); kept out of sight) -->
+        <setting id="videoscreen.hadesprofilestext" type="string">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+        </setting>
+      </group>
     </category>
     <category id="hdr" label="63702" help="63703">
       <group id="1" label="39191">

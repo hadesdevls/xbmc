@@ -1,0 +1,631 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "HadesProfilesKodi.h"
+
+#include "ServiceBroker.h"
+#include "dialogs/GUIDialogNumeric.h"
+#include "dialogs/GUIDialogSelect.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/GUIKeyboardFactory.h"
+#include "guilib/GUIUtils.h"
+#include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
+#include "messaging/helpers/DialogHelper.h"
+#include "messaging/helpers/DialogOKHelper.h"
+#include "resources/LocalizeStrings.h"
+#include "resources/ResourcesComponent.h"
+#include "settings/PictureDefaultsSetting.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
+#include "settings/dialogs/GUIDialogSettingsBase.h"
+#include "settings/lib/Setting.h"
+#include "utils/DisplayIdentity.h"
+#include "utils/StringUtils.h"
+#include "utils/Variant.h"
+#include "utils/log.h"
+
+#include <mutex>
+#include <string>
+#include <utility>
+#include <vector>
+
+using namespace KODI::MESSAGING;
+
+namespace KODI::SETTINGS::PROFILES
+{
+namespace
+{
+// The decisions of the last two videos: the window system may still draw a picture of the one before
+// when the first of the next is decided
+std::mutex g_lock;
+struct Kept
+{
+  unsigned int video = 0;
+  std::shared_ptr<const Decision> decision;
+};
+Kept g_kept[2];
+
+std::shared_ptr<CSettings> SettingsNow()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  return component ? component->GetSettings() : nullptr;
+}
+
+//! A setting that a profile sets, as it is now: a boolean as 1 or 0; nothing for another type or none
+std::optional<int> CurrentOf(const CSettings& settings, const std::string& id)
+{
+  const std::shared_ptr<CSetting> s = settings.GetSetting(id);
+  if (!s)
+    return std::nullopt;
+  if (s->GetType() == SettingType::Boolean)
+    return std::static_pointer_cast<CSettingBool>(s)->GetValue() ? 1 : 0;
+  if (s->GetType() == SettingType::Integer)
+    return std::static_pointer_cast<CSettingInt>(s)->GetValue();
+  return std::nullopt;
+}
+
+//! Whether a value is one that the setting offers: its options, or its minimum and maximum; a boolean
+//! takes 0 and 1
+bool ValidFor(const CSettings& settings, const std::string& id, int value)
+{
+  const std::shared_ptr<CSetting> s = settings.GetSetting(id);
+  if (!s)
+    return false;
+  if (s->GetType() == SettingType::Boolean)
+    return value == 0 || value == 1;
+  if (s->GetType() == SettingType::Integer)
+    return std::static_pointer_cast<CSettingInt>(s)->CheckValidity(value);
+  return false;
+}
+
+//! The profiles saved; none where the text is not read (and why)
+std::vector<Profile> Saved(const CSettings& settings, std::string* why)
+{
+  const std::string text = settings.GetSetting(SETTING_TEXT) ? settings.GetString(SETTING_TEXT) : "";
+  std::optional<std::vector<Profile>> profiles = Parse(text, why);
+  return profiles ? std::move(*profiles) : std::vector<Profile>();
+}
+} // namespace
+
+void DecideFor(unsigned int video, const Facts& facts)
+{
+  const auto settings = SettingsNow();
+  if (!settings)
+    return;
+  const bool on = settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON);
+  std::string why;
+  const std::vector<Profile> profiles = Saved(*settings, &why);
+  if (!why.empty())
+    CLog::Log(LOGWARNING, "Picture profiles: the profiles saved are not read ({}): none is used", why);
+  auto decision = std::make_shared<const Decision>(Decide(
+      facts, profiles, on,
+      [&settings](const std::string& id, int value) { return ValidFor(*settings, id, value); },
+      [&settings](const std::string& id) { return CurrentOf(*settings, id); }));
+  {
+    std::unique_lock lock(g_lock);
+    g_kept[1] = std::move(g_kept[0]);
+    g_kept[0] = {video, decision};
+  }
+  // (said where they are used or where there are some: a build without profiles says nothing)
+  if (on || !profiles.empty())
+    CLog::Log(LOGINFO, "{}", LogLine(facts, *decision));
+}
+
+std::shared_ptr<const Decision> DecisionOf(unsigned int video)
+{
+  std::unique_lock lock(g_lock);
+  for (const Kept& k : g_kept)
+    if (k.decision && k.video == video)
+      return k.decision;
+  return nullptr;
+}
+
+std::optional<int> Override(const char* setting, unsigned int video)
+{
+  std::unique_lock lock(g_lock);
+  for (const Kept& k : g_kept)
+    if (k.decision && k.video == video)
+      return ValueFor(*k.decision, setting);
+  return std::nullopt;
+}
+
+std::optional<PICTURE::Value> EffectiveValueOf(const CSetting& setting, unsigned int video)
+{
+  const std::optional<int> value = Override(setting.GetId().c_str(), video);
+  if (!value)
+    return PICTURE::ValueOf(setting);
+  if (setting.GetType() == SettingType::Boolean)
+    return PICTURE::Value{*value ? 1 : 0,
+                          (*value != 0) == static_cast<const CSettingBool&>(setting).GetDefault()};
+  if (setting.GetType() == SettingType::Integer)
+    return PICTURE::Value{*value, *value == static_cast<const CSettingInt&>(setting).GetDefault()};
+  return PICTURE::ValueOf(setting);
+}
+
+// ---- the editor
+
+namespace
+{
+//! A string of the profiles (Estuary: the core id less 8000)
+std::string Text(uint32_t id)
+{
+  return CGUIUtils::GetHadesString(id, id - 8000);
+}
+
+//! A label of a setting or of one of its options, as the settings window says it (with the strings of
+//! Hades in Estuary)
+std::string Label(int id)
+{
+  auto* gui = CServiceBroker::GetGUI();
+  if (gui)
+    if (const auto* window =
+            gui->GetWindowManager().GetWindow<CGUIDialogSettingsBase>(WINDOW_SETTINGS_SYSTEM))
+      return window->Localize(static_cast<uint32_t>(id));
+  return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(static_cast<uint32_t>(id));
+}
+
+//! The name of a setting that a profile sets, in the editor: its label in the settings, but for the two
+//! curves, which have the same label there, each in its own group
+std::string SettingName(const CSettings& settings, const std::string& id)
+{
+  if (id == "videoscreen.hadesdvllcurve")
+    return Text(60664);
+  if (id == "videoscreen.hadesdvhdr10curve")
+    return Text(60665);
+  const std::shared_ptr<CSetting> s = settings.GetSetting(id);
+  return s ? Label(s->GetLabel()) : id;
+}
+
+std::string FormatName(Format format)
+{
+  static const std::pair<Format, uint32_t> names[] = {
+      {Format::ANY_HDR, 60586}, {Format::DV, 60587},    {Format::DV5, 60588},
+      {Format::DV7, 60589},     {Format::DV8, 60636},   {Format::HDR10, 60637},
+      {Format::HDR10PLUS, 60638}, {Format::HLG, 60639}};
+  for (const auto& [f, id] : names)
+    if (f == format)
+      return Text(id);
+  return KeyOf(format).english;
+}
+
+std::string PeakName(const PeakRange& peak)
+{
+  if (peak.any)
+    return Text(60640);
+  if (peak.upTo == 0)
+    return StringUtils::Format(Text(60645), peak.above);
+  if (peak.above == 0)
+    return StringUtils::Format(Text(60644), peak.upTo);
+  return StringUtils::Format(Text(60646), peak.above, peak.upTo);
+}
+
+std::string DisplayName(const Display& display)
+{
+  if (display.any)
+    return Text(60648);
+  KODI::UTILS::DisplayIdentity id;
+  id.maker = display.maker;
+  std::string name = display.model.empty() ? id.MakerLetters() : display.model;
+  return StringUtils::Format(Text(60649), name);
+}
+
+//! A value of a setting as the settings window says it
+std::string ValueName(const CSettings& settings, const std::string& id, int value)
+{
+  const std::shared_ptr<CSetting> s = settings.GetSetting(id);
+  if (s && s->GetType() == SettingType::Boolean)
+    return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(value ? 16041 : 351);
+  if (s && s->GetType() == SettingType::Integer)
+    for (const TranslatableIntegerSettingOption& o :
+         std::static_pointer_cast<CSettingInt>(s)->GetTranslatableOptions())
+      if (o.value == value)
+        return Label(o.label);
+  return std::to_string(value);
+}
+
+std::string Summary(const Profile& p)
+{
+  const std::string sets = p.sets.size() == 1 ? Text(60652)
+                                              : StringUtils::Format(Text(60651), p.sets.size());
+  return StringUtils::Format(Text(60650), p.name, FormatName(p.format), PeakName(p.peak),
+                             DisplayName(p.display), sets);
+}
+
+//! A choice in Kodi's list dialog; -1 where none was made (the dialog closed otherwise too)
+int Choose(const std::string& heading, const std::vector<std::string>& items, int selected = -1)
+{
+  auto* gui = CServiceBroker::GetGUI();
+  auto* dialog =
+      gui ? gui->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT) : nullptr;
+  if (!dialog)
+    return -1;
+  dialog->Reset();
+  dialog->SetHeading(CVariant{heading});
+  for (const std::string& item : items)
+    dialog->Add(item);
+  if (selected >= 0)
+    dialog->SetSelected(selected);
+  dialog->Open();
+  if (!dialog->IsConfirmed())
+    return -1;
+  return dialog->GetSelectedItem();
+}
+
+void Tell(const std::string& text)
+{
+  HELPERS::ShowOKDialogText(CVariant{Text(60570)}, CVariant{text});
+}
+
+//! A whole number typed on the numeric dialog, from `low` to `high`; nothing where none was typed, or
+//! another (which is said)
+std::optional<int> AskNumber(const std::string& heading, int low, int high, int now)
+{
+  std::string typed = now > 0 ? std::to_string(now) : "";
+  if (!CGUIDialogNumeric::ShowAndGetNumber(typed, heading))
+    return std::nullopt;
+  const std::optional<int> value = DETAIL::Number(typed, high);
+  if (!value || *value < low)
+  {
+    Tell(Text(60653));
+    return std::nullopt;
+  }
+  return value;
+}
+
+bool Save(CSettings& settings, const std::vector<Profile>& profiles)
+{
+  const std::string text = Serialize(profiles);
+  // (what the editor makes is read back before it is kept: never a text that the profiles refuse)
+  const std::optional<std::vector<Profile>> back = Parse(text);
+  if (!back || *back != profiles || !settings.SetString(SETTING_TEXT, text))
+  {
+    Tell(Text(60653));
+    return false;
+  }
+  return true;
+}
+
+bool ChooseFormat(Format& format)
+{
+  std::vector<std::string> items;
+  int selected = 0;
+  for (size_t i = 0; i < Formats().size(); ++i)
+  {
+    items.push_back(FormatName(Formats()[i].format));
+    if (Formats()[i].format == format)
+      selected = static_cast<int>(i);
+  }
+  const int chosen = Choose(Text(60674), items, selected);
+  if (chosen < 0)
+    return false;
+  format = Formats()[static_cast<size_t>(chosen)].format;
+  return true;
+}
+
+bool ChoosePeak(PeakRange& peak)
+{
+  const std::vector<std::string> items{Text(60640), Text(60641), Text(60642), Text(60643)};
+  const int selected = peak.any ? 0 : peak.upTo == 0 ? 2 : peak.above == 0 ? 1 : 3;
+  const int chosen = Choose(Text(60675), items, selected);
+  PeakRange next;
+  switch (chosen)
+  {
+    case 0:
+      break;
+    case 1:
+    {
+      const auto upTo = AskNumber(Text(60647), 1, MAX_PEAK, peak.upTo);
+      if (!upTo)
+        return false;
+      next = {false, 0, *upTo};
+      break;
+    }
+    case 2:
+    {
+      const auto above = AskNumber(Text(60666), 1, MAX_PEAK - 1, peak.above);
+      if (!above)
+        return false;
+      next = {false, *above, 0};
+      break;
+    }
+    case 3:
+    {
+      const auto above = AskNumber(Text(60662), 0, MAX_PEAK - 1, peak.above);
+      if (!above)
+        return false;
+      const auto upTo = AskNumber(Text(60663), *above + 1, MAX_PEAK, peak.upTo);
+      if (!upTo)
+        return false;
+      next = {false, *above, *upTo};
+      break;
+    }
+    default:
+      return false;
+  }
+  peak = next;
+  return true;
+}
+
+bool ChooseDisplay(Display& display)
+{
+  const KODI::UTILS::DisplayIdentity now = KODI::UTILS::CDrivenDisplay::Get();
+  Display here;
+  if (now.Known())
+    here = {false, now.maker, now.product, now.model.substr(0, MAX_NAME)};
+  std::vector<std::string> items{Text(60648)};
+  if (!here.any)
+    items.push_back(DisplayName(here));
+  const int chosen = Choose(Text(60676), items, display.any ? 0 : 1);
+  if (chosen < 0)
+    return false;
+  // (a display name that the text cannot keep is left out: the maker and the product still say it)
+  if (chosen == 1 && !DETAIL::Decode(DETAIL::Encode(here.model)))
+    here.model.clear();
+  display = chosen == 1 ? here : Display{};
+  return true;
+}
+
+//! A value for a setting from those it offers; nothing where none was chosen
+std::optional<int> ChooseValue(const CSettings& settings, const std::string& id, int now)
+{
+  const std::shared_ptr<CSetting> s = settings.GetSetting(id);
+  if (!s)
+    return std::nullopt;
+  if (s->GetType() == SettingType::Boolean)
+  {
+    const int chosen = Choose(SettingName(settings, id), {ValueName(settings, id, 0), ValueName(settings, id, 1)},
+                              now ? 1 : 0);
+    return chosen < 0 ? std::nullopt : std::optional<int>(chosen);
+  }
+  if (s->GetType() != SettingType::Integer)
+    return std::nullopt;
+  const auto si = std::static_pointer_cast<CSettingInt>(s);
+  const TranslatableIntegerSettingOptions& options = si->GetTranslatableOptions();
+  if (!options.empty())
+  {
+    std::vector<std::string> items;
+    int selected = 0;
+    for (size_t i = 0; i < options.size(); ++i)
+    {
+      items.push_back(Label(options[i].label));
+      if (options[i].value == now)
+        selected = static_cast<int>(i);
+    }
+    const int chosen = Choose(SettingName(settings, id), items, selected);
+    return chosen < 0 ? std::nullopt : std::optional<int>(options[static_cast<size_t>(chosen)].value);
+  }
+  // (a number from its minimum to its maximum, of its step: the black lifted)
+  const auto value = AskNumber(StringUtils::Format("{} ({}-{})", SettingName(settings, id), si->GetMinimum(),
+                                                   si->GetMaximum()),
+                               si->GetMinimum(), si->GetMaximum(), now);
+  if (!value || !si->CheckValidity(*value))
+  {
+    if (value)
+      Tell(Text(60653));
+    return std::nullopt;
+  }
+  return value;
+}
+
+//! A setting that the profile does not set yet, and its value; false where none was chosen
+bool AddSetting(const CSettings& settings, Profile& p)
+{
+  if (p.sets.size() >= MAX_SETTINGS)
+  {
+    Tell(StringUtils::Format(Text(60655), MAX_SETTINGS));
+    return false;
+  }
+  std::vector<std::string> ids;
+  std::vector<std::string> items;
+  for (const std::string& id : Settings())
+  {
+    bool set = false;
+    for (const Set& s : p.sets)
+      set = set || s.setting == id;
+    if (set || !CurrentOf(settings, id))
+      continue;
+    ids.push_back(id);
+    items.push_back(SettingName(settings, id));
+  }
+  if (ids.empty())
+    return false;
+  const int chosen = Choose(Text(60584), items);
+  if (chosen < 0)
+    return false;
+  const std::string& id = ids[static_cast<size_t>(chosen)];
+  const std::optional<int> value = ChooseValue(settings, id, CurrentOf(settings, id).value_or(0));
+  if (!value)
+    return false;
+  p.sets.push_back({id, *value});
+  return true;
+}
+
+void EditProfile(CSettings& settings, std::vector<Profile>& profiles, size_t index)
+{
+  while (index < profiles.size())
+  {
+    Profile& p = profiles[index];
+    std::vector<std::string> items{StringUtils::Format(Text(60577), p.name),
+                                   StringUtils::Format(Text(60578), FormatName(p.format)),
+                                   StringUtils::Format(Text(60579), PeakName(p.peak)),
+                                   StringUtils::Format(Text(60580), DisplayName(p.display))};
+    for (const Set& s : p.sets)
+      items.push_back(SettingName(settings, s.setting) + ": " + ValueName(settings, s.setting, s.value));
+    const int addAt = static_cast<int>(items.size());
+    items.push_back(Text(60584));
+    const int upAt = index > 0 ? static_cast<int>(items.size()) : -1;
+    if (upAt >= 0)
+      items.push_back(Text(60582));
+    const int removeAt = static_cast<int>(items.size());
+    items.push_back(Text(60583));
+    const int chosen = Choose(p.name, items);
+    if (chosen < 0)
+      return;
+    Profile next = p;
+    bool changed = false;
+    if (chosen == 0)
+    {
+      std::string name = next.name;
+      if (CGUIKeyboardFactory::ShowAndGetInput(name, CVariant{Text(60581)}, false))
+      {
+        StringUtils::Trim(name);
+        if (name.empty() || name.size() > MAX_NAME || !DETAIL::Decode(DETAIL::Encode(name)))
+          Tell(Text(60653));
+        else
+        {
+          next.name = name;
+          changed = true;
+        }
+      }
+    }
+    else if (chosen == 1)
+      changed = ChooseFormat(next.format);
+    else if (chosen == 2)
+      changed = ChoosePeak(next.peak);
+    else if (chosen == 3)
+      changed = ChooseDisplay(next.display);
+    else if (chosen < addAt)
+    {
+      const size_t at = static_cast<size_t>(chosen - 4);
+      const int what = Choose(SettingName(settings, next.sets[at].setting), {Text(60658), Text(60585)});
+      if (what == 0)
+      {
+        const auto value = ChooseValue(settings, next.sets[at].setting, next.sets[at].value);
+        if (value)
+        {
+          next.sets[at].value = *value;
+          changed = true;
+        }
+      }
+      else if (what == 1)
+      {
+        if (next.sets.size() == 1)
+          Tell(Text(60659));
+        else
+        {
+          next.sets.erase(next.sets.begin() + static_cast<std::ptrdiff_t>(at));
+          changed = true;
+        }
+      }
+    }
+    else if (chosen == addAt)
+      changed = AddSetting(settings, next);
+    else if (chosen == upAt)
+    {
+      std::vector<Profile> moved = profiles;
+      std::swap(moved[index], moved[index - 1]);
+      if (Save(settings, moved))
+      {
+        profiles = std::move(moved);
+        --index;
+      }
+      continue;
+    }
+    else if (chosen == removeAt)
+    {
+      if (HELPERS::ShowYesNoDialogText(CVariant{Text(60570)},
+                                       CVariant{StringUtils::Format(Text(60656), p.name)}) !=
+          HELPERS::DialogResponse::CHOICE_YES)
+        continue;
+      std::vector<Profile> fewer = profiles;
+      fewer.erase(fewer.begin() + static_cast<std::ptrdiff_t>(index));
+      if (Save(settings, fewer))
+        profiles = std::move(fewer);
+      return;
+    }
+    if (changed)
+    {
+      std::vector<Profile> saved = profiles;
+      saved[index] = next;
+      if (Save(settings, saved))
+        profiles = std::move(saved);
+    }
+  }
+}
+
+//! A new profile: its videos, peak, display and first setting, then its name
+void AddProfile(CSettings& settings, std::vector<Profile>& profiles)
+{
+  if (profiles.size() >= MAX_PROFILES)
+  {
+    Tell(StringUtils::Format(Text(60654), MAX_PROFILES));
+    return;
+  }
+  Profile p;
+  p.name = StringUtils::Format(Text(60657), profiles.size() + 1);
+  if (p.name.size() > MAX_NAME || !DETAIL::Decode(DETAIL::Encode(p.name)))
+    p.name = "Profile " + std::to_string(profiles.size() + 1);
+  if (!ChooseFormat(p.format) || !ChoosePeak(p.peak) || !ChooseDisplay(p.display) ||
+      !AddSetting(settings, p))
+    return;
+  std::string name = p.name;
+  if (CGUIKeyboardFactory::ShowAndGetInput(name, CVariant{Text(60581)}, false))
+  {
+    StringUtils::Trim(name);
+    if (!name.empty() && name.size() <= MAX_NAME && DETAIL::Decode(DETAIL::Encode(name)))
+      p.name = name;
+  }
+  std::vector<Profile> more = profiles;
+  more.push_back(std::move(p));
+  if (Save(settings, more))
+    profiles = std::move(more);
+}
+
+void Edit()
+{
+  const auto settings = SettingsNow();
+  if (!settings)
+    return;
+  std::string why;
+  std::vector<Profile> profiles = Saved(*settings, &why);
+  if (!why.empty())
+    Tell(Text(60660));
+  while (true)
+  {
+    std::vector<std::string> items;
+    for (const Profile& p : profiles)
+      items.push_back(Summary(p));
+    items.push_back(Text(60575));
+    const int chosen = Choose(Text(60570), items);
+    if (chosen < 0)
+      return;
+    if (static_cast<size_t>(chosen) == profiles.size())
+      AddProfile(*settings, profiles);
+    else
+      EditProfile(*settings, profiles, static_cast<size_t>(chosen));
+  }
+}
+} // namespace
+
+CProfilesSettings& CProfilesSettings::GetInstance()
+{
+  static CProfilesSettings instance;
+  return instance;
+}
+
+bool CProfilesSettings::OnSettingChanging(const std::shared_ptr<const CSetting>& setting)
+{
+  if (!setting || setting->GetId() != SETTING_TEXT ||
+      setting->GetType() != SettingType::String)
+    return true;
+  std::string why;
+  if (Parse(std::static_pointer_cast<const CSettingString>(setting)->GetValue(), &why))
+    return true;
+  CLog::Log(LOGWARNING, "Picture profiles: a text that is not read was refused ({}); the profiles "
+                        "before are kept", why);
+  return false;
+}
+
+void CProfilesSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
+{
+  if (setting && setting->GetId() == SETTING_EDIT)
+    Edit();
+}
+
+} // namespace KODI::SETTINGS::PROFILES

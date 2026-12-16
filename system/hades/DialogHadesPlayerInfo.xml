@@ -176,12 +176,12 @@
 				<aligny>center</aligny>
 				<font>font10</font>
 				<textcolor>FFFFDEB3</textcolor>
-				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]</label>
+				<scroll>true</scroll>
+				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]$INFO[Window(Home).Property(hades.pic.profile), ($ADDON[skin.estuary 52576]: ,)]</label>
 				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
-				<scroll estuary="false">true</scroll>
 				<scrollspeed>40</scrollspeed>
 			</control>
 			<control type="image">

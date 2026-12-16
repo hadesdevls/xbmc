@@ -144,7 +144,9 @@
 			</control>
 			<!-- Hades: where nothing is to be done, the settings of the user that change the picture of this video
 			     from the film, in their words (hades.pic.changed: the first three and how many more); the button under
-			     the column of the film on the overview page puts them back (5563). -->
+			     the column of the film on the overview page puts them back (5563). After them, the picture profile that
+			     sets some of them for this video (hades.pic.profile, a name of up to 40 bytes): the line scrolls where
+			     it does not fit. -->
 			<control type="label">
 				<left>100</left>
 				<top>104</top>
@@ -153,7 +155,8 @@
 				<aligny>center</aligny>
 				<font>font10</font>
 				<textcolor>FFFFDEB3</textcolor>
-				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]</label>
+				<scroll>true</scroll>
+				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]$INFO[Window(Home).Property(hades.pic.profile), ($ADDON[skin.estuary 52576]: ,)]</label>
 				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
 			</control>
 			<control type="image">

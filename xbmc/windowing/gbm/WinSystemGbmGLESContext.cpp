@@ -63,6 +63,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #ifdef HAVE_DVBRIDGE
@@ -4311,6 +4312,35 @@ bool DVMenusSdrSetting()
   return BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVSDRVIDEO, false);
 }
 
+// Hades: the video a picture is of, for its picture profile (settings/HadesProfilesKodi.h): the number it
+// was decoded with, or the video of now
+unsigned int ProfileVideoOf(const VideoPicture& picture)
+{
+  return picture.doviVideo ? picture.doviVideo : DVBRIDGE::VideoNumber();
+}
+
+// Hades: a setting as the picture profile of a video gives it (decided with its first picture:
+// settings/HadesProfilesKodi.h), or as it is
+int ProfileInt(const std::shared_ptr<CSettings>& settings,
+               const char* id,
+               unsigned int video,
+               int absent)
+{
+  if (const std::optional<int> value = KODI::SETTINGS::PROFILES::Override(id, video))
+    return *value;
+  return settings && settings->GetSetting(id) ? settings->GetInt(id) : absent;
+}
+
+bool ProfileBool(const std::shared_ptr<CSettings>& settings,
+                 const char* id,
+                 unsigned int video,
+                 bool absent)
+{
+  if (const std::optional<int> value = KODI::SETTINGS::PROFILES::Override(id, video))
+    return *value != 0;
+  return BoolSetting(settings, id, absent);
+}
+
 // Hades: Dolby Vision rebuilt as HDR10 is sent as HDR10+ (videoscreen.hadesdvashdr10plus) only
 // while the setting it is under is on, as the settings window shows it (greyed out while "Dolby
 // Vision as HDR10 when needed" is off): with that off, a stream whose base layer is no picture by
@@ -4960,9 +4990,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
         default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
       }
     // (Hades: a picture of HDR10, HDR10+ or HLG: the automatic curve is BT.2390, as before)
+    // (or as the picture profile of the video gives it)
     if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE))
       mapping.curve = dvbridge_hdr10_curve_of_setting(
-          settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE), false);
+          ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE,
+                     ProfileVideoOf(picture), DVBRIDGE_HDR10_CURVE_SETTING_AUTO),
+          false);
     // Hades: and its black (videoscreen.hadesdvhdr10black)
     mapping.black = Hdr10MappingBlack(settings);
   }
@@ -7312,7 +7345,11 @@ double PqToNits(double pq)
 
 float CWinSystemGbmGLESContext::SceneLeaveOut() const
 {
-  return m_sceneSpecks.load(std::memory_order_relaxed) ? DVBRIDGE_MEASURED_SPECKS : 0.0f;
+  // (or as the picture profile of the video of now gives it)
+  const std::optional<int> profile = KODI::SETTINGS::PROFILES::Override(
+      CSettings::SETTING_VIDEOSCREEN_HADESHDR10SPECKS, DVBRIDGE::VideoNumber());
+  const bool specks = profile ? *profile != 0 : m_sceneSpecks.load(std::memory_order_relaxed);
+  return specks ? DVBRIDGE_MEASURED_SPECKS : 0.0f;
 }
 
 void CWinSystemGbmGLESContext::SceneTrades(dvbridge_hdr10_mapping& mapping) const
@@ -7320,8 +7357,14 @@ void CWinSystemGbmGLESContext::SceneTrades(dvbridge_hdr10_mapping& mapping) cons
   // the strengths of libplacebo's contrast recovery of videoscreen.hadeshdr10highlights: off, low,
   // medium (libplacebo's own in its high quality preset), high
   static constexpr float detail[] = {0.0f, 0.15f, 0.30f, 0.60f};
-  const int brightness = m_sceneBrightness.load(std::memory_order_relaxed);
-  const int highlights = m_sceneHighlights.load(std::memory_order_relaxed);
+  // (or as the picture profile of the video of now gives them)
+  const unsigned int video = DVBRIDGE::VideoNumber();
+  const int brightness =
+      KODI::SETTINGS::PROFILES::Override(CSettings::SETTING_VIDEOSCREEN_HADESHDR10BRIGHTNESS, video)
+          .value_or(m_sceneBrightness.load(std::memory_order_relaxed));
+  const int highlights =
+      KODI::SETTINGS::PROFILES::Override(CSettings::SETTING_VIDEOSCREEN_HADESHDR10HIGHLIGHTS, video)
+          .value_or(m_sceneHighlights.load(std::memory_order_relaxed));
   mapping.brightness = brightness >= DVBRIDGE_HDR10_BRIGHTNESS_MASTERED &&
                                brightness <= DVBRIDGE_HDR10_BRIGHTNESS_STOP
                            ? brightness
@@ -7564,18 +7607,20 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     }
     // (Hades: Dolby Vision: the automatic curve, the default, is libplacebo's spline, measured closest to a
     // studio's own grade; that of SMPTE ST 2094-10 Annex B.2 where the user chose it)
+    // (or as the picture profile of the video gives it, as the other settings of the picture below)
     mapping.curve = dvbridge_hdr10_curve_of_setting(
-        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE), true);
+        ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE,
+                   ProfileVideoOf(picture), DVBRIDGE_HDR10_CURVE_SETTING_AUTO),
+        true);
     // Hades: the black of the display (videoscreen.hadesdvhdr10black; 0: the black of the source kept, as
     // before), within what the mapping takes (dvbridge_hdr10_mapping::black)
     mapping.black = Hdr10MappingBlack(settings);
     // Hades: brighter than mastered (videoscreen.hadesdvexpand: 1 the highlights, 2 the mid-tones too), a choice
     // that is not the most faithful; off by default, as mastered
-    mapping.expand = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND)
-                         ? std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND),
-                                      static_cast<int>(DVBRIDGE_EXPAND_OFF),
-                                      static_cast<int>(DVBRIDGE_EXPAND_MIDTONES))
-                         : DVBRIDGE_EXPAND_OFF;
+    mapping.expand = std::clamp(ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND,
+                                           ProfileVideoOf(picture), DVBRIDGE_EXPAND_OFF),
+                                static_cast<int>(DVBRIDGE_EXPAND_OFF),
+                                static_cast<int>(DVBRIDGE_EXPAND_MIDTONES));
     // where the colours of the picture can be: the gamut of its mastering display, which the
     // stream's HDR10 metadata gives (red, green, blue in that order, as FFmpeg gives them)
     mapping.source_known = false;
@@ -7611,11 +7656,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   if (mapping.enabled)
     dvbridge_hdr10_mapping_set_trims(
         &mapping,
-        sdr ? BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS,
-                          DVBRIDGE_TRIM_PASS_SDR_DEFAULT)
-            : BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR,
-                          DVBRIDGE_TRIM_PASS_HDR_DEFAULT),
-        BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false),
+        sdr ? ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS,
+                          ProfileVideoOf(picture), DVBRIDGE_TRIM_PASS_SDR_DEFAULT)
+            : ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR,
+                          ProfileVideoOf(picture), DVBRIDGE_TRIM_PASS_HDR_DEFAULT),
+        ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, ProfileVideoOf(picture),
+                    false),
         sdr ? DVBRIDGE_TRIM_PASS_SDR_DEFAULT : DVBRIDGE_TRIM_PASS_HDR_DEFAULT);
   // Hades: and, of a plain HDR10 picture, the trades of its mapping that the user asked for
   if (mapping.enabled && plain)
@@ -7717,10 +7763,11 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     // Hades: libplacebo's spline (videoscreen.hadesdvllcurve: 0, the default), measured closest to a studio's own
     // grade; the curve of SMPTE ST 2094-10 Annex B.2 (3), the public description of the display mapping that the
     // metadata is made for; or BT.2390 (1), as before (dvbridge_ll_curve_of_setting())
-    mapping.curve = dvbridge_ll_curve_of_setting(
-        now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE)
-            ? now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE)
-            : DVBRIDGE_LL_CURVE_SETTING_DEFAULT);
+    // (or as the picture profile of the video of now gives it, as the other settings of the picture
+    // below)
+    const unsigned int video = DVBRIDGE::VideoNumber();
+    mapping.curve = dvbridge_ll_curve_of_setting(ProfileInt(
+        now, CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE, video, DVBRIDGE_LL_CURVE_SETTING_DEFAULT));
     mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
     // the display of its Low-Latency input: its peak (a 12-bit PQ level in a version 2 block, cd/m2
     // in a version 1 one) and its primaries; the white is D65, which the block does not give
@@ -7732,17 +7779,15 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     // (dvbridge_hdr10_mapping_set_trims())
     dvbridge_hdr10_mapping_set_trims(
         &mapping,
-        BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR,
+        ProfileBool(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR, video,
                     DVBRIDGE_TRIM_PASS_HDR_DEFAULT),
-        BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false),
+        ProfileBool(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, video, false),
         DVBRIDGE_TRIM_PASS_HDR_DEFAULT);
     // Hades: brighter than mastered (videoscreen.hadesdvexpand: 1 the highlights, 2 the mid-tones too), a choice
     // that is not the most faithful; off by default, as mastered
-    mapping.expand = now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND)
-                         ? std::clamp(now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND),
-                                      static_cast<int>(DVBRIDGE_EXPAND_OFF),
-                                      static_cast<int>(DVBRIDGE_EXPAND_MIDTONES))
-                         : DVBRIDGE_EXPAND_OFF;
+    mapping.expand = std::clamp(
+        ProfileInt(now, CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND, video, DVBRIDGE_EXPAND_OFF),
+        static_cast<int>(DVBRIDGE_EXPAND_OFF), static_cast<int>(DVBRIDGE_EXPAND_MIDTONES));
     const double xy[8] = {dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY, 0.3127, 0.3290};
     for (int i = 0; i < 8; ++i)
       mapping.target_xy[i] = static_cast<float>(xy[i]);
@@ -8457,9 +8502,9 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
   // choice is made against (videoscreen.hadesdvcm40)
   {
     const auto settings = SettingsNow();
-    const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVCM40)
-                         ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVCM40)
-                         : 0;
+    // (or as the picture profile of the video of now gives it)
+    const int mode =
+        ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVCM40, DVBRIDGE::VideoNumber(), 0);
     const UTILS::DolbyVideoBlock dv = DVDolbyVideoBlock();
     unsigned int peak = 0;
     if (dv.valid && dv.version == 2)
@@ -8571,8 +8616,9 @@ void CWinSystemGbmGLESContext::DVEngineRead()
                      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
                      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);
   // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings)
-  read.trims = !settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS) ||
-               !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS);
+  // (Hades: the trims and the black lifted, below, as the picture profile of the video of now gives them)
+  const unsigned int video = DVBRIDGE::VideoNumber();
+  read.trims = !ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, video, false);
   read.fineGamut = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
   // Hades: the form of the metadata sent (to compare with licensed players)
   read.l5Form = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVL5FORM);
@@ -8580,7 +8626,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.l254Zero = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL254ZERO, false);
   read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
   read.blackStep = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKSTEP);
-  read.blackLift = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT);
+  read.blackLift = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT, video, 0);
   read.brighter = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER);
   read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
   CDVEngineSettings::Advanced fromFile;
@@ -14968,7 +15014,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       // words for the line of the overview page, and their ids for its button
       {"hades.pic.changed", ""},
       {"hades.pic.count", ""},
-      {"hades.pic.ids", ""}};
+      {"hades.pic.ids", ""},
+      {"hades.pic.profile", ""}};
   double modeHz = 0.0; // the refresh rate of the mode that is set
   // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
   if (!publishing.gpuReadings && m_gpuSensors)
@@ -15682,22 +15729,33 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       const unsigned scope = PIC::ScopeOf(
           hdrType, input.dvState, input.signal, dv("hades.dv.origin"),
           DVBRIDGE::GetOutputChoice() == DVBRIDGE::OutputChoice::AUTOMATIC);
-      const std::vector<PIC::Changed> changed =
-          PIC::ChangedFor(scope,
-                          [&settings](const char* id) -> std::optional<PIC::Value>
-                          {
-                            const auto s = settings ? settings->GetSetting(id) : nullptr;
-                            if (!s)
-                              return std::nullopt;
-                            return PIC::ValueOf(*s);
-                          });
+      // (Hades: with the values that the picture profile of the video gives some of them, as they are
+      // drawn: settings/HadesProfilesKodi.h; the profile is named after the line. The button puts back
+      // what is saved away from its default: a value of the profile is not the setting's)
+      const unsigned int video = DVBRIDGE::VideoNumber();
+      const auto changedFor = [&settings, scope, video](bool effective)
+      {
+        return PIC::ChangedFor(
+            scope,
+            [&settings, effective, video](const char* id) -> std::optional<PIC::Value>
+            {
+              const auto s = settings ? settings->GetSetting(id) : nullptr;
+              if (!s)
+                return std::nullopt;
+              return effective ? KODI::SETTINGS::PROFILES::EffectiveValueOf(*s, video)
+                               : PIC::ValueOf(*s);
+            });
+      };
+      const std::vector<PIC::Changed> changed = changedFor(true);
       info["hades.pic.changed"] = PIC::Line(changed, EstuaryWord);
       const size_t words = PIC::Words(changed).size();
       info["hades.pic.count"] = words ? std::to_string(words) : "";
       std::string ids;
-      for (const PIC::Changed& c : changed)
+      for (const PIC::Changed& c : changedFor(false))
         ids += (ids.empty() ? "" : ";") + c.setting;
       info["hades.pic.ids"] = ids;
+      const auto decision = KODI::SETTINGS::PROFILES::DecisionOf(video);
+      info["hades.pic.profile"] = decision && decision->profile >= 0 ? decision->name : "";
     }
   }
   for (const auto& [key, value] : info)

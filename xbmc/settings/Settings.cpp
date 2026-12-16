@@ -37,6 +37,7 @@
 #include "powermanagement/PowerTypes.h"
 #include "profiles/ProfileManager.h"
 #include "settings/DisplaySettings.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/MediaSourceSettings.h"
 #include "settings/PlayerSettings.h"
@@ -796,6 +797,11 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_BLANKDISPLAYS, CSettings::SETTING_VIDEOSCREEN_WHITELIST,
        CSettings::SETTING_VIDEOSCREEN_10BITSURFACES, CSettings::SETTING_VIDEOSCREEN_HADESRESET,
        CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS});
+  // Hades: the picture profiles: their text is read before it is kept, and their editor opens
+  // (settings/HadesProfilesKodi.h)
+  GetSettingsManager()->RegisterCallback(
+      &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance(),
+      {KODI::SETTINGS::PROFILES::SETTING_EDIT, KODI::SETTINGS::PROFILES::SETTING_TEXT});
 
   GetSettingsManager()->RegisterCallback(&g_charsetConverter, {CSettings::SETTING_SUBTITLES_CHARSET,
                                                                CSettings::SETTING_LOCALE_CHARSET});
@@ -845,6 +851,8 @@ void CSettings::UninitializeISettingCallbacks()
 {
   GetSettingsManager()->UnregisterCallback(&CMediaSettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(&CDisplaySettings::GetInstance());
+  GetSettingsManager()->UnregisterCallback(
+      &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(&g_charsetConverter);
   GetSettingsManager()->UnregisterCallback(&g_langInfo);
   GetSettingsManager()->UnregisterCallback(&g_passwordManager);
