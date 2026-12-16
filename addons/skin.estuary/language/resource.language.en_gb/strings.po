@@ -1266,7 +1266,7 @@ msgstr ""
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: an HDR TV input is in its HDMI 1.4 compatibility mode
 msgctxt "#31693"
-msgid "This HDMI input is in HDMI 1.4 mode: full-quality 4K only up to 30 Hz. For 4K at 50 and 60 Hz, turn on the enhanced HDMI format of this input in the settings of the TV or AV receiver (LG: HDMI Deep Colour), then restart the system."
+msgid "This HDMI input is in HDMI 1.4 mode: full-quality 4K only up to 30 Hz. For 4K at 50 and 60 Hz, turn on the enhanced HDMI format of this input in the settings of the TV or AV receiver (LG: HDMI Deep Colour). The new modes are picked up automatically a few seconds after the TV changes, while nothing is playing."
 msgstr ""
 
 #: system/settings/settings.xml
