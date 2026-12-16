@@ -12,6 +12,8 @@
 #include "utils/BackgroundReading.h"
 #include "utils/Temperature.h"
 
+#include <atomic>
+
 namespace KODI::GUILIB::GUIINFO
 {
 
@@ -39,7 +41,7 @@ public:
                int contextWindow,
                const CGUIInfo& info) const override;
 
-  float GetFPS() const { return m_fps; }
+  float GetFPS() const { return m_fps.load(std::memory_order_relaxed); }
   void UpdateFPS();
 
 private:
@@ -53,7 +55,8 @@ private:
   mutable KODI::UTILS::CBackgroundReading<CTemperature> m_cpuTemp;
   mutable KODI::UTILS::CBackgroundReading<CTemperature> m_gpuTemp;
   int m_fanSpeed = 0;
-  float m_fps = 0.0;
+  //! Set by the application's thread once a second (UpdateFPS()), read on any thread (System.FPS)
+  std::atomic<float> m_fps{0.0f};
   unsigned int m_frameCounter = 0;
   unsigned int m_lastFPSTime = 0;
 };
