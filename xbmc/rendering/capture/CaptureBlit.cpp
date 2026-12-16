@@ -162,6 +162,22 @@ bool CCaptureBlit::Blit(const CRect& srcRect,
   if (!ClampToOutput(srcRect, x0, y0, x1, y1, fbHeight))
     return false;
 
+  // What is presented is not in the framebuffer that was just drawn to (native Dolby Vision
+  // output, see CWinSystemBase::HasCaptureFramebuffer()) but in one of its own: of the size of
+  // the output, deeper than it, and its first row is the top one where that of a window is the
+  // bottom one. A frame that has no picture gives nothing, rather than the transport.
+  CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
+  const bool separate = winSystem->HasCaptureFramebuffer();
+  int separateWidth{0};
+  int separateHeight{0};
+  const GLuint separateFBO =
+      separate ? winSystem->GetCaptureFramebuffer(separateWidth, separateHeight) : 0;
+  if (separate && (!separateFBO || separateHeight != fbHeight || !HasFramebufferBlit()))
+    return false;
+  // the first row of the region in the source, and whether its rows are bottom-up
+  const int sourceY = separate ? y0 : fbHeight - y1;
+  const bool bottomUp = !separate;
+
   // an ES2 context has no framebuffer blit: read the region at its native size
   // and let the consumer's swscale resize, as the GLES2 and Direct3D paths do
   if (!HasFramebufferBlit())
@@ -173,7 +189,7 @@ bool CCaptureBlit::Blit(const CRect& srcRect,
   }
 
   // native depth is only distinct from BGRA8 when the output runs above 8 bits
-  const int outputBitDepth = CServiceBroker::GetWinSystem()->GetOutputBitDepth();
+  const int outputBitDepth = separate ? 16 : winSystem->GetOutputBitDepth();
   const bool highDepth = format == CaptureFormat::NATIVE && outputBitDepth > 8;
   const int readDepth = highDepth ? outputBitDepth : 8;
   m_outputBitDepth = outputBitDepth;
@@ -185,14 +201,15 @@ bool CCaptureBlit::Blit(const CRect& srcRect,
   GLint prevDrawFBO{0};
   glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevReadFBO);
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevDrawFBO);
+  const GLuint sourceFBO = separate ? separateFBO : static_cast<GLuint>(prevDrawFBO);
 
   // no scaling: read the region straight from the just-drawn framebuffer, no
   // FBO round trip (the driver requantizes a deep surface to 8 bits on read)
   if (width == srcWidth && height == srcHeight)
   {
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(prevDrawFBO));
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, sourceFBO);
     const bool ok =
-        ReadFramebufferRegion(x0, fbHeight - y1, srcWidth, srcHeight, readDepth, true, m_staged);
+        ReadFramebufferRegion(x0, sourceY, srcWidth, srcHeight, readDepth, bottomUp, m_staged);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(prevReadFBO));
     m_useStaged = ok;
     return ok;
@@ -209,12 +226,17 @@ bool CCaptureBlit::Blit(const CRect& srcRect,
     while (glGetError() != GL_NO_ERROR)
       ;
 
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(prevDrawFBO));
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, sourceFBO);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_fbo);
 
     // source is bottom-up GL coordinates; the inverted destination yields top-down rows
-    glBlitFramebuffer(x0, fbHeight - y1, x1, fbHeight - y0, 0, static_cast<GLint>(height),
-                      static_cast<GLint>(width), 0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    // (a source whose first row is the top one is copied as it is)
+    if (bottomUp)
+      glBlitFramebuffer(x0, fbHeight - y1, x1, fbHeight - y0, 0, static_cast<GLint>(height),
+                        static_cast<GLint>(width), 0, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    else
+      glBlitFramebuffer(x0, y0, x1, y1, 0, 0, static_cast<GLint>(width),
+                        static_cast<GLint>(height), GL_COLOR_BUFFER_BIT, GL_LINEAR);
     ok = glGetError() == GL_NO_ERROR;
     if (!ok)
       CLog::LogF(LOGWARNING, "glBlitFramebuffer failed");

@@ -71,6 +71,8 @@ public:
   bool BeginDVBridge();
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
   bool DVBridgeCaptured() const { return m_dvState.Captured(); }
+  bool HasCaptureFramebuffer() const override { return m_dvState.Captured(); }
+  unsigned int GetCaptureFramebuffer(int& width, int& height) override;
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
   //! picture. Returns false (nothing changed) when there is no such picture this frame.
   bool BeginDVBridgeHDROverlays();

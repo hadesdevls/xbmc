@@ -55,6 +55,7 @@ extern "C"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "drm/DRMAtomic.h"
+#include "rendering/capture/CaptureService.h"
 #endif
 
 #include <gbm.h>
@@ -798,6 +799,17 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   return CWinSystemGbmEGLContext::SetVideoOutput(picture);
 }
 
+unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& height)
+{
+  // Only a frame that was composed has its picture there: one drawn directly exists as the
+  // transport only. RenderDVBridge() composes the frame that a capture waits for.
+  if (!m_dvState.Captured() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
+    return 0;
+  width = 3840;
+  height = 2160;
+  return m_dvBridge->GetPQFramebuffer();
+}
+
 bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             const AVFrame* enhancement,
                                             const CDVMetadataBuffer& metadata,
@@ -807,7 +819,15 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvFramePts = layer.pts;
   if (!BeginDVBridge())
     return false;
-  const bool overlayFree = m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays;
+  // A frame that a capture waits for (a screenshot, the thumbnail of a bookmark) is composed
+  // like one with GUI elements, so that there is a picture to read (GetCaptureFramebuffer()).
+  // A request is taken up for one frame at a time, the one that is drawn now.
+  using KODI::RENDERING::CAPTURE::CaptureContent;
+  const auto captures = CServiceBroker::GetCaptureService();
+  const bool captured = captures && (!captures->TakeActive(CaptureContent::COMPOSITE).empty() ||
+                                     !captures->TakeActive(CaptureContent::VIDEO).empty());
+  const bool overlayFree =
+      m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays && !captured;
   DVGpuTimerCollect();
   DVGpuTimerMark(true);
   const auto prepareStart = std::chrono::steady_clock::now();
