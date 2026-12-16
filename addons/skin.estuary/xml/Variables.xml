@@ -853,6 +853,7 @@
 	</variable>
 	<variable name="HadesDVTransportVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">$LOCALIZE[31925]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ipt)">$LOCALIZE[32006]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ictcp)">$LOCALIZE[32002] (ICtCp)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source)">$LOCALIZE[32002] (YCbCr)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$LOCALIZE[32003] ($LOCALIZE[31912])</value>

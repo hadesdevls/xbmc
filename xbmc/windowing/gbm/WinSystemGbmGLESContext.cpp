@@ -715,6 +715,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           m_dvStats.fel += detail.fel ? 1 : 0;
           m_dvStats.felWithoutLayer += detail.felWithoutLayer ? 1 : 0;
           m_dvStats.reshaped += detail.composed == DVBRIDGE_COMPOSED_RESHAPING ? 1 : 0;
+          m_dvStats.ipt += detail.transport == 0 && detail.ipt ? 1 : 0;
+          m_dvStats.ycc +=
+              detail.transport == 0 && !detail.ipt && detail.signalColorSpace == 0 ? 1 : 0;
         }
       }
       else
@@ -3043,6 +3046,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   {
     m_dvBridge->UseComposer(m_dvEngine.ccmComposer);
     m_dvBridge->UseSourceTransport(m_dvEngine.sourceTransport);
+    m_dvBridge->UseIpt(m_dvEngine.ipt);
     m_dvBridge->SendTrims(m_dvEngine.trims);
     m_dvBridge->UseGamutTable(m_dvEngine.fineGamut);
   }
@@ -3399,8 +3403,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvBridge->SetGuiLevel(guiFrame && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0
                               ? m_dvGuiLevel.Level(foreseen, m_dvStepBase, DVRefreshPeriodMs())
                               : 0);
-  // (as the setting gives it, or as measured for its load). Hades: a picture that goes out as
-  // certified source devices send it is drawn directly whenever nothing is over it (unless the
+  // (as the setting gives it, or as measured for its load). Hades: a picture that goes out in the
+  // source transport is drawn directly whenever nothing is over it (unless the
   // setting asks for the composed way): that way is the composition of its planes and their
   // packing, the other one all of that and the picture that Kodi draws over as well. It is not one
   // of the ways that are compared (a picture that is not at its own size goes out converted).
@@ -4861,7 +4865,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                                  : d.transport == 3 ? "lowlatency"
                                                     : "";
     if (d.transport == 0)
-      info["hades.dv.signal"] = d.signalColorSpace == 2 ? "ictcp" : "ycbcr";
+      info["hades.dv.signal"] = d.ipt                   ? "ipt"
+                                : d.signalColorSpace == 2 ? "ictcp"
+                                                          : "ycbcr";
     // Hades: the older signalling, the HDMI 1.4b vendor InfoFrame, in place of the Dolby one
     if (m_dvState.CapturedHdmi14b())
       info["hades.dv.vsif"] = "hdmi14b";
@@ -5575,7 +5581,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     // asked before its time is taken, which can begin or end a comparison)
     const bool comparing =
         timer.path && (timer.comparing || m_dvPath.Now()[timer.layered].Comparing(timer.load));
-    // Hades: a frame that goes out as certified source devices send it is not drawn one of the two
+    // Hades: a frame that goes out in the source transport is not drawn one of the two
     // ways that the choice compares: what it measures waits
     if (timer.path)
       DVPathReport(
@@ -6024,6 +6030,8 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
     m_dvStats.fel += detail.fel ? 1 : 0;
     m_dvStats.felWithoutLayer += detail.felWithoutLayer ? 1 : 0;
     m_dvStats.reshaped += detail.composed == DVBRIDGE_COMPOSED_RESHAPING ? 1 : 0;
+    m_dvStats.ipt += detail.transport == 0 && detail.ipt ? 1 : 0;
+    m_dvStats.ycc += detail.transport == 0 && !detail.ipt && detail.signalColorSpace == 0 ? 1 : 0;
   }
   if (m_dvSignalling && end - m_dvStats.start >= std::chrono::seconds(10))
     LogDVStats("last 10 s");
@@ -6180,6 +6188,13 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   // Hades: when the flips came against the player's clock, per way (CPresentLag)
   if (const std::string lag = m_dvLag.Text(LagLatencyMs()); !lag.empty())
     ioctls += "; " + lag;
+  // Hades: the transport of the frames shown: in IPT-PQ-c2 (as licensed players send it) or the
+  // composer's YCbCr (as composed, or at the last level of the fidelity step-down)
+  if (m_dvStats.ipt || m_dvStats.ycc)
+    ioctls = StringUtils::Format("; transport: {} presentations in IPT-PQ-c2, {} in the composer's "
+                                 "YCbCr",
+                                 m_dvStats.ipt, m_dvStats.ycc) +
+             ioctls;
   // Hades: pictures that the composer of CCM 001 did not compose (libplacebo logs why)
   if (m_dvStats.reshaped)
     ioctls = StringUtils::Format("; {} presentations of pictures composed by libplacebo's reshaping, "
