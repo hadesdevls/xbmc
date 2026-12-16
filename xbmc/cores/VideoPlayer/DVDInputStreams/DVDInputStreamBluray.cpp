@@ -495,8 +495,11 @@ bool CDVDInputStreamBluray::Open()
   m_startWatchTime = std::chrono::steady_clock::now();
 
   // Process any events that occurred during opening
-  while (bd_get_event(m_bd, &m_event))
-    ProcessEvent();
+  {
+    std::unique_lock lock(m_eventLock);
+    while (bd_get_event(m_bd, &m_event))
+      ProcessEvent();
+  }
 
   // Selecting a playlist normally raises BD_EVENT_PLAYLIST, which is where the 3D
   // information is picked up. Cover the case where it did not.
@@ -840,6 +843,8 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
   if(m_navmode)
   {
     do {
+      // Hades: the events of the disc are taken by one thread at a time (m_eventLock)
+      std::unique_lock lock(m_eventLock);
 
       if (m_hold == HOLD_HELD)
          return 0;
@@ -847,7 +852,22 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
       if (m_hold == HOLD_ERROR || m_aborted || HasGivenUpReading())
         return -1;
 
-      result = bd_read_ext (m_bd, buf, buf_size, &m_event);
+      // Hades: an event that the thread of the application took from the queue and left for this
+      // one (UserInput()) is taken as if this read had returned it, with nothing read
+      if (m_event.event != BD_EVENT_NONE)
+        result = 0;
+      else
+      {
+        // the disc is read without the lock, so that the thread of the application never waits
+        // for a read of the disc there; meanwhile it leaves the events to this thread
+        BD_EVENT got{};
+        m_readInFlight = true;
+        lock.unlock();
+        result = bd_read_ext(m_bd, buf, buf_size, &got);
+        lock.lock();
+        m_readInFlight = false;
+        m_event = got;
+      }
 
       if(result < 0)
       {
@@ -909,6 +929,7 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
       // Hades: (counted after the event: a play item told with this read begins with its bytes)
       if (result > 0)
         m_readPos += static_cast<uint64_t>(result);
+      lock.unlock();
 
       // Hades: nothing read and nothing happened: the reader waits for the BD-J application
       // (the end of a playlist), which with presentation timing hears of it only when the
@@ -1481,8 +1502,8 @@ bool CDVDInputStreamBluray::PosTime(int ms)
   if(bd_seek_time(m_bd, ms * 90) < 0)
     return false;
 
-  while (bd_get_event(m_bd, &m_event))
-    ProcessEvent();
+  std::unique_lock lock(m_eventLock);
+  ProcessQueuedEvents();
   BeginClipSpan(true);
 
   return true;
@@ -1524,8 +1545,8 @@ bool CDVDInputStreamBluray::SeekChapter(int ch)
   if(m_titleInfo && bd_seek_chapter(m_bd, ch-1) < 0)
     return false;
 
-  while (bd_get_event(m_bd, &m_event))
-    ProcessEvent();
+  std::unique_lock lock(m_eventLock);
+  ProcessQueuedEvents();
   BeginClipSpan(true);
 
   return true;
@@ -1933,15 +1954,13 @@ std::shared_ptr<CDVDInputStreamBlurayFile> CDVDInputStreamBluray::OpenClipStream
 
 CDVDInputStream::ENextStream CDVDInputStreamBluray::NextStream()
 {
+  // Hades: (the events of the disc are taken by one thread at a time)
+  std::unique_lock lock(m_eventLock);
   if (!m_navmode || m_aborted || m_hold == HOLD_ERROR || HasGivenUpReading())
     return NEXTSTREAM_NONE;
 
-  /* process any current event */
-  ProcessEvent();
-
-  /* process all queued up events */
-  while(bd_get_event(m_bd, &m_event))
-    ProcessEvent();
+  /* process any current event, then all queued up events */
+  ProcessQueuedEvents();
 
   // The last read error can be queued with the events of a clip boundary
   if (HasGivenUpReading())
@@ -1959,16 +1978,14 @@ CDVDInputStream::ENextStream CDVDInputStreamBluray::NextStream()
 int CDVDInputStreamBluray::GetBdjWaitState(bool drain)
 {
 #if defined(BD_HAVE_BDJ_WAITING_FOR_PLAYBACK)
+  std::unique_lock lock(m_eventLock);
   if (m_bd == nullptr || !m_navmode || m_aborted || m_hold == HOLD_ERROR)
     return 0;
 
   // BD-J starts playlists (and changes titles) on its own threads; the events it queues are
   // what move us on, so consume them before asking
   if (drain)
-  {
-    while (bd_get_event(m_bd, &m_event))
-      ProcessEvent();
-  }
+    ProcessQueuedEvents();
 
   const int state = bd_bdj_waiting_for_playback(m_bd);
   // the background is behind the video: shown only while no playlist is open, not while one
@@ -2063,11 +2080,58 @@ void CDVDInputStreamBluray::UserInput(bd_vk_key_e vk)
     CLog::Log(LOGDEBUG, "CDVDInputStreamBluray::UserInput - user input failed");
   }
   else
+    TakeUserInputEvents();
+}
+
+void CDVDInputStreamBluray::TakeUserInputEvents()
+{
+  // Hades: this is the thread of the application, while the one that plays reads the disc and
+  // takes its events too (m_event, ProcessEvent()). Under m_eventLock, one at a time. While that
+  // one reads, or while an event that a read returned waits for NextStream() (a held one), what is
+  // queued is left to it: it takes the queue in order, after that event. (Before, this drain took
+  // m_event from under the read, and its last bd_get_event() wrote BD_EVENT_NONE over a held
+  // event, which NextStream() then never processed.)
+  std::unique_lock lock(m_eventLock);
+  if (m_readInFlight || m_event.event != BD_EVENT_NONE)
+    return;
+
+  /* process all queued up events */
+  while (bd_get_event(m_bd, &m_event))
   {
-    /* process all queued up events */
-    while (bd_get_event(m_bd, &m_event))
-      ProcessEvent();
+    // one that the thread that reads holds on (a new title, playlist or play item, an angle, a
+    // seek, a still) or waits on is left for it in m_event, which Read() takes as one that a read
+    // returned: held there as before, not processed here without holding
+    if (IsReaderEvent(m_event.event))
+      return;
+    ProcessEvent();
   }
+}
+
+bool CDVDInputStreamBluray::IsReaderEvent(uint32_t event)
+{
+  switch (event)
+  {
+    case BD_EVENT_SEEK:
+    case BD_EVENT_TITLE:
+    case BD_EVENT_ANGLE:
+    case BD_EVENT_PLAYLIST:
+    case BD_EVENT_PLAYITEM:
+    case BD_EVENT_STILL_TIME:
+    case BD_EVENT_IDLE:
+      return true;
+    default:
+      return false;
+  }
+}
+
+void CDVDInputStreamBluray::ProcessQueuedEvents()
+{
+  // (m_eventLock held) the event left in m_event first - one that a read held for NextStream(),
+  // or one that TakeUserInputEvents() left for this thread - then the queue, in order
+  if (m_event.event != BD_EVENT_NONE)
+    ProcessEvent();
+  while (bd_get_event(m_bd, &m_event))
+    ProcessEvent();
 }
 
 bool CDVDInputStreamBluray::MouseMove(const CPoint &point)
@@ -2160,14 +2224,15 @@ void CDVDInputStreamBluray::SkipStill()
   if(m_bd == nullptr || !m_navmode)
     return;
 
+  // Hades: (the events of the disc are taken by one thread at a time)
+  std::unique_lock lock(m_eventLock);
   if ( m_hold == HOLD_STILL)
   {
     m_hold = HOLD_HELD;
     bd_read_skip_still(m_bd);
 
     /* process all queued up events */
-    while (bd_get_event(m_bd, &m_event))
-      ProcessEvent();
+    ProcessQueuedEvents();
   }
 }
 

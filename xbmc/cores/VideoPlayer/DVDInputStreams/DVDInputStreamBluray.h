@@ -437,6 +437,17 @@ protected:
     void ReadConnections();
 
     /*!
+     * \brief Hades: the thread of the application takes the events that a key queued
+     *        (UserInput()), unless the thread that plays is reading or a held event waits for
+     *        NextStream(): then they are left to it. One it holds on is left for it in m_event.
+     */
+    void TakeUserInputEvents();
+    //! Hades: an event that the thread that reads holds on or waits on (Read())
+    static bool IsReaderEvent(uint32_t event);
+    //! Hades: m_event, if any, then the queue, in order (m_eventLock held)
+    void ProcessQueuedEvents();
+
+    /*!
      * \brief Read the clip information of a play item of the playlist being played.
      * \param playItem The index of the play item, as BD_EVENT_PLAYITEM reports it
      */
@@ -534,6 +545,21 @@ protected:
     mutable CCriticalSection m_navTimelineLock;
     //! Hades: whether the demuxer reading puts its packets on the timeline (SetTimelineReader())
     std::atomic<bool> m_timelineReader{false};
+    /*!
+     * Hades: the events of the disc are taken by one thread at a time. The thread that plays
+     * reads and takes them (Read(), NextStream(), PosTime(), SeekChapter(), SkipStill(),
+     * GetBdjWaitState()); the thread of the application takes those of a key (UserInput()). It
+     * guards m_event, m_readInFlight, and what ProcessEvent() changes (m_hold, m_playItem, m_clip,
+     * m_titleInfo as the events change them, m_readPos, the timeline of the joins).
+     * Lock order: m_eventLock first, then libbluray's own locks (bd_* calls made under it), then
+     * m_overlayLock, m_navTimelineLock and m_playlistInfoLock. It is never taken from a callback of
+     * libbluray (overlays, files: they run under libbluray's lock), and the disc is not read under it
+     * (bd_read_ext() runs with m_readInFlight set and the lock released), so the thread of the
+     * application never waits on it for a read of the disc.
+     */
+    mutable CCriticalSection m_eventLock;
+    //! Hades: the thread that plays is inside bd_read_ext() (m_eventLock)
+    bool m_readInFlight{false};
     //! Hades: navigation mode, the connection condition of each play item of m_connectionsPlaylist
     //! (-1 where not known)
     std::vector<int> m_connections;
