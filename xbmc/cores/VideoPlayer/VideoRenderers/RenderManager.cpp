@@ -16,6 +16,8 @@
 #include "RenderQueueOrder.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "messaging/ApplicationMessenger.h"
 #include "rendering/capture/CaptureBlit.h"
@@ -39,6 +41,10 @@
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
+
+#include "DVBridgeGLES.h"
+
+#include "dvbridge_l5area.h"
 #endif
 
 using namespace std::chrono_literals;
@@ -273,6 +279,8 @@ bool CRenderManager::Configure()
     m_presentstep = PRESENT_IDLE;
     m_presentpts = DVD_NOPTS_VALUE;
     m_lateframes = -1;
+    // Hades: a stream starts: its first picture is zoomed to its own area (ActiveAreaZoom.h)
+    m_activeArea.Reset();
     m_presentevent.notifyAll();
     m_renderedDebugOverlay = false;
     m_renderDebug = false;
@@ -516,6 +524,9 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
     {
       m_overlays.Flush();
       m_debugRenderer.Flush();
+      // Hades: the renderer flushed: the first picture after it is zoomed to its own area
+      // (ActiveAreaZoom.h)
+      m_activeArea.Reset();
 
       if (!m_pRenderer->Flush(saveBuffers))
       {
@@ -783,6 +794,20 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
         m_pRenderer->MeasureAhead(ahead[i]);
     }
 #endif
+    // Hades: what the picture presented now is zoomed to (ActiveAreaZoom.h); while the disc is in
+    // its menu (the menus of HDMV, the graphics of BD-J: CDVDInputStreamBluray::IsInMenu()), the
+    // whole picture, which the menu's graphics are placed on
+    {
+      const ACTIVEAREA::Decision& zoom = m_Queue[m_presentsource].zoom;
+      bool menu = false;
+      if (zoom.Zoom())
+      {
+        const auto player =
+            CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+        menu = player && player->IsInMenu();
+      }
+      m_pRenderer->SetActiveAreaZoom(zoom, menu);
+    }
     SPresent& m = m_Queue[m_presentsource];
 
     if( m.presentmethod == PRESENT_METHOD_BOB )
@@ -804,6 +829,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     m_overlays.SetVideoRect(src, dst, view);
+    // Hades: subtitles in pictures stay on the screen while the picture is zoomed to its area
+    m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed());
     // Hades: the bitmap subtitles drawn with the video (RenderHDROverlays()) are placed in depth
     // as the others are
     m_overlays.SetSubtitlePlaneOffset(
@@ -830,6 +857,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     m_overlays.SetVideoRect(src, dst, view);
+    m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed());
     m_overlays.SetSubtitlePlaneOffset(
         m_playerPort->GetSubtitlePlaneOffset(m_Queue[m_presentsource].pts));
     m_overlays.Render(m_presentsource);
@@ -1209,6 +1237,47 @@ void CRenderManager::SetSubtitleVerticalPosition(int value, bool save)
   m_overlays.SetSubtitleVerticalPosition(value, save);
 }
 
+ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
+{
+#ifdef HAVE_DVBRIDGE
+  // Hades: the zoom to the active area of a Dolby Vision video (ActiveAreaZoom.h): nothing is read
+  // or changed with the setting off
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM))
+  {
+    m_activeArea.Reset();
+    return {};
+  }
+  ACTIVEAREA::Picture p;
+  p.width = static_cast<int>(picture.iWidth);
+  p.height = static_cast<int>(picture.iHeight);
+  p.timed = picture.pts != DVD_NOPTS_VALUE;
+  p.seconds = p.timed ? picture.pts / DVD_TIME_BASE : 0.0;
+  // the metadata of the video's own, not those that Hades makes of HDR10 or HDR10+ (their level 5
+  // block is the picture's place, or what was measured of it)
+  if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
+    p.noArea = "the video has no Dolby Vision metadata of its own";
+  else
+  {
+    int area[4] = {};
+    unsigned int offsets[4] = {};
+    bool cut = false;
+    p.noArea = dvbridge_l5_area(picture.doviMetadata.Data(), picture.doviMetadata.Size(), p.width,
+                                p.height, area, &cut, offsets);
+    p.sceneCut = cut;
+    p.area = {area[0], area[1], area[2], area[3]};
+    // (offsets that the measurement of native output found picture across, dvbridge_l5check.h: what
+    // they call bars is picture, and is not left out)
+    if (!p.noArea && CDVBridgeGLES::L5LeftAside(picture.doviVideo, offsets))
+      p.noArea = "a measurement found picture across the bars of the level 5 block";
+  }
+  return m_activeArea.Next(p);
+#else
+  return {};
+#endif
+}
+
 bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait)
 {
   std::unique_lock lock(m_presentlock);
@@ -1273,6 +1342,7 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.pts = picture.pts;
   m.serial = ++m_addSerial; // (Hades: CSeekTrace)
   m.sideData = picture.sideData;
+  m.zoom = ActiveAreaOf(picture); // (Hades: ActiveAreaZoom.h)
   m_queued.push_back(m_free.front());
   m_free.pop_front();
   m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
@@ -1612,6 +1682,9 @@ void CRenderManager::DiscardBuffer()
     m_discard.push_back(m_queued.front());
     m_queued.pop_front();
   }
+  // Hades: the player's flush (a seek, a decoder reset or reopened): the first picture after it is
+  // zoomed to its own area, without waiting for the pictures before it (ActiveAreaZoom.h)
+  m_activeArea.Reset();
 
   if(m_presentstep == PRESENT_READY)
     m_presentstep = PRESENT_IDLE;

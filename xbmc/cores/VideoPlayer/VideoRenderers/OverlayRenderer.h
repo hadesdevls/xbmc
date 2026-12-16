@@ -194,6 +194,13 @@ namespace OVERLAY {
      *  e.renderedImages reflects the previous frame's state.
      */
     bool HasVisibleOverlay(int idx) const;
+    /*!
+     * \brief Hades: the video is zoomed to its active area (ActiveAreaZoom.h), its bars beyond the
+     *        screen: a bitmap subtitle that is a line of text is kept on the screen, moved no more
+     *        than it takes, where the position setting does not place it already
+     *        (RepositionBitmapSubtitles())
+     */
+    void SetBitmapsKeptInView(bool keep) { m_bitmapsInView = keep; }
     void SetVideoRect(CRect &source, CRect &dest, CRect &view);
     void SetStereoMode(const std::string &stereomode);
 
@@ -346,6 +353,8 @@ namespace OVERLAY {
     mutable unsigned int m_bitmapSubtitleStream{0};
     // Whether the subtitle position and margin also apply to bitmap subtitles
     bool m_bitmapPosition{false};
+    // Hades: bitmap subtitles are kept on the screen (SetBitmapsKeptInView())
+    bool m_bitmapsInView{false};
     // Hades: the light and the saturation of bitmap subtitles, in %, that the cached textures were
     // made with
     int m_bitmapBrightnessPerc{100};

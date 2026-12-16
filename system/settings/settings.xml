@@ -118,6 +118,18 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+        <!-- Hades: each picture of a Dolby Vision video zoomed to its active area (ActiveAreaZoom.h) -->
+        <setting id="videoplayer.hadesactiveareazoom" type="boolean" label="42260" help="42261">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="videoplayer.maxsmoothff" type="integer" label="13558" help="37117">
           <level>2</level>
           <default>4</default>

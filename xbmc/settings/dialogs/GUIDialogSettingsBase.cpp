@@ -774,6 +774,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // SDR videos of BT.2020 sent as they are (System > Display): label, help
   if (labelId == 42120 || labelId == 42121)
     return CGUIUtils::GetHadesString(labelId, 34120 + (labelId - 42120));
+  // the zoom to the active area of a Dolby Vision video (Player > Videos): label, help (Estuary:
+  // the core id less 8000)
+  if (labelId == 42260 || labelId == 42261)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 
