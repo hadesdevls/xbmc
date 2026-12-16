@@ -14,6 +14,7 @@
 #include "DVDOverlayContainer.h"
 #include "DVDStreamInfo.h"
 #include "DeclaredFrameRate.h"
+#include "DecoderDrain.h"
 #include "FilmTimer.h"
 #include "IVideoPlayer.h"
 #include "PTSTracker.h"
@@ -95,6 +96,7 @@ protected:
   void Process() override;
 
   bool ProcessDecoderOutput(double &frametime, double &pts);
+  KODI::VIDEOPLAYER::DECODER_DRAIN::Result DrainDecoder(double& frametime, double& pts);
   void HandBack();
   void UpdatePlayerInfo();
   void SendMessageBack(const std::shared_ptr<CDVDMsg>& pMsg, int priority = 0);
