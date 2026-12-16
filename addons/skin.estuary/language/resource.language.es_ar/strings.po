@@ -3816,6 +3816,18 @@ msgctxt "#57751"
 msgid "A name cannot have [ or ]: Kodi reads them as formatting."
 msgstr "Un nombre no puede tener [ ni ]: Kodi los lee como formato."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesaddonlookup"; the core string #63150
+msgctxt "#57800"
+msgid "Fast name lookups for add-ons"
+msgstr "Búsqueda rápida de nombres para complementos"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesaddonlookup"; the core string #63151
+msgctxt "#57801"
+msgid "On (the default): when the network's DNS server never answers IPv6 queries (AAAA), an add-on gets the IPv4 address of a server at once, instead of waiting about 15 seconds for each new server. An IPv6 answer that comes within 50 ms is used as before, and on a network of IPv6 alone nothing changes. Off: each lookup waits for both answers, as in Python itself. Turn it off if an add-on cannot connect on a network whose IPv4 does not work. A change applies to add-ons as they start."
+msgstr "Activado (lo predeterminado): cuando el servidor DNS de la red nunca contesta las consultas IPv6 (AAAA), un complemento obtiene al instante la dirección IPv4 de un servidor, en lugar de esperar unos 15 segundos por cada servidor nuevo. Una respuesta IPv6 que llega en 50 ms se usa como antes, y en una red solo IPv6 no cambia nada. Desactivado: cada búsqueda espera las dos respuestas, como en Python. Desactivalo si un complemento no puede conectar en una red cuyo IPv4 no funciona. Un cambio se aplica a los complementos al iniciarse."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

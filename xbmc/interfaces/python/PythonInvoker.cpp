@@ -23,12 +23,15 @@
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "interfaces/python/HadesResolutionDelay.h"
 #include "interfaces/python/PyContext.h"
 #include "interfaces/python/PythonToCppException.h"
 #include "interfaces/python/pythreadstate.h"
 #include "messaging/ApplicationMessenger.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
 #include "threads/SystemClock.h"
 #include "utils/CharsetConverter.h"
@@ -697,6 +700,14 @@ void CPythonInvoker::onInitialization()
     if (PyRun_SimpleString(runscript) == -1)
       CLog::Log(LOGFATAL, "CPythonInvoker({}, {}): initialize error", GetId(), m_sourceFile);
   }
+
+  // Hades: "Fast name lookups for add-ons" off: this interpreter looks names up as Python itself
+  // does (the resolution delay 0 of LibreELEC's Python3-9927)
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (settings && !settings->GetBool(CSettings::SETTING_NETWORK_HADESADDONLOOKUP) &&
+      !KODI::PYTHON::SetResolutionDelay(0))
+    CLog::Log(LOGERROR, "CPythonInvoker({}, {}): the resolution delay of name lookups was not set",
+              GetId(), m_sourceFile);
 }
 
 void CPythonInvoker::onPythonModuleInitialization(void* moduleDict)

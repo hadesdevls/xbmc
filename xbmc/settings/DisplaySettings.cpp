@@ -471,6 +471,8 @@ constexpr std::string_view HADES_RESET[] = {
     "audiooutput.hadesplacestart",
     "audiooutput.hadeswakereceiver",
     "subtitles.hadesspeechsync",
+    // System > Internet access (2.0)
+    "network.hadesaddonlookup",
 };
 
 // The settings of Hades that the reset keeps, and why.

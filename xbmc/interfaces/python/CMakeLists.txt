@@ -10,6 +10,7 @@ set(SOURCES AddonPythonInvoker.cpp
 set(HEADERS AddonPythonInvoker.h
             CallbackHandler.h
             ContextItemAddonInvoker.h
+            HadesResolutionDelay.h
             LanguageHook.h
             PyContext.h
             PythonInvoker.h
