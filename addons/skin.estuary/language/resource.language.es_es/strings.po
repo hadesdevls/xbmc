@@ -3193,3 +3193,33 @@ msgstr "Mapeo de tonos v4.0: brillo máximo de la tele"
 msgctxt "#32603"
 msgid "The peak brightness of the TV in cd/m², as measured or as its maker states it. Used only while \"Tone mapping v4.0: set the TV's peak by hand\" is on. Applies from the next video."
 msgstr "El brillo máximo de la tele en cd/m², medido o el que da su fabricante. Solo se usa mientras «Mapeo de tonos v4.0: fijar a mano el brillo máximo de la tele» esté activado. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. setting label "videoscreen.hadesdvsdrtarget" (core #41130)
+msgctxt "#32610"
+msgid "Dolby Vision to SDR: the display it is made for"
+msgstr "Dolby Vision a SDR: la pantalla para la que se hace"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvsdrtarget" (core #41131)
+msgctxt "#32611"
+msgid "On a display that takes no HDR, a Dolby Vision video is converted to ordinary SDR, and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
+msgstr "En una pantalla que no admite HDR, un vídeo Dolby Vision se convierte a SDR normal, y esto dice para qué tipo de pantalla se hace ese SDR. Referencia (lo predeterminado): una pantalla que muestra el blanco a 203 cd/m² con gamma 2,4, como definen los estándares para el SDR hecho a partir de HDR. Sala luminosa: una pantalla con más brillo, blanco a 300 cd/m² con gamma 2,2, como muchas teles en un salón con luz: elígelo si la imagen se ve demasiado clara o lavada con Referencia. Proyector: una pantalla más tenue, blanco a 100 cd/m²: elígelo si la imagen se ve demasiado oscura con Referencia. En ninguna se recorta nada: lo más brillante que el blanco de la pantalla se comprime. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadesdvsdrtarget": reference (core #41132)
+msgctxt "#32612"
+msgid "Reference"
+msgstr "Referencia"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadesdvsdrtarget": bright room (core #41133)
+msgctxt "#32613"
+msgid "Bright room"
+msgstr "Sala luminosa"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadesdvsdrtarget": projector (core #41134)
+msgctxt "#32614"
+msgid "Projector"
+msgstr "Proyector"

@@ -74,6 +74,19 @@ enum dvbridge_hdr10_target {
  * white of ITU-R BT.2408, which an SDR picture's white stands for in its conversions (libplacebo's
  * PL_COLOR_SDR_WHITE). A scene that is no brighter goes out as mastered. */
 #define DVBRIDGE_SDR_WHITE 203.0f
+/* Hades: the display that an SDR output is made for (videoscreen.hadesdvsdrtarget), as the white that it
+ * shows in cd/m2 and the gamma of its EOTF. REFERENCE is the output as it always was (DVBRIDGE_SDR_WHITE,
+ * the pure 2.4 power of BT.1886 with no black). BRIGHT_ROOM is a display that shows white at 300 cd/m2 with
+ * gamma 2.2: the picture keeps the luminance that it was made for on a brighter display, so its codes are
+ * lower. PROJECTOR is one that shows white at 100 cd/m2: the codes are higher and the highlights above its
+ * white are compressed (the BT.2390 curve maps the scene to that peak). */
+enum dvbridge_sdr_target {
+    DVBRIDGE_SDR_TARGET_REFERENCE = 0,
+    DVBRIDGE_SDR_TARGET_BRIGHT_ROOM = 1,
+    DVBRIDGE_SDR_TARGET_PROJECTOR = 2,
+};
+#define DVBRIDGE_SDR_WHITE_BRIGHT_ROOM 300.0f
+#define DVBRIDGE_SDR_WHITE_PROJECTOR 100.0f
 struct dvbridge_hdr10_mapping {
     bool enabled;
     float peak;                      /* of the display, cd/m2 (for SDR, its white) */
@@ -95,6 +108,9 @@ struct dvbridge_hdr10_mapping {
      * source kept, as before, bit for bit. At most DVBRIDGE_HDR10_BLACK_MAX. A mapping of a picture for output
      * as HDR10 (dvbridge_render_hdr10_mapping()) does not apply it. */
     float black;
+    /* Hades: an SDR target with the pure 2.2 power as its EOTF, not BT.1886's 2.4 (dvbridge_sdr_mapping_for()).
+     * Of an SDR target only. false where nothing sets it: as before, bit for bit. */
+    bool gamma22;
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
 /* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
@@ -104,6 +120,8 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m);
 /* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
  * BT.2390 curve. source_xy as for any mapping (NULL: not known). */
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy);
+/* ... for the display that dvbridge_sdr_target says (an unknown value is REFERENCE) */
+struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_for(int sdr_target, const float *source_xy);
 /* The primaries and white (CIE 1931 xy: red, green, blue, white) of a display gamut (Hades: not
  * of DVBRIDGE_HDR10_GAMUT_CUSTOM, which has none of its own: false). */
 /* Hades: the gamut that a mapping of DVBRIDGE_HDR10_GAMUT_CUSTOM maps to: its target_xy, with a primary that
