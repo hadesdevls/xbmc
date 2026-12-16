@@ -1912,10 +1912,10 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   DVBRIDGE::Hdr10PlusFound();
   if (!DVBRIDGE::Hdr10PlusAsDolbyVision())
   {
+    // (Hades: why, said once a video at the info level by Hdr10PlusAsDolbyVision())
     CLog::Log(LOGDEBUG,
-              "CDVDDemuxFFmpeg: stream {} has HDR10+ metadata; not sent as Dolby Vision (the setting "
-              "is off, or the display takes HDR10+, or no native Dolby Vision)",
-              streamIdx);
+              "CDVDDemuxFFmpeg: stream {} has HDR10+ metadata; not sent as Dolby Vision ({})",
+              streamIdx, DVBRIDGE::Hdr10PlusAsDolbyVisionWhyNow());
     return;
   }
   AVDOVIDecoderConfigurationRecord record{};

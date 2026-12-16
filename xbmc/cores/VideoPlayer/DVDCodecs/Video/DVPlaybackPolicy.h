@@ -1747,6 +1747,38 @@ inline bool Hdr10PlusAsDolbyVisionFor(bool settingOn,
 {
   return settingOn && nativeAllowed && nativeOutput && !displaySentHdr10Plus;
 }
+/*!
+ * \brief Hades: why Hdr10PlusAsDolbyVision() does not send an HDR10+ stream as native Dolby Vision, in the
+ *        order it decides: "choice" (the user chose another output for the video than AUTOMATIC or
+ *        DOLBY_VISION), "off" (videoscreen.hadesdvfromhdr10plus is off and the video has AUTOMATIC),
+ *        "nodv" (no native Dolby Vision on this output in a mode that carries it: the reason of the
+ *        output is CWinSystemGbm::NativeDVOutputReason()), "hdr10plus" (the display is sent HDR10+, and
+ *        gets the video's own; DOLBY_VISION for the video, "HDR output (this video)", sends it as
+ *        Dolby Vision all the same); ""
+ *        where it is sent so. The same verdict as Hdr10PlusAsDolbyVisionFor(), with its reason.
+ * \param nativeOutput, displaySentHdr10Plus as for Hdr10PlusAsDolbyVisionFor() (asked only where
+ *        the choice and the setting want it)
+ */
+constexpr const char* Hdr10PlusAsDolbyVisionWhy(bool settingOn,
+                                                OutputChoice choice,
+                                                bool nativeOutput,
+                                                bool displaySentHdr10Plus)
+{
+  const bool chosen = choice == OutputChoice::DOLBY_VISION;
+  if (!chosen && choice != OutputChoice::AUTOMATIC)
+    return "choice";
+  if (!chosen && !settingOn)
+    return "off";
+  if (!nativeOutput)
+    return "nodv";
+  if (!chosen && displaySentHdr10Plus)
+    return "hdr10plus";
+  return "";
+}
+//! Hades: Hdr10PlusAsDolbyVisionWhy() for the video that plays, as Hdr10PlusAsDolbyVision() last decided
+//! it (once its demuxer found HDR10+ metadata); "" where it was sent so or nothing was decided yet. For
+//! the player information; any thread.
+std::string Hdr10PlusAsDolbyVisionWhyNow();
 //! Hades: whether an HDR10 stream without HDR10+ or Dolby Vision metadata is sent as native Dolby
 //! Vision, with metadata that Hades measures from the picture as it plays
 //! (videoscreen.hadesdvfromhdr10, dvbridge_measured.h): the setting is on, the user chose no other
