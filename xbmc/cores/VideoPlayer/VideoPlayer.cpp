@@ -3457,6 +3457,76 @@ void CVideoPlayer::SynchronizeDemuxer()
   message->Wait(m_bStop, 0);
 }
 
+void CVideoPlayer::KeepSeekLeftOut(CDVDMsgPlayerSeek& msg, double targetMs, double nowMs)
+{
+  // (trick play asks for its next step by itself)
+  if (msg.GetTrickPlay())
+    return;
+  CSeekLeftOut::Step step;
+  step.targetMs = targetMs;
+  step.backward = msg.GetBackward();
+  step.restore = msg.GetRestore();
+  step.offsetMs = msg.GetOffset();
+  step.keptAtMs = nowMs / 1000;
+  // (the seek stays on its way meanwhile: the time reported is its target, CSeekPending)
+  step.ticket = msg.TakePending();
+  m_seekLeftOut.Keep(std::move(step));
+}
+
+void CVideoPlayer::DropSeekLeftOut(const char* why)
+{
+  if (const auto step = m_seekLeftOut.Take())
+    CLog::Log(LOGINFO,
+              "Seek: the step to {}, left out while the video of the seek before it was not in "
+              "sync, is not made: {}",
+              CSeekTrace::Time(step->targetMs), why);
+}
+
+void CVideoPlayer::ApplySeekLeftOut()
+{
+  if (!m_seekLeftOut.Kept())
+    return;
+  // (one asked for after it goes from its target, CSeekPending, and must not be put before it; nor
+  // the seek of a bookmark, whose state, PLAYER_SET_STATE, comes first and is for its seek only)
+  if (m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK) > 0 ||
+      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK_CHAPTER) > 0 ||
+      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SET_STATE) > 0)
+  {
+    DropSeekLeftOut("another seek came after it");
+    return;
+  }
+  const double nowMs = m_clock.GetAbsoluteClock() / 1000;
+  switch (m_seekLeftOut.Check(
+      m_CurrentVideo.id < 0 || m_CurrentVideo.syncState == IDVDStreamPlayer::SYNC_INSYNC, nowMs))
+  {
+    case CSeekLeftOut::Due::NOTHING:
+      return;
+    case CSeekLeftOut::Due::TOO_LATE:
+      static_assert(CSeekLeftOut::MAX_WAIT_MS == 5000, "the line below says 5 s");
+      DropSeekLeftOut("the video was not in sync within 5 s of it");
+      return;
+    case CSeekLeftOut::Due::MAKE:
+      break;
+  }
+  CSeekLeftOut::Step step = *m_seekLeftOut.Take();
+  CDVDMsgPlayerSeek::CMode mode;
+  mode.time = step.targetMs;
+  mode.relative = false;
+  mode.backward = step.backward;
+  mode.accurate = false;
+  mode.restore = step.restore;
+  mode.trickplay = false;
+  mode.sync = true;
+  auto message = std::make_shared<CDVDMsgPlayerSeek>(mode);
+  message->SetPending(std::move(step.ticket));
+  message->SetOffset(step.offsetMs);
+  CLog::Log(LOGINFO,
+            "Seek: to {}, a step left out while the video of the seek before it was not in sync, "
+            "made now that it is ({} ms after it was left out)",
+            CSeekTrace::Time(step.targetMs), std::lround(nowMs - step.keptAtMs));
+  m_messenger.Put(message);
+}
+
 IDVDStreamPlayer* CVideoPlayer::GetStreamPlayer(unsigned int target)
 {
   if(target == VideoPlayer_AUDIO)
@@ -3485,6 +3555,7 @@ void CVideoPlayer::OnExit()
 {
   CLog::Log(LOGINFO, "CVideoPlayer::OnExit()");
   m_seekPending->Clear(); // (Hades)
+  DropSeekLeftOut("playback stopped"); // (Hades)
 
   // set event to inform openfile something went wrong in case openfile is still waiting for this event
   SetCaching(CACHESTATE_DONE);
@@ -3587,6 +3658,9 @@ void CVideoPlayer::HandleMessages()
 {
   std::shared_ptr<CDVDMsg> pMsg = nullptr;
 
+  // Hades: a step left out while the video was not in sync is made once it is (CSeekLeftOut)
+  ApplySeekLeftOut();
+
   while (m_messenger.Get(pMsg, 0ms) == MSGQ_OK)
   {
     // Hades: the edition state of a bookmark (PLAYER_SET_STATE) is for the seek that comes right
@@ -3626,6 +3700,7 @@ void CVideoPlayer::HandleMessages()
       m_item = msg.GetItem();
       m_playerOptions = msg.GetOptions();
       m_seekPending->Clear(); // (Hades)
+      DropSeekLeftOut("another file is played"); // (Hades)
 
       m_processInfo->SetPlayTimes(0,0,0,0);
 
@@ -3685,12 +3760,19 @@ void CVideoPlayer::HandleMessages()
             (now - m_State.lastSeek)/1000 < 2000 &&
             !msg.GetAccurate())
         {
-          leftOut("the video of the seek before it is not in sync yet (an inaccurate seek within "
-                  "2 s of it)");
+          leftOut(msg.GetTrickPlay()
+                      ? "the video of the seek before it is not in sync yet (an inaccurate seek "
+                        "within 2 s of it)"
+                      : "the video of the seek before it is not in sync yet (an inaccurate seek "
+                        "within 2 s of it): it is made once the video is");
+          // Hades: ... and the last such step is made once the video is in sync (CSeekLeftOut)
+          KeepSeekLeftOut(msg, trace.toMs, now);
           m_processInfo->SetStateSeeking(false);
           continue;
         }
       }
+      // Hades: this seek goes from where the playback is: a step kept before it is not made
+      DropSeekLeftOut("another seek came after it");
 
       if (!msg.GetTrickPlay())
       {
@@ -3815,6 +3897,7 @@ void CVideoPlayer::HandleMessages()
              m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK) == 0 &&
              m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK_CHAPTER) == 0)
     {
+      DropSeekLeftOut("a seek to a chapter came after it"); // (Hades)
       m_processInfo->SeekFinished(0);
       SetCaching(CACHESTATE_FLUSH);
 
@@ -4101,6 +4184,7 @@ void CVideoPlayer::HandleMessages()
     }
     else if (pMsg->IsType(CDVDMsg::PLAYER_SET_STATE))
     {
+      DropSeekLeftOut("a saved state is gone back to"); // (Hades)
       SetCaching(CACHESTATE_FLUSH);
 
       auto pMsgPlayerSetState = std::static_pointer_cast<CDVDMsgPlayerSetState>(pMsg);
@@ -4127,6 +4211,7 @@ void CVideoPlayer::HandleMessages()
     }
     else if (pMsg->IsType(CDVDMsg::GENERAL_FLUSH))
     {
+      DropSeekLeftOut("the streams were flushed"); // (Hades)
       // a Blu-ray playlist stop handled by NextStream() is queued before the streams are closed
       if (m_CurrentAudio.id >= 0 || m_CurrentVideo.id >= 0)
         FlushBuffers(DVD_NOPTS_VALUE, true, true);
@@ -4137,6 +4222,12 @@ void CVideoPlayer::HandleMessages()
     {
       const auto msg = std::static_pointer_cast<CDVDMsgPlayerSetSpeed>(pMsg);
       const int speed = msg->GetSpeed();
+
+      // Hades: a step kept for when the video is in sync is not made after a pause or at another
+      // speed (CSeekLeftOut)
+      if (speed != DVD_PLAYSPEED_NORMAL)
+        DropSeekLeftOut(speed == DVD_PLAYSPEED_PAUSE ? "playback was paused"
+                                                     : "the playback speed changed");
 
       // correct our current clock, as it would start going wrong otherwise
       if (m_State.timestamp > 0)
