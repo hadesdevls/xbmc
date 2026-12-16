@@ -78,6 +78,9 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     float m_toneMappingParam{1.0};
 
     bool m_colorConversion{false};
+    //! Hades: a conversion of primaries without tone mapping (an SDR or HLG picture of BT.2020 drawn
+    //! in BT.709) made as ITU-R BT.2087 case #1 asks: the same EOTF on both sides
+    bool m_conversionAlone{false};
 
     float m_black;
     float m_contrast;

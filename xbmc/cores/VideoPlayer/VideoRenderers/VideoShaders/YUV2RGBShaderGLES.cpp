@@ -74,6 +74,11 @@ BaseYUV2RGBGLSLShader::BaseYUV2RGBGLSLShader(EShaderFormat format,
   {
     m_colorConversion = true;
     m_defines += "#define XBMC_COL_CONVERSION\n";
+    // Hades: without tone mapping, the conversion alone (ITU-R BT.2087 case #1, OnEnabled()). Kodi's
+    // tone mapping is built on its own gammas of the conversion (2.4 for BT.2020, 2.2 for BT.709,
+    // and the inverse PQ after them): it keeps them
+    if (!toneMap)
+      m_conversionAlone = true;
   }
 
   if (toneMap)
@@ -173,7 +178,11 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
     Matrix3 primMat = m_convMatrix.GetPrimMat();
     glUniformMatrix3fv(m_hPrimMat, 1, GL_FALSE, primMat.ToRaw());
     glUniform1f(m_hGammaSrc, m_convMatrix.GetGammaSrc());
-    glUniform1f(m_hGammaDstInv, 1 / m_convMatrix.GetGammaDst());
+    // Hades: the conversion alone with the same EOTF on both sides (ITU-R BT.2087 case #1: 2.40 for
+    // BT.2020, which the display applies to the signal either way): grey stays grey. Kodi's 2.2 out
+    // of a BT.2020 source at 2.4 made a grey of 128 one of 122
+    glUniform1f(m_hGammaDstInv, 1 / (m_conversionAlone ? m_convMatrix.GetGammaSrc()
+                                                       : m_convMatrix.GetGammaDst()));
   }
 
   if (m_toneMapping)
