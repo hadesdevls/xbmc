@@ -77,30 +77,47 @@ std::shared_ptr<CAddonDll> CBinaryAddonBase::GetActiveAddon()
   return m_activeAddon;
 }
 
+namespace
+{
+// The instances to tell of an install or uninstall, copied under the lock: instances of the add-on are
+// made and destroyed on other threads meanwhile. They are told without the lock, as a PVR client
+// stops its instance then.
+std::unordered_set<IAddonInstanceHandler*> CopyHandlers(
+    CCriticalSection& section, const std::unordered_set<IAddonInstanceHandler*>& handlers)
+{
+  std::unique_lock lock(section);
+  return handlers;
+}
+} // namespace
+
 void CBinaryAddonBase::OnPreInstall() const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers = m_activeAddonHandlers;
+  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
+      CopyHandlers(m_critSection, m_activeAddonHandlers);
   for (const auto& instance : activeAddonHandlers)
     instance->OnPreInstall();
 }
 
 void CBinaryAddonBase::OnPostInstall(bool update, bool modal) const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers = m_activeAddonHandlers;
+  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
+      CopyHandlers(m_critSection, m_activeAddonHandlers);
   for (const auto& instance : activeAddonHandlers)
     instance->OnPostInstall(update, modal);
 }
 
 void CBinaryAddonBase::OnPreUnInstall() const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers = m_activeAddonHandlers;
+  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
+      CopyHandlers(m_critSection, m_activeAddonHandlers);
   for (const auto& instance : activeAddonHandlers)
     instance->OnPreUnInstall();
 }
 
 void CBinaryAddonBase::OnPostUnInstall() const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers = m_activeAddonHandlers;
+  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
+      CopyHandlers(m_critSection, m_activeAddonHandlers);
   for (const auto& instance : activeAddonHandlers)
     instance->OnPostUnInstall();
 }

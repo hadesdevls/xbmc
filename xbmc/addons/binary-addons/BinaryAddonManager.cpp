@@ -53,6 +53,10 @@ std::shared_ptr<CBinaryAddonBase> CBinaryAddonManager::GetAddonBase(
 void CBinaryAddonManager::ReleaseAddonBase(const std::shared_ptr<CBinaryAddonBase>& addonBase,
                                            IAddonInstanceHandler* handler)
 {
+  // under the lock of GetAddonBase(): an instance made meanwhile either keeps this add-on listed or,
+  // once it is gone, makes a new one; never one that is no longer listed, which would load it twice
+  std::unique_lock lock(m_critSection);
+
   const auto& addon = m_runningAddons.find(addonBase->ID());
   if (addon == m_runningAddons.end())
     return;
