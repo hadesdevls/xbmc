@@ -30,6 +30,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       OwnScanout.h
                       StereoGap.h
                       WholeBuffer.h
+                      DeepColourLock.h
                       HdrMoreBits.h
                       DVEngineSettings.h
                       DVPathChoice.h)

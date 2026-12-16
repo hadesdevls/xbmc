@@ -10,6 +10,7 @@
 
 #include "ContentType.h"
 #include "DVPlusModeStart.h"
+#include "DeepColourLock.h"
 #include "ForeignOutputState.h"
 #include "HDR10PlusOutput.h"
 #include "HDROutputRead.h"
@@ -50,6 +51,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1102,6 +1104,15 @@ protected:
   //! ... where native Dolby Vision ends with a change of mode, what that mode will carry (the
   //! video that opens in it: SetFullScreen() of the GLES context)
   std::optional<LinkContent> m_linkNextContent;
+  //! Hades: the modes (OutputModeKey()) whose deep colour above 340 MHz the display did not lock
+  //! onto in this session: 8 bits there (DeepColourLock.h)
+  std::set<std::string> m_deepCapped;
+  //! Hades: ... a link of deep colour above 340 MHz went out, and the display is looked at a moment
+  //! later (CWinSystemGbmGLESContext::LookForDeepLock())
+  bool m_deepLockArmed{false};
+  std::chrono::steady_clock::time_point m_deepLockAt;
+  std::string m_deepLockKey;
+  uint64_t m_deepLockBpc{0};
   void ReadLinkDepthOutput(CDRMConnector& connector);
   //! Hades: what a program that had the display before Kodi left on its CRTC (ForeignOutputState.h)
   void ClearForeignOutputState(CDRMAtomic& drm);
