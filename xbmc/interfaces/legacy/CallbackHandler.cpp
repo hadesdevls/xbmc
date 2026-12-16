@@ -42,19 +42,61 @@ namespace XBMCAddon
   static bool g_callQueueClosed = false;
   // Hades: the threads that wait for their callbacks (CallbackWaiter)
   static std::vector<CallbackWaiter*> g_waiters;
+  // Hades: Kodi is closing (CallbackWaiter::Closing())
+  static bool g_closing = false;
 
-  CallbackWaiter::CallbackWaiter()
+  bool CallbackWaiter::queuedFor(std::thread::id thread)
+  {
+    return std::ranges::any_of(g_callQueues,
+                               [thread](const CallbackQueues::value_type& queue)
+                               {
+                                 return std::ranges::any_of(
+                                     queue.second,
+                                     [thread](const AddonClass::Ref<AsyncCallbackMessage>& p)
+                                     { return p->handler->m_thread == thread; });
+                               });
+  }
+
+  CallbackWaiter::CallbackWaiter() : m_target(event)
   {
     std::unique_lock lock(critSection);
     g_waiters.push_back(this);
-    for (const auto& [key, queue] : g_callQueues)
+    if (queuedFor(thread))
+      event.Set();
+  }
+
+  CallbackWaiter::CallbackWaiter(CEvent& wake) : m_target(wake), m_window(true)
+  {
+    std::unique_lock lock(critSection);
+    g_waiters.push_back(this);
+    if (g_closing || queuedFor(thread))
+      m_target.Set();
+  }
+
+  bool CallbackWaiter::Rearm()
+  {
+    std::unique_lock lock(critSection);
+    // (one still queued: run it after the interval, as before; setting the event for it would
+    // spin if it cannot run yet. And once Kodi closes, the window looks for its end every interval,
+    // as before: the scripts can be told before Kodi sets m_bStop.)
+    if (m_woken || g_closing || queuedFor(thread))
     {
-      if (std::ranges::any_of(queue, [this](const AddonClass::Ref<AsyncCallbackMessage>& p)
-                              { return p->handler->m_thread == thread; }))
-      {
-        event.Set();
-        break;
-      }
+      m_woken = false;
+      m_armed = false;
+      return true;
+    }
+    m_armed = true;
+    return false;
+  }
+
+  void CallbackWaiter::Closing()
+  {
+    std::unique_lock lock(critSection);
+    g_closing = true;
+    for (CallbackWaiter* waiter : g_waiters)
+    {
+      if (waiter->m_window)
+        waiter->m_target.Set();
     }
   }
 
@@ -79,8 +121,15 @@ namespace XBMCAddon
     // Hades: the thread that runs it, if it waits for it now (CallbackWaiter)
     for (CallbackWaiter* waiter : g_waiters)
     {
-      if (waiter->thread == m_thread)
-        waiter->event.Set();
+      if (waiter->thread == m_thread && waiter->m_armed)
+      {
+        waiter->m_target.Set();
+        if (waiter->m_window)
+        {
+          waiter->m_armed = false;
+          waiter->m_woken = true;
+        }
+      }
     }
   }
 
