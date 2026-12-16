@@ -4175,6 +4175,7 @@
         <constraints>
           <options>
             <option label="39847">1</option> <!-- BT.2390 -->
+            <option label="41460">2</option> <!-- BT.2390 with libplacebo's knee -->
             <option label="39846">0</option> <!-- spline -->
           </options>
         </constraints>

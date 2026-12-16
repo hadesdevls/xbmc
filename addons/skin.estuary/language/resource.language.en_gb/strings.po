@@ -1721,7 +1721,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of #31784 (core #39845)
 msgctxt "#31785"
-msgid "How the brightest parts are squeezed to fit your display. BT.2390: keeps what is well below the display's peak nearly as mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
+msgid "How the brightest parts are squeezed to fit your display. BT.2390: the curve of the ITU-R report: everything up to its knee, a little below the display's peak, stays as mastered, and only what is brighter is compressed. BT.2390, libplacebo's knee: the same curve with its knee much lower, as libplacebo sets it by default: the middle tones come out a little darker and the highlights keep more of their detail. Spline: libplacebo's own default curve, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -3462,7 +3462,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. help of setting "videoscreen.hadesdvsdrtarget" (core #41131)
 msgctxt "#32611"
-msgid "On a display that takes no HDR, an HDR video is converted to ordinary SDR (Dolby Vision always; HDR10, HDR10+ and HLG with the tone mapping method \"Reference (BT.2390)\", the default), and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Custom: the white and the gamma that you set below. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
+msgid "On a display that takes no HDR, an HDR video is converted to ordinary SDR (Dolby Vision always; HDR10, HDR10+ and HLG with the tone mapping method \"Reference (BT.2390)\", the default, or \"BT.2390, libplacebo's knee\"), and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Custom: the white and the gamma that you set below. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -3744,6 +3744,13 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadesgpuhold" (core #41851)
 msgctxt "#32951"
 msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Hades decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Hades closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#: system/settings/settings.xml
+#. Video settings of the player, a value of the tone mapping method (the bridge's mapping with the BT.2390 curve of libplacebo's default knee), and a value of #31784; the core string #41460
+msgctxt "#33460"
+msgid "BT.2390, libplacebo's knee"
 msgstr ""
 
 #: xbmc/platform/posix/filesystem/PosixDirectory.cpp

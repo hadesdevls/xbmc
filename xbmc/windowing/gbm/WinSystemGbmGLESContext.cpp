@@ -3241,7 +3241,7 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   // choices of the video that rebuild every stream, DVBRIDGE::RebuiltChoice())
   const ConversionSetting setting = ConversionSettingNow();
   return ConversionTargetOf(window->SupportsDVConversion(), window->SupportsDVConversionToSdr(),
-                            setting, toneMapMethod == VS_TONEMAPMETHOD_BT2390,
+                            setting, IsReferenceToneMapMethod(toneMapMethod),
                             GetOutputChoice(), stream.dovi.dv_profile,
                             stream.dovi.dv_bl_signal_compatibility_id,
                             stream.dovi.el_present_flag != 0,
@@ -3386,7 +3386,7 @@ bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
          (picture->doviConvertSdr
               ? window->SupportsDVConversionToSdr() &&
                     SdrConversionHolds(picture->doviBaseIsPicture,
-                                       toneMapMethod == VS_TONEMAPMETHOD_BT2390)
+                                       IsReferenceToneMapMethod(toneMapMethod))
               : window->SupportsDVConversion());
 }
 
@@ -3410,7 +3410,7 @@ bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
   // send as SDR: CWinSystemGbmGLESContext::HdrAsSdr())
   return PlainMappingEligible(
       window->SupportsPlainMapping() || window->PlainMappingChosen(*picture),
-      toneMapMethod == VS_TONEMAPMETHOD_BT2390,
+      IsReferenceToneMapMethod(toneMapMethod),
       picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !picture->doviBaseIsPicture,
       picture->color_transfer == AVCOL_TRC_SMPTE2084,
       picture->color_transfer == AVCOL_TRC_ARIB_STD_B67,
@@ -3599,9 +3599,9 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
         case 2: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT709; break;
         default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
       }
-    if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) &&
-        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) != 1)
-      mapping.curve = DVBRIDGE_HDR10_CURVE_SPLINE;
+    if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE))
+      mapping.curve = dvbridge_hdr10_curve_of_setting(
+          settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE));
     // Hades: and its black (videoscreen.hadesdvhdr10black)
     mapping.black = Hdr10MappingBlack(settings);
   }
@@ -3630,7 +3630,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
               "DVBridge: an {} picture is adapted to the display: to {:.0f} cd/m2 and {}, with the "
               "{} curve, guided by {}; the colours of the source within {}; {}",
               picture.hdr10PlusDynamic ? "HDR10+" : "HDR10", mapping.peak, gamuts[mapping.gamut],
-              mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
+              dvbridge_hdr10_curve_name(mapping.curve),
               picture.hdr10PlusDynamic
                   ? "its HDR10+ metadata scene by scene (by its own tone curve where it carries one "
                     "that can be used, the next lines say)"
@@ -4877,7 +4877,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
 }
 
 dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
-    const VideoPicture& picture, bool sdr, bool plain)
+    const VideoPicture& picture, bool sdr, bool plain, bool libplaceboKnee)
 {
   dvbridge_hdr10_mapping mapping{};
   mapping.enabled = false;
@@ -4919,6 +4919,10 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
           known ? xy : nullptr);
     else
       mapping = dvbridge_sdr_mapping_for(target, known ? xy : nullptr);
+    // Hades: the BT.2390 curve with libplacebo's knee where the tone mapping method of the video is
+    // that one (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO)
+    if (libplaceboKnee)
+      mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO;
   }
   else if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
@@ -4935,9 +4939,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       case 2: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT709; break;
       default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
     }
-    mapping.curve = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) == 1
-                        ? DVBRIDGE_HDR10_CURVE_BT2390
-                        : DVBRIDGE_HDR10_CURVE_SPLINE;
+    mapping.curve = dvbridge_hdr10_curve_of_setting(
+        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE));
     // Hades: the black of the display (videoscreen.hadesdvhdr10black; 0: the black of the source kept, as
     // before), within what the mapping takes (dvbridge_hdr10_mapping::black)
     mapping.black = Hdr10MappingBlack(settings);
@@ -4982,7 +4985,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       CLog::Log(LOGINFO,
                 "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to {}: to its SDR signal "
                 "(BT.709, {}, its white at {} cd/m2 of the source), with "
-                "the BT.2390 curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
+                "the {} curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
                 "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
                 "that can be used: the lines of its first picture say); the colours of the source "
                 "within {} (the tone mapping method of a reference display)",
@@ -4991,16 +4994,16 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 m_dvConvertSdr ? "an output that takes no HDR"
                                : "SDR on an output that takes HDR, as the user chose "
                                  "(videoscreen.hadeshdrassdr)",
-                SdrEotfText(mapping), mapping.peak,
+                SdrEotfText(mapping), mapping.peak, dvbridge_hdr10_curve_name(mapping.curve),
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision is rebuilt and mapped to an output that takes no HDR10: to "
                 "its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with the "
-                "BT.2390 curve, guided by each scene's level 1 metadata; the colours of the source "
+                "{} curve, guided by each scene's level 1 metadata; the colours of the source "
                 "within {}",
-                SdrEotfText(mapping), mapping.peak,
+                SdrEotfText(mapping), mapping.peak, dvbridge_hdr10_curve_name(mapping.curve),
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled)
@@ -5009,7 +5012,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 "the {} curve, guided by each scene's level 1 metadata; the colours of the source "
                 "within {}; {}",
                 mapping.peak, gamuts[mapping.gamut],
-                mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
+                dvbridge_hdr10_curve_name(mapping.curve),
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)",
                 BlackText(mapping.black));
