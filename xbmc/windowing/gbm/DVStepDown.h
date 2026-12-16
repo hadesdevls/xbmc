@@ -46,8 +46,15 @@ namespace GBM
  *
  * Each picture format (the load of CDVFrameLoad: size, active area, and whether the residual of
  * an enhancement layer is drawn) has a level of its own, 0 until its frames are found not to keep
- * up, and what is found of it is of one ladder: when the ladder of its frames changes (another
- * renderer), the format begins again from the faithful picture. Its frames are measured in windows
+ * up, and what is found of it is of one ladder. Hades: each ladder of a format has a level and
+ * measurements of its own. The frames of a format can come with another ladder for a while (another
+ * transport, where the source transport cannot carry a picture, or another renderer) and back: the
+ * format goes on with what was found for the ladder its frames come with, and begins one that it has
+ * not had from the faithful picture. (It began again from the faithful picture at each change of
+ * ladder, so that a single frame of another transport made it forget what had been measured, twice.)
+ * The time and the presentation of a frame count for the ladder it was drawn with, which the window
+ * system knows once it is drawn (the ladder that Draw() is given is that of the frame before).
+ * Its frames are measured in windows
  * of WINDOW frames of one level, one way of drawing, one pace and one refresh rate, leaving out the
  * frames with GUI elements (subtitles, the player bar, a capture), those of a picture that stands
  * still, the first seconds of a video and after a seek, and the first frames after a change of
@@ -118,7 +125,9 @@ public:
     NO_GAIN, //!< no level keeps up, and this one is the fastest that was measured
     NOTHING_KEEPS_UP, //!< ... and it is the level in use already (the level does not change)
     FITS, //!< what the level above would take now fits with room to spare: a level up
-    LADDER, //!< the levels that change anything are others: begun again from the faithful picture
+    //! the levels that change anything are others: the level found for that ladder (the faithful
+    //! picture where none was)
+    LADDER,
   };
 
   struct Step
@@ -211,31 +220,33 @@ public:
   /*!
    * \brief A frame of that format is to be drawn (with GUI elements or without)
    * \param ladder the levels that change anything for it (dvbridge_render_step_levels())
-   * \return its level; changed when the ladder is another one than what was found of the format
+   * \return its level; changed when its frames came with another ladder before and the level
+   *         found for this one is another (LADDER)
    */
   Step Draw(uint64_t format, unsigned int ladder)
   {
     Step step;
     ++m_clock;
-    Format* const found = format != 0 ? Find(format) : nullptr;
-    if (!found)
+    if (format == 0)
       return step;
-    Format& f = *found;
     ladder = Ladder(ladder);
-    if (f.ladder != ladder)
+    // Hades: the frames of the format came with another ladder last (another transport, another
+    // renderer, another composer): what was found for that one stays, for when they come with it
+    // again, and this one goes on from what was found for it
+    const Format* const last = Lookup(format);
+    const bool other = last && last->ladder != ladder;
+    const int from = last ? last->level : 0;
+    Format& f = *Find(format, ladder);
+    if (other)
     {
-      // What was found of its levels is of other work (another renderer, another composer)
-      const bool begun = f.ladder != 0;
-      step.from = f.level;
-      const uint64_t id = f.id;
-      f = Format();
-      f.id = id;
-      f.ladder = ladder;
-      if (begun && step.from != 0)
+      // (its first frames carry the change, as after one of level or of way)
+      f.skip = std::max(f.skip, SKIP);
+      if (from != f.level)
       {
         step.changed = true;
         step.why = Why::LADDER;
-        step.to = 0;
+        step.from = from;
+        step.to = f.level;
       }
     }
     const uint64_t away = m_clock - f.drawn;
@@ -259,6 +270,9 @@ public:
    * \param pace how frames are presented now
    * \param comparing the ways of drawing its format were being compared (CDVPathChoice)
    * \param direct it was drawn directly
+   * \param ladder Hades: the levels that changed anything for it, as the renderer told them once it
+   *        was drawn (dvbridge_render_step_levels()): it counts for that ladder of its format, and
+   *        only at the level of that ladder. 0: the ladder its format's frames came with last
    * \return when a window ends with it: a change of level of its format, or what it found
    */
   Step Measured(uint64_t format,
@@ -267,11 +281,12 @@ public:
                 double periodMs,
                 Pace pace,
                 bool comparing,
-                bool direct)
+                bool direct,
+                unsigned int ladder = 0)
   {
     if (format == 0 || !(ms > 0) || !std::isfinite(ms) || !(periodMs > 0) || !std::isfinite(periodMs))
       return Step();
-    Format* const found = Lookup(format);
+    Format* const found = ladder != 0 ? Lookup(format, Ladder(ladder)) : Lookup(format);
     if (!found || level != found->level)
       return Step();
     Format& f = *found;
@@ -333,10 +348,13 @@ public:
    * \brief A frame without GUI elements whose picture did not stand still was presented, and
    *        whether it came with its refresh is known
    * \param late it missed its refresh
+   * \param ladder Hades: as for Measured()
    */
-  void Presented(uint64_t format, int level, bool late, Pace pace)
+  void Presented(uint64_t format, int level, bool late, Pace pace, unsigned int ladder = 0)
   {
-    Format* const f = format != 0 ? Lookup(format) : nullptr;
+    Format* const f = format == 0 ? nullptr
+                      : ladder != 0 ? Lookup(format, Ladder(ladder))
+                                    : Lookup(format);
     if (!f || level != f->level || f->window.count == 0 || f->window.pace != pace)
       return;
     ++f->window.presented;
@@ -431,9 +449,10 @@ public:
             (!In(static_cast<unsigned int>(ladder), static_cast<int>(n)) && ms[n] != 0))
           return false;
       }
+      // (Hades: a format can be there once for each ladder)
       for (size_t n = 0; n < count; ++n)
       {
-        if (formats[n].id == id)
+        if (formats[n].id == id && formats[n].ladder == ladder)
           return false;
       }
       Format& f = formats[count++];
@@ -462,15 +481,14 @@ public:
     return true;
   }
 
-  //! The level of a format, without drawing a frame (0 when it is not known)
-  int Level(uint64_t format) const
+  //! The level of a format, without drawing a frame (0 when it is not known): Hades, for the
+  //! ladder its frames came with last, or for that ladder
+  int Level(uint64_t format, unsigned int ladder = 0) const
   {
-    for (const Format& f : m_formats)
-    {
-      if (f.id != 0 && f.id == format)
-        return f.level;
-    }
-    return 0;
+    const Format* const f = format == 0 ? nullptr
+                            : ladder != 0 ? Lookup(format, Ladder(ladder))
+                                          : Lookup(format);
+    return f ? f->level : 0;
   }
 
 private:
@@ -577,31 +595,51 @@ private:
     return std::max(LOST_MIN, static_cast<unsigned int>(std::ceil(LOST_PART * count)));
   }
 
-  Format* Lookup(uint64_t id)
+  //! Hades: the format with that ladder
+  Format* Lookup(uint64_t id, unsigned int ladder)
   {
     for (Format& f : m_formats)
     {
-      if (f.id == id)
+      if (f.id == id && f.ladder == ladder)
         return &f;
     }
     return nullptr;
   }
+  const Format* Lookup(uint64_t id, unsigned int ladder) const
+  {
+    return const_cast<CDVStepDown*>(this)->Lookup(id, ladder);
+  }
 
-  //! The format, or a place for it: a free one; else the one drawn longest ago of those at level
-  //! 0 with nothing measured below it; else the one drawn longest ago.
-  Format* Find(uint64_t id)
+  //! Hades: the format with the ladder its frames came with last (the one drawn last of its
+  //! ladders; one that Recall() took and that has not been drawn, when it is the only one)
+  Format* Lookup(uint64_t id)
+  {
+    Format* found = nullptr;
+    for (Format& f : m_formats)
+    {
+      if (f.id == id && (!found || f.drawn > found->drawn))
+        found = &f;
+    }
+    return found;
+  }
+  const Format* Lookup(uint64_t id) const { return const_cast<CDVStepDown*>(this)->Lookup(id); }
+
+  //! The format with that ladder, or a place for it: a free one; else the one drawn longest ago of
+  //! those at level 0 with nothing measured below it; else the one drawn longest ago.
+  Format* Find(uint64_t id, unsigned int ladder)
   {
     const auto rank = [](const Format& g) { return g.id == 0 ? 0 : g.Explored() ? 2 : 1; };
     Format* place = nullptr;
     for (Format& f : m_formats)
     {
-      if (f.id == id)
+      if (f.id == id && f.ladder == ladder)
         return &f;
       if (!place || rank(f) < rank(*place) || (rank(f) == rank(*place) && f.drawn < place->drawn))
         place = &f;
     }
     *place = Format();
     place->id = id;
+    place->ladder = ladder;
     place->drawn = m_clock;
     return place;
   }

@@ -2298,13 +2298,18 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     DVPathReport(m_dvPath.Now()[layered].Missed(foreseen), layered, foreseen, DVRefreshPeriodMs());
   if (m_dvFrame)
   {
+    // Hades: the levels that change anything for it as it was drawn, in the transport it went out
+    // in (the level was chosen with those of the frame before: a frame of another transport counts
+    // for its own, CDVStepDown::Measured())
+    const unsigned int ladder = m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(load));
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load, !still,
-                  comparing);
+                  comparing, ladder);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
     m_dvStepFrame.format = load;
     m_dvStepFrame.level = m_dvStepLevel;
+    m_dvStepFrame.ladder = ladder;
     // Hades: (not when work that is not the frame's own went to the GPU before it: when it is
     // presented says nothing of whether the frames keep up)
     m_dvStepFrame.measured = measured && !m_dvExtraWork && !m_dvVerifyPending;
@@ -3044,7 +3049,7 @@ void CWinSystemGbmGLESContext::DVStepPresented(const DVStepFrame& frame,
                                                CDVStepDown::Pace pace)
 {
   if (frame.valid && frame.measured && m_dvStepForced < 0 && m_dvStepAuto)
-    m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace);
+    m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace, frame.ladder);
 }
 
 void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
@@ -3108,7 +3113,9 @@ void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
       break;
     default:
       why = "the levels that change anything for these frames are others now (another "
-            "renderer): what was found of them is of other work, and is found again";
+            "transport or another renderer): they go on at what was found for those levels (the "
+            "faithful picture where nothing was), and what was found for the others is kept for "
+            "when they come back";
       break;
   }
   CLog::Log(LOGINFO,
@@ -3153,11 +3160,13 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
                                              bool layered,
                                              uint64_t load,
                                              bool playing,
-                                             bool comparing)
+                                             bool comparing,
+                                             unsigned int ladder)
 {
   auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
   if (timer.begun)
   {
+    timer.ladder = ladder;
     timer.playing = playing;
     timer.measured = measured;
     timer.path = measured && path;
@@ -3386,7 +3395,8 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     // Hades: the fidelity step-down level of its format, where Kodi chooses it
     if (m_dvStepForced < 0 && m_dvStepAuto)
       DVStepReport(m_dvStep.Now()[timer.layered].Measured(timer.load, timer.step, ms, periodMs,
-                                                          DVStepPace(), comparing, timer.direct),
+                                                          DVStepPace(), comparing, timer.direct,
+                                                          timer.ladder),
                    timer.layered, timer.load);
   }
 }
