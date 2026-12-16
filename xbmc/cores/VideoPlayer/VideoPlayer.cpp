@@ -1016,6 +1016,7 @@ bool CVideoPlayer::OpenInputStream()
 #endif
   }
   m_subtitleOffsetSequence = -1;
+  m_subtitleOffsetLogStream = -1;
 
   m_clock.Reset();
   m_dvd.Clear();
@@ -1188,6 +1189,7 @@ void CVideoPlayer::CloseDemuxer()
     std::unique_lock lock(m_offsetMetadataSection);
     m_offsetMetadata.reset();
     m_subtitleOffsetSequence = -1;
+    m_subtitleOffsetLogStream = -1;
   }
 
   m_pDemuxer.reset();
@@ -5580,27 +5582,45 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
 {
   int sequence{-1};
   bool isBluray{false};
+  // Hades: where the answer comes from, for kodi.log. It stays nullptr where the title does not
+  // place its subtitles in depth (a 2D title, or a 3D one whose second view is not read), and
+  // then nothing is logged.
+  const char* why{nullptr};
 
 #if defined(HAVE_LIBBLURAY)
   const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
   isBluray = bluray != nullptr;
   if (bluray && stream && stream->dvdNavId > 0)
-    sequence = bluray->GetSubtitleOffsetSequence(static_cast<unsigned int>(stream->dvdNavId));
+    sequence = bluray->GetSubtitleOffsetSequence(static_cast<unsigned int>(stream->dvdNavId), why);
+  else if (bluray && stream && bluray->IsStereoscopic())
+    why = "it does not come from the disc";
 #endif
 
   // MakeMKV copies the playlist's sequence into a "3d-plane" tag. Without one, guess that PG
   // stream n follows sequence n, which many discs do not.
-  if (!isBluray && stream && m_pDemuxer && stream->codec == AV_CODEC_ID_HDMV_PGS_SUBTITLE &&
-      stream->demuxerId == m_pDemuxer->GetDemuxerId())
+  if (!isBluray && stream && m_pDemuxer)
   {
     std::unique_lock lock(m_offsetMetadataSection);
     const auto* tagged = dynamic_cast<const CDemuxStreamSubtitleFFmpeg*>(stream);
-    if (m_offsetMetadata && tagged && tagged->m_offsetSequence)
+    if (!m_offsetMetadata)
+    {
+      // not a remux decoded in its two views: the title places nothing in depth
+    }
+    else if (stream->demuxerId != m_pDemuxer->GetDemuxerId())
+      why = "it does not come from the video's file";
+    else if (stream->codec != AV_CODEC_ID_HDMV_PGS_SUBTITLE)
+      why = "it is not a Blu-ray subtitle stream";
+    else if (tagged && tagged->m_offsetSequence)
     {
       if (*tagged->m_offsetSequence != KODI::VIDEO::BLURAY::NO_OFFSET_SEQUENCE)
+      {
         sequence = static_cast<int>(*tagged->m_offsetSequence);
+        why = "named by its 3d-plane tag";
+      }
+      else
+        why = "its 3d-plane tag names none";
     }
-    else if (m_offsetMetadata)
+    else
     {
       int index{0};
       for (const CDemuxStream* candidate : m_pDemuxer->GetStreams())
@@ -5610,6 +5630,7 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
         if (candidate->uniqueId == stream->uniqueId)
         {
           sequence = index;
+          why = "guessed from its place among the PGS streams, as it has no 3d-plane tag";
           break;
         }
         ++index;
@@ -5617,9 +5638,29 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
     }
   }
 
-  if (sequence != m_subtitleOffsetSequence.exchange(sequence) && sequence >= 0)
-    CLog::Log(LOGDEBUG, "CVideoPlayer::{} - subtitles follow plane offset sequence {}",
-              __FUNCTION__, sequence);
+  // Hades: one line without debug logging each time the subtitle stream of a title that places
+  // its subtitles in depth, or the sequence it follows, changes
+  const int previous{m_subtitleOffsetSequence.exchange(sequence)};
+  const int streamId{stream ? stream->uniqueId : -1};
+  if (!why || (sequence == previous && streamId == m_subtitleOffsetLogStream))
+    return;
+
+  m_subtitleOffsetLogStream = streamId;
+  const std::string name{isBluray && stream && stream->dvdNavId > 0
+                             ? StringUtils::Format("PID {:#06x}", stream->dvdNavId)
+                             : StringUtils::Format("stream {}", streamId)};
+  const std::string language{stream && !stream->language.IsEmpty() ? stream->language.AsBcp47()
+                                                                   : "-"};
+  if (sequence >= 0)
+    CLog::Log(LOGINFO,
+              "CVideoPlayer::{} - 3D subtitles: {} [{}] follows plane offset sequence {} ({}), "
+              "applied while the output is 3D; the disc's own menus keep the depth setting",
+              __FUNCTION__, name, language, sequence, why);
+  else
+    CLog::Log(LOGINFO,
+              "CVideoPlayer::{} - 3D subtitles: {} [{}] follows no plane offset sequence ({}): "
+              "the depth setting places it",
+              __FUNCTION__, name, language, why);
 }
 
 std::optional<int> CVideoPlayer::GetSubtitlePlaneOffset(double pts)

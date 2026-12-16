@@ -224,9 +224,11 @@ public:
   /*!
    * \brief The offset sequence a subtitle stream follows, which places it in depth.
    * \param pid the packet identifier of the subtitle stream
+   * \param why (Hades) set to where the answer comes from, for the log; nullptr where the
+   *        playlist is not read for 3D (a 2D title, or one whose second view is not read)
    * \return the sequence, or -1 when the playlist gives the stream none
    */
-  int GetSubtitleOffsetSequence(unsigned int pid) const;
+  int GetSubtitleOffsetSequence(unsigned int pid, const char*& why) const;
 
   /*!
    * \brief Open a clip that libbluray is not itself playing.

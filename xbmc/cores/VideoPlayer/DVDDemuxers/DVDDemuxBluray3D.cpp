@@ -356,18 +356,34 @@ void CDVDDemuxBluray3D::ReadOffsetMetadata(const DemuxPacket& dependent, double 
   if (m_frameDuration <= 0.0 || pts == DVD_NOPTS_VALUE)
     return;
 
+  // Hades: enough access units to cover a couple of GOPs before saying the title has none
+  constexpr unsigned int ACCESS_UNITS_BEFORE_GIVING_UP{120};
+
   KODI::VIDEO::BLURAY::OffsetMetadata metadata;
   if (!KODI::VIDEO::BLURAY::ParseOffsetMetadata(dependent.pData, dependent.iSize, metadata))
   {
     m_bluray->GetOffsetMetadata()->NoteFrame(pts);
+
+    if (!m_loggedOffsetMetadata && !m_loggedOffsetMetadataMissing &&
+        ++m_offsetAccessUnitsWithout == ACCESS_UNITS_BEFORE_GIVING_UP)
+    {
+      m_loggedOffsetMetadataMissing = true;
+      CLog::Log(LOGINFO,
+                "CDVDDemuxBluray3D - no plane offsets in the first {} access units of the "
+                "dependent view: the depth setting places the subtitles",
+                m_offsetAccessUnitsWithout);
+    }
     return;
   }
 
+  // Hades: without debug logging, as the subtitles' depth depends on it
   if (!m_loggedOffsetMetadata)
   {
     m_loggedOffsetMetadata = true;
-    CLog::Log(LOGDEBUG, "CDVDDemuxBluray3D - dependent view carries plane offsets, {} sequences",
-              metadata.sequences);
+    CLog::Log(LOGINFO,
+              "CDVDDemuxBluray3D - the dependent view carries plane offsets: {} sequence(s), {} "
+              "frame(s) in the first GOP",
+              metadata.sequences, metadata.frames);
   }
 
   m_bluray->GetOffsetMetadata()->Add(pts, m_frameDuration, std::move(metadata));
