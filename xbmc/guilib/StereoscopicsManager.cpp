@@ -425,15 +425,26 @@ bool CStereoscopicsManager::OnAction(const CAction &action)
 {
   RenderStereoMode mode = GetStereoMode();
 
+  // Hades: side by side is drawn over/under where that gives frame packing (SetStereoMode()).
+  // A step from over/under to side by side would then come out as the mode in use, and the
+  // steps would never get past it: such a step goes one mode further.
+  const auto stepFrom = [this, mode](int step)
+  {
+    RenderStereoMode next = GetNextSupportedStereoMode(mode, step);
+    if (next == RenderStereoMode::SPLIT_VERTICAL && mode == RenderStereoMode::SPLIT_HORIZONTAL &&
+        CServiceBroker::GetWinSystem()->GetStereoOutputArrangement(next) == mode)
+      next = GetNextSupportedStereoMode(next, step);
+    return next;
+  };
+
   if (action.GetID() == ACTION_STEREOMODE_NEXT)
   {
-    SetStereoModeByUser(GetNextSupportedStereoMode(mode));
+    SetStereoModeByUser(stepFrom(1));
     return true;
   }
   else if (action.GetID() == ACTION_STEREOMODE_PREVIOUS)
   {
-    SetStereoModeByUser(
-        GetNextSupportedStereoMode(mode, static_cast<int>(RenderStereoMode::COUNT) - 1));
+    SetStereoModeByUser(stepFrom(static_cast<int>(RenderStereoMode::COUNT) - 1));
     return true;
   }
   else if (action.GetID() == ACTION_STEREOMODE_TOGGLE)
