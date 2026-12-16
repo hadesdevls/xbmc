@@ -710,6 +710,7 @@ constexpr uint8_t MPLS_APP_INFO_MVC_BASE_VIEW_R = 0x10;
 constexpr unsigned int OFFSET_MPLS_NUM_PLAYITEMS = 6;
 constexpr unsigned int OFFSET_MPLS_NUM_SUBPATHS = 8;
 constexpr unsigned int OFFSET_MPLS_SUBPATH_NUM_SUBPLAYITEMS = 9;
+constexpr unsigned int OFFSET_MPLS_SUBPATH_TYPE = 5; // Hades: read for each sub play item
 constexpr unsigned int OFFSET_MPLS_NUM_PLAYLISTMARKS = 4;
 constexpr unsigned int OFFSET_MPLS_PLAYLISTMARK_TYPE = 1;
 constexpr unsigned int OFFSET_MPLS_PLAYLISTMARK_PLAYITEM = 2;
@@ -766,6 +767,8 @@ bool ParseSubPath(std::vector<std::byte>& buffer,
 
   const unsigned int numSubPlayItems{
       GetByte(buffer, offset + OFFSET_MPLS_SUBPATH_NUM_SUBPLAYITEMS)};
+  // Hades: (a byte before the one that was just read)
+  const unsigned int subPathType{GetByte(buffer, offset + OFFSET_MPLS_SUBPATH_TYPE)};
   offset += 10;
 
   if (numSubPlayItems == 0)
@@ -780,6 +783,7 @@ bool ParseSubPath(std::vector<std::byte>& buffer,
       subPlayItems.pop_back();
       return false;
     }
+    subPlayItem.subPathType = subPathType;
   }
 
   return true;
