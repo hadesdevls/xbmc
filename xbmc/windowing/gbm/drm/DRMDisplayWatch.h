@@ -132,6 +132,21 @@ public:
   //! it runs (CWinSystemGbm::ChangeScreen()); its display does or does not take Dolby Vision
   //! Standard. Taken before the next look at the outputs (from any thread).
   void SetInUse(const DRMOutput& inUse);
+  /*!
+   * \brief Hades: the display of the output in use has gone and its output was turned off for it
+   *        (CWinSystemGbm::ReleaseGoneOutput()), or it is there again (from any thread). Where it
+   *        stays away, Kodi is started again on the panel of the machine (GoneToPanel()).
+   */
+  void InUseGone(bool gone)
+  {
+    if (!gone)
+    {
+      m_goneAt.store(0, std::memory_order_release);
+      return;
+    }
+    int64_t none = 0;
+    m_goneAt.compare_exchange_strong(none, Now(), std::memory_order_acq_rel);
+  }
 
   /*!
    * \brief Hades: the settings name a monitor that the next start takes, not the one Kodi shows
@@ -176,6 +191,16 @@ private:
   //! \return what became of it: settled, to be made again later, Kodi moved to it while it runs,
   //! or Kodi is being started again
   int Offer(const DRMOutput& output, DRMTake take, const char* whyNot);
+  //! Hades: the display of the output in use has stayed away (InUseGone()): Kodi is started again
+  //! on the panel of the machine where that is so (WhenInUseGone(), DRMOutputChoice.h)
+  //! \return whether Kodi is being started again
+  bool GoneToPanel();
+  //! Hades: what tells the display in use from another, as a look found it
+  void RememberInUseDisplay(const DRMLook& look);
+  //! Hades: Kodi was started on the panel for a display that went (GoneToPanel()): what tells that
+  //! display, for its way back (ReturnsUnasked()); forgotten where Kodi is on another output
+  void TakeGoneNote();
+  void ForgetGoneNote(const char* why);
 
   //! Hades: see LiveMover
   const LiveMover m_moveLive;
@@ -196,6 +221,15 @@ private:
   std::atomic<bool> m_lookAgain{false}; //!< see LookAgain()
   std::atomic<int64_t> m_lastHotplug{0}; //!< see SinceHotplugMs()
   std::atomic<int> m_inUseDolbyVision{-1}; //!< see SetInUseDolbyVision(); -1: nothing new
+  //! Hades: see InUseGone(); when the display went, 0 while it is not away
+  std::atomic<int64_t> m_goneAt{0};
+  int64_t m_goneFor{0}; //!< the m_goneAt that the following are of
+  int64_t m_goneQuietFrom{0}; //!< what its time away counts from (nothing played, awake)
+  int64_t m_goneCheckAt{0}; //!< when it is asked again
+  bool m_goneSettled{false}; //!< Kodi stays on its output for this time away
+  std::string m_goneWaitTold; //!< why it waits, as last told
+  std::string m_inUseEdid; //!< EdidSum() of the display in use, as last seen
+  DRMGoneNote m_goneNote; //!< see TakeGoneNote()
 };
 
 } // namespace GBM

@@ -57,6 +57,9 @@ struct DRMOutput
   //! the name that its display gives itself in its EDID (EdidDisplayName()): what the settings
   //! show it by; empty when it gives none, or nothing of it was read
   std::string model;
+  //! (Hades) a sum of the EDID of its display (EdidSum()): what tells that display from another
+  //! one; empty when nothing of it was read
+  std::string edid;
 
   bool operator==(const DRMOutput&) const = default;
 };
@@ -824,6 +827,29 @@ inline std::string EdidDisplayName(const std::vector<uint8_t>& edid)
 }
 
 /*!
+ * \brief Hades: a sum of an EDID (64-bit FNV-1a, in hexadecimal): what tells one display from
+ *        another where the name of its model does not (two of one model; a display that declares
+ *        something else after a change of its own, as AR glasses switched to 3D)
+ * \return empty for an empty EDID
+ */
+inline std::string EdidSum(const std::vector<uint8_t>& edid)
+{
+  if (edid.empty())
+    return {};
+  uint64_t sum = 0xcbf29ce484222325ULL;
+  for (const uint8_t byte : edid)
+  {
+    sum ^= byte;
+    sum *= 0x100000001b3ULL;
+  }
+  static constexpr char DIGITS[] = "0123456789abcdef";
+  std::string text(16, '0');
+  for (int i = 15; i >= 0; --i, sum >>= 4)
+    text[i] = DIGITS[sum & 0xF];
+  return text;
+}
+
+/*!
  * \brief How a graphics device is shown to the user: the maker for its driver ("nvidia-drm":
  *        NVIDIA; "amdgpu": AMD; "i915", "xe": Intel), with the place of the device on its bus
  *        where two devices have the same driver (DeviceNames()); the driver itself for another
@@ -945,6 +971,292 @@ inline std::vector<std::vector<DRMOutput>> WithoutRefused(
     }
   }
   return usable ? without : devices;
+}
+
+// ---- Hades: Kodi on the panel of the machine while the display of its output is away
+
+/*!
+ * \brief Hades: the lid of the machine
+ */
+enum class DRMLid
+{
+  OPEN,
+  CLOSED,
+  UNKNOWN, //!< nothing tells it: it counts as open
+};
+
+/*!
+ * \brief Hades: the lid as /proc/acpi/button/lid/<name>/state tells it ("state:      open")
+ * \return UNKNOWN for anything else ("unsupported": the firmware does not say)
+ */
+inline DRMLid LidOfAcpiState(const std::string& text)
+{
+  const std::size_t at = text.find("state:");
+  if (at == std::string::npos)
+    return DRMLid::UNKNOWN;
+  const std::size_t word = text.find_first_not_of(" \t", at + 6);
+  if (word == std::string::npos)
+    return DRMLid::UNKNOWN;
+  const std::string value = text.substr(word, text.find_first_of(" \t\r\n", word) - word);
+  if (value == "open")
+    return DRMLid::OPEN;
+  if (value == "closed")
+    return DRMLid::CLOSED;
+  return DRMLid::UNKNOWN;
+}
+
+/*!
+ * \brief Hades: the driver of a device as DeviceNames() names it ("i915", "i915 0000:00:02.0")
+ */
+inline std::string DriverOfDevice(const std::string& device)
+{
+  return device.substr(0, device.find(' '));
+}
+
+/*!
+ * \brief Hades: whether the output of a name, on the device of a node, is connected in a look
+ * \return 1 or 0; -1 where that device could not be asked, or has no output of that name
+ */
+inline int ConnectedInLook(const DRMLook& look, const std::string& node, const std::string& name)
+{
+  for (std::size_t i = 0; i < look.nodes.size() && i < look.outputs.size() && i < look.read.size();
+       ++i)
+  {
+    if (look.nodes[i] != node || !look.read[i])
+      continue;
+    for (const DRMOutput& output : look.outputs[i])
+    {
+      if (output.name == name)
+        return output.connected ? 1 : 0;
+    }
+  }
+  return -1;
+}
+
+/*!
+ * \brief Hades: the panel of the machine, with its display connected, on the device of a node
+ * \return it, or one without a name where there is none (or that device could not be asked)
+ */
+inline DRMOutput PanelOfDevice(const DRMLook& look, const std::string& node)
+{
+  for (std::size_t i = 0; i < look.nodes.size() && i < look.outputs.size() && i < look.read.size();
+       ++i)
+  {
+    if (look.nodes[i] != node || !look.read[i])
+      continue;
+    for (const DRMOutput& output : look.outputs[i])
+    {
+      if (output.connected && !output.nonDesktop &&
+          (output.type == "eDP" || output.type == "LVDS" || output.type == "DSI" ||
+           output.type == "DPI"))
+        return output;
+    }
+  }
+  return {};
+}
+
+/*!
+ * \brief Hades: how long the display of the output in use stays away before Kodi shows itself on
+ *        the panel of the machine (WhenInUseGone())
+ */
+inline constexpr int64_t GONE_PANEL_MS = 10000;
+
+/*!
+ * \brief Hades: what decides whether Kodi shows itself on the panel of the machine while the
+ *        display of its output is away (WhenInUseGone())
+ */
+struct DRMGoneFacts
+{
+  std::string driver; //!< of the device in use (DriverOfDevice())
+  std::string type; //!< of the output in use
+  bool knownDisplay{false}; //!< what tells the display that went from another is known (EdidSum())
+  bool playing{false}; //!< something plays, or a video is being set up
+  bool asleep{false}; //!< Kodi has put its display to sleep
+  //! the interface is not up, a dialog waits for the user, a library is being updated, a
+  //! recording runs or is about to
+  bool busy{false};
+  DRMLid lid{DRMLid::UNKNOWN};
+  //! how long the display has been away with nothing played and Kodi's display awake
+  int64_t quietMs{0};
+  bool looked{false}; //!< the outputs were looked at for this: what follows is known
+  bool gone{false}; //!< nothing is connected to the output in use
+  bool panel{false}; //!< a panel of the machine with its display, on the device in use
+  bool budget{false}; //!< RoomToPanelAndBack()
+};
+
+/*!
+ * \brief Hades: what is done while the display of the output in use is away
+ */
+enum class DRMGoneStep
+{
+  WAIT, //!< not now: asked again later
+  LOOK, //!< the outputs are to be looked at, and this asked again with what they show
+  PANEL, //!< Kodi is started again, which shows it on the panel of the machine
+  STAY, //!< Kodi stays on its output, off, until the display is back
+};
+
+/*!
+ * \brief Hades: whether Kodi shows itself on the panel of the machine while the display of its
+ *        output is away
+ * \param[out] why why not, or not yet, for the log
+ *
+ * On a DisplayPort output of i915 or xe, the output of a display that went is turned off
+ * (CWinSystemGbm::ReleaseGoneOutput()), and nothing shows until that display is back: AR glasses
+ * unplugged from a laptop left its panel dark, which Kodi had turned off for them (issue #61).
+ * Where the display stays away, Kodi is started again, which takes the panel of the machine; where
+ * the same display comes back, Kodi goes back to it by itself (ReturnsUnasked()), so that a monitor
+ * turned off for the night lights the panel, and has Kodi back once it is turned on.
+ *
+ * Only where nothing is lost by it:
+ * - i915 or xe, a DisplayPort output, and a panel with its display on the same device;
+ * - the lid of the machine open: closed, nobody sees the panel (where nothing tells, it counts as
+ *   open);
+ * - away for GONE_PANEL_MS with nothing played: never while something plays, the time counting
+ *   from its end and from the waking of a display that Kodi put to sleep; never while Kodi is busy
+ *   (a dialog that waits for the user, a library that is updated, a recording);
+ * - the display that went is known by its EDID, which tells its way back from another display,
+ *   and Kodi may still be started again unasked twice in this run of the system, for neither of
+ *   the two outputs yet: to the panel, and back (RoomToPanelAndBack()).
+ */
+inline DRMGoneStep WhenInUseGone(const DRMGoneFacts& f, const char*& why)
+{
+  why = nullptr;
+  if (f.driver != "i915" && f.driver != "xe")
+  {
+    why = "the graphics device is not one of i915 or xe";
+    return DRMGoneStep::STAY;
+  }
+  if (f.type != "DP")
+  {
+    why = "the output is not a DisplayPort output";
+    return DRMGoneStep::STAY;
+  }
+  if (!f.knownDisplay)
+  {
+    why = "the EDID of the display that went is not known: its way back could not be told from "
+          "another display";
+    return DRMGoneStep::STAY;
+  }
+  if (f.playing)
+  {
+    why = "something plays: the time counts from its end";
+    return DRMGoneStep::WAIT;
+  }
+  if (f.asleep)
+  {
+    why = "Kodi has put its display to sleep: the time counts from its waking";
+    return DRMGoneStep::WAIT;
+  }
+  if (f.busy)
+  {
+    why = "Kodi is busy (a dialog waits for the user, a library is being updated, a recording, or "
+          "the interface is not up)";
+    return DRMGoneStep::WAIT;
+  }
+  if (f.lid == DRMLid::CLOSED)
+  {
+    why = "the lid of the machine is closed";
+    return DRMGoneStep::WAIT;
+  }
+  if (f.quietMs < GONE_PANEL_MS)
+  {
+    why = "not away for long enough yet";
+    return DRMGoneStep::WAIT;
+  }
+  if (!f.looked)
+    return DRMGoneStep::LOOK;
+  if (!f.gone)
+  {
+    why = "the display is there again";
+    return DRMGoneStep::WAIT;
+  }
+  if (!f.panel)
+  {
+    why = "the graphics device has no panel of the machine with its display";
+    return DRMGoneStep::STAY;
+  }
+  if (!f.budget)
+  {
+    why = "Kodi was started again or moved unasked already in this run of the system (twice at "
+          "most, once for an output): the way to the panel and back would not both be left";
+    return DRMGoneStep::STAY;
+  }
+  return DRMGoneStep::PANEL;
+}
+
+/*!
+ * \brief Hades: whether Kodi may still be started again unasked to the panel and back
+ * \param made the outputs that Kodi was started again or moved for unasked in this run of the
+ *        system, \param most how many that may be
+ * \param panel the panel, and \param gone the output whose display went (QualifiedOutputName())
+ */
+inline bool RoomToPanelAndBack(const std::vector<std::string>& made,
+                               std::size_t most,
+                               const std::string& panel,
+                               const std::string& gone)
+{
+  return made.size() + 2 <= most && std::ranges::find(made, panel) == made.end() &&
+         std::ranges::find(made, gone) == made.end();
+}
+
+/*!
+ * \brief Hades: what a start of Kodi on the panel for a display that went knows of that display,
+ *        for its way back (ReturnsUnasked())
+ */
+struct DRMGoneNote
+{
+  std::string panel; //!< the panel that Kodi is started on (QualifiedOutputName())
+  std::string gone; //!< the output whose display went (QualifiedOutputName())
+  std::string edid; //!< what tells that display from another (EdidSum())
+};
+
+inline std::string GoneNoteText(const DRMGoneNote& note)
+{
+  return "panel " + note.panel + "\ngone " + note.gone + "\nedid " + note.edid + "\n";
+}
+
+/*!
+ * \return the note, or an empty one where a line of it is missing
+ */
+inline DRMGoneNote ParseGoneNote(const std::string& text)
+{
+  DRMGoneNote note;
+  std::size_t at = 0;
+  while (at < text.size())
+  {
+    std::size_t end = text.find('\n', at);
+    if (end == std::string::npos)
+      end = text.size();
+    const std::string line = text.substr(at, end - at);
+    at = end + 1;
+    if (line.starts_with("panel "))
+      note.panel = line.substr(6);
+    else if (line.starts_with("gone "))
+      note.gone = line.substr(5);
+    else if (line.starts_with("edid "))
+      note.edid = line.substr(5);
+  }
+  if (note.panel.empty() || note.gone.empty() || note.edid.empty())
+    return {};
+  return note;
+}
+
+/*!
+ * \brief Hades: whether Kodi goes back without a question to a display that the display watch
+ *        offers: the one that it was started on the panel for, on its output, the same display
+ * \param inUse the output in use, \param offered the display offered, as the look names them
+ *
+ * Another display, or the same output with another EDID, has the question of any other display.
+ */
+inline bool ReturnsUnasked(const DRMGoneNote& note, const DRMOutput& inUse, const DRMOutput& offered)
+{
+  if (note.gone.empty() || note.edid.empty() || inUse.name.empty())
+    return false;
+  if (QualifiedOutputName(inUse) != note.panel)
+    return false;
+  if (QualifiedOutputName(offered) != note.gone)
+    return false;
+  return offered.edid == note.edid;
 }
 
 } // namespace GBM

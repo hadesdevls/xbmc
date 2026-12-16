@@ -4512,12 +4512,18 @@ void CWinSystemGbm::ReleaseGoneOutput(const std::string& output)
   m_goneLooks = 0;
   m_goneLookAt =
       std::chrono::steady_clock::now() + std::chrono::milliseconds(MODELIST::LookAgainMs(0));
+  // ... and the display watch is told: where the display stays away, Kodi shows itself on the
+  // panel of the machine (CDRMDisplayWatch::GoneToPanel())
+  if (m_displayWatch)
+    m_displayWatch->InUseGone(true);
 }
 
 void CWinSystemGbm::TakeOutputBack(const std::string& output)
 {
   m_goneReleased = false;
   m_goneLookAt.reset();
+  if (m_displayWatch)
+    m_displayWatch->InUseGone(false);
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   // (on already: Kodi's display was woken meanwhile)
   if (!drm || drm->IsActive())
