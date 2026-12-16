@@ -30,10 +30,18 @@ namespace
 {
 // The Dolby VSVDB, read from the raw EDID with the rule of the kernel backends (amdgpu's
 // amdgpu_dm_dvbridge_edid_standard() and, since linux-9965, i915's intel_dv_lab_edid(), which a
-// host test compares with this function) so that Kodi and the kernel take the same displays: valid
-// blocks (an HDMI Forum EEODB may make the EDID longer than its extension count) and exactly one
+// host test compares with this function) so that Kodi and the kernel take the same displays: every
+// block (an HDMI Forum EEODB may make the EDID longer than its extension count) and exactly one
 // Dolby VSVDB. libdisplay-info gives neither the length of a version 1 block nor its whole
 // low-latency field, and stops at the extension count.
+// - Hades: an extension block that is not valid (a wrong checksum, a CTA block whose data blocks
+//   end out of it, a data block that runs past them) is skipped, and nothing of it is taken: not
+//   its Dolby VSVDB, not its QS. It used to make the whole EDID refused, which DRM does not do (it
+//   takes out the blocks with a wrong checksum, edid_filter_invalid_blocks()); NVIDIA's driver
+//   passes on the blocks past the extension count of the base block without checking them. A base
+//   block that is not valid still refuses the EDID: its extension count is not known.
+// - Hades: copies of the Dolby VSVDB, byte for byte the same, count as one (an EDID read with
+//   blocks twice); two different Dolby VSVDBs are still refused.
 // - Version 2 with interface 2 or 3 advertises the Standard mode; 2160p60 is always there.
 // - A 12-byte version 1 block with the low-latency field 1 advertises the Standard mode with the
 //   same Dolby vendor InfoFrame (0 there, the 15-byte form and version 0 mean the HDMI 1.4b
@@ -54,7 +62,8 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
       !std::equal(std::begin(magic), std::end(magic), edid.begin()))
     return {};
   DolbyVideoBlock result;
-  unsigned int found = 0;
+  // (what is known of the EDID once it is refused: that it has a Dolby VSVDB)
+  DolbyVideoBlock refused;
   // Hades: for the HDMI 1.4b verdict (at the end): the payload of the Dolby VSVDB, and whether a
   // video capability data block says QS
   const uint8_t* dolby = nullptr;
@@ -65,21 +74,49 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
     unsigned int sum = 0;
     for (size_t i = 0; i < 128; ++i)
       sum += b[i];
+    // Hades: (an extension block that is not valid is skipped: see above)
+    const auto skip = [&]
+    {
+      result.skippedBlocks++;
+      refused.skippedBlocks++;
+      // (a Dolby VSVDB in it is seen, not taken: as far as its data blocks can be followed)
+      if (b[0] == 0x02 && b[1] >= 3 && b[2] >= 4 && b[2] <= 127)
+        for (unsigned int pos = 4; pos < b[2] && pos + (b[pos] & 31u) + 1 <= b[2];
+             pos += (b[pos] & 31u) + 1)
+          if ((b[pos] >> 5) == 7 && (b[pos] & 31u) >= 4 && b[pos + 1] == 1 &&
+              b[pos + 2] == 0x46 && b[pos + 3] == 0xd0 && b[pos + 4] == 0)
+            result.seen = refused.seen = true;
+    };
     if (sum % 256)
-      return {};
+    {
+      if (block == 0)
+        return {};
+      skip();
+      continue;
+    }
     if (block == 0 || b[0] != 0x02 || b[1] < 3)
       continue;
     const unsigned int end = b[2];
     if (end == 0)
       continue;
     if (end < 4 || end > 127)
-      return {};
+    {
+      skip();
+      continue;
+    }
+    // Hades: every data block inside the CTA block, before anything of it is taken
+    unsigned int at = 4;
+    while (at < end && at + (b[at] & 31u) + 1 <= end)
+      at += (b[at] & 31u) + 1;
+    if (at < end)
+    {
+      skip();
+      continue;
+    }
     for (unsigned int pos = 4; pos < end;)
     {
       const unsigned int len = b[pos] & 31;
       const uint8_t* data = b + pos + 1;
-      if (pos + len + 1 > end)
-        return {};
       // Hades: video capability data block (extended tag 0) with QS, of a payload of two bytes as
       // the kernel reads it
       if ((b[pos] >> 5) == 7 && len == 2 && data[0] == 0 && (data[1] & 0x40))
@@ -88,8 +125,16 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
       if ((b[pos] >> 5) == 7 && len >= 4 && data[0] == 1 && data[1] == 0x46 && data[2] == 0xd0 &&
           data[3] == 0)
       {
-        if (++found != 1 || len < 5)
-          return {};
+        result.seen = refused.seen = true;
+        // Hades: a copy of the one found, byte for byte (its length too), counts as that one
+        if (dolby && b[pos] == dolby[-1] && std::equal(data, data + len, dolby))
+        {
+          result.dolbyCopies++;
+          pos += len + 1;
+          continue;
+        }
+        if (dolby || len < 5)
+          return refused;
         dolby = data;
         result.valid = true;
         result.length = len;
@@ -147,8 +192,9 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
       pos += len + 1;
     }
   }
-  // Hades: the HDMI 1.4b vendor InfoFrame (above), once the whole EDID is known to be valid with
-  // this block its only Dolby VSVDB
+  result.qs = qs;
+  // Hades: the HDMI 1.4b vendor InfoFrame (above), once the whole EDID has been read with this
+  // block its only Dolby VSVDB
   if (dolby)
   {
     const unsigned int len = result.length;
@@ -211,7 +257,103 @@ bool ScanUhd420Only(const std::vector<uint8_t>& edid)
   }
   return uhd420 && !hdmiForum;
 }
+
+// Hades: "aa bb cc" of n bytes
+std::string Hex(const uint8_t* bytes, size_t n)
+{
+  std::string out;
+  for (size_t i = 0; i < n; ++i)
+    out += StringUtils::Format("{}{:02x}", i ? " " : "", bytes[i]);
+  return out;
+}
 } // namespace
+
+unsigned int KODI::UTILS::EdidBaseBlockCopy(const std::vector<uint8_t>& edid)
+{
+  for (size_t block = 1; edid.size() >= 256 && block < edid.size() / 128; ++block)
+    if (std::equal(edid.begin(), edid.begin() + 128, edid.begin() + block * 128))
+      return static_cast<unsigned int>(block);
+  return 0;
+}
+
+std::string KODI::UTILS::EdidShapeOf(const std::vector<uint8_t>& edid)
+{
+  static constexpr uint8_t magic[8] = {0, 255, 255, 255, 255, 255, 255, 0};
+  const size_t size = edid.size();
+  const size_t blocks = size / 128;
+  std::string out = StringUtils::Format("{} bytes", size);
+  if (size < 128 || !std::equal(std::begin(magic), std::end(magic), edid.begin()))
+    return out + (size < 128 ? ", no whole block" : ", without the EDID header");
+  out += StringUtils::Format(", {} block{}{}; the base block counts {} extension{}", blocks,
+                             blocks == 1 ? "" : "s", size % 128 ? " and a part of one" : "",
+                             edid[126], edid[126] == 1 ? "" : "s");
+  // The HDMI Forum EEODB: the first data block of block 1, extended tag 0x78
+  if (blocks > 1 && edid[128] == 0x02 && edid[129] >= 3 && edid[130] >= 7 && edid[132] == 0xe2 &&
+      edid[133] == 0x78)
+    out += StringUtils::Format(", an HDMI Forum EEODB of {} extension{}", edid[134],
+                               edid[134] == 1 ? "" : "s");
+  std::vector<std::string> dolbyBlocks;
+  out += "; blocks:";
+  for (size_t block = 0; block < blocks; ++block)
+  {
+    const uint8_t* b = edid.data() + block * 128;
+    unsigned int sum = 0;
+    for (size_t i = 0; i < 128; ++i)
+      sum += b[i];
+    std::string what;
+    if (block == 0)
+      what = "base";
+    else if (std::equal(edid.begin(), edid.begin() + 128, edid.begin() + block * 128))
+      what = "a copy of block 0";
+    else if (b[0] == 0x02)
+      what = StringUtils::Format("CTA rev {}", b[1]);
+    else if (b[0] == 0x70)
+      what = "DisplayID";
+    else if (b[0] == 0xf0)
+      what = "block map";
+    else
+      what = StringUtils::Format("tag {:02x}", b[0]);
+    if (sum % 256)
+      what += ", checksum wrong";
+    if (block > 0 && block > edid[126])
+      what += ", past the extension count";
+    if (block > 0 && b[0] == 0x02 && b[1] >= 3)
+    {
+      const unsigned int end = b[2];
+      if (end != 0 && (end < 4 || end > 127))
+        what += StringUtils::Format(", its data blocks end at {}", end);
+      else
+      {
+        unsigned int pos = 4;
+        for (; pos < end && pos + (b[pos] & 31u) + 1 <= end; pos += (b[pos] & 31u) + 1)
+          if ((b[pos] >> 5) == 7 && (b[pos] & 31u) >= 4 && b[pos + 1] == 1 && b[pos + 2] == 0x46 &&
+              b[pos + 3] == 0xd0 && b[pos + 4] == 0 && dolbyBlocks.size() < 4)
+            dolbyBlocks.emplace_back(StringUtils::Format(
+                "block {} at {}: {}", block, pos, Hex(b + pos, (b[pos] & 31u) + 1)));
+        if (pos < end)
+          what += StringUtils::Format(", a data block at {} runs past {}", pos, end);
+      }
+    }
+    if (block < 16)
+      out += StringUtils::Format("{} {} {}", block ? ";" : "", block, what);
+    else if (block == 16)
+      out += StringUtils::Format("; and {} more", blocks - 16);
+  }
+  // Every place of the Dolby OUI in the bytes, as a Dolby VSVDB has it (46 d0 00)
+  std::string places;
+  unsigned int count = 0;
+  for (size_t i = 0; i + 3 <= size; ++i)
+    if (edid[i] == 0x46 && edid[i + 1] == 0xd0 && edid[i + 2] == 0x00 && ++count <= 8)
+      places += StringUtils::Format("{}{} (block {}, at {})", places.empty() ? "" : ", ", i,
+                                    i / 128, i % 128);
+  out += count ? StringUtils::Format("; the Dolby OUI 46 d0 00 at byte {}{}", places,
+                                     count > 8 ? StringUtils::Format(" and {} more", count - 8)
+                                               : std::string())
+               : std::string("; the Dolby OUI 46 d0 00 nowhere");
+  for (const auto& block : dolbyBlocks)
+    out += "; Dolby VSVDB in " + block;
+  return out;
+}
 
 double KODI::UTILS::PqLevelToNits(unsigned int level)
 {
@@ -248,7 +390,13 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
 {
   m_info.reset(di_info_parse_edid(edid.data(), edid.size()));
   m_dolbyVideo = ScanDolbyVideo(edid);
-  m_dolbyVision = m_dolbyVideo.valid;
+  // Hades: a Dolby VSVDB that is seen and not taken counts too (DolbyVisionBlockInvalid()), also
+  // where libdisplay-info does not see it (past the extension count of the base block)
+  m_dolbyVision = m_dolbyVideo.valid || m_dolbyVideo.seen;
+  // Hades: QS where libdisplay-info does not read (Parse()): past the extension count too
+  m_rgbQuantizationSelectable = m_dolbyVideo.qs;
+  m_baseBlockCopy = EdidBaseBlockCopy(edid);
+  m_edidShape = EdidShapeOf(edid);
   m_uhd420Only = ScanUhd420Only(edid);
   // Hades: the HDR10+ block of any application version, 0 too (HDR10PlusVersion())
   m_hdr10PlusVersion = Hdr10PlusBlockVersion(edid);
@@ -389,8 +537,25 @@ void CDisplayInfo::LogInfo() const
               : SupportsLegacyDolbyVisionOnly() ? "older signalling (HDMI 1.4b), not sent"
                                                 : "without the standard mode");
   else if (m_dolbyVision)
-    CLog::Log(LOGINFO, "[display-info] dolby vision: not taken (an invalid EDID block, or several "
-                       "Dolby Vision blocks)");
+    CLog::Log(LOGINFO, "[display-info] dolby vision: not taken (its block is in an EDID block that "
+                       "is not valid, or there are several different ones, or one too short)");
+  // Hades: what of the EDID was not read
+  if (m_dolbyVideo.skippedBlocks)
+    CLog::Log(LOGINFO, "[display-info] {} EDID block{} not valid, and nothing of {} is taken",
+              m_dolbyVideo.skippedBlocks, m_dolbyVideo.skippedBlocks == 1 ? " is" : "s are",
+              m_dolbyVideo.skippedBlocks == 1 ? "it" : "them");
+  if (m_dolbyVideo.dolbyCopies)
+    CLog::Log(LOGINFO, "[display-info] dolby vision: the block is {} more time{} in the EDID, the "
+                       "same bytes, and counts once",
+              m_dolbyVideo.dolbyCopies, m_dolbyVideo.dolbyCopies == 1 ? "" : "s");
+  if (m_baseBlockCopy)
+    CLog::Log(LOGWARNING,
+              "[display-info] block {} of the EDID is a copy of block 0: the EDID was not read "
+              "whole (a read of its segments that gave the first blocks again), and blocks of the "
+              "display may be missing; the output is probed again when a video starts",
+              m_baseBlockCopy);
+  if (m_dolbyVideo.skippedBlocks || m_dolbyVideo.dolbyCopies || m_baseBlockCopy)
+    CLog::Log(LOGINFO, "[display-info] EDID: {}", m_edidShape);
 
   if (m_dolbyVideo.valid && m_dolbyVideo.lowLatency)
   {
