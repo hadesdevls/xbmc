@@ -322,8 +322,15 @@ struct Entry
   bool required{false};
   uint64_t transportValue{0};
   std::vector<uint8_t> transportData; //!< for a blob: its bytes
+  //! What the settings of Kodi say now that this property should have at the end (the user changed
+  //! one meanwhile): it goes in place of the value found (CSnapshot::SetIntents())
+  bool hasIntent{false};
+  uint64_t intent{0};
 
-  uint64_t Target() const { return leaveEmpty ? 0 : (copy ? copy : original); }
+  //! What goes back: what the settings ask now, or what was found
+  uint64_t Target() const { return hasIntent ? intent : TargetFound(); }
+  //! ... what was found (an InfoFrame that was not the output's to keep: nothing)
+  uint64_t TargetFound() const { return leaveEmpty ? 0 : (copy ? copy : original); }
   std::string Label() const { return std::string(RoleName(role)) + " \"" + info.name + "\""; }
   std::string Key() const { return std::string(RoleName(role)) + "/" + info.name; }
 };
@@ -497,6 +504,7 @@ public:
     m_readOnly = m_excluded = m_notKept = m_notRestorable = 0;
     m_refusals = 0;
     m_baseAccepted = true;
+    m_intentRefused.clear();
     m_dropped.clear();
   }
 
@@ -568,6 +576,36 @@ public:
   //! transport set is asked: the colour policy and the signals always go, in every attempt
   static constexpr unsigned int ESSENTIAL_ONLY_AFTER = 5;
 
+  /*!
+   * \brief What the settings of Kodi say now of the properties that they own (the colour range, the
+   *        colour format): at the end the output has that, and not what was found when the user has
+   *        changed a setting during native output. Replaces what was said before; a property
+   *        whose intent the driver refused is not given one again. Connector properties only.
+   */
+  void SetIntents(const std::vector<std::pair<std::string, uint64_t>>& intents)
+  {
+    for (auto& entry : m_entries)
+      entry.hasIntent = false;
+    for (const auto& [name, value] : intents)
+      for (auto& entry : m_entries)
+        if (entry.role == Role::CONNECTOR && entry.info.name == name && entry.restorable &&
+            !entry.leaveEmpty && entry.info.kind != Kind::BLOB && entry.info.Accepts(value) &&
+            !m_intentRefused.count(entry.Key()))
+        {
+          entry.hasIntent = true;
+          entry.intent = value;
+        }
+  }
+
+  //! The value that a property had when it was captured (not a blob)
+  std::optional<uint64_t> Found(Role role, std::string_view name) const
+  {
+    const Entry* entry = Find(role, name);
+    if (!entry || !entry->restorable || entry->info.kind == Kind::BLOB)
+      return std::nullopt;
+    return entry->original;
+  }
+
   //! What gives the output back, of what is not as found
   Plan PlanRestore(IKms& kms) const
   {
@@ -634,23 +672,70 @@ public:
       else
         rest.push_back(&change);
     }
+    // What a person changed in the settings of Kodi during native output is asked for the end
+    // (SetIntents()); where the driver would not take it, what was found goes instead, and it is
+    // said: it is not asked again. Nothing changes until the driver has taken the other way.
+    const auto without = [this](const std::vector<Change>& list, std::vector<const Entry*>& named)
+    {
+      auto out = list;
+      for (auto& change : out)
+        for (const auto& entry : m_entries)
+          if (entry.hasIntent && entry.role == change.role && entry.info.name == change.name)
+          {
+            change.value = entry.TargetFound();
+            named.push_back(&entry);
+          }
+      return out;
+    };
+    const auto giveUp = [this](const std::vector<const Entry*>& named, int error, Refusal& said)
+    {
+      for (const Entry* named_entry : named)
+        for (auto& entry : m_entries)
+          if (&entry == named_entry)
+          {
+            m_intentRefused.insert(entry.Key());
+            entry.hasIntent = false;
+            said.dropped.emplace_back(entry.Label() + " (as the settings ask now)", error);
+          }
+    };
     if (!taken.empty())
     {
       const int error = kms.Commit(taken, true);
       if (error)
       {
-        m_dropped = saved;
-        m_baseAccepted = false;
-        refusal.baseRefused = true;
-        refusal.baseError = error;
-        return refusal;
+        std::vector<const Entry*> named;
+        auto fallback = without(taken, named);
+        if (!named.empty() && kms.Commit(fallback, true) == 0)
+        {
+          giveUp(named, error, refusal);
+          taken = std::move(fallback);
+        }
+        else
+        {
+          m_dropped = saved;
+          m_baseAccepted = false;
+          refusal.baseRefused = true;
+          refusal.baseError = error;
+          return refusal;
+        }
       }
     }
     for (const Change* change : rest)
     {
       auto trial = taken;
       trial.push_back(*change);
-      const int error = kms.Commit(trial, true);
+      int error = kms.Commit(trial, true);
+      if (error)
+      {
+        std::vector<const Entry*> named;
+        auto again = without(trial, named);
+        if (!named.empty() && kms.Commit(again, true) == 0)
+        {
+          giveUp(named, error, refusal);
+          taken = std::move(again);
+          continue;
+        }
+      }
       if (error)
       {
         const Entry* entry = Find(change->role, change->name);
@@ -1023,6 +1108,8 @@ private:
       return false;
     if (entry.leaveEmpty)
       return *now == 0;
+    if (entry.hasIntent)
+      return *now == entry.intent;
     if (entry.info.kind != Kind::BLOB)
       return *now == entry.original;
     if (entry.original == 0)
@@ -1186,6 +1273,7 @@ private:
   unsigned int m_notRestorable{0};
   unsigned int m_refusals{0};
   bool m_baseAccepted{true}; //!< the driver took what the transport set, at the last refusal
+  std::set<std::string> m_intentRefused; //!< properties whose intent the driver refused
   std::set<std::string> m_dropped;
 };
 

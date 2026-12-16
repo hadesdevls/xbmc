@@ -5031,8 +5031,7 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
   const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
   if (connector)
   {
-    in.kernelBackend =
-        COutputHandover::DriverOf(*connector) == COutputHandover::Driver::KMS_PROPERTIES;
+    in.kernelBackend = COutputHandover::DriverOf(*connector) == COutputHandover::Driver::KMS_PROPERTIES;
     in.hasProperty = COutputHandover::SupportsHdr10Tunnel(*connector);
     in.hdmiTmds = connector->GetType().rfind("HDMI", 0) == 0;
   }
