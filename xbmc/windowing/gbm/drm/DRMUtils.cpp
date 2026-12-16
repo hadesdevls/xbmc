@@ -1154,9 +1154,16 @@ bool CDRMUtils::RestoreOriginalMode()
     return false;
   }
 
+  // Hades: an output that Kodi found in a mode with a 3D layout (see FindCrtc()) is not put
+  // back into it, but into the same timing as a 2D mode: what is shown there next is a 2D
+  // picture, which a display that is told of a 3D layout shows as two eyes. Any other mode is
+  // put back as it was.
+  drmModeModeInfo mode = *m_orig_crtc->GetMode();
+  mode.flags &= ~DRM_MODE_FLAG_3D_MASK;
+
   auto ret = drmModeSetCrtc(m_fd, m_orig_crtc->GetCrtcId(), m_orig_crtc->GetBufferId(),
                             m_orig_crtc->GetX(), m_orig_crtc->GetY(), m_connector->GetConnectorId(),
-                            1, m_orig_crtc->GetMode());
+                            1, &mode);
 
   if (ret)
   {
