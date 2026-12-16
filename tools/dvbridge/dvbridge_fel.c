@@ -16,8 +16,8 @@
 #define QUEUE_MAX 32
 #define PACKET_BYTES_MAX (64u * 1024u * 1024u)
 #define MAP_MAX (QUEUE_MAX * 2)
-/* nvidia-vaapi-driver gives a decoder context at most 32 surfaces and fails the decode of any
- * further surface for the rest of the context; a larger pool is never used safely. */
+/* The most surfaces the layer holds (dvbridge_fel.h), and the size of its fixed pool where it has one
+ * (fixed_pool_driver()) */
 #define SURFACES_MAX DVBRIDGE_FEL_SURFACES_MAX
 /* Base pictures between two attempts to open an enhancement decoder that failed to open. */
 #define OPEN_RETRY_PICTURES 240
@@ -278,6 +278,10 @@ struct dvbridge_fel {
     AVBufferRef *surfaces;
     unsigned surfaces_peak, surfaces_pool, surfaces_none_free, surfaces_uncounted;
     bool surface_failed;
+    /* the most surfaces the layer may hold (SURFACES_MAX); the access units that waited for one to be given back,
+     * and whether the first one queued waits now (pump()) */
+    unsigned surface_limit, surface_waits;
+    bool surface_waiting;
     char reason_text[320]; /* a reason made for this failure (surface_reason()) */
 };
 
@@ -476,6 +480,30 @@ void dvbridge_fel_surface_counts(const struct dvbridge_fel *f, struct dvbridge_f
     out->pool = f->surfaces_pool;
     out->none_free = f->surfaces_none_free;
     out->uncounted = f->surfaces_uncounted;
+    out->limit = f->surface_limit;
+    out->waits = f->surface_waits;
+}
+
+/* Hades: whether the decoder of the layer has a fixed pool of SURFACES_MAX surfaces, by what its VAAPI driver says it
+ * is (vaQueryVendorString()).
+ * nvidia-vaapi-driver ("VA-API NVDEC driver [direct backend]" or "[egl backend]", vabackend.c) gives a decoder
+ * context 32 picture indices, whatever surfaces it is given (nvCreateContext(): 32 when it is given none, never
+ * more), and a surface decoded into beyond them takes the index of the one used least recently
+ * (acquirePictureIdxLocked()), which can be a reference that a later picture still needs. A fixed pool of 32 never has
+ * more surfaces than indices.
+ * Any other driver (Mesa's, for AMD; Intel's iHD) takes surfaces as they come: the pool grows as they are needed
+ * (FFmpeg's own with VAAPI 1, an initial_pool_size of 0), and the layer has as many as its pictures hold at once,
+ * not 32 from the start. A driver that does not say what it is keeps the fixed pool, as before. */
+static bool fixed_pool_vendor(const char *vendor)
+{
+    return !vendor || strstr(vendor, "NVDEC") != NULL;
+}
+
+static bool fixed_pool_driver(const AVBufferRef *device)
+{
+    const AVHWDeviceContext *d = device ? (const AVHWDeviceContext *)device->data : NULL;
+    const AVVAAPIDeviceContext *va = d && d->type == AV_HWDEVICE_TYPE_VAAPI ? d->hwctx : NULL;
+    return fixed_pool_vendor(va && va->display ? vaQueryVendorString(va->display) : NULL);
 }
 
 static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixelFormat *formats)
@@ -489,9 +517,14 @@ static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixe
     if (avcodec_get_hw_frames_parameters(ctx, ctx->hw_device_ctx, AV_PIX_FMT_VAAPI, &frames) < 0)
         return AV_PIX_FMT_NONE;
     AVHWFramesContext *hw = (void *)frames->data;
-    hw->initial_pool_size += QUEUE_MAX + 4;
-    if (hw->initial_pool_size > SURFACES_MAX)
-        hw->initial_pool_size = SURFACES_MAX; /* an exhausted pool fails a decode: resynchronized */
+    /* Hades: a fixed pool of SURFACES_MAX with nvidia-vaapi-driver; with any other driver the pool FFmpeg gives, which
+     * with VAAPI 1 grows as surfaces are needed (0). (A libva without VAAPI 1, which LibreELEC does not have, gets a
+     * fixed one sized by the references alone: the queue's own come on top, up to SURFACES_MAX, as before.) Either
+     * way the layer holds at most SURFACES_MAX (surface_limit, pump()). */
+    if (fixed_pool_driver(ctx->hw_device_ctx))
+        hw->initial_pool_size = SURFACES_MAX;
+    else if (hw->initial_pool_size > 0)
+        hw->initial_pool_size = FFMIN(hw->initial_pool_size + QUEUE_MAX + 4, SURFACES_MAX);
     if (av_hwframe_ctx_init(frames) < 0) {
         av_buffer_unref(&frames);
         return AV_PIX_FMT_NONE;
@@ -731,7 +764,7 @@ static void clear_queues(struct dvbridge_fel *f)
     f->reason = NULL;
     f->num_skipped = 0;
     f->fed = f->stopping = f->stopped = f->resume = f->marked = false;
-    f->surface_failed = false;
+    f->surface_failed = f->surface_waiting = false;
 }
 
 /* Hades: the random-access picture of the layer whose place was being counted gives way: the access units queued
@@ -1005,6 +1038,7 @@ struct dvbridge_fel *dvbridge_fel_create(const AVCodecParameters *p, AVRational 
     if (!f->surfaces)
         goto fail;
     atomic_init(&((struct surface_count *)f->surfaces->data)->live, 0);
+    f->surface_limit = SURFACES_MAX;
     f->decoder = avcodec_alloc_context3(codec);
     if (!prepare_decoder(f, f->decoder))
         goto fail;
@@ -1131,6 +1165,22 @@ static bool pump(struct dvbridge_fel *f)
             f->marked = true;
             ++f->not_decoded;
         } else {
+            /* Hades: a picture of the layer needs a surface of its own, besides those its decoder holds (the new
+             * picture takes one before the decoder lets go of the references it no longer needs). While the layer
+             * holds as many as it may, the access unit waits, as when the queue is full, until a picture gives one
+             * back: one that waits for its base picture is taken (it goes on with it, or is dropped), or the screen
+             * is done with one. Its base pictures meanwhile wait for it as for any picture that is late, and go out
+             * without it if it is too late (Kodi's GetPairedPicture()). So a fixed pool has a surface for every
+             * picture, and one that grows never has more surfaces than the renderer keeps images of
+             * (dvbridge_dmabuf.c). (A picture of the layer that the decoder makes up in place of a reference that is
+             * missing takes one more: with a fixed pool, that one can find none free.) */
+            if (surfaces_live(f) >= f->surface_limit) {
+                if (!f->surface_waiting)
+                    ++f->surface_waits;
+                f->surface_waiting = true;
+                break;
+            }
+            f->surface_waiting = false;
             if (f->resume) {
                 /* Hades: the layer is decoded again from this random-access picture on. The
                  * decoder starts again (it gave all it held), and a base picture presented before

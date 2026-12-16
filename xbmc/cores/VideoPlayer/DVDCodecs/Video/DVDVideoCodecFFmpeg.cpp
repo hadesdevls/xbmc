@@ -832,12 +832,13 @@ void CDVDVideoCodecFFmpeg::Dispose()
   dvbridge_fel_surface_counts(m_dvFel.get(), &surfaces);
   if (surfaces.peak || surfaces.none_free)
     CLog::Log(LOGINFO,
-              "DV FEL: at most {} surfaces of the enhancement layer were held at once ({}{}); {} pictures of the "
-              "layer found none free{}",
+              "DV FEL: at most {} surfaces of the enhancement layer were held at once ({}{}, at most {}); {} "
+              "enhancement access units waited for one to be given back, and {} pictures of the layer found none "
+              "free{}",
               surfaces.peak,
               surfaces.pool ? "of the fixed pool of its decoder, " : "its decoder's pool grows as they are needed",
-              surfaces.pool ? std::to_string(surfaces.pool) : std::string(), surfaces.none_free,
-              surfaces.uncounted ? "; some pictures could not be counted" : "");
+              surfaces.pool ? std::to_string(surfaces.pool) : std::string(), surfaces.limit, surfaces.waits,
+              surfaces.none_free, surfaces.uncounted ? "; some pictures could not be counted" : "");
   m_dvNotDecoded = 0;
   m_dvNotDecodedLogged = false;
   m_dvDecodedAgain = 0;
