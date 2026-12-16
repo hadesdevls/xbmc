@@ -9,6 +9,7 @@
 #pragma once
 
 #include "FlipStallRecovery.h"
+#include "HotplugRelink.h"
 #include "WinSystemGbmEGLContext.h"
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
@@ -388,6 +389,12 @@ private:
   //! ... when the output was last turned off and on for it
   bool m_relinkDone{false};
   std::chrono::steady_clock::time_point m_relinkAt{};
+  //! ... what the display's SCDC says of the scrambling setup, read through the i2c adapter of the
+  //! DDC port of the connector; said: what was read, or why nothing could be, for the log
+  HOTPLUG_RELINK::Sink ReadScdc(int fd, const std::vector<uint8_t>& edid, std::string& said);
+  //! ... that adapter (/dev/i2c-N; -1: not known), and the EDID that it was found with
+  int m_relinkAdapter{-1};
+  std::vector<uint8_t> m_relinkAdapterEdid;
 
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
