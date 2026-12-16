@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "messaging/ApplicationMessenger.h"
 #include "utils/StringUtils.h"
+#include "utils/log.h"
 
 #if defined(TARGET_LINUX)
 #include "dialogs/GUIDialogKaiToast.h"
@@ -39,6 +40,8 @@ static int Exec(const std::vector<std::string>& params)
  */
 static int Hibernate(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: hibernate, asked by the builtin Hibernate()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_HIBERNATE);
 
   return 0;
@@ -71,6 +74,8 @@ static int Minimize(const std::vector<std::string>& params)
  */
 static int Powerdown(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: power off, asked by the builtin Powerdown()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_POWERDOWN);
 
   return 0;
@@ -81,6 +86,8 @@ static int Powerdown(const std::vector<std::string>& params)
  */
 static int Quit(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: quit Kodi, asked by the builtin Quit()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_QUIT);
 
   return 0;
@@ -91,6 +98,8 @@ static int Quit(const std::vector<std::string>& params)
  */
 static int Reboot(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: reboot, asked by the builtin Reboot()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
 
   return 0;
@@ -107,6 +116,7 @@ static int RebootToWindows(const std::vector<std::string>& params)
 #if defined(TARGET_LINUX)
   if (KODI::PLATFORM::LINUX::HADESBOOT::SetWindowsForNextStart())
   {
+    CLog::Log(LOGINFO, "Power: reboot into Windows, asked by the builtin RebootToWindows()");
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
     return 0;
   }
@@ -122,6 +132,8 @@ static int RebootToWindows(const std::vector<std::string>& params)
  */
 static int RestartApp(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: restart Kodi, asked by the builtin RestartApp()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
 
   return 0;
@@ -164,6 +176,8 @@ static int InhibitScreenSaver(const std::vector<std::string>& params)
  */
 static int Shutdown(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: the shutdown function, asked by the builtin Shutdown()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SHUTDOWN);
 
   return 0;
@@ -174,6 +188,8 @@ static int Shutdown(const std::vector<std::string>& params)
  */
 static int Suspend(const std::vector<std::string>& params)
 {
+  // Hades: who asked for it (a power menu of the skin, a key, an add-on, ExecuteBuiltin)
+  CLog::Log(LOGINFO, "Power: suspend, asked by the builtin Suspend()");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SUSPEND);
 
   return 0;

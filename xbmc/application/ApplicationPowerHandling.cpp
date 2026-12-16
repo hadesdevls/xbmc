@@ -471,8 +471,17 @@ void CApplicationPowerHandling::ResetShutdownTimers()
 
 void CApplicationPowerHandling::HandleShutdownMessage()
 {
-  switch (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-      CSettings::SETTING_POWERMANAGEMENT_SHUTDOWNSTATE))
+  // Hades: what the shutdown function is set to (powermanagement.shutdownstate)
+  const int state = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+      CSettings::SETTING_POWERMANAGEMENT_SHUTDOWNSTATE);
+  CLog::Log(LOGINFO, "Power: the shutdown function (powermanagement.shutdownstate {}) is: {}", state,
+            state == POWERSTATE_SHUTDOWN    ? "power off"
+            : state == POWERSTATE_SUSPEND   ? "suspend"
+            : state == POWERSTATE_HIBERNATE ? "hibernate"
+            : state == POWERSTATE_QUIT      ? "quit Kodi"
+            : state == POWERSTATE_MINIMIZE  ? "minimise"
+                                            : "a value it does not know");
+  switch (state)
   {
     case POWERSTATE_SHUTDOWN:
       CServiceBroker::GetAppMessenger()->PostMsg(TMSG_POWERDOWN);
@@ -529,10 +538,10 @@ void CApplicationPowerHandling::CheckShutdown()
     // Since it is a sleep instead of a shutdown, let's set everything to reset when we wake up.
     m_shutdownTimer.Stop();
 
-    // Sleep the box
-    CLog::LogF(LOGDEBUG, "Timer is over (shutdown function: {})",
-               CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-                   CSettings::SETTING_POWERMANAGEMENT_SHUTDOWNSTATE));
+    // Sleep the box (Hades: said at the level of the other origins of a power action)
+    CLog::Log(LOGINFO, "Power: the shutdown function, asked by the idle timer of {} minutes",
+              CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                  CSettings::SETTING_POWERMANAGEMENT_SHUTDOWNTIME));
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SHUTDOWN);
   }
 }

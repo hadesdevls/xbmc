@@ -197,8 +197,24 @@ void CApplicationMessageHandling::OnApplicationMessage(MESSAGING::ThreadMessage*
     if (CServiceBroker::GetPVRManager().Get<PVR::GUI::PowerManagement>().CanSystemPowerdown())
       msg = pMsg->param1; // perform requested shutdown action
     else
+    {
+      // Hades: said, so that a report shows why the PC stayed on
+      CLog::Log(LOGINFO, "Power: the power action that CEC asked for is not done: PVR keeps the "
+                         "system on (a recording, or one due soon)");
       return; // no shutdown
+    }
   }
+  // Hades: the power action carried out, after the line that says who asked for it
+  if (msg == TMSG_POWERDOWN || msg == TMSG_SHUTDOWN || msg == TMSG_HIBERNATE || msg == TMSG_SUSPEND ||
+      msg == TMSG_RESTART || msg == TMSG_RESET || msg == TMSG_QUIT || msg == TMSG_RESTARTAPP)
+    CLog::Log(LOGINFO, "Power: carried out: {}",
+              msg == TMSG_POWERDOWN    ? "power off"
+              : msg == TMSG_SHUTDOWN   ? "the shutdown function"
+              : msg == TMSG_HIBERNATE  ? "hibernate"
+              : msg == TMSG_SUSPEND    ? "suspend"
+              : msg == TMSG_QUIT       ? "quit Kodi"
+              : msg == TMSG_RESTARTAPP ? "restart Kodi"
+                                       : "reboot");
 
   const auto appPlayer = m_app.GetComponent<CApplicationPlayer>();
 
