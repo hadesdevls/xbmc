@@ -699,6 +699,15 @@ void CGUITexture::ResetAnimState()
   m_currentLoop = 0;
 }
 
+bool CGUITexture::RestartAnimation()
+{
+  if (m_texture.size() <= 1)
+    return false; // not animated
+  const bool changed = m_currentFrame != 0;
+  ResetAnimState();
+  return changed;
+}
+
 bool CGUITexture::SetWidth(float width)
 {
   if (width < m_info.border.x1 + m_info.border.x2)
