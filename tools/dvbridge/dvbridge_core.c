@@ -53,6 +53,12 @@ void dvbridge_set_display_management(struct dvbridge_context *context, unsigned 
         context->cm29_only = version == 2 || version == 3;
 }
 
+void dvbridge_set_trims(struct dvbridge_context *context, bool send)
+{
+    if (context)
+        context->state.no_trims = !send;
+}
+
 struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed)

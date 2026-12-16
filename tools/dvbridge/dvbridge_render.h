@@ -290,6 +290,9 @@ int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_fra
  * the renderer): reconstructed and converted to BT.2020 YCbCr, as before. */
 #define DVBRIDGE_RENDER_SOURCE 1
 void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bool use);
+/* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
+ * default */
+void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);
 /* Whether the last picture prepared goes out in the source transport; *why, where it is asked
  * for and it does not: why (else NULL) */
 bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char **why);

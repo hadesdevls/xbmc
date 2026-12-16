@@ -34,6 +34,10 @@ void dvbridge_set_frame_period(struct dvbridge_context *context, double period);
  * metadata only (levels 1, 2, 4 and 5; see dvbridge_dv::cm29_only in dvbridge_metadata.h); with 4
  * or later, or 0 (not known), all of it, as before. */
 void dvbridge_set_display_management(struct dvbridge_context *context, unsigned version);
+/* Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10, the targets
+ * of level 8); true until said otherwise. Set before the frames of a stream (a frame prepared before
+ * it was made with what held then), and kept by dvbridge_reset(). */
+void dvbridge_set_trims(struct dvbridge_context *context, bool send);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
