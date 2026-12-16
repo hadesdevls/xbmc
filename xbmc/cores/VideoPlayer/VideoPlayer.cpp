@@ -1157,6 +1157,7 @@ bool CVideoPlayer::OpenInputStream()
 #endif
   }
   m_subtitleOffsetSequence = -1;
+  m_subtitleOffsetCarried = -1;
   m_subtitleOffsetLogStream = -1;
 
   m_clock.Reset();
@@ -1335,6 +1336,7 @@ void CVideoPlayer::CloseDemuxer()
     std::unique_lock lock(m_offsetMetadataSection);
     m_offsetMetadata.reset();
     m_subtitleOffsetSequence = -1;
+    m_subtitleOffsetCarried = -1;
     m_subtitleOffsetLogStream = -1;
   }
 
@@ -6362,6 +6364,8 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
   // Hades: one line without debug logging each time the subtitle stream of a title that places
   // its subtitles in depth, or the sequence it follows, changes
   const int previous{m_subtitleOffsetSequence.exchange(sequence)};
+  if (sequence != previous)
+    m_subtitleOffsetCarried = -1;
   const int streamId{stream ? stream->uniqueId : -1};
   if (!why || (sequence == previous && streamId == m_subtitleOffsetLogStream))
     return;
@@ -6397,6 +6401,27 @@ std::optional<int> CVideoPlayer::GetSubtitlePlaneOffset(double pts)
   // The store is keyed by the demuxer's timestamps and this is a presentation time, which
   // ReadPacket() has already had m_offset_pts taken off (see UpdateCorrection).
   return m_offsetMetadata->GetOffset(pts + m_offset_pts, static_cast<unsigned int>(sequence));
+}
+
+bool CVideoPlayer::SubtitleDepthFromDisc()
+{
+  // Hades: a stream follows a sequence that the title carries: the disc places it. Seen once, it
+  // is kept while the stream follows that sequence, so that the moments the title says nothing
+  // about (after a seek, before the first group of pictures) are placed as they always were, by
+  // the setting, and the depth never goes from measured to the disc's and back. A sequence the
+  // title does not carry (a guess that is wrong, a remux whose offsets were lost) places nothing:
+  // the depth is then measured where it can be.
+  const int sequence{m_subtitleOffsetSequence};
+  if (sequence < 0)
+    return false;
+  if (m_subtitleOffsetCarried == sequence)
+    return true;
+
+  std::unique_lock lock(m_offsetMetadataSection);
+  if (!m_offsetMetadata || !m_offsetMetadata->Carries(static_cast<unsigned int>(sequence)))
+    return false;
+  m_subtitleOffsetCarried = sequence;
+  return true;
 }
 
 bool CVideoPlayer::OpenSubtitleStream(const CDVDStreamInfo& hint)

@@ -75,6 +75,13 @@ protected:
    * nothing, which is what leaves the subtitles.stereoscopicdepth setting in charge.
    */
   virtual std::optional<int> GetSubtitlePlaneOffset(double pts) { return std::nullopt; }
+  /*!
+   * rief Hades: whether the subtitles being shown are placed in depth by the title (a Blu-ray 3D
+   *        that carries their offset sequence): then nothing else places them, also for a frame the
+   *        title says nothing about (GetSubtitlePlaneOffset()), and the depth measured from the
+   *        picture is not used for them.
+   */
+  virtual bool SubtitleDepthFromDisc() { return false; }
 };
 
 class CRenderManager

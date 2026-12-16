@@ -435,6 +435,7 @@ protected:
   void UpdateGuiRender(bool gui) override;
   void UpdateVideoRender(bool video) override;
   std::optional<int> GetSubtitlePlaneOffset(double pts) override;
+  bool SubtitleDepthFromDisc() override;
 
   virtual void CreatePlayers();
   void DestroyPlayers();
@@ -893,6 +894,9 @@ protected:
   /*! Blu-ray 3D: the offset sequence the subtitle stream being shown follows, which is
       what places its plane in depth, or -1 when the title gives it none. */
   std::atomic<int> m_subtitleOffsetSequence{-1};
+  //! Hades: the sequence of m_subtitleOffsetSequence once the title was seen to carry it (until the
+  //! subtitle stream changes), or -1: SubtitleDepthFromDisc()
+  std::atomic<int> m_subtitleOffsetCarried{-1};
   //! Hades: the subtitle stream (uniqueId) whose depth kodi.log last told, or -1
   int m_subtitleOffsetLogStream{-1};
 

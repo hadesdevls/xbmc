@@ -252,6 +252,14 @@ std::optional<int> COffsetMetadataStore::GetOffset(double pts, unsigned int sequ
   return std::nullopt;
 }
 
+bool COffsetMetadataStore::Carries(unsigned int sequence) const
+{
+  std::unique_lock lock(m_section);
+
+  return std::ranges::any_of(m_entries, [sequence](const SEntry& entry)
+                             { return sequence < entry.metadata.sequences; });
+}
+
 void COffsetMetadataStore::Flush()
 {
   std::unique_lock lock(m_section);
