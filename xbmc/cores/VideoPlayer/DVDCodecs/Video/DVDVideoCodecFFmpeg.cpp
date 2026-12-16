@@ -429,6 +429,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // Hades: ... or the stream is sent as the HDR10+ it also is (CDVDStreamInfo::doviHdr10PlusWins,
   // videoscreen.hadesdualhdr): its pictures go to the ordinary output, with their own HDR10+ metadata
   m_dvNoNative = m_dvNoNative || hints.doviHdr10PlusWins;
+  // Hades: ... or its profile does not go out natively (DVBRIDGE::NativeProfile(): profile 20)
+  m_dvProfileNotNative = !DVBRIDGE::NativeProfile(hints.dovi.dv_profile);
+  m_dvNoNative = m_dvNoNative || m_dvProfileNotNative;
   // Hades: and the pictures of any stream, HDR or not, say whether the user chose to send this video
   // as SDR (OutputChoice::SDR; what an SDR picture does with it is nothing)
   m_hdrAsSdrChosen = DVBRIDGE::GetOutputChoice() == DVBRIDGE::OutputChoice::SDR;
@@ -508,6 +511,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
             ? "decoded for the ordinary output, its base layer sent as SDR, as the user chose "
               "for this video (it is not rebuilt for SDR here: the tone mapping method of the "
               "video is not that of a reference display, or this output cannot draw it)"
+        : m_dvConvert && m_dvProfileNotNative
+            ? "decoded for output as HDR10 (a profile that is not sent natively; the base layer "
+              "is rebuilt)"
         : m_dvConvert && m_dvNoNative ? "decoded for output as HDR10, as the user chose "
                                         "for this video"
         : m_dvConvert && DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
@@ -518,14 +524,16 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
         : m_dvConvert ? "decoded for output as HDR10"
         : DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
                                          hints.dovi.dv_bl_signal_compatibility_id)
-            ? (m_dvNoNative ? "decoded for the ordinary output, as the user chose for this "
-                              "video (the base layer is no picture by itself: its colours "
-                              "are wrong)"
-                            : "decoded for the ordinary output (the base layer is no picture "
-                              "by itself, and it cannot be rebuilt here: its colours are "
-                              "wrong)")
-        : m_dvNoNative ? "decoded for the ordinary output, as the user chose for this video"
-                       : "decoded for the ordinary output");
+            ? (m_dvNoNative && !m_dvProfileNotNative
+                   ? "decoded for the ordinary output, as the user chose for this "
+                     "video (the base layer is no picture by itself: its colours "
+                     "are wrong)"
+                   : "decoded for the ordinary output (the base layer is no picture by itself, "
+                     "and it cannot be rebuilt here: its colours are wrong)")
+        : m_dvProfileNotNative ? "decoded for the ordinary output (a profile that is not sent "
+                                 "natively)"
+        : m_dvNoNative         ? "decoded for the ordinary output, as the user chose for this video"
+                               : "decoded for the ordinary output");
   if (m_dvFromHdr10Plus)
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are made from its HDR10+ metadata, picture by "
                        "picture{}{}",
@@ -987,6 +995,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvConvert = false;
   m_dvConvertSdr = false;
   m_dvNoNative = false;
+  m_dvProfileNotNative = false;
   m_hdrAsSdrChosen = false;
   m_dvFromHdr10Plus = false;
   m_dvHdr10PlusFill = false;
