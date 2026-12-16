@@ -106,10 +106,11 @@ private:
   };
   static Config ReadConfig();
   void Tick();
-  //! a talk: the test, or what is due; true where something was tried
-  void RunTest(const Config& config);
+  //! the test of the connection: what the settings show of it
+  std::string RunTest(const Config& config);
   void Send(const Config& config, bool playing, int memory, Signal signal, int mode);
-  std::unique_ptr<CSession> MakeSession(const Config& config);
+  //! a talk with the projector, stopped by stop (the thread's stop where none is given)
+  std::unique_ptr<CSession> MakeSession(const Config& config, const std::atomic<bool>* stop = nullptr);
   //! a failure of a talk: its retry, its notice (once), its line in the player information
   void Failed(const Config& config, const Result& result, bool playing, const char* doing);
   void Notify(const std::string& text);
@@ -139,11 +140,16 @@ private:
   Failure m_problem = Failure::NONE;
   bool m_off = false;
 
-  // the test of the connection, asked by the settings (OnSettingAction)
-  std::atomic<bool> m_testAsked{false};
+  // the test of the connection, asked by the settings (OnSettingAction): the number of the test asked and not taken
+  // yet by the thread (0: none), the last number given (the thread of the GUI), the stop of a test that the user
+  // cancelled or that was waited for too long, and the text of the last test done with its number
+  std::atomic<unsigned int> m_testAsked{0};
+  unsigned int m_testNumber = 0;
+  std::atomic<bool> m_testStop{false};
   CEvent m_testDone;
   CCriticalSection m_testLock;
   std::string m_testText;
+  unsigned int m_testDoneNumber = 0;
 
   // an address outside the home networks that the user confirmed while writing it
   CCriticalSection m_confirmLock;
