@@ -1946,7 +1946,7 @@ void CDVBridgeGLES::StartSignalPresented(bool presented)
   m_direct = false;
 }
 
-bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
+bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand)
 {
   m_prepared = m_packed = false;
   m_direct = false;
@@ -1957,13 +1957,25 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
   SamplePasses();
   Cm40Video(0, true);
   // the metadata of this white (dvbridge_graphics_metadata()), made again only when it changes; the first frame
-  // of a white starts a scene
-  if (!m_graphics || m_graphicsWhite != whitePercent || m_graphicsScene != newScene)
+  // of a white starts a scene. Hades: with an SDR video under the GUI expanded to HDR, those of the expanded
+  // picture (dvbridge_graphics_range_expanded()), with the display's peak of UseContentMapping()
+  if (!m_graphics || m_graphicsWhite != whitePercent || m_graphicsScene != newScene ||
+      m_graphicsExpand != expand || m_graphicsPeak != m_cm40PeakPq)
   {
     av_free(m_graphics);
-    m_graphics = dvbridge_graphics_metadata(203.0 * whitePercent / 100.0, newScene, &m_graphicsSize);
+    m_graphics = nullptr;
+    const double white = 203.0 * whitePercent / 100.0;
+    dvbridge_graphics_range range{};
+    m_graphicsWhy = nullptr;
+    if (expand ? dvbridge_graphics_range_expanded(white, expand == DVBRIDGE_BRIGHTER_MIDTONES, m_cm40PeakPq,
+                                                  &range, &m_graphicsWhy)
+               : dvbridge_graphics_range_of(white, &range))
+      m_graphics = dvbridge_graphics_metadata_of(&range, white, newScene, &m_graphicsSize);
+    m_graphicsRange = m_graphics ? range : dvbridge_graphics_range{};
     m_graphicsWhite = m_graphics ? whitePercent : 0;
     m_graphicsScene = newScene;
+    m_graphicsExpand = expand;
+    m_graphicsPeak = m_cm40PeakPq;
     if (!m_graphics)
       return Fail("graphics-metadata");
   }
@@ -1979,11 +1991,6 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
     return Fail("graphics-prepare");
   }
   return true;
-}
-
-bool CDVBridgeGLES::GraphicsRange(int whitePercent, dvbridge_graphics_range& range)
-{
-  return dvbridge_graphics_range_of(203.0 * whitePercent / 100.0, &range);
 }
 
 bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover)

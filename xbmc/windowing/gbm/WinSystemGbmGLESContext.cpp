@@ -10747,15 +10747,23 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
   }
   // the white of the LUTs that compose the GUI now (videoscreen.hadesguiwhite, which applies at once)
   const int white = m_compositeShader->GetReferenceWhite();
-  if (!m_dvBridge->PrepareGraphics(white, white != m_dvMenusWhite))
+  // Hades: the SDR video that goes out with them under the GUI, drawn in this pass (videoscreen.hadesdvsdrvideo),
+  // expanded to HDR where that was asked for (videoscreen.hadesdvsdrexpand) and the shader converts exactly to PQ;
+  // a change of either starts a scene, as a change of white does
+  const bool sdrVideo =
+      m_dvMenusSdr && m_dvMenusSdrDrawn == m_dvMenusSdrPass && m_dvMenusSdrFbo.IsValid();
+  const int expand =
+      sdrVideo && m_compositeShader->CanExpand() && m_compositeShader->IsPQ() ? m_dvMenusSdrExpand : 0;
+  const bool newScene = white != m_dvMenusWhite || expand != m_dvMenusExpand;
+  if (!m_dvBridge->PrepareGraphics(white, newScene, expand))
   {
     m_dvMenusPrepareFailed = true;
     return false;
   }
-  if (white != m_dvMenusWhite)
+  const dvbridge_graphics_range& range = m_dvBridge->GraphicsRangeInUse();
+  if (newScene)
   {
-    dvbridge_graphics_range range{};
-    if (CDVBridgeGLES::GraphicsRange(white, range))
+    if (range.white)
       CLog::Log(LOGINFO,
                 "DVBridge: the menus go out in Dolby Vision with the GUI's white at {:.1f} cd/m2 "
                 "({} % of 203) and the tone curve {}; metadata: the source display {} to {} and "
@@ -10764,13 +10772,30 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
                 2.03 * white, white,
                 CGuiCompositeShaderGLES::CurveName(m_compositeShader->GetGamma()), range.source_min,
                 range.source_max, range.min, range.max, range.avg);
+    if (expand && range.top)
+      CLog::Log(LOGINFO,
+                "DVBridge: the SDR video under the menus is expanded to HDR (SDR videos expanded to HDR, "
+                "{}, not the most faithful): its white, {:.1f} cd/m2, goes to {:.1f} cd/m2 and its luma "
+                "above {:.1f} cd/m2 goes up on the curve of brighter than mastered (12-bit PQ codes {}, {}, "
+                "{}); the GUI over it is not; the metadata above describe that picture",
+                expand == DVBRIDGE_BRIGHTER_MIDTONES ? "highlights and mid-tones" : "highlights",
+                UTILS::PqLevelToNits(range.white), UTILS::PqLevelToNits(range.top),
+                UTILS::PqLevelToNits(range.knee), range.knee, range.white, range.top);
+    else if (expand)
+      CLog::Log(LOGINFO,
+                "DVBridge: the SDR video under the menus is not expanded to HDR (SDR videos expanded to "
+                "HDR): {}",
+                m_dvBridge->GraphicsExpandRefused() ? m_dvBridge->GraphicsExpandRefused()
+                                                    : "the metadata of the expanded picture could not be made");
   }
   m_dvMenusWhite = white;
+  m_dvMenusExpand = expand;
+  m_dvMenusSdrExpanded = sdrVideo && range.top != 0;
   m_dvFrame = true;
   // Hades: ... with the SDR video that goes out with them under the GUI, drawn in this pass
-  // (videoscreen.hadesdvsdrvideo)
-  if (m_dvMenusSdr && m_dvMenusSdrDrawn == m_dvMenusSdrPass && m_dvMenusSdrFbo.IsValid())
-    DVMenusDrawSdrVideo();
+  // (videoscreen.hadesdvsdrvideo), expanded by the curve of its metadata where they are of an expanded picture
+  if (sdrVideo)
+    DVMenusDrawSdrVideo(range.top ? &range : nullptr);
   return true;
 }
 
@@ -10958,6 +10983,14 @@ void CWinSystemGbmGLESContext::DVMenusCarrySdr(const VideoPicture& picture)
 {
   m_dvMenusSdr = true;
   m_dvMenusSdrFboFailed = false;
+  // Hades: ... expanded to HDR (videoscreen.hadesdvsdrexpand), as the setting is now, for the whole video
+  {
+    const auto settings = SettingsNow();
+    const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDREXPAND)
+                         ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDREXPAND)
+                         : 0;
+    m_dvMenusSdrExpand = mode == DVBRIDGE_BRIGHTER_HIGHLIGHTS || mode == DVBRIDGE_BRIGHTER_MIDTONES ? mode : 0;
+  }
   // what Kodi asks of the output meanwhile (the renderer sets up the colorimetry and the HDR signalling of its
   // SDR picture) goes back after the restoration that ends the menus, as after a native video
   m_dvRestoreRequeue = true;
@@ -11027,7 +11060,7 @@ void CWinSystemGbmGLESContext::EndDVMenusSdrVideo()
     glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(m_dvMenusSdrPrevious));
 }
 
-void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo()
+void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo(const dvbridge_graphics_range* expand)
 {
   const auto target = m_dvBridge ? m_dvBridge->GetPQFramebuffer() : 0;
   if (!target || !m_compositeShader)
@@ -11052,6 +11085,10 @@ void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo()
   const float h = static_cast<float>(m_dvMenusSdrFboHeight);
   GLfloat proj[16] = {2.0f / w, 0, 0, 0, 0, 2.0f / h, 0, 0, 0, 0, -1, 0, -1.0f, -1.0f, 0, 1};
   m_compositeShader->SetProjection(proj);
+  // Hades: ... expanded to HDR by the curve that its metadata describe (videoscreen.hadesdvsdrexpand); the GUI
+  // composited after it never is
+  if (expand)
+    m_compositeShader->SetExpansion(expand->knee, expand->white, expand->top);
   m_compositeShader->Enable();
   const GLint posLoc = m_compositeShader->GetPosLoc();
   const GLint texLoc = m_compositeShader->GetTexLoc();
@@ -11066,6 +11103,7 @@ void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo()
   glDisableVertexAttribArray(posLoc);
   glDisableVertexAttribArray(texLoc);
   m_compositeShader->Disable();
+  m_compositeShader->ClearExpansion();
   glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
   glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(previousFramebuffer));
   glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
@@ -11627,10 +11665,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
     reason = "stereo";
   // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), it is an SDR video
-  // that goes out with them (sdrdv: videoscreen.hadesdvsdrvideo), they were in Dolby Vision before it and it goes
-  // out in its own format (own), or they were not (sdr); nothing while the setting is off
+  // that goes out with them (sdrdv: videoscreen.hadesdvsdrvideo; sdrhdr: expanded to HDR,
+  // videoscreen.hadesdvsdrexpand), they were in Dolby Vision before it and it goes out in its own format (own), or
+  // they were not (sdr); nothing while the setting is off
   const std::string menus = !DVMenusSetting()                                  ? ""
                             : native && m_dvFromMenus                          ? "dv"
+                            : !native && m_dvMenusSdr && m_dvMenusSdrExpanded  ? "sdrhdr"
                             : !native && m_dvMenusSdr                          ? "sdrdv"
                             : !native && m_dvMenusVideo.load() == 2            ? "own"
                                                                                : "sdr";

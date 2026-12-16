@@ -42,6 +42,12 @@ uniform float u_sdrWide;
 // pure power, 2.4 (BT.1886 with its black at zero: how a TV shows the same GUI in SDR, and how ITU-R
 // BT.2408 maps SDR into HDR) or 2.2; 0, the sRGB EOTF of IEC 61966-2-1, Kodi's own
 uniform float u_guiGamma;
+// Hades: an SDR video expanded to HDR under the GUI, not the most faithful (videoscreen.hadesdvsdrexpand): x the knee,
+// y the GUI white and z the top it goes to, as PQ signals (12-bit codes over 4095: dvbridge_brighter_code() of
+// tools/dvbridge/dvbridge_gl_pack.h, here in floats). The luma above the knee goes up by (z - y) u^2, u its place from
+// the knee to the white, and from the white on to z; the colour differences are kept (the same step on R', G' and
+// B'), never above z. z <= y: none, the GUI itself (the default)
+uniform vec3 u_expand;
 #endif
 
 // BT.709 -> BT.2020 color space conversion matrix (applied in linear light)
@@ -171,6 +177,16 @@ void main()
   {
 #if defined(KODI_GUI_EXACT)
     result = forwardPQ(linear * u_pqPeak);
+    if (u_expand.z > u_expand.y)
+    {
+      float y = dot(result, vec3(0.2627, 0.6780, 0.0593));
+      if (y > u_expand.x)
+      {
+        float u = min((y - u_expand.x) / (u_expand.y - u_expand.x), 1.0);
+        float up = y >= u_expand.y ? max(y, u_expand.z) - y : (u_expand.z - u_expand.y) * u * u;
+        result = min(result + vec3(up), vec3(u_expand.z));
+      }
+    }
 #else
     // PQ path: LUT lookup (sdrPeak baked into LUT range)
     lutCoord = (clamp(linear, 0.0, 1.0) * 255.0 + 0.5) / 256.0;

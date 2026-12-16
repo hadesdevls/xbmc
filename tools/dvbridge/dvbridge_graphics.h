@@ -45,6 +45,9 @@ struct dvbridge_graphics_range {
     unsigned source_min, source_max;
     unsigned min, max, avg; /* the level 1 block */
     unsigned white;         /* PQ code of the GUI's white itself */
+    /* an SDR video expanded to HDR under the GUI (dvbridge_graphics_range_expanded()): the knee of its curve and the
+     * top that the GUI's white goes to (dvbridge_brighter_code(y, knee, white, top) of dvbridge_gl_pack.h); 0 0: none */
+    unsigned knee, top;
 };
 
 /* false for a white outside [DVBRIDGE_GRAPHICS_WHITE_MIN, DVBRIDGE_GRAPHICS_WHITE_MAX] (or not finite) */
@@ -54,6 +57,23 @@ bool dvbridge_graphics_range_of(double white_nits, struct dvbridge_graphics_rang
  * (an identity mapping, which nothing composes: the frame is drawn by the caller), with scene_refresh_flag as
  * given: 1 for the first frame of graphics with these metadata. NULL where dvbridge_graphics_range_of() is false. */
 AVDOVIMetadata *dvbridge_graphics_metadata(double white_nits, bool scene_refresh, size_t *size);
+
+/* Hades: the frame of graphics with an SDR video under the GUI that is expanded to HDR, a choice that is not the most
+ * faithful (videoscreen.hadesdvsdrexpand). The video is converted as the GUI is (its white at the GUI's white), and
+ * its luma is then taken up by the curve of more brightness of a scene whose brightest is the GUI's white and whose
+ * average is that of the level 1 block above (dvbridge_brighter_curve_of() of dvbridge_gl_pack.h; midtones: the
+ * mid-tones too), on a display whose peak is peak_pq (12-bit PQ; 0: not known); the GUI drawn over it is not. The
+ * metadata then describe that picture: the source display from black to the top T (the display the expanded picture
+ * is made for), and the level 1 block above taken through the curve (the minimum and the average as the pixels are,
+ * the maximum T). false for a white that dvbridge_graphics_range_of() refuses; where the curve takes nothing up, the
+ * range of dvbridge_graphics_range_of() (top 0) and why in *why (NULL where it does). */
+bool dvbridge_graphics_range_expanded(double white_nits, bool midtones, unsigned peak_pq,
+                                      struct dvbridge_graphics_range *range, const char **why);
+
+/* ... the metadata of a range of dvbridge_graphics_range_of() or dvbridge_graphics_range_expanded() for that white
+ * (dvbridge_graphics_metadata() is this with the range of dvbridge_graphics_range_of()) */
+AVDOVIMetadata *dvbridge_graphics_metadata_of(const struct dvbridge_graphics_range *range, double white_nits,
+                                              bool scene_refresh, size_t *size);
 
 #ifdef __cplusplus
 }

@@ -1464,6 +1464,8 @@ private:
   unsigned int m_dvMenusFrames = 0; //!< ... frames of them sent, for the log
   unsigned int m_dvMenusHotplugs = 0; //!< ... the hot-plug events of the device when they started
   int m_dvMenusWhite = 0; //!< ... the GUI white (percent) of the metadata of the last frame, 0: none yet
+  //! ... the expansion of the SDR video under them asked for with that frame (videoscreen.hadesdvsdrexpand), 0 none
+  int m_dvMenusExpand = 0;
   bool m_dvMenusTarget = false; //!< ... the GUI of this frame is drawn into the GUI's FBO for them
   bool m_dvMenusPrepareFailed = false; //!< ... the frame of this pass could not be prepared
   std::chrono::steady_clock::time_point m_dvMenusAsked{}; //!< ... when CDVMenus::Start() was last asked
@@ -1488,8 +1490,13 @@ private:
   GLint m_dvMenusSdrPrevious = 0;
   bool m_dvMenusSdrBound = false;
   bool m_dvMenusSdrFboFailed = false;
+  //! ... expanded to HDR (videoscreen.hadesdvsdrexpand, read when it is taken: 1 highlights, 2 and mid-tones, 0 not),
+  //! and whether the last frame of them expanded it (the player information, any thread)
+  int m_dvMenusSdrExpand = 0;
+  std::atomic<bool> m_dvMenusSdrExpanded{false};
   void DVMenusCarrySdr(const VideoPicture& picture);
-  void DVMenusDrawSdrVideo();
+  //! ... its picture converted into the frame of the menus, expanded by the curve of expand where not nullptr
+  void DVMenusDrawSdrVideo(const dvbridge_graphics_range* expand);
   void DVMenusReleaseSdrFbo();
   //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame
   //! of the menus that reached the display, and the application thread's question

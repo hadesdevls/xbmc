@@ -51,6 +51,14 @@ public:
   int GetSdrContainer() const { return m_sdrContainer; }
   //! Hades: the shader converts exactly, in highp (KODI_GUI_EXACT: it has u_pqPeak), not with the LUTs
   bool IsExact() const { return m_hPqPeak >= 0; }
+  //! Hades: an SDR video expanded to HDR under the GUI, a choice that is not the most faithful
+  //! (videoscreen.hadesdvsdrexpand): from the next Enable(), the luma of what is drawn into PQ goes up by the curve
+  //! of dvbridge_brighter_code() (tools/dvbridge/dvbridge_gl_pack.h) whose knee, white and top are these 12-bit PQ
+  //! codes, in floats (u_expand), its colour differences kept, never above top; top <= white: none
+  //! (ClearExpansion(), the default: the GUI itself). Only where the shader converts exactly (CanExpand()).
+  void SetExpansion(unsigned int knee, unsigned int white, unsigned int top);
+  void ClearExpansion() { SetExpansion(0, 0, 0); }
+  bool CanExpand() const { return m_hExpand >= 0; }
 
   GLint GetPosLoc() { return m_hPos; }
   GLint GetTexLoc() { return m_hTex; }
@@ -96,4 +104,7 @@ private:
   GLint m_hHlgWhite{-1};
   GLint m_hSdrWide{-1};
   GLint m_hGuiGamma{-1};
+  //! Hades: SetExpansion(), as PQ signals
+  GLint m_hExpand{-1};
+  float m_expand[3]{0.0f, 0.0f, 0.0f};
 };
