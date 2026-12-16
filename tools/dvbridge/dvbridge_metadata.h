@@ -1,5 +1,12 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later
- * Player-independent metadata serializer derived from the reviewed mpv adapter.
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ *
+ * The serializer of the HDR display management (DM) metadata of ETSI GS CCM 001 V1.1.1 (clause 6)
+ * for the Dolby Vision tunnel: the dm_metadata() payload of 6.2 and its transport packets of 6.3.
  */
 #ifndef MPV_DVBRIDGE_DV_H
 #define MPV_DVBRIDGE_DV_H
@@ -12,7 +19,6 @@
 #include <libavutil/dovi_meta.h>
 #include "mpv_dvbridge_cm4.h"
 #include <stdio.h>
-
 /* Hades: the display management payload may be up to 512 bytes (ETSI GS CCM 001 6.3.3.3). It goes
  * in packets of 128 bytes, the first carrying 119 of it and every other one 121: five packets for
  * 512 bytes. The transport shaders take the packets as 512 words of four bytes each, the first byte
@@ -41,19 +47,23 @@ struct dvbridge_dv_reading {
     unsigned cm40_added;
 };
 
+/* The state of the serializer of one output: the payload of 6.2 and the packets of 6.3 made from it. */
 struct dvbridge_dv {
     uint8_t payload[DVBRIDGE_DV_MAX_PAYLOAD], previous[DVBRIDGE_DV_MAX_PAYLOAD];
+    /* the bytes of the payload written; those of the payload of the last frame made; the current
+     * metadata id (6.3.2: 0 to 15) */
     unsigned size, previous_size, id;
     uint32_t packets[DVBRIDGE_DV_PACKET_WORDS], count;
-    uint64_t frames, changes;
-    double last_pts;
+    uint64_t frames, changes; /* frames made; times the metadata id changed */
+    double last_pts;          /* the presentation time of the last frame made */
+    /* the picture's size, and its place on the 3840x2160 raster */
     int source_w, source_h, dest_x, dest_y, dest_w, dest_h;
     /* Hades: the part of the picture drawn there (dvbridge_geometry's view), where it is not the whole
      * picture (has_view) */
     bool has_view;
     double view[4];
-    bool fel_verified;
-    unsigned compatibility_omissions;
+    bool fel_verified;                /* the caller drew the frame with its enhancement layer's residual */
+    unsigned compatibility_omissions; /* kept for the caller; the serializer does not use it */
     /* Hades: where the payload holds the count of its extension blocks, which follow it (0: no
      * payload yet). Read back by dvbridge_sent_blocks(), for the player information. */
     unsigned blocks_at;
@@ -146,6 +156,7 @@ struct dvbridge_dv {
  * when they are gone, not with each of them. (In a pause the video time stands still, and so does
  * the area.) */
 #define DVBRIDGE_DV_COVER_HOLD (2.0 * DVBRIDGE_PTS_PER_SECOND)
+/* A check that the enclosing function makes: it returns false when x does not hold. */
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Hades: the same where a frame is refused, saying why in d->refused: a fixed text, which the
  * player writes to kodi.log (it was: no word of which of some thirty checks failed) */
@@ -160,9 +171,11 @@ struct dvbridge_dv {
 static inline bool dvbridge_dv_readable(const AVDOVIMetadata *m, size_t bytes)
 {
     DV_REQUIRE(m && bytes >= sizeof(*m));
-#define DV_REGION(field,type) \
-    DV_REQUIRE(m->field >= sizeof(*m) && m->field <= bytes && \
-               bytes - m->field >= sizeof(type) && m->field % _Alignof(type) == 0)
+    /* A part of the metadata: after the AVDOVIMetadata itself, whole within the bytes, and aligned
+     * for its type. */
+#define DV_REGION(field, type)                                                                    \
+    DV_REQUIRE(m->field >= sizeof(*m) && m->field <= bytes && bytes - m->field >= sizeof(type) && \
+               m->field % _Alignof(type) == 0)
     DV_REGION(header_offset, AVDOVIRpuDataHeader);
     DV_REGION(color_offset, AVDOVIColorMetadata);
     DV_REGION(mapping_offset, AVDOVIDataMapping);
@@ -173,10 +186,11 @@ static inline bool dvbridge_dv_readable(const AVDOVIMetadata *m, size_t bytes)
 #undef DV_REGION
     DV_REQUIRE(m->ext_block_size >= sizeof(AVDOVIDmData) &&
                m->ext_block_size % _Alignof(AVDOVIDmData) == 0);
+    /* every block within the bytes after the first one's offset */
     return (size_t)m->num_ext_blocks <= (bytes - m->ext_block_offset) / m->ext_block_size;
 }
-/* All scaling/letterboxing precedes transport packing. L5 describes the
- * final HDMI raster, not the dimensions of a cropped source file. */
+/* The geometry describes the final 3840x2160 HDMI raster that the tunnel carries (the picture is
+ * scaled and given its bars before the transport), not a source file whose picture was cropped. */
 static inline bool dvbridge_dv_geometry_view(struct dvbridge_dv *d, int w, int h,
                               int x, int y, int dw, int dh, const float view[4])
 {
@@ -201,11 +215,16 @@ static inline bool dvbridge_dv_geometry_view(struct dvbridge_dv *d, int w, int h
     for (int i = 0; i < 4 && !whole; ++i)
         d->view[i] = (double)view[i];
     d->has_view = !whole;
-    d->source_w=w;d->source_h=h;d->dest_x=x;d->dest_y=y;d->dest_w=dw;d->dest_h=dh;
+    d->source_w = w;
+    d->source_h = h;
+    d->dest_x = x;
+    d->dest_y = y;
+    d->dest_w = dw;
+    d->dest_h = dh;
     return true;
 }
-static inline bool dvbridge_dv_geometry(struct dvbridge_dv *d, int w, int h,
-                              int x, int y, int dw, int dh)
+/* The same for a picture drawn whole, without a view. */
+static inline bool dvbridge_dv_geometry(struct dvbridge_dv *d, int w, int h, int x, int y, int dw, int dh)
 {
     return dvbridge_dv_geometry_view(d, w, h, x, y, dw, dh, NULL);
 }
@@ -218,12 +237,14 @@ static inline long dvbridge_dv_through_view(double offset, double v0, double v1,
 }
 /* The level 5 offsets as offsets of the decoded picture, in the 3840x2160 raster: false when they
  * do not leave a picture. */
-static inline bool dvbridge_dv_area(struct dvbridge_dv *d, unsigned l, unsigned r,
-                          unsigned t, unsigned b, unsigned v[4])
+static inline bool dvbridge_dv_area(struct dvbridge_dv *d, unsigned l, unsigned r, unsigned t,
+                                    unsigned b, unsigned v[4])
 {
-    int w=d->source_w ? d->source_w : 3840, h=d->source_h ? d->source_h : 2160;
-    int dw=d->dest_w ? d->dest_w : 3840, dh=d->dest_h ? d->dest_h : 2160;
-    DV_REQUIRE(l < (unsigned)w && r < (unsigned)w-l && t < (unsigned)h && b < (unsigned)h-t);
+    int w = d->source_w ? d->source_w : 3840, h = d->source_h ? d->source_h : 2160;
+    int dw = d->dest_w ? d->dest_w : 3840, dh = d->dest_h ? d->dest_h : 2160;
+    /* 6.2.2: the bottom right active pixel (Xsize - 1 - right, Ysize - 1 - bottom) is no smaller
+     * than the top left one (left, top) */
+    DV_REQUIRE(l < (unsigned)w && r < (unsigned)w - l && t < (unsigned)h && b < (unsigned)h - t);
     /* Hades: through the part of the picture drawn, where it is not all of it: the edges of the
      * active area beyond that part are those of its place */
     if (d->has_view) {
@@ -231,13 +252,14 @@ static inline bool dvbridge_dv_area(struct dvbridge_dv *d, unsigned l, unsigned 
         v[1]=3840-d->dest_x-dw+(dw-dvbridge_dv_through_view((double)w-r, d->view[0], d->view[2], dw));
         v[2]=d->dest_y+dvbridge_dv_through_view(t, d->view[1], d->view[3], dh);
         v[3]=2160-d->dest_y-dh+(dh-dvbridge_dv_through_view((double)h-b, d->view[1], d->view[3], dh));
-        return v[0]+v[1]<3840 && v[2]+v[3]<2160;
+        return v[0] + v[1] < 3840 && v[2] + v[3] < 2160;
     }
-    v[0]=d->dest_x+lround((double)l*dw/w);
-    v[1]=3840-d->dest_x-dw+lround((double)r*dw/w);
-    v[2]=d->dest_y+lround((double)t*dh/h);
-    v[3]=2160-d->dest_y-dh+lround((double)b*dh/h);
-    return v[0]+v[1]<3840 && v[2]+v[3]<2160;
+    /* the whole picture at its place: each offset scaled from the picture's samples to the place */
+    v[0] = d->dest_x + lround((double)l * dw / w);
+    v[1] = 3840 - d->dest_x - dw + lround((double)r * dw / w);
+    v[2] = d->dest_y + lround((double)t * dh / h);
+    v[3] = 2160 - d->dest_y - dh + lround((double)b * dh / h);
+    return v[0] + v[1] < 3840 && v[2] + v[3] < 2160;
 }
 /* Hades: the blanking margins of a frame from its level 5 offsets.
  *
@@ -309,37 +331,53 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
     }
     return true;
 }
-/* Same canonical no-residual criterion as libplacebo's DOVI mapper.
- * P7 MEL can carry disable_residual_flag=0 while its NLQ is exactly trivial.
- * Do not mistake it for FEL, and do not accept non-trivial NLQ without EL.
- * Caller already validated the metadata buffer and its mapping region. */
+/* Whether the enhancement layer of a stream that does not set disable_residual_flag adds nothing to
+ * the picture (a MEL, as a profile 7 stream may carry), by libplacebo's criterion: the non-linear
+ * inverse quantization (CCM 001 clause 5) of each of the three components is the linear dead zone
+ * method, with no offset, a vdr_in_max of 1 (2^coef_log2_denom in the fixed point of the RPU), and no
+ * dead zone slope or threshold. */
 static inline bool dvbridge_dv_is_mel(const AVDOVIMetadata *m)
 {
-    if (!m) return false;
-    const AVDOVIRpuDataHeader *h=av_dovi_get_header(m);
-    const AVDOVIDataMapping *map=av_dovi_get_mapping(m);
+    if (!m)
+        return false;
+    const AVDOVIRpuDataHeader *h = av_dovi_get_header(m);
+    const AVDOVIDataMapping *map = av_dovi_get_mapping(m);
     if (h->disable_residual_flag || h->coef_log2_denom > 32 ||
-        map->nlq_method_idc != AV_DOVI_NLQ_LINEAR_DZ) return false;
-    uint64_t maximum=UINT64_C(1) << h->coef_log2_denom;
-    for (int c=0;c<3;c++) {
-        const AVDOVINLQParams *n=&map->nlq[c];
-        if (n->nlq_offset || n->vdr_in_max != maximum ||
-            n->linear_deadzone_slope || n->linear_deadzone_threshold) return false;
+        map->nlq_method_idc != AV_DOVI_NLQ_LINEAR_DZ)
+        return false;
+    const uint64_t one = (uint64_t)1 << h->coef_log2_denom;
+    for (int c = 0; c < 3; c++) {
+        const AVDOVINLQParams *q = &map->nlq[c];
+        if (q->nlq_offset || q->vdr_in_max != one || q->linear_deadzone_slope ||
+            q->linear_deadzone_threshold)
+            return false;
     }
     return true;
 }
+/* Appends the low 16 bits of v to the payload, the high byte first (6.2.1: _hi before _lo). */
 static inline void dvbridge_dv_u16(struct dvbridge_dv *d, unsigned v)
-{ d->payload[d->size++] = v >> 8; d->payload[d->size++] = v; }
+{
+    d->payload[d->size++] = (uint8_t)(v >> 8 & 0xFF);
+    d->payload[d->size++] = (uint8_t)(v & 0xFF);
+}
+/* Appends the 32 bits of v, byte 3 (the highest) first (6.2.1: YCCtoRGB_offset, ext_block_length). */
 static inline void dvbridge_dv_u32(struct dvbridge_dv *d, unsigned v)
-{ dvbridge_dv_u16(d, v >> 16); dvbridge_dv_u16(d, v & 65535); }
+{
+    dvbridge_dv_u16(d, v >> 16 & 0xFFFF);
+    dvbridge_dv_u16(d, v & 0xFFFF);
+}
+/* 6.3.4: the CRC32 of the model of ISO/IEC 13818-1 annex A: generator polynomial 0x04C11DB7, the
+ * register preset to all ones, each byte entered most significant bit first, no reflection and no
+ * final XOR. Over a whole packet whose tail holds the CRC of the rest, the result is 0 (6.4.3). */
 static inline uint32_t dvbridge_dv_crc(const uint8_t *p, size_t n)
 {
-    uint32_t c = 0xffffffff;
-    for (size_t j = 0; j < n; j++) {
-        c ^= (uint32_t)p[j] << 24;
-        for (int i = 0; i < 8; i++) c = (c << 1) ^ ((c >> 31) ? 0x04c11db7u : 0);
+    uint32_t crc = 0xFFFFFFFFu;
+    for (size_t i = 0; i < n; i++) {
+        crc ^= (uint32_t)p[i] << 24;
+        for (int k = 0; k < 8; k++)
+            crc = (crc & 0x80000000u) ? (crc << 1) ^ 0x04C11DB7u : crc << 1;
     }
-    return c;
+    return crc;
 }
 /* Hades: a new stream (the output was given back, or the renderer starts again): the serializer
  * starts again, but the metadata id goes on from where it was, so that the display, which may
@@ -421,13 +459,17 @@ static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, 
         if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
     DV_REFUSE(d->size + 13 <= DVBRIDGE_DV_MAX_PAYLOAD,
               "the content mapping v2.9 part alone is over 512 bytes");
-    dvbridge_dv_u32(d, 8); d->payload[d->size++] = 5;
-    for (int j = 0; j < 4; j++) dvbridge_dv_u16(d, v[j]);
-    d->payload[count_pos]++;
+    /* 6.2.1 tables 4 and 5: ext_block_length 8 (6.2.2), ext_block_level 5, then the active area
+     * offsets: left, right, top, bottom */
+    dvbridge_dv_u32(d, 8);
+    d->payload[d->size++] = 5;
+    for (int j = 0; j < 4; j++)
+        dvbridge_dv_u16(d, v[j]);
+    d->payload[count_pos]++; /* num_ext_blocks */
     return true;
 }
-/* Called with metadata from the exact pl_frame being rendered, not the
- * decoder's newest frame. Repeated PTS keeps a stable payload while paused.
+/* The payload of 6.2 and its packets of 6.3 for the frame being rendered: the metadata are that
+ * frame's (not the decoder's newest), and a repeated presentation time (a pause) keeps the same payload.
  * A discontinuity forces scene refresh; no stale RPU across a seek.
  * Hades: source: the transported picture is the output picture of the composer, in the colour
  * representation of the RPU (dvbridge_source.h); else it is reconstructed and converted to BT.2020
@@ -484,6 +526,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
               "a source display whose minimum is above its maximum, or over 12 bits");
     DV_REFUSE(m->num_ext_blocks > 0 && m->num_ext_blocks <= AV_DOVI_MAX_EXT_BLOCKS,
               "no display management blocks (extension blocks) in the RPU");
+    /* the last frame presented again (a pause) */
     bool repeat = d->frames && pts == d->last_pts;
     /* (a gap only counts between two frames of the stream: not into the first one, not for a
      * repeat, not backwards) */
@@ -502,9 +545,12 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     }
     d->reading.skipped = d->reading.skipped_level = 0;
     d->reading.cm40_left_out = d->reading.cm40_dropped = d->reading.cm40_added = 0;
+    /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
-    d->payload[d->size++] = 0;
-    d->payload[d->size++] = repeat ? d->previous[1] : refresh ? 1 : c->scene_refresh_flag;
+    d->payload[d->size++] = 0; /* reserved_0x00_8bits */
+    /* scene_refresh_flag (6.2.2): the last frame's for a repeat, 1 where the scene is refreshed,
+     * else the RPU's */
+    d->payload[d->size++] = (uint8_t)(repeat ? d->previous[1] : refresh ? 1 : c->scene_refresh_flag);
     int matrix[] = {9574,0,13802,9574,-1540,-5348,9574,17610,0};
     int lms[] = {7222,8771,390,2654,12430,1300,0,422,15962};
     unsigned offsets[] = {16777216, 134217728, 134217728}, depth = 12, space = 0;
@@ -554,15 +600,17 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             space = 2;
         }
     }
-    for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, (uint16_t)matrix[i]);
+    for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, (uint16_t)matrix[i]); /* YCCtoRGB_coef[c][i] */
     for (int i = 0; i < 3; i++) dvbridge_dv_u32(d, offsets[i]);
     for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, (uint16_t)lms[i]);
-    dvbridge_dv_u16(d, 65535); dvbridge_dv_u32(d, 0); dvbridge_dv_u32(d, 0);
+    dvbridge_dv_u16(d, 65535); dvbridge_dv_u32(d, 0); dvbridge_dv_u32(d, 0); /* 2 x 0xFF, 8 x 0x00 */
     d->payload[d->size++] = depth; d->payload[d->size++] = space;
-    d->payload[d->size++] = 1; d->payload[d->size++] = 1;
-    dvbridge_dv_u16(d, c->source_min_pq); dvbridge_dv_u16(d, c->source_max_pq);
-    dvbridge_dv_u16(d, 42);
-    unsigned count_pos = d->size++;
+    d->payload[d->size++] = 1; /* reserved_0x01_8bits */
+    d->payload[d->size++] = 1; /* reserved_0x01_8bits */
+    dvbridge_dv_u16(d, c->source_min_pq); /* source_min_PQ */
+    dvbridge_dv_u16(d, c->source_max_pq); /* source_max_PQ */
+    dvbridge_dv_u16(d, 42);               /* reserved_0x00_8bits, reserved_0x2a_8bits */
+    unsigned count_pos = d->size++;       /* num_ext_blocks: counted as the blocks are written */
     d->payload[count_pos] = 0;
     d->blocks_at = count_pos;
     unsigned l1 = 0, area = 0, targets[AV_DOVI_MAX_EXT_BLOCKS], ntargets = 0;
@@ -571,22 +619,28 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
      * the order of their rank: every block of the v2.9 part comes before the v4.0 part. */
     unsigned v40_size = 0, v40_count = 0, v40_written = 0;
     bool v40_begun = false;
+    /* the extension blocks in the order they are written, and their ranks */
     const AVDOVIDmData *ordered[AV_DOVI_MAX_EXT_BLOCKS];
     unsigned order[AV_DOVI_MAX_EXT_BLOCKS];
     bool rpu_v40 = false; /* (Hades: the RPU has a block of the v4.0 part, cm40_default) */
     bool rpu_l2 = false;  /* (Hades: ... and one of level 2, the trims of v2.9: cm40_auto_no_trims) */
-    for(int i=0;i<m->num_ext_blocks;i++) {
-        const AVDOVIDmData *e=av_dovi_get_ext(m,i);
-        unsigned rank=e->level;
+    for (int i = 0; i < m->num_ext_blocks; i++) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
+        unsigned rank = e->level;
         if(e->level==3 || (e->level>=8 && e->level<=11) || e->level==254){rank+=256;rpu_v40=true;}
         if(e->level==2) rpu_l2=true;
-        int j=i;
-        while(j>0 && order[j-1]>rank) {ordered[j]=ordered[j-1];order[j]=order[j-1];j--;}
-        ordered[j]=e;order[j]=rank;
+        /* a stable insertion by rank: after every block already placed whose rank is not greater */
+        int k = i;
+        for (; k > 0 && order[k - 1] > rank; k--) {
+            order[k] = order[k - 1];
+            ordered[k] = ordered[k - 1];
+        }
+        order[k] = rank;
+        ordered[k] = e;
     }
     for (int i = 0; i < m->num_ext_blocks; i++) {
         const AVDOVIDmData *e = ordered[i];
-        unsigned v[7] = {0}, n = 0;
+        unsigned v[7] = {0}, n = 0; /* the values of a block of level 1, 2 or 5, and how many */
         /* Hades: the level 5 block made for the raster, where the metadata have none, goes where an
          * RPU's own goes: at the end of the v2.9 part, before the first block of the v4.0 part. (It
          * went after the v4.0 part, an order that no RPU has.) */
@@ -604,7 +658,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         if (d->no_trims && (e->level == 2 || e->level == 8 || e->level == 10))
             continue; /* Hades: the display is sent no trims */
         switch (e->level) {
-        case 1:
+        case 1: /* 6.2.1 table 5: content range */
             DV_REFUSE(!area, "a level 1 block after the level 5 one"); l1++; n = 3;
             v[0] = e->l1.min_pq; v[1] = e->l1.max_pq; v[2] = e->l1.avg_pq;
             DV_REFUSE(v[0] <= v[1], "a level 1 block whose minimum is above its maximum");
@@ -613,15 +667,20 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             if (v[2] < v[0]) v[2] = v[0];
             if (v[2] > v[1]) v[2] = v[1];
             break;
-        case 2:
+        case 2: /* trim pass */
             DV_REFUSE(!area, "a level 2 block after the level 5 one"); n = 7;
-            v[0] = e->l2.target_max_pq; v[1] = e->l2.trim_slope; v[2] = e->l2.trim_offset;
-            v[3] = e->l2.trim_power; v[4] = e->l2.trim_chroma_weight;
-            v[5] = e->l2.trim_saturation_gain; v[6] = (uint16_t)e->l2.ms_weight;
+            v[0] = e->l2.target_max_pq;
+            v[1] = e->l2.trim_slope;
+            v[2] = e->l2.trim_offset;
+            v[3] = e->l2.trim_power;
+            v[4] = e->l2.trim_chroma_weight;
+            v[5] = e->l2.trim_saturation_gain;
+            v[6] = (uint16_t)e->l2.ms_weight; /* 6.2.2: all bits 1 (-1) when unspecified */
             for (unsigned j = 0; j < ntargets; j++)
                 DV_REFUSE(targets[j] != v[0], "two level 2 blocks of the same target display");
-            targets[ntargets++] = v[0]; break;
-        case 5:
+            targets[ntargets++] = v[0];
+            break;
+        case 5: /* active area */
             area++; n = 4;
             DV_REFUSE(area == 1, "two level 5 blocks");
             DV_REFUSE(l1 == 1,
@@ -633,6 +692,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             for (int j = 0; j < 4; j++)
                 if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
             break;
+        /* level 4 (content mapping v2.9) and levels 3, 8 to 11 and 254 (v4.0): their bytes in the
+         * RPU, converted for the tunnel by dvbridge_cm4_wire() */
         case 4: case 3: case 8: case 9: case 10: case 11: case 254: {
             /* Hades: the v4.0 part, for a display that does not read it (level 4 is of v2.9) */
             const bool v40 = e->level != 4;
@@ -650,7 +711,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 v40_size = d->size;
                 v40_count = d->payload[count_pos];
             }
-            uint8_t wire[32];
+            uint8_t wire[32]; /* the payload of the block as it goes to the display */
             const bool kept = e->dvbridge_raw_magic == 0x41424456;
             const int size = kept ? dvbridge_cm4_wire(e->level, e->dvbridge_original_bytes,
                                                       e->dvbridge_original_length, wire) : -1;
@@ -682,13 +743,16 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 d->cm40_length = e->dvbridge_original_length;
                 continue;
             }
-            dvbridge_dv_u32(d,size);d->payload[d->size++]=e->level;
-            memcpy(d->payload+d->size,wire,size);d->size+=size;d->payload[count_pos]++;
+            dvbridge_dv_u32(d, (unsigned)size); /* ext_block_length (6.2.1 table 4) */
+            d->payload[d->size++] = e->level;   /* ext_block_level */
+            memcpy(d->payload + d->size, wire, (size_t)size);
+            d->size += (unsigned)size;
+            d->payload[count_pos]++;
             if (v40)
                 v40_written++;
             continue;
         }
-        case 6: continue; /* Static HDR10 fallback, not dynamic DV wire data. */
+        case 6: continue; /* level 6 is the static HDR10 metadata: not sent in the tunnel */
         case 255: continue; /* Encoder debug data (FFmpeg parses it), not display metadata. */
         default: /* (not reached: the levels above are all the known ones) */
             DV_REFUSE(false, "an extension block of a level that the serializer does not know");
@@ -700,8 +764,10 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                                       : "an offset of the level 5 block over 12 bits");
         DV_REFUSE(d->size + 5 + n * 2 <= DVBRIDGE_DV_MAX_PAYLOAD,
                   "the content mapping v2.9 part alone is over 512 bytes");
-        dvbridge_dv_u32(d, n * 2); d->payload[d->size++] = e->level;
-        for (unsigned j = 0; j < n; j++) dvbridge_dv_u16(d, v[j]);
+        dvbridge_dv_u32(d, n * 2);        /* ext_block_length: 6, 14 or 8 (6.2.2) */
+        d->payload[d->size++] = e->level; /* ext_block_level */
+        for (unsigned j = 0; j < n; j++)
+            dvbridge_dv_u16(d, v[j]);
         d->payload[count_pos]++;
     }
     DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
@@ -756,27 +822,48 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     }
     DV_REFUSE(d->size<=DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos]<=AV_DOVI_MAX_EXT_BLOCKS,
               "a payload over 512 bytes, or of more than 32 blocks");
-    if (d->frames && (d->previous_size != d->size || memcmp(d->previous, d->payload, d->size))) {
-        d->id = (d->id + 1) & 15; d->changes++;
+    /* 6.3.1: a metadata id is incremented each time the metadata change */
+    if (d->frames && (d->size != d->previous_size || memcmp(d->payload, d->previous, d->size) != 0)) {
+        d->id = (d->id + 1) % 16;
+        d->changes++;
     } else if (!d->frames && d->restart) {
         d->id = (d->id + 1) & 15; d->changes++;
     }
     d->restart = false;
-    memcpy(d->previous, d->payload, d->size); d->previous_size = d->size;
+    memcpy(d->previous, d->payload, d->size);
+    d->previous_size = d->size;
+    /* 6.3.1, 6.3.3: the first packet carries 119 bytes of the payload, every other one 121 */
     d->count = d->size <= 119 ? 1 : 1 + (d->size - 119 + 120) / 121;
     DV_REFUSE(d->count <= DVBRIDGE_DV_MAX_PACKETS, "more transport packets than there is room for");
     memset(d->packets, 0, sizeof(d->packets));
-    unsigned off = 0;
     for (unsigned i = 0; i < d->count; i++) {
         uint8_t p[128] = {0};
-        p[0] = (d->count == 1 ? 0 : i == 0 ? 1 : i + 1 == d->count ? 3 : 2) << 6;
-        p[1] = (d->id << 4) | d->id;
-        unsigned start = i ? 3 : 5, room = i ? 121 : 119;
-        unsigned take = d->size - off; if (take > room) take = room;
-        if (!i) { p[3] = d->size >> 8; p[4] = d->size; }
-        memcpy(p + start, d->payload + off, take); off += take;
-        uint32_t crc = dvbridge_dv_crc(p, 124);
-        for (int j = 0; j < 4; j++) p[124+j] = crc >> (24-j*8);
+        /* 6.3.2: packet_type in bits 7 and 6 (0b00 a single packet; 0b01 the first, 0b10 one
+         * between, 0b11 the last), metadata_type, metadata_version and no_md 0; then the affected
+         * and the current metadata id, the same (the metadata of this picture); then reserved and
+         * EOS, 0 */
+        const unsigned type = d->count == 1 ? 0 : i == 0 ? 1 : i + 1 == d->count ? 3 : 2;
+        p[0] = (uint8_t)(type << 6);
+        p[1] = (uint8_t)((d->id & 15) << 4 | (d->id & 15));
+        /* 6.3.3: the first packet's body starts with metadata_length (hi, lo) and carries 119
+         * bytes of the payload, every other one 121; the trailing bytes are 0 */
+        unsigned at = 3, room = 121, from = 0;
+        if (i == 0) {
+            p[3] = (uint8_t)(d->size >> 8);
+            p[4] = (uint8_t)(d->size & 0xFF);
+            at = 5;
+            room = 119;
+        } else {
+            from = 119 + (i - 1) * 121;
+        }
+        const unsigned left = d->size > from ? d->size - from : 0;
+        memcpy(p + at, d->payload + from, left < room ? left : room);
+        /* 6.3.4: the CRC32 of the first 992 bits (124 bytes), CRC32[31:24] first */
+        const uint32_t crc = dvbridge_dv_crc(p, 124);
+        p[124] = (uint8_t)(crc >> 24);
+        p[125] = (uint8_t)(crc >> 16 & 0xFF);
+        p[126] = (uint8_t)(crc >> 8 & 0xFF);
+        p[127] = (uint8_t)(crc & 0xFF);
         DV_REFUSE(!dvbridge_dv_crc(p, 128), "a transport packet whose CRC does not check");
         /* Hades: four bytes to a word, the first in the high bits: the bits of a packet then run
          * from the highest bit of its first word down (see pack_gles300.frag) */
@@ -784,9 +871,9 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             d->packets[i*32+j] = (uint32_t)p[4*j] << 24 | (uint32_t)p[4*j+1] << 16 |
                                  (uint32_t)p[4*j+2] << 8 | p[4*j+3];
     }
-    d->last_pts = pts; d->frames++;
+    d->last_pts = pts;
+    d->frames++;
     return true;
 }
 
-
-#endif
+#endif /* MPV_DVBRIDGE_DV_H */
