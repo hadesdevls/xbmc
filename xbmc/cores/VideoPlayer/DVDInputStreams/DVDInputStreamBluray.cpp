@@ -380,12 +380,11 @@ bool CDVDInputStreamBluray::Open()
   else
     CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - BluRay not detected");
 
-  // Hades: a disc with BD-J titles says whether their menus can run here, and why not, in the
-  // log without debug logging.
+  // Hades: a disc with BD-J titles says whether their menus can run here (in the BD-J service,
+  // never in Kodi), and why not, in the log without debug logging.
   std::optional<KODI::BLURAYJAVA::BdjReport> bdj;
   if (disc_info->bdj_detected)
-    bdj = KODI::BLURAYJAVA::ReportBdj(disc_info->libjvm_detected, disc_info->bdj_handled,
-                                      "CDVDInputStreamBluray::Open - BD-J");
+    bdj = KODI::BLURAYJAVA::ReportBdj(disc_info->bdj_handled, "CDVDInputStreamBluray::Open - BD-J");
   m_bdjReport = bdj;
   m_bdjErrorTold = false;
 
@@ -551,8 +550,8 @@ void CDVDInputStreamBluray::ProcessEvent() {
     {
     case BD_ERROR_HDMV:
     case BD_ERROR_BDJ:
-      // Hades: a Java runtime that loads and still does not run the menus (Java 24 and later
-      // has no security manager) is said, with what is known of it, once per disc
+      // Hades: menus that the BD-J service was given and did not start are said, with what is
+      // known, once per disc (libbluray's own lines say why)
       if (m_event.param == BD_ERROR_BDJ && m_bdjReport && !m_bdjErrorTold)
       {
         m_bdjErrorTold = true;
