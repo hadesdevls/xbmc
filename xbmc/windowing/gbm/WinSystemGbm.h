@@ -120,6 +120,10 @@ public:
   //! is kept on the screen where no vblank can (video/dvkeepbycommit). False when it was refused,
   //! or there is no such frame.
   bool FlipDVBridgeAgain(CDVBridgeState& state);
+  //! Hades: what keeps a transport frame from going out in the mode on the output without a
+  //! modeset, as FlipDVBridgePage() commits one, asked before it is drawn
+  //! (DVBRIDGE::EndOfStreamUnfit()); nullptr where nothing does
+  const char* DVEndOfStreamUnfit() const;
   //! Hades: native Dolby Vision can be left with res, the mode that Kodi sets next, in one commit
   //! (see FlipDVBridgePage()), with every backend (CModeChangeHold::DVRestoreJoins()): the output
   //! is captured for native output and on, and res is another mode of the size of the window, not

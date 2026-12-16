@@ -475,6 +475,9 @@ private:
   //! Hades: one more transport frame, black, that marks the end of the signal (video/dveos;
   //! DVBRIDGE::EndOfStreamFrame()), in a commit that waits for its flip; said in the log
   void PresentDVEndOfStream();
+  //! Hades: ... whether that frame goes before the restoration that comes (DVBRIDGE::
+  //! EndOfStreamFrame(): the setting, the transport on the output, not Low-Latency, not sent yet)
+  bool DVEndOfStreamWanted() const;
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
   std::atomic<bool> m_dvViewKeepsOrdinary{false};

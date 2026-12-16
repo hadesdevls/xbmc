@@ -274,6 +274,15 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   const drmModeModeInfo* before = nullptr;
   if ((m_dvEndDeferred || m_dvMovePending) && DVModeChangeJoins(m_dvState, res))
   {
+    // Hades: the frame that marks the end of the signal (video/dveos, off by default) goes first,
+    // as the last frame of the transport, in the mode on the output: once the mode of res is
+    // selected below, it would be checked against that mode, and committed with what the plane
+    // takes of res (PresentDVEndOfStream(), DVBRIDGE::EndOfStreamUnfit())
+    if (DVEndOfStreamWanted())
+    {
+      WaitDVBridgeFlip();
+      PresentDVEndOfStream();
+    }
     OnLostDevice();
     m_displayLostSent = true;
     before = m_DRM->GetSelectedMode();
@@ -3460,16 +3469,27 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   return CWinSystemGbmEGLContext::DestroyWindow();
 }
 
+bool CWinSystemGbmGLESContext::DVEndOfStreamWanted() const
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  return DVBRIDGE::EndOfStreamFrame(advanced && advanced->m_videoDVEndOfStream,
+                                    m_dvState.TransportLive(),
+                                    m_dvBridge && m_dvBridge->LowLatency(), m_dvEndOfStreamSent);
+}
+
 void CWinSystemGbmGLESContext::PresentDVEndOfStream()
 {
   // (once for the restoration that follows: not again when it is refused and tried again)
   m_dvEndOfStreamSent = true;
   unsigned int packets = 0;
-  const char* why = nullptr;
+  // Hades: checked against the mode on the output, and against what a commit takes of the window,
+  // before anything is drawn: a frame that would not go out as a frame of the transport is not
+  // drawn, swapped or committed, and the request that Kodi has queued stays as it is
+  // (DVBRIDGE::EndOfStreamUnfit())
+  const char* why = !m_dvBridge ? "there is no bridge" : DVEndOfStreamUnfit();
   bool shown = false;
-  if (!m_dvBridge)
-    why = "there is no bridge";
-  else if (m_dvBridge->DrawEndOfStream(0, m_nWidth, m_nHeight, true, packets, why))
+  if (!why && m_dvBridge->DrawEndOfStream(0, m_nWidth, m_nHeight, true, packets, why))
   {
     // a transport frame like the others, in a commit that waits for its flip; the restoration
     // follows it
@@ -3529,12 +3549,9 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
     // then.
     WaitDVBridgeFlip();
     // Hades: the end of the signal marked first by one more transport frame, as a comparison for a
-    // display (video/dveos, off: DVBRIDGE::EndOfStreamFrame())
-    const auto component = CServiceBroker::GetSettingsComponent();
-    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-    if (DVBRIDGE::EndOfStreamFrame(advanced && advanced->m_videoDVEndOfStream,
-                                   m_dvState.TransportLive(),
-                                   m_dvBridge && m_dvBridge->LowLatency(), m_dvEndOfStreamSent))
+    // display (video/dveos, off: DVBRIDGE::EndOfStreamFrame()). Where the restoration goes out with
+    // the mode that Kodi sets next, SetFullScreen() sent it before that mode was selected.
+    if (DVEndOfStreamWanted())
       PresentDVEndOfStream();
     // Restore signaling with a clean ordinary framebuffer, never tunnel pixels.
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
