@@ -568,6 +568,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31701 + (labelId - 39987));
   if (labelId == 39890 || labelId == 39891)
     return CGUIUtils::GetHadesString(labelId, 31960 + (labelId - 39890));
+  // the dialogue normalisation in passthrough (System > Audio): label, help
+  if (labelId == 39760 || labelId == 39761)
+    return CGUIUtils::GetHadesString(labelId, 32360 + (labelId - 39760));
   if (labelId >= 39880 && labelId <= 39883)
     return CGUIUtils::GetHadesString(labelId, 32110 + (labelId - 39880));
   if (labelId == 39962 || labelId == 39963)
