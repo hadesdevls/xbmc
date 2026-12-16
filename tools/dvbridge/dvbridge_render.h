@@ -220,6 +220,25 @@ struct dvbridge_gamut_table {
 /* false before a render of this renderer mapped a picture */
 bool dvbridge_render_gamut_table(const struct dvbridge_renderer *renderer,
                                  struct dvbridge_gamut_table *table);
+/* Hades: the gamut mapping table of a mapping to a display is made ahead, on a thread of its own,
+ * from when the mapping is set (dvbridge_render_hdr10_mapping(),
+ * dvbridge_render_set_low_latency()), and the first picture that maps takes it instead of waiting
+ * while libplacebo makes it (libplacebo-9980: the same table, byte for byte; where it is not the
+ * one needed, libplacebo makes it as before). On by default; dvbridge_render_use_gamut_ahead()
+ * turns it off (to compare). dvbridge_render_gamut_made() says how the last table that libplacebo
+ * took was made: false before any. */
+#define DVBRIDGE_RENDER_GAMUT_AHEAD 1
+void dvbridge_render_use_gamut_ahead(struct dvbridge_renderer *renderer, bool use);
+struct dvbridge_gamut_made {
+    unsigned serial;  /* counts the tables taken: one that is new to the caller is one to tell */
+    bool ahead;       /* made ahead, and taken */
+    bool ahead_other; /* made by the render that needed it; the one made ahead was another */
+    double make_ms;   /* what making it took (on its thread, or on the thread that draws) */
+    double lead_ms;   /* ahead: from when it was asked for to when a render needed it */
+    double wait_ms;   /* ahead: what that render waited for the rest of it */
+};
+bool dvbridge_render_gamut_made(const struct dvbridge_renderer *renderer,
+                                struct dvbridge_gamut_made *made);
 
 #define DVBRIDGE_RENDER_LOW_LATENCY 1
 bool dvbridge_render_set_low_latency(struct dvbridge_renderer *renderer,
