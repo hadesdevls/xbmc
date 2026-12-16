@@ -1707,6 +1707,19 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
 
   // this will go away when render systems gets its own thread
   CServiceBroker::GetWinSystem()->DriveRenderLoop();
+
+  // Hades: a frame whose GUI pass was to be left out by the dirty-driven skip above draws it after
+  // all where the GUI was marked dirty since its windows were processed: by the picture that the
+  // player chose for this frame in DriveRenderLoop() (its subtitles, CRenderManager::
+  // PrepareOverlays()), by the debug information of the player, by a change of the area of the
+  // video. They go out with the frame they come with, as where the GUI pass is drawn in every
+  // frame; the next frame was too late (CWinSystemGbmGLESContext::GuiPassReusable())
+  if (m_skipGuiRender)
+  {
+    auto* gui = CServiceBroker::GetGUI();
+    if (gui && gui->GetWindowManager().MarkedSinceProcess())
+      m_skipGuiRender = false;
+  }
 }
 
 

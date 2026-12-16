@@ -1329,6 +1329,7 @@ void CGUIWindowManager::Process(unsigned int currentTime)
   assert(CServiceBroker::GetAppMessenger()->IsProcessThread());
   std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
 
+  m_markedSinceProcess = false; // (Hades: MarkedSinceProcess())
   m_dirtyregions.clear();
 
   CGUIWindow* pWindow = GetWindow(GetActiveWindow());
@@ -1382,6 +1383,9 @@ void CGUIWindowManager::MarkDirty()
 void CGUIWindowManager::MarkDirty(const CRect& rect)
 {
   m_tracker.MarkDirtyRegion(CDirtyRegion(rect));
+  // (Hades: a region that the next Render() draws; an empty one is not kept by the tracker)
+  if (!rect.IsEmpty())
+    m_markedSinceProcess = true;
 
   CGUIWindow* pWindow = GetWindow(GetActiveWindow());
   if (pWindow)
