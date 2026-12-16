@@ -205,7 +205,9 @@ private:
   unsigned int m_readsLeft{0};
   bool m_loggedReads{false};
 
-  //! Hades: whether the second view is appended, or waits for an anchor picture
+  //! Hades: whether every picture of the base view has gone on with its second view since the
+  //! decoder was started or flushed, or the second view waits for an anchor picture. It is
+  //! about the decoder, and so outlives a clip: only a seek or a flush starts it anew.
   KODI::MULTIVIEW::Rejoin m_rejoin;
 
   //! Hades: times that the clip was placed again at the base view without the two meeting in
@@ -213,9 +215,7 @@ private:
   unsigned int m_placedWithoutPair{0};
   bool m_placingGivenUp{false};
 
-  //! Hades: whether the clip of the second view ended at its end (and not on a read that
-  //! failed), and whether its ending was reported
-  bool m_dependentEndedAtEnd{false};
+  //! Hades: whether it was reported that the clip of the second view gives nothing more
   bool m_loggedEnded{false};
 
   //! Hades: the play item that the second view was last asked for, the eye of its base view by
