@@ -22,6 +22,7 @@
 #include "BootOptions.h"
 #include "DVDisplaySignal.h"
 #include "DisplayLook.h"
+#include "FrlKeep.h"
 #include "ModeChangeHold.h"
 #endif
 #include "drm/DRMObject.h"
@@ -518,6 +519,17 @@ protected:
   //! ... and, in every mode set that Kodi makes, while "HDMI variable refresh rate (VRR)" is off
   //! (videoscreen.hadeshdmivrr): the staged value came from the setting (for the log)
   bool m_hdmiVrrOffBySetting = false;
+  //! Hades: NV_HDMI_FRL_KEEP (FrlKeep.h): the modes of videos stay on HDMI FRL while the menus need
+  //! it; staged in each commit with a mode set (StageFrlKeep()), what came of it said after the
+  //! commit (FrlKeepCommitted()); not asked for while the menus go to a TMDS mode after a hang
+  //! (m_frlKeepBlocked, set by CWinSystemGbmGLESContext::FallBackToTmdsMode())
+  std::optional<uint64_t> m_frlKeepStaged;
+  bool m_frlKeepModeset = false;
+  bool m_frlKeepBlocked = false;
+  KODI::WINDOWING::GBM::FRL_KEEP::Why m_frlKeepWhy =
+      KODI::WINDOWING::GBM::FRL_KEEP::Why::MENUS_FIT_TMDS;
+  int64_t m_frlKeepMenusKHz = 0;
+  std::string m_frlKeepMenus;
   //! ... the connector has NV_HDMI_VRR_OFF: the setting is shown (ReadOutputFormat())
   bool m_hdmiVrrChoice = false;
   //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
@@ -586,6 +598,11 @@ protected:
   void StageVrrMediaMode();
   void StageHdmiVrrOff();
   void HdmiVrrOffCommitted();
+  //! Hades: NV_HDMI_FRL_KEEP (FrlKeep.h), as NV_HDMI_VRR_OFF; and the pixel clock of the mode of the
+  //! menus (the resolution chosen in Settings), 0 where it is not known, with the mode in words
+  void StageFrlKeep();
+  void FrlKeepCommitted();
+  int64_t MenusClockKHz(std::string& text) const;
   //! Hades: Kodi's limited range made by the driver where the connector has "Broadcast RGB"
   //! (CRgbRange): staged in a commit that allows a mode set (StageRgbRange()), what came of it said
   //! after the commit, with a line of the log for each mode and range (RgbRangeCommitted()), and

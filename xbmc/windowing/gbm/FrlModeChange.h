@@ -50,6 +50,9 @@
  *   each failure and at most MAX_FALLBACKS times while Kodi runs; the resolution chosen by the user
  *   stays what it is (the next video, and the next start, go back to it). Where that does not bring
  *   the flips back either, the output is turned off and on again as before.
+ * Since NV_HDMI_FRL_KEEP (FrlKeep.h), a video whose menus need FRL goes from FRL to FRL and back,
+ * so these changes of mode from TMDS to FRL are left where the output was over TMDS before: Kodi's
+ * start from a console mode over TMDS, the menus after a fallback, another resolution chosen.
  * Pure: a test builds it on the host (tools/regress/kodi-host/output/presfix/frl_mode_change_test.cpp).
  */
 namespace KODI::WINDOWING::GBM::FRL_MODE_CHANGE
