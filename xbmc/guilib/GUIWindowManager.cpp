@@ -22,6 +22,7 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "events/windows/GUIWindowEventLog.h"
+#include "filesystem/File.h"
 #include "favourites/GUIWindowFavourites.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
@@ -67,6 +68,7 @@
 #include "windows/GUIWindowStartup.h"
 #include "windows/GUIWindowSystemInfo.h"
 
+#include <chrono>
 #include <cmath>
 #include <mutex>
 
@@ -216,6 +218,14 @@ void CGUIWindowManager::Initialize()
   m_initialized = true;
 
   LoadNotOnDemandWindows();
+
+  // Hades: the windows that open over a video, which the menus load ahead while they are idle
+  // (PreloadForVideo()), in the order that they are most often opened. Not the categories of the
+  // settings (a window each, of the same skin file), nor the player information of Hades of its own
+  // (a skin with its own pages has no use for it), nor what opens seldom over a video.
+  m_preload.Reset({WINDOW_DIALOG_VIDEO_OSD, WINDOW_DIALOG_PLAYER_PROCESS_INFO, WINDOW_SETTINGS_MENU,
+                   WINDOW_DIALOG_VIDEO_OSD_SETTINGS, WINDOW_DIALOG_AUDIO_OSD_SETTINGS,
+                   WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS, WINDOW_DIALOG_FULLSCREEN_INFO});
 
   CServiceBroker::GetAppMessenger()->RegisterReceiver(this);
 }
@@ -1871,6 +1881,35 @@ bool CGUIWindowManager::IsWindowVisible(int id) const
 bool CGUIWindowManager::IsWindowVisible(const std::string &xmlFile) const
 {
   return IsWindowActive(xmlFile, false);
+}
+
+void CGUIWindowManager::PreloadForVideo(bool idle)
+{
+  if (!idle || !m_preload.Pending())
+    return;
+  const int id = m_preload.Next();
+  CGUIWindow* window = GetWindow(id);
+  const std::string file = window ? window->GetProperty("xmlfile").asString() : std::string();
+  const auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+  if (!window || file.empty() || !skin)
+    m_preload.Took(file, CWindowPreload::Result::NOT_IN_SKIN, 0.0);
+  else if (window->GetLoadType() != CGUIWindow::KEEP_IN_MEMORY)
+    m_preload.Took(file, CWindowPreload::Result::NOT_KEPT, 0.0);
+  else if (window->IsActive() || !window->WouldLoad())
+    m_preload.Took(file, CWindowPreload::Result::ALREADY, 0.0);
+  else if (!XFILE::CFile::Exists(skin->GetSkinPath(file)))
+    m_preload.Took(file, CWindowPreload::Result::NOT_IN_SKIN, 0.0);
+  else
+  {
+    const auto start = std::chrono::steady_clock::now();
+    const bool loaded = window->Initialize();
+    const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - start;
+    m_preload.Took(file, loaded ? CWindowPreload::Result::LOADED : CWindowPreload::Result::FAILED,
+                   took.count());
+  }
+  const std::string summary = m_preload.Summary();
+  if (!summary.empty())
+    CLog::Log(LOGINFO, "{}", summary);
 }
 
 void CGUIWindowManager::LoadNotOnDemandWindows()

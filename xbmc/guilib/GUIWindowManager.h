@@ -12,6 +12,7 @@
 #include "GUIWindow.h"
 #include "IMsgTargetCallback.h"
 #include "IWindowManagerCallback.h"
+#include "WindowPreload.h"
 #include "guilib/WindowIDs.h"
 #include "messaging/IMessageTarget.h"
 
@@ -132,6 +133,14 @@ public:
    \return true if the window manager is initialized, false otherwise.
    */
   bool Initialized() const { return m_initialized; }
+
+  /*! \brief Hades: load one of the windows that open over a video ahead, while the menus are idle
+   (CWindowPreload; application thread, once a pass of the loop)
+   \param idle CWindowPreload::Idle() of the application now
+   */
+  void PreloadForVideo(bool idle);
+  //! Hades: some of those windows are still to be loaded ahead
+  bool PreloadForVideoPending() const { return m_preload.Pending(); }
 
   /*! \brief Return whether a nested render loop is currently running.
    A modal dialog pumps the application from its own Open() loop, leaving the GUI
@@ -301,6 +310,7 @@ private:
 
   int  m_iNested;
   bool m_initialized;
+  CWindowPreload m_preload; //!< Hades: see PreloadForVideo()
   mutable bool m_touchGestureActive{false};
   mutable bool m_inhibitTouchGestureEvents{false};
 

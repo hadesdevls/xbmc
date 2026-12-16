@@ -144,6 +144,7 @@ set(HEADERS AspectRatio.h
             GUIVisualisationControl.h
             GUIWindow.h
             GUIWindowManager.h
+            WindowPreload.h
             GUIWrappingListContainer.h
             IAudioDeviceChangedCallback.h
             IDirtyRegionSolver.h
