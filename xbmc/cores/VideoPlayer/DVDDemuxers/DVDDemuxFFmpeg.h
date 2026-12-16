@@ -9,6 +9,9 @@
 #pragma once
 
 #include "DVDDemux.h"
+#ifdef HAVE_DVBRIDGE
+#include "DVLayerMerge.h"
+#endif
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
 #include <map>
@@ -176,6 +179,20 @@ protected:
     AVPacket pkt;       // packet ffmpeg returned
     int      result;    // result from av_read_packet
   }m_pkt;
+
+  //! \brief av_read_frame(), with the two tracks of a Dolby Vision stream joined
+  int ReadFrame(AVPacket* packet);
+#ifdef HAVE_DVBRIDGE
+  // Dolby Vision in two video tracks (see CDVLayerMerge): the streams of the two layers, or -1
+  int m_dvBaseIndex = -1;
+  int m_dvEnhancementIndex = -1;
+  AVDOVIDecoderConfigurationRecord m_dvRecord{}; //!< of the stream that the two tracks become
+  uint64_t m_dvReported = 0; //!< access units counted in the last line of the log
+  CDVLayerMerge m_dvMerge;
+  void FindDVLayers();
+  void KeepDVLayers();
+  void ReportDVLayers();
+#endif
 
   struct AVCodecParametersDeleter
   {

@@ -720,6 +720,12 @@ void CDVDDemuxFFmpeg::Dispose()
 {
   m_pkt.result = -1;
   av_packet_unref(&m_pkt.pkt);
+#ifdef HAVE_DVBRIDGE
+  ReportDVLayers();
+  m_dvMerge.Clear();
+  m_dvBaseIndex = -1;
+  m_dvEnhancementIndex = -1;
+#endif
 
   if (m_pFormatContext)
   {
@@ -766,6 +772,9 @@ void CDVDDemuxFFmpeg::Flush()
 
   m_pkt.result = -1;
   av_packet_unref(&m_pkt.pkt);
+#ifdef HAVE_DVBRIDGE
+  m_dvMerge.Clear();
+#endif
 
   m_displayTime = 0;
   m_dtsAtDisplayTime = DVD_NOPTS_VALUE;
@@ -1071,6 +1080,115 @@ double CDVDDemuxFFmpeg::ConvertTimestamp(int64_t pts, int den, int num)
   return timestamp * DVD_TIME_BASE;
 }
 
+#ifdef HAVE_DVBRIDGE
+// The transport stream of a UHD Blu-ray carries Dolby Vision profile 7 in two video tracks, which
+// libavformat puts in a stream group. Without this the player opens the first one, the base
+// layer, and plays HDR10. Called while the streams are made, when the program that plays is known
+// and before its streams are added.
+void CDVDDemuxFFmpeg::FindDVLayers()
+{
+  using Result = CDVLayerMerge::Layers::Result;
+  const CDVLayerMerge::Layers layers = CDVLayerMerge::Find(m_pFormatContext, m_program);
+
+  if (layers.result == Result::NOT_START_CODES)
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: Dolby Vision profile 7 in two video tracks (streams {} and {}) "
+              "that are not start-code streams: not joined, the base layer plays alone",
+              layers.base, layers.enhancement);
+  else if (layers.result == Result::WRONG_SIZE)
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: the second HEVC track of this Blu-ray stream (stream {}) does "
+              "not have the size of a Dolby Vision enhancement layer for the base layer of "
+              "stream {}: not joined, the base layer plays alone",
+              layers.enhancement, layers.base);
+
+  const bool joined = layers.result == Result::JOINED;
+  const int base = joined ? layers.base : -1;
+  const int enhancement = joined ? layers.enhancement : -1;
+
+  // the same pair as before (the streams are made again, a program change): what waits stays
+  if (base == m_dvBaseIndex && enhancement == m_dvEnhancementIndex)
+  {
+    if (joined)
+    {
+      // more may be known of it by now (the size, the frame rate)
+      m_dvRecord = layers.record;
+      m_dvMerge.SetRate(layers.rate);
+    }
+    return;
+  }
+
+  ReportDVLayers();
+  m_dvMerge.Clear();
+  m_dvBaseIndex = base;
+  m_dvEnhancementIndex = enhancement;
+  m_dvRecord = layers.record;
+  if (!joined)
+    return;
+
+  m_dvMerge.SetRate(layers.rate);
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: Dolby Vision profile 7 in two video tracks ({}): the enhancement "
+            "layer and the RPU of stream {} are joined to the base layer of stream {}",
+            layers.described ? "Dolby Vision descriptor"
+                             : "a Blu-ray stream, by its stream numbers",
+            enhancement, base);
+}
+
+// After the streams are made: the enhancement layer is no stream of the player, but its packets
+// are needed.
+void CDVDDemuxFFmpeg::KeepDVLayers()
+{
+  if (m_dvBaseIndex < 0)
+    return;
+
+  if (!GetStream(m_dvBaseIndex))
+  {
+    // the base layer did not become a stream of the player
+    m_dvMerge.Clear();
+    m_dvBaseIndex = -1;
+    m_dvEnhancementIndex = -1;
+    return;
+  }
+  m_pFormatContext->streams[m_dvEnhancementIndex]->discard = AVDISCARD_NONE;
+}
+
+void CDVDDemuxFFmpeg::ReportDVLayers()
+{
+  const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
+  if (counts.joined + counts.alone == m_dvReported)
+    return;
+
+  m_dvReported = counts.joined + counts.alone;
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: Dolby Vision in two tracks so far: {} access units joined and {} "
+            "without their enhancement layer; {} enhancement packets had no base packet and {} "
+            "were not unit streams; at most {} base and {} enhancement packets waited for the "
+            "other layer",
+            counts.joined, counts.alone, counts.dropped, counts.malformed, counts.waited,
+            counts.queued);
+}
+#endif
+
+int CDVDDemuxFFmpeg::ReadFrame(AVPacket* packet)
+{
+#ifdef HAVE_DVBRIDGE
+  if (m_dvBaseIndex >= 0)
+  {
+    // access units after which the log gets its first line about the join
+    static constexpr uint64_t FIRST_REPORT = 600;
+
+    const int result =
+        m_dvMerge.Read(m_pFormatContext, m_dvBaseIndex, m_dvEnhancementIndex, packet);
+    const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
+    if (!m_dvReported && counts.joined + counts.alone >= FIRST_REPORT)
+      ReportDVLayers();
+    return result;
+  }
+#endif
+  return av_read_frame(m_pFormatContext, packet);
+}
+
 DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
 {
   DemuxPacket* pPacket = NULL;
@@ -1096,7 +1214,7 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
 
         // timeout reads after 100ms
         m_timeout.Set(20s);
-        m_pkt.result = av_read_frame(m_pFormatContext, &m_pkt.pkt);
+        m_pkt.result = ReadFrame(&m_pkt.pkt);
         m_timeout.SetInfinite();
       }
 
@@ -1321,6 +1439,9 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
 
   m_pkt.result = -1;
   av_packet_unref(&m_pkt.pkt);
+#ifdef HAVE_DVBRIDGE
+  m_dvMerge.Clear();
+#endif
 
   CDVDInputStream::IPosTime* ist = m_pInput->GetIPosTime();
   if (ist)
@@ -1415,6 +1536,10 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
     else
       ret = av_seek_frame(m_pFormatContext, m_seekStream, seek_pts,
                           backwards ? AVSEEK_FLAG_BACKWARD : 0);
+#ifdef HAVE_DVBRIDGE
+    // what was read above, while the transport stream was not ready, is from before the seek
+    m_dvMerge.Clear();
+#endif
 
     if (ret < 0)
     {
@@ -1489,6 +1614,9 @@ bool CDVDDemuxFFmpeg::SeekByte(int64_t pos)
 
   m_pkt.result = -1;
   av_packet_unref(&m_pkt.pkt);
+#ifdef HAVE_DVBRIDGE
+  m_dvMerge.Clear();
+#endif
 
   return (ret >= 0);
 }
@@ -1654,6 +1782,9 @@ void CDVDDemuxFFmpeg::CreateStreams(unsigned int program)
     if (m_program != UINT_MAX)
     {
       m_pFormatContext->programs[m_program]->discard = AVDISCARD_NONE;
+#ifdef HAVE_DVBRIDGE
+      FindDVLayers();
+#endif
 
       // add streams from selected program
       for (unsigned int i = 0; i < m_pFormatContext->programs[m_program]->nb_stream_indexes; i++)
@@ -1678,9 +1809,15 @@ void CDVDDemuxFFmpeg::CreateStreams(unsigned int program)
   // if there were no programs or they were all empty, add all streams
   if (m_program == UINT_MAX)
   {
+#ifdef HAVE_DVBRIDGE
+    FindDVLayers();
+#endif
     for (unsigned int i = 0; i < m_pFormatContext->nb_streams; i++)
       addStreamKeepingChanges(static_cast<int>(i));
   }
+#ifdef HAVE_DVBRIDGE
+  KeepDVLayers();
+#endif
 }
 
 void CDVDDemuxFFmpeg::SaveProbedStreamParameters()
@@ -1826,6 +1963,12 @@ void CDVDDemuxFFmpeg::DisposeStreams()
 CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
 {
   AVStream* pStream = m_pFormatContext->streams[streamIdx];
+#ifdef HAVE_DVBRIDGE
+  // The enhancement layer of a Dolby Vision stream in two tracks is no stream of its own for the
+  // player: it is joined to the base layer while reading (see ReadFrame()).
+  if (streamIdx == m_dvEnhancementIndex)
+    return nullptr;
+#endif
   if (pStream && pStream->discard != AVDISCARD_ALL)
   {
     // Video (mp4) from GoPro cameras can have a 'meta' track used for a file repair containing
@@ -1988,6 +2131,16 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
             st->doviELConfig = FFmpegExtraData(sideData->data, sideData->size);
 #endif
         }
+#ifdef HAVE_DVBRIDGE
+        if (streamIdx == m_dvBaseIndex)
+        {
+          // The base layer of a Dolby Vision stream in two tracks carries no Dolby Vision record
+          // of its own. For the player it is the stream of the one-track form that ReadFrame()
+          // makes of the two tracks.
+          st->hdr_type = StreamHdrType::HDR_TYPE_DOLBYVISION;
+          st->dovi = m_dvRecord;
+        }
+#endif
 
         sideData = av_packet_side_data_get(pStream->codecpar->coded_side_data,
                                            pStream->codecpar->nb_coded_side_data,
@@ -2466,6 +2619,11 @@ bool CDVDDemuxFFmpeg::IsProgramChange()
     int idx = m_pFormatContext->programs[m_program]->stream_index[i];
     if (m_pFormatContext->streams[idx]->discard >= AVDISCARD_ALL)
       continue;
+#ifdef HAVE_DVBRIDGE
+    // joined to the base layer while reading: it has no stream of the player to compare with
+    if (idx == m_dvEnhancementIndex)
+      continue;
+#endif
     CDemuxStream* stream = GetStream(idx);
     if (!stream)
       return true;
