@@ -3376,6 +3376,21 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvpath" type="string">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <visible>false</visible>
+        <level>1</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
+        <control type="edit" format="string" />
+      </setting>
       </group>
       <group id="3" label="14126">
         <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">

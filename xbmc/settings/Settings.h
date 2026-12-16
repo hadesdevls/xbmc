@@ -406,6 +406,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10 = "videoscreen.hadesdvashdr10";
   //! ... and also when it has an enhancement layer (profile 7)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10FEL = "videoscreen.hadesdvashdr10fel";
+  //! Not shown: which way of drawing a Dolby Vision frame is the faster one, as found with each
+  //! GPU, driver and build (see CDVPathMemory). Emptied, it is found again.
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATH = "videoscreen.hadesdvpath";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

@@ -254,6 +254,14 @@ private:
                     bool layered,
                     uint64_t load,
                     double periodMs);
+  //! What earlier sessions found with this GPU, driver and build has been asked for
+  bool m_dvPathRecalled = false;
+  bool m_dvPathNamed = false; //!< ... and there is a name to keep things under
+  uint64_t m_dvPathKey = 0; //!< names this GPU, driver and build (see DVPathKey())
+  //! Take what an earlier session found (once in a session, with the first Dolby Vision frame)
+  void DVPathRecall();
+  //! Keep what has been confirmed for later sessions
+  void DVPathRemember();
   double DVRefreshPeriodMs() const;
   unsigned int m_dvGpuTimerIndex = 0;
   bool m_dvGpuTimerChecked = false;
