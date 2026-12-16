@@ -2796,17 +2796,21 @@ void CApplication::Process()
   GetComponent<CApplicationSkinHandling>()->ProcessPendingSkinReload();
 
   // Hades: one of the windows that open over a video is loaded ahead a pass while the menus are
-  // idle, so that it is not loaded on the thread that presents the video (CWindowPreload)
+  // idle, or while a video starts and draws nothing yet, so that it is not loaded on the thread
+  // that presents the video (CWindowPreload)
   CGUIWindowManager& windowManager = CServiceBroker::GetGUI()->GetWindowManager();
   if (windowManager.PreloadForVideoPending())
   {
     const auto appPlayer = GetComponent<CApplicationPlayer>();
     const auto appPower = GetComponent<CApplicationPowerHandling>();
-    windowManager.PreloadForVideo(CWindowPreload::Idle(
-        windowManager.Initialized(), appPlayer && appPlayer->IsPlaying(),
-        windowManager.HasModalDialog(true),
-        appPower && (appPower->IsDPMSActive() || appPower->IsInScreenSaver()),
-        appPower ? appPower->GlobalIdleTime() : 0));
+    const bool screenOff = appPower && (appPower->IsDPMSActive() || appPower->IsInScreenSaver());
+    windowManager.PreloadForVideo(
+        CWindowPreload::Idle(windowManager.Initialized(), appPlayer && appPlayer->IsPlaying(),
+                             windowManager.HasModalDialog(true), screenOff,
+                             appPower ? appPower->GlobalIdleTime() : 0),
+        CWindowPreload::VideoStarting(windowManager.Initialized(),
+                                      appPlayer && appPlayer->IsPlayingVideo(),
+                                      appPlayer && appPlayer->IsRenderingVideo(), screenOff));
   }
 
   // do any processing that isn't needed on each run
