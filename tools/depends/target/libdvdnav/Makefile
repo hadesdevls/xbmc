@@ -6,7 +6,8 @@ DEPS = ../../Makefile.include LIBDVDNAV-VERSION Makefile ../../download-files.in
                                   04-all-fix-null-cell_playback.patch \
                                   05-all-unsigned-subp-control-shift.patch \
                                   06-all-set_PTT-check-the-title-number.patch \
-                                  07-all-vm-a-failed-copy-frees-only-what-it-owns.patch
+                                  07-all-vm-a-failed-copy-frees-only-what-it-owns.patch \
+                                  08-all-vm-a-jump-into-another-VTS-that-cannot-be-made-leaves-the-VM-as-it-was.patch
 
 MESON_BUILD_TYPE=release
 
@@ -46,6 +47,7 @@ all: .installed-$(PLATFORM)
 	cd $(PLATFORM); patch -p1 -i ../05-all-unsigned-subp-control-shift.patch
 	cd $(PLATFORM); patch -p1 -i ../06-all-set_PTT-check-the-title-number.patch
 	cd $(PLATFORM); patch -p1 -i ../07-all-vm-a-failed-copy-frees-only-what-it-owns.patch
+	cd $(PLATFORM); patch -p1 -i ../08-all-vm-a-jump-into-another-VTS-that-cannot-be-made-leaves-the-VM-as-it-was.patch
 ifeq ($(TARGET_PLATFORM),windows)
 	cd $(PLATFORM); patch -p1 -i ../01-win-uwpcompat.patch
 	cd $(PLATFORM); patch -p1 -i ../02-win-remove-lib-version.patch
