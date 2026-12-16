@@ -3044,7 +3044,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>150</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -3057,15 +3057,15 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>150</left>
 							<top>0</top>
-							<width>280</width>
+							<width>380</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.video.bitrate),, Mb/s]</label>
+							<label>$INFO[Window(Home).Property(hades.video.bitrate),, Mb/s]$INFO[Window(Home).Property(hades.video.avgbitrate),$COMMA $ADDON[skin.estuary 55533] , Mb/s]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8428,6 +8428,123 @@
 						</control>
 					</control>
 					<align>left</align>
+				</control>
+				<control type="group">
+					<left>44</left>
+					<top>552</top>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.l1graph))</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>600</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 55722]$INFO[Window(Home).Property(hades.l1graph.progress), ($ADDON[skin.estuary 55723] , %)]</label>
+						<visible>!String.IsEqual(Window(Home).Property(hades.l1graph.progress),100)</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>600</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 55722]</label>
+						<visible>String.IsEqual(Window(Home).Property(hades.l1graph.progress),100)</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>600</left>
+						<top>0</top>
+						<width>1072</width>
+						<height>28</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$ADDON[skin.estuary 55724]$INFO[Window(Home).Property(hades.l1graph.peak), , nits]     $ADDON[skin.estuary 55725]$INFO[Window(Home).Property(hades.l1graph.mean), , nits]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>32</top>
+						<width>1600</width>
+						<height>120</height>
+						<aspectratio>stretch</aspectratio>
+						<texture background="true">$INFO[Window(Home).Property(hades.l1graph)]</texture>
+					</control>
+					<control type="label">
+						<left>1606</left>
+						<top>34</top>
+						<width>66</width>
+						<height>20</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$NUMBER[4000]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1606</left>
+						<top>52</top>
+						<width>66</width>
+						<height>20</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$NUMBER[1000]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1606</left>
+						<top>81</top>
+						<width>66</width>
+						<height>20</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$NUMBER[100]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="progress">
+						<left>0</left>
+						<top>156</top>
+						<width>1600</width>
+						<height>4</height>
+						<texturebg colordiffuse="FF3A3F4A">special://xbmc/system/hades/colors-white.png</texturebg>
+						<midtexture colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</midtexture>
+						<info>Player.Progress</info>
+						<lefttexture />
+						<righttexture />
+						<overlaytexture />
+					</control>
 				</control>
 			</control>
 			<control type="group">
