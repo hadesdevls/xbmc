@@ -658,6 +658,9 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   }
 
   auto result = m_DRM->SetVideoMode(res, bo);
+  // Hades: (legacy DRM) a mode that the driver refused did not show bo: CGBMSurface::GiveBackRefused()
+  if (!result && bo)
+    m_GBM->GetDevice().GetSurface().GiveBackRefused(bo);
 
   // Complete Kodi's queued native modeset before the next EGL buffer swap.
   // This existing GBM synchronization is required for ordinary HDR as well;
@@ -2719,6 +2722,8 @@ bool CWinSystemGbm::FlipHeldGui()
     ++m_heldGuiShown;
     return true;
   }
+  // (Hades: that buffer never reached the screen: CGBMSurface::GiveBackRefused())
+  m_GBM->GetDevice().GetSurface().GiveBackRefused(bo);
   m_heldGuiFlips = false;
   CLog::Log(LOGWARNING, "A frame of the GUI could not be shown while the change of mode waits: the "
                         "display keeps the picture it has until then");
@@ -3198,6 +3203,10 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   const auto atomicForCta = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   const bool mayModeset = !atomicForCta || atomicForCta->ModesetPending() || m_dispReset;
   m_DRM->FlipPage(bo, rendered, videoLayer, async);
+  // Hades: a buffer whose commit the driver refused never reached the screen: given back now, so that
+  // the one the screen shows is never given back for drawing (CGBMSurface::GiveBackRefused())
+  if (bo && !m_DRM->LastBufferTaken())
+    m_GBM->GetDevice().GetSurface().GiveBackRefused(bo);
   // Hades: a change of mode that the driver kept refusing was given up (CModesetRetry)
   if (m_DRM->TakeModesetGivenUp())
     AnnounceModesetGivenUp();

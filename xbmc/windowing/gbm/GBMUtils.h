@@ -8,8 +8,8 @@
 
 #pragma once
 
+#include <deque>
 #include <memory>
-#include <queue>
 
 #include <gbm.h>
 
@@ -153,6 +153,18 @@ public:
        */
       CGBMSurfaceBuffer& LockFrontBuffer();
 
+      /**
+       * @brief Hades: the buffer that LockFrontBuffer() locked last never reached the screen (the
+       * driver refused its commit, also the one that falls back to the request before it): it is
+       * given back now, so that the queue holds only buffers that are on the screen or on their
+       * way to it. LockFrontBuffer() gives back the oldest buffer when the implementation has none
+       * left to draw into, which is off the screen only while every buffer after it went out:
+       * kept in the queue, two refused frames in a row (with Mesa's four buffers) gave back the
+       * buffer that the screen still showed, and the frame after them was drawn into it. Nothing is
+       * done where bo is not the newest buffer of the queue.
+       */
+      void GiveBackRefused(gbm_bo* bo);
+
       // Atomic presentation of one buffer at a time: retain the current scanout on failure.
       gbm_bo* LockTransactionalBuffer();
       // ahead: the commit did not wait for its flip, so the buffer that was the scanout stays
@@ -176,7 +188,8 @@ public:
 
     private:
       gbm_surface* m_surface{nullptr};
-      std::queue<std::unique_ptr<CGBMSurfaceBuffer>> m_buffers;
+      //! (Hades: a deque, so that the newest can be given back: GiveBackRefused())
+      std::deque<std::unique_ptr<CGBMSurfaceBuffer>> m_buffers;
       std::unique_ptr<CGBMSurfaceBuffer> m_scanoutBuffer;
       std::unique_ptr<CGBMSurfaceBuffer> m_pendingBuffer;
       std::unique_ptr<CGBMSurfaceBuffer> m_retiredBuffer;

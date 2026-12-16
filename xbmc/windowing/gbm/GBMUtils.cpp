@@ -86,7 +86,7 @@ std::unique_ptr<CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer> CGBMUtils
 CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer& CGBMUtils::CGBMDevice::CGBMSurface::
     LockFrontBuffer()
 {
-  m_buffers.emplace(MakeBuffer());
+  m_buffers.emplace_back(MakeBuffer());
   if (m_buffers.back()->Own())
     ++m_ownQueued;
 
@@ -112,7 +112,7 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer& CGBMUtils::CGBMDevice::CG
     {
       if (m_buffers.front()->Own())
         --m_ownQueued;
-      m_buffers.pop();
+      m_buffers.pop_front();
     };
     giveBack();
     while (mixed && m_buffers.size() > 1 && !HasFreeBuffers())
@@ -120,6 +120,15 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer& CGBMUtils::CGBMDevice::CG
   }
 
   return *m_buffers.back();
+}
+
+void CGBMUtils::CGBMDevice::CGBMSurface::GiveBackRefused(gbm_bo* bo)
+{
+  if (!bo || m_buffers.empty() || m_buffers.back()->Get() != bo)
+    return;
+  if (m_buffers.back()->Own())
+    --m_ownQueued;
+  m_buffers.pop_back();
 }
 
 CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer::CGBMSurfaceBuffer(gbm_surface* surface)
@@ -152,8 +161,7 @@ void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer(bool presen
   {
     // The blocking commit has replaced every legacy queued scanout buffer. (One that does not
     // wait never is the first of a transactional mode: the queue is empty by then.)
-    while (!m_buffers.empty())
-      m_buffers.pop();
+    m_buffers.clear();
     m_ownQueued = 0; // (Hades)
     // The buffer that the commit before this one retired left the screen with the flip of
     // that commit, which the caller has waited for; and with a blocking commit, the buffer
@@ -182,7 +190,7 @@ void CGBMUtils::CGBMDevice::CGBMSurface::EndTransactionalMode()
   {
     if (m_scanoutBuffer->Own()) // (Hades)
       ++m_ownQueued;
-    m_buffers.push(std::move(m_scanoutBuffer));
+    m_buffers.push_back(std::move(m_scanoutBuffer));
   }
 }
 

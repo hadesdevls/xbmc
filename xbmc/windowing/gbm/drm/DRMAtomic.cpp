@@ -1193,6 +1193,9 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
   // frames of native output, FlipPageTransactional()) sees no modeset pending between the retries.
   const auto now = CModesetRetry::Clock::now();
   const bool modeset = CommitsModeset(m_need_modeset, m_active, m_modesetRetry, now);
+  // Hades: whether bo goes out (LastBufferTaken()): with an accepted commit, its own or the one before
+  // it with this frame (DrmAtomicCommit())
+  m_bufferTaken = !rendered;
 
   if (rendered)
   {
@@ -1219,6 +1222,7 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
   }
 
   const bool accepted = DrmAtomicCommit(!drm_fb ? 0 : drm_fb->fb_id, flags, rendered, videoLayer);
+  m_bufferTaken = !rendered || accepted;
   if (modeset)
     SettleModeset(accepted, now);
 }
