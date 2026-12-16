@@ -1469,6 +1469,24 @@ private:
   unsigned int m_failedSerial = 0;
 };
 
+/*!
+ * \brief Hades: whether the bridge is asked for the whole frame of a picture that the renderer is
+ *        to draw as a field (Kodi deinterlacing in the renderer: RENDER_FLAG_TOP, _BOT)
+ *
+ * The bridge draws whole frames only. Where the base layer of the stream is a picture by itself,
+ * not, as before: that base layer is drawn by Kodi a field at a time, and the reconstruction is
+ * given up after two seconds of film (RendererFailureReason()). Where it is not (profile 5, 10 and
+ * 20 with compatibility 0), nothing but the reconstruction shows it in its colours, and giving it
+ * up stops the video (ConversionGivenUpOf()): the frame is rebuilt whole, as a progressive one (a
+ * frame that holds two fields would be drawn woven, in its colours).
+ * \param field the renderer is asked for a field of the picture
+ * \param baseIsPicture its base layer is a picture by itself (VideoPicture::doviBaseIsPicture)
+ */
+constexpr bool ConversionDrawsWhole(bool field, bool baseIsPicture)
+{
+  return !field || !baseIsPicture;
+}
+
 //! Hades: what the picture of a Dolby Vision stream that is not sent natively is reconstructed for
 enum class ConversionTarget
 {
