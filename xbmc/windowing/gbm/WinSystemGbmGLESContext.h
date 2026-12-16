@@ -380,6 +380,11 @@ private:
   //! Hades: a new value whenever the program or the tables of the GUI composite are made: the key
   //! of the composite for the Dolby Vision bridge's GUI cache (CDVBridgeGLES::SetDrawnOver())
   uint64_t m_compositeRevision{1};
+  //! Hades: the composite shader was made with KODI_LIMITED_RANGE (the packer of native Dolby Vision
+  //! output does not composite the GUI itself then)
+  bool m_compositeLimited{false};
+  //! Hades: the packer composited the GUI itself (said once in the log)
+  bool m_dvGuiInPlaceSaid{false};
   //! The transfer function the composite LUTs were created for (SetGuiCompositing())
   int m_compositeTransfer{0};
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
@@ -696,6 +701,7 @@ private:
     unsigned int shown = 0;
     unsigned int notShown = 0;
     unsigned int withGui = 0;
+    unsigned int guiInPlace = 0; //!< Hades: ... of them with the GUI composited by the packer
     unsigned int prepared = 0;
     unsigned int flushes = 0;
     unsigned int late = 0; //!< presentations that took more than 1.5 refresh periods

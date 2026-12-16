@@ -988,10 +988,17 @@ void CDVBridgeGLES::PQTextureDrawn()
     dvbridge_render_texture_drawn(m_renderer);
 }
 
-void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture, int width, int height, uint64_t composite)
+void CDVBridgeGLES::SetDrawnOver(
+    unsigned int guiTexture, int width, int height, uint64_t composite, float inPlacePeak)
 {
   dvbridge_render_set_drawn_key(m_renderer, guiTexture ? composite : 0);
   dvbridge_render_set_drawn(m_renderer, guiTexture, width, height);
+  dvbridge_render_set_gui_in_place(m_renderer, guiTexture ? inPlacePeak : 0.0f);
+}
+
+bool CDVBridgeGLES::GuiInPlace() const
+{
+  return m_prepared && !m_direct && dvbridge_render_gui_in_place(m_renderer);
 }
 
 bool CDVBridgeGLES::CompletePicture()

@@ -175,6 +175,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! measurement of what that saves; video/dvguicachecheck packs those again and compares them
     bool m_videoDVGuiCache;
     bool m_videoDVGuiCacheCheck;
+    //! Hades: the GUI over a picture of native Dolby Vision in YCbCr, in a frame presented a frame
+    //! ahead, composited by the packer of the transport from the GUI texture, without the 3840x2160
+    //! picture in 32-bit floats that it was composited into (video/dvguiinplace; the same bytes
+    //! wherever the GUI covers nothing). Off for a measurement of what that saves
+    bool m_videoDVGuiInPlace;
     //! Hades: native Dolby Vision Low-Latency shows a test pattern in place of the picture
     //! (video/dvllpattern), for a first look at a display (dvbridge_render_set_ll_pattern())
     bool m_videoDVLLPattern;
