@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -56,6 +57,54 @@ public:
 
 private:
   CFakeClocks& m_clocks;
+};
+
+//! What the clocks of the cards were asked, in order ("lock <card>", "unlock <card>")
+class CEvents
+{
+public:
+  void Add(const std::string& event)
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_events.push_back(event);
+  }
+  std::vector<std::string> Get()
+  {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_events;
+  }
+
+private:
+  std::mutex m_mutex;
+  std::vector<std::string> m_events;
+};
+
+//! The clocks of one card, which write what they are asked into the events of all the cards
+class CCardClocks : public IClocks
+{
+public:
+  CCardClocks(std::string pci, CEvents& events, int unlockDelayMs = 0)
+    : m_pci(std::move(pci)),
+      m_events(events),
+      m_unlockDelayMs(unlockDelayMs)
+  {
+  }
+  Outcome Lock() override
+  {
+    m_events.Add("lock " + m_pci);
+    return {true, "locked"};
+  }
+  Outcome Unlock() override
+  {
+    std::this_thread::sleep_for(std::chrono::milliseconds(m_unlockDelayMs));
+    m_events.Add("unlock " + m_pci);
+    return {true, "let go"};
+  }
+
+private:
+  std::string m_pci;
+  CEvents& m_events;
+  int m_unlockDelayMs;
 };
 
 //! Waits for a condition up to two seconds
@@ -293,6 +342,30 @@ TEST(TestGpuClockHold, AsyncThatWasNeverAskedDoesNothing)
     hold.Set("", false);
   }
   EXPECT_EQ(0, made);
+}
+
+TEST(TestGpuClockHold, AnotherCardIsHeldAndTheFirstLetGo)
+{
+  // two NVIDIA cards, and the sound goes from one to the other while HD audio plays: the same
+  // "wanted" for another card
+  CEvents events;
+  {
+    CAsyncHold hold([&events](const std::string& pci)
+                    { return std::unique_ptr<IClocks>(new CCardClocks(pci, events)); },
+                    [](const std::string&) {});
+    hold.Set("0000:01:00.0", true);
+    EXPECT_TRUE(Eventually([&] { return events.Get().size() == 1; }));
+    hold.Set("0000:02:00.0", true);
+    EXPECT_TRUE(Eventually([&] { return events.Get().size() == 3; }));
+    // ... and back, through a stop that the thread of the hold may not have seen
+    hold.Set("", false);
+    hold.Set("0000:01:00.0", true);
+    EXPECT_TRUE(Eventually([&] { return events.Get().size() == 5; }));
+  }
+  const std::vector<std::string> expected{"lock 0000:01:00.0", "unlock 0000:01:00.0",
+                                          "lock 0000:02:00.0", "unlock 0000:02:00.0",
+                                          "lock 0000:01:00.0", "unlock 0000:01:00.0"};
+  EXPECT_EQ(expected, events.Get());
 }
 
 TEST(TestGpuClockHold, AStaleLockIsLetGo)

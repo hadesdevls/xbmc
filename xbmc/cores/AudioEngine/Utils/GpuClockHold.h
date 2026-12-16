@@ -583,7 +583,14 @@ private:
     std::unique_lock<std::mutex> lock(state->mutex);
     for (;;)
     {
-      state->cv.wait(lock, [&] { return state->stop || state->wanted != applied; });
+      // (another card, asked for while the hold is of one, wakes it too: the clocks of the first
+      // are let go and those of the other held; the same "wanted" alone would leave the first held)
+      state->cv.wait(lock,
+                     [&]
+                     {
+                       return state->stop || state->wanted != applied ||
+                              (state->wanted && state->pci != pci);
+                     });
       const bool stop = state->stop;
       const bool wanted = state->wanted && !stop;
       const std::string want = state->pci;
