@@ -10,15 +10,18 @@
 
 #include "jobs/Job.h"
 #include "jobs/LambdaJob.h"
+#include "threads/Condition.h"
 #include "threads/CriticalSection.h"
 #include "threads/Event.h"
 
 #include <algorithm>
 #include <array>
-#include <atomic>
+#include <list>
+#include <memory>
+#include <mutex>
 #include <queue>
 #include <string>
-#include <unordered_map>
+#include <thread>
 #include <vector>
 
 class IJobCallback;
@@ -32,12 +35,29 @@ class IJobCallback;
  on priority levels.  Lower priority jobs are executed only if there are sufficient
  spare worker threads free to allow for higher priority jobs that may arise.
 
+ No job and no callback is called, and no job is destroyed, with the lock of the manager held, so
+ that lock may be taken with any other held. Only the comparison of two jobs, CJob::Equals(), is
+ called with it: it must take no lock.
+
+ A job is started once no equal job is being worked on, so that work that was cancelled and asked
+ for again never runs twice at once.
+
  \sa CJob and IJobCallback
  */
 class CJobManager final
 {
 public:
   CJobManager() = default;
+
+  /*!
+   \brief What to do with a job that equals one already queued or in progress.
+   \sa AddJob()
+   */
+  enum class Duplicates
+  {
+    MERGE, //!< the job that is there stands for both, and tells both callbacks
+    KEEP, //!< the new job is run as well, once the other has been worked on
+  };
 
   /*!
    \brief Returns whether the job manager is currently running.
@@ -60,6 +80,21 @@ public:
   unsigned int AddJob(CJob* job,
                       IJobCallback* callback,
                       CJob::PRIORITY priority = CJob::PRIORITY_LOW);
+
+  /*!
+   \brief Add a job that the caller holds too to the threaded job manager.
+   \param job the job to add.
+   \param callback a pointer to an IJobCallback instance to receive job progress and completion notices.
+   \param priority the priority that this job should run at.
+   \param duplicates what to do if an equal job is already queued or in progress. With
+                     Duplicates::KEEP the notices are always about this very job.
+   \return On success, a unique identifier for this job, to be used with other interaction, 0 otherwise.
+   \sa CJob, IJobCallback, CancelJob()
+   */
+  unsigned int AddJob(std::shared_ptr<CJob> job,
+                      IJobCallback* callback,
+                      CJob::PRIORITY priority,
+                      Duplicates duplicates);
 
   /*!
    \brief Add a function f to this job manager for asynchronous execution.
@@ -87,11 +122,37 @@ public:
   }
 
   /*!
-   \brief Cancel a job with the given id.
+   \brief Cancel a job with the given id, for everyone who asked for it.
+   No callback is called for it once this returns, except one that was already being called.
    \param jobID the id of the job to cancel, retrieved previously from AddJob()
    \sa AddJob()
    */
   void CancelJob(unsigned int jobID);
+
+  /*!
+   \brief Stop waiting for a job with the given id.
+   An equal job asked for by others is a single one for them all: it goes on for the others, and is
+   cancelled if there are none. The callback isn't called for it once this returns, except if it was
+   already being called.
+   \param jobID the id of the job, retrieved previously from AddJob()
+   \param callback the callback given to AddJob()
+   \sa AddJob(), RemoveCallback()
+   */
+  void CancelJob(unsigned int jobID, const IJobCallback* callback);
+
+  /*!
+   \brief Forget a callback that is about to be destroyed.
+   As CancelJob() for every job of the callback. It then waits until a call to it in progress on
+   another thread, if any, has returned: nothing calls the callback once this returns, as long as
+   its owner doesn't give it to AddJob() again.
+
+   A callback must do this before anything that its functions use is destroyed, which for a class
+   that others derive from means in the destructor of the most derived one. The caller must hold no
+   lock that those functions take, nor one that a thread holds while it waits for them.
+   \param callback the callback to forget
+   \sa AddJob(), CancelJob()
+   */
+  void RemoveCallback(const IJobCallback* callback);
 
   /*!
    \brief Cancel all remaining jobs, preparing for shutdown
@@ -166,7 +227,7 @@ public:
    \return true if the job has been cancelled, else returns false.
    \sa IJobCallback, CJob
    */
-  bool OnJobProgress(unsigned int progress, unsigned int total, const CJob* job) const;
+  bool OnJobProgress(unsigned int progress, unsigned int total, const CJob* job);
 
   /*!
    \brief Get a new job to process. Blocks until a new job is available, or a timeout has occurred.
@@ -192,29 +253,36 @@ private:
   class CWorkItem
   {
   public:
-    CWorkItem(CJob* job, unsigned int id, CJob::PRIORITY priority, IJobCallback* callback)
-      : m_job(job),
+    CWorkItem(std::shared_ptr<CJob> job,
+              unsigned int id,
+              CJob::PRIORITY priority,
+              IJobCallback* callback)
+      : m_job(std::move(job)),
         m_id(id),
         m_priority(priority)
     {
-      if (callback)
-        m_callbacks.push_back(callback);
+      AddCallback(callback);
     }
 
-    void FreeJob()
+    void Cancel()
     {
-      delete m_job;
-      m_job = nullptr;
+      m_callbacks.clear();
+      m_anonymous = false;
     }
-
-    void Cancel() { m_callbacks.clear(); }
-    CJob* GetJob() const { return m_job; }
+    CJob* GetJob() const { return m_job.get(); }
     unsigned int GetId() const { return m_id; }
     const std::vector<IJobCallback*>& GetCallbacks() const { return m_callbacks; }
     void AddCallback(IJobCallback* callback)
     {
-      if (callback && std::ranges::find(m_callbacks, callback) == m_callbacks.end())
+      if (!callback)
+        m_anonymous = true;
+      else if (std::ranges::find(m_callbacks, callback) == m_callbacks.end())
         m_callbacks.push_back(callback);
+    }
+    /*! \return whether the callback was the last one waiting for this job */
+    bool RemoveCallback(const IJobCallback* callback)
+    {
+      return std::erase(m_callbacks, callback) > 0 && m_callbacks.empty() && !m_anonymous;
     }
     IJobCallback* PopCallback()
     {
@@ -226,12 +294,38 @@ private:
     }
     CJob::PRIORITY GetPriority() const { return m_priority; }
 
+    //! A job that was told to stop may have left its work half done, so it stands for no other
+    void SetToldToStop() { m_toldToStop = true; }
+    bool WasToldToStop() const { return m_toldToStop; }
+
   private:
-    CJob* m_job{nullptr};
+    std::shared_ptr<CJob> m_job;
     unsigned int m_id{0};
     std::vector<IJobCallback*> m_callbacks;
+    bool m_anonymous{false}; //!< someone asked for this job without a callback
+    bool m_toldToStop{false};
     CJob::PRIORITY m_priority{CJob::PRIORITY::PRIORITY_LOW};
   };
+
+  //! Callbacks being told something of a job
+  struct CNotification
+  {
+    CWorkItem item; //!< the job, and the callbacks still to be told
+    bool completion{false}; //!< whether they are told that the job is complete
+    const IJobCallback* active{nullptr}; //!< the callback being called
+    std::thread::id thread{}; //!< where it is being called
+  };
+  using Notifications = std::list<CNotification>;
+
+  /*! \brief Call a function for each callback of a notification, without the lock, and drop it
+   \param lock the lock of m_section, held on entry and on return
+   \param notification the notification
+   \param call the function, that takes the callback
+   */
+  template<typename Call>
+  void Notify(std::unique_lock<CCriticalSection>& lock,
+              Notifications::iterator notification,
+              Call call);
 
   /*! \brief Pop a job off the job queue and add to the processing queue ready to process
    \return the job to process, nullptr if no jobs are available
@@ -266,6 +360,11 @@ private:
 
   unsigned int m_jobCounter{0};
 
+  /*! \brief Log the jobs that CancelJobs() is waiting for
+   Must be called with m_section held.
+   */
+  void LogUnfinishedJobs() const;
+
   using JobQueue = std::deque<CWorkItem>;
   using Processing = std::vector<CWorkItem>;
   using Workers = std::vector<CJobWorker*>;
@@ -281,6 +380,6 @@ private:
   CEvent m_jobEvent;
   bool m_running{true};
 
-  // Tracks pending callback count for jobs in completion phase, used by CJob::IsShared()
-  std::unordered_map<const CJob*, std::atomic<size_t>> m_pendingCallbacks;
+  Notifications m_notifications;
+  XbmcThreads::ConditionVariable m_notified; //!< a callback of m_notifications has returned
 };

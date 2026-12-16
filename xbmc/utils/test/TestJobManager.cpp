@@ -15,6 +15,9 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstring>
+#include <functional>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -438,4 +441,441 @@ TEST_F(TestJobManager, CallbacksCountTowardsTheConcurrencyLimit)
     callback->Release();
 
   EXPECT_TRUE(poll([&flags]() { return flags.finished.load(); }));
+}
+
+namespace
+{
+//! \brief What a KeyedJob did, shared by the jobs of a test
+struct KeyedState
+{
+  std::atomic<bool> release{false};
+  std::atomic<int> started{0};
+  std::atomic<int> finished{0};
+  std::atomic<int> destroyed{0};
+  std::atomic<int> running{0};
+  std::atomic<int> peak{0};
+  std::atomic<bool> askCancel{false};
+  std::atomic<int> toldToStop{0};
+};
+
+/*! \brief A job that equals those of the same key, and runs until it's released
+
+ While KeyedState::askCancel is set it also ends when it's told to stop, but only after it's
+ released, as a job that tidies up after itself.
+ */
+class KeyedJob : public CJob
+{
+public:
+  KeyedJob(int key, KeyedState& state) : m_key(key), m_state(state) {}
+  ~KeyedJob() override { ++m_state.destroyed; }
+
+  const char* GetType() const override { return "KeyedJob"; }
+
+  bool Equals(const CJob* job) const override
+  {
+    const auto* other{dynamic_cast<const KeyedJob*>(job)};
+    return other && other->m_key == m_key;
+  }
+
+  bool DoWork() override
+  {
+    const int running{++m_state.running};
+    if (running > m_state.peak)
+      m_state.peak = running;
+    ++m_state.started;
+
+    bool told{false};
+    while (!m_state.release)
+    {
+      if (!told && m_state.askCancel && ShouldCancel(0, 0))
+      {
+        told = true;
+        ++m_state.toldToStop;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    --m_state.running;
+    ++m_state.finished;
+    return !told;
+  }
+
+private:
+  const int m_key;
+  KeyedState& m_state;
+};
+
+//! \brief Counts its calls, and runs a function of the test in each
+class RecordingCallback : public IJobCallback
+{
+public:
+  using Function = std::function<void(unsigned int, CJob*)>;
+
+  void OnJobComplete(unsigned int jobID, bool success, CJob* job) override
+  {
+    if (onComplete)
+      onComplete(jobID, job);
+    if (success)
+      ++succeeded;
+    ++completed;
+  }
+
+  void OnJobAbort(unsigned int jobID, CJob* job) override
+  {
+    if (onAbort)
+      onAbort(jobID, job);
+    ++aborted;
+  }
+
+  void OnJobProgress(unsigned int jobID, unsigned int, unsigned int, const CJob*) override
+  {
+    if (onProgress)
+      onProgress(jobID, nullptr);
+    ++progress;
+  }
+
+  Function onComplete;
+  Function onAbort;
+  Function onProgress;
+  std::atomic<int> completed{0};
+  std::atomic<int> succeeded{0};
+  std::atomic<int> aborted{0};
+  std::atomic<int> progress{0};
+};
+
+constexpr unsigned int NOT_YET{200};
+} // namespace
+
+TEST_F(TestJobManager, JobToldToStopStandsForNoOther)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  state.askCancel = true;
+  RecordingCallback first;
+  RecordingCallback second;
+
+  const unsigned int cancelled{manager->AddJob(new KeyedJob(1, state), &first)};
+  ASSERT_TRUE(poll([&state]() { return state.started == 1; }));
+  manager->CancelJob(cancelled);
+  ASSERT_TRUE(poll([&state]() { return state.toldToStop == 1; }));
+
+  // It's another job, that waits for the work of the one that is stopping to be over
+  const unsigned int added{manager->AddJob(new KeyedJob(1, state), &second)};
+  EXPECT_NE(cancelled, added);
+  EXPECT_FALSE(poll(NOT_YET, [&state]() { return state.started > 1; }));
+
+  state.release = true;
+  EXPECT_TRUE(poll([&second]() { return second.completed == 1; }));
+  EXPECT_EQ(1, second.succeeded);
+  EXPECT_EQ(0, first.completed);
+  EXPECT_EQ(1, state.peak);
+  EXPECT_TRUE(poll([&state]() { return state.destroyed == 2; }));
+}
+
+TEST_F(TestJobManager, CancelledJobNotToldToStopStandsForAnEqualOne)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  RecordingCallback first;
+  RecordingCallback second;
+
+  const unsigned int cancelled{manager->AddJob(new KeyedJob(1, state), &first)};
+  ASSERT_TRUE(poll([&state]() { return state.started == 1; }));
+  manager->CancelJob(cancelled);
+
+  EXPECT_EQ(cancelled, manager->AddJob(new KeyedJob(1, state), &second));
+  EXPECT_EQ(1, state.destroyed);
+
+  state.release = true;
+  EXPECT_TRUE(poll([&second]() { return second.completed == 1; }));
+  EXPECT_EQ(1, second.succeeded);
+  EXPECT_EQ(0, first.completed);
+  EXPECT_EQ(1, state.started);
+}
+
+TEST_F(TestJobManager, EqualJobThatWaitedStartsWithOtherWorkersBusy)
+{
+  // The worker of the first may be kept by its callback
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  BlockingCallback blocking;
+  RecordingCallback second;
+
+  manager->AddJob(std::make_shared<KeyedJob>(1, state), &blocking, CJob::PRIORITY_NORMAL,
+                  CJobManager::Duplicates::KEEP);
+  ASSERT_TRUE(poll([&state]() { return state.started == 1; }));
+  manager->AddJob(std::make_shared<KeyedJob>(1, state), &second, CJob::PRIORITY_NORMAL,
+                  CJobManager::Duplicates::KEEP);
+  EXPECT_FALSE(poll(NOT_YET, [&state]() { return state.started > 1; }));
+
+  state.release = true;
+  EXPECT_TRUE(poll([&second]() { return second.completed == 1; }));
+  EXPECT_TRUE(poll([&blocking]() { return blocking.HasEntered(); }));
+  EXPECT_EQ(1, state.peak);
+  blocking.Release();
+}
+
+TEST_F(TestJobManager, SharedJobGoesOnForTheOthers)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  RecordingCallback leaves;
+  RecordingCallback stays;
+
+  // in progress
+  const unsigned int id{manager->AddJob(new KeyedJob(1, state), &leaves)};
+  ASSERT_TRUE(poll([&state]() { return state.started == 1; }));
+  ASSERT_EQ(id, manager->AddJob(new KeyedJob(1, state), &stays));
+  manager->CancelJob(id, &leaves);
+  state.release = true;
+  EXPECT_TRUE(poll([&stays]() { return stays.completed == 1; }));
+  EXPECT_EQ(0, leaves.completed);
+
+  // queued
+  manager->PauseJobs();
+  const unsigned int queued{
+      manager->AddJob(new KeyedJob(2, state), &leaves, CJob::PRIORITY_LOW_PAUSABLE)};
+  ASSERT_EQ(queued, manager->AddJob(new KeyedJob(2, state), &stays, CJob::PRIORITY_LOW_PAUSABLE));
+  const int destroyed{state.destroyed};
+  manager->CancelJob(queued, &leaves);
+  EXPECT_EQ(destroyed, state.destroyed);
+  manager->UnPauseJobs();
+  EXPECT_TRUE(poll([&stays]() { return stays.completed == 2; }));
+  EXPECT_EQ(0, leaves.completed);
+
+  // and it's cancelled once nobody is left
+  manager->PauseJobs();
+  const unsigned int dropped{
+      manager->AddJob(new KeyedJob(3, state), &leaves, CJob::PRIORITY_LOW_PAUSABLE)};
+  const int before{state.destroyed};
+  manager->CancelJob(dropped, &leaves);
+  EXPECT_EQ(before + 1, state.destroyed);
+  manager->UnPauseJobs();
+}
+
+TEST_F(TestJobManager, JobAskedForWithoutACallbackGoesOn)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  state.release = true;
+  RecordingCallback leaves;
+
+  manager->PauseJobs();
+  const unsigned int id{
+      manager->AddJob(new KeyedJob(1, state), nullptr, CJob::PRIORITY_LOW_PAUSABLE)};
+  ASSERT_EQ(id, manager->AddJob(new KeyedJob(1, state), &leaves, CJob::PRIORITY_LOW_PAUSABLE));
+  manager->CancelJob(id, &leaves);
+  manager->UnPauseJobs();
+  EXPECT_TRUE(poll([&state]() { return state.finished == 1; }));
+}
+
+TEST_F(TestJobManager, CancelJobLeavesNoCallbackToCall)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  RecordingCallback callbacks[2];
+  std::atomic<int> entered{0};
+  std::atomic<bool> release{false};
+  for (auto& callback : callbacks)
+  {
+    callback.onComplete = [&entered, &release](unsigned int, CJob*)
+    {
+      ++entered;
+      while (!release)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    };
+  }
+
+  const unsigned int id{manager->AddJob(new KeyedJob(1, state), &callbacks[0])};
+  ASSERT_TRUE(poll([&state]() { return state.started == 1; }));
+  ASSERT_EQ(id, manager->AddJob(new KeyedJob(1, state), &callbacks[1]));
+  state.release = true;
+  ASSERT_TRUE(poll([&entered]() { return entered == 1; }));
+
+  manager->CancelJob(id);
+  release = true;
+  EXPECT_TRUE(poll([&state]() { return state.destroyed == 2; }));
+  EXPECT_EQ(1, entered);
+}
+
+TEST_F(TestJobManager, RemoveCallbackWaitsForTheCallInProgress)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  std::atomic<bool> entered{false};
+  std::atomic<bool> release{false};
+  const auto block = [&entered, &release](unsigned int, CJob*)
+  {
+    entered = true;
+    while (!release)
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  };
+
+  for (const bool inProgress : {false, true})
+  {
+    entered = release = state.release = false;
+    state.askCancel = inProgress;
+    RecordingCallback callback;
+    (inProgress ? callback.onProgress : callback.onComplete) = block;
+    manager->AddJob(new KeyedJob(1, state), &callback);
+    state.release = !inProgress;
+    ASSERT_TRUE(poll([&entered]() { return entered.load(); }));
+
+    auto removed{std::async(std::launch::async,
+                            [&manager, &callback]() { manager->RemoveCallback(&callback); })};
+    EXPECT_EQ(std::future_status::timeout, removed.wait_for(std::chrono::milliseconds(NOT_YET)));
+    release = true;
+    removed.get();
+
+    const int calls{callback.progress + callback.completed};
+    EXPECT_EQ(1, calls);
+    state.release = true;
+    EXPECT_TRUE(poll([&state]() { return state.destroyed == state.started; }));
+    EXPECT_EQ(calls, callback.progress + callback.completed);
+  }
+}
+
+TEST_F(TestJobManager, RemoveCallbackForgetsWhatTheCallInProgressAdds)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  state.release = true;
+  RecordingCallback callback;
+  std::atomic<bool> entered{false};
+  std::atomic<bool> release{false};
+  callback.onComplete = [&](unsigned int, CJob*)
+  {
+    entered = true;
+    while (!release)
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    manager->AddJob(new KeyedJob(2, state), &callback, CJob::PRIORITY_LOW_PAUSABLE);
+  };
+
+  manager->PauseJobs();
+  manager->AddJob(new KeyedJob(1, state), &callback);
+  ASSERT_TRUE(poll([&entered]() { return entered.load(); }));
+  auto removed{std::async(std::launch::async,
+                          [&manager, &callback]() { manager->RemoveCallback(&callback); })};
+  EXPECT_EQ(std::future_status::timeout, removed.wait_for(std::chrono::milliseconds(NOT_YET)));
+  release = true;
+  removed.get();
+
+  EXPECT_TRUE(poll([&state]() { return state.destroyed == 2; }));
+  manager->UnPauseJobs();
+  EXPECT_EQ(1, state.started);
+  EXPECT_EQ(1, callback.completed);
+}
+
+TEST_F(TestJobManager, CallbackMayRemoveItself)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  state.release = true;
+  auto callback{std::make_unique<RecordingCallback>()};
+  std::atomic<bool> gone{false};
+  callback->onComplete = [&](unsigned int, CJob*) { manager->RemoveCallback(callback.get()); };
+  manager->AddJob(new KeyedJob(1, state), callback.get());
+  ASSERT_TRUE(poll([&callback]() { return callback->completed == 1; }));
+  manager->RemoveCallback(callback.get());
+  callback.reset();
+  EXPECT_TRUE(poll([&state]() { return state.destroyed == 1; }));
+}
+
+TEST_F(TestJobManager, AbortIsToldWithoutTheLockOfTheManager)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  RecordingCallback running;
+  RecordingCallback queued;
+
+  // what another thread does meanwhile must not have to wait for the callback
+  const auto askElsewhere = [&manager](unsigned int, CJob* job)
+  {
+    EXPECT_STREQ("KeyedJob", job->GetType());
+    std::thread([&manager]() { EXPECT_FALSE(manager->IsRunning()); }).join();
+  };
+  queued.onAbort = askElsewhere;
+  running.onAbort = [&](unsigned int id, CJob* job)
+  {
+    askElsewhere(id, job);
+    // the job may end now, but isn't destroyed under the callback
+    state.release = true;
+    EXPECT_TRUE(poll([&state]() { return state.finished == 1; }));
+    std::this_thread::sleep_for(std::chrono::milliseconds(NOT_YET));
+    EXPECT_STREQ("KeyedJob", job->GetType());
+    EXPECT_EQ(0, state.destroyed - queued.aborted);
+  };
+
+  manager->AddJob(new KeyedJob(1, state), &running);
+  ASSERT_TRUE(poll([&state]() { return state.started == 1; }));
+  manager->PauseJobs();
+  manager->AddJob(new KeyedJob(2, state), &queued, CJob::PRIORITY_LOW_PAUSABLE);
+
+  manager->CancelJobs();
+  manager->UnPauseJobs();
+  EXPECT_EQ(1, running.aborted);
+  EXPECT_EQ(0, running.completed);
+  EXPECT_EQ(1, queued.aborted);
+  EXPECT_EQ(2, state.destroyed);
+  EXPECT_EQ(1, state.started);
+  manager->Restart();
+}
+
+TEST_F(TestJobManager, CallbackRemovedWhileOthersAreToldOfAnAbortIsNotCalled)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  KeyedState state;
+  RecordingCallback first;
+  auto second{std::make_unique<RecordingCallback>()};
+
+  manager->PauseJobs();
+  manager->AddJob(new KeyedJob(1, state), &first, CJob::PRIORITY_LOW_PAUSABLE);
+  manager->AddJob(new KeyedJob(2, state), second.get(), CJob::PRIORITY_LOW_PAUSABLE);
+  first.onAbort = [&](unsigned int, CJob*)
+  {
+    std::thread(
+        [&]()
+        {
+          manager->RemoveCallback(second.get());
+          EXPECT_EQ(0, second->aborted);
+          second.reset();
+        })
+        .join();
+  };
+
+  manager->CancelJobs();
+  manager->UnPauseJobs();
+  EXPECT_EQ(1, first.aborted);
+  EXPECT_EQ(2, state.destroyed);
+  manager->Restart();
+}
+
+TEST_F(TestJobManager, CancelJobsWithJobsThatAddOthers)
+{
+  const auto manager{CServiceBroker::GetJobManager()};
+  for (int round = 0; round < 20; ++round)
+  {
+    KeyedState state;
+    state.release = true;
+    RecordingCallback callback;
+    std::atomic<int> key{0};
+    std::atomic<int> accepted{0};
+    const auto addAnother = [&](unsigned int, CJob*)
+    {
+      if (manager->AddJob(new KeyedJob(++key, state), &callback) != 0)
+        ++accepted;
+    };
+    callback.onComplete = addAnother;
+    callback.onAbort = addAnother;
+    for (int i = 0; i < 4; ++i)
+      addAnother(0, nullptr);
+
+    ASSERT_TRUE(poll([&state]() { return state.finished > 20; }));
+    manager->CancelJobs();
+
+    // each was told of exactly once, and nothing is left
+    EXPECT_EQ(accepted, callback.completed + callback.aborted);
+    EXPECT_EQ(key, state.destroyed);
+    manager->Restart();
+  }
 }
