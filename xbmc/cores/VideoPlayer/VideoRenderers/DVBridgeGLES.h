@@ -14,6 +14,7 @@ extern "C"
 {
 #include "dvbridge_gl_frame.h"
 #include "dvbridge_gl_pack.h"
+#include "dvbridge_graphics.h"
 #include "dvbridge_placebo.h"
 #include "dvbridge_render.h"
 #include "dvbridge_dmabuf.h"
@@ -69,6 +70,17 @@ public:
   //!        information and the log as a layer that carries no residual, as when it is imported.
   //! \param layerNotDecoded with layerWithoutResidual: that enhancement picture was not even
   //!        decoded (VideoPicture::doviLayerNotDecoded). Said so in the player information.
+  /*!
+   * \brief Hades: a frame of graphics alone, without a picture: the menus in Dolby Vision
+   *        (videoscreen.hadesdvmenus, CDVMenus). The transport picture is made black, for the GUI to be drawn
+   *        into it (GetPQFramebuffer()) as it is over a picture, and the frame is packed by Pack() in the
+   *        converted transport (BT.2020 YCbCr) with the static metadata of a GUI whose white is whitePercent of
+   *        203 cd/m2 (dvbridge_graphics.h). Then Presented(), as for a picture.
+   * \param newScene the first frame of graphics with this white: its metadata start a scene
+   */
+  bool PrepareGraphics(int whitePercent, bool newScene);
+  //! ... what those metadata say (for the log)
+  static bool GraphicsRange(int whitePercent, dvbridge_graphics_range& range);
   bool PrepareHardware(const Layer& base, const AVFrame* enhancement,
                        const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false,
                        bool layerWithoutResidual = false, bool layerNotDecoded = false);
@@ -530,4 +542,11 @@ private:
   unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
   unsigned int m_plainMapped = 0; //!< Hades: pictures not reconstructed, mapped (PreparePlain())
   unsigned int m_plainFailed = 0; //!< ... that could not be
+  //! Hades: the metadata of the frames of graphics (PrepareGraphics()): their white, whether they start a
+  //! scene, and the time of the last frame
+  AVDOVIMetadata* m_graphics = nullptr;
+  size_t m_graphicsSize = 0;
+  int m_graphicsWhite = 0;
+  bool m_graphicsScene = false;
+  double m_graphicsPts = 0;
 };

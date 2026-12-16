@@ -28,6 +28,7 @@ extern "C"
 #include <libavutil/dovi_meta.h>
 #include "dvbridge_cache.h"
 #include "dvbridge_eos.h"
+#include "dvbridge_graphics.h"
 #include "dvbridge_hdr10plus.h"
 #include "dvbridge_placebo.h"
 #include <libavutil/mem.h>
@@ -273,6 +274,7 @@ CDVBridgeGLES::~CDVBridgeGLES()
   dvbridge_gl_copier_destroy(m_copier);
   dvbridge_gl_eos_destroy(m_eos);
   dvbridge_renderer_destroy(m_renderer);
+  av_free(m_graphics);
   if (m_gl)
     pl_tex_destroy(m_gl->gpu, &m_scanout);
   pl_opengl_destroy(&m_gl);
@@ -1262,6 +1264,44 @@ void CDVBridgeGLES::StartSignalPresented(bool presented)
   dvbridge_renderer_reset(m_renderer);
   m_prepared = m_packed = false;
   m_direct = false;
+}
+
+bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
+{
+  m_prepared = m_packed = false;
+  m_direct = false;
+  m_pendingInfo = 0;
+  m_pendingDetail = {};
+  if (!m_renderer || m_lowLatencyOn)
+    return Fail("graphics-unavailable");
+  // the metadata of this white (dvbridge_graphics_metadata()), made again only when it changes; the first frame
+  // of a white starts a scene
+  if (!m_graphics || m_graphicsWhite != whitePercent || m_graphicsScene != newScene)
+  {
+    av_free(m_graphics);
+    m_graphics = dvbridge_graphics_metadata(203.0 * whitePercent / 100.0, newScene, &m_graphicsSize);
+    m_graphicsWhite = m_graphics ? whitePercent : 0;
+    m_graphicsScene = newScene;
+    if (!m_graphics)
+      return Fail("graphics-metadata");
+  }
+  // The frames of the menus follow on from one another (a millisecond apart: the scene goes on, with the same
+  // metadata id); their times are their own, and a video's that follow are another stream's.
+  m_graphicsPts += 1000.0;
+  dvbridge_render_set_frame_period(m_renderer, 0);
+  m_prepared = dvbridge_render_graphics(m_renderer, m_graphics, m_graphicsSize, m_graphicsPts);
+  if (!m_prepared)
+  {
+    if (const char* why = dvbridge_render_refused(m_renderer))
+      LogRefusal(why);
+    return Fail("graphics-prepare");
+  }
+  return true;
+}
+
+bool CDVBridgeGLES::GraphicsRange(int whitePercent, dvbridge_graphics_range& range)
+{
+  return dvbridge_graphics_range_of(203.0 * whitePercent / 100.0, &range);
 }
 
 bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover)

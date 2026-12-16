@@ -487,6 +487,17 @@ bool dvbridge_render_source_scales(const struct dvbridge_renderer *renderer,
 struct dvbridge_gl_packer;
 bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip_y, int cover);
+/* Hades: a frame of graphics alone, without a picture (Kodi's menus in Dolby Vision, videoscreen.hadesdvmenus):
+ * nothing is composed. The transport picture is made black (PQ 0, and the alpha of a pixel that nothing is drawn
+ * over) for the caller to draw the GUI into (dvbridge_render_texture()), and the frame is made with metadata,
+ * dvbridge_graphics_metadata()'s, over the whole raster, in the converted transport (BT.2020 YCbCr): then
+ * dvbridge_render_pack(), and dvbridge_render_commit() once it is shown, as for a picture. pts: its time in the
+ * units of the pictures' (a frame that follows on from the one before keeps the scene). Not with Low-Latency,
+ * which sends no metadata and a picture mapped to the display. false: nothing is prepared (why, where the
+ * metadata could not be made: dvbridge_render_refused()). The GL state is put back. */
+#define DVBRIDGE_RENDER_GRAPHICS 1
+bool dvbridge_render_graphics(struct dvbridge_renderer *renderer, const void *metadata, size_t bytes,
+                              double pts);
 /* Hades: the GPU time of each pass that draws the frames, to measure on a GPU what each part of a
  * frame costs. libplacebo's passes are timed by its own timer queries, read through the info callback
  * of every render; it has them on OpenGL ES only where the pl_opengl was made with
