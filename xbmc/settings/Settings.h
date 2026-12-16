@@ -533,8 +533,14 @@ public:
   //! Hades: the content mapping v4.0 of native output (DVBRIDGE_CM40_*: 0 as in the video, 1 added where
   //! there is none, 2 automatic, 3 version 2.9 only)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40 = "videoscreen.hadesdvcm40";
-  //! Hades: an HDR10+ video is sent as native Dolby Vision, with metadata made from its HDR10+
-  //! metadata, where the display takes Dolby Vision and not HDR10+ (DVBRIDGE::Hdr10PlusAsDolbyVision())
+  //! Hades: "Play HDR10+ videos as Dolby Vision": an HDR10+ video is sent as native Dolby Vision, with
+  //! metadata made from its HDR10+ metadata (DVBRIDGE::Hdr10PlusAsDolbyVision(), DVBRIDGE::Hdr10PlusMode):
+  //! 0 off, the default; 1 where the display takes Dolby Vision and not HDR10+; 2 always, also where
+  //! it takes HDR10+
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUSMODE =
+      "videoscreen.hadesdvfromhdr10plusmode";
+  //! Hades: the boolean that it took over (on was "where the display has no HDR10+"), kept hidden for
+  //! earlier builds
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS = "videoscreen.hadesdvfromhdr10plus";
   //! Hades: which of its own metadata a video with both Dolby Vision and HDR10+ is sent with
   //! (DVBRIDGE::DualHdr)

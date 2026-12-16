@@ -605,6 +605,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the graphics card's decoder for the base view of MV-HEVC (Player > Videos): label, help, value
   if (labelId >= 62874 && labelId <= 62876)
     return CGUIUtils::GetHadesString(labelId, 54955 + (labelId - 62874));
+  // the value "Where the display has no HDR10+" of "Play HDR10+ videos as Dolby Vision" (1.2.3)
+  if (labelId == 62877)
+    return CGUIUtils::GetHadesString(62877, 54968);
   if (labelId == 59978 || labelId == 59979)
     return CGUIUtils::GetHadesString(labelId, 51711 + (59979 - labelId));
   // ... its value "Automatic, keep 2160p"

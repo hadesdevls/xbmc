@@ -20,7 +20,7 @@ extern "C"
 }
 
 /*!
- * \brief Hades: HDR10+ sent as Dolby Vision (videoscreen.hadesdvfromhdr10plus): what an access unit of a HEVC
+ * \brief Hades: HDR10+ sent as Dolby Vision (videoscreen.hadesdvfromhdr10plusmode): what an access unit of a HEVC
  *        stream says of its HDR10+ metadata before it is decoded, whether such a stream can be sent so, and its
  *        Dolby Vision record then
  *

@@ -2464,8 +2464,8 @@ msgstr "Reproducir videos HDR10+ como Dolby Vision"
 #: system/settings/settings.xml
 #. Setting help: HDR10+ sent as Dolby Vision (core #60923)
 msgctxt "#52097"
-msgid "For a TV that supports Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; in Dolby Vision Low-Latency (game mode), where Hades adapts each picture to the TV itself, the studio's tone curve is applied. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Off by default. Takes effect from the next video."
-msgstr "Para una tele compatible con Dolby Vision pero no con HDR10+. Un video HDR10+ se envía como Dolby Vision, con metadatos hechos a partir de sus propios datos HDR10+, escena por escena (el brillo máximo y el medio de cada escena). La imagen es la misma imagen HDR10. Lo que no pasa de HDR10+: la curva de tonos y la pantalla de referencia que eligió el estudio, su peso de saturación y sus ventanas; en Dolby Vision Low-Latency (modo juego), donde Hades adapta cada imagen a la tele, se aplica la curva de tonos del estudio. Los videos Dolby Vision, los HDR10 sin HDR10+ y las pantallas que admiten HDR10+ no se ven afectados. Viene desactivado. Se aplica desde el siguiente video."
+msgid "Sends HDR10+ videos as Dolby Vision to a TV that supports Dolby Vision, with metadata made from their own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; in Dolby Vision Low-Latency (game mode), where Hades adapts each picture to the TV itself, the studio's tone curve is applied. Off (the default): HDR10+ videos go out as HDR10+, or as HDR10 to a TV without HDR10+. Where the display has no HDR10+: only to a TV that supports Dolby Vision but not HDR10+, which would otherwise get plain HDR10. Always: also to a TV that supports both, if you prefer Dolby Vision. On such a TV the video's own HDR10+ is the more faithful picture, because the studio's tone curve, target display and windows do not carry over to Dolby Vision, so \"Where the display has no HDR10+\" is the recommended choice. Dolby Vision videos and HDR10 videos without HDR10+ are not affected. Takes effect from the next video."
+msgstr "Envía los videos HDR10+ como Dolby Vision a una tele compatible con Dolby Vision, con metadatos hechos a partir de sus propios datos HDR10+, escena por escena (el brillo máximo y el medio de cada escena). La imagen es la misma imagen HDR10. Lo que no pasa de HDR10+: la curva de tonos y la pantalla de referencia que eligió el estudio, su peso de saturación y sus ventanas; en Dolby Vision Low-Latency (modo juego), donde Hades adapta cada imagen a la tele, se aplica la curva de tonos del estudio. Apagado (por defecto): los videos HDR10+ salen como HDR10+, o como HDR10 a una tele sin HDR10+. Donde la pantalla no admite HDR10+: solo a una tele compatible con Dolby Vision pero no con HDR10+, que si no recibiría HDR10 sin más. Siempre: también a una tele compatible con los dos, si prefieres Dolby Vision. En una tele así, el HDR10+ propio del video da la imagen más fiel, porque la curva de tonos, la pantalla de referencia y las ventanas del estudio no pasan a Dolby Vision; por eso se recomienda «Donde la pantalla no admite HDR10+». Los videos Dolby Vision y los HDR10 sin HDR10+ no se ven afectados. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. Setting label: HDR10 sent as Dolby Vision with metadata measured from the picture (core #60924)
@@ -5439,7 +5439,7 @@ msgid "peak told limited"
 msgstr "pico limitado"
 
 #: xbmc/settings/PictureDefaults.h
-#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvfromhdr10, videoscreen.hadesdvfromhdr10plus or videoscreen.hadeshlgasdv On (the video sent as Dolby Vision)
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvfromhdr10 or videoscreen.hadeshlgasdv On, or of videoscreen.hadesdvfromhdr10plusmode other than Off (the video sent as Dolby Vision)
 msgctxt "#54443"
 msgid "made Dolby Vision"
 msgstr "hecho Dolby Vision"
@@ -6714,3 +6714,21 @@ msgstr "sus altavoces:"
 msgctxt "#54967"
 msgid "it does not say which speakers it has"
 msgstr "no dice qué altavoces tiene"
+
+#: system/settings/settings.xml
+#. Setting value: HDR10+ sent as Dolby Vision only where the display has no HDR10+ (core #62877)
+msgctxt "#54968"
+msgid "Where the display has no HDR10+"
+msgstr "Donde la pantalla no admite HDR10+"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, the sentence: an HDR10+ video sent as Dolby Vision by "Play HDR10+ videos as Dolby Vision" set to Always, to a display that takes HDR10+ (the user's preference, not a fault)
+msgctxt "#54969"
+msgid "Sent as Dolby Vision, as \"Play HDR10+ videos as Dolby Vision\" (Always) asks, although this display takes HDR10+."
+msgstr "Se envía como Dolby Vision, como pide \"Reproducir videos HDR10+ como Dolby Vision\" (Siempre), aunque esta pantalla admite HDR10+."
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, what to do about the sentence of #54969: the video's own HDR10+ is the more faithful picture on that display; the setting's value of #54968 sends it
+msgctxt "#54970"
+msgid "Its own HDR10+ is more faithful here: choose \"Where the display has no HDR10+\" in \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Su propio HDR10+ es más fiel aquí: elige \"Donde la pantalla no admite HDR10+\" en \"Reproducir videos HDR10+ como Dolby Vision\"."

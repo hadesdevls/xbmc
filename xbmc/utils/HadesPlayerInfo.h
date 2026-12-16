@@ -107,6 +107,9 @@ struct SummaryInput
   //! Hades: why an HDR10+ video was not sent as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVisionWhy()):
   //! off, choice, nodv, hdr10plus, or empty (it was, or nothing was decided)
   std::string hdr10PlusAsDv;
+  //! Hades: what sent an HDR10+ video as Dolby Vision to a display that takes HDR10+
+  //! (DVBRIDGE::Hdr10PlusAsDolbyVisionOver()): always (the setting), choice (the video's own), or empty
+  std::string hdr10PlusOver;
 };
 
 //! One thing worth saying about the playback
@@ -116,12 +119,14 @@ struct Note
   //! dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, frames_dropped, frames_skipped,
   //! frames_gpu, frames_buffering, step_down, fel_resync,
   //! rate_mismatch, audio_decoded, unknown_output, hdr_as_sdr, second_view (Hades: its arg is
-  //! SummaryInput::secondView), hdr10plus_not_dv (Hades: its arg is SummaryInput::hdr10PlusAsDv)
+  //! SummaryInput::secondView), hdr10plus_not_dv (Hades: its arg is SummaryInput::hdr10PlusAsDv),
+  //! hdr10plus_as_dv (Hades: its arg is SummaryInput::hdr10PlusOver)
   std::string code;
   std::string arg; //!< the reason, or the number, that the sentence has in it
   //! what to do about it: tv, mode, choice, rate, ratemode, hdr, sync, system, converteron,
   //! convertertry, port, hdrassdr (Hades: the setting "Play HDR videos as SDR"), dvthisvideo (Hades:
-  //! Dolby Vision chosen for the video); or empty
+  //! Dolby Vision chosen for the video), hdr10plusmode (Hades: the setting "Play HDR10+ videos as
+  //! Dolby Vision"); or empty
   std::string todo;
 };
 
@@ -353,6 +358,13 @@ inline std::vector<Note> Notes(const SummaryInput& in)
       !in.hdr10PlusAsDv.empty() && in.hdr10PlusAsDv != "off")
     note.push_back({Severity::NOTE, "hdr10plus_not_dv", in.hdr10PlusAsDv,
                     Hdr10PlusAsDvTodo(in.hdr10PlusAsDv, in.dvReason)});
+  // Hades: ... and one that "Play HDR10+ videos as Dolby Vision", Always, sent as Dolby Vision to a
+  // display that takes HDR10+: the user's preference, not a fault, said with where it is chosen, as
+  // the video's own HDR10+ is the more faithful picture there (Dolby Vision chosen for the video is
+  // not said: the page shows that choice on its button)
+  if (in.source == "hdr10plus" && (in.dvState == "native" || in.signal == "dv") &&
+      in.hdr10PlusOver == "always")
+    note.push_back({Severity::NOTE, "hdr10plus_as_dv", in.hdr10PlusOver, "hdr10plusmode"});
   if (!in.audioWhy.empty())
     note.push_back({Severity::NOTE, "audio_decoded", in.audioWhy, AudioTodo(in.audioWhy)});
   // what the display is told could not be read (the connector has no such property): the page

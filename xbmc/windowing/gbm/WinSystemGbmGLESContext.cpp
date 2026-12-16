@@ -3487,6 +3487,8 @@ std::atomic<bool> g_dvHlgTold{false};
 // Hdr10PlusAsDolbyVision() last decided it), and whether kodi.log said so for this video
 std::mutex g_dvHdr10PlusWhyLock;
 std::string g_dvHdr10PlusWhy;
+// Hades: ... and what sent it as Dolby Vision to a display that takes HDR10+ (Hdr10PlusAsDolbyVisionOver())
+std::string g_dvHdr10PlusOver;
 std::atomic<bool> g_dvHdr10PlusWhyTold{false};
 // Hades: a picture of it was refused for its base layer (DVBRIDGE::BaseLayerRefused())
 std::atomic<bool> g_dvBaseRefused{false};
@@ -3696,6 +3698,7 @@ void DVBRIDGE::NewVideo()
   {
     std::unique_lock lock(g_dvHdr10PlusWhyLock);
     g_dvHdr10PlusWhy.clear();
+    g_dvHdr10PlusOver.clear();
   }
   g_dvHdr10PlusWhyTold = false;
   {
@@ -4330,36 +4333,58 @@ bool DVBRIDGE::Hdr10PlusAsDolbyVision()
 {
   // (the setting and the choice of the video first: the display is not asked about where they say
   // no. Hades: the user's choice for the video, DOLBY_VISION, stands for the setting, also where the
-  // display takes HDR10+; any choice but that and AUTOMATIC keeps the stream as it is)
+  // display takes HDR10+; any choice but that and AUTOMATIC keeps the stream as it is. The setting
+  // has three values since 1.2.3, Hdr10PlusMode: without the settings, off, its default)
   const OutputChoice choice = GetOutputChoice();
   const bool chosen = choice == OutputChoice::DOLBY_VISION;
-  const bool setting =
-      BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS, false);
+  const auto settings = SettingsNow();
+  const Hdr10PlusMode mode =
+      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUSMODE)
+          ? Hdr10PlusModeOf(
+                settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUSMODE))
+          : Hdr10PlusMode::OFF;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  const bool wanted = chosen || (choice == OutputChoice::AUTOMATIC && setting);
+  const bool wanted = chosen || (choice == OutputChoice::AUTOMATIC && mode != Hdr10PlusMode::OFF);
   const bool native = wanted && window && window->SupportsNativeDVOutput(true);
-  const bool sentHdr10Plus =
-      native && !chosen && window->GetDisplayHDRCapabilities().SupportsHDR10Plus();
-  // Hades: and why not, for the player information and once a video in kodi.log (the demuxer asks
-  // when it has looked at the stream, not for each picture)
-  const std::string why = Hdr10PlusAsDolbyVisionWhy(setting, choice, native, sentHdr10Plus);
+  // (asked also where the choice of the video or "always" sends it as Dolby Vision all the same: the
+  // player information and kodi.log then say that the display took HDR10+)
+  const bool takesHdr10Plus = native && window->GetDisplayHDRCapabilities().SupportsHDR10Plus();
+  // Hades: and why not, or what sent it as Dolby Vision to a display that takes HDR10+, for the
+  // player information and once a video in kodi.log (the demuxer asks when it has looked at the
+  // stream, not for each picture)
+  const std::string why = Hdr10PlusAsDolbyVisionWhy(mode, choice, native, takesHdr10Plus);
+  const std::string over = Hdr10PlusAsDolbyVisionOver(mode, choice, native, takesHdr10Plus);
   {
     std::unique_lock lock(g_dvHdr10PlusWhyLock);
     g_dvHdr10PlusWhy = why;
+    g_dvHdr10PlusOver = over;
   }
-  if (!why.empty() && !g_dvHdr10PlusWhyTold.exchange(true))
+  if ((!why.empty() || !over.empty()) && !g_dvHdr10PlusWhyTold.exchange(true))
   {
     if (why == "off")
       CLog::Log(LOGINFO, "DVBridge: an HDR10+ video is not sent as Dolby Vision: \"Play HDR10+ "
-                         "videos as Dolby Vision\" is off (videoscreen.hadesdvfromhdr10plus)");
+                         "videos as Dolby Vision\" is off (videoscreen.hadesdvfromhdr10plusmode)");
     else if (why == "choice")
       CLog::Log(LOGINFO, "DVBridge: an HDR10+ video is not sent as Dolby Vision: another output "
                          "was chosen for this video");
     else if (why == "hdr10plus")
       CLog::Log(LOGINFO,
                 "DVBridge: an HDR10+ video is not sent as Dolby Vision: the display takes HDR10+ "
-                "and gets the video's own HDR10+ metadata; Dolby Vision in \"HDR output (this "
-                "video)\" sends it as Dolby Vision for this video");
+                "and gets the video's own HDR10+ metadata (\"Play HDR10+ videos as Dolby Vision\" "
+                "is \"Where the display has no HDR10+\"); Always in that setting, or Dolby Vision "
+                "in \"HDR output (this video)\" for this video, sends it as Dolby Vision");
+    else if (over == "always")
+      CLog::Log(LOGINFO,
+                "DVBridge: an HDR10+ video is sent as Dolby Vision although the display takes "
+                "HDR10+: \"Play HDR10+ videos as Dolby Vision\" is Always "
+                "(videoscreen.hadesdvfromhdr10plusmode), a personal preference. Its own HDR10+ "
+                "would be the more faithful picture (the studio's tone curve, target display and "
+                "windows do not carry over to Dolby Vision): \"Where the display has no HDR10+\" "
+                "sends it as HDR10+");
+    else if (over == "choice")
+      CLog::Log(LOGINFO,
+                "DVBridge: an HDR10+ video is sent as Dolby Vision although the display takes "
+                "HDR10+: Dolby Vision was chosen for this video (\"HDR output (this video)\")");
     else
       CLog::Log(LOGINFO,
                 "DVBridge: an HDR10+ video is not sent as Dolby Vision: this output has no native "
@@ -4373,6 +4398,12 @@ std::string DVBRIDGE::Hdr10PlusAsDolbyVisionWhyNow()
 {
   std::unique_lock lock(g_dvHdr10PlusWhyLock);
   return g_dvHdr10PlusWhy;
+}
+
+std::string DVBRIDGE::Hdr10PlusAsDolbyVisionOverNow()
+{
+  std::unique_lock lock(g_dvHdr10PlusWhyLock);
+  return g_dvHdr10PlusOver;
 }
 
 std::string DVBRIDGE::MadeDolbyVisionFromNow()
@@ -10711,7 +10742,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       info["hades.dv.cmsent"] = "v29set";
     else if (d.cm40Added)
       info["hades.dv.cmsent"] = d.cm40AutoNoTrims ? "v40auto2" : d.cm40Auto ? "v40auto" : "v40added";
-    // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus),
+    // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plusmode),
     // or measured from the picture (videoscreen.hadesdvfromhdr10)
     // (Hades: ... or measured in place of the stream's own, as the user chose for the video)
     const int origin = g_dvStreamOrigin ? g_dvStreamOrigin.load()
@@ -14164,6 +14195,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     // Hades: why an HDR10+ video did not go out as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVision(),
     // decided once a video)
     input.hdr10PlusAsDv = DVBRIDGE::Hdr10PlusAsDolbyVisionWhyNow();
+    // ... and what sent it as Dolby Vision to a display that takes HDR10+ (1.2.3: "Always")
+    input.hdr10PlusOver = DVBRIDGE::Hdr10PlusAsDolbyVisionOverNow();
     const Summary summary = Decide(input);
     info["hades.sum.state"] = SeverityName(summary.state);
     info["hades.sum.code"] = summary.code;
