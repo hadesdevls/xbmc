@@ -201,7 +201,12 @@ void CProjectorControl::Process()
 {
   while (!m_bStop)
   {
-    m_wake.Wait(250ms);
+    // Hades: while the control is off, nothing until a setting of the control or the test wakes it
+    // (OnSettingChanged(), OnSettingAction()); while it is on, as often as the picture is followed
+    if (const int ms = ControlWaitMs(!m_configRead || m_config.brand != Brand::NONE); ms < 0)
+      m_wake.Wait();
+    else
+      m_wake.Wait(std::chrono::milliseconds(ms));
     if (m_bStop)
       break;
     Tick();
