@@ -8,9 +8,9 @@
 
 // Hades: the zoom to the active area (ActiveAreaZoom.h): the area zoomed to picture by picture
 // (CAreaHysteresis), the place of the whole picture (PlaceForArea()), the subtitles kept on the
-// screen (KeptInViewOffset()) and, where the Dolby Vision bridge is built, its reading of the
-// level 5 block (dvbridge_l5_area()) and the measurement that tells the two readings of an HD
-// picture apart (dvbridge_l5check.h).
+// screen (KeptInViewOffset()), what the player information is told (Shown, WhyOf()) and, where the
+// Dolby Vision bridge is built, its reading of the level 5 block (dvbridge_l5_area()) and the
+// measurement that tells the two readings of an HD picture apart (dvbridge_l5check.h).
 
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 
@@ -28,6 +28,7 @@ extern "C"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -400,6 +401,48 @@ TEST(ActiveAreaSubtitles, KeptInView)
   EXPECT_FLOAT_EQ(KeptInViewOffset(1900, 2000, 276, 1883), -117.0f);
   EXPECT_FLOAT_EQ(KeptInViewOffset(200, 300, 276, 1883), 76.0f);
   EXPECT_FLOAT_EQ(KeptInViewOffset(100, 2000, 276, 1883), 0.0f);
+}
+
+// --- what the player information says (Shown, WhyOf())
+TEST(ActiveAreaShown, WhatTheRendererSaidIsRead)
+{
+  Shown s;
+  s.asked = true;
+  s.on = true;
+  s.area = SCOPE;
+  s.width = W;
+  s.height = H;
+  s.ratio = 2.39;
+  s.factor = 1.333;
+  SetShown(s);
+  const Shown got = GetShown();
+  EXPECT_TRUE(got.asked && got.on);
+  EXPECT_EQ(got.area, SCOPE);
+  EXPECT_DOUBLE_EQ(got.factor, 1.333);
+  SetShown({});
+  EXPECT_FALSE(GetShown().asked);
+}
+
+TEST(ActiveAreaShown, EachReasonInWords)
+{
+  // (by the text, not by where it is kept: each file has its own copy of a constant's text)
+  const std::string view(OFF_VIEW_MODE);
+  EXPECT_EQ(WhyOf(view.c_str(), nullptr), Why::VIEW_MODE);
+  EXPECT_EQ(WhyOf(nullptr, nullptr), Why::NONE);
+  EXPECT_EQ(WhyOf(OFF_SETTING, nullptr), Why::SETTING);
+  EXPECT_EQ(WhyOf(OFF_NO_METADATA, nullptr), Why::NO_DATA);
+  EXPECT_EQ(WhyOf(OFF_MEASURED, nullptr), Why::MEASURED);
+  EXPECT_EQ(WhyOf(OFF_WHOLE, nullptr), Why::WHOLE);
+  EXPECT_EQ(WhyOf(OFF_SMALL, nullptr), Why::SMALL);
+  EXPECT_EQ(WhyOf(OFF_NOT_LARGER, nullptr), Why::NOT_LARGER);
+  EXPECT_EQ(WhyOf(OFF_MENU, nullptr), Why::MENU);
+  EXPECT_EQ(WhyOf(OFF_3D, nullptr), Why::THREE_D);
+  EXPECT_EQ(WhyOf(OFF_SIZE, nullptr), Why::WAITING);
+  EXPECT_EQ(WhyOf(OFF_OUTSIDE, nullptr), Why::NO_FIT);
+  // the reasons of the bridge that say there is no active area, as the caller names them
+  const char* const noData[] = {"the metadata have no level 5 block", nullptr};
+  EXPECT_EQ(WhyOf("the metadata have no level 5 block", noData), Why::NO_DATA);
+  EXPECT_EQ(WhyOf("the metadata have more than one level 5 block", noData), Why::NO_FIT);
 }
 
 #ifdef ACTIVEAREA_TEST_L5

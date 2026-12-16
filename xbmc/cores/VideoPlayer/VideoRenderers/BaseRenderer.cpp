@@ -38,7 +38,13 @@ CBaseRenderer::CBaseRenderer()
   }
 }
 
-CBaseRenderer::~CBaseRenderer() = default;
+CBaseRenderer::~CBaseRenderer()
+{
+  // Hades: what this renderer told the player information of the zoom to the active area ends with
+  // it (ZoomToActiveArea())
+  if (m_activeAreaLogged.said)
+    ACTIVEAREA::SetShown({});
+}
 
 float CBaseRenderer::GetAspectRatio() const
 {
@@ -381,20 +387,20 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
   CRect whole;
   const CDisplaySettings& display = CDisplaySettings::GetInstance();
   if (!zoom.asked)
-    off = "the setting is off";
+    off = ACTIVEAREA::OFF_SETTING;
   else if (!zoom.Zoom())
-    off = zoom.why ? zoom.why : "the active area is the whole picture";
+    off = zoom.why ? zoom.why : ACTIVEAREA::OFF_WHOLE;
   else if (zoom.width != static_cast<int>(m_sourceWidth) ||
            zoom.height != static_cast<int>(m_sourceHeight))
-    off = "the picture is not of the size its area was read for";
+    off = ACTIVEAREA::OFF_SIZE;
   else if (stereoMode != 0 || m_renderOrientation != 0)
-    off = "the video is in 3D or rotated";
+    off = ACTIVEAREA::OFF_3D;
   else if (m_videoSettings.m_ViewMode != ViewModeNormal || display.GetZoomAmount() != 1.0f ||
            display.GetPixelRatio() != 1.0f || display.GetVerticalShift() != 0.0f ||
            display.IsNonLinearStretched())
-    off = "the view mode is the user's";
+    off = ACTIVEAREA::OFF_VIEW_MODE;
   else if (m_activeAreaMenu)
-    off = "a disc menu is shown";
+    off = ACTIVEAREA::OFF_MENU;
   else
   {
     // Kodi's places for the whole picture and for a picture of the area's shape, in the view
@@ -407,7 +413,7 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
     CalcDestRect(view.x1, view.y1, view.Width(), view.Height(), areaRatio, 1.0f, 0.0f, fitted);
     if (!ACTIVEAREA::PlaceForArea(fitted, whole, static_cast<int>(m_sourceWidth),
                                   static_cast<int>(m_sourceHeight), zoom.area, dest))
-      off = "the screen shows the active area no larger than the whole picture";
+      off = ACTIVEAREA::OFF_NOT_LARGER;
   }
 
   // the log: a line when it starts, changes or stops, or why it is not drawn when that changes
@@ -416,21 +422,29 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
   if (!said.said || said.on != on || (on && (!(said.area == zoom.area) || said.dest != dest)) ||
       (!on && said.off != off))
   {
+    // (Hades: and the player information is told the same, ACTIVEAREA::Shown)
+    ACTIVEAREA::Shown shown;
+    shown.asked = true;
+    shown.on = on;
+    shown.off = off;
     if (on)
     {
       const ACTIVEAREA::Area& a = zoom.area;
+      shown.area = a;
+      shown.width = zoom.width;
+      shown.height = zoom.height;
+      shown.ratio = static_cast<double>(inputFrameRatio) * a.Width() / zoom.width /
+                    (static_cast<double>(a.Height()) / zoom.height);
+      shown.factor =
+          static_cast<double>(dest.Width()) / static_cast<double>(std::max(1.0f, whole.Width()));
       CLog::Log(LOGINFO,
                 "Active area zoom: {}: the area {}x{} at {},{} of the {}x{} picture ({:.2f}:1), "
                 "taken {}, fits the screen {}x{} at {},{}: the whole picture is drawn {}x{} at "
                 "{},{}, {:.3f} times as wide as at Kodi's own place",
                 said.said && said.on ? "changed" : "on", a.Width(), a.Height(), a.x1, a.y1,
-                zoom.width, zoom.height,
-                static_cast<double>(inputFrameRatio) * a.Width() / zoom.width /
-                    (static_cast<double>(a.Height()) / zoom.height),
-                zoom.how ? zoom.how : "", view.Width(), view.Height(), view.x1, view.y1,
-                dest.Width(), dest.Height(), dest.x1, dest.y1,
-                static_cast<double>(dest.Width()) /
-                    static_cast<double>(std::max(1.0f, whole.Width())));
+                zoom.width, zoom.height, shown.ratio, zoom.how ? zoom.how : "", view.Width(),
+                view.Height(), view.x1, view.y1, dest.Width(), dest.Height(), dest.x1, dest.y1,
+                shown.factor);
     }
     else if (said.said && said.on)
       CLog::Log(LOGINFO, "Active area zoom: off: {}{}{}", off,
@@ -442,6 +456,7 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
     said.area = zoom.area;
     said.dest = dest;
     said.off = off;
+    ACTIVEAREA::SetShown(shown);
   }
 
   m_activeAreaOn = on;

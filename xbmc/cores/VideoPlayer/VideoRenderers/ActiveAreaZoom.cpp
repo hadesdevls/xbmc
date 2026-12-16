@@ -10,6 +10,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <mutex>
 
 namespace ACTIVEAREA
 {
@@ -17,9 +19,9 @@ namespace ACTIVEAREA
 namespace
 {
 // (fixed texts, for the log)
-constexpr const char* WHOLE = "the active area is the whole picture";
-constexpr const char* OUTSIDE = "the active area is not within the picture";
-constexpr const char* SMALL = "the active area is less than 40 % of the picture in width or height";
+constexpr const char* WHOLE = OFF_WHOLE;
+constexpr const char* OUTSIDE = OFF_OUTSIDE;
+constexpr const char* SMALL = OFF_SMALL;
 constexpr const char* FIRST = "with the first picture after a start or a seek";
 constexpr const char* CUT = "at a new scene, which the RPU marks";
 constexpr const char* GROWN = "after two pictures of four with more of the picture active";
@@ -229,6 +231,57 @@ float KeptInViewOffset(float y1, float y2, float top, float bottom)
   if (down > up)
     return 0.0f;
   return std::clamp(0.0f, down, up);
+}
+
+namespace
+{
+std::mutex g_shownLock;
+Shown g_shown;
+} // namespace
+
+void SetShown(const Shown& shown)
+{
+  std::lock_guard lock(g_shownLock);
+  g_shown = shown;
+}
+
+Shown GetShown()
+{
+  std::lock_guard lock(g_shownLock);
+  return g_shown;
+}
+
+Why WhyOf(const char* off, const char* const* noData)
+{
+  if (!off)
+    return Why::NONE;
+  const auto is = [off](const char* text) { return std::strcmp(off, text) == 0; };
+  for (const char* const* text = noData; text && *text; ++text)
+    if (is(*text))
+      return Why::NO_DATA;
+  if (is(OFF_SETTING))
+    return Why::SETTING;
+  if (is(OFF_NO_METADATA))
+    return Why::NO_DATA;
+  if (is(OFF_MEASURED))
+    return Why::MEASURED;
+  if (is(OFF_WHOLE))
+    return Why::WHOLE;
+  if (is(OFF_SMALL))
+    return Why::SMALL;
+  if (is(OFF_NOT_LARGER))
+    return Why::NOT_LARGER;
+  if (is(OFF_VIEW_MODE))
+    return Why::VIEW_MODE;
+  if (is(OFF_MENU))
+    return Why::MENU;
+  if (is(OFF_3D))
+    return Why::THREE_D;
+  if (is(OFF_SIZE))
+    return Why::WAITING;
+  // (outside the picture, or a reason of the reading of the level 5 block: two blocks, offsets
+  // that leave no picture or fit no reading, a picture of a size the bridge does not take)
+  return Why::NO_FIT;
 }
 
 } // namespace ACTIVEAREA

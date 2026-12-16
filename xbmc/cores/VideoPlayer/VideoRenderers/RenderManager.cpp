@@ -1254,7 +1254,7 @@ ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
   // the metadata of the video's own, not those that Hades makes of HDR10 or HDR10+ (their level 5
   // block is the picture's place, or what was measured of it)
   if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
-    p.noArea = "the video has no Dolby Vision metadata of its own";
+    p.noArea = ACTIVEAREA::OFF_NO_METADATA;
   else
   {
     int area[4] = {};
@@ -1270,7 +1270,7 @@ ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
     // (offsets that the measurement of native output found picture across, dvbridge_l5check.h: what
     // they call bars is picture, and is not left out)
     if (!p.noArea && CDVBridgeGLES::L5LeftAside(picture.doviVideo, offsets))
-      p.noArea = "a measurement found picture across the bars of the level 5 block";
+      p.noArea = ACTIVEAREA::OFF_MEASURED;
   }
   return m_activeArea.Next(p);
 #else

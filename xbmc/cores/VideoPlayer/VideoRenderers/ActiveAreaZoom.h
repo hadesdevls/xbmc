@@ -57,6 +57,23 @@
 namespace ACTIVEAREA
 {
 
+//! Why the whole picture is what is zoomed to, or why the zoom is not drawn (fixed texts: kodi.log
+//! says them, and the player information tells them in words, WhyOf())
+constexpr const char* OFF_SETTING = "the setting is off";
+constexpr const char* OFF_NO_METADATA = "the video has no Dolby Vision metadata of its own";
+constexpr const char* OFF_MEASURED =
+    "a measurement found picture across the bars of the level 5 block";
+constexpr const char* OFF_WHOLE = "the active area is the whole picture";
+constexpr const char* OFF_OUTSIDE = "the active area is not within the picture";
+constexpr const char* OFF_SMALL =
+    "the active area is less than 40 % of the picture in width or height";
+constexpr const char* OFF_SIZE = "the picture is not of the size its area was read for";
+constexpr const char* OFF_3D = "the video is in 3D or rotated";
+constexpr const char* OFF_VIEW_MODE = "the view mode is the user's";
+constexpr const char* OFF_MENU = "a disc menu is shown";
+constexpr const char* OFF_NOT_LARGER =
+    "the screen shows the active area no larger than the whole picture";
+
 //! A part of a picture, in its samples: left, top, right, bottom (right and bottom excluded)
 struct Area
 {
@@ -181,5 +198,48 @@ bool PlaceForArea(const CRect& areaDest,
 //! no further than it takes, not at all where it is on it already or is taller than it
 //! (OVERLAY::CRenderer::RepositionBitmapSubtitles())
 float KeptInViewOffset(float y1, float y2, float top, float bottom);
+
+//! What the zoom does now, for the player information: set by the renderer where what it draws
+//! changes (CBaseRenderer::ZoomToActiveArea(), where kodi.log is told), and read by the window
+//! system when it publishes the player information (twice a second at most, only while it is
+//! shown): nothing is computed for it on the way of a picture. Any thread.
+struct Shown
+{
+  //! a picture was placed with the setting on (the rest says what was done)
+  bool asked = false;
+  //! the zoom is drawn, of the area of the picture of width x height, the area drawn ratio
+  //! times as wide as high and the whole picture factor times as wide as at Kodi's own place
+  bool on = false;
+  Area area;
+  int width = 0;
+  int height = 0;
+  double ratio = 0.0;
+  double factor = 0.0;
+  //! why it is not drawn, where it is not (one of the fixed texts above, or a reason of the
+  //! reading of the level 5 block, dvbridge_l5_area())
+  const char* off = nullptr;
+};
+void SetShown(const Shown& shown);
+Shown GetShown();
+
+//! Why the zoom is not drawn, in the words of the player information
+enum class Why
+{
+  NONE, //!< it is drawn, or not asked
+  SETTING, //!< the setting is off
+  NO_DATA, //!< the video has no active area of its own in its Dolby Vision metadata
+  NO_FIT, //!< the active area that they give does not fit the picture
+  MEASURED, //!< a measurement found picture where they say bars
+  WHOLE, //!< the active area is the whole picture
+  SMALL, //!< the active area is less than MIN_SHARE of the picture
+  NOT_LARGER, //!< the screen already shows the active area as large as it can
+  VIEW_MODE, //!< the view mode is the user's
+  MENU, //!< a disc menu is shown
+  THREE_D, //!< 3D or rotated
+  WAITING, //!< the picture is not of the size its area was read for (a moment, at a change)
+};
+//! the reason of a Shown (off); noData: the texts of dvbridge_l5_area() that say the metadata have no
+//! level 5 block or cannot be read (given by the caller, which knows the bridge), nullptr where none
+Why WhyOf(const char* off, const char* const* noData);
 
 } // namespace ACTIVEAREA

@@ -33,6 +33,7 @@
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIME.h"
 #include "cores/VideoSettings.h"
 #ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/DVViewGeometry.h"
 #endif
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIMEGLES.h"
@@ -8907,6 +8908,62 @@ double ModeRefreshOf(const drmModeModeInfo& mode)
                                   (mode.flags & DRM_MODE_FLAG_DBLSCAN) != 0, mode.vscan);
 }
 
+// Hades: the zoom to the active area of a Dolby Vision video (videoplayer.hadesactiveareazoom,
+// ActiveAreaZoom.h), in the words of the player information: what it does now, or why it does
+// nothing; empty with the setting off. It reads what the renderer said last (ACTIVEAREA::GetShown()):
+// nothing is computed on the way of a picture.
+std::string ActiveAreaZoomText()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM))
+    return "";
+  const ACTIVEAREA::Shown shown = ACTIVEAREA::GetShown();
+  if (!shown.asked)
+    return "";
+  const auto fill = [](std::string text, const std::string& first, const std::string& second)
+  {
+    StringUtils::Replace(text, "{0}", first);
+    StringUtils::Replace(text, "{1}", second);
+    return text;
+  };
+  if (shown.on)
+    return fill(EstuaryWord(54281, "On: {0}, enlarged {1} times"),
+                StringUtils::Format("{}x{} ({:.2f}:1)", shown.area.Width(), shown.area.Height(),
+                                    shown.ratio),
+                StringUtils::Format("{:.2f}", shown.factor));
+  // (the reasons of the reading of the level 5 block that say the video has none of its own)
+  static const char* const noData[] = {dvbridge_l5_no_block, dvbridge_l5_unreadable, nullptr};
+  using ACTIVEAREA::Why;
+  switch (ACTIVEAREA::WhyOf(shown.off, noData))
+  {
+    case Why::NONE:
+    case Why::SETTING:
+      return "";
+    case Why::NO_DATA:
+      return EstuaryWord(54282, "Not used: no level 5 data in this video");
+    case Why::MEASURED:
+      return EstuaryWord(54290, "Not used: a measurement found picture in the bars");
+    case Why::WHOLE:
+      return EstuaryWord(54284, "Not needed: the picture has no black bars");
+    case Why::SMALL:
+      return EstuaryWord(54289, "Not used: the active area is under 40 % of the picture");
+    case Why::NOT_LARGER:
+      return EstuaryWord(54285, "Not needed: the screen already shows it as large as it can");
+    case Why::VIEW_MODE:
+      return EstuaryWord(54286, "Not used: the view mode is not Normal");
+    case Why::MENU:
+      return EstuaryWord(54287, "Not used while a disc menu is shown");
+    case Why::THREE_D:
+      return EstuaryWord(54288, "Not used: the video is 3D or rotated");
+    case Why::WAITING:
+      return EstuaryWord(54291, "Waiting for the next picture");
+    case Why::NO_FIT:
+      break;
+  }
+  return EstuaryWord(54283, "Not used: the level 5 data do not fit the picture");
+}
+
 // Hades: the values of the player information that are lit when they change (the Dolby Vision
 // metadata, the output, the colour of the picture, the audio format): not the counters that move
 // with every beat (the last 10 s, the GPU, the memory, the bit rates), which would be lit for ever
@@ -11559,6 +11616,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.play.skipped", ""},
       {"hades.out.ratefit", ""},
       {"hades.video.area", ""},
+      {"hades.video.zoom", ""},
       {"hades.video.decoding", ""},
       {"hades.video.api", ""}};
   double modeHz = 0.0; // the refresh rate of the mode that is set
@@ -12040,6 +12098,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
         info["hades.video.area"] =
             PictureArea(width, height, area[0], width - area[2], area[1], height - area[3]);
     }
+    // Hades: the zoom to the active area, what it does now or why it does nothing
+    info["hades.video.zoom"] = ActiveAreaZoomText();
     // the sound: the speakers that its layout lights (the bed of an object-based stream says what
     // is lit, not the channels of its core) and its badge
     const auto presentation = cache.GetAudioPresentation();
