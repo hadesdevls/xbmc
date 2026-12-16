@@ -298,7 +298,9 @@ unsigned int CAEStreamParser::DetectType(uint8_t* data, unsigned int size)
     if (AllowsTrueHD() && data[4] == 0xf8 && data[5] == 0x72 && data[6] == 0x6f && data[7] == 0xba)
     {
       unsigned int skip = SyncTrueHD(data, size);
-      if (m_hasSync)
+      // (a major sync that waits for the rest of its header is kept where it starts, as the AC-3
+      // and DTS ones are)
+      if (m_hasSync || m_needBytes)
         return skipped + skip;
       else
         possible = skipped;
@@ -811,12 +813,30 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
   unsigned int left = size;
   unsigned int skip = 0;
 
+  // Where an access unit is due, what is there is no access unit: the stream is lost, and the
+  // bytes after it are searched for the next major sync. (A major sync with a wrong CRC or rate
+  // left the parser synced, and the next byte was then checked as the start of an access unit.)
+  auto loseSync = [this]()
+  {
+    if (!m_hasSync)
+      return;
+    m_hasSync = false;
+    CLog::Log(LOGINFO, "CAEStreamParser::SyncTrueHD - Sync Lost");
+  };
+
   // if MLP
   for (; left; ++skip, ++data, --left)
   {
-    // if we dont have sync and there is less the 8 bytes, then break out
-    if (!m_hasSync && left < 8)
-      return size;
+    // The length and the sync word of an access unit are in its first 8 bytes. Synced, this is
+    // where the next access unit starts: wait for the rest of its header, rather than read past
+    // the data that was handed over. Not synced, keep the last bytes, which can be the start of a
+    // major sync cut where the data was split, as SyncAC3() keeps its last 7.
+    if (left < 8)
+    {
+      if (m_hasSync)
+        m_needBytes = 8;
+      return skip;
+    }
 
     // if its a major audio unit
     uint16_t length = ((data[0] & 0x0F) << 8 | data[1]) << 1;
@@ -825,12 +845,18 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
     {
       // we need 32 bytes to sync on a master audio unit
       if (left < 32)
+      {
+        m_needBytes = 32;
         return skip;
+      }
 
       // get the rate and ensure its valid
       int rate = (data[8] & 0xf0) >> 4;
       if (rate == 0xF)
+      {
+        loseSync();
         continue;
+      }
 
       unsigned int major_sync_size = 28;
       if (data[29] & 1)
@@ -841,13 +867,21 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
       }
 
       if (left < 4 + major_sync_size)
+      {
+        m_needBytes = 4 + major_sync_size;
         return skip;
+      }
 
-      // verify the crc of the audio unit
+      // verify the crc of the audio unit; an access unit shorter than its own major sync is none
+      // (its length is outside the CRC, and a length of 0 would never move the parser on)
       uint16_t crc = av_crc(m_crcTrueHD, 0, data + 4, major_sync_size - 4);
       crc ^= (data[4 + major_sync_size - 3] << 8) | data[4 + major_sync_size - 4];
-      if (((data[4 + major_sync_size - 1] << 8) | data[4 + major_sync_size - 2]) != crc)
+      if (((data[4 + major_sync_size - 1] << 8) | data[4 + major_sync_size - 2]) != crc ||
+          length < 4 + major_sync_size)
+      {
+        loseSync();
         continue;
+      }
 
       // get the sample rate and substreams, we have a valid master audio unit
       m_info.m_sampleRate = (rate & 0x8 ? 44100 : 48000) << (rate & 0x7);
@@ -878,30 +912,38 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
       if (!m_hasSync)
         continue;
 
-      // if there is not enough data left to verify the packet, just return the skip amount
-      if (left < (unsigned int)m_substreams * 4)
-        return skip;
-
-      // verify the parity
-      int p = 0;
+      // verify the parity of the header and of the substream directory, whose words are read no
+      // further than the data: a header cut where the data was split waits for its rest (a
+      // directory entry is 2 bytes, or 4 with the extra word that its first byte announces)
+      unsigned int p = 0;
       uint8_t check = 0;
       for (int i = -1; i < m_substreams; ++i)
       {
+        if (left < p + 2)
+        {
+          m_needBytes = p + 2;
+          return skip;
+        }
         check ^= data[p++];
         check ^= data[p++];
         if (i == -1 || data[p - 2] & 0x80)
         {
+          if (left < p + 2)
+          {
+            m_needBytes = p + 2;
+            return skip;
+          }
           check ^= data[p++];
           check ^= data[p++];
         }
       }
 
-      // if the parity nibble does not match
-      if ((((check >> 4) ^ check) & 0xF) != 0xF)
+      // if the parity nibble does not match, or the access unit is shorter than the header just
+      // read (a length of 0 would never move the parser on)
+      if ((((check >> 4) ^ check) & 0xF) != 0xF || length < p)
       {
         // lost sync
-        m_hasSync = false;
-        CLog::Log(LOGINFO, "CAEStreamParser::SyncTrueHD - Sync Lost");
+        loseSync();
         continue;
       }
       else
