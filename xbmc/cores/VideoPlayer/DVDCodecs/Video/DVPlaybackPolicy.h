@@ -368,17 +368,19 @@ DecoderShortfall DecoderShortfallNow();
  *
  * It decodes such a stream in software into pictures of the formats that its renderer takes:
  * 8-bit ones only (IsSupportedSwFormat() of CDVDVideoCodecDRMPRIME). A stream of more bits finds no
- * format to take: FFmpeg then refuses every packet with EPERM (measured with the HEVC Main 10 of
- * a Dolby Vision stream, with the decoder's software path on the host), which VideoPlayer sends to
- * the decoder again and again, and no picture ever comes. Such a stream goes to the next decoder.
+ * format to take, and FFmpeg then refuses every packet with EPERM (measured with the HEVC Main 10
+ * of a Dolby Vision stream, with the decoder's software path on the host). Open() leaves a stream
+ * to the next decoder when its hints say more bits or a profile of more bits, whichever says it.
+ * They can say 8 bits wrongly (a transport stream joined live, opened without stream info): what
+ * the decoder then offers decides, and the stream is handed back (CDRMPRIMEHandBack).
  * \param bitDepth of the stream (CDVDStreamInfo::bitdepth, from the format the demuxer found; 0
- *        when not known)
+ *        when not known, and 8 when it found none)
  * \param deepProfile its profile is one of more than 8 bits (HEVC Main 10, H.264 High 10, VP9
- *        profile 2 or 3): what decides when the bit depth is not known
+ *        profile 2 or 3)
  */
 constexpr bool PrimeSoftwareTakes(int bitDepth, bool deepProfile)
 {
-  return bitDepth > 8 ? false : bitDepth > 0 ? true : !deepProfile;
+  return bitDepth <= 8 && !deepProfile;
 }
 
 //! Whether any decoder of this build decodes to DRM PRIME in hardware (with the hardware

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DRMPRIMEHandBack.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 
@@ -32,6 +33,7 @@ public:
   CDVDVideoCodec::VCReturn GetPicture(VideoPicture* pVideoPicture) override;
   const char* GetName() override { return m_name.c_str(); }
   unsigned GetAllowedReferences() override { return 5; }
+  unsigned GetConvergeCount() override { return m_handBack.Kept(); }
   void SetCodecControl(int flags) override;
 
 protected:
@@ -40,6 +42,7 @@ protected:
   void UpdateProcessInfo(struct AVCodecContext* avctx, const enum AVPixelFormat fmt);
   static enum AVPixelFormat GetFormat(struct AVCodecContext* avctx, const enum AVPixelFormat* fmt);
   static int GetBuffer(struct AVCodecContext* avctx, AVFrame* frame, int flags);
+  CDVDVideoCodec::VCReturn HandBack();
 
   std::string m_name;
   int m_codecControlFlags = 0;
@@ -50,4 +53,6 @@ protected:
   AVPixelFormat m_reportedPixelFormat = AV_PIX_FMT_NONE;
   std::shared_ptr<CVideoBufferPoolDRMPRIMEFFmpeg> m_hwVideoBufferPool;
   std::shared_ptr<CVideoBufferPoolDMA> m_swVideoBufferPool;
+  CDRMPRIMEHandBack m_handBack;
+  bool m_handBackTold = false;
 };

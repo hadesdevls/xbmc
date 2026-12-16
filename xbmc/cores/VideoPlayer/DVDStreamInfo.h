@@ -20,6 +20,8 @@ extern "C"
 
 #define CODEC_FORCE_SOFTWARE 0x01
 #define CODEC_ALLOW_FALLBACK 0x02
+// Hades: a platform decoder handed the stream back (CDVDVideoCodec::VC_HANDBACK): none is tried
+#define CODEC_HANDED_BACK 0x04
 
 class CDemuxStream;
 struct DemuxCryptoSession;
