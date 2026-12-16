@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Hades: the Dolby Vision signal as a certified source device sends it (ETSI GS CCM 001 V1.1.1,
+ * clause 6). The picture of the tunnel is the output picture of the composer (clause 5.4) as it is,
+ * in the colour representation that its RPU describes (YCbCr for profiles 7 and 8, IPT-PQ-c2 in
+ * the places of Y, Cb and Cr for profile 5, clause 5.2.1 note), 12-bit 4:2:2, and the DM header
+ * describes that picture (clause 6.2.2: the YCCtoRGB matrix and offsets, RGBtoLMS, signal_bit_depth
+ * = hdr_bit_depth, signal_color_space). The chroma of the composer is 4:2:0; the rows of 4:2:2 are
+ * interpolated vertically (the clause gives no filter).
+ *
+ * Where something is drawn over the video (the GUI, subtitles), it is drawn over a picture made
+ * here from the transport itself: its codes decoded with the chain that its DM header describes,
+ * to PQ BT.2020 RGB within [0, 1] (dvbridge_source_picture()), with an alpha of 2. Kodi's blend functions leave
+ * a pixel drawn over with RGB = a colour + (1 - a) picture and alpha 2 - a (a + dst (1 - a)), a
+ * the opacity of all that was drawn over it. The packer recomputes the picture and converts the
+ * blended RGB back with the inverse of the chain, as Kodi blended it:
+ * to_source(blended) + (1 - a) (codes - to_source(picture)), whose second term gives the codes of
+ * the picture as a goes to 0 whatever the GPU's float arithmetic loses on the way there and back.
+ * Where decoding is not invertible (IPT with a component of T' out of [0, 1], which it clamps, or
+ * a picture out of [0, 1], which the picture clamps; affine, the first form holds as it is), it
+ * takes what was drawn, colour and a, from the blended RGB and blends the converted colour with
+ * the codes of the picture: (1 - a) codes + a to_source(colour). Both are the codes of the picture
+ * as a goes to 0 and the codes of what was drawn at a = 1. */
+#ifndef DVBRIDGE_SOURCE_H
+#define DVBRIDGE_SOURCE_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The filter that brings the 4:2:0 chroma to the rows of 4:2:2 (and, for chroma that is not on the
+ * even luma column, onto it first): Lanczos with a = 6, 12 taps, integer weights that sum to 2^14.
+ * Chosen by measurement against the band-limited interpolation (float64) of the composer's chroma
+ * of eight pictures of a profile 7 FEL stream and of band-limited noise: of the Lanczos windows 2
+ * to 8, bilinear (CCM 001 annex B.3, 64/192), the 6 and 8 taps of annex B.2 and Catmull-Rom (annex
+ * B.3's luma filter), the shortest whose magnitude response stays within 3 % of 1 up to 0.4 cycles
+ * per sample at every phase the chroma locations need (1/4, 1/2, 3/4: 0.973 to 1.022; Lanczos 5,
+ * 0.904 to 1.024), and the longest whose rows stay within the 6 chroma rows around the active
+ * picture that libplacebo's composer writes when it leaves the rows of the bars out
+ * (pl_render_params.active_rows). On the real pictures its error against that interpolation (RMS,
+ * codes of 4095) is 0.235 and 0.205 for the left and the top-left locations, Lanczos 8's 0.227 and
+ * 0.195, bilinear's 0.378 and 0.377. */
+#define DVBRIDGE_SOURCE_TAPS 12
+#define DVBRIDGE_SOURCE_LANCZOS 6
+#define DVBRIDGE_SOURCE_WEIGHT_BITS 14
+/* fractional bits kept by the horizontal pass (chroma that is not on the even luma column): the
+ * vertical sum over them stays within 31 bits (dvbridge_source_setup() checks it) */
+#define DVBRIDGE_SOURCE_FRAC_BITS 2
+
+struct dvbridge_source_params {
+    int bits;      /* hdr_bit_depth of the composer: 12 */
+    int code_max;  /* 2^bits - 1 */
+    int black[3];  /* the codes of black (T' = 0): the offsets of the RPU, in codes */
+    float ycc_forward[9]; /* the RPU's ycc_to_rgb: YCC - offset -> T', row-major */
+    float ycc_inverse[9]; /* its inverse: T' -> YCC */
+    float offset[3];      /* the RPU's ycc_to_rgb_offset (the units of h / 2^bits) */
+    /* The display computes LMS = rgb_to_lms T from the DM header of this transport, and LMS =
+     * RGBtoLMS RGB from that of the converted one (BT.2020's RGBtoLMS, the matrix of the RPUs of
+     * profile 8.1, dvbridge_metadata.h). lms_forward = RGBtoLMS_2020^-1 rgb_to_lms takes the T of
+     * the RPU to the linear BT.2020 RGB of the same LMS; lms_inverse is its inverse. Row-major. */
+    float lms_forward[9];
+    float lms_inverse[9];
+    /* the RPU's rgb_to_lms is that of BT.2020 (profiles 7 and 8): T' is BT.2020 R'G'B' itself, and
+     * decoding and its inverse are affine */
+    int affine;
+    /* the vertical filter for even [0] and odd [1] rows of the picture: it reads taps[i] chroma
+     * rows from (row >> 1) + first[i], with weights[i] (sum 2^14). One tap: the row itself. */
+    int vtaps[2], vfirst[2], vweights[2][DVBRIDGE_SOURCE_TAPS];
+    /* the horizontal one, for chroma that is not on the even luma column (htaps 0: it is) */
+    int htaps, hfirst, hweights[DVBRIDGE_SOURCE_TAPS];
+};
+
+/* For a picture with this metadata (an AVDOVIMetadata the caller has checked, as for the renderer)
+ * whose chroma planes are shifted by shift_x, shift_y luma samples (libplacebo's pl_plane shift:
+ * -0.5 left or top, 0 centred, 0.5 bottom). False, with *why set, where this transport does not
+ * cover it. */
+bool dvbridge_source_setup(struct dvbridge_source_params *out, const void *metadata, size_t bytes,
+                           float shift_x, float shift_y, const char **why);
+
+/* The filter at a phase in [0, 1) of a chroma sample: the sample at j + phase is
+ * sum weights[i] * c[j + first + i] / 2^14, i < *taps (for tests) */
+void dvbridge_source_filter(double phase, int weights[DVBRIDGE_SOURCE_TAPS], int *first, int *taps);
+
+struct dvbridge_source_packer;
+struct dvbridge_source_packer *dvbridge_source_packer_create(void);
+void dvbridge_source_packer_destroy(struct dvbridge_source_packer *packer);
+
+/* The composed planes are GL textures that hold h / 2^bits: luma (one float component) of the
+ * picture's size width x height, placed at x, y of the 3840x2160 raster, and chroma (Cb, Cr: two)
+ * at 4:2:0. margins: left, right, top, bottom of the active picture in the raster; outside it, and
+ * outside the picture, the transport is black. The GL state is put back by each call. */
+
+/* The rows of 4:2:2 chroma of the composed chroma plane, kept in the packer for the picture and
+ * the transport of this composition (the calls below take the same picture and margins).
+ * Only the rows and columns that the transport reads are made, those of the active picture; all:
+ * every one (the reference of a check of the bytes: dvbridge_render_reference()). */
+bool dvbridge_source_rows(struct dvbridge_source_packer *packer,
+                          const struct dvbridge_source_params *params, unsigned chroma, int width,
+                          int height, int x, int y, const unsigned margins[4], bool all);
+
+/* The picture that Kodi draws over, into a 3840x2160 RGBA32F framebuffer: the transport decoded
+ * with the chain of its DM header, PQ BT.2020 RGB within [0, 1] (the chroma of an odd pixel halfway
+ * between its pair's and the next pair's), 0 outside the active picture, alpha 2. */
+bool dvbridge_source_picture(struct dvbridge_source_packer *packer,
+                             const struct dvbridge_source_params *params, unsigned luma, int width,
+                             int height, int x, int y, const unsigned margins[4],
+                             unsigned framebuffer);
+
+/* Packs the transport into a 3840x2160 framebuffer (linear RGBA8/RGB8, no multisampling). layer:
+ * 0, or the picture of dvbridge_source_picture() with what was drawn over it: where its alpha is
+ * not 2 something was, and the pixel is converted back (see above), the luma of each pixel from
+ * its own and the chroma of a pair from its even pixel. packets: the DM metadata packets, count of
+ * them (at most 16: dvbridge_packets(), 32 words each, four bytes to a word, the first in the high
+ * bits). */
+bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
+                          const struct dvbridge_source_params *params, unsigned luma, int width,
+                          int height, int x, int y, unsigned layer, const unsigned margins[4],
+                          unsigned framebuffer, const uint32_t packets[512], unsigned count,
+                          bool flip_y);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

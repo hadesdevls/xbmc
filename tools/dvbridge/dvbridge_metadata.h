@@ -252,8 +252,13 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
 }
 /* Called with metadata from the exact pl_frame being rendered, not the
  * decoder's newest frame. Repeated PTS keeps a stable payload while paused.
- * A discontinuity forces scene refresh; no stale RPU across a seek. */
-static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts)
+ * A discontinuity forces scene refresh; no stale RPU across a seek.
+ * Hades: source: the transported picture is the output picture of the composer, in the colour
+ * representation of the RPU (dvbridge_source.h); else it is reconstructed and converted to BT.2020
+ * YCbCr, limited range, 12 bits. The header describes the transported picture (ETSI GS CCM 001
+ * V1.1.1, 6.2.2). */
+static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
+                                        bool source)
 {
     DV_REQUIRE(m && isfinite(pts));
     const AVDOVIColorMetadata *c = av_dovi_get_color(m);
@@ -272,13 +277,36 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->size = 0;
     d->payload[d->size++] = 0;
     d->payload[d->size++] = repeat ? d->previous[1] : refresh ? 1 : c->scene_refresh_flag;
-    const int matrix[] = {9574,0,13802,9574,-1540,-5348,9574,17610,0};
-    const unsigned lms[] = {7222,8771,390,2654,12430,1300,0,422,15962};
+    int matrix[] = {9574,0,13802,9574,-1540,-5348,9574,17610,0};
+    int lms[] = {7222,8771,390,2654,12430,1300,0,422,15962};
+    unsigned offsets[] = {16777216, 134217728, 134217728}, depth = 12, space = 0;
+    if (source) {
+        /* Hades: the picture is the composer's output (5.4): YCCtoRGB, its offsets and RGBtoLMS
+         * as the RPU codes them (13, 28 and 14 fractional bits), signal_bit_depth =
+         * hdr_bit_depth, signal_color_space = the colour representation of the output picture
+         * (table 6: 0 YCbCr, 2 ICtCp), which is that of the RPU (5.2.3: the representation of
+         * the base layer). The reserved bytes stay as the clause has them. */
+        const AVDOVIRpuDataHeader *hd = av_dovi_get_header(m);
+        DV_REQUIRE(hd->vdr_bit_depth == 12);
+        for (int i = 0; i < 9; i++) {
+            DV_REQUIRE(c->ycc_to_rgb_matrix[i].den == 8192 && c->rgb_to_lms_matrix[i].den == 16384);
+            DV_REQUIRE(c->ycc_to_rgb_matrix[i].num >= -32768 && c->ycc_to_rgb_matrix[i].num <= 32767);
+            DV_REQUIRE(c->rgb_to_lms_matrix[i].num >= -32768 && c->rgb_to_lms_matrix[i].num <= 32767);
+            matrix[i] = c->ycc_to_rgb_matrix[i].num;
+            lms[i] = c->rgb_to_lms_matrix[i].num;
+        }
+        for (int i = 0; i < 3; i++) {
+            DV_REQUIRE(c->ycc_to_rgb_offset[i].den == (1 << 28) && c->ycc_to_rgb_offset[i].num >= 0);
+            offsets[i] = (unsigned)c->ycc_to_rgb_offset[i].num;
+        }
+        depth = hd->vdr_bit_depth;
+        space = c->signal_color_space;
+    }
     for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, (uint16_t)matrix[i]);
-    dvbridge_dv_u32(d, 16777216); dvbridge_dv_u32(d, 134217728); dvbridge_dv_u32(d, 134217728);
-    for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, lms[i]);
+    for (int i = 0; i < 3; i++) dvbridge_dv_u32(d, offsets[i]);
+    for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, (uint16_t)lms[i]);
     dvbridge_dv_u16(d, 65535); dvbridge_dv_u32(d, 0); dvbridge_dv_u32(d, 0);
-    d->payload[d->size++] = 12; d->payload[d->size++] = 0;
+    d->payload[d->size++] = depth; d->payload[d->size++] = space;
     d->payload[d->size++] = 1; d->payload[d->size++] = 1;
     dvbridge_dv_u16(d, c->source_min_pq); dvbridge_dv_u16(d, c->source_max_pq);
     dvbridge_dv_u16(d, 42);

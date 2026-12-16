@@ -456,6 +456,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
                        "reconstruction, as advancedsettings.xml asks (dvearlymask)");
   }
   UseComposerSetting();
+  // Hades: the transport that UseSourceTransport() asked for, also for a renderer made after it
+  dvbridge_render_use_source_transport(m_renderer, m_sourceWanted);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -503,6 +505,7 @@ void CDVBridgeGLES::Reset()
   m_l1Changes = 0;
   m_prepared = m_packed = false;
   m_direct = false;
+  m_sourceWhyLogged = nullptr;
   // (resetting the renderer destroys what libplacebo had cached, and it checks for errors then)
   if (m_gl)
     TakeStaleGLErrors("the renderer is reset");
@@ -547,9 +550,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   }
   // The fast path produces the exact transport bytes directly. GUI/subtitle
   // frames and non-fullscreen geometry retain the original 32F composition.
+  // (Hades: with the source transport, also a picture drawn at its own size elsewhere on the raster.)
   bool packedFailed = false;
-  if (allowPacked && m_directUsable && m_scanout && !geometry.x && !geometry.y &&
-      geometry.width == 3840 && geometry.height == 2160)
+  if (allowPacked && m_directUsable && m_scanout && dvbridge_render_direct_fits(m_renderer, geometry))
   {
     m_direct = dvbridge_render_packed(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                      base.pts, elPts, geometry, m_scanout, true);
@@ -596,6 +599,20 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     m_pendingDetail.enhancement = layered;
     m_pendingDetail.fel = fel;
     m_pendingDetail.felWithoutLayer = omitted;
+    // Hades: how it goes out; why it goes out converted where the other is asked for, once for each
+    // reason (a scaled picture, one that libplacebo does not compose as CCM 001 does...)
+    const char* why = nullptr;
+    const bool sourceTransport = dvbridge_render_source(m_renderer, &why);
+    m_pendingDetail.transport = sourceTransport ? 0 : m_sourceWanted ? 2 : 1;
+    m_pendingDetail.signalColorSpace = av_dovi_get_color(parsed)->signal_color_space;
+    if (!sourceTransport && m_sourceWanted && why && why != m_sourceWhyLogged)
+    {
+      CLog::Log(LOGINFO,
+                "DVBridge: frames of this video go out converted to BT.2020, not as certified "
+                "source devices send them: {}",
+                why);
+      m_sourceWhyLogged = why;
+    }
     for (int i = 0; i < parsed->num_ext_blocks; ++i)
     {
       const auto* ext = av_dovi_get_ext(parsed, i);
@@ -649,7 +666,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       // from one that plays right
       CLog::Log(LOGINFO,
                 "DVBridge: the first picture of this stream: base {}x{} (layout {}), {}, content "
-                "mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} render",
+                "mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} render, sent {}",
                 base.width, base.height, static_cast<int>(base.layout),
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
@@ -657,7 +674,12 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                           : "no enhancement layer",
                 (m_pendingInfo & CDVPlaybackInfo::CM4) ? "v4.0" : "v2.9",
                 DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
-                geometry.width, geometry.height, m_direct ? "packed" : "float-composition");
+                geometry.width, geometry.height, m_direct ? "packed" : "float-composition",
+                m_pendingDetail.transport == 0
+                    ? (m_pendingDetail.signalColorSpace == 2
+                           ? "as certified source devices send it (the composer's picture, ICtCp)"
+                           : "as certified source devices send it (the composer's picture, YCbCr)")
+                    : "converted to BT.2020");
       m_reportedFrame = true;
     }
   }
@@ -845,7 +867,9 @@ void CDVBridgeGLES::Warm(const Layer& base,
       elPts = static_cast<double>(enhancement->pts);
     }
   }
-  const bool whole = !geometry.x && !geometry.y && geometry.width == 3840 && geometry.height == 2160;
+  // (directly where the frames are drawn directly: a picture that fills the raster or, with the
+  // source transport, one at its own size anywhere on it, as Prepare() decides it)
+  const bool whole = dvbridge_render_direct_fits(m_renderer, geometry);
   const int programs = m_shaderCache ? pl_cache_objects(m_shaderCache) : -1;
   dvbridge_warm_report report{};
   dvbridge_render_warm(m_renderer, &bl.frame, metadata.Data(), metadata.Size(), base.pts, elPts,
@@ -956,13 +980,17 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
     return Fail("pack-without-prepared-frame");
   if (m_direct)
     return m_packed = framebuffer == 0 && width == 3840 && height == 2160 && flipY;
-  unsigned int count;
-  const auto* packets = dvbridge_packets(dvbridge_render_candidate(m_renderer), &count);
-  m_packed = dvbridge_gl_pack(m_packer, GetPQTexture(), framebuffer, width, height,
-                             packets, count, flipY);
+  // Hades: in the transport of the frame (dvbridge_render_pack())
+  m_packed = dvbridge_render_pack(m_renderer, m_packer, framebuffer, width, height, flipY);
   if (!m_packed)
     return Fail("transport-packing");
   return m_packed;
+}
+
+void CDVBridgeGLES::UseSourceTransport(bool use)
+{
+  m_sourceWanted = use;
+  dvbridge_render_use_source_transport(m_renderer, use);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

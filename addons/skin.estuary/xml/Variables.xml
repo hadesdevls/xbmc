@@ -841,6 +841,12 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),yes)">$LOCALIZE[107]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),no)">$LOCALIZE[106]</value>
 	</variable>
+	<variable name="HadesDVTransportVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ictcp)">$LOCALIZE[32002] (ICtCp)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source)">$LOCALIZE[32002] (YCbCr)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback)">$LOCALIZE[32003] ($LOCALIZE[32004])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$LOCALIZE[32003]</value>
+	</variable>
 	<variable name="HadesDVDisplayVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),standard)">$LOCALIZE[31668]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),legacy)">$LOCALIZE[31683]</value>

@@ -3,6 +3,7 @@
 #include "dvbridge_render.h"
 #include "dvbridge_gl_pack.h"
 #include "dvbridge_placebo.h"
+#include "dvbridge_source.h"
 #include <libavutil/dovi_meta.h>
 #include <libplacebo/shaders/custom.h>
 #include <libplacebo/opengl.h>
@@ -58,6 +59,19 @@ struct dvbridge_renderer {
     /* Hades: the transport state that the candidates are prepared from: that of another renderer
      * during dvbridge_render_reference(), else NULL (this renderer's own context) */
     const struct dvbridge_context *serializer;
+    /* Hades: the transport (dvbridge_render_use_source_transport()). With the source transport the
+     * composer of libplacebo writes the composed planes into planes[] (luma, chroma at 4:2:0), and
+     * the packer of dvbridge_source.c makes the transport of them. source: the last picture goes
+     * out so; source_why: why it does not while it is asked for. */
+    bool source_wanted, source;
+    const char *source_why;
+    pl_tex planes[2];
+    struct dvbridge_source_packer *source_packer;
+    struct dvbridge_source_params source_params;
+    /* the reference of a check of the bytes: the packer makes every chroma row and column, also
+     * those that the transport does not read (dvbridge_render_reference()) */
+    bool all_rows;
+    struct dvbridge_geometry geometry; /* of the last picture prepared */
 };
 
 struct active_mask {
@@ -254,6 +268,9 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
         dvbridge_renderer_destroy(r);
         return NULL;
     }
+    /* Hades: the packer of the source transport; without it the pictures go out converted */
+    if (transport)
+        r->source_packer = dvbridge_source_packer_create();
     return r;
 }
 
@@ -322,6 +339,9 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
         return;
     dvbridge_candidate_destroy(r->pending);
     dvbridge_destroy(r->context);
+    dvbridge_source_packer_destroy(r->source_packer);
+    pl_tex_destroy(r->gpu, &r->planes[0]);
+    pl_tex_destroy(r->gpu, &r->planes[1]);
     pl_tex_destroy(r->gpu, &r->hdr10);
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_renderer_destroy(&r->renderer);
@@ -468,6 +488,194 @@ static void align_layer_chroma(const struct pl_frame *image, struct pl_frame *el
     }
 }
 
+/* Hades: what the reading of the metadata of the candidate noted (dvbridge_render_take_notes()) */
+static void note_reading(struct dvbridge_renderer *r)
+{
+    struct dvbridge_reading reading;
+    if (dvbridge_candidate_reading(r->pending, &reading)) {
+        bool fresh = false;
+        if (reading.l5_master)
+            fresh = note(r, NOTE_L5_MASTER) || fresh;
+        if (reading.skipped)
+            fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
+        if (fresh)
+            r->notes.reading = reading;
+    }
+}
+
+/* Hades: the shift of the chroma planes of a picture (libplacebo's, in luma samples) */
+static bool chroma_shift(const struct pl_frame *f, float *sx, float *sy)
+{
+    for (int p = 0; p < f->num_planes; ++p)
+        for (int c = 0; c < f->planes[p].components; ++c)
+            if (f->planes[p].component_mapping[c] == PL_CHANNEL_CB) {
+                *sx = f->planes[p].shift_x;
+                *sy = f->planes[p].shift_y;
+                return true;
+            }
+    return false;
+}
+
+/* Hades: whether a picture goes out in the source transport: it is asked for, the composer of
+ * CCM 001 composes the picture (libplacebo may still decline it, see render()), the picture is
+ * drawn at its own size (the composer's picture is the one sent), and dvbridge_source_setup()
+ * covers its metadata. Sets source_why where it is asked for and is not. */
+static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *source,
+                            const void *metadata, size_t bytes, struct dvbridge_geometry g)
+{
+    r->source_why = NULL;
+    if (!r->source_wanted)
+        return false;
+    float sx = 0.0f, sy = 0.0f;
+    if (!r->source_packer)
+        r->source_why = "the packer of the transport could not be made on this GPU";
+    else if (r->legacy_composer)
+        r->source_why = "the composer of ETSI GS CCM 001 is turned off";
+    else if (g.width != g.source_width || g.height != g.source_height)
+        r->source_why = "the picture is scaled";
+    else if (!chroma_shift(source, &sx, &sy))
+        r->source_why = "the picture has no chroma plane";
+    else
+        return dvbridge_source_setup(&r->source_params, metadata, bytes, sx, sy, &r->source_why);
+    return false;
+}
+
+/* Hades: our textures for the composed planes, of the sizes of the picture's planes and in the
+ * formats that libplacebo's composer picks (pl_render_params.dovi_ccm_planes) */
+static bool source_planes(struct dvbridge_renderer *r, const struct pl_frame *source)
+{
+    pl_tex luma = NULL;
+    for (int p = 0; p < source->num_planes && !luma; ++p)
+        for (int c = 0; c < source->planes[p].components; ++c)
+            if (source->planes[p].component_mapping[c] == PL_CHANNEL_Y)
+                luma = source->planes[p].texture;
+    pl_fmt f1 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 1, 32, 32,
+                            PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+    pl_fmt f2 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 2, 32, 32, PL_FMT_CAP_SAMPLEABLE |
+                            PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_LINEAR);
+    if (!f2)
+        f2 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 2, 32, 32,
+                         PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+    if (!luma || !f1 || !f2 ||
+        !pl_tex_recreate(r->gpu, &r->planes[0], pl_tex_params(.w = luma->params.w,
+            .h = luma->params.h, .format = f1, .sampleable = true, .renderable = true)) ||
+        !pl_tex_recreate(r->gpu, &r->planes[1], pl_tex_params(.w = (luma->params.w + 1) / 2,
+            .h = (luma->params.h + 1) / 2, .format = f2, .sampleable = true, .renderable = true))) {
+        r->source_why = "no textures for the composed planes";
+        return false;
+    }
+    return true;
+}
+
+/* Hades: the transport of the composed planes (and of the picture drawn over, layer) into a framebuffer */
+static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned framebuffer, bool flip)
+{
+    unsigned count = 0, margins[4];
+    const uint32_t *packets = dvbridge_packets(r->pending, &count);
+    if (!packets || !dvbridge_active_area(r->pending, margins))
+        return false;
+    const unsigned luma = pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL);
+    return luma && dvbridge_source_pack(r->source_packer, &r->source_params, luma,
+                                        r->geometry.source_width, r->geometry.source_height,
+                                        r->geometry.x, r->geometry.y, layer, margins, framebuffer,
+                                        packets, count, flip);
+}
+
+/* Hades: the source transport (dvbridge_source.h). libplacebo composes the planes into ours and
+ * draws nothing else (pl_render_params.dovi_ccm_only: no scaling of the chroma to 4:4:4, no
+ * decoding, nothing written to the target), with the filters of the step-down level (step_down():
+ * of the ladder of the composer of the clause, levels 1 and 2 change the resampling of the
+ * enhancement layer; level 3 scales up nothing here). Then the packer makes the rows of 4:2:2
+ * chroma and, with a target, the transport into it (the direct way), or, without one, the picture
+ * that Kodi draws over into rgb (the composed way). active_rows: the rows of the bars may be left
+ * out. *composed: libplacebo composed the picture as the clause does. */
+static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *source,
+                          const void *metadata, size_t bytes, double pts,
+                          struct dvbridge_geometry geometry, struct dvbridge_color mapped,
+                          pl_tex target, bool flip, bool active_rows, bool *composed)
+{
+    *composed = false;
+    r->pending = dvbridge_prepare_transport(r->serializer ? r->serializer : r->context, metadata,
+                                           bytes, pts, geometry,
+                                           r->residual_drawn || r->residual_omitted, true);
+    if (!r->pending)
+        return false;
+    note_reading(r);
+    unsigned margins[4];
+    if (!dvbridge_active_area(r->pending, margins))
+        return false;
+    struct pl_frame image = *source, layer;
+    if (source->enhancement_layer) {
+        layer = *source->enhancement_layer;
+        align_layer_chroma(source, &layer);
+        image.enhancement_layer = &layer;
+    }
+    mapped.repr.bits = source->repr.bits;
+    mapped.repr.alpha = source->repr.alpha;
+    image.repr = mapped.repr;
+    image.color = mapped.color;
+    image.profile = (struct pl_icc_profile){0};
+    image.icc = NULL;
+    image.lut = NULL;
+    struct pl_frame frame = {
+        .num_planes = 1,
+        .planes = {{.texture = target ? target : r->rgb, .components = 4,
+                    .component_mapping = {0, 1, 2, 3}}},
+        .repr = pl_color_repr_rgb,
+        .color = mapped.color,
+        .crop = {geometry.x, geometry.y, geometry.x + geometry.width, geometry.y + geometry.height},
+    };
+    struct pl_render_params params = pl_render_default_params;
+    params.peak_detect_params = NULL;
+    params.dither_params = NULL;
+    params.frame_mixer = NULL;
+    params.skip_caching_single_frame = true;
+    params.border = PL_CLEAR_SKIP;
+    params.dovi_ccm = true;
+    params.dovi_ccm_only = true;
+    params.dovi_ccm_planes[0] = r->planes[0];
+    params.dovi_ccm_planes[1] = r->planes[1];
+    params.dovi_ccm_composed = composed;
+    step_down(&params, r->step);
+    /* the rows of the bars are not composed: the packer writes them black without reading them,
+     * and its filter reads at most 6 chroma rows beyond the active ones, which the composer
+     * composes (dvbridge_source.h) */
+    if (active_rows && geometry.source_height == 2160 && !geometry.x && !geometry.y &&
+        geometry.width == 3840 && geometry.height == 2160 && (margins[2] || margins[3])) {
+        params.active_rows[0] = (int)margins[2];
+        params.active_rows[1] = 2160 - (int)margins[3];
+        r->early_mask = true;
+    }
+    bool ok = pl_render_image(r->renderer, &image, &frame, &params) && *composed;
+    struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
+    ok = ok && !errors.errors && !errors.num_disabled_hooks;
+    const unsigned luma = ok ? pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL) : 0;
+    const unsigned chroma = ok ? pl_opengl_unwrap(r->gpu, r->planes[1], NULL, NULL, NULL) : 0;
+    ok = luma && chroma &&
+         dvbridge_source_rows(r->source_packer, &r->source_params, chroma, geometry.source_width,
+                              geometry.source_height, geometry.x, geometry.y, margins,
+                              r->all_rows);
+    unsigned fbo = 0;
+    if (ok && target) {
+        /* the framebuffer of the target (0 for a wrapped default framebuffer, as Kodi's window) */
+        pl_opengl_unwrap(r->gpu, target, NULL, NULL, &fbo);
+        ok = source_pack(r, 0, fbo, flip);
+    } else if (ok) {
+        pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
+        ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, luma,
+                                            geometry.source_width, geometry.source_height,
+                                            geometry.x, geometry.y, margins, fbo);
+        /* it writes the whole raster, and outside the place of the picture the alpha is 2: not
+         * the black that a converted picture at that place leaves */
+        r->rgb_clean = false;
+    }
+    if (!ok && !r->source_why)
+        r->source_why = !*composed ? "the picture was not composed as ETSI GS CCM 001 composes it"
+                        : target   ? "the composed picture could not be packed"
+                                   : "the picture that Kodi draws over could not be made";
+    return ok;
+}
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip,
@@ -502,22 +710,42 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
     r->residual_drawn = paired && mapped.dovi.nlq_active;
+    /* Hades: the transport of this picture: as certified source devices send it, where that
+     * covers the picture (render_source()); else converted to BT.2020, below */
+    r->geometry = geometry;
+    r->source = false;
+    if (source_possible(r, source, metadata, bytes, geometry) && source_planes(r, source)) {
+        bool composed = false;
+        if (render_source(r, source, metadata, bytes, pts, geometry, mapped, packed, flip, early,
+                          &composed)) {
+            r->source = true;
+            r->ready = true;
+            return true;
+        }
+        /* converted then, as without the source transport: what that composition left goes, but
+         * a failure of the composer, which stays until a reset as libplacebo has it (the converted
+         * picture is then composed by its reshaping) */
+        dvbridge_candidate_destroy(r->pending);
+        r->pending = NULL;
+        r->early_mask = false;
+        struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
+        errors.errors &= ~PL_RENDER_ERR_DOVI_COMPOSER;
+        pl_renderer_reset_errors(r->renderer, &errors);
+        for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+            ;
+    }
+    /* the converted transport's direct way packs a whole raster with quad operations */
+    if (packed && (!r->fragment_quad || geometry.x || geometry.y || geometry.width != 3840 ||
+                   geometry.height != 2160))
+        return false;
     /* The composition is settled: the residual is reconstructed, or deliberately omitted
      * while the decoder resynchronizes the enhancement layer (counted by the caller). */
-    r->pending = dvbridge_prepare(r->serializer ? r->serializer : r->context, metadata, bytes, pts,
-                                 geometry, r->residual_drawn || r->residual_omitted);
+    r->pending = dvbridge_prepare_transport(r->serializer ? r->serializer : r->context, metadata,
+                                           bytes, pts, geometry,
+                                           r->residual_drawn || r->residual_omitted, false);
     if (!r->pending)
         return false;
-    struct dvbridge_reading reading;
-    if (dvbridge_candidate_reading(r->pending, &reading)) {
-        bool fresh = false;
-        if (reading.l5_master)
-            fresh = note(r, NOTE_L5_MASTER) || fresh;
-        if (reading.skipped)
-            fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
-        if (fresh)
-            r->notes.reading = reading;
-    }
+    note_reading(r);
     struct pl_frame image = *source, layer;
     if (el) {
         layer = *el;
@@ -670,11 +898,13 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
 {
     if (r)
         r->ready = false;
-    if (!r || !source || !target || !r->fragment_quad ||
+    /* (Hades: the converted transport's direct way also needs quad operations and a picture that
+     * fills the raster, which render() checks: the source transport packs a picture drawn at its own
+     * size anywhere, without them) */
+    if (!r || !source || !target ||
         target->params.w != 3840 || target->params.h != 2160 ||
         !target->params.renderable || target->params.format->type != PL_FMT_UNORM ||
         target->params.format->num_components != 4 ||
-        geometry.x || geometry.y || geometry.width != 3840 || geometry.height != 2160 ||
         source->num_overlays || (source->enhancement_layer && source->enhancement_layer->num_overlays))
         return false;
     for (int c = 0; c < 4; ++c)
@@ -980,7 +1210,10 @@ unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool
      * ladder of the composer of the clause only level 3 changes anything, the upscaler of the
      * composed planes */
     if (residual)
-        return 0xfu;
+        return r && r->source ? 0x7u : 0xfu;
+    /* Hades: the source transport scales up no composed plane (its last picture went out so) */
+    if (r && r->source)
+        return 0x1u;
     return r && !r->legacy_composer ? 0x9u : 0x3u;
 }
 
@@ -998,8 +1231,10 @@ void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *r, bool use)
 struct dvbridge_renderer *dvbridge_renderer_create_reference(pl_gpu gpu, pl_log log)
 {
     struct dvbridge_renderer *r = create_renderer(gpu, log, true);
-    if (r)
+    if (r) {
         r->early_off = true;
+        r->all_rows = true;
+    }
     return r;
 }
 
@@ -1035,6 +1270,12 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->rgb_clean = false;
     ref->step = main->step;
     ref->legacy_composer = main->legacy_composer;
+    /* the transport: as certified source devices send it, or converted (it changes the bytes on
+     * purpose). The source transport's switches that are to give the same bytes are off: the rows
+     * of the bars left out of the composition (with Opt1: early_off) and the chroma rows and
+     * columns that the transport does not read (all_rows). */
+    ref->source_wanted = main->source_wanted;
+    ref->all_rows = true;
     ref->serializer = main->context;
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
@@ -1049,11 +1290,9 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
         /* the whole picture black first, also where the render is to write it all */
         pl_tex_clear(ref->gpu, ref->rgb, (float[4]){0, 0, 0, 1});
         ok = dvbridge_render_rgb(ref, source, metadata, bytes, pts, el_pts, geometry);
-        unsigned count = 0;
-        const uint32_t *words = ok ? dvbridge_packets(ref->pending, &count) : NULL;
         fill_unwritten(framebuffer);
-        ok = ok && dvbridge_gl_pack(packer, pl_opengl_unwrap(ref->gpu, ref->rgb, NULL, NULL, NULL),
-                                    framebuffer, 3840, 2160, words, count, true);
+        /* packed in its transport: by packer where it goes out converted */
+        ok = ok && dvbridge_render_pack(ref, packer, framebuffer, 3840, 2160, true);
     }
     if (ok && packets)
         dvbridge_packets(ref->pending, packets);
@@ -1070,6 +1309,9 @@ struct kept_state {
     int step;
     unsigned noted, fresh;
     struct dvbridge_render_notes notes;
+    bool source;
+    const char *source_why;
+    struct dvbridge_geometry geometry;
 };
 
 static void keep_state(struct dvbridge_renderer *r, struct kept_state *k)
@@ -1089,6 +1331,9 @@ static void keep_state(struct dvbridge_renderer *r, struct kept_state *k)
     k->noted = r->noted;
     k->fresh = r->fresh;
     k->notes = r->notes;
+    k->source = r->source;
+    k->source_why = r->source_why;
+    k->geometry = r->geometry;
 }
 
 static void give_back_state(struct dvbridge_renderer *r, const struct kept_state *k)
@@ -1108,6 +1353,9 @@ static void give_back_state(struct dvbridge_renderer *r, const struct kept_state
     r->noted = k->noted;
     r->fresh = k->fresh;
     r->notes = k->notes;
+    r->source = k->source;
+    r->source_why = k->source_why;
+    r->geometry = k->geometry;
     /* the picture was drawn into: what is outside the place of the next one is not known to be
      * black (it is cleared then, which writes the same bytes) */
     r->rgb_clean = false;
@@ -1160,10 +1408,13 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
             order[n++] = kept.step - d;
     }
     /* Without a residual, every level above 1 draws what level 1 draws (no plane of a layer is
-     * scaled up: dvbridge_render_step_levels()): one of them is made, the first of the order */
-    const unsigned changes = dvbridge_render_step_levels(r, false);
+     * scaled up: dvbridge_render_step_levels()): one of them is made, the first of the order. (The
+     * source transport scales up no composed plane either: once the first render says that the
+     * frame goes out so, the levels are those that change anything there, as the frames take them:
+     * CDVStepDown::Effective()) */
+    unsigned changes = dvbridge_render_step_levels(r, false);
     unsigned bare_done = 0;
-    bool packed_once = false;
+    bool packed_once = false, transport_known = false;
     for (int i = 0; i < n; ++i) {
         const int level = order[i];
         if (!(levels & (1u << level)))
@@ -1180,7 +1431,9 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                 bare_done |= 1u << same;
             }
             for (int way = 0; way < 2; ++way) {
-                if (way == 1 && !(scanout && r->fragment_quad))
+                /* the direct way: the converted transport's needs quad operations; the source
+                 * transport's does not (the last render says which this frame goes out in) */
+                if (way == 1 && !(scanout && (r->fragment_quad || r->source)))
                     continue;
                 ++done.asked;
                 if (now_ms() - start >= budget_ms) {
@@ -1194,13 +1447,9 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                 if (way == 0) {
                     ok = dvbridge_render_rgb(r, frame, metadata, bytes, pts, frame_el, geometry);
                     if (ok && packer && !packed_once) {
-                        /* and the packing of a composed picture, once: into the target of the
-                         * frames, which the first one writes whole */
-                        unsigned count = 0;
-                        const uint32_t *words = dvbridge_packets(r->pending, &count);
-                        packed_once = dvbridge_gl_pack(packer,
-                            pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL), framebuffer,
-                            3840, 2160, words, count, true);
+                        /* and the packing of a composed picture, once, in its transport: into the
+                         * target of the frames, which the first one writes whole */
+                        packed_once = dvbridge_render_pack(r, packer, framebuffer, 3840, 2160, true);
                     }
                 } else {
                     ok = dvbridge_render_packed(r, frame, metadata, bytes, pts, frame_el, geometry,
@@ -1211,6 +1460,13 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                 done.made += ok;
                 done.failed += !ok;
                 pl_renderer_reset_errors(r->renderer, NULL);
+                if (ok && !transport_known) {
+                    transport_known = true;
+                    if (r->source) {
+                        levels &= dvbridge_render_step_levels(r, residual) | 1u << kept.step;
+                        changes = dvbridge_render_step_levels(r, false);
+                    }
+                }
             }
         }
     }
@@ -1219,4 +1475,53 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (report)
         *report = done;
     return done.made;
+}
+
+void dvbridge_render_use_source_transport(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        r->source_wanted = use;
+}
+
+bool dvbridge_render_source(const struct dvbridge_renderer *r, const char **why)
+{
+    if (why)
+        *why = r && r->ready && !r->source ? r->source_why : NULL;
+    return r && r->ready && r->source;
+}
+
+bool dvbridge_render_source_planes(const struct dvbridge_renderer *r, unsigned textures[2])
+{
+    if (!r || !r->ready || !r->source || !textures)
+        return false;
+    for (int i = 0; i < 2; ++i)
+        textures[i] = pl_opengl_unwrap(r->gpu, r->planes[i], NULL, NULL, NULL);
+    return textures[0] && textures[1];
+}
+
+bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
+{
+    if (!r)
+        return false;
+    if (!g.x && !g.y && g.width == 3840 && g.height == 2160)
+        return true;
+    /* the source transport packs a picture drawn at its own size anywhere on the raster */
+    return r->source_wanted && r->source_packer && !r->legacy_composer &&
+           g.width == g.source_width && g.height == g.source_height;
+}
+
+bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
+                          unsigned framebuffer, int width, int height, bool flip)
+{
+    if (!r || !r->ready || r->packed || !r->pending)
+        return false;
+    const unsigned rgb = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
+    if (!rgb)
+        return false;
+    if (!r->source) {
+        unsigned count = 0;
+        const uint32_t *packets = dvbridge_packets(r->pending, &count);
+        return dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
+    }
+    return width == 3840 && height == 2160 && source_pack(r, rgb, framebuffer, flip);
 }

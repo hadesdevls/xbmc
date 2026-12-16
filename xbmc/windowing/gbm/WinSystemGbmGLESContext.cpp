@@ -1045,7 +1045,16 @@ void CWinSystemGbmGLESContext::CompositeGui()
   // leaving the GUI plane buffer with src.a^2; the hardware composite then
   // reads that squared alpha and translucent GUI pixels render at the
   // wrong opacity. Replace the stored alpha so the hardware sees src.a.
-  if (m_DRM->GetVideoPlane() && m_DRM->GetGuiPlane())
+  bool coverage = false;
+#ifdef HAVE_DVBRIDGE
+  // Hades: a frame that goes out as certified source devices send it: the alpha of the picture
+  // tells its packer which pixels the GUI covers and how much (2 - a: dvbridge_source.h), so
+  // it is a + dst (1 - a); the colour is blended as always
+  coverage = dvComposite && m_dvBridge->SourceTransport();
+#endif
+  if (coverage)
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+  else if (m_DRM->GetVideoPlane() && m_DRM->GetGuiPlane())
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
   else
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1755,7 +1764,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
 void CWinSystemGbmGLESContext::DVEngineRead()
 {
   // The expert settings of native output (System > Display, "Dolby Vision engine"), with what
-  // advancedsettings.xml says: <dvaheadalways>, <dvstepdown>, <dvkeeprepeats>, as before.
+  // advancedsettings.xml says: <dvaheadalways>, <dvstepdown>, <dvkeeprepeats>, as before. (Hades: the
+  // transport has no override there.)
   // Without the settings, their defaults.
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
@@ -1767,6 +1777,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.ahead = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE);
   read.step = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE);
   read.composer = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVCOMPOSER);
+  read.transport = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVTRANSPORT);
   read.keepRepeats = !settings ||
                      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
                      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);
@@ -1780,9 +1791,12 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   }
   m_dvEngine = CDVEngineSettings::Resolve(read, fromFile);
   m_dvKeepRepeats = m_dvEngine.keepRepeats;
-  // the composition of the pictures that the bridge prepares from now on
+  // the composition of the pictures that the bridge prepares from now on, and their transport
   if (m_dvBridge)
+  {
     m_dvBridge->UseComposer(m_dvEngine.ccmComposer);
+    m_dvBridge->UseSourceTransport(m_dvEngine.sourceTransport);
+  }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))
   {
@@ -1902,10 +1916,18 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvStepLevel = DVStepLevel(layered, foreseen,
                               m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(foreseen)));
   m_dvBridge->SetStepLevel(m_dvStepLevel);
-  // (as the setting gives it, or as measured for its load)
-  const bool direct = m_dvPath.Now()[layered].Direct(foreseen);
+  // (as the setting gives it, or as measured for its load). Hades: a picture that goes out as
+  // certified source devices send it is drawn directly whenever nothing is over it (unless the
+  // setting asks for the composed way): that way is the composition of its planes and their
+  // packing, the other one all of that and the picture that Kodi draws over as well. It is not one
+  // of the ways that are compared (a picture that is not at its own size goes out converted).
+  const bool sourceWay = m_dvBridge->SourceTransportWanted() &&
+                         geometry.width == geometry.source_width &&
+                         geometry.height == geometry.source_height;
+  const bool direct = sourceWay ? m_dvEngine.path != CDVEngineSettings::Path::COMPOSED
+                                : m_dvPath.Now()[layered].Direct(foreseen);
   // (the two ways of drawing its load are being compared: its time says nothing of its level)
-  const bool comparing = m_dvPath.Now()[layered].Comparing(foreseen);
+  const bool comparing = !sourceWay && m_dvPath.Now()[layered].Comparing(foreseen);
   // Hades: the picture that is on the screen, drawn again the way it was drawn: kept there
   // (KeepDVBridgeFrame()). What decides the way (the load and the way of that load, above) does
   // not change when nothing has been drawn since.
@@ -1964,7 +1986,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     if (verifying)
     {
       const bool shownResidual = m_dvBridge->GetPresentedDetail().fel;
-      if (DVVerifyTake(true, true, m_dvVerifyShownDirect, shownResidual, bars, layer.pts))
+      // (Hades: and in the transport it went out in)
+      const bool shownSource = m_dvBridge->GetPresentedDetail().transport == 0;
+      if (DVVerifyTake(true, true, m_dvVerifyShownDirect, shownResidual, bars, layer.pts,
+                       shownSource))
       {
         // (a picture shown without the residual that its reference has: its layer could not be
         // imported then; another picture, not a fault)
@@ -1989,7 +2014,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   {
     const bool tries = frame.allowPacked && m_dvBridge->TriesDirect(geometry);
     if (DVVerifyTake(false, overlayFree, tries, CDVFrameLoad::WithResidual(foreseen), bars,
-                     layer.pts))
+                     layer.pts, sourceWay))
     {
       const auto verifyStart = std::chrono::steady_clock::now();
       m_dvVerifyPending = m_dvBridge->VerifyDraw(layer, enhancement, metadata, geometry, tries);
@@ -2034,15 +2059,18 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
       layer.pts,
       std::chrono::duration<double, std::milli>(prepareStart.time_since_epoch()).count());
   const bool measured = overlayFree && !still;
+  // (Hades: and one of the two ways that the choice of the way compares)
+  const bool pathMeasured = measured && !sourceWay;
   if (overlayFree && still)
     m_dvStats.still++;
   // A frame that is not of the load it was asked for with, or that was not drawn, counts for
   // the comparison of that load: it does not wait for frames that do not come.
-  if (measured && foreseen != 0 && load != foreseen)
+  if (pathMeasured && foreseen != 0 && load != foreseen)
     DVPathReport(m_dvPath.Now()[layered].Missed(foreseen), layered, foreseen, DVRefreshPeriodMs());
   if (m_dvFrame)
   {
-    DVGpuTimerTag(measured, direct, m_dvBridge->Direct(), layered, load, !still, comparing);
+    DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load, !still,
+                  comparing);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
@@ -2453,7 +2481,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.l1pq", ""}, {"hades.dv.source", ""}, {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
       {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""},
-      {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""}};
+      {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
+      {"hades.dv.transport", ""}, {"hades.dv.signal", ""}};
   // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered, and
   // the format, where it said it (ProbeOutputDepth())
   if (converted)
@@ -2528,6 +2557,13 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // the picture when the RPU has none
       info["hades.dv.l5origin"] = d.l5[0] >= 0 ? "rpu" : "picture";
     }
+    // Hades: how the signal is sent
+    info["hades.dv.transport"] = d.transport == 0   ? "source"
+                                 : d.transport == 1 ? "bt2020"
+                                 : d.transport == 2 ? "fallback"
+                                                    : "";
+    if (d.transport == 0)
+      info["hades.dv.signal"] = d.signalColorSpace == 2 ? "ictcp" : "ycbcr";
   }
   if (converted)
     info["hades.dv.layers"] = m_dvConvertBridge->ConversionLayers();
@@ -2808,6 +2844,7 @@ double CWinSystemGbmGLESContext::DVRefreshPeriodMs() const
 }
 
 void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
+                                             bool path,
                                              bool asked,
                                              bool direct,
                                              bool layered,
@@ -2820,6 +2857,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
   {
     timer.playing = playing;
     timer.measured = measured;
+    timer.path = measured && path;
     timer.asked = measured && asked;
     timer.direct = measured && direct;
     timer.comparing = measured && comparing;
@@ -2830,7 +2868,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
   else if (timer.begin)
   {
     // This frame is not timed: the result of the frame that had this timer before is not back.
-    DVPathUntimed(measured, layered, load);
+    DVPathUntimed(measured && path, layered, load);
   }
 }
 
@@ -2983,7 +3021,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
     if (disjoint || finish <= start)
     {
-      DVPathUntimed(timer.measured, timer.layered, timer.load);
+      DVPathUntimed(timer.path, timer.layered, timer.load);
       continue;
     }
     const double ms = static_cast<double>(finish - start) / 1e6;
@@ -3032,10 +3070,16 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     const double periodMs = DVRefreshPeriodMs();
     // (whether the two ways of drawing its load were being compared when it was drawn, or are:
     // asked before its time is taken, which can begin or end a comparison)
-    const bool comparing = timer.comparing || m_dvPath.Now()[timer.layered].Comparing(timer.load);
-    DVPathReport(
-        m_dvPath.Now()[timer.layered].Measured(timer.asked, timer.direct, ms, periodMs, timer.load),
-        timer.layered, timer.load, periodMs);
+    const bool comparing =
+        timer.path && (timer.comparing || m_dvPath.Now()[timer.layered].Comparing(timer.load));
+    // Hades: a frame that goes out as certified source devices send it is not drawn one of the two
+    // ways that the choice compares: what it measures waits
+    if (timer.path)
+      DVPathReport(
+          m_dvPath.Now()[timer.layered].Measured(timer.asked, timer.direct, ms, periodMs, timer.load),
+          timer.layered, timer.load, periodMs);
+    else
+      m_dvPath.Now()[timer.layered].Interrupted();
     // Hades: the fidelity step-down level of its format, where Kodi chooses it
     if (m_dvStepForced < 0 && m_dvStepAuto)
       DVStepReport(m_dvStep.Now()[timer.layered].Measured(timer.load, timer.step, ms, periodMs,
@@ -3371,13 +3415,13 @@ bool CWinSystemGbmGLESContext::DVVerifyOn()
 }
 
 bool CWinSystemGbmGLESContext::DVVerifyTake(
-    bool kept, bool clean, bool direct, bool residual, bool bars, double pts)
+    bool kept, bool clean, bool direct, bool residual, bool bars, double pts, bool source)
 {
   CDVVerify::Refresh refresh;
   refresh.kept = kept;
   refresh.clean = clean;
   refresh.level = m_dvStepLevel;
-  refresh.kind = CDVVerify::Kind(direct, residual, m_dvStepLevel, bars, kept);
+  refresh.kind = CDVVerify::Kind(direct, residual, m_dvStepLevel, bars, kept, source);
   // room for a second render: twice the GPU time of a frame (on average, as last measured) within
   // three quarters of what a frame has (a refresh; two when frames are presented a frame ahead)
   const double period = DVRefreshPeriodMs();

@@ -143,7 +143,9 @@ int dvbridge_render_step(const struct dvbridge_renderer *renderer);
  * does. A caller that lowers the fidelity by itself steps only between the levels of the mask: a
  * level outside it would change nothing. With the composer of ETSI GS CCM 001 the enhancement layer
  * is resampled with the filters that levels 1 and 2 change (libplacebo-9940), and without the
- * residual only level 3 changes anything, the upscaler of the composed planes: 0x9. */
+ * residual only level 3 changes anything, the upscaler of the composed planes: 0x9. Hades: with the
+ * source transport (its last picture went out so), which scales up no composed plane, level 3
+ * changes nothing: 0x7 with the residual, 0x1 without. */
 unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *renderer, bool residual);
 /* Hades: whether the renderer composes the picture as ETSI GS CCM 001 does (see
  * dvbridge_render_use_ccm_composer()) */
@@ -212,4 +214,28 @@ int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_fra
                          struct dvbridge_geometry geometry, unsigned levels, pl_tex scanout,
                          struct dvbridge_gl_packer *packer, unsigned framebuffer, double budget_ms,
                          struct dvbridge_warm_report *report);
+
+/* Hades: how the Dolby Vision signal is sent (ETSI GS CCM 001 V1.1.1, clause 6). With the source
+ * transport (dvbridge_source.h), as certified source devices send it: the composer's picture as it
+ * is, in the colour representation of its RPU, and a DM header that describes it; where it does
+ * not cover a picture (a scaled one, one that is not composed as CCM 001 composes it, a composer
+ * output of other than 12 bits), that picture goes out as without it. Without it (the default of
+ * the renderer): reconstructed and converted to BT.2020 YCbCr, as before. */
+#define DVBRIDGE_RENDER_SOURCE 1
+void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bool use);
+/* Whether the last picture prepared goes out in the source transport; *why, where it is asked
+ * for and it does not: why (else NULL) */
+bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char **why);
+/* The GL textures of the composed planes of the last picture, where it goes out in the source
+ * transport: the luma and the chroma (Cb, Cr at 4:2:0), h / 2^12 (for the host test) */
+bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, unsigned textures[2]);
+/* Whether dvbridge_render_packed() may draw a picture of this geometry: full raster, or, with the
+ * source transport, a picture drawn at its own size anywhere */
+bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,
+                                 struct dvbridge_geometry geometry);
+/* Packs the last picture of dvbridge_render_rgb() (and what was drawn over it in its texture)
+ * into a 3840x2160 framebuffer, in its transport: packer is the one of the converted transport */
+struct dvbridge_gl_packer;
+bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
+                          unsigned framebuffer, int width, int height, bool flip_y);
 #endif
