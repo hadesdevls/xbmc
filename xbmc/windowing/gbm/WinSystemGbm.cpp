@@ -4315,6 +4315,7 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     q.flipTime = crtc->SupportsProperty(FLIP_TIME_RAW_NS);
     q.nvidia = q.flipTime || connector->SupportsProperty(CHdmiVrrOff::PROPERTY);
     q.media = crtc->SupportsProperty(MEDIA_TARGET) && crtc->GetPropertyValue(VRR_MEDIA) == 1u;
+    q.hdmiVrrOffInMode = connector->GetPropertyValue(CHdmiVrrOff::PROPERTY) == 1u;
   }
   q.hdmiVrrAllowed = HdmiVrrAllowedBySetting();
   if (const auto info = DisplayInfo())
@@ -4637,9 +4638,12 @@ bool CWinSystemGbm::HdmiVrrAllowedBySetting() const
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  // (on, the default, where the setting cannot be read: the driver decides, as before)
-  return !settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR) ||
-         settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR);
+  // ("HDMI variable refresh rate (VRR)", or "Video at its own rate with VRR", which needs VRR in
+  // the mode of the menus; off, the default of both, where they cannot be read)
+  const auto on = [&settings](const char* id)
+  { return settings && settings->GetSetting(id) && settings->GetBool(id); };
+  return CHdmiVrrOff::Allowed(on(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR),
+                              on(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO));
 }
 
 void CWinSystemGbm::StageHdmiVrrOff()
@@ -5643,7 +5647,8 @@ void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
     CLog::Log(LOGINFO,
               "HDMI VRR: {} has {}: Kodi flips with VRR only for a video at its own rate; \"HDMI "
               "variable refresh rate (VRR)\" "
-              "(System > Display) is {}: {}; Dolby Vision always leaves it off",
+              "(System > Display, or \"Video at its own rate with VRR\") is {}: {}; Dolby Vision "
+              "always leaves it off",
               connector.GetName(), CHdmiVrrOff::PROPERTY, allowed ? "on" : "off",
               allowed ? "the driver turns it on where the display declares it, from 50 Hz up"
                       : "every mode set that Kodi makes leaves it off");
