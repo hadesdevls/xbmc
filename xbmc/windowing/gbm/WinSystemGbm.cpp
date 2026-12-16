@@ -3953,6 +3953,9 @@ void CWinSystemGbm::RefreshModes()
   if (connected)
     AdoptDisplayAfterHotplug(edid);
 #endif
+  // Hades: what the display declares is published again for skins (hades.tv.*), whatever the
+  // event changed
+  m_displayDeclaresGen.fetch_add(1, std::memory_order_acq_rel);
   const std::vector<drmModeModeInfo> before = drm->GetConnectorModes();
   // (the bytes are compared: the kernel can give a new EDID the id of an earlier one)
   const bool sameEdid = !edid.empty() && edid == m_modesEdid;
@@ -4762,6 +4765,8 @@ void CWinSystemGbm::AdoptOutput()
   m_bootOptions.Read(*connector);
   ReadRgbRangeOutput();
   ReadContentTypeOutput();
+  // Hades: ... and what the display declares is published again for skins (hades.tv.*)
+  m_displayDeclaresGen.fetch_add(1, std::memory_order_acq_rel);
   const std::vector<uint8_t> edid = connector->GetEDID();
   std::shared_ptr<const UTILS::CDisplayInfo> info;
   if (!edid.empty())
