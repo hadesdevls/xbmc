@@ -2235,8 +2235,8 @@ msgstr "Algunas entradas de tele ofrecen Dolby Vision solo como Low-Latency (su 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the output driver can send it; one sentence, the details are in the log (core #39872)
 msgctxt "#31922"
-msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
-msgstr "La pantalla solo admite Dolby Vision Low-Latency: actívalo en Sistema > Pantalla o desactiva los ajustes de juego de la entrada de la TV."
+msgid "The display takes Dolby Vision only as Low-Latency, which some displays do and a TV input does in its game mode. Turn on Dolby Vision Low-Latency in System > Display to use it."
+msgstr "La pantalla admite Dolby Vision solo como Low-Latency, como hacen algunas pantallas y una entrada de TV en su modo juego. Activa Dolby Vision Low-Latency en Sistema > Pantalla para usarlo."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvhdmi14b" (core #39878)
