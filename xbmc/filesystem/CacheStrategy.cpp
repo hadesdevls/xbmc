@@ -44,6 +44,13 @@ namespace
 // of a demuxer looking for a time (a binary search of a TS) or for the elements at the end of a
 // Matroska, land anywhere in a zone: a return elsewhere ends the count. A zone the reader left 4
 // QuickRead() ago is out of the turns.
+// A reader that asks for more than RETURN_BEHIND at once (Lead()) may hold data it took and did not
+// use: the demuxer of an MP4 or a MOV read over a network protocol, whose buffer FFmpeg makes twice
+// the largest gap between its tracks, up to 16 MiB (ff_configure_buffers_for_index()), takes all
+// that its zone holds ahead, up to that, uses a little of it and leaves; it comes back anywhere past
+// where it last went to in the zone, up to where its reads stopped, and takes it again. Such a
+// reader is where it last went to, no further than Lead() behind where its reads stopped (Where()):
+// what it read is how far that went on, in a visit and from one visit to the next.
 constexpr uint64_t QUICK_READ = 4 << 20;
 constexpr uint64_t QUICK_SECONDS = 2;
 constexpr int QUICK_RETURNS = 6;
@@ -380,8 +387,14 @@ void CDoubleCache::Close()
   m_backSlot = MAX_ZONES;
   m_readerWaits = false;
   m_readTotal = 0;
+  m_mostAsked = 0;
+  m_readerPos = 0;
+  m_entry = 0;
   for (size_t i = 0; i < MAX_ZONES; ++i)
+  {
     m_slotLeft[i] = NEVER;
+    m_slotEntry[i] = 0;
+  }
   m_places.fill(SPlace{});
   m_place = 0;
   m_readAtChange = 0;
@@ -403,14 +416,27 @@ int CDoubleCache::WriteToCache(const char *pBuffer, size_t iSize)
 int CDoubleCache::ReadFromCache(char *pBuffer, size_t iMaxSize)
 {
   // (Hades: the zone the reader reads, and what it read there, for the turns; by turns, at the end of
-  // the data of its zone it goes on in the zone that holds what follows)
+  // the data of its zone it goes on in the zone that holds what follows. The most it asks for at
+  // once is what it may hold that it did not use (Lead()): for such a reader, what it read is how far
+  // it went on (Where()))
+  if (iMaxSize > m_mostAsked)
+    m_mostAsked = iMaxSize;
   int read = Reading()->ReadFromCache(pBuffer, iMaxSize);
   if (read == CACHE_RC_WOULD_BLOCK && m_turns && GoOn())
     read = Reading()->ReadFromCache(pBuffer, iMaxSize);
   if (read > 0)
   {
-    m_readTotal += static_cast<uint64_t>(read);
-    m_placeAdvance[m_place] += static_cast<uint64_t>(read);
+    const int64_t from = m_readerPos;
+    m_readerPos = from + read;
+    uint64_t went = static_cast<uint64_t>(read);
+    if (Lead() > 0)
+    {
+      const int64_t before = Where(from, m_entry);
+      const int64_t after = Where(from + read, m_entry);
+      went = after > before ? static_cast<uint64_t>(after - before) : 0;
+    }
+    m_readTotal += went;
+    m_placeAdvance[m_place] += went;
   }
   return read;
 }
@@ -488,10 +514,17 @@ int64_t CDoubleCache::Seek(int64_t iFilePosition)
         if (best < MAX_ZONES)
         {
           place = back < MAX_PLACES ? back : NewPlace(iFilePosition);
+          // (where its reader was when it left it: for a reader that holds what it did not use, where it
+          // last went to there, Where())
           if (back < MAX_PLACES)
-            from = m_places[place].cursor;
+            from = Lead() > 0 ? Where(m_places[place].cursor, m_places[place].entry)
+                              : m_places[place].cursor;
           m_places[place].slot = best;
           m_places[place].cursor = iFilePosition;
+          m_places[place].entry = iFilePosition;
+          m_slotEntry[best] = iFilePosition;
+          m_readerPos = iFilePosition;
+          m_entry = iFilePosition;
           m_place = place;
           ReadIn(best);
           zone = Reading();
@@ -507,15 +540,15 @@ int64_t CDoubleCache::Seek(int64_t iFilePosition)
         // (its reader waits at the end of its data, which it went through)
         const int64_t end = zone->CachedDataEndPos();
         if (zone->Seek(end) == end && from >= 0 && end > from)
-          m_placeAdvance[place] += static_cast<uint64_t>(end - from);
+          Went(place, end - from);
         return CACHE_RC_WOULD_BLOCK;
       }
       m_readerWaits = iFilePosition > zone->CachedDataEndPos();
       const int64_t position = zone->Seek(iFilePosition);
       m_readerWaits = false;
       if (position == iFilePosition && from >= 0 && iFilePosition > from &&
-          iFilePosition - from <= SKIP_GONE_THROUGH)
-        m_placeAdvance[place] += static_cast<uint64_t>(iFilePosition - from);
+          (Lead() > 0 || iFilePosition - from <= SKIP_GONE_THROUGH))
+        Went(place, iFilePosition - from);
       return position;
     }
   }
@@ -538,7 +571,15 @@ int64_t CDoubleCache::Seek(int64_t iFilePosition)
     }
   }
 
-  return cache->Seek(iFilePosition); // Normal seek
+  const int64_t position = cache->Seek(iFilePosition); // Normal seek
+  if (position == iFilePosition)
+  {
+    // (Hades: where the reader went to in the zone)
+    m_slotEntry[m_readSlot] = iFilePosition;
+    m_readerPos = iFilePosition;
+    m_entry = iFilePosition;
+  }
+  return position;
 }
 
 // Hades: the zone at m_order[index] becomes the one in use
@@ -608,6 +649,7 @@ void CDoubleCache::BeginTurns()
     SPlace& place = m_places[count];
     place.slot = slot;
     place.cursor = Cursor(zone);
+    place.entry = m_slotEntry[slot];
     place.left = slot == m_readSlot ? read : m_slotLeft[slot].load();
     place.base = m_placeAdvance[count];
     if (slot == m_readSlot)
@@ -627,15 +669,57 @@ void CDoubleCache::BeginTurns()
             __FUNCTION__, fmt::ptr(this), count);
 }
 
-// Hades: where the reader of the zone is (where it left it)
+// Hades: where the reader of the zone is (where its reads stopped)
 int64_t CDoubleCache::Cursor(CCacheStrategy* zone)
 {
   return zone->CachedDataEndPos() - zone->WaitForData(0, 0ms);
 }
 
-// Hades: (under m_turnsLock) the place the reader comes back to at the position, where it left one:
-// up to RETURN_BEHIND before or SKIP_GONE_THROUGH after, its own first, else the nearest (MAX_PLACES:
-// none)
+// Hades: what the reader may hold that it took and did not use: the most it asked for at once, where
+// that is more than RETURN_BEHIND (0: it comes back within RETURN_BEHIND of where its reads stopped)
+int64_t CDoubleCache::Lead() const
+{
+  const uint64_t most = m_mostAsked;
+  return most > static_cast<uint64_t>(RETURN_BEHIND) ? static_cast<int64_t>(most) : 0;
+}
+
+// Hades: where the reader of a place is: where it last went to there (entry), no further than Lead()
+// before where its reads stopped (cursor); the cursor, for a reader that holds nothing it did not use
+int64_t CDoubleCache::Where(int64_t cursor, int64_t entry) const
+{
+  return std::clamp(entry, cursor - Lead(), cursor);
+}
+
+// Hades: the lowest position at which the reader comes back to a place: RETURN_BEHIND before where its
+// reads stopped; for a reader that holds what it did not use, anywhere past where it last went to
+// there, no further than Lead() before where its reads stopped
+int64_t CDoubleCache::BackTo(int64_t cursor, int64_t entry) const
+{
+  return std::min(cursor - RETURN_BEHIND, std::max(entry + 1, cursor - Lead()));
+}
+
+// Hades: the reader comes back to a place where it left it: from BackTo() up to SKIP_GONE_THROUGH
+// past where its reads stopped
+bool CDoubleCache::ToItsPlace(int64_t position, int64_t cursor, int64_t entry) const
+{
+  return position >= BackTo(cursor, entry) && position <= cursor + SKIP_GONE_THROUGH;
+}
+
+// Hades: (by turns) the reader went through n bytes of a place between two of its reads: its skips
+// forward; for a reader that holds what it did not use, what it used there (its reads did not count
+// it), which is also what it read in all
+void CDoubleCache::Went(size_t place, int64_t n)
+{
+  if (n <= 0)
+    return;
+  if (Lead() > 0)
+    m_readTotal += static_cast<uint64_t>(n);
+  m_placeAdvance[place] += static_cast<uint64_t>(n);
+}
+
+// Hades: (under m_turnsLock) the place the reader comes back to at the position, where it left one
+// (ToItsPlace()): its own first, else the nearest to where its reader is and where its reads stopped
+// (MAX_PLACES: none)
 size_t CDoubleCache::PlaceAt(int64_t position) const
 {
   size_t found = MAX_PLACES;
@@ -643,10 +727,12 @@ size_t CDoubleCache::PlaceAt(int64_t position) const
   for (size_t i = 0; i < MAX_PLACES; ++i)
   {
     const SPlace& place = m_places[i];
-    if (place.slot >= MAX_ZONES || position < place.cursor - RETURN_BEHIND ||
-        position > place.cursor + SKIP_GONE_THROUGH)
+    if (place.slot >= MAX_ZONES || !ToItsPlace(position, place.cursor, place.entry))
       continue;
-    const int64_t distance = i == m_place ? -1 : std::abs(position - place.cursor);
+    const int64_t at = Where(place.cursor, place.entry);
+    const int64_t distance = i == m_place      ? -1
+                             : position < at   ? at - position
+                                               : std::max<int64_t>(position - place.cursor, 0);
     if (found == MAX_PLACES || distance < nearest)
     {
       found = i;
@@ -681,6 +767,7 @@ size_t CDoubleCache::NewPlace(int64_t position)
   SPlace& place = m_places[chosen];
   place = SPlace{};
   place.cursor = position;
+  place.entry = position;
   place.left = m_readTotal;
   place.base = m_placeAdvance[chosen];
   place.rate = count > 0 ? rates / static_cast<double>(count)
@@ -705,8 +792,11 @@ void CDoubleCache::ReaderAt(int64_t position)
   size_t place = PlaceAt(position);
   if (place == MAX_PLACES)
     place = NewPlace(position);
+  else if (Lead() > 0)
+    Went(place, position - Where(m_places[place].cursor, m_places[place].entry));
   m_places[place].slot = m_readSlot;
   m_places[place].cursor = position;
+  m_places[place].entry = position;
   m_place = place;
 }
 
@@ -786,6 +876,8 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
   const uint64_t read = m_readTotal;
   const uint64_t readBefore = read - m_readAtChange;
   m_readAtChange = read;
+  m_readerPos = iSourcePosition;
+  m_entry = iSourcePosition;
   if (m_turns)
   {
     std::unique_lock lock(m_turnsLock);
@@ -813,11 +905,12 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
     {
       // (Hades: the reader comes back to another zone; where it left it, or elsewhere)
       const int64_t cursor = Cursor(back);
-      begin = CountReturn(readBefore, iSourcePosition >= cursor - RETURN_BEHIND &&
-                                          iSourcePosition <= cursor + SKIP_GONE_THROUGH);
+      begin = CountReturn(readBefore,
+                          ToItsPlace(iSourcePosition, cursor, m_slotEntry[m_order[found]]));
     }
     // No swap (found == 0): Just use current cache
     Use(found);
+    m_slotEntry[m_readSlot] = iSourcePosition; // (Hades: where the reader went to in the zone)
     const bool completeReset = m_pCache.load()->Reset(iSourcePosition);
     if (begin || m_turns)
     {
@@ -858,7 +951,10 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
     {
       delete pCacheTmp;
       if (m_count == 1)
+      {
+        m_slotEntry[m_readSlot] = iSourcePosition; // (Hades)
         return previous->Reset(iSourcePosition);
+      }
     }
     else
     {
@@ -909,6 +1005,7 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
 
   // Perform actual swap:
   Use(index);
+  m_slotEntry[m_readSlot] = iSourcePosition; // (Hades)
   CCacheStrategy* cache = m_pCache;
 
   // If new active cache still doesn't have this position, log it
@@ -1093,12 +1190,16 @@ void CDoubleCache::TurnZones(std::array<SZoneTurn, MAX_ZONES>& zones, size_t& pl
     ++places;
     SZoneTurn& zone = zones[place.slot];
     const int64_t cursor = own ? Cursor(Zone(place.slot)) : place.cursor;
+    const int64_t back = std::max<int64_t>(BackTo(cursor, place.entry), 0);
+    const int64_t at = Where(cursor, place.entry);
     zone.turns = true;
     if (zone.first < 0 || cursor < zone.first)
       zone.first = cursor;
-    if (zone.last < 0 || cursor > zone.last)
+    if (zone.back < 0 || back < zone.back)
+      zone.back = back;
+    if (zone.last < 0 || at > zone.last)
     {
-      zone.last = cursor;
+      zone.last = at;
       zone.leader = p;
     }
     zone.used = std::max(zone.used, (own ? read : place.left) + 1);
@@ -1134,11 +1235,12 @@ void CDoubleCache::TurnZones(std::array<SZoneTurn, MAX_ZONES>& zones, size_t& pl
   }
 }
 
-// Hades: where a zone keeps a place from: RETURN_BEHIND before its cursor, or the start of the zone
-// where that is less (a cursor the zone no longer holds stays as it is: SetHold() lets it go)
-int64_t CDoubleCache::Behind(const SZoneTurn& zone, int64_t cursor)
+// Hades: where a zone keeps its places from: where their readers come back to (BackTo()), or the start
+// of the zone where that is less (a cursor the zone no longer holds stays as it is: SetHold() lets it
+// go)
+int64_t CDoubleCache::Behind(const SZoneTurn& zone)
 {
-  return cursor >= zone.beg ? std::max(cursor - RETURN_BEHIND, zone.beg) : cursor;
+  return zone.first >= zone.beg ? std::max(zone.back, zone.beg) : zone.first;
 }
 
 // Hades: (the cache thread) by turns, the zone to fill next. The places are those the reader read
@@ -1190,7 +1292,7 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
 
   // each run: its last place (the leader) and its first; the data its last zone keeps for its places
   // (from the end of each zone before it, from the cursors of its own), and the run that runs into it.
-  // A place is kept from RETURN_BEHIND before its cursor, where its reader comes back to it (Seek())
+  // A place is kept from where its reader comes back to it (BackTo(), Seek())
   std::array<size_t, MAX_ZONES> leader;
   std::array<int64_t, MAX_ZONES> last;
   std::array<int64_t, MAX_ZONES> first;
@@ -1213,9 +1315,9 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
       leader[w] = zone.leader;
     }
     if (zone.first >= 0)
-      lower(first[w], std::max<int64_t>(zone.first - RETURN_BEHIND, 0));
+      lower(first[w], zone.back);
     if (i == w && zone.first >= 0)
-      lower(keep[w], Behind(zone, zone.first));
+      lower(keep[w], Behind(zone));
     if (zone.next == w)
       lower(keep[w], zone.end);
   }
@@ -1266,9 +1368,8 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
     {
       if (keep[i] >= 0 && fits(i, first[i], TURN_SHORT))
         hold = keep[i];
-      else if (zones[i].first >= 0 &&
-               fits(i, std::max<int64_t>(zones[i].first - RETURN_BEHIND, 0), TURN_SHORT))
-        hold = Behind(zones[i], zones[i].first);
+      else if (zones[i].first >= 0 && fits(i, zones[i].back, TURN_SHORT))
+        hold = Behind(zones[i]);
     }
     zone->SetHold(hold);
   }
