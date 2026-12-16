@@ -21,8 +21,8 @@ extern "C"
 
 /*!
  * \brief Hades: HDR10+ sent as Dolby Vision (videoscreen.hadesdvfromhdr10plusmode): what an access unit of a HEVC
- *        stream says of its HDR10+ metadata before it is decoded, whether such a stream can be sent so, and its
- *        Dolby Vision record then
+ *        or AV1 stream says of its HDR10+ metadata before it is decoded, whether such a stream can be sent so, and
+ *        its Dolby Vision record then
  *
  * A stream that no Dolby Vision record declares, whose packets bring no RPU, and whose access units carry HDR10+
  * metadata (the SEI of ITU-T T.35 for SMPTE ST 2094-40, read with CHevcSei) becomes Dolby Vision of profile 8.1
@@ -31,23 +31,41 @@ extern "C"
  * the container, or in an SEI of the access unit): the decoder then makes the metadata of each picture from its own
  * HDR10+ metadata (dvbridge_hdr10plus_metadata()). A stream with a unit of an RPU or of an enhancement layer is
  * left to the probe of Dolby Vision (CDVDDemuxFFmpeg::ProbeDolbyVision()): its own metadata always win.
+ *
+ * Hades: an AV1 stream the same, from the OBUs of its temporal units (KODI::UTILS::AV1::ReadTemporalUnit()):
+ * its HDR10+ metadata are those of ITU-T T.35 in a metadata OBU, the mastering display that of a metadata OBU
+ * of its own, and its Dolby Vision the ITU-T T.35 metadata of Dolby (its RPU).
  */
 class CDVHdr10Plus
 {
 public:
   struct AccessUnit
   {
-    bool picture = false; //!< a unit of a coded picture (VCL, nuh_layer_id 0)
-    bool dolbyVision = false; //!< a unit of type 62 or 63 (an RPU, or the enhancement layer)
-    bool mastering = false; //!< an SEI of the mastering display colour volume (payload type 137)
+    //! a unit of a coded picture (VCL, nuh_layer_id 0); AV1: a frame header or a frame OBU of
+    //! spatial layer 0, in a temporal unit that is not malformed
+    bool picture = false;
+    //! a unit of type 62 or 63 (an RPU, or the enhancement layer); AV1: ITU-T T.35 metadata of Dolby
+    bool dolbyVision = false;
+    //! an SEI of the mastering display colour volume (payload type 137); AV1: a metadata OBU of it
+    bool mastering = false;
     //! Hades: the preferred transfer characteristics of an alternative transfer characteristics SEI
-    //! (payload type 147) of the access unit; -1 where it has none
+    //! (payload type 147) of the access unit; -1 where it has none (AV1 has no such message)
     int alternativeTransfer = -1;
-    //! the payload of the first HDR10+ SEI, from its country code on (CHevcSei::FindHdr10PlusSeiMessage())
+    //! the payload of the first HDR10+ SEI, from its country code on (CHevcSei::FindHdr10PlusSeiMessage());
+    //! AV1: of the first HDR10+ ITU-T T.35 metadata OBU, the same bytes (KODI::UTILS::AV1::TemporalUnit)
     std::vector<uint8_t> t35;
   };
   //! \param lengthSize the bytes of the length before each unit (CDVLayerMerge::LengthSize()), 0 for start codes
   static AccessUnit Read(const uint8_t* data, size_t size, int lengthSize);
+  //! Hades: the codecs whose access units Read() takes: HEVC and AV1
+  static constexpr bool Reads(AVCodecID codec)
+  {
+    return codec == AV_CODEC_ID_HEVC || codec == AV_CODEC_ID_AV1;
+  }
+  //! Hades: an access unit of a stream of that codec: of HEVC as Read() above, of AV1 a temporal unit
+  //! (KODI::UTILS::AV1::ReadTemporalUnit()); of any other codec nothing
+  //! \param lengthSize for HEVC only, as Read() above
+  static AccessUnit Read(AVCodecID codec, const uint8_t* data, size_t size, int lengthSize);
 
   enum class Verdict
   {

@@ -10,9 +10,11 @@
 
 #include "DVLayerMerge.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "utils/Av1Obu.h"
 #include "utils/HevcSei.h"
 
 #include <memory>
+#include <utility>
 
 extern "C"
 {
@@ -75,6 +77,24 @@ CDVHdr10Plus::AccessUnit CDVHdr10Plus::Read(const uint8_t* data, size_t size, in
 {
   AccessUnit au;
   dvbridge_hdr10plus_units(data, size, lengthSize, TakeUnit, &au);
+  return au;
+}
+
+CDVHdr10Plus::AccessUnit CDVHdr10Plus::Read(AVCodecID codec,
+                                            const uint8_t* data,
+                                            size_t size,
+                                            int lengthSize)
+{
+  if (codec == AV_CODEC_ID_HEVC)
+    return Read(data, size, lengthSize);
+  AccessUnit au;
+  if (codec != AV_CODEC_ID_AV1)
+    return au;
+  KODI::UTILS::AV1::TemporalUnit unit = KODI::UTILS::AV1::ReadTemporalUnit(data, size);
+  au.picture = unit.picture;
+  au.dolbyVision = unit.dolbyVision;
+  au.mastering = unit.mastering;
+  au.t35 = std::move(unit.hdr10Plus);
   return au;
 }
 

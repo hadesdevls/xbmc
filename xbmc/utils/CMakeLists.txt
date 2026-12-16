@@ -111,6 +111,7 @@ set(HEADERS ActorProtocol.h
             DiscsUtils.h
             DisplayIdentity.h
             DolbyVisionLibrary.h
+            Av1Obu.h
             DolbyVisionRpu.h
             EndianSwap.h
             EpisodeUtils.h
