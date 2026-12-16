@@ -41,8 +41,9 @@ namespace GBM
  *   has been none for a while and no video for a while, and only while nothing is in the way
  *   (InTheWay()): nothing plays, the output carries the interface alone (no video plane, no HDR
  *   signalling, no native Dolby Vision, no change of mode that waits or is pending), no dialog is
- *   open, nothing is calibrated, no slideshow and no 3D. Without such an event nothing is done
- *   at all (WhenToLook());
+ *   open, nothing is calibrated, no slideshow and no 3D (the side by side drawn for AR glasses
+ *   switched to 3D is none: it goes out in a mode of their list). Without such an event nothing
+ *   is done at all (WhenToLook());
  * - the display is probed then, as when a video starts after such an event (CDisplayLook). Not
  *   connected, or no EDID that can be read: nothing is done (Of()). The same EDID with the same
  *   modes: nothing either. The same EDID does not mean the same modes: nvidia-drm offers the modes
@@ -92,6 +93,9 @@ struct Busy
   bool calibrating = false; //!< the screen calibration is open: it holds resolutions
   bool slideshow = false; //!< the slideshow is open: it holds the resolution it started in
   bool stereo = false; //!< the interface is drawn in 3D: its output is of a resolution
+  //! the display shows two pictures side by side by itself (AR glasses switched to 3D): the
+  //! interface is drawn side by side for it in one of the display's own modes, no 3D of the output
+  bool twoPictures = false;
   bool dark = false; //!< Kodi has put its display to sleep
 };
 
@@ -114,7 +118,9 @@ inline const char* InTheWay(const Busy& busy)
     return "the screen calibration is open";
   if (busy.slideshow)
     return "a slideshow is open";
-  if (busy.stereo)
+  // (side by side for a display that shows two pictures by itself is not in the way: AR glasses
+  // switched back to 2D come back as a display of other modes, which only this look takes)
+  if (busy.stereo && !busy.twoPictures)
     return "the interface is drawn in 3D";
   if (busy.dark)
     return "the display of Kodi sleeps";
