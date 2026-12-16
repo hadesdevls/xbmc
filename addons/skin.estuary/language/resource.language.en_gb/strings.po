@@ -1721,7 +1721,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of #31784 (core #39845)
 msgctxt "#31785"
-msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
+msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones and the shadows of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
 msgstr ""
 
 #: system/settings/settings.xml
