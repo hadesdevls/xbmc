@@ -415,6 +415,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRDEPTH = "videoscreen.hadeshdrdepth";
   // Hades: HDR at more than 8 bits where the graphics send RGB at 8 bits at most (HdrMoreBits.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRMOREBITS = "videoscreen.hadeshdrmorebits";
+  // Hades: ... and RGB at 12 bits first where it fits, on GeForce GTX 16 and RTX 20 (HdrMoreBits.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDRDEEPCOLOUR = "videoscreen.hadeshdrdeepcolour";
   //! Hades: the luminance that the HDR10 InfoFrame tells the display, limited (CWinSystemGbm::SetHDR())
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LIMITON = "videoscreen.hadeshdr10limiton";
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LIMIT = "videoscreen.hadeshdr10limit";

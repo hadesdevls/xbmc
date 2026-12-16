@@ -159,8 +159,6 @@ public:
   //! Hades: the display declares HDMI VRR: a VRRmin in its HDMI Forum block (HF-VSDB or HF-SCDB),
   //! the field NVKMS logs for HDMI VRR (nvDpyUpdateHdmiVRRCaps())
   bool SupportsHdmiVrr() const { return m_hdmiVrr; }
-  //! Hades: the EDID declares a Fixed Rate Link (HDMI 2.1) in its HDMI Forum block
-  bool SupportsHdmiFrl() const { return m_hdmiFrl; }
   //! Hades: what decides whether NVIDIA's driver names a 4K mode by an HDMI VIC and puts its CTA VIC in the
   //! AVI InfoFrame with HDR10+ (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus()), read from the raw EDID
   const HdmiVicSink& GetHdmiVicSink() const { return m_hdmiVicSink; }
@@ -287,7 +285,6 @@ private:
   bool m_dolbyVision = false;
   int m_hdr10PlusVersion{-1}; //!< Hades: see HDR10PlusVersion()
   bool m_hdmiVrr = false; //!< Hades: see SupportsHdmiVrr()
-  bool m_hdmiFrl = false; //!< Hades: see SupportsHdmiFrl()
   bool m_ycbcr422 = false; //!< Hades: see SupportsYCbCr422()
   HdmiVicSink m_hdmiVicSink; //!< Hades: see GetHdmiVicSink()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor

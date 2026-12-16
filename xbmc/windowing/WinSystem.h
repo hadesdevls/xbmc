@@ -111,6 +111,8 @@ public:
   virtual bool SupportsMaxBitsChoice() const { return false; }
   //! Hades: HDR at more than 8 bits where the graphics send RGB at 8 bits at most can be chosen
   virtual bool SupportsHDRMoreBits() const { return false; }
+  //! Hades: ... and RGB at 12 bits first, where the driver has it (NVIDIA driver 620)
+  virtual bool SupportsHDRDeepColour() const { return false; }
   //! \brief Hades: the display asks for the older Dolby Vision signalling, the HDMI 1.4b vendor
   //! InfoFrame, which native output sends only where the user turns it on: the setting for it is
   //! shown.

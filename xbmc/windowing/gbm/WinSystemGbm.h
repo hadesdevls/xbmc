@@ -13,6 +13,7 @@
 #include "HDR10PlusOutput.h"
 #include "HDROutputRead.h"
 #include "HDRSignal.h"
+#include "HdrMoreBits.h"
 #include "LinkDepth.h"
 #include "OutputFormat.h"
 #include "VideoLayerBridge.h"
@@ -37,6 +38,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <map>
 #include <memory>
 #include <optional>
 #include <mutex>
@@ -285,6 +287,7 @@ public:
   bool SupportsHdr10TunnelChoice() const override { return m_hdr10TunnelProperty; }
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
+  bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
   //! this resolution, on this display, with the settings as they are now (WholeMultiple.h): for
   //! the whole-number multiples of the frame rate in the whitelist. Any thread.
@@ -450,8 +453,6 @@ protected:
   void ReadOutputFormat(CDRMConnector& connector);
   //! Hades: the name of the value of the colour format property for a choice (empty: none)
   std::string FormatValueName(OUTPUT_FORMAT::Format format) const;
-  //! Hades: HDR as YCbCr 4:2:2 at 12 bits where RGB could not leave 8 bits (OutputFormat.h)
-  void AddHdr422(CDRMAtomic& drm, CDRMConnector& connector);
   void StageOutputFormat();
   //! Hades: the value of the colour format property for the user's choice (nothing: left to the
   //! kernel, and the log said why, once); format is the choice
@@ -459,6 +460,15 @@ protected:
                                              OUTPUT_FORMAT::Format& format);
   void OutputFormatCommitted();
   std::string OutputModeKey() const;
+  //! Hades: HDR at more than 8 bits where NVIDIA's driver would send RGB at 8 (HdrMoreBits.h): for
+  //! each mode of this session, the most that is left for it where the display did not lock onto
+  //! more (CWinSystemGbmGLESContext::LookForHdrLock()); and what the parameters asked for the mode
+  //! of the last request that signals HDR (QueueLinkDepth())
+  std::map<std::string, HDR_MORE_BITS::Level> m_hdrMoreBitsCap;
+  std::string m_hdrMoreBitsKey;
+  HDR_MORE_BITS::Level m_hdrMoreBitsAsked = HDR_MORE_BITS::Level::RGB8;
+  //! ... the level for the mode being set, from the settings and that most, written to nvidia-modeset
+  void ApplyHdrMoreBits();
   bool m_hdmiVrrOffWanted = false;
   std::optional<uint64_t> m_hdmiVrrOffStaged;
   void StageHdmiVrrOff();

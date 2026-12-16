@@ -4086,8 +4086,8 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics that send RGB at 8 bits at most over HDMI
-           (HdrMoreBits.h): off until it is confirmed on those cards -->
+      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics where the driver would send it over HDMI in
+           RGB at 8 bits (HdrMoreBits.h): YCbCr 4:2:2 at the clock of RGB at 8 bits -->
       <setting id="videoscreen.hadeshdrmorebits" type="boolean" label="41011" help="41012">
         <requirement>
           <and>
@@ -4097,6 +4097,23 @@
         </requirement>
         <dependencies>
           <dependency type="visible" on="property" name="supportshdrmorebits"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: ... and RGB at 12 bits first where it fits, on GeForce GTX 16 and RTX 20 (driver 620):
+           the link at 1.5 times the clock, which some displays that declare it do not show -->
+      <setting id="videoscreen.hadeshdrdeepcolour" type="boolean" parent="videoscreen.hadeshdrmorebits" label="41013" help="41014">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdrdeepcolour"/>
+          <dependency type="enable" setting="videoscreen.hadeshdrmorebits">true</dependency>
         </dependencies>
         <level>3</level>
         <default>false</default>

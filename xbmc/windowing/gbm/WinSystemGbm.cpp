@@ -4667,7 +4667,6 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
       // the driver's default) or RGB at 8 ("never"). It acts only with HDR metadata, and the
       // driver keeps it with the connector's state: it is set with each video, as the setting
       // is then.
-      gbm.AddHdr422(drm, connector);
       if (connector.SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
       {
         // (a colour format that the user chose is theirs: the rule of the driver steps aside)
@@ -4814,45 +4813,6 @@ std::string CWinSystemGbm::FormatValueName(OUTPUT_FORMAT::Format format) const
                                     : OUTPUT_FORMAT::KernelName(format));
 }
 
-// Hades: HDR as YCbCr 4:2:2 at 12 bits where RGB could not leave 8 bits, with the request that
-// signals it (OUTPUT_FORMAT::Hdr422Wanted()); the driver refusing it, the request goes out as RGB
-void CWinSystemGbm::AddHdr422(CDRMAtomic& drm, CDRMConnector& connector)
-{
-  if (!m_outputFormatChoice || !m_formatNvidia)
-    return;
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
-  const auto info = DisplayInfo();
-  const auto* mode = drm.GetSelectedMode();
-  const auto value422 = connector.GetPropertyEnumValue(
-      m_formatProperty, FormatValueName(OUTPUT_FORMAT::Format::YCBCR422));
-  const auto autoValue = connector.GetPropertyEnumValue(m_formatProperty, "auto");
-  if (!settings || !info || !mode || !value422 || !autoValue)
-    return;
-  OUTPUT_FORMAT::Hdr422Input in;
-  in.setting = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRMOREBITS);
-  in.hdrHeldAt8 =
-      m_hdrDepthChoice && settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH) == 8;
-  in.property = true;
-  in.hdmi = connector.GetType() == "HDMI-A";
-  in.hdrSent = true;
-  in.userChoseFormat = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT) != 0;
-  in.sink422 = info->SupportsYCbCr422();
-  in.sinkFrl = info->SupportsHdmiFrl();
-  in.clockKHz = mode->clock;
-  if (!OUTPUT_FORMAT::Hdr422Wanted(in) || m_formatRefusedKey == OutputModeKey() + ":hdr422")
-    return;
-  if (drm.AddSoftProperty(&connector, m_formatProperty.c_str(), *value422, *autoValue))
-  {
-    m_formatStagedKey = OutputModeKey() + ":hdr422";
-    CLog::Log(LOGINFO,
-              "Output format: HDR goes out as YCbCr 4:2:2 at 12 bits on {} ({}, {} kHz): RGB would "
-              "leave it at 8 bits here (no FRL link, above 480 MHz); the video is 4:2:0 already "
-              "(videoscreen.hadeshdrmorebits)",
-              connector.GetName(), m_formatProperty, mode->clock);
-  }
-}
-
 std::string CWinSystemGbm::OutputModeKey() const
 {
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
@@ -4910,8 +4870,7 @@ void CWinSystemGbm::StageOutputFormat()
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!connector || !settings)
     return;
-  // (a request that carries it already, as HDR as YCbCr 4:2:2 does (AddHdr422()), is not changed
-  // here)
+  // (a request that carries it already, from another part of it, is not changed here)
   if (drm->RequestValue(connector, m_formatProperty.c_str()))
     return;
   OUTPUT_FORMAT::Format format = OUTPUT_FORMAT::Format::AUTO;
@@ -5036,8 +4995,34 @@ LinkContent CWinSystemGbm::CurrentLinkContent() const
 
 bool CWinSystemGbm::SupportsHDRMoreBits() const
 {
-  // (NVIDIA driver 620: its own colour format takes the choice of YCbCr 4:2:2 for HDR, AddHdr422())
-  return HDR_MORE_BITS::Supported() || (m_outputFormatChoice && m_formatNvidia);
+  return HDR_MORE_BITS::Supported();
+}
+
+bool CWinSystemGbm::SupportsHDRDeepColour() const
+{
+  return HDR_MORE_BITS::DeepColourSupported();
+}
+
+void CWinSystemGbm::ApplyHdrMoreBits()
+{
+  using namespace HDR_MORE_BITS;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !Supported())
+    return;
+  const std::string key = OutputModeKey();
+  const auto cap = m_hdrMoreBitsCap.find(key);
+  const Level wanted = Wanted(settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRMOREBITS),
+                              settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEEPCOLOUR));
+  const Level level = Allowed(wanted, cap != m_hdrMoreBitsCap.end()
+                                          ? std::optional<Level>(cap->second)
+                                          : std::nullopt);
+  Apply(ParamsOf(level),
+        level != wanted ? "in " + key + ", where the display did not lock onto more earlier in this "
+                                        "session"
+                        : std::string());
+  m_hdrMoreBitsKey = key;
+  m_hdrMoreBitsAsked = level;
 }
 
 void CWinSystemGbm::QueueLinkDepth(LinkContent content,
@@ -5045,15 +5030,10 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
                                    const char* with,
                                    bool transportEnds)
 {
-  // Hades: nvidia-modeset is told the setting before the mode set of an HDR video (HdrMoreBits.h)
+  // Hades: nvidia-modeset is told the settings before the mode set of an HDR video, as far as the
+  // display took them in this mode (HdrMoreBits.h)
   if (content == LinkContent::HDR)
-  {
-    const auto settingsComponent = CServiceBroker::GetSettingsComponent();
-    const auto hdrSettings = settingsComponent ? settingsComponent->GetSettings() : nullptr;
-    if (hdrSettings && HDR_MORE_BITS::Supported())
-      HDR_MORE_BITS::Apply(
-          hdrSettings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRMOREBITS));
-  }
+    ApplyHdrMoreBits();
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   // Hades: the depth of the link that the user chose (OutputFormat.h): theirs, in the request that
