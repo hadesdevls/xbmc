@@ -150,7 +150,8 @@ bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *renderer,
  * (DVBRIDGE_DV_LOW_LATENCY_LAB, NV_HDMI_DV_LOW_LATENCY). The player maps the picture to the display:
  * dvbridge_render_rgb() draws it mapped as dvbridge_render_hdr10() draws it with the same mapping (the
  * curve guided by each scene's level 1 metadata, the perceptual gamut mapping, the black of the source
- * kept, nothing above the display's peak), to the target that mapping gives: the peak and the gamut
+ * kept, or taken to the display's where the mapping has it (dvbridge_hdr10_mapping::black, BT.2390's black level
+ * lift), nothing above the display's peak), to the target that mapping gives: the peak and the gamut
  * of the display's Dolby VSVDB (DVBRIDGE_HDR10_GAMUT_CUSTOM). dvbridge_render_pack() packs it as
  * YCbCr 4:2:2 at 12 bits in the converted transport's layout, with no metadata in the chroma LSBs
  * (the display management is done). Only the composed way: dvbridge_render_packed() refuses, and
