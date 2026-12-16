@@ -215,7 +215,15 @@ bool IsCut(const Signature& before, const Signature& now)
 void CPlanner::Reset()
 {
   const PlannerParams params = m_params;
+  // (Hades: the interface that is open keeps its depth: Gui())
+  const bool guiOpen = m_guiOpen;
+  const float gui = m_gui;
   *this = CPlanner(params);
+  if (guiOpen)
+  {
+    m_guiOpen = true;
+    m_gui = gui;
+  }
 }
 
 void CPlanner::AddMeasure(double t, std::optional<float> area, std::optional<float> whole, bool cut)
@@ -342,15 +350,16 @@ float CPlanner::Subtitles(double t, bool visible, uint64_t event)
 float CPlanner::Gui(double t, bool shown, std::optional<float> subtitles)
 {
   // closed: the depth it would open at now, which is the one of the frame it appears in (whether
-  // it is shown is known a frame late); open: kept, never behind the subtitles it is drawn over,
-  // and once forward, kept there
+  // it is shown is known a frame late), never behind the subtitles of that frame; open: kept as it
+  // opened, whatever comes after (Hades: a steady interface)
   if (!shown)
   {
     const std::optional<float> nearest = Recent(t, true);
     m_gui = Clamp(nearest ? *nearest + m_params.margin : m_params.floor);
+    if (subtitles)
+      m_gui = std::max(m_gui, Clamp(*subtitles));
   }
-  if (subtitles)
-    m_gui = std::max(m_gui, Clamp(*subtitles));
+  m_guiOpen = shown;
   return m_gui;
 }
 
