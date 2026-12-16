@@ -1091,6 +1091,9 @@ enum class InfoFrameStep
  *        format number of its own for (HasHdmiVic()) where the driver does not name its format
  *        next to a layout from here (FormatNamed())
  * \param noLayoutRefused the driver did not take the InfoFrame that says "no 3D" before
+ * \param leavesLayoutMode (Hades) the output leaves a mode with a 3D layout, which the driver told
+ *        the display of itself (frame packing above all: nvidia-drm turns its InfoFrame off with
+ *        the next 2D mode, and says nothing more)
  *
  * - A layout is told from here only in a mode for which the driver tells nothing itself.
  * - The InfoFrame of a layout that is no longer wanted never stays. Its place is taken by the
@@ -1098,10 +1101,17 @@ enum class InfoFrameStep
  *   tells the display itself, or did not take that InfoFrame before, the property is emptied.
  * - The one that says "no 3D" stays in the modes that follow, until a layout is wanted again
  *   or a mode comes for which the driver tells the display itself.
- * - Where the driver has nothing from here and no layout is wanted, nothing is touched.
+ * - Where the driver has nothing from here and no layout is wanted, nothing is touched, but where
+ *   the output leaves a mode with a 3D layout for one that the driver tells nothing of: the display
+ *   is told that the layout ended, as when a half layout ends (issue #33: after frame packing on
+ *   NVIDIA the InfoFrame stopped coming and nothing said "no 3D").
  */
-constexpr InfoFrameStep NextInfoFrameStep(
-    Layout held, bool holdsNoLayout, Layout wanted, bool driverTells, bool noLayoutRefused)
+constexpr InfoFrameStep NextInfoFrameStep(Layout held,
+                                          bool holdsNoLayout,
+                                          Layout wanted,
+                                          bool driverTells,
+                                          bool noLayoutRefused,
+                                          bool leavesLayoutMode = false)
 {
   if (driverTells || HalfLayoutInfoFrame(wanted).size == 0)
     wanted = Layout::NONE;
@@ -1111,7 +1121,8 @@ constexpr InfoFrameStep NextInfoFrameStep(
   if (holdsNoLayout)
     return driverTells ? InfoFrameStep::TAKE_AWAY : InfoFrameStep::LEAVE;
   if (HalfLayoutInfoFrame(held).size == 0)
-    return InfoFrameStep::LEAVE;
+    return leavesLayoutMode && !driverTells && !noLayoutRefused ? InfoFrameStep::GIVE_NO_LAYOUT
+                                                                : InfoFrameStep::LEAVE;
   return driverTells || noLayoutRefused ? InfoFrameStep::TAKE_AWAY
                                         : InfoFrameStep::GIVE_NO_LAYOUT;
 }

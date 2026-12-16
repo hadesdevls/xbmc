@@ -1223,13 +1223,18 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
   const bool split = IsSplitStereoMode(drawn) && gfx.GetNextStereoMode() == drawn;
 
   // Nothing here is for a mode that is set while the eyes are not drawn split and the driver
-  // has no InfoFrame from here: every mode that is set without a 3D display.
-  if (!split && !m_stereoInfoFrame.IsValid())
+  // has no InfoFrame from here: every mode that is set without a 3D display. (Hades: but for the
+  // mode that leaves a 3D layout's mode, frame packing: the display is told "no 3D" with it,
+  // STEREO::NextInfoFrameStep())
+  const bool leaving = m_stereoLayout != STEREO::Layout::NONE;
+  if (!split && !m_stereoInfoFrame.IsValid() && !leaving)
     return;
 
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = m_DRM->GetConnector();
-  if (!drm || !connector)
+  if (!drm || !connector ||
+      (!split && !m_stereoInfoFrame.IsValid() &&
+       !connector->SupportsProperty("NV_HDMI_VSIF_METADATA")))
     return;
 
   // What the driver had from here may be gone: native Dolby Vision output takes the place of
@@ -1288,9 +1293,11 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
   const bool driverTells =
       !plain ||
       !STEREO::FormatNamed(mode, connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC));
+  // (Hades: a 2D mode after one of a 3D layout, which the driver told the display of itself)
+  const bool leavesLayoutMode = leaving && plain;
   STEREO::InfoFrameStep step =
-      STEREO::NextInfoFrameStep(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds, wanted,
-                                driverTells, m_stereoInfoFrameNoEnd);
+      STEREO::NextInfoFrameStep(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds, wanted, driverTells,
+                                m_stereoInfoFrameNoEnd, leavesLayoutMode);
 
   if (step == STEREO::InfoFrameStep::GIVE_LAYOUT)
   {
@@ -1310,11 +1317,16 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
                        "it could not be made for the driver");
     // (what the driver has from here, if anything, as where no layout is wanted)
     step = STEREO::NextInfoFrameStep(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds,
-                                     STEREO::Layout::NONE, driverTells, m_stereoInfoFrameNoEnd);
+                                     STEREO::Layout::NONE, driverTells, m_stereoInfoFrameNoEnd,
+                                     leavesLayoutMode);
   }
 
   if (step == STEREO::InfoFrameStep::GIVE_NO_LAYOUT)
   {
+    if (leavesLayoutMode && STEREO::HalfLayoutInfoFrame(m_stereoInfoFrameLayout).size == 0)
+      CLog::Log(LOGINFO, "3D output: the display is told \"no 3D\" (HDMI vendor InfoFrame) with "
+                         "the 2D mode that follows a mode of a 3D layout, which the driver stops "
+                         "telling it of");
     const STEREO::InfoFramePayload payload = STEREO::NoLayoutInfoFrame();
     CDRMPropertyBlob blob(drm->GetFileDescriptor(), payload.bytes.data(), payload.size);
     if (blob.IsValid() && drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", blob.Get()))
