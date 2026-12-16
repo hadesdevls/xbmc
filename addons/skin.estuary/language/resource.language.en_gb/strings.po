@@ -1210,15 +1210,15 @@ msgid "Player process info"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
-#. The TV offers Dolby Vision Standard only in an older version
+#. The TV offers Dolby Vision Standard only with the older signalling (the HDMI 1.4b vendor InfoFrame)
 msgctxt "#31683"
-msgid "Dolby Vision Standard, older version"
+msgid "DV Standard, older signalling (HDMI 1.4b)"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
-#. Reason: the display offers Dolby Vision only in an older version
+#. Reason: the display offers Dolby Vision only with the older signalling, which is not sent
 msgctxt "#31684"
-msgid "older Dolby Vision version, not supported"
+msgid "older Dolby Vision signalling (HDMI 1.4b), not sent"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml

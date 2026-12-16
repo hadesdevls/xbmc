@@ -172,8 +172,9 @@ public:
   //! lldriver (the driver cannot send it).
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
-  //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
-  //! older version only), lowlatency (DV without the Standard interface), none, or empty without
+  //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard with
+  //! the older signalling only, HDMI 1.4b), lowlatency (DV without the Standard interface), none, or
+  //! empty without
   //! display information.
   std::string DisplayDolbyVisionSupport() const;
   //! Hades: the version of Dolby Vision display management of the display's block that advertises
