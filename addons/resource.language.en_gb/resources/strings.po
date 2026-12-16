@@ -25828,11 +25828,11 @@ msgctxt "#39998"
 msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
 msgstr ""
 
-#. Hades: notification when the TV input offers Dolby Vision only in its low-latency (game) mode;
-#. translated in Estuary (#31689)
+#. Hades: notification when the TV input offers Dolby Vision only in its low-latency form (game
+#. settings of the input, or a TV that has no other form); translated in Estuary (#31689)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39999"
-msgid "This TV input offers Dolby Vision only in low-latency (game) mode. For native Dolby Vision, turn off its game settings (LG: Quick Frame Transport)."
+msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
 msgstr ""
 
 # 40000 to 40800 are reserved for Video Versions feature

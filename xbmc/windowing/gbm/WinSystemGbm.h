@@ -132,8 +132,9 @@ public:
   //! Native output has worked for a minute: after a later failure, the next video tries it again.
   void DVOutputWorked();
   //! A Dolby Vision video opened without native output (VideoPlayer): when the display offers Dolby
-  //! Vision Low-Latency only (a TV input in its game mode, which native output does not use), a
-  //! notification tells the user how to get native output, once for each state of the display
+  //! Vision Low-Latency only, which native output does not use (a TV input in its game mode, or a
+  //! display that has no other form), a notification tells the user why, and to turn the game
+  //! settings off where they cause it, once for each state of the display
   //! (again after what native output depends on changes, or after a restart), instead of a silent
   //! fallback. Not while the display's information may be old (EDID not read, display gone).
   void DVStreamWithoutNativeOutput();

@@ -186,8 +186,8 @@ void NewVideo();
 //! output again.
 void VideoOpened();
 //! A Dolby Vision video opened without native output (VideoPlayer, once per file): when the display
-//! offers Dolby Vision Low-Latency only (a TV input in its game mode), the user is told how to get
-//! native output, once for that state of the display.
+//! offers Dolby Vision Low-Latency only (a TV input in its game mode, or a display that has no
+//! other form), the user is told why, once for that state of the display.
 void DolbyVisionWithoutNativeOutput();
 
 //! Hades: what the settings say of a Dolby Vision stream that is not sent natively
