@@ -669,6 +669,12 @@ void CRenderer::ResetSubtitlePosition()
     pos = static_cast<int>(m_rv.Height()) - m_subtitleVerticalMargin + resInfo.Overscan.top;
   }
 
+  // Hades: a renderer whose position is not the subtitles' keeps it to itself: given to the
+  // player, it would replace the one the user set (the debug information, ctrl+shift+o, did that
+  // when it opened: its renderer is not given the settings and is at the default position)
+  if (!m_positionIsPlayers)
+    return;
+
   // Update player value (and callback to CRenderer::SetSubtitleVerticalPosition)
   auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();

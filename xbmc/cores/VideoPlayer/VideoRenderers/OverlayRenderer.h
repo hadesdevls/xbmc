@@ -327,6 +327,10 @@ namespace OVERLAY {
     // Vertical margin setting the current baseline was computed from, in %
     float m_subtitleVerticalMarginPerc{0.0f};
     bool m_saveSubtitlePosition{false}; // To save subtitle position permanently
+    //! Hades: the subtitle position of this renderer is the player's (ResetSubtitlePosition() gives
+    //! it to the player, which gives it back). Not for a renderer of its own text, such as the
+    //! player's debug information (CDebugRenderer): its position is not the subtitles'.
+    bool m_positionIsPlayers{true};
     KODI::SUBTITLES::HorizontalAlign m_subtitleHorizontalAlign{
         KODI::SUBTITLES::HorizontalAlign::CENTER};
     KODI::SUBTITLES::Align m_subtitleAlign{KODI::SUBTITLES::Align::BOTTOM_OUTSIDE};
