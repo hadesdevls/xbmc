@@ -504,6 +504,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviDuration = picture.iDuration > 0 ? picture.iDuration : 0.0;
   buf.doviMeasured = picture.doviMeasured;
   buf.doviMeasureQueued = false;
+  buf.doviHdr10Plus = picture.doviHdr10Plus;
 #endif
   buf.m_srcPrimaries = picture.color_primaries;
   buf.m_srcColSpace = picture.color_space;

@@ -298,6 +298,8 @@ protected:
     //! was given to the measurement ahead of its presentation (CRendererVAAPIGLES::MeasureAhead())
     bool doviMeasured = false;
     bool doviMeasureQueued = false;
+    //! Hades: what the picture is, of HDR10+ sent as Dolby Vision (VideoPicture::doviHdr10Plus)
+    unsigned int doviHdr10Plus = 0;
 #endif
   };
 

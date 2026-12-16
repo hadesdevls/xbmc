@@ -153,6 +153,9 @@ protected:
   //! (CDVDStreamInfo::doviFromHdr10Plus), picture by picture (MakeHdr10PlusMetadata()), with what is
   //! kept of the scene (dvbridge_hdr10plus_next())
   bool m_dvFromHdr10Plus{false};
+  //! Hades: ... whose pictures without HDR10+ statistics of their own are measured by the window
+  //! system (CDVHdr10PlusFill; advancedsettings.xml <video><dvhdr10plusfill>, on by default)
+  bool m_dvHdr10PlusFill{false};
   dvbridge_hdr10plus_scene* m_dvHdr10PlusScene{nullptr};
   void MakeHdr10PlusMetadata(VideoPicture* picture);
   //! Hades: HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): the metadata that each
