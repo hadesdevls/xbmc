@@ -68,6 +68,14 @@ public:
 
   //! Hades: the room for data ahead of the reader, in bytes; 0 where it has no bound (on disk)
   virtual int64_t GetForwardSize() { return 0; }
+  //! Hades: what the cache keeps behind the reader at least, in bytes; 0 where it has no bound
+  virtual int64_t GetBackSize() { return 0; }
+  /*!
+   \brief Hades: keep the data from position on where it is behind the reader, beyond what the cache
+          keeps behind it: another reader of the same data, further back, reads it later (CDoubleCache
+          by turns). -1: none, as the cache was made; a reset that drops what it holds drops it too.
+   */
+  virtual void SetHold(int64_t /* position */) {}
 
   CEvent m_space;
 protected:
