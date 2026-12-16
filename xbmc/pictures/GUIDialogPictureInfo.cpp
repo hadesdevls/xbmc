@@ -128,7 +128,12 @@ bool CGUIDialogPictureInfo::OnAction(const CAction& action)
 
 void CGUIDialogPictureInfo::FrameMove()
 {
-  const CFileItem* item = CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetPicturesInfoProvider().GetCurrentSlide();
+  std::shared_ptr<const CFileItem> itemHeld;
+  const CFileItem* item = CServiceBroker::GetGUI()
+                              ->GetInfoManager()
+                              .GetInfoProviders()
+                              .GetPicturesInfoProvider()
+                              .GetCurrentSlide(itemHeld);
   if (item && item->GetPath() != m_currentPicture)
   {
     UpdatePictureInfo();
