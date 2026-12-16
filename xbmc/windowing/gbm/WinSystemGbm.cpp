@@ -1936,11 +1936,39 @@ bool CWinSystemGbm::OutputCheckNotExact(CDRMConnector& connector) const
       OC::Judge(report, now, [](const std::string& name) { return OC::ParameterNow(name); });
   m_outputCheckKey = key;
   m_outputCheckNotExact = verdict == OC::Verdict::NOT_EXACT;
+  // (Hades: what a video that it keeps from native output says of it: TellOutputCheckRefusal())
+  m_outputCheckNotice.clear();
+  if (m_outputCheckNotExact && report)
+  {
+    char written[32] = "";
+    struct tm utc{};
+    const time_t at = st.st_mtim.tv_sec;
+    if (gmtime_r(&at, &utc))
+      strftime(written, sizeof(written), "%Y-%m-%d %H:%M:%S UTC", &utc);
+    m_outputCheckNotice = OC::RefusalNotice(*report, written);
+  }
   if (std::exchange(m_outputCheckTold, static_cast<int>(verdict)) != static_cast<int>(verdict) &&
       verdict != OC::Verdict::NONE && verdict != OC::Verdict::NOT_NOT_EXACT)
     CLog::Log(LOGINFO, "Output check: the last check of the Dolby Vision output ({}) {}",
               OC::RESULT_FILE, OC::Says(verdict));
   return m_outputCheckNotExact;
+}
+
+void CWinSystemGbm::TellOutputCheckRefusal()
+{
+  std::string notice;
+  {
+    std::unique_lock lock(m_outputCheckLock);
+    if (m_outputCheckNotice.empty() || m_outputCheckKey == m_outputCheckRefusalTold)
+      return;
+    m_outputCheckRefusalTold = m_outputCheckKey;
+    notice = m_outputCheckNotice;
+  }
+  // (the notification says what happens and where the check is made again, for the usual time; the
+  // log says which report, when it was made, what it found and how it is cleared)
+  CLog::Log(LOGINFO, "{}. The user is told so", notice);
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
+                                        CGUIUtils::GetHadesString(63820, 55820));
 }
 
 bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
@@ -1955,6 +1983,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   std::string failedCode;
   // (Hades: a reason made for this output and its modes, as for "noratemode")
   std::string reasonText;
+  // (Hades: the last check of the output is what keeps it away: TellOutputCheckRefusal())
+  bool checkRefuses = false;
   // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on; or the
   // HDMI 1.4b signalling, where the display asks for it and it is turned on
   const DV_DISPLAY::Signal signal = NativeDVSignal();
@@ -2067,6 +2097,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                backend == COutputHandover::Driver::KMS_PROPERTIES))
   {
     code = "output";
+    checkRefuses = true;
     reason = "the last \"Check the Dolby Vision output\" found that this graphics card changes the "
              "pixels of the tunnel on this output, with this kernel and these parameters of its "
              "driver: a Dolby Vision display could not read its metadata, and Dolby Vision plays "
@@ -2158,6 +2189,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     else
       reason = "the output mode is not 3840x2160 progressive at 23.976 to 60 Hz";
   }
+  m_dvCheckRefuses = checkRefuses;
   if (anyMode)
     return reason == nullptr;
 
@@ -2622,6 +2654,13 @@ void CWinSystemGbm::DVOutputWorked()
 
 void CWinSystemGbm::DVStreamWithoutNativeOutput()
 {
+  // Hades: what keeps native output away is the last check of the output (its verdict came after
+  // everything of the display): said, with what to do, instead of the Low-Latency notice below
+  if (m_dvCheckRefuses)
+  {
+    TellOutputCheckRefusal();
+    return;
+  }
   // Not while the display's information may be old: its EDID could not be read, or it is gone
   if (m_dvEdidUnread || m_displayGone)
     return;

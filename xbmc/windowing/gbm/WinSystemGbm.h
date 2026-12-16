@@ -249,6 +249,8 @@ public:
   //! settings off where they cause it, once for each state of the display
   //! (again after what native output depends on changes, or after a restart), instead of a silent
   //! fallback. Not while the display's information may be old (EDID not read, display gone).
+  //! Hades: where the last check of the output keeps it away, that is said instead
+  //! (TellOutputCheckRefusal()).
   void DVStreamWithoutNativeOutput();
   //! Hades: native output sends Dolby Vision Low-Latency because the display offers no other form (a TV input
   //! in its game mode, CDisplayInfo::SupportsLowLatencyDolbyVisionOnly()), not because the user asked for it:
@@ -1127,6 +1129,15 @@ protected:
   mutable std::string m_outputCheckKey;
   mutable bool m_outputCheckNotExact = false;
   mutable int m_outputCheckTold = -1;
+  //! Hades: a Dolby Vision video that the last check of the output keeps from native output
+  //! (SupportsNativeDVOutput() says so in m_dvCheckRefuses) tells the user, once for each report, in a
+  //! notification and in kodi.log: which check, when it was made, what it found, and how it is made
+  //! again or cleared (OUTPUT_CHECK::RefusalNotice()), instead of Dolby Vision gone without a word
+  //! (issues #271 and #273)
+  void TellOutputCheckRefusal();
+  mutable std::string m_outputCheckNotice;
+  std::string m_outputCheckRefusalTold;
+  mutable std::atomic<bool> m_dvCheckRefuses{false};
   //! ... what Kodi asked for "max bpc" last (QueueLinkDepth()): queued again with what a request
   //! that is made again carries (RequeueOutputProperties())
   std::optional<uint64_t> m_linkBpc;
