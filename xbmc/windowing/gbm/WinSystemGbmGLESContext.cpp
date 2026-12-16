@@ -10980,6 +10980,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     input.stepLevel = std::atoi(dv("hades.dv.step").c_str());
     input.felGap = dv("hades.dv.layers") == "FELGAP";
     input.rateFit = info["hades.out.ratefit"];
+    {
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
+      input.rateFollows = settings && settings->GetInt(CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) !=
+                                          ADJUST_REFRESHRATE_OFF;
+    }
     input.audioWhy = info["hades.audio.why"];
     const Summary summary = Decide(input);
     info["hades.sum.state"] = SeverityName(summary.state);
