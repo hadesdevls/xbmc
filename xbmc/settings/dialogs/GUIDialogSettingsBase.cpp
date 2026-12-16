@@ -568,6 +568,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 51701 + (labelId - 59987));
   if (labelId == 59890 || labelId == 59891)
     return CGUIUtils::GetHadesString(labelId, 51960 + (labelId - 59890));
+  // the colour range of Kodi's b4fd1ce (System > Display): label, values, help
+  if (labelId >= 36922 && labelId <= 36925)
+    return CGUIUtils::GetHadesString(labelId, 54922 + (labelId - 36922));
   // the dialogue normalisation in passthrough (System > Audio): label, help
   if (labelId == 59760 || labelId == 59761)
     return CGUIUtils::GetHadesString(labelId, 52360 + (labelId - 59760));

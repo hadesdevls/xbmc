@@ -16,6 +16,7 @@
 #include <gtest/gtest.h>
 
 using KODI::WINDOWING::GBM::CRgbRange;
+using Choice = CRgbRange::Choice;
 
 namespace
 {
@@ -23,6 +24,11 @@ namespace
 constexpr uint64_t AUTOMATIC = 0;
 constexpr uint64_t FULL = 1;
 constexpr uint64_t LIMITED = 2;
+
+// The values of the colour range setting (videoscreen.colorrange)
+constexpr Choice AUT = Choice::AUTO;
+constexpr Choice FUL = Choice::FULL;
+constexpr Choice LIM = Choice::LIMITED;
 
 /*!
  * An HDMI output of i915 at a TV mode, as CWinSystemGbm drives CRgbRange: UseLimitedColor() for the
@@ -32,20 +38,20 @@ struct Output
 {
   CRgbRange::Connector connector{AUTOMATIC, FULL, LIMITED, AUTOMATIC};
   CRgbRange::Requests requests;
-  std::optional<bool> settingBefore; //!< m_rgbRangeSetting
-  int applied = -1; //!< m_rgbRangeApplied
+  std::optional<Choice> settingBefore; //!< m_rgbRangeSetting
+  int applied = -1; //!< m_rgbRangeApplied: -1, or the choice
   std::vector<uint64_t> refused; //!< the driver refuses a commit that sets one of these
   bool videoPlays = false;
   int modeSets = 0; //!< the mode sets that Kodi made of its own for the property
 
   //! UseLimitedColor()
-  bool KodiCompresses(bool setting) const
+  bool KodiCompresses(Choice setting) const
   {
-    return CRgbRange::KodiCompresses(applied < 0 ? setting : applied > 0, connector);
+    return CRgbRange::KodiCompresses(applied < 0 ? setting : CRgbRange::ChoiceOf(applied), connector);
   }
 
   //! FlipPage() of one frame
-  void Flip(bool setting)
+  void Flip(Choice setting)
   {
     // StageRgbRange()
     if (settingBefore != setting)
@@ -54,7 +60,7 @@ struct Output
       requests.NewSetting();
     }
     if (CRgbRange::Settled(setting, connector, requests))
-      applied = setting ? 1 : 0;
+      applied = static_cast<int>(setting);
     const CRgbRange::Step step =
         CRgbRange::Stage(setting, connector, requests, false, false, false, videoPlays);
     // the commit
@@ -72,10 +78,10 @@ struct Output
     const auto outcome = CRgbRange::AfterCommit(step.value, connector.kernel, refusedNow);
     CRgbRange::Count(outcome, step.value, connector, requests);
     if (CRgbRange::Settled(setting, connector, requests))
-      applied = setting ? 1 : 0;
+      applied = static_cast<int>(setting);
   }
 
-  void Frames(bool setting, int count)
+  void Frames(Choice setting, int count)
   {
     for (int i = 0; i < count; ++i)
       Flip(setting);
@@ -89,7 +95,7 @@ struct Output
   }
 
   //! How many times the picture of the next frame is compressed to 16-235
-  int Compressions(bool setting) const
+  int Compressions(Choice setting) const
   {
     return (KodiCompresses(setting) ? 1 : 0) + (DriverCompresses() ? 1 : 0);
   }
@@ -99,10 +105,10 @@ struct Output
 TEST(TestRgbRange, TheDriverMakesTheLimitedRangeOnce)
 {
   Output out;
-  out.Frames(true, 3);
+  out.Frames(LIM, 3);
   EXPECT_EQ(out.connector.kernel, LIMITED);
-  EXPECT_FALSE(out.KodiCompresses(true));
-  EXPECT_EQ(out.Compressions(true), 1);
+  EXPECT_FALSE(out.KodiCompresses(LIM));
+  EXPECT_EQ(out.Compressions(LIM), 1);
   EXPECT_EQ(out.modeSets, 1);
 }
 
@@ -112,23 +118,23 @@ TEST(TestRgbRange, RefusedLimitedAsksForFullAndTheRangeIsCompressedOnce)
 {
   Output out;
   out.refused = {LIMITED};
-  out.Frames(true, 10);
+  out.Frames(LIM, 10);
   EXPECT_TRUE(out.requests.GivenUp());
   EXPECT_EQ(out.connector.kernel, FULL);
   EXPECT_TRUE(out.requests.ownFull);
-  EXPECT_TRUE(out.KodiCompresses(true));
-  EXPECT_EQ(out.Compressions(true), 1);
+  EXPECT_TRUE(out.KodiCompresses(LIM));
+  EXPECT_EQ(out.Compressions(LIM), 1);
 }
 
 TEST(TestRgbRange, FullTakenDoesNotAskForLimitedAgain)
 {
   Output out;
   out.refused = {LIMITED};
-  out.Frames(true, 10);
+  out.Frames(LIM, 10);
   const int modeSets = out.modeSets;
   // two refused, then "Full": three mode sets of Kodi's own, and none after
   EXPECT_EQ(modeSets, 3);
-  out.Frames(true, 50);
+  out.Frames(LIM, 50);
   EXPECT_EQ(out.modeSets, modeSets);
   EXPECT_EQ(out.connector.kernel, FULL);
 }
@@ -137,15 +143,15 @@ TEST(TestRgbRange, RefusedFullTooKodiCompressesAsBefore)
 {
   Output out;
   out.refused = {LIMITED, FULL};
-  out.Frames(true, 20);
+  out.Frames(LIM, 20);
   EXPECT_TRUE(out.requests.GivenUp());
   EXPECT_TRUE(out.requests.FullGivenUp());
   EXPECT_EQ(out.modeSets, 4);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
   // fail closed: Kodi makes the range itself, as before, and nothing more is asked
-  EXPECT_TRUE(out.KodiCompresses(true));
+  EXPECT_TRUE(out.KodiCompresses(LIM));
   EXPECT_FALSE(
-      CRgbRange::Stage(true, out.connector, out.requests, false, false, false, false).value);
+      CRgbRange::Stage(LIM, out.connector, out.requests, false, false, false, false).value);
 }
 
 TEST(TestRgbRange, NoFullValueGivesUpAsBefore)
@@ -153,10 +159,10 @@ TEST(TestRgbRange, NoFullValueGivesUpAsBefore)
   Output out;
   out.connector.full.reset();
   out.refused = {LIMITED};
-  out.Frames(true, 10);
+  out.Frames(LIM, 10);
   EXPECT_EQ(out.modeSets, 2);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
-  EXPECT_TRUE(out.KodiCompresses(true));
+  EXPECT_TRUE(out.KodiCompresses(LIM));
 }
 
 TEST(TestRgbRange, ARefusalOfFullIsNotOneOfLimited)
@@ -178,19 +184,19 @@ TEST(TestRgbRange, SettingOffTakesKodisFullBack)
 {
   Output out;
   out.refused = {LIMITED};
-  out.Frames(true, 10);
+  out.Frames(LIM, 10);
   ASSERT_EQ(out.connector.kernel, FULL);
-  out.Frames(false, 3);
+  out.Frames(AUT, 3);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
   EXPECT_FALSE(out.requests.ownFull);
-  EXPECT_FALSE(out.KodiCompresses(false));
+  EXPECT_FALSE(out.KodiCompresses(AUT));
 }
 
 TEST(TestRgbRange, SettingOffLeavesAFullKodiDidNotAskFor)
 {
   Output out;
   out.connector.kernel = FULL;
-  out.Frames(false, 3);
+  out.Frames(AUT, 3);
   EXPECT_EQ(out.connector.kernel, FULL);
   EXPECT_EQ(out.modeSets, 0);
 }
@@ -198,11 +204,11 @@ TEST(TestRgbRange, SettingOffLeavesAFullKodiDidNotAskFor)
 TEST(TestRgbRange, SettingOffTakesKodisLimitedBack)
 {
   Output out;
-  out.Frames(true, 2);
+  out.Frames(LIM, 2);
   ASSERT_EQ(out.connector.kernel, LIMITED);
-  out.Frames(false, 2);
+  out.Frames(AUT, 2);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
-  EXPECT_FALSE(out.KodiCompresses(false));
+  EXPECT_FALSE(out.KodiCompresses(AUT));
 }
 
 // While a change of the setting waits for the end of the video, who compresses stays as the kernel
@@ -210,72 +216,72 @@ TEST(TestRgbRange, SettingOffTakesKodisLimitedBack)
 TEST(TestRgbRange, ASettingTurnedOnDuringAVideoWaitsWithWhoCompresses)
 {
   Output out;
-  out.Frames(false, 2);
+  out.Frames(AUT, 2);
   out.videoPlays = true;
-  out.Frames(true, 5);
+  out.Frames(LIM, 5);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
   EXPECT_EQ(out.modeSets, 0);
-  EXPECT_FALSE(out.KodiCompresses(true));
-  EXPECT_EQ(out.Compressions(true), 1);
+  EXPECT_FALSE(out.KodiCompresses(LIM));
+  EXPECT_EQ(out.Compressions(LIM), 1);
   // the video ends: "Limited 16:235" with a mode set, and Kodi draws full range
   out.videoPlays = false;
-  out.Frames(true, 2);
+  out.Frames(LIM, 2);
   EXPECT_EQ(out.connector.kernel, LIMITED);
   EXPECT_EQ(out.modeSets, 1);
-  EXPECT_FALSE(out.KodiCompresses(true));
-  EXPECT_EQ(out.Compressions(true), 1);
+  EXPECT_FALSE(out.KodiCompresses(LIM));
+  EXPECT_EQ(out.Compressions(LIM), 1);
 }
 
 TEST(TestRgbRange, ASettingTurnedOffDuringAVideoWaitsWithWhoCompresses)
 {
   Output out;
-  out.Frames(true, 2);
+  out.Frames(LIM, 2);
   ASSERT_EQ(out.connector.kernel, LIMITED);
   out.videoPlays = true;
-  out.Frames(false, 5);
+  out.Frames(AUT, 5);
   EXPECT_EQ(out.connector.kernel, LIMITED);
-  EXPECT_FALSE(out.KodiCompresses(false));
+  EXPECT_FALSE(out.KodiCompresses(AUT));
   out.videoPlays = false;
-  out.Frames(false, 2);
+  out.Frames(AUT, 2);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
-  EXPECT_FALSE(out.KodiCompresses(false));
+  EXPECT_FALSE(out.KodiCompresses(AUT));
 }
 
 TEST(TestRgbRange, KodisFullTakenBackAfterAVideoKeepsKodiCompressingUntilThen)
 {
   Output out;
   out.refused = {LIMITED};
-  out.Frames(true, 10);
+  out.Frames(LIM, 10);
   ASSERT_EQ(out.connector.kernel, FULL);
   out.videoPlays = true;
-  out.Frames(false, 5);
+  out.Frames(AUT, 5);
   // the driver sends Kodi's picture as it is: Kodi goes on compressing it until "Automatic"
   EXPECT_EQ(out.connector.kernel, FULL);
-  EXPECT_TRUE(out.KodiCompresses(false));
+  EXPECT_TRUE(out.KodiCompresses(AUT));
   out.videoPlays = false;
-  out.Frames(false, 2);
+  out.Frames(AUT, 2);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
-  EXPECT_FALSE(out.KodiCompresses(false));
+  EXPECT_FALSE(out.KodiCompresses(AUT));
 }
 
 TEST(TestRgbRange, WithoutThePropertyKodiFollowsTheSettingAtOnce)
 {
   Output out;
   out.connector = {};
-  out.Frames(false, 2);
+  out.Frames(AUT, 2);
   out.videoPlays = true;
-  out.Flip(true);
-  EXPECT_TRUE(out.KodiCompresses(true));
-  out.Flip(false);
-  EXPECT_FALSE(out.KodiCompresses(false));
+  out.Flip(LIM);
+  EXPECT_TRUE(out.KodiCompresses(LIM));
+  out.Flip(AUT);
+  EXPECT_FALSE(out.KodiCompresses(AUT));
 }
 
 TEST(TestRgbRange, KodiCompressesWhereTheKernelDoesNot)
 {
-  EXPECT_TRUE(CRgbRange::KodiCompresses(true, {AUTOMATIC, FULL, LIMITED, FULL}));
-  EXPECT_TRUE(CRgbRange::KodiCompresses(true, {AUTOMATIC, FULL, LIMITED, AUTOMATIC}));
-  EXPECT_FALSE(CRgbRange::KodiCompresses(true, {AUTOMATIC, FULL, LIMITED, LIMITED}));
-  EXPECT_FALSE(CRgbRange::KodiCompresses(false, {AUTOMATIC, FULL, LIMITED, FULL}));
+  EXPECT_TRUE(CRgbRange::KodiCompresses(LIM, {AUTOMATIC, FULL, LIMITED, FULL}));
+  EXPECT_TRUE(CRgbRange::KodiCompresses(LIM, {AUTOMATIC, FULL, LIMITED, AUTOMATIC}));
+  EXPECT_FALSE(CRgbRange::KodiCompresses(LIM, {AUTOMATIC, FULL, LIMITED, LIMITED}));
+  EXPECT_FALSE(CRgbRange::KodiCompresses(AUT, {AUTOMATIC, FULL, LIMITED, FULL}));
 }
 
 // Native Dolby Vision: its transport sets "Full" (TransportSpecs.h), so that the tunnel goes out as
@@ -283,7 +289,7 @@ TEST(TestRgbRange, KodiCompressesWhereTheKernelDoesNot)
 TEST(TestRgbRange, NativeDolbyVisionKeepsItsFull)
 {
   const CRgbRange::Connector transport{AUTOMATIC, FULL, LIMITED, FULL};
-  for (const bool setting : {false, true})
+  for (const Choice setting : {AUT, FUL, LIM})
     for (const unsigned int refused : {0u, CRgbRange::REFUSALS})
       for (const unsigned int fullRefused : {0u, CRgbRange::REFUSALS})
         for (const bool ownFull : {false, true})
@@ -313,15 +319,155 @@ TEST(TestRgbRange, TheEndOfDolbyVisionGivesTheRangeOfTheSettingNow)
   const CRgbRange::Connector foundFull{AUTOMATIC, FULL, LIMITED, FULL};
   const CRgbRange::Connector foundLimited{AUTOMATIC, FULL, LIMITED, LIMITED};
 
-  EXPECT_EQ(CRgbRange::AtHandBack(true, foundAutomatic, fresh), LIMITED);
-  EXPECT_EQ(CRgbRange::AtHandBack(true, foundAutomatic, limitedRefused), FULL);
-  EXPECT_FALSE(CRgbRange::AtHandBack(true, foundAutomatic, bothRefused));
-  EXPECT_FALSE(CRgbRange::AtHandBack(true, foundFull, ownFull));
-  EXPECT_FALSE(CRgbRange::AtHandBack(true, foundLimited, fresh));
-  EXPECT_FALSE(CRgbRange::AtHandBack(false, foundAutomatic, fresh));
-  EXPECT_EQ(CRgbRange::AtHandBack(false, foundLimited, fresh), AUTOMATIC);
+  EXPECT_EQ(CRgbRange::AtHandBack(LIM, foundAutomatic, fresh), LIMITED);
+  EXPECT_EQ(CRgbRange::AtHandBack(LIM, foundAutomatic, limitedRefused), FULL);
+  EXPECT_FALSE(CRgbRange::AtHandBack(LIM, foundAutomatic, bothRefused));
+  EXPECT_FALSE(CRgbRange::AtHandBack(LIM, foundFull, ownFull));
+  EXPECT_FALSE(CRgbRange::AtHandBack(LIM, foundLimited, fresh));
+  EXPECT_FALSE(CRgbRange::AtHandBack(AUT, foundAutomatic, fresh));
+  EXPECT_EQ(CRgbRange::AtHandBack(AUT, foundLimited, fresh), AUTOMATIC);
   CRgbRange::Requests ownFullSettingOff;
   ownFullSettingOff.ownFull = true;
-  EXPECT_EQ(CRgbRange::AtHandBack(false, foundFull, ownFullSettingOff), AUTOMATIC);
-  EXPECT_FALSE(CRgbRange::AtHandBack(false, foundFull, fresh));
+  EXPECT_EQ(CRgbRange::AtHandBack(AUT, foundFull, ownFullSettingOff), AUTOMATIC);
+  EXPECT_FALSE(CRgbRange::AtHandBack(AUT, foundFull, fresh));
+}
+
+// The colour range of Kodi's b4fd1ce: "Full" asked of the driver, the range drawn and said full
+TEST(TestRgbRange, FullAsksTheDriverForFull)
+{
+  Output out;
+  out.Frames(FUL, 3);
+  EXPECT_EQ(out.connector.kernel, FULL);
+  EXPECT_EQ(out.modeSets, 1);
+  EXPECT_TRUE(out.requests.ownFull);
+  EXPECT_FALSE(out.KodiCompresses(FUL));
+  // i915 sends the picture as it is at "Full": never compressed
+  EXPECT_EQ(out.Compressions(FUL), 0);
+}
+
+TEST(TestRgbRange, FullRefusedKodiDrawsFullAndAsksNoMore)
+{
+  Output out;
+  out.refused = {FULL};
+  out.Frames(FUL, 10);
+  EXPECT_TRUE(out.requests.FullGivenUp());
+  EXPECT_EQ(out.modeSets, static_cast<int>(CRgbRange::REFUSALS));
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_FALSE(out.KodiCompresses(FUL));
+  EXPECT_FALSE(
+      CRgbRange::Stage(FUL, out.connector, out.requests, false, false, false, false).value);
+}
+
+TEST(TestRgbRange, WithoutAFullValueFullAsksNothing)
+{
+  Output out;
+  out.connector.full.reset();
+  out.Frames(FUL, 3);
+  EXPECT_EQ(out.modeSets, 0);
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_FALSE(out.KodiCompresses(FUL));
+}
+
+TEST(TestRgbRange, AutoTakesKodisFullBack)
+{
+  Output out;
+  out.Frames(FUL, 2);
+  ASSERT_EQ(out.connector.kernel, FULL);
+  out.Frames(AUT, 2);
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_FALSE(out.requests.ownFull);
+  EXPECT_EQ(out.modeSets, 2);
+}
+
+TEST(TestRgbRange, AFullKodiDidNotAskForStaysWithFullAndWithAuto)
+{
+  Output out;
+  out.connector.kernel = FULL;
+  out.Frames(FUL, 3);
+  EXPECT_EQ(out.modeSets, 0);
+  EXPECT_FALSE(out.requests.ownFull);
+  out.Frames(AUT, 3);
+  EXPECT_EQ(out.connector.kernel, FULL);
+  EXPECT_EQ(out.modeSets, 0);
+}
+
+TEST(TestRgbRange, FromLimitedToFullAndBack)
+{
+  Output out;
+  out.Frames(LIM, 2);
+  ASSERT_EQ(out.connector.kernel, LIMITED);
+  out.Frames(FUL, 2);
+  EXPECT_EQ(out.connector.kernel, FULL);
+  EXPECT_FALSE(out.KodiCompresses(FUL));
+  out.Frames(LIM, 2);
+  EXPECT_EQ(out.connector.kernel, LIMITED);
+  EXPECT_FALSE(out.KodiCompresses(LIM));
+  EXPECT_EQ(out.Compressions(LIM), 1);
+  EXPECT_EQ(out.modeSets, 3);
+}
+
+TEST(TestRgbRange, FullChosenDuringAVideoWaitsForItsEnd)
+{
+  Output out;
+  out.Frames(AUT, 2);
+  out.videoPlays = true;
+  out.Frames(FUL, 5);
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_EQ(out.modeSets, 0);
+  out.videoPlays = false;
+  out.Frames(FUL, 2);
+  EXPECT_EQ(out.connector.kernel, FULL);
+  EXPECT_EQ(out.modeSets, 1);
+}
+
+TEST(TestRgbRange, TheEndOfDolbyVisionGivesFullWhereFullIsChosen)
+{
+  CRgbRange::Requests fresh;
+  CRgbRange::Requests fullRefused;
+  fullRefused.fullRefused = CRgbRange::REFUSALS;
+  const CRgbRange::Connector foundAutomatic{AUTOMATIC, FULL, LIMITED, AUTOMATIC};
+  const CRgbRange::Connector foundFull{AUTOMATIC, FULL, LIMITED, FULL};
+  const CRgbRange::Connector foundLimited{AUTOMATIC, FULL, LIMITED, LIMITED};
+  EXPECT_EQ(CRgbRange::AtHandBack(FUL, foundAutomatic, fresh), FULL);
+  EXPECT_EQ(CRgbRange::AtHandBack(FUL, foundLimited, fresh), FULL);
+  EXPECT_FALSE(CRgbRange::AtHandBack(FUL, foundFull, fresh));
+  EXPECT_FALSE(CRgbRange::AtHandBack(FUL, foundAutomatic, fullRefused));
+}
+
+// Native Dolby Vision has "Full" from its transport whatever the choice: no value of the colour
+// range goes to the driver while it has the output, also where the request has the property
+TEST(TestRgbRange, NativeDolbyVisionIsFullWhateverTheChoice)
+{
+  const CRgbRange::Connector transport{AUTOMATIC, FULL, LIMITED, FULL};
+  for (const Choice choice : {AUT, FUL, LIM})
+    for (const bool inRequest : {false, true})
+    {
+      CRgbRange::Requests requests;
+      EXPECT_FALSE(
+          CRgbRange::Stage(choice, transport, requests, true, inRequest, true, false).value);
+      // and who compresses: nobody, at "Full" (Kodi draws full range unless the choice is Limited
+      // and the kernel does not limit; the DV bridge draws its own bytes either way)
+      EXPECT_FALSE(CRgbRange::KernelLimits(transport));
+    }
+}
+
+// Kodi's boolean "Use limited colour range" becomes the colour range once (Kodi's b4fd1ce)
+TEST(TestRgbRange, TheBooleanSettingBecomesTheColourRange)
+{
+  EXPECT_EQ(CRgbRange::Migrated(true, true, AUT), LIM);
+  // a colour range chosen already wins
+  EXPECT_EQ(CRgbRange::Migrated(true, false, FUL), FUL);
+  EXPECT_EQ(CRgbRange::Migrated(true, false, AUT), AUT);
+  // the boolean off changes nothing
+  EXPECT_EQ(CRgbRange::Migrated(false, true, AUT), AUT);
+  EXPECT_EQ(CRgbRange::Migrated(false, false, LIM), LIM);
+}
+
+TEST(TestRgbRange, AValueThatIsNoChoiceIsAuto)
+{
+  EXPECT_EQ(CRgbRange::ChoiceOf(-1), AUT);
+  EXPECT_EQ(CRgbRange::ChoiceOf(0), AUT);
+  EXPECT_EQ(CRgbRange::ChoiceOf(1), FUL);
+  EXPECT_EQ(CRgbRange::ChoiceOf(2), LIM);
+  EXPECT_EQ(CRgbRange::ChoiceOf(3), AUT);
 }
