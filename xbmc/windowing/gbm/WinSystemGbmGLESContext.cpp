@@ -5683,14 +5683,15 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-  const auto integer = [&settings](const char* id)
-  { return settings && settings->GetSetting(id) ? settings->GetInt(id) : 0; };
+  const auto integer = [&settings](const char* id, int fallback = 0)
+  { return settings && settings->GetSetting(id) ? settings->GetInt(id) : fallback; };
   CDVEngineSettings::Read read;
   read.path = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVPATHMODE);
   read.ahead = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE);
   read.step = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE);
   read.composer = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVCOMPOSER);
-  read.transport = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVTRANSPORT);
+  read.transport = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVTRANSPORT,
+                           CDVEngineSettings::Read{}.transport);
   read.keepRepeats = !settings ||
                      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
                      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);

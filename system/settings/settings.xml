@@ -4499,11 +4499,11 @@
             </and>
           </requirement>
           <level>3</level>
-          <default>0</default>
+          <default>2</default>
           <constraints>
             <options>
-              <option label="39898">0</option> <!-- in IPT-PQ-c2, as licensed players send it -->
-              <option label="39896">2</option> <!-- as composed -->
+              <option label="39896">2</option> <!-- as composed (the default) -->
+              <option label="39898">0</option> <!-- in IPT-PQ-c2, as licensed players are reported to send it -->
               <option label="39897">1</option> <!-- converted to BT.2020 -->
             </options>
           </constraints>

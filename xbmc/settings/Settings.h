@@ -544,8 +544,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEPMODE = "videoscreen.hadesdvstepmode";
   //! ... the composition (0: as ETSI GS CCM 001 composes; 1: libplacebo's own reshaping) ...
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCOMPOSER = "videoscreen.hadesdvcomposer";
-  //! ... how the signal is sent (0: in IPT-PQ-c2, as licensed players are reported to send it; 2: the
-  //! composer's picture as it is, ETSI GS CCM 001 clause 6; 1: reconstructed and converted to BT.2020) ...
+  //! ... how the signal is sent (2, the default: the composer's picture as it is, ETSI GS CCM 001
+  //! clause 6; 0: in IPT-PQ-c2, as licensed players are reported to send it; 1: reconstructed and
+  //! converted to BT.2020) ...
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVTRANSPORT = "videoscreen.hadesdvtransport";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVGAMUTFINE = "videoscreen.hadesdvgamutfine";
   //! ... and whether a picture on the screen is kept there instead of being drawn again
