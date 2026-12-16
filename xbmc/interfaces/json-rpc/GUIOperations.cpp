@@ -161,8 +161,9 @@ JSONRPC_STATUS CGUIOperations::TakeScreenshot(const std::string& method,
       return FailedToExecute;
   }
 
+  // Hades: the frame of the video alone at its own size (videoNNNNN.png), as Shift+Print Screen
   if (content == "video")
-    CScreenShot::TakeScreenshot(CaptureContent::VIDEO);
+    CScreenShot::TakeVideoFrame();
   else if (content == "both")
     CScreenShot::TakeScreenshotBoth();
   else

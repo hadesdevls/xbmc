@@ -11,6 +11,11 @@
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "Util.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "dialogs/GUIDialogKaiToast.h"
+#include "filesystem/Directory.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/TextureFormats.h"
 #include "pictures/Picture.h"
 #include "rendering/capture/CaptureConvert.h"
@@ -18,6 +23,7 @@
 #include "rendering/capture/CapturePixels.h"
 #include "rendering/capture/CaptureService.h"
 #include "rendering/capture/CaptureTypes.h"
+#include "rendering/capture/VideoFrameCapture.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/SettingPath.h"
@@ -47,6 +53,8 @@ std::unique_ptr<IScreenshotSurface> CScreenShot::CreateSurface()
 
 namespace
 {
+std::string ResolveScreenshotDir();
+
 // Map a capture's source coding to the encoder's XB_FMT input format.
 unsigned int CaptureXbFormat(AVPixelFormat format)
 {
@@ -115,15 +123,15 @@ void WriteSdrCopy(const KODI::RENDERING::CAPTURE::CaptureResult& result,
 }
 
 // Encode a delivered capture to the destination file; runs on the capture
-// service's callback worker.
-void WriteCapture(const KODI::RENDERING::CAPTURE::CaptureResult& result,
+// service's callback worker. (Hades: whether the file was written)
+bool WriteCapture(const KODI::RENDERING::CAPTURE::CaptureResult& result,
                   const std::string& filename)
 {
   using namespace KODI::RENDERING::CAPTURE;
   if (!result.pixels)
   {
     CLog::Log(LOGERROR, "Unable to write screenshot {}: no pixels", CURL::GetRedacted(filename));
-    return;
+    return false;
   }
 
   {
@@ -132,7 +140,7 @@ void WriteCapture(const KODI::RENDERING::CAPTURE::CaptureResult& result,
     {
       CLog::Log(LOGERROR, "Unable to write screenshot {}: pixel lock failed",
                 CURL::GetRedacted(filename));
-      return;
+      return false;
     }
 
     // OPAQUE: the encoder drops the framebuffer alpha through an X-variant source
@@ -144,7 +152,7 @@ void WriteCapture(const KODI::RENDERING::CAPTURE::CaptureResult& result,
                                               format, result.color))
     {
       CLog::Log(LOGERROR, "Unable to write screenshot {}", CURL::GetRedacted(filename));
-      return;
+      return false;
     }
   }
 
@@ -152,6 +160,74 @@ void WriteCapture(const KODI::RENDERING::CAPTURE::CaptureResult& result,
   if (result.color.transfer == AVCOL_TRC_SMPTE2084 ||
       result.color.transfer == AVCOL_TRC_ARIB_STD_B67)
     WriteSdrCopy(result, filename);
+  return true;
+}
+
+// Hades: a frame of the video that is not saved: kodi.log says why, and the screen says so in the
+// words of the interface (coreId, estuaryId: one of the strings 62863 to 62865)
+void VideoFrameNotSaved(const std::string& why, uint32_t coreId, uint32_t estuaryId)
+{
+  CLog::Log(LOGWARNING, "Video frame: nothing saved: {}", why);
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning,
+                                        CGUIUtils::GetHadesString(62861, 54861),
+                                        CGUIUtils::GetHadesString(coreId, estuaryId), 6000, false);
+}
+
+// Hades: the frame of the video (CScreenShot::TakeVideoFrame()), delivered on the capture service's
+// worker: written as a screenshot is, with its SDR copy where it is HDR, into target, or named after
+// the frames already in the folder (videoNNNNN.png) where target is a folder or empty (the screenshot
+// folder); kodi.log says what was saved and how, the screen that it was saved
+void WriteVideoFrame(const KODI::RENDERING::CAPTURE::CaptureResult& result,
+                     const std::string& target)
+{
+  using namespace KODI::RENDERING::CAPTURE;
+  if (!result.pixels)
+  {
+    VideoFrameNotSaved(result.videoWhyNot.empty() ? "the picture of the frame could not be read"
+                                                  : result.videoWhyNot,
+                       62864, 54864);
+    return;
+  }
+  std::string file = target;
+  if (file.empty() || XFILE::CDirectory::Exists(file))
+  {
+    const std::string dir = file.empty() ? ResolveScreenshotDir() : file;
+    if (dir.empty())
+    {
+      VideoFrameNotSaved("no screenshot folder is set", 62865, 54865);
+      return;
+    }
+    file = CUtil::GetNextFilename(URIUtils::AddFileToFolder(dir, VIDEOFRAME::FILE_PATTERN), 65535);
+    if (file.empty())
+    {
+      VideoFrameNotSaved("too many files in the screenshot folder, or it cannot be read", 62865,
+                         54865);
+      return;
+    }
+  }
+  if (!WriteCapture(result, file))
+  {
+    VideoFrameNotSaved(StringUtils::Format("{} could not be written", CURL::GetRedacted(file)),
+                       62865, 54865);
+    return;
+  }
+  const bool pq = result.color.transfer == AVCOL_TRC_SMPTE2084;
+  const bool hdr = pq || result.color.transfer == AVCOL_TRC_ARIB_STD_B67;
+  CLog::Log(LOGINFO,
+            "Video frame: {} saved, {}x{}{}, the video alone (no menus, OSD or subtitles): {}; "
+            "{}",
+            CURL::GetRedacted(file), result.width, result.height,
+            result.videoOwnSize ? ", the video's own size" : "", result.videoHow,
+            hdr ? (pq ? "coded in PQ, with its SDR copy (the line before)"
+                      : "coded in HLG, with its SDR copy (the line before)")
+                : "coded in SDR");
+  const std::string name = URIUtils::GetFileName(file);
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Info, CGUIUtils::GetHadesString(62860, 54860),
+      result.videoOwnSize ? StringUtils::Format("{} ({}x{})", name, result.width, result.height)
+                          : StringUtils::Format(CGUIUtils::GetHadesString(62862, 54862), name,
+                                                result.width, result.height),
+      4000, false);
 }
 } // namespace
 
@@ -293,5 +369,31 @@ void CScreenShot::TakeScreenshotBoth()
         CLog::Log(LOGDEBUG, "Saving screenshot {}", CURL::GetRedacted(file));
         WriteCapture(result, file);
       });
+  handle->Detach();
+}
+
+void CScreenShot::TakeVideoFrame(const std::string& target)
+{
+  using namespace KODI::RENDERING::CAPTURE;
+
+  const auto captureService = CServiceBroker::GetCaptureService();
+  if (!captureService)
+    return;
+  // (a capture of the video has nothing to read where none is drawn)
+  const auto appPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  if (!appPlayer || !appPlayer->IsRenderingVideo())
+  {
+    VideoFrameNotSaved("no video is drawn", 62863, 54863);
+    return;
+  }
+
+  // submitted before anything else, so that the frame on the screen now is the one taken: the
+  // folder, the name and the writing come in the callback, on the capture service's worker
+  CaptureSpec spec;
+  spec.content = CaptureContent::VIDEO;
+  spec.format = CaptureFormat::NATIVE;
+  spec.videoOwnSize = true;
+  auto handle = captureService->Submit(spec, [target](const CaptureResult& result)
+                                       { WriteVideoFrame(result, target); });
   handle->Detach();
 }

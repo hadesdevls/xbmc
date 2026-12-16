@@ -36,6 +36,12 @@ public:
   //! (screenshotNNNNN.png and screenshotNNNNN-video.png).
   static void TakeScreenshotBoth();
 
+  //! \brief Hades: the frame of the video alone, without menus, OSD or subtitles, at the video's
+  //! own size where it can be had so (VideoFrameCapture.h), into target: a file, a folder, or
+  //! (empty) the configured screenshot folder, as videoNNNNN.png (and videoNNNNN-sdr.png where it
+  //! is HDR). The screen says whether it was saved, kodi.log how or why not.
+  static void TakeVideoFrame(const std::string& target = "");
+
 private:
   static std::vector<std::function<std::unique_ptr<IScreenshotSurface>()>> m_screenShotSurfaces;
 };

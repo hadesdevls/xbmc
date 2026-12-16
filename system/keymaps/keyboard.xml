@@ -80,6 +80,7 @@
       <tab>FullScreen</tab>
       <fullscreen>FullScreen</fullscreen>
       <printscreen>Screenshot</printscreen>
+      <printscreen mod="shift">TakeScreenshot(video)</printscreen>
       <s mod="ctrl">Screenshot</s>
       <minus>VolumeDown</minus>
       <plus>VolumeUp</plus>

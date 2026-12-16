@@ -28825,6 +28825,54 @@ msgctxt "#62821"
 msgid "loading"
 msgstr ""
 
+#. Hades: the title of the notice of a frame of the video saved (Shift+Print Screen, CScreenShot::TakeVideoFrame()); translated in Estuary (#54860)
+#: xbmc/utils/Screenshot.cpp
+msgctxt "#62860"
+msgid "Video frame saved"
+msgstr ""
+
+#. Hades: the title of the notice of a frame of the video that was not saved; translated in Estuary (#54861)
+#: xbmc/utils/Screenshot.cpp
+msgctxt "#62861"
+msgid "No video frame saved"
+msgstr ""
+
+#. Hades: the notice of a frame of the video saved at the size the video is shown, not its own: {0} the name of the file, {1} x {2} its size; translated in Estuary (#54862)
+#: xbmc/utils/Screenshot.cpp
+msgctxt "#62862"
+msgid "{0} ({1}x{2}, at the size it is shown)"
+msgstr ""
+
+#. Hades: why no frame of the video was saved: no video plays; translated in Estuary (#54863)
+#: xbmc/utils/Screenshot.cpp
+msgctxt "#62863"
+msgid "No video is playing."
+msgstr ""
+
+#. Hades: why no frame of the video was saved: its picture cannot be read as it is shown (kodi.log says why: a plane of the display, zoomed past the screen, stretched); translated in Estuary (#54864)
+#: xbmc/utils/Screenshot.cpp
+msgctxt "#62864"
+msgid "The picture of this video cannot be captured as it is shown now. kodi.log says why."
+msgstr ""
+
+#. Hades: why no frame of the video was saved: the file could not be written; translated in Estuary (#54865)
+#: xbmc/utils/Screenshot.cpp
+msgctxt "#62865"
+msgid "It could not be written to the screenshot folder."
+msgstr ""
+
+#. Hades: the button in the video settings of the player that saves the frame of the video (CGUIDialogVideoSettings); translated in Estuary (#54866)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62866"
+msgid "Save the frame of the video"
+msgstr ""
+
+#. Hades: help of setting "debug.screenshotpath" (Kodi's #36393 before): the screenshot and the frame of the video; translated in Estuary (#54867)
+#: system/settings/settings.xml
+msgctxt "#62867"
+msgid "Where screenshots are saved. Print Screen saves the screen as you see it (screenshotNNNNN.png). Shift+Print Screen while a video plays, or \"Save the frame of the video\" in the video settings of the player, saves the frame of the video alone: without menus, the player information or subtitles, at the video's own size wherever it can be drawn so (videoNNNNN.png), to compare pictures or to attach to a report. Taken while the output is HDR, either one is saved in HDR, tagged so for the viewers that read it, with an SDR copy next to it (-sdr.png) that any picture viewer shows right."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hades3dcolour"; translated in Estuary (#54600)
 #: system/settings/settings.xml
 msgctxt "#62600"

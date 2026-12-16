@@ -556,6 +556,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // (CGUIUtils::GetHadesString)
   if (labelId == 59997)
     return CGUIUtils::GetHadesString(59997, 51690);
+  // the help of the screenshot folder (System > Logging), with the frame of the video; the button that
+  // saves that frame (the video settings of the player)
+  if (labelId == 62866 || labelId == 62867)
+    return CGUIUtils::GetHadesString(labelId, 54866 + (labelId - 62866));
   // the note of a CEC adapter on another output than Kodi's picture (peripheral settings)
   if (labelId == 62340)
     return CGUIUtils::GetHadesString(62340, 54340);
