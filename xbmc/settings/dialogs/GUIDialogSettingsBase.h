@@ -157,6 +157,15 @@ protected:
   BaseSettingControlPtr GetSettingControl(std::string_view setting) const;
   BaseSettingControlPtr GetSettingControl(int controlId);
 
+  /*!
+   \brief Updates the controls of a setting that changed, and those that depend on it (GUI thread)
+   */
+  void UpdateControlsOfSetting(const std::string& settingId);
+  /*!
+   \brief Has the GUI thread look at the controls of a setting that changed on another thread
+   */
+  void PostSettingChange(const std::string& settingId, bool property) const;
+
   CGUIControl* AddSeparator(float width, int& iControlID);
   CGUIControl* AddGroupLabel(const std::shared_ptr<CSettingGroup>& group,
                              float width,
