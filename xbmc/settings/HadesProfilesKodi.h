@@ -12,6 +12,7 @@
 #include "settings/PictureDefaults.h"
 #include "settings/lib/ISettingCallback.h"
 
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -72,7 +73,10 @@ std::shared_ptr<const Decision> DecisionOf(unsigned int video);
 /*!
  * \brief The value that the profile of a video gives a setting, which the reader takes in place of the
  *        setting's own; nothing where no profile sets it (any thread)
+ * \param video the number of the video, or SETTINGS_SAVED: nothing (the settings as they are saved, for
+ *        the video analyser's comparison without the profile)
  */
+constexpr unsigned int SETTINGS_SAVED = std::numeric_limits<unsigned int>::max();
 std::optional<int> Override(const char* setting, unsigned int video);
 
 /*!

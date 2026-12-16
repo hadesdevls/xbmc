@@ -40,6 +40,8 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
+#include "HadesScopesGL.h"
+#include "HadesScopesService.h"
 #include "HwDecRender/DVViewGeometry.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_hdr10plus.h"
@@ -3408,6 +3410,10 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   else if (m_renderMethod & RENDER_GLSL)
   {
 #ifdef HAVE_DVBRIDGE
+    // Hades: the planes of this picture, measured by the video analyser while it is open (its input:
+    // TapScopesInput()), before it is drawn; nothing of them changes
+    if (HADES_SCOPES::IsActive() && m_currentField == FIELD_FULL)
+      TapScopesInput(index);
     // Hades: the 3D LUT of the display for this picture, and the shaders with it or without it (before the scaler of
     // a second pass is made: it may be the shader that applies it)
     Lut3dTake();
@@ -5029,3 +5035,54 @@ bool CLinuxRendererGLES::CaptureVideoOwnSize(KODI::RENDERING::CAPTURE::CaptureRe
   result.format = buffer.format;
   return true;
 }
+
+#ifdef HAVE_DVBRIDGE
+void CLinuxRendererGLES::TapScopesInput(int index)
+{
+  // Hades: the planes that Kodi's shaders draw this picture from, for the video analyser
+  // (HADES_SCOPES::TapKodiInput()), in the textures that UploadTexture() filled, as ScopesPlanes()
+  // says they hold it; the part of the source shown (m_sourceRect)
+  const CPictureBuffer& buffer = m_buffers[index];
+  const CYuvPlane* planes = buffer.fields[FIELD_FULL];
+  HADES_SCOPES::InputSource in;
+  if (m_textureTarget != GL_TEXTURE_2D || !planes[0].id || !planes[1].id || !ScopesPlanes(in) ||
+      (in.planar && !planes[2].id))
+    return;
+  for (int i = 0; i < 3; ++i)
+    in.textures[i] = planes[i].id;
+  in.width = m_sourceWidth;
+  in.height = m_sourceHeight;
+  in.format.fullRange = buffer.m_srcFullRange;
+  in.x0 = m_sourceRect.x1;
+  in.y0 = m_sourceRect.y1;
+  in.x1 = m_sourceRect.x2;
+  in.y1 = m_sourceRect.y2;
+  HADES_SCOPES::TapKodiInput(in, buffer.m_srcColSpace, buffer.m_srcPrimaries,
+                             buffer.m_srcColTransfer);
+}
+
+bool CLinuxRendererGLES::ScopesPlanes(HADES_SCOPES::InputSource& in) const
+{
+  // Hades: 4:2:0 as UploadTexture() fills it: three planes (GL_R16 above 8 bits, the value in its low
+  // bits; of 8 bits, V in GL_ALPHA where they are not GL_R8: m_planarR8) or NV12 (CbCr in
+  // GL_LUMINANCE_ALPHA). Nothing else (a packed format) is read.
+  const AVPixFmtDescriptor* desc = av_pix_fmt_desc_get(m_format);
+  if (!desc || desc->nb_components != 3 || desc->log2_chroma_w != 1 || desc->log2_chroma_h != 1)
+    return false;
+  const int depth = desc->comp[0].depth;
+  const bool threePlanes = (desc->flags & AV_PIX_FMT_FLAG_PLANAR) && desc->comp[0].plane == 0 &&
+                           desc->comp[1].plane == 1 && desc->comp[2].plane == 2;
+  if (m_format == AV_PIX_FMT_NV12)
+    in.crAlpha = true;
+  else if (threePlanes)
+  {
+    in.planar = true;
+    in.crAlpha = depth <= 8 && !m_planarR8;
+  }
+  else
+    return false;
+  in.storage = depth > 8 ? 16 : 8;
+  in.format.depth = depth;
+  return true;
+}
+#endif

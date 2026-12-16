@@ -73,6 +73,8 @@ protected:
   //! the bridge takes as it takes any picture it maps)
   bool CanUpscale(const VideoPicture& picture) const override;
   int RenderUpscaled(int idx) override;
+  //! Hades: its textures as the video analyser reads them (CLinuxRendererGLES::ScopesPlanes())
+  bool ScopesPlanes(HADES_SCOPES::InputSource& in) const override;
 #endif
   void AfterRenderHook(int idx) override;
 

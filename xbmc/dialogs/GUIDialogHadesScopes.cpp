@@ -69,10 +69,10 @@ std::string SignalName(const Signal& s)
   return StringUtils::Format("{} {}, {}", transfer, primaries, Text(s.limited ? 60777 : 60776));
 }
 
-//! The numbers of one side: its signal, then its peak and average
-std::string NumbersOf(uint32_t side, const Signal& s, const Stats& st)
+//! The numbers of one side (its name): its signal, then its peak and average
+std::string NumbersOf(const std::string& side, const Signal& s, const Stats& st)
 {
-  std::string text = StringUtils::Format("[B]{}[/B]  {}", Text(side), SignalName(s));
+  std::string text = StringUtils::Format("[B]{}[/B]  {}", side, SignalName(s));
   if (!st.valid)
     return text;
   if (s.Hdr())
@@ -82,6 +82,37 @@ std::string NumbersOf(uint32_t side, const Signal& s, const Stats& st)
     text += "[CR]" + StringUtils::Format(Text(60764), StringUtils::Format("{:.0f}", st.peakIre),
                                          StringUtils::Format("{:.0f}", st.averageIre));
   return text;
+}
+//! The comparison without the picture profile (Shown::compare): its numbers and how much the profile
+//! changes the light, or why there is none; nothing where no profile changes the mapping
+std::string CompareWords(const Shown& shown)
+{
+  switch (shown.compare)
+  {
+    case Compare::MEASURED:
+    {
+      std::string text =
+          "[CR]" + NumbersOf(CGUIUtils::GetHadesString(63251, 57841), shown.compareSignal, shown.compareStats);
+      // (the light of each, as the numbers above give it)
+      const Stats& with = shown.outStats;
+      const Stats& without = shown.compareStats;
+      if (with.valid && without.valid && without.peakNits > 0.0 && without.averageNits > 0.0)
+        text += "[CR]" + StringUtils::Format(
+                             CGUIUtils::GetHadesString(63252, 57842),
+                             StringUtils::Format("{:+.0f}", (with.peakNits / without.peakNits - 1.0) * 100.0),
+                             StringUtils::Format("{:+.0f}",
+                                                 (with.averageNits / without.averageNits - 1.0) * 100.0));
+      if (shown.compareSceneKept)
+        text += "[CR]" + CGUIUtils::GetHadesString(63255, 57845);
+      return text;
+    }
+    case Compare::SAME:
+      return "[CR]" + CGUIUtils::GetHadesString(63253, 57843);
+    case Compare::SCENE:
+      return "[CR]" + CGUIUtils::GetHadesString(63254, 57844);
+    default:
+      return std::string();
+  }
 }
 } // namespace
 
@@ -269,11 +300,15 @@ void CGUIDialogHadesScopes::Words(const Shown& shown)
       break;
     case State::MEASURED:
     {
-      numbers = NumbersOf(60761, shown.output, shown.outStats);
+      numbers = NumbersOf(Text(60761), shown.output, shown.outStats);
+      // (Hades maps Low-Latency to the display; the display maps the rest of native Dolby Vision)
       if (shown.displayMaps)
-        numbers += "[CR]" + Text(60767);
+        numbers += "[CR]" + (shown.lowLatency ? CGUIUtils::GetHadesString(63256, 57846) : Text(60767));
+      // (of Dolby Vision that Hades maps, the picture as composed, before its mapping)
       if (shown.hasInput)
-        numbers += "[CR]" + NumbersOf(60762, shown.input, shown.inStats);
+        numbers += "[CR]" + NumbersOf(shown.inputComposed ? CGUIUtils::GetHadesString(63250, 57840)
+                                                          : Text(60762),
+                                      shown.input, shown.inStats);
       else if (shown.dolbyVisionMapped)
         numbers += "[CR]" + Text(60768);
       else
@@ -284,6 +319,8 @@ void CGUIDialogHadesScopes::Words(const Shown& shown)
         numbers += "[CR]" + StringUtils::Format(Text(60766),
                                                 StringUtils::Format("{:.1f}", shown.outStats.highPercent),
                                                 StringUtils::Format("{:.1f}", shown.outStats.lowPercent));
+      // the picture as the settings saved would map it, where the picture profile changes them
+      numbers += CompareWords(shown);
       if (shown.profilesOn)
         profile = shown.profile.empty()
                       ? Text(60779)

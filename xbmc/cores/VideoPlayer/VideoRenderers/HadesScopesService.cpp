@@ -27,6 +27,7 @@
 #include <array>
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -66,7 +67,12 @@ struct Context
   Signal input;
   double limitNits = 0.0;
   bool displayMaps = false;
+  bool lowLatency = false;
   bool dolbyVisionMapped = false;
+  bool inputComposed = false;
+  Compare compare = Compare::NONE;
+  Signal compareSignal;
+  bool compareSceneKept = false;
   float x1 = 0.0f, y1 = 0.0f, x2 = 0.0f, y2 = 0.0f;
   bool profilesOn = false;
   std::string profile;
@@ -203,11 +209,21 @@ private:
     s.input = c.input;
     s.hasInput = p.hasInput;
     s.displayMaps = c.displayMaps;
+    s.lowLatency = c.lowLatency;
     s.dolbyVisionMapped = c.dolbyVisionMapped;
+    s.inputComposed = p.hasInput && c.inputComposed;
     s.limitNits = c.limitNits;
     s.outStats = StatsOf(p.outputCounts.data(), c.output);
     if (p.hasInput)
       s.inStats = StatsOf(p.inputCounts.data(), c.input);
+    // (a comparison drawn aside counts only where it came back with the pass)
+    s.compare = c.compare == Compare::MEASURED && !p.hasCompare ? Compare::NONE : c.compare;
+    if (s.compare == Compare::MEASURED)
+    {
+      s.compareSignal = c.compareSignal;
+      s.compareStats = StatsOf(p.compareCounts.data(), c.compareSignal);
+      s.compareSceneKept = c.compareSceneKept;
+    }
     s.mode = m_mode;
     const int limitCode = c.output.transfer == Transfer::PQ && c.limitNits > 0.0
                               ? CodeOfNits(c.output, c.limitNits)
@@ -277,6 +293,15 @@ struct Service
   int64_t frameStart = 0; //!< the time of the render thread spent on this frame's pass
   double inputUs = 0.0;
   Signal inputSignal;
+  //! of this frame (TapAside()): the input is the picture of Dolby Vision as composed; the comparison;
+  //! Low-Latency
+  bool inputComposed = false;
+  Compare compare = Compare::NONE;
+  Signal compareSignal;
+  bool compareSceneKept = false;
+  bool lowLatency = false;
+  //! lets go of what the window system keeps for TapAside() (its pictures drawn aside), with the engine
+  std::function<void()> asideRelease;
   std::map<uint64_t, Context> contexts;
   CDrawer drawer;
   double gpuSum = 0.0;
@@ -353,6 +378,34 @@ void EndFrame(Service& s)
   s.due = false;
   s.inputMeasured = false;
   s.inputUs = 0.0;
+  s.inputComposed = false;
+  s.compare = Compare::NONE;
+  s.compareSceneKept = false;
+  s.lowLatency = false;
+}
+
+//! The engine and everything of the analyser on the GPU let go (the render thread, with the context)
+void LetGo(Service& s)
+{
+  if (s.engine)
+    s.engine->Release();
+  s.engine.reset();
+  s.contexts.clear();
+  if (s.asideRelease)
+  {
+    s.asideRelease();
+    s.asideRelease = nullptr;
+  }
+  g_active = false;
+}
+
+//! The input of this frame from its planes (or a picture drawn aside: compare, into the comparison's
+//! counters), in the part of it shown; false: nothing measured
+bool MeasureIn(Service& s, const InputSource& in, const Signal& signal, bool compare)
+{
+  const int density = std::min(s.cadence.Density(), MaxDensityFor(in.x1 - in.x0));
+  return s.engine->MeasureInput(
+      in, ParamsOf(signal, density, RowsFor(density, in.x1 - in.x0, in.y1 - in.y0), 0.0), compare);
 }
 
 Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
@@ -421,13 +474,7 @@ void Close()
   s.drawer.Stop();
   // its GL objects are let go here where this is the render thread, else at its next frame
   if (CServiceBroker::GetAppMessenger()->IsProcessThread())
-  {
-    if (s.engine)
-      s.engine->Release();
-    s.engine.reset();
-    s.contexts.clear();
-    g_active = false;
-  }
+    LetGo(s);
 }
 
 void SetMode(WaveMode mode)
@@ -453,11 +500,7 @@ void TapOutput(CBaseRenderer& renderer)
   if (!s.open)
   {
     // closed elsewhere than on the render thread: let go of what is left, here
-    if (s.engine)
-      s.engine->Release();
-    s.engine.reset();
-    s.contexts.clear();
-    g_active = false;
+    LetGo(s);
     return;
   }
   CWinSystemBase* ws = CServiceBroker::GetWinSystem();
@@ -586,6 +629,11 @@ void TapOutput(CBaseRenderer& renderer)
     return;
   }
   c.input = s.inputSignal;
+  c.inputComposed = s.inputComposed;
+  c.lowLatency = c.displayMaps && s.lowLatency;
+  c.compare = s.compare;
+  c.compareSignal = s.compareSignal;
+  c.compareSceneKept = s.compareSceneKept;
   c.x1 = static_cast<float>(x0);
   c.y1 = static_cast<float>(y0);
   c.x2 = static_cast<float>(x1);
@@ -708,13 +756,129 @@ void TapInput(const CDVBridgeGLES::Layer& layer,
   in.y0 = y0;
   in.x1 = x1;
   in.y1 = y1;
-  const int density = std::min(s.cadence.Density(), MaxDensityFor(x1 - x0));
-  if (!s.engine->MeasureInput(in, ParamsOf(signal, density, RowsFor(density, x1 - x0, y1 - y0), 0.0)))
+  if (!MeasureIn(s, in, signal, false))
     return;
   s.inputMeasured = true;
   s.inputSignal = signal;
   s.inputUs = static_cast<double>(NowUs() - start);
 }
+
+bool TapAside(const AsideAsk& ask,
+              const std::function<bool(bool composed, AsidePicture& picture)>& draw,
+              const std::function<void()>& release)
+{
+  if (!IsActive())
+    return false;
+  Service& s = Get();
+  if (!s.open || !s.engine || s.failed)
+    return false;
+  // (measured in the left eye, as TapOutput() measures it)
+  if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView() == RenderStereoView::RIGHT)
+    return false;
+  if (!s.asideRelease && release)
+    s.asideRelease = release;
+  const int64_t start = NowUs();
+  // a frame that measured and never came to its output: dropped (TapInput() of this frame asked first)
+  if (s.decided && !ask.afterInput)
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+  }
+  if (!Decide(s))
+    return false;
+  s.lowLatency = ask.lowLatency;
+  // (what is said without drawing anything; a comparison drawn aside once it is measured)
+  s.compare = ask.compare == Compare::MEASURED ? Compare::NONE : ask.compare;
+  const auto measure = [&](bool composed, const Signal& signal)
+  {
+    s.engine->TimeFrom(!composed);
+    AsidePicture picture;
+    InputSource in;
+    const bool drawn = draw(composed, picture) && picture.texture && picture.width > 0 && picture.height > 0;
+    in.rgb = true;
+    in.textures = {picture.texture, 0, 0};
+    in.width = picture.width;
+    in.height = picture.height;
+    in.x1 = picture.width;
+    in.y1 = picture.height;
+    if (!drawn || !MeasureIn(s, in, signal, !composed))
+    {
+      s.engine->TimeDrop();
+      return false;
+    }
+    return true;
+  };
+  bool asked = false;
+  // the picture of Dolby Vision as composed: BT.2020, PQ, full range (dvbridge_render_aside())
+  if (ask.composed && !s.inputMeasured)
+  {
+    asked = true;
+    Signal composed;
+    composed.transfer = Transfer::PQ;
+    composed.primaries = Primaries::BT2020;
+    if (measure(true, composed))
+    {
+      s.inputMeasured = true;
+      s.inputSignal = composed;
+      s.inputComposed = true;
+    }
+  }
+  if (ask.compare == Compare::MEASURED)
+  {
+    asked = true;
+    if (measure(false, ask.compareSignal))
+    {
+      s.compare = Compare::MEASURED;
+      s.compareSignal = ask.compareSignal;
+      s.compareSceneKept = ask.compareSceneKept;
+    }
+  }
+  s.inputUs += static_cast<double>(NowUs() - start);
+  return asked;
+}
 #endif
+
+void TapKodiInput(const InputSource& source, int colorSpace, int primaries, int transfer)
+{
+  if (!IsActive())
+    return;
+  Service& s = Get();
+  if (!s.open || !s.engine || s.failed || s.inputMeasured)
+    return;
+  // (a picture drawn in each eye: measured in the left one, as TapOutput() measures it)
+  if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView() == RenderStereoView::RIGHT)
+    return;
+  const int64_t start = NowUs();
+  // a frame that measured its input and never came to its output: dropped
+  if (s.decided)
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+  }
+  if (!Decide(s))
+    return;
+  // its colour as Kodi's shaders take it (CLinuxRendererGLES, as for a picture that the bridge maps:
+  // an unspecified matrix by the size of the picture, unspecified primaries BT.709)
+  InputSource in = source;
+  Signal signal;
+  const bool large = source.width > 1024 || source.height >= 600;
+  in.format.matrix = colorSpace == AVCOL_SPC_BT2020_NCL || colorSpace == AVCOL_SPC_BT2020_CL ? Matrix::BT2020
+                     : colorSpace == AVCOL_SPC_BT709                                         ? Matrix::BT709
+                     : colorSpace == AVCOL_SPC_UNSPECIFIED ? (large ? Matrix::BT709 : Matrix::BT601)
+                                                           : Matrix::BT601;
+  signal.transfer = transfer == AVCOL_TRC_SMPTE2084      ? Transfer::PQ
+                    : transfer == AVCOL_TRC_ARIB_STD_B67 ? Transfer::HLG
+                                                         : Transfer::SDR;
+  signal.primaries = primaries == AVCOL_PRI_BT2020      ? Primaries::BT2020
+                     : primaries == AVCOL_PRI_BT470BG   ? Primaries::BT601_625
+                     : primaries == AVCOL_PRI_SMPTE170M ? Primaries::BT601_525
+                     : primaries == AVCOL_PRI_SMPTE240M ? Primaries::BT601_525
+                                                        : Primaries::BT709;
+  if (!MeasureIn(s, in, signal, false))
+    return;
+  s.inputMeasured = true;
+  s.inputSignal = signal;
+  s.inputUs = static_cast<double>(NowUs() - start);
+}
 
 } // namespace HADES_SCOPES

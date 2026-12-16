@@ -162,6 +162,8 @@ uniform vec4 uRect;
 uniform ivec2 uLuma;
 uniform vec4 uRange;
 uniform mat3 uToRgb;
+uniform int uRgb;
+uniform int uCrAlpha;
 #else
 uniform highp sampler2D uSource;
 #endif
@@ -207,16 +209,25 @@ ivec3 sampleAt(int x, int y)
   float fy = uRect.y + (float(y) + 0.5) * (uRect.w - uRect.y) / float(uGrid.y);
   int px = clamp(int(fx), 0, uLuma.x - 1);
   int py = clamp(int(fy), 0, uLuma.y - 1);
+  // a picture of RGB drawn aside: its codes
+  if (uRgb != 0)
+  {
+    vec3 v = texelFetch(uPlane0, ivec2(px, py), 0).rgb;
+    return ivec3(clamp(floor(v * 1023.0 + 0.5), 0.0, 1023.0));
+  }
   int cx = uSubsampled != 0 ? px >> 1 : px;
   int cy = uSubsampled != 0 ? py >> 1 : py;
   float l = raw(texelFetch(uPlane0, ivec2(px, py), 0).r);
   vec2 c;
   if (uPlanar != 0)
-    c = vec2(raw(texelFetch(uPlane1, ivec2(cx, cy), 0).r), raw(texelFetch(uPlane2, ivec2(cx, cy), 0).r));
+  {
+    vec4 v = texelFetch(uPlane2, ivec2(cx, cy), 0);
+    c = vec2(raw(texelFetch(uPlane1, ivec2(cx, cy), 0).r), raw(uCrAlpha != 0 ? v.a : v.r));
+  }
   else
   {
-    vec2 t = texelFetch(uPlane1, ivec2(cx, cy), 0).rg;
-    c = vec2(raw(t.x), raw(t.y));
+    vec4 t = texelFetch(uPlane1, ivec2(cx, cy), 0);
+    c = vec2(raw(t.x), raw(uCrAlpha != 0 ? t.a : t.y));
   }
   vec3 ycc = vec3((l - uRange.x) * uRange.y, (c.x - uRange.z) * uRange.w, (c.y - uRange.z) * uRange.w);
   vec3 rgb = clamp(uToRgb * ycc, 0.0, 1.0);
@@ -462,10 +473,11 @@ bool CEngine::Init(std::string& why)
   glSamplerParameteri(m_sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glSamplerParameteri(m_sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
   Made(1);
+  // (the comparison's made where a pass first needs it, as the input's readback: MeasureInput())
   glGenBuffers(2, m_counters);
-  for (GLuint b : m_counters)
+  for (int i = 0; i < 2; ++i)
   {
-    glBindBuffer(GL_SHADER_STORAGE_BUFFER, b);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_counters[i]);
     glBufferData(GL_SHADER_STORAGE_BUFFER, BYTES, nullptr, GL_DYNAMIC_COPY);
   }
   Made(2, 2 * BYTES);
@@ -477,8 +489,8 @@ bool CEngine::Init(std::string& why)
     Made(1, BYTES);
     if (m_timer)
     {
-      glGenQueries(4, s.queries);
-      Made(4);
+      glGenQueries(6, s.queries);
+      Made(6);
     }
   }
   return true;
@@ -551,10 +563,15 @@ void CEngine::Release()
       glDeleteBuffers(1, &s.input);
       Gone(1, BYTES);
     }
+    if (s.compare)
+    {
+      glDeleteBuffers(1, &s.compare);
+      Gone(1, BYTES);
+    }
     if (s.queries[0])
     {
-      glDeleteQueries(4, s.queries);
-      Gone(4);
+      glDeleteQueries(6, s.queries);
+      Gone(6);
     }
     s = Slot{};
   }
@@ -577,6 +594,12 @@ void CEngine::Release()
     m_counters[0] = m_counters[1] = 0;
     Gone(2, 2 * BYTES);
   }
+  if (m_counters[2])
+  {
+    glDeleteBuffers(1, &m_counters[2]);
+    m_counters[2] = 0;
+    Gone(1, BYTES);
+  }
   if (m_sampler)
   {
     glDeleteSamplers(1, &m_sampler);
@@ -598,6 +621,7 @@ void CEngine::Release()
   m_copyWidth = m_copyHeight = 0;
   m_building = -1;
   m_timing = false;
+  m_timingWhich = -1;
   m_init = false;
 }
 
@@ -629,7 +653,8 @@ CEngine::Slot* CEngine::Current()
       Slot& s = m_slots[i];
       s.hasInput = false;
       s.hasOutput = false;
-      s.queried[0] = s.queried[1] = false;
+      s.hasCompare = false;
+      s.queried[0] = s.queried[1] = s.queried[2] = false;
       s.timesLost = false;
       s.id = m_nextId++;
       return &s;
@@ -644,6 +669,12 @@ void CEngine::BeginTime(int which)
     return;
   m_queryCounter(s->queries[2 * which], GL_TIMESTAMP_EXT);
   m_timing = true;
+  m_timingWhich = which;
+}
+
+void CEngine::TimeFrom(bool compare)
+{
+  BeginTime(compare ? 2 : 0);
 }
 
 void CEngine::EndTime(int which)
@@ -714,23 +745,38 @@ bool CEngine::EnsureCopy(int width, int height)
   return glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
 }
 
-bool CEngine::MeasureInput(const InputSource& in, const Params& p)
+bool CEngine::MeasureInput(const InputSource& in, const Params& p, bool compare)
 {
+  const int which = compare ? 2 : 0;
   if (!m_init || p.width <= 0 || p.height <= 0 || in.width <= 0 || in.height <= 0 || !in.textures[0] ||
-      !in.textures[1] || (in.planar && !in.textures[2]))
+      (!in.rgb && (!in.textures[1] || (in.planar && !in.textures[2]))))
+  {
+    if (m_timing && m_timingWhich == which)
+      m_timing = false;
     return false;
+  }
   Slot* s = Current();
   if (!s)
     return false;
   CKeepState keep;
-  if (!s->input)
+  unsigned int& readback = compare ? s->compare : s->input;
+  if (!readback)
   {
-    glGenBuffers(1, &s->input);
-    glBindBuffer(GL_COPY_WRITE_BUFFER, s->input);
+    glGenBuffers(1, &readback);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, readback);
     glBufferData(GL_COPY_WRITE_BUFFER, BYTES, nullptr, GL_STREAM_READ);
     Made(1, BYTES);
   }
-  BeginTime(0);
+  if (compare && !m_counters[2])
+  {
+    glGenBuffers(1, &m_counters[2]);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_counters[2]);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, BYTES, nullptr, GL_DYNAMIC_COPY);
+    Made(1, BYTES);
+  }
+  // (begun already where its picture was drawn aside for it: TimeFrom())
+  if (!m_timing || m_timingWhich != which)
+    BeginTime(which);
   glUseProgram(m_planes);
   for (int i = 0; i < 3; ++i)
   {
@@ -741,6 +787,8 @@ bool CEngine::MeasureInput(const InputSource& in, const Params& p)
   glUniform1i(glGetUniformLocation(m_planes, "uPlane0"), 0);
   glUniform1i(glGetUniformLocation(m_planes, "uPlane1"), 1);
   glUniform1i(glGetUniformLocation(m_planes, "uPlane2"), 2);
+  glUniform1i(glGetUniformLocation(m_planes, "uRgb"), in.rgb ? 1 : 0);
+  glUniform1i(glGetUniformLocation(m_planes, "uCrAlpha"), in.crAlpha ? 1 : 0);
   glUniform1i(glGetUniformLocation(m_planes, "uPlanar"), in.planar ? 1 : 0);
   glUniform1i(glGetUniformLocation(m_planes, "uSubsampled"), in.subsampled ? 1 : 0);
   glUniform1f(glGetUniformLocation(m_planes, "uStorageMax"), in.storage > 8 ? 65535.0f : 255.0f);
@@ -755,10 +803,18 @@ bool CEngine::MeasureInput(const InputSource& in, const Params& p)
   for (int i = 0; i < 9; ++i)
     toRgb[i] = static_cast<float>(m[i]);
   glUniformMatrix3fv(glGetUniformLocation(m_planes, "uToRgb"), 1, GL_TRUE, toRgb.data());
-  Count(m_planes, m_counters[1], s->input, p);
-  EndTime(0);
-  s->hasInput = true;
-  s->inputParams = p;
+  Count(m_planes, m_counters[compare ? 2 : 1], readback, p);
+  EndTime(which);
+  if (compare)
+  {
+    s->hasCompare = true;
+    s->compareParams = p;
+  }
+  else
+  {
+    s->hasInput = true;
+    s->inputParams = p;
+  }
   return true;
 }
 
@@ -850,15 +906,17 @@ bool CEngine::Collect(Pass& pass)
   pass.output = s.outputParams;
   pass.hasInput = s.hasInput;
   pass.input = s.inputParams;
+  pass.hasCompare = s.hasCompare;
+  pass.compare = s.compareParams;
   pass.cpuUs = s.cpuUs;
   pass.gpuUs = -1.0;
   // (a disjoint period in flight: TimesLost(); GL_GPU_DISJOINT_EXT is read by the window system alone,
   // since reading it clears it for every other reader)
-  if (m_timer && !s.timesLost && (s.queried[0] || s.queried[1]))
+  if (m_timer && !s.timesLost && (s.queried[0] || s.queried[1] || s.queried[2]))
   {
     double total = 0.0;
     bool all = true;
-    for (int i = 0; i < 2 && all; ++i)
+    for (int i = 0; i < 3 && all; ++i)
     {
       if (!s.queried[i])
         continue;
@@ -900,6 +958,10 @@ bool CEngine::Collect(Pass& pass)
     read(s.input, pass.inputCounts);
   else
     pass.inputCounts.clear();
+  if (s.hasCompare)
+    read(s.compare, pass.compareCounts);
+  else
+    pass.compareCounts.clear();
   glBindBuffer(GL_COPY_READ_BUFFER, static_cast<GLuint>(previous));
   s.pending = false;
   return ok;

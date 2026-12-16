@@ -32,10 +32,18 @@ struct OutputSource
   bool topFirst = false;
 };
 
-//! The picture as it comes in: the planes of Y'CbCr that the bridge draws from
+//! The picture as it comes in: the planes of Y'CbCr that the bridge (or Kodi's own renderer) draws from;
+//! or a picture of RGB that the bridge drew aside for the analyser (rgb)
 struct InputSource
 {
   std::array<unsigned int, 3> textures{}; //!< GL_TEXTURE_2D: Y, then CbCr (semi-planar) or Cb and Cr
+  //! one texture of RGB (textures[0]) whose channels are 10-bit codes, read as [0, 1] (the picture of
+  //! Dolby Vision as composed, or as the settings saved map it: CDVBridgeGLES::DrawAside()), its first
+  //! row the top; nothing of storage, shift or format is read
+  bool rgb = false;
+  //! Cr in the alpha of its texture: Kodi's own planes of 8 bits (V in GL_ALPHA; NV12's CbCr in
+  //! GL_LUMINANCE_ALPHA, Cb in its luminance)
+  bool crAlpha = false;
   bool planar = false; //!< three planes; else Y and CbCr
   bool subsampled = true; //!< 4:2:0 (chroma planes half each way); else 4:4:4
   int width = 0; //!< of the luma plane
@@ -50,7 +58,8 @@ struct InputSource
   double y1 = 0.0;
 };
 
-//! A pass come back: the counters of the output, and of the input where it was measured
+//! A pass come back: the counters of the output, and of the input where it was measured, and of the
+//! comparison (the picture as the settings saved map it, where a picture profile changed them)
 struct Pass
 {
   uint64_t id = 0;
@@ -59,6 +68,9 @@ struct Pass
   bool hasInput = false;
   Params input;
   std::vector<uint32_t> inputCounts;
+  bool hasCompare = false;
+  Params compare;
+  std::vector<uint32_t> compareCounts;
   double gpuUs = -1.0; //!< its time on the GPU (-1: not known)
   double cpuUs = 0.0; //!< its time on the render thread
 };
@@ -90,8 +102,14 @@ public:
   //! No pass can start: all of them in flight
   bool Busy() const;
 
-  //! The input of this frame (before MeasureOutput()); false: nothing measured
-  bool MeasureInput(const InputSource& source, const Params& params);
+  //! The input of this frame (before MeasureOutput()); false: nothing measured. compare: into the
+  //! comparison's counters instead (Pass::compareCounts)
+  bool MeasureInput(const InputSource& source, const Params& params, bool compare = false);
+  //! The time of the input (or of the comparison) on the GPU begins now, before the picture that it
+  //! measures is drawn aside (the bridge's work for the analyser is its cost too); MeasureInput() ends
+  //! it. TimeDrop(): nothing came to measure
+  void TimeFrom(bool compare);
+  void TimeDrop() { m_timing = false; }
   //! The output of this frame
   bool MeasureOutput(const OutputSource& source, const Params& params);
   //! ... from a source found within the time of the pass (native Dolby Vision's capture framebuffer
@@ -117,16 +135,19 @@ private:
   {
     unsigned int output = 0; //!< readback buffers
     unsigned int input = 0;
-    unsigned int queries[4]{}; //!< timestamps: the input's start and end, the output's
-    bool queried[2]{};
+    unsigned int compare = 0;
+    unsigned int queries[6]{}; //!< timestamps: the input's start and end, the output's, the comparison's
+    bool queried[3]{};
     bool timesLost = false; //!< a disjoint period while its queries were in flight
     void* fence = nullptr;
     bool pending = false;
     bool hasInput = false;
     bool hasOutput = false;
+    bool hasCompare = false;
     uint64_t id = 0;
     Params outputParams;
     Params inputParams;
+    Params compareParams;
     double cpuUs = 0.0;
   };
 
@@ -149,7 +170,7 @@ private:
   unsigned int m_rgb = 0;
   unsigned int m_planes = 0;
   unsigned int m_table = 0; //!< uniform buffer: the table of the codes
-  unsigned int m_counters[2]{}; //!< SSBOs: output, input
+  unsigned int m_counters[3]{}; //!< SSBOs: output, input, comparison
   unsigned int m_copy = 0; //!< the picture copied, RGB10_A2
   unsigned int m_copyFbo = 0;
   unsigned int m_sampler = 0; //!< nearest, clamped: every texture read complete, whatever its own filter
@@ -159,6 +180,7 @@ private:
   int m_building = -1; //!< the slot of this frame's pass, or -1
   uint64_t m_nextId = 1;
   bool m_timing = false;
+  int m_timingWhich = -1; //!< (of BeginTime())
 };
 
 } // namespace HADES_SCOPES

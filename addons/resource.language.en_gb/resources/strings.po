@@ -27678,6 +27678,48 @@ msgctxt "#63101"
 msgid "A name cannot have [ or ]: Kodi reads them as formatting."
 msgstr ""
 
+#. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping); translated in Estuary (#57840)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63250"
+msgid "Input (composed)"
+msgstr ""
+
+#. Hades (2.0): the analyser: the picture as the settings saved would map it, where the picture profile changes them; translated in Estuary (#57841)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63251"
+msgid "Without the profile"
+msgstr ""
+
+#. Hades (2.0): the analyser: how much the picture profile changes the light ({0} the peak, {1} the average, signed); translated in Estuary (#57842)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63252"
+msgid "The profile changes the peak by {0} % and the average by {1} %"
+msgstr ""
+
+#. Hades (2.0): the analyser: the picture profile gives the values that are saved; translated in Estuary (#57843)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63253"
+msgid "Without the profile: the same picture (the profile gives the saved values)"
+msgstr ""
+
+#. Hades (2.0): the analyser: the picture profile changes only how the scenes are measured, which a comparison cannot undo; translated in Estuary (#57844)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63254"
+msgid "Without the profile: not measured (the profile changes how scenes are measured)"
+msgstr ""
+
+#. Hades (2.0): the analyser: the comparison keeps the scenes as the picture profile measures them; translated in Estuary (#57845)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63255"
+msgid "Compared with the profile's measurement of the scenes"
+msgstr ""
+
+#. Hades (2.0): the analyser: Low-Latency, which Hades maps to the display; translated in Estuary (#57846)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#63256"
+msgid "Dolby Vision Low-Latency: measured as it is sent; Hades maps it to the display"
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdvnotrims" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#60920"

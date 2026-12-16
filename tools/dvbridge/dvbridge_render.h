@@ -660,6 +660,28 @@ bool dvbridge_render_reference(struct dvbridge_renderer *reference,
                                unsigned framebuffer, struct dvbridge_gl_packer *packer,
                                unsigned *packets);
 
+/* Hades: a picture for a reader alone (Kodi's video analyser), never one that goes out: the picture
+ * that the renderer main draws with dvbridge_render_hdr10() (plain NULL) or dvbridge_render_plain(),
+ * drawn again by a renderer of its own (aside, made with dvbridge_renderer_create_hdr10()) into its
+ * texture (dvbridge_render_hdr10_texture(aside)), with what of main chooses another picture on purpose
+ * (as dvbridge_render_reference() takes it: the fidelity step-down level, the composer and its MMR
+ * table, the gamut table) and with the mapping given in place of main's; the transfer of the base layer
+ * is the picture's own, which the caller sets on aside (dvbridge_render_set_base_transfer()), as for
+ * main:
+ *  - NULL, or one that is off: the picture as composed, before anything maps it (of Dolby Vision, the
+ *    reconstruction alone: BT.2020, PQ), without main's 3D LUT or upscaler;
+ *  - else that mapping, with main's 3D LUT and upscaler (unless main found that this GPU does not draw
+ *    them): the picture as it would go out with that mapping.
+ * Nothing of main changes, nor of what it draws: aside has its own libplacebo renderer (which keeps
+ * nothing of one frame for the next: no frame mixer, no peak detection) and its own textures. false:
+ * nothing drawn (a mapping that is not valid, or the render failed). */
+#define DVBRIDGE_RENDER_ASIDE 1
+bool dvbridge_render_aside(struct dvbridge_renderer *aside, const struct dvbridge_renderer *main,
+                           const struct pl_frame *source, const void *metadata, size_t bytes,
+                           const struct dvbridge_plain *plain, double pts, double el_pts,
+                           const struct dvbridge_hdr10_mapping *mapping, struct dvbridge_view view,
+                           int width, int height);
+
 /* Hades: the GPU programs of the ways a session can draw the frames of a stream, made ready before
  * the first one is presented, with that frame (dvbridge_render_warm()). Each program is made when a
  * frame first needs it: the first frame with GUI elements or subtitles over a picture drawn directly
