@@ -27,8 +27,10 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
  * value off (a software renderer's copy of one framebuffer to another did). A floating-point one
  * gets the values as they are. Only the rectangle given (from the top left) is written.
  * flip_y: the first row of the framebuffer is the bottom one, as in a window. limited: the
- * values go into the limited range of an RGB signal (64 to 940 of 1023), as those of Kodi's
- * video do when its output is set to that. The GL state is put back. */
+ * values go into the limited range of an RGB signal of the framebuffer's depth (64 to 940 of 1023,
+ * 16 to 235 of 255), as those of Kodi's video do when its output is set to that. The GL state is
+ * put back. */
+#define DVBRIDGE_GL_COPY_LIMITED_AT_DEPTH 1
 struct dvbridge_gl_copier;
 struct dvbridge_gl_copier *dvbridge_gl_copier_create(void);
 void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);

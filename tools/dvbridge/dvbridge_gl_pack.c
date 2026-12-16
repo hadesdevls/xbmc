@@ -187,7 +187,11 @@ static const char COPY_VERTEX[] =
  * is written 1/256 of a step above its value. A framebuffer that rounds what it is given makes
  * that level of it, and so does one that cuts it off, also the one that makes 10 bits by
  * dropping six of 16, whose steps are a little narrower (a software renderer does that: written
- * 1/64 of a step above their value, the levels from 1015 on came out one too high there). */
+ * 1/64 of a step above their value, the levels from 1015 on came out one too high there).
+ * Hades: the limited range is that of the target's depth: 16 to 235 times 2^(n - 8) of 2^n - 1
+ * (64 to 940 of 1023 at 10 bits, 16 to 235 of 255 at 8). The range of 10 bits was taken for all,
+ * which put the white of an 8-bit target at 234 and its black at 16, the white 1 code low. A
+ * 10-bit target, and a floating-point one, get what they always got. */
 static const char COPY_FRAGMENT[] =
     "#version 300 es\n"
     "precision highp float;\n"
@@ -202,7 +206,10 @@ static const char COPY_FRAGMENT[] =
     "    if (flip_height > 0)\n"
     "        p.y = flip_height - 1 - p.y;\n"
     "    vec3 c = clamp(texelFetch(picture, p, 0).rgb, 0.0, 1.0);\n"
-    "    if (limited != 0)\n"
+    "    float step8 = (levels + 1.0) / 256.0;\n"
+    "    if (limited != 0 && levels > 0.0 && levels != 1023.0)\n"
+    "        c = (c * (219.0 * step8) + 16.0 * step8) / levels;\n"
+    "    else if (limited != 0)\n"
     "        c = (c * 876.0 + 64.0) / 1023.0;\n"
     "    if (levels > 0.0)\n"
     "        c = (floor(c * levels + 0.5) + 0.00390625) / levels;\n"
