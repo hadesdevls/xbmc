@@ -86,7 +86,8 @@ set(HEADERS AudioSinkAE.h
             Interface/DemuxPacket.h
             Interface/DemuxCrypto.h
             Interface/InputStreamConstants.h
-            Interface/TimingConstants.h)
+            Interface/TimingConstants.h
+            BufferWait.h)
 
 if("webos" IN_LIST CORE_PLATFORM_NAME_LC)
     list(APPEND SOURCES MediaPipelineWebOS.cpp

@@ -1238,10 +1238,23 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
     // Hades: a wait that was called off (a flush or the stream closing set m_bAbortOutput) is no
     // timeout: only a real one is a warning (idea of CroqueMr's build; seen after every stop in
     // the logs of 1.0 RC3 and 1.0 RC4). What follows is as before.
+    // Hades: and the picture is kept and given again (OUTPUT_AGAIN): no picture is lost by the wait.
+    // What held the renderer's buffers is said (BufferWait.h): a pause of the clock, a change of the
+    // display's mode, a reset of the display, a long pass of the thread that presents; only a wait
+    // that none of them explains is a warning (they were all warnings, also those that Hades makes
+    // on purpose: 107 of 107 in the reports read)
     if (m_bAbortOutput)
       CLog::Log(LOGDEBUG, "{} - the wait for a buffer was called off", __FUNCTION__);
     else if (m_speed != DVD_PLAYSPEED_PAUSE)
-      CLog::Log(LOGWARNING, "{} - timeout waiting for buffer", __FUNCTION__);
+    {
+      KODI::VIDEOPLAYER::BufferWaitFacts facts;
+      facts.waitedMs = maxWaitTime.count();
+      facts.clockPaused = m_pClock->IsPaused();
+      m_renderManager.PresenterFacts(facts);
+      const auto cause = KODI::VIDEOPLAYER::WhyNoBuffer(facts);
+      CLog::Log(cause == KODI::VIDEOPLAYER::BufferWaitCause::UNEXPLAINED ? LOGWARNING : LOGINFO,
+                "{} - {}", __FUNCTION__, KODI::VIDEOPLAYER::DescribeBufferWait(facts, cause));
+    }
 
     return OUTPUT_AGAIN;
   }

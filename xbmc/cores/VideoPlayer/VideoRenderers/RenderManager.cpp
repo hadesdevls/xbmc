@@ -351,6 +351,37 @@ bool CRenderManager::Configure()
   return result;
 }
 
+namespace
+{
+int64_t SteadyMs()
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+} // namespace
+
+void CRenderManager::PresenterFacts(KODI::VIDEOPLAYER::BufferWaitFacts& f)
+{
+  const int64_t now = SteadyMs();
+  // (the player's changes of mode, at the opening of its video and during playback, each under a
+  // KODI::WINDOWING::CVideoModeChange::CScope)
+  f.modeChangeForMs = KODI::WINDOWING::CVideoModeChange::UnderWayMs();
+  f.sinceModeChangeMs = KODI::WINDOWING::CVideoModeChange::SinceEndedMs();
+  const int64_t pass = m_passBeganMs;
+  f.sincePassMs = pass >= 0 ? now - pass : -1;
+  const int64_t longEnded = m_longPassEndedMs;
+  f.longPassMs = longEnded >= 0 && now - longEnded <= f.waitedMs ? m_longPassMs.load() : -1;
+  {
+    // (a configure in progress holds m_statelock for as long as it takes: not waited for)
+    std::unique_lock lock(m_statelock, std::try_to_lock);
+    f.configured = lock.owns_lock() && m_renderState == STATE_CONFIGURED;
+  }
+  std::unique_lock lock(m_presentlock);
+  f.queued = static_cast<int>(m_queued.size());
+  f.discard = static_cast<int>(m_discard.size());
+}
+
 bool CRenderManager::IsConfigured() const
 {
   std::unique_lock lock(m_statelock);
@@ -396,6 +427,17 @@ void CRenderManager::FrameMove()
   if (m_menuWithoutPictureChanged.exchange(false))
     OVERLAY::MarkDirty();
 
+  // Hades: when this pass of the thread that presents began, and the one before it if it took long
+  // (PresenterFacts())
+  {
+    const int64_t now = SteadyMs();
+    const int64_t before = m_passBeganMs.exchange(now);
+    if (before >= 0 && now - before >= KODI::VIDEOPLAYER::PRESENTER_HELD_MS)
+    {
+      m_longPassMs = now - before;
+      m_longPassEndedMs = now;
+    }
+  }
   bool firstFrame = false;
   UpdateResolution();
 
