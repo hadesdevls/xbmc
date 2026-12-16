@@ -676,9 +676,7 @@ bool CAddonInstallJob::GetAddon(const std::string& addonID,
 
 bool CAddonInstallJob::Equals(const CJob* job) const
 {
-  if (strcmp(job->GetType(), GetType()) != 0)
-    return false;
-
+  // not by its type, which changes while the job is run
   const CAddonInstallJob* installJob = dynamic_cast<const CAddonInstallJob*>(job);
   if (installJob == nullptr)
     return false;
