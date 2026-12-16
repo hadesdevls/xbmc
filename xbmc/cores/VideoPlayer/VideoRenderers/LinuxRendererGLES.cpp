@@ -411,6 +411,8 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   if (++m_dvPictureSerial == 0)
     ++m_dvPictureSerial;
   buf.doviSerial = m_dvPictureSerial;
+  // (DVD_TIME_BASE units, which are those of doviSourcePts: microseconds)
+  buf.doviDuration = picture.iDuration > 0 ? picture.iDuration : 0.0;
 #endif
   buf.m_srcPrimaries = picture.color_primaries;
   buf.m_srcColSpace = picture.color_space;
@@ -433,6 +435,7 @@ void CLinuxRendererGLES::ReleaseBuffer(int idx)
   buf.doviMetadata.Reset();
 #ifdef HAVE_DVBRIDGE
   buf.doviEnhancement.reset();
+  buf.doviDuration = 0.0;
 #endif
   buf.doviPts = DVD_NOPTS_VALUE;
   if (buf.videoBuffer)

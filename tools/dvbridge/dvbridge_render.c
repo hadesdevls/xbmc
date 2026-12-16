@@ -8,6 +8,12 @@
 #include <math.h>
 #include <stdlib.h>
 
+/* Hades: what dvbridge_render_take_notes() reports, once each in a stream */
+enum {
+    NOTE_L5_MASTER = 1,
+    NOTE_LEVEL_SKIPPED = 2,
+};
+
 struct dvbridge_renderer {
     pl_gpu gpu;
     pl_renderer renderer;
@@ -28,6 +34,9 @@ struct dvbridge_renderer {
     bool early_mask, early_off, early_unusable[2];
     unsigned char early_failures[2];
     int step; /* Hades: dvbridge_render_set_step() */
+    /* Hades: what was noted of this stream (NOTE_*): reported (noted) and not yet taken (fresh) */
+    unsigned noted, fresh;
+    struct dvbridge_render_notes notes;
 };
 
 struct active_mask {
@@ -48,17 +57,21 @@ struct active_mask {
  *    its chroma takes both pixels;
  *  - not packed: black, as mask_active_area() writes it.
  * The packed form is the "Opt1" change of the Intel Dolby Vision LibreELEC fork (commit
- * d5976b3338). */
+ * d5976b3338).
+ * Hades: the packet words, their count and the flip are uniforms of this shader for both hooks:
+ * declared here, and only once (pack_active_area() declares them when this hook is not used). The
+ * words hold four bytes each, the first in the high bits (dvbridge_packets()): bit b of packet k
+ * is bit 31 - b % 32 of word 32 k + b / 32. */
 static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
                                              const struct pl_hook_params *p, bool packed)
 {
     mask->early_called = true;
     struct pl_shader_var vars[] = {
         {.var=pl_var_vec4("early_area"), .data=mask->rect, .dynamic=true},
-        {.var={.name="early_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
+        {.var={.name="dv_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
          .data=mask->packets, .dynamic=true},
-        {.var=pl_var_uint("early_count"), .data=&mask->count, .dynamic=true},
-        {.var=pl_var_uint("early_flip"), .data=&mask->flip, .dynamic=true}};
+        {.var=pl_var_uint("dv_count"), .data=&mask->count, .dynamic=true},
+        {.var=pl_var_uint("dv_flip"), .data=&mask->flip, .dynamic=true}};
     struct pl_custom_shader shader = {
         /* see bars_written_in_this_shader(), and active_rows in render() */
         .prelude="#define DVBRIDGE_BARS_WRITTEN 1\n"
@@ -67,13 +80,13 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
         .description="Skip reconstruction outside the DV active picture",
         .variables=vars, .num_variables=packed ? 4 : 1,
         .body=packed ?
-        "ivec2 ep=ivec2(gl_FragCoord.xy); if(early_flip!=0u) ep.y=2159-ep.y;\n"
+        "ivec2 ep=ivec2(gl_FragCoord.xy); if(dv_flip!=0u) ep.y=2159-ep.y;\n"
         // Keep boundary pairs together: their chroma also uses the active neighbor.
         "int ex=ep.x&~1;\n"
         "if(float(ex+1)<early_area.x || float(ex)>=early_area.z || float(ep.y)<early_area.y || float(ep.y)>=early_area.w){\n"
         "uint ei=uint(ep.y*3840+ep.x), ek=ei/3072u, ev=0u;\n"
-        "if(ek<early_count){uint eb=ei%1024u, ew=ek*128u+eb/8u;\n"
-        "ev=(early_words[ew/4u][int(ew%4u)]>>(7u-eb%8u))&1u;}\n"
+        "if(ek<dv_count){uint eb=ei%1024u, ew=ek*32u+eb/32u;\n"
+        "ev=(dv_words[ew/4u][int(ew%4u)]>>(31u-eb%32u))&1u;}\n"
         "return vec4(128.0,16.0,float(ev*16u),255.0)/255.0;}\n"
         :
         "if(gl_FragCoord.x < early_area.x || gl_FragCoord.x >= early_area.z || "
@@ -109,12 +122,15 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
     if (p->stage == PL_HOOK_NATIVE)
         return skip_inactive_area(mask, p, true);
     mask->called = true;
+    /* Hades: the packet words, their count and the flip are those that skip_inactive_area()
+     * declared in this shader when it wrote the bars (bars_written_in_this_shader() makes sure of
+     * that): not uploaded a second time. */
     struct pl_shader_var vars[] = {
         {.var = pl_var_vec4("active_area"), .data = mask->rect, .dynamic = true},
-        {.var = {.name="metadata_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
+        {.var = {.name="dv_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
          .data=mask->packets, .dynamic=true},
-        {.var=pl_var_uint("packet_count"), .data=&mask->count, .dynamic=true},
-        {.var=pl_var_uint("flip_y"), .data=&mask->flip, .dynamic=true}};
+        {.var=pl_var_uint("dv_count"), .data=&mask->count, .dynamic=true},
+        {.var=pl_var_uint("dv_flip"), .data=&mask->flip, .dynamic=true}};
     /* Hades: "enable", not "require". libplacebo writes the prelude into every stage of the
      * program, and a driver may have subgroups in fragment shaders only (Mesa's zink reports
      * that): "require" then fails the vertex shader, and with it the whole direct way, on a GPU
@@ -125,9 +141,9 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
                  "#extension GL_KHR_shader_subgroup_quad : enable\n",
         .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
         .description="Exact full-raster DV transport without intermediate image",
-        .variables=vars, .num_variables=4,
+        .variables=vars, .num_variables=mask->early_mask ? 1 : 4,
         .body=
-        "ivec2 p=ivec2(gl_FragCoord.xy); if(flip_y!=0u) p.y=2159-p.y;\n"
+        "ivec2 p=ivec2(gl_FragCoord.xy); if(dv_flip!=0u) p.y=2159-p.y;\n"
         "if(float(p.x)<active_area.x || float(p.x)>=active_area.z || float(p.y)<active_area.y || float(p.y)>=active_area.w) color=vec4(0,0,0,1);\n"
         "vec3 self_rgb=clamp(color.rgb,0.0,1.0);\n"
         "vec3 peer_rgb=subgroupQuadSwapHorizontal(self_rgb);\n"
@@ -138,8 +154,8 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         "float cr=2048.0+3584.0*((a.r-ya)+(b.r-yb))/(2.0*1.4746);\n"
         "uint c=uint(floor(((p.x&1)==0?cb:cr)+.5));\n"
         "uint index=uint(p.y*3840+p.x), packet=index/3072u;\n"
-        "if(packet<packet_count){ uint bit=index%1024u, byte_index=packet*128u+bit/8u;\n"
-        "uint value=(metadata_words[byte_index/4u][int(byte_index%4u)]>>(7u-bit%8u))&1u;\n"
+        "if(packet<dv_count){ uint bit=index%1024u, word=packet*32u+bit/32u;\n"
+        "uint value=(dv_words[word/4u][int(word%4u)]>>(31u-bit%32u))&1u;\n"
         "uint parity=uint(bitCount(c>>1u)+bitCount(y))&1u; c=(c&4094u)|(value^parity); }\n"
         "color=vec4(float(c>>4u),float(y>>4u),float((y&15u)|((c&15u)<<4u)),255.0)/255.0;\n"};
     mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT || pl_shader_is_compute(p->sh) ||
@@ -217,7 +233,7 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
     return r;
 }
 
-void dvbridge_renderer_reset(struct dvbridge_renderer *r)
+void dvbridge_renderer_recover(struct dvbridge_renderer *r)
 {
     if (!r)
         return;
@@ -226,11 +242,46 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
     r->ready = false;
     r->packed = false;
     r->hdr10_ready = false;
-    dvbridge_reset(r->context);
     if (r->renderer) {
         pl_renderer_flush_cache(r->renderer);
         pl_renderer_reset_errors(r->renderer, NULL);
     }
+}
+
+void dvbridge_renderer_reset(struct dvbridge_renderer *r)
+{
+    if (!r)
+        return;
+    dvbridge_renderer_recover(r);
+    dvbridge_reset(r->context);
+    r->noted = r->fresh = 0;
+}
+
+void dvbridge_render_set_frame_period(struct dvbridge_renderer *r, double period)
+{
+    if (r)
+        dvbridge_set_frame_period(r->context, period);
+}
+
+bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_render_notes *notes)
+{
+    if (!r || !notes || !r->fresh)
+        return false;
+    *notes = r->notes;
+    notes->l5_master = r->fresh & NOTE_L5_MASTER;
+    notes->level_skipped = r->fresh & NOTE_LEVEL_SKIPPED;
+    r->fresh = 0;
+    return true;
+}
+
+/* Hades: something new of the stream, for dvbridge_render_take_notes(); once each in a stream */
+static bool note(struct dvbridge_renderer *r, unsigned what)
+{
+    if (r->noted & what)
+        return false;
+    r->noted |= what;
+    r->fresh |= what;
+    return true;
 }
 
 void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
@@ -337,6 +388,16 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                                  (paired && mapped.dovi.nlq_active) || r->residual_omitted);
     if (!r->pending)
         return false;
+    struct dvbridge_reading reading;
+    if (dvbridge_candidate_reading(r->pending, &reading)) {
+        bool fresh = false;
+        if (reading.l5_master)
+            fresh = note(r, NOTE_L5_MASTER) || fresh;
+        if (reading.skipped)
+            fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
+        if (fresh)
+            r->notes.reading = reading;
+    }
     struct pl_frame image = *source;
     mapped.repr.bits = source->repr.bits;
     mapped.repr.alpha = source->repr.alpha;

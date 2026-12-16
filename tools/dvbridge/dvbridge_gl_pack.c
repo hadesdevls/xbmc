@@ -278,11 +278,9 @@ restore:
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer,
                      int width, int height, const uint32_t packets[512], unsigned count, bool flip)
 {
-    if (!p || !texture || !packets || !count || count > 4 || width != 3840 || height != 2160)
+    /* (16 packets of 32 words: dvbridge_packets()) */
+    if (!p || !texture || !packets || !count || count > 16 || width != 3840 || height != 2160)
         return false;
-    for (unsigned i = 0; i < count * 128; ++i)
-        if (packets[i] > 255)
-            return false;
     /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that the
      * checks below see only what the pack raised. */
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)

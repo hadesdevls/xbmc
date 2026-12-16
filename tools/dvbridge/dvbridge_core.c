@@ -10,7 +10,6 @@ struct dvbridge_context {
 
 struct dvbridge_candidate {
     struct dvbridge_dv state;
-    unsigned margins[4];
     const struct dvbridge_context *owner;
     uint64_t revision;
 };
@@ -28,8 +27,14 @@ void dvbridge_destroy(struct dvbridge_context *context)
 void dvbridge_reset(struct dvbridge_context *context)
 {
     if (!context) return;
-    memset(&context->state, 0, sizeof(context->state));
+    dvbridge_dv_restart(&context->state);
     ++context->revision;
+}
+
+void dvbridge_set_frame_period(struct dvbridge_context *context, double period)
+{
+    if (context)
+        context->state.period = isfinite(period) && period > 0 ? period : 0;
 }
 
 struct dvbridge_candidate *dvbridge_prepare(
@@ -43,36 +48,18 @@ struct dvbridge_candidate *dvbridge_prepare(
         geometry.width <= 0 || geometry.width > 3840 ||
         geometry.height <= 0 || geometry.height > 2160) return NULL;
     const AVDOVIMetadata *m = metadata;
-    if (!dvbridge_dv_bounds(m, bytes)) return NULL;
+    if (!dvbridge_dv_readable(m, bytes)) return NULL;
     struct dvbridge_candidate *candidate = calloc(1, sizeof(*candidate));
     if (!candidate) return NULL;
     candidate->state = context->state;
     candidate->owner = context;
     candidate->revision = context->revision;
     candidate->state.fel_verified = fel_reconstructed;
+    /* (the serializer refuses more than one level 5 block, and sets the margins from the one
+     * there is, or from none: dvbridge_dv_margins()) */
     if (!dvbridge_dv_geometry(&candidate->state, geometry.source_width, geometry.source_height,
             geometry.x, geometry.y, geometry.width, geometry.height) ||
         !dvbridge_dv_metadata(&candidate->state, m, pts)) {
-        free(candidate);
-        return NULL;
-    }
-    unsigned offsets[4] = {0};
-    unsigned levels = 0;
-    for (int i = 0; i < m->num_ext_blocks; ++i) {
-        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
-        if (e->level != 5)
-            continue;
-        if (++levels > 1) {
-            free(candidate);
-            return NULL;
-        }
-        offsets[0] = e->l5.left_offset;
-        offsets[1] = e->l5.right_offset;
-        offsets[2] = e->l5.top_offset;
-        offsets[3] = e->l5.bottom_offset;
-    }
-    if (!dvbridge_dv_area(&candidate->state, offsets[0], offsets[1], offsets[2], offsets[3],
-                         candidate->margins)) {
         free(candidate);
         return NULL;
     }
@@ -103,7 +90,26 @@ bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned m
 {
     if (!candidate || !margins)
         return false;
-    memcpy(margins, candidate->margins, sizeof(candidate->margins));
+    memcpy(margins, candidate->state.margins, sizeof(candidate->state.margins));
+    return true;
+}
+
+bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
+                                struct dvbridge_reading *reading)
+{
+    if (!candidate || !reading)
+        return false;
+    const struct dvbridge_dv_reading *r = &candidate->state.reading;
+    *reading = (struct dvbridge_reading){0};
+    reading->l5_master = r->l5_master;
+    memcpy(reading->l5, r->l5, sizeof(reading->l5));
+    memcpy(reading->as_given, r->as_given, sizeof(reading->as_given));
+    memcpy(reading->margins, candidate->state.margins, sizeof(reading->margins));
+    reading->skipped = r->skipped;
+    reading->skipped_level = r->skipped_level;
+    reading->packets = candidate->state.count;
+    reading->scene_refresh = candidate->state.size > 1 && candidate->state.payload[1] == 1;
+    reading->metadata_id = candidate->state.id;
     return true;
 }
 

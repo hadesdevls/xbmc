@@ -60,8 +60,13 @@ static int dvbridge_cm4_wire(unsigned level,const uint8_t *raw,size_t length,uin
         /* Both grammars transport four byte-aligned bytes. Preserve the raw
          * packed whitepoint/reference byte rather than reinterpreting the
          * conflicting bitfield declarations of old public parsers.
-         * Nonzero reserved bits are not qualified; fail closed. */
-        if(length!=4 || raw[0]>15 || (raw[1]&7) || raw[2] || raw[3])return -1;
+         * Hades: checked as dovi_tool (main, 2026-10) checks a level 11 block: the content
+         * type (byte 0) is at most 15 and byte 3 is 0. Byte 1 holds the whitepoint (bits 0-3)
+         * and the reference mode flag (bit 4) there, and any value of it is taken: FFmpeg reads
+         * the whitepoint from bits 4-7 and calls bits 0-2 reserved, and refusing those (as this
+         * did) refused every frame of a title with a whitepoint of 1 to 7, which then lost
+         * native output. Byte 2 is free in both. The bytes go to the display as they are. */
+        if(length!=4 || raw[0]>15 || raw[3])return -1;
         for(int j=0;j<4;j++)BYTE();
         break;
     case 254:

@@ -4,8 +4,9 @@
   "license": "GPL-3.0-or-later",
   "integrated_into_kodi": true,
   "scope": "Derivation record for these two headers, not a complete third-party provenance clearance or hardware qualification.",
-  "files": {
+  "upstream_files_sha256": {
     "dvbridge_metadata.h": "bc38347df1488546b80fe0e7613840a0437a7f075c9bac114e1f9111c9e99196",
     "mpv_dvbridge_cm4.h": "f6762808f5d7a5824983d72b0188098f19e86bd2a6db7b997ef63e2d35612661"
-  }
+  },
+  "note": "upstream_files_sha256 are the SHA-256 of the two headers as they were integrated (the derivation described above), not of the files in this tree: LibreELEC Hades changed both since (the git history of this directory says what and why), so these hashes are not expected to match them. The changes after integration (scene refresh in microseconds and by the frame period, L255 and reserved levels left out, the L1 average clamped, level 5 offsets of a cropped or scaled master, a payload of up to 512 bytes in packets of four bytes to a word, the metadata id that goes on across streams, the level 11 checks of dovi_tool, metadata without extension blocks readable) are Hades' own and do not come from that source."
 }

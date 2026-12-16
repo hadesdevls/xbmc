@@ -4,6 +4,8 @@
 precision highp float;
 precision highp int;
 uniform highp sampler2D pq_input;
+// Hades: up to 16 packets of 128 bytes, four bytes to a word with the first in the high bits
+// (dvbridge_packets()): bit n of a packet is bit 31 - n % 32 of its word n / 32.
 uniform uvec4 metadata_words[128];
 uniform uint packet_count;
 uniform uint flip_y;
@@ -37,8 +39,8 @@ void main()
     if (packet < packet_count)
     {
         uint bit = index % 1024u;
-        uint byte_index = packet * 128u + bit / 8u;
-        uint value = (metadata_words[byte_index / 4u][int(byte_index % 4u)] >> (7u - bit % 8u)) & 1u;
+        uint word = packet * 32u + bit / 32u;
+        uint value = (metadata_words[word / 4u][int(word % 4u)] >> (31u - bit % 32u)) & 1u;
         c = (c & 4094u) | (value ^ parity(c >> 1u) ^ parity(y));
     }
     color = vec4(float(c >> 4u), float(y >> 4u), float((y & 15u) | ((c & 15u) << 4u)), 255.0) / 255.0;

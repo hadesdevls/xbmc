@@ -8,7 +8,28 @@ struct dvbridge_renderer;
 /* log: where libplacebo reports why a render or a GPU object failed (may be NULL). */
 struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log);
 void dvbridge_renderer_destroy(struct dvbridge_renderer *renderer);
+/* A new stream: what recover does, and the metadata serializer starts again (the next frame
+ * refreshes the scene; dvbridge_reset()). */
 void dvbridge_renderer_reset(struct dvbridge_renderer *renderer);
+/* Hades: after a render that failed, or a frame that was not presented: the prepared frame is
+ * dropped, and libplacebo's cache and errors are cleared (it keeps a hook that failed disabled
+ * until then). The serializer goes on from the last presented frame: the metadata id does not
+ * start again, and the next frame does not refresh the scene for this (a gap between presented
+ * frames does, see dvbridge_set_frame_period()). It did both, a scene cut on every frame after a
+ * failed one. */
+#define DVBRIDGE_RENDER_RECOVER 1
+void dvbridge_renderer_recover(struct dvbridge_renderer *renderer);
+/* Hades: the duration of a frame of the stream, in the units of the presentation times
+ * (dvbridge_set_frame_period()); 0 when not known */
+void dvbridge_render_set_frame_period(struct dvbridge_renderer *renderer, double period);
+/* Hades: what the renderer noticed of a stream, once each between two resets. */
+struct dvbridge_render_notes {
+    bool l5_master;     /* level 5 offsets read as those of a 3840x2160 master (reading) */
+    bool level_skipped; /* extension blocks of reserved levels left out (reading) */
+    struct dvbridge_reading reading; /* of the frame that brought them */
+};
+/* false when there is nothing new since the last call */
+bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);
 
 /* Produces an intermediate PQ RGB image, not a scanout-ready DV frame. */
 bool dvbridge_render_rgb(struct dvbridge_renderer *renderer, const struct pl_frame *source,

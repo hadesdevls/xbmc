@@ -25,6 +25,8 @@ struct dvbridge_hdr10_static {
 bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metadata, size_t bytes);
 
 /* Output owns its mapping; do not copy it without rebinding repr.dovi.
+ * Hades: metadata without extension blocks (no display management) is mapped too: the picture can
+ * be reconstructed, and only native output needs those blocks (dvbridge_dv_readable()).
  * A FEL picture (NLQ active) without its paired enhancement layer is refused, unless
  * residual_omitted is given (Hades): it is then mapped with the base-layer reshaping alone and
  * *residual_omitted is set, for a caller that counts such pictures while the decoder

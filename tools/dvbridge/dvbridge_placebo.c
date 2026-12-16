@@ -7,7 +7,7 @@
 bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metadata, size_t bytes)
 {
     if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
-        !dvbridge_dv_bounds(metadata, bytes))
+        !dvbridge_dv_readable(metadata, bytes))
         return false;
     *out = (struct dvbridge_hdr10_static){0};
     const AVDOVIMetadata *m = metadata;
@@ -50,7 +50,7 @@ bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
     if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata))
         return false;
     const AVDOVIMetadata *m = metadata;
-    if (!dvbridge_dv_bounds(m, bytes))
+    if (!dvbridge_dv_readable(m, bytes))
         return false;
     const AVDOVIRpuDataHeader *h = av_dovi_get_header(m);
     const AVDOVIDataMapping *map = av_dovi_get_mapping(m);
