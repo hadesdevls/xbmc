@@ -1080,7 +1080,7 @@ msgstr ""
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the output mode is not 4K
 msgctxt "#31658"
-msgid "the output mode is not 3840x2160 at 24–60 Hz"
+msgid "the output mode is not 3840x2160 at 24 to 60 Hz"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2243,7 +2243,7 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page: the output offers no 3840x2160 mode at 24 to 60 Hz
 msgctxt "#31896"
-msgid "this output has no 3840x2160 mode at 24–60 Hz"
+msgid "this output has no 3840x2160 mode at 24 to 60 Hz"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -2459,7 +2459,7 @@ msgstr ""
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the refresh rate is not adjusted to the video and stays at one that native output does not go to
 msgctxt "#31940"
-msgid "the refresh rate is fixed outside 24–60 Hz"
+msgid "the refresh rate is fixed outside 24 to 60 Hz"
 msgstr ""
 
 #: system/settings/settings.xml
