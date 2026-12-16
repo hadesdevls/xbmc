@@ -414,6 +414,13 @@ protected:
     //! Hades: VideoPicture::hdr10PlusDynamic and VideoPicture::doviFromHdr10Plus
     std::shared_ptr<const AVDynamicHDRPlus> hdr10PlusDynamic;
     bool doviFromHdr10Plus = false;
+    //! Hades: HDR10 mapped by its own scene (videoscreen.hadeshdr10scenes): the time of the picture
+    //! (VideoPicture::pts), and whether it is measured (a PQ picture that the bridge maps, with the
+    //! setting on: CWinSystemGbmGLESContext::SceneMeasurePicture()) and was given to the measurement
+    //! ahead of its presentation (CRendererVAAPIGLES::MeasureAhead())
+    double scenePts = DVD_NOPTS_VALUE;
+    bool sceneMeasured = false;
+    bool sceneMeasureQueued = false;
 #endif
   };
 

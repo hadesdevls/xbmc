@@ -3951,6 +3951,18 @@ msgctxt "#34073"
 msgid "Your graphics card could not draw it in time for this video, so Kodi's own scaling is used."
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdr10scenes" (core #42074)
+msgctxt "#34074"
+msgid "HDR10 mapped scene by scene (measured)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdr10scenes" (core #42075)
+msgctxt "#34075"
+msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest and the average light of that scene, as it does for Dolby Vision: a dark scene is no longer squeezed as much as the brightest one of the film, so it keeps more of its highlights. Within a scene the mapping changes only slowly, so the picture does not pump. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
+msgstr ""
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, player information (key O): begin
 #. Hades, heading of the player information: native Dolby Vision
