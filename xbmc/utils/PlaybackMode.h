@@ -9,6 +9,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstdio>
 #include <string>
 
 namespace KODI::UTILS
@@ -38,6 +39,49 @@ inline std::string PlaybackModeFormatName(const std::string& kind)
   if (kind == "sdr")
     return "SDR";
   return {};
+}
+
+/*!
+ * \brief The refresh rate of a display mode as the kernel takes it (drm_mode_vrefresh(), Linux
+ *        7.3): its pixel clock over its total pixels, twice that for an interlaced mode (a rate in
+ *        fields, as 1080i50 is named), half of it for a double-scanned one, and divided by its
+ *        vscan where that is above 1; 0 for a mode without a timing
+ * \param clockKHz the pixel clock in kHz, as drmModeModeInfo::clock
+ */
+inline double ModeRefresh(uint32_t clockKHz,
+                          uint32_t htotal,
+                          uint32_t vtotal,
+                          bool interlaced,
+                          bool doubleScan,
+                          uint32_t vscan)
+{
+  if (!htotal || !vtotal)
+    return 0.0;
+  const double fields = interlaced ? 2.0 : 1.0;
+  const double scans = (doubleScan ? 2.0 : 1.0) * (vscan > 1 ? vscan : 1);
+  return clockKHz * 1000.0 * fields / (static_cast<double>(htotal) * vtotal * scans);
+}
+
+/*!
+ * \brief A display mode as the player information and the notice of the playback mode say it:
+ *        "3840x2160 @ 23.976 Hz", and an interlaced mode with an "i" and its rate in fields
+ *        ("1920x1080i @ 50.000 Hz"); empty for a mode without a timing
+ */
+inline std::string ModeText(uint32_t width,
+                            uint32_t height,
+                            uint32_t clockKHz,
+                            uint32_t htotal,
+                            uint32_t vtotal,
+                            bool interlaced,
+                            bool doubleScan,
+                            uint32_t vscan)
+{
+  const double hz = ModeRefresh(clockKHz, htotal, vtotal, interlaced, doubleScan, vscan);
+  if (!(hz > 0.0))
+    return {};
+  char text[64];
+  std::snprintf(text, sizeof(text), "%ux%u%s @ %.3f Hz", width, height, interlaced ? "i" : "", hz);
+  return text;
 }
 
 //! \brief One line that says in which mode the video plays: "Dolby Vision · FEL · 3840x2160 @

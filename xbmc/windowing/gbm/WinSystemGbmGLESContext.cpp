@@ -7635,6 +7635,23 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
   }
 }
 
+// Hades: the mode that is set, as the player information and the notice of the playback mode say
+// it, and its refresh rate, both as the kernel takes it (an interlaced mode in fields:
+// KODI::UTILS::ModeText(), ModeRefresh())
+std::string ModeTextOf(const drmModeModeInfo& mode)
+{
+  return KODI::UTILS::ModeText(mode.hdisplay, mode.vdisplay, mode.clock, mode.htotal, mode.vtotal,
+                               (mode.flags & DRM_MODE_FLAG_INTERLACE) != 0,
+                               (mode.flags & DRM_MODE_FLAG_DBLSCAN) != 0, mode.vscan);
+}
+
+double ModeRefreshOf(const drmModeModeInfo& mode)
+{
+  return KODI::UTILS::ModeRefresh(mode.clock, mode.htotal, mode.vtotal,
+                                  (mode.flags & DRM_MODE_FLAG_INTERLACE) != 0,
+                                  (mode.flags & DRM_MODE_FLAG_DBLSCAN) != 0, mode.vscan);
+}
+
 // Hades: the values of the player information that are lit when they change (the Dolby Vision
 // metadata, the output, the colour of the picture, the audio format): not the counters that move
 // with every beat (the last 10 s, the GPU, the memory, the bit rates), which would be lit for ever
@@ -7980,9 +7997,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   {
     if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
         mode && mode->htotal && mode->vtotal)
-      info["hades.dv.mode"] = StringUtils::Format(
-          "{}x{} @ {:.3f} Hz", mode->hdisplay, mode->vdisplay,
-          mode->clock * 1000.0 / (static_cast<double>(mode->htotal) * mode->vtotal));
+      info["hades.dv.mode"] = ModeTextOf(*mode);
     if (native && m_dvLastWindow.valid)
     {
       info["hades.dv.shown"] = std::to_string(m_dvLastWindow.shown);
@@ -8061,9 +8076,7 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
   mode.layers = value("hades.dv.layers");
   if (const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
       selected && selected->htotal && selected->vtotal)
-    mode.mode = StringUtils::Format("{}x{} @ {:.3f} Hz", selected->hdisplay, selected->vdisplay,
-                                    selected->clock * 1000.0 /
-                                        (static_cast<double>(selected->htotal) * selected->vtotal));
+    mode.mode = ModeTextOf(*selected);
   const std::string text = m_modeAnnouncer.Update(
       CTimeUtils::GetFrameTime(), playing, m_playbackStarts.load(std::memory_order_relaxed), mode);
   if (text.empty() || !on)
@@ -9869,13 +9882,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     {
       // as the kernel takes the refresh rate of a mode (drm_mode_vrefresh()): in fields for an
       // interlaced one
-      const bool interlaced = (mode->flags & DRM_MODE_FLAG_INTERLACE) != 0;
-      const double refresh = mode->clock * 1000.0 /
-                             (static_cast<double>(mode->htotal) * mode->vtotal) *
-                             (interlaced ? 2 : 1);
-      info["hades.out.mode"] = StringUtils::Format("{}x{}{} @ {:.3f} Hz", mode->hdisplay,
-                                                   mode->vdisplay, interlaced ? "i" : "", refresh);
-      modeHz = refresh;
+      info["hades.out.mode"] = ModeTextOf(*mode);
+      modeHz = ModeRefreshOf(*mode);
     }
     if (connector && fd >= 0)
     {

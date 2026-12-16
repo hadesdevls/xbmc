@@ -32,6 +32,24 @@ TEST(TestPlaybackMode, Describe)
   EXPECT_EQ("HLG", DescribePlaybackMode({"", "hlg", "", ""}));
 }
 
+TEST(TestPlaybackMode, ModeText)
+{
+  // 3840x2160 at 23.976 Hz (CTA-861 VIC 93 at 1000/1001)
+  EXPECT_EQ("3840x2160 @ 23.976 Hz", ModeText(3840, 2160, 296703, 5500, 2250, false, false, 0));
+  // interlaced: the rate in fields, as 1080i50 and 1080i59.94 are named (VIC 20, VIC 5 at 1000/1001)
+  EXPECT_EQ("1920x1080i @ 50.000 Hz", ModeText(1920, 1080, 74250, 2640, 1125, true, false, 0));
+  EXPECT_EQ("1920x1080i @ 59.940 Hz", ModeText(1920, 1080, 74176, 2200, 1125, true, false, 0));
+  EXPECT_EQ(50.0, ModeRefresh(74250, 2640, 1125, true, false, 0));
+  // double scan and vscan: fewer frames than lines drawn
+  EXPECT_EQ("720x240 @ 30.000 Hz", ModeText(720, 240, 27000, 900, 500, false, true, 0));
+  EXPECT_EQ(30.0, ModeRefresh(27000, 900, 500, false, true, 0));
+  EXPECT_EQ(30.0, ModeRefresh(27000, 900, 500, false, false, 2));
+  EXPECT_EQ(15.0, ModeRefresh(27000, 900, 500, false, true, 2));
+  // no timing: nothing
+  EXPECT_EQ("", ModeText(1920, 1080, 148500, 0, 1125, false, false, 0));
+  EXPECT_EQ("", ModeText(1920, 1080, 148500, 2200, 0, false, false, 0));
+}
+
 TEST(TestPlaybackMode, TellsOnceAfterTheOutputSettles)
 {
   CPlaybackModeAnnouncer announcer;
