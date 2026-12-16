@@ -765,6 +765,21 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
   // make ffmpeg require more buffers
   m_vaapiConfig.maxReferences += 6;
 
+#ifdef HAVE_DVBRIDGE
+  // A dual-layer Dolby Vision stream keeps up to 6 base pictures (and their surfaces) while their
+  // enhancement pictures are decoded: 16 + 6 + 6 = 28 surfaces for HEVC, within the 32 that
+  // nvidia-vaapi-driver gives a decoder context. Each of them also holds a render picture, next
+  // to those in the renderer's queue: the pool gets as many more, so that waiting base pictures
+  // never drain that queue or stop the decoder (the output thread starts in ConfigVAAPI()).
+  if (const auto* dvStream =
+          dynamic_cast<CDVDVideoCodecFFmpeg*>(static_cast<ICallbackHWAccel*>(avctx->opaque));
+      dvStream && dvStream->NeedsDVEnhancement())
+  {
+    m_vaapiConfig.maxReferences += 6;
+    m_vaapiOutput.ReserveRenderPictures(NUM_RENDER_PICS + 6);
+  }
+#endif
+
   if (!ConfigVAAPI())
   {
     return false;
@@ -1455,6 +1470,10 @@ public:
   CVaapiRenderPicture* ProcessSyncPicture();
   void Init();
   void DeleteTextures(bool precleanup);
+#ifdef HAVE_DVBRIDGE
+  //! Render pictures up to count (only before the output thread uses the pool).
+  void Grow(unsigned int count);
+#endif
 
   std::deque<CVaapiProcessedPicture> processedPics;
   std::deque<CVaapiProcessedPicture> processedPicsAway;
@@ -1485,13 +1504,24 @@ CVaapiBufferPool::CVaapiBufferPool(CDecoder &decoder)
 CVaapiBufferPool::~CVaapiBufferPool()
 {
   CVaapiRenderPicture *pic;
-  for (unsigned int i = 0; i < NUM_RENDER_PICS; i++)
+  for (unsigned int i = 0; i < allRenderPics.size(); i++)
   {
     pic = allRenderPics[i];
     delete pic;
   }
   allRenderPics.clear();
 }
+
+#ifdef HAVE_DVBRIDGE
+void CVaapiBufferPool::Grow(unsigned int count)
+{
+  for (unsigned int i = static_cast<unsigned int>(allRenderPics.size()); i < count; i++)
+  {
+    allRenderPics.push_back(new CVaapiRenderPicture(static_cast<int>(i)));
+    freeRenderPics.push_back(static_cast<int>(i));
+  }
+}
+#endif
 
 CVideoBuffer* CVaapiBufferPool::Get()
 {
@@ -1638,6 +1668,14 @@ void COutput::Start()
 {
   Create();
 }
+
+#ifdef HAVE_DVBRIDGE
+void COutput::ReserveRenderPictures(unsigned int count)
+{
+  if (!IsRunning())
+    m_bufferPool->Grow(count);
+}
+#endif
 
 COutput::~COutput()
 {

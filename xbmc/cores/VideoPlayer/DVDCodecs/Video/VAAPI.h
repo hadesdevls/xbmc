@@ -342,6 +342,11 @@ public:
   ~COutput() override;
   void Start();
   void Dispose();
+#ifdef HAVE_DVBRIDGE
+  //! More render pictures, before Start(): a dual-layer Dolby Vision stream holds base pictures
+  //! while their enhancement pictures are decoded.
+  void ReserveRenderPictures(unsigned int count);
+#endif
   COutputControlProtocol m_controlPort;
   COutputDataProtocol m_dataPort;
 protected:

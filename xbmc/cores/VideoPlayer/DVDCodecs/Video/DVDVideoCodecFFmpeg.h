@@ -71,6 +71,9 @@ protected:
   bool m_dvOrdinary{false}; //!< RPU missing: ordinary output until the metadata is back
   unsigned int m_dvMissingRpu{0}; //!< consecutive DV pictures without their RPU
   unsigned int m_dvPresentRpu{0}; //!< consecutive DV pictures with their RPU, while ordinary
+  unsigned int m_dvLate{0}; //!< base pictures whose enhancement picture was late or missing
+  unsigned int m_dvLateInRow{0}; //!< the same, in a row
+  bool m_dvSoftware{false}; //!< the base layer is decoded in software: no enhancement layer
   void ResyncDVEnhancement(const char* reason);
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
