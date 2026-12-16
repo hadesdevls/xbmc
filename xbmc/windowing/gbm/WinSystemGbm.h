@@ -433,6 +433,14 @@ protected:
   //! sent as it is needs (KODI::UTILS::SDRWIDE)
   bool DisplayDeclaresBt2020Rgb() const;
   bool ConnectorOffersBt2020Rgb() const;
+  //! Hades: ... DCI-P3 RGB (SMPTE ST 2113 RGB in the block), and the value DCI-P3_RGB_D65: what HDR mapped to SDR in
+  //! that container needs
+  bool DisplayDeclaresP3Rgb() const;
+  bool ConnectorOffersP3Rgb() const;
+  //! Hades: the display told DCI-P3 RGB (D65) (the Colorspace DCI-P3_RGB_D65), as SetColorimetry() tells another
+  void SetColorimetryP3D65();
+  //! Hades: the Colorspace of the connector set to scanout, the colorimetry of the picture being source
+  void ApplyColorimetry(KODI::UTILS::Colorimetry source, KODI::UTILS::Colorimetry scanout);
   //! Hades: a change of mode that the driver kept refusing was given up (CModesetRetry)
   void AnnounceModesetGivenUp();
   void OnResetDisplay();

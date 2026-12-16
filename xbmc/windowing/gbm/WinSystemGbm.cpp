@@ -4349,20 +4349,10 @@ bool CWinSystemGbm::SetVideoOutput(const VideoPicture* videoPicture)
 
 void CWinSystemGbm::SetColorimetry(const VideoPicture* videoPicture)
 {
-  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  if (!drm)
-    return;
-
-  auto connector = drm->GetConnector();
-  if (!connector || !connector->SupportsProperty("Colorspace"))
-    return;
-
   KODI::UTILS::Colorimetry colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 
   if (videoPicture)
     colorimetry = KODI::UTILS::GetColorimetry(*videoPicture);
-
-  m_colorimetry = colorimetry;
 
   // The DRM Colorspace connector property controls what colorimetry tag the
   // driver transmits in the HDMI AVI InfoFrame (or DisplayPort VSC SDP). The
@@ -4390,6 +4380,27 @@ void CWinSystemGbm::SetColorimetry(const VideoPicture* videoPicture)
       scanoutColorimetry = KODI::UTILS::Colorimetry::DEFAULT;
       break;
   }
+  ApplyColorimetry(colorimetry, scanoutColorimetry);
+}
+
+void CWinSystemGbm::SetColorimetryP3D65()
+{
+  ApplyColorimetry(KODI::UTILS::Colorimetry::DCI_P3_RGB_D65,
+                   KODI::UTILS::Colorimetry::DCI_P3_RGB_D65);
+}
+
+void CWinSystemGbm::ApplyColorimetry(KODI::UTILS::Colorimetry colorimetry,
+                                     KODI::UTILS::Colorimetry scanoutColorimetry)
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm)
+    return;
+
+  auto connector = drm->GetConnector();
+  if (!connector || !connector->SupportsProperty("Colorspace"))
+    return;
+
+  m_colorimetry = colorimetry;
 
   std::optional<uint64_t> colorspace =
       connector->GetPropertyEnumValue("Colorspace", ColorimetryMap.at(scanoutColorimetry));
@@ -4408,6 +4419,20 @@ bool CWinSystemGbm::DisplayDeclaresBt2020Rgb() const
 {
   const auto info = DisplayInfo();
   return info && info->SupportsColorimetry(KODI::UTILS::Colorimetry::BT2020_RGB);
+}
+
+bool CWinSystemGbm::DisplayDeclaresP3Rgb() const
+{
+  const auto info = DisplayInfo();
+  return info && info->SupportsColorimetry(KODI::UTILS::Colorimetry::DCI_P3_RGB_D65);
+}
+
+bool CWinSystemGbm::ConnectorOffersP3Rgb() const
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  return connector && connector->SupportsProperty("Colorspace") &&
+         connector->GetPropertyEnumValue("Colorspace", "DCI-P3_RGB_D65").has_value();
 }
 
 bool CWinSystemGbm::ConnectorOffersBt2020Rgb() const

@@ -871,6 +871,9 @@ bool CDisplayInfo::SupportsColorimetry(Colorimetry colorimetry) const
     case Colorimetry::BT2020_RGB:
       return m_colorimetry->bt2020_rgb;
     case Colorimetry::ST2113_RGB:
+    // Hades: DCI-P3 RGB (D65 or theater) is what CTA-861-H names SMPTE ST 2113 RGB ("DCI-P3" before it)
+    case Colorimetry::DCI_P3_RGB_D65:
+    case Colorimetry::DCI_P3_RGB_THEATER:
       return m_colorimetry->st2113_rgb;
     case Colorimetry::ICTCP:
       return m_colorimetry->ictcp;

@@ -43,6 +43,10 @@ constexpr Primaries PrimariesBT610_625 = {{{0.640, 0.330}, {0.290, 0.600}, {0.15
                                           {0.3127, 0.3290}};
 constexpr Primaries PrimariesBT2020 = {{{0.708, 0.292}, {0.170, 0.797}, {0.131, 0.046}},
                                        {0.3127, 0.3290}};
+// Hades: DCI-P3 with the white of D65 (SMPTE EG 432-1), as a destination only: an HDR picture mapped to SDR in that
+// container (KODI::UTILS::SDRWIDE). A source of these primaries is taken as before.
+constexpr Primaries PrimariesP3D65 = {{{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}},
+                                      {0.3127, 0.3290}};
 } // namespace
 
 //------------------------------------------------------------------------------
@@ -463,6 +467,12 @@ const CMatrix<3>& CConvertMatrix::GenPrimMat()
       break;
     case AVCOL_PRI_BT2020:
       primToRGB = PrimariesBT2020;
+      m_gammaDst = 2.4;
+      break;
+    // Hades: the SDR container DCI-P3 (D65), with the EOTF of an SDR signal of BT.2020 (BT.1886's 2.4): the same
+    // conversion as into BT.2020, another matrix
+    case AVCOL_PRI_SMPTE432:
+      primToRGB = PrimariesP3D65;
       m_gammaDst = 2.4;
       break;
     default:
