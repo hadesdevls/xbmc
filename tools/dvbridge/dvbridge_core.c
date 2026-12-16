@@ -106,3 +106,39 @@ bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned m
     memcpy(margins, candidate->margins, sizeof(candidate->margins));
     return true;
 }
+
+int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *levels,
+                         unsigned max, unsigned l5[4])
+{
+    if (!candidate || !l5)
+        return -1;
+    const struct dvbridge_dv *d = &candidate->state;
+    unsigned pos = d->blocks_at;
+    if (!pos || pos >= d->size || d->size > sizeof(d->payload))
+        return -1;
+    /* As dvbridge_dv_metadata() writes each block: its length (32 bits), its level, its data.
+     * Every payload has one level 5 block, from the metadata or made for the raster. */
+    const unsigned count = d->payload[pos++];
+    bool area = false;
+    for (unsigned i = 0; i < count; ++i) {
+        if (d->size - pos < 5)
+            return -1;
+        const uint32_t length = (uint32_t)d->payload[pos] << 24 | (uint32_t)d->payload[pos + 1] << 16 |
+                                (uint32_t)d->payload[pos + 2] << 8 | (uint32_t)d->payload[pos + 3];
+        const uint8_t level = d->payload[pos + 4];
+        pos += 5;
+        if (length > d->size - pos)
+            return -1;
+        if (level == 5) {
+            if (length != 8 || area)
+                return -1;
+            for (unsigned j = 0; j < 4; ++j)
+                l5[j] = (unsigned)d->payload[pos + 2 * j] << 8 | d->payload[pos + 2 * j + 1];
+            area = true;
+        }
+        if (levels && i < max)
+            levels[i] = level;
+        pos += length;
+    }
+    return pos == d->size && area ? (int)count : -1;
+}

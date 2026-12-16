@@ -5,6 +5,7 @@
 #include "utils/DVBridgeDiagnosticState.h"
 
 #include <atomic>
+#include <cstdint>
 
 extern "C"
 {
@@ -77,6 +78,22 @@ public:
     int l2Trims = 0;
     int l5[4] = {-1, -1, -1, -1}; //!< L5 left, right, top, bottom offsets
     int l6[2] = {-1, -1}; //!< L6 MaxCLL, MaxFALL in cd/m2
+    // Hades: for the overview page of the player information
+    static constexpr unsigned int MAX_BLOCKS = 32; //!< AV_DOVI_MAX_EXT_BLOCKS
+    //! the source (mastering) display of the RPU: min, max as 12-bit PQ codes; -1 when absent
+    int source[2] = {-1, -1};
+    //! the levels of the extension blocks of the RPU, in its order
+    uint8_t levels[MAX_BLOCKS] = {};
+    unsigned int levelCount = 0;
+    //! the target displays of its L2 trims (the first l2Trims), as 12-bit PQ codes
+    uint16_t l2Targets[MAX_BLOCKS] = {};
+    //! the levels of the extension blocks of the display management metadata that the display
+    //! is sent, read back from it, in the order sent; sentCount -1 when it could not be read
+    uint8_t sent[MAX_BLOCKS] = {};
+    int sentCount = -1;
+    //! ... and its level 5 block: the active area on the 3840x2160 raster (left, right, top,
+    //! bottom), from the RPU's L5 or, when it has none, made from the picture's place
+    int sentL5[4] = {-1, -1, -1, -1};
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.

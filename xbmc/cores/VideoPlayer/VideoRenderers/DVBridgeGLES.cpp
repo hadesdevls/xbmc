@@ -25,6 +25,9 @@ extern "C"
 #include <GLES3/gl3.h>
 #include <limits>
 
+// (every extension block of an RPU has its place in a PresentedDetail)
+static_assert(AV_DOVI_MAX_EXT_BLOCKS <= CDVBridgeGLES::PresentedDetail::MAX_BLOCKS);
+
 namespace
 {
 // A line of shader source, which libplacebo logs line by line ("[ 12] ...") after a shader that
@@ -342,6 +345,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     {
       const auto* ext = av_dovi_get_ext(parsed, i);
       const auto level = ext->level;
+      if (m_pendingDetail.levelCount < PresentedDetail::MAX_BLOCKS)
+        m_pendingDetail.levels[m_pendingDetail.levelCount++] = level;
       if (level == 3 || level == 8 || level == 9 || level == 10 || level == 11 || level == 254)
         m_pendingInfo |= CDVPlaybackInfo::CM4;
       if (level == 1)
@@ -351,7 +356,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
         m_pendingDetail.l1[2] = ext->l1.max_pq;
       }
       else if (level == 2)
+      {
+        if (m_pendingDetail.l2Trims < static_cast<int>(PresentedDetail::MAX_BLOCKS))
+          m_pendingDetail.l2Targets[m_pendingDetail.l2Trims] = ext->l2.target_max_pq;
         m_pendingDetail.l2Trims++;
+      }
       else if (level == 5)
       {
         m_pendingDetail.l5[0] = ext->l5.left_offset;
@@ -366,6 +375,19 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       }
     }
     m_pendingDetail.cm4 = (m_pendingInfo & CDVPlaybackInfo::CM4) != 0;
+    // Hades: the source display of the RPU, and what of its metadata the display is sent, read
+    // back from the payload of this frame (the transport carries it; nothing else changes it)
+    const AVDOVIColorMetadata* source = av_dovi_get_color(parsed);
+    m_pendingDetail.source[0] = source->source_min_pq;
+    m_pendingDetail.source[1] = source->source_max_pq;
+    unsigned int area[4];
+    const int sent = dvbridge_sent_blocks(dvbridge_render_candidate(m_renderer),
+                                          m_pendingDetail.sent, PresentedDetail::MAX_BLOCKS, area);
+    if (sent >= 0 && sent <= static_cast<int>(PresentedDetail::MAX_BLOCKS))
+    {
+      m_pendingDetail.sentCount = sent;
+      std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
+    }
     if (!m_reportedFrame)
     {
       // Hades: in the log without debugging, to tell a stream whose picture comes out wrong
