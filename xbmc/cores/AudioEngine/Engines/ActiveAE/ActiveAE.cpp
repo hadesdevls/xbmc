@@ -2135,6 +2135,7 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
     hold.averageSoFar = soFar;
   hold.at = now;
   stream->m_rawHold = std::move(hold);
+  stream->m_rawResumeCheck = false;
 
   const double scale{IsTrueHDPassthrough() ? TRUEHD_SYNC_ERROR_SCALE : 1.0};
   CLog::Log(LOGINFO,
@@ -2243,9 +2244,10 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
   switch (hold.syncState)
   {
     case CAESyncInfo::AESyncState::SYNC_INSYNC:
-      // what the player was told stays told
+      // what the player was told stays told; its first average is held to the band of a correction
       stream->m_syncError.Flush(stream->GetErrorInterval());
       stream->m_lateStartHandedOver = false;
+      stream->m_rawResumeCheck = true;
       break;
     case CAESyncInfo::AESyncState::SYNC_ADJUST:
       // the error left to correct stays (m_lastError)
@@ -2283,6 +2285,7 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
 
 void CActiveAE::DropRawHold(CActiveAEStream* stream, const char* why)
 {
+  stream->m_rawResumeCheck = false;
   // the pools of copies go with the stream's buffers: deleted once the last of them is back, as
   // those of a stream (ClearDiscardedBuffers())
   for (auto& copies : stream->m_rawCopyPools)
@@ -3249,7 +3252,26 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
            (clockFollowsAudio && syncError < 0 && -syncError <= MAX_LATE_START_MS);
   };
 
-  if (newerror && fabs(error) > threshold && stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
+  // Hades: the first average of a passthrough stream that resumed in sync from a pause
+  // (ResumeRawStream()) is said, and held to the 30 ms that a correction lands in rather than to
+  // the threshold: a resume that the reckoning got wrong is put back once. Sound that is late is
+  // left to the player's clock where it follows the sound, as at a start.
+  bool resumeOff{false};
+  if (newerror && stream->m_rawResumeCheck &&
+      stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
+  {
+    stream->m_rawResumeCheck = false;
+    resumeOff = fabs(error) >= 30 * scale && !(clockFollowsAudio && error < 0);
+    CLog::Log(LOGINFO,
+              "ActiveAE::SyncStream - the passthrough stream ({}) that resumed from a pause is "
+              "{:.0f} ms {} the video{}",
+              CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
+              error > 0 ? "ahead of" : "behind",
+              resumeOff ? ", more than the 30 ms a correction lands in" : "");
+  }
+
+  if (newerror && (fabs(error) > threshold || resumeOff) &&
+      stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
   {
     stream->m_syncState = CAESyncInfo::AESyncState::SYNC_ADJUST;
     stream->m_processingBuffers->SetRR(1.0, m_settings.atempoThreshold);
@@ -3272,7 +3294,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
                 "ActiveAE::SyncStream - the passthrough stream ({}) is {:.0f} ms {} the video, "
                 "more than the {:.0f} ms allowed: it is put back with {}, each a cut in the sound",
                 CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
-                error > 0 ? "ahead of" : "behind", threshold / scale,
+                error > 0 ? "ahead of" : "behind",
+                (fabs(error) > threshold ? threshold : 30 * scale) / scale,
                 error > 0 ? "pauses" : "packets left out");
     }
   }

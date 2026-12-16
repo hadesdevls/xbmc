@@ -304,6 +304,9 @@ protected:
   std::vector<std::unique_ptr<CActiveAEBufferPool>> m_rawCopyPools;
   //! Hades: where the video clock last ran (PassthroughPause.h, NoteClock())
   std::optional<AE::PTPAUSE::ClockRead> m_rawClockRead;
+  //! Hades: resumed in sync from a pause: the first average is held to the band of a correction
+  //! (CActiveAE::SyncStream())
+  bool m_rawResumeCheck{false};
 };
 }
 
