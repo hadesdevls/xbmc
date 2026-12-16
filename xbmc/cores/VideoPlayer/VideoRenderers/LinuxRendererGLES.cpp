@@ -265,9 +265,12 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     dvWindow->SetDVBridgeRendererNative(native);
     // Hades: ... and how Dolby Vision Low-Latency maps its pictures to the display, where it is that
     // (from the static metadata of the picture: the gamut of its mastering display)
-    if (native && dvWindow->NativeDVLowLatency())
+    m_dvLowLatency = native && dvWindow->NativeDVLowLatency();
+    if (m_dvLowLatency)
       dvWindow->TakeDVLowLatencyMapping(picture);
   }
+  else
+    m_dvLowLatency = false;
   // Hades: a Dolby Vision picture that is not drawn natively and is reconstructed for output as
   // HDR10. The output is set up for what is sent (PQ in BT.2020, 10 bits, the static metadata of
   // the picture); from there on it is Kodi's ordinary HDR10 output. Or, on an output that takes no
@@ -745,6 +748,8 @@ bool CLinuxRendererGLES::RenderDVBridge(int idx)
   layer.video = buffer.doviVideo;
   layer.pts = buffer.doviPts;
   layer.duration = buffer.doviDuration;
+  // Hades: the picture's own HDR10+ metadata, where its Dolby Vision is made from them (Low-Latency)
+  DVHdr10Plus(idx, layer.hdr10plus);
   dvbridge_geometry geometry{};
   if (!DVGeometry(geometry))
     return DVCpuRejected("geometry");
@@ -829,6 +834,20 @@ void CLinuxRendererGLES::PlainHdr10Plus(const std::shared_ptr<const AVDynamicHDR
   dvbridge_hdr10plus_plain(metadata.get(), &plain.hdr10plus, nullptr, curveWhy);
 }
 
+void CLinuxRendererGLES::DVHdr10Plus(int idx, dvbridge_plain_hdr10plus& out) const
+{
+  out = {};
+  if (idx < 0 || idx >= NUM_BUFFERS)
+    return;
+  const CPictureBuffer& buffer = m_buffers[idx];
+  // (the metadata of each picture as the decoder holds them: its own, or those of the last one over a gap of a
+  // few pictures without, CMetadataHold)
+  const AVDynamicHDRPlus* metadata = KODI::UTILS::HDR10PLUS::ForDolbyVision(
+      buffer.doviFromHdr10Plus, buffer.m_srcColTransfer, buffer.hdr10PlusDynamic.get());
+  if (metadata)
+    dvbridge_hdr10plus_plain(metadata, &out, nullptr, nullptr);
+}
+
 void CLinuxRendererGLES::TellHdr10Plus(int index)
 {
   namespace H = KODI::UTILS::HDR10PLUS;
@@ -861,6 +880,15 @@ void CLinuxRendererGLES::TellHdr10Plus(int index)
       return;
     }
     way = H::CurveWay::DOLBY_VISION;
+    // Hades: in Low-Latency Hades maps the picture: by the curve, where the bridge takes it (DVHdr10Plus())
+    if (m_dvLowLatency)
+    {
+      dvbridge_plain plain{};
+      PlainHdr10Plus(buffer.hdr10PlusDynamic, buffer.m_srcColTransfer, plain, &refused);
+      if (!plain.hdr10plus.present && curve.curve)
+        refused = "its HDR10+ statistics give no scene to map from";
+      way = H::CurveWay::LOW_LATENCY;
+    }
   }
   else if (m_dvConvert)
   {

@@ -454,6 +454,8 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
     layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
                       static_cast<int>(plane.texheight)};
   }
+  // Hades: the picture's own HDR10+ metadata, where its Dolby Vision is made from them (Low-Latency)
+  DVHdr10Plus(idx, layer.hdr10plus);
   dvbridge_geometry geometry{};
   if (!DVGeometry(geometry))
     return DVFrameRejected("geometry");
