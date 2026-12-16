@@ -4289,6 +4289,10 @@ bool dvbridge_render_commit(struct dvbridge_renderer *r)
     /* Hades: a frame of HDR over the tunnel has no metadata to commit: it is shown or not */
     if (r && r->tunnel_frame)
         return r->ready;
+    /* ... nor a frame of graphics alone in Low-Latency (dvbridge_render_graphics()): the one frame of
+     * Low-Latency that no metadata are behind */
+    if (r && r->low_latency && !r->pending)
+        return r->ready;
     return r && r->ready && r->pending && dvbridge_commit(r->context, r->pending);
 }
 
@@ -5196,7 +5200,8 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
         const unsigned picture = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
         return picture && dvbridge_gl_pack_no_metadata(packer, picture, framebuffer, width, height, flip);
     }
-    if (!r || !r->ready || r->packed || !r->pending)
+    /* (Hades: a frame of graphics alone in Low-Latency has no metadata, dvbridge_render_graphics()) */
+    if (!r || !r->ready || r->packed || (!r->pending && !r->low_latency))
         return false;
     const unsigned rgb = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
     if (!rgb)
@@ -5297,14 +5302,17 @@ bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata,
     r->source_why = NULL;
     r->composed = DVBRIDGE_COMPOSED_NONE;
     r->base_refused = DVBRIDGE_BASE_PQ;
-    if (!r->rgb || r->low_latency || !metadata || !bytes || !isfinite(pts))
+    /* Hades: with Low-Latency, no metadata: the frame is the picture alone, packed as a picture of
+     * Low-Latency is (dvbridge_render_pack()); metadata given for it are refused (fail closed) */
+    if (!r->rgb || !isfinite(pts) || (r->low_latency ? metadata || bytes : !metadata || !bytes))
         return false;
     const struct dvbridge_geometry whole = {.source_width = 3840, .source_height = 2160,
                                             .width = 3840, .height = 2160};
     r->geometry = whole;
-    r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata, bytes, pts,
-                                      whole, false, false, &r->refused);
-    if (!r->pending)
+    r->pending = r->low_latency ? NULL
+                                : dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata,
+                                                       bytes, pts, whole, false, false, &r->refused);
+    if (!r->pending && !r->low_latency)
         return false;
     dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;

@@ -61,6 +61,11 @@ bool dvbridge_graphics_range_of(double white_nits, struct dvbridge_graphics_rang
     return true;
 }
 
+unsigned dvbridge_graphics_pq_code(double nits)
+{
+    return code12(pq_from_linear((isfinite(nits) ? nits : 0) / 10000));
+}
+
 bool dvbridge_graphics_range_expanded(double white_nits, bool midtones, unsigned peak_pq,
                                       struct dvbridge_graphics_range *range, const char **why)
 {

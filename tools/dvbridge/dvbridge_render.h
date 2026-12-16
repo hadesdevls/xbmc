@@ -935,9 +935,11 @@ bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl
  * over) for the caller to draw the GUI into (dvbridge_render_texture()), and the frame is made with metadata,
  * dvbridge_graphics_metadata()'s, over the whole raster, in the converted transport (BT.2020 YCbCr): then
  * dvbridge_render_pack(), and dvbridge_render_commit() once it is shown, as for a picture. pts: its time in the
- * units of the pictures' (a frame that follows on from the one before keeps the scene). Not with Low-Latency,
- * which sends no metadata and a picture mapped to the display. false: nothing is prepared (why, where the
- * metadata could not be made: dvbridge_render_refused()). The GL state is put back. */
+ * units of the pictures' (a frame that follows on from the one before keeps the scene). Hades: with Low-Latency,
+ * which sends no metadata and a picture that the display shows as it is sent, no metadata are given (NULL, 0;
+ * any given are refused): the frame is the picture alone, packed as a picture of Low-Latency is, with no
+ * metadata in the chroma, and committed once shown with nothing to commit. false: nothing is prepared (why,
+ * where the metadata could not be made: dvbridge_render_refused()). The GL state is put back. */
 #define DVBRIDGE_RENDER_GRAPHICS 1
 bool dvbridge_render_graphics(struct dvbridge_renderer *renderer, const void *metadata, size_t bytes,
                               double pts);

@@ -1952,38 +1952,49 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand)
   m_direct = false;
   m_pendingInfo = 0;
   m_pendingDetail = {};
-  if (!m_renderer || m_lowLatencyOn)
+  if (!m_renderer)
     return Fail("graphics-unavailable");
   SamplePasses();
   Cm40Video(0, true);
+  // Hades: with Low-Latency, no metadata: the GUI as it is drawn, which the display shows as it is sent; an SDR
+  // video under it expanded to HDR goes up to the peak of the display's Low-Latency target (the mapping's), not to
+  // that of UseContentMapping()
+  const unsigned int peak =
+      m_lowLatencyOn ? dvbridge_graphics_pq_code(m_lowLatency.peak) : m_cm40PeakPq;
   // the metadata of this white (dvbridge_graphics_metadata()), made again only when it changes; the first frame
   // of a white starts a scene. Hades: with an SDR video under the GUI expanded to HDR, those of the expanded
   // picture (dvbridge_graphics_range_expanded()), with the display's peak of UseContentMapping()
-  if (!m_graphics || m_graphicsWhite != whitePercent || m_graphicsScene != newScene ||
-      m_graphicsExpand != expand || m_graphicsPeak != m_cm40PeakPq)
+  if (!m_graphicsMade || m_graphicsWhite != whitePercent || m_graphicsScene != newScene ||
+      m_graphicsExpand != expand || m_graphicsPeak != peak || m_graphicsLowLatency != m_lowLatencyOn)
   {
     av_free(m_graphics);
     m_graphics = nullptr;
     const double white = 203.0 * whitePercent / 100.0;
     dvbridge_graphics_range range{};
     m_graphicsWhy = nullptr;
-    if (expand ? dvbridge_graphics_range_expanded(white, expand == DVBRIDGE_BRIGHTER_MIDTONES, m_cm40PeakPq,
-                                                  &range, &m_graphicsWhy)
-               : dvbridge_graphics_range_of(white, &range))
+    const bool ranged =
+        expand ? dvbridge_graphics_range_expanded(white, expand == DVBRIDGE_BRIGHTER_MIDTONES, peak, &range,
+                                                  &m_graphicsWhy)
+               : dvbridge_graphics_range_of(white, &range);
+    if (ranged && !m_lowLatencyOn)
       m_graphics = dvbridge_graphics_metadata_of(&range, white, newScene, &m_graphicsSize);
-    m_graphicsRange = m_graphics ? range : dvbridge_graphics_range{};
-    m_graphicsWhite = m_graphics ? whitePercent : 0;
+    m_graphicsMade = ranged && (m_lowLatencyOn || m_graphics);
+    m_graphicsRange = m_graphicsMade ? range : dvbridge_graphics_range{};
+    m_graphicsWhite = m_graphicsMade ? whitePercent : 0;
     m_graphicsScene = newScene;
     m_graphicsExpand = expand;
-    m_graphicsPeak = m_cm40PeakPq;
-    if (!m_graphics)
+    m_graphicsPeak = peak;
+    m_graphicsLowLatency = m_lowLatencyOn;
+    if (!m_graphicsMade)
       return Fail("graphics-metadata");
   }
   // The frames of the menus follow on from one another (a millisecond apart: the scene goes on, with the same
   // metadata id); their times are their own, and a video's that follow are another stream's.
   m_graphicsPts += 1000.0;
   dvbridge_render_set_frame_period(m_renderer, 0);
-  m_prepared = dvbridge_render_graphics(m_renderer, m_graphics, m_graphicsSize, m_graphicsPts);
+  m_prepared = m_lowLatencyOn
+                   ? dvbridge_render_graphics(m_renderer, nullptr, 0, m_graphicsPts)
+                   : dvbridge_render_graphics(m_renderer, m_graphics, m_graphicsSize, m_graphicsPts);
   if (!m_prepared)
   {
     if (const char* why = dvbridge_render_refused(m_renderer))
