@@ -141,6 +141,9 @@ protected:
   // Pictures of packets dropped to reach a seek target, see ProcessDecoderOutput()
   bool m_awaitingFirstKeptPacket{true};
   bool m_seekDropping{false};
+  //! Hades: the size of a full frame of two views was corrected (StereoEyeSize.h) and said in the
+  //! log, once a stream
+  bool m_fullFrameEyeSaid{false};
   double m_seekDropBeforePts{DVD_NOPTS_VALUE};
   int m_seekDroppedPictures{0};
 

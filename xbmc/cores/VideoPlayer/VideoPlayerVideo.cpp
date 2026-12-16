@@ -15,6 +15,7 @@
 #include "OverlayFrameMatch.h"
 #include "RepeatedField.h"
 #include "ServiceBroker.h"
+#include "StereoEyeSize.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
@@ -231,6 +232,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
     m_fForcedAspectRatio = static_cast<float>(hint.aspect);
   else
     m_fForcedAspectRatio = 0.0f;
+  m_fullFrameEyeSaid = false;
 
   if (m_pVideoCodec && m_pVideoCodec->Reconfigure(hint))
   {
@@ -857,6 +859,19 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
       {
         m_picture.stereoMode = stereoMode;
       }
+    }
+
+    // Hades: one eye of a full frame of side by side or top and bottom given the size of the whole
+    // frame (StereoEyeSize.h)
+    if (KODI::STEREO_EYE::FullFrameEye(m_picture.stereoMode, m_picture.iDisplayWidth,
+                                       m_picture.iDisplayHeight) &&
+        !m_fullFrameEyeSaid)
+    {
+      m_fullFrameEyeSaid = true;
+      CLog::Log(LOGINFO,
+                "CVideoPlayerVideo: a full frame of {} given the size of the whole frame: each eye "
+                "shown at {}x{}",
+                m_picture.stereoMode, m_picture.iDisplayWidth, m_picture.iDisplayHeight);
     }
 
     // if frame has a pts (usually originating from demux packet), use that
