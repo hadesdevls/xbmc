@@ -677,6 +677,17 @@ void CVideoPlayerAudio::Process()
         continue;
       }
 
+      // Hades: a frame that is not all out yet goes out before its codec takes another packet: the
+      // frame is the codec's until then (the passthrough codec parses a packet into the buffer that
+      // the frame points to, and makes that buffer again for a larger frame). It is still in hand
+      // here when a message of priority came between its parts (as after its output stalled).
+      if (audioframe.nb_frames > audioframe.framesOut)
+      {
+        m_messageQueue.PutBack(pMsg);
+        onlyPrioMsgs = true;
+        continue;
+      }
+
       if (!m_pAudioCodec->AddData(*pPacket))
       {
         m_messageQueue.PutBack(pMsg);
