@@ -265,7 +265,7 @@ Why WhyOf(const char* off, const char* const* noData)
     return Why::NO_DATA;
   if (is(OFF_MEASURED))
     return Why::MEASURED;
-  if (is(OFF_WHOLE))
+  if (is(OFF_WHOLE) || is(OFF_CROPPED))
     return Why::WHOLE;
   if (is(OFF_SMALL))
     return Why::SMALL;

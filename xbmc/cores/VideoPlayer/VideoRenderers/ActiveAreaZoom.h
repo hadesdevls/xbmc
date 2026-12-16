@@ -71,6 +71,7 @@ constexpr const char* OFF_SIZE = "the picture is not of the size its area was re
 constexpr const char* OFF_3D = "the video is in 3D or rotated";
 constexpr const char* OFF_VIEW_MODE = "the view mode is the user's";
 constexpr const char* OFF_MENU = "a disc menu is shown";
+constexpr const char* OFF_CROPPED = "the file shows a part of the picture itself: its active area";
 constexpr const char* OFF_NOT_LARGER =
     "the screen shows the active area no larger than the whole picture";
 

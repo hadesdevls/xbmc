@@ -10,6 +10,7 @@
 
 #include "Interface/StreamInfo.h"
 #include "cores/FFmpeg.h"
+#include "cores/VideoPlayer/ContainerCrop.h"
 #include "cores/VideoPlayer/FieldCadence.h"
 #include "utils/LanguageTag.h"
 
@@ -184,6 +185,9 @@ public:
   bool bVFR = false; // variable framerate
   bool bPTSInvalid = false; // pts cannot be trusted (avi's).
   bool bForcedAspect = false; // aspect is forced from container
+  //! Hades: the part of the picture that the file says is shown (ContainerCrop.h); fAspect is the
+  //! display aspect ratio of that part
+  KODI::CONTAINER_CROP::Crop crop;
   int iOrientation = 0; // orientation of the video in degrees counter clockwise
   int iBitsPerPixel = 0;
   int iBitRate = 0;

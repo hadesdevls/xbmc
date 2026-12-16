@@ -11,6 +11,7 @@
 #include "DVDResource.h"
 #include "DVMetadataBuffer.h"
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
+#include "cores/VideoPlayer/ContainerCrop.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
 
@@ -194,6 +195,9 @@ public:
   unsigned int iHeight;
   unsigned int iDisplayWidth;           //< width of the picture without black bars
   unsigned int iDisplayHeight;          //< height of the picture without black bars
+  //! Hades: the part of the picture that the file says is shown, in 2D (ContainerCrop.h); the
+  //! display size is that of the part
+  KODI::CONTAINER_CROP::Crop crop;
 
 private:
   VideoPicture(VideoPicture const&) = default;

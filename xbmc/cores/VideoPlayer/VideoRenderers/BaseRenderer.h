@@ -15,6 +15,7 @@
 #include "VideoShaders/ShaderFormats.h"
 #include "cores/IPlayer.h"
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
+#include "cores/VideoPlayer/ContainerCrop.h"
 #include "utils/Geometry.h"
 
 #include <string>
@@ -147,6 +148,14 @@ public:
     m_activeArea = zoom;
     m_activeAreaMenu = menu;
   }
+  /*!
+   * \brief Hades: the part of the picture that the file says is shown (ContainerCrop.h,
+   *        VideoPicture::crop), before Configure(): drawn as the source rectangle, in 2D
+   *        (ManageRenderArea())
+   */
+  void SetContainerCrop(const KODI::CONTAINER_CROP::Crop& crop) { m_crop = crop; }
+  //! Hades: the crop that the last place computed draws (none in 3D)
+  KODI::CONTAINER_CROP::Crop ContainerCropShown() const { return m_cropShown; }
   //! Hades: the last place computed (ManageRenderArea()) is the zoom to the active area
   bool ActiveAreaZoomed() const { return m_activeAreaOn; }
 
@@ -230,6 +239,9 @@ protected:
   CRect m_destRect;
   CRect m_sourceRect;
   CRect m_viewRect;
+  //! Hades: SetContainerCrop(), and ContainerCropShown()
+  KODI::CONTAINER_CROP::Crop m_crop;
+  KODI::CONTAINER_CROP::Crop m_cropShown;
 
   // rendering flags
   unsigned m_iFlags = 0;

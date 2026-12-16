@@ -94,6 +94,7 @@ void VideoPicture::Reset()
   iHeight = 0;
   iDisplayWidth = 0;
   iDisplayHeight = 0;
+  crop = {};
 }
 
 VideoPicture& VideoPicture::CopyRef(const VideoPicture &pic)
@@ -138,7 +139,8 @@ bool VideoPicture::IsSameParams(const VideoPicture& pic) const
 {
   return this->iWidth == pic.iWidth && this->iHeight == pic.iHeight &&
          this->iDisplayWidth == pic.iDisplayWidth && this->iDisplayHeight == pic.iDisplayHeight &&
-         this->stereoMode == pic.stereoMode && this->color_primaries == pic.color_primaries &&
+         this->crop == pic.crop && this->stereoMode == pic.stereoMode &&
+         this->color_primaries == pic.color_primaries &&
          this->color_transfer == pic.color_transfer && this->hdrType == pic.hdrType &&
          CompareDisplayMetadata(pic);
 }
