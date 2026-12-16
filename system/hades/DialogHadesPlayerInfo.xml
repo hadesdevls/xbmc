@@ -12515,13 +12515,37 @@
 				<ondown>Close</ondown>
 				<onclick>PlayerControl(HadesDVOutput)</onclick>
 				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)">5556</onup>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)">5557</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557) + !Control.IsVisible(5562)">5557</onup>
+				<onup condition="Control.IsVisible(5562)">5562</onup>
 				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)">5555</onup>
 				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)">5558</onup>
 				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559)">5559</onup>
 				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5551)">5551</onup>
 				<onup condition="String.IsEmpty(Window(Home).Property(HadesPlayerInfoPage))">5550</onup>
 				<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<pulseonselect>no</pulseonselect>
+			</control>
+			<control type="button" id="5562">
+				<left>615</left>
+				<top>664</top>
+				<width>530</width>
+				<height>56</height>
+				<font>font10</font>
+				<textoffsetx>24</textoffsetx>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textcolor>FFEEF1F6</textcolor>
+				<focusedcolor>FF0D0E12</focusedcolor>
+				<label>$INFO[Window(Home).Property(hades.video.upscalerscope)]</label>
+				<label2>$INFO[Window(Home).Property(hades.video.upscaler)]</label2>
+				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
+				<ondown condition="Control.IsVisible(5561)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+				<onclick>PlayerControl(HadesUpscaler)</onclick>
+				<onup>5557</onup>
+				<visible>[String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557) + !String.IsEmpty(Window(Home).Property(hades.video.upscaler))]</visible>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<pulseonselect>no</pulseonselect>
 			</control>
@@ -12534,8 +12558,9 @@
 				<orientation>horizontal</orientation>
 				<itemgap>4</itemgap>
 				<onup>Close</onup>
-				<ondown condition="Control.IsVisible(5561)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+				<ondown condition="Control.IsVisible(5562)">5562</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5562)">Close</ondown>
 				<control type="togglebutton" id="5556">
 					<width min="110">auto</width>
 					<height>52</height>
@@ -12574,6 +12599,7 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5557,Home)</onfocus>
+					<onclick condition="!String.IsEmpty(Window(Home).Property(hades.video.upscaler))">PlayerControl(HadesUpscaler)</onclick>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>

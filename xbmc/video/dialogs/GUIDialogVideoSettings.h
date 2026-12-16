@@ -37,6 +37,18 @@ public:
   //! Hades: asks for it with the list dialog of the skin and chooses the answer
   //! (PlayerControl(HadesDVOutput); the Dolby Vision page of the player information has a button)
   static void SelectDVOutput();
+  /*!
+   * \brief Hades: the upscaler of the videos of the kind of the one that plays (1080p and above,
+   *        below 1080p, or animation where that has a setting of its own): the setting of Player >
+   *        Videos that decides it, a setting for all the videos of that kind; empty when no video
+   *        plays or the settings are not there
+   */
+  static std::string UpscalerChoiceName();
+  //! Hades: ... and the name of that kind, as the button of the player information says it
+  static std::string UpscalerScopeName();
+  //! Hades: asks for it with the list dialog of the skin and sets that setting to the answer
+  //! (PlayerControl(HadesUpscaler); the Video page of the player information has a button)
+  static void SelectUpscaler();
 #endif
 
   CGUIDialogVideoSettings();

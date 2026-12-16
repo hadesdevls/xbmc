@@ -58,6 +58,9 @@
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#ifdef HAVE_DVBRIDGE
+#include "video/dialogs/GUIDialogVideoSettings.h"
+#endif
 
 extern "C"
 {
@@ -11765,6 +11768,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.sum.abadge", ""},
       {"hades.audio.spk", ""},
       {"hades.audio.spkfrom", ""},
+      {"hades.video.upscaler", ""},
+      {"hades.video.upscalerscope", ""},
       {"hades.video.color", ""},
       {"hades.video.colorkind", ""},
       {"hades.video.matrix", ""},
@@ -12317,6 +12322,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     else
       m_speakersUnknownSince = {};
     info["hades.sum.abadge"] = AudioBadge(audio.codecName, bed, audio.channels);
+#ifdef HAVE_DVBRIDGE
+    // Hades: the upscaler of the videos of this one's kind, a setting for all of them, and which
+    // kind (the button of the Video page and OK on its tab: PlayerControl(HadesUpscaler))
+    info["hades.video.upscaler"] = CGUIDialogVideoSettings::UpscalerChoiceName();
+    info["hades.video.upscalerscope"] = CGUIDialogVideoSettings::UpscalerScopeName();
+#endif
     // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
     // to the display is told where the sink is opened
     if (info["hades.audio.path"] == "pcm" && info["hades.audio.why"].empty())

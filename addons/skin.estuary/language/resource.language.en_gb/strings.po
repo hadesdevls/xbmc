@@ -3963,6 +3963,42 @@ msgctxt "#54075"
 msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest and the average light of that scene, as it does for Dolby Vision: a dark scene is no longer squeezed as much as the brightest one of the film, so it keeps more of its highlights. Within a scene the mapping changes only slowly, so the picture does not pump. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
 msgstr ""
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: the button of the upscaler on the Video page of the player information, for a video of 1080p and above (core #62076)
+msgctxt "#54076"
+msgid "Upscaler (1080p and above)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: the button of the upscaler on the Video page of the player information, for a video below 1080p (core #62077)
+msgctxt "#54077"
+msgid "Upscaler (below 1080p)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: the button of the upscaler on the Video page of the player information, for animation that has a setting of its own (core #62078)
+msgctxt "#54078"
+msgid "Upscaler (animation)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: heading of the list of the upscaler from the player information: the setting is for every video of 1080p and above (core #62079)
+msgctxt "#54079"
+msgid "Upscaler for every video of 1080p and above"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: heading of the list of the upscaler from the player information: the setting is for every video below 1080p (core #62080)
+msgctxt "#54080"
+msgid "Upscaler for every video below 1080p"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: heading of the list of the upscaler from the player information: the setting is for all animation (core #62081)
+msgctxt "#54081"
+msgid "Upscaler for all animation"
+msgstr ""
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, player information (key O): begin
 #. Hades, heading of the player information: native Dolby Vision

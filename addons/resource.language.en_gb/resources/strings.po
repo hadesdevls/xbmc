@@ -27872,6 +27872,42 @@ msgctxt "#62075"
 msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest and the average light of that scene, as it does for Dolby Vision: a dark scene is no longer squeezed as much as the brightest one of the film, so it keeps more of its highlights. Within a scene the mapping changes only slowly, so the picture does not pump. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
 msgstr ""
 
+#. Hades: the button of the upscaler on the Video page of the player information, for a video of 1080p and above; translated in Estuary (#54076)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62076"
+msgid "Upscaler (1080p and above)"
+msgstr ""
+
+#. Hades: the button of the upscaler on the Video page of the player information, for a video below 1080p; translated in Estuary (#54077)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62077"
+msgid "Upscaler (below 1080p)"
+msgstr ""
+
+#. Hades: the button of the upscaler on the Video page of the player information, for animation that has a setting of its own; translated in Estuary (#54078)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62078"
+msgid "Upscaler (animation)"
+msgstr ""
+
+#. Hades: heading of the list of the upscaler from the player information: the setting is for every video of 1080p and above; translated in Estuary (#54079)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62079"
+msgid "Upscaler for every video of 1080p and above"
+msgstr ""
+
+#. Hades: heading of the list of the upscaler from the player information: the setting is for every video below 1080p; translated in Estuary (#54080)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62080"
+msgid "Upscaler for every video below 1080p"
+msgstr ""
+
+#. Hades: heading of the list of the upscaler from the player information: the setting is for all animation; translated in Estuary (#54081)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62081"
+msgid "Upscaler for all animation"
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadessdrbt2020"; translated in Estuary (#54120)
 #: system/settings/settings.xml
 msgctxt "#62120"
