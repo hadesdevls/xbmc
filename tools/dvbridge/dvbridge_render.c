@@ -85,6 +85,9 @@ struct dvbridge_renderer {
     /* Hades: the picture is composed by libplacebo's own reshaping, not as ETSI GS CCM 001 composes it
      * (dvbridge_render_use_ccm_composer()) */
     bool legacy_composer;
+    /* Hades: the base layer is SDR, in BT.1886 (dvbridge_render_set_base_sdr()); the last render of
+     * such a picture was not composed so (base_sdr_refused) */
+    bool base_sdr, base_sdr_refused;
     /* Hades: the transport state that the candidates are prepared from: that of another renderer
      * during dvbridge_render_reference(), else NULL (this renderer's own context) */
     const struct dvbridge_context *serializer;
@@ -861,6 +864,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     params.dovi_ccm_planes[0] = r->planes[0];
     params.dovi_ccm_planes[1] = r->planes[1];
     params.dovi_ccm_composed = composed;
+    params.dovi_ccm_bl_transfer = r->base_sdr ? PL_COLOR_TRC_BT_1886 : PL_COLOR_TRC_UNKNOWN;
     step_down(&params, r->step);
     /* the rows of the bars are not composed: the packer writes them black without reading them,
      * and its filter reads at most 6 chroma rows beyond the active ones, which the composer
@@ -873,6 +877,8 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     }
     time_render(r, &params);
     bool ok = pl_render_image(r->renderer, &image, &frame, &params) && *composed;
+    /* Hades: a base layer in BT.1886 is composed as clause 5.5 says or not at all */
+    r->base_sdr_refused = r->base_sdr && !*composed;
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !errors.errors && !errors.num_disabled_hooks;
     const unsigned luma = ok ? pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL) : 0;
@@ -1029,6 +1035,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     // through the output transfer function or clear a full-raster frame twice.
     params.border = PL_CLEAR_SKIP;
     params.dovi_ccm = !r->legacy_composer;
+    params.dovi_ccm_bl_transfer = r->base_sdr ? PL_COLOR_TRC_BT_1886 : PL_COLOR_TRC_UNKNOWN;
+    bool ccm_composed = false;
+    params.dovi_ccm_composed = &ccm_composed;
     step_down(&params, r->step);
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins))
@@ -1094,6 +1103,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     time_render(r, &params);
     r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
+    r->base_sdr_refused = r->base_sdr && !ccm_composed;
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
@@ -1563,6 +1573,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.skip_caching_single_frame = true;
     params.border = PL_CLEAR_SKIP;
     params.dovi_ccm = !r->legacy_composer;
+    /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
+    params.dovi_ccm_bl_transfer = r->base_sdr && !plain ? PL_COLOR_TRC_BT_1886 : PL_COLOR_TRC_UNKNOWN;
+    bool ccm_composed = false;
+    params.dovi_ccm_composed = &ccm_composed;
     /* (the levels step down the reconstruction: a plain picture has none) */
     step_down(&params, plain ? 0 : r->step);
     bool clamped = false;
@@ -1611,6 +1625,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
               (peak_hook ? to_display.called : clamped) && (!plain || signal_clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    r->base_sdr_refused = r->base_sdr && !plain && !ccm_composed;
     if (ok) {
         r->hdr10_shown = into;
         r->hdr10_whole = true;
@@ -1756,6 +1771,17 @@ void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *r, bool use)
         r->legacy_composer = !use;
 }
 
+void dvbridge_render_set_base_sdr(struct dvbridge_renderer *r, bool sdr)
+{
+    if (r)
+        r->base_sdr = sdr;
+}
+
+bool dvbridge_render_base_sdr_refused(const struct dvbridge_renderer *r)
+{
+    return r && r->base_sdr_refused;
+}
+
 struct dvbridge_renderer *dvbridge_renderer_create_reference(pl_gpu gpu, pl_log log)
 {
     struct dvbridge_renderer *r = create_renderer(gpu, log, true);
@@ -1798,6 +1824,8 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->rgb_clean = false;
     ref->step = main->step;
     ref->legacy_composer = main->legacy_composer;
+    /* (Hades: the transfer of the base layer: as main's pictures have it) */
+    ref->base_sdr = main->base_sdr;
     /* the transport: as certified source devices send it, or converted (it changes the bytes on
      * purpose). The source transport's switches that are to give the same bytes are off: the rows
      * of the bars left out of the composition (with Opt1: early_off) and the chroma rows and

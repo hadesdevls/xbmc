@@ -2208,6 +2208,8 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviConvert = m_dvConvert;
   pVideoPicture->doviBaseIsPicture = DVBRIDGE::BaseLayerIsKnownPicture(
       m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
+  pVideoPicture->doviBaseSdr = DVBRIDGE::BaseLayerIsSdr(
+      m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
   pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->doviRpuRepeated = false;

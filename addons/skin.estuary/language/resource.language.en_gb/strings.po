@@ -2181,6 +2181,12 @@ msgid "Java is there, but not the Java part of libbluray {0} (libbluray-j2se-{0}
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the base layer of the stream is SDR (BT.1886, profile 8.2), and its pictures could not be composed and converted to PQ as ETSI GS CCM 001 clause 5.5 says (kodi.log says why); the video goes on as Kodi plays it, from its SDR base layer
+msgctxt "#31874"
+msgid "the SDR base layer (BT.1886) could not be composed as ETSI GS CCM 001 says"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
 msgctxt "#31890"
 msgid "the TV is on a DisplayPort output or converter"

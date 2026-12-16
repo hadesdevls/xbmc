@@ -37,6 +37,10 @@ public:
     double duration;
     //! Hades: where the chroma samples of the picture are (dvbridge_gl_frame_import())
     AVChromaLocation chroma = AVCHROMA_LOC_UNSPECIFIED;
+    //! Hades: the base layer of the stream is SDR, in BT.1886 (VideoPicture::doviBaseSdr):
+    //! composed as ETSI GS CCM 001 clause 5.5 says, or not at all
+    //! (dvbridge_render_set_base_sdr())
+    bool baseSdr = false;
   };
 
   CDVBridgeGLES() = default;
@@ -51,6 +55,10 @@ public:
   //! another surface: the direct way is used only into an 8-bit one, as Initialize() checks.
   void UpdateScanout();
   void Reset();
+  //! Hades: the base layer of the last picture prepared is SDR (BT.1886, profile 8.2) and its
+  //! picture could not be composed as ETSI GS CCM 001 clause 5.5 says: the code of that reason for
+  //! the player information when native output is given up ("sdrbase"), or nullptr
+  const char* RefusalCode() const;
   bool Prepare(const Layer& base, const Layer* enhancement,
                const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false);
   //! \param layerWithoutResidual the picture has an enhancement picture that is not given
