@@ -111,6 +111,14 @@ static inline enum dvbridge_hdr10_curve dvbridge_hdr10_curve_of_setting(int valu
            : value == 2 ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
                         : DVBRIDGE_HDR10_CURVE_SPLINE;
 }
+/* Hades: the curve of the setting videoscreen.hadesdvllcurve (Low-Latency): 1 BT.2390 (the report's knee), 0
+ * libplacebo's spline, any other value the curve of SMPTE ST 2094-10 Annex B.2 (3, the default) */
+static inline enum dvbridge_hdr10_curve dvbridge_ll_curve_of_setting(int value)
+{
+    return value == 1 ? DVBRIDGE_HDR10_CURVE_BT2390
+           : value == 0 ? DVBRIDGE_HDR10_CURVE_SPLINE
+                        : DVBRIDGE_HDR10_CURVE_ST2094_10;
+}
 #define DVBRIDGE_HDR10_PEAK_MIN 10.0f
 #define DVBRIDGE_HDR10_PEAK_MAX 10000.0f
 /* Hades: the signal the mapped picture is written in. HDR10 (the default, 0): PQ in BT.2020, for a

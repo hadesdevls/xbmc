@@ -7291,7 +7291,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help: the tone curve of Low-Latency Dolby Vision (core #64100)
 msgctxt "#64200"
-msgid "How Low-Latency Dolby Vision is fitted to your display's brightness. SMPTE ST 2094-10: the curve that the metadata of Dolby Vision is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker. BT.2390: the curve used before LibreELEC Hades 2.0: everything below a point close to the display's peak stays as mastered, and what is brighter is flattened towards the peak."
+msgid "How Low-Latency Dolby Vision is fitted to your display's brightness. SMPTE ST 2094-10: the curve that the metadata of Dolby Vision is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker. BT.2390: the curve used before LibreELEC Hades 2.0: everything below a point close to the display's peak stays as mastered, and what is brighter is flattened towards the peak. Spline: libplacebo's own curve, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display."
 msgstr ""
 
 #: system/settings/settings.xml
