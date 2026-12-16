@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <string>
 #include <vector>
 
 extern "C"
@@ -151,6 +152,36 @@ public:
    * \param program index of the program that plays; any other value: all streams play
    */
   static Layers Find(AVFormatContext* context, unsigned int program);
+
+  /*!
+   * \brief Hades: the line of the log for a pair of tracks whose second one has not the size of an
+   *        enhancement layer for the first (Layers::Result::WRONG_SIZE)
+   * \param base, enhancement the stream indexes of the pair as the container groups it
+   *
+   * The line said "the base layer plays alone" in every case. Two tracks of the same size (above
+   * 1920x1080: a pair of that size is joined) are two whole pictures, such as a file with a Dolby
+   * Vision video stream and an HDR10 or HDR10+ one of the same picture: neither is a base layer
+   * nor an enhancement layer, and each plays as a video stream of its own, as do two tracks of
+   * other sizes.
+   */
+  static std::string WrongSizeReason(
+      int base, int enhancement, int baseWidth, int baseHeight, int width, int height)
+  {
+    const std::string first = std::to_string(base);
+    const std::string second = std::to_string(enhancement);
+    if (baseWidth == width && baseHeight == height)
+      return "CDVDDemuxFFmpeg: streams " + first + " and " + second +
+             " are two video tracks of the same size (" + std::to_string(width) + "x" +
+             std::to_string(height) +
+             ") that the container groups as Dolby Vision: two whole pictures, not a base layer "
+             "and its enhancement layer. Not joined: each plays as a video stream of its own";
+    return "CDVDDemuxFFmpeg: the second HEVC track of this stream (stream " + second + ", " +
+           std::to_string(width) + "x" + std::to_string(height) +
+           ") does not have the size of a Dolby Vision enhancement layer for the base layer of "
+           "stream " +
+           first + " (" + std::to_string(baseWidth) + "x" + std::to_string(baseHeight) +
+           "): not joined, each plays as a video stream of its own";
+  }
 
   /*!
    * \brief The record of a stream that no Dolby Vision record declares, from what an access unit
