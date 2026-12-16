@@ -12,6 +12,7 @@
 #include "BlurayGraphicsRange.h"
 #include "BlurayJoin.h"
 #include "BlurayMenuState.h"
+#include "BlurayPgLanguage.h"
 #include "BlurayStillWait.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Overlay/DVDOverlayImage.h"
@@ -509,6 +510,11 @@ bool CDVDInputStreamBluray::Open()
       m_titleInfo = GetTitleLongest();
   }
 
+  // Hades: with the subtitles set to "None", the subtitle stream that libbluray chooses is one it
+  // hides, in the language of the audio it plays, and only its forced lines show
+  // (BlurayPgLanguage.h)
+  SubtitleLanguageForNone();
+
   if (m_navmode)
   {
 
@@ -687,6 +693,29 @@ void CDVDInputStreamBluray::SelectSubtitleStream(int pid, bool visible)
   m_userPgVisible = visible;
   if (m_event.event == BD_EVENT_NONE && !(m_navmode && m_hold == HOLD_HELD))
     TellUserChoice();
+}
+
+void CDVDInputStreamBluray::SubtitleLanguageForNone()
+{
+  const auto settings{CServiceBroker::GetSettingsComponent()->GetSettings()};
+  if (!m_bd || !StringUtils::EqualsNoCase(
+                   settings->GetString(CSettings::SETTING_LOCALE_SUBTITLELANGUAGE),
+                   std::string(LANGINFO::subLanguageNone)))
+    return;
+
+  // the audio language given to the disc (SetupPlayerSettings()), and the audio of the title that
+  // plays: the main title with the menus, the playlist itself without them
+  const std::string audioLang{g_langInfo.GetDVDAudioLanguage().AsIso6392T()};
+  const std::vector<std::string> titleAudio{
+      m_navmode ? KODI::BLURAYSUBTITLES::MainTitleAudioLanguages(m_bd)
+                : KODI::BLURAYSUBTITLES::TitleAudioLanguages(m_titleInfo)};
+  const std::string language{KODI::BLURAYSUBTITLES::LanguageForNone(audioLang, titleAudio)};
+  bd_set_player_setting_str(m_bd, BLURAY_PLAYER_SETTING_PG_LANG, language.c_str());
+  CLog::Log(LOGINFO,
+            "CDVDInputStreamBluray::Open - subtitles set to none: the disc is given \"{}\" as its "
+            "subtitle language (audio language \"{}\"; the audio of the {}: {})",
+            language, audioLang, m_navmode ? "main title" : "title",
+            titleAudio.empty() ? std::string("not known") : StringUtils::Join(titleAudio, ","));
 }
 
 void CDVDInputStreamBluray::TellUserChoice()
