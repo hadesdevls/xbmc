@@ -1530,18 +1530,13 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     // Hades: amdgpu offers the tunnel on its DCN display cores only; on DCE 11.2 to 12 (Polaris,
     // Vega) it is not offered unless the kernel is told so (amdgpu.dvbridge_dce=1): the one
     // display tried with it, on an RX 550, showed the Dolby Vision logo and black (the reason code
-    // stays "output", which the player information already names)
-    if (drmVersionPtr version = m_DRM ? drmGetVersion(m_DRM->GetFileDescriptor()) : nullptr)
-    {
-      if (version->name && std::string_view(version->name) == "amdgpu")
-      {
-        reason = "the amdgpu driver offers no Dolby Vision tunnel on this graphics chip: on the "
-                 "display cores of Polaris and Vega (DCE) it is not offered unless the kernel is "
-                 "told so (amdgpu.dvbridge_dce=1), because it has not been seen to show a picture "
-                 "there (the kernel log says so); Dolby Vision plays converted to HDR10";
-      }
-      drmFreeVersion(version);
-    }
+    // stays "output", which the player information already names). (The driver as it was read when
+    // the device was opened: this is asked with each picture of a Dolby Vision video.)
+    if (m_DRM && m_DRM->DriverName() == "amdgpu")
+      reason = "the amdgpu driver offers no Dolby Vision tunnel on this graphics chip: on the "
+               "display cores of Polaris and Vega (DCE) it is not offered unless the kernel is "
+               "told so (amdgpu.dvbridge_dce=1), because it has not been seen to show a picture "
+               "there (the kernel log says so); Dolby Vision plays converted to HDR10";
   }
   else if (lowLatency && !COutputHandover::SupportsLowLatency(*connector))
   {

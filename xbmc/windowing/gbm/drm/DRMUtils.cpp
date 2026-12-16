@@ -1016,8 +1016,12 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
     CLog::LogF(LOGDEBUG, "Opened device: {}", device->nodes[DRM_NODE_PRIMARY]);
 
     drmVersionPtr version = drmGetVersion(m_fd);
+    m_driverName.clear();
     if (version)
     {
+      // Hades: kept (DriverName())
+      if (version->name)
+        m_driverName = version->name;
       if (strcmp(version->name, "amdgpu") == 0)
         m_drm_quirks |= QUIRK_NEEDSPRIMARY;
       drmFreeVersion(version);
