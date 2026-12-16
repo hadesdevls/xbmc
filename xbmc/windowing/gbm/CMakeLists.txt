@@ -37,6 +37,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       DeepColourLock.h
                       AviUnderscan.h
                       Hdr10Menus.h
+                      EdidReturn.h
                       HdrMoreBits.h
                       DVEngineSettings.h
                       DVPathChoice.h)

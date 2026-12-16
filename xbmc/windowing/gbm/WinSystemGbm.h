@@ -914,6 +914,13 @@ protected:
   //! \param[out] another the display is connected again or has another EDID, whatever changed
   //!             in it
   bool CheckDisplayChange(bool& another);
+  //! Hades: a display with Dolby Vision whose EDID is away (none that can be read, or nothing connected) as a
+  //! video starts: what the kernel has is looked at again, without a probe, until the EDID comes back or
+  //! EDID_RETURN::MAX_MS runs out, once per absence (EdidReturn.h; DVNewVideo(), VideoPlayer). Where it comes
+  //! back, the display is looked at as by CheckDisplayChange(), under m_displayLookLock, and its result returned
+  bool AwaitEdidBack(bool& another);
+  //! ... a wait ran out, and no EDID was read since
+  std::atomic<bool> m_edidWaitSpent{false};
   //! Hades: held around CheckDisplayChange(): by DVNewVideo() (VideoPlayer) and by the menus' own look
   //! (DVMenusLookAtDisplay(), render thread); and by the look after a hot-plug event
   //! (AdoptDisplayAfterHotplug())

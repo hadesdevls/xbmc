@@ -9,6 +9,7 @@
 #include "WinSystemGbm.h"
 
 #include "AviUnderscan.h" // (Hades)
+#include "EdidReturn.h" // (Hades)
 #include "HdrMoreBits.h" // (Hades)
 
 #include "GBMDPMSSupport.h"
@@ -3035,6 +3036,12 @@ bool CWinSystemGbm::DVNewVideo()
     std::unique_lock lookLock(m_displayLookLock);
     changed = CheckDisplayChange(another);
   }
+  // Hades: ... and a display with Dolby Vision whose EDID is away for a moment is waited for
+  // (EDID_RETURN)
+  bool anotherAfterWait = false;
+  if (AwaitEdidBack(anotherAfterWait))
+    changed = true;
+  another = another || anotherAfterWait;
   if (!changed)
     return another;
   // Hades: and a tunnel for HDR that failed on the display before is tried again with the new one,
@@ -3126,6 +3133,82 @@ void CWinSystemGbm::DVLowLatencyOnlyUsed()
             "game settings of the input turned off bring that back");
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, "Dolby Vision",
                                         CGUIUtils::GetHadesString(63401, 55401));
+}
+
+bool CWinSystemGbm::AwaitEdidBack(bool& another)
+{
+  another = false;
+  const bool away = m_dvEdidUnread || m_displayGone;
+  // (an EDID was read: the next absence may be waited for again)
+  if (!away)
+  {
+    m_edidWaitSpent = false;
+    return false;
+  }
+  const auto info = DVDisplayInfo();
+  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (!connector || !EDID_RETURN::Waits(info && info->SupportsDolbyVision(), !m_displayEdid.empty(), away,
+                                        m_displayAsleep, m_edidWaitSpent))
+    return false;
+  CLog::Log(LOGINFO,
+            "DVBridge: the EDID of the display, which takes Dolby Vision, is away as this video starts "
+            "({}): it is waited for, {} ms at most (a TV or a receiver that switches on, wakes or changes "
+            "its input drops its hot-plug line for a moment)",
+            m_displayGone ? "nothing is connected" : "the kernel has none that can be read",
+            EDID_RETURN::MAX_MS);
+  const auto start = std::chrono::steady_clock::now();
+  const uint32_t edidProperty = connector->GetPropertyId("EDID");
+  while (true)
+  {
+    std::this_thread::sleep_for(std::chrono::milliseconds(EDID_RETURN::POLL_MS));
+    const int64_t waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+                               std::chrono::steady_clock::now() - start)
+                               .count();
+    // what the kernel has now, without a probe (nothing is asked of the display)
+    bool connected = false;
+    std::vector<uint8_t> edid;
+    if (drmModeConnector* now =
+            drmModeGetConnectorCurrent(m_DRM->GetFileDescriptor(), *connector->GetConnectorId()))
+    {
+      connected = now->connection != DRM_MODE_DISCONNECTED;
+      uint64_t blob = 0;
+      for (int i = 0; edidProperty && i < now->count_props; ++i)
+        if (now->props[i] == edidProperty)
+          blob = now->prop_values[i];
+      drmModeFreeConnector(now);
+      if (blob)
+      {
+        if (drmModePropertyBlobPtr data = drmModeGetPropertyBlob(m_DRM->GetFileDescriptor(), blob))
+        {
+          const auto* bytes = static_cast<const uint8_t*>(data->data);
+          edid.assign(bytes, bytes + data->length);
+          drmModeFreePropertyBlob(data);
+        }
+      }
+    }
+    const EDID_RETURN::Step step = g_application.IsStopping()
+                                       ? EDID_RETURN::Step::OUT
+                                       : EDID_RETURN::Next(waited, connected, edid, m_displayEdid);
+    if (step == EDID_RETURN::Step::WAIT)
+      continue;
+    if (step == EDID_RETURN::Step::OUT)
+    {
+      m_edidWaitSpent = true;
+      CLog::Log(LOGINFO,
+                "DVBridge: the EDID of the display did not come back in {} ms: this video goes on "
+                "without native Dolby Vision output, as before; no video waits for it again until an "
+                "EDID has been read",
+                waited);
+      return false;
+    }
+    CLog::Log(LOGINFO, "DVBridge: the EDID of the display came back after {} ms: {}", waited,
+              step == EDID_RETURN::Step::SAME
+                  ? "the same one: native Dolby Vision output goes on with this video"
+                  : "another one: it is taken as another display, and everything is checked again");
+    // (looked at as any video looks at it, which takes what came back)
+    std::unique_lock lookLock(m_displayLookLock);
+    return CheckDisplayChange(another);
+  }
 }
 
 bool CWinSystemGbm::CheckDisplayChange(bool& another)
