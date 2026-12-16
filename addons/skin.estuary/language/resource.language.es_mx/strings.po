@@ -2679,3 +2679,15 @@ msgstr "Brillo de los subtítulos de imagen"
 msgctxt "#32286"
 msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
 msgstr "Atenúa los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub. Se escala su luz misma, igual en una salida SDR, HDR10 o Dolby Vision: 50 % da la mitad de la luz. 100 % los deja exactamente como se hicieron. Los menús de los discos no cambian."
+
+#: xbmc/filesystem/BlurayJava.cpp
+#. Hades: Notification: the Java runtime is Java 24 or later. {0}: its version, e.g. 25.0.4 (core #39884)
+msgctxt "#32287"
+msgid "Blu-ray Java menus cannot run with Java {0}: from Java 24 on, Java has no security manager, and libbluray does not run the Java code of a disc without one. \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Java 8) can run them."
+msgstr "Los menús Java de los Blu-ray no pueden funcionar con Java {0}: desde Java 24, Java no tiene gestor de seguridad, y libbluray no ejecuta el código Java de un disco sin él. «JRE for BD-J menus», del repositorio de complementos de LibreELEC (Java 8), sí puede."
+
+#: xbmc/filesystem/BlurayJava.cpp
+#. Hades: Notification: Java and the jar were found, and the menus did not start. {0}: JAVA_HOME (core #39885)
+msgctxt "#32288"
+msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
+msgstr "Los menús Java de este Blu-ray no han podido arrancar con el Java instalado ({0}). kodi.log dice lo que respondió libbluray."

@@ -11,6 +11,7 @@
 #include "BlurayStateSerializer.h"
 #include "DVDInputStream.h"
 #include "cores/VideoPlayer/DVDDemuxers/BlurayOffsetMetadata.h"
+#include "filesystem/BlurayJava.h"
 #include "filesystem/bluray/PlaylistStructure.h"
 #include "threads/CriticalSection.h"
 #if defined(HAS_UDFREAD)
@@ -273,6 +274,10 @@ protected:
   bool m_menu = false;
   bool m_isInMainMenu = false;
   bool m_hasOverlay = false;
+  //! Hades: what was found for the BD-J titles of the disc when it was opened (none without)
+  std::optional<KODI::BLURAYJAVA::BdjReport> m_bdjReport;
+  //! Hades: a BD-J error of this disc was told to the user
+  bool m_bdjErrorTold = false;
   bool m_navmode = false;
   int m_dispTimeBeforeRead = 0;
 

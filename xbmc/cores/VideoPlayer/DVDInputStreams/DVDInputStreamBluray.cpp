@@ -386,6 +386,8 @@ bool CDVDInputStreamBluray::Open()
   if (disc_info->bdj_detected)
     bdj = KODI::BLURAYJAVA::ReportBdj(disc_info->libjvm_detected, disc_info->bdj_handled,
                                       "CDVDInputStreamBluray::Open - BD-J");
+  m_bdjReport = bdj;
+  m_bdjErrorTold = false;
 
   if (disc_info->aacs_detected && !disc_info->aacs_handled)
   {
@@ -549,6 +551,13 @@ void CDVDInputStreamBluray::ProcessEvent() {
     {
     case BD_ERROR_HDMV:
     case BD_ERROR_BDJ:
+      // Hades: a Java runtime that loads and still does not run the menus (Java 24 and later
+      // has no security manager) is said, with what is known of it, once per disc
+      if (m_event.param == BD_ERROR_BDJ && m_bdjReport && !m_bdjErrorTold)
+      {
+        m_bdjErrorTold = true;
+        KODI::BLURAYJAVA::ReportBdjError(*m_bdjReport, "CDVDInputStreamBluray - BD_ERROR_BDJ");
+      }
       m_player->OnDiscNavResult(nullptr, BD_EVENT_MENU_ERROR);
       break;
     default:
