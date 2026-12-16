@@ -65,6 +65,10 @@ CGUIMultiImage::CGUIMultiImage(const CGUIMultiImage &from)
 CGUIMultiImage::~CGUIMultiImage(void)
 {
   CancelLoading();
+
+  // OnJobComplete() only takes m_section, so this may be waited for with any other lock
+  if (const auto jobManager{CServiceBroker::GetJobManager()})
+    jobManager->RemoveCallback(this);
 }
 
 void CGUIMultiImage::UpdateVisibility(const CGUIListItem *item)
@@ -274,7 +278,8 @@ void CGUIMultiImage::CancelLoading()
 {
   std::unique_lock lock(m_section);
   if (m_directoryStatus == LOADING)
-    CServiceBroker::GetJobManager()->CancelJob(m_jobID);
+    CServiceBroker::GetJobManager()->CancelJob(m_jobID, this);
+  m_jobID = 0;
   m_directoryStatus = UNLOADED;
 }
 
@@ -288,7 +293,8 @@ void CGUIMultiImage::ResetMultiImage()
 void CGUIMultiImage::OnJobComplete(unsigned int jobID, bool success, CJob *job)
 {
   std::unique_lock lock(m_section);
-  if (m_directoryStatus == LOADING && strncmp(job->GetType(), "multiimage", 10) == 0)
+  // not one that was cancelled while it was being told, as the path may be another one by now
+  if (m_directoryStatus == LOADING && jobID == m_jobID)
   {
     m_files = ((CMultiImageJob *)job)->m_files;
     m_directoryStatus = LOADED;

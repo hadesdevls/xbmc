@@ -19,13 +19,14 @@
 #include "threads/CriticalSection.h"
 #include "utils/Stopwatch.h"
 
+#include <atomic>
 #include <vector>
 
 /*!
  \ingroup controls
  \brief
  */
-class CGUIMultiImage : public CGUIControl, public IJobCallback
+class CGUIMultiImage final : public CGUIControl, public IJobCallback
 {
 public:
   CGUIMultiImage(int parentID, int controlID, float posX, float posY, float width, float height, const CTextureInfo& texture, unsigned int timePerImage, unsigned int fadeTime, bool randomized, bool loop, unsigned int timeToPauseAtEnd);
@@ -85,7 +86,7 @@ protected:
   CGUIImage m_image;
 
   CCriticalSection m_section;
-  DIRECTORY_STATUS m_directoryStatus;
+  std::atomic<DIRECTORY_STATUS> m_directoryStatus; //!< LOADED is set after m_files
   unsigned int m_jobID;
 };
 

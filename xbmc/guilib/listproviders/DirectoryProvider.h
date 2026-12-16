@@ -62,10 +62,10 @@ public:
  - to destroy or free the items that a container may have had, as their layouts take it too. The
    items of a finished job are set aside until the next update.
  */
-class CDirectoryProvider : public IListProvider,
-                           public IJobCallback,
-                           public ISubscriberCallback,
-                           private ITimerCallback
+class CDirectoryProvider final : public IListProvider,
+                                 public IJobCallback,
+                                 public ISubscriberCallback,
+                                 private ITimerCallback
 {
 public:
   enum class BrowseMode
