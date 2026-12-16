@@ -444,6 +444,10 @@ bool dvbridge_render_identity_planes(const struct dvbridge_renderer *renderer);
  * by the host test, to compare. reused: the last render took it (such a frame costs less than the
  * render of a picture, and is not one to measure the cost of a picture by). The caller tells the
  * renderer when it draws into the picture (dvbridge_render_texture_drawn()). */
+/* Hades: how the mapping to a display (libplacebo's colour mapping) of this renderer takes the PQ curves:
+ * 1 read from tables made in double precision (libplacebo-9982), -1 computed with pow() (this GPU does not
+ * make the tables; libplacebo says why), 0 not known yet (nothing mapped) */
+int dvbridge_render_pq_tables(const struct dvbridge_renderer *renderer);
 #define DVBRIDGE_RENDER_REUSE 1
 void dvbridge_render_allow_reuse(struct dvbridge_renderer *renderer, bool allow);
 bool dvbridge_render_reused(const struct dvbridge_renderer *renderer);

@@ -1156,6 +1156,17 @@ void CDVBridgeGLES::LogEarlyMask(bool packed)
 
 void CDVBridgeGLES::LogNotes()
 {
+  // Hades: how the mapping to the display takes the PQ curves, once it maps (and again if that changes)
+  if (const int pq = dvbridge_render_pq_tables(m_renderer); pq != 0 && pq != m_pqTablesSaid)
+  {
+    m_pqTablesSaid = pq;
+    if (pq > 0)
+      CLog::Log(LOGINFO, "DVBridge: the PQ curves of the mapping to the display are read from tables "
+                         "made in double precision, with no pow() of the GPU (libplacebo-9982)");
+    else
+      CLog::Log(LOGWARNING, "DVBridge: the PQ curves of the mapping to the display are computed with pow(), "
+                            "as before: this GPU cannot make their tables (libplacebo said why above)");
+  }
   // Hades: and the gamut mapping table of a picture that was mapped, and how it was made
   LogGamutTable();
   LogGamutMade();
