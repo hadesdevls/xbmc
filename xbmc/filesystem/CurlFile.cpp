@@ -1917,6 +1917,12 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
     {
       case CURLM_OK:
       {
+        // The perform may have given what was asked, or filled the buffer: the loop ends then, and
+        // a wait for more data from the network first would only hold back what is here (until the
+        // next packet, or up to the timeout of curl when the source pauses).
+        if (m_buffer.getMaxReadSize() >= want || m_buffer.getMaxWriteSize() == 0)
+          break;
+
         int maxfd = -1;
         FD_ZERO(&fdread);
         FD_ZERO(&fdwrite);
