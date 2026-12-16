@@ -18,6 +18,7 @@
 #include <iterator>
 #include <string_view>
 #include "DVBridgeShaders.h"
+#include "DVShaderCacheKey.h"
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
@@ -178,9 +179,9 @@ std::string DescribeLayerSize(int baseWidth, int baseHeight, int width, int heig
 // elements, the other way of drawing): at the start of every video, and in the middle of some.
 // A program that the driver gives back as a binary is taken from here the next time, and linked
 // from that. One cache for each GPU, driver and build (the GL strings, which with Mesa carry its
-// version and the kernel's, the name and version of the system, and libplacebo's version): each
-// in a file of its own under Kodi's temporary folder, of which the four written last are kept,
-// for a disk that is started on more than one computer. A cache is never freed: a pl_gpu that
+// version and the kernel's, and libplacebo's version; not the version of the system, see
+// DVShaderCacheKey.h): each in a file of its own under Kodi's temporary folder, of which the four
+// written last are kept, for a disk that is started on more than one computer. A cache is never freed: a pl_gpu that
 // was given one may use it until it goes.
 constexpr size_t SHADER_CACHE_BYTES = 32 * 1024 * 1024;
 constexpr size_t SHADER_CACHE_FILES = 4;
@@ -208,18 +209,6 @@ std::vector<ShaderCache>& ShaderCaches()
   return *caches;
 }
 
-uint64_t TextKey(const std::string& text)
-{
-  // FNV-1a
-  uint64_t key = UINT64_C(14695981039346656037);
-  for (const char c : text)
-  {
-    key ^= static_cast<unsigned char>(c);
-    key *= UINT64_C(1099511628211);
-  }
-  return key;
-}
-
 std::string GLText(GLenum name)
 {
   const GLubyte* value = glGetString(name);
@@ -233,11 +222,12 @@ pl_cache OpenShaderCache()
   const std::string renderer = GLText(GL_RENDERER);
   if (renderer.empty())
     return nullptr;
-  const std::string identity = GLText(GL_VENDOR) + '\n' + renderer + '\n' + GLText(GL_VERSION) +
-                               '\n' + CSysInfo::GetOsPrettyNameWithVersion() + '\n' + pl_version();
+  const std::string identity = KODI::DVBRIDGE::ShaderCacheIdentity(
+      GLText(GL_VENDOR), renderer, GLText(GL_VERSION), pl_version());
   const std::string folder = CSpecialProtocol::TranslatePath(SHADER_CACHE_FOLDER);
   const std::string path =
-      folder + StringUtils::Format("shaders-{:016x}{}", TextKey(identity), SHADER_CACHE_SUFFIX);
+      folder + StringUtils::Format("shaders-{:016x}{}", KODI::DVBRIDGE::ShaderCacheKey(identity),
+                                   SHADER_CACHE_SUFFIX);
   std::lock_guard lock(ShaderCacheLock());
   for (const auto& known : ShaderCaches())
     if (known.path == path)
@@ -644,7 +634,29 @@ void CDVBridgeGLES::Reset()
   // the programs that were linked for it kept for the next sessions.
   LogLayerCache();
   dvbridge_dmabuf_cache_clear(m_layerCache);
+  LogShaderPrograms();
   SaveShaderCache();
+}
+
+void CDVBridgeGLES::LogShaderPrograms()
+{
+  // At the end of native output, for the video that was drawn: a program that is compiled while a
+  // video plays is linked while a frame waits for it, and this says whether that happened. The
+  // ones made while the ways of drawing were made ready before the first frame cost nothing that
+  // can be seen.
+  const int start = m_programsAtStart;
+  const int afterWarm = m_programsAfterWarm;
+  m_programsAtStart = m_programsAfterWarm = -1;
+  if (!m_shaderCache || start < 0 || afterWarm < start)
+    return;
+  const int now = pl_cache_objects(m_shaderCache);
+  if (now < afterWarm)
+    return;
+  CLog::Log(LOGINFO,
+            "DVBridge: GPU programs compiled for this video: {} ({} while the ways of drawing were "
+            "made ready before its first frame, {} after it, each linked while a frame waited for "
+            "it)",
+            now - start, afterWarm - start, now - afterWarm);
 }
 
 bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
@@ -1220,6 +1232,7 @@ void CDVBridgeGLES::Warm(const Layer& base,
   // source transport, one at its own size anywhere on it, as Prepare() decides it)
   const bool whole = dvbridge_render_direct_fits(m_renderer, geometry);
   const int programs = m_shaderCache ? pl_cache_objects(m_shaderCache) : -1;
+  m_programsAtStart = programs;
   dvbridge_warm_report report{};
   dvbridge_render_warm(m_renderer, &bl.frame, metadata.Data(), metadata.Size(), base.pts, elPts,
                        geometry, levels, allowPacked && m_directUsable && whole ? m_scanout : nullptr,
@@ -1230,6 +1243,7 @@ void CDVBridgeGLES::Warm(const Layer& base,
     dvbridge_dmabuf_release(&imported);
   dvbridge_gl_frame_release(&bl);
   TakeStaleGLErrors("the ways of drawing were made ready");
+  m_programsAfterWarm = m_shaderCache ? pl_cache_objects(m_shaderCache) : -1;
   const std::string compiled =
       programs >= 0
           ? StringUtils::Format(", {} GPU programs compiled (the others were taken from the cache of "

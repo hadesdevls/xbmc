@@ -545,8 +545,14 @@ private:
   //! m_gl; and what was made since, written for the next ones
   void UseShaderCache();
   static void SaveShaderCache();
+  //! Hades: how many programs were compiled for the video that ended (m_programsAtStart)
+  void LogShaderPrograms();
   //! Hades: the cache that UseShaderCache() gave m_gl (nullptr: none)
   pl_cache m_shaderCache = nullptr;
+  //! The programs in the cache when the ways of drawing of the video started to be made ready, and
+  //! when they were (-1: not known); LogShaderPrograms() says how many were compiled since
+  int m_programsAtStart = -1;
+  int m_programsAfterWarm = -1;
   //! Hades: see VerifyBegin()
   dvbridge_verifier* m_verifier = nullptr;
   //! Hades: the enhancement surfaces imported so far, kept (see dvbridge_dmabuf.h); and how
