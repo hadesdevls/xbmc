@@ -58,6 +58,7 @@ public:
                         int* max_fd);
   CURLMcode multi_timeout(CURLM* multi_handle, long* timeout);
   CURLMsg* multi_info_read(CURLM* multi_handle, int* msgs_in_queue);
+  CURLMcode multi_poll(CURLM* multi_handle, int timeout_ms);
   CURLMcode multi_cleanup(CURLM* handle);
   curl_slist* slist_append(curl_slist* list, const char* to_append);
   void slist_free_all(curl_slist* list);
@@ -75,6 +76,12 @@ public:
                     CURL_HANDLE** easy_handle,
                     CURLM** multi_handle);
   void easy_release(CURL_HANDLE** easy_handle, CURLM** multi_handle);
+  /*!
+   * \brief The multi handle of the session that owns \p easy_handle, acquired with
+   *        easy_acquire(); made if the session has none yet (Hades)
+   * \return nullptr for an easy handle of no session
+   */
+  CURLM* session_multi(CURL_HANDLE* easy_handle);
   void easy_duplicate(CURL_HANDLE* easy,
                       const CURLM* multi,
                       CURL_HANDLE** easy_out,
