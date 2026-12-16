@@ -2691,3 +2691,9 @@ msgstr "Los menús Java de los Blu-ray no pueden funcionar con Java {0}: desde J
 msgctxt "#32288"
 msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
 msgstr "Los menús Java de este Blu-ray no han podido arrancar con el Java instalado ({0}). kodi.log dice lo que respondió libbluray."
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of the output of the HDR10+ video that plays: native Dolby Vision made from its HDR10+ metadata (core #39828)
+msgctxt "#32240"
+msgid "Dolby Vision made from its HDR10+ metadata"
+msgstr "Dolby Vision hecho de sus metadatos HDR10+"

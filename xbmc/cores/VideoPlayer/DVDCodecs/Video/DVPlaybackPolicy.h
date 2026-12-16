@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <string>
 #include <vector>
 
 class CDVDStreamInfo;
@@ -253,6 +254,14 @@ enum class ConversionSetting
  * Vision, measured"; only where the base layer is the HDR10 version of the film
  * (MeasuredInPlaceOfOwn()). Some Blu-ray discs carry a Dolby Vision grade with flat metadata,
  * which a user may like less than the measured one (issue #6, 2026-10-26).
+ *
+ * Hades: the choice is also offered for an HDR10 or HDR10+ video, where the display takes native
+ * Dolby Vision (ChoiceOffered()): AUTOMATIC, as the settings say; MEASURED, native Dolby Vision
+ * measured from the HDR10 picture, as "HDR10 as Dolby Vision, measured" does
+ * (videoscreen.hadesdvfromhdr10), whatever that setting says; DOLBY_VISION, for HDR10+, native Dolby
+ * Vision made from its HDR10+ metadata, as videoscreen.hadesdvfromhdr10plus does, also where the
+ * display takes HDR10+; KODI, as Kodi plays it, without Dolby Vision. The demuxer makes such a
+ * stream Dolby Vision or gives it back (CDVDDemux::DVOutputChoiceChanged()).
  */
 enum class OutputChoice
 {
@@ -260,21 +269,63 @@ enum class OutputChoice
   HDR10 = 1,
   KODI = 2,
   MEASURED = 3,
+  DOLBY_VISION = 4,
 };
 
 //! Native output may be had with this choice
 constexpr bool NativeAllowed(OutputChoice choice)
 {
-  return choice == OutputChoice::AUTOMATIC || choice == OutputChoice::MEASURED;
+  return choice == OutputChoice::AUTOMATIC || choice == OutputChoice::MEASURED ||
+         choice == OutputChoice::DOLBY_VISION;
 }
 
 //! What decides whether a stream is reconstructed and sent as HDR10, with this choice (MEASURED:
-//! never; where native output is not to be had, its HDR10 base layer plays as Kodi plays it)
+//! never; where native output is not to be had, its HDR10 base layer plays as Kodi plays it;
+//! DOLBY_VISION, a choice for an HDR10+ stream: as the settings say, as AUTOMATIC)
 constexpr ConversionSetting ConversionSettingFor(ConversionSetting settings, OutputChoice choice)
 {
   return choice == OutputChoice::HDR10                                       ? ConversionSetting::EVERY
          : choice == OutputChoice::KODI || choice == OutputChoice::MEASURED ? ConversionSetting::NEVER
                                                                              : settings;
+}
+
+//! Hades: what the video that plays is, for the choice of its output (ChoiceSourceOf())
+enum class ChoiceSource
+{
+  NONE, //!< SDR, HLG, or not known: there is nothing to choose
+  DOLBY_VISION, //!< the stream's own Dolby Vision
+  HDR10, //!< HDR10 without HDR10+ (also once it is measured as Dolby Vision)
+  HDR10PLUS, //!< HDR10+ (also once its HDR10+ metadata are sent as Dolby Vision)
+};
+
+/*!
+ * \brief Hades: what the video that plays is, for the choice of its output
+ * \param profile the Dolby Vision profile of its video stream (0: none)
+ * \param origin what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata,
+ *        2 the picture, measured (CDVDStreamInfo::doviFromHdr10Plus, doviMeasured)
+ * \param pq the stream is coded with the PQ transfer, or its HDR type is HDR10 or HDR10+, as the
+ *        demuxer says it when the stream opens
+ * \param hdr10Plus HDR10+ metadata were found in its packets (CDVDDemuxFFmpeg::ProbeHdr10Plus())
+ */
+constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr10Plus)
+{
+  return origin == 1               ? ChoiceSource::HDR10PLUS
+         : origin == 2             ? (hdr10Plus ? ChoiceSource::HDR10PLUS : ChoiceSource::HDR10)
+         : profile > 0             ? ChoiceSource::DOLBY_VISION
+         : hdr10Plus               ? ChoiceSource::HDR10PLUS
+         : pq                      ? ChoiceSource::HDR10
+                                   : ChoiceSource::NONE;
+}
+
+/*!
+ * \brief Hades: whether an HDR10 stream is measured as native Dolby Vision
+ *        (DVBRIDGE::Hdr10AsDolbyVision()), by the setting and the choice for the video
+ * \param setting videoscreen.hadesdvfromhdr10
+ * \param native the display takes native Dolby Vision in a mode that carries it
+ */
+constexpr bool Hdr10AsDolbyVisionFor(bool setting, OutputChoice choice, bool native)
+{
+  return native && (choice == OutputChoice::MEASURED || (choice == OutputChoice::AUTOMATIC && setting));
 }
 
 /*!
@@ -337,6 +388,47 @@ constexpr bool OutputChoiceOffered(OutputChoice choice, int profile, int compati
   if (choice == OutputChoice::MEASURED)
     return BaseLayerIsHdr10(profile, compatibility);
   return choice != OutputChoice::KODI || !BaseLayerIsNoPicture(profile, compatibility);
+}
+
+/*!
+ * \brief Hades: whether a choice of output is offered for a video of this kind
+ *
+ * Dolby Vision: as OutputChoiceOffered() says, and never DOLBY_VISION (it is Dolby Vision already).
+ * HDR10: AUTOMATIC, MEASURED and KODI. HDR10+: AUTOMATIC, DOLBY_VISION and KODI (MEASURED would
+ * leave its HDR10+ metadata aside, which the demuxer never does: its own metadata always win,
+ * CDVHdr10Plus). Anything else: AUTOMATIC only. Whether the display takes what is chosen is for
+ * the window system to say (DVBRIDGE::OutputChoiceAvailable()).
+ */
+constexpr bool ChoiceOffered(OutputChoice choice, ChoiceSource source, int profile, int compatibility)
+{
+  if (choice == OutputChoice::AUTOMATIC)
+    return true;
+  switch (source)
+  {
+    case ChoiceSource::DOLBY_VISION:
+      return choice != OutputChoice::DOLBY_VISION &&
+             OutputChoiceOffered(choice, profile, compatibility);
+    case ChoiceSource::HDR10:
+      return choice == OutputChoice::MEASURED || choice == OutputChoice::KODI;
+    case ChoiceSource::HDR10PLUS:
+      return choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::KODI;
+    default:
+      return false;
+  }
+}
+
+//! Hades: a choice kept for a file (the output memory, DVOutputMemory.h) is used again for it when
+//! it opens; whether it is still offered is known when its video stream opens. For its own Dolby
+//! Vision that is known then (ChoiceOffered()); an HDR10 stream is known to be HDR10+ only from its
+//! packets, so a choice kept for an HDR10 or HDR10+ stream stays until the demuxer looks at them
+//! (one that does not apply does nothing there: Hdr10AsDolbyVisionFor(), Hdr10PlusAsDolbyVision()).
+//! Anything else (SDR, HLG, a Dolby Vision file where an HDR10 one was) gives it up.
+constexpr bool KeptChoiceHolds(OutputChoice choice, ChoiceSource source, int profile, int compatibility)
+{
+  if (source == ChoiceSource::HDR10 || source == ChoiceSource::HDR10PLUS)
+    return choice == OutputChoice::AUTOMATIC || choice == OutputChoice::MEASURED ||
+           choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::KODI;
+  return ChoiceOffered(choice, source, profile, compatibility);
 }
 
 /*!
@@ -614,7 +706,10 @@ constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
                                               bool stereo,
                                               bool hdr10Plus = false)
 {
-  if (choice == OutputChoice::MEASURED && !BaseLayerIsHdr10(profile, compatibility))
+  // (Hades: DOLBY_VISION, the choice for an HDR10+ stream, decides only whether it is made Dolby
+  // Vision: what it then is follows the settings, as with AUTOMATIC)
+  if ((choice == OutputChoice::MEASURED && !BaseLayerIsHdr10(profile, compatibility)) ||
+      choice == OutputChoice::DOLBY_VISION)
     choice = OutputChoice::AUTOMATIC;
   if (hdr10Output)
     return ConversionEligible(ConversionSettingFor(settings, choice), profile, compatibility,
@@ -774,6 +869,18 @@ bool WantsHdr10Adapt(const VideoPicture* picture);
 //! (VideoPicture::doviNoNative). Back to AUTOMATIC when a new file starts (NewVideo()).
 void SetOutputChoice(OutputChoice choice);
 OutputChoice GetOutputChoice();
+//! Hades: a file is opened (VideoPlayer, after NewVideo(), before its input and streams open): the
+//! output chosen for it before, if any (DVOutputMemory.h), is the choice for it again, until its
+//! video stream says whether it still holds (KeptChoiceHolds(), in VideoStreamOpened())
+void FileOpened(const std::string& path);
+//! Hades: the choice for the video that plays is kept for its file (AUTOMATIC forgets it): the
+//! video settings of the player, once the choice is taken
+void KeepOutputChoice();
+//! Hades: what the video that plays is, for the choice of its output (ChoiceSourceOf())
+ChoiceSource ChoiceSourceNow();
+//! Hades: the demuxer found HDR10+ metadata in the packets of the video stream that plays
+//! (CDVDDemuxFFmpeg::ProbeHdr10Plus()), whether or not they are sent as Dolby Vision
+void Hdr10PlusFound();
 //! The video stream of the video that plays opened (VideoPlayer, each time it opens): its profile
 //! and the compatibility of its base layer, for OutputChoiceAvailable()
 void VideoStreamOpened(const CDVDStreamInfo& stream);

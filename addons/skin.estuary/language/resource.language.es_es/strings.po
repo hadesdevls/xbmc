@@ -2882,3 +2882,9 @@ msgstr "Automático 2: sin ajustes en el vídeo"
 msgctxt "#32275"
 msgid "v2.9 + v4.0 added (automatic 2: no trims in the video)"
 msgstr "v2.9 + v4.0 añadida (automático 2: sin ajustes en el vídeo)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of the output of the HDR10+ video that plays: native Dolby Vision made from its HDR10+ metadata (core #39828)
+msgctxt "#32240"
+msgid "Dolby Vision made from its HDR10+ metadata"
+msgstr "Dolby Vision hecho de sus metadatos HDR10+"

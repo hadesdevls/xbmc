@@ -572,7 +572,8 @@ void CGUIDialogVideoSettings::VideoStreamsOptionFiller(
 #ifdef HAVE_DVBRIDGE
 namespace
 {
-// Hades: a Dolby Vision video plays whose video stream can be opened again
+// Hades: a Dolby Vision video plays whose video stream can be opened again; or an HDR10 or HDR10+
+// one, where the display takes native Dolby Vision (DVBRIDGE::ChoiceSourceNow())
 bool DVOutputCanBeChosen()
 {
   auto& components = CServiceBroker::GetAppComponents();
@@ -581,7 +582,12 @@ bool DVOutputCanBeChosen()
     return false;
   VideoStreamInfo info;
   appPlayer->GetVideoStreamInfo(CURRENT_STREAM, info);
-  return info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+  if (info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return true;
+  const DVBRIDGE::ChoiceSource source = DVBRIDGE::ChoiceSourceNow();
+  return (source == DVBRIDGE::ChoiceSource::HDR10 ||
+          source == DVBRIDGE::ChoiceSource::HDR10PLUS) &&
+         DVBRIDGE::NativeOutputAvailable();
 }
 } // namespace
 
@@ -610,6 +616,24 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   if (!DVOutputCanBeChosen())
     return list;
   // (the strings of Hades are translated in Estuary: CGUIUtils::GetHadesString())
+  // Hades: an HDR10 or HDR10+ video: as the settings say, as Dolby Vision (measured from the
+  // picture, or made from its HDR10+ metadata), or as Kodi plays it
+  const DVBRIDGE::ChoiceSource source = DVBRIDGE::ChoiceSourceNow();
+  if (source == DVBRIDGE::ChoiceSource::HDR10 || source == DVBRIDGE::ChoiceSource::HDR10PLUS)
+  {
+    list.emplace_back(CGUIUtils::GetHadesString(39822, 31764),
+                      static_cast<int>(OutputChoice::AUTOMATIC));
+    if (source == DVBRIDGE::ChoiceSource::HDR10 &&
+        DVBRIDGE::OutputChoiceAvailable(OutputChoice::MEASURED))
+      list.emplace_back(CGUIUtils::GetHadesString(39877, 32118),
+                        static_cast<int>(OutputChoice::MEASURED));
+    if (source == DVBRIDGE::ChoiceSource::HDR10PLUS &&
+        DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
+      list.emplace_back(CGUIUtils::GetHadesString(39828, 32240),
+                        static_cast<int>(OutputChoice::DOLBY_VISION));
+    list.emplace_back(CGUIUtils::GetHadesString(39825, 31767), static_cast<int>(OutputChoice::KODI));
+    return list;
+  }
   // As the settings say: native output where the display takes it, which is then what it gives
   list.emplace_back(DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(39821, 31763)
                                                       : CGUIUtils::GetHadesString(39822, 31764),
@@ -703,6 +727,8 @@ bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
                                   ? OutputChoice::KODI
                               : value == static_cast<int>(OutputChoice::MEASURED)
                                   ? OutputChoice::MEASURED
+                              : value == static_cast<int>(OutputChoice::DOLBY_VISION)
+                                  ? OutputChoice::DOLBY_VISION
                                   : OutputChoice::AUTOMATIC;
   const int stream = appPlayer ? appPlayer->GetVideoStream() : -1;
   // Fail closed: what cannot be had now (the display does not take HDR10, the conversion failed
@@ -724,7 +750,11 @@ bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
   // decoder): it is opened again, at the time it is at, as when another video stream is chosen.
   // Its pictures say for which output they were decoded (VideoPicture::doviNoNative), so the
   // renderer changes the output once, with the first picture of the stream opened again.
+  // (Hades: VideoPlayer opens the stream that plays again because the choice differs from the one
+  // it was opened with, CVideoPlayer::DVChoiceChanged(); before 1.0 RC6 it did nothing for the
+  // same stream. The choice is kept for the file, and used again when it plays next.)
   DVBRIDGE::SetOutputChoice(choice);
+  DVBRIDGE::KeepOutputChoice();
   appPlayer->SetVideoStream(stream);
   return true;
 }
