@@ -156,10 +156,16 @@ bool CRenderManager::Configure(const VideoPicture& picture,
 #ifdef HAVE_DVBRIDGE
     // A native stream keeps its display mode for the whole stream: pictures that lose their Dolby
     // Vision metadata (the ordinary output, until it comes back) must not switch the mode during
-    // playback. VideoPlayer sets it when the stream opens and UnInit() clears it; a picture with
-    // metadata only adds to it.
+    // playback. VideoPlayer sets it when the stream opens, UnInit() and NewFile() clear it; a
+    // picture with metadata only adds to it.
     if (DVBRIDGE::WantsNativeOutputMode(&picture))
+    {
       m_nativeDVRate = true;
+      // (raised only from what the stream said: a late picture of the file before does not
+      // make the intent of a new file known)
+      int no = 0;
+      m_nativeDVIntent.compare_exchange_strong(no, 1);
+    }
 #endif
     m_fps = fps;
     UpdateProgressive(progressive);
@@ -438,6 +444,7 @@ void CRenderManager::UnInit()
 
   m_renderState = STATE_UNCONFIGURED;
   m_picture.Reset();
+  m_nativeDVIntent = -1;
   m_nativeDVRate = false;
   m_progressive = false;
   m_progressiveSet = false;
@@ -892,6 +899,35 @@ void CRenderManager::UpdateResolution()
         if (m_pRenderer)
           m_pRenderer->Update();
       }
+#ifdef HAVE_DVBRIDGE
+      else if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                   CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) == ADJUST_REFRESHRATE_OFF)
+      {
+        // Hades: without the adjustment of the refresh rate only the size changes: to the
+        // 3840x2160 mode at the same rate that native Dolby Vision output needs, and back.
+        // VideoPlayer chooses it when the stream of a first file opens. A file that is
+        // opened while another still plays keeps the open video stream, and a video may go
+        // to full screen after it started: nothing chose for those. Here, where the mode is
+        // chosen with the adjustment, the same choice is made for them. A renderer that was
+        // configured in a mode that cannot carry the transport is configured again once the
+        // mode can (CLinuxRendererGLES::DVBridgeConfigChanged()).
+        // Between a file and the next one the intent is the cleared one of neither: the
+        // choice waits, with its trigger, until the video stream of the new file has said
+        // its own (for the whole of a file that has no video).
+        const int intent = m_nativeDVIntent;
+        if (intent < 0)
+          return;
+        auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+        const RESOLUTION res = CResolutionUtils::ChooseDVResolutionWithoutAdjustment(intent > 0);
+        if (res != gfx.GetVideoResolution())
+        {
+          gfx.SetVideoResolution(res, false);
+          UpdateLatencyTweak();
+          if (m_pRenderer)
+            m_pRenderer->Update();
+        }
+      }
+#endif
       m_bTriggerUpdateResolution = false;
       m_playerPort->VideoParamsChange();
     }
@@ -905,6 +941,7 @@ void CRenderManager::TriggerUpdateResolution(float fps, int width, int height, s
   {
     // The stream's intent (native Dolby Vision), as SetNativeDVStream() sets it.
     m_nativeDVRate = nativeDV;
+    m_nativeDVIntent = nativeDV ? 1 : 0;
     UpdateProgressive(progressive);
     m_fps = fps;
     m_picture.iWidth = width;
@@ -918,6 +955,8 @@ void CRenderManager::NewFile()
 {
   m_progressiveSet = false;
   m_fileModeChosen = false;
+  m_nativeDVIntent = -1;
+  m_nativeDVRate = false;
 }
 
 bool CRenderManager::UpdateProgressive(bool progressive)
