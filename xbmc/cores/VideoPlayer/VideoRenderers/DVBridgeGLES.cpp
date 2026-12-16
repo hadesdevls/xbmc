@@ -1172,6 +1172,11 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     m_convertFailed += again ? 0 : 1;
     return Fail("renderer-or-metadata-missing");
   }
+  if (m_convertSdrRefused)
+  {
+    m_convertFailed += again ? 0 : 1;
+    return Fail("sdr-mapping-not-valid");
+  }
   // Kodi goes on drawing its frame after this (the GUI over the video).
   const CKeptGLState kept;
   TakeStaleGLErrors("a picture is reconstructed");
@@ -1235,12 +1240,17 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                       : !layered && layerNotDecoded ? "MELSKIP"
                       : layered || unused          ? "MEL"
                                                    : "BL";
-    m_convertInfo = CDVPlaybackInfo::HDR10 | (fel ? CDVPlaybackInfo::FEL : 0u);
+    // Hades: or mapped to SDR, for an output that takes no HDR10
+    const bool sdr =
+        m_convertMapping.enabled && m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR;
+    m_convertInfo = (sdr ? CDVPlaybackInfo::SDR : CDVPlaybackInfo::HDR10) |
+                    (fel ? CDVPlaybackInfo::FEL : 0u);
     if (!m_converted++)
       CLog::Log(LOGINFO,
-                "DVBridge: Dolby Vision reconstructed for output as HDR10: base {}x{}, {}, into "
+                "DVBridge: Dolby Vision reconstructed for output {}: base {}x{}, {}, into "
                 "{}x{} of a {}x{} output; {}",
-                base.width, base.height,
+                sdr ? "as SDR (mapped to an output that takes no HDR10)" : "as HDR10", base.width,
+                base.height,
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
                 : !layered && layerNotDecoded
@@ -1296,9 +1306,13 @@ void CDVBridgeGLES::LogConversion() const
 {
   if (m_converted || m_convertFailed)
     CLog::Log(LOGINFO,
-              "DVBridge: {} pictures were reconstructed for output as HDR10, {} of them with the "
+              "DVBridge: {} pictures were reconstructed for output {}, {} of them with the "
               "residual of their enhancement layer; {} could not be",
-              m_converted, m_convertedFel, m_convertFailed);
+              m_converted,
+              m_convertMapping.enabled && m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR
+                  ? "as SDR"
+                  : "as HDR10",
+              m_convertedFel, m_convertFailed);
 }
 
 void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
@@ -1307,7 +1321,7 @@ void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
       m_convertMappingSet && mapping.enabled == m_convertMapping.enabled &&
       (!mapping.enabled ||
        (mapping.peak == m_convertMapping.peak && mapping.gamut == m_convertMapping.gamut &&
-        mapping.curve == m_convertMapping.curve &&
+        mapping.curve == m_convertMapping.curve && mapping.target == m_convertMapping.target &&
         mapping.source_known == m_convertMapping.source_known &&
         (!mapping.source_known ||
          std::equal(std::begin(mapping.source_xy), std::end(mapping.source_xy),
@@ -1316,9 +1330,13 @@ void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
     return;
   m_convertMappingSet = true;
   m_convertMapping = mapping;
+  m_convertSdrRefused = false;
   // (the window gives only a valid one: one that were not would be drawn as mastered)
   if (!dvbridge_render_hdr10_mapping(m_renderer, &mapping))
   {
+    // Hades: ... except one to SDR, which nothing is drawn without: a picture as mastered (PQ) on
+    // an SDR output is no picture either (PrepareConversion() refuses every one)
+    m_convertSdrRefused = mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR;
     m_convertMapping.enabled = false;
     Fail("hdr10-mapping-not-valid");
   }
@@ -1326,10 +1344,27 @@ void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
   m_convertSerial = 0;
 }
 
+bool CDVBridgeGLES::ConversionOutputSdr(const VideoPicture& picture, VideoPicture& output)
+{
+  output.SetParams(picture);
+  output.color_transfer = AVCOL_TRC_BT709;
+  output.color_primaries = AVCOL_PRI_BT709;
+  output.color_space = AVCOL_SPC_BT709;
+  // (the depth of the stream: the output is made as deep as Kodi makes it for its base layer)
+  output.hasDisplayMetadata = false;
+  output.displayMetadata = {};
+  output.hasLightMetadata = false;
+  output.lightMetadata = {};
+  return true;
+}
+
 bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture,
                                      VideoPicture& output,
                                      const dvbridge_hdr10_mapping* mapping)
 {
+  // Hades: a picture mapped to SDR is no HDR10 one
+  if (mapping && mapping->enabled && mapping->target == DVBRIDGE_HDR10_TARGET_SDR)
+    return ConversionOutputSdr(picture, output);
   output.SetParams(picture);
   output.color_transfer = AVCOL_TRC_SMPTE2084;
   output.color_primaries = AVCOL_PRI_BT2020;

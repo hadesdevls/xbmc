@@ -161,6 +161,8 @@ protected:
   //! this renderer can draw it so.
   bool WantsDVConversion(const VideoPicture& picture) const;
   std::atomic<bool> m_dvConvert{false};
+  //! Hades: ... mapped to SDR, the output taking no HDR10 (VideoPicture::doviConvertSdr)
+  std::atomic<bool> m_dvConvertSdr{false};
   //! The picture that the renderer was configured with had Dolby Vision metadata, which
   //! describes the HDR10 output
   std::atomic<bool> m_dvConvertDescribed{false};

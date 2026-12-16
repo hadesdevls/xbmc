@@ -1395,6 +1395,12 @@ msgctxt "#31722"
 msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC). Hades decodes both from a disc, an image of one or a folder of one, and from a Matroska (MKV) file made of such a disc. Automatic: both views are decoded, by the processor, where the display says that it takes 3D (it has to be on when Hades starts), and the video is then shown as a stereoscopic one; on any other display the video plays in 2D as before, with hardware decoding. Always: both views on any display, for anaglyph glasses or for a 3D display that does not say what it is. Off: never. Where the second view cannot be decoded the video plays in 2D. Applies from the next video."
 msgstr ""
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Player information, Dolby Vision output: reconstructed and mapped to SDR, for an output that takes no HDR10
+msgctxt "#31713"
+msgid "Dolby Vision rebuilt, mapped to SDR"
+msgstr ""
+
 #: addons/skin.estuary/xml/SettingsSystemInfo.xml
 #. Name of the page of the system information that says what this build is (core #39958)
 msgctxt "#31719"

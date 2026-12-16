@@ -102,6 +102,8 @@ protected:
   bool m_dvNativeOutput{false};
   //! Hades: the stream is reconstructed and sent as HDR10 where it is not sent natively
   bool m_dvConvert{false};
+  //! Hades: ... and mapped to SDR, the output taking no HDR10 (VideoPicture::doviConvertSdr)
+  bool m_dvConvertSdr{false};
   //! Hades: the user chose another output than native for the video (VideoPicture::doviNoNative)
   bool m_dvNoNative{false};
   //! Hades: whether the pictures of this stream come from VAAPI was told (DVBRIDGE::DecoderTook())

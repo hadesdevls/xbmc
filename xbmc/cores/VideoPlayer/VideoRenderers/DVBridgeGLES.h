@@ -284,6 +284,14 @@ public:
   static bool ConversionOutput(const VideoPicture& picture,
                                VideoPicture& output,
                                const dvbridge_hdr10_mapping* mapping = nullptr);
+  /*!
+   * \brief Hades: what an output that takes no HDR10 is told of such a picture mapped to SDR
+   *        (dvbridge_sdr_mapping())
+   * \param[out] output an SDR picture of BT.709 (primaries, transfer and matrix), at the depth of
+   *             the stream, as Kodi sets the output up for the picture it shows; no HDR metadata
+   * \return true: nothing of it is taken from the picture's Dolby Vision metadata
+   */
+  static bool ConversionOutputSdr(const VideoPicture& picture, VideoPicture& output);
 
 private:
   bool Fail(const char* stage);
@@ -356,5 +364,7 @@ private:
   const char* m_convertLayers = ""; //!< see ConversionLayers()
   dvbridge_hdr10_mapping m_convertMapping{}; //!< see SetConversionMapping()
   bool m_convertMappingSet = false;
+  //! Hades: a mapping to SDR was asked for and the renderer did not take it: nothing is drawn
+  bool m_convertSdrRefused = false;
   unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
 };

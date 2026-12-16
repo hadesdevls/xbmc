@@ -134,6 +134,10 @@ public:
   //! display when it started, as for any HDR10 video), as it was when the video started, and
   //! nothing has failed (any thread)
   bool SupportsDVConversion() const { return m_dvConvertDisplay && !m_dvConvertDisabled; }
+  //! Hades: ... or mapped to SDR, where that output takes no HDR10 (an SDR display or the panel of
+  //! a laptop, a TV without HDR, or Kodi's HDR output turned off), as it was when the video
+  //! started, and nothing has failed (any thread): DVBRIDGE::ConversionTarget::SDR
+  bool SupportsDVConversionToSdr() const { return m_dvConvertSdr && !m_dvConvertDisabled; }
   /*!
    * \brief Hades: reconstruct a Dolby Vision picture and draw it in the window, for output as
    *        HDR10 (render thread, with the window as the framebuffer in use)
@@ -172,8 +176,11 @@ public:
    * until the renderer is configured again. Off where the settings say so or give values that
    * cannot be used.
    * \param picture gives the gamut of the mastering display, when its HDR10 metadata has one
+   * \param sdr Hades: for an output that takes no HDR10 (VideoPicture::doviConvertSdr): then always
+   *        mapped, to its SDR signal (dvbridge_sdr_mapping()), whatever the settings of the
+   *        mapping to an HDR10 display say
    */
-  dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture);
+  dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture, bool sdr = false);
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
   void DVBridgeFrameShown(bool shown, double pts);
@@ -275,6 +282,7 @@ private:
   std::unique_ptr<CDVBridgeGLES> m_dvConvertBridge;
   std::atomic<bool> m_dvConvertDisabled{false};
   std::atomic<bool> m_dvConvertDisplay{false}; //!< see SupportsDVConversion()
+  std::atomic<bool> m_dvConvertSdr{false}; //!< see SupportsDVConversionToSdr()
   //! when a picture was last drawn that way (render thread), for the player information
   std::chrono::steady_clock::time_point m_dvConvertShown{};
   //! the mapping to the display of the renderer configured last (TakeDVConversionMapping()),
