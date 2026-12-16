@@ -4081,18 +4081,6 @@ msgctxt "#32751"
 msgid "Skipped"
 msgstr "Saltados"
 
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, footer, after the arrows
-msgctxt "#32752"
-msgid "more pages"
-msgstr "más páginas"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, button of the overview and Dolby Vision pages
-msgctxt "#32753"
-msgid "Change output for this video…"
-msgstr "Cambiar la salida de este video…"
-
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, the colour of a Dolby Vision film of profile 5, which its pictures are coded in
 msgctxt "#32754"
@@ -4158,12 +4146,6 @@ msgstr "Sonido"
 msgctxt "#32773"
 msgid "HDMI EOTF"
 msgstr "EOTF de HDMI"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, row: what the link carries
-msgctxt "#32774"
-msgid "Link"
-msgstr "Enlace"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: how Dolby Vision is signalled
@@ -4310,12 +4292,6 @@ msgid "Dolby Vision metadata levels"
 msgstr "Niveles de metadatos de Dolby Vision"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, legend of the table of levels
-msgctxt "#32802"
-msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them. Sent: what the TV receives."
-msgstr "+ el nivel está, - no está. Que usa: Hades lee sus valores y actúa según ellos. Enviados: lo que recibe la TV."
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32803"
 msgid "L3 min / avg / max"
@@ -4382,12 +4358,6 @@ msgid "The levels are shown while a Dolby Vision video plays."
 msgstr "Los niveles se ven mientras se reproduce un video Dolby Vision."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, row of the Dolby Vision page
-msgctxt "#32816"
-msgid "Composer (bits BL/EL/out, maps Y/Cb/Cr)"
-msgstr "Compositor (bits BL/EL/res., mapas Y/Cb/Cr)"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#32817"
 msgid "Graphics card"
@@ -4404,12 +4374,6 @@ msgstr "Procesador (software)"
 msgctxt "#32819"
 msgid "Resources"
 msgstr "Recursos"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, heading: the cache and the queues of the player
-msgctxt "#32820"
-msgid "Cache and queues"
-msgstr "Caché y colas"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)

@@ -4275,18 +4275,6 @@ msgctxt "#32751"
 msgid "Skipped"
 msgstr ""
 
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, footer, after the arrows
-msgctxt "#32752"
-msgid "more pages"
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, button of the overview and Dolby Vision pages
-msgctxt "#32753"
-msgid "Change output for this video…"
-msgstr ""
-
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, the colour of a Dolby Vision film of profile 5, which its pictures are coded in
 msgctxt "#32754"
@@ -4351,12 +4339,6 @@ msgstr ""
 #. Hades, row: the transfer function that the display is told
 msgctxt "#32773"
 msgid "HDMI EOTF"
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, row: what the link carries
-msgctxt "#32774"
-msgid "Link"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
@@ -4504,12 +4486,6 @@ msgid "Dolby Vision metadata levels"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, legend of the table of levels
-msgctxt "#32802"
-msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them. Sent: what the TV receives."
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32803"
 msgid "L3 min / avg / max"
@@ -4576,12 +4552,6 @@ msgid "The levels are shown while a Dolby Vision video plays."
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, row of the Dolby Vision page
-msgctxt "#32816"
-msgid "Composer (bits BL/EL/out, maps Y/Cb/Cr)"
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#32817"
 msgid "Graphics card"
@@ -4597,12 +4567,6 @@ msgstr ""
 #. Hades, heading: the processor, graphics card and memory
 msgctxt "#32819"
 msgid "Resources"
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, heading: the cache and the queues of the player
-msgctxt "#32820"
-msgid "Cache and queues"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
