@@ -37,6 +37,8 @@ public:
     bool IsCachedPosition(int64_t iFilePosition) override;
 
     CCacheStrategy *CreateNew() override;
+    bool ShareMemory(unsigned int parts) override; // (Hades)
+    int64_t GetForwardSize() override; // (Hades)
 protected:
   int64_t m_beg = 0; /**< index in file (not buffer) of beginning of valid data */
   int64_t m_end = 0; /**< index in file (not buffer) of end of valid data */
@@ -44,6 +46,8 @@ protected:
     uint8_t          *m_buf;       /**< buffer holding data */
     size_t            m_size;      /**< size of data buffer used (m_buf) */
     size_t            m_size_back; /**< guaranteed size of back buffer (actual size can be smaller, or larger if front buffer doesn't need it) */
+    const size_t      m_sizeMade; /**< (Hades) m_size and m_size_back as made, ShareMemory() */
+    const size_t      m_backMade;
     CCriticalSection  m_sync;
     CEvent            m_written;
 #ifdef TARGET_WINDOWS

@@ -229,7 +229,7 @@ bool CFileCache::Open(const CURL& url)
       // Use cache on disk
       m_pCache = std::make_unique<CSimpleFileCache>();
       m_forwardCacheSize = 0;
-      m_maxForward = m_fileSize;
+      m_maxForward = m_fileSize.load(); // (Hades: both are atomics)
     }
     else
     {
@@ -279,7 +279,10 @@ bool CFileCache::Open(const CURL& url)
     if (m_flags & READ_MULTI_STREAM)
     {
       // If READ_MULTI_STREAM flag is set: Double buffering is required
-      m_pCache = std::make_unique<CDoubleCache>(m_pCache.release());
+      // (Hades: and more zones in the same memory where the file asks for it, each holding at least
+      // two chunks ahead)
+      m_pCache = std::make_unique<CDoubleCache>(m_pCache.release(),
+                                                static_cast<int64_t>(m_chunkSize) * 2);
     }
   }
 
@@ -389,6 +392,7 @@ void CFileCache::Process()
           if (m_pCache->Seek(m_readPos) != m_readPos)
           {
             const bool completeReset = m_pCache->Reset(m_readPos);
+            FollowForwardSize(); // (Hades)
             m_writePos = m_pCache->CachedDataEndPos();
             average.Reset(m_writePos, completeReset);
             limiter.Reset(m_writePos);
@@ -406,6 +410,7 @@ void CFileCache::Process()
       {
         m_pCache->ClearEndOfInput();
         const bool bCompleteReset = m_pCache->Reset(m_seekPos);
+        FollowForwardSize(); // (Hades)
         m_readPos = m_seekPos;
         m_writePos = m_pCache->CachedDataEndPos();
         assert(m_writePos == cacheMaxPos);
@@ -626,6 +631,19 @@ void CFileCache::Process()
         m_bFilling = false;
       }
     }
+  }
+}
+
+// Hades: the room ahead of the reader of the cache in use, which a CDoubleCache halves once it shares
+// its memory among more zones: the level of the cache that the player is told (maxforward) and the
+// measure of a slow source follow it. Unchanged for a cache on disk (no bound) and for one or two zones.
+void CFileCache::FollowForwardSize()
+{
+  const int64_t forward = m_pCache->GetForwardSize();
+  if (forward > 0 && m_forwardCacheSize != 0 && forward != m_forwardCacheSize)
+  {
+    m_forwardCacheSize = forward;
+    m_maxForward = forward;
   }
 }
 
