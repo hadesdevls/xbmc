@@ -2286,10 +2286,12 @@ void CWinSystemGbmGLESContext::CompositeGui()
   // this frame composites (the GUI pass was left out, and the mask is that of its content): the
   // fragments inside the rectangles are those of the whole quad, and outside them the whole quad
   // discards (dvbridge_tiles.h). Any doubt (no mask yet, another GUI): the whole quad.
-  if (!dvComposite && m_guiCompositing)
-    HdrTilesUpdate();
-  if (m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && m_tilesNative == dvComposite &&
-      !m_tilesRects.empty() && glIsEnabled(GL_SCISSOR_TEST) == GL_FALSE)
+  if (m_guiCompositing)
+    HdrTilesUpdate(dvComposite);
+  const bool maskFits = dvComposite ? (m_tilesKind == TILES_PACKER || m_tilesKind == TILES_GUI_DV)
+                                    : m_tilesKind == TILES_GUI_HDR;
+  if (m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && maskFits && !m_tilesRects.empty() &&
+      glIsEnabled(GL_SCISSOR_TEST) == GL_FALSE)
   {
     constexpr int TILE = DVBRIDGE_SOURCE_TILE;
     GLint box[4]{};
@@ -6237,7 +6239,7 @@ constexpr int64_t DV_MENUS_SETTLE_MS = 3000;
 constexpr auto DV_MENUS_AFTER_WAKE = std::chrono::seconds(5);
 } // namespace
 
-void CWinSystemGbmGLESContext::HdrTilesUpdate()
+void CWinSystemGbmGLESContext::HdrTilesUpdate(bool dolbyVision)
 {
   // (GLES 3: the mask maker reads the GUI texture with texelFetch and the result back with a fence)
   if (m_renderableType != EGL_OPENGL_ES3_BIT)
@@ -6253,10 +6255,23 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate()
     // (a mask is the one of a GUI that has not been drawn since it was asked for)
     if (polled == 1 && serial == m_guiGen)
     {
-      m_tilesNative = false;
+      m_tilesKind = m_hdrMaskDv ? TILES_GUI_DV : TILES_GUI_HDR;
+      // (the composite of the Dolby Vision frames draws the texture's last row on the window's
+      // first and its first on the last: the rows of the tiles are turned over, which needs the
+      // rows to be whole tiles of the window)
+      bool usable = true;
+      if (m_hdrMaskDv)
+      {
+        usable = rows * DVBRIDGE_SOURCE_TILE == static_cast<unsigned int>(m_guiFboHeight);
+        for (unsigned int y = 0; usable && y < rows / 2; ++y)
+          std::swap_ranges(m_hdrTiles.begin() + static_cast<size_t>(y) * columns,
+                           m_hdrTiles.begin() + static_cast<size_t>(y + 1) * columns,
+                           m_hdrTiles.begin() + static_cast<size_t>(rows - 1 - y) * columns);
+      }
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
-      const int n = dvbridge_tiles_merge(m_hdrTiles.data(), columns, rows, m_tilesRects.data(),
-                                         DVBRIDGE_TILE_RECTS_MAX, 50);
+      const int n = usable ? dvbridge_tiles_merge(m_hdrTiles.data(), columns, rows,
+                                                  m_tilesRects.data(), DVBRIDGE_TILE_RECTS_MAX, 50)
+                           : -1;
       m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
       m_tilesUse = n > 0;
       m_tilesGen = serial;
@@ -6266,8 +6281,13 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate()
   // changes in every frame never pays for it
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-  if (!m_guiReusing || m_hdrMaskPending || (m_tilesGen == m_guiGen && !m_tilesNative) ||
-      !advanced || !advanced->m_videoDVGuiScissor || !m_guiFbo.IsValid())
+  // (the Dolby Vision composite has the mask of the packer's pass 7 where the frame has one)
+  const bool have =
+      m_tilesGen == m_guiGen &&
+      (dolbyVision ? (m_tilesKind == TILES_PACKER || m_tilesKind == TILES_GUI_DV)
+                   : m_tilesKind == TILES_GUI_HDR);
+  if (!m_guiReusing || m_hdrMaskPending || have || (dolbyVision && m_packerTried) || !advanced ||
+      !advanced->m_videoDVGuiScissor || !m_guiFbo.IsValid())
     return;
   if (!m_guiMask)
   {
@@ -6277,14 +6297,17 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate()
       CLog::Log(LOGINFO, "HDR GUI: the tile mask of the GUI could not be made on this GPU: the "
                          "composite is drawn over the whole screen (video/dvguiscissor)");
       m_tilesGen = m_guiGen; // (not asked for again for this content)
-      m_tilesNative = false;
+      m_tilesKind = dolbyVision ? TILES_GUI_DV : TILES_GUI_HDR;
       m_tilesUse = false;
       return;
     }
   }
   if (dvbridge_guimask_request(m_guiMask, m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
                                m_guiGen))
+  {
     m_hdrMaskPending = true;
+    m_hdrMaskDv = dolbyVision;
+  }
 }
 
 void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
@@ -6302,7 +6325,7 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
     // nothing of this one)
     if (polled == 1 && serial == m_guiGen)
     {
-      m_tilesNative = true;
+      m_tilesKind = TILES_PACKER;
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
       // (more than 24 rectangles, or marked tiles over half of them: the whole quad, as before)
       const int n = dvbridge_tiles_merge(mask, DVBRIDGE_SOURCE_TILE_COLUMNS,
@@ -6313,9 +6336,13 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
       m_tilesGen = serial;
     }
   }
-  if (wanted && !m_tilesPending && (m_tilesGen != m_guiGen || !m_tilesNative) &&
-      m_dvBridge->RequestDrawnTiles(m_guiGen))
+  const bool have =
+      m_tilesGen == m_guiGen && (m_tilesKind == TILES_PACKER || m_tilesKind == TILES_GUI_DV);
+  if (wanted && !m_tilesPending && !have && m_dvBridge->RequestDrawnTiles(m_guiGen))
     m_tilesPending = true;
+  // (a frame without a pass 7 mask to ask for, the converted transport: the mask of the GUI texture
+  // is made for it, HdrTilesUpdate())
+  m_packerTried = wanted && (m_tilesPending || have);
 }
 
 CDVGuiReuse::Facts CWinSystemGbmGLESContext::GuiReuseFacts() const
