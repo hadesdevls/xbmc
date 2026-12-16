@@ -2724,8 +2724,12 @@ void CActiveAE::ApplySettingsToFormat(AEAudioFormat& format,
       }
     }
     // don't change from multi to stereo in AUTO mode
-    else if ((settings.config == AE_CONFIG_AUTO) &&
-              m_stats.GetWaterLevel() > 0 && m_internalFormat.m_channelLayout.Count() > 2)
+    // (Hades: from multichannel PCM. After passthrough the engine's format is that of the bursts,
+    // channels without a speaker (AE_CH_RAW): a stereo stream that started while the output
+    // still played them was mixed to those, which no resampler can do, and was not heard)
+    else if ((settings.config == AE_CONFIG_AUTO) && m_stats.GetWaterLevel() > 0 &&
+             m_internalFormat.m_channelLayout.Count() > 2 &&
+             m_internalFormat.m_dataFormat != AE_FMT_RAW)
     {
       format.m_channelLayout = m_internalFormat.m_channelLayout;
     }
