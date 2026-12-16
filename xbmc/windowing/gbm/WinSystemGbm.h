@@ -344,6 +344,8 @@ protected:
    * \param what for the log: the driver, the mode and its rate
    */
   CDVPlusModeStart::MidVideo HDR10PlusStartMidVideo(std::string& what);
+  //! Hades: the mode on the screen, for CCtaVicKept
+  CCtaVicKept::Mode CtaVicMode() const;
   //! Hades: nvidia-drm puts the CTA VIC of the mode on the screen in the AVI InfoFrame at the first
   //! HDR10+ frame, for this display (CDVPlusModeStart::NeededForNvidia())
   bool HDR10PlusChangesAviAfterMode() const;
@@ -800,6 +802,9 @@ private:
   //! Hades: HDR10+ (SetHDR10Plus()): what is queued, and the blobs of the last payloads, kept
   //! while a request that falls back may still name them
   CHDR10PlusOutput m_hdr10Plus;
+  //! Hades: the AVI InfoFrame names the mode by its CTA VIC since HDR10+ went out at it
+  //! (HDR10PlusStartMidVideo())
+  CCtaVicKept m_ctaVicKept;
   std::array<CDRMPropertyBlob, 4> m_hdr10PlusBlobs;
   std::size_t m_hdr10PlusNextBlob = 0;
   unsigned int m_hdr10PlusTold = 0; //!< HDR10PlusTold bits written in this video
