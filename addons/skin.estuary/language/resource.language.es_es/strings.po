@@ -924,7 +924,7 @@ msgstr "Señal"
 #: /xml/DialogPlayerProcessInfo.xml
 #. Dolby Vision tunnelled in an 8-bit RGB signal
 msgctxt "#31666"
-msgid "RGB 8 bits without dithering (DV 4:2:2 12 bits)"
+msgid "RGB 8 bits, no dithering (DV 4:2:2 12 bits)"
 msgstr "RGB 8 bits sin dithering (DV 4:2:2 12 bits)"
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2321,14 +2321,14 @@ msgstr "RGB de 8 bits"
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the link to the display carries no more
 msgctxt "#31984"
-msgid "the link carries no more"
+msgid "all the link carries"
 msgstr "el enlace no lleva más"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
 msgctxt "#31985"
-msgid "8-bit RGB set in the settings"
-msgstr "RGB de 8 bits en los ajustes"
+msgid "8-bit RGB setting"
+msgstr "ajuste RGB de 8 bits"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
@@ -2371,7 +2371,7 @@ msgstr "respaldo para este vídeo"
 #. Hades, row: the L5 active area sent to the display, taken out beyond the film's to what is drawn over its bars (the GUI, subtitles)
 msgctxt "#32005"
 msgid "L5 sent (with the overlays)"
-msgstr "L5 enviado (con superposición)"
+msgstr "L5 enviado (con lo dibujado)"
 
 #: system/settings/settings.xml
 #. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (the default); also on the Dolby Vision page of the player information; the core string #39898
@@ -2807,8 +2807,8 @@ msgstr "Deja que Hades adapte por sí mismo las imágenes HDR10 y HDR10+ al bril
 #. Hades: the value of the row "HDR10 and HDR10+ adapted to the display" of the player information: adapted, the video brighter than the display (automatic)
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32282"
-msgid "Yes: the video is brighter than the display"
-msgstr "Sí: el vídeo es más brillante que la pantalla"
+msgid "Yes: brighter than the display"
+msgstr "Sí: brilla más que la pantalla"
 
 #. Hades: the value of that row: adapted, as the setting says always
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2819,8 +2819,8 @@ msgstr "Sí: siempre (el ajuste)"
 #. Hades: the value of that row: automatic, and the video is not brighter than the display
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32284"
-msgid "No: the video is not brighter than the display"
-msgstr "No: el vídeo no es más brillante que la pantalla"
+msgid "No: not brighter than the display"
+msgstr "No: no brilla más que la pantalla"
 
 #. Hades: the value of that row: not adapted for another reason (no peak given, a renderer that cannot, a failure)
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2975,7 +2975,7 @@ msgstr "Dolby Vision como HDR10+"
 #: addons/skin.estuary/xml/Variables.xml
 #. Output depth during native Dolby Vision: the 8-bit RGB of its transport, which carries its 12-bit picture (the "Transport" row, #31828, says the format)
 msgctxt "#32428"
-msgid "8 bits: Dolby Vision carries its 12 bits in them"
+msgid "8 bits: Dolby Vision carries 12 bits in them"
 msgstr "8 bits: Dolby Vision lleva en ellos sus 12 bits"
 
 #: addons/skin.estuary/xml/Variables.xml
