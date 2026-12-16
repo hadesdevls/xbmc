@@ -74,8 +74,9 @@ inline uint8_t CodedMaxRgb(int64_t coded)
  *  - PB15..PB17: the number of Bezier curve anchors (4 bits, 9 at most), the knee point x and
  *    y (10 bits each, of the 12 of the metadata); PB18..PB26: the anchors (8 of their 10
  *    bits); all of them 0 without tone mapping;
- *  - PB27: graphics overlay 0 (the metadata is of the video only) and no delay 1 (it is sent
- *    with the frame it is of).
+ *  - PB27: graphics overlay 0 (the picture is the video only; WithGraphicsOverlay() sets it
+ *    where Kodi composes its GUI over the video) and no delay 1 (it is sent with the frame it
+ *    is of).
  * Every field comes from the picture's own metadata of its first processing window; nothing is
  * made up. Nothing when there is no window, or for an application version above 1.
  */
@@ -123,6 +124,20 @@ inline std::optional<Payload> MakeVsif(const AVDynamicHDRPlus& m)
   }
 
   p[26] = 0x40;
+  return p;
+}
+
+/*!
+ * \brief The payload with the graphics overlay flag (PB27, bit 7) set where overlay is true:
+ *        the picture sent holds graphics composed over the video, which the metadata does not
+ *        describe. Kodi sets it while it composes its GUI over the video (OSD, dialogs, menus),
+ *        not for subtitles alone (CWinSystemGbm::SetHDR10Plus()). The GPL code of Amlogic,
+ *        read as data, sends it 0 with the comment "only video, don't include graphic", and
+ *        passes on what an HDMI source sends; what a display does with it is its own.
+ */
+inline Payload WithGraphicsOverlay(Payload p, bool overlay)
+{
+  p[26] = static_cast<uint8_t>(overlay ? (p[26] | 0x80) : (p[26] & ~0x80));
   return p;
 }
 

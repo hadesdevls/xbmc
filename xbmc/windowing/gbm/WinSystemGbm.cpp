@@ -28,6 +28,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
+#include "utils/HDR10PlusVsif.h"
 #include "messaging/ApplicationMessenger.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -2320,8 +2321,18 @@ void CWinSystemGbm::ResetHDR10Plus()
   m_hdr10PlusTold = 0;
 }
 
-void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload)
+void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& ownPayload)
 {
+  // Hades: the graphics overlay flag of HDR10+, while Kodi composes its GUI (OSD, dialogs, menus)
+  // over the video; subtitles are no GUI controls (CGUIWindowManager::HasVisibleControls())
+  std::optional<std::array<uint8_t, 27>> payload = ownPayload;
+  if (payload)
+  {
+    CGUIComponent* gui = CServiceBroker::GetGUI();
+    *payload = KODI::UTILS::HDR10PLUS::WithGraphicsOverlay(
+        *payload, gui && gui->GetWindowManager().HasVisibleControls());
+  }
+
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector)
