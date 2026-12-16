@@ -517,6 +517,9 @@ std::unique_ptr<CTexture> CDVDFileInfo::ExtractThumbToTexture(const CFileItem& f
 
     CDVDStreamInfo hint(*demuxer->GetStream(demuxerId, nVideoStream), true);
     hint.codecOptions = CODEC_FORCE_SOFTWARE;
+    // Hades: of a stream of two views (KODI::MULTIVIEW) the base view is decoded here, as it
+    // always was: a thumbnail is one eye, not two pictures side by side
+    hint.multiview = false;
 
     std::unique_ptr<CDVDVideoCodec> pVideoCodec =
         CDVDFactoryCodec::CreateVideoCodec(hint, *pProcessInfo);
@@ -671,6 +674,8 @@ static bool GetDetailsFromFrame(CDemuxStreamVideo* stream,
 
   CDVDStreamInfo hint(*stream, true);
   hint.codecOptions = CODEC_FORCE_SOFTWARE;
+  // Hades: ... and so is what is read of a picture of the stream (see above)
+  hint.multiview = false;
 
   std::unique_ptr<CDVDVideoCodec> videoCodec =
       CDVDFactoryCodec::CreateVideoCodec(hint, *processInfo);
