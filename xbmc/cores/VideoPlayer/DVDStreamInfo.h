@@ -82,6 +82,9 @@ public:
   double aspect; // display aspect as reported by demuxer
   bool vfr; // variable framerate
   bool stills; // there may be odd still frames in video
+  //! Hades: the pictures are stills that wait for their time, an hour apart (the test patterns of
+  //! /usr/share/hades/patterns): VideoPlayerVideo takes no wait for one as a stall
+  bool hadesStills{false};
   int level; // encoder level of the stream reported by the decoder. used to qualify hw decoders.
   int profile; // encoder profile of the stream reported by the decoder. used to qualify hw decoders.
   bool ptsinvalid;  // pts cannot be trusted (avi's).
