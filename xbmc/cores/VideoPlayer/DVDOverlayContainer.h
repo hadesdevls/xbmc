@@ -54,6 +54,13 @@ public:
   size_t GetSize();
   size_t GetSubtitleSize(); // number of overlays that are not disc menus
 
+  /*!
+   * \brief Hades: the latest disc menu composition (the group a disc's navigation posted
+   *        last), or nullptr. Shown by itself while there is no picture (a BD-J screen with no
+   *        playlist).
+   */
+  std::shared_ptr<CDVDOverlay> GetLatestDiscMenu();
+
   void UpdateOverlayInfo(const std::shared_ptr<CDVDInputStreamNavigator>& pStream,
                          CDVDDemuxSPU* pSpu,
                          int iAction);

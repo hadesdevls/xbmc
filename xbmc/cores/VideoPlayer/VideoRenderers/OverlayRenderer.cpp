@@ -147,6 +147,27 @@ void CRenderer::AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts, int index
   m_buffers[index].push_back(e);
 }
 
+bool CRenderer::SetNoPicture(const std::shared_ptr<CDVDOverlay>& group)
+{
+  std::unique_lock lock(m_section);
+  if (group == m_noPictureGroup)
+    return false;
+
+  m_noPictureGroup = group;
+  Release(m_buffers[NO_PICTURE]);
+  if (group && group->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
+  {
+    for (const std::shared_ptr<CDVDOverlay>& o : static_cast<CDVDOverlayGroup&>(*group).m_overlays)
+    {
+      SElement e;
+      e.pts = 0;
+      e.overlay_dvd = o;
+      m_buffers[NO_PICTURE].push_back(e);
+    }
+  }
+  return true;
+}
+
 void CRenderer::Release(std::vector<SElement>& list)
 {
   list.clear();
@@ -170,6 +191,7 @@ void CRenderer::Flush()
 
   for(std::vector<SElement>& buffer : m_buffers)
     Release(buffer);
+  m_noPictureGroup.reset();
 
   Reset();
 }

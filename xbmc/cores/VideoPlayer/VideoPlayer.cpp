@@ -879,6 +879,7 @@ bool CVideoPlayer::CloseFile(bool reopen)
   // set the abort request so that other threads can finish up
   m_bAbortRequest = true;
   m_bCloseRequest = true;
+  m_discMenuOnly = false;
   // OpenStream() bails out on it, StopThread() sets it again
   m_bStop = true;
 
@@ -946,6 +947,8 @@ bool CVideoPlayer::OpenInputStream()
 
   // Flushes keep disc menu overlays, and the closed input stream can no longer remove them
   m_overlayContainer.Clear();
+  // Hades: and what the closed one showed with no picture
+  m_renderManager.SetDiscMenuWithoutPicture(nullptr);
 
   CLog::Log(LOGINFO, "Creating InputStream");
 
@@ -1603,6 +1606,8 @@ void CVideoPlayer::Prepare()
   m_processInfo->SetTempo(1.0);
   m_processInfo->SetFrameAdvance(false);
   m_State.Clear();
+  m_discMenuOnly = false;
+  m_menuOnlyCandidateSince = {};
   m_CurrentVideo.hint.Clear();
   m_CurrentAudio.hint.Clear();
   m_CurrentSubtitle.hint.Clear();
@@ -1646,7 +1651,15 @@ void CVideoPlayer::Prepare()
     }
   }
 
-  if (!OpenDemuxStream())
+  // Hades: a BD-J title can open on a screen with no playlist (a disc's own resume prompt, a
+  // menu over its background plane). Probing a demuxer then would keep this thread in the input
+  // stream's idle loop, where no key reaches the disc and nothing is shown, until the disc
+  // starts a playlist. The main loop opens the demuxer then (SamuriHL's design).
+  const bool deferDemux = DiscWaitState(false) != 0;
+  if (deferDemux)
+    CLog::Log(LOGINFO, "VideoPlayer: the disc shows a screen with no playlist, the demuxer is "
+                       "opened when it starts one");
+  else if (!OpenDemuxStream())
   {
     m_bAbortRequest = true;
     m_error = true;
@@ -1664,7 +1677,7 @@ void CVideoPlayer::Prepare()
   // give players a chance to reconsider now codecs are known
   CreatePlayers();
 
-  if (!discStateRestored)
+  if (!discStateRestored && !deferDemux)
     OpenDefaultStreams();
 
   // Update stack and offsets in fileItem (for Blurays/DVDs)
@@ -1748,6 +1761,14 @@ void CVideoPlayer::Prepare()
     }
   }
 
+  // Hades: nothing to seek yet; the disc decides where its playback starts
+  if (starttime > 0ms && deferDemux)
+  {
+    CLog::Log(LOGINFO, "{} - start position {} ms not applied: the disc has no playlist yet",
+              __FUNCTION__, starttime.count());
+    starttime = 0ms;
+  }
+
   if (starttime > 0ms)
   {
     double startpts = DVD_NOPTS_VALUE;
@@ -1826,6 +1847,21 @@ void CVideoPlayer::Process()
     // should we open a new demuxer?
     if (!m_pDemuxer)
     {
+      // Hades: a BD-J screen with no playlist: keep handling input and showing the disc's
+      // graphics until it starts one (see Prepare())
+      if (const int waitState = DiscWaitState(true))
+      {
+        UpdatePlayState(200);
+        CheckMenuOnlyStart(waitState == 1);
+        // no picture: the latest composition of the disc is drawn by itself
+        m_renderManager.SetDiscMenuWithoutPicture(m_discMenuOnly
+                                                      ? m_overlayContainer.GetLatestDiscMenu()
+                                                      : nullptr);
+        CThread::Sleep(20ms);
+        continue;
+      }
+      m_menuOnlyCandidateSince = {};
+
       if (m_pInputStream->NextStream() == CDVDInputStream::NEXTSTREAM_NONE)
         break;
 
@@ -1854,6 +1890,11 @@ void CVideoPlayer::Process()
 
     // handle eventual seeks due to playspeed
     HandlePlaySpeed();
+
+    // Hades: a BD-J screen shown with no picture that goes on without video (an audio-only
+    // playlist): its graphics are still drawn by themselves
+    if (m_discMenuOnly && m_CurrentVideo.id < 0)
+      m_renderManager.SetDiscMenuWithoutPicture(m_overlayContainer.GetLatestDiscMenu());
 
     // update player state
     UpdatePlayState(200);
@@ -2688,22 +2729,7 @@ void CVideoPlayer::HandlePlaySpeed()
       m_syncTimer.Set(3000ms);
 
       if (!m_State.streamsReady)
-      {
-        // Activate the fullscreen-video skin now that streams are ready, so
-        // video frames will fully paint the swap chain from the first frame
-        // the skin is visible.
-        if (m_playerOptions.fullscreen)
-        {
-          CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SWITCHTOFULLSCREEN);
-        }
-
-        IPlayerCallback *cb = &m_callback;
-        CFileItem fileItem = m_item;
-        m_outboundEvents->Submit([=]() {
-          cb->OnAVStarted(fileItem);
-        });
-        m_State.streamsReady = true;
-      }
+        SignalStreamsReady();
     }
     else
     {
@@ -4227,9 +4253,73 @@ void CVideoPlayer::Pause()
   }
 }
 
+void CVideoPlayer::SignalStreamsReady()
+{
+  // Activate the fullscreen-video skin now that streams are ready, so
+  // video frames will fully paint the swap chain from the first frame
+  // the skin is visible.
+  if (m_playerOptions.fullscreen)
+  {
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SWITCHTOFULLSCREEN);
+  }
+
+  IPlayerCallback *cb = &m_callback;
+  CFileItem fileItem = m_item;
+  m_outboundEvents->Submit([=]() {
+    cb->OnAVStarted(fileItem);
+  });
+  m_State.streamsReady = true;
+}
+
+int CVideoPlayer::DiscWaitState(bool drain)
+{
+#if defined(HAVE_LIBBLURAY)
+  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
+    return bluray->GetBdjWaitState(drain);
+#endif
+  return 0;
+}
+
+void CVideoPlayer::CheckMenuOnlyStart(bool noPlaylist)
+{
+  // Playback start is announced when the streams sync. A disc screen with no playlist has no
+  // streams, and a player shows it over black: once the disc has put menu graphics up, and
+  // kept them up with no playlist for a while (most BD-J discs draw something, a logo, before
+  // their first playlist), the start is announced, so the busy dialog lets the remote go and
+  // the fullscreen video window shows the screen.
+  constexpr auto MENU_ONLY_GRACE = 3s;
+
+  bool candidate = !m_State.streamsReady && noPlaylist && m_CurrentVideo.id < 0 &&
+                   m_CurrentAudio.id < 0;
+#if defined(HAVE_LIBBLURAY)
+  const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
+  candidate = candidate && bluray && bluray->HasOverlayGraphics();
+#else
+  candidate = false;
+#endif
+  if (!candidate)
+  {
+    m_menuOnlyCandidateSince = {};
+    return;
+  }
+
+  const auto now = std::chrono::steady_clock::now();
+  if (m_menuOnlyCandidateSince == std::chrono::steady_clock::time_point{})
+    m_menuOnlyCandidateSince = now;
+  if (now - m_menuOnlyCandidateSince < MENU_ONLY_GRACE)
+    return;
+
+  CLog::Log(LOGINFO, "VideoPlayer: the disc shows a screen with no playlist, playback starts "
+                     "on it");
+  m_discMenuOnly = true;
+  SetCaching(CACHESTATE_DONE);
+  SignalStreamsReady();
+}
+
 bool CVideoPlayer::HasVideo() const
 {
-  return m_HasVideo;
+  // Hades: a BD-J screen with no playlist is shown by the fullscreen video window too
+  return m_HasVideo || m_discMenuOnly;
 }
 
 bool CVideoPlayer::HasAudio() const
@@ -5250,6 +5340,13 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     player->SendMessage(std::make_shared<CDVDMsg>(CDVDMsg::GENERAL_RESET), 0);
 
   m_HasVideo = true;
+  // Hades: a video stream ends a screen shown with no picture, and covers the background plane
+  m_discMenuOnly = false;
+  m_renderManager.SetDiscMenuWithoutPicture(nullptr);
+#if defined(HAVE_LIBBLURAY)
+  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
+    bluray->SetBackgroundVisible(false);
+#endif
 
   static_cast<IDVDStreamPlayerVideo*>(player)->SendMessage(
       std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_REQUEST_STATE), 1);

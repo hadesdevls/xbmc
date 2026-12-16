@@ -671,6 +671,27 @@ RESOLUTION CRenderManager::GetResolution()
   return res;
 }
 
+void CRenderManager::SetDiscMenuWithoutPicture(std::shared_ptr<CDVDOverlay> group)
+{
+  m_menuWithoutPicture = group != nullptr;
+  if (m_overlays.SetNoPicture(group))
+    OVERLAY::MarkDirty();
+}
+
+void CRenderManager::RenderWithoutPicture()
+{
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  // the fullscreen video window owns it: a skin's video control does not get the disc's
+  // full-screen graphics
+  if (!gfx.IsFullScreenVideo())
+    return;
+
+  CRect view(0, 0, static_cast<float>(gfx.GetWidth()), static_cast<float>(gfx.GetHeight()));
+  m_overlays.SetVideoRect(view, view, view);
+  m_overlays.SetSubtitlePlaneOffset(std::nullopt);
+  m_overlays.Render(OVERLAY::CRenderer::NO_PICTURE);
+}
+
 void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
 {
   CSingleExit exitLock(CServiceBroker::GetWinSystem()->GetGfxContext());
@@ -678,7 +699,14 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
   {
     std::unique_lock lock(m_statelock);
     if (m_renderState != STATE_CONFIGURED)
+    {
+      lock.unlock();
+      // Hades: no video, and a disc shows a screen with no playlist: its graphics, over the
+      // black of the fullscreen video window
+      if (gui && m_menuWithoutPicture)
+        RenderWithoutPicture();
       return;
+    }
   }
 
   if (!gui && m_pRenderer->IsGuiLayer())
