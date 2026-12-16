@@ -7434,3 +7434,8 @@ msgstr ""
 msgctxt "#64562"
 msgid "For Inside the picture, next to the bars, above: how far subtitles sit from the black bars, measured as Vertical margin measures it. A lower value brings them closer to the bars. Vertical margin, at the Expert level, still places subtitles in films without bars, so films with bars and films without them each keep their own margin. The first time this version starts, it takes the value of Vertical margin, so nothing moves until you change it."
 msgstr ""
+
+#: xbmc/settings/dialogs/GUIDialogSettingsBase.cpp
+msgctxt "#64563"
+msgid "Changed from its default: %s"
+msgstr ""
