@@ -45,6 +45,9 @@ public:
   //! kernel: DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9975 to 9977; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
   //! nvidia-open-kernel-modules-9030)
   static bool SupportsLowLatency(CDRMConnector& connector);
+  //! Hades: the connector can send HDR as YCbCr 4:2:2 at 12 bits over its tunnel (the kernel:
+  //! DVBRIDGE_HDR10_TUNNEL_LAB, linux-9999-x1-tunnel; i915 and amdgpu: not nvidia-drm)
+  static bool SupportsHdr10Tunnel(CDRMConnector& connector);
   //! Hades: ... and the older signalling, the HDMI 1.4b vendor InfoFrame (DVHdmi14b.h; the kernel:
   //! DVBRIDGE_DV_HDMI14B_LAB; nvidia-drm: NV_HDMI_DV_HDMI14B, nvidia-open-kernel-modules-9045 and
   //! nvidia-legacy-open-9058)
@@ -64,10 +67,14 @@ public:
   //!        (SupportsHdmi14b()): the kernel makes it for the mode of each commit; for nvidia-drm it
   //!        is made here, and again by Stage() for the mode of a commit that changes it. Never with
   //!        lowLatency.
+  //! \param hdr10Tunnel Hades: the tunnel carries HDR (HDR10, HLG, HDR10+) as YCbCr 4:2:2 at 12 bits
+  //!        (SupportsHdr10Tunnel()): no Dolby VSIF, and the HDR metadata of the stream is the output's,
+  //!        as Kodi sets it: it is not captured, and not set to 0. Never with lowLatency or hdmi14b.
   bool Capture(CDRMAtomic& drm,
                uint64_t ownVsif = 0,
                bool lowLatency = false,
-               bool hdmi14b = false);
+               bool hdmi14b = false,
+               bool hdr10Tunnel = false);
   bool Stage(CDRMAtomic& drm, bool restore);
   void Restored()
   {
@@ -76,6 +83,7 @@ public:
     m_transportLive = false;
     m_backend = Backend::NONE;
     m_lowLatency = false;
+    m_hdr10Tunnel = false;
     m_hdmi14b = false;
     m_hdmi14bVic = -1;
     for (auto& blob : m_hdmi14bVsif)
@@ -93,6 +101,8 @@ public:
   Backend CapturedBackend() const { return m_backend; }
   //! Hades: the captured output sends Dolby Vision Low-Latency
   bool CapturedLowLatency() const { return Captured() && m_lowLatency; }
+  //! Hades: the captured output sends HDR over the tunnel (Capture(): hdr10Tunnel), not Dolby Vision
+  bool CapturedHdr10Tunnel() const { return Captured() && m_hdr10Tunnel; }
   //! Hades: the captured output signals Dolby Vision with the HDMI 1.4b vendor InfoFrame
   bool CapturedHdmi14b() const { return Captured() && m_hdmi14b; }
   //! True once per capture, so that a refused restart of the output, retried once a second while
@@ -129,6 +139,7 @@ private:
   bool m_restartNotice = true;
   std::string m_captureFailure;
   bool m_lowLatency = false;
+  bool m_hdr10Tunnel = false;
   //! Hades: the HDMI 1.4b vendor InfoFrame (Capture(): hdmi14b); on nvidia-drm, its blob for each
   //! HDMI_VIC that a mode of this capture has had (kept while it is captured: a commit refused
   //! after a change of mode goes back to the blob of before), and the HDMI_VIC of the one staged
