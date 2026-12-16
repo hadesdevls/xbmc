@@ -10,6 +10,7 @@
 #pragma once
 
 #include "BaseRenderer.h"
+#include "OverlayVisibleSet.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h"
 #include "cores/VideoPlayer/DVDSubtitles/SubtitlesStyle.h"
 #include "settings/SubtitlesSettings.h"
@@ -352,15 +353,9 @@ namespace OVERLAY {
     std::atomic<bool> m_isSettingsChanged{false};
     // Set by OnViewChange; the subtitle baseline must then be recomputed
     std::atomic<bool> m_isViewChanged{false};
-    // Whether last frame had any image/SPU overlay. Used by PrepareOverlays
-    // to detect arrival/disappearance transitions (image/SPU have no
-    // per-frame change signal of their own, unlike libass detect_change).
-    bool m_prevHadImageSpu{false};
-    // Whether last frame had libass output. detect_change cannot report an
-    // overlay that is no longer added at all, e.g. once subtitles are hidden.
-    bool m_prevHadLibassImages{false};
-    // The image/SPU overlays of the last prepared frame. A disc menu can drop some of its
-    // images and keep the others, which adds no new overlay.
-    std::vector<const CDVDOverlay*> m_prevImageSpu;
+    // Hades: the subtitles on screen in the frame before, for PrepareOverlays() to tell their
+    // arrival and disappearance (image/SPU have no per-frame change signal of their own, unlike
+    // libass detect_change; and text subtitles that are turned off say nothing): OverlayVisibleSet.h
+    CVisibleSet m_visible;
   };
 }

@@ -168,6 +168,8 @@ public:
   //! COutputHandover::TakeOverFailure() says why in the log); "" otherwise
   const char* DVBeginRejectedCode() const { return m_dvBeginCode; }
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
+  //! Hades: the debug information of the player is over the picture (CDVGuiReuse::Facts::overlays)
+  void SetGuiPassDebug(bool on) { m_guiPassDebug = on; }
   bool DVBridgeCaptured() const { return m_outputHandover.HoldsOutput(); }
   //! (not while the restoration waits for the change of mode after a video: no frame is there)
   bool HasCaptureFramebuffer() const override
@@ -913,6 +915,9 @@ private:
   bool m_dvFrame = false;
   double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
   bool m_dvOverlays = true;
+  //! Hades: the debug information of the player was over the picture of the last frame drawn
+  //! (SetGuiPassDebug()), taken to be until a frame says otherwise
+  bool m_guiPassDebug = true;
   GLint m_dvOverlayFramebuffer = 0;
   GLint m_dvOverlayViewport[4]{};
   bool m_dvOverlayScissor = false;

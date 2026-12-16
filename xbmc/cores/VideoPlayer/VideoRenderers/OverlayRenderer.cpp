@@ -765,9 +765,7 @@ void CRenderer::PrepareOverlays(int idx)
   UpdateSubtitlePosition(resolution);
 
   bool doMarkDirty = false;
-  bool hasImageSpu = false;
-  bool hasLibassImages = false;
-  std::vector<const CDVDOverlay*> imageSpu;
+  m_visible.Begin();
   for (auto& e : m_buffers[idx])
   {
     // Clear last frame's cached output; libass may have invalidated the
@@ -784,11 +782,10 @@ void CRenderer::PrepareOverlays(int idx)
     // so finding one means it is on screen now. m_textureid == 0 is the
     // "new arrival" signal (also true every frame for animated PGS where
     // each frame is a fresh CDVDOverlay). Disappearance is caught after
-    // the loop by the hasImageSpu vs m_prevHadImageSpu check.
+    // the loop by the set of the subtitles on screen (Hades: m_visible).
     if (o.IsOverlayType(DVDOVERLAY_TYPE_IMAGE) || o.IsOverlayType(DVDOVERLAY_TYPE_SPU))
     {
-      hasImageSpu = true;
-      imageSpu.push_back(&o);
+      m_visible.Bitmap(&o);
       if (o.m_textureid == 0)
         doMarkDirty = true;
       continue;
@@ -811,7 +808,7 @@ void CRenderer::PrepareOverlays(int idx)
     e.renderedImages =
         ovAss.GetLibassHandler()->RenderImage(e.pts, rOpts, m_overlayStyle, &currentChange);
     if (e.renderedImages)
-      hasLibassImages = true;
+      m_visible.Text();
     if (currentChange > 0)
     {
       // Persist on the overlay so a skipped GUI render does not drop the change.
@@ -823,20 +820,11 @@ void CRenderer::PrepareOverlays(int idx)
   // PGS/DVB/SPU disappearance: arrival is caught by m_textureid==0 in
   // the loop above. Without this, a PGS subtitle ending leaves its
   // cached bitmap on the GUI plane until something else dirties.
-  // Likewise libass output once its overlay is no longer added.
-  if (hasImageSpu != m_prevHadImageSpu || hasLibassImages != m_prevHadLibassImages)
+  // Hades: ... as does one of several that ends, or text subtitles that are turned off: the set of
+  // the subtitles on screen is not that of the frame before (the GUI pass that is left out where
+  // nothing is dirty relies on it, CDVGuiReuse)
+  if (m_visible.Changed())
     doMarkDirty = true;
-
-  m_prevHadImageSpu = hasImageSpu;
-  m_prevHadLibassImages = hasLibassImages;
-
-  // A disc menu that removes part of its images keeps the rest, already uploaded, so neither
-  // check above sees it and the removed images stayed on the GUI plane.
-  if (imageSpu != m_prevImageSpu)
-  {
-    doMarkDirty = true;
-    m_prevImageSpu = std::move(imageSpu);
-  }
 
   if (doMarkDirty)
     MarkDirty();
