@@ -46,6 +46,8 @@ typedef struct stDVDAudioFrame
   int profile;
   bool hasDownmix;
   double centerMixLevel;
+  //! Hades: the level of the surround channels in a downmix, as a gain (with hasDownmix)
+  double surroundMixLevel;
 } DVDAudioFrame;
 
 class CDVDAudioCodec

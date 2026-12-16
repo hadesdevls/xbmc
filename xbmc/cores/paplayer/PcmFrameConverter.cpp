@@ -80,6 +80,17 @@ bool CPcmFrameConverter::Accepts(const AEAudioFormat& input)
   return SameSamples(input, m_output) || OpenResampler(input);
 }
 
+void CPcmFrameConverter::SetDownmixLevels(double centre, double surround)
+{
+  if (centre == m_centre && surround == m_surround)
+    return;
+  m_centre = centre;
+  m_surround = surround;
+  // (a resampler of other levels is made again for the next frame that needs one)
+  m_resampler.reset();
+  m_input = {};
+}
+
 bool CPcmFrameConverter::OpenResampler(const AEAudioFormat& input)
 {
   if (SameSamples(input, m_input))
@@ -87,8 +98,8 @@ bool CPcmFrameConverter::OpenResampler(const AEAudioFormat& input)
 
   m_input = input;
   m_resampler = ActiveAE::CAEResampleFactory::Create();
-  if (!m_resampler->Init(Config(m_output), Config(input), false, m_normalize, M_SQRT1_2, nullptr,
-                         AE_QUALITY_UNKNOWN, false, 0.0f))
+  if (!m_resampler->Init(Config(m_output), Config(input), false, m_normalize, m_centre, m_surround,
+                         nullptr, AE_QUALITY_UNKNOWN, false, 0.0f))
   {
     CLog::Log(
         LOGERROR,

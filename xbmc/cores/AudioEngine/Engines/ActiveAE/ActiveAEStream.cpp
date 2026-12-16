@@ -168,7 +168,7 @@ void CActiveAEStream::InitRemapper()
     // Hades: one that does not open is not used: RemapBuffer() would put its empty packet in
     // place of each one of the stream (silence, or what the packet held before). The samples go
     // on in the order that the decoder gave them.
-    if (!m_remapper->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, &remapLayout,
+    if (!m_remapper->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, M_SQRT1_2, &remapLayout,
                           AE_QUALITY_LOW, // not used for remapping
                           false, 0.0f))
     {
@@ -343,7 +343,10 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
       copied += minFrames;
 
       if (extData && extData->hasDownmix)
+      {
         m_currentBuffer->centerMixLevel = extData->centerMixLevel;
+        m_currentBuffer->surroundMixLevel = extData->surroundMixLevel;
+      }
 
       bool rawPktComplete = false;
       {

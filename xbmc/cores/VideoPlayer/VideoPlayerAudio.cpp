@@ -330,6 +330,7 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
   m_livePassthrough = livePassthrough;
   m_settingsSeen = settings;
   m_centreLevelSaid = -1.0;
+  m_surroundLevelSaid = -1.0;
 
   m_processInfo.ResetAudioCodecInfo();
   m_streamInfoSaid = false;
@@ -888,7 +889,18 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
       const int videoDb = m_processInfo.GetVideoSettings().m_CenterMixLevel;
       audioframe.centerMixLevel =
           KODI::AE::DOWNMIX::CentreMixLevel(trackLevel, useTrackLevel, videoDb, settingDb);
+      // (Hades: the surround channels at the track's level)
+      audioframe.surroundMixLevel = KODI::AE::DOWNMIX::SurroundMixLevel(
+          audioframe.hasDownmix ? std::optional<double>(audioframe.surroundMixLevel)
+                                : std::nullopt);
       audioframe.hasDownmix = true;
+      if (!KODI::AE::DOWNMIX::IsEngineSurround(audioframe.surroundMixLevel) &&
+          audioframe.surroundMixLevel != m_surroundLevelSaid)
+      {
+        m_surroundLevelSaid = audioframe.surroundMixLevel;
+        CLog::Log(LOGINFO, "CVideoPlayerAudio: {}",
+                  KODI::AE::DOWNMIX::DescribeSurround(audioframe.surroundMixLevel));
+      }
       if (KODI::AE::DOWNMIX::HadesLevel(trackLevel, useTrackLevel, settingDb) &&
           audioframe.centerMixLevel != m_centreLevelSaid)
       {

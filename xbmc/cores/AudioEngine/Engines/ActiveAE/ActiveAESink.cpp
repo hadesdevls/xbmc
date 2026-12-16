@@ -2198,8 +2198,8 @@ void CActiveAESink::GenerateNoise()
 
   // Hades: where the resampler does not open, the packet is silence, as without noise: what
   // av_samples_alloc() left in it was sent otherwise
-  if (resampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, nullptr, AE_QUALITY_UNKNOWN,
-                      false, 0.0))
+  if (resampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, M_SQRT1_2, nullptr,
+                      AE_QUALITY_UNKNOWN, false, 0.0))
     resampler->Resample(m_sampleOfSilence.pkt->data, m_sampleOfSilence.pkt->max_nb_samples,
                         (uint8_t**)&noise, m_sampleOfSilence.pkt->max_nb_samples, 1.0);
   else

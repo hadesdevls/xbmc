@@ -95,6 +95,18 @@ public:
     info.valid = false;
   }
 
+  /*!
+   * \brief Hades: the levels at which a downmix of the track mixes its centre and its surround
+   * channels, as gains (KODI::AE::DOWNMIX::MusicLevels(): what the track asks for and the setting of
+   * the centre level), of what was decoded last
+   * \return false where they are the engine's own (-3 dB both)
+   */
+  virtual bool GetDownmixLevels([[maybe_unused]] double& centre,
+                                [[maybe_unused]] double& surround) const
+  {
+    return false;
+  }
+
   int64_t m_TotalTime;  // time in ms
   int m_bitRate;
   int m_bitsPerSample;

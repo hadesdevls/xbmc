@@ -44,6 +44,12 @@ public:
   bool Accepts(const AEAudioFormat& input);
 
   /*!
+   * \brief Hades: the levels at which a frame with more channels is mixed: its centre and its
+   * surround channels, as gains (KODI::AE::DOWNMIX); -3 dB both until said otherwise
+   */
+  void SetDownmixLevels(double centre, double surround);
+
+  /*!
    * \param data the samples: of the frame, or of this object until the next call
    * \param size their size in bytes
    * \return false if the frame has none, or not in a format that can be converted
@@ -59,6 +65,8 @@ private:
   unsigned int m_frameSize{0};
 
   std::unique_ptr<ActiveAE::IAEResample> m_resampler;
+  double m_centre{M_SQRT1_2}; //!< Hades: SetDownmixLevels()
+  double m_surround{M_SQRT1_2};
   AEAudioFormat m_input; //!< of the resampler, or of the one that did not open
   bool m_refused{false};
   std::vector<uint64_t> m_buffer;

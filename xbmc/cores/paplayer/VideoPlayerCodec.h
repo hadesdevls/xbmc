@@ -44,6 +44,7 @@ public:
   int GetStreamCount() const override;
   bool SetStream(int index) override;
   void GetStreamInfo(int index, AudioStreamInfo& info) const override;
+  bool GetDownmixLevels(double& centre, double& surround) const override;
 
 private:
   CAEStreamInfo::DataType GetPassthroughStreamType(AVCodecID codecId, int samplerate, int profile);
@@ -100,6 +101,13 @@ private:
   //! \brief Hades: the frames of the stream as samples of m_format, each by its own format
   CPcmFrameConverter m_converter;
   DVDAudioFrame m_audioFrame{};
+  //! \brief Hades: the levels of a downmix of the track (GetDownmixLevels()), and whether they are
+  //! not the engine's own; the levels last said in kodi.log
+  bool m_hasDownmixLevels{false};
+  double m_downmixCentre{M_SQRT1_2};
+  double m_downmixSurround{M_SQRT1_2};
+  double m_downmixCentreSaid{-1.0};
+  double m_downmixSurroundSaid{-1.0};
   const uint8_t* m_decoded{nullptr}; //!< what is left to read of the frame: m_nDecodedLen bytes
   AEAudioFormat m_srcFormat{};
   int m_channels{0};

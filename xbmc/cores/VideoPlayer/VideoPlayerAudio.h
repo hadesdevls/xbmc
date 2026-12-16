@@ -167,6 +167,7 @@ protected:
   LIVEAUDIO::SETTINGS::SGenerations m_settingsSeen;
   //! Hades: the centre level of a downmix that kodi.log said last for this stream (DownmixLevels.h)
   double m_centreLevelSaid = -1.0;
+  double m_surroundLevelSaid = -1.0; //!< Hades: the surround level last said in kodi.log
   //! Hades: what the stream is was told to the player information (PublishStreamInfo()). The
   //! audio engine clears it whenever its own format changes (ActiveAE::Configure(),
   //! CDataCacheCore::ResetAudioCache()): as it opens its sink again for a stream that it could not
