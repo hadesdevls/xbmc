@@ -85,6 +85,17 @@ struct CDVEngineSettings
     COMPOSED = 2, //!< the default: the composer's picture as it is, in the representation of its
                   //!< RPU (its own codes, bit for bit)
   };
+  //! videoscreen.hadesdvl5form: the level 5 block (the active area) of the metadata sent
+  //! (DVBRIDGE_L5_* of dvbridge_core.h, CDVBridgeGLES::SetMetadataForm())
+  enum class L5Form
+  {
+    PLACED = 0, //!< the default, Hades' own: the video's area where the picture is placed, the
+                //!< edges taken in while something is drawn over the bars, and a block of the
+                //!< place where Hades puts bars around the picture
+    AS_GIVEN = 1, //!< the video's block as it is, none where it has none
+    NONE = 2, //!< none, as licensed set-top boxes send Dolby Vision TV-led
+    UNMADE = 3, //!< Hades' own, but none where the video has none (as the TV's own player)
+  };
 
   static constexpr int STEP_LEVELS = 4; //!< CDVStepDown::LEVELS, DVBRIDGE_STEP_LEVELS
 
@@ -101,6 +112,13 @@ struct CDVEngineSettings
     bool trims = true;
     //! videoscreen.hadesdvgamutfine
     bool fineGamut = false;
+    //! videoscreen.hadesdvl5form, videoscreen.hadesdvlevelorder, videoscreen.hadesdvl254zero,
+    //! videoscreen.hadesdvl3neutral, videoscreen.hadesdvavibt2020
+    int l5Form = 0;
+    bool levelOrder = false;
+    bool l254Zero = false;
+    bool l3Neutral = false;
+    bool aviBt2020 = false;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -132,6 +150,12 @@ struct CDVEngineSettings
   //! the finer table of the gamut mapping, for a picture mapped to the display (Low-Latency):
   //! videoscreen.hadesdvgamutfine (CDVBridgeGLES::UseGamutTable())
   bool fineGamut = false;
+  //! the form of the metadata sent, to compare with what licensed players send (Read)
+  L5Form l5Form = L5Form::PLACED;
+  bool levelOrder = false;
+  bool l254Zero = false;
+  bool l3Neutral = false;
+  bool aviBt2020 = false;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -172,6 +196,13 @@ struct CDVEngineSettings
     s.keepRepeatsByAdvanced = !advanced.keepRepeats;
     s.trims = read.trims;
     s.fineGamut = read.fineGamut;
+    s.l5Form = read.l5Form >= 0 && read.l5Form <= static_cast<int>(L5Form::UNMADE)
+                   ? static_cast<L5Form>(read.l5Form)
+                   : L5Form::PLACED;
+    s.levelOrder = read.levelOrder;
+    s.l254Zero = read.l254Zero;
+    s.l3Neutral = read.l3Neutral;
+    s.aviBt2020 = read.aviBt2020;
     return s;
   }
 
@@ -225,6 +256,19 @@ struct CDVEngineSettings
       text += "; the display is sent no trims (levels 2, 8 and 10 of the metadata left out)";
     if (fineGamut)
       text += "; the finer gamut mapping table where a picture is mapped (Low-Latency)";
+    text += "; metadata: level 5 ";
+    text += l5Form == L5Form::NONE       ? "not sent (as licensed set-top boxes)"
+            : l5Form == L5Form::AS_GIVEN ? "as in the video"
+            : l5Form == L5Form::UNMADE   ? "Hades' own, none made where the video has none"
+                                         : "Hades' own";
+    text += levelOrder ? ", the blocks in the order of their level"
+                       : ", the blocks in the order of the video";
+    if (l254Zero)
+      text += ", level 254 with version 0";
+    if (l3Neutral)
+      text += ", a neutral level 3 for content mapping v2.9";
+    if (aviBt2020)
+      text += "; the AVI InfoFrame of the tunnel says BT.2020";
     if (!PathKept() || !StepKept())
       text += "; nothing that is measured in this video is kept";
     return text;

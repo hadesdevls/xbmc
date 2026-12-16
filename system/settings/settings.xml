@@ -4760,6 +4760,77 @@
           </constraints>
           <control type="spinner" format="string" />
         </setting>
+        <!-- Hades: the form of the metadata of native Dolby Vision, to compare on a display with what licensed
+             players send (CDVBridgeGLES::SetMetadataForm(), COutputHandover::SetAviBt2020()); read when native
+             output starts. The level 5 block: -->
+        <setting id="videoscreen.hadesdvl5form" type="integer" label="62350" help="62351">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="62352">0</option> <!-- Hades' own: placement, OSD over the bars, bars Hades adds -->
+              <option label="62363">3</option> <!-- Hades' own, none made where the video has none -->
+              <option label="62353">1</option> <!-- the video's block as it is -->
+              <option label="62354">2</option> <!-- none, as licensed players send Dolby Vision TV-led -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
+        </setting>
+        <!-- the blocks in the order of their level, as licensed set-top boxes (off: the order of the video, as Hades
+             1.1 sends it; the specification allows both) -->
+        <setting id="videoscreen.hadesdvlevelorder" type="boolean" label="62355" help="62356">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <!-- level 254 sent with dm_version_index 0, as licensed players -->
+        <setting id="videoscreen.hadesdvl254zero" type="boolean" label="62357" help="62358">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <!-- a neutral level 3 added to content mapping v2.9 for a display of display management 4, as licensed players -->
+        <setting id="videoscreen.hadesdvl3neutral" type="boolean" label="62359" help="62360">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <!-- BT.2020 in the AVI InfoFrame of the Standard tunnel, as licensed players -->
+        <setting id="videoscreen.hadesdvavibt2020" type="boolean" label="62361" help="62362">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="videoscreen.hadesdvkeeprepeats" type="boolean" label="59977" help="59950">
           <requirement>
             <and>
