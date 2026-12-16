@@ -8,6 +8,8 @@
 			<right>0</right>
 			<width>640</width>
 			<include>OpenClose_Right</include>
+			<!-- Hades: inside the picture of a scope film (Includes_Animations.xml) -->
+			<include>HadesOsdInsetDown</include>
 			<visible>String.IsEmpty(Window(Home).Property(script.cinemavision.running))</visible>
 			<control type="image">
 				<left>0</left>

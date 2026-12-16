@@ -1621,6 +1621,8 @@
 			<textureradioofffocus>icons/back.png</textureradioofffocus>
 			<textureradiooffnofocus colordiffuse="grey">icons/back.png</textureradiooffnofocus>
 			<include>Animation_TopSlide</include>
+			<!-- Hades: inside the picture of a scope film (Includes_Animations.xml) -->
+			<include>HadesOsdInsetDown</include>
 		</control>
 	</include>
 	<include name="TouchBackSlideshowButton">

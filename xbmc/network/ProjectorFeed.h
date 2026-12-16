@@ -48,6 +48,11 @@ bool GamutWanted();
 //! presented, with GamutWanted()): CBaseRenderer::SdrGamutOut(), 0 BT.709, 1 BT.2020, 2 DCI-P3
 void FeedGamut(int gamut);
 
+//! Hades: the band that the subtitles are kept in (ProjectorPolicy.h, SafeBand(): its shape, width to
+//! a height of 1; 0 none): set by the control, read by the render thread (CRenderManager)
+void SetSafeBand(double band);
+double SafeBand();
+
 //! where the shape comes from
 enum class HowKind
 {

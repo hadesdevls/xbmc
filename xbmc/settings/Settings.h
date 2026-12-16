@@ -666,6 +666,9 @@ public:
       "videoscreen.hadesprojectormodesdr2020";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODESDRP3 =
       "videoscreen.hadesprojectormodesdrp3";
+  //! Hades: the player controls inside a scope picture (PROJECTOR::OsdSafe: 0 off, 1 while the
+  //! projector shows one, the default, 2 always while a video plays)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTOROSD = "videoscreen.hadesprojectorosd";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

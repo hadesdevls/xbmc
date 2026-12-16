@@ -4986,6 +4986,22 @@
         </constraints>
         <control type="list" format="string" />
       </setting>
+      <!-- Hades: the player controls, the notices and the subtitles inside the picture of a scope film where the
+           projector zooms or stretches the 16:9 frame beyond the screen (ProjectorPolicy.h, SafeBand()): by what the
+           control above selects, or always (no projector control needed) -->
+      <setting id="videoscreen.hadesprojectorosd" type="integer" label="62774" help="62775">
+        <requirement>HAVE_GBM</requirement>
+        <level>2</level>
+        <default>1</default>
+        <constraints>
+          <options>
+            <option label="62703">0</option>
+            <option label="62776">1</option>
+            <option label="62777">2</option>
+          </options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
       </group>
       <!-- Hades: the 3D LUT of a display (windowing/gbm/DisplayLut.h, tools/dvbridge/dvbridge_lut.h): the last step of
            the colour of what Hades maps to the display (HDR and Dolby Vision mapped to SDR, HDR10 adapted to the

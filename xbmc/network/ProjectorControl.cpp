@@ -18,6 +18,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
 #include "guilib/GUIUtils.h"
+#include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "messaging/helpers/DialogOKHelper.h"
 #include "resources/LocalizeStrings.h"
@@ -168,7 +169,8 @@ CProjectorControl::CProjectorControl() : CThread("ProjectorControl")
     settings->GetSettingsManager()->RegisterCallback(
         this, {CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOR,
                CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORADDRESS,
-               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORTEST});
+               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORTEST,
+               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOROSD});
   Create();
 }
 
@@ -182,6 +184,7 @@ CProjectorControl::~CProjectorControl()
   StopThread(true);
   SetBarsWanted(false);
   SetGamutWanted(false);
+  SetSafeBand(0.0);
   std::lock_guard lock(g_statusLock);
   g_status = {};
 }
@@ -197,6 +200,8 @@ CProjectorControl::Config CProjectorControl::ReadConfig()
   const auto settings = SettingsNow();
   if (!settings)
     return config;
+  // (Hades: the player controls inside a scope picture: "always" needs no projector)
+  config.osd = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOROSD);
   config.brand = BrandOf(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOR));
   if (config.brand == Brand::NONE)
     return config;
@@ -232,8 +237,9 @@ void CProjectorControl::Process()
   while (!m_bStop)
   {
     // Hades: while the control is off, nothing until a setting of the control or the test wakes it
-    // (OnSettingChanged(), OnSettingAction()); while it is on, as often as the picture is followed
-    if (const int ms = ControlWaitMs(!m_configRead || m_config.brand != Brand::NONE); ms < 0)
+    // (OnSettingChanged(), OnSettingAction()); while it is on, as often as the picture is followed (and
+    // while the player controls are always kept in a band: whether a video plays)
+    if (const int ms = ControlWaitMs(!m_configRead || m_config.Active()); ms < 0)
       m_wake.Wait();
     else
       m_wake.Wait(std::chrono::milliseconds(ms));
@@ -305,6 +311,9 @@ void CProjectorControl::Tick()
   SetBarsWanted(config.brand != Brand::NONE && config.lens);
   SetGamutWanted(config.brand != Brand::NONE);
 
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const bool playing = player && player->IsPlayingVideo();
+
   const unsigned int testAsked = m_testAsked.exchange(0);
   const Address address = ReadAddress(config.address);
   const bool allowed = config.brand != Brand::NONE && address.valid &&
@@ -331,12 +340,12 @@ void CProjectorControl::Tick()
                 !address.valid ? "the address is not an IP address"
                                : "the address is not of a home network, and was not confirmed");
     }
+    // (Hades: no projector followed: the band of the player controls only where it is always kept)
+    FollowOsd(config, playing, false);
     Publish();
     return;
   }
 
-  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
-  const bool playing = player && player->IsPlayingVideo();
   const double now = Now();
   const Fed fed = Read();
 
@@ -391,7 +400,48 @@ void CProjectorControl::Tick()
     Send(config, playing, lensDue ? lens.memory : 0,
          anamorphicDue ? lens.anamorphic : NO_ANAMORPHIC, modeDue ? m_modeSignal : Signal::NONE,
          modeDue ? m_modeCode : -1);
+  // (Hades: the player controls inside the picture while the projector shows it as scope: what the
+  // control wants of the lens, whether or not the projector has taken it yet)
+  FollowOsd(config, playing, config.lens && ShowsScope(m_lens.Now()));
   Publish();
+}
+
+void CProjectorControl::FollowOsd(const Config& config, bool playing, bool scope)
+{
+  const double band = SafeBand(config.osd, playing, scope, m_lens.Now().ratio);
+  SetSafeBand(band);
+  // the skin: its frame is 16:9, 1080 high (Estuary), whatever the output's size
+  const int units = InsetSkinUnits(InsetOf(band, 16.0 / 9.0));
+  const std::string steps = InsetSteps(units);
+  const double now = Now();
+  if (steps == m_osdSteps && (steps.empty() || now - m_osdToldAt < OSD_RETELL_SECONDS))
+    return;
+  if (steps != m_osdSteps)
+    CLog::Log(LOGINFO, "Projector: the player controls {}",
+              steps.empty() ? std::string("as the skin places them")
+                            : StringUtils::Format("inside a band of {:.2f}:1 ({} of 1080 above and "
+                                                  "below)",
+                                                  band, units));
+  m_osdSteps = steps;
+  m_osdToldAt = now;
+  // (on the thread of the interface, which owns the windows: a builtin, as Kodi's own code posts one)
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  if (!messenger)
+    return;
+  if (steps.empty())
+  {
+    messenger->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
+                       "ClearProperty(hades.osd.inset,home)");
+    messenger->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
+                       "ClearProperty(hades.osd.insetsteps,home)");
+  }
+  else
+  {
+    messenger->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
+                       StringUtils::Format("SetProperty(hades.osd.inset,{},home)", units));
+    messenger->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
+                       StringUtils::Format("SetProperty(hades.osd.insetsteps,{},home)", steps));
+  }
 }
 
 std::string CProjectorControl::RunTest(const Config& config)
