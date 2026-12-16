@@ -106,6 +106,10 @@ struct dvbridge_dv {
      * bottom) stays taken out in the level 5 block sent, since something was last drawn over the bars
      * beyond it (cover, DVBRIDGE_DV_COVER_HOLD); 0: not taken out */
     double held_until[4];
+    /* Hades: ... and until when, since an edge was last supposed to be drawn over and not measured
+     * (cover with DVBRIDGE_DV_COVER_GUESS: a frame presented a frame ahead, whose drawing is not known
+     * yet); a measurement of what is drawn (DVBRIDGE_DV_COVER_MEASURED) takes these out at once */
+    double guessed_until[4];
     /* Hades: the display reads Dolby Vision display management 2 or 3 (its Dolby VSVDB says so):
      * the frames carry the content mapping v2.9 part of their metadata, levels 1, 2, 4 and 5, and
      * the v4.0 part, levels 3, 8 to 11 and 254, is left out. An RPU carries the two parts as two
@@ -237,6 +241,15 @@ struct dvbridge_dv {
  * when they are gone, not with each of them. (In a pause the video time stands still, and so does
  * the area.) */
 #define DVBRIDGE_DV_COVER_HOLD (2.0 * DVBRIDGE_PTS_PER_SECOND)
+/* Hades: how the edges of cover are known (dvbridge_dv_metadata()). GUESS: they are supposed, for a frame
+ * whose drawing over the picture is not measured yet (presented a frame ahead, the CPU does not wait for
+ * the GPU): held as long as measured ones are, but only until a measurement comes. MEASURED: they are
+ * those of what is drawn now, measured: held as always, and every supposed edge is let go. Neither: as
+ * measured, and nothing supposed is let go (the callers before these bits). */
+#ifndef DVBRIDGE_DV_COVER_GUESS
+#define DVBRIDGE_DV_COVER_GUESS 16u
+#define DVBRIDGE_DV_COVER_MEASURED 32u
+#endif
 /* A check that the enclosing function makes: it returns false when x does not hold. */
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Hades: the same where a frame is refused, saying why in d->refused: a fixed text, which the
@@ -836,13 +849,24 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                    (!repeat && dvbridge_dv_gap_refresh(d, pts - d->last_pts));
     /* Hades: the edges taken out: drawn over in this frame, or held from one before it (a video that
      * goes back, a seek backwards, holds none from before) */
-    if (d->frames && pts < d->last_pts)
+    if (d->frames && pts < d->last_pts) {
         memset(d->held_until, 0, sizeof(d->held_until));
+        memset(d->guessed_until, 0, sizeof(d->guessed_until));
+    }
+    /* Hades: a measurement of what is drawn over the picture now replaces what was supposed of it
+     * (DVBRIDGE_DV_COVER_GUESS): the edges supposed while it was not known are let go at once, and
+     * not held for DVBRIDGE_DV_COVER_HOLD as if something had been seen there */
+    if (cover & DVBRIDGE_DV_COVER_MEASURED)
+        memset(d->guessed_until, 0, sizeof(d->guessed_until));
     unsigned taken = 0;
     for (int j = 0; j < 4; j++) {
-        if (cover >> j & 1)
-            d->held_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
-        if (d->held_until[j] > pts)
+        if (cover >> j & 1) {
+            if (cover & DVBRIDGE_DV_COVER_GUESS)
+                d->guessed_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
+            else
+                d->held_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
+        }
+        if (d->held_until[j] > pts || d->guessed_until[j] > pts)
             taken |= 1u << j;
     }
     d->reading.skipped = d->reading.skipped_level = 0;

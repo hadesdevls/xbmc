@@ -184,8 +184,22 @@ void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
  * 2 right, 4 top, 8 bottom), whose offsets are sent as 0, and those held from the frames before it
  * (DVBRIDGE_DV_COVER_HOLD); a change of the area sent takes a new metadata id and is not a scene cut
  * (dvbridge_dv_metadata()). 0: as dvbridge_prepare() made it (the edges held, then, only). The
- * blanking margins (dvbridge_active_area()) stay the film's. */
+ * blanking margins (dvbridge_active_area()) stay the film's.
+ * Hades: with DVBRIDGE_DV_COVER_GUESS the edges of cover are supposed (a frame presented a frame ahead,
+ * whose drawing is not measured yet) and held only until a cover with DVBRIDGE_DV_COVER_MEASURED, the
+ * edges of what is drawn now, lets them go (dvbridge_dv_metadata()). Up to 63. */
+#ifndef DVBRIDGE_DV_COVER_GUESS
+#define DVBRIDGE_DV_COVER_GUESS 16u
+#define DVBRIDGE_DV_COVER_MEASURED 32u
+#endif
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover);
+/* Hades: the edges of the active picture (1 left, 2 right, 4 top, 8 bottom) whose bars a rectangle of
+ * the 3840x2160 raster reaches into: box, x0, y0, x1, y1 with rows from the raster's top and x1, y1
+ * past its last pixel (empty where x1 <= x0 or y1 <= y0); margins, the blanking margins
+ * (dvbridge_active_area()). A bar spans the whole raster across, so the rectangle that bounds what is
+ * drawn reaches into it exactly where something drawn may. An edge without bars is never one. */
+#define DVBRIDGE_COVER_EDGES 1
+unsigned dvbridge_cover_edges(const unsigned margins[4], const int box[4]);
 bool dvbridge_commit(struct dvbridge_context *context, const struct dvbridge_candidate *candidate);
 /* The transport packets of the candidate: count packets of 128 bytes, as 32 words each, four bytes
  * to a word with the first in the high bits (Hades; it was a byte to a word, which left room for 4

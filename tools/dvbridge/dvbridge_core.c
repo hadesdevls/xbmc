@@ -239,7 +239,7 @@ struct dvbridge_candidate *dvbridge_prepare_why(
 
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover)
 {
-    if (!candidate || !candidate->metadata || cover > 15)
+    if (!candidate || !candidate->metadata || cover > 63)
         return false;
     if (cover == candidate->cover)
         return true;
@@ -279,6 +279,22 @@ bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned m
         return false;
     memcpy(margins, candidate->state.margins, sizeof(candidate->state.margins));
     return true;
+}
+
+unsigned dvbridge_cover_edges(const unsigned margins[4], const int box[4])
+{
+    if (!margins || !box || box[2] <= box[0] || box[3] <= box[1])
+        return 0;
+    unsigned edges = 0;
+    if (margins[0] && box[0] < (int)margins[0])
+        edges |= 1;
+    if (margins[1] && box[2] > 3840 - (int)margins[1])
+        edges |= 2;
+    if (margins[2] && box[1] < (int)margins[2])
+        edges |= 4;
+    if (margins[3] && box[3] > 2160 - (int)margins[3])
+        edges |= 8;
+    return edges;
 }
 
 bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,

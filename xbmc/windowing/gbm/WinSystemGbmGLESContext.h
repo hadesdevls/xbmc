@@ -28,6 +28,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -220,7 +221,9 @@ public:
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
   //! picture. Returns false (nothing changed) when there is no such picture this frame.
   bool BeginDVBridgeHDROverlays();
-  void EndDVBridgeHDROverlays();
+  //! \param drawn Hades: the rectangle that bounds what was drawn (x1, y1, x2, y2 in screen
+  //!        coordinates), none: nothing (CRenderer::RenderHDROverlays())
+  void EndDVBridgeHDROverlays(const std::optional<std::array<float, 4>>& drawn);
   //! \param serial tells the picture from every other one (CPictureBuffer::doviSerial, never 0;
   //!        0: not known): a picture that is on the screen and would be drawn again the same way
   //!        is kept there (KeepDVBridgeFrame())
@@ -1436,6 +1439,10 @@ private:
     unsigned int notShown = 0;
     unsigned int withGui = 0;
     unsigned int guiInPlace = 0; //!< Hades: ... of them with the GUI composited by the packer
+    //! Hades: ... of the frames presented a frame ahead, those whose level 5 block took the box of
+    //! what was drawn as measured, and as supposed (DVCoverBox())
+    unsigned int coverMeasured = 0;
+    unsigned int coverSupposed = 0;
     unsigned int prepared = 0;
     unsigned int flushes = 0;
     unsigned int late = 0; //!< presentations that took more than 1.5 refresh periods
@@ -1853,6 +1860,33 @@ private:
   //! Hades: something was drawn over the picture of this frame (the GUI, subtitles): see
   //! PresentRender()
   bool m_dvDrawnOver = false;
+  //! Hades: ... what, for the level 5 block of a frame presented a frame ahead (DVCoverBox()): the GUI
+  //! texture was composited over it (by Kodi or by the packer); PQ subtitles were drawn into it, within
+  //! m_dvOverlayBox of the raster; none were (the call drew nothing)
+  bool m_dvGuiOver = false;
+  bool m_dvOverlaysOver = false;
+  bool m_dvOverlaysEmpty = false;
+  std::array<int, 4> m_dvOverlayBox{};
+  //! Hades: the box of the raster that the GUI texture of content m_coverGen draws into, from its tile
+  //! mask read back without waiting (an instance of its own: dvbridge_guimask_raster_box()), the last
+  //! one back in this native output (m_coverKnown); a mask asked for and not back (m_coverPending), and
+  //! one asked for in an output that has ended since (m_coverStale)
+  struct dvbridge_guimask* m_coverMask{nullptr};
+  bool m_coverPending{false};
+  bool m_coverStale{false};
+  bool m_coverKnown{false};
+  bool m_coverFailed{false};
+  unsigned m_coverGen{0};
+  int m_coverWidth{0};
+  int m_coverHeight{0};
+  std::array<int, 4> m_coverBox{};
+  std::vector<uint8_t> m_coverTiles;
+  //! ... the mask polled, and asked for the GUI of this frame where wanted and not had
+  void DVCoverMaskUpdate(bool wanted);
+  //! ... the box of what is drawn over the picture of this frame (x0, y0, x1, y1 of the raster, rows
+  //! from the top); true where it is supposed: the mask of this GUI is not back yet (the box measured
+  //! last in this output, or the whole raster before any)
+  bool DVCoverBox(std::array<int, 4>& box);
   void DVGpuTimerTag(bool measured,
                      bool path,
                      bool asked,

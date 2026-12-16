@@ -1879,6 +1879,7 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
   m_packed = dvbridge_render_pack(m_renderer, m_packer, framebuffer, width, height, flipY,
                                   cover == Cover::MEASURE ? DVBRIDGE_COVER_MEASURE
                                   : cover == Cover::BARS  ? DVBRIDGE_COVER_BARS
+                                  : cover == Cover::BOX   ? DVBRIDGE_COVER_BOX
                                                           : DVBRIDGE_COVER_NONE);
   // Hades: a pack that composites the GUI that failed (Low-Latency): this frame is not shown, and
   // the packer never packs so again (SetDrawnOver())
@@ -1937,6 +1938,11 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
     }
   }
   return m_packed;
+}
+
+void CDVBridgeGLES::SetCoverBox(const int box[4], bool supposed)
+{
+  dvbridge_render_set_cover_box(m_renderer, box, supposed);
 }
 
 void CDVBridgeGLES::UseSourceTransport(bool use)

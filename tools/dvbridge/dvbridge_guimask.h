@@ -31,6 +31,7 @@
 #ifndef DVBRIDGE_GUIMASK_H
 #define DVBRIDGE_GUIMASK_H
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 struct dvbridge_guimask;
@@ -52,4 +53,48 @@ bool dvbridge_guimask_request(struct dvbridge_guimask *mask, unsigned gui, int w
  * -1: nothing waits, or the request was lost. tiles: DVBRIDGE_GUIMASK_TILES_MAX bytes. */
 int dvbridge_guimask_poll(struct dvbridge_guimask *mask, uint8_t *tiles, unsigned *columns,
                           unsigned *rows, unsigned *serial);
+/* Hades: the rectangle of the 3840x2160 raster that the composite of native Dolby Vision (CompositeGui():
+ * the texture over the whole raster, its last row at the raster's top, sampled bilinearly) can draw
+ * into, from the mask of that texture (dvbridge_guimask_poll(): columns x rows, row 0 the texture's
+ * first, each tile with something drawn marked with the eight around it): box, x0, y0, x1, y1 with rows
+ * from the raster's top, x1 and y1 past the last. The marked tiles' bounds less the tile of that
+ * marking (none at the texture's edge, where it cannot be told), a texel more on each side for the
+ * bilinear sample, in texels of width x height, taken to the raster outwards. false: nothing is drawn
+ * (or the mask does not fit the size). */
+static inline bool dvbridge_guimask_raster_box(const uint8_t *tiles, unsigned columns, unsigned rows,
+                                               int width, int height, int box[4])
+{
+    if (!tiles || !box || width < 16 || height < 16 || columns != (unsigned)((width + 15) / 16) ||
+        rows != (unsigned)((height + 15) / 16))
+        return false;
+    int c0 = (int)columns, c1 = -1, r0 = (int)rows, r1 = -1;
+    for (unsigned y = 0; y < rows; ++y)
+        for (unsigned x = 0; x < columns; ++x)
+            if (tiles[(size_t)y * columns + x]) {
+                if ((int)x < c0) c0 = (int)x;
+                if ((int)x > c1) c1 = (int)x;
+                if ((int)y < r0) r0 = (int)y;
+                if ((int)y > r1) r1 = (int)y;
+            }
+    if (c1 < 0)
+        return false;
+    /* (the tiles around a drawn one: one less on each side, where that side is not the texture's edge) */
+    const int a0 = c0 > 0 ? c0 + 1 : c0, a1 = c1 < (int)columns - 1 ? c1 - 1 : c1;
+    const int b0 = r0 > 0 ? r0 + 1 : r0, b1 = r1 < (int)rows - 1 ? r1 - 1 : r1;
+    if (a0 <= a1) { c0 = a0; c1 = a1; }
+    if (b0 <= b1) { r0 = b0; r1 = b1; }
+    /* texels, a texel more each side: x0 .. x1, and rows of the texture t0 .. t1 (row 0 its first) */
+    int x0 = c0 * 16 - 1, x1 = (c1 + 1) * 16 + 1, t0 = r0 * 16 - 1, t1 = (r1 + 1) * 16 + 1;
+    x0 = x0 < 0 ? 0 : x0;
+    t0 = t0 < 0 ? 0 : t0;
+    x1 = x1 > width ? width : x1;
+    t1 = t1 > height ? height : t1;
+    /* the texture's last row is the raster's top */
+    const int y0 = height - t1, y1 = height - t0;
+    box[0] = (int)((long long)x0 * 3840 / width);
+    box[1] = (int)((long long)y0 * 2160 / height);
+    box[2] = (int)(((long long)x1 * 3840 + width - 1) / width);
+    box[3] = (int)(((long long)y1 * 2160 + height - 1) / height);
+    return true;
+}
 #endif
