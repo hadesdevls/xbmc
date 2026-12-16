@@ -4454,6 +4454,18 @@ void DVBRIDGE::ConversionFailed(const char* reason)
     window->DisableDVConversion(reason);
 }
 
+void DVBRIDGE::ConversionHdr10Refused(const char* reason)
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->RefuseDVConversionHdr10(reason);
+}
+
+bool DVBRIDGE::ConversionHdr10WasRefused()
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->DVConversionHdr10Refused();
+}
+
 bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
 {
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
@@ -4897,6 +4909,7 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   // mapping method of a reference display; the same bridge, OpenGL ES 3 too)
   m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
+  m_dvConvertHdr10Refused = false;
   m_plainDisabled = false;
   // Hades: "Play HDR videos as SDR" (videoscreen.hadeshdrassdr) as it is now, for this video: only
   // where Kodi's HDR output is on and the display takes HDR. Elsewhere every HDR video goes out as
@@ -5284,6 +5297,40 @@ void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
               "DVBridge: Dolby Vision is not reconstructed (for output as HDR10, or mapped to SDR) "
               "in this video ({}); it plays as Kodi plays it",
               reason);
+}
+
+void CWinSystemGbmGLESContext::RefuseDVConversionHdr10(const char* reason)
+{
+  // (rebuilt for SDR only where the bridge can map to SDR: OpenGL ES 3, as DVConversionToSdrChosen())
+  if (m_renderableType != EGL_OPENGL_ES3_BIT || m_dvConvertDisabled)
+  {
+    DisableDVConversion(reason);
+    return;
+  }
+  if (!m_dvConvertHdr10Refused.exchange(true))
+    CLog::Log(LOGWARNING,
+              "DVBridge: the output did not take HDR10 for a Dolby Vision picture rebuilt for it "
+              "({}): from the next pictures on, it is rebuilt and mapped to SDR, which goes out, "
+              "where its stream can be (a base layer that is no picture by itself always); a "
+              "choice of the output for the video tries HDR10 again",
+              reason);
+}
+
+void CWinSystemGbmGLESContext::DVConversionChoiceChanged()
+{
+  m_dvPlusChoiceRestart = true; // (first: a restart seen is then one of a choice)
+  m_dvPlusRestart = true;
+  // Hades: a choice of the user is a new attempt: what failed in this video is tried again with it
+  // (it fails closed again if it fails again)
+  const bool convert = m_dvConvertDisabled.exchange(false);
+  const bool hdr10 = m_dvConvertHdr10Refused.exchange(false);
+  const bool plain = m_plainDisabled.exchange(false);
+  if (convert || hdr10 || plain)
+    CLog::Log(LOGINFO, "DVBridge: with the output chosen for the video, {} tried again",
+              convert && plain ? "the reconstruction and the mapping of HDR pictures are"
+              : convert        ? "the reconstruction is"
+              : hdr10          ? "the reconstruction for HDR10 is"
+                               : "the mapping of HDR pictures is");
 }
 
 void CWinSystemGbmGLESContext::DisablePlainMapping(const char* reason)
@@ -7056,6 +7103,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 "{} curve, guided by each scene's level 1 metadata; the colours of the source "
                 "within {}",
                 m_dvConvertSdr ? "an output that takes no HDR10"
+                : m_dvConvertHdr10Refused
+                    ? "SDR on an output that did not take HDR10 for it in this video"
                 : picture.hdrAsSdrChosen
                     ? "SDR on an output that takes HDR, as the user chose for this video (\"As "
                       "SDR\")"
