@@ -108,7 +108,9 @@ CDVDDemux* CDVDFactoryDemuxer::CreateDemuxer(const std::shared_ptr<CDVDInputStre
       // disc then, and it goes to the demuxer below as every disc does.
       if (demuxer->HasReadInput())
       {
-        CLog::Log(LOGERROR, "DVDFactoryDemuxer: the base view of the disc could not be opened");
+        // (not an error by itself: while a disc is navigated an open that fails is routine,
+        // and the demuxer of the base view says why it failed)
+        CLog::Log(LOGINFO, "DVDFactoryDemuxer: the base view of the disc could not be opened");
         return nullptr;
       }
       CLog::Log(LOGWARNING, "DVDFactoryDemuxer: no decoder of both views; the disc is read as "
