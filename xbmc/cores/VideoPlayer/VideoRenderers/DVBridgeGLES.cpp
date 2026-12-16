@@ -4,6 +4,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "utils/log.h"
 #include <chrono>
+#include <string>
 extern "C"
 {
 #include <libavutil/dovi_meta.h>
@@ -183,7 +184,11 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
     return Prepare(base, nullptr, metadata, geometry, allowPacked);
   dvbridge_dmabuf imported{};
   if (!dvbridge_dmabuf_import(&imported, enhancement))
-    return Fail("enhancement-dmabuf-import");
+  {
+    const std::string stage =
+        std::string("enhancement-dmabuf-import ") + dvbridge_dmabuf_last_error();
+    return Fail(stage.c_str());
+  }
   Layer layer{};
   layer.layout = imported.layout;
   layer.width = enhancement->width;
