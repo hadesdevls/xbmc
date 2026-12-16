@@ -1890,28 +1890,30 @@ bool CWinSystemGbm::DVTurnedOff() const
 }
 
 #ifdef HAVE_DVBRIDGE
-// Hades: what the output says of the converter of its board (DVBRIDGE_DV_CONVERTER), once when the
-// output is taken: the setting for it is shown where the connector has the property
+// Hades: what the output says of the converter behind it (DVBRIDGE_DV_CONVERTER), once when the
+// output is taken: the setting for it is shown where a converter that the driver takes is behind
+// the port (the kernel gives every DisplayPort connector of its i915 and xe ports the property, and
+// most of them are a DisplayPort display or nothing: there the setting would do nothing)
 void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
 {
   // (the output was just read, its display probed: read from the kernel again)
   CDetectedProperty::DisplayLooked();
   const auto verdict = COutputHandover::ConverterVerdict(connector);
-  m_dvConverterChoice = verdict.has_value();
+  m_dvConverterChoice = verdict.has_value() && *verdict != 0;
   if (!verdict)
     return;
   static const char* const names[] = {"none", "unlisted", "listed", "forced"};
   CLog::Log(LOGINFO,
-            "DVBridge: {} can carry Dolby Vision through the DisplayPort to HDMI converter of the "
-            "board (DVBRIDGE_DV_CONVERTER is {}): {}",
+            "DVBridge: {} can carry Dolby Vision through a DisplayPort to HDMI converter, on the "
+            "board or in an adapter or USB-C hub (DVBRIDGE_DV_CONVERTER is {}): {}",
             connector.GetName(), *verdict < 4 ? names[*verdict] : "unknown",
-            *verdict == 0   ? "no such converter is behind the port now"
-            : *verdict == 2 ? "the board is on the list of those where it was seen working: "
-                              "offered by default"
+            *verdict == 0   ? "no such converter is behind the port now: the setting is not shown"
+            : *verdict == 2 ? "the board or the converter is on a list of those where it was seen "
+                              "working: offered by default"
             : *verdict == 3 ? "the kernel takes every converter as verified (dv_pcon=1): offered "
                               "by default"
                             : "offered only where \"Dolby Vision through a display converter\" is "
-                              "On, as nobody has seen it carry Dolby Vision on this board");
+                              "On, as nobody has seen this converter carry Dolby Vision");
 }
 
 int CWinSystemGbm::DVConverterUse() const
