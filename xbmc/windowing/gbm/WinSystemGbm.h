@@ -312,8 +312,12 @@ public:
                           bool progressive,
                           KODI::WINDOWING::WholeMultipleVideo video,
                           RESOLUTION& gui,
-                          bool automatic) override;
+                          bool automatic,
+                          RESOLUTION sized) override;
   void EndVideoAtOwnRate() override;
+  void ForgetVideoAtOwnRate() override;
+  int64_t ResolutionClockKHz(RESOLUTION res) const override;
+  KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const override;
   std::string ScreenModeFor(const std::string& setting) override;
   void ScreenModeChosen(const std::string& mode) override;
   float VideoRefreshOverride() const override { return m_vrrRefresh.load(); }
@@ -556,6 +560,9 @@ protected:
       KODI::WINDOWING::GBM::FRL_KEEP::Why::MENUS_FIT_TMDS;
   int64_t m_frlKeepMenusKHz = 0;
   std::string m_frlKeepMenus;
+  //! ... and the mode of the mode set, with its pixel clock (FRL_KEEP::ForMode())
+  int64_t m_frlKeepModeKHz = 0;
+  std::string m_frlKeepMode;
   //! ... the connector has NV_HDMI_VRR_OFF: the setting is shown (ReadOutputFormat())
   bool m_hdmiVrrChoice = false;
   //! ... the settings: true leaves HDMI VRR to the driver ("HDMI variable refresh rate (VRR)" on, or

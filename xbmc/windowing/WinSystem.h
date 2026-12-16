@@ -11,6 +11,7 @@
 #include "HDRStatus.h"
 #include "OSScreenSaver.h"
 #include "Resolution.h"
+#include "VideoSizeMode.h"
 #include "VideoSync.h"
 #include "WinEvents.h"
 #include "cores/VideoPlayer/VideoRenderers/DebugInfo.h"
@@ -120,7 +121,9 @@ public:
   //! gui is then set to: Kodi's choice of a mode ends there (CResolutionUtils::ChooseBestResolution()).
   //! Asked before Kodi's choice (automatic false: the setting at "Always") and after it, with gui
   //! Kodi's choice (automatic true: "Where the display has no mode at the video's rate",
-  //! VRR_VIDEO::Automatic()).
+  //! VRR_VIDEO::Automatic()). With sized a resolution (not RES_INVALID), the video goes at its own
+  //! rate in that mode of its size instead of the menus' ("Adjust display resolution",
+  //! VIDEO_SIZE::ChooseForVrr()), which gui is then set to.
   //! Any thread.
   virtual bool TakeVideoAtOwnRate(float fps,
                                   bool is3D,
@@ -128,12 +131,24 @@ public:
                                   bool progressive,
                                   KODI::WINDOWING::WholeMultipleVideo video,
                                   RESOLUTION& gui,
-                                  bool automatic)
+                                  bool automatic,
+                                  RESOLUTION sized)
   {
     return false;
   }
+  //! \brief Hades: the pixel clock of the mode of a resolution, in kHz; 0 where it is not known
+  //! ("Adjust display resolution", windowing/VideoSizeMode.h). Any thread.
+  virtual int64_t ResolutionClockKHz(RESOLUTION res) const { return 0; }
+  //! \brief Hades: what the output and the display allow of a mode for a video: the display's VRR
+  //! range and the driver's rules for it, and the floor and ceiling of the pixel clock that its link
+  //! puts (VIDEO_SIZE::VrrLink: nothing known by default). Any thread.
+  virtual KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const { return {}; }
   //! \brief Hades: ... and its end (CGraphicContext::SetFullScreenVideo())
   virtual void EndVideoAtOwnRate() {}
+  //! \brief Hades: a video that does not go at its own rate, without asking (the display has modes of
+  //! its size and none with VRR: VIDEO_SIZE::VrrPlace::NONE): what an earlier one wanted goes. Any
+  //! thread.
+  virtual void ForgetVideoAtOwnRate() {}
   //! \brief Hades: the mode of the menus for the display in use, from the mode of the settings
   //! (videoscreen.screenmode): the one this display had (windowing/gbm/DisplayModeMemory.h); as it
   //! is where the window system keeps none (CDisplaySettings::GetDisplayResolution())

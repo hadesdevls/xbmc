@@ -53,6 +53,73 @@ bool MatchesMode(int width, int height, const RESOLUTION_INFO& info)
 // Hades: "Adjust display resolution" (Player > Videos)
 const char* SETTING_VIDEOPLAYER_HADESADJUSTRESOLUTION{"videoplayer.hadesadjustresolution"};
 
+// Hades: the modes of the display as VideoSizeMode.h takes them, with the pixel clock of each where
+// the window system says it; candidates are the resolutions, in the same order
+std::vector<KODI::WINDOWING::VIDEO_SIZE::Mode> DisplayModes(std::vector<RESOLUTION>& candidates)
+{
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  candidates.clear();
+  gfx.GetAllowedResolutions(candidates);
+  std::vector<KODI::WINDOWING::VIDEO_SIZE::Mode> modes;
+  modes.reserve(candidates.size());
+  for (const RESOLUTION r : candidates)
+  {
+    const RESOLUTION_INFO info = gfx.GetResInfo(r);
+    modes.push_back({info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
+                     info.dwFlags & D3DPRESENTFLAG_MODEMASK,
+                     CServiceBroker::GetWinSystem()->ResolutionClockKHz(r)});
+  }
+  return modes;
+}
+
+// Hades: the mode of the menus (the resolution chosen in Settings, or the desktop's)
+RESOLUTION MenusResolution()
+{
+  RESOLUTION menus = RES_DESKTOP;
+  if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
+    menus = CDisplaySettings::GetInstance().GetCurrentResolution();
+  return menus;
+}
+
+// Hades: "Adjust display resolution" with "Video at its own rate with VRR" (VideoSizeMode.h,
+// ChooseForVrr()): where a video at its own rate goes; sized is the resolution of MODE
+KODI::WINDOWING::VIDEO_SIZE::VrrPlace SizedForVrr(
+    int width, int height, bool nativeDV, bool is3D, RESOLUTION& sized)
+{
+  namespace SIZE = KODI::WINDOWING::VIDEO_SIZE;
+  sized = RES_INVALID;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  // (only with "Video at its own rate with VRR" on: Off, its default, leaves every choice as it was)
+  const bool vrrVideo = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE) &&
+                        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE) != 0;
+  if (!vrrVideo || is3D ||
+      SIZE::NotLooked(settings->GetBool(SETTING_VIDEOPLAYER_HADESADJUSTRESOLUTION),
+                      CResolutionUtils::HasWhitelist(), nativeDV, width, height))
+    return SIZE::VrrPlace::MENUS;
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const RESOLUTION_INFO menusInfo = gfx.GetResInfo(MenusResolution());
+  const SIZE::Mode menus{menusInfo.iScreenWidth, menusInfo.iScreenHeight, menusInfo.fRefreshRate,
+                         menusInfo.dwFlags & D3DPRESENTFLAG_MODEMASK};
+  std::vector<RESOLUTION> candidates;
+  const std::vector<SIZE::Mode> modes = DisplayModes(candidates);
+  const SIZE::VrrLink link = CServiceBroker::GetWinSystem()->VideoModeLink();
+  const SIZE::VrrChoice choice = SIZE::ChooseForVrr(modes, menus, width, height, link);
+  if (choice.place == SIZE::VrrPlace::MODE)
+    sized = candidates[static_cast<size_t>(choice.index)];
+  else if (choice.place == SIZE::VrrPlace::NONE)
+    CLog::Log(
+        LOGINFO,
+        "Adjust display resolution: the display has modes of the size of the video of {}x{}, "
+        "and none that carries it with VRR here (VRR {} to {} Hz{}{}): the video changes the "
+        "mode to the size and rate that Kodi chooses, as without VRR",
+        width, height, link.vrrMin, link.vrrMax,
+        link.floorKHz > 0 ? StringUtils::Format(", at least {} kHz over HDMI FRL", link.floorKHz)
+                          : std::string(),
+        link.ceilingKHz > 0 ? StringUtils::Format(", at most {} kHz over TMDS", link.ceilingKHz)
+                            : std::string());
+  return choice.place;
+}
+
 // Hades: "Adjust display resolution" (VideoSizeMode.h): the mode of the video's size at the refresh
 // rate that Kodi chose for it (res), where the display has one
 void AdjustToVideoSize(int width, int height, bool nativeDV, RESOLUTION& res)
@@ -72,15 +139,7 @@ void AdjustToVideoSize(int width, int height, bool nativeDV, RESOLUTION& res)
   const SIZE::Mode chosen{chosenInfo.iScreenWidth, chosenInfo.iScreenHeight,
                           chosenInfo.fRefreshRate, chosenInfo.dwFlags & D3DPRESENTFLAG_MODEMASK};
   std::vector<RESOLUTION> candidates;
-  gfx.GetAllowedResolutions(candidates);
-  std::vector<SIZE::Mode> modes;
-  modes.reserve(candidates.size());
-  for (const RESOLUTION r : candidates)
-  {
-    const RESOLUTION_INFO info = gfx.GetResInfo(r);
-    modes.push_back({info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
-                     info.dwFlags & D3DPRESENTFLAG_MODEMASK});
-  }
+  const std::vector<SIZE::Mode> modes = DisplayModes(candidates);
   const int place = SIZE::Choose(modes, chosen, width, height);
   if (place < 0)
   {
@@ -136,17 +195,30 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
   float weight = 0.0f;
   g_wholeMultipleKept = RES_INVALID;
 
+  // Hades: "Adjust display resolution" with "Video at its own rate with VRR": the size wins
+  // (VideoSizeMode.h, ChooseForVrr()): the video at its own rate in the mode of its size that the
+  // display has with VRR, one change of mode; where the display has modes of that size and none with
+  // VRR, no VRR (Kodi's exact change of mode, below); else in the mode of the menus, as before
+  RESOLUTION sized = RES_INVALID;
+  const auto sizedPlace = SizedForVrr(width, height, nativeDV, is3D, sized);
+  const bool vrrPossible = sizedPlace != KODI::WINDOWING::VIDEO_SIZE::VrrPlace::NONE;
+  if (!vrrPossible)
+    CServiceBroker::GetWinSystem()->ForgetVideoAtOwnRate();
+
   // Hades: "Video at its own rate with VRR" at "Always" (windowing/gbm/VrrVideo.h): the video at its
-  // own rate with VRR in the mode of the menus, before Kodi's choice; with any other value this says
-  // no at once (and forgets what an earlier video wanted), and Kodi's choice goes on as it was
+  // own rate with VRR in the mode of the menus (or of its size, above), before Kodi's choice; with
+  // any other value this says no at once (and forgets what an earlier video wanted), and Kodi's
+  // choice goes on as it was
+  if (vrrPossible)
   {
     RESOLUTION gui = res;
     if (CServiceBroker::GetWinSystem()->TakeVideoAtOwnRate(fps, is3D, nativeDV, progressive, video,
-                                                           gui, false))
+                                                           gui, false, sized))
     {
       CLog::Log(LOGINFO,
-                "Display resolution ADJUST : {} ({}) kept: the video goes at its own rate with VRR",
-                CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(gui).strMode, gui);
+                "Display resolution ADJUST : {} ({}) {}: the video goes at its own rate with VRR",
+                CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(gui).strMode, gui,
+                sized > RES_INVALID ? "taken, of the video's size" : "kept");
       return gui;
     }
   }
@@ -177,23 +249,46 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
   // fail-closed: where VRR does not come on, the video plays in Kodi's choice. A display with a mode
   // at the video's rate gets its change of mode, as always. Never native Dolby Vision, which keeps the
   // change of mode to its rate chosen above (VRR_VIDEO::AskedAfterKodi(), NativeDolbyVisionWhy())
-  if (KODI::WINDOWING::GBM::VRR_VIDEO::AskedAfterKodi(nativeDV, is3D))
+  if (vrrPossible && KODI::WINDOWING::GBM::VRR_VIDEO::AskedAfterKodi(nativeDV, is3D))
   {
     RESOLUTION gui = res;
     if (CServiceBroker::GetWinSystem()->TakeVideoAtOwnRate(fps, is3D, nativeDV, progressive, video,
-                                                           gui, true))
+                                                           gui, true, sized))
     {
       CLog::Log(LOGINFO,
-                "Display resolution ADJUST : {} ({}) kept: no mode at the video's rate, which goes "
+                "Display resolution ADJUST : {} ({}) {}: no mode at the video's rate, which goes "
                 "at its own rate with VRR",
-                CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(gui).strMode, gui);
+                CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(gui).strMode, gui,
+                sized > RES_INVALID ? "taken, of the video's size" : "kept");
       return gui;
     }
   }
 
   // Hades: "Adjust display resolution": the mode of the video's size at the refresh rate chosen
   // above, where the display has one (VideoSizeMode.h); never where VRR took the video (above)
+  const RESOLUTION kodis = res;
   AdjustToVideoSize(width, height, nativeDV, res);
+
+  // Hades: ... where the display has modes of the video's size, none with VRR, and none of them at
+  // the rate Kodi chose either: the video at its own rate with VRR in the mode of the menus, as
+  // before the size won (a display without modes at the rate of films has nothing better)
+  if (!vrrPossible &&
+      !MatchesMode(width, height, CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res)))
+  {
+    RESOLUTION gui = kodis;
+    if (CServiceBroker::GetWinSystem()->TakeVideoAtOwnRate(fps, is3D, nativeDV, progressive, video,
+                                                           gui, false, RES_INVALID) ||
+        (KODI::WINDOWING::GBM::VRR_VIDEO::AskedAfterKodi(nativeDV, is3D) &&
+         CServiceBroker::GetWinSystem()->TakeVideoAtOwnRate(fps, is3D, nativeDV, progressive, video,
+                                                            gui, true, RES_INVALID)))
+    {
+      CLog::Log(LOGINFO,
+                "Display resolution ADJUST : {} ({}) kept: no mode of the video's size at its "
+                "rate, nor one with VRR: it goes at its own rate with VRR in the mode of the menus",
+                CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(gui).strMode, gui);
+      return gui;
+    }
+  }
 
   CLog::Log(LOGINFO, "Display resolution ADJUST : {} ({}) (weight: {:.3f})",
             CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).strMode, res, weight);
