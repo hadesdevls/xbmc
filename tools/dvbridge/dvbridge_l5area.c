@@ -13,8 +13,8 @@
 #include <math.h>
 #include <string.h>
 
-const char *dvbridge_l5_area(const void *metadata, size_t bytes, int width, int height, int area[4],
-                             bool *scene, unsigned offsets[4])
+const char *dvbridge_l5_area(const void *metadata, size_t bytes, int width, int height, bool of_picture,
+                             int area[4], bool *scene, unsigned offsets[4])
 {
     if (scene)
         *scene = false;
@@ -36,15 +36,21 @@ const char *dvbridge_l5_area(const void *metadata, size_t bytes, int width, int 
     }
     if (!l5)
         return "the metadata have no level 5 block";
-    if (offsets) {
-        offsets[0] = l5->l5.left_offset;
-        offsets[1] = l5->l5.right_offset;
-        offsets[2] = l5->l5.top_offset;
-        offsets[3] = l5->l5.bottom_offset;
-    }
+    const unsigned given[4] = {l5->l5.left_offset, l5->l5.right_offset, l5->l5.top_offset, l5->l5.bottom_offset};
+    if (offsets)
+        memcpy(offsets, given, sizeof(given));
+    return dvbridge_l5_offsets_area(width, height, given, of_picture, area);
+}
+
+const char *dvbridge_l5_offsets_area(int width, int height, const unsigned offsets[4], bool of_picture, int area[4])
+{
+    if (width < 2 || height < 2 || width > DVBRIDGE_SOURCE_MAX_WIDTH || height > DVBRIDGE_SOURCE_MAX_HEIGHT)
+        return "the picture is of a size the bridge does not take";
     /* The serializer's reading of the offsets, of the picture placed in the raster as native output places a
      * picture drawn whole at its own shape: at its own size where it fits in 3840x2160, so that the margins are in
-     * its samples; a larger one (up to 4096x2304) scaled down to fit, its margins brought back to its samples. */
+     * its samples; a larger one (up to 4096x2304) scaled down to fit, its margins brought back to its samples.
+     * of_picture: the reading measured for a video (dvbridge_dv_l5_of_picture()), here for the video of this state,
+     * 0 (cm40_video). */
     struct dvbridge_dv d;
     memset(&d, 0, sizeof(d));
     const double s = fmin(1.0, fmin(3840.0 / width, 2160.0 / height));
@@ -52,9 +58,9 @@ const char *dvbridge_l5_area(const void *metadata, size_t bytes, int width, int 
     d.source_h = height;
     d.dest_w = s < 1.0 ? (int)fmin(3840.0, (double)lround(width * s)) : width;
     d.dest_h = s < 1.0 ? (int)fmin(2160.0, (double)lround(height * s)) : height;
+    dvbridge_dv_l5_of_picture(&d, 0, of_picture);
     unsigned v[4];
-    if (!dvbridge_dv_margins(&d, l5->l5.left_offset, l5->l5.right_offset, l5->l5.top_offset,
-                             l5->l5.bottom_offset, v))
+    if (!dvbridge_dv_margins(&d, offsets[0], offsets[1], offsets[2], offsets[3], v))
         return d.refused ? d.refused : "the level 5 offsets fit no reading of the picture";
     /* the margins less the place's own (the raster right of and below the place), in samples of the picture */
     const double kx = (double)width / d.dest_w, ky = (double)height / d.dest_h;

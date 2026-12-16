@@ -112,6 +112,12 @@ void dvbridge_ignore_l5(struct dvbridge_context *context, unsigned video, const 
         dvbridge_dv_ignore_l5_of(&context->state, video, offsets, why);
 }
 
+void dvbridge_l5_of_picture(struct dvbridge_context *context, unsigned video, bool on)
+{
+    if (context)
+        dvbridge_dv_l5_of_picture(&context->state, video, on);
+}
+
 bool dvbridge_candidate_picture_bars(const struct dvbridge_candidate *candidate, unsigned bars[4],
                                      unsigned offsets[4])
 {
@@ -260,6 +266,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     const struct dvbridge_dv_reading *r = &candidate->state.reading;
     *reading = (struct dvbridge_reading){0};
     reading->l5_master = r->l5_master;
+    reading->l5_picture = r->l5_picture;
     memcpy(reading->l5, r->l5, sizeof(reading->l5));
     memcpy(reading->as_given, r->as_given, sizeof(reading->as_given));
     memcpy(reading->margins, candidate->state.margins, sizeof(reading->margins));

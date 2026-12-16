@@ -3819,6 +3819,12 @@ void dvbridge_render_ignore_l5(struct dvbridge_renderer *r, unsigned video, cons
         dvbridge_ignore_l5(r->context, video, offsets, why);
 }
 
+void dvbridge_render_l5_of_picture(struct dvbridge_renderer *r, unsigned video, bool on)
+{
+    if (r)
+        dvbridge_l5_of_picture(r->context, video, on);
+}
+
 void dvbridge_render_set_cm40_video(struct dvbridge_renderer *r, unsigned video, bool menus,
                                     const struct dvbridge_cm40_decision *known)
 {

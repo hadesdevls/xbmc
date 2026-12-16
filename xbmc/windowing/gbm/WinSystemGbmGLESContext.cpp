@@ -65,6 +65,7 @@ extern "C"
 #include "dvbridge_dvplus.h"
 #include "dvbridge_dvplus_gl.h"
 #include "dvbridge_hdr10plus.h"
+#include "dvbridge_l5area.h"
 #include "dvbridge_measure.h"
 #include "dvbridge_measured.h"
 #include "dvbridge_scene_map.h"
@@ -6648,6 +6649,11 @@ bool CWinSystemGbmGLESContext::DVMeasureReady()
 // the offsets blank the rows they say are bars. A few pictures of the video are measured on the GPU as HDR10 measured
 // as Dolby Vision measures its pictures (P010: the measurement reads the 10 bits at the top of 16), and what the GPU
 // finished is collected at a later frame, without waiting. Any other picture asks nothing of the GPU.
+// Hades: the offsets and the bars that they make are read from the metadata of the frame prepared as the serializer
+// reads them (dvbridge_l5_area()), in samples of the picture: so whatever view it is drawn through (the zoom to the
+// active area draws it through one, and was not measured), and also where they are left aside (the bars that they would
+// make: the count goes on, to take them again). And the band between the two readings of the offsets is measured where a
+// picture has one (an HD stream: dvbridge_l5check.h), to read them as offsets of the picture where its pictures say so.
 void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
                                          const CDVMetadataBuffer& metadata,
                                          bool skip)
@@ -6664,10 +6670,31 @@ void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
   if (layer.baseTransfer == DVBRIDGE_BASE_HLG_TO_PQ)
     return;
   dvbridge_l5check_video(&m_dvL5Check, layer.video);
-  unsigned int bars[4], offsets[4];
-  if (!m_dvFrame || skip || layer.layout != DVBRIDGE_P010 || m_dvL5MeasureFailed || !m_dvBridge ||
-      !m_dvBridge->PreparedPictureBars(bars, offsets))
+  if (!m_dvFrame || skip || layer.layout != DVBRIDGE_P010 || m_dvL5MeasureFailed || !m_dvBridge)
     return;
+  // the bars of the reading taken without a measurement (smaller) and of the offsets read as offsets of the picture
+  // (given), left, right, top, bottom; none (offsets 0) without a level 5 block
+  unsigned int offsets[4] = {}, smaller[4] = {}, given[4] = {};
+  int area[4] = {};
+  const bool block = !dvbridge_l5_area(metadata.Data(), metadata.Size(), layer.width, layer.height,
+                                       false, area, nullptr, offsets);
+  if (!block)
+    std::fill(offsets, offsets + 4, 0u);
+  const auto barsOf = [&layer](const int a[4], unsigned int bars[4])
+  {
+    bars[0] = static_cast<unsigned int>(a[0]);
+    bars[1] = static_cast<unsigned int>(layer.width - a[2]);
+    bars[2] = static_cast<unsigned int>(a[1]);
+    bars[3] = static_cast<unsigned int>(layer.height - a[3]);
+  };
+  if (block)
+  {
+    barsOf(area, smaller);
+    if (dvbridge_l5_offsets_area(layer.width, layer.height, offsets, true, area))
+      std::copy(smaller, smaller + 4, given);
+    else
+      barsOf(area, given);
+  }
   // (another value of the offsets: a count of its own, and the decision of the one before ends)
   unsigned int before[4];
   std::copy(m_dvL5Check.offsets, m_dvL5Check.offsets + 4, before);
@@ -6680,11 +6707,30 @@ void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
         "ones left aside are no longer, and the new ones are checked on their own",
         before[0], before[1], before[2], before[3], offsets[0], offsets[1], offsets[2], offsets[3]);
   }
+  dvbridge_l5check_band(&m_dvL5Check, block ? smaller : nullptr, block ? given : nullptr);
+  if (m_dvL5Check.band.now && !m_dvL5Check.band.said)
+  {
+    m_dvL5Check.band.said = true;
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the level 5 offsets of this video ({} {} {} {}) can be read two ways in its "
+        "{}x{} picture: as those of a 3840x2160 master that it was scaled or cropped from, bars "
+        "of {} {} {} {} samples (left, right, top, bottom), or as its own, as ETSI GS CCM 001 "
+        "counts them, bars of {} {} {} {}. The smaller are taken, and a few pictures are "
+        "measured to tell which the video's are",
+        offsets[0], offsets[1], offsets[2], offsets[3], layer.width, layer.height, smaller[0],
+        smaller[1], smaller[2], smaller[3], given[0], given[1], given[2], given[3]);
+  }
+  // (the bars that the serializer takes: those of the reading decided for the video)
+  const unsigned int* bars = m_dvL5Check.band.decided ? given : smaller;
   const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
   const bool refresh = dovi && metadata.Size() >= sizeof(AVDOVIMetadata) &&
                        av_dovi_get_color(dovi)->scene_refresh_flag;
   const double t = layer.pts / DVD_TIME_BASE;
-  if (!dvbridge_l5check_wanted(&m_dvL5Check, t, refresh, bars))
+  // (both asked: each keeps its own times)
+  const bool wanted = dvbridge_l5check_wanted(&m_dvL5Check, t, refresh, bars);
+  const bool bandWanted = dvbridge_l5check_band_wanted(&m_dvL5Check, t, refresh);
+  if (!wanted && !bandWanted)
     return;
   if (!m_dvL5Measure)
   {
@@ -6711,10 +6757,50 @@ void CWinSystemGbmGLESContext::DVL5Measured(const dvbridge_measured_raw* raw, ui
 {
   if (!raw || tag != m_dvL5Check.video)
     return;
-  const int change = dvbridge_l5check_result(&m_dvL5Check, raw, raw->pts, raw->pts / DVD_TIME_BASE);
+  int band = 0;
+  const int change =
+      dvbridge_l5check_result(&m_dvL5Check, raw, raw->pts, raw->pts / DVD_TIME_BASE, &band);
+  const dvbridge_l5check& c = m_dvL5Check;
+  // Hades: the reading of the offsets of the video (the band between the two, dvbridge_l5check.h)
+  if (band && m_dvBridge)
+  {
+    const dvbridge_l5band& b = c.band;
+    if (band > 0)
+      CLog::Log(LOGINFO,
+                "DVBridge: the level 5 offsets of this video are read as offsets of its {}x{} "
+                "picture, as ETSI GS CCM 001 counts them: {} measured pictures ({:.1f} s to "
+                "{:.1f} s) have the band between that reading and the one of a 3840x2160 master "
+                "black, with picture next to it, and none has picture across it. Bars of {} {} {} "
+                "{} samples (left, right, top, bottom) in place of {} {} {} {}: the display is "
+                "sent the whole bars, and the zoom to the active area takes them",
+                b.at_w, b.at_h, b.bars, b.bars_first, b.bars_last, b.at_given[0], b.at_given[1],
+                b.at_given[2], b.at_given[3], b.at_smaller[0], b.at_smaller[1], b.at_smaller[2],
+                b.at_smaller[3]);
+    else
+      CLog::Log(
+          LOGINFO,
+          "DVBridge: the level 5 offsets of this video are read again as before, the smaller of "
+          "the two readings, for the rest of the video: the picture measured at {:.1f} s has "
+          "picture across the band between bars of {} {} {} {} and of {} {} {} {} samples (left, "
+          "right, top, bottom) of its {}x{} picture",
+          b.at, b.at_smaller[0], b.at_smaller[1], b.at_smaller[2], b.at_smaller[3], b.at_given[0],
+          b.at_given[1], b.at_given[2], b.at_given[3], b.at_w, b.at_h);
+    m_dvBridge->ReadL5OfPicture(c.video, band > 0);
+  }
+  else if (c.band.picture && !c.band.decided && !c.band.said_picture)
+  {
+    // (the first picture across the band before any decision: the smaller reading stays, and it is
+    // said once)
+    m_dvL5Check.band.said_picture = true;
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the level 5 offsets of this video stay read as those of a 3840x2160 master (the "
+        "smaller bars): the picture measured at {:.1f} s has picture across the band between the "
+        "two readings",
+        c.band.at);
+  }
   if (!change || !m_dvBridge)
     return;
-  const dvbridge_l5check& c = m_dvL5Check;
   if (change > 0)
     CLog::Log(
         LOGWARNING,
@@ -11936,14 +12022,23 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                                               static_cast<unsigned int>(source.maxFall),
                                               EstuaryWord(51834, "not given"));
     info["hades.out.ratefit"] = FitRate(modeHz, cache.GetVideoFps());
-    // the part of the picture that is not bars, where the RPU says (its level 5, in pixels of the
-    // picture: hades.dv.l5 is "left / right / top / bottom")
+    // the part of the picture that is not bars, where the RPU says (its level 5: hades.dv.l5 is
+    // "left / right / top / bottom" as the RPU gives them). Hades: read as the serializer and the
+    // zoom read them (dvbridge_l5_offsets_area()): as offsets of the picture, or of a 3840x2160
+    // master it was scaled or cropped from, and as measured for the video (CDVBridgeGLES::L5OfPicture());
+    // as offsets of the picture alone, an HD encode that kept the RPU of its master was said to
+    // have twice its bars
     {
-      int width = 0, height = 0, left = 0, right = 0, top = 0, bottom = 0;
+      int width = 0, height = 0;
+      unsigned int offsets[4] = {};
+      int area[4] = {};
       if (std::sscanf(info["hades.video.size"].c_str(), "%dx%d", &width, &height) == 2 &&
-          std::sscanf(dv("hades.dv.l5").c_str(), "%d / %d / %d / %d", &left, &right, &top,
-                      &bottom) == 4)
-        info["hades.video.area"] = PictureArea(width, height, left, right, top, bottom);
+          std::sscanf(dv("hades.dv.l5").c_str(), "%u / %u / %u / %u", &offsets[0], &offsets[1],
+                      &offsets[2], &offsets[3]) == 4 &&
+          !dvbridge_l5_offsets_area(width, height, offsets,
+                                    CDVBridgeGLES::L5OfPicture(DVBRIDGE::VideoNumber()), area))
+        info["hades.video.area"] =
+            PictureArea(width, height, area[0], width - area[2], area[1], height - area[3]);
     }
     // the sound: the speakers that its layout lights (the bed of an object-based stream says what
     // is lit, not the channels of its core) and its badge

@@ -2208,12 +2208,9 @@ void CDVBridgeGLES::Cm40Video(unsigned int picture, bool menus)
   // Hades: and the level 5 offsets left aside for this video, also by a renderer made again within it
   if (!menus && m_l5Why && m_l5Video == video)
     dvbridge_render_ignore_l5(m_renderer, video, m_l5Offsets, m_l5Why);
-}
-
-bool CDVBridgeGLES::PreparedPictureBars(unsigned int bars[4], unsigned int offsets[4]) const
-{
-  return m_renderer &&
-         dvbridge_candidate_picture_bars(dvbridge_render_candidate(m_renderer), bars, offsets);
+  // Hades: and the reading of its level 5 offsets as offsets of its picture (ReadL5OfPicture())
+  if (!menus && m_l5Picture && m_l5PictureVideo == video)
+    dvbridge_render_l5_of_picture(m_renderer, video, true);
 }
 
 namespace
@@ -2223,7 +2220,37 @@ std::mutex g_l5AsideLock;
 bool g_l5Aside = false;
 unsigned int g_l5AsideVideo = 0;
 unsigned int g_l5AsideOffsets[4] = {};
+// Hades: the last decision of ReadL5OfPicture(), for L5OfPicture() (under g_l5AsideLock)
+bool g_l5Picture = false;
+unsigned int g_l5PictureVideo = 0;
 } // namespace
+
+void CDVBridgeGLES::ReadL5OfPicture(unsigned int picture, bool on)
+{
+  const unsigned int video = dvbridge_cm40_video_of(picture, g_cm40Video.load());
+  if (on)
+  {
+    m_l5Picture = true;
+    m_l5PictureVideo = video;
+  }
+  else if (m_l5Picture && m_l5PictureVideo == video)
+    m_l5Picture = false;
+  dvbridge_render_l5_of_picture(m_renderer, video, on);
+  std::lock_guard lock(g_l5AsideLock);
+  if (on)
+  {
+    g_l5Picture = true;
+    g_l5PictureVideo = picture;
+  }
+  else if (g_l5Picture && g_l5PictureVideo == picture)
+    g_l5Picture = false;
+}
+
+bool CDVBridgeGLES::L5OfPicture(unsigned int video)
+{
+  std::lock_guard lock(g_l5AsideLock);
+  return g_l5Picture && g_l5PictureVideo == video;
+}
 
 void CDVBridgeGLES::IgnoreL5(unsigned int picture, const unsigned int offsets[4], const char* why)
 {
