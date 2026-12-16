@@ -5685,30 +5685,6 @@ msgid "Your settings change the picture from the film:"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Hades: label of setting "subtitles.hadesinbars" (core #62450)
-msgctxt "#54450"
-msgid "Subtitles in the black bars"
-msgstr ""
-
-#: system/settings/settings.xml
-#. Hades: help of setting "subtitles.hadesinbars" (core #62451)
-msgctxt "#54451"
-msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go into the black bar under the picture, so that they never cover it. Hades finds the bar itself: from the Dolby Vision data of a video that has it, otherwise by measuring the picture (in a bright scene, a few seconds after the film starts; dark scenes and fades never move the subtitles, and when an IMAX scene fills more of the screen they move back up at once). Two lines must fit in the bar at your subtitle size: at a size of 38 or less they fit the bar of a 2.39:1 film on a 16:9 screen, at 34 or less that of a 2.35:1 one; otherwise subtitles stay where they are. Text subtitles and picture subtitles (Blu-ray PGS) both go there; subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles and 3D videos are left as they are. Off by default."
-msgstr ""
-
-#: system/settings/settings.xml
-#. Hades: label of setting "subtitles.hadesinpicture" (core #63830)
-msgctxt "#55830"
-msgid "Subtitles inside the picture"
-msgstr ""
-
-#: system/settings/settings.xml
-#. Hades: help of setting "subtitles.hadesinpicture" (core #63831)
-msgctxt "#55831"
-msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go inside the picture, just above the black bar under it, picture subtitles (Blu-ray PGS) too. What it is for: with Dolby Vision, a TV that lifts the shadows wherever something is drawn over the picture keeps the black bars black, because nothing is drawn over them. The cost: subtitles cover the bottom of the picture. Hades finds the bar itself, as for Subtitles in the black bars. Subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles, 3D videos and disc menus are left as they are. Not together with Subtitles in the black bars. Off by default."
-msgstr ""
-
-#: system/settings/settings.xml
 #. Hades: label of setting "subtitles.hadesstereodepth" (core #62390)
 msgctxt "#54390"
 msgid "Depth of subtitles and menus over 3D video"
@@ -7415,4 +7391,46 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#64555"
 msgid "For a projector or a TV set to take SDR in BT.2020, so that it keeps one picture mode for SDR videos and for HDR videos converted to SDR in BT.2020 (\"HDR to SDR: gamut of the output\"). BT.709 (the default): SDR videos go out as Kodi sends them. BT.2020: they go out in BT.2020 and the display is told so; their colours are placed as they are inside it, so the picture is the same and only the signal changes, and the menus and subtitles over the video are converted to match. Videos made in BT.2020 keep their colours. With 8 bits per colour on the cable, a smooth gradient of a strong colour can show a little more banding than in BT.709. Only on a display whose EDID says it takes BT.2020, where the graphics driver can tell it; elsewhere, while Dolby Vision is sent, and in a 3D mode that puts both eyes into one picture (anaglyph, interlaced or checkerboard), they go out in BT.709, and kodi.log says why. The menus without a video stay in BT.709. Applies from the next video."
+msgstr ""
+
+#. Hades (2.0): Setting label: subtitles.hadesbars (core #64556)
+#: system/settings/settings.xml
+msgctxt "#64556"
+msgid "Subtitles in films with black bars"
+msgstr ""
+
+#. Hades (2.0): Setting help: subtitles.hadesbars (core #64557)
+#: system/settings/settings.xml
+msgctxt "#64557"
+msgid "For films wider than the screen whose black bars are in the video, such as 2.39:1 on a 16:9 TV (most UHD remuxes). Hades finds the bars itself: from the Dolby Vision data of a video that has it, otherwise by measuring the picture (in a bright scene, a few seconds after the film starts; dark scenes and fades never move the subtitles, and when an IMAX scene fills more of the screen they follow it at once). Where Position on screen puts them (the default): nothing moves. In the black bar under the picture: subtitles never cover the picture. Two lines must fit in the bar at your subtitle size: at a size of 38 or less they fit the bar of a 2.39:1 film on a 16:9 screen, at 34 or less that of a 2.35:1 one; otherwise subtitles stay where they are. Inside the picture, next to the bars: subtitles go just above the bar under the picture, and the lines that a disc puts at the top just under the bar above it, as far from the bars as Margin from the black bars, below, says; a line that the disc places inside the picture stays where it is. What it is for: with Dolby Vision, a TV that lifts the shadows wherever something is drawn over the picture keeps the bars black, because nothing is drawn over them. The cost: subtitles cover the edge of the picture. Text subtitles and picture subtitles (Blu-ray PGS) both move; subtitles that you place yourself (Position on screen: Manual) or at the top of the screen, styled ASS subtitles, 3D videos and disc menus are left as they are. Up to 1.3.2 these were two settings, Subtitles in the black bars and Subtitles inside the picture: what you chose there is kept."
+msgstr ""
+
+#. Hades (2.0): Setting value of subtitles.hadesbars: where Position on screen puts them (core #64558)
+#: system/settings/settings.xml
+msgctxt "#64558"
+msgid "Where Position on screen puts them"
+msgstr ""
+
+#. Hades (2.0): Setting value of subtitles.hadesbars: in the black bar under the picture (core #64559)
+#: system/settings/settings.xml
+msgctxt "#64559"
+msgid "In the black bar under the picture"
+msgstr ""
+
+#. Hades (2.0): Setting value of subtitles.hadesbars: inside the picture, next to the bars (core #64560)
+#: system/settings/settings.xml
+msgctxt "#64560"
+msgid "Inside the picture, next to the bars"
+msgstr ""
+
+#. Hades (2.0): Setting label: subtitles.hadesbarsmargin (core #64561)
+#: system/settings/settings.xml
+msgctxt "#64561"
+msgid "Margin from the black bars"
+msgstr ""
+
+#. Hades (2.0): Setting help: subtitles.hadesbarsmargin (core #64562)
+#: system/settings/settings.xml
+msgctxt "#64562"
+msgid "For Inside the picture, next to the bars, above: how far subtitles sit from the black bars, measured as Vertical margin measures it. A lower value brings them closer to the bars. Vertical margin, at the Expert level, still places subtitles in films without bars, so films with bars and films without them each keep their own margin. The first time this version starts, it takes the value of Vertical margin, so nothing moves until you change it."
 msgstr ""

@@ -39,6 +39,7 @@ CSubtitlesSettings::CSubtitlesSettings(const std::shared_ptr<CSettings>& setting
        CSettings::SETTING_SUBTITLES_BITMAPZOOM,     CSettings::SETTING_SUBTITLES_BITMAPPOSITION,
        CSettings::SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS,
        CSettings::SETTING_SUBTITLES_HADESBITMAPSATURATION,
+       CSettings::SETTING_SUBTITLES_HADESBARSMARGIN,
        CSettings::SETTING_SUBTITLES_OVERRIDEFONTS,  CSettings::SETTING_SUBTITLES_OVERRIDESTYLES,
        CSettings::SETTING_SUBTITLES_LANGUAGES,      CSettings::SETTING_SUBTITLES_STORAGEMODE,
        CSettings::SETTING_SUBTITLES_CUSTOMPATH,     CSettings::SETTING_SUBTITLES_PAUSEONSEARCH,
@@ -186,6 +187,11 @@ int CSubtitlesSettings::GetBitmapZoomPerc() const
 bool CSubtitlesSettings::IsBitmapPositionEnabled() const
 {
   return m_settings->GetBool(CSettings::SETTING_SUBTITLES_BITMAPPOSITION);
+}
+
+float CSubtitlesSettings::GetBarsMarginPerc() const
+{
+  return static_cast<float>(m_settings->GetNumber(CSettings::SETTING_SUBTITLES_HADESBARSMARGIN));
 }
 
 int CSubtitlesSettings::GetBitmapBrightnessPerc() const

@@ -185,9 +185,17 @@ public:
   static constexpr auto SETTING_SUBTITLES_CAPTIONSALIGN = "subtitles.captionsalign";
   static constexpr auto SETTING_SUBTITLES_CAPTIONSIMPAIRED = "subtitles.captionsimpaired";
   static constexpr auto SETTING_SUBTITLES_ALIGN = "subtitles.align";
-  //! Hades: subtitles in the black bars under the picture (VideoRenderers/SubtitleBars.h)
+  //! Hades (2.0): where subtitles go in a film whose black bars are in the video: where the position
+  //! above puts them, into the bar under the picture, or inside the picture next to the bars
+  //! (VideoRenderers/SubtitleBars.h, Mode)
+  static constexpr auto SETTING_SUBTITLES_HADESBARS = "subtitles.hadesbars";
+  //! Hades (2.0): how far from the bars subtitles inside the picture sit, in the units of the vertical
+  //! margin (SubtitleBars.h, TextMarginOf(), PictureMarginOf())
+  static constexpr auto SETTING_SUBTITLES_HADESBARSMARGIN = "subtitles.hadesbarsmargin";
+  //! Hades: subtitles in the black bars under the picture, up to 1.3.2; taken over by
+  //! SETTING_SUBTITLES_HADESBARS and kept, hidden, as earlier builds read it
   static constexpr auto SETTING_SUBTITLES_HADESINBARS = "subtitles.hadesinbars";
-  //! Hades: subtitles inside the picture, just above the bar under it (SubtitleBars.h, PlaceAbove())
+  //! Hades: subtitles inside the picture, just above the bar under it, up to 1.3.2; the same
   static constexpr auto SETTING_SUBTITLES_HADESINPICTURE = "subtitles.hadesinpicture";
   static constexpr auto SETTING_SUBTITLES_STEREOSCOPICDEPTH = "subtitles.stereoscopicdepth";
   //! Hades: the depth of subtitles and of the interface over a 3D video that carries none of its

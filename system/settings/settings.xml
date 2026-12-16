@@ -876,26 +876,56 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
-        <!-- Hades: subtitles in the black bars under the picture of a film wider than the screen
-             (xbmc/cores/VideoPlayer/VideoRenderers/SubtitleBars.h): off by default -->
-        <setting id="subtitles.hadesinbars" type="boolean" label="62450" help="62451">
+        <!-- Hades (2.0): where subtitles go in a film whose black bars are in the video
+             (xbmc/cores/VideoPlayer/VideoRenderers/SubtitleBars.h, Mode): where Position on screen puts them (the
+             default), into the black bar under the picture (PlaceIn()), or inside the picture next to the bars, so that
+             the bars stay black on a TV that lifts the shadows where something is drawn over them (PlaceAbove(),
+             PlaceBelow(); issue #40). It takes over subtitles.hadesinbars and subtitles.hadesinpicture (Settings.cpp,
+             HadesTakeOvers()) -->
+        <setting id="subtitles.hadesbars" type="integer" label="64556" help="64557">
+          <level>1</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="64558">0</option> <!-- Mode::POSITION -->
+              <option label="64559">1</option> <!-- Mode::IN_BAR -->
+              <option label="64560">2</option> <!-- Mode::IN_PICTURE -->
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
+        <!-- Hades (2.0): how far from the bars subtitles inside the picture sit, in the units of
+             subtitles.marginvertical, which keeps placing subtitles in films without bars (issue #40). A file saved by
+             an earlier build gives it the vertical margin (Settings.cpp, TakeOverBarsMargin()) -->
+        <setting id="subtitles.hadesbarsmargin" type="number" label="64561" help="64562">
+          <level>2</level>
+          <default>4.95</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>0.05</step>
+            <maximum>50</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable" setting="subtitles.hadesbars" operator="is">2</dependency>
+          </dependencies>
+          <control type="slider" format="percentage">
+            <format>{:.2f} %</format>
+          </control>
+        </setting>
+        <!-- Hades: taken over by subtitles.hadesbars (on: in the black bar under the picture); kept, hidden, as earlier
+             builds read it -->
+        <setting id="subtitles.hadesinbars" type="boolean">
+          <visible>false</visible>
           <level>1</level>
           <default>false</default>
-          <dependencies>
-            <dependency type="enable" setting="subtitles.hadesinpicture">false</dependency>
-          </dependencies>
           <control type="toggle" />
         </setting>
-        <!-- Hades: subtitles inside the picture, just above the black bar under it, so that the bars stay black on a TV
-             that lifts the shadows where something is drawn over them (issue #40;
-             xbmc/cores/VideoPlayer/VideoRenderers/SubtitleBars.h, PlaceAbove()): off by default; the other way of
-             subtitles.hadesinbars, not together with it -->
-        <setting id="subtitles.hadesinpicture" type="boolean" label="63830" help="63831">
+        <!-- Hades: taken over by subtitles.hadesbars (on: inside the picture, next to the bars); kept, hidden, as
+             earlier builds read it -->
+        <setting id="subtitles.hadesinpicture" type="boolean">
+          <visible>false</visible>
           <level>1</level>
           <default>false</default>
-          <dependencies>
-            <dependency type="enable" setting="subtitles.hadesinbars">false</dependency>
-          </dependencies>
           <control type="toggle" />
         </setting>
         <setting id="subtitles.fontname" type="string" label="14089" help="36185">
