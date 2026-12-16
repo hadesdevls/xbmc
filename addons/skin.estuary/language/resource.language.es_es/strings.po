@@ -3544,6 +3544,12 @@ msgctxt "#32728"
 msgid "Passthrough of this format is turned off in the audio settings"
 msgstr "El paso directo de este formato está desactivado en los ajustes de audio"
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, what to do (the display is on a connector that the driver calls DisplayPort)
+msgctxt "#32729"
+msgid "Connect the TV to an HDMI output that the graphics card drives itself, without a DisplayPort or USB-C adapter."
+msgstr "Conecta la TV a una salida HDMI que maneje la propia gráfica, sin adaptador DisplayPort o USB-C."
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
 msgctxt "#32730"

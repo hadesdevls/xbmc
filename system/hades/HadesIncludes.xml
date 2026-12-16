@@ -325,6 +325,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$ADDON[skin.estuary 32739]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),converteron)">$ADDON[skin.estuary 32748]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),convertertry)">$ADDON[skin.estuary 32749]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),port)">$ADDON[skin.estuary 32729]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$ADDON[skin.estuary 32736]</value>
 	</variable>
 	<variable name="HadesSysGpuVar">
