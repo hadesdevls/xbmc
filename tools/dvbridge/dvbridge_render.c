@@ -416,6 +416,11 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
     return r;
 }
 
+/* Hades: what libplacebo keeps of the last frames is not flushed here: the bridge keeps nothing in it
+ * (no frame mixer, no single frame cached, no peak detection), and the flush also clears the notes of
+ * the composer of CCM 001 (libplacebo-9930: why a picture is not composed so, said once), which then
+ * came back to the log after every frame that was not presented. A new stream flushes it
+ * (dvbridge_renderer_reset()). */
 void dvbridge_renderer_recover(struct dvbridge_renderer *r)
 {
     if (!r)
@@ -425,10 +430,8 @@ void dvbridge_renderer_recover(struct dvbridge_renderer *r)
     r->ready = false;
     r->packed = false;
     r->hdr10_ready = false;
-    if (r->renderer) {
-        pl_renderer_flush_cache(r->renderer);
+    if (r->renderer)
         pl_renderer_reset_errors(r->renderer, NULL);
-    }
 }
 
 void dvbridge_renderer_reset(struct dvbridge_renderer *r)
@@ -436,6 +439,8 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
     if (!r)
         return;
     dvbridge_renderer_recover(r);
+    if (r->renderer)
+        pl_renderer_flush_cache(r->renderer);
     dvbridge_reset(r->context);
     r->noted = r->fresh = 0;
 }
