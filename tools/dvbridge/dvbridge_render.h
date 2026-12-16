@@ -66,6 +66,26 @@ struct dvbridge_view {
 bool dvbridge_render_hdr10(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                           const void *metadata, size_t bytes, double pts, double el_pts,
                           struct dvbridge_view view, int width, int height);
+/* Hades: a picture that is no Dolby Vision one, an HDR10 or an HLG one, drawn as
+ * dvbridge_render_hdr10() draws a reconstructed one, into the same texture: mapped as
+ * dvbridge_render_hdr10_mapping() says (to an SDR output, or a display), or as it is without a
+ * mapping. Its colour (struct dvbridge_plain): BT.2020 primaries, the BT.2020 matrix for
+ * non-constant luminance, PQ or HLG, and the HDR10 metadata of the stream, which must hold (from 0,
+ * not known, to 10000 cd/m2, the mastering display darker at black than at white); the mastering
+ * display's primaries come with the mapping (dvbridge_hdr10_mapping::source_xy). A source with an
+ * enhancement layer is refused, and so is metadata that does not hold: false, nothing drawn. */
+#define DVBRIDGE_RENDER_PLAIN 1
+struct dvbridge_plain {
+    bool hlg;           /* the HLG transfer (ARIB STD-B67); else PQ (SMPTE ST 2084) */
+    bool full_range;    /* the YCbCr of the picture in full range; else limited */
+    float max_luma;     /* the mastering display's white, cd/m2 (0: not known) */
+    float min_luma;     /* ... and black */
+    float max_cll;      /* the content light levels, cd/m2 (0: not known) */
+    float max_fall;
+};
+bool dvbridge_render_plain(struct dvbridge_renderer *renderer, const struct pl_frame *source,
+                          const struct dvbridge_plain *plain, struct dvbridge_view view,
+                          int width, int height);
 /* The texture of the last dvbridge_render_hdr10() when it succeeded, or NULL. It goes to the
  * output with dvbridge_gl_copy(). */
 pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *renderer);

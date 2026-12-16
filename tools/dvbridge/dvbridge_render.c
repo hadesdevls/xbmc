@@ -1188,9 +1188,34 @@ static bool hdr10_texture(struct dvbridge_renderer *r, pl_fmt fmt, pl_tex *tex, 
                                                        .sampleable = true, .renderable = true));
 }
 
+/* Hades: the colour of a picture that is no Dolby Vision one (dvbridge_render_plain()): BT.2020,
+ * the matrix of BT.2020 for non-constant luminance, PQ or HLG, and its HDR10 metadata, which must
+ * hold: every value from 0 (not known) to 10000 cd/m2, and the mastering display darker at black
+ * than at white. */
+static bool plain_color(struct dvbridge_color *out, const struct dvbridge_plain *p)
+{
+    const float lumas[] = {p->max_luma, p->min_luma, p->max_cll, p->max_fall};
+    for (unsigned i = 0; i < sizeof(lumas) / sizeof(*lumas); ++i)
+        if (!isfinite(lumas[i]) || lumas[i] < 0 || lumas[i] > 10000)
+            return false;
+    if (p->max_luma && p->min_luma >= p->max_luma)
+        return false;
+    *out = (struct dvbridge_color){
+        .color = {.primaries = PL_COLOR_PRIM_BT_2020,
+                  .transfer = p->hlg ? PL_COLOR_TRC_HLG : PL_COLOR_TRC_PQ,
+                  .hdr = {.min_luma = p->min_luma, .max_luma = p->max_luma,
+                          .max_cll = p->max_cll, .max_fall = p->max_fall}},
+        .repr = {.sys = PL_COLOR_SYSTEM_BT_2020_NC,
+                 .levels = p->full_range ? PL_COLOR_LEVELS_FULL : PL_COLOR_LEVELS_LIMITED},
+    };
+    return true;
+}
+
+/* (Hades: plain, a picture that is no Dolby Vision one, of that colour: no metadata, no layer) */
 static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
                          const void *metadata, size_t bytes, double pts, double el_pts,
-                         struct dvbridge_view view, int width, int height)
+                         struct dvbridge_view view, int width, int height,
+                         const struct dvbridge_plain *plain)
 {
     if (!source || !isfinite(pts) || width < 1 || height < 1 || width > 16384 || height > 16384 ||
         source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
@@ -1201,7 +1226,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             return false;
     const struct pl_frame *el = source->enhancement_layer;
     if (el) {
-        if (el->num_planes < 1 || el->num_planes > 4 || el->rotation || el->enhancement_layer)
+        if (plain || el->num_planes < 1 || el->num_planes > 4 || el->rotation ||
+            el->enhancement_layer)
             return false;
         for (int p = 0; p < el->num_planes; ++p)
             if (!el->planes[p].texture)
@@ -1209,7 +1235,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     }
     bool paired = el && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     struct dvbridge_color mapped;
-    if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
+    if (plain ? !plain_color(&mapped, plain)
+              : !map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
     r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* The format of the picture that the transport is packed from. A half-float one would be half
@@ -1261,7 +1288,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.skip_caching_single_frame = true;
     params.border = PL_CLEAR_SKIP;
     params.dovi_ccm = !r->legacy_composer;
-    step_down(&params, r->step);
+    /* (the levels step down the reconstruction: a plain picture has none) */
+    step_down(&params, plain ? 0 : r->step);
     bool clamped = false;
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
@@ -1317,7 +1345,26 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
         ;
     struct dvbridge_gl_state state;
     save_gl_state(&state);
-    r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height);
+    r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
+                                  NULL);
+    restore_gl_state(&state);
+    return r->hdr10_ready;
+}
+
+bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *source,
+                          const struct dvbridge_plain *plain, struct dvbridge_view view,
+                          int width, int height)
+{
+    if (!r || !plain)
+        return false;
+    r->hdr10_ready = false;
+    r->residual_omitted = false;
+    r->residual_drawn = false;
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    struct dvbridge_gl_state state;
+    save_gl_state(&state);
+    r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
     restore_gl_state(&state);
     return r->hdr10_ready;
 }
