@@ -3587,6 +3587,10 @@ void CLinuxRendererGLES::RenderToFBO(int index, int field)
     return;
   }
 
+  // Hades: the framebuffer that this pass draws into, bound again for the second pass where it is not that of
+  // the window, which EndRender() binds (KODI::RENDERING::OutputFramebuffer())
+  GLint drawTarget = 0;
+  glGetIntegerv(GL_FRAMEBUFFER_BINDING, &drawTarget);
   m_fbo.fbo.BeginRender();
   VerifyGLState();
 
@@ -3700,6 +3704,8 @@ void CLinuxRendererGLES::RenderToFBO(int index, int field)
   m_renderSystem->SetViewPort(viewport);
 
   m_fbo.fbo.EndRender();
+  if (static_cast<GLuint>(drawTarget) != KODI::RENDERING::OutputFramebuffer())
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(drawTarget));
 
   VerifyGLState();
 }
