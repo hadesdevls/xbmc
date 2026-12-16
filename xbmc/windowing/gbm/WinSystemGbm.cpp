@@ -13,6 +13,7 @@
 #include "ServiceBroker.h"
 #include "VideoSyncGbm.h"
 #include "cores/VideoPlayer/VideoReferenceClock.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "drm/DRMAtomic.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
@@ -20,6 +21,7 @@
 #endif
 #include "drm/DRMLegacy.h"
 #include "drm/OffScreenModeSetting.h"
+#include "guilib/GUIUtils.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
@@ -643,6 +645,23 @@ void CWinSystemGbm::DVOutputWorked()
   m_dvRetryBackoff = 0;
 }
 
+void CWinSystemGbm::DVStreamWithoutNativeOutput()
+{
+  // Not while the display's information may be old: its EDID could not be read, or it is gone
+  if (m_dvEdidUnread || m_displayGone)
+    return;
+  const auto info = DVDisplayInfo();
+  if (!info || !info->SupportsLowLatencyDolbyVisionOnly())
+    return;
+  const unsigned int generation = m_dvDisplayGeneration;
+  if (m_dvLowLatencyTold.exchange(generation) == generation)
+    return;
+  CLog::Log(LOGINFO, "DVBridge: the display offers Dolby Vision Low-Latency only (a TV input in its "
+                     "game mode); the user is told how to get native Dolby Vision");
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
+                                        CGUIUtils::GetHadesString(39999, 31689), 15000);
+}
+
 bool CWinSystemGbm::CheckDisplayChange()
 {
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
@@ -705,13 +724,16 @@ bool CWinSystemGbm::CheckDisplayChange()
     std::unique_lock lock(m_infoLock);
     m_dvInfo = changed;
   }
+  // Only a change of what native output depends on counts (not, for example, the audio formats of
+  // a sound bar behind the TV); it also allows the Low-Latency notification again.
+  const bool dvChanged = DVCapabilities(info.get()) != DVCapabilities(changed.get());
+  if (dvChanged)
+    m_dvDisplayGeneration++;
   if (changed->SupportsDolbyVision())
     m_dvDisplaySeen = true;
   CLog::Log(LOGINFO, "DVBridge: the display's EDID changed; Dolby Vision Standard: {}",
             changed->SupportsStandardDolbyVision() ? "yes" : "no");
-  // Only a change of what native output depends on counts (not, for example, the audio formats of
-  // a sound bar behind the TV).
-  return back || DVCapabilities(info.get()) != DVCapabilities(changed.get());
+  return back || dvChanged;
 }
 
 bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)

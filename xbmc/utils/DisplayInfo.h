@@ -112,6 +112,13 @@ public:
   {
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version < 2;
   }
+  //! Dolby Vision Low-Latency only: a version 2 block of 12 bytes or more without the Standard
+  //! interface, what a TV input in its game mode advertises.
+  bool SupportsLowLatencyDolbyVisionOnly() const
+  {
+    return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version == 2 &&
+           m_dolbyVideo.length >= 11;
+  }
   //! The sink lets the source select the RGB quantization range (VCDB QS bit)
   bool SupportsRGBQuantizationSelection() const { return m_rgbQuantizationSelectable; }
 

@@ -25339,7 +25339,14 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39999
+#empty strings from id 39950 to 39998
+
+#. Hades: notification when the TV input offers Dolby Vision only in its low-latency (game) mode;
+#. translated in Estuary (#31689)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39999"
+msgid "This TV input offers Dolby Vision only in low-latency (game) mode. For native Dolby Vision, turn off its game settings (LG: Quick Frame Transport)."
+msgstr ""
 
 # 40000 to 40800 are reserved for Video Versions feature
 

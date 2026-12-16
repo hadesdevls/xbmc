@@ -4714,6 +4714,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     m_dvNewFile = false;
     nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);
     m_renderManager.SetNativeDVStream(nativeDV);
+    if (!nativeDV && hint.dovi.dv_profile != 0)
+      DVBRIDGE::DolbyVisionWithoutNativeOutput();
   }
 #endif
 
