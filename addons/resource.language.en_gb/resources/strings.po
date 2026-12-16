@@ -28158,3 +28158,15 @@ msgstr ""
 msgctxt "#62363"
 msgid "Hades' own, none where the video has none"
 msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: heading of the question before the settings that change the picture from the film go back to their defaults; translated in Estuary (#54446)
+msgctxt "#62420"
+msgid "Restore the picture settings"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: the question before those settings go back to their defaults: {0} the list, a line each; translated in Estuary (#54447)
+msgctxt "#62421"
+msgid "These settings make the picture differ from the film as it was mastered. Put them back to their defaults?{0}[CR][CR]Some of them take effect from the next video."
+msgstr ""

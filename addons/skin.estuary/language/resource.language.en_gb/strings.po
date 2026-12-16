@@ -5461,3 +5461,177 @@ msgstr ""
 msgctxt "#54383"
 msgid "Hades' own, none where the video has none"
 msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvnotrims on. A few words, the line has two
+msgctxt "#54420"
+msgid "trims left out"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvcm40 adding content mapping v4.0
+msgctxt "#54421"
+msgid "v4.0 added"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvcm40 "Version 2.9 only"
+msgctxt "#54422"
+msgid "v4.0 left out"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvcm40manual on (the peak of the TV set by hand)
+msgctxt "#54423"
+msgid "v4.0 peak by hand"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvl5form away from its default (the active area, level 5)
+msgctxt "#54424"
+msgid "active area changed"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvlevelorder off (the blocks in the order of the video)
+msgctxt "#54425"
+msgid "blocks reordered"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvl254zero on
+msgctxt "#54426"
+msgid "level 254 changed"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvl3neutral on
+msgctxt "#54427"
+msgid "level 3 added"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvtransport "As licensed players send (IPT)"
+msgctxt "#54428"
+msgid "sent in IPT"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvtransport "Converted to BT.2020"
+msgctxt "#54429"
+msgid "converted to BT.2020"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvavibt2020 on (BT.2020 in the AVI InfoFrame)
+msgctxt "#54430"
+msgid "AVI colorimetry changed"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvcomposer "libplacebo's reshaping"
+msgctxt "#54431"
+msgid "libplacebo's composition"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvstepmode at a level chosen by hand
+msgctxt "#54432"
+msgid "fidelity lowered by hand"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvllalways on (Low-Latency where the TV takes Standard)
+msgctxt "#54433"
+msgid "Low-Latency forced"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvllmanual on (Low-Latency: peak and colours of the TV set by hand)
+msgctxt "#54434"
+msgid "TV set by hand"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvllblackedid off (Low-Latency without the black level the TV gives)
+msgctxt "#54435"
+msgid "TV black not used"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdrdepth or videoscreen.hadesmaxbpc at 8 bits
+msgctxt "#54436"
+msgid "8 bits by hand"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr420 "8-bit RGB"
+msgctxt "#54437"
+msgid "8-bit RGB"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvhdr10map "To this display" (Dolby Vision mapped by Hades to the peak given)
+msgctxt "#54438"
+msgid "mapped to your peak"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvtrimpass on
+msgctxt "#54439"
+msgid "trims in the mapping"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10adapt Always or Automatic
+msgctxt "#54440"
+msgid "adapted to your TV"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10scenes on
+msgctxt "#54441"
+msgid "mapped scene by scene"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10limiton on (the peak told to the display limited)
+msgctxt "#54442"
+msgid "peak told limited"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvfromhdr10, videoscreen.hadesdvfromhdr10plus or videoscreen.hadeshlgasdv On (the video sent as Dolby Vision)
+msgctxt "#54443"
+msgid "made Dolby Vision"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, overview page of the player information, button 5563 under the column of the film: the settings that change the picture from the film, before how many they are (hades.pic.count); its label2 is #54445
+msgctxt "#54444"
+msgid "Picture settings changed:"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, overview page of the player information: the button that puts those settings back to their defaults, after a question (label2 of button 5563)
+msgctxt "#54445"
+msgid "Restore"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: heading of the question before the settings that change the picture from the film go back to their defaults (core #62420)
+msgctxt "#54446"
+msgid "Restore the picture settings"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: the question before the settings that change the picture from the film go back to their defaults: {0} the list, a line each (core #62421)
+msgctxt "#54447"
+msgid "These settings make the picture differ from the film as it was mastered. Put them back to their defaults?{0}[CR][CR]Some of them take effect from the next video."
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, overview page of the player information, the third line of the heading: what comes before the words of the settings of the user that change the picture of this video from the film (hades.pic.changed, e.g. "trims left out, v4.0 added +1")
+msgctxt "#54448"
+msgid "Your settings change the picture from the film:"
+msgstr ""

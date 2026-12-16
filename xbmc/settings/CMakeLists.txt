@@ -30,6 +30,8 @@ set(HEADERS AdvancedSettings.h
             LibExportSettings.h
             MediaSettings.h
             MediaSourceSettings.h
+            PictureDefaults.h
+            PictureDefaultsSetting.h
             PlayerSettings.h
             ServicesSettings.h
             SettingAddon.h

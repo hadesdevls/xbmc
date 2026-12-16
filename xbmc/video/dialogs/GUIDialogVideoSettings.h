@@ -49,6 +49,10 @@ public:
   //! Hades: asks for it with the list dialog of the skin and sets that setting to the answer
   //! (PlayerControl(HadesUpscaler); the Video page of the player information has a button)
   static void SelectUpscaler();
+  //! Hades: the settings that the line of the overview page of the player information names as
+  //! changing the picture from the film (hades.pic.ids of the Home window: settings/PictureDefaults.h),
+  //! put back to their defaults after a question that names them (PlayerControl(HadesRestorePicture))
+  static void RestorePictureDefaults();
 #endif
 
   CGUIDialogVideoSettings();
