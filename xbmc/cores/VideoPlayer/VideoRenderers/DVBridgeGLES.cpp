@@ -685,8 +685,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     if (!sourceTransport && m_sourceWanted && why && why != m_sourceWhyLogged)
     {
       CLog::Log(LOGINFO,
-                "DVBridge: frames of this video go out converted to BT.2020, not as certified "
-                "source devices send them: {}",
+                "DVBridge: frames of this video go out converted to BT.2020, not as composed: "
+                "{}",
                 why);
       m_sourceWhyLogged = why;
     }
@@ -784,8 +784,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                       "no metadata)"
                 : m_pendingDetail.transport == 0
                     ? (m_pendingDetail.signalColorSpace == 2
-                           ? "as certified source devices send it (the composer's picture, ICtCp)"
-                           : "as certified source devices send it (the composer's picture, YCbCr)")
+                           ? "as composed (the composer's picture, ICtCp)"
+                           : "as composed (the composer's picture, YCbCr)")
                     : "converted to BT.2020");
       m_reportedFrame = true;
     }

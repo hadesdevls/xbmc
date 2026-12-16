@@ -196,7 +196,7 @@ struct CDVEngineSettings
     if (composerByAdvanced)
       text += " (advancedsettings.xml: dvccmcomposer)";
     text += "; transport ";
-    text += sourceTransport ? "as certified source devices send it" : "converted to BT.2020";
+    text += sourceTransport ? "as composed" : "converted to BT.2020";
     text += "; repeated pictures ";
     text += keepRepeats ? "kept on the screen" : "drawn again";
     if (keepRepeatsByAdvanced)
