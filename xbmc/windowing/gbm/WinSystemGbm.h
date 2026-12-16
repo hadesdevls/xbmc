@@ -278,10 +278,18 @@ protected:
   const drmModeModeInfo* m_modeHeldFrom = nullptr;
   //! ... the change to res as this window system sees it
   CModeChangeHold::Change ModeChangeOf(const RESOLUTION_INFO& res) const;
-  //! ... START: res is chosen, and the other subsystems told, as SetFullScreen() does, but nothing
-  //! is committed: the mode goes out with the next commit. False, with nothing done, where res
-  //! cannot be chosen (the change is then made as always).
+  //! ... START: res is chosen as SetFullScreen() does, but nothing is committed: the mode goes out
+  //! with the next commit, and the other subsystems are told of it then (m_modeAnnounce). False,
+  //! with nothing done, where res cannot be chosen (the change is then made as always).
   bool HoldModeChange(RESOLUTION_INFO& res);
+  //! Hades: when the other subsystems are told of a change of mode that was held
+  CHeldModeAnnouncement m_modeAnnounce;
+  //! ... a commit is about to be made (transport: a frame of native Dolby Vision output): where it
+  //! is the one that makes such a change, they are told now that the display is lost, and that it
+  //! is back after it (OnLostDevice(), and the delay that the user set, as SetFullScreen())
+  void AnnounceHeldModeChange(bool transport);
+  //! ... and it was made, or refused by the driver
+  void HeldModeChangeCommitted(bool accepted, bool transport);
   //! ... a change of mode is being made: a hold ends with it (a START one gives the mode on the
   //! screen back to the selection, for what follows to compare with). True when it was a STOP
   //! hold: what it held goes out with the commit of this change, which no START hold may then

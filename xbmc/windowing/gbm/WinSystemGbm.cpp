@@ -1584,6 +1584,11 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm || !m_GBM || !state.Captured())
     return false;
+  // Hades: a change of mode that was held, and that the frame of native output that should have
+  // made it did not (the driver refused it), goes out with the restoration: told with it
+  // (CHeldModeAnnouncement; the frames are told by the caller)
+  if (restore)
+    AnnounceHeldModeChange(false);
   auto& surface = m_GBM->GetDevice().GetSurface();
   auto* bo = surface.LockTransactionalBuffer();
   // The output state of the transport, or of before it; for a restoration that ends a wait after a
@@ -1682,6 +1687,8 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   }
   else if (accepted)
     state.SetTransportLive();
+  if (restore)
+    HeldModeChangeCommitted(accepted, false);
   return accepted;
 }
 
@@ -1767,40 +1774,57 @@ bool CWinSystemGbm::DVEndWaitsForMode(const CDVBridgeState& state) const
 
 bool CWinSystemGbm::HoldModeChange(RESOLUTION_INFO& res)
 {
-  // As SetFullScreen() does, but the commit: the mode is chosen, and the next commit carries it
+  // As SetFullScreen() does, but the commit: the mode is chosen, and the next commit carries it.
+  // (Not where the other subsystems were told of this change already: the end of native output
+  // joined to the change of mode, whose commit made it.)
+  if (m_displayLostSent)
+    return false;
   VideoSeen();
   const drmModeModeInfo* before = m_DRM->GetSelectedMode();
   if (!m_DRM->SetMode(res))
     return false;
-  // The other subsystems are told now, as for any change of mode: VideoPlayer, which goes on
-  // when it is told that the display is back (SendDisplayReset()), decodes the picture whose
-  // output then goes out with the mode.
-  if (!std::exchange(m_displayLostSent, false))
-    OnLostDevice();
+  // The other subsystems are told of the change with the commit that makes it, not now
+  // (CHeldModeAnnouncement): VideoPlayer goes on meanwhile, and decodes the picture whose output
+  // then goes out with the mode.
   m_DRM->SetVideoMode(res, nullptr);
   m_modeHeldFrom = before;
+  m_modeAnnounce.Held();
+  m_modeHold.Start(std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now().time_since_epoch())
+                       .count());
+  CLog::Log(LOGINFO,
+            "The change of mode to {}x{} @ {:.3f} Hz waits for the output of the video that opens "
+            "(at most {} ms), to go out in one commit with it",
+            res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, CModeChangeHold::START_MS);
+  return true;
+}
+
+void CWinSystemGbm::AnnounceHeldModeChange(bool transport)
+{
+  if (!m_modeAnnounce.Before(transport))
+    return;
+  // As SetFullScreen() tells of the change that it commits: lost now, back once the delay that the
+  // user set has passed after this commit (SendDisplayReset(), after it)
+  CLog::Log(LOGDEBUG, "The other subsystems are told of the change of mode that was held, with "
+                      "the commit that makes it");
+  OnLostDevice();
   const auto delay =
       std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
                                     "videoscreen.delayrefreshchange") *
                                 100);
   if (delay > 0ms)
     m_dispResetTimer.Set(delay);
-  // (VideoPlayer waits the delay after a change of mode that the user set before it goes on: the
-  // output of the video comes that much later)
-  m_modeHold.Start(std::chrono::duration_cast<std::chrono::milliseconds>(
-                       std::chrono::steady_clock::now().time_since_epoch())
-                       .count() +
-                   std::max<int64_t>(delay.count(), 0));
-  CLog::Log(LOGINFO,
-            "The change of mode to {}x{} @ {:.3f} Hz waits for the output of the video that opens "
-            "(at most {} ms), to go out in one commit with it",
-            res.iScreenWidth, res.iScreenHeight, res.fRefreshRate,
-            CModeChangeHold::START_MS + std::max<int64_t>(delay.count(), 0));
-  return true;
+}
+
+void CWinSystemGbm::HeldModeChangeCommitted(bool accepted, bool transport)
+{
+  m_modeAnnounce.After(accepted, transport);
 }
 
 bool CWinSystemGbm::EndModeHoldForModeChange()
 {
+  // (a change of mode that was held and not told yet is not told: this one tells of itself)
+  m_modeAnnounce.Dropped();
   const CModeChangeHold::Kind kind = m_modeHold.Holding();
   if (!m_modeHold.ModeChange())
     return false;
@@ -1902,12 +1926,17 @@ bool CWinSystemGbm::Hide()
 {
 #ifdef HAVE_DVBRIDGE
   WaitDVBridgeFlip();
-  // Hades: this commit carries what a hold of the output kept back (CModeChangeHold)
+  // Hades: this commit carries what a hold of the output kept back (CModeChangeHold), and a change
+  // of mode that was held is told with it
   if (m_modeHold.Cancel())
     TellModeHoldEnd();
+  AnnounceHeldModeChange(false);
 #endif
   bool ret = m_DRM->SetActive(false);
   FlipPage(false, false, false);
+#ifdef HAVE_DVBRIDGE
+  HeldModeChangeCommitted(true, false);
+#endif
   return ret;
 }
 
@@ -1917,9 +1946,13 @@ bool CWinSystemGbm::Show(bool raise)
   WaitDVBridgeFlip();
   if (m_modeHold.Cancel())
     TellModeHoldEnd();
+  AnnounceHeldModeChange(false);
 #endif
   bool ret = m_DRM->SetActive(true);
   FlipPage(false, false, false);
+#ifdef HAVE_DVBRIDGE
+  HeldModeChangeCommitted(true, false);
+#endif
   return ret;
 }
 
@@ -1941,6 +1974,15 @@ void CWinSystemGbm::Unregister(IDispResource* resource)
 
 void CWinSystemGbm::OnLostDevice()
 {
+  // Hades: once until the display is back (SendDisplayReset()): the resources are told of a loss
+  // and of its end in pairs, never of a loss twice in a row (a change of mode that comes before the
+  // reset of the one before, or one that is told with its commit while a stalled flip turns the
+  // output off and on)
+  if (m_dispReset)
+  {
+    CLog::Log(LOGDEBUG, "{} - the display is lost already: not told again", __FUNCTION__);
+    return;
+  }
   CLog::Log(LOGDEBUG, "{} - notify display change event", __FUNCTION__);
   m_dispReset = true;
 
