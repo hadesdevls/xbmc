@@ -10515,7 +10515,7 @@
 				<ondown condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + Control.IsVisible(5561)">5561</ondown>
 				<ondown condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + Control.IsVisible(5560)">5560</ondown>
 				<ondown condition="![String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + Control.IsVisible(5561)] + ![String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + Control.IsVisible(5560)]">Close</ondown>
-				<control type="button" id="5556">
+				<control type="togglebutton" id="5556">
 					<width min="110">auto</width>
 					<height>52</height>
 					<font>font12</font>
@@ -10536,7 +10536,7 @@
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
-				<control type="button" id="5557">
+				<control type="togglebutton" id="5557">
 					<width min="100">auto</width>
 					<height>52</height>
 					<font>font12</font>
@@ -10556,7 +10556,7 @@
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
-				<control type="button" id="5555">
+				<control type="togglebutton" id="5555">
 					<width min="110">auto</width>
 					<height>52</height>
 					<font>font12</font>
@@ -10577,7 +10577,7 @@
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
-				<control type="button" id="5558">
+				<control type="togglebutton" id="5558">
 					<width min="100">auto</width>
 					<height>52</height>
 					<font>font12</font>
@@ -10596,7 +10596,7 @@
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
-				<control type="button" id="5559">
+				<control type="togglebutton" id="5559">
 					<width min="100">auto</width>
 					<height>52</height>
 					<font>font12</font>
