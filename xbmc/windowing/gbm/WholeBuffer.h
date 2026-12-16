@@ -66,4 +66,26 @@ private:
   bool m_boxSet{false};
 };
 
+/*!
+ * \brief Hades: the buffer that is bound, width x height, cleared whole to (red, green, blue,
+ *        alpha), whatever viewport and scissor box are set (CWholeBuffer); they are put back
+ *
+ * The GUI's FBO of the composite is cleared at the start of a frame
+ * (CWinSystemGbmGLESContext::BeginGuiComposite()), where the viewport and the scissor box are what
+ * the frame before left: in a 3D output those of the left eye's place (SetStereoView(OFF)). Cleared
+ * there only, the right eye of the FBO kept what its memory held when it was made (on a Radeon, the
+ * menus of before the video) and all that the GUI drew there since, as the GUI pass over a video
+ * clears nothing itself (CGUIWindowFullScreen::ClearBackground() leaves that to the video, which the
+ * composite draws after the pass): the subtitles before, piled up, composited over the video of the
+ * right eye in every frame in which the GUI drew something (a subtitle). Without 3D the box is the
+ * whole buffer already, and nothing is set or put back.
+ */
+inline void ClearWhole(
+    GLint width, GLint height, GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)
+{
+  const CWholeBuffer whole(width, height);
+  glClearColor(red, green, blue, alpha);
+  glClear(GL_COLOR_BUFFER_BIT);
+}
+
 } // namespace KODI::WINDOWING::GBM
