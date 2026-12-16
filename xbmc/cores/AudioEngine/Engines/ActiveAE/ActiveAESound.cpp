@@ -80,7 +80,14 @@ bool CActiveAESound::StoreSound(bool orig, uint8_t **buffer, int samples, int li
   else
     info = &m_dst_sound;
 
-  if ((*info)->nb_samples + samples > (*info)->max_nb_samples)
+  // (Hades: each plane with the samples that are read of it)
+  for (int i = 0; *info && i < (*info)->planes; i++)
+  {
+    if (!buffer[i])
+      return false;
+  }
+
+  if (!*info || (*info)->nb_samples + samples > (*info)->max_nb_samples)
   {
     CLog::Log(LOGERROR, "CActiveAESound::StoreSound - exceeded max samples");
     return false;

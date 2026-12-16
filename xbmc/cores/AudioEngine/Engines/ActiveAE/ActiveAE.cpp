@@ -5331,11 +5331,15 @@ uint8_t **CActiveAE::AllocSoundSample(SampleConfig &config, int &samples, int &b
 {
   uint8_t **buffer;
   planes = av_sample_fmt_is_planar(config.fmt) ? config.channels : 1;
-  buffer = new uint8_t*[planes];
+  // (Hades: null until they are allocated)
+  buffer = new uint8_t*[std::max(planes, 1)]();
 
   // align buffer to 16 in order to be compatible with sse in CAEConvert
-  av_samples_alloc(buffer, &linesize, config.channels,
-                                 samples, config.fmt, 16);
+  if (av_samples_alloc(buffer, &linesize, config.channels, samples, config.fmt, 16) < 0)
+  {
+    samples = 0;
+    linesize = 0;
+  }
   bytes_per_sample = av_get_bytes_per_sample(config.fmt);
   return buffer;
 }
@@ -5367,6 +5371,23 @@ bool CActiveAE::CompareFormat(const AEAudioFormat& lhs, const AEAudioFormat& rhs
 //-----------------------------------------------------------------------------
 // GUI Sounds
 //-----------------------------------------------------------------------------
+
+namespace
+{
+//! Hades: the mask of a layout, for as many channels as it has, or 0 (only a layout of FFmpeg's
+//! order has one; any other gets the default one for its channels)
+uint64_t SoundLayoutMask(const AVChannelLayout& channels)
+{
+  if (const uint64_t mask = CAEUtil::GetAVLayoutMask(channels))
+    return mask;
+
+  AVChannelLayout layout = {};
+  av_channel_layout_default(&layout, channels.nb_channels);
+  const uint64_t mask = CAEUtil::GetAVLayoutMask(layout);
+  av_channel_layout_uninit(&layout);
+  return mask;
+}
+} // unnamed namespace
 
 /**
  * load sound from an audio file and store original format
@@ -5433,7 +5454,7 @@ IAE::SoundPtr CActiveAE::MakeSound(const std::string& file)
       dec = avcodec_find_decoder(codecId);
       config.sample_rate = fmt_ctx->streams[0]->codecpar->sample_rate;
       config.channels = fmt_ctx->streams[0]->codecpar->ch_layout.nb_channels;
-      config.channel_layout = fmt_ctx->streams[0]->codecpar->ch_layout.u.mask;
+      config.channel_layout = SoundLayoutMask(fmt_ctx->streams[0]->codecpar->ch_layout);
     }
   }
   if (dec == nullptr)
@@ -5454,7 +5475,6 @@ IAE::SoundPtr CActiveAE::MakeSound(const std::string& file)
     av_channel_layout_default(&layout, config.channels);
   else
     av_channel_layout_from_mask(&layout, config.channel_layout);
-  config.channel_layout = layout.u.mask;
   av_channel_layout_copy(&dec_ctx->ch_layout, &layout);
   av_channel_layout_uninit(&layout);
 
@@ -5473,6 +5493,27 @@ IAE::SoundPtr CActiveAE::MakeSound(const std::string& file)
   {
     bool init = false;
 
+    // Hades: the sound has the format of its decoded frames, and each frame is checked
+    const auto store = [&](const AVFrame& frame)
+    {
+      if (!init)
+      {
+        config.fmt = static_cast<AVSampleFormat>(frame.format);
+        config.channels = frame.ch_layout.nb_channels;
+        config.channel_layout = SoundLayoutMask(frame.ch_layout);
+        config.bits_per_sample = dec_ctx->bits_per_coded_sample;
+        const int frameSize = av_get_bytes_per_sample(config.fmt) * config.channels;
+        if (frameSize <= 0)
+          return false;
+        sound->InitSound(true, config, fileSize / frameSize);
+        init = true;
+      }
+      if (frame.format != config.fmt || frame.ch_layout.nb_channels != config.channels)
+        return false;
+      sound->StoreSound(true, frame.extended_data, frame.nb_samples, frame.linesize[0]);
+      return true;
+    };
+
     // decode until eof
     int ret;
     while (av_read_frame(fmt_ctx, avpkt) >= 0 && !error)
@@ -5486,16 +5527,11 @@ IAE::SoundPtr CActiveAE::MakeSound(const std::string& file)
 
       while ((ret = avcodec_receive_frame(dec_ctx, decoded_frame)) == 0)
       {
-        if (!init)
+        if (!store(*decoded_frame))
         {
-          int samples = fileSize / av_get_bytes_per_sample(dec_ctx->sample_fmt) / config.channels;
-          config.fmt = dec_ctx->sample_fmt;
-          config.bits_per_sample = dec_ctx->bits_per_coded_sample;
-          sound->InitSound(true, config, samples);
-          init = true;
+          ret = AVERROR_INVALIDDATA;
+          break;
         }
-        sound->StoreSound(true, decoded_frame->extended_data,
-                          decoded_frame->nb_samples, decoded_frame->linesize[0]);
       }
       av_packet_unref(avpkt);
 
@@ -5508,12 +5544,7 @@ IAE::SoundPtr CActiveAE::MakeSound(const std::string& file)
     ret = avcodec_send_packet(dec_ctx, nullptr);
     while ((ret = avcodec_receive_frame(dec_ctx, decoded_frame)) != AVERROR_EOF)
     {
-      if (ret == 0)
-      {
-        sound->StoreSound(true, decoded_frame->extended_data,
-                          decoded_frame->nb_samples, decoded_frame->linesize[0]);
-      }
-      else
+      if (ret != 0 || !store(*decoded_frame))
       {
         error = true;
         break;
