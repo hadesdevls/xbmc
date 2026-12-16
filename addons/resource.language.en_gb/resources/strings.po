@@ -29411,3 +29411,16 @@ msgstr ""
 msgctxt "#63843"
 msgid "This Dolby Vision video was stopped: this graphics driver cannot run what rebuilds its picture, and without that its colours would be wrong. The details are in the log."
 msgstr ""
+
+#. Hades: the test patterns (ShowHadesPatterns()): the name of the patterns of black in Dolby Vision, mastered for 4000 cd/m2 so
+#. that a TV maps them and the black adjustment (videoscreen.hadesdvblackstep) acts; translated in Estuary (#55844)
+#: xbmc/settings/DisplaySettings.cpp
+msgctxt "#63844"
+msgid "Dolby Vision black (mastered for 4000 cd/m²)"
+msgstr ""
+
+#. Hades: the test patterns: the description of the patterns of black in Dolby Vision (#63844); translated in Estuary (#55845)
+#: xbmc/settings/DisplaySettings.cpp
+msgctxt "#63845"
+msgid "For the black adjustment of Dolby Vision: PLUGE, black clipping and near-black steps, with metadata mastered for 4000 cd/m² so that your TV maps them and applies the adjustment. Black should be black, the bar below it should not show, and the first steps above it should."
+msgstr ""
