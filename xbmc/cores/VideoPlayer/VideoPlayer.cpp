@@ -1151,6 +1151,8 @@ std::optional<std::chrono::milliseconds> CVideoPlayer::EditionSavedPosition(
 bool CVideoPlayer::OpenDemuxStream()
 {
   CloseDemuxer();
+  // Hades: (CSubtitleTrackMemory) a new demuxer reads from its start
+  m_subtitleTracks.Reset();
 
   CLog::Log(LOGINFO, "Creating Demuxer");
 
@@ -2384,9 +2386,110 @@ void CVideoPlayer::Process()
       }
     }
 
+    // Hades: the packets of every subtitle stream, for a switch to another (CSubtitleTrackMemory)
+    KeepSubtitlePacket(pStream, pPacket);
+
     // process the packet
     ProcessPacket(pStream, pPacket);
   }
+}
+
+bool CVideoPlayer::SubtitleTracksKept() const
+{
+  return m_pDemuxer && m_pInputStream && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_FILE) &&
+         !m_pInputStream->IsRealtime() && m_offset_pts == 0.0;
+}
+
+namespace
+{
+//! Hades: the kind of a subtitle codec that CSubtitleTrackMemory keeps; false for the others
+bool KeptSubtitleKind(AVCodecID codec, CSubtitleTrackMemory::Kind& kind)
+{
+  switch (codec)
+  {
+    case AV_CODEC_ID_HDMV_PGS_SUBTITLE:
+      kind = CSubtitleTrackMemory::Kind::PGS;
+      return true;
+    case AV_CODEC_ID_SUBRIP:
+    case AV_CODEC_ID_TEXT:
+    case AV_CODEC_ID_MOV_TEXT:
+    case AV_CODEC_ID_ASS:
+    case AV_CODEC_ID_SSA:
+      kind = CSubtitleTrackMemory::Kind::TEXT;
+      return true;
+    default:
+      return false;
+  }
+}
+} // namespace
+
+void CVideoPlayer::KeepSubtitlePacket(const CDemuxStream* stream, const DemuxPacket* packet)
+{
+  if (!packet || !SubtitleTracksKept())
+    return;
+  CSubtitleTrackMemory::Kind kind;
+  if (!stream || stream->type != StreamType::SUBTITLE ||
+      STREAM_SOURCE_MASK(stream->source) != STREAM_SOURCE_DEMUX ||
+      !KeptSubtitleKind(stream->codec, kind))
+  {
+    m_subtitleTracks.NoteRead(packet->dts != DVD_NOPTS_VALUE ? packet->dts : packet->pts);
+    return;
+  }
+  m_subtitleTracks.Remember(stream->demuxerId, packet->iStreamId, kind, packet->pts, packet->dts,
+                            packet->duration, packet->pData,
+                            packet->iSize > 0 ? static_cast<size_t>(packet->iSize) : 0,
+                            m_clock.GetClock() - m_VideoPlayerVideo->GetSubtitleDelay());
+}
+
+bool CVideoPlayer::GiveBackSubtitles()
+{
+  if (!SubtitleTracksKept() || m_CurrentSubtitle.id < 0)
+    return false;
+#ifdef HAVE_DVBRIDGE
+  // the demuxer reads again for the video alone: its packets are being told apart from new ones
+  if (m_videoOnly.active)
+    return false;
+#endif
+  CDemuxStream* stream = m_pDemuxer->GetStream(m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id);
+  CSubtitleTrackMemory::Kind kind;
+  if (!stream || !KeptSubtitleKind(stream->codec, kind))
+    return false;
+
+  const double now = m_clock.GetClock() - m_VideoPlayerVideo->GetSubtitleDelay();
+  std::vector<CSubtitleTrackMemory::Packet> packets;
+  double from = DVD_NOPTS_VALUE;
+  std::string why;
+  if (!m_subtitleTracks.Recall(m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id, kind, now,
+                               packets, from, why))
+  {
+    CLog::Log(LOGINFO,
+              "CVideoPlayer: subtitle stream {} at {:.3f} s: not shown from what was read ({}): "
+              "it is read again from the file",
+              m_CurrentSubtitle.id, now / DVD_TIME_BASE, why);
+    return false;
+  }
+
+  for (const CSubtitleTrackMemory::Packet& p : packets)
+  {
+    DemuxPacket* pkt = CDVDDemuxUtils::AllocateDemuxPacket(static_cast<int>(p.data.size()));
+    if (!pkt)
+      break;
+    std::memcpy(pkt->pData, p.data.data(), p.data.size());
+    pkt->iSize = static_cast<int>(p.data.size());
+    pkt->pts = p.pts;
+    pkt->dts = p.dts;
+    pkt->duration = p.duration;
+    pkt->iStreamId = m_CurrentSubtitle.id;
+    pkt->demuxerId = m_CurrentSubtitle.demuxerId;
+    ProcessSubData(stream, pkt);
+  }
+  CLog::Log(LOGINFO,
+            "CVideoPlayer: subtitle stream {} ({}) at {:.3f} s shown from what was read: {} "
+            "packet(s) from {:.3f} s on, the file not read again ({} KiB kept for {} stream(s))",
+            m_CurrentSubtitle.id, kind == CSubtitleTrackMemory::Kind::PGS ? "PGS" : "text",
+            now / DVD_TIME_BASE, packets.size(), from / DVD_TIME_BASE,
+            m_subtitleTracks.Bytes() / 1024, m_subtitleTracks.Streams());
+  return true;
 }
 
 bool CVideoPlayer::CheckIsCurrent(const CCurrentStream& current,
@@ -3751,6 +3854,14 @@ void CVideoPlayer::OnExit()
   CLog::Log(LOGINFO, "CVideoPlayer::OnExit()");
   m_seekPending->Clear(); // (Hades)
   DropSeekLeftOut("playback stopped"); // (Hades)
+  // Hades: the most the subtitle packets kept for a switch of stream took (CSubtitleTrackMemory)
+  if (m_subtitleTracks.PeakBytes() > 0)
+    CLog::Log(LOGINFO,
+              "CVideoPlayer: the subtitle packets kept for a switch of stream took at most {} KiB "
+              "(of {} KiB allowed)",
+              m_subtitleTracks.PeakBytes() / 1024, CSubtitleTrackMemory::MAX_BYTES / 1024);
+  m_subtitleTracks.Reset();
+  m_subtitleTracks.ResetPeak();
 
   // set event to inform openfile something went wrong in case openfile is still waiting for this event
   SetCaching(CACHESTATE_DONE);
@@ -5228,6 +5339,14 @@ void CVideoPlayer::ReopenSubtitleStream(const SelectionStream& stream)
   CloseStream(m_CurrentSubtitle, false);
   const bool opened{OpenStream(m_CurrentSubtitle, stream.demuxerId, stream.id, stream.source)};
 
+  // Hades: what the stream needs now, from its packets as they were read (CSubtitleTrackMemory):
+  // the demuxer is not taken back, nothing is asked of the source again. A seek already queued
+  // gives it anyway.
+  if (opened && STREAM_SOURCE_MASK(stream.source) == STREAM_SOURCE_DEMUX &&
+      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK) == 0 &&
+      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK_CHAPTER) == 0 && GiveBackSubtitles())
+    return;
+
   // For embedded subtitles the demuxer is ahead of playback (AV buffers
   // are full), so the subtitle packets for the current playback time have
   // already been read and discarded. Read them again, without interrupting
@@ -6373,6 +6492,10 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
     EndVideoOnly("the buffers are flushed (a seek)");
 #endif
   CLog::Log(LOGDEBUG, "CVideoPlayer::FlushBuffers - flushing buffers");
+
+  // Hades: the reading goes on from elsewhere: the subtitle packets kept for a switch of stream
+  // begin again at what is read next
+  m_subtitleTracks.Reset();
 
   // Hades: what was read and will not be shown: the BD-J application gets what was held for
   // it now (a seek, a jump), as without presentation timing
