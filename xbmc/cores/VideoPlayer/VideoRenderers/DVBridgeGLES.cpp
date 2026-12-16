@@ -322,6 +322,58 @@ void CDVBridgeGLES::LogLayerCache()
   m_layerCacheLogged[1] = made;
 }
 
+void CDVBridgeGLES::UpdateScanout()
+{
+  if (!m_gl)
+    return;
+  // As in Initialize(): an 8-bit RGB window without multisampling or sRGB encoding, which the
+  // transport bytes go into as they are written.
+  GLint draw, read, red, green, blue, alpha, samples, encoding, type;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glGetIntegerv(GL_RED_BITS, &red);
+  glGetIntegerv(GL_GREEN_BITS, &green);
+  glGetIntegerv(GL_BLUE_BITS, &blue);
+  glGetIntegerv(GL_ALPHA_BITS, &alpha);
+  glGetIntegerv(GL_SAMPLES, &samples);
+  glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_BACK,
+      GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
+  glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_BACK,
+      GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &type);
+  const bool usable = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE &&
+                      red == 8 && green == 8 && blue == 8 && samples <= 1 && encoding == GL_LINEAR;
+  // What libplacebo took of the window when it was wrapped (gl_fb_query(): the type and the depth
+  // of each component, the components without bits left out)
+  bool same = false;
+  if (m_scanout && usable)
+  {
+    const pl_fmt format = m_scanout->params.format;
+    same = format && format->type == (type == GL_UNSIGNED_NORMALIZED ? PL_FMT_UNORM : PL_FMT_UNKNOWN) &&
+           format->component_depth[0] == red && format->component_depth[1] == green &&
+           format->component_depth[2] == blue && format->num_components == (alpha ? 4 : 3) &&
+           (!alpha || format->component_depth[3] == alpha);
+  }
+  if (!same)
+  {
+    pl_tex_destroy(m_gl->gpu, &m_scanout);
+    if (usable)
+    {
+      // (libplacebo would take an error that is not its own as its failure)
+      TakeStaleGLErrors("the window is wrapped again");
+      pl_opengl_wrap_params output{};
+      output.width = 3840;
+      output.height = 2160;
+      m_scanout = pl_opengl_wrap(m_gl->gpu, &output);
+    }
+    CLog::Log(LOGDEBUG, "DVBridge: the window was looked at again: packed_scanout={} rgb_bits={}/{}/{}/{} "
+                        "samples={} linear_encoding={}",
+              m_scanout != nullptr, red, green, blue, alpha, samples, encoding == GL_LINEAR);
+  }
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
+}
+
 void CDVBridgeGLES::TakeStaleGLErrors(const char* before)
 {
   // libplacebo reads glGetError() after its own calls and takes whatever it finds as its own

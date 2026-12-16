@@ -262,7 +262,13 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
       m_DRM->ReselectMode(before);
     return false;
   }
-  m_dvBridge.reset();
+  // Hades: the bridge of native output is kept. Its libplacebo and its renderer belong to the GL
+  // context, which a change of mode keeps (only the window surface is made anew: DestroyWindow(),
+  // CreateNewWindow()); EndDVBridge() has reset it (the transport state, libplacebo's errors and
+  // cached frames). Of the window it keeps only the wrapper of the default framebuffer, which
+  // BeginDVBridge() looks at again before native output starts (UpdateScanout()). Made anew here,
+  // as it used to be, every video that changes the mode set libplacebo up again and linked all
+  // of its programs at its first frames.
   EndDVConversion();
 #endif
   // Hades: what is set is res. Only when res is a 3D output whose window cannot be made (the
@@ -1229,6 +1235,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
     m_dvBridge = std::make_unique<CDVBridgeGLES>();
   if (!m_dvBridge->Initialize())
     return DVBridgeBeginRejected("bridge-initialize");
+  // (a bridge kept from an earlier native output: the window surface may be another one)
+  m_dvBridge->UpdateScanout();
   if (!m_dvState.Captured() && !m_dvState.Capture(*drm, EndedStereoInfoFrame()))
     return DVBridgeBeginRejected("output-state-capture");
   m_compositeShader.reset();

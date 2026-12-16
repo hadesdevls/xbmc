@@ -38,6 +38,11 @@ public:
   CDVBridgeGLES& operator=(const CDVBridgeGLES&) = delete;
 
   bool Initialize(bool allowSoftware = false);
+  //! Hades: the output that a frame drawn directly goes into is the default framebuffer of the
+  //! context, whose surface the window system makes anew with a change of mode or of the output
+  //! format. Looked at again before native output starts with a bridge that was set up for
+  //! another surface: the direct way is used only into an 8-bit one, as Initialize() checks.
+  void UpdateScanout();
   void Reset();
   bool Prepare(const Layer& base, const Layer* enhancement,
                const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false);
