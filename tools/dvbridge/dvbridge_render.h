@@ -221,12 +221,15 @@ enum {
     DVBRIDGE_PLAIN_PRIM_BT601_525 = 2, /* SMPTE 170M (NTSC) */
     DVBRIDGE_PLAIN_PRIM_BT2020 = 3,
 };
-/* Hades: the upscaler that the following pictures of dvbridge_render_plain() are drawn with (dvbridge_upscale.h):
- * its shaders run on the luma of the picture as it is coded, before anything is mapped, and what is left to the
- * size of its place is scaled as before. The caller keeps it alive while it is set. NULL, or an OFF one: none, and
- * every picture is drawn as before, bit for bit. Not for Dolby Vision (reconstructed or native), nor for HDR over
- * the tunnel. */
+/* Hades: the upscaler that the following pictures of dvbridge_render_plain() and dvbridge_render_hdr10() are drawn
+ * with (dvbridge_upscale.h): its shaders run on the luma of the picture as it is coded, before anything is mapped (of
+ * Dolby Vision, its luma composed by the composer of ETSI GS CCM 001; with libplacebo's reshaping, none; and only
+ * the upscalers of dvbridge_upscale_for_dolby_vision()), and what is left to the size of its place is scaled as
+ * before. The caller keeps it alive while it is set. NULL, or an OFF one: none, and every picture is drawn as
+ * before, bit for bit. Not for native Dolby Vision, nor for HDR over the tunnel. */
 #define DVBRIDGE_RENDER_UPSCALER 1
+/* (Hades: dvbridge_render_hdr10() too, and dvbridge_render_upscaler_uncomposed()) */
+#define DVBRIDGE_RENDER_UPSCALER_DV 1
 struct dvbridge_upscaler;
 void dvbridge_render_set_upscaler(struct dvbridge_renderer *renderer, const struct dvbridge_upscaler *upscaler);
 /* Hades: the last render of dvbridge_render_plain() drew its picture with the upscaler's shaders given to
@@ -237,6 +240,11 @@ bool dvbridge_render_upscaled(const struct dvbridge_renderer *renderer);
 /* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render
  * failed with them and drew without them): the pictures are drawn without them until another upscaler is set */
 bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *renderer);
+/* Hades: a picture of Dolby Vision drawn with the upscaler's shaders was not composed by the composer of ETSI GS
+ * CCM 001 (its metadata refused, or the composer failed), so that the shaders read the luma of its base layer: that
+ * render was not shown, the picture was drawn again without them, and the pictures are drawn without them until
+ * another upscaler is set (dvbridge_render_upscaler_failed() says so as well) */
+bool dvbridge_render_upscaler_uncomposed(const struct dvbridge_renderer *renderer);
 /* Hades: the 3D LUT of the display (dvbridge_lut.h), the last step of the colour of the pictures that this renderer
  * maps to a display or draws as they are: those of dvbridge_render_hdr10() and dvbridge_render_plain() (not into the
  * tunnel) and those of Dolby Vision Low-Latency (dvbridge_render_set_low_latency()); never a frame of native Dolby

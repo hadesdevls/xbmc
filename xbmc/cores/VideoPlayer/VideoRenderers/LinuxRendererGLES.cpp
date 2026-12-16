@@ -42,6 +42,7 @@
 #include "HwDecRender/DVViewGeometry.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_hdr10plus.h"
+#include "dvbridge_upscale.h"
 #include "utils/HDR10PlusVsif.h"
 #include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
@@ -626,13 +627,14 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_upscaled = upscaleAsked && (!hdr || m_passthroughHDR);
     if (upscaleAsked && !m_upscaled)
       upscaleWhy = "its HDR is tone mapped by Kodi's own shaders here, not passed through";
-    // (a picture that the bridge maps: with the upscaler where its shaders run at this size)
-    const bool mappedUp = plain && WantsMappedUpscale(picture, &upscaleWhy);
+    // (a picture that the bridge maps, or rebuilds from Dolby Vision: with the upscaler where its
+    // shaders run at this size)
+    const bool mappedUp = (plain || convert) && WantsMappedUpscale(picture, &upscaleWhy);
     m_upscaleMappedAsked = mappedUp;
     KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
     const int method = UpscaleMethod(picture, &from);
     dvWindow->TakeUpscaler(m_upscaled || mappedUp ? method : KODI::UPSCALER::OFF, method, from,
-                           picture, m_upscaled, mappedUp, upscaleWhy);
+                           picture, m_upscaled, mappedUp, upscaleWhy, convert);
     m_upscaleFailures = 0;
     m_upscaleFailedSerial = 0;
   }
@@ -1018,7 +1020,7 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            // WantsMappedUpscale())
            WantsUpscale(picture) != m_upscaleAsked ||
            UpscaleMethod(picture) != m_upscaleMethodAsked ||
-           (m_plainMap && WantsMappedUpscale(picture) != m_upscaleMappedAsked);
+           ((m_plainMap || m_dvConvert) && WantsMappedUpscale(picture) != m_upscaleMappedAsked);
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
   // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the
@@ -1491,10 +1493,9 @@ bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** 
     no = "it failed or was too slow earlier in this video";
   else if (WantsDVBridge(picture))
     no = "the picture goes out as native Dolby Vision, which is rebuilt as the specification says";
-  else if (WantsDVConversion(picture))
-    no = "the picture is Dolby Vision rebuilt as HDR10 or SDR";
-  else if (WantsPlainMapping(picture) || WantsHdr10Adapt(picture))
-    no = nullptr; // (mapped by the bridge, which draws it with the upscaler: not this way)
+  else if (WantsDVConversion(picture) || WantsPlainMapping(picture) || WantsHdr10Adapt(picture))
+    no = nullptr; // (rebuilt or mapped by the bridge, which draws it with the upscaler: not this way,
+                  // WantsMappedUpscale())
   else if (!KODI::UPSCALER::ShadersRun(UpscaleMethod(picture), static_cast<float>(picture.iWidth),
                                        static_cast<float>(picture.iHeight), m_upscaleDestWidth,
                                        m_upscaleDestHeight))
@@ -1528,6 +1529,17 @@ bool CLinuxRendererGLES::WantsMappedUpscale(const VideoPicture& picture, const c
   const char* no = nullptr;
   if (!window || !window->UpscalerUsable())
     no = "it failed or was too slow earlier in this video";
+  // Hades: Dolby Vision rebuilt as HDR10 or SDR: its shaders read the luma composed by the composer of
+  // ETSI GS CCM 001; libplacebo's reshaping composes it after the stage where they read it, from the
+  // luma of the base layer (the bridge would not show such a picture: dvbridge_render_set_upscaler())
+  else if (WantsDVConversion(picture) && !window->ConversionComposesCCM())
+    no = "the picture is Dolby Vision composed by libplacebo's reshaping (the setting of the "
+         "composer), after the stage where the upscaler's shaders read its luma";
+  // Hades: ... and only with the upscalers that, measured, took its pictures no further from the
+  // original than the bridge's own scaling (dvbridge_upscale_for_dolby_vision())
+  else if (WantsDVConversion(picture) && !dvbridge_upscale_for_dolby_vision(method))
+    no = "measured on film, it takes Dolby Vision further from the original than the bridge's own "
+         "scaling (for Dolby Vision: RAVU lite, FSRCNNX x2 16-0-4-1 or ArtCNN C4F16)";
   else if (!KODI::UPSCALER::ShadersRun(method, static_cast<float>(picture.iWidth),
                                        static_cast<float>(picture.iHeight), m_upscaleDestWidth,
                                        m_upscaleDestHeight))

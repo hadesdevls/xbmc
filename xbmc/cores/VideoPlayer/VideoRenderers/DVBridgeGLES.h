@@ -580,6 +580,12 @@ public:
   bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
   //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
   bool UpscalerFailed() const { return m_renderer && dvbridge_render_upscaler_failed(m_renderer); }
+  //! Hades: a picture of Dolby Vision drawn with them was not composed by the composer of ETSI GS
+  //! CCM 001 (they read the luma of its base layer): it was drawn again without them
+  bool UpscalerUncomposed() const
+  {
+    return m_renderer && dvbridge_render_upscaler_uncomposed(m_renderer);
+  }
   //! Hades: the run of the stream of the last picture that was reconstructed (PrepareConversion())
   uintptr_t ConvertedEpoch() const { return m_convertEpoch; }
   //! Hades: the last PrepareConversion() or PreparePlain() drew its picture now: false where it was there already (a
