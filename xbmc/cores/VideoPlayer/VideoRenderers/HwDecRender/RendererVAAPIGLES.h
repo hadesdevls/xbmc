@@ -62,6 +62,7 @@ protected:
   void MeasureAhead(int idx) override;
   int RenderDVConversion(int idx) override;
   int RenderPlainMapping(int idx) override;
+  int RenderHdr10Tunnel(int idx) override;
   bool CanConvertDV(const VideoPicture& picture) const override;
 #endif
   void AfterRenderHook(int idx) override;
