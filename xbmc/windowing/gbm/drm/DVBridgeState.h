@@ -8,10 +8,25 @@
 namespace KODI::WINDOWING::GBM
 {
 class CDRMAtomic;
+class CDRMConnector;
 
 class CDVBridgeState
 {
 public:
+  //! Dolby Vision output backends, told apart by the connector's DRM properties.
+  enum class Backend
+  {
+    NONE,
+    //! i915/xe with the dvbridge kernel patches: DVBRIDGE_DV_STANDARD_LAB. The kernel builds
+    //! the Dolby VSIF and rejects any scanout that is not bit exact.
+    INTEL,
+    //! nvidia-drm 615.71.09 or later with the "max bpc" property, on HDMI: user space supplies
+    //! the Dolby VSIF through NV_HDMI_VSIF_METADATA, and the scanout is kept bit exact by
+    //! neutral colour settings, 8 bpc and no dithering.
+    NVIDIA,
+  };
+  static Backend GetBackend(CDRMConnector& connector);
+
   bool Capture(CDRMAtomic& drm);
   bool Stage(CDRMAtomic& drm, bool restore);
   void Restored() { m_saved.clear(); m_owner = nullptr; }
@@ -25,6 +40,7 @@ private:
     uint64_t original;
     uint64_t transport;
     CDRMPropertyBlob blob;
+    CDRMPropertyBlob transportBlob;
   };
   std::vector<Property> m_saved;
   CDRMAtomic* m_owner = nullptr;

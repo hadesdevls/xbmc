@@ -20,6 +20,8 @@
 
 #include "platform/linux/input/LibInputHandler.h"
 
+#include <mutex>
+#include <string>
 #include <utility>
 
 #include <gbm.h>
@@ -112,6 +114,10 @@ protected:
   std::vector<IDispResource*> m_resources;
 
   bool m_dispReset = false;
+#ifdef HAVE_DVBRIDGE
+  mutable std::mutex m_dvOutputStatusLock;
+  mutable std::string m_dvOutputStatus;
+#endif
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;
 

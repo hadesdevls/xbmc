@@ -67,6 +67,8 @@ public:
 
   bool SupportsDolbyVision() const { return m_dolbyVision; }
   bool SupportsStandardDolbyVision() const { return m_standardDolbyVision; }
+  //! The sink lets the source select the RGB quantization range (VCDB QS bit)
+  bool SupportsRGBQuantizationSelection() const { return m_rgbQuantizationSelectable; }
 
   bool SupportsColorimetry(Colorimetry colorimetry) const;
 
@@ -91,6 +93,7 @@ private:
   const di_cta_hdr_static_metadata_block* m_hdr_static_metadata = nullptr;
   bool m_dolbyVision = false;
   bool m_standardDolbyVision = false;
+  bool m_rgbQuantizationSelectable = false;
 };
 
 } // namespace UTILS
