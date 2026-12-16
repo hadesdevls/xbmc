@@ -305,6 +305,11 @@ bool CRenderManager::Configure()
     m_presentsourcePast = -1;
     for (int i=1; i < m_QueueSize; i++)
       m_free.push_back(i);
+    // Hades: the stream set up again while the video plays (a picture of it was shown): the
+    // pictures that come due before its first frame are counted apart, as at the start
+    // (StartSkips.h)
+    if (m_startSkips.FirstShown())
+      m_startSkips.Start(true);
 
     m_bRenderGUI = true;
     m_bTriggerUpdateResolution = true;
@@ -548,6 +553,7 @@ void CRenderManager::PreInit()
   m_QueueSize   = 2;
   m_QueueSkip   = 0;
   m_startSkips.Start();
+  m_skipsTold.Start();
   m_presentstep = PRESENT_IDLE;
   m_bRenderGUI = true;
 
@@ -1927,6 +1933,7 @@ void CRenderManager::PrepareNextRender()
     }
 
     // skip late frames
+    const int skippedBefore = m_QueueSkip; // (Hades: what this choice skips is told, CSkipsTold)
     while (m_queued.front() != idx)
     {
       if (m_presentsourcePast >= 0)
@@ -1951,6 +1958,13 @@ void CRenderManager::PrepareNextRender()
     // (Hades: the first picture of the video shown: what was left out before it is said, once)
     if (const auto said = m_startSkips.Shown(renderPts - m_Queue[idx].pts); !said.empty())
       CLog::Log(LOGINFO, "CRenderManager: {}", said);
+    // (Hades: and what this choice skipped while the video plays, with what came before it)
+    if (const auto told = m_skipsTold.Chosen(std::chrono::steady_clock::now(),
+                                             m_QueueSkip - skippedBefore,
+                                             renderPts - m_Queue[idx].pts, frametime / 1000.0,
+                                             m_QueueSkip);
+        !told.empty())
+      CLog::Log(LOGINFO, "CRenderManager: {}", told);
     m_presentstep = PRESENT_FLIP;
     m_discard.push_back(m_presentsource);
     m_presentsource = idx;
@@ -1971,6 +1985,7 @@ void CRenderManager::PrepareNextRender()
     m_presentstep = PRESENT_FLIP;
     if (const auto said = m_startSkips.Shown(renderPts - m_Queue[m_queued.front()].pts); !said.empty())
       CLog::Log(LOGINFO, "CRenderManager: {}", said);
+    m_skipsTold.Chosen(std::chrono::steady_clock::now(), 0, 0.0, frametime / 1000.0, m_QueueSkip);
     m_presentsourcePast = m_presentsource;
     m_presentsource = m_queued.front();
     SideDataChosen(m_presentsource);

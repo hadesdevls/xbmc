@@ -26,6 +26,7 @@
 #include "windowing/Resolution.h"
 
 #include <atomic>
+#include <chrono>
 #include <deque>
 #include <list>
 #include <memory>
@@ -323,6 +324,9 @@ protected:
   //! clock runs from the first picture ready, and the output may show its first frame some
   //! refreshes later (a change of mode, the renderer set up for it); not counted in m_QueueSkip
   KODI::RENDERQUEUE::CStartSkips m_startSkips;
+  //! Hades: the pictures skipped while the video plays, each told in kodi.log with what came before
+  //! it (StartSkips.h: CSkipsTold)
+  KODI::RENDERQUEUE::CSkipsTold m_skipsTold;
   //! Hades: queued pictures were discarded (a seek, a decoder reset) since the last pass of
   //! FrameMove(), which takes what was measured of the display latency (CMeasuredLatency)
   std::atomic<bool> m_latencyDiscarded{false};
