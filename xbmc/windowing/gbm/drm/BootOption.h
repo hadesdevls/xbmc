@@ -13,7 +13,9 @@
  * parameters of drivers that are built into the kernel change what an HDMI output offers, and reach
  * those drivers only from the kernel line: i915.hdmi_hdr_gmp (HDR over the HDMI port of Intel
  * graphics of display version 9) and amdgpu.dvbridge_dce (the Dolby Vision tunnel on the display
- * cores of AMD Polaris and Vega). The kernel names the one that changes a connector in the
+ * cores of AMD Polaris and Vega); and i915.pcon_hd_audio (the sound of a display behind a
+ * DisplayPort to HDMI converter whose display data declare stereo only, a setting of the sound).
+ * The kernel names the one that changes a connector in the
  * immutable property HADES_BOOT_OPTION, whatever its value is now, and the setting is shown where
  * the connector of the output has it. Its value is the one of the boot menus, which keep it
  * ("internal-disks option NAME [on|off]" reads and writes it there): it applies from the next
@@ -44,9 +46,12 @@ struct Option
   uint32_t label; //!< core strings: label, then help
 };
 
-inline constexpr std::array<Option, 2> OPTIONS{{
+inline constexpr std::array<Option, 3> OPTIONS{{
     {"i915.hdmi_hdr_gmp", "videoscreen.hadeshdrgmp", "i915", "hdmi_hdr_gmp", 41090},
     {"amdgpu.dvbridge_dce", "videoscreen.hadesdvdce", "amdgpu", "dvbridge_dce", 41092},
+    // (named on a DisplayPort connector only where a DisplayPort to HDMI converter is behind it,
+    // linux-9892; xe names xe.pcon_hd_audio, which has no setting: xe is not built into the kernel)
+    {"i915.pcon_hd_audio", "audiooutput.hadespconaudio", "i915", "pcon_hd_audio", 42160},
 }};
 
 //! The option of a name of the property (or of a setting), none for any other

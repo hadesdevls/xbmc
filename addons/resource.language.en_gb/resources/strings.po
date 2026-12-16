@@ -27303,6 +27303,18 @@ msgctxt "#41097"
 msgid "Something else is writing to the boot partition right now. Try again in a moment."
 msgstr ""
 
+#. Hades: label of setting "audiooutput.hadespconaudio"; translated in Estuary (#32978)
+#: system/settings/settings.xml
+msgctxt "#42160"
+msgid "Surround sound through this USB-C adapter or hub"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadespconaudio"; translated in Estuary (#32979)
+#: system/settings/settings.xml
+msgctxt "#42161"
+msgid "For experts. Some USB-C hubs and DisplayPort to HDMI adapters tell the computer that the TV takes stereo sound only, even when the TV or the sound bar behind them takes more. Surround sound is then mixed down to two channels, and Dolby TrueHD and Dolby Digital Plus cannot be sent as they are. On: Hades tells the sound driver that what is behind the adapter takes PCM in 8 channels, Dolby Digital, Dolby Digital Plus and Dolby TrueHD, formats that the adapter itself does not declare. Use it only if your TV or sound bar takes them: if it does not, a film plays without sound, and you turn this off again. It acts only where the adapter declares stereo sound and nothing else, and never on a DisplayPort monitor. Off by default. Takes effect from the next start: Hades asks whether to restart now."
+msgstr ""
+
 #. Hades: text of the question when a display is connected to an output of the graphics card in use and Kodi moves there while it runs, by itself without an answer; {0} is the output, {1} the seconds; in place of #39984; translated in Estuary (#33170)
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 msgctxt "#41070"

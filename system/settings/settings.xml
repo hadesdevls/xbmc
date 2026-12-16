@@ -5070,6 +5070,25 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: the sound of a display behind a DisplayPort to HDMI converter whose display data
+             declare stereo only (i915.pcon_hd_audio), a kernel option that the boot menus keep
+             (windowing/gbm/BootOptions.h): shown where the connector names it, which it does only
+             where a converter is behind the port; its value is the one of the boot menus, from the
+             next start -->
+        <setting id="audiooutput.hadespconaudio" type="boolean" label="42160" help="42161">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <dependencies>
+            <dependency type="visible" on="property" name="offerspconaudio"/>
+          </dependencies>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="audiooutput.eac3passthrough" type="boolean" label="448" help="37016">
           <level>1</level>
           <default>true</default>

@@ -3643,6 +3643,18 @@ msgctxt "#32977"
 msgid "Something else is writing to the boot partition right now. Try again in a moment."
 msgstr "Otra cosa está escribiendo en la partición de arranque en este momento. Volvé a intentarlo en un rato."
 
+#: system/settings/settings.xml
+#. Hades: label of setting "audiooutput.hadespconaudio" (core #42160)
+msgctxt "#32978"
+msgid "Surround sound through this USB-C adapter or hub"
+msgstr "Sonido envolvente por este adaptador o hub USB-C"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "audiooutput.hadespconaudio" (core #42161)
+msgctxt "#32979"
+msgid "For experts. Some USB-C hubs and DisplayPort to HDMI adapters tell the computer that the TV takes stereo sound only, even when the TV or the sound bar behind them takes more. Surround sound is then mixed down to two channels, and Dolby TrueHD and Dolby Digital Plus cannot be sent as they are. On: Hades tells the sound driver that what is behind the adapter takes PCM in 8 channels, Dolby Digital, Dolby Digital Plus and Dolby TrueHD, formats that the adapter itself does not declare. Use it only if your TV or sound bar takes them: if it does not, a film plays without sound, and you turn this off again. It acts only where the adapter declares stereo sound and nothing else, and never on a DisplayPort monitor. Off by default. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "Para expertos. Algunos hubs USB-C y adaptadores de DisplayPort a HDMI le dicen a la computadora que la tele solo admite sonido estéreo, aunque la tele o la barra de sonido que hay detrás admitan más. Entonces el sonido envolvente se mezcla a dos canales, y Dolby TrueHD y Dolby Digital Plus no se pueden enviar tal cual. Activado: Hades le dice al controlador de sonido que lo que hay detrás del adaptador admite PCM en 8 canales, Dolby Digital, Dolby Digital Plus y Dolby TrueHD, formatos que el propio adaptador no declara. Usalo solo si tu tele o tu barra de sonido los admite: si no, una película se reproduce sin sonido, y volvés a desactivarlo. Solo actúa donde el adaptador declara sonido estéreo y nada más, y nunca en un monitor DisplayPort. Desactivado por defecto. Se aplica desde el siguiente arranque: Hades pregunta si reiniciar ahora."
+
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #: system/settings/settings.xml
 #. Video settings of the player, a value of the tone mapping method (the bridge's mapping with the BT.2390 curve of libplacebo's default knee), and a value of #31784; the core string #41460
