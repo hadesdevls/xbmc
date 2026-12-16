@@ -51,6 +51,7 @@
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/FFmpeg.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
+#include "cores/VideoPlayer/DVDFileInfo.h"
 #include "cores/VideoPlayer/MatroskaEditionChoice.h"
 #include "cores/VideoPlayer/SubtitleSeekSearch.h"
 #include "dialogs/GUIDialogBusy.h"
@@ -2189,6 +2190,11 @@ bool CApplication::Stop(int exitCode)
     CServiceBroker::GetAppMessenger()->Stop();
     m_AppFocused = false;
     CLog::Log(LOGINFO, "Stopping all");
+
+    // Hades: the reads of files for stream details and thumbnails, which the scans and the jobs
+    // below wait for, and the loaders of the lists, stop where they are (a file that does not
+    // answer would keep Kodi from exiting until it is killed)
+    CDVDFileInfo::StopReadings();
 
     // Stop scanning before the job manager is cancelled below
     // otherwise scans underway are not stopped
