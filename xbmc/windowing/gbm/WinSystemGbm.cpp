@@ -1290,7 +1290,12 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
       reason ? std::string("unavailable: ") + reason
              : std::string("available with the ") +
                    (backend == CDVBridgeState::Backend::NVIDIA ? "NVIDIA" : "kernel property") +
-                   " backend";
+                   " backend" +
+                   // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
+                   (backend == CDVBridgeState::Backend::NVIDIA && connector->GetType() == "DP"
+                        ? ", on a dual-mode DisplayPort connector that the graphics card drives "
+                          "as HDMI (NV_DUAL_MODE_TMDS is 1)"
+                        : "");
   {
     std::unique_lock lock(m_dvOutputStatusLock);
     m_dvOutputReason = code;
