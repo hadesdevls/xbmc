@@ -13,6 +13,7 @@
 #include "DVDMessageQueue.h"
 #include "DVDStreamInfo.h"
 #include "IVideoPlayer.h"
+#include "cores/AudioEngine/Utils/AudioPresentation.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -106,6 +107,9 @@ protected:
   CDVDClock* m_pClock; // dvd master clock
   std::unique_ptr<CDVDAudioCodec> m_pAudioCodec; // audio codec
   BitstreamStats m_audioStats;
+  //! Hades: what the stream says of its presentation (the objects of Dolby Atmos, its dialogue
+  //! level), read from its packets whether it passes through or is decoded
+  KODI::AE::PRESENTATION::CReader m_presentation;
 
   int m_speed;
   bool m_stalled;

@@ -411,6 +411,34 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     case PLAYER_PROCESS_AUDIOCHANNELS:
       value = CServiceBroker::GetDataCacheCore().GetAudioChannels();
       return true;
+    // Hades: what the audio stream says of its presentation (AudioPresentation.h); empty where it
+    // says nothing
+    case PLAYER_PROCESS_AUDIO_BED_CHANNELS:
+    {
+      const auto presentation = CServiceBroker::GetDataCacheCore().GetAudioPresentation();
+      value = presentation.objects && presentation.bedChannels > 0
+                  ? std::to_string(presentation.bedChannels)
+                  : "";
+      return true;
+    }
+    case PLAYER_PROCESS_AUDIO_BED_LAYOUT:
+    {
+      const auto presentation = CServiceBroker::GetDataCacheCore().GetAudioPresentation();
+      value = presentation.objects ? presentation.bedName : "";
+      return true;
+    }
+    case PLAYER_PROCESS_AUDIO_OBJECT_COUNT:
+    {
+      const auto presentation = CServiceBroker::GetDataCacheCore().GetAudioPresentation();
+      value = presentation.objects ? std::to_string(presentation.dynamicObjects) : "";
+      return true;
+    }
+    case PLAYER_PROCESS_AUDIO_DIALNORM:
+    {
+      const auto presentation = CServiceBroker::GetDataCacheCore().GetAudioPresentation();
+      value = presentation.dialnorm ? std::to_string(*presentation.dialnorm) + " dB" : "";
+      return true;
+    }
     case PLAYER_PROCESS_AUDIOSAMPLERATE:
       value = StringUtils::FormatNumber(CServiceBroker::GetDataCacheCore().GetAudioSampleRate());
       return true;

@@ -830,6 +830,12 @@ constexpr uint32_t PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE = PLAYER_PROCESS_START 
 // KODI::GUILIB::GUIINFO::COREELEC::Label, FIRST + its value (guilib/guiinfo/CoreELECLabels.h)
 constexpr uint32_t PLAYER_PROCESS_COREELEC_FIRST = PLAYER_PROCESS_START + 60;
 constexpr uint32_t PLAYER_PROCESS_COREELEC_LAST = PLAYER_PROCESS_START + 76;
+// Hades: what the audio stream says of its presentation (cores/AudioEngine/Utils/AudioPresentation.h):
+// audio.bed.channels, audio.object.count and audio.dialnorm are named as in the CoreELEC builds
+constexpr uint32_t PLAYER_PROCESS_AUDIO_BED_CHANNELS = PLAYER_PROCESS_START + 80;
+constexpr uint32_t PLAYER_PROCESS_AUDIO_OBJECT_COUNT = PLAYER_PROCESS_START + 81;
+constexpr uint32_t PLAYER_PROCESS_AUDIO_DIALNORM = PLAYER_PROCESS_START + 82;
+constexpr uint32_t PLAYER_PROCESS_AUDIO_BED_LAYOUT = PLAYER_PROCESS_START + 83;
 
 constexpr uint32_t ADDON_INFOS_START                 = 1600;
 constexpr uint32_t ADDON_SETTING_STRING              = ADDON_INFOS_START;
