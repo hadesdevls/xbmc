@@ -20,6 +20,25 @@ struct IntegerSettingOption;
 class CGUIDialogVideoSettings : public CGUIDialogSettingsManualBase
 {
 public:
+#ifdef HAVE_DVBRIDGE
+  /*!
+   * \brief Hades: the outputs that can be chosen for the Dolby Vision video that plays, for that
+   *        video only, as the list of the video settings shows them; none when no Dolby Vision
+   *        video plays whose video stream can be opened again
+   */
+  static std::vector<IntegerSettingOption> DVOutputChoices();
+  //! Hades: the name of the output chosen for it, where there is more than one to choose from
+  static std::string DVOutputChoiceName();
+  /*!
+   * \brief Hades: chooses that output for it (its video stream opens again)
+   * \return false, with a notification, when the output cannot be had now: it goes on as it was
+   */
+  static bool ApplyDVOutput(int value);
+  //! Hades: asks for it with the list dialog of the skin and chooses the answer
+  //! (PlayerControl(HadesDVOutput); the Dolby Vision page of the player information has a button)
+  static void SelectDVOutput();
+#endif
+
   CGUIDialogVideoSettings();
   ~CGUIDialogVideoSettings() override;
 

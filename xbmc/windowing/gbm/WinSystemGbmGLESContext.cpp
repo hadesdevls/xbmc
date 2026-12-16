@@ -3748,6 +3748,23 @@ void CWinSystemGbmGLESContext::TellHdmi14bStart() const
                 : "made by the kernel");
 }
 
+std::string CWinSystemGbmGLESContext::OutputHDRType(bool nativeDV, bool convertedPlus) const
+{
+  if (nativeDV)
+    return "dolbyvision";
+  switch (GetEotf())
+  {
+    case KODI::UTILS::Eotf::PQ:
+      return HDR10PlusQueued() || convertedPlus ? "hdr10plus" : "hdr10";
+    case KODI::UTILS::Eotf::HLG:
+      return "hlg";
+    case KODI::UTILS::Eotf::TRADITIONAL_SDR:
+      return "sdr";
+    default:
+      return "";
+  }
+}
+
 void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
 {
   const auto now = std::chrono::steady_clock::now();
@@ -3811,7 +3828,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""},
       {"hades.dv.vsif", ""},
       {"hades.dv.composer", ""},
-      {"hades.dv.trims", ""}, {"hades.dv.origin", ""}, {"hades.dv.hdr10plus", ""}};
+      {"hades.dv.trims", ""}, {"hades.dv.origin", ""}, {"hades.dv.hdr10plus", ""},
+      // Hades: what the display is sent, for skins (Player.Process(videooutputhdrtype)): native
+      // Dolby Vision, or the EOTF of the HDR metadata that Kodi gives the output (SetHDR()), with
+      // HDR10+ where its metadata go with it; Kodi's own word for it, not read back from the driver
+      {"hades.out.hdrtype", OutputHDRType(native, converted && !convertedSdr && m_dvPlusSending)}};
   // Hades: a picture rebuilt as HDR10 goes out with HDR10+ metadata measured from it
   // (DVConversionHDR10Plus())
   if (converted && !convertedSdr && m_dvPlusSending)
