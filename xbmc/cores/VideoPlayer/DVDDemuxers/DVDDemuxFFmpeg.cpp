@@ -427,13 +427,18 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     }
     if (result < 0)
     {
-      // Hades: opened once. It was opened, closed, and opened again with load_all_variants=0, an
-      // option of the HLS demuxer of the FFmpeg that Kodi used to carry patches in, which no FFmpeg
-      // it builds with now has (9.0.2 has no option of that name anywhere): every stream was
-      // connected to and probed twice, and every playlist of an HLS stream loaded twice, for the
-      // same context. The option still goes with the open, where an FFmpeg might take it; one that
-      // does not leaves it in the dictionary.
+      // Hades: opened once. It was opened, closed, and opened again with load_all_variants=0: every
+      // stream was connected to and probed twice, and every playlist of an HLS stream loaded
+      // twice, for the same context. The HLS demuxer of Hades' FFmpeg (ffmpeg-9972) takes
+      // load_all_variants=0 with max_bandwidth: of a master playlist, it loads only the variant
+      // that HLSSelectProgram() would choose below (the highest resolution, then bandwidth, within
+      // the bandwidth setting; 0 is no limit), and the playlists of that variant alone. Other
+      // demuxers leave both options in the dictionary.
+      const int bandwidthKbps = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+          CSettings::SETTING_NETWORK_BANDWIDTH);
       av_dict_set_int(&options, "load_all_variants", 0, 0);
+      av_dict_set_int(&options, "max_bandwidth",
+                      bandwidthKbps > 0 ? static_cast<int64_t>(bandwidthKbps) * 1000 : 0, 0);
       // a failed attempt (mmsh, above) freed the context, and the one avformat_open_input() would
       // make has no interrupt callback (the second open gave it one)
       if (!m_pFormatContext)
@@ -441,7 +446,25 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
         m_pFormatContext = avformat_alloc_context();
         m_pFormatContext->interrupt_callback = int_cb;
       }
-      if (avformat_open_input(&m_pFormatContext, strFile.c_str(), iformat, &options) < 0)
+      int opened = avformat_open_input(&m_pFormatContext, strFile.c_str(), iformat, &options);
+      // the one variant of an HLS stream may be broken where the others are not: it is opened
+      // again with all of them, as it was before, unless the open was ended (the player stops, or
+      // the 30 s are over). Another stream that does not open is not tried again, as before.
+      std::string hlsContent = m_pInput->GetContent();
+      StringUtils::ToLower(hlsContent);
+      const bool mayBeHls = hlsContent.find("mpegurl") != std::string::npos ||
+                            URIUtils::HasExtension(url.GetFileName(), ".m3u8|.m3u");
+      if (opened < 0 && opened != AVERROR_EXIT && !m_abortRequested && mayBeHls)
+      {
+        CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg::Open - {} not opened with one variant: again with all",
+                  CURL::GetRedacted(strFile));
+        av_dict_free(&options);
+        options = GetFFMpegOptionsFromInput();
+        m_pFormatContext = avformat_alloc_context();
+        m_pFormatContext->interrupt_callback = int_cb;
+        opened = avformat_open_input(&m_pFormatContext, strFile.c_str(), iformat, &options);
+      }
+      if (opened < 0)
       {
         CLog::Log(LOGDEBUG, "Error, could not open file {}", CURL::GetRedacted(strFile));
         Dispose();
