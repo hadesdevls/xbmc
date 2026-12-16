@@ -44,6 +44,15 @@
 #include <stdlib.h>
 #include <utility>
 
+namespace
+{
+// Hades: a step that CStereoscopicsManager takes on the GUI thread once what asked for it is over
+// (OnMessage()), as its param1
+constexpr int GUI_MSG_HADES_STEREO = GUI_MSG_USER + 0x7a3;
+//! side by side with each eye whole chosen in the list of the mode in use (OnSettingChanged())
+constexpr int STEREO_STEP_WHOLE_EYES_CHOSEN = 1;
+} // namespace
+
 struct StereoModeMap
 {
   const char* name;
@@ -505,6 +514,20 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
 
   if (settingId == CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE)
   {
+    // Hades: side by side with each eye whole chosen in the list of the mode in use, or by JSON-RPC
+    // (CDisplaySettings::SettingOptionsStereoscopicModesFiller()): the choice of the user that it is
+    // in the list of 3D modes (SetStereoModeByUser()), made on the GUI thread once this change is
+    // over. SetStereoMode() sets the setting to the layout it draws, side by side; no mode is applied
+    // for the pseudo mode, which no renderer knows.
+    if (!m_settingFromHere && GetStereoMode() == RenderStereoMode::SPLIT_VERTICAL_FULL)
+    {
+      CLog::Log(LOGDEBUG, "StereoscopicsManager: side by side with each eye whole chosen in the "
+                          "setting of the mode in use");
+      if (CGUIComponent* gui = CServiceBroker::GetGUI())
+        gui->GetWindowManager().SendThreadMessage(
+            CGUIMessage(GUI_MSG_HADES_STEREO, 0, 0, STEREO_STEP_WHOLE_EYES_CHOSEN));
+      return;
+    }
     // Hades: a mode set elsewhere than SetStereoMode() (the list of the current mode, JSON-RPC) asks
     // for no output of side by side with each eye whole
     if (!m_settingFromHere && m_wholeEyesAsked)
@@ -535,6 +558,11 @@ bool CStereoscopicsManager::OnMessage(CGUIMessage &message)
   case GUI_MSG_PLAYLISTPLAYER_STOPPED:
     OnPlaybackStopped();
     break;
+  // Hades: a step left to the GUI thread (GUI_MSG_HADES_STEREO)
+  case GUI_MSG_HADES_STEREO:
+    if (message.GetParam1() == STEREO_STEP_WHOLE_EYES_CHOSEN)
+      SetStereoModeByUser(RenderStereoMode::SPLIT_VERTICAL_FULL);
+    return true;
   }
 
   return false;

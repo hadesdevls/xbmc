@@ -1334,6 +1334,17 @@ void CDisplaySettings::SettingOptionsStereoscopicModesFiller(
         list.emplace_back(mode == inUse ? stereoscopicsManager.GetLabelOfModeInUse()
                                         : stereoscopicsManager.GetLabelForStereoMode(mode),
                           i);
+      // Hades: side by side with each eye whole after side by side, where the window system has it,
+      // as in the list of 3D modes and of the preferred mode: choosing it here is that choice of the
+      // user (CStereoscopicsManager::OnSettingChanged()). Not where side by side is in use and goes
+      // out so already: its entry names it (GetLabelOfModeInUse()).
+      if (mode == RenderStereoMode::SPLIT_VERTICAL &&
+          CServiceBroker::GetWinSystem()->OffersStereoWholeEyes() &&
+          CServiceBroker::GetRenderSystem()->SupportsStereo(mode) &&
+          !(inUse == mode && stereoscopicsManager.WholeEyesShown()))
+        list.emplace_back(
+            stereoscopicsManager.GetLabelForStereoMode(RenderStereoMode::SPLIT_VERTICAL_FULL),
+            static_cast<int>(RenderStereoMode::SPLIT_VERTICAL_FULL));
     }
   }
 }
