@@ -76,6 +76,7 @@ extern "C"
 
 #ifdef HAVE_DVBRIDGE
 #include "DVHdr10Plus.h"
+#include "StreamGroupStreams.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_probe.h"
 #endif
@@ -1457,8 +1458,11 @@ void CDVDDemuxFFmpeg::FindLateDVLayers(int streamIdx)
     const AVStreamGroup* group = m_pFormatContext->stream_groups[i];
     if (!group || group->type != AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
       continue;
-    for (unsigned int j = 0; j < group->nb_streams; ++j)
-      grouped |= group->streams[j] && group->streams[j]->index == streamIdx;
+    for (unsigned int j = 0; j < KODI::STREAMGROUP::Size(group); ++j)
+    {
+      const AVStream* member = KODI::STREAMGROUP::Stream(group, j);
+      grouped |= member && member->index == streamIdx;
+    }
   }
   if (!grouped)
     return;
@@ -1511,8 +1515,8 @@ void CDVDDemuxFFmpeg::LogDVNotJoined(const char* reason)
     {
       const AVStreamGroup* sg = m_pFormatContext->stream_groups[g];
       if (sg && sg->type == AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
-        for (unsigned int j = 0; j < sg->nb_streams; ++j)
-          inGroup |= sg->streams[j] == st;
+        for (unsigned int j = 0; j < KODI::STREAMGROUP::Size(sg); ++j)
+          inGroup |= KODI::STREAMGROUP::Stream(sg, j) == st;
     }
     const bool video = par->codec_type == AVMEDIA_TYPE_VIDEO && par->codec_id == AV_CODEC_ID_HEVC;
     if (!video && !record && !inGroup)

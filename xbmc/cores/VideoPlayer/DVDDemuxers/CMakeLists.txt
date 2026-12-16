@@ -55,7 +55,8 @@ if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES DVLayerMerge.cpp
                       DVHdr10Plus.cpp)
   list(APPEND HEADERS DVLayerMerge.h
-                      DVHdr10Plus.h)
+                      DVHdr10Plus.h
+                      StreamGroupStreams.h)
 endif()
 
 core_add_library(dvddemuxers)
