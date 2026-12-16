@@ -3487,8 +3487,19 @@ enum HDR10PlusTold : unsigned int
   TOLD_SENDING = 1,
   TOLD_NO_DRIVER = 2,
   TOLD_MISSING = 4,
+  TOLD_VERSION = 8,
 };
 } // namespace
+
+int CWinSystemGbm::HDR10PlusOutputVersion() const
+{
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const auto info = DisplayInfo();
+  if (!info || !info->DeclaresHDR10Plus() || !connector ||
+      !connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
+    return -1;
+  return std::min(info->HDR10PlusVersion(), 1);
+}
 
 void CWinSystemGbm::ResetHDR10Plus()
 {
@@ -3533,7 +3544,9 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   const auto info = DisplayInfo();
   CHDR10PlusOutput::Output output;
   output.pq = m_eotf == KODI::UTILS::Eotf::PQ;
-  output.display = info && info->SupportsHDR10Plus();
+  // (Hades: a block of any application version, and the payload only of one it takes)
+  output.display = info && info->DeclaresHDR10Plus();
+  output.receiverVersion = info ? info->HDR10PlusVersion() : -1;
   output.driver = connector->SupportsProperty(CHDR10PlusOutput::PROPERTY);
   output.alone = !drm->ModesetPending() &&
                  !drm->RequestValue(connector, "HDR_OUTPUT_METADATA") &&
@@ -3549,6 +3562,23 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
     CLog::Log(LOGINFO, "HDR10+: the display declares HDR10+, but its driver has no {} on this "
                        "connector: the video goes out as HDR10",
               CHDR10PlusOutput::PROPERTY);
+  }
+
+  // Hades: metadata of a version the display does not take go out as nothing (VersionFits())
+  if (payload && output.pq && output.display && output.driver &&
+      !CHDR10PlusOutput::VersionFits(*payload, output.receiverVersion) &&
+      !(m_hdr10PlusTold & TOLD_VERSION))
+  {
+    m_hdr10PlusTold |= TOLD_VERSION;
+    CLog::Log(LOGINFO,
+              "HDR10+: the display declares HDR10+ application version {}, and the metadata of "
+              "this video are of version {}{}: they are not sent to it, and the video goes out as "
+              "HDR10",
+              output.receiverVersion, CHDR10PlusOutput::PayloadVersion(*payload),
+              CHDR10PlusOutput::PayloadVersion(*payload) == 1
+                  ? ", whose places of 5 and 10 % are not the percentiles that a display of "
+                    "version 0 reads there"
+                  : "");
   }
 
   switch (m_hdr10Plus.Next(output, payload))

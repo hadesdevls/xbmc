@@ -311,6 +311,10 @@ protected:
   bool HDR10PlusInVideo() const { return m_hdr10PlusInVideo; }
   //! Hades: HDR10+ metadata are queued for the display (CHDR10PlusOutput::Active())
   bool HDR10PlusQueued() const { return m_hdr10Plus.Active(); }
+  //! Hades: the application version of the HDR10+ metadata that may go out to this display: the
+  //! version its block declares, 1 at most (what Kodi codes), where the connector has
+  //! HDR10PLUS_VSIF; -1 where none may (CHDR10PlusOutput::VersionFits())
+  int HDR10PlusOutputVersion() const;
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }

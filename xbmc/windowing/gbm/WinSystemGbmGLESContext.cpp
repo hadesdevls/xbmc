@@ -2122,7 +2122,8 @@ void CWinSystemGbmGLESContext::DVPlusFree::operator()(dvbridge_dvplus_picture* p
 
 bool CWinSystemGbmGLESContext::DVPlusPossible() const
 {
-  return Hdr10PlusSettingOn(SettingsNow()) && GetDisplayHDRCapabilities().SupportsHDR10Plus();
+  // (Hades: a display of any application version of HDR10+: HDR10PlusOutputVersion())
+  return Hdr10PlusSettingOn(SettingsNow()) && HDR10PlusOutputVersion() >= 0;
 }
 
 void CWinSystemGbmGLESContext::DVPlusEnd()
@@ -2208,7 +2209,7 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
     if (Hdr10PlusSettingOn(SettingsNow()))
     {
       const char* why = nullptr;
-      if (!GetDisplayHDRCapabilities().SupportsHDR10Plus())
+      if (HDR10PlusOutputVersion() < 0)
         why = "the display does not declare HDR10+, or its driver cannot send it (HDR10PLUS_VSIF)";
       else if (m_dvConvertMapping.enabled)
         why = "the picture is mapped to the display (System > Display), and HDR10+ describes the "
