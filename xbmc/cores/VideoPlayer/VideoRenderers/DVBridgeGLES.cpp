@@ -969,6 +969,14 @@ void CDVBridgeGLES::LogNotes()
               r.as_given[0] + r.as_given[1] + r.as_given[2] + r.as_given[3] == 0
                   ? ", which do not fit it"
                   : "");
+  if (notes.l5_ignored)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the level 5 offsets of this video ({} {} {} {}) cannot describe its "
+              "picture: {}. They are left aside for the rest of the video: its frames go out with "
+              "the active area of the picture's place (blanking margins {} {} {} {}), and nothing "
+              "of the picture is blanked as bars",
+              r.l5[0], r.l5[1], r.l5[2], r.l5[3], r.l5_ignored ? r.l5_ignored : "", r.margins[0],
+              r.margins[1], r.margins[2], r.margins[3]);
   if (notes.level_skipped)
     CLog::Log(LOGINFO,
               "DVBridge: extension blocks of a level that CCM 001 reserves are left out of the "

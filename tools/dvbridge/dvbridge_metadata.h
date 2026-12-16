@@ -35,6 +35,8 @@ struct dvbridge_dv_reading {
     bool l5_master;
     unsigned l5[4];       /* the offsets of the level 5 block: left, right, top, bottom */
     unsigned as_given[4]; /* the margins they make as offsets of the picture; 0 when they do not fit it */
+    /* Hades: the level 5 offsets were left aside for the video, and why (dvbridge_dv_l5()); NULL when not */
+    const char *l5_ignored;
     /* Extension blocks of a level that CCM 001 reserves, which a display ignores: left out. */
     unsigned skipped, skipped_level;
     /* Hades: blocks of the content mapping v4.0 part of the metadata (levels 3, 8 to 11 and 254),
@@ -149,6 +151,12 @@ struct dvbridge_dv {
      * Vision for the menus), which make no decision and take back none. */
     unsigned cm40_video;
     bool cm40_menus;
+    /* Hades: the level 5 offsets of the video l5_ignored_video (cm40_video when it was decided) are left aside, and
+     * why (a fixed text): they cannot describe its pictures (dvbridge_dv_l5()). Kept through dvbridge_dv_restart(),
+     * as the decision of the content mapping v4.0 is: it is of the video. */
+    bool l5_ignored;
+    unsigned l5_ignored_video;
+    const char *l5_ignored_why;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -282,6 +290,7 @@ static inline bool dvbridge_dv_area(struct dvbridge_dv *d, unsigned l, unsigned 
  * the offsets fit only the second reading (more bars than the picture has rows), that one is
  * taken; when they fit neither, the frame is refused as before. Not covered: a picture cropped on
  * both axes from the master; the first reading then holds as before. */
+#define DVBRIDGE_DV_L5_NO_PICTURE "the level 5 offsets leave no picture"
 static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsigned r,
                                        unsigned t, unsigned b, unsigned v[4])
 {
@@ -295,7 +304,7 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
     memcpy(d->reading.l5, offsets, sizeof(offsets));
     memcpy(d->reading.as_given, given, sizeof(given));
     d->reading.l5_master = false;
-    const char *none = "the level 5 offsets leave no picture";
+    const char *none = DVBRIDGE_DV_L5_NO_PICTURE;
     if (w == 3840 && h == 2160) {
         DV_REFUSE(fits, none);
         memcpy(v, given, sizeof(given));
@@ -330,6 +339,85 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
         d->reading.l5_master |= !fits || v[i] != given[i];
     }
     return true;
+}
+/* Hades: the level 5 offsets of the video that a frame is of (cm40_video) are left aside */
+static inline bool dvbridge_dv_l5_ignored(const struct dvbridge_dv *d)
+{
+    return d->l5_ignored && d->l5_ignored_video == d->cm40_video;
+}
+/* Hades: the level 5 offsets of the video of now are left aside from the next frame on, for the rest of it; why: a
+ * fixed text, for the log. Where a level 5 block describes bars that the picture does not have (the RPU of another
+ * framing of the film: an encode cropped on both axes or re-framed from its master, a picture "open matte" with the
+ * RPU of the letterboxed one), every way of native output loses those rows of the picture: the transport is black
+ * outside the active area (dvbridge_source.h), the converted transport is masked there (mask_active_area()), and the
+ * display is told that they are bars. Once a video, so that the area does not come and go with its scenes. */
+static inline void dvbridge_dv_ignore_l5(struct dvbridge_dv *d, const char *why)
+{
+    if (dvbridge_dv_l5_ignored(d))
+        return;
+    d->l5_ignored = true;
+    d->l5_ignored_video = d->cm40_video;
+    d->l5_ignored_why = why;
+}
+/* Hades: the blanking margins of a frame and the level 5 values sent from its level 5 offsets, as
+ * dvbridge_dv_margins() reads them; or, where they are left aside for its video, from the place of its picture, as for
+ * metadata without a level 5 block (dvbridge_dv_made_area()): nothing inside the place is blanked, and the display is
+ * told that the active area is the picture. Offsets that fit no reading (more bars than the picture has, as offsets of
+ * the picture and as those of a 3840x2160 master) cannot describe the picture: they are left aside from this frame
+ * on. Before, such a frame was refused, and the video left native output. Offsets that fit are never changed here. */
+static inline bool dvbridge_dv_l5(struct dvbridge_dv *d, unsigned l, unsigned r, unsigned t, unsigned b,
+                                  unsigned v[4])
+{
+    d->reading.l5_ignored = NULL;
+    if (!dvbridge_dv_l5_ignored(d)) {
+        if (dvbridge_dv_margins(d, l, r, t, b, v))
+            return true;
+        /* (any other refusal stands) */
+        if (!d->refused || strcmp(d->refused, DVBRIDGE_DV_L5_NO_PICTURE))
+            return false;
+        dvbridge_dv_ignore_l5(d, "they fit no reading of the picture: more bars than it has, as offsets of the "
+                                 "picture and as those of a 3840x2160 master");
+    }
+    if (!dvbridge_dv_margins(d, 0, 0, 0, 0, v))
+        return false; /* (d->refused says why) */
+    const unsigned offsets[4] = {l, r, t, b};
+    memcpy(d->reading.l5, offsets, sizeof(offsets));
+    d->reading.l5_master = false;
+    d->reading.l5_ignored = d->l5_ignored_why;
+    d->refused = NULL;
+    return true;
+}
+/* Hades: the bars inside the picture that the blanking margins of the last frame made (left, right, top, bottom, in
+ * samples of the picture: the margins less the place's own, at the picture's scale); false where the picture is drawn
+ * through a view (zoom, a shift, stretching), whose bars are not those of the picture. */
+static inline bool dvbridge_dv_picture_bars(const struct dvbridge_dv *d, unsigned bars[4])
+{
+    if (d->has_view || !d->dest_w || !d->dest_h || !d->source_w || !d->source_h)
+        return false;
+    const long in[4] = {(long)d->margins[0] - d->dest_x, (long)d->margins[1] - (3840 - d->dest_x - d->dest_w),
+                        (long)d->margins[2] - d->dest_y, (long)d->margins[3] - (2160 - d->dest_y - d->dest_h)};
+    for (int i = 0; i < 4; i++)
+        bars[i] = in[i] <= 0 ? 0u
+                             : (unsigned)lround((double)in[i] * (i < 2 ? d->source_w : d->source_h) /
+                                                (i < 2 ? d->dest_w : d->dest_h));
+    return true;
+}
+/* Hades: whether what was measured of a picture says that its level 5 offsets cannot be right: content (blocks above
+ * the black level: dvbridge_measured_reduce(), whose active rows and columns are of 2x2 blocks: here in samples) in
+ * more than half of a bar of 8 samples or more. bars: as dvbridge_dv_picture_bars() gives them; active: the measured
+ * rows [0], [1) and columns [2], [3) of the w x h picture that hold content. A picture without content, a dark one, or
+ * a dirty edge of a few rows at the edge of a bar is no contradiction; the picture of an "open matte" encode is, and
+ * so are the lines of subtitles burnt into a bar (which the active area would blank). */
+static inline bool dvbridge_dv_l5_contradicted(const unsigned bars[4], const int active[4], int w, int h)
+{
+    if (!bars || !active || w <= 0 || h <= 0 || active[0] >= active[1] || active[2] >= active[3])
+        return false;
+    const long into[4] = {(long)bars[0] - active[2], active[3] - ((long)w - bars[1]), (long)bars[2] - active[0],
+                          active[1] - ((long)h - bars[3])};
+    for (int i = 0; i < 4; i++)
+        if (bars[i] >= 8 && 2 * into[i] > (long)bars[i])
+            return true;
+    return false;
 }
 /* Whether the enhancement layer of a stream that does not set disable_residual_flag adds nothing to
  * the picture (a MEL, as a profile 7 stream may carry), by libplacebo's criterion: the non-linear
@@ -392,7 +480,14 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     const bool cm40_auto_decided = d->cm40_auto_decided, cm40_auto_on = d->cm40_auto_on,
                cm40_auto_revoked = d->cm40_auto_revoked, cm40_menus = d->cm40_menus;
     const unsigned cm40_auto_source = d->cm40_auto_source, cm40_video = d->cm40_video;
+    /* (Hades: and the level 5 offsets left aside for a video: dvbridge_dv_l5()) */
+    const bool l5_ignored = d->l5_ignored;
+    const unsigned l5_ignored_video = d->l5_ignored_video;
+    const char *l5_ignored_why = d->l5_ignored_why;
     memset(d, 0, sizeof(*d));
+    d->l5_ignored = l5_ignored;
+    d->l5_ignored_video = l5_ignored_video;
+    d->l5_ignored_why = l5_ignored_why;
     d->cm40_auto_decided = cm40_auto_decided;
     d->cm40_auto_on = cm40_auto_on;
     d->cm40_auto_revoked = cm40_auto_revoked;
@@ -544,6 +639,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             taken |= 1u << j;
     }
     d->reading.skipped = d->reading.skipped_level = 0;
+    d->reading.l5_ignored = NULL;
     d->reading.cm40_left_out = d->reading.cm40_dropped = d->reading.cm40_added = 0;
     /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
@@ -685,8 +781,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             DV_REFUSE(area == 1, "two level 5 blocks");
             DV_REFUSE(l1 == 1,
                       l1 ? "two level 1 blocks" : "a level 5 block without a level 1 block");
-            if (!dvbridge_dv_margins(d, e->l5.left_offset, e->l5.right_offset,
-                                     e->l5.top_offset, e->l5.bottom_offset, v))
+            if (!dvbridge_dv_l5(d, e->l5.left_offset, e->l5.right_offset, e->l5.top_offset,
+                                e->l5.bottom_offset, v))
                 return false; /* (d->refused says why) */
             memcpy(d->margins, v, sizeof(d->margins));
             for (int j = 0; j < 4; j++)
