@@ -1833,9 +1833,11 @@ void CActiveAESink::HoldPcm(Message* msg)
   std::vector<uint8_t> frames;
   if (m_canTakeBack)
   {
-    const auto inDevice =
-        static_cast<unsigned int>(std::lround(status.GetDelay() * m_sinkFormat.m_sampleRate));
-    const unsigned int wanted = std::min(inDevice, m_written.Frames());
+    // (all but what it keeps for the sink to write after it, PCMPAUSE::HOLD_KEEP_MS)
+    const long inDevice = std::lround((status.GetDelay() - AE::PCMPAUSE::HOLD_KEEP_MS / 1000) *
+                                      m_sinkFormat.m_sampleRate);
+    const unsigned int wanted =
+        inDevice > 0 ? std::min(static_cast<unsigned int>(inDevice), m_written.Frames()) : 0;
     held.tookBack = wanted > 0 ? m_sink->TakeBack(wanted) : 0;
     frames = m_written.TakeBack(held.tookBack);
     m_sink->GetDelay(status);

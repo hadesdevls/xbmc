@@ -172,6 +172,14 @@ private:
   std::deque<Run> m_runs;
 };
 
+//! What the device keeps of what it holds when a pause takes the rest back, ms: time for the sink to
+//! write its silence after it (or, at the resume, the first frame kept) before the device runs dry,
+//! which in ALSA stops the stream (an underrun) and makes a receiver lock on to it again. Taken
+//! back to a millisecond, the device ran dry where the sink thread waited for the processor that
+//! long (on the simulated device under load: 1 pause in 10). It plays with the picture stopped, and
+//! at the resume the silence before the first frame kept is that much longer: nothing is lost.
+constexpr double HOLD_KEEP_MS = 5.0;
+
 //! How long, ms, the sink waits before it writes framesMs more to a device that holds deviceMs of
 //! cacheMs: 0 when there is room
 inline double RoomWaitMs(double deviceMs, double framesMs, double cacheMs)
