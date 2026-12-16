@@ -3688,6 +3688,84 @@ msgctxt "#33800"
 msgid "The list of this folder could not be read to its end ({}). Some of its files may be missing, so nothing is shown. This usually means that the disk or its file system is damaged: check the disk."
 msgstr "No se pudo leer la lista de esta carpeta hasta el final ({}). Puede que falten archivos, así que no se muestra nada. Suele significar que el disco o su sistema de archivos está dañado: revisa el disco."
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoplayer.hadesupscalerhd" (core #42060)
+msgctxt "#34060"
+msgid "Upscaler for videos of 1080p and above"
+msgstr "Escalador para videos de 1080p o más"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoplayer.hadesupscalerhd" (core #42061)
+msgctxt "#34061"
+msgid "For experts. How videos of 1080p and above are scaled up to a larger screen, such as a 4K TV. Off (the default): Kodi's own scaling, as always. The others redraw the picture with a shader that rebuilds fine detail, so the picture changes: edges and fine lines come out sharper and closer to a picture made at the larger size, as measured on films and animation. RAVU is the lightest. FSRCNNX 8 gives more detail and needs a mid-range graphics card. FSRCNNX 16 gives the most and needs a strong one, not a small integrated chip. If your graphics card cannot draw it in time, it is turned off for that video and a message says so. Used only where the video is drawn more than 1.3 times its size in width and height (1.41 for RAVU), such as 1080p on a 4K screen. Not used for Dolby Vision. Applies at once."
+msgstr "Para expertos. Cómo se amplían los videos de 1080p o más a una pantalla mayor, como una TV 4K. Desactivado (por defecto): el escalado propio de Kodi, como siempre. Los demás redibujan la imagen con un sombreador que reconstruye el detalle fino, así que la imagen cambia: los bordes y las líneas finas salen más nítidos y más cerca de una imagen hecha al tamaño mayor, según lo medido con películas y animación. RAVU es el más ligero. FSRCNNX 8 da más detalle y necesita una tarjeta gráfica de gama media. FSRCNNX 16 da el máximo y necesita una potente, no un chip integrado pequeño. Si tu tarjeta gráfica no llega a tiempo, se desactiva para ese video y un mensaje lo dice. Solo se usa donde el video se dibuja a más de 1,3 veces su tamaño en ancho y en alto (1,41 con RAVU), como 1080p en una pantalla 4K. No se usa con Dolby Vision. Se aplica al momento."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoplayer.hadesupscalersd" (core #42062)
+msgctxt "#34062"
+msgid "Upscaler for videos below 1080p"
+msgstr "Escalador para videos de menos de 1080p"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoplayer.hadesupscalersd" (core #42063)
+msgctxt "#34063"
+msgid "For experts. The same choice for smaller videos (720p, DVD and other standard definition), which are scaled up the most. Off (the default): Kodi's own scaling. RAVU is the lightest; FSRCNNX 8 and 16 rebuild more detail and ask more of the graphics card. They change the picture. Used only where the video is drawn more than 1.3 times its size in width and height (1.41 for RAVU). Not used for Dolby Vision. Applies at once."
+msgstr "Para expertos. La misma elección para los videos más pequeños (720p, DVD y otros de definición estándar), que son los que más se amplían. Desactivado (por defecto): el escalado propio de Kodi. RAVU es el más ligero; FSRCNNX 8 y 16 reconstruyen más detalle y piden más a la tarjeta gráfica. Cambian la imagen. Solo se usa donde el video se dibuja a más de 1,3 veces su tamaño en ancho y en alto (1,41 con RAVU). No se usa con Dolby Vision. Se aplica al momento."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoplayer.hadesupscaleranime" (core #42064)
+msgctxt "#34064"
+msgid "Upscaler for animation"
+msgstr "Escalador para animación"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoplayer.hadesupscaleranime" (core #42065)
+msgctxt "#34065"
+msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. Applies at once."
+msgstr "Para expertos. Una elección aparte para animación y anime, que se usa cuando el género del video, de tu biblioteca o del complemento que lo reproduce, dice Animación o Anime. \"Igual que los otros dos\" (por defecto) mantiene las dos elecciones de arriba. Elige uno aquí para usarlo con la animación en su lugar, por ejemplo uno más fuerte para el anime mientras los demás videos siguen con uno más ligero o con el escalado de Kodi. Se aplica al momento."
+
+#: system/settings/settings.xml
+#. Hades: value of the upscaler settings: off (core #42066)
+msgctxt "#34066"
+msgid "Off (Kodi's scaling)"
+msgstr "Desactivado (escalado de Kodi)"
+
+#: system/settings/settings.xml
+#. Hades: value of the upscaler settings: RAVU lite (core #42067)
+msgctxt "#34067"
+msgid "RAVU (light)"
+msgstr "RAVU (ligero)"
+
+#: system/settings/settings.xml
+#. Hades: value of the upscaler settings: FSRCNNX x2 8-0-4-1 (core #42068)
+msgctxt "#34068"
+msgid "FSRCNNX 8 (more detail)"
+msgstr "FSRCNNX 8 (más detalle)"
+
+#: system/settings/settings.xml
+#. Hades: value of the upscaler settings: FSRCNNX x2 16-0-4-1 (core #42069)
+msgctxt "#34069"
+msgid "FSRCNNX 16 (most detail)"
+msgstr "FSRCNNX 16 (máximo detalle)"
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoplayer.hadesupscaleranime": the other two decide (core #42070)
+msgctxt "#34070"
+msgid "Same as the other two"
+msgstr "Igual que los otros dos"
+
+#: system/settings/settings.xml
+#. Hades: title of the message when the upscaler is turned off because it is too slow (core #42072)
+msgctxt "#34072"
+msgid "Upscaler turned off"
+msgstr "Escalador desactivado"
+
+#: system/settings/settings.xml
+#. Hades: text of the message when the upscaler is turned off because it is too slow (core #42073)
+msgctxt "#34073"
+msgid "Your graphics card could not draw it in time for this video, so Kodi's own scaling is used."
+msgstr "Tu tarjeta gráfica no llegó a tiempo con este video, así que se usa el escalado propio de Kodi."
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, player information (key O): begin
 #. Hades, heading of the player information: native Dolby Vision

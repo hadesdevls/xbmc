@@ -50,6 +50,7 @@
 #include "PresentLag.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
+#include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/OutputHandover.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -321,6 +322,40 @@ public:
    *        of them sets it up
    */
   void DVConversionAhead(bool dolbyVision);
+  /*!
+   * \brief Hades: the upscaler of the video (videoplayer.hadesupscaler*, UpscalerChoice.h,
+   *        dvbridge_upscale.h), told by its renderer when it is configured (render thread). Said
+   *        once a video in the log where a setting asks for one.
+   * \param method what the bridge draws its pictures with: those it draws as they are
+   *        (RenderUpscaled()) and those it maps (RenderPlainMapping()); OFF where it draws neither, and
+   *        then every picture is drawn as before
+   * \param asked what the settings give the picture (OFF: nothing is said)
+   * \param why where it is not used, why (nullptr: not known)
+   */
+  void TakeUpscaler(int method,
+                    int asked,
+                    KODI::UPSCALER::From from,
+                    const VideoPicture& picture,
+                    bool upscaled,
+                    bool mapped,
+                    const char* why);
+  /*!
+   * \brief Hades: draw a picture as it is (an SDR one, or an HDR one that goes out as HDR), with the
+   *        upscaler, in the window (render thread, with the window as the framebuffer in use): as
+   *        RenderPlainMapping(), with no mapping
+   * \return 1: this picture; 0: it could not be drawn, and the one before it is in its place;
+   *         -1: nothing was drawn (the caller draws it its own way)
+   */
+  int RenderUpscaled(const CDVBridgeGLES::Layer& layer,
+                     const dvbridge_plain& plain,
+                     const CRect& source,
+                     const CRect& dest,
+                     unsigned int serial);
+  //! Hades: the upscaler failed, or was too slow on this GPU: not used again in this video, said in
+  //! the log (and on the screen, where it was too slow); any thread
+  void DisableUpscaler(const char* reason, bool tellOnScreen = false);
+  //! Hades: ... not in this video (any thread)
+  bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread)
@@ -775,8 +810,21 @@ private:
   unsigned int m_hdr10AdaptTimerIndex = 0;
   bool m_hdr10AdaptTimersMade = false;
   void Hdr10AdaptTimerMark(bool begin);
-  void Hdr10AdaptTimerCollect();
+  //! (Hades: into the stats given, those of the upscaler included: m_upscaleStats)
+  void Hdr10AdaptTimerCollect(Hdr10AdaptStats& into);
   void Hdr10AdaptStatsLog(bool end);
+  // Hades: the upscalers (TakeUpscaler()): the method of the video that plays (OFF: none), whether it
+  // failed or was too slow in it, the last line said of it (once a video), and the cost of the
+  // pictures drawn with it as they are (RenderUpscaled(): the timers of HDR10 adapted to the display,
+  // the line every 10 s, and the check that it keeps up with the display)
+  std::atomic<int> m_upscaleMethod{0};
+  std::atomic<bool> m_upscaleDisabled{false};
+  std::string m_upscaleTold;
+  Hdr10AdaptStats m_upscaleStats{};
+  //! the upscaler of the video on the bridge that draws it (false: it could not be loaded, and it is
+  //! turned off for the video)
+  bool BridgeUpscaler();
+  void UpscaleStatsLog(bool end);
   //! Hades: Dolby Vision sent as HDR10+ (DVConversionHDR10Plus()): what decides and what samples,
   //! the picture being taken into the decisions, whether it is on in this video (-1: not decided
   //! yet), the time of the last picture measured, frames for the log (render thread); a new video

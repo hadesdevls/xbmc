@@ -10,6 +10,12 @@ player information for other skins (`system/hades/HadesIncludes.xml` and
 `DialogHadesPlayerInfo.xml`) are made from the files of Estuary and keep their
 licence, GPL-2.0-only. Existing files retain their original notices.
 
+The upscalers of LibreELEC Hades (`system/hades/upscalers`, read when a video is
+drawn with one of them; `SOURCES.md` there) are mpv shaders of other authors,
+kept as they publish them: LGPL-3.0-or-later, see
+**[LICENSES/LGPL-3.0-or-later](LGPL-3.0-or-later)**. They are separate files,
+not compiled into the program.
+
 As LibreELEC builds it, the program is linked with the Samba client
 (GPL-3.0-or-later) and with FFmpeg built under version 3 of the GPL, so the
 Kodi of LibreELEC Hades is distributed under GPL-3.0-or-later; see

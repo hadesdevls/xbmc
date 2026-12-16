@@ -64,6 +64,10 @@ protected:
   int RenderPlainMapping(int idx) override;
   int RenderHdr10Tunnel(int idx) override;
   bool CanConvertDV(const VideoPicture& picture) const override;
+  //! Hades: the upscalers: a VAAPI surface of 4:2:0 (CanConvertDV() without its limits of size, which
+  //! the bridge takes as it takes any picture it maps)
+  bool CanUpscale(const VideoPicture& picture) const override;
+  int RenderUpscaled(int idx) override;
 #endif
   void AfterRenderHook(int idx) override;
 
