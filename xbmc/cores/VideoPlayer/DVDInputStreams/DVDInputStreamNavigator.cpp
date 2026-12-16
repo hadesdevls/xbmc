@@ -347,11 +347,22 @@ bool CDVDInputStreamNavigator::Open()
 
   // Hades: which titles are soft telecined film, read apart from the playing (not a disc in a
   // drive, nor an image or a folder on one: a second reader would move the head of the drive
-  // against the player's, and reading the titles before the playing would make it wait seconds)
+  // against the player's, and reading the titles before the playing would make it wait seconds).
+  // Only an image on this system or on a share of SMB, and a folder on this system: a read of one
+  // that does not come back can be left when Kodi closes (CDiscSoftTelecineScan::StopAll()), or is
+  // waited for by the SMB client itself, whose read holds the lock that its teardown takes. The NFS
+  // client is taken down under a read without waiting for it: an image there is not read ahead.
+  const bool local = StringUtils::StartsWith(path, "/");
+  const bool image = m_item.IsDiscImage();
   if (URIUtils::IsDVD(path) || StringUtils::StartsWith(path, "/dev/") || OnOpticalDisc(path))
   {
     CLog::Log(LOGDEBUG,
               "CDVDInputStreamNavigator: the titles of a disc in a drive are not read ahead");
+  }
+  else if (!local && !(image && URIUtils::IsSmb(path)))
+  {
+    CLog::Log(LOGDEBUG, "CDVDInputStreamNavigator: the titles of {} are not read ahead",
+              image ? "an image of that source" : "a folder that is not on this system");
   }
   else
   {

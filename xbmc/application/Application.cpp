@@ -51,6 +51,7 @@
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/FFmpeg.h"
 #include "cores/VideoPlayer/DVDFileInfo.h"
+#include "cores/VideoPlayer/DVDInputStreams/DiscSoftTelecineScan.h"
 #include "cores/VideoPlayer/MatroskaEditionChoice.h"
 #include "cores/VideoPlayer/SubtitleSeekSearch.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
@@ -2227,6 +2228,8 @@ bool CApplication::Stop(int exitCode)
     MKV_EDITIONS::StopReadings();
     // and the searches for the subtitle lines on screen after a seek
     SUBTITLE_SEEK::StopSearches();
+    // and the scans of the titles of a disc for soft telecine (3 s at most, at once with none)
+    CDiscSoftTelecineScan::StopAll();
 
     CServiceBroker::GetAppMessenger()->Cleanup();
 
