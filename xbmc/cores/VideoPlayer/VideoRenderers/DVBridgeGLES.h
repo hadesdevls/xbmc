@@ -259,7 +259,16 @@ public:
   //! Copy the last picture that was reconstructed into a framebuffer of that size whose first
   //! row is the bottom one, at its place
   //! \param limited into the limited range, as Kodi's video goes when its output is set to it
-  bool CopyConversion(unsigned int framebuffer, int width, int height, bool limited);
+  //! \param area Hades: the pixels of the framebuffer that are the video's in this frame (the
+  //!        place of DVBRIDGE::PlaceConversion(), from the top left): the picture is copied where
+  //!        its own place is within them, and the rest of them is made black. They differ only for
+  //!        a picture kept from another place (shown again for one that could not be
+  //!        reconstructed). nullptr: the place of the picture.
+  bool CopyConversion(unsigned int framebuffer,
+                      int width,
+                      int height,
+                      bool limited,
+                      const dvbridge_gl_rect* area = nullptr);
   //! What was reconstructed with this bridge, for the log
   void LogConversion() const;
   //! The mapping to the display of the pictures that follow (dvbridge_render_hdr10_mapping()),

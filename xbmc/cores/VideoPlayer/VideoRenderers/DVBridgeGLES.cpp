@@ -1283,7 +1283,8 @@ void CDVBridgeGLES::ConversionNotShown()
   CDVPlaybackInfo::presented.store(0);
 }
 
-bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer, int width, int height, bool limited)
+bool CDVBridgeGLES::CopyConversion(
+    unsigned int framebuffer, int width, int height, bool limited, const dvbridge_gl_rect* area)
 {
   // The picture just reconstructed, or the one before it when this one was not: the engine keeps
   // the last whole one, at its place (Hades: also when the draw of this one failed halfway; none
@@ -1292,10 +1293,11 @@ bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer, int width, int heig
   if (!picture || !m_copier || width != m_convertWidth || height != m_convertHeight)
     return false;
   const unsigned int texture = pl_opengl_unwrap(m_gl->gpu, picture, nullptr, nullptr, nullptr);
-  if (!texture || !dvbridge_gl_copy(m_copier, texture, framebuffer, width, height,
-                                    m_convertView.dst_x, m_convertView.dst_y,
-                                    m_convertView.dst_width, m_convertView.dst_height, true,
-                                    limited))
+  // Hades: within the pixels of the video in this frame, and what of them it does not cover black
+  const dvbridge_gl_rect place{m_convertView.dst_x, m_convertView.dst_y, m_convertView.dst_width,
+                               m_convertView.dst_height};
+  if (!texture || !dvbridge_gl_copy_area(m_copier, texture, framebuffer, width, height, &place,
+                                         area ? area : &place, true, limited))
     return false;
   // the picture is in the frame that goes out next
   CDVPlaybackInfo::presented.store(m_convertInfo);
