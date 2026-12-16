@@ -71,7 +71,7 @@ void CRenderBuffer::AppendPicture(const VideoPicture& picture)
   bits = picture.colorBits;
   stereoMode = picture.stereoMode;
   pixelFormat = picture.pixelFormat;
-  doviRpu = picture.doviRpu;
+  doviRpu = picture.doviRpuNal;
 
   hasDisplayMetadata = picture.hasDisplayMetadata;
   displayMetadata = picture.displayMetadata;

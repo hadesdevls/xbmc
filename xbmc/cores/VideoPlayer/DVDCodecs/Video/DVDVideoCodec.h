@@ -77,7 +77,9 @@ public:
   StreamHdrType hdrType;
   StreamHdrType hdrTypeAlt;
   std::string strDVELType;
-  std::shared_ptr<const DoviRpu> doviRpu;
+  //! Hades: Kodi's doviRpu, renamed, as this tree has a doviRpu of its own (below, the coded RPU
+  //! that the Dolby Vision bridge pairs the layers by)
+  std::shared_ptr<const DoviRpu> doviRpuNal;
 
   bool hasDisplayMetadata = false;
   AVMasteringDisplayMetadata displayMetadata;

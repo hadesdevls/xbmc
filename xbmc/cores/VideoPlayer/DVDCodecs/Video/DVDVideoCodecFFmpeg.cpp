@@ -1203,7 +1203,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     pVideoPicture->hasLightMetadata = true;
   }
 
-  pVideoPicture->doviRpu.reset();
+  pVideoPicture->doviRpuNal.reset();
   if (m_exportDoviRpu)
   {
     std::vector<uint8_t> rpu;
@@ -1224,7 +1224,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     }
 
     if (!rpu.empty())
-      pVideoPicture->doviRpu = std::make_shared<DoviRpu>(DoviRpu{
+      pVideoPicture->doviRpuNal = std::make_shared<DoviRpu>(DoviRpu{
           m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id, std::move(rpu)});
   }
 
