@@ -1721,7 +1721,7 @@ struct common_uniforms {
     "precision highp int;\n"                                                                      \
     "uniform highp sampler2D luma_plane;\n"                                                       \
     "uniform highp usampler2D chroma_rows;\n" /* pass 2: the YCbCr rows of 4:2:2 */               \
-    "uniform float code_scale;\n"                                                                 \
+    "const float code_scale = 4096.0;\n" /* (12-bit codes only, dvbridge_source_to_ipt()) */      \
     "uniform mat3 ycc_src, to_lms, to_ipt;\n"                                                     \
     "uniform vec3 off_src;\n"                                                                     \
     "uniform ivec4 active_box;\n" /* x0, y0, x1, y1 of the active picture, in the picture */          \
@@ -2085,7 +2085,7 @@ struct dvbridge_source_packer {
      * those (rows_ipt: set by it, cleared by dvbridge_source_rows() and dvbridge_source_scale()) */
     GLuint ipt_luma_program, ipt_rows_program;
     struct ipt_uniforms {
-        GLint luma, rows, code_scale, ycc_src, to_lms, to_ipt, off_src, active, pairs, eotf, oetf;
+        GLint luma, rows, ycc_src, to_lms, to_ipt, off_src, active, pairs, eotf, oetf;
     } il, ir;
     GLint ir_rows;
     struct texture ipt_luma, ipt_rows;
@@ -2502,8 +2502,8 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     }
     /* Hades: pass 9; without it the pictures go out as composed */
     {
-        static const char *const ipt[] = {"luma_plane", "chroma_rows", "code_scale", "ycc_src",
-                                          "to_lms", "to_ipt", "off_src", "active_box", "pairs",
+        static const char *const ipt[] = {"luma_plane", "chroma_rows", "ycc_src", "to_lms",
+                                          "to_ipt", "off_src", "active_box", "pairs",
                                           "eotf_table", "oetf_table"};
         _Static_assert(sizeof(p->il) == COUNT(ipt) * sizeof(GLint), "ipt uniforms");
         /* (Hades: only where the filter is the one whose weights its shaders hold, IPT_HPOS and
@@ -3198,8 +3198,8 @@ bool dvbridge_source_to_ipt(struct dvbridge_source_packer *p,
 {
     if (ipt_luma)
         *ipt_luma = 0;
-    if (!picture_fits(p, src, width, height, x, y, margins) || !luma || !ipt_luma ||
-        !dvbridge_source_can_ipt(p) || !rows_of(p, width, height, x, y, margins) ||
+    if (!picture_fits(p, src, width, height, x, y, margins) || src->bits != 12 || !luma ||
+        !ipt_luma || !dvbridge_source_can_ipt(p) || !rows_of(p, width, height, x, y, margins) ||
         p->rows_ipt)
         return false;
     /* the active picture in the picture, and its pairs (those whose even pixel is in it, as pass 2) */
@@ -3253,7 +3253,6 @@ bool dvbridge_source_to_ipt(struct dvbridge_source_packer *p,
             bind(p, 1, p->chroma.texture);
             glUniform1i(u->luma, 0);
             glUniform1i(u->rows, 1);
-            glUniform1f(u->code_scale, (float)(1 << src->bits));
             set_matrix(u->ycc_src, src->ycc_forward);
             set_matrix(u->to_lms, to_lmsf);
             set_matrix(u->to_ipt, to_iptf);
