@@ -111,7 +111,6 @@ public:
   // Implementation of CWinSystemBase via CWinSystemGbm
   CRenderSystemBase* GetRenderSystem() override { return this; }
   bool InitWindowSystem() override;
-  bool DestroyRenderSystem() override;
   bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) override;
   void PresentRender(bool rendered, bool videoLayer) override;
   //! Hades: the frame is drawn into the buffer that is free for it, where the frames go into
@@ -511,12 +510,17 @@ public:
   }
   void FinishDVBridgeRendering() override;
   void WaitDVBridgeFlip() override;
+#else
+  bool DestroyWindowSystem() override;
 #endif
 
 protected:
   void SetVSyncImpl(bool enable) override {}
   void PresentRenderImpl(bool rendered) override {};
   bool CreateContext() override;
+  //! The GL objects of the GUI composite (FBO, shader and LUTs, tile mask) are deleted with the
+  //! context they were made in current, before the window system takes it down
+  void ReleaseGuiComposite();
 #ifdef HAVE_DVBRIDGE
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
   bool NativeDVOutputInUse() const override { return m_outputHandover.HoldsOutput(); }
@@ -629,6 +633,7 @@ private:
   CFrameBufferObject m_guiFbo;
   int m_guiFboWidth{0};
   int m_guiFboHeight{0};
+  //! Whether the GUI FBO has a depth buffer (front-to-back rendering); a change makes it again
   bool m_guiFboAttachDepth{false};
   // True when the GUI FBO is empty (no draws this frame); CompositeGui skips composite when true.
   bool m_guiFboClean{false};

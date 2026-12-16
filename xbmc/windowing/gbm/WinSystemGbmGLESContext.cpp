@@ -2907,17 +2907,6 @@ void CWinSystemGbmGLESContext::CompositeGui()
 #endif
 }
 
-bool CWinSystemGbmGLESContext::DestroyRenderSystem()
-{
-  m_guiFbo.Cleanup();
-  m_guiFboWidth = 0;
-  m_guiFboHeight = 0;
-  m_guiFboAttachDepth = false;
-  m_compositeShader.reset();
-  m_guiCompositing = false;
-  return CRenderSystemGLES::DestroyRenderSystem();
-}
-
 #ifdef HAVE_DVBRIDGE
 namespace
 {
@@ -11448,6 +11437,7 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
   m_dvL5InFlight = 0;
   m_dvBridge.reset();
   EndDVConversion();
+  ReleaseGuiComposite();
   return CWinSystemGbmEGLContext::DestroyWindowSystem();
 }
 #else
@@ -11455,7 +11445,31 @@ bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
 {
   return CWinSystemGbm::OutputMoveBlocked() || m_guiCompositing || m_flipOutputOff;
 }
+
+bool CWinSystemGbmGLESContext::DestroyWindowSystem()
+{
+  ReleaseGuiComposite();
+  return CWinSystemGbmEGLContext::DestroyWindowSystem();
+}
 #endif
+
+void CWinSystemGbmGLESContext::ReleaseGuiComposite()
+{
+  // (after native Dolby Vision output has ended above, which may still set the composite up;
+  // left to the destructor, they would be deleted after the context)
+  m_guiFbo.Cleanup();
+  m_guiFboWidth = 0;
+  m_guiFboHeight = 0;
+  m_guiFboAttachDepth = false;
+  m_compositeShader.reset();
+  if (m_guiMask)
+  {
+    dvbridge_guimask_destroy(m_guiMask);
+    m_guiMask = nullptr;
+    m_hdrMaskPending = false;
+  }
+  m_guiCompositing = false;
+}
 
 bool CWinSystemGbmGLESContext::CreateContext()
 {
