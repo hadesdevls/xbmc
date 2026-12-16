@@ -45,13 +45,33 @@ namespace XBMCAddon
       if (timeoutMS <= 0)
         endTime.SetInfinite();
 
+      // Hades: woken by the abort and by each callback queued for this thread, not every 100 ms to
+      // look for one: a script that waits here no longer wakes 10 times a second for nothing
+      // (and the callbacks that come one after another, at most every 100 ms, as before)
+      CallbackWaiter callbacks;
+      bool woken = false;
       while (!endTime.IsTimePast())
       {
         bool aborted;
         {
           DelayedCallGuard dg(languageHook);
-          auto timeout = std::min(endTime.GetTimeLeft(), 100ms);
-          aborted = abortEvent.Wait(timeout);
+          if (woken)
+          {
+            aborted =
+                abortEvent.Wait(std::min(endTime.GetTimeLeft(), CallbackWaiter::RUN_INTERVAL));
+            woken = false;
+          }
+          else
+          {
+            XbmcThreads::CEventGroup events{&abortEvent, &callbacks.event};
+            CEvent* event;
+            if (timeoutMS <= 0)
+              event = events.wait();
+            else // (an hour at most at a time: a wait cannot be given the longest durations)
+              event = events.wait(std::min(endTime.GetTimeLeft(), std::chrono::milliseconds{1h}));
+            aborted = abortEvent.Signaled();
+            woken = event == &callbacks.event;
+          }
         }
         // run callbacks queued before the abort first
         if (languageHook)

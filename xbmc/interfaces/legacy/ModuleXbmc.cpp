@@ -11,6 +11,7 @@
 #include "ModuleXbmc.h"
 
 #include "AddonUtils.h"
+#include "CallbackHandler.h"
 #include "DatabaseManager.h"
 #include "FileItem.h"
 #include "GUIInfoManager.h"
@@ -51,6 +52,7 @@
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <vector>
 
 using namespace KODI;
@@ -150,16 +152,28 @@ namespace XBMCAddon
       XBMC_TRACE;
 
       XbmcThreads::EndTime<> endTime{std::chrono::milliseconds(timemillis)};
+      // Hades: woken by each callback queued for this thread, not every 100 ms to look for one
+      // (as xbmc.Monitor.waitForAbort())
+      CallbackWaiter callbacks;
+      bool woken = false;
       while (!endTime.IsTimePast())
       {
         LanguageHook* lh = NULL;
         {
           DelayedCallGuard dcguard;
           lh = dcguard.getLanguageHook(); // borrow this
-          long nextSleep = endTime.GetTimeLeft().count();
-          if (nextSleep > 100)
-            nextSleep = 100; // only sleep for 100 millis
-          KODI::TIME::Sleep(std::chrono::milliseconds(nextSleep));
+          if (woken)
+          {
+            // (callbacks that come one after another, at most every 100 ms, as before)
+            KODI::TIME::Sleep(std::min(endTime.GetTimeLeft(), CallbackWaiter::RUN_INTERVAL));
+            woken = false;
+          }
+          else
+          {
+            // (an hour at most at a time: a wait cannot be given the longest durations)
+            woken = callbacks.event.Wait(
+                std::min(endTime.GetTimeLeft(), std::chrono::milliseconds{std::chrono::hours{1}}));
+          }
         }
         if (lh != NULL)
           lh->MakePendingCalls();

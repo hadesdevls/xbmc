@@ -12,9 +12,11 @@
 #include "commons/Exception.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <deque>
 #include <map>
 #include <mutex>
+#include <vector>
 
 namespace XBMCAddon
 {
@@ -38,6 +40,29 @@ namespace XBMCAddon
   static CCriticalSection critSection;
   static CallbackQueues g_callQueues;
   static bool g_callQueueClosed = false;
+  // Hades: the threads that wait for their callbacks (CallbackWaiter)
+  static std::vector<CallbackWaiter*> g_waiters;
+
+  CallbackWaiter::CallbackWaiter()
+  {
+    std::unique_lock lock(critSection);
+    g_waiters.push_back(this);
+    for (const auto& [key, queue] : g_callQueues)
+    {
+      if (std::ranges::any_of(queue, [this](const AddonClass::Ref<AsyncCallbackMessage>& p)
+                              { return p->handler->m_thread == thread; }))
+      {
+        event.Set();
+        break;
+      }
+    }
+  }
+
+  CallbackWaiter::~CallbackWaiter()
+  {
+    std::unique_lock lock(critSection);
+    std::erase(g_waiters, this);
+  }
 
   void RetardedAsyncCallbackHandler::invokeCallback(Callback* cb)
   {
@@ -50,6 +75,13 @@ namespace XBMCAddon
       return;
     }
     g_callQueues[queueKey()].push_back(new AsyncCallbackMessage(cb, this));
+
+    // Hades: the thread that runs it, if it waits for it now (CallbackWaiter)
+    for (CallbackWaiter* waiter : g_waiters)
+    {
+      if (waiter->thread == m_thread)
+        waiter->event.Set();
+    }
   }
 
   void RetardedAsyncCallbackHandler::makePendingCalls(const void* queueKey)
