@@ -418,6 +418,9 @@ public:
   // Hades: the GUI pass of this frame is left out and the composite reads the FBO of the frame
   // before
   virtual bool GuiPassSkipped() const { return false; }
+  // Hades: a frame goes to the screen: its GUI pass drew, or was left out (GuiPassSkipped()); for
+  // the frame counter of the GUI (System.FPS)
+  virtual bool FrameShown(bool rendered) const { return rendered; }
 
   /*!
    * \brief Gets debug info from video renderer for use in "Debug Info OSD" (Alt + O)

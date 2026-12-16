@@ -141,6 +141,10 @@ public:
   };
 
   //! The over-picture classification of a frame (a capture first: it makes every frame whole)
+  //! Whether a frame counts for the frame counter of the GUI (System.FPS): one whose GUI was drawn,
+  //! and one whose GUI pass was left out, which goes to the screen all the same
+  static bool CountsAsFrame(bool rendered, bool reused) { return rendered || reused; }
+
   static Over Classify(bool captured, bool guiElements)
   {
     return captured ? Over::CAPTURE : guiElements ? Over::GUI : Over::OVERLAYS;
