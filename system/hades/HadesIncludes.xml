@@ -34,6 +34,19 @@
 		<value condition="Window.IsActive(visualisation)">$MAP[HadesAltAudioMap, MusicPlayer.Codec]</value>
 		<value>$MAP[HadesAltAudioMap, ListItem.AudioCodec]</value>
 	</variable>
+	<variable name="HadesAudioDeclVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.decl))">$INFO[Window(Home).Property(hades.audio.decl)]$INFO[Window(Home).Property(hades.audio.declby), (,)]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),none)">$ADDON[skin.estuary 54937]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),other)">$ADDON[skin.estuary 54938]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),otherdisplay)">$ADDON[skin.estuary 54939]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),notknown)">$ADDON[skin.estuary 54940]$VAR[HadesAudioObjectsSaidVar]</value>
+	</variable>
+	<variable name="HadesAudioObjectsSaidVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),yes)">; $ADDON[skin.estuary 54942]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),noheights)">; $ADDON[skin.estuary 54943]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),notdeclared)">; $ADDON[skin.estuary 54944]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),notknown)">; $ADDON[skin.estuary 54945]</value>
+	</variable>
 	<variable name="HadesAudioObjectsVar">
 		<value>$INFO[Player.Process(audiobedlayout),$ADDON[skin.estuary 52242] , + ]$INFO[Player.Process(audio.object.count),, $ADDON[skin.estuary 52243]]</value>
 	</variable>
@@ -45,6 +58,9 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 51821]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$VAR[HadesAudioBitstreamHowVar, (,)]</value>
 		<value>$ADDON[skin.estuary 51853]</value>
+	</variable>
+	<variable name="HadesAudioSentVar">
+		<value>$INFO[Window(Home).Property(hades.audio.sent)]$INFO[Window(Home).Property(hades.audio.fold),; ,]$INFO[Window(Home).Property(hades.audio.folddrop),; , $ADDON[skin.estuary 54948]]</value>
 	</variable>
 	<variable name="HadesAudioSignalVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">IEC 61937, $INFO[Window(Home).Property(hades.audio.channels)] x $INFO[Window(Home).Property(hades.audio.rate),, kHz]</value>
@@ -990,7 +1006,63 @@
 					</control>
 				</control>
 				<control type="group">
-					<visible>$PARAM[dim] + !String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];)</visible>
+					<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];) + String.Contains(Window(Home).Property(hades.audio.spkobj),;$PARAM[id];)</visible>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[box]</width>
+						<height>$PARAM[box]</height>
+						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					</control>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[inner]</width>
+						<height>$PARAM[inner]</height>
+						<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					</control>
+					<control type="label">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[size]</width>
+						<height>$PARAM[size]</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>$PARAM[font]</font>
+						<textcolor>FFFFDEB3</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
+				<control type="group">
+					<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;$PARAM[id];) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;$PARAM[id];)</visible>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[box]</width>
+						<height>$PARAM[box]</height>
+						<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					</control>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[inner]</width>
+						<height>$PARAM[inner]</height>
+						<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					</control>
+					<control type="label">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[size]</width>
+						<height>$PARAM[size]</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>$PARAM[font]</font>
+						<textcolor>FFB8BEC9</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$PARAM[dim] + !String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;$PARAM[id];) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;$PARAM[id];)</visible>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>

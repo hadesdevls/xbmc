@@ -713,6 +713,13 @@ private:
   void LookForHdrLock();
   //! Hades: whether the display locked onto deep colour above 340 MHz (DeepColourLock.h)
   void LookForDeepLock();
+  //! Hades: the plan of the speakers of the player information (SpeakerPlan.h): what the stream
+  //! uses (streamLit, as Speakers() gives it), what Hades sends, what the display or receiver
+  //! declares, the objects that it renders and what a downmix folds
+  void SpeakerPlanInfo(std::map<std::string, std::string>& info,
+                       const std::string& streamLit,
+                       const std::string& streamChannels,
+                       const std::string& codec) const;
   std::future<HOTPLUG_RELINK::ScdcRead> m_deepLockRead;
   HDR_MORE_BITS::Made m_hdrOnOutput{HDR_MORE_BITS::Made::NOTHING};
   bool m_hdrLockArmed{false};

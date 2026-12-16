@@ -188,6 +188,7 @@ set(HEADERS ActorProtocol.h
             Set.h
             SortUtils.h
             SoundOutputs.h
+            SpeakerPlan.h
             Speed.h
             Stopwatch.h
             StreamDetails.h
