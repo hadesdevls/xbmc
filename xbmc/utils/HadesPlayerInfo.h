@@ -488,16 +488,16 @@ inline std::string Speakers(const std::string& channels, const std::string& bed)
   if (!bed.empty() && std::sscanf(bed.c_str(), "%d.%d.%d", &main, &lfe, &top) >= 2 && main > 0)
   {
     // the bed of Dolby Atmos: the front pair, the centre, the sides, the backs; the height
-    // speakers in pairs from the front
-    if (main == 1)
+    // speakers in pairs from the front. Around the listener a bed has pairs (L/R, Ls/Rs, Lb/Rb,
+    // Lw/Rw) and one single channel, the centre (ETSI TS 103 420 table 12): an odd number of
+    // them has the centre, an even one has not (6 is L, R, Ls, Rs, Lb, Rb)
+    if (main % 2 == 1)
       lit.insert("FC");
     if (main >= 2)
     {
       lit.insert("FL");
       lit.insert("FR");
     }
-    if (main >= 3)
-      lit.insert("FC");
     if (main == 4)
     {
       lit.insert("BL");
@@ -508,7 +508,7 @@ inline std::string Speakers(const std::string& channels, const std::string& bed)
       lit.insert("SL");
       lit.insert("SR");
     }
-    if (main >= 7)
+    if (main >= 6)
     {
       lit.insert("BL");
       lit.insert("BR");
