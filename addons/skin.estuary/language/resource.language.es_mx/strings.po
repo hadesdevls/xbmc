@@ -6837,3 +6837,21 @@ msgstr "Desactivado (el valor por defecto): el sonido que decodifica Hades sale 
 msgctxt "#54990"
 msgid "Frame packing"
 msgstr "Frame packing"
+
+#: xbmc/guilib/StereoscopicsManager.cpp
+#. Hades, the stereoscopic 3D mode "side by side with each eye whole", in a mode twice as wide (#63530 of the core)
+msgctxt "#55530"
+msgid "Side by side, full width"
+msgstr "Lado a lado, ancho completo"
+
+#: xbmc/guilib/StereoscopicsManager.cpp
+#. Hades, the stereoscopic 3D mode interlaced, where Hades interleaves the lines (#63531 of the core)
+msgctxt "#55531"
+msgid "Interlaced (passive 3D TV)"
+msgstr "Entrelazado (TV 3D pasiva)"
+
+#: system/settings/settings.xml
+#. Hades, description of setting "videoscreen.preferedstereoscopicmode" (#63532 of the core)
+msgctxt "#55532"
+msgid "How a 3D video goes to your display. Same as movie, the default, lets Hades choose: frame packing where your display takes it (each eye whole, as from a 3D Blu-ray player), else the layout of the video; the display is told, and switches to 3D by itself where it can. Side by side and Over / Under send that layout with its HDMI signal, also where frame packing would be possible: choose one if your display shows it better. Side by side, full width puts each eye whole in a picture twice as wide, with no 3D signal: for AR glasses (3840x1080 or 3840x1200) and displays that take 7680x2160. Hades switches to such a mode where your display has one at the same refresh rate, else it sends side by side. Interlaced is for passive 3D TVs, whose glasses have no batteries: each eye on every other line of the screen, at the TV's own resolution, with no signal, so leave the TV in 2D. The anaglyph modes are for glasses with coloured lenses, on any display. Your choice stays through seeks, a change of track and the next video."
+msgstr "Cómo llega un video 3D a tu pantalla. Igual que en película, el valor predeterminado, deja elegir a Hades: frame packing donde tu pantalla lo admite (cada ojo completo, como desde un reproductor de Blu-ray 3D) y, si no, la disposición del video; se le avisa a la pantalla, que pasa a 3D sola donde puede. Lado a lado y Sobre / Bajo envían esa disposición con su señal HDMI, también donde se podría usar frame packing: elige una si tu pantalla la muestra mejor. Lado a lado, ancho completo pone cada ojo completo en una imagen el doble de ancha, sin señal 3D: para lentes de realidad aumentada (3840x1080 o 3840x1200) y pantallas que admiten 7680x2160. Hades cambia a ese modo donde tu pantalla lo tiene con la misma frecuencia de actualización y, si no, envía lado a lado. Entrelazado es para televisiones 3D pasivas, cuyos lentes no llevan pilas: cada ojo en una de cada dos líneas de la pantalla, a la resolución propia de la televisión y sin señal, así que deja la televisión en 2D. Los modos anaglifo son para lentes con micas de colores, en cualquier pantalla. Tu elección se mantiene al saltar, al cambiar de pista y en el video siguiente."

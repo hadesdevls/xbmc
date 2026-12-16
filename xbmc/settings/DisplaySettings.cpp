@@ -1280,6 +1280,13 @@ void CDisplaySettings::SettingOptionsPreferredStereoscopicViewModesFiller(
     // also skip "mono" mode which is no real stereoscopic mode
     if (mode != RenderStereoMode::MONO && CServiceBroker::GetRenderSystem()->SupportsStereo(mode))
       list.emplace_back(stereoscopicsManager.GetLabelForStereoMode(mode), i);
+    // Hades: side by side with each eye whole after side by side, where the window system has it
+    if (mode == RenderStereoMode::SPLIT_VERTICAL &&
+        CServiceBroker::GetWinSystem()->OffersStereoWholeEyes() &&
+        CServiceBroker::GetRenderSystem()->SupportsStereo(mode))
+      list.emplace_back(
+          stereoscopicsManager.GetLabelForStereoMode(RenderStereoMode::SPLIT_VERTICAL_FULL),
+          static_cast<int>(RenderStereoMode::SPLIT_VERTICAL_FULL));
   }
 }
 

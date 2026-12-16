@@ -14,6 +14,7 @@
 #include "application/ApplicationPlayer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/StereoOutputChoice.h"
 #include "guilib/TextureManager.h"
 #include "guilib/gui3d.h"
 #include "input/InputManager.h"
@@ -250,11 +251,23 @@ void CGraphicContext::RestoreViewPort()
   UpdateCameraPosition(m_cameras.top(), m_stereoFactors.top());
 }
 
+namespace
+{
+// Hades: the render system draws interlaced as over/under, and its lines are interleaved as the frame
+// goes out (CRenderSystemBase::DrawsInterlacedAsTopAndBottom())
+bool InterlacedAsTopAndBottom()
+{
+  const auto renderSystem = CServiceBroker::GetRenderSystem();
+  return renderSystem && renderSystem->DrawsInterlacedAsTopAndBottom();
+}
+} // namespace
+
 CPoint CGraphicContext::StereoCorrection(const CPoint &point) const
 {
   CPoint res(point);
 
-  if (m_stereoMode == RenderStereoMode::SPLIT_HORIZONTAL)
+  // (Hades: and interlaced, drawn so: KODI::GUILIB::STEREO_OUTPUT::DrawnTopAndBottom())
+  if (KODI::GUILIB::STEREO_OUTPUT::DrawnTopAndBottom(m_stereoMode, InterlacedAsTopAndBottom()))
   {
     const RESOLUTION_INFO info = GetResInfo();
 
@@ -676,32 +689,10 @@ const RESOLUTION_INFO CGraphicContext::ResInfo(RESOLUTION res, bool output) cons
   if (output)
     GetStereoOutputInfo(res, info);
 
-  if (m_stereoMode == RenderStereoMode::SPLIT_HORIZONTAL)
-  {
-    if((info.dwFlags & D3DPRESENTFLAG_MODE3DTB) == 0)
-    {
-      info.fPixelRatio     /= 2;
-      info.iBlanking        = 0;
-      info.dwFlags         |= D3DPRESENTFLAG_MODE3DTB;
-    }
-    info.iHeight          = (info.iHeight         - info.iBlanking) / 2;
-    info.Overscan.top    /= 2;
-    info.Overscan.bottom  = (info.Overscan.bottom - info.iBlanking) / 2;
-    info.iSubtitles       = (info.iSubtitles      - info.iBlanking) / 2;
-  }
-
-  if (m_stereoMode == RenderStereoMode::SPLIT_VERTICAL)
-  {
-    if((info.dwFlags & D3DPRESENTFLAG_MODE3DSBS) == 0)
-    {
-      info.fPixelRatio     *= 2;
-      info.iBlanking        = 0;
-      info.dwFlags         |= D3DPRESENTFLAG_MODE3DSBS;
-    }
-    info.iWidth           = (info.iWidth         - info.iBlanking) / 2;
-    info.Overscan.left   /= 2;
-    info.Overscan.right   = (info.Overscan.right - info.iBlanking) / 2;
-  }
+  // (Hades: interlaced drawn as over/under too, and side by side in a frame twice as wide with each
+  // eye whole: KODI::GUILIB::STEREO_OUTPUT::EyeOf())
+  KODI::GUILIB::STEREO_OUTPUT::EyeOf(info, m_stereoMode, InterlacedAsTopAndBottom(),
+                                     D3DPRESENTFLAG_MODE3DTB, D3DPRESENTFLAG_MODE3DSBS);
 
   if (res == m_Resolution && m_fFPSOverride != 0)
   {
@@ -724,20 +715,9 @@ void CGraphicContext::SetResInfo(RESOLUTION res, const RESOLUTION_INFO& info)
   curr.fPixelRatio = info.fPixelRatio;
   curr.guiInsets = info.guiInsets;
 
-  if(info.dwFlags & D3DPRESENTFLAG_MODE3DSBS)
-  {
-    curr.Overscan.right  = info.Overscan.right  * 2 + info.iBlanking;
-    if((curr.dwFlags & D3DPRESENTFLAG_MODE3DSBS) == 0)
-      curr.fPixelRatio /= 2.0f;
-  }
-
-  if(info.dwFlags & D3DPRESENTFLAG_MODE3DTB)
-  {
-    curr.Overscan.bottom = info.Overscan.bottom * 2 + info.iBlanking;
-    curr.iSubtitles      = info.iSubtitles      * 2 + info.iBlanking;
-    if((curr.dwFlags & D3DPRESENTFLAG_MODE3DTB) == 0)
-      curr.fPixelRatio *= 2.0f;
-  }
+  // (Hades: as GetResInfo() made the eye: KODI::GUILIB::STEREO_OUTPUT::CalibrationOfEye())
+  KODI::GUILIB::STEREO_OUTPUT::CalibrationOfEye(curr, info, D3DPRESENTFLAG_MODE3DTB,
+                                                D3DPRESENTFLAG_MODE3DSBS);
 }
 
 const RESOLUTION_INFO CGraphicContext::GetResInfo() const
@@ -750,8 +730,10 @@ std::optional<CGraphicContext::StereoOutput> CGraphicContext::UpdateStereoOutput
   // Only while the eyes are drawn split. Not while another way of drawing waits for the next
   // frame (Flip()), for which the resolution is set once more: a display that is about to
   // leave 3D is not given one more 3D mode first.
+  // (Hades: and while interlaced is drawn, which goes out at the display's own size)
   const bool wanted = (m_stereoMode == RenderStereoMode::SPLIT_HORIZONTAL ||
-                       m_stereoMode == RenderStereoMode::SPLIT_VERTICAL) &&
+                       m_stereoMode == RenderStereoMode::SPLIT_VERTICAL ||
+                       m_stereoMode == RenderStereoMode::INTERLACED) &&
                       m_nextStereoMode == m_stereoMode && res >= RES_DESKTOP;
   if (!wanted && !m_stereoOutputSet)
     return std::nullopt;

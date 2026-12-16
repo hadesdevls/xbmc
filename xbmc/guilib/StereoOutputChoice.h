@@ -44,4 +44,116 @@ constexpr bool DrawnForFramePacking(RenderStereoMode applied, RenderStereoMode w
   return applied == RenderStereoMode::SPLIT_HORIZONTAL &&
          wanted == RenderStereoMode::SPLIT_VERTICAL;
 }
+
+/*!
+ * \brief (Hades) The layout drawn for a mode asked for: side by side with each eye whole
+ * (SPLIT_VERTICAL_FULL, which says how it goes out) is drawn side by side; every other is drawn as
+ * it is (the automatic mode is resolved before)
+ */
+constexpr RenderStereoMode DrawnFor(RenderStereoMode asked)
+{
+  return asked == RenderStereoMode::SPLIT_VERTICAL_FULL ? RenderStereoMode::SPLIT_VERTICAL : asked;
+}
+
+/*!
+ * \brief (Hades) Whether a frame holds two whole pictures side by side: one at least three times as
+ * wide as it is tall (3840x1080, 3840x1200, 5120x1440, 7680x2160)
+ *
+ * Each half of it is an eye of its own shape, shown as it is: AR glasses show each half to one eye,
+ * and a display that takes 7680x2160 side by side does the same. A half of an ordinary frame (side
+ * by side (half)) is stretched by the display to the whole width, which is why the eyes of side by
+ * side are drawn with pixels twice as wide (CGraphicContext::GetResInfo()); in such a frame they are
+ * drawn with the frame's own. No ordinary picture is that wide (2.76:1, the widest film format, is
+ * less), so a frame of such a mode is one for two pictures.
+ */
+constexpr bool WholeEyesFrame(int width, int height)
+{
+  return height > 0 && width >= 3 * height;
+}
+
+/*!
+ * \brief (Hades) Whether the eyes are drawn one above the other: over/under, and interlaced where its
+ * lines are interleaved when the frame goes out (CRenderSystemBase::DrawsInterlacedAsTopAndBottom())
+ */
+constexpr bool DrawnTopAndBottom(RenderStereoMode drawn, bool interlacedAsTopAndBottom)
+{
+  return drawn == RenderStereoMode::SPLIT_HORIZONTAL ||
+         (interlacedAsTopAndBottom && drawn == RenderStereoMode::INTERLACED);
+}
+
+/*!
+ * \brief (Hades) The part of a frame that one eye is drawn in, as CGraphicContext::GetResInfo() tells
+ * it: half the lines one above the other, half the columns side by side, its pixels as the display
+ * shows them
+ * \tparam Info RESOLUTION_INFO
+ * \param flagTopAndBottom, flagSideBySide D3DPRESENTFLAG_MODE3DTB and D3DPRESENTFLAG_MODE3DSBS: set
+ *        where the frame is one of a mode with that layout, whose pixels are those of an eye already
+ */
+template<typename Info>
+void EyeOf(Info& info,
+           RenderStereoMode drawn,
+           bool interlacedAsTopAndBottom,
+           unsigned int flagTopAndBottom,
+           unsigned int flagSideBySide)
+{
+  if (DrawnTopAndBottom(drawn, interlacedAsTopAndBottom))
+  {
+    if ((info.dwFlags & flagTopAndBottom) == 0)
+    {
+      info.fPixelRatio /= 2;
+      info.iBlanking = 0;
+      info.dwFlags |= flagTopAndBottom;
+    }
+    info.iHeight = (info.iHeight - info.iBlanking) / 2;
+    info.Overscan.top /= 2;
+    info.Overscan.bottom = (info.Overscan.bottom - info.iBlanking) / 2;
+    info.iSubtitles = (info.iSubtitles - info.iBlanking) / 2;
+  }
+
+  if (drawn == RenderStereoMode::SPLIT_VERTICAL)
+  {
+    if ((info.dwFlags & flagSideBySide) == 0)
+    {
+      // (each eye whole in a frame twice as wide, of no 3D layout: its pixels are the frame's)
+      if ((info.dwFlags & flagTopAndBottom) != 0 ||
+          !WholeEyesFrame(info.iScreenWidth, info.iScreenHeight))
+        info.fPixelRatio *= 2;
+      info.iBlanking = 0;
+      info.dwFlags |= flagSideBySide;
+    }
+    info.iWidth = (info.iWidth - info.iBlanking) / 2;
+    info.Overscan.left /= 2;
+    info.Overscan.right = (info.Overscan.right - info.iBlanking) / 2;
+  }
+}
+
+/*!
+ * \brief (Hades) What a calibration made in the part of one eye (EyeOf()) is of the whole frame, as
+ * CGraphicContext::SetResInfo() keeps it
+ * \param frame the frame's information, with the eye's calibration copied into it already
+ * \param eye the eye's information that was calibrated
+ */
+template<typename Info>
+void CalibrationOfEye(Info& frame,
+                      const Info& eye,
+                      unsigned int flagTopAndBottom,
+                      unsigned int flagSideBySide)
+{
+  if (eye.dwFlags & flagSideBySide)
+  {
+    frame.Overscan.right = eye.Overscan.right * 2 + eye.iBlanking;
+    if ((frame.dwFlags & flagSideBySide) == 0 &&
+        ((frame.dwFlags & flagTopAndBottom) != 0 ||
+         !WholeEyesFrame(frame.iScreenWidth, frame.iScreenHeight)))
+      frame.fPixelRatio /= 2.0f;
+  }
+
+  if (eye.dwFlags & flagTopAndBottom)
+  {
+    frame.Overscan.bottom = eye.Overscan.bottom * 2 + eye.iBlanking;
+    frame.iSubtitles = eye.iSubtitles * 2 + eye.iBlanking;
+    if ((frame.dwFlags & flagTopAndBottom) == 0)
+      frame.fPixelRatio *= 2.0f;
+  }
+}
 } // namespace KODI::GUILIB::STEREO_OUTPUT

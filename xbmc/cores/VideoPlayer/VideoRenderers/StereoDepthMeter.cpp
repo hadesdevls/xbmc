@@ -35,9 +35,11 @@ constexpr double COPY_EVERY = 0.075;
 constexpr float AREA_ACROSS = 0.08f;
 constexpr float AREA_DOWN = 0.04f;
 
+// (Hades: interlaced too, drawn as over/under: CRenderSystemBase::DrawsInterlacedAsTopAndBottom())
 bool Split(RenderStereoMode mode)
 {
-  return mode == RenderStereoMode::SPLIT_HORIZONTAL || mode == RenderStereoMode::SPLIT_VERTICAL;
+  return mode == RenderStereoMode::SPLIT_HORIZONTAL || mode == RenderStereoMode::SPLIT_VERTICAL ||
+         mode == RenderStereoMode::INTERLACED;
 }
 
 bool Anaglyph(RenderStereoMode mode)

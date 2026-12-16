@@ -1115,6 +1115,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     if (rendered && !videoLayer && m_heldGuiFlips && m_modeHold.GuiGoesOn())
     {
       ClearStereoGap(); // (Hades)
+      InterleaveStereoRows(); // (Hades)
       if (!SwapOutputBuffers())
       {
         CEGLUtils::Log(LOGERROR, "eglSwapBuffers failed");
@@ -1172,6 +1173,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     {
       // Hades: before the fence of the frame, which stands for all of its GPU work
       ClearStereoGap();
+      InterleaveStereoRows();
 #if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
       if (fenced)
       {
@@ -3389,15 +3391,18 @@ void CWinSystemGbmGLESContext::CompositeGui()
     whole.emplace(m_guiFboWidth, m_guiFboHeight);
     const RenderStereoMode stereo = GetGfxContext().GetStereoMode();
     if (stereo != RenderStereoMode::OFF && !std::exchange(m_compositeEyesTold, true))
-      CLog::Log(LOGINFO,
-                "3D ({}): the video under the GUI composited into {} is drawn in the view of each "
-                "eye shown, its half or view of the picture in its place, and the GUI over the "
-                "whole {}x{} frame",
-                stereo == RenderStereoMode::SPLIT_HORIZONTAL ? "eyes top and bottom"
-                : stereo == RenderStereoMode::SPLIT_VERTICAL ? "eyes side by side"
-                : stereo == RenderStereoMode::MONO           ? "one eye, in 2D"
-                                                             : "eyes in one picture",
-                m_compositeSdrWide ? "SDR of BT.2020" : "HDR", m_guiFboWidth, m_guiFboHeight);
+      CLog::Log(
+          LOGINFO,
+          "3D ({}): the video under the GUI composited into {} is drawn in the view of each "
+          "eye shown, its half or view of the picture in its place, and the GUI over the "
+          "whole {}x{} frame",
+          stereo == RenderStereoMode::SPLIT_HORIZONTAL ? "eyes top and bottom"
+          : stereo == RenderStereoMode::INTERLACED
+              ? "interlaced: eyes top and bottom, their lines interleaved as the frame goes out"
+          : stereo == RenderStereoMode::SPLIT_VERTICAL ? "eyes side by side"
+          : stereo == RenderStereoMode::MONO           ? "one eye, in 2D"
+                                                       : "eyes in one picture",
+          m_compositeSdrWide ? "SDR of BT.2020" : "HDR", m_guiFboWidth, m_guiFboHeight);
   }
 
 #ifdef HAVE_DVBRIDGE
@@ -9417,6 +9422,8 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   if (m_modeHold.Cancel())
     TellModeHoldEnd();
 #endif
+  // Hades: the GL objects of interlaced, with their context current
+  ReleaseStereoRows();
   return CWinSystemGbmEGLContext::DestroyWindow();
 }
 

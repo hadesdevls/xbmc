@@ -81,6 +81,9 @@ private:
   void SetStereoModeByUser(const RenderStereoMode mode);
 
   void ApplyStereoMode(const RenderStereoMode mode, bool notify = true);
+  //! Hades: the name of a mode applied as it goes to the display (frame packing, side by side with
+  //! each eye whole), for the notification
+  std::string LabelOfOutput(RenderStereoMode mode) const;
   void OnPlaybackStopped(void);
 
   /**
@@ -99,4 +102,10 @@ private:
   RenderStereoMode m_lastStereoModeSetByUser;
   //! Hades: over/under is drawn in place of side by side for frame packing (SetStereoMode())
   bool m_drawnForFramePacking{false};
+  //! Hades: side by side with each eye whole is asked for (SetStereoMode()), and goes out so for the
+  //! resolution of the video now (CWinSystem::SetStereoWholeEyes())
+  bool m_wholeEyesAsked{false};
+  bool m_wholeEyesShown{false};
+  //! Hades: SetStereoMode() changes the setting of the mode (OnSettingChanged())
+  bool m_settingFromHere{false};
 };

@@ -11,6 +11,7 @@
 #include "FlipStallRecovery.h"
 #include "HDR10TunnelGuard.h"
 #include "HotplugRelink.h"
+#include "StereoRowInterleave.h" // (Hades)
 #include "WinSystemGbmEGLContext.h"
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
@@ -668,6 +669,15 @@ private:
   //! drawn on, made black before the frame is swapped (StereoGap.h); said once for each layout
   void ClearStereoGap();
   std::array<int, 6> m_stereoGapTold{};
+  //! Hades: interlaced (a passive 3D display): drawn top and bottom, its lines interleaved before the
+  //! frame is swapped (CStereoRowInterleave, with OpenGL ES 3); where that fails, the frame goes out
+  //! as it was drawn, and kodi.log says why, once
+  bool SupportsStereo(RenderStereoMode mode) const override;
+  bool DrawsInterlacedAsTopAndBottom() const override;
+  void InterleaveStereoRows();
+  void ReleaseStereoRows();
+  std::unique_ptr<KODI::WINDOWING::GBM::CStereoRowInterleave> m_stereoRows;
+  std::string m_stereoRowsTold;
   //! Hades: the GUI composited over the video of a 3D output was told in kodi.log (CompositeGui());
   //! told again after the composite is set up again
   bool m_compositeEyesTold{false};

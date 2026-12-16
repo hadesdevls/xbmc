@@ -933,21 +933,7 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   if (player && player->IsPlayingVideo())
     allowed.pictureRate = static_cast<double>(CServiceBroker::GetDataCacheCore().GetVideoFps());
   if (!allowed.otherSize)
-  {
-    for (const auto& listed : settings->GetList(CSettings::SETTING_VIDEOSCREEN_WHITELIST))
-    {
-      const RESOLUTION_INFO info = CDisplaySettings::GetInstance().GetResolutionInfo(
-          CDisplaySettings::GetInstance().GetResFromString(listed.asString()));
-      if (info.strId.empty())
-        continue;
-      const int index = std::atoi(info.strId.c_str());
-      for (STEREO::Offer& offer : offers)
-      {
-        if (offer.base == index)
-          offer.whitelisted = true;
-      }
-    }
-  }
+    MarkWhitelisted(offers);
 
   // A driver that takes the HDMI vendor InfoFrame from its user (nvidia-drm) can tell the
   // display of a half layout in the 2D mode, for the timings that the display's EDID says it
@@ -990,10 +976,119 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   return true;
 }
 
+void CWinSystemGbm::MarkWhitelisted(std::vector<STEREO::Offer>& offers)
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings)
+    return;
+  for (const auto& listed : settings->GetList(CSettings::SETTING_VIDEOSCREEN_WHITELIST))
+  {
+    const RESOLUTION_INFO info = CDisplaySettings::GetInstance().GetResolutionInfo(
+        CDisplaySettings::GetInstance().GetResFromString(listed.asString()));
+    if (info.strId.empty())
+      continue;
+    const int index = std::atoi(info.strId.c_str());
+    for (STEREO::Offer& offer : offers)
+    {
+      if (offer.base == index)
+        offer.whitelisted = true;
+    }
+  }
+}
+
+bool CWinSystemGbm::GetPlainOffers(std::vector<STEREO::Offer>& offers,
+                                   STEREO::Allowed& allowed,
+                                   bool drawing) const
+{
+  if (!m_DRM)
+    return false;
+  // (as GetStereoOffers() takes them, for any thread)
+  std::vector<STEREO::Mode> modes;
+  {
+    std::unique_lock lock(m_infoLock);
+    modes = m_stereoModes;
+  }
+  if (modes.empty() || (drawing && modes != m_DRM->GetStereoModes()))
+    return false;
+  offers = STEREO::Offers(modes);
+  allowed = STEREO::Allowed{};
+  allowed.otherSize = !CResolutionUtils::HasWhitelist();
+  if (!allowed.otherSize)
+    MarkWhitelisted(offers);
+  return true;
+}
+
+bool CWinSystemGbm::SetStereoWholeEyes(bool asked)
+{
+  m_stereoWholeEyes = asked;
+  if (!m_DRM)
+    return false;
+  // (a frame twice as wide has each eye whole, asked for or not: GetStereoOutputMode())
+  const RESOLUTION_INFO entry =
+      CDisplaySettings::GetInstance().GetResolutionInfo(GetGfxContext().GetVideoResolution());
+  if (KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(entry.iScreenWidth, entry.iScreenHeight))
+    return true;
+  if (!asked)
+    return false;
+  std::vector<STEREO::Offer> offers;
+  STEREO::Allowed allowed;
+  return !entry.strId.empty() && GetPlainOffers(offers, allowed, false) &&
+         STEREO::WholeEyesMode(offers, std::atoi(entry.strId.c_str()), allowed) >= 0;
+}
+
+bool CWinSystemGbm::InterlacedOutputMode(RESOLUTION res, RESOLUTION_INFO& info)
+{
+  if (!m_DRM)
+    return false;
+  const RESOLUTION_INFO entry = CDisplaySettings::GetInstance().GetResolutionInfo(res);
+  if (entry.strId.empty())
+    return false;
+  const int base = std::atoi(entry.strId.c_str());
+  const int preferred = m_DRM->GetPreferredModeIndex();
+  RESOLUTION_INFO native;
+  const bool named = preferred >= 0 && m_DRM->GetModeInfo(preferred, native);
+  std::vector<STEREO::Offer> offers;
+  STEREO::Allowed allowed;
+  const int own = named && GetPlainOffers(offers, allowed, true)
+                      ? STEREO::OwnSizeMode(offers, base, preferred, allowed)
+                      : -1;
+  if (own >= 0 && m_DRM->GetModeInfo(own, info))
+  {
+    info.strOutput = entry.strOutput;
+    GetGfxContext().ResetOverscan(info);
+    TellStereoOutput(StringUtils::Format(
+        "interlaced: {} for {}, the display's own size, so that each line drawn is a line of its "
+        "screen; a 2D mode with no 3D signal, the left eye on the first line and every other one",
+        info.strMode, entry.strMode));
+    return true;
+  }
+  if (!named)
+    TellStereoOutput(StringUtils::Format(
+        "interlaced in {}: the display names no preferred mode, which would be its own size; the "
+        "mode stays. A display that scales the picture puts lines of both eyes into one",
+        entry.strMode));
+  else if (native.iScreenWidth == entry.iScreenWidth && native.iScreenHeight == entry.iScreenHeight)
+    TellStereoOutput(StringUtils::Format("interlaced in {}, the display's own size: a 2D mode with "
+                                         "no 3D signal, the left eye on the "
+                                         "first line and every other one",
+                                         entry.strMode));
+  else
+    TellStereoOutput(StringUtils::Format(
+        "interlaced in {}: the display has no mode of its own size ({}x{}) at this refresh rate{}; "
+        "the mode stays. A display that scales the picture puts lines of both eyes into one",
+        entry.strMode, native.iScreenWidth, native.iScreenHeight,
+        allowed.otherSize ? "" : " in the whitelist of modes"));
+  return false;
+}
+
 bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
                                         RenderStereoMode mode,
                                         RESOLUTION_INFO& info)
 {
+  // Hades: interlaced, for a passive 3D display, goes out in a 2D mode (InterlacedOutputMode())
+  if (mode == RenderStereoMode::INTERLACED)
+    return InterlacedOutputMode(res, info);
   if (!IsSplitStereoMode(mode) || !m_DRM)
     return false;
 
@@ -1003,6 +1098,45 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   if (entry.strId.empty())
     return false;
   const int base = std::atoi(entry.strId.c_str());
+
+  // Hades: side by side in a frame twice as wide as a picture has each eye whole
+  // (STEREO_OUTPUT::WholeEyesFrame()): it goes out as it is, a 2D mode with no 3D signal
+  if (mode == RenderStereoMode::SPLIT_VERTICAL &&
+      KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(entry.iScreenWidth, entry.iScreenHeight))
+  {
+    TellStereoOutput(StringUtils::Format(
+        "side by side in {}, a frame twice as wide as a picture: each eye whole, {}x{}; a 2D mode "
+        "with no 3D signal",
+        entry.strMode, entry.iScreenWidth / 2, entry.iScreenHeight));
+    return false;
+  }
+  // Hades: ... and where it is asked for (SetStereoWholeEyes()), in a mode twice as wide at the
+  // refresh rate of the resolution where the display has one (STEREO::WholeEyesMode()); else side by
+  // side (half), below
+  if (mode == RenderStereoMode::SPLIT_VERTICAL && m_stereoWholeEyes)
+  {
+    std::vector<STEREO::Offer> plain;
+    STEREO::Allowed plainAllowed;
+    const int whole = GetPlainOffers(plain, plainAllowed, true)
+                          ? STEREO::WholeEyesMode(plain, base, plainAllowed)
+                          : -1;
+    if (whole >= 0 && m_DRM->GetModeInfo(whole, info))
+    {
+      info.strOutput = entry.strOutput;
+      GetGfxContext().ResetOverscan(info);
+      TellStereoOutput(StringUtils::Format("side by side with each eye whole, as chosen: {} for "
+                                           "{}, a 2D mode twice as wide with no 3D "
+                                           "signal; each eye {}x{}",
+                                           info.strMode, entry.strMode, info.iScreenWidth / 2,
+                                           info.iScreenHeight));
+      return true;
+    }
+    TellStereoOutput(StringUtils::Format(
+        "side by side with each eye whole, as chosen: the display has no mode twice as wide as {} "
+        "at "
+        "this refresh rate{}, so it goes out as side by side",
+        entry.strMode, plainAllowed.otherSize ? "" : " in the whitelist of modes"));
+  }
 
   std::vector<STEREO::Offer> offers;
   STEREO::Allowed allowed;
@@ -1271,7 +1405,11 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
                          "driver tells the display of that layout itself");
   }
   STEREO::Layout wanted = STEREO::Layout::NONE;
-  if (split && plain && !res.strId.empty())
+  // (Hades: never side by side in a frame twice as wide, each eye whole: a 2D mode, which no half
+  // layout tells, STEREO_OUTPUT::WholeEyesFrame())
+  if (split && plain && !res.strId.empty() &&
+      !(drawn == RenderStereoMode::SPLIT_VERTICAL &&
+        KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(res.iScreenWidth, res.iScreenHeight)))
   {
     std::vector<STEREO::Offer> offers;
     STEREO::Allowed allowed;

@@ -22581,6 +22581,24 @@ msgctxt "#62990"
 msgid "Frame packing"
 msgstr ""
 
+#. Hades: the stereoscopic 3D mode "side by side with each eye whole", in a mode twice as wide (StereoscopicsManager.cpp); translated in Estuary (#55530)
+#: xbmc/guilib/StereoscopicsManager.cpp
+msgctxt "#63530"
+msgid "Side by side, full width"
+msgstr ""
+
+#. Hades: the stereoscopic 3D mode interlaced, where Hades interleaves the lines (StereoscopicsManager.cpp); translated in Estuary (#55531)
+#: xbmc/guilib/StereoscopicsManager.cpp
+msgctxt "#63531"
+msgid "Interlaced (passive 3D TV)"
+msgstr ""
+
+#. Hades: description of setting "videoscreen.preferedstereoscopicmode" with label #36524 "Preferred mode", in place of #36540; translated in Estuary (#55532)
+#: system/settings/settings.xml
+msgctxt "#63532"
+msgid "How a 3D video goes to your display. Same as movie, the default, lets Hades choose: frame packing where your display takes it (each eye whole, as from a 3D Blu-ray player), else the layout of the video; the display is told, and switches to 3D by itself where it can. Side by side and Over / Under send that layout with its HDMI signal, also where frame packing would be possible: choose one if your display shows it better. Side by side, full width puts each eye whole in a picture twice as wide, with no 3D signal: for AR glasses (3840x1080 or 3840x1200) and displays that take 7680x2160. Hades switches to such a mode where your display has one at the same refresh rate, else it sends side by side. Interlaced is for passive 3D TVs, whose glasses have no batteries: each eye on every other line of the screen, at the TV's own resolution, with no signal, so leave the TV in 2D. The anaglyph modes are for glasses with coloured lenses, on any display. Your choice stays through seeks, a change of track and the next video."
+msgstr ""
+
 #. Description of setting with label #346 "Normalize levels on downmix"
 #: settings/DisplaySettings.cpp
 msgctxt "#36533"

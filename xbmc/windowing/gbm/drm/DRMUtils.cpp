@@ -2177,6 +2177,20 @@ std::vector<STEREO::Mode> CDRMUtils::GetStereoModes() const
   return modes;
 }
 
+int CDRMUtils::GetPreferredModeIndex() const
+{
+  if (!m_connector)
+    return -1;
+  for (int i = 0; i < m_connector->GetModesCount(); i++)
+  {
+    const drmModeModeInfo* mode = m_connector->GetModeForIndex(i);
+    if (mode && (mode->type & DRM_MODE_TYPE_PREFERRED) &&
+        STEREO::LayoutOf(mode->flags) == STEREO::Layout::NONE)
+      return i;
+  }
+  return -1;
+}
+
 bool CDRMUtils::GetModeInfo(int index, RESOLUTION_INFO& info)
 {
   if (!m_connector || index < 0 || index >= m_connector->GetModesCount())

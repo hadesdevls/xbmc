@@ -184,18 +184,21 @@ constexpr const char* ByCode(Choice choice, HdrIn3D display, bool hdrVideo, bool
 }
 
 //! The ways of Kodi of showing a 3D picture that put both eyes into one picture, each eye drawn
-//! through a mask (the colours of anaglyph glasses, lines or squares of the screen)
+//! through a mask (the colours of anaglyph glasses, squares of the screen)
+//! (Hades: not interlaced, which the window system of GBM, the one Hades is built with, draws as
+//! over/under and interleaves as the frame goes out: CRenderSystemBase::DrawsInterlacedAsTopAndBottom())
 constexpr bool MixesEyes(RenderStereoMode mode)
 {
   return mode == RenderStereoMode::ANAGLYPH_RED_CYAN ||
          mode == RenderStereoMode::ANAGLYPH_GREEN_MAGENTA ||
-         mode == RenderStereoMode::ANAGLYPH_YELLOW_BLUE || mode == RenderStereoMode::INTERLACED ||
-         mode == RenderStereoMode::CHECKERBOARD || mode == RenderStereoMode::HARDWAREBASED;
+         mode == RenderStereoMode::ANAGLYPH_YELLOW_BLUE || mode == RenderStereoMode::CHECKERBOARD ||
+         mode == RenderStereoMode::HARDWAREBASED;
 }
 
 constexpr bool SplitsEyes(RenderStereoMode mode)
 {
-  return mode == RenderStereoMode::SPLIT_HORIZONTAL || mode == RenderStereoMode::SPLIT_VERTICAL;
+  return mode == RenderStereoMode::SPLIT_HORIZONTAL || mode == RenderStereoMode::SPLIT_VERTICAL ||
+         mode == RenderStereoMode::INTERLACED;
 }
 
 /*!
