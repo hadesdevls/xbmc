@@ -685,9 +685,13 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     }
     // Hades: the v4.0 part of the content mapping, left out for an older display management
     dvbridge_reading reading{};
-    if (dvbridge_candidate_reading(dvbridge_render_candidate(m_renderer), &reading) &&
-        reading.cm40_left_out)
-      m_pendingDetail.cm29For = m_displayManagement;
+    if (dvbridge_candidate_reading(dvbridge_render_candidate(m_renderer), &reading))
+    {
+      if (reading.cm40_left_out)
+        m_pendingDetail.cm29For = m_displayManagement;
+      // ... and where the v4.0 part cannot be carried in this stream
+      m_pendingDetail.cm40Dropped = reading.cm40_dropped != 0;
+    }
     if (!m_reportedFrame)
     {
       // Hades: in the log without debugging, to tell a stream whose picture comes out wrong
@@ -706,6 +710,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                 : m_pendingDetail.cm29For
                     ? StringUtils::Format("v4.0, sent as v2.9 for display management {}",
                                           m_pendingDetail.cm29For)
+                : m_pendingDetail.cm40Dropped
+                    ? std::string("v4.0, sent as v2.9 (its v4.0 part cannot be carried)")
                     : std::string("v4.0"),
                 DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
                 geometry.width, geometry.height, m_direct ? "packed" : "float-composition",
@@ -769,6 +775,13 @@ void CDVBridgeGLES::LogNotes()
               "metadata sent to the display, which ignores them ({} in a frame, the first of level "
               "{})",
               r.skipped, r.skipped_level);
+  if (notes.cm40_dropped)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the content mapping v4.0 part of the metadata of this stream cannot be "
+              "carried: {} (a level {} block of {} bytes in the RPU). Its frames go out with the "
+              "v2.9 part only (levels 1, 2, 4 and 5, which CCM 001 defines), as to a display of "
+              "display management 2 or 3, until the stream ends",
+              r.cm40_why ? r.cm40_why : "", r.cm40_level, r.cm40_length);
   if (notes.bl_depth)
     CLog::Log(LOGWARNING,
               "DVBridge: the base layer is decoded to {} bits and its RPU is for {}: such frames are "

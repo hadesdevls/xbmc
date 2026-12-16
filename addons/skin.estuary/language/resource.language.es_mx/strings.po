@@ -2327,6 +2327,11 @@ msgctxt "#32052"
 msgid "v2.9 (TV with display management 3)"
 msgstr "v2.9 (TV con gestión de pantalla 3)"
 
+#. The v4.0 part of the content mapping is left out for the rest of the video: a block of it cannot be carried to the TV, or the metadata would be over 512 bytes with it
+msgctxt "#32053"
+msgid "v2.9 (its v4.0 part cannot be carried)"
+msgstr "v2.9 (su parte v4.0 no se puede enviar)"
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row on the Dolby Vision page of the player information: the trims of the RPU (levels 2 and 8) that the display is not sent, because the setting "Dolby Vision: leave out the trims" (#40920) says so
 msgctxt "#32090"

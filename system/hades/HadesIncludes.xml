@@ -50,6 +50,7 @@
 	<variable name="HadesDVCmSentVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),2)">$ADDON[skin.estuary 32051]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),3)">$ADDON[skin.estuary 32052]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29)">$ADDON[skin.estuary 32053]</value>
 	</variable>
 	<variable name="HadesDVDepthVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.depthformat)) + String.IsEqual(Window(Home).Property(hades.dv.depthwhy),setting)">HDR10, $INFO[Window(Home).Property(hades.dv.depth)] bits, $INFO[Window(Home).Property(hades.dv.depthformat)] ($ADDON[skin.estuary 31985])</value>

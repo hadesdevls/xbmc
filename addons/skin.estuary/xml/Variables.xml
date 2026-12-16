@@ -977,6 +977,7 @@
 	<variable name="HadesDVCmSentVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),2)">$LOCALIZE[32051]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),3)">$LOCALIZE[32052]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29)">$LOCALIZE[32053]</value>
 	</variable>
 	<!-- (the fidelity step-down level of native Dolby Vision frames, hades.dv.step: 0 is the
 	     faithful picture; and, while the frames with GUI elements of a profile 5 picture convert

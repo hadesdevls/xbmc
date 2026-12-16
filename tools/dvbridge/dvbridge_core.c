@@ -163,6 +163,10 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->skipped = r->skipped;
     reading->skipped_level = r->skipped_level;
     reading->cm40_left_out = r->cm40_left_out;
+    reading->cm40_dropped = r->cm40_dropped;
+    reading->cm40_why = candidate->state.cm40_why;
+    reading->cm40_level = candidate->state.cm40_level;
+    reading->cm40_length = candidate->state.cm40_length;
     reading->packets = candidate->state.count;
     reading->scene_refresh = candidate->state.size > 1 && candidate->state.payload[1] == 1;
     reading->metadata_id = candidate->state.id;
