@@ -505,6 +505,12 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
   }
   CLog::Log(LOGINFO, "3D output: the display {} that it takes stereoscopic 3D",
             stereoDisplay ? "says" : "does not say");
+  // Hades: ... or whether it shows two pictures side by side by itself (AR glasses in 3D)
+  if (ShowsTwoPictures())
+    CLog::Log(LOGINFO, "3D output: every mode of the display is a frame of two whole pictures side by "
+                       "side: it shows one half to each eye, as AR glasses switched to 3D do. 3D "
+                       "videos are read with both views where the setting for the two views is on "
+                       "automatic, and the interface goes side by side where its setting lets it");
   // Hades: ... and at which sizes and rates the driver lists its 3D layouts (a layout that is not
   // listed at the size of Kodi's mode is not used at it: STEREO::Choose())
   if (stereoDisplay)
@@ -1082,6 +1088,22 @@ bool CWinSystemGbm::GetPlainOffers(std::vector<STEREO::Offer>& offers,
   if (!allowed.otherSize)
     MarkWhitelisted(offers);
   return true;
+}
+
+bool CWinSystemGbm::ShowsTwoPictures()
+{
+  std::vector<KODI::GUILIB::STEREO_OUTPUT::FrameSize> sizes;
+  bool takes = false;
+  {
+    std::unique_lock lock(m_infoLock);
+    for (const STEREO::Mode& mode : m_stereoModes)
+    {
+      if (STEREO::LayoutOf(mode.flags) == STEREO::Layout::NONE)
+        sizes.push_back({mode.hdisplay, mode.vdisplay});
+    }
+    takes = m_stereoDisplay;
+  }
+  return KODI::GUILIB::STEREO_OUTPUT::ShowsTwoPictures(sizes, takes);
 }
 
 bool CWinSystemGbm::SetStereoWholeEyes(bool asked)

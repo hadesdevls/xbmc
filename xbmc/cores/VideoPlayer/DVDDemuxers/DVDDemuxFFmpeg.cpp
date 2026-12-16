@@ -5156,7 +5156,9 @@ void CDVDDemuxFFmpeg::ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, b
   const int setting = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
       CSettings::SETTING_VIDEOPLAYER_HADES3DMVC);
   CWinSystemBase* const winSystem = CServiceBroker::GetWinSystem();
-  track.allowed = KODI::MULTIVIEW::Allowed(setting, winSystem && winSystem->HasStereoDisplay());
+  // (Hades: a display that shows two pictures side by side, AR glasses in 3D, shows 3D too)
+  track.allowed = KODI::MULTIVIEW::Allowed(
+      setting, winSystem && (winSystem->HasStereoDisplay() || winSystem->ShowsTwoPictures()));
   track.decoder = KODI::MULTIVIEW::DecoderOfTwoViews(pStream->codecpar->codec_id) != nullptr;
   track.extradata = pStream->codecpar->extradata;
   track.extradataSize = pStream->codecpar->extradata_size;
@@ -5272,7 +5274,8 @@ void CDVDDemuxFFmpeg::ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, b
       "view plays, as before",
       pStream->index, kind, declaredBy.empty() ? declaredBy : declaredBy + ",",
       !track.allowed && setting == KODI::MULTIVIEW::SETTING_AUTOMATIC
-          ? "the setting is on automatic and the display does not say that it takes 3D"
+          ? "the setting is on automatic, and the display does not say that it takes 3D nor "
+            "shows two pictures side by side"
       : !track.allowed ? "the setting is off"
       : !track.decoder ? "this build has no decoder for it"
       : !setsThere     ? (inBand ? "the parameter sets of the second view are not in its private "
