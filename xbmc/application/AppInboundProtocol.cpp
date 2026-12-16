@@ -8,6 +8,7 @@
 
 #include "AppInboundProtocol.h"
 
+#include "MouseMotionMerge.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -58,6 +59,12 @@ void CAppInboundProtocol::HandleEvents()
   {
     auto newEvent = m_portEvents.front();
     m_portEvents.pop_front();
+    // Hades: of motions of the mouse that follow one another, only the last is handled
+    if (IsMotionFollowedByMotion(newEvent, m_portEvents))
+    {
+      m_motionsMerged++;
+      continue;
+    }
     CSingleExit lock(m_portSection);
     switch (newEvent.type)
     {
