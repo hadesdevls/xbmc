@@ -68,10 +68,12 @@ bool CGUIDialogBoxBase::HasHeading() const
   return !m_strHeading.empty();
 }
 
-std::string CGUIDialogBoxBase::GetHeading() const
+unsigned int CGUIDialogBoxBase::GetClosed(std::string& heading, std::string& text) const
 {
   std::unique_lock lock(m_section);
-  return m_strHeading;
+  heading = m_closedHeading;
+  text = m_closedText;
+  return m_closes;
 }
 
 void CGUIDialogBoxBase::SetLine(unsigned int iLine, const CVariant& line)
@@ -177,6 +179,10 @@ void CGUIDialogBoxBase::OnDeinitWindow(int nextWindowID)
   // make sure we set default labels for heading, lines and choices
   {
     std::unique_lock lock(m_section);
+    // (kept for who put a question and has to know what was answered: GetClosed())
+    m_closedHeading = m_strHeading;
+    m_closedText = m_text;
+    ++m_closes;
     m_strHeading.clear();
     m_text.clear();
     for (std::string& choice : m_strChoices)

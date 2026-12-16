@@ -839,12 +839,11 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
 
       drmModeFreeResources(resources);
 
-      if (!FindConnector())
-        continue;
-
       // With one device there was nothing to look at one by one: its outputs, as they were
-      // read just now, are what this start saw. (Where the first of several devices that has
-      // a display is taken, the others were not looked at: nothing is kept, see LookAtStart().)
+      // read just now, are what this start saw, also when none of them can be used (Kodi then
+      // shows itself on no output, and a display that comes later is one that was not there).
+      // (Where the first of several devices that has a display is taken, the others were not
+      // looked at: nothing is kept, see LookAtStart().)
       if (m_lookAtStart.Empty() && primaries == 1)
       {
         const std::string driver = DriverOf(m_fd);
@@ -855,6 +854,9 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
         m_lookAtStart.outputs.emplace_back(std::move(own));
         m_lookAtStart.read.push_back(true);
       }
+
+      if (!FindConnector())
+        continue;
     }
 
     m_node = device->nodes[DRM_NODE_PRIMARY];

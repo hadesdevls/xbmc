@@ -13,6 +13,7 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "application/ApplicationPowerHandling.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "guilib/GUIComponent.h"
@@ -59,10 +60,15 @@ constexpr auto START_TIME = 60s;
 // given comes sooner than
 constexpr unsigned int ASK_SECONDS = 20;
 constexpr auto TOO_SOON_TIME = 700ms;
-// How often the question is put when it could not be shown or nobody could be moved, and how
-// long after the time before
+// How often the question is shown without anything coming of it, and how long after an offer
+// of which nothing came the next one is made: each time twice as long, up to the second
 constexpr int ASK_TRIES = 3;
-constexpr auto ASK_AGAIN_TIME = 30s;
+constexpr std::chrono::seconds ASK_AGAIN_TIME = 30s;
+constexpr std::chrono::seconds ASK_AGAIN_MAX_TIME = 120s;
+// How often in a row the outputs may fail to be looked at before the event that asked for the
+// look is given up, and the longest that is waited between two of those looks
+constexpr unsigned int LOOK_TRIES = 6;
+constexpr std::chrono::seconds LOOK_AGAIN_MAX_TIME = 300s;
 // How often Kodi is started again without anyone having said so, in one run of the system (the
 // file is in memory and goes when the system stops), and never twice for one output
 constexpr std::size_t UNASKED_MOVES = 2;
@@ -79,18 +85,31 @@ enum : int
   //! a dialog is open that waits for the user (also the one of a stream that is being opened)
   STATE_MODAL = 8,
   STATE_STOPPING = 16,
+  STATE_DARK = 32, //!< Kodi does not draw: it has put its display to sleep
 };
 
 enum : int
 {
-  ANSWER_NOT_SHOWN, //!< the question could not be put, or was not answered by anyone
-  ANSWER_LATER, //!< nobody answered, and Kodi cannot be moved now
-  ANSWER_STAY,
+  ANSWER_NOT_PUT, //!< the question could not be put now: nothing was shown
+  ANSWER_DARK, //!< the same, because Kodi does not draw; it does not move by itself either
+  ANSWER_NONE, //!< the question was shown, and what came back was not an answer to it
+  ANSWER_LATER, //!< nobody answered, and Kodi does not move by itself now
   ANSWER_SPENT, //!< nobody answered, and Kodi was started again unasked often enough already
+  ANSWER_STAY,
+  ANSWER_STOPPING, //!< Kodi is stopping: nothing was answered, and nothing is to be done
   ANSWER_MOVED, //!< the user said to move: Kodi is being started again
   ANSWER_MOVED_UNASKED, //!< nobody answered: Kodi is being started again
+  ANSWER_MOVED_UNSEEN, //!< nobody could be asked (Kodi does not draw): the same
   NOTICE_LATER,
   NOTICE_DONE,
+};
+
+// What became of an offer (CDRMDisplayWatch::Offer())
+enum : int
+{
+  OFFER_SETTLED, //!< Kodi stays, and the display is not offered again as it is
+  OFFER_LATER, //!< nothing came of it: it is made again, when the display is still there then
+  OFFER_MOVED, //!< Kodi is being started again
 };
 
 // Something for the application thread to do. It is posted and never waited for: the result is
@@ -155,25 +174,32 @@ int StateNow()
   if (player && player->IsPlayingVideo())
     state |= STATE_VIDEO;
 
+  const auto power = CServiceBroker::GetAppComponents().GetComponent<CApplicationPowerHandling>();
+  if (power && !power->GetRenderGUI())
+    state |= STATE_DARK;
+
   return state;
 }
 
-// Whether Kodi may be started again for this output without anyone having said so, which is
-// noted down when it may
-bool SpendUnaskedMove(const std::string& output)
+// Whether Kodi may be started again for this output without anyone having said so
+bool CanMoveUnasked(const std::string& output)
 {
   std::vector<std::string> made;
+  std::ifstream file(MOVES_FILE);
+  std::string line;
+  while (std::getline(file, line))
   {
-    std::ifstream file(MOVES_FILE);
-    std::string line;
-    while (std::getline(file, line))
-    {
-      if (!line.empty())
-        made.emplace_back(line);
-    }
+    if (!line.empty())
+      made.emplace_back(line);
   }
 
-  if (made.size() >= UNASKED_MOVES || std::ranges::find(made, output) != made.end())
+  return made.size() < UNASKED_MOVES && std::ranges::find(made, output) == made.end();
+}
+
+// The same, and it is noted down when it may
+bool SpendUnaskedMove(const std::string& output)
+{
+  if (!CanMoveUnasked(output))
     return false;
 
   std::ofstream file(MOVES_FILE, std::ios::app);
@@ -184,11 +210,10 @@ bool SpendUnaskedMove(const std::string& output)
 
 int PutNotice(const std::vector<std::string>& outputs)
 {
-  if (g_application.IsStopping())
+  const int state = StateNow();
+  if (state & STATE_STOPPING)
     return NOTICE_DONE;
-
-  const auto gui = CServiceBroker::GetGUI();
-  if (!gui || !gui->GetSkinInfo())
+  if (!(state & STATE_UP) || (state & STATE_DARK))
     return NOTICE_LATER;
 
   std::string names;
@@ -209,25 +234,56 @@ int PutNotice(const std::vector<std::string>& outputs)
 // press of it sets the dialog as confirmed. A dialog that was closed in any other way has "no"
 // for its answer: by the other button, by something that closes dialogs, or by its own time
 // running out, which alone is told apart (CGUIDialog::IsAutoClosed()).
+//
+// The dialog is one for all of Kodi. Another caller can write its own question over one that
+// is open, and the answer is then to that one; and the loop that waits for the dialog is left
+// with the dialog open when Kodi stops drawing (its display was put to sleep). What comes back
+// is taken for an answer only when the dialog was closed once since this put its question, and
+// showed that question when it was (CGUIDialogBoxBase::GetClosed(): the dialog forgets its
+// texts as it closes).
 int PutQuestion(const std::string& output, const std::string& qualified)
 {
   const int state = StateNow();
-  if (!(state & STATE_UP) || (state & (STATE_STOPPING | STATE_VIDEO | STATE_MODAL)))
-    return ANSWER_NOT_SHOWN;
+  if (state & STATE_STOPPING)
+    return ANSWER_STOPPING;
+  if (!(state & STATE_UP) || (state & (STATE_VIDEO | STATE_MODAL)))
+    return ANSWER_NOT_PUT;
 
-  // It is one dialog for all of Kodi: a question that is open in it is not written over.
+  // Kodi does not draw: a question would be seen by nobody. It is as with one that nobody
+  // answers, at once.
+  if (state & STATE_DARK)
+  {
+    if (!CanMoveUnasked(qualified))
+      return ANSWER_DARK;
+    if (state & STATE_PLAYING)
+      return ANSWER_NOT_PUT;
+    if (!SpendUnaskedMove(qualified))
+      return ANSWER_DARK;
+
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
+    return ANSWER_MOVED_UNSEEN;
+  }
+
+  // A question that is open in the dialog is not written over.
   auto* dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogYesNo>(
       WINDOW_DIALOG_YES_NO);
   if (!dialog || dialog->IsDialogRunning())
-    return ANSWER_NOT_SHOWN;
+    return ANSWER_NOT_PUT;
+
+  // What no answer does is known before the question is put, and the question says it.
+  const bool unasked = !(state & STATE_PLAYING) && CanMoveUnasked(qualified);
 
   const std::string heading = CGUIUtils::GetHadesString(39985, 31704);
-  std::string text = CGUIUtils::GetHadesString(39984, 31705);
+  std::string text = unasked ? CGUIUtils::GetHadesString(39984, 31705)
+                             : CGUIUtils::GetHadesString(39980, 31709);
   StringUtils::Replace(text, "{0}", output);
   StringUtils::Replace(text, "{1}", std::to_string(ASK_SECONDS));
 
   // (so that IsAutoClosed() tells of this time: nothing else puts it back)
   dialog->Reset();
+  std::string closedHeading;
+  std::string closedText;
+  const unsigned int closes = dialog->GetClosed(closedHeading, closedText);
   const auto start = std::chrono::steady_clock::now();
   const CGUIDialogYesNo::DialogResult result = CGUIDialogYesNo::ShowAndGetInput(
       CVariant{heading}, CVariant{text}, CVariant{CGUIUtils::GetHadesString(39982, 31707)},
@@ -236,16 +292,26 @@ int PutQuestion(const std::string& output, const std::string& qualified)
 
   // Kodi may have been told to stop from within the question.
   if (g_application.IsStopping())
-    return ANSWER_STAY;
+    return ANSWER_STOPPING;
 
   const auto gui = CServiceBroker::GetGUI();
   dialog = gui ? gui->GetWindowManager().GetWindow<CGUIDialogYesNo>(WINDOW_DIALOG_YES_NO)
                : nullptr;
-  // Something else put its own question in the dialog meanwhile (what was answered was that
-  // one), or the answer came sooner than a person gives one: no answer to this.
-  if (!dialog || dialog->GetHeading() != heading ||
-      std::chrono::steady_clock::now() - start < TOO_SOON_TIME)
-    return ANSWER_NOT_SHOWN;
+  if (!dialog)
+    return ANSWER_NONE;
+
+  // Left open behind the loop that waited for it: nobody answered, and it would stay as a
+  // question whose buttons do nothing.
+  if (dialog->IsDialogRunning())
+  {
+    dialog->Close(true);
+    return ANSWER_NONE;
+  }
+
+  // Not this question when it closed, or an answer that came sooner than a person gives one
+  if (dialog->GetClosed(closedHeading, closedText) != closes + 1 || closedHeading != heading ||
+      closedText != text || std::chrono::steady_clock::now() - start < TOO_SOON_TIME)
+    return ANSWER_NONE;
 
   if (result == CGUIDialogYesNo::DIALOG_RESULT_YES)
   {
@@ -257,8 +323,11 @@ int PutQuestion(const std::string& output, const std::string& qualified)
     return ANSWER_STAY;
 
   // Nobody answered in all that time: the screen of the question may be one that nobody sees.
-  // Kodi moves, unless something plays or another dialog waits now, and not without end.
-  if (StateNow() & (STATE_PLAYING | STATE_MODAL))
+  // Kodi moves where the question said that it would, unless something plays or another dialog
+  // waits by now, and not without end.
+  if (!CanMoveUnasked(qualified))
+    return ANSWER_SPENT;
+  if (!unasked || (StateNow() & (STATE_STOPPING | STATE_PLAYING | STATE_MODAL)))
     return ANSWER_LATER;
   if (!SpendUnaskedMove(qualified))
     return ANSWER_SPENT;
@@ -272,7 +341,7 @@ int RestartUnasked(const std::string& qualified)
 {
   const int state = StateNow();
   if (state & STATE_STOPPING)
-    return ANSWER_STAY;
+    return ANSWER_STOPPING;
   if (state & STATE_PLAYING)
     return ANSWER_LATER;
   if (!SpendUnaskedMove(qualified))
@@ -391,87 +460,122 @@ std::vector<std::string> CDRMDisplayWatch::NoDisplayNotice() const
   return empty;
 }
 
-bool CDRMDisplayWatch::Offer(const DRMOutput& output)
+int CDRMDisplayWatch::Offer(const DRMOutput& output)
 {
   const std::string name = QualifiedOutputName(output);
   const std::string plain = output.name;
 
+  // (what is told once for a display, and how often its question was shown for nothing)
+  const bool again = name == m_offered;
+  if (!again)
+  {
+    m_offered = name;
+    m_offerTries = 0;
+  }
+  const auto settled = [this](int what)
+  {
+    m_offered.clear();
+    m_offerTries = 0;
+    return what;
+  };
+
   if (m_inUse.name.empty())
   {
-    CLog::LogF(LOGINFO,
-               "a display was connected to {} and Kodi shows itself on no output: Kodi is "
-               "started again once nothing plays",
-               name);
-    int answer = ANSWER_LATER;
-    while (!m_bStop)
-    {
-      answer = CallApp([name] { return RestartUnasked(name); }, 30s);
-      if (answer != ANSWER_LATER)
-        break;
-      CThread::Sleep(AFTER_VIDEO_TIME);
-    }
-    if (answer == ANSWER_MOVED_UNASKED)
-    {
-      CLog::LogF(LOGINFO, "Kodi is started again to show itself on {}", name);
-      return true;
-    }
-    if (answer == ANSWER_SPENT)
+    if (!again)
       CLog::LogF(LOGINFO,
-                 "Kodi was started again unasked {} times since the system started, or once for "
-                 "{}: not again",
-                 UNASKED_MOVES, name);
-    return false;
+                 "a display was connected to {} and Kodi shows itself on no output: Kodi is "
+                 "started again once nothing plays",
+                 name);
+
+    switch (CallApp([name] { return RestartUnasked(name); }, 30s))
+    {
+      case ANSWER_MOVED_UNASKED:
+        CLog::LogF(LOGINFO, "Kodi is started again to show itself on {}", name);
+        return settled(OFFER_MOVED);
+      case ANSWER_SPENT:
+        CLog::LogF(LOGINFO,
+                   "Kodi was started again unasked {} times since the system started, or once "
+                   "for {}: not again",
+                   UNASKED_MOVES, name);
+        return settled(OFFER_SETTLED);
+      case ANSWER_STOPPING:
+        return settled(OFFER_SETTLED);
+      default:
+        // (something plays, or the application thread did not get to it)
+        return OFFER_LATER;
+    }
   }
 
-  CLog::LogF(LOGINFO,
-             "a display was connected to {}, which Kodi would use rather than {}: the user is "
-             "asked",
-             name, m_inUse.name);
+  if (!again)
+    CLog::LogF(LOGINFO,
+               "a display was connected to {}, which Kodi would use rather than {}: the user is "
+               "asked",
+               name, m_inUse.name);
 
-  int answer = ANSWER_NOT_SHOWN;
-  for (int i = 0; i < ASK_TRIES && !m_bStop; ++i)
-  {
-    if (i > 0)
-      CThread::Sleep(ASK_AGAIN_TIME);
-    if (m_bStop)
-      break;
-    answer = CallApp([plain, name] { return PutQuestion(plain, name); }, 30s);
-    if (answer != ANSWER_NOT_SHOWN && answer != ANSWER_LATER && answer != -1)
-      break;
-  }
+  const int answer = CallApp([plain, name] { return PutQuestion(plain, name); }, 30s);
   if (m_bStop)
-    return false;
+    return settled(OFFER_SETTLED);
 
   switch (answer)
   {
     case ANSWER_MOVED:
       CLog::LogF(LOGINFO, "the user said to move: Kodi is started again to show itself on {}",
                  name);
-      return true;
+      return settled(OFFER_MOVED);
     case ANSWER_MOVED_UNASKED:
       CLog::LogF(LOGINFO,
                  "nobody answered and nothing plays: Kodi is started again to show itself on {}",
                  name);
-      return true;
+      return settled(OFFER_MOVED);
+    case ANSWER_MOVED_UNSEEN:
+      CLog::LogF(LOGINFO,
+                 "the display of Kodi sleeps, so that nobody can be asked, and nothing plays: "
+                 "Kodi is started again to show itself on {}",
+                 name);
+      return settled(OFFER_MOVED);
     case ANSWER_STAY:
       CLog::LogF(LOGINFO,
                  "Kodi stays on {}: {} is not offered again unless it is unplugged and plugged "
                  "in again",
                  m_inUse.name, name);
       m_declined.emplace_back(name);
-      return false;
+      return settled(OFFER_SETTLED);
     case ANSWER_SPENT:
       CLog::LogF(LOGINFO,
                  "nobody answered; Kodi was started again unasked {} times since the system "
                  "started, or once for {}: it stays on {}",
                  UNASKED_MOVES, name, m_inUse.name);
-      return false;
-    default:
+      return settled(OFFER_SETTLED);
+    case ANSWER_STOPPING:
+      return settled(OFFER_SETTLED);
+    case ANSWER_NONE:
+    case ANSWER_LATER:
+      // The question was shown and nothing came of it: not without end.
+      if (++m_offerTries >= ASK_TRIES)
+      {
+        CLog::LogF(LOGINFO,
+                   "the question was shown {} times and nothing came of it (nobody answered "
+                   "while something played, or it was closed by something else): Kodi stays on "
+                   "{}, and {} is not offered again unless it is unplugged and plugged in again",
+                   m_offerTries, m_inUse.name, name);
+        return settled(OFFER_SETTLED);
+      }
       CLog::LogF(LOGINFO,
-                 "the question could not be put, or nobody could be moved (a video, a dialog, "
-                 "something playing): Kodi stays on {}",
-                 m_inUse.name);
-      return false;
+                 "the question was shown and nothing came of it (nobody answered while "
+                 "something played, or it was closed by something else): asked again later");
+      return OFFER_LATER;
+    case ANSWER_DARK:
+      if (!m_awaitsScreen)
+        CLog::LogF(LOGINFO,
+                   "the display of Kodi sleeps and Kodi does not move by itself any more: the "
+                   "question is put when the display is awake");
+      m_awaitsScreen = true;
+      return OFFER_LATER;
+    default:
+      if (!again)
+        CLog::LogF(LOGINFO, "the question cannot be put now (a video, a dialog, something that "
+                            "plays behind a display that sleeps): it is put when it can be");
+      return OFFER_LATER;
   }
 }
 
@@ -505,9 +609,20 @@ void CDRMDisplayWatch::Watch()
     return;
   }
 
-  // What a later look is compared with: the outputs as the start saw them. Where the start
-  // did not look at every device, a first look is taken here, when one may be.
+  // What a later look is compared with: the outputs as the start saw them. Where that is not
+  // known, a first look is taken here: at once where Kodi shows itself on no output (nothing
+  // of it is in the way, and a display that answers a moment after the start is new then),
+  // and else when one may be.
+  unsigned int looks = 0;
   bool known = !m_seen.Empty();
+  if (!known && m_inUse.name.empty() && !CDRMUtils::OtherDevicesPending())
+  {
+    m_seen = CDRMUtils::LookAtOutputs();
+    known = !m_seen.Empty();
+    if (known)
+      CLog::LogF(LOGINFO, "look {} at the outputs: connected: {}", ++looks, Connected(m_seen));
+  }
+
   std::vector<std::string> notice;
   if (known)
   {
@@ -520,8 +635,18 @@ void CDRMDisplayWatch::Watch()
   auto notBefore = started;
   auto noticeNext = started;
   int noticeTries = 0;
-  unsigned int looks = 0;
-  bool pending = false;
+  unsigned int failedLooks = 0;
+  std::chrono::seconds askAgain = ASK_AGAIN_TIME;
+  // (a look is owed while nothing is known, and after an event)
+  bool pending = !known;
+  // (no display is being offered any more: the next offer starts anew)
+  const auto forgetOffer = [this, &askAgain]
+  {
+    m_offered.clear();
+    m_offerTries = 0;
+    m_awaitsScreen = false;
+    askAgain = ASK_AGAIN_TIME;
+  };
 
   while (!m_bStop)
   {
@@ -571,7 +696,7 @@ void CDRMDisplayWatch::Watch()
       continue;
     }
 
-    if ((known && !pending) || now < notBefore)
+    if (!pending || now < notBefore)
       continue;
 
     // Nothing is looked at, and nothing is asked of Kodi, where no display could be a reason
@@ -579,7 +704,8 @@ void CDRMDisplayWatch::Watch()
     const std::string asked = Asked();
     if (!CanDoBetter(m_inUse, asked))
     {
-      pending = false;
+      pending = !known;
+      forgetOffer();
       continue;
     }
 
@@ -618,13 +744,48 @@ void CDRMDisplayWatch::Watch()
       continue;
     }
 
+    // Nobody can be asked (Kodi shows itself on no output, or its display sleeps) and something
+    // plays: Kodi is not started again under it, so that there is nothing to look for yet.
+    if ((state & STATE_PLAYING) && (m_inUse.name.empty() || (state & STATE_DARK)))
+    {
+      notBefore = now + AFTER_VIDEO_TIME;
+      continue;
+    }
+
+    // A question that waits for the display of Kodi to be awake (Offer())
+    if (m_awaitsScreen)
+    {
+      if (state & STATE_DARK)
+      {
+        notBefore = now + AFTER_VIDEO_TIME;
+        continue;
+      }
+      m_awaitsScreen = false;
+    }
+
     DRMLook found = CDRMUtils::LookAtOutputs();
     if (found.Empty())
     {
-      // (asked again later: what was pending stays so)
-      notBefore = std::chrono::steady_clock::now() + AFTER_VIDEO_TIME;
+      // (CDRMUtils::LookAtOutputs() told why.) It is tried again, each time after longer; what
+      // is owed to an event is given up after a while, the first look never.
+      ++failedLooks;
+      if (known && failedLooks >= LOOK_TRIES)
+      {
+        CLog::LogF(LOGWARNING,
+                   "the outputs could not be looked at {} times in a row: not again until a "
+                   "display is plugged in or out",
+                   failedLooks);
+        pending = false;
+        failedLooks = 0;
+        continue;
+      }
+      notBefore = std::chrono::steady_clock::now() +
+                  std::min<std::chrono::seconds>(
+                      AFTER_VIDEO_TIME * (1u << std::min(failedLooks - 1, 5u)),
+                      LOOK_AGAIN_MAX_TIME);
       continue;
     }
+    failedLooks = 0;
 
     found = KeepWhatWasNotRead(m_seen, std::move(found));
     // (told without debug logging while it is rare: how often this looks is the first thing
@@ -656,10 +817,35 @@ void CDRMDisplayWatch::Watch()
                           "compared this time");
       m_inUse = LabelInUse(found, m_node, m_inUse);
     }
+    DRMLook before = std::move(m_seen);
     m_seen = std::move(found);
 
-    if (!better.name.empty() && !m_bStop && Offer(better))
+    if (better.name.empty())
+    {
+      // (a display that was being offered has gone, or none was)
+      forgetOffer();
+      continue;
+    }
+    if (m_bStop)
       break;
+
+    const int offer = Offer(better);
+    if (offer == OFFER_MOVED)
+      break;
+
+    if (offer == OFFER_LATER)
+    {
+      // Nothing came of it. With the outputs taken as they were before, the display is new
+      // again at the next look, when it is still there then: only then is it offered again.
+      m_seen = std::move(before);
+      pending = true;
+      notBefore = std::chrono::steady_clock::now() + askAgain;
+      askAgain = std::min<std::chrono::seconds>(askAgain * 2, ASK_AGAIN_MAX_TIME);
+    }
+    else
+    {
+      forgetOffer();
+    }
   }
 
   udev_monitor_unref(monitor);

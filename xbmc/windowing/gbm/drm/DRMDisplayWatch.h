@@ -39,7 +39,13 @@ namespace GBM
  * before, and only one that ranks higher), the user is asked, and Kodi is started again, which
  * is how it takes another output. A question that nobody answers moves Kodi too, when nothing
  * plays: the screen the question is on may be one that nobody sees (a laptop with its lid
- * closed). Where Kodi shows itself on no output there is nobody to ask.
+ * closed). Where Kodi shows itself on no output, or has put its display to sleep, there is
+ * nobody to ask.
+ *
+ * An offer of which nothing comes (the question cannot be put now, or it was shown and what
+ * came back was no answer to it, or something plays) is made again later, after a new look:
+ * the display has to be there still. A question that was shown is not shown more than a few
+ * times.
  *
  * It also tells, once, when Kodi is on the panel of the machine itself because nothing is seen
  * on any output for a TV: the first thing to know when the TV stays dark.
@@ -68,7 +74,7 @@ public:
    * \param node the node of the device of that output
    * \param asked the output that the settings name
    * \param atStart the outputs of every graphics device as they were when the output was
-   * chosen; empty when that is not known (they are looked at then)
+   * chosen, or when none was found; empty when that is not known (they are looked at then)
    */
   CDRMDisplayWatch(DRMOutput inUse, std::string node, std::string asked, DRMLook atStart);
   ~CDRMDisplayWatch() override;
@@ -90,13 +96,17 @@ private:
   //! The outputs for a TV with nothing connected, where Kodi is on the panel of the machine
   //! itself for it; none otherwise
   std::vector<std::string> NoDisplayNotice() const;
-  //! \return whether Kodi is being started again
-  bool Offer(const DRMOutput& output);
+  //! Offers a display: asks the user, or starts Kodi again where there is nobody to ask
+  //! \return what became of it: settled, to be made again later, or Kodi is being started again
+  int Offer(const DRMOutput& output);
 
   DRMOutput m_inUse;
   const std::string m_node;
   DRMLook m_seen;
   std::vector<std::string> m_declined;
+  std::string m_offered; //!< the output that is being offered (QualifiedOutputName()), if any
+  int m_offerTries{0}; //!< how often its question was shown and nothing came of it
+  bool m_awaitsScreen{false}; //!< its question waits for the display of Kodi to be awake
 
   mutable CCriticalSection m_section; //!< m_asked
   std::string m_asked;
