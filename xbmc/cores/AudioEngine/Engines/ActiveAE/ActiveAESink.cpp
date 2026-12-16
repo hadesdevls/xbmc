@@ -1632,13 +1632,27 @@ void CActiveAESink::OutputResumeGap()
   // in pauses of a frame of the stream at most, as a correction of the sync has them
   const int silence = m_sampleOfSilence.pkt->pause_burst_ms;
   const int frameMs = static_cast<int>(m_sinkFormat.m_streamInfo.GetDuration());
-  for (int piece = AE::PTPAUSE::GapPiece(leftMs, frameMs); piece > 0 && !m_extError;
+  std::vector<int> pieces;
+  int gapMs = 0;
+  for (int piece = AE::PTPAUSE::GapPiece(leftMs, frameMs); piece > 0;
        piece = AE::PTPAUSE::GapPiece(leftMs, frameMs))
   {
-    m_sampleOfSilence.pkt->pause_burst_ms = piece;
-    OutputSamples(&m_sampleOfSilence);
+    pieces.push_back(piece);
+    gapMs += piece;
     leftMs -= piece;
   }
+  // The engine counted the gap as it reckoned it (CActiveAE::ResumeRawStream()) until now: from
+  // here, the device as it is and the whole gap that is still to be written. Each piece is taken
+  // off as the device holds it (OutputSamples()), and the gap is all counted while it is written.
+  m_ownAfter = gapMs / 1000.0;
+  m_stats->UpdateSinkDelay(status, 0, m_ownAfter);
+  for (size_t i = 0; i < pieces.size() && !m_extError; ++i)
+  {
+    m_ownAfter -= pieces[i] / 1000.0;
+    m_sampleOfSilence.pkt->pause_burst_ms = pieces[i];
+    OutputSamples(&m_sampleOfSilence);
+  }
+  m_ownAfter = 0.0;
   m_sampleOfSilence.pkt->pause_burst_ms = silence;
 }
 
@@ -1714,6 +1728,20 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     }
   }
 
+  // Hades: the sink's own sound is in no count of the engine while it is written, and the write
+  // waits for room in the device (CEngineStats::SinkWrites()): it is counted until the device
+  // holds it, with what is left of a gap after it
+  const bool own{samples == &m_sampleOfSilence};
+  const auto ownLeft = [&](unsigned int framesLeft)
+  {
+    return (own && m_sinkFormat.m_sampleRate > 0
+                ? static_cast<double>(framesLeft) / m_sinkFormat.m_sampleRate
+                : 0.0) +
+           m_ownAfter;
+  };
+  if (own)
+    m_stats->SinkWrites(ownLeft(totalFrames));
+
   int framesOrPackets;
 
   while (frames > 0)
@@ -1755,7 +1783,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     m_sink->GetDelay(status);
 
     if (m_requestedFormat.m_dataFormat != AE_FMT_RAW)
-      m_stats->UpdateSinkDelay(status, samples->pool ? written : 0);
+      m_stats->UpdateSinkDelay(status, samples->pool ? written : 0, ownLeft(frames));
   }
 
   if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)
@@ -1768,7 +1796,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     // (Hades: a packet left out for the sync was not counted by the engine, CActiveAE::RunStages())
     const bool counted{samples->pool &&
                        (samples->pkt->nb_samples > 0 || samples->pkt->pause_burst_ms > 0)};
-    m_stats->UpdateSinkDelay(status, counted ? 1 : 0);
+    m_stats->UpdateSinkDelay(status, counted ? 1 : 0, ownLeft(0));
   }
 
   // Hades: a sound (anything but the sink's own silence) went to the device: the output is played

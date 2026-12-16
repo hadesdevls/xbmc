@@ -206,7 +206,9 @@ class CEngineStats
 {
 public:
   void Reset(unsigned int sampleRate, bool pcm);
-  void UpdateSinkDelay(const AEDelayStatus& status, int samples);
+  void UpdateSinkDelay(const AEDelayStatus& status, int samples, double ownPending = 0.0);
+  //! Hades: the sink is writing this much (s) of its own sound (m_sinkOwnPending)
+  void SinkWrites(double ownPending);
   void AddSamples(int samples, const std::list<CActiveAEStream*>& streams);
   void GetDelay(AEDelayStatus& status);
   void AddStream(unsigned int streamid);
@@ -233,6 +235,9 @@ protected:
   int m_bufferedSamples;
   unsigned int m_sinkSampleRate;
   AEDelayStatus m_sinkDelay;
+  //! Hades: what the sink writes, or has still to write, of its own sound (its silence, the gap
+  //! before a resumed stream), s: no other count has it until the device holds it
+  double m_sinkOwnPending{0.0};
   bool m_suspended;
   AEAudioFormat m_sinkFormat;
   bool m_pcmOutput;

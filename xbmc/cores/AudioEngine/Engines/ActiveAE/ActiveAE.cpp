@@ -141,20 +141,35 @@ void CEngineStats::Reset(unsigned int sampleRate, bool pcm)
   m_sinkDelay.SetDelay(0.0);
   m_sinkSampleRate = sampleRate;
   m_bufferedSamples = 0;
+  m_sinkOwnPending = 0.0;
   m_suspended = false;
   m_pcmOutput = pcm;
 }
 
-void CEngineStats::UpdateSinkDelay(const AEDelayStatus& status, int samples)
+void CEngineStats::UpdateSinkDelay(const AEDelayStatus& status, int samples, double ownPending)
 {
   std::unique_lock lock(m_lock);
   m_sinkDelay = status;
+  m_sinkOwnPending = ownPending;
   if (samples > m_bufferedSamples)
   {
     CLog::Log(LOGERROR, "CEngineStats::UpdateSinkDelay - inconsistency in buffer time");
   }
   else
     m_bufferedSamples -= samples;
+}
+
+// Hades: the sink writes its own sound (its silence while a stream is paused or none sends, the
+// gap before a resumed stream) as the engine's: the write waits for room in the device, for as
+// long as the sound lasts. Meanwhile the delay that the sink said last has not got it, nor has
+// what the engine counts, and every measure of the sync taken then missed it: at a start, the
+// measures taken before the sink took the first packet put the sound ahead by that much (a frame
+// of passthrough, AC-3 32 ms), and the correction left the stream behind the picture by as much
+// as those measures weighed in the average (21 ms, under every threshold, for the whole film).
+void CEngineStats::SinkWrites(double ownPending)
+{
+  std::unique_lock lock(m_lock);
+  m_sinkOwnPending = ownPending;
 }
 
 void CEngineStats::AddSamples(int samples, const std::list<CActiveAEStream*>& streams)
@@ -172,6 +187,7 @@ void CEngineStats::GetDelay(AEDelayStatus& status)
 {
   std::unique_lock lock(m_lock);
   status = m_sinkDelay;
+  status.delay += m_sinkOwnPending; // (Hades: SinkWrites())
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
@@ -248,6 +264,7 @@ void CEngineStats::GetDelay(AEDelayStatus& status, CActiveAEStream *stream)
 {
   std::unique_lock lock(m_lock);
   status = m_sinkDelay;
+  status.delay += m_sinkOwnPending; // (Hades: SinkWrites())
   status.delay += static_cast<double>(m_sinkLatency);
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
@@ -273,6 +290,7 @@ void CEngineStats::GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream)
   std::unique_lock lock(m_lock);
   AEDelayStatus status;
   status = m_sinkDelay;
+  status.delay += m_sinkOwnPending; // (Hades: SinkWrites())
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
