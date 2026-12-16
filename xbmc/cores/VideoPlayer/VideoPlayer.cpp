@@ -20,6 +20,7 @@
 #include "DVDDemuxers/DVDDemuxUtils.h"
 #include "DVDDemuxers/DVDDemuxVobsub.h"
 #include "DVDDemuxers/DVDFactoryDemuxer.h"
+#include "DVDInputStreams/BluraySecondaryStreams.h"
 #include "DVDInputStreams/DVDFactoryInputStream.h"
 #include "DVDInputStreams/DVDInputStream.h"
 #include "network/NetworkFileItemClassify.h"
@@ -1251,6 +1252,24 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
 
   bool valid;
 
+  // Hades: of a Blu-ray, the picture-in-picture streams come after the others, unless the user chose
+  // one for this file (BluraySecondaryStreams.h)
+  const auto secondaryLast = [this](std::vector<SelectionStream> streams, int chosenIndex)
+  {
+    if (m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY) && m_pDemuxer)
+      KODI::BLURAYSTREAMS::SecondaryLast(
+          streams,
+          [this](const SelectionStream& s)
+          {
+            const CDemuxStream* stream = STREAM_SOURCE_MASK(s.source) == STREAM_SOURCE_DEMUX
+                                             ? m_pDemuxer->GetStream(s.demuxerId, s.id)
+                                             : nullptr;
+            return stream ? stream->dvdNavId : 0;
+          },
+          [chosenIndex](const SelectionStream& s) { return s.type_index == chosenIndex; });
+    return streams;
+  };
+
   // open video stream
   valid   = false;
 
@@ -1273,7 +1292,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
   }
 #endif
   PredicateVideoFilter vf(videoStream);
-  for (const auto& stream : m_SelectionStreams.Get(StreamType::VIDEO, vf))
+  for (const auto& stream :
+       secondaryLast(m_SelectionStreams.Get(StreamType::VIDEO, vf), videoStream))
   {
     if (OpenStream(m_CurrentVideo, stream.demuxerId, stream.id, stream.source, reset))
     {
@@ -1292,7 +1312,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
   if (!m_playerOptions.videoOnly && !m_audioOutputFailed)
   {
     PredicateAudioFilter af(m_processInfo->GetVideoSettings().m_AudioStream, m_playerOptions.preferStereo);
-    for (const auto& stream : m_SelectionStreams.Get(StreamType::AUDIO, af))
+    for (const auto& stream : secondaryLast(m_SelectionStreams.Get(StreamType::AUDIO, af),
+                                            m_processInfo->GetVideoSettings().m_AudioStream))
     {
       if(OpenStream(m_CurrentAudio, stream.demuxerId, stream.id, stream.source, reset))
       {
@@ -1591,7 +1612,11 @@ bool CVideoPlayer::IsBetterStream(const CCurrentStream& current, CDemuxStream* s
       return true;
     if (current.type == StreamType::SUBTITLE && stream->dvdNavId == m_dvd.iSelectedSPUStream)
       return true;
-    if (current.type == StreamType::VIDEO && current.id < 0)
+    // Hades: never the picture-in-picture video of a Blu-ray, which can come first
+    // (BluraySecondaryStreams.h)
+    if (current.type == StreamType::VIDEO && current.id < 0 &&
+        !(m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY) &&
+          KODI::BLURAYSTREAMS::IsSecondary(stream->dvdNavId)))
       return true;
   }
   else

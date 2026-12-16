@@ -13,6 +13,7 @@
 #include "DVDInputStreams/DVDInputStreamNavigator.h"
 #include "Mpeg2SoftTelecine.h"
 #ifdef HAVE_LIBBLURAY
+#include "DVDInputStreams/BluraySecondaryStreams.h"
 #include "DVDInputStreams/DVDInputStreamBluray.h"
 #endif
 #include "DVDInputStreams/DVDInputStreamFFmpeg.h"
@@ -3820,6 +3821,13 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
         delete stream;
         return nullptr;
       }
+      // Hades: a picture-in-picture stream of the disc is never what the player opens by itself
+      // (BluraySecondaryStreams.h); it stays one the user can choose
+      if (KODI::BLURAYSTREAMS::IsSecondary(pStream->id))
+        CLog::Log(LOGINFO,
+                  "CDVDDemuxFFmpeg::AddStream - PID 0x{:x} is a picture-in-picture {} stream of "
+                  "the disc: the player does not open it by itself, it can be chosen",
+                  pStream->id, stream->type == StreamType::VIDEO ? "video" : "audio");
       const auto bluray{std::static_pointer_cast<CDVDInputStreamBluray>(m_pInput)};
       std::string blurayLanguage;
       bluray->GetStreamInfo(pStream->id, blurayLanguage);

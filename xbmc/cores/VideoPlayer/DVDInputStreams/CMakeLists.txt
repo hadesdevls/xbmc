@@ -13,7 +13,8 @@ set(SOURCES BlurayStateSerializer.cpp
             InputStreamPVRChannel.cpp
             InputStreamPVRRecording.cpp)
 
-set(HEADERS BlurayStateSerializer.h
+set(HEADERS BluraySecondaryStreams.h
+            BlurayStateSerializer.h
             DVDFactoryInputStream.h
             DVDInputStream.h
             DVDInputStreamFFmpeg.h
