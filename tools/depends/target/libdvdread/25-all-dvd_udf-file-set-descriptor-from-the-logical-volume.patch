@@ -1,0 +1,82 @@
+From 50009a0e36bb3c0d55fcbeb4837999ab8f4e657b Mon Sep 17 00:00:00 2001
+From: Mario Holbe <mario.holbe@tu-ilmenau.de>
+Date: Fri, 7 Aug 2026 18:41:55 +0300
+Subject: [PATCH] dvd_udf: fix failure for discs storing file system descriptor
+ at the end
+
+libdvdread is very likely to fail on discs/images that store their File
+System Descriptor at the end of the disc/image rather than at the
+beginning. This is due to the "strategy" libdvdread uses to find it:
+libdvdread scans sequentially from the beginning of the disc/image for
+the File System Descriptor and identifies it by a single byte tag.
+
+Aside from wasting lots of time on discs/images that store their File
+System Descriptor at the end there is quite a good chance to stumble
+across a random data block that accidentally starts with this tag (and
+failing on it) before finding the real File System Descriptor.
+
+As far as I can see, at least CDBurnerXP seems to (be able to) create
+such images - at least if my interpretation of the Implementation
+Identifier "NMS DVDProLib" is correct.
+
+This fixes it by obtaining the File System Descriptor location from the
+Logical Volume Descriptor.
+
+[saifelden: read it with UDFLongAD() instead of a new parser, and clear the location when unset]
+
+Co-authored-by: Saifelden Mohamed Ismail <saifeldenmi@gmail.com>
+(cherry picked from commit 50009a0e36bb3c0d55fcbeb4837999ab8f4e657b)
+---
+ src/dvd_udf.c | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/src/dvd_udf.c b/src/dvd_udf.c
+index 62de353..be22420 100644
+--- a/src/dvd_udf.c
++++ b/src/dvd_udf.c
+@@ -83,6 +83,8 @@ struct Partition {
+   uint32_t AccessType;
+   uint32_t Start;
+   uint32_t Length;
++  uint32_t FSD_Location;
++  uint32_t FSD_Length;
+ };
+ 
+ struct AD {
+@@ -777,6 +779,8 @@ static int UDFFindPartition( dvd_reader_t *ctx, int partnum,
+   MVDS_length = avdp.mvds.length;
+ 
+   part->valid = 0;
++  part->FSD_Location = 0;
++  part->FSD_Length = 0;
+   volvalid = 0;
+   i = 1;
+   do {
+@@ -804,8 +808,16 @@ static int UDFFindPartition( dvd_reader_t *ctx, int partnum,
+         /* Logical Volume Descriptor */
+         if( UDFLogVolume( LogBlock ) ) {
+           /* TODO: sector size wrong! */
+-        } else
+-          volvalid = 1;
++        } else {
++          struct AD fsd;
++
++          UDFLongAD( &LogBlock[ 248 ], &fsd );
++          if( part->Number == fsd.Partition ) {
++            part->FSD_Location = fsd.Location;
++            part->FSD_Length = fsd.Length;
++            volvalid = 1;
++          }
++        }
+       }
+ 
+     } while( ( lbnum <= MVDS_location + ( MVDS_length - 1 )
+@@ -848,7 +860,7 @@ uint32_t UDFFindFile( dvd_reader_t *ctx, const char *filename,
+     SetUDFCache(ctx, PartitionCache, 0, &partition);
+ 
+     /* Find root dir ICB */
+-    lbnum = partition.Start;
++    lbnum = partition.Start + partition.FSD_Location;
+     do {
+       ret = DVDReadLBUDF( ctx, lbnum++, 1, LogBlock, 0 );
+       if( ret < 0 ) {

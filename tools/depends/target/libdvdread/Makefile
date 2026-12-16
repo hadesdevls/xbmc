@@ -23,7 +23,8 @@ DEPS = ../../Makefile.include LIBDVDREAD-VERSION Makefile ../../download-files.i
                                   21-all-dvd_reader-bound-directory-path.patch \
                                   22-all-dvd_udf-backup-VDS-from-rvds.patch \
                                   23-all-ifo_read-avoid-large-negative-info_length.patch \
-                                  24-all-ifo_read-error-if-vobu_admap-last_byte-too-small.patch
+                                  24-all-ifo_read-error-if-vobu_admap-last_byte-too-small.patch \
+                                  25-all-dvd_udf-file-set-descriptor-from-the-logical-volume.patch
 
 MESON_BUILD_TYPE=release
 
@@ -76,6 +77,7 @@ all: .installed-$(PLATFORM)
 	cd $(PLATFORM); patch -p1 -i ../22-all-dvd_udf-backup-VDS-from-rvds.patch
 	cd $(PLATFORM); patch -p1 -i ../23-all-ifo_read-avoid-large-negative-info_length.patch
 	cd $(PLATFORM); patch -p1 -i ../24-all-ifo_read-error-if-vobu_admap-last_byte-too-small.patch
+	cd $(PLATFORM); patch -p1 -i ../25-all-dvd_udf-file-set-descriptor-from-the-logical-volume.patch
 ifeq ($(TARGET_PLATFORM),windows)
 	cd $(PLATFORM); patch -p1 -i ../03-win-add_defines.patch
 	cd $(PLATFORM); patch -p1 -i ../04-win-uwp_compat.patch
