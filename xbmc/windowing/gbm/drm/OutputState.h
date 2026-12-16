@@ -703,7 +703,9 @@ public:
    *        changed a setting during native output. Replaces what was said before; a property
    *        whose intent the driver refused is not given one again, nor one that stays at the
    *        transport's value (Kodi asks for its own with its next change of mode). Connector
-   *        properties only.
+   *        properties only. Hades: and the HDR metadata that Kodi's own HDR state has (a blob, by
+   *        its id: 0, or one that Kodi keeps alive while it may be queued), in place of the blob
+   *        found, which a request of Kodi's that had not gone out yet may have taken away already.
    */
   void SetIntents(const std::vector<std::pair<std::string, uint64_t>>& intents)
   {
@@ -712,7 +714,7 @@ public:
     for (const auto& [name, value] : intents)
       for (auto& entry : m_entries)
         if (entry.role == Role::CONNECTOR && entry.info.name == name && entry.restorable &&
-            !entry.leaveEmpty && !entry.atTransport && entry.info.kind != Kind::BLOB &&
+            !entry.leaveEmpty && !entry.atTransport &&
             entry.info.Accepts(value) && !m_intentRefused.count(entry.Key()))
         {
           entry.hasIntent = true;
@@ -725,6 +727,15 @@ public:
   {
     const Entry* entry = Find(role, name);
     if (!entry || !entry->restorable || entry->info.kind == Kind::BLOB)
+      return std::nullopt;
+    return entry->original;
+  }
+
+  //! Hades: the id of the blob that a blob property had when it was captured (0: none), for the log
+  std::optional<uint64_t> FoundBlob(Role role, std::string_view name) const
+  {
+    const Entry* entry = Find(role, name);
+    if (!entry || entry->info.kind != Kind::BLOB)
       return std::nullopt;
     return entry->original;
   }

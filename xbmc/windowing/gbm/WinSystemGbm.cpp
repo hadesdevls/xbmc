@@ -6608,6 +6608,29 @@ void CWinSystemGbm::HandBackIntents(COutputHandover& state)
             "the one that the menus need, and no other follows it",
             CHdmiVrrOff::PROPERTY, want, *found);
     }
+    // Hades: the HDR metadata: what Kodi's own HDR state has (CHDRSignal: what SetHDR() asked for
+    // last, which SettleHDR() then compares with what the kernel has), in place of the blob found.
+    // Kodi takes the HDR metadata of the video before away for native Dolby Vision (SetHDR() is
+    // given no picture for it) in its request, and the capture reads the kernel: where that request
+    // had not gone out yet (a Dolby Vision video opened while an HDR10 one was paused, amdgpu: the
+    // capture 265 ms after the request, with no commit between), the capture found the metadata of
+    // the video before, and the end gave them back. The menus went on with them, SettleHDR() found
+    // "other HDR metadata than Kodi asked for", and only the next change of mode took them away.
+    // The capture itself is left as it is: the same request carries the video's own colorimetry
+    // and depth, which the end must not give the menus. Where the two agree (every start without
+    // such a request waiting) nothing changes. HDR over the tunnel never captures the property.
+    if (m_queuedHdrMetadata)
+    {
+      intents.emplace_back("HDR_OUTPUT_METADATA", *m_queuedHdrMetadata);
+      const auto found = state.FoundBlob("HDR_OUTPUT_METADATA");
+      if (found && *found != *m_queuedHdrMetadata && state.TakeHdrIntentNotice())
+        CLog::Log(LOGINFO,
+                  "DVBridge: the end of native output gives the output the HDR metadata that Kodi "
+                  "asks for now ({}), not what it had when native output started ({}): Kodi had "
+                  "changed them in a request that had not gone out yet then, or has since",
+                  *m_queuedHdrMetadata ? "its own" : "none",
+                  *found ? "HDR metadata" : "none");
+    }
   }
   state.SetHandBackIntents(intents);
 }
