@@ -273,7 +273,10 @@ protected:
   //! Hades: GetDelayHoldingSilence(), with m_lock held
   void GetDelayLocked(AEDelayStatus& status);
   bool m_silenceHeld{false};
-  bool m_suspended;
+  //! whether the engine is suspended (AE_TOP_CONFIGURED_SUSPEND: it reads no message of its streams
+  //! until it is back). Hades: set and cleared by the engine as it suspends and as it is configured
+  //! again, not by Reset(), see there
+  bool m_suspended{false};
   AEAudioFormat m_sinkFormat;
   bool m_pcmOutput;
   bool m_sinkNeedIecPack{false};

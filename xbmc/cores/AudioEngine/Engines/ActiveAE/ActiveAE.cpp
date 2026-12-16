@@ -150,7 +150,13 @@ void CEngineStats::Reset(unsigned int sampleRate, bool pcm)
   m_bufferedSamples = 0;
   m_sinkOwnPending = 0.0;
   m_silenceHeld = false;
-  m_suspended = false;
+  // Hades: not m_suspended: a reset of the figures of the output is no end of a suspension. A flush
+  // of the only stream resets them (FlushEngine()), and the player flushes its audio as it closes a
+  // video: while the display was lost for the end of native Dolby Vision, the engine stayed
+  // suspended and read no message of its streams, but said that it was not, and FreeStream() waited
+  // its second for an answer that came after the display was back ("FreeStream - failed"). The
+  // engine says that it is no longer suspended where it opens its output again (Configure()) and
+  // where it leaves AE_TOP_CONFIGURED_SUSPEND.
   m_pcmOutput = pcm;
 }
 
@@ -1651,6 +1657,9 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
     // (Hades: as what the streams have, below)
     for (CActiveAEStream* stream : m_streams)
       DropRawHold(stream, "the output is opened again");
+    // (Hades: the output is opened again: no longer suspended, as Kodi had it with the flush below,
+    // CEngineStats::Reset())
+    m_stats.SetSuspended(false);
     FlushEngine();
     m_sinkInitFailed = !InitSink();
     if (m_sinkInitFailed)
