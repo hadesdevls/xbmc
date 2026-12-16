@@ -224,6 +224,11 @@ protected:
   void FindDVLayers();
   void KeepDVLayers();
   void ReportDVLayers();
+  //! Hades: the offset of the decoding times of the two tracks that the join learned
+  //! (CDVLayerMerge::CONFIRM), in the log once it is not 0 and when it changes, a few times a pair
+  void TellDVOffset();
+  uint64_t m_dvOffsetsTold = 0; //!< CDVLayerMerge::Counts::offsets when it was told last
+  unsigned int m_dvOffsetLines = 0; //!< lines of the log about it for this pair
   //! what the packets of an unverified pair said: the base stream becomes Dolby Vision, or the
   //! two tracks go on as two streams
   void CheckDVLayers();
