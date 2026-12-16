@@ -17,6 +17,7 @@
 #include "guilib/Texture.h"
 #include "network/NetworkFileItemClassify.h"
 #include "playlists/PlayListFileItemClassify.h"
+#include "playlists/PlayListM3U.h"
 #include "pvr/utils/PVRStreamUtils.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
@@ -799,6 +800,35 @@ bool CDVDFileInfo::CanExtract(const CFileItem& fileItem)
   return true;
 }
 
+std::string CDVDFileInfo::StrmTarget(const std::string& path)
+{
+  if (!CFileItem(path, false).IsStrm() || URIUtils::IsPlugin(path) ||
+      URIUtils::IsUPnP(path) || URIUtils::IsInternetStream(path) ||
+      ((URIUtils::IsFTP(path) || URIUtils::IsHTTP(path)) && URIUtils::IsRemote(path) &&
+       !URIUtils::IsOnLAN(path)))
+    return {};
+
+  PLAYLIST::CPlayListM3U strm;
+  if (!strm.Load(path) || strm.size() != 1)
+    return {};
+  const std::shared_ptr<CFileItem> entry = strm[0];
+  if (!entry)
+    return {};
+  // (a playlist marks every entry as playable and with its folder; any other property comes from
+  // the .strm: #KODIPROP for an add-on that plays it, a start or end offset, subtitles)
+  for (const auto& [key, value] : entry->GetProperties())
+  {
+    if (key != "IsPlayable" && key != "BasePath")
+      return {};
+  }
+  const CFileItem target(entry->GetPath(), false);
+  if (!CanExtract(target))
+    return {};
+  CLog::LogF(LOGDEBUG, "{} names {}, whose video is read", CURL::GetRedacted(path),
+             CURL::GetRedacted(target.GetPath()));
+  return target.GetPath();
+}
+
 /**
  * \brief Open the item pointed to by pItem and extract streamdetails
  * \return true if the stream details have changed
@@ -808,9 +838,6 @@ bool CDVDFileInfo::GetFileStreamDetails(CFileItem* pItem, const std::atomic<bool
   if (!pItem)
     return false;
 
-  if (!CanExtract(*pItem))
-    return false;
-
   std::string strFileNameAndPath;
   if (pItem->HasVideoInfoTag())
     strFileNameAndPath = pItem->GetVideoInfoTag()->m_strFileNameAndPath;
@@ -818,7 +845,16 @@ bool CDVDFileInfo::GetFileStreamDetails(CFileItem* pItem, const std::atomic<bool
   if (strFileNameAndPath.empty())
     strFileNameAndPath = pItem->GetDynPath();
 
-  std::string playablePath = strFileNameAndPath;
+  // Hades: a .strm that names one file that can be read is read as that file (StrmTarget())
+  std::string strmTarget;
+  if (!CanExtract(*pItem))
+  {
+    strmTarget = StrmTarget(strFileNameAndPath);
+    if (strmTarget.empty())
+      return false;
+  }
+
+  std::string playablePath = strmTarget.empty() ? strFileNameAndPath : strmTarget;
   if (URIUtils::IsStack(playablePath))
     playablePath = XFILE::CStackDirectory::GetFirstStackedFile(playablePath);
 

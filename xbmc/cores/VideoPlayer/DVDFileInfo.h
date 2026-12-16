@@ -50,6 +50,20 @@ public:
   static bool CanExtract(const CFileItem& fileItem);
 
   /*!
+   * \brief Hades: the file that a .strm names, where its video is read as that file's would be
+   *
+   * A .strm (a playlist) is not read as a video (CanExtract()). One that names one file, without
+   * properties for an add-on that plays it (#KODIPROP), which CanExtract() allows (a file here
+   * or on the network of the home: not a stream of the Internet, an add-on's item or a disc),
+   * is read as that file, when the library scans it. Only the .strm itself is read to know
+   * that, and only where it is not on the Internet.
+   * \param path the .strm (the file that is read for the details: the item of a scan can be the
+   *        folder of a movie, whose file is the .strm)
+   * \return the path of that file, or empty
+   */
+  static std::string StrmTarget(const std::string& path);
+
+  /*!
    * @brief Probe the files streams and store the info in the VideoInfoTag
    * @param stop Hades: when it becomes true, from any thread, the open, the seek and the reads of
    *        the probe return at once, nothing is stored in the item, and the answer is false. It has
