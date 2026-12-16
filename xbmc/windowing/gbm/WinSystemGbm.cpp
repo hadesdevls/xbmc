@@ -3898,18 +3898,13 @@ bool CWinSystemGbm::Show(bool raise)
 
 void CWinSystemGbm::Register(IDispResource* resource)
 {
-  std::unique_lock lock(m_resourceSection);
-  m_resources.push_back(resource);
+  // (Hades: told of a loss that is on as it registers)
+  m_dispResources.Register(resource);
 }
 
 void CWinSystemGbm::Unregister(IDispResource* resource)
 {
-  std::unique_lock lock(m_resourceSection);
-  std::vector<IDispResource*>::iterator i = find(m_resources.begin(), m_resources.end(), resource);
-  if (i != m_resources.end())
-  {
-    m_resources.erase(i);
-  }
+  m_dispResources.Unregister(resource);
 }
 
 void CWinSystemGbm::OnLostDevice()
@@ -3924,35 +3919,14 @@ void CWinSystemGbm::OnLostDevice()
     return;
   }
   CLog::Log(LOGDEBUG, "{} - notify display change event", __FUNCTION__);
-  m_dispReset = true;
   m_ctaVicKept.Lost(); // (Hades: CCtaVicKept)
-
-  std::unique_lock lock(m_resourceSection);
-  std::vector<IDispResource*> resources = m_resources;
-
-  for (auto resource : resources)
-  {
-    if (find(m_resources.begin(), m_resources.end(), resource) == m_resources.end())
-      continue;
-
-    resource->OnLostDisplay();
-  }
+  m_dispResources.TellLost();
 }
 
 void CWinSystemGbm::OnResetDisplay()
 {
   CLog::Log(LOGDEBUG, "{} - notify display reset event", __FUNCTION__);
-
-  std::unique_lock lock(m_resourceSection);
-  std::vector<IDispResource*> resources = m_resources;
-
-  for (auto resource : resources)
-  {
-    if (find(m_resources.begin(), m_resources.end(), resource) == m_resources.end())
-      continue;
-
-    resource->OnResetDisplay();
-  }
+  m_dispResources.TellReset();
 }
 
 std::unique_ptr<CVideoSync> CWinSystemGbm::GetVideoSync(CVideoReferenceClock* clock)
