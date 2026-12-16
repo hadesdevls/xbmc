@@ -17,6 +17,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
+#include "utils/DVBridgeDiagnosticState.h"
 #endif
 
 class CGuiCompositeShaderGLES;
@@ -94,6 +95,8 @@ private:
   bool m_dvOverlays = true;
   //! A Dolby Vision frame has reached the display since the output was last restored
   bool m_dvSignalling = false;
+  bool DVBridgeBeginRejected(const char* stage);
+  DVBRIDGE::DiagnosticFailures m_dvBeginFailures;
 #endif
 };
 

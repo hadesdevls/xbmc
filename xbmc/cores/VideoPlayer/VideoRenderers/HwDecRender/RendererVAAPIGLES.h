@@ -10,6 +10,9 @@
 
 #include "VaapiEGL.h"
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
+#ifdef HAVE_DVBRIDGE
+#include "utils/DVBridgeDiagnosticState.h"
+#endif
 
 #include <array>
 #include <memory>
@@ -67,6 +70,10 @@ protected:
   // YUY2 / Y210 / Y212 / Y216). Captured at Configure and read by
   // GetShaderFormat to pick the matching sampling path.
   std::int32_t m_vaapiFourcc{};
+#ifdef HAVE_DVBRIDGE
+  bool DVFrameRejected(const char* stage);
+  DVBRIDGE::DiagnosticFailures m_dvRejected;
+#endif
   VAAPI::CVaapiTexturePool m_texturePool;
   VAAPI::CVaapiTexture* m_vaapiTextures[NUM_BUFFERS]{};
   std::array<std::unique_ptr<KODI::UTILS::EGL::CEGLFence>, NUM_BUFFERS> m_fences;

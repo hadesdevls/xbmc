@@ -10,6 +10,7 @@
 
 #include "DRMUtils.h"
 #include "utils/log.h"
+#include "utils/DVBridgeDiagnosticState.h"
 
 #include <chrono>
 #include <cstdint>
@@ -49,6 +50,9 @@ private:
                        bool strict = false);
   void FinishRequest(bool accepted);
   void DisableOtherOutputs(int& flags);
+  void LogDVFailure(const char* stage, int error);
+  DVBRIDGE::DiagnosticFailures m_dvFailures;
+  bool m_dvCommitReported{false};
 
   bool m_need_modeset{true};
   bool m_active = true;
@@ -68,6 +72,7 @@ private:
     bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
     void CacheProperties();
     void LogAtomicRequest();
+    void LogAtomicRequest(uint8_t logLevel) { LogAtomicRequest(logLevel, m_atomicRequestItems); }
 
     static void LogAtomicDiff(CDRMAtomicRequest* current, CDRMAtomicRequest* old);
 
