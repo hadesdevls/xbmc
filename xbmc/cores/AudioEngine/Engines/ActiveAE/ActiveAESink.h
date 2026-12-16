@@ -11,6 +11,7 @@
 #include "cores/AudioEngine/AESinkFactory.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEFollowDisplay.h"
+#include "cores/AudioEngine/Engines/ActiveAE/ActiveAESinkSound.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Interfaces/AESink.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
@@ -185,6 +186,9 @@ protected:
   XbmcThreads::EndTime<> m_extSilenceTimer;
 
   CSampleBuffer m_sampleOfSilence;
+  //! Hades: whether what the output holds may be part of a sound, or is only m_sampleOfSilence:
+  //! the silence is let go of at once when the output is closed (CloseSink(), CSinkSound)
+  CSinkSound m_sound;
   enum
   {
     CHECK_SWAP,
