@@ -230,9 +230,16 @@ private:
   std::shared_ptr<IPlayer> GetInternal();
   void CreatePlayer(const CPlayerCoreFactory &factory, const std::string &player, IPlayerCallback& callback);
   void CloseFile(bool reopen = false);
+  //! Hades: with m_playerLock held: m_pPlayer let go of; what the caller destroys once it has let go
+  //! of the lock (nullptr if another thread still holds the player: kept in m_retiredPlayers)
+  std::shared_ptr<IPlayer> LetGoOfPlayer();
+  //! Hades: the players of m_retiredPlayers that nothing else holds now, destroyed (FrameMove())
+  void DestroyRetiredPlayers();
 
   std::shared_ptr<IPlayer> m_pPlayer;
   mutable CCriticalSection m_playerLock;
+  //! Hades: players let go of while another thread held them (LetGoOfPlayer(), m_playerLock)
+  std::vector<std::shared_ptr<IPlayer>> m_retiredPlayers;
   //! Hades: LockOpens(), and the latest open handed to a player (OpenFile(), under that lock)
   mutable CCriticalSection m_openSection;
   unsigned int m_openId{0};
