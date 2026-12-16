@@ -15,6 +15,7 @@
 #include "windowing/Resolution.h"
 
 #include <map>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
@@ -66,8 +67,22 @@ public:
   const RESOLUTION_INFO& GetResolutionInfo(RESOLUTION resolution) const;
   RESOLUTION_INFO& GetResolutionInfo(size_t index);
   RESOLUTION_INFO& GetResolutionInfo(RESOLUTION resolution);
-  size_t ResolutionInfoSize() const { return m_resolutions.size(); }
+  //! (Hades: under the lock of the list, as GetResolutionInfo(): it may be replaced meanwhile)
+  size_t ResolutionInfoSize() const;
   void AddResolutionInfo(const RESOLUTION_INFO &resolution);
+  /*!
+   * \brief Hades: the resolutions of the display (from RES_CUSTOM on) replaced in one step,
+   *        under the lock of the list, with the calibrations applied (ApplyCalibrations())
+   * \param resolutions the resolutions of the display, each as AddResolutionInfo() takes it
+   * \param desktop the one of them that RES_DESKTOP is a copy of; none: it stays as it was
+   *
+   * For a window system that makes its resolutions while Kodi runs (GBM, when the display
+   * changed), while other threads may read them: GetResolutionInfo() gives a reference. The list
+   * before is kept until Kodi ends, not freed, so that such a reference stays valid (of the list
+   * before), and no reader sees a list half made (settings/ResolutionListReplace.h).
+   */
+  void ReplaceCustomResolutions(const std::vector<RESOLUTION_INFO>& resolutions,
+                                std::optional<size_t> desktop);
 
   const RESOLUTION_INFO& GetCurrentResolutionInfo() const { return GetResolutionInfo(m_currentResolution); }
   RESOLUTION_INFO& GetCurrentResolutionInfo() { return GetResolutionInfo(m_currentResolution); }
@@ -155,6 +170,8 @@ private:
   using ResolutionInfos = std::vector<RESOLUTION_INFO>;
   ResolutionInfos m_resolutions;
   ResolutionInfos m_calibrations;
+  //! Hades: the lists that ReplaceCustomResolutions() replaced, kept (see there)
+  std::vector<ResolutionInfos> m_retired;
 
   float m_zoomAmount{1.0f}; // current zoom amount
   float m_pixelRatio{1.0f}; // current pixel ratio
