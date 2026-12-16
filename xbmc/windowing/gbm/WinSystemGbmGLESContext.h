@@ -27,6 +27,7 @@
 #include "DVEngineSettings.h"
 #include "PresentLag.h"
 #include "DVGuiLevel.h"
+#include "DVGuiStep.h"
 #include "DVModeMove.h"
 #include "DVPathChoice.h"
 #include "DVPresentStall.h"
@@ -600,6 +601,12 @@ private:
     bool paced = false;
     //! the frame had no GUI elements (subtitles or not), and its picture did not stand still
     bool guiFree = false;
+    //! Hades: the fidelity step-down level of the frames without GUI elements of its format (the
+    //! level it was drawn at but where CDVGuiStep drew a frame with GUI elements below it), and
+    //! whether its time is one that CDVGuiStep takes: it had GUI elements, its picture did not
+    //! stand still, and its ladder has a level below that one
+    int base = 0;
+    bool guiStep = false;
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
@@ -739,6 +746,9 @@ private:
   //! (CDVStepDown), unless the setting keeps the faithful picture (0)
   int DVStepLevel(bool layered, uint64_t format, unsigned int ladder);
   int m_dvStepLevel = 0; //!< of the last frame that was prepared
+  //! Hades: ... and the level of the frames without GUI elements of its format (CDVStepDown):
+  //! m_dvStepLevel but for a frame with GUI elements that CDVGuiStep draws below it
+  int m_dvStepBase = 0;
   int m_dvStepForced = -1; //!< the settings, read for ...
   bool m_dvStepAuto = true; //!< (videoscreen.hadesdvstepmode) ...
   bool m_dvStepRead = false; //!< ... this native output
@@ -765,6 +775,10 @@ private:
     //! it was drawn at: what CDVGuiLevel::Presented() is told
     bool gui = false;
     int drawn = 0;
+    //! Hades: the level of the frames without GUI elements of its format, and whether it is a frame
+    //! that CDVGuiStep::Presented() is told of (as DVGpuTimer::guiStep)
+    int base = 0;
+    bool guiStep = false;
   };
   DVStepFrame m_dvStepFrame; //!< the frame prepared this pass
   DVStepFrame m_dvStepFlipFrame; //!< the last one presented a frame ahead, whose flip is to come
@@ -785,6 +799,13 @@ private:
   int m_dvGuiDrawn = 0;
   //! Log a change of it, for the frames of that format and step-down level
   void DVGuiLevelReport(const CDVGuiLevel::Step& step, uint64_t format, int level);
+  //! Hades: the fidelity step-down level of frames with GUI elements over the picture, where those
+  //! frames do not keep up at the level of the frames without them (CDVGuiStep), by picture
+  //! format, that level, ladder and refresh period, where Kodi chooses the fidelity (as m_dvStep).
+  //! Kept across videos.
+  CDVGuiStep m_dvGuiStep;
+  //! Log a change of it, for the frames with GUI elements of that format
+  void DVGuiStepReport(const CDVGuiStep::Step& step, uint64_t format);
   //! The timer of the frame packed this pass (-1: none), which is told the pace it is presented at
   int m_dvGpuTimerFrame = -1;
   void DVGpuTimerPaced(CDVStepDown::Pace pace);
@@ -856,7 +877,8 @@ private:
                      unsigned int ladder,
                      bool gui,
                      int top,
-                     bool guiFree);
+                     bool guiFree,
+                     bool guiStep);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
   void DVPathUntimed(bool measured, bool layered, uint64_t load);
   //! Log what a measurement decided for the frames of a load, if anything
