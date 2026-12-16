@@ -21,24 +21,43 @@
 
 namespace
 {
+using KODI::DISC::CScanResults;
 using KODI::MPEG2::CSoftTelecineDetector;
 
 constexpr uint64_t MIN_TITLE_TICKS = 120ULL * 90000ULL; // two minutes, in 90 kHz ticks
 constexpr size_t MAX_TITLES = 12;
 
-// the reads of an image, as the player's navigator does them (its callbacks are private to it)
+//! The image that the scan reads, with what tells it to stop
+struct Image
+{
+  Image(const CFileItem& item, const CScanResults& scan)
+    : file(item, XFILE::READ_TRUNCATED | XFILE::READ_BITRATE),
+      results(scan)
+  {
+  }
+  CDVDInputStreamFile file;
+  const CScanResults& results;
+};
+
+// the reads of an image, as the player's navigator does them (its callbacks are private to it);
+// once the scan is told to stop, no read more
 int cbSeek(void* stream, uint64_t pos)
 {
-  return static_cast<CDVDInputStreamFile*>(stream)->Seek(pos, SEEK_SET) >= 0 ? 0 : -1;
+  auto* image = static_cast<Image*>(stream);
+  if (image->results.Stopped())
+    return -1;
+  return image->file.Seek(pos, SEEK_SET) >= 0 ? 0 : -1;
 }
 
 int cbRead(void* stream, void* buffer, int count)
 {
-  auto* file = static_cast<CDVDInputStreamFile*>(stream);
+  auto* image = static_cast<Image*>(stream);
   int done = 0;
   while (done < count)
   {
-    const int r = file->Read(static_cast<uint8_t*>(buffer) + done, count - done);
+    if (image->results.Stopped())
+      return -1;
+    const int r = image->file.Read(static_cast<uint8_t*>(buffer) + done, count - done);
     if (r < 0)
       return r;
     if (r == 0)
@@ -111,7 +130,8 @@ struct Nav
 CDiscSoftTelecineScan::CDiscSoftTelecineScan(const CFileItem& item, std::string path, bool image)
   : m_item(item),
     m_path(std::move(path)),
-    m_image(image)
+    m_image(image),
+    m_results(std::make_shared<KODI::DISC::CScanResults>())
 {
 }
 
@@ -122,38 +142,30 @@ CDiscSoftTelecineScan::~CDiscSoftTelecineScan()
 
 void CDiscSoftTelecineScan::Start()
 {
-  if (!m_thread.joinable())
-    m_thread = std::thread([this] { Run(); });
+  if (m_started)
+    return;
+  m_started = true;
+  KODI::DISC::RunDetached(m_results,
+                          [item = m_item, path = m_path, image = m_image](CScanResults& results)
+                          { Run(item, path, image, results); });
 }
 
 void CDiscSoftTelecineScan::Stop()
 {
-  m_stop = true;
-  m_changed.notify_all();
-  if (m_thread.joinable())
-    m_thread.join();
+  m_results->Stop();
 }
 
-CDiscSoftTelecineScan::State CDiscSoftTelecineScan::Get(int title, std::chrono::milliseconds wait)
-{
-  std::unique_lock lock(m_mutex);
-  const auto known = [&] { return m_results.contains(title) || m_finished || m_stop; };
-  const auto expected = [&] { return !m_planned || m_plan.contains(title); };
-  if (!known() && expected() && wait.count() > 0)
-    m_changed.wait_for(lock, wait,
-                       [&] { return known() || (m_planned && !m_plan.contains(title)); });
-  const auto it = m_results.find(title);
-  return it == m_results.end() ? State::UNKNOWN : it->second;
-}
-
-void CDiscSoftTelecineScan::Run()
+void CDiscSoftTelecineScan::Run(const CFileItem& item,
+                                const std::string& path,
+                                bool isImage,
+                                CScanResults& results)
 {
   using clock = std::chrono::steady_clock;
   const auto begin = clock::now();
 
   DllDvdNav dll;
   dvdnav_t* nav = nullptr;
-  std::unique_ptr<CDVDInputStreamFile> stream;
+  std::unique_ptr<Image> image;
   dvdnav_stream_cb callbacks{};
   callbacks.pf_read = cbRead;
   callbacks.pf_seek = cbSeek;
@@ -162,28 +174,23 @@ void CDiscSoftTelecineScan::Run()
   {
     if (nav)
       dll.dvdnav_close(nav);
-    if (stream)
-      stream->Close();
-    std::lock_guard lock(m_mutex);
-    m_planned = true;
-    m_finished = true;
-    m_changed.notify_all();
+    if (image)
+      image->file.Close();
   };
 
   if (!dll.Load())
     return finish();
-  if (m_image)
+  if (isImage)
   {
-    stream =
-        std::make_unique<CDVDInputStreamFile>(m_item, XFILE::READ_TRUNCATED | XFILE::READ_BITRATE);
-    if (!stream->Open())
+    image = std::make_unique<Image>(item, results);
+    if (results.Stopped() || !image->file.Open())
       return finish();
 #if DVDNAV_VERSION >= 60100
     dvdnav_logger_cb logger;
     logger.pf_log = cbLog;
-    if (dll.dvdnav_open_stream2(&nav, stream.get(), &logger, &callbacks) != DVDNAV_STATUS_OK)
+    if (dll.dvdnav_open_stream2(&nav, image.get(), &logger, &callbacks) != DVDNAV_STATUS_OK)
 #else
-    if (dll.dvdnav_open_stream(&nav, stream.get(), &callbacks) != DVDNAV_STATUS_OK)
+    if (dll.dvdnav_open_stream(&nav, image.get(), &callbacks) != DVDNAV_STATUS_OK)
 #endif
       return finish();
   }
@@ -192,9 +199,9 @@ void CDiscSoftTelecineScan::Run()
 #if DVDNAV_VERSION >= 60100
     dvdnav_logger_cb logger;
     logger.pf_log = cbLog;
-    if (dll.dvdnav_open2(&nav, nullptr, &logger, m_path.c_str()) != DVDNAV_STATUS_OK)
+    if (dll.dvdnav_open2(&nav, nullptr, &logger, path.c_str()) != DVDNAV_STATUS_OK)
 #else
-    if (dll.dvdnav_open(&nav, m_path.c_str()) != DVDNAV_STATUS_OK)
+    if (dll.dvdnav_open(&nav, path.c_str()) != DVDNAV_STATUS_OK)
 #endif
       return finish();
   }
@@ -208,7 +215,7 @@ void CDiscSoftTelecineScan::Run()
   int32_t count = 0;
   dll.dvdnav_get_number_of_titles(nav, &count);
   std::vector<std::pair<uint64_t, int>> titles; // duration, number
-  for (int t = 1; t <= count && t <= 99 && !m_stop; ++t)
+  for (int t = 1; t <= count && t <= 99 && !results.Stopped(); ++t)
   {
     uint64_t* times = nullptr;
     uint64_t duration = 0;
@@ -220,45 +227,43 @@ void CDiscSoftTelecineScan::Run()
   std::sort(titles.begin(), titles.end(), [](const auto& a, const auto& b) { return a > b; });
   if (titles.size() > MAX_TITLES)
     titles.resize(MAX_TITLES);
-  {
-    std::lock_guard lock(m_mutex);
-    for (const auto& title : titles)
-      m_plan.insert(title.second);
-    m_planned = true;
-    m_changed.notify_all();
-  }
+  std::set<int> plan;
+  for (const auto& title : titles)
+    plan.insert(title.second);
+  results.Plan(plan);
 
   Nav reader{dll, nav, {}};
   size_t films = 0;
   for (const auto& title : titles)
   {
-    if (m_stop)
+    if (results.Stopped())
       break;
     const KODI::DISC::TitleResult r =
-        KODI::DISC::ScanTitle(reader, title.second, [this] { return m_stop.load(); });
-    State state = State::UNKNOWN;
+        KODI::DISC::ScanTitle(reader, title.second, [&results] { return results.Stopped(); });
+    CScanResults::State state = CScanResults::State::UNKNOWN;
     if (r.verdict == CSoftTelecineDetector::Verdict::FILM)
-      state = State::FILM;
+      state = CScanResults::State::FILM;
     else if (r.verdict == CSoftTelecineDetector::Verdict::NOT_FILM)
-      state = State::NOT_FILM;
-    films += state == State::FILM;
+      state = CScanResults::State::NOT_FILM;
+    films += state == CScanResults::State::FILM;
+    if (results.Stopped())
+      break; // (the player is gone: what was read of this title is not told, nor logged)
     CLog::Log(
         LOGDEBUG,
         "CDiscSoftTelecineScan: title {} ({:.0f} s): {} after {} pictures, {} bytes of video{}",
         title.second, static_cast<double>(title.first) / 90000.0,
-        state == State::FILM       ? "soft telecine"
-        : state == State::NOT_FILM ? "not soft telecine"
-                                   : "not told",
+        state == CScanResults::State::FILM       ? "soft telecine"
+        : state == CScanResults::State::NOT_FILM ? "not soft telecine"
+                                                 : "not told",
         r.pictures, r.videoBytes, r.outOfBudget ? " (a limit was reached)" : "");
-    std::lock_guard lock(m_mutex);
-    m_results[title.second] = state;
-    m_changed.notify_all();
+    results.Set(title.second, state);
   }
-  CLog::Log(LOGINFO,
-            "CDiscSoftTelecineScan: {} of the {} titles of two minutes or more read in {} ms: {} "
-            "with soft telecine",
-            m_results.size(), titles.size(),
-            std::chrono::duration_cast<std::chrono::milliseconds>(clock::now() - begin).count(),
-            films);
+  if (!results.Stopped())
+    CLog::Log(LOGINFO,
+              "CDiscSoftTelecineScan: {} of the {} titles of two minutes or more read in {} ms: {} "
+              "with soft telecine",
+              results.Count(), titles.size(),
+              std::chrono::duration_cast<std::chrono::milliseconds>(clock::now() - begin).count(),
+              films);
   finish();
 }

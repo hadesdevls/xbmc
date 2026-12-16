@@ -37,6 +37,11 @@
 #include <memory>
 #include <string>
 
+#if defined(TARGET_LINUX)
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+#endif
+
 /*****************************************************************************
 * iovec structure: vectored data entry
 *****************************************************************************/
@@ -55,6 +60,19 @@ using namespace std::chrono_literals;
 
 namespace
 {
+//! Hades: a local path on an optical disc in a drive (a device of the SCSI CD-ROM driver, major
+//! 11: every optical drive of Linux); a path of the network or of another system is not
+bool OnOpticalDisc(const std::string& path)
+{
+#if defined(TARGET_LINUX)
+  struct stat st;
+  return !path.empty() && path[0] == '/' && stat(path.c_str(), &st) == 0 && major(st.st_dev) == 11;
+#else
+  (void)path;
+  return false;
+#endif
+}
+
 constexpr int HOLDMODE_NONE = 0;
 /* set internally when we wish to flush demuxer */
 constexpr int HOLDMODE_HELD = 1;
@@ -327,9 +345,10 @@ bool CDVDInputStreamNavigator::Open()
   // For playlist/chapter watch time
   m_startWatchTime = std::chrono::steady_clock::now();
 
-  // Hades: which titles are soft telecined film, read apart from the playing
-  // (not a disc in a drive: a second reader would move the head of the drive against the player's)
-  if (URIUtils::IsDVD(path) || StringUtils::StartsWith(path, "/dev/"))
+  // Hades: which titles are soft telecined film, read apart from the playing (not a disc in a
+  // drive, nor an image or a folder on one: a second reader would move the head of the drive
+  // against the player's, and reading the titles before the playing would make it wait seconds)
+  if (URIUtils::IsDVD(path) || StringUtils::StartsWith(path, "/dev/") || OnOpticalDisc(path))
   {
     CLog::Log(LOGDEBUG,
               "CDVDInputStreamNavigator: the titles of a disc in a drive are not read ahead");

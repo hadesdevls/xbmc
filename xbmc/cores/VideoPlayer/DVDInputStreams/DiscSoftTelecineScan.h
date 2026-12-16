@@ -8,16 +8,12 @@
 
 #pragma once
 
+#include "DiscSoftTelecine.h"
 #include "FileItem.h"
 
-#include <atomic>
 #include <chrono>
-#include <condition_variable>
-#include <map>
-#include <mutex>
-#include <set>
+#include <memory>
 #include <string>
-#include <thread>
 
 /*!
  * \brief (Hades) Reads the first video of the titles of a DVD, with a navigator of its own, to tell
@@ -25,26 +21,26 @@
  *
  * Started when the player's navigator has opened the disc, on a second navigator on the same image
  * or folder (nothing is shared with the first one: not the virtual machine, not the reads). It
- * takes
- * the titles of at least two minutes, the longest twelve, and plays each from its start until the
- * cadence is known or a limit is reached. The player asks, when a title starts, what was found for
- * it, and waits a little if that title is being read now.
+ * takes the titles of at least two minutes, the longest twelve, and plays each from its start,
+ * one after the other, until the cadence is known or a limit is reached. The player asks, when a
+ * title starts, what was found for it, and waits a little if that title is being read now.
+ *
+ * The reading runs on a thread that nobody waits for (KODI::DISC::RunDetached()): Stop() returns
+ * at once, also where a read of the image hangs (a share of the network that went away), and the
+ * thread ends on its own with what it owns. Not started for a disc in a drive, nor for an image or
+ * a folder on one (CDVDInputStreamNavigator::Open()): a second reader would move the head of the
+ * drive against the player's.
  */
 class CDiscSoftTelecineScan
 {
 public:
-  enum class State
-  {
-    UNKNOWN, //!< not read, not readable, or not enough to tell
-    FILM,
-    NOT_FILM,
-  };
+  using State = KODI::DISC::CScanResults::State;
 
   CDiscSoftTelecineScan(const CFileItem& item, std::string path, bool image);
   ~CDiscSoftTelecineScan();
 
   void Start();
-  //! \brief Stop and wait for the thread (the disc is closed, or the player ends)
+  //! \brief The disc is closed, or the player ends: the thread is told to stop, and not waited for
   void Stop();
 
   /*!
@@ -52,20 +48,18 @@ public:
    * \param title the number of the title as libdvdnav counts them
    * \param wait how long to wait, at the most, if the title has not been read yet but will be
    */
-  State Get(int title, std::chrono::milliseconds wait);
+  State Get(int title, std::chrono::milliseconds wait) { return m_results->Get(title, wait); }
 
 private:
-  void Run();
+  //! The reading, on its own thread, with copies of what it needs
+  static void Run(const CFileItem& item,
+                  const std::string& path,
+                  bool image,
+                  KODI::DISC::CScanResults& results);
 
   CFileItem m_item;
   std::string m_path;
   bool m_image;
-  std::thread m_thread;
-  std::atomic<bool> m_stop{false};
-  std::mutex m_mutex;
-  std::condition_variable m_changed;
-  bool m_planned = false; //!< which titles will be read is known
-  bool m_finished = false;
-  std::set<int> m_plan;
-  std::map<int, State> m_results;
+  bool m_started = false;
+  std::shared_ptr<KODI::DISC::CScanResults> m_results;
 };
