@@ -202,6 +202,14 @@ public:
    */
   static unsigned int GetMaxPausableWorkers();
 
+  /*! \brief Hades: maximum jobs to run at once at PRIORITY_FETCH
+
+   As many as PRIORITY_NORMAL has, where this work was done before it had an allowance of its own:
+   the same number of fetches at once.
+   \return the limit
+   */
+  static unsigned int GetMaxFetchWorkers();
+
   /*!
    \brief Checks to see if any jobs with specific priority are currently processing.
    \param priority to search for
@@ -342,7 +350,8 @@ private:
 
   /*! \brief Number of workers available to a priority
    Each level leaves headroom for the ones above it, so that a busy background never stops
-   higher-priority work from starting.
+   higher-priority work from starting. PRIORITY_LOW_PAUSABLE and PRIORITY_FETCH have allowances of
+   their own, which no other level counts.
    */
   static unsigned int GetMaxWorkers(CJob::PRIORITY priority);
 
