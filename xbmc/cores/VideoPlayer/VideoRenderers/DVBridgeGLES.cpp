@@ -577,6 +577,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
       !pl_opengl_has_ext(m_gl, "GL_OES_texture_float_linear"))
     return Fail("float-blend-or-float-linear-capability");
   m_renderer = dvbridge_renderer_create(m_gl->gpu, m_log);
+  // Hades: before the mapping of Low-Latency is set, below (it makes its gamut table ahead)
+  UseGamutAheadSetting();
   if (passTimes && m_renderer)
   {
     dvbridge_render_time_passes(m_renderer, true);
@@ -1071,8 +1073,9 @@ void CDVBridgeGLES::LogEarlyMask(bool packed)
 
 void CDVBridgeGLES::LogNotes()
 {
-  // Hades: and the gamut mapping table of a picture that was mapped
+  // Hades: and the gamut mapping table of a picture that was mapped, and how it was made
   LogGamutTable();
+  LogGamutMade();
   // Hades: the compute pass of the rows of 4:2:2 chroma that Initialize() said is in use failed (a GL
   // error): the frame was made again by the fragment pass, and so are the rest (dvcomputerows)
   if (m_computeRowsSaid && m_renderer && !dvbridge_render_compute_rows_usable(m_renderer))
@@ -2189,6 +2192,44 @@ void CDVBridgeGLES::LogGamutTable()
                               : "");
 }
 
+void CDVBridgeGLES::UseGamutAheadSetting()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  m_gamutAhead = !advanced || advanced->m_videoDVGamutAhead;
+  dvbridge_render_use_gamut_ahead(m_renderer, m_gamutAhead);
+}
+
+void CDVBridgeGLES::LogGamutMade()
+{
+  // Hades: the gamut mapping table that the first picture of a mapping needs, made ahead on a
+  // thread of its own from when the mapping was set (dvbridge_render_gamut_made()). It was made by
+  // that picture, on the thread that draws, while the picture and the interface waited for it: a
+  // long pass of the interface at the start of a video (issue #3). Once for each table taken
+  // (a renderer keeps its table for the videos of the same mapping).
+  dvbridge_gamut_made made{};
+  if (!m_renderer || !dvbridge_render_gamut_made(m_renderer, &made) ||
+      made.serial == m_gamutMadeLogged)
+    return;
+  m_gamutMadeLogged = made.serial;
+  if (made.ahead)
+    CLog::Log(LOGINFO,
+              "DVBridge: the gamut mapping table was made ahead, on a thread of its own, in {:.0f} "
+              "ms; the first picture that maps needed it {:.0f} ms after it was asked for, {}",
+              made.make_ms, made.lead_ms,
+              made.wait_ms >= 0.5
+                  ? StringUtils::Format("and waited {:.0f} ms for the rest of it", made.wait_ms)
+                  : std::string("and did not wait for it"));
+  else
+    CLog::Log(LOGINFO,
+              "DVBridge: the gamut mapping table was made while a picture waited for it, in {:.0f} "
+              "ms, on the thread that draws{}",
+              made.make_ms,
+              made.ahead_other ? " (the one made ahead was for another mapping)"
+              : !m_gamutAhead  ? " (advancedsettings.xml: dvgamutahead is off)"
+                               : "");
+}
+
 bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
 {
   if (m_gl)
@@ -2218,6 +2259,7 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   UseShaderCache();
   m_conversion = true;
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
+  UseGamutAheadSetting();
   UseComposerSetting();
   UseGamutSetting();
   UseMmrTableSetting();

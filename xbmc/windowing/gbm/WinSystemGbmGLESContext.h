@@ -281,6 +281,17 @@ public:
                          const CRect& source,
                          const CRect& dest,
                          unsigned int serial);
+  /*!
+   * \brief Hades: the bridge that draws the pictures of the mapping taken last is set up now, where
+   *        the renderer is configured for them (render thread), rather than by the first of them:
+   *        the gamut mapping table of the mapping is then made ahead, on a thread of its own, while
+   *        the output changes mode and the first picture is decoded, and the first picture that is
+   *        mapped does not wait while it is made (dvbridge_render_gamut_ahead(), issue #3)
+   * \param dolbyVision for pictures of Dolby Vision that are reconstructed (RenderDVConversion()),
+   *        else for pictures that are not (RenderPlainMapping()): the bridge is set up as the first
+   *        of them sets it up
+   */
+  void DVConversionAhead(bool dolbyVision);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread)
@@ -666,6 +677,10 @@ private:
   //! Hades: the bridge that reconstructs for output as HDR10. Apart from the one of native
   //! output, whose state it does not touch.
   std::unique_ptr<CDVBridgeGLES> m_dvConvertBridge;
+  //! Hades: m_dvConvertBridge, made where there is none (for pictures of Dolby Vision that are
+  //! reconstructed: with the composer and the gamut table of the settings) and initialized; nullptr
+  //! where it cannot be (render thread)
+  CDVBridgeGLES* ConversionBridge(bool dolbyVision);
   std::atomic<bool> m_dvConvertDisabled{false};
   std::atomic<bool> m_dvConvertDisplay{false}; //!< see SupportsDVConversion()
   std::atomic<bool> m_dvConvertSdr{false}; //!< see SupportsDVConversionToSdr()

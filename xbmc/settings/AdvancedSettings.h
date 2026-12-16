@@ -270,6 +270,12 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before
     bool m_videoDVWarmup;
+    //! Hades: the gamut mapping table of a mapping to the display is made ahead, on a thread of its
+    //! own, from when the mapping is set, so that the first picture that maps does not wait while
+    //! it is made (video/dvgamutahead; dvbridge_render_use_gamut_ahead()). A diagnostic key, not a
+    //! choice (the table is the same, byte for byte): off to compare the start of a video with that
+    //! picture making it, as before
+    bool m_videoDVGamutAhead;
     //! Hades: HDR10+ sent as Dolby Vision: the scenes without HDR10+ statistics of their own get a
     //! level 1 block measured from the picture (video/dvhdr10plusfill; CDVHdr10PlusFill). On, the
     //! default; off to have them go out as before (the last scene's metadata, then HDR10), to

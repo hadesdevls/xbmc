@@ -4620,15 +4620,7 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
   if (target != 0)
     return -1;
-  if (!m_dvConvertBridge)
-  {
-    m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
-    // Hades: composed as the settings say when the bridge is made (videoscreen.hadesdvcomposer)
-    m_dvConvertBridge->UseComposer(ConversionComposerCCM());
-    // (and its gamut mapping table: videoscreen.hadesdvgamutfine)
-    m_dvConvertBridge->UseGamutTable(ConversionFineGamut());
-  }
-  if (!m_dvConvertBridge->InitializeConversion())
+  if (!ConversionBridge(true))
     return -1;
   // mapped to the display as the output was told when the renderer was configured
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
@@ -4674,6 +4666,32 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   return reconstructed ? 1 : 0;
 }
 
+CDVBridgeGLES* CWinSystemGbmGLESContext::ConversionBridge(bool dolbyVision)
+{
+  if (!m_dvConvertBridge)
+  {
+    m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
+    if (dolbyVision)
+    {
+      // Hades: composed as the settings say when the bridge is made (videoscreen.hadesdvcomposer)
+      m_dvConvertBridge->UseComposer(ConversionComposerCCM());
+      // (and its gamut mapping table: videoscreen.hadesdvgamutfine)
+      m_dvConvertBridge->UseGamutTable(ConversionFineGamut());
+    }
+  }
+  return m_dvConvertBridge->InitializeConversion() ? m_dvConvertBridge.get() : nullptr;
+}
+
+void CWinSystemGbmGLESContext::DVConversionAhead(bool dolbyVision)
+{
+  // (a mapping that is off draws with no gamut mapping table, and one that is not valid is set by
+  // the first picture as it is now: SetConversionMapping() fails the same way then)
+  if (!m_dvConvertMapping.enabled || !dvbridge_hdr10_mapping_valid(&m_dvConvertMapping))
+    return;
+  if (CDVBridgeGLES* bridge = ConversionBridge(dolbyVision))
+    bridge->SetConversionMapping(m_dvConvertMapping);
+}
+
 int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& layer,
                                                  const dvbridge_plain& plain,
                                                  const CRect& source,
@@ -4700,9 +4718,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
   if (target != 0)
     return -1;
-  if (!m_dvConvertBridge)
-    m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
-  if (!m_dvConvertBridge->InitializeConversion())
+  if (!ConversionBridge(false))
     return -1;
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
