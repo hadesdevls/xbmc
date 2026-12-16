@@ -156,6 +156,8 @@ private:
     bool Empty() const { return m_atomicRequestItems.empty(); }
 
     bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
+    //! Hades: the objects of which this request names the property (FenceFallback())
+    std::vector<CDRMObject*> Naming(const char* name) const;
     //! Hades: the blob of the mode that this request carries lives as long as it does (a blob
     //! that is destroyed gives its id back to the kernel, which gives it to the next one)
     void KeepModeBlob(CDRMPropertyBlob blob) { m_modeBlob = std::move(blob); }

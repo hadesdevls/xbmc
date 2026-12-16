@@ -265,6 +265,16 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // update the old atomic request with the new fb id to avoid tearing
     if (rendered)
       AddProperty(outputPlane, "FB_ID", fb_id);
+    // Hades: ... and with the fences of the frame: those it names are of its own commit, its
+    // in-fence closed since (FenceFallback())
+    const bool fenced = rendered && m_inFenceFd != -1;
+    FenceFallback(*m_req, static_cast<CDRMObject*>(outputPlane), static_cast<CDRMObject*>(m_crtc),
+                  fenced ? std::optional<std::pair<uint64_t, uint64_t>>(
+                               {static_cast<uint64_t>(m_inFenceFd),
+                                reinterpret_cast<uint64_t>(&m_outFenceFd)})
+                         : std::nullopt,
+                  [this](CDRMObject* object, const char* name, uint64_t value)
+                  { AddProperty(object, name, value); });
   }
 
   ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags, nullptr);
@@ -657,6 +667,18 @@ bool CDRMAtomic::CDRMAtomicRequest::AddProperty(CDRMObject* object,
 
   m_atomicRequestItems[object][propertyId] = value;
   return true;
+}
+
+std::vector<CDRMObject*> CDRMAtomic::CDRMAtomicRequest::Naming(const char* name) const
+{
+  std::vector<CDRMObject*> objects;
+  for (const auto& [object, properties] : m_atomicRequestItems)
+  {
+    const uint32_t propertyId = object->GetPropertyId(name);
+    if (propertyId != 0 && properties.contains(propertyId))
+      objects.push_back(object);
+  }
+  return objects;
 }
 
 void CDRMAtomic::CDRMAtomicRequest::CacheProperties()
