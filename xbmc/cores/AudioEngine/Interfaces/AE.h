@@ -129,6 +129,16 @@ public:
   virtual bool IsSuspended() {return true;}
 
   /*!
+   * \brief Whether the engine is without a sink
+   *
+   * None can be opened (the engine goes on trying by itself) or there is no audio device. No
+   * stream can be made or played meanwhile. A suspended engine has not lost its sink.
+   *
+   * \return True if the engine has no sink
+   */
+  virtual bool HasNoSink() { return false; }
+
+  /*!
    * \brief Stop using the audio device so an external media pipeline can have it
    *
    * The device is closed but, unlike Suspend(), the engine stays configured and running.

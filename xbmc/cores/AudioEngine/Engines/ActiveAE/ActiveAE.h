@@ -16,6 +16,7 @@
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
 
+#include <atomic>
 #include <list>
 #include <memory>
 #include <queue>
@@ -245,6 +246,7 @@ public:
   bool Suspend() override;
   bool Resume() override;
   bool IsSuspended() override;
+  bool HasNoSink() override { return m_noSink; }
   bool YieldDevice() override;
   bool ReclaimDevice() override;
   void OnSettingsChange();
@@ -351,6 +353,7 @@ protected:
   CActiveAEControlProtocol m_controlPort;
   CActiveAEDataProtocol m_dataPort;
   int m_state;
+  std::atomic<bool> m_noSink{false}; //!< m_state for other threads, see HasNoSink()
   bool m_bStateMachineSelfTrigger;
   std::chrono::milliseconds m_extTimeout;
   bool m_extError;
