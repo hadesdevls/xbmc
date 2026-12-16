@@ -107,6 +107,9 @@ protected:
 
   // holds stream information for current playing stream
   CDVDStreamInfo m_streaminfo;
+  //! Hades: the channels of the stream as its demuxer gave them (m_streaminfo.channels is what
+  //! the codec gave out, SwitchCodecIfNeeded())
+  int m_hintChannels{0};
 
   double m_audioClock;
   bool m_hasAudioTimestamp{false};

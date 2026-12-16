@@ -336,6 +336,7 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
 
   /* store our stream hints */
   m_streaminfo = hints;
+  m_hintChannels = hints.channels; // (Hades: SwitchCodecIfNeeded())
   m_presentation.Reset(PresentationCodec(hints.codec));
   PublishPresentation(m_presentation.Get());
 
@@ -1206,8 +1207,16 @@ bool CVideoPlayerAudio::SwitchCodecIfNeeded(LIVEAUDIO::SETTINGS::CodecCheck chec
 
   CAEStreamInfo::DataType streamType = m_audioSink.GetPassthroughStreamType(
       m_streaminfo.codec, m_streaminfo.samplerate, m_streaminfo.profile);
+  // Hades: the codec is made with the channels that the demuxer gave, and the rate that the stream
+  // gave. m_streaminfo.channels is what the codec gave out last: in passthrough, the count of the
+  // stream parser (DTS-HD MA: its core and 2; DTS passed through as its core: the core; E-AC-3:
+  // the independent frame), which is not always that of the stream's layout, and FFmpeg does not
+  // open a decoder whose count and layout differ: passthrough turned off during the video went on
+  // (DTS-HD MA 5.1 and 2.0, DTS-HD MA 7.1 passed through as its core, E-AC-3 7.1)
+  CDVDStreamInfo info(m_streaminfo);
+  info.channels = m_hintChannels;
   std::unique_ptr<CDVDAudioCodec> codec = CDVDFactoryCodec::CreateAudioCodec(
-      m_streaminfo, m_processInfo, allowpassthrough, m_processInfo.AllowDTSHDDecode(), streamType);
+      info, m_processInfo, allowpassthrough, m_processInfo.AllowDTSHDDecode(), streamType);
 
   // passthrough state has not changed (Hades: for a setting, nor which passthrough: the whole of
   // DTS-HD or its core; for a setting of the decoder, a decoder is wanted again in any case)
