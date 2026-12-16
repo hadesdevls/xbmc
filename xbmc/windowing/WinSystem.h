@@ -122,6 +122,9 @@ public:
   //! the
   //! tunnel, i915 and amdgpu): the setting of it is shown.
   virtual bool SupportsHdr10TunnelChoice() const { return false; }
+  //! \brief Hades (2.0): amdgpu on a display core that has the tunnel (DCN): the setting of HDR as
+  //! RGB at 12 bits is shown (windowing/gbm/DeepRgb.h)
+  virtual bool SupportsDeepRgbChoice() const { return false; }
   //! \brief Hades: Kodi can set the depth of the link ("max bpc") on this output by the user's
   //! choice (not nvidia-drm, which has its own setting for HDR): the setting for it is shown.
   virtual bool SupportsMaxBitsChoice() const { return false; }

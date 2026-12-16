@@ -29,6 +29,11 @@
 
 #include "system_gl.h"
 
+// (Hades, 2.0: EXT_texture_norm16, where the headers of GLES lack it)
+#ifndef GL_RGBA16_EXT
+#define GL_RGBA16_EXT 0x805B
+#endif
+
 #if defined(__SSE2__)
 #include <emmintrin.h>
 #endif
@@ -77,11 +82,21 @@ constexpr float PROBE_FLOATS[4][3] = {{0.0009765625f, 0.5009765625f, 0.250244140
 // comes back as it was written, or the buffer is not one that Kodi can draw into and read
 constexpr unsigned int PROBE_BYTES[4][3] = {
     {1, 2, 3}, {128, 129, 254}, {254, 1, 128}, {3, 254, 129}};
+// Hades (2.0): 12-bit codes for the buffers of 16-bit components (IsUnorm16()), which neither a
+// buffer of 10 bits nor one of 8 keeps (each comes back as another after round(code * 1023 / 4095)
+// and round(value * 4095 / 1023), or the same with 255); read back as 16-bit values, round(value *
+// 4095 / 65535) gives each one as it was written
+constexpr unsigned int PROBE_CODES12[4][3] = {
+    {1, 2, 3}, {2049, 2051, 4093}, {4094, 1, 2049}, {3, 4094, 2051}};
 
-// The clear colour of a probe pixel, in the depth of the buffer
+// The clear colour of a probe pixel, in the depth of the buffer (12: a buffer of 16-bit components,
+// with 12-bit codes)
 void ProbeColour(int pixel, int bits)
 {
-  if (bits == 16)
+  if (bits == 12)
+    glClearColor(PROBE_CODES12[pixel][0] / 4095.0f, PROBE_CODES12[pixel][1] / 4095.0f,
+                 PROBE_CODES12[pixel][2] / 4095.0f, 1.0f);
+  else if (bits == 16)
     glClearColor(PROBE_FLOATS[pixel][0], PROBE_FLOATS[pixel][1], PROBE_FLOATS[pixel][2], 1.0f);
   else if (bits == 8)
     glClearColor(PROBE_BYTES[pixel][0] / 255.0f, PROBE_BYTES[pixel][1] / 255.0f,
@@ -350,6 +365,9 @@ int COwnScanout::Bits(uint32_t format)
       return 10;
     case DRM_FORMAT_ABGR16161616F:
     case DRM_FORMAT_XBGR16161616F:
+    // (Hades, 2.0: DeepRgb.h)
+    case DRM_FORMAT_ABGR16161616:
+    case DRM_FORMAT_XBGR16161616:
       return 16;
     default:
       return 0;
@@ -358,7 +376,12 @@ int COwnScanout::Bits(uint32_t format)
 
 bool COwnScanout::IsFloat(uint32_t format)
 {
-  return Bits(format) == 16;
+  return format == DRM_FORMAT_ABGR16161616F || format == DRM_FORMAT_XBGR16161616F;
+}
+
+bool COwnScanout::IsUnorm16(uint32_t format)
+{
+  return format == DRM_FORMAT_ABGR16161616 || format == DRM_FORMAT_XBGR16161616;
 }
 
 std::optional<bool> COwnScanout::MemoryIsBgra(uint32_t format)
@@ -822,6 +845,23 @@ bool COwnScanout::FlipProbe(
           expected[c] = pass == 0 ? static_cast<double>(PROBE_FLOATS[pixel][c]) : 0.0;
         }
       }
+      else if (bits == 12)
+      {
+        // (Hades, 2.0: 16-bit components, read as such: EXT_texture_norm16)
+        uint16_t values[4]{};
+        glReadPixels(pixel, row, 1, 1, GL_RGBA, GL_UNSIGNED_SHORT, values);
+        if (glGetError() != GL_NO_ERROR)
+        {
+          failed = "the buffer cannot be read back as 16-bit values";
+          same = false;
+          break;
+        }
+        for (int c = 0; c < 3; ++c)
+        {
+          value[c] = static_cast<double>(std::lround(values[c] * 4095.0 / 65535.0));
+          expected[c] = pass == 0 ? PROBE_CODES12[pixel][c] : 0.0;
+        }
+      }
       else if (bits == 8)
       {
         uint8_t bytes[4]{};
@@ -957,6 +997,34 @@ bool COwnScanout::Probe(unsigned int framebuffer, int bits, std::string& failed)
           break;
         }
   }
+  else if (bits == 12)
+  {
+    // Hades (2.0): 16-bit components, read as such (EXT_texture_norm16), and the 12-bit codes
+    // that they stand for compared
+    uint16_t values[16]{};
+    glReadPixels(0, 0, 4, 1, GL_RGBA, GL_UNSIGNED_SHORT, values);
+    if (glGetError() != GL_NO_ERROR)
+    {
+      failed = "the buffer cannot be read back as 16-bit values";
+      same = false;
+    }
+    for (int pixel = 0; same && pixel < 4; ++pixel)
+      for (int c = 0; c < 3; ++c)
+      {
+        const auto code =
+            static_cast<unsigned int>(std::lround(values[pixel * 4 + c] * 4095.0 / 65535.0));
+        if (code != PROBE_CODES12[pixel][c])
+        {
+          snprintf(text, sizeof(text),
+                   "a 12-bit value did not come back as it was written (%u for %u, pixel %d "
+                   "component %d; %d bits of red)",
+                   code, PROBE_CODES12[pixel][c], pixel, c, redBits);
+          failed = text;
+          same = false;
+          break;
+        }
+      }
+  }
   else if (bits == 8)
   {
     uint8_t bytes[16]{};
@@ -1053,10 +1121,18 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
 {
   if (!Supported(format))
   {
-    failed = "the format " + FourCC(format) + " is not one of 8 or 10 bits or of half floats";
+    failed = "the format " + FourCC(format) + " is not one of 8, 10 or 16 bits or of half floats";
     return nullptr;
   }
   const int bits = Bits(format);
+  // (Hades, 2.0: those of 16-bit components are checked with 12-bit codes, and GL draws into them
+  // only with EXT_texture_norm16)
+  const int probeBits = IsUnorm16(format) ? 12 : bits;
+  if (IsUnorm16(format) && !HasGLExtension("GL_EXT_texture_norm16"))
+  {
+    failed = "GL cannot draw into buffers of 16-bit components (no GL_EXT_texture_norm16)";
+    return nullptr;
+  }
   std::shared_ptr<COwnScanout> own(new COwnScanout());
   own->m_display = display;
   own->m_width = width;
@@ -1148,7 +1224,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
       }
       if (buffer.image == EGL_NO_IMAGE_KHR ||
           !MakeTarget(buffer.image, buffer.renderbuffer, buffer.framebuffer, drawFailed) ||
-          !Probe(buffer.framebuffer, bits, drawFailed))
+          !Probe(buffer.framebuffer, probeBits, drawFailed))
       {
         own->m_copy = true;
         own->m_copyReason = drawFailed;
@@ -1256,7 +1332,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     const bool drawn =
         buffer.image != EGL_NO_IMAGE_KHR &&
         MakeTarget(buffer.image, buffer.renderbuffer, buffer.framebuffer, drawFailed) &&
-        Probe(buffer.framebuffer, bits, drawFailed);
+        Probe(buffer.framebuffer, probeBits, drawFailed);
     if (!drawn)
     {
       failed = drawFailed;
@@ -1275,7 +1351,8 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
 
   if (flipOnGpu)
   {
-    // Where the frame is drawn, upright, in the format of the buffers (RGBA8, RGB10_A2 or RGBA16F)
+    // Where the frame is drawn, upright, in the format of the buffers (RGBA8, RGB10_A2, RGBA16F or,
+    // Hades 2.0, RGBA16)
     GLint previousFramebuffer = 0, previousRenderbuffer = 0;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
     glGetIntegerv(GL_RENDERBUFFER_BINDING, &previousRenderbuffer);
@@ -1286,8 +1363,10 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     glGenRenderbuffers(1, &rb);
     glBindRenderbuffer(GL_RENDERBUFFER, rb);
     glRenderbufferStorage(GL_RENDERBUFFER,
-                          bits == 16 ? GL_RGBA16F : (bits == 8 ? GL_RGBA8 : GL_RGB10_A2), width,
-                          height);
+                          IsUnorm16(format) ? GL_RGBA16_EXT
+                          : bits == 16      ? GL_RGBA16F
+                                            : (bits == 8 ? GL_RGBA8 : GL_RGB10_A2),
+                          width, height);
     const GLenum storageError = glGetError();
     glGenFramebuffers(1, &fb);
     glBindFramebuffer(GL_FRAMEBUFFER, fb);
@@ -1316,7 +1395,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     if (!own->m_copy && memory == Memory::DUMB)
     {
       std::string layout;
-      if (!FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, bits, layout) ||
+      if (!FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, probeBits, layout) ||
           !own->DumbLayoutProbe(layout))
       {
         own->ReleaseTargets();
@@ -1341,7 +1420,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
       own->MakePackBuffers();
     if (own->m_copy
             ? !own->CopyProbe(failed)
-            : !FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, bits, failed))
+            : !FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, probeBits, failed))
       return nullptr;
   }
   return own;

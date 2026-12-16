@@ -1385,6 +1385,9 @@ private:
   std::optional<KODI::WINDOWING::WholeMultipleDepthKey> m_hdrAheadTried;
   //! not asked, and nothing known of the link (a change of mode, another video, other signalling)
   void ResetOutputDepth();
+  //! Hades (2.0): RGB at 12 bits from buffers of 16-bit components (DeepRgb.h), asked once the depth
+  //! question has its answer
+  void DeepRgbAsk();
   //! Hades: one more transport frame, black, that marks the end of the signal (video/dveos;
   //! DVBRIDGE::EndOfStreamFrame()), in a commit that waits for its flip; said in the log
   void PresentDVEndOfStream();
