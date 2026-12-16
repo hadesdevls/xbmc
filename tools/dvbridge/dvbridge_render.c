@@ -72,6 +72,8 @@ struct dvbridge_renderer {
      * those that the transport does not read (dvbridge_render_reference()) */
     bool all_rows;
     struct dvbridge_geometry geometry; /* of the last picture prepared */
+    /* Hades: the target that wraps the window (dvbridge_render_set_window()), or NULL */
+    pl_tex window;
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -663,9 +665,15 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
                               r->all_rows);
     unsigned fbo = 0;
     if (ok && target) {
-        /* the framebuffer of the target (0 for a wrapped default framebuffer, as Kodi's window) */
-        pl_opengl_unwrap(r->gpu, target, NULL, NULL, &fbo);
-        ok = source_pack(r, 0, fbo, flip);
+        /* the framebuffer of the target. Hades: the window, the default framebuffer that Kodi wraps
+         * (dvbridge_render_set_window()), is framebuffer 0, and not a texture: pl_opengl_unwrap()
+         * refuses a wrapped framebuffer, and said so in the log at every frame drawn this way (its
+         * first 64 messages and one in 1000 after them, which then took those of every other
+         * failure of libplacebo with them). A texture has the framebuffer that libplacebo made
+         * with it; one without either is not packed into. */
+        if (target != r->window)
+            ok = pl_opengl_unwrap(r->gpu, target, NULL, NULL, &fbo) && fbo;
+        ok = ok && source_pack(r, 0, fbo, flip);
     } else if (ok) {
         pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
         ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, luma,
@@ -1492,6 +1500,12 @@ void dvbridge_render_use_source_transport(struct dvbridge_renderer *r, bool use)
 {
     if (r)
         r->source_wanted = use;
+}
+
+void dvbridge_render_set_window(struct dvbridge_renderer *r, pl_tex window)
+{
+    if (r)
+        r->window = window;
 }
 
 bool dvbridge_render_source(const struct dvbridge_renderer *r, const char **why)

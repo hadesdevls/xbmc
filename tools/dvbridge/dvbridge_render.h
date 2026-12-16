@@ -229,6 +229,13 @@ bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char
 /* The GL textures of the composed planes of the last picture, where it goes out in the source
  * transport: the luma and the chroma (Cb, Cr at 4:2:0), h / 2^12 (for the host test) */
 bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, unsigned textures[2]);
+/* Hades: the target of dvbridge_render_packed() that wraps the window: the default framebuffer
+ * (pl_opengl_wrap() without a texture or a framebuffer), which the packer of the source transport
+ * draws into as framebuffer 0. Any other target is a texture, which is packed into through the
+ * framebuffer that libplacebo made with it. NULL: none. Set again whenever that wrapper is made anew
+ * or destroyed (another object may take its address). */
+#define DVBRIDGE_RENDER_WINDOW 1
+void dvbridge_render_set_window(struct dvbridge_renderer *renderer, pl_tex window);
 /* Whether dvbridge_render_packed() may draw a picture of this geometry: full raster, or, with the
  * source transport, a picture drawn at its own size anywhere */
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,
