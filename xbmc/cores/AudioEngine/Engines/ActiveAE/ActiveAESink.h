@@ -203,6 +203,8 @@ protected:
   void CloseSink(bool drain = true);
   //! \param unwritten (Hades) given back as RETURNUNWRITTEN, for a pause that keeps them (HOLD)
   void ReturnBuffers(bool unwritten = false);
+  //! Hades: how long a packet would take to play
+  std::chrono::milliseconds PacketDuration(const CSoundPacket& packet) const;
   //! Hades: m_extStreaming, which ends a pause that keeps its packets (m_extHeldPause)
   void SetStreaming(bool streaming);
   //! Hades: the pause that goes before the first packet after a resume (m_resumeGap)

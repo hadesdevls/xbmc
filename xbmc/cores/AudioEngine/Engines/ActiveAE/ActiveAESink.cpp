@@ -51,6 +51,10 @@ CActiveAESink::~CActiveAESink() = default;
 namespace
 {
 //! the file that says that a hold of the clocks was made (GpuClockHold.h, RecoverStale())
+//! Hades: the longest that a packet is waited for when there is no output (the pools have shorter
+//! ones)
+constexpr std::chrono::milliseconds MAX_PACKET_DURATION{200};
+
 constexpr const char* GPU_HOLD_MARKER = "/run/hades-gpu-clock-hold";
 } // namespace
 
@@ -521,8 +525,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         case CSinkDataProtocol::SAMPLE:
           CSampleBuffer *samples;
           samples = *((CSampleBuffer**)msg->data);
-          CThread::Sleep(std::chrono::milliseconds(1000 * samples->pkt->nb_samples /
-                                                   samples->pkt->config.sample_rate));
+          CThread::Sleep(PacketDuration(*samples->pkt));
           msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
           m_extTimeout = 0ms;
           return;
@@ -1545,6 +1548,21 @@ void CActiveAESink::UpdateGpuHold(bool passthrough)
     GpuHold();
   if (m_gpuHold)
     m_gpuHold->Set(gpu.value_or(std::string()), wanted);
+}
+
+std::chrono::milliseconds CActiveAESink::PacketDuration(const CSoundPacket& packet) const
+{
+  // Hades: the samples of a passthrough packet are its bytes. As samples, a TrueHD packet of 20 ms
+  // kept this thread asleep for 1.28 s, and with it each flush and each try to open the output.
+  double ms;
+  if (m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+    ms = 1000.0 * packet.nb_samples / packet.config.sample_rate;
+  else if (packet.nb_samples > 0 &&
+           m_requestedFormat.m_streamInfo.m_type != CAEStreamInfo::STREAM_TYPE_NULL)
+    ms = m_requestedFormat.m_streamInfo.GetDuration();
+  else
+    ms = packet.pause_burst_ms;
+  return std::min(std::chrono::milliseconds(static_cast<int>(ms)), MAX_PACKET_DURATION);
 }
 
 void CActiveAESink::ReturnBuffers(bool unwritten)
