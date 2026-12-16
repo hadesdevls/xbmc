@@ -74,8 +74,11 @@ struct dvbridge_renderer {
     struct dvbridge_hdr10_mapping hdr10_mapping;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
-    /* Hades: why the metadata of the last render could not be sent (dvbridge_render_refused()) */
+    /* Hades: why the metadata of the last render could not be mapped or sent (dvbridge_render_refused()) */
     const char *refused;
+    /* Hades: why the last render drew no picture where its metadata were not what refused it, a fixed text
+     * (dvbridge_render_not_drawn()) */
+    const char *not_drawn;
     bool ready;
     bool packed, fragment_quad;
     bool residual_omitted; /* Hades: last prepared FEL picture drawn without its residual */
@@ -682,6 +685,11 @@ const char *dvbridge_render_refused(const struct dvbridge_renderer *r)
     return r ? r->refused : NULL;
 }
 
+const char *dvbridge_render_not_drawn(const struct dvbridge_renderer *r)
+{
+    return r ? r->not_drawn : NULL;
+}
+
 /* Hades: something new of the stream, for dvbridge_render_take_notes(); once each in a stream */
 static bool note(struct dvbridge_renderer *r, unsigned what)
 {
@@ -1275,6 +1283,23 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     return ok;
 }
 
+/* Hades: why a render drew no picture where its metadata were not what refused it (dvbridge_render_not_drawn()),
+ * fixed texts: the same reason is the same text, for a log that says each once in a stream. The checks of the
+ * layers of render() and render_hdr10(), the base layer of another depth than its RPU gives (also a note of its
+ * own), libplacebo, and the target and OpenGL of the direct way. */
+static const char WHY_PICTURE[] = "the picture has no time, no planes or more than four, is rotated or is cropped";
+static const char WHY_PLANE[] = "a plane of the picture has no texture";
+static const char WHY_LAYER[] = "the enhancement layer has no planes or more than four, is rotated, has a layer of "
+                                "its own or a plane without texture";
+static const char WHY_BL_DEPTH[] = "the base layer is not of the bit depth that its RPU gives";
+static const char WHY_PLACEBO[] = "libplacebo could not draw the picture (pl_render_image() failed; libplacebo "
+                                  "logs its own errors)";
+static const char WHY_PLACEBO_ERRORS[] = "libplacebo drew the picture with an error, or with a pass that it had "
+                                         "turned off (libplacebo logs its own errors)";
+static const char WHY_DIRECT_TARGET[] = "the direct way has no picture or target, its target is not a renderable "
+                                        "3840x2160 one of four 8-bit components, or the picture has overlays";
+static const char WHY_DIRECT_GL[] = "OpenGL raised an error while the picture was drawn directly into the transport";
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip,
@@ -1284,6 +1309,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         return false;
     r->ready = false;
     r->refused = NULL;
+    r->not_drawn = NULL;
     r->early_mask = false;
     r->residual_omitted = false;
     r->residual_drawn = false;
@@ -1296,27 +1322,39 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     dvbridge_source_forget(r->source_packer);
     if (!source || !isfinite(pts) || source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
         source->crop.x0 != 0 || source->crop.y0 != 0 ||
-        source->crop.x1 != geometry.source_width || source->crop.y1 != geometry.source_height)
+        source->crop.x1 != geometry.source_width || source->crop.y1 != geometry.source_height) {
+        r->not_drawn = WHY_PICTURE;
         return false;
+    }
     for (int p = 0; p < source->num_planes; ++p)
-        if (!source->planes[p].texture)
+        if (!source->planes[p].texture) {
+            r->not_drawn = WHY_PLANE;
             return false;
+        }
     const struct pl_frame *el = source->enhancement_layer;
     if (el) {
-        if (el->num_planes < 1 || el->num_planes > 4 || el->rotation || el->enhancement_layer)
+        if (el->num_planes < 1 || el->num_planes > 4 || el->rotation || el->enhancement_layer) {
+            r->not_drawn = WHY_LAYER;
             return false;
+        }
         for (int p = 0; p < el->num_planes; ++p)
-            if (!el->planes[p].texture)
+            if (!el->planes[p].texture) {
+                r->not_drawn = WHY_LAYER;
                 return false;
+            }
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     /* Hades: Low-Latency is drawn the composed way only (dvbridge_render_set_low_latency()) */
-    if (packed && r->low_latency)
+    if (packed && r->low_latency) {
+        r->not_drawn = "Low-Latency is drawn the composed way only, not directly into the transport";
         return false;
+    }
     struct dvbridge_color mapped;
     if (!map_layers(r, &mapped, source, metadata, bytes, &paired)) {
-        /* Hades: why, for the log (a base layer of another depth is a note of its own) */
+        /* Hades: why, for the log (a base layer of another depth is also a note of its own) */
         r->refused = dvbridge_map_color_refused(metadata, bytes);
+        if (!r->refused)
+            r->not_drawn = WHY_BL_DEPTH;
         return false;
     }
     r->residual_drawn = paired && mapped.dovi.nlq_active;
@@ -1348,16 +1386,22 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     /* the converted transport's direct way packs a whole raster with quad operations */
     if (packed && (!r->fragment_quad || geometry.x || geometry.y || geometry.width != 3840 ||
-                   geometry.height != 2160))
+                   geometry.height != 2160)) {
+        r->not_drawn = "the direct way of the converted transport needs quad operations of the GPU and a picture "
+                       "that fills the raster";
         return false;
+    }
     /* The composition is settled: the residual is reconstructed, or deliberately omitted
      * while the decoder resynchronizes the enhancement layer (counted by the caller). */
     r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata,
                                       bytes, pts, geometry,
                                       r->residual_drawn || r->residual_omitted, false,
                                       &r->refused);
-    if (!r->pending)
+    if (!r->pending) {
+        if (!r->refused)
+            r->not_drawn = "the metadata to send could not be made, for no reason that the serializer gave";
         return false;
+    }
     note_reading(r);
     struct pl_frame layer;
     struct pl_frame image = frame_for_render(source, &mapped, &layer);
@@ -1382,8 +1426,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     struct pl_render_params params = base_params(r, &ccm_composed, r->step);
     params.min_fbo_precision = 32;
     unsigned margins[4];
-    if (!dvbridge_active_area(r->pending, margins))
+    if (!dvbridge_active_area(r->pending, margins)) {
+        r->not_drawn = "the active area of the prepared metadata could not be read";
         return false;
+    }
     struct active_mask mask = {.rect = {margins[0], margins[2],
                                        3840 - margins[1], 2160 - margins[3]}};
     mask.flip = flip;
@@ -1450,13 +1496,20 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         r->clean_place[3] = geometry.height;
     }
     time_render(r, &params);
-    r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
+    const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
+    r->ready = rendered && mask.called && !mask.failed;
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
-    r->ready = r->ready && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) &&
-               !errors.num_disabled_hooks;
+    const bool clean = !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    if (!rendered)
+        r->not_drawn = WHY_PLACEBO;
+    else if (!mask.called || mask.failed)
+        r->not_drawn = "the pass that writes the area outside the active picture did not run, or failed";
+    else if (!clean)
+        r->not_drawn = WHY_PLACEBO_ERRORS;
+    r->ready = r->ready && clean;
     /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping.) What
      * the render composed, and why a base layer that is not in PQ was not composed, are of the render
      * as its errors leave it, as render_hdr10() has them: a render that they fail composed nothing. */
@@ -1536,6 +1589,8 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
 {
     if (r) {
         r->ready = false;
+        r->refused = NULL;
+        r->not_drawn = NULL;
         /* (Hades: nothing is drawn over a frame drawn directly; a frame that is composed after
          * this one was refused is told again) */
         r->drawn_gui = 0;
@@ -1548,11 +1603,16 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
         target->params.w != 3840 || target->params.h != 2160 ||
         !target->params.renderable || target->params.format->type != PL_FMT_UNORM ||
         target->params.format->num_components != 4 ||
-        source->num_overlays || (source->enhancement_layer && source->enhancement_layer->num_overlays))
+        source->num_overlays || (source->enhancement_layer && source->enhancement_layer->num_overlays)) {
+        if (r)
+            r->not_drawn = WHY_DIRECT_TARGET;
         return false;
+    }
     for (int c = 0; c < 4; ++c)
-        if (target->params.format->component_depth[c] != 8)
+        if (target->params.format->component_depth[c] != 8) {
+            r->not_drawn = WHY_DIRECT_TARGET;
             return false;
+        }
     // Transport bytes must not inherit GUI blending, dithering or write masks (saved_gl_state).
     // Errors left by earlier, unrelated GL work are not ours: clear them, so that the check
     // after rendering sees only what this pass raised (bounded: one flag per error kind).
@@ -1566,9 +1626,14 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
         ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
         gamut_table_kept(r, ok);
     }
-    ok = glGetError() == GL_NO_ERROR && ok;
+    const bool gl_clean = glGetError() == GL_NO_ERROR;
+    if (ok && !gl_clean)
+        r->not_drawn = WHY_DIRECT_GL;
+    ok = gl_clean && ok;
     restore_gl_state(&state);
     r->ready = ok && glGetError() == GL_NO_ERROR;
+    if (ok && !r->ready)
+        r->not_drawn = WHY_DIRECT_GL;
     return r->ready;
 }
 
@@ -1935,27 +2000,46 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
                          struct dvbridge_view view, int width, int height,
                          const struct dvbridge_plain *plain)
 {
+    /* Hades: (why nothing is drawn, for the log: dvbridge_render_refused(), dvbridge_render_not_drawn()) */
+    r->refused = NULL;
+    r->not_drawn = NULL;
     if (!source || !isfinite(pts) || width < 1 || height < 1 || width > 16384 || height > 16384 ||
         source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
-        !view_fits(view, source, width, height))
+        !view_fits(view, source, width, height)) {
+        r->not_drawn = "the picture has no time, no planes or more than four, or is rotated, or its view or the "
+                       "size of the output does not fit";
         return false;
+    }
     for (int p = 0; p < source->num_planes; ++p)
-        if (!source->planes[p].texture)
+        if (!source->planes[p].texture) {
+            r->not_drawn = WHY_PLANE;
             return false;
+        }
     const struct pl_frame *el = source->enhancement_layer;
     if (el) {
         if (plain || el->num_planes < 1 || el->num_planes > 4 || el->rotation ||
-            el->enhancement_layer)
+            el->enhancement_layer) {
+            r->not_drawn = plain ? "a picture that is not Dolby Vision came with an enhancement layer" : WHY_LAYER;
             return false;
+        }
         for (int p = 0; p < el->num_planes; ++p)
-            if (!el->planes[p].texture)
+            if (!el->planes[p].texture) {
+                r->not_drawn = WHY_LAYER;
                 return false;
+            }
     }
     bool paired = el && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     struct dvbridge_color mapped;
-    if (plain ? !plain_color(&mapped, plain)
-              : !map_layers(r, &mapped, source, metadata, bytes, &paired))
+    if (plain && !plain_color(&mapped, plain)) {
+        r->not_drawn = "the colour of the picture (HDR10 or HLG) could not be mapped";
         return false;
+    }
+    if (!plain && !map_layers(r, &mapped, source, metadata, bytes, &paired)) {
+        r->refused = dvbridge_map_color_refused(metadata, bytes);
+        if (!r->refused)
+            r->not_drawn = WHY_BL_DEPTH;
+        return false;
+    }
     r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* The format of the picture that the transport is packed from. A half-float one would be half
      * the memory, and it is not as good: stored in one by a software renderer, the picture came
@@ -1964,8 +2048,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     pl_fmt fmt = r->hdr10_codes ? hdr10_codes_format(r->gpu)
                                 : pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
                                               PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
-    if (!fmt)
+    if (!fmt) {
+        r->not_drawn = "the GPU has no format to draw the picture into (32-bit float, or the 10-bit codes)";
         return false;
+    }
     /* Hades: a whole picture of another size is of no use any more (it is never copied to an output
      * of another size, CDVBridgeGLES::CopyConversion()), nor one of the other form */
     const pl_tex held = r->hdr10[r->hdr10_shown];
@@ -1975,8 +2061,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     int into = r->hdr10_shown;
     if (r->hdr10_whole && hdr10_texture(r, fmt, &r->hdr10[!r->hdr10_shown], width, height))
         into = !r->hdr10_shown;
-    if (!hdr10_texture(r, fmt, &r->hdr10[into], width, height))
+    if (!hdr10_texture(r, fmt, &r->hdr10[into], width, height)) {
+        r->not_drawn = "the texture to draw the picture into could not be made";
         return false;
+    }
     struct pl_frame layer;
     struct pl_frame image = frame_for_render(source, &mapped, &layer);
     image.crop = (pl_rect2df){view.src_x0, view.src_y0, view.src_x1, view.src_y1};
@@ -2042,10 +2130,17 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (into == r->hdr10_shown)
         r->hdr10_whole = false;
     time_render(r, &params);
-    bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
-              (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped);
+    const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
+    bool ok = rendered && (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
-    ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    const bool clean = !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    if (!rendered)
+        r->not_drawn = WHY_PLACEBO;
+    else if (!ok)
+        r->not_drawn = "a pass that holds the picture within its range, or within the peak of the display, did not run";
+    else if (!clean)
+        r->not_drawn = WHY_PLACEBO_ERRORS;
+    ok = ok && clean;
     r->base_refused = r->base_transfer && !plain && !ccm_composed && !ok ? r->base_transfer
                                                                          : DVBRIDGE_BASE_PQ;
     r->composed = !ok || plain   ? DVBRIDGE_COMPOSED_NONE
@@ -2538,6 +2633,8 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                 glFinish();
                 done.made += ok;
                 done.failed += !ok;
+                if (!ok && !done.first_failed)
+                    done.first_failed = r->refused ? r->refused : r->not_drawn;
                 take_warm_errors(r, &done);
                 pl_renderer_reset_errors(r->renderer, NULL);
                 if (ok && !transport_known) {
@@ -2821,6 +2918,7 @@ bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata,
     /* as render() begins: nothing of the frame before is left */
     r->ready = false;
     r->refused = NULL;
+    r->not_drawn = NULL;
     r->early_mask = false;
     r->residual_omitted = false;
     r->residual_drawn = false;

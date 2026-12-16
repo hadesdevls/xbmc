@@ -17,6 +17,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 extern "C"
@@ -507,6 +508,9 @@ private:
   //! Hades: why the metadata of a frame cannot be sent natively (dvbridge_render_refused()), once
   //! for each reason in a stream
   void LogRefusal(const char* why);
+  //! Hades: why a frame was not drawn (what: for the way it was being drawn; why: the bridge's
+  //! fixed text), once for each reason in a stream
+  void LogWhy(const char* what, const char* why);
   //! The composer of the renderer, as UseComposer() asked (with a renderer that has just been made)
   void UseComposerSetting();
   //! The gamut mapping table of the renderer, as UseGamutTable() asked
@@ -595,8 +599,9 @@ private:
   dvbridge_hdr10_mapping m_lowLatency{};
   bool m_trimsWanted = true; //!< Hades: see SendTrims()
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
-  //! Hades: the reasons of refused metadata logged in this stream (LogRefusal()), up to eight
-  std::array<const char*, 8> m_refusalsLogged{};
+  //! Hades: the reasons of refused metadata and of frames not drawn logged in this stream
+  //! (LogWhy()), up to eight
+  std::array<std::pair<const char*, const char*>, 8> m_refusalsLogged{};
   std::size_t m_refusalsCount = 0;
   unsigned int m_displayManagement = 0; //!< see UseDisplayManagement()
   int m_cm40Mode = 0; //!< see UseContentMapping(): as asked

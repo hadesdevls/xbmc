@@ -450,6 +450,15 @@ void CDVBridgeGLES::TakeStaleGLErrors(const char* before)
               m_staleGLErrors == 8 ? "; from now on one time in 1000 is logged" : "");
 }
 
+namespace
+{
+// Hades: what CDVBridgeGLES::LogWhy() says of a frame that was not drawn, by the way it was drawn
+constexpr const char* NOT_SENT = "the Dolby Vision metadata of a frame cannot be sent natively";
+constexpr const char* NOT_DRAWN = "a Dolby Vision frame could not be drawn";
+constexpr const char* NOT_CONVERTED = "a Dolby Vision frame could not be converted for output";
+constexpr const char* NOT_MAPPED = "an HDR10 or HLG picture could not be mapped for output";
+} // namespace
+
 bool CDVBridgeGLES::Fail(const char* stage)
 {
   const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -889,6 +898,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   if (!m_prepared)
   {
     LogRefusal(dvbridge_render_refused(m_renderer));
+    LogWhy(NOT_DRAWN, dvbridge_render_not_drawn(m_renderer));
     return Fail("metadata-validation-or-reconstruction");
   }
   return m_prepared;
@@ -909,17 +919,22 @@ const char* CDVBridgeGLES::RefusalCode() const
 
 void CDVBridgeGLES::LogRefusal(const char* why)
 {
-  // Hades: why the metadata of a frame cannot be sent natively, once for each reason in a stream
-  // (the serializer's fixed texts: the same reason is the same text), for the first few reasons
+  LogWhy(NOT_SENT, why);
+}
+
+void CDVBridgeGLES::LogWhy(const char* what, const char* why)
+{
+  // Hades: once for each reason in a stream (the bridge's fixed texts: the same reason is the same
+  // text), for the first few reasons
   if (!why)
     return;
+  const std::pair<const char*, const char*> reason{what, why};
   const auto end = m_refusalsLogged.begin() + m_refusalsCount;
-  if (std::find(m_refusalsLogged.begin(), end, why) != end ||
+  if (std::find(m_refusalsLogged.begin(), end, reason) != end ||
       m_refusalsCount >= m_refusalsLogged.size())
     return;
-  m_refusalsLogged[m_refusalsCount++] = why;
-  CLog::Log(LOGWARNING,
-            "DVBridge: the Dolby Vision metadata of a frame cannot be sent natively: {}", why);
+  m_refusalsLogged[m_refusalsCount++] = reason;
+  CLog::Log(LOGWARNING, "DVBridge: {}: {}", what, why);
 }
 
 void CDVBridgeGLES::LogEarlyMask(bool packed)
@@ -1211,8 +1226,13 @@ void CDVBridgeGLES::Warm(const Layer& base,
                                               "{:.0f} ms were up)",
                                               report.left, budgetMs)
                         : std::string(),
-            report.failed ? StringUtils::Format("; {} could not be drawn", report.failed)
-                          : std::string());
+            report.failed
+                ? StringUtils::Format(
+                      "; {} could not be drawn{}", report.failed,
+                      report.first_failed
+                          ? StringUtils::Format(" (the first: {})", report.first_failed)
+                          : std::string())
+                : std::string());
   // Hades: what those renders left is cleared, so that the frames do not inherit it; it was
   // cleared without a record (libplacebo logs its own errors when they happen, within the limit
   // on its messages; the OpenGL errors were not logged at all)
@@ -2127,6 +2147,9 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   dvbridge_gl_frame_release(&bl);
   if (!drawn)
   {
+    // Hades: why, for the log (its metadata, or the rest)
+    const char* refused = dvbridge_render_refused(m_renderer);
+    LogWhy(NOT_CONVERTED, refused ? refused : dvbridge_render_not_drawn(m_renderer));
     // libplacebo keeps what failed turned off until its errors are reset
     m_convertFailed += again ? 0 : 1;
     dvbridge_renderer_recover(m_renderer);
@@ -2179,6 +2202,7 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   dvbridge_gl_frame_release(&bl);
   if (!drawn)
   {
+    LogWhy(NOT_MAPPED, dvbridge_render_not_drawn(m_renderer));
     m_plainFailed += again ? 0 : 1;
     dvbridge_renderer_recover(m_renderer);
     return Fail("plain-picture-mapping");

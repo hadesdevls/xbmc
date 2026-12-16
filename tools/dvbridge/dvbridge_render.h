@@ -73,11 +73,18 @@ struct dvbridge_render_notes {
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);
-/* Hades: why the metadata of the frame of the last render could not be sent natively, a fixed text
- * for the log (dvbridge_prepare_transport()); NULL when they could, or when the render failed for
- * another reason */
+/* Hades: why the metadata of the frame of the last render could not be mapped (dvbridge_map_color_refused())
+ * or sent natively (dvbridge_prepare_transport()), a fixed text for the log; NULL when they could, or when
+ * the render failed for another reason (dvbridge_render_not_drawn()) */
 #define DVBRIDGE_RENDER_REFUSED 1
 const char *dvbridge_render_refused(const struct dvbridge_renderer *renderer);
+/* Hades: why the last render drew no picture where its metadata were not what refused it: the checks of
+ * its layers, a base layer of another depth than its RPU gives, libplacebo, and the target and OpenGL of
+ * the direct way. A fixed text for the log (the same reason is the same text); NULL when it drew one, or
+ * when its metadata refused it. Of dvbridge_render_rgb(), dvbridge_render_packed(), dvbridge_render_hdr10()
+ * and dvbridge_render_plain(). */
+#define DVBRIDGE_RENDER_NOT_DRAWN 1
+const char *dvbridge_render_not_drawn(const struct dvbridge_renderer *renderer);
 
 /* Produces an intermediate PQ RGB image, not a scanout-ready DV frame. */
 bool dvbridge_render_rgb(struct dvbridge_renderer *renderer, const struct pl_frame *source,
@@ -396,6 +403,10 @@ struct dvbridge_warm_report {
     unsigned failed; /* ... that failed (libplacebo or the metadata refused them) */
     unsigned left;   /* ... not made: the time was up */
     double ms;       /* the time it took */
+    /* Hades: why the first of the renders that failed drew nothing (dvbridge_render_refused(), else
+     * dvbridge_render_not_drawn(), after it); NULL where none failed, or it gave no reason */
+#define DVBRIDGE_WARM_REPORT_WHY 1
+    const char *first_failed;
     /* Hades: what the renders left, which is cleared so that the frames do not inherit it (it was
      * cleared without a record): libplacebo's errors (a mask of enum pl_render_error; libplacebo
      * logs each when it happens, PL_RENDER_ERR_DOVI_COMPOSER among them) and the hooks it turned
