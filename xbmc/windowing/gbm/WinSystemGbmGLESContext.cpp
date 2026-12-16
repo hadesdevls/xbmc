@@ -4024,28 +4024,26 @@ bool CWinSystemGbmGLESContext::HdrAsSdr(const VideoPicture& picture) const
   }
   const int setting = m_hdrAsSdr.load(std::memory_order_relaxed);
   // Hades: a picture of a 3D video, on an output that takes its HDR: as the choice for 3D video says
-  // (videoscreen.hades3dcolour), over "Play HDR videos as SDR"; Automatic leaves it to that setting
+  // (videoscreen.hades3dcolour), over "Play HDR videos as SDR"; Automatic is SDR (Stereo3DVideo.h:
+  // 3D displays take no HDR in 3D)
   if ((pq || hlg) && KODI::UTILS::STEREO3D::IsStereo(picture.stereoMode) && HdrAsSdrChoosable())
   {
     namespace S = KODI::UTILS::STEREO3D;
     const S::Choice choice = Stereo3DChoice();
-    if (choice != S::Choice::AUTOMATIC)
-    {
-      const bool dolbyVision = picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
-      const bool bySetting = setting != static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER) &&
-                             DVBRIDGE::HdrAsSdrFor(setting, dolbyVision, pq, hlg);
-      const bool sdr = S::AsSdr(choice, bySetting);
-      if (!m_stereo3dChoiceTold.exchange(true))
-        CLog::Log(LOGINFO,
-                  "3D video: this {} 3D video goes out {}, as chosen for 3D video "
-                  "(videoscreen.hades3dcolour: {}){}",
-                  dolbyVision ? "Dolby Vision"
-                  : hlg       ? "HLG"
-                              : "PQ (HDR10 or HDR10+)",
-                  sdr ? "as SDR, without HDR signalling" : "as HDR", S::ChoiceName(choice),
-                  sdr != bySetting ? ", not as \"Play HDR videos as SDR\" says" : "");
-      return sdr;
-    }
+    const bool dolbyVision = picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+    const bool bySetting = setting != static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER) &&
+                           DVBRIDGE::HdrAsSdrFor(setting, dolbyVision, pq, hlg);
+    const bool sdr = S::AsSdr(choice);
+    if (!m_stereo3dChoiceTold.exchange(true))
+      CLog::Log(LOGINFO,
+                "3D video: this {} 3D video goes out {}, as chosen for 3D video "
+                "(videoscreen.hades3dcolour: {}){}",
+                dolbyVision ? "Dolby Vision"
+                : hlg       ? "HLG"
+                            : "PQ (HDR10 or HDR10+)",
+                sdr ? "as SDR, without HDR signalling" : "as HDR", S::ChoiceName(choice),
+                sdr != bySetting ? ", not as \"Play HDR videos as SDR\" says" : "");
+    return sdr;
   }
   if (setting == static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER))
     return false;
