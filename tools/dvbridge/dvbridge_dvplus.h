@@ -86,6 +86,9 @@ struct dvbridge_dvplus_params {
     /* pictures presented in a row without a measurement taken: from there on nothing is sent (the display is sent
      * HDR10) until a measurement comes again */
     unsigned lost;
+    /* within a scene, measured pictures since the last change before the next one may be made (0: any time), unless a
+     * value moves by more than big_step in PQ (12-bit codes; 0: never) */
+    unsigned interval, big_step;
 };
 extern const struct dvbridge_dvplus_params dvbridge_dvplus_default_params;
 
