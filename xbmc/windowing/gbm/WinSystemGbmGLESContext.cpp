@@ -4290,7 +4290,7 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   // (Hades: never a video sent as the HDR10+ it also is: CDVDStreamInfo::doviHdr10PlusWins)
   if (!window || stream.doviHdr10PlusWins)
     return ConversionTarget::NONE;
-  // (Hades: profile 8.1 too where Dolby Vision goes out as HDR10+, DVPlusPossible(); not while
+  // (Hades: profile 8.1 and 10.1 too where Dolby Vision goes out as HDR10+, DVPlusPossible(); not while
   // the conversion is mapped to the display, which rebuilds every stream anyway, nor with the
   // choices of the video that rebuild every stream, DVBRIDGE::RebuiltChoice())
   const ConversionSetting setting = ConversionSettingNow();

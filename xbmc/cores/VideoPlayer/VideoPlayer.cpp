@@ -9238,7 +9238,8 @@ void CVideoPlayer::GetVideoStreamInfo(int streamId, VideoStreamInfo& info) const
     if (s.dovi.dv_profile == 7 && info.hdrDetail == "7")
       info.hdrDetail += m_processInfo->GetVideoDVELType();
     // distinguish HDR10 from HLG base
-    if (s.dovi.dv_profile == 8)
+    // (Hades: of profile 10, AV1, too: "10.1", "10.4")
+    if (s.dovi.dv_profile == 8 || s.dovi.dv_profile == 10)
     {
       info.hdrDetail += ".";
       info.hdrDetail += std::to_string(static_cast<int>(s.dovi.dv_bl_signal_compatibility_id));

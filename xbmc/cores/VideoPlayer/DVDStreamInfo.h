@@ -128,13 +128,16 @@ public:
 
   // Dolby Vision profile 8 compatibility IDs 1 and 4 identify HDR10 and HLG
   // base layers respectively.
+  // Hades: and those of profile 10, the Dolby Vision of AV1 (10.1 and 10.4)
   bool HasHDR10DolbyVisionBaseLayer() const
   {
-    return dovi.dv_profile == 8 && dovi.dv_bl_signal_compatibility_id == 1;
+    return (dovi.dv_profile == 8 || dovi.dv_profile == 10) &&
+           dovi.dv_bl_signal_compatibility_id == 1;
   }
   bool HasHLGDolbyVisionBaseLayer() const
   {
-    return dovi.dv_profile == 8 && dovi.dv_bl_signal_compatibility_id == 4;
+    return (dovi.dv_profile == 8 || dovi.dv_profile == 10) &&
+           dovi.dv_bl_signal_compatibility_id == 4;
   }
 
   // AUDIO

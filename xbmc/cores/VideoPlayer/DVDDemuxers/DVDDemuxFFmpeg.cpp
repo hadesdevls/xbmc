@@ -1672,10 +1672,8 @@ void CDVDDemuxFFmpeg::ProbeDualHdr10Plus(CDemuxStream* stream,
                                          int size)
 {
   static constexpr unsigned int PROBED_PACKETS = 48;
-  // (HEVC only: the Dolby Vision of an AV1 stream is of profile 10, whose base layer the choice
-  // between the two does not take for HDR10 (DVBRIDGE::DualVerdictOf(), BaseLayerIsHdr10()): its
-  // HDR10+ metadata would change nothing but the log)
-  if (!stream || stream->type != StreamType::VIDEO || stream->codec != AV_CODEC_ID_HEVC ||
+  // (Hades: HEVC and AV1, whose profile 10.1 is chosen between as 8.1 is: DVBRIDGE::DualVerdictOf())
+  if (!stream || stream->type != StreamType::VIDEO || !CDVHdr10Plus::Reads(stream->codec) ||
       streamIdx == m_dvEnhancementIndex || !data || size <= 0)
     return;
   auto* video = static_cast<CDemuxStreamVideo*>(stream);
@@ -1687,8 +1685,9 @@ void CDVDDemuxFFmpeg::ProbeDualHdr10Plus(CDemuxStream* stream,
     return;
   ++probed;
   const AVStream* avStream = m_pFormatContext->streams[streamIdx];
-  const CDVHdr10Plus::AccessUnit unit = CDVHdr10Plus::Read(
-      data, static_cast<size_t>(size), CDVLayerMerge::LengthSize(avStream->codecpar));
+  const CDVHdr10Plus::AccessUnit unit =
+      CDVHdr10Plus::Read(avStream->codecpar->codec_id, data, static_cast<size_t>(size),
+                         CDVLayerMerge::LengthSize(avStream->codecpar));
   if (unit.t35.empty())
   {
     if (probed == PROBED_PACKETS)
