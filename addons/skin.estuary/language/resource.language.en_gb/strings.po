@@ -2405,3 +2405,39 @@ msgstr ""
 msgctxt "#32093"
 msgid "measured by Hades from the picture"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: Dolby Vision without its trims (core #40920)
+msgctxt "#32094"
+msgid "Dolby Vision: leave out the trims"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: Dolby Vision without its trims (core #40921)
+msgctxt "#32095"
+msgid "Dolby Vision metadata carries the trims of the film: how the colourist mapped each scene to displays of a few given peak brightnesses (levels 2 and 8 of the metadata). The display is sent them unless this is on. Turn it on only for a display that shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone, as it does with metadata that has no trims. The picture that is sent does not change. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: HDR10+ sent as Dolby Vision (core #40922)
+msgctxt "#32096"
+msgid "HDR10+ as Dolby Vision"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: HDR10+ sent as Dolby Vision (core #40923)
+msgctxt "#32097"
+msgid "For a display that takes Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ metadata, scene by scene: the peak and the average brightness of each scene. The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; the darkest level is taken as black, and the average is worked out from the brightness distribution that HDR10+ gives. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: HDR10 sent as Dolby Vision with metadata measured from the picture (core #40924)
+msgctxt "#32098"
+msgid "HDR10 as Dolby Vision, measured"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: HDR10 sent as Dolby Vision with metadata measured from the picture (core #40925)
+msgctxt "#32099"
+msgid "For a display that takes Dolby Vision. An HDR10 video, which has no dynamic metadata of its own, is sent as Dolby Vision with metadata that Hades measures from the picture as it plays: the peak, the average and the darkest level of each scene, and the black bars. These metadata are not the studio's: the studio made no Dolby Vision metadata for the video, and nothing of a colourist's grade (trims) is added. The picture is the same HDR10 picture. Scene cuts are found from the picture: a few are missed, a few are found where there is none, and some are found a picture late. Dolby Vision and HDR10+ videos are not affected. Applies from the next video."
+msgstr ""
