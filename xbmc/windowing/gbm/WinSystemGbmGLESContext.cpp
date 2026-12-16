@@ -7685,7 +7685,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     return;
 
   // Every key is always set, empty when it does not apply, so that stale values are cleared.
-  const bool native = m_dvSignalling;
+  // (Hades: HDR over the tunnel is the HDR10 or HLG it carries, not Dolby Vision)
+  const bool native = KODI::WINDOWING::GBM::HDR10_TUNNEL::InfoNativeDolbyVision(
+      m_dvSignalling, m_outputHandover.HeldHdr10Tunnel());
   // Hades: reconstructed and sent as HDR10, when a picture was drawn that way in the last second
   // (or mapped to SDR, where the output takes no HDR10)
   const bool converted = !native && m_dvConvertBridge &&
@@ -9831,7 +9833,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     const int fd = m_DRM ? m_DRM->GetFileDescriptor() : -1;
 #ifdef HAVE_DVBRIDGE
     info["hades.out.display"] = DisplayModel();
-    const bool native = m_dvSignalling;
+    // (Hades: HDR over the tunnel is the HDR10 or HLG it carries, not Dolby Vision)
+    const bool tunnel = m_dvSignalling && m_outputHandover.HeldHdr10Tunnel();
+    const bool native =
+        KODI::WINDOWING::GBM::HDR10_TUNNEL::InfoNativeDolbyVision(m_dvSignalling, tunnel);
 #else
     const bool native = false;
 #endif
@@ -9926,6 +9931,16 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
         info["hades.out.depthkind"] = "dv";
         info["hades.out.depth"] = "8";
         info["hades.out.linkformat"] = "";
+        info["hades.out.depthwhy"] = "";
+      }
+      // Hades: HDR over the tunnel: the display takes YCbCr 4:2:2 at 12 bits, as the AVI
+      // InfoFrame of the tunnel tells it; not what the ordinary output was found to send before
+      if (tunnel)
+      {
+        namespace T = KODI::WINDOWING::GBM::HDR10_TUNNEL;
+        info["hades.out.depthkind"] = "link";
+        info["hades.out.depth"] = std::to_string(T::LINK_DEPTH);
+        info["hades.out.linkformat"] = DVBRIDGE::LINK::DisplayName(T::LINK_FORMAT);
         info["hades.out.depthwhy"] = "";
       }
 #endif
