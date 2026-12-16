@@ -22,6 +22,7 @@
 #include "threads/SharedSection.h"
 #include "utils/logtypes.h"
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <set>
@@ -187,7 +188,7 @@ public:
    This manual trigger is necessary to enable the ISettingCallback methods
    being executed.
    */
-  void SetLoaded() { m_loaded = true; }
+  void SetLoaded();
   /*!
    \brief Returns whether the settings system has been loaded or not.
   */
@@ -603,7 +604,8 @@ private:
   std::pair<SettingMap::iterator, bool> InsertSetting(std::string settingId, const Setting& setting);
 
   bool m_initialized = false;
-  bool m_loaded = false;
+  // written with m_settingsCritical held exclusively, read without it by IsLoaded()
+  std::atomic<bool> m_loaded = false;
 
   SettingMap m_settings;
   using SettingSectionMap = std::map<std::string, std::shared_ptr<CSettingSection>, std::less<>>;
@@ -648,6 +650,17 @@ private:
   bool StartCallbackCall(const std::string& settingId, ISettingCallback* callback) const;
   void EndCallbackCall(ISettingCallback* callback) const;
 
+  /* The order of the locks: m_loadCritical, then a setting's writer lock (CSetting::m_writeSection),
+   then m_critical, then m_settingsCritical, then m_callbackCallsCritical. A change holds the
+   setting's writer lock while its callbacks run and while it asks for m_settingsCritical, so a
+   value is never written (SetValue(), FromString(), Reset()) with m_critical or
+   m_settingsCritical held: the settings are looked up or listed with it, and written after it is
+   released. Settings definitions read by Initialize() are the exception: they are written before
+   the manager is used by other threads. */
+
+  // Taken by Load(), Unload(), Clear(), SetDefaults() and SetLoaded(), so that they run one at a
+  // time while the values are written without the other locks of the manager
+  mutable CCriticalSection m_loadCritical;
   mutable CSharedSection m_critical;
   mutable CSharedSection m_settingsCritical;
 
