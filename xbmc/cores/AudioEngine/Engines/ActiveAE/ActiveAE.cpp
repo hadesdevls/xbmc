@@ -66,8 +66,11 @@ constexpr std::chrono::milliseconds RAW_SILENCE_WAIT_MAX{500};
 constexpr std::chrono::milliseconds DISPLAY_LOST_RETRY{10000};
 
 // Hades: the mark of the device change event that a wake-up for the events kept sends
-// (CActiveAE::DeviceChangeWakeUp()); the others carry no data
+// (CActiveAE::DeviceChangeWakeUp()), and of an ELD event (CActiveAE::EldChange()) with whether every
+// ELD is as the last listing read it; the others carry no data
 constexpr uint8_t DEVICE_CHANGE_WAKE_UP = 1;
+constexpr uint8_t DEVICE_CHANGE_ELD_AS_LISTED = 2;
+constexpr uint8_t DEVICE_CHANGE_ELD_CHANGED = 3;
 
 // Hades: whether the samples of a GUI sound, as it was converted, are those of a packet: the same
 // sample format, number of channels and of planes (CActiveAE::MixSounds())
@@ -1152,11 +1155,20 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           m_extError = false;
           m_extSuspended = false;
           // Hades: and when the display is back after device changes that came while the sink was
-          // suspended for it (see DEVICECHANGE below), the outputs as they are now
-          if (displayReset && m_extDeviceChangeWhileSuspended)
+          // suspended for it (see DEVICECHANGE below), the outputs as they are now; not where only
+          // ELDs changed and every one is back as the last listing read it, which a listing would
+          // read again the same (ActiveAESuspendedChanges.h): the audio of a video that starts with
+          // a change of mode is then not held back by a listing of every output
+          if (displayReset && m_extSuspendedChanges.ListAgain())
             CLog::Log(LOGINFO, "ActiveAE - the outputs changed while the display was being reset: "
                                "they are listed again");
-          if (!displayReset || m_extDeviceChangeWhileSuspended)
+          else if (displayReset && m_extSuspendedChanges.EldsBackAsListed())
+            CLog::Log(LOGINFO,
+                      "ActiveAE - the ELDs of the outputs changed while the display was being "
+                      "reset and are back as they were listed (the same bytes, and no other device "
+                      "changed): the outputs are not listed again, and the output is opened again "
+                      "as it was");
+          if (!displayReset || m_extSuspendedChanges.ListAgain())
           {
             m_controlPort.PurgeOut(CActiveAEControlProtocol::DEVICECHANGE);
             m_controlPort.PurgeOut(CActiveAEControlProtocol::DEFAULTDEVICECHANGE);
@@ -1165,7 +1177,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             LoadSettings();
             ValidateOutputDevices(false);
           }
-          m_extDeviceChangeWhileSuspended = false;
+          m_extSuspendedChanges.Reset();
           Configure();
           if (!displayReset)
             msg->Reply(CActiveAEControlProtocol::ACC);
@@ -1190,7 +1202,14 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           // driver both in the commit that sets the mode), and when that falls here, between
           // DISPLAYLOST and DISPLAYRESET, the outputs were not listed again. A listing read while
           // the audio data were away then stayed (the TV of 2026-10-21 got 5.1 PCM for a film).
-          m_extDeviceChangeWhileSuspended = true;
+          // An ELD event says whether every ELD is as the last listing read it: the last one
+          // stands for all (ActiveAESuspendedChanges.h)
+          if (signal == CActiveAEControlProtocol::DEVICECHANGE && msg->data &&
+              (msg->data[0] == DEVICE_CHANGE_ELD_AS_LISTED ||
+               msg->data[0] == DEVICE_CHANGE_ELD_CHANGED))
+            m_extSuspendedChanges.Eld(msg->data[0] == DEVICE_CHANGE_ELD_AS_LISTED);
+          else
+            m_extSuspendedChanges.Device();
           return;
         default:
           break;
@@ -5160,6 +5179,14 @@ void CActiveAE::KeepConfiguration(unsigned int millis)
 void CActiveAE::DeviceChange()
 {
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE);
+}
+
+void CActiveAE::EldChange(bool asListed)
+{
+  // (Hades: on the thread of ALSA's control events: a message, as DeviceChange() sends, marked; where
+  // the engine is not suspended for a lost display it is any device change event)
+  const uint8_t mark = asListed ? DEVICE_CHANGE_ELD_AS_LISTED : DEVICE_CHANGE_ELD_CHANGED;
+  m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE, &mark, sizeof(mark));
 }
 
 void CActiveAE::DeviceChangeWakeUp()

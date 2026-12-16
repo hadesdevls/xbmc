@@ -10,6 +10,7 @@
 
 #include "ActiveAEDeviceChangePace.h"
 #include "ActiveAESink.h"
+#include "ActiveAESuspendedChanges.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 #include "cores/AudioEngine/Interfaces/AESound.h"
 #include "cores/AudioEngine/Interfaces/AEStream.h"
@@ -289,6 +290,7 @@ public:
   bool IsSettingVisible(const std::string &settingId) override;
   void KeepConfiguration(unsigned int millis) override;
   void DeviceChange() override;
+  void EldChange(bool asListed) override;
   void DefaultDeviceChange() override;
   void DeviceCountChange(const std::string& driver) override;
   bool GetCurrentSinkFormat(AEAudioFormat &SinkFormat) override;
@@ -521,9 +523,10 @@ protected:
   // Hades: in the error state, the display was lost and has not said it is back (DISPLAYRESET):
   // device changes do not bring the next try of the sink forward
   bool m_extDisplayLost{false};
-  // Hades: configured, with the sink suspended for a lost display, a device change came: the
-  // outputs are listed again when the display is back (DISPLAYRESET)
-  bool m_extDeviceChangeWhileSuspended{false};
+  // Hades: configured, with the sink suspended for a lost display, device changes came: the
+  // outputs are listed again when the display is back (DISPLAYRESET), unless only ELDs changed and
+  // they are back as they were listed (ActiveAESuspendedChanges.h)
+  INTERNAL::CSuspendedChanges m_extSuspendedChanges;
   bool m_extDrain;
   XbmcThreads::EndTime<> m_extDrainTimer;
   std::chrono::milliseconds m_extKeepConfig;
