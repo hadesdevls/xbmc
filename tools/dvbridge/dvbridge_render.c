@@ -100,6 +100,11 @@ struct dvbridge_renderer {
     pl_tex planes[2];
     struct dvbridge_source_packer *source_packer;
     struct dvbridge_source_params source_params;
+    /* Hades: the luma that the packer takes for the last picture of the source transport, and the
+     * size it takes it at: the composed luma at the picture's own size, or the packer's luma of a
+     * picture that is scaled (dvbridge_source_scale()) at the size it is drawn at */
+    unsigned pack_luma;
+    int pack_w, pack_h;
     /* Hades: the level of the conversion under the GUI that the last frame packed was drawn at
      * (dvbridge_render_gui_drawn()) */
     int gui_drawn;
@@ -669,10 +674,17 @@ static bool chroma_shift(const struct pl_frame *f, float *sx, float *sy)
     return false;
 }
 
+/* Hades: a picture drawn at another size than its own */
+static bool scaled(struct dvbridge_geometry g)
+{
+    return g.width != g.source_width || g.height != g.source_height;
+}
+
 /* Hades: whether a picture goes out in the source transport: it is asked for, the composer of
  * CCM 001 composes the picture (libplacebo may still decline it, see render()), the picture is
- * drawn at its own size (the composer's picture is the one sent), and dvbridge_source_setup()
- * covers its metadata. Sets source_why where it is asked for and is not. */
+ * drawn at its own size or scaled up (Hades: in the composer's representation,
+ * dvbridge_source_scale()), and dvbridge_source_setup() covers its metadata. Sets source_why where it
+ * is asked for and is not. */
 static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *source,
                             const void *metadata, size_t bytes, struct dvbridge_geometry g)
 {
@@ -684,8 +696,11 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
         r->source_why = "the packer of the transport could not be made on this GPU";
     else if (r->legacy_composer)
         r->source_why = "the composer of ETSI GS CCM 001 is turned off";
-    else if (g.width != g.source_width || g.height != g.source_height)
-        r->source_why = "the picture is scaled";
+    else if (scaled(g) && !dvbridge_source_can_scale(r->source_packer))
+        r->source_why = "the passes that scale a picture could not be made on this GPU";
+    else if (scaled(g) && !dvbridge_source_scale_covers(g.source_width, g.source_height, NULL,
+                                                         g.width, g.height, &r->source_why))
+        ; /* (source_why says why) */
     else if (!chroma_shift(source, &sx, &sy))
         r->source_why = "the picture has no chroma plane";
     else
@@ -787,12 +802,12 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
     const uint32_t *packets = dvbridge_packets(r->pending, &count);
     if (!packets || !dvbridge_active_area(r->pending, margins))
         return false;
-    const unsigned luma = pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL);
+    /* (Hades: the luma of the picture at the size it is packed at, render_source()) */
+    const unsigned luma = r->pack_luma;
     if (luma)
         timer_begin(r, TIMER_PACK_SOURCE);
     const bool packed = luma && dvbridge_source_pack(r->source_packer, &r->source_params, luma,
-                                                     r->geometry.source_width,
-                                                     r->geometry.source_height, r->geometry.x,
+                                                     r->pack_w, r->pack_h, r->geometry.x,
                                                      r->geometry.y, layer, margins, framebuffer,
                                                      packets, count, flip);
     timer_end(r, TIMER_PACK_SOURCE);
@@ -881,15 +896,31 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     r->base_sdr_refused = r->base_sdr && !*composed;
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !errors.errors && !errors.num_disabled_hooks;
-    const unsigned luma = ok ? pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL) : 0;
+    const unsigned composed_luma = ok ? pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL) : 0;
     const unsigned chroma = ok ? pl_opengl_unwrap(r->gpu, r->planes[1], NULL, NULL, NULL) : 0;
-    if (luma && chroma)
+    r->pack_luma = 0;
+    r->pack_w = geometry.source_width;
+    r->pack_h = geometry.source_height;
+    if (composed_luma && chroma)
         timer_begin(r, TIMER_ROWS);
-    ok = luma && chroma &&
-         dvbridge_source_rows(r->source_packer, &r->source_params, chroma, geometry.source_width,
-                              geometry.source_height, geometry.x, geometry.y, margins,
-                              r->all_rows);
+    /* Hades: a picture that is scaled is scaled here, in the composer's representation: its luma
+     * at the size it is drawn at, and its rows of 4:2:2 chroma at that size, every one of them */
+    unsigned luma = composed_luma;
+    if (composed_luma && chroma && scaled(geometry)) {
+        ok = dvbridge_source_scale(r->source_packer, &r->source_params, composed_luma, chroma,
+                                   geometry.source_width, geometry.source_height, NULL,
+                                   geometry.width, geometry.height, geometry.x, geometry.y,
+                                   margins, &luma);
+        r->pack_w = geometry.width;
+        r->pack_h = geometry.height;
+    } else
+        ok = composed_luma && chroma &&
+             dvbridge_source_rows(r->source_packer, &r->source_params, chroma,
+                                  geometry.source_width, geometry.source_height, geometry.x,
+                                  geometry.y, margins, r->all_rows);
     timer_end(r, TIMER_ROWS);
+    if (ok)
+        r->pack_luma = luma;
     unsigned fbo = 0;
     if (ok && target) {
         /* the framebuffer of the target. Hades: the window, the default framebuffer that Kodi wraps
@@ -908,9 +939,9 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         dvbridge_source_drawn(r->source_packer, r->drawn_gui, r->drawn_w, r->drawn_h);
         if (fbo)
             timer_begin(r, TIMER_PICTURE);
-        ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, luma,
-                                            geometry.source_width, geometry.source_height,
-                                            geometry.x, geometry.y, margins, fbo);
+        ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, r->pack_luma,
+                                            r->pack_w, r->pack_h, geometry.x, geometry.y,
+                                            margins, fbo);
         timer_end(r, TIMER_PICTURE);
         /* it writes the whole raster, and outside the place of the picture the alpha is 2: not
          * the black that a converted picture at that place leaves */
@@ -2114,11 +2145,11 @@ bool dvbridge_render_complete(struct dvbridge_renderer *r)
     if (!r->pending || !dvbridge_active_area(r->pending, margins))
         return false;
     pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
-    const unsigned luma = pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL);
-    return fbo && luma &&
-           dvbridge_source_complete(r->source_packer, &r->source_params, luma,
-                                    r->geometry.source_width, r->geometry.source_height,
-                                    r->geometry.x, r->geometry.y, margins, fbo);
+    /* (Hades: the luma at the size it is packed at, render_source()) */
+    return fbo && r->pack_luma &&
+           dvbridge_source_complete(r->source_packer, &r->source_params, r->pack_luma,
+                                    r->pack_w, r->pack_h, r->geometry.x, r->geometry.y, margins,
+                                    fbo);
 }
 
 bool dvbridge_render_source(const struct dvbridge_renderer *r, const char **why)
@@ -2173,9 +2204,18 @@ bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbri
         return false;
     if (!g.x && !g.y && g.width == 3840 && g.height == 2160)
         return true;
-    /* the source transport packs a picture drawn at its own size anywhere on the raster */
+    /* the source transport packs a picture drawn at its own size anywhere on the raster (Hades: or
+     * scaled up, where it scales it) */
     return r->source_wanted && r->source_packer && !r->legacy_composer &&
-           g.width == g.source_width && g.height == g.source_height;
+           (!scaled(g) || dvbridge_render_source_scales(r, g));
+}
+
+bool dvbridge_render_source_scales(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
+{
+    return r && r->source_wanted && r->source_packer && !r->legacy_composer && scaled(g) &&
+           dvbridge_source_can_scale(r->source_packer) &&
+           dvbridge_source_scale_covers(g.source_width, g.source_height, NULL, g.width, g.height,
+                                        NULL);
 }
 
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,

@@ -82,8 +82,14 @@ public:
   bool TriesDirect(const dvbridge_geometry& geometry) const
   {
     // (Hades: as Prepare() decides it: a picture that fills the raster, or, with the source
-    // transport, one drawn at its own size anywhere on it)
+    // transport, one drawn at its own size anywhere on it, or one that it scales)
     return m_directUsable && m_scanout && dvbridge_render_direct_fits(m_renderer, geometry);
+  }
+  //! Hades: a picture of this geometry, not drawn at its own size, would go out in the source
+  //! transport, scaled in the composer's representation (dvbridge_render_source_scales())
+  bool SourceScales(const dvbridge_geometry& geometry) const
+  {
+    return m_renderer && dvbridge_render_source_scales(m_renderer, geometry);
   }
   //! The prepared frame was drawn with the residual of its enhancement layer
   bool PreparedResidual() const { return m_pendingDetail.fel; }

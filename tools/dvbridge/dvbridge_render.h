@@ -383,9 +383,16 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
  * that could not be done (the picture is then whole only in those tiles) */
 bool dvbridge_render_complete(struct dvbridge_renderer *renderer);
 /* Whether dvbridge_render_packed() may draw a picture of this geometry: full raster, or, with the
- * source transport, a picture drawn at its own size anywhere */
+ * source transport, a picture drawn at its own size anywhere (Hades: or one that it scales,
+ * dvbridge_render_source_scales()) */
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,
                                  struct dvbridge_geometry geometry);
+/* Hades: whether the source transport, where it is asked for, would take a picture of this geometry
+ * that is not drawn at its own size: scaled up in the composer's representation
+ * (dvbridge_source_scale(); the passes made on this GPU, the composer of CCM 001 on). Its metadata
+ * may still keep it out (dvbridge_render_source() says, once it is drawn). */
+bool dvbridge_render_source_scales(const struct dvbridge_renderer *renderer,
+                                   struct dvbridge_geometry geometry);
 /* Packs the last picture of dvbridge_render_rgb() (and what was drawn over it in its texture)
  * into a 3840x2160 framebuffer, in its transport: packer is the one of the converted transport.
  * cover: whether something was drawn over the picture, and so how the level 5 block that the
