@@ -39,6 +39,12 @@ namespace GBM
  * which changes nothing that Kodi uses (the display does not get the EMP of VRR). A test of the
  * request that fails with it is made again without it and without the HDR10+ payload (Without()):
  * the video then goes out as it would without this, as HDR10, and the log says so.
+ *
+ * Native Dolby Vision leaves it off too, with the rest of the state of its transport
+ * (CDVBridgeState: the property is captured, set to 1 with the transport and put back with its
+ * end): the EMP of HDMI VRR would go out beside the Dolby InfoFrame in every mode of 50 Hz and up on
+ * a display that declares HDMI VRR, and Kodi never flips with VRR. While native Dolby Vision has the
+ * output, nothing here stages it (Stage(): nativeDV).
  */
 class CHdmiVrrOff
 {
@@ -84,9 +90,11 @@ public:
    */
   static std::optional<uint64_t> Stage(bool modesetPending,
                                        bool wanted,
-                                       std::optional<uint64_t> kernel)
+                                       std::optional<uint64_t> kernel,
+                                       bool nativeDV = false)
   {
-    if (!modesetPending || !kernel)
+    // (native Dolby Vision owns the property for as long as it has the output)
+    if (nativeDV || !modesetPending || !kernel)
       return std::nullopt;
     const uint64_t want = wanted ? 1 : 0;
     if (*kernel == want)

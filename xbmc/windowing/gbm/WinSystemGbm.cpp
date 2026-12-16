@@ -3848,7 +3848,8 @@ void CWinSystemGbm::StageHdmiVrrOff()
     return;
   }
   const auto value = CHdmiVrrOff::Stage(drm->ModesetPending(), m_hdmiVrrOffWanted,
-                                        connector->GetPropertyValue(CHdmiVrrOff::PROPERTY));
+                                        connector->GetPropertyValue(CHdmiVrrOff::PROPERTY),
+                                        NativeDVOutputInUse());
   if (value && drm->AddProperty(connector, CHdmiVrrOff::PROPERTY, *value))
     m_hdmiVrrOffStaged = value;
 }
