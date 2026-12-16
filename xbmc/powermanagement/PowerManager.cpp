@@ -37,9 +37,7 @@
 #include "utils/log.h"
 #include "weather/WeatherManager.h"
 
-#if defined(TARGET_DARWIN_OSX) || defined(TARGET_WINDOWS)
 #include "windowing/WinSystem.h"
-#endif
 
 #include <list>
 #include <memory>
@@ -218,6 +216,11 @@ void CPowerManager::OnSleep()
 void CPowerManager::OnWake()
 {
   CLog::Log(LOGINFO, "{}: Running resume jobs", __FUNCTION__);
+
+  // Hades: the output first, where the driver turned it off to suspend and left the mode to its
+  // client (nvidia-drm): CWinSystemGbm::OnSystemWake()
+  if (auto* winSystem = CServiceBroker::GetWinSystem())
+    winSystem->OnSystemWake();
 
   CServiceBroker::GetNetwork().WaitForNet();
 

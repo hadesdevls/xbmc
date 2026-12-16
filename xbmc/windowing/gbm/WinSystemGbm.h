@@ -69,6 +69,9 @@ public:
 
   bool ResizeWindow(int newWidth, int newHeight, int newLeft, int newTop) override;
   bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) override;
+  //! Hades: after a wake from suspend, the mode is set again with the next frame where the
+  //! kernel has the output off while Kodi had it on (DRMWake.h); the log says which case
+  void OnSystemWake() override;
 
   void FlipPage(bool rendered, bool videoLayer, bool async);
   //! Tells the user that the TV input is in its HDMI 1.4 compatibility mode

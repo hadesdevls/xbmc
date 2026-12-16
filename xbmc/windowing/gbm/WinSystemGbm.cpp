@@ -16,6 +16,7 @@
 #include "dialogs/GUIDialogKaiToast.h"
 #include "drm/DRMAtomic.h"
 #include "drm/DRMDisplayWatch.h"
+#include "drm/DRMWake.h"
 #include "drm/DVBridgeLink.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
@@ -26,6 +27,7 @@
 #include "drm/OffScreenModeSetting.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
+#include "guilib/GUIWindowManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -462,6 +464,45 @@ void CWinSystemGbm::ApplyLimitGuiSize(void* userptr)
 bool CWinSystemGbm::ResizeWindow(int newWidth, int newHeight, int newLeft, int newTop)
 {
   return true;
+}
+
+void CWinSystemGbm::OnSystemWake()
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* crtc = drm ? drm->GetCrtc() : nullptr;
+  if (!crtc)
+    return;
+  const auto active = crtc->ReadPropertyValue("ACTIVE");
+  switch (DRMWAKE::AfterWake(drm->IsActive(), active))
+  {
+    case DRMWAKE::Output::OFF_BY_KODI:
+      CLog::Log(LOGINFO, "Wake: the output was off before the suspend (Kodi had turned it off): it "
+                         "is left off");
+      return;
+    case DRMWAKE::Output::UNKNOWN:
+      CLog::Log(LOGWARNING,
+                "Wake: the state of CRTC {} could not be read after the suspend: nothing is done",
+                crtc->GetCrtcId());
+      return;
+    case DRMWAKE::Output::KEPT:
+      CLog::Log(LOGINFO,
+                "Wake: the kernel kept the output on through the suspend (CRTC {} is active): "
+                "nothing to do",
+                crtc->GetCrtcId());
+      return;
+    case DRMWAKE::Output::SET_AGAIN:
+      break;
+  }
+  // The driver turned the output off to suspend and left the mode to its client: the next frame
+  // sets the mode Kodi has (a modeset with the connector, the mode and ACTIVE), as at start
+  CLog::Log(LOGINFO,
+            "Wake: the kernel has the output off after the suspend (CRTC {} is not active) while "
+            "Kodi had it on: the driver leaves the mode to its client (nvidia-drm turns every head "
+            "off to suspend); the mode is set again with the next frame",
+            crtc->GetCrtcId());
+  drm->AllowModeset();
+  if (auto* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
 }
 
 bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays)

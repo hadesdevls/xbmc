@@ -118,6 +118,9 @@ public:
   virtual bool IsCreated(){ return m_bWindowCreated; }
   virtual void NotifyAppFocusChange(bool bGaining) {}
   virtual void NotifyAppActiveChange(bool bActivated) {}
+  //! Hades: the system woke from a suspend (CPowerManager::OnWake(), before the other resume
+  //! jobs): an output that the driver left off is set again (CWinSystemGbm)
+  virtual void OnSystemWake() {}
   virtual void ShowOSMouse(bool show) {}
   virtual bool HasCursor(){ return true; }
   //some platforms have api for gesture inertial scrolling - default to false and use the InertialScrollingHandler
