@@ -18,6 +18,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "settings/Settings.h"
 #include "utils/DRMHelpers.h"
+#include "utils/ModeChangeTime.h"
 #include "utils/log.h"
 
 #include <chrono>
@@ -372,6 +373,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
 
   const auto commitStart = std::chrono::steady_clock::now();
   ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags, nullptr);
+  // Hades: how long a commit that changes the mode took, for the report of a slow pass of the GUI
+  if (modeset)
+    CModeChangeTime::Add(commitStart);
   // Hades: (the time of a commit that does not wait for its flip is the time of the ioctl; one that
   // waits takes the rest of the refresh)
   if (frame && (flags & DRM_MODE_ATOMIC_NONBLOCK))
