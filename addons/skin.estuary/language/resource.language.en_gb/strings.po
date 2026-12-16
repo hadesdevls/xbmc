@@ -4282,12 +4282,6 @@ msgid "IPT-PQ-c2 (Dolby Vision)"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, footer: the cache of the player
-msgctxt "#32755"
-msgid "Cache"
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: the part of the picture that is not bars
 msgctxt "#32760"
 msgid "Picture area"
@@ -4561,12 +4555,6 @@ msgstr ""
 #. Hades, value: the video is decoded by the processor
 msgctxt "#32818"
 msgid "Processor (software)"
-msgstr ""
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, heading: the processor, graphics card and memory
-msgctxt "#32819"
-msgid "Resources"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
