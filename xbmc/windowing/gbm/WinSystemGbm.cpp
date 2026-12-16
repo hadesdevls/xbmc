@@ -8260,7 +8260,9 @@ bool CWinSystemGbm::SupportsDVMenusChoice() const
 #ifdef HAVE_DVBRIDGE
   const auto info = DVDisplayInfo();
   const RESOLUTION_INFO& gui = CDisplaySettings::GetInstance().GetCurrentResolutionInfo();
-  return info && info->SupportsStandardDolbyVision() && gui.iScreenWidth == 3840 &&
+  // (Hades: any display that takes Dolby Vision: the menus go out in the signal that a video would,
+  // Standard, Low-Latency or the HDMI 1.4b signalling)
+  return info && info->SupportsDolbyVision() && gui.iScreenWidth == 3840 &&
          gui.iScreenHeight == 2160;
 #else
   return false;

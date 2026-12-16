@@ -8601,11 +8601,9 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // (PresentRender()); a video that begins takes that back
   m_dvConvertRelease = !picture;
   // Hades: the menus in Dolby Vision (CDVMenus): a video whose renderer draws natively, in the surface of the
-  // menus, in the Standard mode that they go out in, takes the output over from them: nothing is restored, and
-  // the TV keeps its picture mode
-  if (picture && m_dvMenus && !m_outputHandover.HeldLowLatency() &&
-      !m_outputHandover.HeldHdmi14b() && !m_outputHandover.HeldHdr10Tunnel() &&
-      !NativeDVLowLatency() && !NativeDVHdmi14b() &&
+  // menus, in the signal that they go out in (Standard, Low-Latency, the HDMI 1.4b signalling), takes the output
+  // over from them: nothing is restored, and the TV keeps its picture mode
+  if (picture && m_dvMenus && !m_outputHandover.HeldHdr10Tunnel() &&
       CDVModeMove::HandsOver(m_outputHandover.HoldsOutput(), true, m_dvRendererNative,
                              VideoOutputKeepsSurface(picture), true, !HeldSignalIsNow()))
   {
@@ -8619,7 +8617,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   {
     CDVMenus::Sdr v;
     v.open = SdrInDVMenus(*picture);
-    v.standard = v.sdr = v.primaries = v.mono = true; // (SdrInDVMenus() asked them)
+    v.signal = v.sdr = v.primaries = v.mono = true; // (SdrInDVMenus() asked them)
     v.drawn = !m_dvRendererNative;
     v.surface = v.open && VideoOutputKeepsSurface(picture);
     if (CDVMenus::CarriesSdr(v))
@@ -10058,13 +10056,12 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   // Hades: the menus in Dolby Vision (CDVMenus), and whether a video opens with this change
   state.menus = m_dvMenus;
   state.videoOpens = OutputToldFor(res) != 0;
-  // Hades: ... and whether that video is SDR, which they carry with the setting for it in the Standard signal
-  // (CDVMenus::CarriesSdr(); its renderer may still not take it: then their transport ends after the move, in the
-  // new mode)
+  // Hades: ... and whether that video is SDR, which they carry with the setting for it in the signal that they go
+  // out in (CDVMenus::CarriesSdr(); its renderer may still not take it: then their transport ends after the move,
+  // in the new mode)
   state.sdrOpens = m_dvMenus &&
                    OutputToldFor(res) == static_cast<int>(DVBRIDGE::OpenedOutput::ORDINARY) &&
-                   g_dvStreamSdr && DVMenusSdrSetting() &&
-                   NativeDVSignal() == DV_DISPLAY::Signal::STANDARD;
+                   g_dvStreamSdr && DVMenusSdrSetting() && HeldSignalIsNow();
   if (!CDVModeMove::Moves(state))
     return false;
   // As HoldModeChange() chooses a mode: selected, and the next commit carries it (a modeset
@@ -10480,7 +10477,9 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
   s.looked = DVMenusDisplayLooked();
   s.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              GetOutputBitDepth() == 8 && m_renderableType == EGL_OPENGL_ES3_BIT;
-  s.standard = NativeDVSignal() == DV_DISPLAY::Signal::STANDARD;
+  // Hades: in the signal that a video would go out in now: Standard and the HDMI 1.4b signalling with metadata,
+  // Low-Latency without, where its target can be used for them
+  s.signal = NativeDVSignal() != DV_DISPLAY::Signal::LOW_LATENCY || DVMenusLowLatencyMapping(nullptr);
   // (asked last, by DVMenusUpdate(): SupportsNativeDVOutput() logs what changes in it)
   s.possible = true;
   return s;
@@ -10733,8 +10732,42 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
         what);
 }
 
+bool CWinSystemGbmGLESContext::DVMenusLowLatencyMapping(dvbridge_hdr10_mapping* mapping,
+                                                        bool* manual) const
+{
+  bool byHand = false;
+  const dvbridge_hdr10_mapping target = DVLowLatencyTarget(DVDolbyVideoBlock(), byHand);
+  const bool usable = target.enabled && dvbridge_hdr10_mapping_valid(&target);
+  if (mapping)
+    *mapping = usable ? target : dvbridge_hdr10_mapping{};
+  if (manual)
+    *manual = usable && byHand;
+  return usable;
+}
+
+bool CWinSystemGbmGLESContext::DVMenusTakeLowLatencyMapping()
+{
+  dvbridge_hdr10_mapping mapping{};
+  bool manual = false;
+  if (!DVMenusLowLatencyMapping(&mapping, &manual))
+    return false;
+  m_dvLowLatencyMapping = mapping;
+  m_dvLowLatencyMappingSet = true;
+  m_dvLowLatencyManual = manual;
+  return !m_outputHandover.HeldLowLatency() || !m_dvBridge ||
+         m_dvBridge->LowLatencyMappingIs(m_dvLowLatencyMapping) ||
+         m_dvBridge->SetLowLatency(&m_dvLowLatencyMapping);
+}
+
 bool CWinSystemGbmGLESContext::DVMenusBegin()
 {
+  // Hades: in Low-Latency, the mapping of the menus, which native output starts with (BeginDVBridge()): the
+  // white of their GUI within the display's peak (GuiWhiteForOutput()), and the peak that an SDR video under
+  // them is expanded to (CDVBridgeGLES::PrepareGraphics()); a video that takes the output from them brings its
+  // own (TakeDVLowLatencyMapping())
+  const DV_DISPLAY::Signal signal = NativeDVSignal();
+  if (signal == DV_DISPLAY::Signal::LOW_LATENCY && !DVMenusTakeLowLatencyMapping())
+    return false;
   if (!BeginDVBridge())
   {
     // (a capture made before what failed after it is given back)
@@ -10754,8 +10787,19 @@ bool CWinSystemGbmGLESContext::DVMenusBegin()
   // a frame now, which starts the transport
   if (auto* gui = CServiceBroker::GetGUI())
     gui->GetWindowManager().MarkDirty();
-  CLog::Log(LOGINFO, "DVBridge: the menus go out in Dolby Vision from the next frame (Dolby Vision for the "
-                     "menus is on)");
+  CLog::Log(LOGINFO,
+            "DVBridge: the menus go out in Dolby Vision from the next frame (Dolby Vision for the menus is "
+            "on){}",
+            signal == DV_DISPLAY::Signal::LOW_LATENCY
+                ? StringUtils::Format(", in Low-Latency: without metadata, the GUI as the display shows it, "
+                                      "within the peak of its Low-Latency target ({:.0f} cd/m2{})",
+                                      m_dvLowLatencyMapping.peak,
+                                      m_dvLowLatencyManual ? ", set by hand" : "")
+            : signal == DV_DISPLAY::Signal::HDMI14B ? ", with the HDMI 1.4b signalling"
+                                                    : "");
+  // (Hades: where Low-Latency is sent because the display offers no other form, the user is told once)
+  if (signal == DV_DISPLAY::Signal::LOW_LATENCY)
+    DVLowLatencyOnlyUsed();
   return true;
 }
 
@@ -10815,7 +10859,15 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
   const dvbridge_graphics_range& range = m_dvBridge->GraphicsRangeInUse();
   if (newScene)
   {
-    if (range.white)
+    // Hades: (Low-Latency: no metadata; the display shows the GUI as it is sent)
+    if (range.white && m_dvBridge->LowLatency())
+      CLog::Log(LOGINFO,
+                "DVBridge: the menus go out in Dolby Vision Low-Latency with the GUI's white at {:.1f} "
+                "cd/m2 ({} % of 203) and the tone curve {}; no metadata: the display shows them as they "
+                "are sent, within the peak of its Low-Latency target ({:.0f} cd/m2)",
+                2.03 * white, white, CGuiCompositeShaderGLES::CurveName(m_compositeShader->GetGamma()),
+                m_dvBridge->LowLatencyPeak());
+    else if (range.white)
       CLog::Log(LOGINFO,
                 "DVBridge: the menus go out in Dolby Vision with the GUI's white at {:.1f} cd/m2 "
                 "({} % of 203) and the tone curve {}; metadata: the source display {} to {} and "
@@ -10829,10 +10881,14 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
                 "DVBridge: the SDR video under the menus is expanded to HDR (SDR videos expanded to HDR, "
                 "{}, not the most faithful): its white, {:.1f} cd/m2, goes to {:.1f} cd/m2 and its luma "
                 "above {:.1f} cd/m2 goes up on the curve of brighter than mastered (12-bit PQ codes {}, {}, "
-                "{}); the GUI over it is not; the metadata above describe that picture",
+                "{}); the GUI over it is not; {}",
                 expand == DVBRIDGE_BRIGHTER_MIDTONES ? "highlights and mid-tones" : "highlights",
                 UTILS::PqLevelToNits(range.white), UTILS::PqLevelToNits(range.top),
-                UTILS::PqLevelToNits(range.knee), range.knee, range.white, range.top);
+                UTILS::PqLevelToNits(range.knee), range.knee, range.white, range.top,
+                m_dvBridge->LowLatency()
+                    ? "in Low-Latency, its top within the peak of the display's Low-Latency target, "
+                      "which shows it as it is sent"
+                    : "the metadata above describe that picture");
     else if (expand)
       CLog::Log(LOGINFO,
                 "DVBridge: the SDR video under the menus is not expanded to HDR (SDR videos expanded to "
@@ -10937,8 +10993,10 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
   a.nativeOff = s.nativeOff;
   a.asleep = s.asleep;
   a.regions = s.regions;
-  a.standard = !m_outputHandover.HeldLowLatency() && !m_outputHandover.HeldHdmi14b() &&
-               !m_outputHandover.HeldHdr10Tunnel();
+  // Hades: in the signal of the video, where it is the one that the menus go out in now (Low-Latency: with a
+  // target that can be used for them)
+  a.signal = !m_outputHandover.HeldHdr10Tunnel() && HeldSignalIsNow() &&
+             (!m_outputHandover.HeldLowLatency() || DVMenusLowLatencyMapping(nullptr));
   a.live = m_outputHandover.TransportOn() && m_dvSignalling;
   a.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              m_renderableType == EGL_OPENGL_ES3_BIT && !s.stereo;
@@ -10954,6 +11012,14 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
                          .count();
   if (!CDVMenus::AfterVideo(a, m_dvMenusPolicy.Waiting(nowMs)))
     return false;
+  // Hades: in Low-Latency, their own mapping again, as DVMenusBegin() takes it, not the video's: the peak that
+  // their GUI's white and an SDR video under them go up to, as the settings say now
+  if (m_outputHandover.HeldLowLatency() && !DVMenusTakeLowLatencyMapping())
+  {
+    CLog::Log(LOGWARNING, "DVBridge: the video ended; the menus do not go on in Dolby Vision Low-Latency: "
+                          "the bridge did not take their Low-Latency mapping");
+    return false;
+  }
   // What ends with the video's native output, as EndDVBridge() ends it; the transport stays for the menus
   m_dvEndDeferred = false;
   m_dvHandOver = false;
@@ -11021,8 +11087,9 @@ bool CWinSystemGbmGLESContext::SdrInDVMenus(const VideoPicture& picture) const
   CDVMenus::Sdr v;
   v.open = m_dvMenusSdrOpen;
   // (the signal for this video: the settings of Low-Latency and of the HDMI 1.4b signalling are read again when a
-  // video starts, DVNewVideo(); where they choose one of them, the video ends the menus and goes out in SDR)
-  v.standard = NativeDVSignal() == DV_DISPLAY::Signal::STANDARD;
+  // video starts, DVNewVideo(); where they choose another one than the menus hold the output in, the video ends
+  // the menus and goes out in SDR)
+  v.signal = HeldSignalIsNow();
   v.sdr = picture.hdrType == StreamHdrType::HDR_TYPE_NONE &&
           picture.color_transfer != AVCOL_TRC_SMPTE2084 &&
           picture.color_transfer != AVCOL_TRC_ARIB_STD_B67 && !DVBridgeRequested(&picture);

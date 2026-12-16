@@ -1517,6 +1517,12 @@ private:
   void DVMenusAskKeep();
   void DVMenusUpdate();
   CDVMenus::State DVMenusState(bool forStart);
+  //! Hades: the mapping of Low-Latency for the menus: the display's target (DVLowLatencyTarget()), with the
+  //! source of the signal (BT.2020, which the GUI's BT.709 is within); false where it cannot be used
+  bool DVMenusLowLatencyMapping(dvbridge_hdr10_mapping* mapping, bool* manual = nullptr) const;
+  //! Hades: ... taken for them (DVMenusBegin(), DVMenusAfterVideo()), and given to the bridge where native output
+  //! holds the output in Low-Latency with another one (that of the video before them); false where it cannot be
+  bool DVMenusTakeLowLatencyMapping();
   bool DVMenusBegin();
   void DVMenusEnd(const char* why, bool failed);
   void DVMenusStop(const char* why) override;
