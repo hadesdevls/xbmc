@@ -54,6 +54,7 @@
 #include <deque>
 // (Hades: level 5 offsets that say bars where the picture has content)
 #include "dvbridge_l5check.h"
+#include "dvbridge_tiles.h"
 // (Hades: HDR10 measured as Dolby Vision, dvbridge_measure.h and dvbridge_measured.h)
 struct dvbridge_measure;
 struct dvbridge_measured;
@@ -462,6 +463,15 @@ private:
   //! Hades: RenderDVBridge() ran in this frame, and in the frame before it
   bool m_guiVideoNow{false};
   bool m_guiVideoLast{false};
+  //! Hades: the content of the GUI FBO changes with every frame whose GUI pass draws (it counts those),
+  //! and the tile mask of what the GUI can reach (the bridge's pass 7, read back without waiting)
+  //! belongs to one of them (DVTilesUpdate(); the composite under scissor rectangles, CompositeGui())
+  unsigned m_guiGen{1};
+  unsigned m_tilesGen{0};
+  bool m_tilesPending{false};
+  bool m_tilesUse{false};
+  std::vector<dvbridge_tile_rect> m_tilesRects;
+  void DVTilesUpdate(bool wanted);
   std::chrono::steady_clock::time_point m_guiHdrLogAt{};
   CDVGuiReuse m_dvGuiReuse;
   CDVGuiReuse::Facts GuiReuseFacts() const;
