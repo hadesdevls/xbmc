@@ -16,6 +16,7 @@
 #include "utils/EGLUtils.h"
 
 #include <chrono>
+#include <future>
 #include <array>
 #include <atomic>
 #include <map>
@@ -389,12 +390,18 @@ private:
   //! ... when the output was last turned off and on for it
   bool m_relinkDone{false};
   std::chrono::steady_clock::time_point m_relinkAt{};
-  //! ... what the display's SCDC says of the scrambling setup, read through the i2c adapter of the
-  //! DDC port of the connector; said: what was read, or why nothing could be, for the log
-  HOTPLUG_RELINK::Sink ReadScdc(int fd, const std::vector<uint8_t>& edid, std::string& said);
-  //! ... that adapter (/dev/i2c-N; -1: not known), and the EDID that it was found with
-  int m_relinkAdapter{-1};
-  std::vector<uint8_t> m_relinkAdapterEdid;
+  //! ... the facts of the output now: on, its link, its depth, native Dolby Vision (for the look
+  //! after an event, and again when the read of the display's SCDC answers)
+  void RelinkOutputFacts(HOTPLUG_RELINK::Facts& facts, int& bpc);
+  //! ... what the facts call for, done: the log, and the output turned off and on
+  void RelinkDecide(HOTPLUG_RELINK::Facts facts, int bpc, const std::string& scdc);
+  //! ... the read of the display's SCDC, made on a thread of its own (a frame never waits for
+  //! it), the facts that it is for, and when it began
+  std::future<HOTPLUG_RELINK::ScdcRead> m_relinkRead;
+  HOTPLUG_RELINK::Facts m_relinkFacts;
+  std::chrono::steady_clock::time_point m_relinkReadAt{};
+  //! Hades: the driver of the device in use ("nvidia-drm", "i915", "amdgpu"), read once
+  const std::string& DriverName();
 
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
