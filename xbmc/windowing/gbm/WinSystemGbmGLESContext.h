@@ -487,6 +487,10 @@ private:
   //! Hades: the GUI pass of this frame is left out and its GUI is the FBO of the frame before
   //! (CDVGuiReuse; the content of m_guiFboClean is that of the last frame drawn)
   bool m_guiReusing{false};
+  //! Hades: EndGuiComposite() cleared the window's buffer for a frame whose GUI pass was left out:
+  //! the picture and the GUI over it go into it, a whole frame that PresentRender() swaps
+  //! (CDVGuiReuse::Presents())
+  bool m_guiBackDrawn{false};
   //! Hades: a frame whose GUI was drawn was composited since the FBO was made (CDVGuiReuse::Facts)
   bool m_guiSeen{false};
   //! Hades: RenderDVBridge() ran in this frame, and in the frame before it
