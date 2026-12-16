@@ -115,6 +115,18 @@ public:
   CDRMPlane* GetGuiPlane() const { return m_gui_plane; }
   CDRMCrtc* GetCrtc() const { return m_crtc; }
   CDRMConnector* GetConnector() const { return m_connector; }
+  /*!
+   * \brief Hades: after a hot-plug event of this device, its outputs other than Kodi's own read
+   *        again, each with a probe by Kodi, which is the DRM master (issue #43)
+   *
+   * The probe is what the DRM uAPI asks of the master after such an event: amdgpu reads the display
+   * at the hot-plug interrupt, but the status that it reports of the connector without a probe
+   * (drmModeGetConnectorCurrent(), and any handle that is not the master's) is the one of the last
+   * probe. An output whose display came, went or changed is decided again for the sound in use
+   * (KEEP_OUTPUTS::DecideSoundAgain()). On the thread that draws only.
+   * \return an output changed (KEEP_OUTPUTS::OutputsChangedSince())
+   */
+  bool RefreshOtherOutputs();
   const drmModeModeInfo* GetSelectedMode() const { return m_mode; }
   //! Hades: the size of the resolution that was selected with the mode (SetMode()): what a commit
   //! takes of its buffer on the plane (SRC_W, SRC_H)
@@ -454,6 +466,12 @@ protected:
   std::set<std::string> m_soundBringBackTold;
   //! Hades: the generation of KODI::UTILS::CSoundOutputsInUse that the last decision was made with
   uint64_t m_soundGeneration{0};
+  //! Hades: an output of this device got, lost or changed its display since the last decision
+  //! (RefreshOtherOutputs()): KEEP_OUTPUTS::DecideSoundAgain()
+  bool m_ownOutputsChanged{false};
+  //! Hades: the outputs of this device that a display was plugged into while Kodi ran
+  //! (RefreshOtherOutputs()), for what the log says of one that is lit for its sound
+  std::set<std::string> m_hotplugConnected;
   //! Hades: the Expert setting "Keep the display of the audio output on"
   //! (audiooutput.hadeslightforsound; KEEP_OUTPUTS::OutputsForSound(): lightOthers) as it is now; a
   //! change of it moves the generation of KODI::UTILS::CSoundOutputsInUse (Touch()), and is decided

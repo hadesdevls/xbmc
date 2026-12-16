@@ -499,6 +499,59 @@ inline BringBackResult BringBackVerdict(bool takenWithIt, bool takenWithout)
   return takenWithout ? BringBackResult::REFUSED : BringBackResult::LATER;
 }
 
+//! Hades: one output of a device as one read of it found it (OutputsChangedSince())
+struct OutputRead
+{
+  std::string name;
+  bool connected{false};
+  std::vector<uint8_t> edid; //!< empty where nothing is connected or none could be read
+};
+
+/*!
+ * \brief Hades: the outputs of a device whose display came, went or is another one between two
+ *        reads of it (issue #43)
+ *
+ * Kodi reads every output of its device when it starts, and after a hot-plug event read again only
+ * the one it shows itself on. An AV receiver plugged into a second output while Kodi ran stayed
+ * "nothing connected" for it until Kodi started again: not lit for the sound that the user had
+ * chosen with it, and not found by the looks at the outputs (CDRMDisplayWatch). The other outputs
+ * are read again after such an event (CDRMUtils::RefreshOtherOutputs()), and what this names is
+ * decided again. An output that is not in both reads is not compared.
+ */
+inline std::vector<std::string> OutputsChangedSince(const std::vector<OutputRead>& before,
+                                                    const std::vector<OutputRead>& now)
+{
+  std::vector<std::string> changed;
+  for (const OutputRead& read : now)
+  {
+    const auto was = std::ranges::find_if(before, [&read](const OutputRead& b)
+                                          { return b.name == read.name; });
+    if (was == before.end())
+      continue;
+    if (was->connected != read.connected || (read.connected && was->edid != read.edid))
+      changed.push_back(read.name);
+  }
+  return changed;
+}
+
+/*!
+ * \brief Hades: whether the outputs kept on for the sound in use are decided again at the next
+ *        commit (CDRMUtils::SoundOutputsChanged())
+ * \param decided they were decided once (the outputs that Kodi does not use were turned off)
+ * \param generation, decidedWith the generation of KODI::UTILS::CSoundOutputsInUse now, and the one
+ *        that the last decision was made with: the audio engine said other outputs since
+ * \param outputsChanged (issue #43) an output of the device got, lost or changed its display since
+ *        the last decision (OutputsChangedSince()): the sound chosen with a display that is
+ *        connected now is lit for it, the one of a display that went is let go
+ */
+inline bool DecideSoundAgain(bool decided,
+                             uint64_t generation,
+                             uint64_t decidedWith,
+                             bool outputsChanged)
+{
+  return decided && (generation != decidedWith || outputsChanged);
+}
+
 } // namespace KEEP_OUTPUTS
 } // namespace GBM
 } // namespace WINDOWING

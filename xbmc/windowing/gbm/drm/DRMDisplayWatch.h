@@ -112,6 +112,10 @@ public:
   //! Hades: the hot-plug events of the device in use heard so far (from any thread): one since
   //! the last look at the display has it probed when the next video starts (CDisplayLook)
   unsigned int Hotplugs() const { return m_hotplugs.load(std::memory_order_acquire); }
+  //! Hades: Kodi probed the outputs of its device after such an event and one of them changed
+  //! (CDRMUtils::RefreshOtherOutputs()): the outputs are looked at again, as the kernel has them now,
+  //! which a look taken before the probe did not find (issue #43; from any thread)
+  void LookAgain() { m_lookAgain.store(true, std::memory_order_release); }
   //! Hades: how long ago, in milliseconds, the last of those events was heard, and a video was
   //! last set up, played or ended (VideoSeen()): what a look at the modes of the display waits
   //! for (CWinSystemGbm::LookAtModes(); from any thread)
@@ -189,6 +193,7 @@ private:
   DRMOutput m_movedTo;
   std::atomic<int64_t> m_videoSeen;
   std::atomic<unsigned int> m_hotplugs{0}; //!< see Hotplugs()
+  std::atomic<bool> m_lookAgain{false}; //!< see LookAgain()
   std::atomic<int64_t> m_lastHotplug{0}; //!< see SinceHotplugMs()
   std::atomic<int> m_inUseDolbyVision{-1}; //!< see SetInUseDolbyVision(); -1: nothing new
 };

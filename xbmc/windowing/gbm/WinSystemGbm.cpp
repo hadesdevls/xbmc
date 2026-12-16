@@ -3911,14 +3911,23 @@ void CWinSystemGbm::RefreshModes()
 {
   m_modesQueued = false;
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
-  if (!m_displayWatch || !connector)
+  if (!m_displayWatch || !drm)
     return;
   const unsigned int hotplugs = m_displayWatch->Hotplugs();
   // (what came between the post and now is looked at again by a later frame)
   if (hotplugs == m_modesHotplugs || ModesInTheWay())
     return;
   m_modesHotplugs = hotplugs;
+
+  // Hades (issue #43): the other outputs of the device first, each probed: a display plugged into
+  // one of them while Kodi runs (an AV receiver for the sound) is known from now on, and a look at
+  // the outputs taken before this finds it at the next one
+  if (drm->RefreshOtherOutputs())
+    m_displayWatch->LookAgain();
+
+  CDRMConnector* connector = drm->GetConnector();
+  if (!connector)
+    return;
 
   const std::string output = connector->GetName();
   // The display probed, as when a video starts after such an event (CDisplayLook): nvidia-drm and

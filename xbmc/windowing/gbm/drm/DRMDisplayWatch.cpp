@@ -1238,6 +1238,10 @@ void CDRMDisplayWatch::Watch()
       }
     }
 
+    // Hades: Kodi probed the outputs of its device after an event and one changed (LookAgain())
+    if (m_lookAgain.exchange(false, std::memory_order_acq_rel))
+      pending = true;
+
     // Hades: Kodi moved to another output of its device while it runs (SetInUse()): that one is
     // in use now, named as the looks name it, and an offer that was being made starts anew. The
     // displays seen stay as they were: the one Kodi left is no new one.
