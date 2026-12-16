@@ -114,7 +114,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadesdvtrimpasshdr", DV_NATIVE | DV_HDR10, 0, 54439, "no trims in the mapping"},
       {"videoscreen.hadesdvexpand", DV_NATIVE | DV_HDR10, ANY_VALUE, 64211, "brighter than mastered"},
       {"videoscreen.hadeshdr10adapt", HDR10, ANY_VALUE, 54440, "adapted to your TV"},
-      {"videoscreen.hadeshdr10scenes", HDR10, 0, 54441, "not scene by scene"},
+      {"videoscreen.hadeshdr10scenes", HDR10, 1, 54441, "mapped scene by scene"},
       {"videoscreen.hadeshdr10brightness", HDR10, ANY_VALUE, 56880, "brightness changed"},
       {"videoscreen.hadeshdr10highlights", HDR10, ANY_VALUE, 56881, "highlight detail added"},
       {"videoscreen.hadeshdr10specks", HDR10, 1, 56882, "specks left out"},
