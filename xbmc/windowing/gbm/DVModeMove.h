@@ -60,11 +60,16 @@ public:
     bool rendererNative = false; //!< a renderer draws natively now
     bool endWaits = false; //!< the end of the video before waits for a change of mode
     bool nativeOpens = false; //!< VideoPlayer told of this change for a native video that opens
+    //! Hades: the output brings its link up from scratch for native output (a dual-mode
+    //! DisplayPort connector of nvidia-drm, NVIDIA_DUAL_MODE::LinkFromScratch()): the transport
+    //! does not go on into another mode; it ends, the mode goes out, and it enters again
+    bool linkFromScratch = false;
   };
 
   static bool Moves(const State& s)
   {
     return s.captured && s.transportLive && !s.disabled && s.joins && s.transportMode &&
+           !s.linkFromScratch &&
            ((s.rendererNative && !s.endWaits) || (s.endWaits && s.nativeOpens));
   }
 

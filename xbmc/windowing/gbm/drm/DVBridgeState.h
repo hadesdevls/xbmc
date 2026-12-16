@@ -51,6 +51,9 @@ public:
     m_backend = Backend::NONE;
     m_lowLatency = false;
     m_restartNotice = true;
+    m_linkFromScratch = false;
+    m_entryRestart = true;
+    m_entryNotice = true;
   }
   bool Captured() const { return !m_saved.empty(); }
   //! Hades: why the last Capture() did not capture the output (what the output lacks, or what
@@ -67,6 +70,15 @@ public:
   //! transport properties, so the next transport frames change only the framebuffer.
   bool TransportLive() const { return m_transportLive; }
   void SetTransportLive() { m_transportLive = true; }
+  //! Hades: the captured output brings its link up from scratch for native output (nvidia-drm on a
+  //! dual-mode DisplayPort connector: NVIDIA_DUAL_MODE::LinkFromScratch()): the transport enters
+  //! only in the mode on the output, with the head turned off and on
+  bool CapturedLinkFromScratch() const { return Captured() && m_linkFromScratch; }
+  //! ... true once per capture: the entry that turns the head off and on is tried once, and a
+  //! refusal of it leaves the next frames to the entry in place
+  bool TakeEntryRestart() { return std::exchange(m_entryRestart, false); }
+  //! ... true once per capture, for the log of an entry that waits for the mode
+  bool TakeEntryNotice() { return std::exchange(m_entryNotice, false); }
 
 private:
   struct Property
@@ -85,5 +97,8 @@ private:
   bool m_restartNotice = true;
   std::string m_captureFailure;
   bool m_lowLatency = false;
+  bool m_linkFromScratch = false; //!< Hades: see CapturedLinkFromScratch()
+  bool m_entryRestart = true;
+  bool m_entryNotice = true;
 };
 }

@@ -280,6 +280,18 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
   m_owner = &drm;
   m_backend = backend;
   m_lowLatency = lowLatency;
+  // Hades: a dual-mode DisplayPort connector that nvidia-drm drives as HDMI brings its link up from
+  // scratch for native output (NVIDIA_DUAL_MODE::LinkFromScratch()); an HDMI one does not
+  {
+    const std::string type = connector->GetType();
+    const auto dualMode = type == "DP" && connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY)
+                              ? connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
+                              : std::nullopt;
+    m_linkFromScratch =
+        backend == Backend::NVIDIA && NVIDIA_DUAL_MODE::LinkFromScratch(type, dualMode);
+  }
+  m_entryRestart = true;
+  m_entryNotice = true;
   // Hades: what the driver said of an earlier native output is not about this one
   drm.ClearDVRefused();
   for (const auto& property : m_saved)

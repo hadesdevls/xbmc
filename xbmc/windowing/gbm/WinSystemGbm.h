@@ -379,6 +379,9 @@ protected:
   //! Hades: the mode of res carries the transport of native Dolby Vision, at a rate that the
   //! display takes for it (CDVModeMove)
   bool DVTransportModeOf(const RESOLUTION_INFO& res) const;
+  //! Hades: native Dolby Vision brings the link of the connector in use up from scratch
+  //! (NVIDIA_DUAL_MODE::LinkFromScratch(), as the kernel has the connector now)
+  bool DVLinkFromScratch() const;
   //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
   //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
   //! setting, a failed read), so that what it offers again is seen.

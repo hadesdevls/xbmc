@@ -2891,6 +2891,7 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   state.rendererNative = m_dvRendererNative;
   state.endWaits = m_dvEndDeferred;
   state.nativeOpens = nativeOpens;
+  state.linkFromScratch = m_dvState.CapturedLinkFromScratch();
   if (!CDVModeMove::Moves(state))
     return false;
   // As HoldModeChange() chooses a mode: selected, and the next commit carries it (a modeset

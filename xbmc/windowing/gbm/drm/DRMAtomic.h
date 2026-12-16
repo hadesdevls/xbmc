@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "DRMCommittedMode.h"
 #include "DRMUtils.h"
 #include "utils/log.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -67,6 +68,9 @@ public:
   bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }
   //! Hades: the next commit is a modeset (the first one, or one asked for)
   bool ModesetPending() const { return m_need_modeset; }
+  //! Hades: the selected mode is the one on the output: a commit carried it, and no modeset is
+  //! pending (CCommittedMode)
+  bool IsSelectedModeCommitted() const { return m_committedMode.Is(m_mode, m_need_modeset); }
   //! Hades: the value of a property in the request being built, nothing when it does not carry it
   std::optional<uint64_t> RequestValue(CDRMObject* object, const char* name) const
   {
@@ -145,6 +149,8 @@ private:
   std::vector<std::string> m_dvRefused; //!< see DVRefused()
 
   bool m_need_modeset{true};
+  //! Hades: the mode that the commits put on the CRTC (IsSelectedModeCommitted())
+  CCommittedMode<drmModeModeInfo> m_committedMode;
   bool m_active = true;
   bool m_propertyFailure = false;
   //! See TakeFlipRefused(). Kept until it is asked: a commit that is accepted afterwards does
