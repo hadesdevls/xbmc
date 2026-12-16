@@ -442,6 +442,15 @@ public:
             continue;
           }
         }
+        // (a failure from here on gives back the copy of this property's blob too: it is not among
+        // the entries that Release() destroys yet)
+        const auto failHere = [&](std::string why)
+        {
+          if (entry.copy)
+            kms.DestroyBlob(entry.copy);
+          entry.copy = 0;
+          return fail(std::move(why));
+        };
         entry.restorable = info.kind == Kind::BLOB || info.Accepts(entry.original);
         if (!entry.restorable)
           ++m_notRestorable;
@@ -455,7 +464,7 @@ public:
             {
               const auto named = info.EnumValue(spec->enumName);
               if (!named)
-                return fail(label + "has no value \"" + spec->enumName + "\"");
+                return failHere(label + "has no value \"" + spec->enumName + "\"");
               entry.transportValue = *named;
               break;
             }
@@ -463,7 +472,7 @@ public:
             {
               const auto data = kms.BlobData(spec->number);
               if (!data)
-                return fail(label + "could not be given its blob (the signal)");
+                return failHere(label + "could not be given its blob (the signal)");
               entry.transportValue = spec->number;
               entry.transportData = *data;
               break;
@@ -472,7 +481,8 @@ public:
               if (!info.Accepts(spec->number))
               {
                 if (spec->required)
-                  return fail(label + "does not take the value " + std::to_string(spec->number));
+                  return failHere(label + "does not take the value " +
+                                  std::to_string(spec->number));
                 taken = false;
               }
               entry.transportValue = spec->number;
