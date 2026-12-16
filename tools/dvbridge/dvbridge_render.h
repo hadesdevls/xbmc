@@ -99,6 +99,11 @@ struct dvbridge_render_notes {
     struct dvbridge_plain_hdr10plus hdr10plus;
     float hdr10plus_peak;
     bool hdr10plus_sdr;
+    /* Hades: ... hdr10plus_ll, that picture was one of Dolby Vision Low-Latency, made from its HDR10+ metadata
+     * (dvbridge_render_set_hdr10plus()), mapped by its tone curve; hdr10plus_ll_failed, a render with that curve
+     * could not be drawn on this GPU, and the pictures of the rest of the stream are mapped from their level 1, as
+     * without it (none was lost) */
+    bool hdr10plus_ll, hdr10plus_ll_failed;
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);
@@ -261,6 +266,27 @@ bool dvbridge_render_gamut_made(const struct dvbridge_renderer *renderer,
 bool dvbridge_render_set_low_latency(struct dvbridge_renderer *renderer,
                                      const struct dvbridge_hdr10_mapping *mapping);
 bool dvbridge_render_low_latency(const struct dvbridge_renderer *renderer);
+/* Hades: HDR10+ sent as Dolby Vision, in Low-Latency: the HDR10+ metadata (SMPTE ST 2094-40) of the picture that
+ * the renders from now on draw, as dvbridge_hdr10plus_plain() takes them, for a picture whose Dolby Vision metadata
+ * are made from them (dvbridge_hdr10plus.h: an identity mapping and level 1 from their statistics). In Low-Latency
+ * the player maps the picture to the display: a picture whose metadata carry a tone curve that can be used is
+ * mapped by that curve as dvbridge_render_plain() maps an HDR10+ picture (map_hdr10plus(): libplacebo's
+ * pl_tone_map_st2094_40 on the Bezier curve, from the brightest of the scene, a table of 1024 entries made again
+ * where the metadata change), to the target of the Low-Latency mapping; the rest of the render is as before (the
+ * gamut mapping, the black of the display, the peak held, the transport). Everything else is drawn as before, bit
+ * for bit: none given (NULL, the default), metadata without such a curve (level 1 guides the curve of the mapping,
+ * as always), HLG sent as Dolby Vision, the test pattern, and Low-Latency off (with Dolby Vision Standard the
+ * display maps the picture, and nothing of this is read). Metadata that do not hold (a value that is not finite or
+ * out of its range) count as none. Fail closed: a render with the curve that fails, where the same picture draws
+ * without it, is made again without it, and the pictures of the rest of the stream are drawn without it (the note
+ * hdr10plus_ll_failed); no picture is lost to it. The caller sets it for every picture, with that picture's own
+ * metadata (and what a picture without metadata of its own gets): it is kept until it is set again, and a reset
+ * takes it back to none. The reference renderer of a check of the bytes takes main's (it changes the picture on
+ * purpose). dvbridge_render_hdr10plus_curve(): the last render mapped its picture by the curve. */
+#define DVBRIDGE_RENDER_HDR10PLUS_LL 1
+void dvbridge_render_set_hdr10plus(struct dvbridge_renderer *renderer,
+                                   const struct dvbridge_plain_hdr10plus *hdr10plus);
+bool dvbridge_render_hdr10plus_curve(const struct dvbridge_renderer *renderer);
 /* Hades: HDR over the tunnel (DVBRIDGE_HDR10_TUNNEL_LAB): an HDR10, HLG or HDR10+ picture (or a
    Dolby Vision
  * one reconstructed as HDR10) that is sent as YCbCr 4:2:2 at 12 bits packed in the RGB 8 bpc
