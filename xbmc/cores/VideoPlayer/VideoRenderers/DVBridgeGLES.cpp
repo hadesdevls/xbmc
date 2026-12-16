@@ -341,10 +341,12 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     // its residual, which that counted as omitted.)
     const bool omitted = dvbridge_render_residual_omitted(m_renderer);
     const bool fel = enhancement && dvbridge_render_residual_drawn(m_renderer);
+    // a layer that is there and carries no residual: imported or, since it is not drawn, not
+    const bool layered = enhancement || m_layerWithoutResidual;
     m_pendingInfo = CDVPlaybackInfo::HDMI | (fel ? CDVPlaybackInfo::FEL : 0u);
     m_pendingDetail = {};
     m_pendingDetail.valid = true;
-    m_pendingDetail.enhancement = enhancement != nullptr;
+    m_pendingDetail.enhancement = layered;
     m_pendingDetail.fel = fel;
     m_pendingDetail.felWithoutLayer = omitted;
     for (int i = 0; i < parsed->num_ext_blocks; ++i)
@@ -404,8 +406,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                 base.width, base.height, static_cast<int>(base.layout),
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
-                : enhancement ? "with an enhancement layer that carries no residual"
-                              : "no enhancement layer",
+                : layered ? "with an enhancement layer that carries no residual"
+                          : "no enhancement layer",
                 (m_pendingInfo & CDVPlaybackInfo::CM4) ? "v4.0" : "v2.9",
                 DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
                 geometry.width, geometry.height, m_direct ? "packed" : "float-composition");
@@ -515,11 +517,17 @@ bool CDVBridgeGLES::Foresee(const CDVMetadataBuffer& metadata,
 }
 
 bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancement,
-                                  const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked)
+                                  const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked,
+                                  bool layerWithoutResidual)
 {
   m_prepared = m_packed = false;
+  m_layerWithoutResidual = !enhancement && layerWithoutResidual;
   if (!enhancement)
-    return Prepare(base, nullptr, metadata, geometry, allowPacked);
+  {
+    const bool result = Prepare(base, nullptr, metadata, geometry, allowPacked);
+    m_layerWithoutResidual = false;
+    return result;
+  }
   // (the import of the layer clears them too, without a word)
   TakeStaleGLErrors("a picture is prepared");
   dvbridge_dmabuf imported{};
@@ -653,6 +661,14 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   }
   // The enhancement layer as for native output: a picture that cannot be had is left out (the
   // residual of a FEL picture is then omitted), not a reason to lose the frame.
+  // Hades: and one whose residual the metadata does not reconstruct (MEL, or NLQ that changes
+  // nothing) is not imported: libplacebo leaves such a layer out before it draws anything.
+  dvbridge_color residual{};
+  const bool unused = enhancement && dvbridge_map_color(&residual, metadata.Data(), metadata.Size(),
+                                                        true, nullptr) &&
+                      !residual.dovi.nlq_active;
+  if (unused)
+    enhancement = nullptr;
   dvbridge_dmabuf imported{};
   bool mapped = false;
   bool layered = false;
@@ -686,7 +702,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     m_convertWidth = width;
     m_convertHeight = height;
     m_convertedFel += fel ? 1 : 0;
-    m_convertLayers = fel ? "FEL" : omitted ? "FELGAP" : layered ? "MEL" : "BL";
+    m_convertLayers = fel ? "FEL" : omitted ? "FELGAP" : layered || unused ? "MEL" : "BL";
     m_convertInfo = CDVPlaybackInfo::HDR10 | (fel ? CDVPlaybackInfo::FEL : 0u);
     if (!m_converted++)
       CLog::Log(LOGINFO,
@@ -695,8 +711,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                 base.width, base.height,
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
-                : layered ? "with an enhancement layer that carries no residual"
-                          : "no enhancement layer",
+                : layered || unused ? "with an enhancement layer that carries no residual"
+                                    : "no enhancement layer",
                 view.dst_width, view.dst_height, width, height,
                 DescribeMetadata(metadata.Data()));
   }

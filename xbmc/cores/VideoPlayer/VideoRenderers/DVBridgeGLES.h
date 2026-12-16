@@ -41,8 +41,13 @@ public:
   void Reset();
   bool Prepare(const Layer& base, const Layer* enhancement,
                const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false);
+  //! \param layerWithoutResidual the picture has an enhancement picture that is not given
+  //!        (enhancement is nullptr) because its metadata reconstructs no residual with it (MEL,
+  //!        or NLQ that changes nothing): libplacebo would not sample it. Said in the player
+  //!        information and the log as a layer that carries no residual, as when it is imported.
   bool PrepareHardware(const Layer& base, const AVFrame* enhancement,
-                       const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false);
+                       const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false,
+                       bool layerWithoutResidual = false);
   unsigned int GetPQTexture() const;
   unsigned int GetPQFramebuffer();
   //! The prepared frame is in the PQ texture (full-precision path), so it can take overlays;
@@ -161,6 +166,8 @@ private:
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
   void TakeStaleGLErrors(const char* before);
+  //! Hades: see PrepareHardware()
+  bool m_layerWithoutResidual = false;
   DVBRIDGE::DiagnosticFailures m_failures;
   unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some
   bool m_reportedFrame{false};
