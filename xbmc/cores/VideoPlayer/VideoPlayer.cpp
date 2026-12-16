@@ -876,6 +876,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
   m_bAbortRequest = false;
   m_offset_pts = 0.0;
   m_timeline.Reset(); // (Hades)
+  m_timelineSeeded = false; // (Hades)
   OffsetReadAnew(); // (Hades)
   m_playSpeed = DVD_PLAYSPEED_NORMAL;
   m_streamPlayerSpeed = DVD_PLAYSPEED_NORMAL;
@@ -1372,6 +1373,8 @@ bool CVideoPlayer::OpenDemuxStream()
   m_offset_pts = 0;
   m_timeline.Reset(); // (Hades)
   OffsetReadAnew(); // (Hades)
+  m_timelineSeeded = false; // (Hades)
+  SeedTimeline();
 
   if (m_updateStreamDetails)
   {
@@ -2022,6 +2025,7 @@ void CVideoPlayer::Prepare()
   m_SpeedState.Reset(DVD_NOPTS_VALUE);
   m_offset_pts = 0;
   m_timeline.Reset(); // (Hades)
+  m_timelineSeeded = false; // (Hades)
   OffsetReadAnew(); // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
@@ -2204,8 +2208,27 @@ void CVideoPlayer::Prepare()
     double startpts = DVD_NOPTS_VALUE;
     if (m_pDemuxer)
     {
-      if (m_pDemuxer->SeekTime(starttime.count(), true, &startpts))
+      // Hades: a start in a part of a file whose times jump, which playback has not read yet: on the
+      // demuxer's time of that part, as a seek during playback (KODI::VIDEOPLAYER::TIMELINE_MAP)
+      double demuxMs = static_cast<double>(starttime.count());
+      double partOffset = 0.0;
+      bool mapped = false;
+      if (!m_pInputStream->GetIPosTime())
       {
+        if (auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get()))
+          ffmpeg->PrepareTimeline();
+        SeedTimeline();
+        if (m_timeline.HasJumps())
+        {
+          partOffset = m_timeline.At(DVD_MSEC_TO_TIME(demuxMs)).offset;
+          demuxMs += DVD_TIME_TO_MSEC(partOffset);
+          mapped = true;
+        }
+      }
+      if (m_pDemuxer->SeekTime(demuxMs, true, &startpts))
+      {
+        if (mapped)
+          SeekIntoPart(DVD_MSEC_TO_TIME(starttime.count()), demuxMs, startpts, partOffset);
         FlushBuffers(starttime.count() / 1000 * AV_TIME_BASE, true, true);
         CLog::Log(LOGDEBUG, "{} - starting demuxer from: {}", __FUNCTION__, starttime.count());
       }
@@ -3777,8 +3800,31 @@ double CVideoPlayer::SeekIntoPart(double targetPlayer,
   return start - partOffset;
 }
 
+// Hades: the parts of the file found when the demuxer opened it (CDVDDemuxFFmpeg::ScanTimeline()), as
+// soon as the demuxer's time has its origin (a transport stream: after its first packets), so that a seek
+// can go to a part that playback has not met yet (KODI::VIDEOPLAYER::TIMELINE_MAP). A map that playback
+// has already filled stays.
+void CVideoPlayer::SeedTimeline()
+{
+  if (m_timelineSeeded || !m_pDemuxer || !m_pInputStream)
+    return;
+  auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  if (ffmpeg && !ffmpeg->TimelineReady())
+    return;
+  m_timelineSeeded = true;
+  if (!ffmpeg || m_pInputStream->GetIPosTime() || m_timeline.HasJumps())
+    return;
+  const auto jumps = ffmpeg->TimelineJumps();
+  if (jumps.empty())
+    return;
+  m_timeline.Seed(jumps);
+  CLog::Log(LOGDEBUG, "VideoPlayer: the file has {} parts, known before playback meets them",
+            m_timeline.Parts());
+}
+
 bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket)
 {
+  SeedTimeline(); // (Hades)
   if (m_playSpeed < DVD_PLAYSPEED_PAUSE)
     return false;
 
@@ -4621,6 +4667,7 @@ void CVideoPlayer::HandleMessages()
       // Hades: the target is a time of the player; in a file with jumps, the demuxer has it at that
       // time plus the offset of the part that holds it, and the packets read from there take that
       // offset (KODI::VIDEOPLAYER::TIMELINE_MAP). Without jumps the offset is 0: as before.
+      SeedTimeline();
       const double targetPlayer = DVD_MSEC_TO_TIME(time);
       double partOffset = m_offset_pts;
       const bool mapped = m_pInputStream->GetIPosTime() == nullptr && m_timeline.HasJumps();

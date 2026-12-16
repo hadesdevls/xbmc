@@ -56,6 +56,11 @@ struct Segment
 //! within this, a jump found again is the one found before (DVD time: 1 s)
 inline constexpr double SAME_JUMP = 1000000.0;
 
+//! Hades: a jump found by the scan of the file (TimelineScan.h) is met in playback on the end of the stream
+//! that meets it, which can be later or earlier than that of the stream the scan read; within this, with the
+//! same offset, it is the same jump (DVD time: 5 s)
+inline constexpr double SAME_JUMP_ANY_STREAM = 5000000.0;
+
 class CTimelineMap
 {
 public:
@@ -76,7 +81,9 @@ public:
   {
     for (auto& s : m_segments)
     {
-      if (std::isfinite(s.from) && std::fabs(s.from - from) < SAME_JUMP)
+      if (std::isfinite(s.from) && (std::fabs(s.from - from) < SAME_JUMP ||
+                                    (std::fabs(s.from - from) < SAME_JUMP_ANY_STREAM &&
+                                     std::fabs(s.offset - offset) < SAME_JUMP)))
       {
         if (s.bytes < 0)
           s.bytes = bytes;
@@ -88,6 +95,26 @@ public:
       ++at;
     m_segments.insert(at, {from, offset, bytes});
     return offset;
+  }
+
+  /*!
+   * \brief Hades: the parts of the file found when it was opened (TimelineScan.h), before playback meets them
+   * \param jumps in the order of the file: where each part ends and the next one starts (demuxer times) and
+   * the byte where it starts. The player time of a part goes on from the end of the one before, as
+   * CheckContinuity() puts it.
+   */
+  template<typename Jumps>
+  void Seed(const Jumps& jumps)
+  {
+    Reset();
+    double offset = 0.0;
+    for (const auto& j : jumps)
+    {
+      const double from = j.end - offset;
+      offset += j.first - j.end;
+      if (from > m_segments.back().from)
+        m_segments.push_back({from, offset, j.bytes});
+    }
   }
 
   //! the part that holds the player time \p t

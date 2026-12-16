@@ -43,6 +43,7 @@ set(HEADERS AudioSinkAE.h
             DecoderDrain.h
             PtsOffsetHistory.h
             TimelineMap.h
+            TimelineScan.h
             DrainProgress.h
             FileBitRate.h
             Edl.h

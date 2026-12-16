@@ -14,6 +14,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "DVLayerMerge.h"
 #include "MatroskaEditions.h"
+#include "cores/VideoPlayer/TimelineScan.h"
 #endif
 #include "cores/VideoPlayer/MultiviewChoice.h"
 #include "threads/CriticalSection.h"
@@ -123,6 +124,14 @@ public:
   bool SeekTimeWithin(double time, int64_t first, int64_t end, double* startpts);
   //! Hades: the position in the file of the last packet read, or -1
   int64_t LastPacketPosition() const { return m_lastPacketPos; }
+  //! Hades: the jumps of the times of the file found when it was opened, in its order (ScanTimeline()),
+  //! on the demuxer's time; only once TimelineReady()
+  std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> TimelineJumps();
+  //! Hades: the demuxer's time has its origin (a transport stream: after its first packets)
+  bool TimelineReady() const { return !m_checkTransportStream || m_startTime != 0.0; }
+  //! Hades: a transport stream with jumps reads its first packets for the origin of its times, as
+  //! SeekTime() does, so that TimelineJumps() is known before a seek at the start of playback
+  void PrepareTimeline();
   int GetStreamLength() override;
   CDemuxStream* GetStream(int iStreamId) const override;
   std::vector<CDemuxStream*> GetStreams() const override;
@@ -462,6 +471,11 @@ protected:
   double m_dtsAtDisplayTime;
   bool m_seekToKeyFrame = false;
   int64_t m_lastPacketPos = -1; //!< Hades: see LastPacketPosition()
+  //! Hades: the jumps of the times found when the file was opened (times of the file, DVD time), and the
+  //! length of its parts (ms; -1: not found, the length of libavformat stands)
+  void ScanTimeline();
+  std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> m_timelineJumps;
+  int m_timelineLength = -1;
   double m_startTime = 0;
 #ifdef HAVE_LIBBLURAY
   // Hades: the timeline of a Blu-ray playlist played directly (ConvertBlurayTimestamps())
