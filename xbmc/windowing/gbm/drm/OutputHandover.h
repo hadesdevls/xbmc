@@ -156,6 +156,9 @@ public:
   //! and clamp of NVT_COLORIMETRY_BT2020RGB are those of NVT_COLORIMETRY_RGB). Not with
   //! Low-Latency, the HDMI 1.4b signalling or HDR over the tunnel, which have their own.
   void SetAviBt2020(bool on) { m_aviBt2020 = on; }
+  //! Hades: the value of "content type" that the transport sets (an enum name of the property,
+  //! CONTENT_TYPE::EnumName(); nullptr: none), as the output is taken
+  void SetContentType(const char* name) { m_contentType = name; }
   //! ... and whether the last TakeOver() asked the driver for it
   bool AviBt2020Taken() const { return m_aviBt2020Taken; }
   //! The driver of the captured output (NONE when nothing is captured).
@@ -199,6 +202,7 @@ private:
   bool m_refusalNoticeDue = true;
   std::string m_takeOverFailure;
   bool m_aviBt2020{false}; //!< Hades: see SetAviBt2020()
+  const char* m_contentType{nullptr}; //!< Hades: see SetContentType()
   bool m_aviBt2020Taken{false};
   bool m_lowLatency = false;
   bool m_hdr10Tunnel = false;

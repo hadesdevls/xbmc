@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "ContentType.h"
 #include "DVPlusModeStart.h"
 #include "ForeignOutputState.h"
 #include "HDR10PlusOutput.h"
@@ -308,6 +309,7 @@ public:
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
   bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
   bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }
+  bool SupportsContentTypeChoice() const override { return m_contentTypeChoice; }
   bool TakeVideoAtOwnRate(float fps,
                           bool is3D,
                           bool nativeDV,
@@ -734,6 +736,30 @@ protected:
   void StageRgbRange();
   void RgbRangeCommitted();
   void ReadRgbRangeOutput();
+  //! Hades: the content type of the AVI InfoFrame ("content type", ContentType.h): staged in a
+  //! commit that changes the mode anyway (StageContentType()), what came of it said after the
+  //! commit, a line of kodi.log for each change (ContentTypeCommitted()), read again with each
+  //! output (ReadContentTypeOutput()); the value of the transport of native Dolby Vision
+  //! (ContentTypeForTransport()) and of its end (HandBackIntents())
+  void StageContentType();
+  void ContentTypeCommitted();
+  void ReadContentTypeOutput();
+  CONTENT_TYPE::Choice ContentTypeChoice() const;
+  //! the value that the kernel has (as Kodi read or committed it); nothing where not known
+  std::optional<CONTENT_TYPE::Type> ContentTypeKernel() const;
+  //! the connector has the property: the setting is shown
+  bool m_contentTypeChoice = false;
+  //! the content types that the display declares (CNC of its HDMI VSDB)
+  CONTENT_TYPE::Declared m_contentTypeDeclared;
+  //! what Kodi put in the request of the commit (staged, the transport or its end)
+  std::optional<CONTENT_TYPE::Type> m_contentTypeAsked;
+  //! Kodi's own value on this connector, other than "No Data", where the kernel took it
+  std::optional<CONTENT_TYPE::Type> m_contentTypeOwn;
+  std::optional<CONTENT_TYPE::Type> m_contentTypeLogged;
+  std::string m_contentTypeWaitTold;
+  //! Hades: the content type that the transport of native Dolby Vision sets (nullptr: it is not
+  //! part of it), noted as Kodi's request (CONTENT_TYPE::ForTransport())
+  const char* ContentTypeForTransport(bool lowLatency, bool hdrTunnel);
   //! Kodi's "Colour range" (videoscreen.colorrange of Kodi's b4fd1ce; where the settings do not
   //! have it, its boolean "Use limited colour range (16-235)": Limited or Auto)
   CRgbRange::Choice RangeChoice() const;

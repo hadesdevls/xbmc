@@ -5534,3 +5534,27 @@ msgstr "Sonido"
 msgctxt "#54524"
 msgid "Also declares"
 msgstr "También declara"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadescontenttype" (core #62540)
+msgctxt "#54540"
+msgid "Content type (Filmmaker Mode)"
+msgstr "Tipo de contenido (Filmmaker Mode)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadescontenttype" (core #62541)
+msgctxt "#54541"
+msgid "Tells the TV what the picture is, a film, a game or the menus, in the content type of the AVI InfoFrame of HDMI (CTA-861). A TV that chooses its picture mode by it changes by itself: an LG TV with Filmmaker Mode Auto Start on (in its picture settings) shows a film in Filmmaker Mode. Automatic (the default): videos are said to be Cinema and games (RetroPlayer) Game, each where the TV declares in its EDID that it takes that content type; the menus go out as the graphics driver says them, as in LibreELEC; Dolby Vision that the TV processes itself says no content type, as licensed players send it, and Dolby Vision Low-Latency is a video. It changes only with a change of mode that is made anyway (a video at its own refresh rate with \"Adjust display refresh rate\"), never with a black screen of its own, so a video that plays in the mode of the menus keeps theirs. As LibreELEC: LibreELEC Hades does not set it, and the graphics driver says what it always says (NVIDIA and AMD: computer graphics; Intel: nothing). The picture does not change by a single byte. The player information shows what the TV is told (Video page, Video output), and kodi.log each change."
+msgstr "Le dice a la tele qué es la imagen, una película, un juego o los menús, en el tipo de contenido del AVI InfoFrame de HDMI (CTA-861). Una tele que elige su modo de imagen según él cambia sola: una tele LG con el inicio automático de Filmmaker Mode activado (en sus ajustes de imagen) muestra una película en Filmmaker Mode. Automático (lo predeterminado): los vídeos se dicen Cine y los juegos (RetroPlayer) Juego, cada uno donde la tele declara en su EDID que acepta ese tipo de contenido; los menús salen como los dice el controlador gráfico, como en LibreELEC; Dolby Vision que procesa la propia tele no dice ningún tipo de contenido, como lo envían los reproductores con licencia, y Dolby Vision Low-Latency es un vídeo. Solo cambia con un cambio de modo que se hace de todos modos (un vídeo a su propia frecuencia de refresco con «Ajustar la frecuencia de actualización de la pantalla»), nunca con una pantalla en negro añadida, así que un vídeo que se reproduce en el modo de los menús conserva el suyo. Como LibreELEC: LibreELEC Hades no lo cambia, y el controlador gráfico dice lo que ha dicho siempre (NVIDIA y AMD: gráficos de ordenador; Intel: nada). La imagen no cambia ni un solo byte. La información del reproductor muestra lo que se le dice a la tele (página Vídeo, Salida de vídeo), y kodi.log cada cambio."
+
+#: system/settings/settings.xml
+#. Hades: value "Automatic" of setting "videoscreen.hadescontenttype" (core #62542)
+msgctxt "#54542"
+msgid "Automatic"
+msgstr "Automático"
+
+#: system/settings/settings.xml
+#. Hades: value "As LibreELEC" of setting "videoscreen.hadescontenttype" (core #62543)
+msgctxt "#54543"
+msgid "As LibreELEC"
+msgstr "Como LibreELEC"

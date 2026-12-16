@@ -599,6 +599,8 @@ public:
   //! Hades: HDMI VRR left to the driver (true, the default) or left off in every mode set that
   //! Kodi makes (false), where nvidia-drm has NV_HDMI_VRR_OFF (windowing/gbm/HdmiVrrOff.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDMIVRR = "videoscreen.hadeshdmivrr";
+  //! Hades: the content type of the AVI InfoFrame (windowing/gbm/ContentType.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESCONTENTTYPE = "videoscreen.hadescontenttype";
   //! Hades: a video at its own rate with VRR in the mode of the menus (windowing/gbm/VrrVideo.h,
   //! VRR_VIDEO::Mode): 0 off, the default; 1 where the display has no mode at the video's rate;
   //! 2 always

@@ -118,6 +118,8 @@ public:
   //! \brief Hades: the connector has NV_HDMI_VRR_OFF (nvidia-drm): Kodi can leave HDMI VRR off in
   //! the mode sets it makes, by the user's choice: the setting for it is shown.
   virtual bool SupportsHdmiVrrChoice() const { return false; }
+  //! Hades: the output has DRM's "content type": the setting of the content type is shown
+  virtual bool SupportsContentTypeChoice() const { return false; }
   //! \brief Hades: "Video at its own rate with VRR" (windowing/gbm/VrrVideo.h): the output offers
   //! VRR (vrr_capable is 1): the setting for it is shown.
   virtual bool SupportsVrrVideoChoice() const { return false; }

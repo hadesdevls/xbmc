@@ -201,6 +201,15 @@ bool SupportsHdmiVrrChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsHdmiVrrChoice();
 }
 
+// Hades: the setting of the content type of the AVI InfoFrame, where the output has the property
+bool SupportsContentTypeChoice(const std::string& /*condition*/,
+                               const std::string& /*value*/,
+                               const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsContentTypeChoice();
+}
+
 // Hades: the setting of HDR over the tunnel as YCbCr 4:2:2 at 12 bits, where the output has it
 bool SupportsHdr10TunnelChoice(const std::string& /*condition*/,
                                const std::string& /*value*/,
@@ -656,6 +665,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportshdr10tunnel", SupportsHdr10TunnelChoice);
   m_complexConditions.try_emplace("supportsmaxbits", SupportsMaxBitsChoice);
   m_complexConditions.try_emplace("supportshdmivrroff", SupportsHdmiVrrChoice);
+  m_complexConditions.try_emplace("supportscontenttype", SupportsContentTypeChoice);
   m_complexConditions.try_emplace("supportsvrrvideo", SupportsVrrVideoChoice);
   m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("supportsdv", SupportsDVDisplay);
