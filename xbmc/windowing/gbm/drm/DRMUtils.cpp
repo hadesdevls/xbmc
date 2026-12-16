@@ -1998,7 +1998,9 @@ RESOLUTION_INFO CDRMUtils::GetResolutionInfo(drmModeModeInfoPtr mode)
                             settings->GetInt(CSettings::SETTING_VIDEOPLAYER_USEPRIMERENDERER) == 0
                         ? settings->GetInt(SETTING_VIDEOSCREEN_LIMITGUISIZE)
                         : 0;
-  if (limit > 0)
+  // Hades: not in a mode with a 3D layout: its GUI is drawn at the size it scans out, where the eyes
+  // and the gap between them are counted in lines of the screen (iBlanking, StereoCorrection)
+  if (limit > 0 && !(mode->flags & DRM_MODE_FLAG_3D_MASK))
   {
     switch (limit)
     {
