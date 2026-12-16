@@ -853,24 +853,20 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
     if (!m_picture.strDVELType.empty())
       m_processInfo.NoteVideoDVELType(m_picture.strDVELType);
 
-    if (m_softTelecine && m_speed == DVD_PLAYSPEED_NORMAL &&
-        !(m_picture.iFlags & DVP_FLAG_INTERLACED))
-    {
-      // Hades: a picture of a film with soft telecine is shown once, at the pace of the film,
-      // whatever its repeated field says (the stream is at 23.976 Hz, see CFilmTimer). A picture
-      // that is interlaced (credits in video) goes as it was.
-      m_picture.pts = m_filmTimer.Next(pts, hasTimestamp);
-      m_picture.iDuration = KODI::VIDEOPLAYER::CFilmTimer::DURATION;
+    // Hades: a picture of a film with soft telecine is shown once, at the pace of the film,
+    // whatever its repeated field says (the stream is at 23.976 Hz, see CFilmTimer). A picture of
+    // it that is interlaced (credits in video), or at another speed, goes as it was: a picture of
+    // the stream as coded. In any stream, the repeated field of a picture lengthens it; it does
+    // not move its start (FilmTimer.h, PictureTimeOf())
+    bool asFilm = false;
+    const auto timing = KODI::VIDEOPLAYER::PictureTimeOf(
+        m_filmTimer, m_softTelecine,
+        m_speed == DVD_PLAYSPEED_NORMAL && !(m_picture.iFlags & DVP_FLAG_INTERLACED), pts,
+        hasTimestamp, m_picture.iDuration, m_picture.iRepeatPicture, asFilm);
+    m_picture.pts = timing.pts;
+    m_picture.iDuration = timing.duration;
+    if (asFilm)
       pts = m_picture.pts;
-    }
-    else
-    {
-      // Hades: the repeated field of a picture lengthens it; it does not move its start
-      const auto timing = KODI::VIDEOPLAYER::RepeatedFieldTiming(pts, m_picture.iDuration,
-                                                                 m_picture.iRepeatPicture);
-      m_picture.iDuration = timing.duration;
-      m_picture.pts = timing.pts;
-    }
     // guess next frame pts. iDuration is always valid
     if (m_speed != 0)
       pts += m_picture.iDuration * m_speed / abs(m_speed);

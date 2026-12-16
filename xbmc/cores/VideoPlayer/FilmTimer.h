@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "RepeatedField.h"
+
 #include <cmath>
 #include <cstdint>
 
@@ -31,6 +33,9 @@ class CFilmTimer
 public:
   static constexpr double DURATION =
       1000000.0 * 1001.0 / 24000.0; //!< of a film picture, in DVD_TIME_BASE units
+  //! of a picture of the stream as it is coded, 1001/30000 s: the pulldown codes four pictures of
+  //! the film as five of the stream, in fields
+  static constexpr double CODED_DURATION = DURATION * 4.0 / 5.0;
   static constexpr double TOLERANCE =
       25000.0; //!< how far the time of the stream may be from the pace
 
@@ -61,4 +66,38 @@ private:
   double m_anchor = 0.0;
   int64_t m_count = 0;
 };
+
+/*!
+ * \brief (Hades) The time and the duration that a decoded picture goes out with, in a stream that
+ *        is a film with soft telecine (\p film) or in any other
+ *
+ * In such a film, a picture that is shown at its pace (\p atFilmPace: the normal speed, and a
+ * picture that is not interlaced) takes the next of the times of the film (CFilmTimer) and lasts a
+ * picture of the film. Every other picture is timed as Kodi times a picture with repeated fields
+ * (RepeatedFieldTiming()), from the duration of a picture of the stream: \p frameDuration, which
+ * in such a film is a coded picture (CFilmTimer::CODED_DURATION), not the 1001/24000 s of the film
+ * that the stream says. With the film's, the video in a film (its interlaced pictures, at 29.97)
+ * and every picture at a speed other than normal lasted a quarter more each, and those of them
+ * without a time of their own (a disc gives one to some pictures only) came later and later until
+ * the next picture with a time went back. After such a picture the times of the film start again
+ * from the picture that resumes it: without a time of its own, it took the n-th time after the
+ * last stretch of film, seconds before the video that came between.
+ * \param asFilm set to whether the picture took a time of the film (the running guess of the time
+ *        of the next picture goes on from it)
+ */
+inline PictureTime PictureTimeOf(CFilmTimer& timer,
+                                 bool film,
+                                 bool atFilmPace,
+                                 double pts,
+                                 bool hasTimestamp,
+                                 double frameDuration,
+                                 double repeatPicture,
+                                 bool& asFilm)
+{
+  asFilm = film && atFilmPace;
+  if (asFilm)
+    return {timer.Next(pts, hasTimestamp), CFilmTimer::DURATION};
+  timer.Reset();
+  return RepeatedFieldTiming(pts, film ? CFilmTimer::CODED_DURATION : frameDuration, repeatPicture);
+}
 } // namespace KODI::VIDEOPLAYER
