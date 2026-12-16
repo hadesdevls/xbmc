@@ -29,10 +29,8 @@
 #include <utility>
 #include <vector>
 #ifdef HAVE_DVBRIDGE
-#include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
 #include "DVEngineSettings.h"
-#include "PresentLag.h"
 #include "DVGuiLevel.h"
 #include "DVGuiReuse.h"
 #include "DVGuiStep.h"
@@ -40,14 +38,16 @@
 #include "DVMenus.h"
 #include "DVMenusKeep.h"
 #include "DVModeMove.h"
-#include "DVStartSignal.h"
 #include "DVPathChoice.h"
+#include "DVPlusClock.h"
 #include "DVPresentStall.h"
 #include "DVRepeatKeep.h"
+#include "DVStartSignal.h"
 #include "DVStepDown.h"
-#include "DVPlusClock.h"
 #include "DVVerify.h"
 #include "HDR10Adapt.h"
+#include "PresentLag.h"
+#include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/DVBridgeState.h"
@@ -848,8 +848,9 @@ private:
   //! were in Dolby Vision before the video that plays and it took the output (1) or ended them (2), 0 not
   bool m_dvFromMenus = false;
   std::atomic<int> m_dvMenusVideo{0};
-  //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame of the menus
-  //! that reached the display, and the application thread's question (DVMenusAskKeep())
+  //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame
+  //! of the menus that reached the display, and the application thread's question
+  //! (DVMenusAskKeep())
   CDVMenusKeep m_dvMenusKeep;
   std::chrono::steady_clock::time_point m_dvMenusShownAt{};
   std::chrono::steady_clock::time_point m_dvMenusKeepAt{};

@@ -815,8 +815,8 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
   }
   if (avctx->codec_id == AV_CODEC_ID_HEVC)
   {
-    const auto* dvOwner = dynamic_cast<CDVDVideoCodecFFmpeg*>(
-        static_cast<ICallbackHWAccel*>(avctx->opaque));
+    const auto* dvOwner =
+        dynamic_cast<CDVDVideoCodecFFmpeg*>(static_cast<ICallbackHWAccel*>(avctx->opaque));
     const bool dvEnhancement = dvOwner && dvOwner->NeedsDVEnhancement();
     const int surfaces = static_cast<int>(m_vaapiConfig.maxReferences);
     const int before = 16 + 6 + (dvEnhancement ? 6 : 0);

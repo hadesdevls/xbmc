@@ -18,19 +18,19 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
-#include "cores/RetroPlayer/process/gbm/RPProcessInfoGbm.h"
-#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererDMAOpenGLES.h"
-#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererFBO.h"
-#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererOpenGLES.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/DataCacheCore.h"
-#include "cores/VideoSettings.h"
+#include "cores/RetroPlayer/process/gbm/RPProcessInfoGbm.h"
+#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererDMAOpenGLES.h"
+#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererFBO.h"
+#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererOpenGLES.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecDRMPRIME.h"
 #include "cores/VideoPlayer/Process/gbm/ProcessInfoGBM.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIME.h"
+#include "cores/VideoSettings.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/DVViewGeometry.h"
 #endif
@@ -74,17 +74,17 @@ extern "C"
 #include "utils/GBMBufferObject.h"
 #include "utils/HDR10PlusVsif.h"
 #include "utils/HDRUtils.h"
-#include "windowing/gbm/DVPlusModeStart.h"
-#include "windowing/gbm/DVPlusVBlank.h"
 #include "utils/MemUtils.h"
-#include "utils/UDMABufferObject.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/Temperature.h"
 #include "utils/TimeUtils.h"
+#include "utils/UDMABufferObject.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
+#include "windowing/gbm/DVPlusModeStart.h"
+#include "windowing/gbm/DVPlusVBlank.h"
 #include "windowing/gbm/HotplugRelink.h"
 #include "windowing/gbm/drm/DRMDisplayWatch.h"
 #include "windowing/gbm/drm/NvidiaDualMode.h"
@@ -93,28 +93,27 @@ extern "C"
 #include <array>
 #include <chrono>
 #include <cmath>
-#include <mutex>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <utility>
 
-#include <drm_fourcc.h>
-#include <sys/stat.h>
-#include <xf86drm.h>
-#include <xf86drmMode.h>
-
 #include <dirent.h>
+#include <drm_fourcc.h>
 #include <fcntl.h>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
 #include <sys/ioctl.h>
+#include <sys/stat.h>
 #include <sys/sysmacros.h>
 #include <unistd.h>
+#include <xf86drm.h>
+#include <xf86drmMode.h>
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
 #include "DVLatency.h"
@@ -6672,10 +6671,9 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate(bool dolbyVision)
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   // (the Dolby Vision composite has the mask of the packer's pass 7 where the frame has one)
-  const bool have =
-      m_tilesGen == m_guiGen &&
-      (dolbyVision ? (m_tilesKind == TILES_PACKER || m_tilesKind == TILES_GUI_DV)
-                   : m_tilesKind == TILES_GUI_HDR);
+  const bool have = m_tilesGen == m_guiGen &&
+                    (dolbyVision ? (m_tilesKind == TILES_PACKER || m_tilesKind == TILES_GUI_DV)
+                                 : m_tilesKind == TILES_GUI_HDR);
   if (!m_guiReusing || m_hdrMaskPending || have || (dolbyVision && m_packerTried) || !advanced ||
       !advanced->m_videoDVGuiScissor || !m_guiFbo.IsValid())
     return;
@@ -6718,9 +6716,9 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
       m_tilesKind = TILES_PACKER;
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
       // (more than 24 rectangles, or marked tiles over half of them: the whole quad, as before)
-      const int n = dvbridge_tiles_merge(mask, DVBRIDGE_SOURCE_TILE_COLUMNS,
-                                         DVBRIDGE_SOURCE_TILE_ROWS, m_tilesRects.data(),
-                                         DVBRIDGE_TILE_RECTS_MAX, 50);
+      const int n =
+          dvbridge_tiles_merge(mask, DVBRIDGE_SOURCE_TILE_COLUMNS, DVBRIDGE_SOURCE_TILE_ROWS,
+                               m_tilesRects.data(), DVBRIDGE_TILE_RECTS_MAX, 50);
       m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
       m_tilesUse = n > 0;
       m_tilesGen = serial;
@@ -6868,11 +6866,13 @@ void CWinSystemGbmGLESContext::DVMenusUpdate()
               "DVBridge: the menus do not go out in Dolby Vision: {}", CDVMenus::Text(why));
 }
 
-// Hades: turning "Dolby Vision for the menus" on is kept only if the user says so (CDVMenusKeep), as Kodi asks
-// for a change of resolution: a display that takes the transport badly shows a black picture, and the setting
-// that did it is in the menus that cannot be seen. The question is asked once the menus have gone out and the
-// display had a moment to show them; it is put by the application thread (not from within a frame), and
-// anything but a yes turns the setting off, which ends the menus by itself (CDVMenus::Stays()).
+// Hades: turning "Dolby Vision for the menus" on is kept only if the user says so (CDVMenusKeep),
+// as Kodi asks for a change of resolution: a display that takes the transport badly shows a black
+// picture, and the setting that did it is in the menus that cannot be seen. The question is asked
+// once the menus have gone out and the display had a moment to show them; it is put by the
+// application thread (not from within a frame), and anything but a yes turns the setting off, which
+// ends the menus by itself
+// (CDVMenus::Stays()).
 void CWinSystemGbmGLESContext::DVMenusKeepStep()
 {
   if (m_dvMenusKeep.Asking())
@@ -6887,8 +6887,10 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
   const bool wasArmed = m_dvMenusKeep.Armed();
   m_dvMenusKeep.Observe(setting, nowMs);
   if (!wasArmed && m_dvMenusKeep.Armed())
-    CLog::Log(LOGINFO, "DVBridge: Dolby Vision for the menus was turned on: once the menus go out, the user is "
-                       "asked to keep it, and it goes back to off unless they say yes");
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: Dolby Vision for the menus was turned on: once the menus go out, the user is "
+        "asked to keep it, and it goes back to off unless they say yes");
   if (!m_dvMenusKeep.Armed())
     return;
 
@@ -6896,7 +6898,9 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
   in.setting = setting;
   in.live = m_dvMenus && m_dvMenusShown;
   in.liveForMs =
-      in.live ? std::chrono::duration_cast<std::chrono::milliseconds>(now - m_dvMenusShownAt).count() : 0;
+      in.live
+          ? std::chrono::duration_cast<std::chrono::milliseconds>(now - m_dvMenusShownAt).count()
+          : 0;
   in.nowMs = nowMs;
   const auto gui = CServiceBroker::GetGUI();
   const auto dialog =
@@ -6908,17 +6912,21 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
     case CDVMenusKeep::Step::NOTHING:
       return;
     case CDVMenusKeep::Step::DROP_OFF:
-      CLog::Log(LOGINFO, "DVBridge: Dolby Vision for the menus was turned off again: nobody is asked");
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision for the menus was turned off again: nobody is asked");
       return;
     case CDVMenusKeep::Step::DROP_LATE:
-      CLog::Log(LOGINFO,
-                "DVBridge: Dolby Vision for the menus was turned on {} minutes ago and the menus did not "
-                "go out in that time (the lines above say why): nobody is asked, and the setting stays on",
-                CDVMenusKeep::ARMED_MAX_MS / 60000);
+      CLog::Log(
+          LOGINFO,
+          "DVBridge: Dolby Vision for the menus was turned on {} minutes ago and the menus did not "
+          "go out in that time (the lines above say why): nobody is asked, and the setting stays "
+          "on",
+          CDVMenusKeep::ARMED_MAX_MS / 60000);
       return;
     case CDVMenusKeep::Step::REVERT_NOT_SHOWN:
       CLog::Log(LOGWARNING,
-                "DVBridge: Dolby Vision for the menus is not kept: the question could not be shown for {} "
+                "DVBridge: Dolby Vision for the menus is not kept: the question could not be shown "
+                "for {} "
                 "s (another dialog stayed open); the setting goes back to off",
                 CDVMenusKeep::NOT_SHOWN_MAX_MS / 1000);
       if (const auto settings = CServiceBroker::GetSettingsComponent()
@@ -6933,8 +6941,8 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
       break;
   }
 
-  // (posted: the question blocks, and a frame is not the place; the application thread runs it between two
-  // frames, and the window system is the one of then)
+  // (posted: the question blocks, and a frame is not the place; the application thread runs it
+  // between two frames, and the window system is the one of then)
   const auto messenger = CServiceBroker::GetAppMessenger();
   if (!messenger)
   {
@@ -6970,7 +6978,8 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
   const auto gui = CServiceBroker::GetGUI();
   const auto dialog =
       gui ? gui->GetWindowManager().GetWindow<CGUIDialogYesNo>(WINDOW_DIALOG_YES_NO) : nullptr;
-  // (what was true when it was posted may not be now: another question is open, or the menus are gone)
+  // (what was true when it was posted may not be now: another question is open, or the menus are
+  // gone)
   if (!dialog || dialog->IsDialogRunning() || !(m_dvMenus && m_dvMenusShown))
   {
     m_dvMenusKeep.NotAsked(nowMs);
@@ -6981,8 +6990,8 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
   StringUtils::Replace(text, "{0}", std::to_string(CDVMenusKeep::ASK_SECONDS));
   CLog::Log(LOGINFO, "DVBridge: the user is asked to keep Dolby Vision for the menus ({} s)",
             CDVMenusKeep::ASK_SECONDS);
-  // (the default button is "No": a dialog that something else closes answers no, and only a press of "Yes"
-  // keeps the setting)
+  // (the default button is "No": a dialog that something else closes answers no, and only a press
+  // of "Yes" keeps the setting)
   const HELPERS::DialogResponse answer = HELPERS::ShowYesNoDialogText(
       CVariant{CGUIUtils::GetHadesString(40990, 32190)}, CVariant{text}, CVariant{}, CVariant{},
       CDVMenusKeep::ASK_SECONDS * 1000);
@@ -7005,17 +7014,21 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
     CLog::Log(LOGINFO, "DVBridge: Dolby Vision for the menus is kept: the user said yes");
   else if (off)
   {
-    CLog::Log(LOGWARNING,
-              "DVBridge: Dolby Vision for the menus is not kept ({}): the setting goes back to off, and "
-              "the ordinary output comes back",
-              what);
+    CLog::Log(
+        LOGWARNING,
+        "DVBridge: Dolby Vision for the menus is not kept ({}): the setting goes back to off, and "
+        "the ordinary output comes back",
+        what);
     settings->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVMENUS, false);
     if (!settings->Save())
-      CLog::Log(LOGWARNING, "DVBridge: the settings could not be saved with Dolby Vision for the menus off");
+      CLog::Log(LOGWARNING,
+                "DVBridge: the settings could not be saved with Dolby Vision for the menus off");
   }
   else
-    CLog::Log(LOGINFO, "DVBridge: Dolby Vision for the menus was turned off meanwhile ({}): nothing to revert",
-              what);
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: Dolby Vision for the menus was turned off meanwhile ({}): nothing to revert",
+        what);
 }
 
 bool CWinSystemGbmGLESContext::DVMenusBegin()
@@ -7810,7 +7823,8 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
   // (the announcer is fed while the setting is off too, so that turning it on during a video does
   // not tell about a video that began long ago: it has decided by then)
   const bool on = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESPLAYBACKMODE, false);
-  const auto value = [&info](const char* key) {
+  const auto value = [&info](const char* key)
+  {
     const auto it = info.find(key);
     return it == info.end() ? std::string() : it->second;
   };
@@ -7820,9 +7834,9 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
   mode.layers = value("hades.dv.layers");
   if (const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
       selected && selected->htotal && selected->vtotal)
-    mode.mode = StringUtils::Format(
-        "{}x{} @ {:.3f} Hz", selected->hdisplay, selected->vdisplay,
-        selected->clock * 1000.0 / (static_cast<double>(selected->htotal) * selected->vtotal));
+    mode.mode = StringUtils::Format("{}x{} @ {:.3f} Hz", selected->hdisplay, selected->vdisplay,
+                                    selected->clock * 1000.0 /
+                                        (static_cast<double>(selected->htotal) * selected->vtotal));
   const std::string text = m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing, mode);
   if (text.empty() || !on)
     return;
@@ -8002,12 +8016,13 @@ void CWinSystemGbmGLESContext::DVGuiLevelReport(const CDVGuiLevel::Step& step,
   if (freed && m_dvBridge)
     m_dvBridge->ReleaseGui();
   if (step.change == Change::NO_GAIN)
-    CLog::Log(LOGINFO,
-              "DVBridge: P5 frames with GUI elements: level {} took {:.1f} ms of {:.1f} ms, not "
-              "less than level {} had taken ({:.1f} ms): it saves nothing, and the conversion under "
-              "the GUI is at level {} again{} ({}; {})",
-              step.from, step.averageMs, step.periodMs, step.to, step.estimateMs, step.to,
-              freed ? ", and the targets of the conversion are freed" : "", which, window);
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: P5 frames with GUI elements: level {} took {:.1f} ms of {:.1f} ms, not "
+        "less than level {} had taken ({:.1f} ms): it saves nothing, and the conversion under "
+        "the GUI is at level {} again{} ({}; {})",
+        step.from, step.averageMs, step.periodMs, step.to, step.estimateMs, step.to,
+        freed ? ", and the targets of the conversion are freed" : "", which, window);
   else if (step.change == Change::UP && step.to == 1)
     CLog::Log(LOGINFO,
               "DVBridge: P5 frames with GUI elements: {:.1f} ms of {:.1f} ms, the conversion under "
@@ -9531,23 +9546,46 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
   // Every key is always set, empty when it does not apply or is not known; all of them once the
   // dialog closes.
   std::map<std::string, std::string> info{
-      {"hades.out.display", ""},   {"hades.out.connector", ""}, {"hades.out.driver", ""},
-      {"hades.out.mode", ""},      {"hades.out.signal", ""},    {"hades.out.colorspace", ""},
-      {"hades.out.depthkind", ""}, {"hades.out.depth", ""},     {"hades.out.plane", ""},
-      {"hades.out.linkformat", ""}, {"hades.out.depthwhy", ""},
-      {"hades.out.fbformat", ""},  {"hades.out.fbdepth", ""},   {"hades.out.mastering", ""},
-      {"hades.out.primaries", ""}, {"hades.out.cll", ""},       {"hades.audio.path", ""},
-      {"hades.audio.format", ""},  {"hades.audio.channels", ""}, {"hades.audio.rate", ""},
-      {"hades.audio.bits", ""},    {"hades.audio.srcrate", ""}, {"hades.audio.srcbits", ""},
+      {"hades.out.display", ""},
+      {"hades.out.connector", ""},
+      {"hades.out.driver", ""},
+      {"hades.out.mode", ""},
+      {"hades.out.signal", ""},
+      {"hades.out.colorspace", ""},
+      {"hades.out.depthkind", ""},
+      {"hades.out.depth", ""},
+      {"hades.out.plane", ""},
+      {"hades.out.linkformat", ""},
+      {"hades.out.depthwhy", ""},
+      {"hades.out.fbformat", ""},
+      {"hades.out.fbdepth", ""},
+      {"hades.out.mastering", ""},
+      {"hades.out.primaries", ""},
+      {"hades.out.cll", ""},
+      {"hades.audio.path", ""},
+      {"hades.audio.format", ""},
+      {"hades.audio.channels", ""},
+      {"hades.audio.rate", ""},
+      {"hades.audio.bits", ""},
+      {"hades.audio.srcrate", ""},
+      {"hades.audio.srcbits", ""},
       {"hades.audio.why", ""},
-      {"hades.audio.bitrate", ""}, {"hades.video.size", ""},    {"hades.video.bitrate", ""},
-      {"hades.sys.cpu", ""},       {"hades.sys.memory", ""},    {"hades.sys.memorypct", ""},
+      {"hades.audio.bitrate", ""},
+      {"hades.video.size", ""},
+      {"hades.video.bitrate", ""},
+      {"hades.sys.cpu", ""},
+      {"hades.sys.memory", ""},
+      {"hades.sys.memorypct", ""},
       {"hades.sys.gpu", ""},
-      {"hades.sys.gputemp", ""},   {"hades.sys.gpuread", ""},
+      {"hades.sys.gputemp", ""},
+      {"hades.sys.gpuread", ""},
       // (Hades: HDR10+, the video's and what the display is sent of it)
-      {"hades.video.hdr10plus", ""}, {"hades.out.hdr10plus", ""},
-      {"hades.out.hdr10plus.average", ""}, {"hades.out.hdr10plus.p99", ""},
-      {"hades.out.hdr10plus.target", ""}, {"hades.out.hdr10plus.anchors", ""}};
+      {"hades.video.hdr10plus", ""},
+      {"hades.out.hdr10plus", ""},
+      {"hades.out.hdr10plus.average", ""},
+      {"hades.out.hdr10plus.p99", ""},
+      {"hades.out.hdr10plus.target", ""},
+      {"hades.out.hdr10plus.anchors", ""}};
   // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
   if (!shown && m_gpuSensors)
     m_gpuSensors->Release();
@@ -9807,8 +9845,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       // property and not that label: the label reads and parses /proc/meminfo each time it is
       // drawn, that is, on every frame while the page is open, for a number that moves slowly.
       info["hades.sys.memorypct"] = StringUtils::Format(
-          "{}", static_cast<int>(100.0f * (memory.totalPhys - memory.availPhys) /
-                                     memory.totalPhys +
+          "{}", static_cast<int>(100.0f * (memory.totalPhys - memory.availPhys) / memory.totalPhys +
                                  0.5f));
     }
 

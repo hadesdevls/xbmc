@@ -61,10 +61,10 @@ public:
     bool stereo = false; //!< a stereoscopic mode
     bool overlays = false; //!< subtitles or the debug information are over the picture
     bool seen = false; //!< a frame whose GUI was drawn went through the picture's pass since
-                       //!< the FBO was made, and its elements are known
+    //!< the FBO was made, and its elements are known
     bool video = false; //!< the picture's pass (RenderDVBridge()) ran in the frame before: a disc
-                        //!< menu without a picture, or a renderer that is not configured, draws its
-                        //!< graphics in the GUI pass, and changes them where nothing says so
+    //!< menu without a picture, or a renderer that is not configured, draws its
+    //!< graphics in the GUI pass, and changes them where nothing says so
   };
 
   enum class Why

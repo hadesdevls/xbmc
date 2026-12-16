@@ -286,8 +286,8 @@ public:
   //! Hades: the setting of Dolby Vision for the menus is shown: the display takes Dolby Vision Standard
   //! (as the Dolby Vision decisions read it) and the resolution of the GUI is 3840x2160
   bool SupportsDVMenusChoice() const override;
-  //! Hades: the display declares Dolby Vision (its display information, as the Dolby Vision decisions
-  //! read it)
+  //! Hades: the display declares Dolby Vision (its display information, as the Dolby Vision
+  //! decisions read it)
   bool SupportsDVDisplay() const override;
 
   // holding the returned reference defers video plane teardown until it is released

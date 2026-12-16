@@ -190,7 +190,7 @@ enum class NativeState
 };
 constexpr NativeState NativeStateOf(bool turnedOff, bool disabled, bool edidUnread, bool report)
 {
-  return turnedOff              ? NativeState::SETTINGS
+  return turnedOff             ? NativeState::SETTINGS
          : disabled && !report ? NativeState::FAILED
          : edidUnread          ? NativeState::EDID
                                : NativeState::NONE;

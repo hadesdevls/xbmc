@@ -318,7 +318,8 @@ private:
   int m_otherOutputsTries{0};
   //! Hades: how a refusal is asked again, all at once and then one CRTC at a time
   KEEP_OUTPUTS::COutputsOffRetry m_offRetry;
-  //! Hades: in the commit of a move every other output goes off at once, whatever was refused before
+  //! Hades: in the commit of a move every other output goes off at once, whatever was refused
+  //! before
   bool m_offAllAtOnce{false};
   //! Hades: how the next move leaves the outputs the user keeps on, as TestOutputMove() found that
   //! the driver takes it
