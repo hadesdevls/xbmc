@@ -4353,13 +4353,14 @@ bool ProfileBool(const std::shared_ptr<CSettings>& settings,
 }
 
 // Hades: what of the engine of native output the picture profile of the video of now gives (the trims
-// sent, the black lifted): read when native output starts (DVEngineRead()), and again when a profile is
-// chosen by hand for the video (DVProfileReread())
+// sent, the black lifted, brighter than mastered in standard output): read when native output starts
+// (DVEngineRead()), and again when a profile is chosen by hand for the video (DVProfileReread())
 void DVProfileEngineRead(const std::shared_ptr<CSettings>& settings, CDVEngineSettings::Read& read)
 {
   const unsigned int video = DVBRIDGE::VideoNumber();
   read.trims = !ProfileBool(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, video, false);
   read.blackLift = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT, video, 0);
+  read.brighter = ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER, video, 0);
 }
 
 // Hades: Dolby Vision rebuilt as HDR10 is sent as HDR10+ (videoscreen.hadesdvashdr10plus) only
@@ -7606,12 +7607,11 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     // Hades: the curve: the BT.2390 curve with libplacebo's knee where the tone mapping method of the
     // video is that one (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO), as before; else, of Dolby Vision, that
     // of videoscreen.hadesdvsdrcurve (automatic by default: BT.2390 with libplacebo's knee or the
-    // report's by the display's white and gamma, as measured); HDR10, HDR10+ and HLG keep theirs
-    // (dvbridge_sdr_curve_of_setting())
+    // report's by the display's white and gamma, as measured), or as the picture profile of the video
+    // gives it; HDR10, HDR10+ and HLG keep theirs (dvbridge_sdr_curve_of_setting())
     mapping.curve = dvbridge_sdr_curve_of_setting(
-        settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRCURVE)
-            ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRCURVE)
-            : DVBRIDGE_SDR_CURVE_SETTING_AUTO,
+        ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVSDRCURVE, ProfileVideoOf(picture),
+                   DVBRIDGE_SDR_CURVE_SETTING_AUTO),
         &mapping, libplaceboKnee, !plain);
     // Hades: in the container of the SDR output where it is wider than BT.709 (videoscreen.hadessdrhdrgamut, where
     // the display and the driver take it: SdrMappedContainer()): the picture is mapped into it
@@ -8562,23 +8562,34 @@ void CWinSystemGbmGLESContext::DVProfileChanged()
 void CWinSystemGbmGLESContext::DVProfileReread()
 {
   // What native output reads of the picture profile of the video when it starts (DVEngineRead() and
-  // DVContentMappingRead()), read again: the trims sent and the black lifted, as CDVEngineSettings
-  // resolves them, and the content mapping v4.0. The rest of the engine is not of a profile.
+  // DVContentMappingRead()), read again: the trims sent, the black lifted and brighter than mastered, as
+  // CDVEngineSettings resolves them, and the content mapping v4.0. The rest of the engine is not of a
+  // profile. (The mapping of Low-Latency, which Hades makes, is set up with the video: its curve, trim
+  // pass and brighter than mastered follow the profile from the next video, and the log says so.)
   CDVEngineSettings::Read read;
   DVProfileEngineRead(SettingsNow(), read);
   const CDVEngineSettings resolved = CDVEngineSettings::Resolve(read, CDVEngineSettings::Advanced{});
   m_dvEngine.trims = resolved.trims;
   m_dvEngine.blackLift = resolved.blackLift;
+  m_dvEngine.brighter = resolved.brighter;
   if (m_dvBridge)
   {
     m_dvBridge->SendTrims(m_dvEngine.trims);
     m_dvBridge->SetBlackLift(m_dvEngine.blackLift);
+    m_dvBridge->SetBrighter(m_dvEngine.brighter);
   }
   DVContentMappingRead();
   CLog::Log(LOGINFO,
-            "DVBridge: a picture profile was chosen for this video: read again, the trims {} and the "
-            "black lifted by {}",
-            m_dvEngine.trims ? "sent" : "not sent", m_dvEngine.blackLift);
+            "DVBridge: a picture profile was chosen for this video: read again, the trims {}, the "
+            "black lifted by {} and brighter than mastered {}{}",
+            m_dvEngine.trims ? "sent" : "not sent", m_dvEngine.blackLift,
+            m_dvEngine.brighter == 2   ? "on the highlights and mid-tones"
+            : m_dvEngine.brighter == 1 ? "on the highlights"
+                                       : "off",
+            m_outputHandover.HeldLowLatency()
+                ? "; the mapping of Low-Latency (its curve, trim pass and brighter than mastered) "
+                  "follows it from the next video"
+                : "");
 }
 
 void CWinSystemGbmGLESContext::DVContentMappingRead()
@@ -8690,8 +8701,8 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.keepRepeats = !settings ||
                      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
                      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);
-  // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings), and the
-  // black lifted: as the picture profile of the video of now gives them
+  // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings), the black
+  // lifted and brighter than mastered: as the picture profile of the video of now gives them
   DVProfileEngineRead(settings, read);
   read.fineGamut = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
   // Hades: the form of the metadata sent (to compare with licensed players)
@@ -8700,7 +8711,6 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.l254Zero = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL254ZERO, false);
   read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
   read.blackStep = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKSTEP);
-  read.brighter = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER);
   read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
   CDVEngineSettings::Advanced fromFile;
   if (advanced)

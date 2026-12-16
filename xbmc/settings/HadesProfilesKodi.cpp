@@ -259,7 +259,13 @@ void ChooseForFile(const std::optional<Chosen>& chosen)
     if (g_chosenMemory.Keep(key, chosen))
       WriteChosen();
   }
-  CLog::Log(LOGINFO, "Picture profiles: the user chose for this file: {}", ChosenText(chosen));
+  CLog::Log(LOGINFO,
+            "Picture profiles: the user chose for this file: {}; what is read for each picture takes it "
+            "from the next one, and native Dolby Vision output reads again what it read when it started; a "
+            "mapping that Hades set up with the video (Dolby Vision as HDR10 or SDR, Low-Latency, HDR10 "
+            "adapted to the display: its curve, trim pass and brighter than mastered) takes it from the "
+            "next video",
+            ChosenText(chosen));
   // the video that plays, decided again with it
   if (again)
     DecideFor(video, facts);
