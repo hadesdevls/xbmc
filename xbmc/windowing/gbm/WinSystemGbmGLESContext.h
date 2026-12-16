@@ -161,8 +161,14 @@ public:
   //! Kodi then sets another mode of the size of the window (DVEndWaitsForMode(): with every
   //! backend), the ordinary output waits for that change of mode, DV_END_WAIT at most, with the
   //! last frame on the display, and comes back with it in one commit (SetFullScreen());
-  //! otherwise EndDVBridge().
+  //! otherwise EndDVBridge(). (Hades: also another mode of another size where every change of mode
+  //! goes out with the head turned off and on: then after its window, RestoreDVInNewWindow())
   bool EndDVBridgeAfterVideo();
+  //! Hades: native Dolby Vision left with the change of mode to res after its new window was made,
+  //! in the commits that turn the head off with that mode and on again
+  //! (CModeChangeHold::DVRestoreInNewWindow()); then on its own, in that mode. False when neither
+  //! went through: the restoration is tried again once a second.
+  bool RestoreDVInNewWindow(const RESOLUTION_INFO& res);
   //! Hades: the renderer of a video was configured (RenderManager, render thread): a change of
   //! mode that waits for the output of that video goes out with the next commit (CModeChangeHold)
   void VideoOutputConfigured();
@@ -658,6 +664,9 @@ private:
   //! EndDVBridgeAfterVideo(): the restoration waits for the change of mode, until then
   std::atomic<bool> m_dvEndDeferred{false};
   std::chrono::steady_clock::time_point m_dvEndDeferredUntil{};
+  //! Hades: SetFullScreen() makes the restoration after the new window (RestoreDVInNewWindow()):
+  //! DestroyWindow() leaves it, while this is set
+  bool m_dvRestoreInNewWindow = false;
   //! Hades: native output goes on into the mode of the video that takes it next (CDVModeMove):
   //! res is selected, and the next commit carries it. True when that is done.
   bool DVModeMoves(const RESOLUTION_INFO& res);

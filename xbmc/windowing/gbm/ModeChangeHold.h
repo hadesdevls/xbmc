@@ -116,6 +116,34 @@ public:
     return c.atomic && c.active && c.captured && c.sameWindow && !c.mode3D && c.timingChanges;
   }
 
+  /*!
+   * \brief Hades: ... or, where that mode needs a window of another size, after the new window is
+   *        made, in the commits that turn the head off with that mode and on again
+   *        (CWinSystemGbmGLESContext::SetFullScreen())
+   *
+   * Where every change of mode goes out with the head turned off and on: a dual-mode DisplayPort
+   * connector that nvidia-drm drives as HDMI, with video/dualmoderestart on (linkFromScratch,
+   * modeFromScratch; NVIDIA_DUAL_MODE::ModeChangeRestarts()). Made on its own before the new window,
+   * the restoration turned the head off and on in the mode of the video, and the change of mode
+   * after it turned it off and on again, in the new mode: two bring-ups of the HDMI link one after
+   * the other (issue #4: a GUI at 1920x1080 and 120 Hz after a video in native Dolby Vision at
+   * 3840x2160). With the first frame of the new window they are one, in the new mode. Not on
+   * another connector, where the change of mode after a restoration goes out in place, as before;
+   * nor with the setting off, where it does too.
+   */
+  static bool DVRestoreInNewWindow(const Change& c)
+  {
+    return c.atomic && c.active && c.captured && !c.sameWindow && !c.mode3D && c.timingChanges &&
+           c.linkFromScratch && c.modeFromScratch;
+  }
+
+  //! Hades: the restoration goes out with the change of mode that Kodi sets next, one way or the
+  //! other (CWinSystemGbm::DVModeChangeJoins())
+  static bool DVRestoreGoesWithMode(const Change& c)
+  {
+    return DVRestoreJoins(c) || DVRestoreInNewWindow(c);
+  }
+
   //! START: a change of mode made for a video that opens is held for its output (Hades: not for
   //! native Dolby Vision where it brings the link up from scratch: the mode goes out alone; nor
   //! for HDR signalling where the change of mode goes out with the head turned off and on)
