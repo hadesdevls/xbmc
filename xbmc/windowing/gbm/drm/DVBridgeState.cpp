@@ -29,6 +29,30 @@ CDVBridgeState::Backend CDVBridgeState::GetBackend(CDRMConnector& connector)
   return Backend::NONE;
 }
 
+void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
+{
+  auto* connector = drm.GetConnector();
+  if (!connector)
+    return;
+  // Only when a transport signal proves it: otherwise nothing here is touched.
+  const bool kernel = connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB").value_or(0) != 0;
+  const bool nvidia = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != 0;
+  if (!kernel && !nvidia)
+    return;
+  CLog::Log(LOGWARNING,
+            "DVBridge: native Dolby Vision output of a previous session is still set on the "
+            "connector; resetting it with the first modeset");
+  if (kernel)
+    drm.AddProperty(connector, "DVBRIDGE_DV_STANDARD_LAB", 0);
+  if (nvidia)
+    drm.AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0);
+  // The transport limited the link to 8 bpc without dither; the ordinary output sets neither.
+  if (auto limits = connector->GetRangePropertyLimits("max bpc"))
+    drm.AddProperty(connector, "max bpc", limits->second);
+  if (auto dither = connector->GetPropertyEnumValue("dithering mode", "auto"))
+    drm.AddProperty(connector, "dithering mode", *dither);
+}
+
 bool CDVBridgeState::Capture(CDRMAtomic& drm)
 {
   if (Captured())

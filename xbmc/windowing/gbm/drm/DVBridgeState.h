@@ -27,6 +27,9 @@ public:
     NVIDIA,
   };
   static Backend GetBackend(CDRMConnector& connector);
+  //! A Kodi that ended during native output (killed or crashed) leaves the transport set on the
+  //! connector: stage its reset for the first modeset of this session.
+  static void ClearLeftover(CDRMAtomic& drm);
 
   bool Capture(CDRMAtomic& drm);
   bool Stage(CDRMAtomic& drm, bool restore);
