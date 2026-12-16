@@ -1924,6 +1924,12 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
     m_guiFboHeight = 0;
     m_guiFboAttachDepth = false;
     m_compositeShader.reset();
+    if (m_guiMask)
+    {
+      dvbridge_guimask_destroy(m_guiMask);
+      m_guiMask = nullptr;
+      m_hdrMaskPending = false;
+    }
     m_dvGuiReuse.Restart();
     m_guiSeen = false;
     m_guiReusing = false;
@@ -1983,8 +1989,6 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   // does not tell where it can reach
   if (guiWillRender)
     ++m_guiGen;
-  if (!m_dvState.Captured())
-    m_tilesUse = false;
   int width = m_nWidth;
   int height = m_nHeight;
 
@@ -2282,7 +2286,10 @@ void CWinSystemGbmGLESContext::CompositeGui()
   // this frame composites (the GUI pass was left out, and the mask is that of its content): the
   // fragments inside the rectangles are those of the whole quad, and outside them the whole quad
   // discards (dvbridge_tiles.h). Any doubt (no mask yet, another GUI): the whole quad.
-  if (dvComposite && m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && !m_tilesRects.empty())
+  if (!dvComposite && m_guiCompositing)
+    HdrTilesUpdate();
+  if (m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && m_tilesNative == dvComposite &&
+      !m_tilesRects.empty() && glIsEnabled(GL_SCISSOR_TEST) == GL_FALSE)
   {
     constexpr int TILE = DVBRIDGE_SOURCE_TILE;
     GLint box[4]{};
@@ -2296,7 +2303,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
     }
     glDisable(GL_SCISSOR_TEST);
     glScissor(box[0], box[1], box[2], box[3]);
-    m_dvGuiReuse.Scissored(static_cast<unsigned int>(m_tilesRects.size()));
+    m_dvGuiReuse.Scissored(static_cast<unsigned int>(m_tilesRects.size()), dvComposite);
   }
   else
 #endif
@@ -6230,6 +6237,56 @@ constexpr int64_t DV_MENUS_SETTLE_MS = 3000;
 constexpr auto DV_MENUS_AFTER_WAKE = std::chrono::seconds(5);
 } // namespace
 
+void CWinSystemGbmGLESContext::HdrTilesUpdate()
+{
+  // (GLES 3: the mask maker reads the GUI texture with texelFetch and the result back with a fence)
+  if (m_renderableType != EGL_OPENGL_ES3_BIT)
+    return;
+  if (m_hdrMaskPending && m_guiMask)
+  {
+    unsigned int columns = 0, rows = 0, serial = 0;
+    m_hdrTiles.resize(DVBRIDGE_GUIMASK_TILES_MAX);
+    const int polled =
+        dvbridge_guimask_poll(m_guiMask, m_hdrTiles.data(), &columns, &rows, &serial);
+    if (polled != 0)
+      m_hdrMaskPending = false;
+    // (a mask is the one of a GUI that has not been drawn since it was asked for)
+    if (polled == 1 && serial == m_guiGen)
+    {
+      m_tilesNative = false;
+      m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
+      const int n = dvbridge_tiles_merge(m_hdrTiles.data(), columns, rows, m_tilesRects.data(),
+                                         DVBRIDGE_TILE_RECTS_MAX, 50);
+      m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
+      m_tilesUse = n > 0;
+      m_tilesGen = serial;
+    }
+  }
+  // asked for at the first frame of a content of the GUI whose pass was left out: a GUI that
+  // changes in every frame never pays for it
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  if (!m_guiReusing || m_hdrMaskPending || (m_tilesGen == m_guiGen && !m_tilesNative) ||
+      !advanced || !advanced->m_videoDVGuiScissor || !m_guiFbo.IsValid())
+    return;
+  if (!m_guiMask)
+  {
+    m_guiMask = dvbridge_guimask_create();
+    if (!m_guiMask)
+    {
+      CLog::Log(LOGINFO, "HDR GUI: the tile mask of the GUI could not be made on this GPU: the "
+                         "composite is drawn over the whole screen (video/dvguiscissor)");
+      m_tilesGen = m_guiGen; // (not asked for again for this content)
+      m_tilesNative = false;
+      m_tilesUse = false;
+      return;
+    }
+  }
+  if (dvbridge_guimask_request(m_guiMask, m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
+                               m_guiGen))
+    m_hdrMaskPending = true;
+}
+
 void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
 {
   if (!m_dvBridge)
@@ -6245,6 +6302,7 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
     // nothing of this one)
     if (polled == 1 && serial == m_guiGen)
     {
+      m_tilesNative = true;
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
       // (more than 24 rectangles, or marked tiles over half of them: the whole quad, as before)
       const int n = dvbridge_tiles_merge(mask, DVBRIDGE_SOURCE_TILE_COLUMNS,
@@ -6255,7 +6313,7 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
       m_tilesGen = serial;
     }
   }
-  if (wanted && !m_tilesPending && m_tilesGen != m_guiGen &&
+  if (wanted && !m_tilesPending && (m_tilesGen != m_guiGen || !m_tilesNative) &&
       m_dvBridge->RequestDrawnTiles(m_guiGen))
     m_tilesPending = true;
 }
