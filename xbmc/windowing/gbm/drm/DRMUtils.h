@@ -359,7 +359,11 @@ protected:
   bool m_moveBeforeSoundTold{false}; //!< Hades: see DecideSoundBeforeMove()
   //! Hades: turns off the outputs of another device that are not kept on, with that device open on
   //! fd, which is held when anything was turned off or is kept on, and closed otherwise
-  void TurnOffOtherDevice(const std::string& node, int fd);
+  void TurnOffOtherDevice(const std::string& node, int fd, bool held = false);
+  //! Hades: the devices of which an output no longer carries the sound in use (DecideSoundOutputs())
+  std::set<std::string> m_soundDropped;
+  //! Hades: whether an output of this device no longer carries the sound in use since it was last asked
+  bool TakeOwnSoundDropped();
   //! Hades: the outputs kept on because their sound is in use, as (node, name)
   std::set<std::pair<std::string, std::string>> m_soundKept;
   //! Hades: outputs of this device whose sound is in use now, which Kodi turned off before: lit
