@@ -555,6 +555,12 @@ public:
   virtual bool BeginGuiComposite(bool guiWillRender) { return false; }
   virtual void EndGuiComposite() {}
   virtual void CompositeGui() {}
+  // Hades: the GUI pass of this frame runs and is not composited over the video:
+  // BeginGuiComposite() returned false although the pass runs (the FBO of the GUI could not be
+  // made or bound, the composite was turned off or could not be set up again), and the window's
+  // buffer is what goes to the screen. A video that is drawn under the composited GUI is drawn in
+  // the pass then, under the GUI (KODI::RENDERING::VideoInGuiPass()): after it, it would cover it.
+  virtual bool GuiPassUncomposited() const { return false; }
   // Hades: the video that RenderEx() draws under the composited GUI goes into this window's
   // buffer, and so into each eye of a 3D output, as the GUI pass is drawn (CApplication::Render());
   // not where it goes into an output of its own (native Dolby Vision draws it into its frame once

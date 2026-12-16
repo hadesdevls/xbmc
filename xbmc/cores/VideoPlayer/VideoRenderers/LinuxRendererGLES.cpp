@@ -4522,6 +4522,17 @@ bool CLinuxRendererGLES::IsGuiLayer()
   return !m_hdrFboActive && !m_sdrWide;
 }
 
+bool CLinuxRendererGLES::UnderGuiComposite()
+{
+#ifdef HAVE_DVBRIDGE
+  // Hades: not native output (Dolby Vision, HDR over the tunnel), which draws the picture into a
+  // frame of its own: m_hdrFboActive is the bridge's then
+  if (m_dvRequested)
+    return false;
+#endif
+  return !IsGuiLayer();
+}
+
 void CLinuxRendererGLES::CheckVideoParameters(int index)
 {
   const CPictureBuffer& buf = m_buffers[index];

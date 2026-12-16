@@ -27,6 +27,7 @@ set(HEADERS ActiveAreaZoom.h
             SceneAhead.h
             StartSkips.h
             SubtitleBars.h
+            VideoInGuiPass.h
             VsyncPhase.h
             RenderInfo.h
             RenderManager.h

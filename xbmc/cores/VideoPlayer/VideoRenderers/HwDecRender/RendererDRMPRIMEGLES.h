@@ -55,6 +55,8 @@ public:
   bool Configure(const VideoPicture& picture, float fps, unsigned int orientation) override;
   bool IsConfigured() override { return m_configured; }
   bool IsGuiLayer() override;
+  //! (Hades: drawn into the window's buffer under the composited GUI, as CLinuxRendererGLES)
+  bool UnderGuiComposite() override { return m_hdrFboActive; }
   bool VideoBypassesFramebuffer() override { return false; }
   void AddVideoPicture(const VideoPicture& picture, int index) override;
   void UnInit() override;

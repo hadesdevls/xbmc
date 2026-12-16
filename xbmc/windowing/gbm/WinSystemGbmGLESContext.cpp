@@ -3150,6 +3150,8 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   // (Hades: the pass 7 mask of this frame is asked for by its picture, DVTilesUpdate(): what a
   // frame before asked says nothing of this one, of HDR over the tunnel or of another video)
   m_packerTried = false;
+  // Hades: until the composite of this frame's GUI pass is set up, below (GuiPassUncomposited())
+  m_guiPassUncomposited = guiWillRender;
   if (!m_guiCompositing)
     return false;
 
@@ -3326,7 +3328,18 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   // Hades: (the GUI of this frame goes into the FBO, from which a frame of the menus is made)
   m_dvMenusTarget = m_dvMenus;
 #endif
+  m_guiPassUncomposited = false;
   return true;
+}
+
+bool CWinSystemGbmGLESContext::GuiPassUncomposited() const
+{
+#ifdef HAVE_DVBRIDGE
+  // (Hades: native output draws the picture into a frame of its own, not into the window's buffer)
+  if (m_outputHandover.HoldsOutput())
+    return false;
+#endif
+  return m_guiPassUncomposited;
 }
 
 void CWinSystemGbmGLESContext::CaptureStateBlock()
