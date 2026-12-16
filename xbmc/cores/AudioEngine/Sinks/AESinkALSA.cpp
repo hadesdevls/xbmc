@@ -15,6 +15,7 @@
 #include "cores/AudioEngine/Sinks/alsa/ALSAHControlMonitor.h"
 #endif
 #include "cores/AudioEngine/Utils/AEELDParser.h"
+#include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "platform/Platform.h"
 #include "utils/StringUtils.h"
@@ -811,6 +812,11 @@ bool CAESinkALSA::InitializeHW(const ALSAConfig &inconfig, ALSAConfig &outconfig
 
       if (m_passthrough && i != AE_FMT_S16BE && i != AE_FMT_S16LE)
 	continue;
+
+      // Hades: 16-bit PCM is asked for a display that takes PCM of fewer than 24 bits
+      // (CActiveAE::ApplySettingsToFormat(), AE::PCM::PcmIn16Bits()): never met with more bits
+      if (!m_passthrough && inconfig.format == AE_FMT_S16NE && CAEUtil::DataFormatToBits(i) > 16)
+        continue;
 
       fmt = AEFormatToALSAFormat(i);
       if (fmt == SND_PCM_FORMAT_UNKNOWN)
@@ -1765,7 +1771,10 @@ void CAESinkALSA::EnumerateDevice(AEDeviceInfoList &list, const std::string &dev
     if (fmt == SND_PCM_FORMAT_UNKNOWN)
       continue;
 
-    if (snd_pcm_hw_params_test_format(pcmhandle, hwparams, fmt) >= 0)
+    // Hades: none of more than 16 bits for a display that takes PCM of fewer than 24 bits (its
+    // ELD, read above: AE::PCM::FormatFitsDisplay())
+    if (snd_pcm_hw_params_test_format(pcmhandle, hwparams, fmt) >= 0 &&
+        AE::PCM::FormatFitsDisplay(CAEUtil::DataFormatToBits(i), info.m_maxPcmBits))
       info.m_dataFormats.push_back(i);
   }
 

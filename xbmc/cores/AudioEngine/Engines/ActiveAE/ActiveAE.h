@@ -70,6 +70,9 @@ struct AudioSettings
   //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM
   //! (CActiveAE::DolbyForDisplay()); STREAM_TYPE_NULL, none
   CAEStreamInfo::DataType dolbyForDisplay{CAEStreamInfo::STREAM_TYPE_NULL};
+  //! Hades: PCM goes out in 16 bits: the display of the device takes PCM of fewer than 24 bits
+  //! (CActiveAE::LimitBitsToDisplay())
+  bool pcmIn16Bits{false};
 };
 
 class CActiveAEControlProtocol : public Protocol
@@ -374,6 +377,9 @@ protected:
   //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
   //! (see the definition)
   void LimitChannelsToDisplay();
+  //! Hades: m_settings.pcmIn16Bits, by the bits of PCM that the display of the device takes (see the
+  //! definition)
+  void LimitBitsToDisplay();
   //! Hades: the audio data of the display of an output (AE::PCM::KeepWhileAway()): those of the
   //! last listing of the outputs, or, while its display is away (a change of display mode), the
   //! last ones read from it in this run
@@ -446,6 +452,8 @@ protected:
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;
+  //! What LimitBitsToDisplay() last logged (device and bits), empty when it did not limit anything
+  std::string m_bitsLimitTold;
   //! The audio data of the display of each output, the last ones read from a display of it in this
   //! run (DisplayAudioOf()), by "driver:name"
   std::map<std::string, AE::PCM::DisplayAudio> m_keptDisplayAudio;
