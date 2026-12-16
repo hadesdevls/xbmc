@@ -25288,7 +25288,21 @@ msgctxt "#39219"
 msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
 msgstr ""
 
-#empty strings from id 39220 to 39819
+#empty strings from id 39220 to 39229
+
+#. Hades: label of setting "videoscreen.hadesdvgamutfine"; translated in Estuary (#31755)
+#: system/settings/settings.xml
+msgctxt "#39230"
+msgid "Finer gamut mapping"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvgamutfine"; translated in Estuary (#31756)
+#: system/settings/settings.xml
+msgctxt "#39231"
+msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine in brightness and in saturation, closer to the mapping computed exactly (in test pictures the errors of 99.9 % of the pixels are about a third as large, the largest about half), which takes about 201 MB of the graphics card's memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which one is in use. Applies from the next video."
+msgstr ""
+
+#empty strings from id 39232 to 39819
 
 #. Hades: label and heading of the choice of the output of the Dolby Vision video that plays, for that video only; translated in Estuary (#31762)
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp

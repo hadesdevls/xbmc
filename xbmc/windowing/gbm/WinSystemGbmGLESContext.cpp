@@ -1581,6 +1581,16 @@ bool ConversionComposerCCM()
     fromFile.ccmComposer = AdvancedCCMComposer(*advanced);
   return CDVEngineSettings::Resolve(read, fromFile).ccmComposer;
 }
+
+// Hades: the gamut mapping table of a picture rebuilt for output as HDR10 or mapped to SDR, as the
+// settings say now (videoscreen.hadesdvgamutfine): a bridge for it takes it when it is made; native
+// output reads it when it starts (CWinSystemGbmGLESContext::DVEngineRead())
+bool ConversionFineGamut()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  return BoolSetting(component ? component->GetSettings() : nullptr,
+                     CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
+}
 } // namespace
 
 DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& stream,
@@ -2209,6 +2219,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
     // Hades: composed as the settings say when the bridge is made (videoscreen.hadesdvcomposer)
     m_dvConvertBridge->UseComposer(ConversionComposerCCM());
+    // (and its gamut mapping table: videoscreen.hadesdvgamutfine)
+    m_dvConvertBridge->UseGamutTable(ConversionFineGamut());
   }
   if (!m_dvConvertBridge->InitializeConversion())
     return -1;
@@ -2611,6 +2623,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   // Hades: and whether the display is sent the trims (the Dolby Vision group of the settings)
   read.trims = !settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS) ||
                !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS);
+  read.fineGamut = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
   CDVEngineSettings::Advanced fromFile;
   if (advanced)
   {
@@ -2634,6 +2647,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
     m_dvBridge->UseComposer(m_dvEngine.ccmComposer);
     m_dvBridge->UseSourceTransport(m_dvEngine.sourceTransport);
     m_dvBridge->SendTrims(m_dvEngine.trims);
+    m_dvBridge->UseGamutTable(m_dvEngine.fineGamut);
   }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))

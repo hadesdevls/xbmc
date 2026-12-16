@@ -3774,6 +3774,20 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: the table of the gamut mapping of a picture mapped to a display or to SDR
+             (CDVBridgeGLES::UseGamutTable()), for experts; read when native output starts and when
+             a bridge for output as HDR10 or SDR is made -->
+        <setting id="videoscreen.hadesdvgamutfine" type="boolean" label="39230" help="39231">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="3" label="14126">
         <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">
