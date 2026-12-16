@@ -1623,13 +1623,14 @@ bool CLinuxRendererGLES::WantsMappedUpscale(const VideoPicture& picture, const c
     no = "measured on Dolby Vision pictures, it takes Dolby Vision further from the original than "
          "the bridge's own scaling (for Dolby Vision: RAVU lite, FSRCNNX x2 16-0-4-1 or ArtCNN "
          "C4F16)";
-  // Hades: ... and, for a video that counts as animation, only those that took Dolby Vision animation nearer
-  // in every picture measured: none (dvbridge_upscale_for_dolby_vision_animation())
+  // Hades: ... and, for a video that counts as animation, only the one that took Dolby Vision animation nearer
+  // on average and no visibly further in any picture measured (dvbridge_upscale_for_dolby_vision_animation():
+  // FSRCNNX x2 16-0-4-1)
   else if (WantsDVConversion(picture) &&
            KODI::UPSCALER::PlayingAnimation().load(std::memory_order_relaxed) &&
            !dvbridge_upscale_for_dolby_vision_animation(method))
-    no = "measured on Dolby Vision animation, no upscaler came nearer to the original than the bridge's "
-         "own scaling in every picture";
+    no = "measured on Dolby Vision animation, it takes some pictures further from the original than the "
+         "bridge's own scaling (for Dolby Vision animation: FSRCNNX x2 16-0-4-1)";
   else if (!KODI::UPSCALER::ShadersRun(method, static_cast<float>(picture.iWidth),
                                        static_cast<float>(picture.iHeight), m_upscaleDestWidth,
                                        m_upscaleDestHeight))
@@ -1663,12 +1664,13 @@ bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const c
     no = "measured on Dolby Vision pictures, it takes Dolby Vision further from the original than "
          "the bridge's own scaling (for Dolby Vision: RAVU lite, FSRCNNX x2 16-0-4-1 or ArtCNN "
          "C4F16)";
-  // Hades: ... and, for a video that counts as animation, only those that took Dolby Vision animation nearer
-  // in every picture measured: none (dvbridge_upscale_for_dolby_vision_animation())
+  // Hades: ... and, for a video that counts as animation, only the one that took Dolby Vision animation nearer
+  // on average and no visibly further in any picture measured (dvbridge_upscale_for_dolby_vision_animation():
+  // FSRCNNX x2 16-0-4-1)
   else if (KODI::UPSCALER::PlayingAnimation().load(std::memory_order_relaxed) &&
            !dvbridge_upscale_for_dolby_vision_animation(method))
-    no = "measured on Dolby Vision animation, no upscaler came nearer to the original than the bridge's "
-         "own scaling in every picture";
+    no = "measured on Dolby Vision animation, it takes some pictures further from the original than the "
+         "bridge's own scaling (for Dolby Vision animation: FSRCNNX x2 16-0-4-1)";
   else if (!picture.stereoMode.empty() && picture.stereoMode != "mono")
     no = "the picture is 3D";
   else
