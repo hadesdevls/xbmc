@@ -75,6 +75,8 @@ void VideoPicture::Reset()
   doviHdr10Plus = 0;
   doviFromCpu = false;
   doviRpu.Reset();
+  hdr10PlusDynamic.reset();
+  doviFromHdr10Plus = false;
 #endif
 
   decodeOnly = false;

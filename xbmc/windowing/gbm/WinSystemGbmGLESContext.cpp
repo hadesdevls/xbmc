@@ -3534,12 +3534,17 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
   if (!dvbridge_hdr10_mapping_valid(&mapping))
     mapping = dvbridge_hdr10_mapping{};
   static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
+  // (Hades: an HDR10+ picture is guided by its HDR10+ metadata, picture by picture: dvbridge_plain::hdr10plus)
   if (mapping.enabled)
     CLog::Log(LOGINFO,
-              "DVBridge: an HDR10 picture is adapted to the display: to {:.0f} cd/m2 and {}, with the "
-              "{} curve, guided by the stream's HDR10 metadata; the colours of the source within {}",
-              mapping.peak, gamuts[mapping.gamut],
+              "DVBridge: an {} picture is adapted to the display: to {:.0f} cd/m2 and {}, with the "
+              "{} curve, guided by {}; the colours of the source within {}",
+              picture.hdr10PlusDynamic ? "HDR10+" : "HDR10", mapping.peak, gamuts[mapping.gamut],
               mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
+              picture.hdr10PlusDynamic
+                  ? "its HDR10+ metadata scene by scene (by its own tone curve where it carries one "
+                    "that can be used, the next lines say)"
+                  : "the stream's HDR10 metadata",
               mapping.source_known ? "the gamut of its mastering display"
                                    : "BT.2020 (its mastering display is not known)");
   m_dvConvertMapping = mapping;
@@ -4855,9 +4860,11 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
     if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR && plain)
       CLog::Log(LOGINFO,
-                "DVBridge: an HDR picture (HDR10 or HLG) is mapped to an output that takes no HDR: "
-                "to its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with the "
-                "BT.2390 curve, guided by the stream's HDR10 metadata; the colours of the source "
+                "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to an output that takes "
+                "no HDR: to its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with "
+                "the BT.2390 curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
+                "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
+                "that can be used: the lines of its first picture say); the colours of the source "
                 "within {} (the tone mapping method of a reference display)",
                 mapping.gamma22 ? "a pure 2.2 power as its EOTF" : "the BT.1886 EOTF", mapping.peak,
                 mapping.source_known ? "the gamut of its mastering display"

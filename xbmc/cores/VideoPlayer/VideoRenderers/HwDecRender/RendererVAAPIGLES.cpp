@@ -333,8 +333,11 @@ int CRendererVAAPIGLES::RenderPlainMapping(int idx)
   if (!PlanesOf(m_vaapiFourcc, m_sourceWidth, m_sourceHeight, buffer.doviChroma,
                 buffer.fields[FIELD_FULL], layer))
     return -1;
-  return window->RenderPlainMapping(layer, PlainColourOf(buffer), m_sourceRect, m_destRect,
-                                    buffer.doviSerial);
+  // Hades: ... and its HDR10+ metadata, which guide the mapping where it has them (not for HDR over
+  // the tunnel, which draws the picture as it is: RenderHdr10Tunnel())
+  dvbridge_plain plain = PlainColourOf(buffer);
+  PlainHdr10Plus(buffer.hdr10PlusDynamic, buffer.m_srcColTransfer, plain);
+  return window->RenderPlainMapping(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
 }
 
 int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)
