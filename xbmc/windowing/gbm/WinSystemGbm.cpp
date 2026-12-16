@@ -28,6 +28,7 @@
 #include "drm/DRMWake.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/DetectedProperty.h"
+#include "drm/LibdrmKms.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
 #include "OutputCheckVerdict.h"
@@ -3300,6 +3301,130 @@ void CWinSystemGbm::LookAtModes()
   m_modesQueued = true;
   m_modesQueuedAt = now;
   PostModesLook();
+}
+
+void CWinSystemGbm::LookAtLinkStatus()
+{
+  using namespace LINK_STATUS;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector)
+    return;
+  // What the connector's property is, once for each connector Kodi drives: where it has none, or
+  // not with Good and Bad, nothing more is ever done here
+  const uint32_t id = connector->GetId();
+  if (id != m_linkConnector)
+  {
+    m_linkConnector = id;
+    m_linkProperty = connector->GetPropertyId(PROPERTY);
+    m_linkValues = ValuesOf(connector->GetPropertyEnumValue(PROPERTY, "Good"),
+                            connector->GetPropertyEnumValue(PROPERTY, "Bad"));
+    m_linkRetrain = CRetrain();
+    m_linkHotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+    m_linkModesetSeen.reset();
+    m_linkModesetLook.reset();
+  }
+  if (!m_linkValues || !m_linkProperty)
+    return;
+
+  // (a count and a time compared for each frame while nothing is due)
+  const auto now = std::chrono::steady_clock::now();
+  const int64_t nowMs =
+      std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+  const unsigned int hotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+  // A change of mode of Kodi's is a new link, with the whole budget again; the link is read once a
+  // moment after it, where a Bad that the driver set then came with no event that Kodi heard
+  const auto modesetAt = drm->LastModesetAt();
+  if (modesetAt && modesetAt != m_linkModesetSeen)
+  {
+    m_linkModesetSeen = modesetAt;
+    m_linkRetrain.KodiModeset();
+    m_linkModesetLook = *modesetAt + std::chrono::milliseconds(AFTER_MODESET_MS);
+  }
+  const bool event = hotplugs != m_linkHotplugs;
+  const bool afterModeset = m_linkModesetLook && now >= *m_linkModesetLook;
+  if (!m_linkRetrain.Due(nowMs, event, afterModeset))
+    return;
+  m_linkHotplugs = hotplugs;
+  if (afterModeset)
+    m_linkModesetLook.reset();
+
+  // The output, asked only where the link is Bad: on, the connector on Kodi's CRTC, and no change
+  // of mode of Kodi's pending (that commit sets it Good itself: CDRMAtomic::DrmAtomicCommit())
+  const auto output = [&drm, connector]()
+  {
+    Output out;
+    CDRMCrtc* crtc = drm->GetCrtc();
+    out.on = drm->IsActive() && crtc && crtc->ReadPropertyValue("ACTIVE").value_or(0) != 0;
+    out.routed = crtc && connector->ReadPropertyValue("CRTC_ID") == crtc->GetCrtcId();
+    out.kodiModesetPending = drm->ModesetPending() || drm->ModesetRetryPending();
+    return out;
+  };
+  OUTPUT_STATE::CLibdrmKms kms(drm->GetFileDescriptor());
+  const Look look = LookAt(m_linkRetrain, kms, id, m_linkProperty, m_linkValues, output, nowMs);
+
+  const std::string name = connector->GetName();
+  switch (look.verdict)
+  {
+    case Verdict::COMMIT:
+    {
+      const drmModeModeInfo* mode = drm->GetSelectedMode();
+      const std::string result =
+          look.error == 0
+              ? std::string("the driver took it; the link is read again in 1 s")
+              : StringUtils::Format("the driver refused it ({}){}", strerror(look.error),
+                                    m_linkRetrain.NextWaitMs() > 0
+                                        ? StringUtils::Format("; asked again in {} s",
+                                                              m_linkRetrain.NextWaitMs() / 1000)
+                                        : std::string("; none is left"));
+      CLog::Log(
+          LOGINFO,
+          "Link: the kernel marks the link of {} Bad (link-status: a link training that "
+          "failed){}: it is set up again by a commit that sets it Good and changes nothing "
+          "else, a modeset of the output as it is ({}x{} @ {} Hz, with the HDR, colour, Dolby "
+          "Vision, 3D and VRR it has), attempt {} of {}: {}",
+          name,
+          event          ? ", after a hot-plug event"
+          : afterModeset ? ", after a change of mode"
+                         : "",
+          mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, mode ? mode->vrefresh : 0,
+          look.attempt, ATTEMPTS, result);
+      break;
+    }
+    case Verdict::GOOD_AGAIN:
+      CLog::Log(LOGINFO, "Link: the link of {} is Good again after attempt {} of {} (link-status)",
+                name, m_linkRetrain.Attempts(), ATTEMPTS);
+      break;
+    case Verdict::STILL_BAD:
+      CLog::Log(LOGINFO,
+                "Link: the link of {} is Bad again after attempt {} of {}: the next one in {} s",
+                name, m_linkRetrain.Attempts(), ATTEMPTS, m_linkRetrain.NextWaitMs() / 1000);
+      break;
+    case Verdict::GIVE_UP:
+      CLog::Log(LOGWARNING,
+                "Link: the link of {} is still Bad after {} attempts: it is left so until Kodi's "
+                "next change of mode (the kernel log says why its training failed; where the mode "
+                "no longer fits the link, the modes of the display are read again after the "
+                "hot-plug event, as for any other)",
+                name, ATTEMPTS);
+      break;
+    case Verdict::KODI_MODESET:
+      CLog::Log(LOGDEBUG,
+                "Link: the link of {} is Bad: the change of mode that is pending sets it Good",
+                name);
+      break;
+    case Verdict::OFF:
+      CLog::Log(LOGDEBUG,
+                "Link: the link of {} is Bad while the output is off or not Kodi's: turning it on "
+                "sets it Good",
+                name);
+      break;
+    case Verdict::GONE:
+      CLog::Log(LOGDEBUG, "Link: the connector {} could not be read", name);
+      break;
+    default:
+      break;
+  }
 }
 
 void CWinSystemGbm::RefreshModes()
