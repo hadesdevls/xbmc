@@ -4831,3 +4831,18 @@ msgstr "2.2"
 msgctxt "#34194"
 msgid "sRGB (Kodi)"
 msgstr "sRGB (Kodi)"
+
+msgid "Kodi never changes the refresh rate from one frame to the next, so it has no use for VRR (G-SYNC, FreeSync). NVIDIA graphics still tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers. On (the default): the driver decides, as before. Off: Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. Dolby Vision always goes out with VRR off. Applies with the next change of mode."
+msgstr "Kodi nunca cambia la frecuencia de actualización de un fotograma al siguiente, así que no usa el VRR (G-SYNC, FreeSync). Las tarjetas gráficas NVIDIA aun así le dicen a una tele por HDMI que declara VRR que está activado, en los modos de 50 Hz o más que cubre su rango de VRR. Activado (por defecto): decide el controlador, como hasta ahora. Desactivado: Kodi pide al controlador que deje el VRR apagado en cada cambio de modo, así que la tele recibe que está apagado; la imagen que envía Kodi no cambia. Dolby Vision siempre sale con el VRR apagado. Se aplica en el siguiente cambio de modo."
+
+#: system/settings/settings.xml
+#. Setting label: Kodi's own player information (core #42200)
+msgctxt "#34200"
+msgid "Kodi's original player information"
+msgstr "Información del reproductor original de Kodi"
+
+#: system/settings/settings.xml
+#. Setting help: Kodi's own player information (core #42201)
+msgctxt "#34201"
+msgid "Shows the player information (the O key on a keyboard, Info on a remote) as Kodi shows it: one short panel with the decoders, the picture, the sound and the system. The pages of LibreELEC Hades then open with a second press. Off: the pages of LibreELEC Hades open first."
+msgstr "Muestra la información del reproductor (la tecla O de un teclado, Info en un mando) como la muestra Kodi: un panel corto con los decodificadores, la imagen, el sonido y el sistema. Las páginas de LibreELEC Hades se abren entonces con una segunda pulsación. Desactivado: primero se abren las páginas de LibreELEC Hades."
