@@ -29,13 +29,21 @@
  *   +4.1 dB against +3.75, and a higher SSIM), on film in PQ a little less near (+3.3 to +3.4 dB against +3.9) with a
  *   lower Delta E ITP on average (1.53 against 1.59); about 20 times the cost of Lanczos 3, FSRCNNX 16 about 28.
  *   More overshoot at hard edges than FSRCNNX 16, about that of FSRCNNX 8. LineArt is made for animation.
+ * - ArtCNN C4F16 (Artoriuz/ArtCNN), added in 2.0 for animation alone (it is made for it): its compute passes
+ *   redrawn as fragment passes (tools/dvbridge/artcnn), the same to less than a code of 10 bits. On animation
+ *   +0.6 dB over Lanczos 3 where the picture was made smaller with a bicubic filter (AiUpscale LineArt +1.1), +0.5
+ *   dB with a box filter (the nearest of all: FSRCNNX 16 +0.3, AiUpscale LineArt +0.0), with the least overshoot
+ *   at hard edges of the three (a sixth of AiUpscale LineArt's on animation, half on subtitles and lines), at
+ *   about the cost of AiUpscale.
  * Not taken, by the same measurements: FSR 1 with or without RCAS (farther than Lanczos 3 on animation, about the
  * same on film), Anime4K (farther than Lanczos 3 on animation at 2x, and it changes flat areas of film), NNEDI3
  * (its picture lands a pixel away at 2x), the EWA filters of libplacebo (no nearer than Lanczos 3 but at 2x on
- * film); ArtCNN needs compute shaders, which libplacebo's OpenGL ES backend does not give.
+ * film). AnimeJaNai is not taken for its licence (CC BY-NC-SA 4.0: no commercial use, which the GPL cannot
+ * carry) and because it runs on ONNX runtimes, not as shaders.
  *
- * The shader files are third-party, kept byte for byte as their authors publish them, with their licences
- * (LGPL-3.0-or-later the three of 1.1, GPL-3.0 the two of AiUpscale), in Kodi's system folder (system/hades/upscalers, SOURCES.md there); this reads them
+ * The shader files are third-party, kept byte for byte as their authors publish them (ArtCNN: made from the file
+ * its author publishes, as above), with their licences (LGPL-3.0-or-later the three of 1.1, GPL-3.0 the two of
+ * AiUpscale, MIT ArtCNN), in Kodi's system folder (system/hades/upscalers, SOURCES.md there); this reads them
  * from the folder it is given. Nothing here holds GL state; the hooks are of the GPU they are loaded for and freed
  * with dvbridge_upscale_free() before it is destroyed. */
 #include <stdbool.h>
@@ -56,6 +64,7 @@ enum dvbridge_upscale_method {
     DVBRIDGE_UPSCALE_FSRCNNX16 = 3, /* FSRCNNX x2 16-0-4-1 */
     DVBRIDGE_UPSCALE_AIUPSCALE = 4, /* AiUpscale Fast 2x Photo */
     DVBRIDGE_UPSCALE_AIUPSCALE_LINEART = 5, /* AiUpscale Fast 2x LineArt */
+    DVBRIDGE_UPSCALE_ARTCNN = 6, /* ArtCNN C4F16 (animation) */
     DVBRIDGE_UPSCALE_COUNT
 };
 

@@ -990,6 +990,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // ... and the values AiUpscale (film) and AiUpscale (animation) of the upscalers
   if (labelId == 62082 || labelId == 62083)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // ... and (2.0) the value ArtCNN of the upscaler for animation (the same number in Estuary)
+  if (labelId == 60000)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   // SDR videos of BT.2020 sent as they are (System > Display): label, help
   if (labelId == 62120 || labelId == 62121)
     return CGUIUtils::GetHadesString(labelId, 54120 + (labelId - 62120));

@@ -3916,7 +3916,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoplayer.hadesupscaleranime" (core #62065)
 msgctxt "#54065"
-msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. Applies at once."
+msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. ArtCNN is offered here alone, as it is made for animation: measured, it leaves the least halo around hard lines of those that rebuild detail, and asks about as much of the graphics card as AiUpscale. Applies at once."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -3983,6 +3983,12 @@ msgstr ""
 #. Hades: value of the upscaler settings: AiUpscale Fast 2x LineArt (core #62083)
 msgctxt "#54083"
 msgid "AiUpscale (animation)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades (2.0): value of the upscaler setting for animation: ArtCNN C4F16 (core #60000)
+msgctxt "#60000"
+msgid "ArtCNN (animation)"
 msgstr ""
 
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp

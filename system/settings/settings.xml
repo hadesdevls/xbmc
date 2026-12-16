@@ -275,6 +275,7 @@
               <option label="62069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
               <option label="62082">4</option> <!-- AiUpscale Fast 2x Photo -->
               <option label="62083">5</option> <!-- AiUpscale Fast 2x LineArt -->
+              <option label="60000">6</option> <!-- ArtCNN C4F16: for animation alone -->
             </options>
           </constraints>
           <control type="spinner" format="string" />
