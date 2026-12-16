@@ -3315,8 +3315,22 @@ bool DVBRIDGE::HlgAsDolbyVision()
       window->IsHDRDisplay() && window->GetDisplayHDRCapabilities().SupportsHLG();
   const auto component = CServiceBroker::GetSettingsComponent();
   const bool allowed = !component || component->GetAdvancedSettings()->m_videoDVFromHdr10WhenNeeded;
-  const bool on = HlgAsDolbyVisionFor(mode, GetOutputChoice(), window->SupportsNativeDVOutput(true),
-                                      hlgSendable, allowed);
+  bool on = HlgAsDolbyVisionFor(mode, GetOutputChoice(), window->SupportsNativeDVOutput(true),
+                                hlgSendable, allowed);
+  // Hades: Automatic makes Dolby Vision of HLG so that it keeps its HDR where it cannot be sent as
+  // HLG; where the user chose to play HLG as SDR (videoscreen.hadeshdrassdr, taken for this video by
+  // the window system: only where its HDR output is on) it goes out as SDR, as chosen. On is a choice
+  // of its own, and stays.
+  if (on && mode == HlgMode::AUTO &&
+      HdrAsSdrFor(window->HdrAsSdrSetting(), false, false, true))
+  {
+    on = false;
+    if (!g_dvHlgTold.exchange(true))
+      CLog::Log(LOGINFO,
+                "DVBridge: HLG as Dolby Vision is automatic and this output cannot send HLG, but the "
+                "user chose to play HLG as SDR (videoscreen.hadeshdrassdr): the HLG video goes out as "
+                "SDR, not as Dolby Vision");
+  }
   if (on && !g_dvHlgTold.exchange(true))
   {
     if (mode == HlgMode::ON)
@@ -3392,8 +3406,11 @@ bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
        picture->displayMetadata.max_luminance.den &&
        UsablePeak(av_q2d(picture->displayMetadata.max_luminance))) ||
       (picture->hasLightMetadata && UsablePeak(picture->lightMetadata.MaxCLL));
+  // (Hades: on an output that takes no HDR, or, where it does, for a picture that the user chose to
+  // send as SDR: CWinSystemGbmGLESContext::HdrAsSdr())
   return PlainMappingEligible(
-      window->SupportsPlainMapping(), toneMapMethod == VS_TONEMAPMETHOD_BT2390,
+      window->SupportsPlainMapping() || window->PlainMappingChosen(*picture),
+      toneMapMethod == VS_TONEMAPMETHOD_BT2390,
       picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !picture->doviBaseIsPicture,
       picture->color_transfer == AVCOL_TRC_SMPTE2084,
       picture->color_transfer == AVCOL_TRC_ARIB_STD_B67,
@@ -3405,6 +3422,40 @@ bool DVBRIDGE::WantsHdr10Adapt(const VideoPicture* picture)
 {
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   return window && picture && window->Hdr10AdaptWanted(*picture);
+}
+
+bool DVBRIDGE::HdrAsSdrOfStream(bool dolbyVision, bool pq, bool hlg)
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && HdrAsSdrFor(window->HdrAsSdrSetting(), dolbyVision, pq, hlg);
+}
+
+bool CWinSystemGbmGLESContext::HdrAsSdr(const VideoPicture& picture) const
+{
+  const int setting = m_hdrAsSdr.load(std::memory_order_relaxed);
+  if (setting == static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER))
+    return false;
+  const bool pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
+  const bool hlg = picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
+  if (!DVBRIDGE::HdrAsSdrFor(setting, picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION, pq,
+                             hlg))
+    return false;
+  if (!m_hdrAsSdrTold.exchange(true))
+    CLog::Log(LOGINFO,
+              "HDR output: this {} video goes out as SDR, without HDR signalling, as the user "
+              "chose (videoscreen.hadeshdrassdr: {}), on an output that takes HDR; its picture "
+              "is mapped to SDR as on a display without HDR: by the bridge with the tone mapping "
+              "\"Reference (BT.2390)\" (to the display that videoscreen.hadesdvsdrtarget says), by "
+              "Kodi with its own methods",
+              hlg ? "HLG" : "PQ (HDR10 or HDR10+)",
+              setting == static_cast<int>(DVBRIDGE::HdrAsSdr::HLG) ? "HLG videos"
+                                                                   : "HLG, HDR10 and HDR10+ videos");
+  return true;
+}
+
+bool CWinSystemGbmGLESContext::PlainMappingChosen(const VideoPicture& picture) const
+{
+  return m_renderableType == EGL_OPENGL_ES3_BIT && !m_plainDisabled && HdrAsSdr(picture);
 }
 
 HDR10_ADAPT::CState::Snapshot CWinSystemGbmGLESContext::Hdr10AdaptDecide(const VideoPicture& picture,
@@ -3473,6 +3524,10 @@ bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
 {
   // (a picture of Dolby Vision is never asked this: it goes its own way, native or reconstructed)
   if (picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return false;
+  // Hades: nor one that goes out as SDR by the user's choice (HdrAsSdr()): it has no HDR10 output to
+  // be adapted to
+  if (HdrAsSdr(picture))
     return false;
   // Hades: decided once a video: the first caller decides in local and publishes it, one that comes
   // meanwhile uses its own (HDR10_ADAPT::CState; the second independent review of 1.0 RC6, R-A1)
@@ -3709,6 +3764,20 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
   m_plainDisabled = false;
+  // Hades: "Play HDR videos as SDR" (videoscreen.hadeshdrassdr) as it is now, for this video: only
+  // where Kodi's HDR output is on and the display takes HDR. Elsewhere every HDR video goes out as
+  // SDR anyway, and nothing changes there.
+  {
+    const auto settings = SettingsNow();
+    const int asSdr =
+        settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDRASSDR)
+            ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRASSDR)
+            : static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER);
+    m_hdrAsSdr = asSdr != static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER) && IsHDRDisplaySettingEnabled()
+                     ? asSdr
+                     : static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER);
+    m_hdrAsSdrTold = false;
+  }
   // Hades: HDR10 adapted to the display is decided again for each video
   m_hdr10Adapt.Reset();
   // Hades: the depth of the output is asked again in each video
@@ -4911,12 +4980,17 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
     if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR && plain)
       CLog::Log(LOGINFO,
-                "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to an output that takes "
-                "no HDR: to its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with "
+                "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to {}: to its SDR signal "
+                "(BT.709, {}, its white at {} cd/m2 of the source), with "
                 "the BT.2390 curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
                 "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
                 "that can be used: the lines of its first picture say); the colours of the source "
                 "within {} (the tone mapping method of a reference display)",
+                // (Hades: where the output takes HDR, the picture is mapped only because the user
+                // chose so: HdrAsSdr())
+                m_dvConvertSdr ? "an output that takes no HDR"
+                               : "SDR on an output that takes HDR, as the user chose "
+                                 "(videoscreen.hadeshdrassdr)",
                 SdrEotfText(mapping), mapping.peak,
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
@@ -5328,6 +5402,9 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
   if ((picture.color_transfer != AVCOL_TRC_SMPTE2084 &&
        picture.color_transfer != AVCOL_TRC_ARIB_STD_B67) ||
       picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return false;
+  // (Hades: nor one that goes out as SDR by the user's choice, HdrAsSdr(): it has no HDR to carry)
+  if (HdrAsSdr(picture))
     return false;
   const auto settings = SettingsNow();
   T::Input in;
@@ -10857,6 +10934,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     input.dvReason = dv("hades.dv.reason");
     input.signal = info["hades.out.signal"];
     input.hdrNotSent = HdrNotSentCode();
+    // (Hades: an HDR video sent as SDR because the user chose so: HdrAsSdr())
+    input.hdrAsSdr = HdrAsSdrApplied();
     input.failed = std::atoi(dv("hades.dv.notshown").c_str());
     input.stepLevel = std::atoi(dv("hades.dv.step").c_str());
     input.felGap = dv("hades.dv.layers") == "FELGAP";

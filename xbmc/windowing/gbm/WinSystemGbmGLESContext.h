@@ -237,6 +237,21 @@ public:
   //! this video: the output takes no HDR, as it was when the video started, and nothing has failed
   //! (any thread): DVBRIDGE::PlainMappingEligible()
   bool SupportsPlainMapping() const { return m_dvConvertSdr && !m_plainDisabled; }
+  /*!
+   * \brief Hades: this picture goes out as SDR on an output that would send it with HDR
+   *        signalling, because the user chose so (videoscreen.hadeshdrassdr: "Play HDR videos as
+   *        SDR"; DVBRIDGE::HdrAsSdrFor()), with the setting as it was when the video started
+   *        (DVConversionNewVideo(): never where Kodi's HDR output is off or the display takes no
+   *        HDR, which send it as SDR anyway). Said once a video in the log. Any thread.
+   */
+  bool HdrAsSdr(const VideoPicture& picture) const;
+  //! Hades: ... and it can be mapped to SDR by the bridge in this video, as on an output that takes
+  //! no HDR (SupportsPlainMapping()): OpenGL ES 3, and the mapping has not failed (any thread)
+  bool PlainMappingChosen(const VideoPicture& picture) const;
+  //! Hades: the setting HdrAsSdr() decides by in this video (DVBRIDGE::HdrAsSdr), and whether a
+  //! picture of it was sent as SDR so (for the player information); any thread
+  int HdrAsSdrSetting() const { return m_hdrAsSdr.load(std::memory_order_relaxed); }
+  bool HdrAsSdrApplied() const { return m_hdrAsSdrTold.load(std::memory_order_relaxed); }
   //! Hades: an HDR10 or HDR10+ picture that is not reconstructed is adapted to the display in this
   //! video (videoscreen.hadeshdr10adapt, HDR10_ADAPT::Decide()): decided with the first picture
   //! asked of a video, as the settings and the display were then; not after a failure (render
@@ -447,6 +462,8 @@ protected:
   //! Hades: Dolby Vision sent as HDR10+ is on for the video (its first payload comes once its first
   //! picture is measured: CHdmiVrrOff wants to know in the commit of the mode)
   bool HDR10PlusExpected() const override { return m_dvPlusOn == 1; }
+  //! Hades: HdrAsSdr(), for SetHDR()
+  bool HdrSentAsSdr(const VideoPicture& picture) const override { return HdrAsSdr(picture); }
 #endif
   //! Hades: ... and what is left of native Dolby Vision (its end that waits for a change of mode,
   //! a move of it into a mode, a hand-over), a change of mode that a video that opens has told
@@ -696,6 +713,11 @@ private:
   bool m_dvConvertMappingSet = false;
   bool m_dvConvertMappingPlain = false; //!< ... for a picture that is not reconstructed
   std::atomic<bool> m_plainDisabled{false}; //!< see SupportsPlainMapping()
+  //! Hades: videoscreen.hadeshdrassdr as it was when the video started (DVBRIDGE::HdrAsSdr; NEVER
+  //! where the output sends no HDR anyway), and whether a picture of the video was sent as SDR by
+  //! it (said in the log then, once): HdrAsSdr()
+  std::atomic<int> m_hdrAsSdr{0};
+  mutable std::atomic<bool> m_hdrAsSdrTold{false};
   //! Hades: HDR10 adapted to the display (Hdr10AdaptWanted()): decided in this video (a new video,
   //! any thread), what was decided and with what setting (render thread), when a picture was last
   //! drawn so (for the player information), and what it costs (the line of every 10 s: the pictures

@@ -3382,6 +3382,54 @@ msgid "Only for GeForce GTX 16 and RTX 20 cards, which have no 10 bits in RGB ov
 msgstr ""
 
 #: system/settings/settings.xml
+#. setting label "videoscreen.hadeshdrassdr" (core #41110)
+msgctxt "#32590"
+msgid "Play HDR videos as SDR"
+msgstr ""
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadeshdrassdr" (core #41111)
+msgctxt "#32591"
+msgid "For a display whose HDR picture you like less than its SDR one: a TV that shows HLG badly, or a projector. The videos chosen here are sent as ordinary SDR instead of HDR, converted as for a display without HDR: with the tone mapping \"Reference (BT.2390)\" (the default), for the display chosen in \"HDR to SDR: the display it is made for\". The display stays in its SDR picture mode, as for the menus. Never (the default): HDR videos go out as HDR. HLG videos: only HLG, which TV broadcasts use. HLG, HDR10 and HDR10+ videos: all three. Dolby Vision videos are not affected, nor videos that a setting sends as Dolby Vision. Greyed out while \"Adjust display HDR mode\" (Player > Videos) is off: every HDR video then goes out as SDR already. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshdrassdr": never (core #41112)
+msgctxt "#32592"
+msgid "Never"
+msgstr ""
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshdrassdr": HLG videos (core #41113)
+msgctxt "#32593"
+msgid "HLG videos"
+msgstr ""
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshdrassdr": HLG, HDR10 and HDR10+ videos (core #41114)
+msgctxt "#32594"
+msgid "HLG, HDR10 and HDR10+ videos"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an HDR video sent as SDR because the user chose so (videoscreen.hadeshdrassdr)
+msgctxt "#32595"
+msgid "SDR, as chosen in the display settings"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the sentence of the overview page: an HDR video sent as SDR because the user chose so ("Play HDR videos as SDR", #32590)
+msgctxt "#32596"
+msgid "This HDR video is sent as SDR, as \"Play HDR videos as SDR\" asks."
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do: the setting that sends an HDR video as SDR (#32590), and where it is
+msgctxt "#32597"
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Expert level)."
+msgstr ""
+
+#: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #41120)
 msgctxt "#32600"
 msgid "Tone mapping v4.0: set the TV's peak by hand"

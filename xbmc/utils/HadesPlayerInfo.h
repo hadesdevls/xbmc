@@ -77,6 +77,9 @@ struct SummaryInput
   //! why the display is not told that an HDR video is HDR (CHDRSignal::Reason, as a code): noprop,
   //! noedid, nostatic, noeotf, noblob, notqueued; empty when it is, or when the video is not HDR
   std::string hdrNotSent;
+  //! Hades: the video is HDR and goes out as SDR because the user chose so ("Play HDR videos as
+  //! SDR", videoscreen.hadeshdrassdr), on an output that would send its HDR
+  bool hdrAsSdr = false;
   int failed = 0; //!< pictures of the last 10 s that were not shown (native Dolby Vision)
   int stepLevel = 0; //!< the level of simplification of the drawing of native Dolby Vision
   bool felGap = false; //!< the enhancement layer is catching up after a seek
@@ -90,10 +93,10 @@ struct Note
 {
   Severity severity = Severity::OK;
   std::string code; //!< dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, step_down,
-                    //!< fel_resync, rate_mismatch, audio_decoded, unknown_output
+                    //!< fel_resync, rate_mismatch, audio_decoded, unknown_output, hdr_as_sdr
   std::string arg; //!< the reason, or the number, that the sentence has in it
   //! what to do about it: tv, mode, choice, rate, hdr, sync, system, converteron, convertertry,
-  //! port; or empty
+  //! port, hdrassdr (Hades: the setting "Play HDR videos as SDR"); or empty
   std::string todo;
 };
 
@@ -196,7 +199,8 @@ inline std::string PassthroughOffWhy(const std::string& codec,
  * \brief The heading of the overview page: what the display is told, and, where it is not what
  *        the file is, that it is not
  * \return dv, dv_hdr10, dv_sdr, hdr10plus, hdr10, hlg, sdr, hdr_lost (an HDR file whose display is
- *         told it is not HDR), or empty (not known)
+ *         told it is not HDR), hdr_as_sdr (Hades: ... because the user chose so), or empty (not
+ *         known)
  */
 inline std::string HeadCode(const SummaryInput& in)
 {
@@ -216,9 +220,10 @@ inline std::string HeadCode(const SummaryInput& in)
     return in.source == "hdr10plus" ? "hdr10plus" : "hdr10";
   if (in.signal == "hlg")
     return "hlg";
-  // an HDR file and an output that says SDR: the display is not told
+  // an HDR file and an output that says SDR: the display is not told (Hades: or not because the
+  // user chose so)
   if (in.signal == "sdr")
-    return hdr ? "hdr_lost" : in.source.empty() ? "" : "sdr";
+    return hdr ? (in.hdrAsSdr ? "hdr_as_sdr" : "hdr_lost") : in.source.empty() ? "" : "sdr";
   // the connector does not say what it is told: an SDR file is SDR whatever it says
   if (in.signal.empty() && in.source == "sdr")
     return "sdr";
@@ -251,6 +256,9 @@ inline std::vector<Note> Notes(const SummaryInput& in)
     warn.push_back({Severity::WARN, "rate_mismatch", "", "rate"});
   if (in.felGap)
     note.push_back({Severity::NOTE, "fel_resync", "", ""});
+  // Hades: an HDR video sent as SDR by the user's choice: not a fault, said with where it is chosen
+  if (in.hdrAsSdr && !dv)
+    note.push_back({Severity::NOTE, "hdr_as_sdr", "", "hdrassdr"});
   if (!in.audioWhy.empty())
     note.push_back({Severity::NOTE, "audio_decoded", in.audioWhy, AudioTodo(in.audioWhy)});
   // what the display is told could not be read (the connector has no such property): the page
