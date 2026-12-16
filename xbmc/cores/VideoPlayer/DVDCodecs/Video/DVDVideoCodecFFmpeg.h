@@ -98,6 +98,8 @@ protected:
   bool m_dvConvert{false};
   //! Hades: the user chose another output than native for the video (VideoPicture::doviNoNative)
   bool m_dvNoNative{false};
+  //! Hades: whether the pictures of this stream come from VAAPI was told (DVBRIDGE::DecoderTook())
+  bool m_dvDecoderTold{false};
   //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
   std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
   std::optional<AVContentLightMetadata> m_dvLightMetadata;

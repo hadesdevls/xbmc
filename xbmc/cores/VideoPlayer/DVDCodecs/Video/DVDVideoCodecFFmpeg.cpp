@@ -400,6 +400,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // ... and never natively, where the user chose another output for this video: its pictures say
   // so, and keep it while the output they were decoded for is still the one in use
   m_dvNoNative = !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
+  m_dvDecoderTold = false;
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
   // Hades: what the stream says it is, in the log without debugging, with the metadata of its
@@ -1079,6 +1080,14 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   if (!(m_dvNativeOutput || m_dvConvert) ||
       picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
     return;
+  // Hades: whether its pictures come from VAAPI, which native output and the reconstruction need
+  // (VAAPI off in the settings, or one that could not decode the stream, leaves them to Kodi's
+  // ordinary output): told once each time the stream opens, with its first picture
+  if (!m_dvDecoderTold)
+  {
+    m_dvDecoderTold = true;
+    DVBRIDGE::DecoderTook(m_pHardware != nullptr, m_hints);
+  }
   // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
   // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
   // returns to native output as soon as the metadata is steadily back. Native output is not

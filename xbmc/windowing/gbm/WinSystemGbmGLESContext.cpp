@@ -76,6 +76,7 @@ extern "C"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "drm/DVBridgeRefused.h"
 #include "rendering/capture/CaptureService.h"
+#include "settings/lib/Setting.h"
 
 #include <linux/sync_file.h>
 #include <poll.h>
@@ -1034,6 +1035,8 @@ bool NativeDVEligible(bool source, bool software, bool interlaced, bool stereo, 
 
 // Hades: the output that the user chose for the video that plays (DVBRIDGE::OutputChoice)
 std::atomic<int> g_dvOutputChoice{static_cast<int>(DVBRIDGE::OutputChoice::AUTOMATIC)};
+// Hades: why the video stream that plays gives no VAAPI pictures (DVBRIDGE::DecoderTook())
+std::atomic<int> g_dvDecoderShortfall{static_cast<int>(DVBRIDGE::DecoderShortfall::NONE)};
 // ... and the profile and base layer compatibility of its video stream (DVBRIDGE::VideoStreamOpened())
 std::atomic<int> g_dvStreamProfile{0};
 std::atomic<int> g_dvStreamCompatibility{0};
@@ -1098,6 +1101,7 @@ void DVBRIDGE::NewVideo()
   g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
   g_dvStreamProfile = 0;
   g_dvStreamCompatibility = 0;
+  g_dvDecoderShortfall = static_cast<int>(DecoderShortfall::NONE);
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
   {
     window->VideoStarted(window->DVNewVideo());
@@ -1128,6 +1132,49 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
+}
+
+void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
+{
+  // What decides whether VAAPI decodes a stream (VAAPI.cpp): the hardware decoder "vaapi" is there
+  // (the GPU has VAAPI), "Allow hardware acceleration - VAAPI" is on (CDecoder::Create()), and so
+  // is the setting of VAAPI for the codec of the stream, which counts only when it is shown
+  // (CDecoder::Open()); and then the driver has to decode that stream.
+  constexpr auto USEVAAPI = "videoplayer.usevaapi";
+  const char* codec = stream.codec == AV_CODEC_ID_HEVC  ? "videoplayer.usevaapihevc"
+                      : stream.codec == AV_CODEC_ID_AV1  ? "videoplayer.usevaapiav1"
+                      : stream.codec == AV_CODEC_ID_H264 ? "videoplayer.usevaapiavc"
+                                                         : nullptr;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const auto accels = CDVDFactoryCodec::GetHWAccels();
+  const bool there = std::find(accels.begin(), accels.end(), "vaapi") != accels.end();
+  const bool vaapiOn = !settings || !settings->GetSetting(USEVAAPI) || settings->GetBool(USEVAAPI);
+  const auto codecSetting = settings && codec ? settings->GetSetting(codec) : nullptr;
+  const bool codecOn = !codecSetting || (settings->GetBool(codec) && codecSetting->IsVisible());
+  const DecoderShortfall shortfall = DecoderShortfallOf(hardware, there, vaapiOn, codecOn);
+  g_dvDecoderShortfall = static_cast<int>(shortfall);
+  if (shortfall == DecoderShortfall::NONE)
+    return;
+  CLog::Log(LOGWARNING,
+            "DVBridge: this Dolby Vision stream is decoded by the processor ({}): native Dolby "
+            "Vision output, and its reconstruction for output as HDR10, need its pictures decoded "
+            "with VAAPI; it plays as Kodi plays it",
+            shortfall == DecoderShortfall::VAAPI_OFF
+                ? "\"Allow hardware acceleration - VAAPI\" is off in the settings, Player > Videos"
+            : shortfall == DecoderShortfall::CODEC_OFF
+                ? StringUtils::Format("VAAPI is off for its codec in the settings ({})", codec)
+            : there ? "VAAPI could not decode it"
+                    : "there is no VAAPI for this graphics card");
+}
+
+DVBRIDGE::DecoderShortfall DVBRIDGE::DecoderShortfallNow()
+{
+  const int shortfall = g_dvDecoderShortfall;
+  return shortfall == static_cast<int>(DecoderShortfall::VAAPI_OFF)   ? DecoderShortfall::VAAPI_OFF
+         : shortfall == static_cast<int>(DecoderShortfall::CODEC_OFF) ? DecoderShortfall::CODEC_OFF
+         : shortfall == static_cast<int>(DecoderShortfall::SOFTWARE)  ? DecoderShortfall::SOFTWARE
+                                                                      : DecoderShortfall::NONE;
 }
 
 bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
@@ -2029,6 +2076,15 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (!native && (reason.empty() || reason == "mode") &&
       !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()))
     reason = "choice";
+  // Hades: the pictures of the stream do not come from VAAPI, which native output needs (VAAPI is
+  // off in the settings, or could not decode it): the renderer cannot draw them natively, and the
+  // mode may then be one that cannot carry native output (that is not the reason either)
+  if (!native && (reason.empty() || reason == "mode"))
+  {
+    if (const char* decoder = DVBRIDGE::DecoderShortfallCode(DVBRIDGE::DecoderShortfallNow());
+        *decoder)
+      reason = decoder;
+  }
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
   std::map<std::string, std::string> info{
