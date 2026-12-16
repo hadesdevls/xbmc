@@ -13,6 +13,7 @@
 #include "DVDMessageQueue.h"
 #include "DVDStreamInfo.h"
 #include "IVideoPlayer.h"
+#include "LiveBitrateGap.h"
 #include "cores/AudioEngine/Utils/AudioPresentation.h"
 #include "cores/AudioEngine/Utils/AudioSettingsLive.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
@@ -133,6 +134,8 @@ protected:
   CDVDClock* m_pClock; // dvd master clock
   std::unique_ptr<CDVDAudioCodec> m_pAudioCodec; // audio codec
   BitstreamStats m_audioStats;
+  //! Hades: when the window of the bitrate "now" starts again (LiveBitrateGap.h)
+  KODI::VIDEOPLAYER::CLiveBitrateGap m_liveBitrateGap;
   //! Hades: what the stream says of its presentation (the objects of Dolby Atmos, its dialogue
   //! level), read from its packets whether it passes through or is decoded
   KODI::AE::PRESENTATION::CReader m_presentation;

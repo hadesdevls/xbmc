@@ -1829,7 +1829,7 @@ msgstr ""
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the bitrate read, during playback
 msgctxt "#51812"
-msgid "Bitrate"
+msgid "Bitrate now"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml

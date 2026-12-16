@@ -18,6 +18,7 @@
 #include "DrainProgress.h"
 #include "FilmTimer.h"
 #include "IVideoPlayer.h"
+#include "LiveBitrateGap.h"
 #include "PTSTracker.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
 #include "threads/Thread.h"
@@ -152,6 +153,8 @@ protected:
   int m_seekDroppedPictures{0};
 
   BitstreamStats m_videoStats;
+  //! Hades: when the window of the bitrate "now" starts again (LiveBitrateGap.h)
+  KODI::VIDEOPLAYER::CLiveBitrateGap m_liveBitrateGap;
 
   CDVDMessageQueue m_messageQueue;
   CDVDMessageQueue& m_messageParent;
