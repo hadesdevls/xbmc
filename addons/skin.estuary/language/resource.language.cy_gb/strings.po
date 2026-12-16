@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Graffeg AMD trwy addasydd DisplayPort i HDMI goddefol (DP++) yn unig. Wedi'i ddiffodd (y rhagosodiad): mae fideo o fwy nag 8 did fesul lliw yn mynd allan ar 8 did, gyda dithro'r gyrrwr, fel y mae'r dewislenni a fideos 8 did yn ei wneud: gadawodd lliw dwfn trwy addaswyr o'r fath rai dangosyddion heb lun. Ymlaen: mae'n mynd allan ar y lliw dyfnaf y mae'r dangosydd a'r addasydd yn ei ddatgan. Nid yw HDR yn newid. Lle mae gan \"Uchafswm dyfnder did\" werth, y gwerth hwnnw sy'n penderfynu. Yn berthnasol gyda'r newid modd nesaf neu'r fideo nesaf."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Asiant defnyddiwr lleiaf"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Wedi'i ddiffodd (y rhagosodiad): mae cais nad yw'n gosod ei asiant defnyddiwr ei hun yn dweud wrth y gweinydd, fel erioed, Kodi a'i fersiwn, y platfform, enw a fersiwn y system ac union fersiwn yr adeiladwaith hwn. Ymlaen: dim ond Kodi, ei fersiwn a'r platfform, fel bod gweinyddion yn dysgu llai am y system hon. Mae ychwanegion sy'n gofyn i Kodi am ei asiant defnyddiwr yn cael yr un peth; mae'r rhai sy'n anfon eu hasiant eu hunain yn ei gadw. Os yw gweinydd yn peidio ag ateb, diffoddwch y dewis hwn. Mae newid yn berthnasol o'r cais nesaf ymlaen."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

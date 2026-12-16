@@ -483,6 +483,7 @@ constexpr std::string_view HADES_RESET[] = {
     "subtitles.hadesspeechsync",
     // System > Internet access (2.0)
     "network.hadesaddonlookup",
+    "network.hadesminimaluseragent",
 };
 
 // The settings of Hades that the reset keeps, and why.

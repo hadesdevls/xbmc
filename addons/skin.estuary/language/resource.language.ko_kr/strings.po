@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "패시브 DisplayPort-HDMI 어댑터(DP++)를 통한 AMD 그래픽 전용입니다. 끔(기본값): 색당 8비트를 넘는 비디오는 메뉴와 8비트 비디오처럼 드라이버의 디더링과 함께 8비트로 나갑니다. 이런 어댑터를 통한 딥 컬러는 일부 디스플레이에서 화면이 나오지 않았습니다. 켬: 디스플레이와 어댑터가 알리는 가장 깊은 색으로 나갑니다. HDR은 바뀌지 않습니다. \"최대 비트 깊이\"에 값이 있으면 그 값이 우선합니다. 다음 모드 변경이나 다음 비디오부터 적용됩니다."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "최소 사용자 에이전트"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "끔(기본값): 자체 사용자 에이전트를 지정하지 않는 요청은 늘 그렇듯 서버에 Kodi와 그 버전, 플랫폼, 시스템의 이름과 버전, 그리고 이 빌드의 정확한 버전을 알립니다. 켬: Kodi, 그 버전과 플랫폼만 알려 서버가 이 시스템에 대해 덜 알게 합니다. Kodi에 사용자 에이전트를 묻는 애드온도 같은 것을 받으며, 자체 에이전트를 보내는 애드온은 그것을 유지합니다. 서버가 응답하지 않게 되면 이 설정을 끄세요. 변경은 다음 요청부터 적용됩니다."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

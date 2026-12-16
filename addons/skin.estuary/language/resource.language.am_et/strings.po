@@ -3895,6 +3895,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "በ passive DisplayPort ወደ HDMI አስማሚ (DP++) የሚሄዱ AMD ግራፊክሶች ብቻ። ጠፍቷል (ነባሪው)፦ በአንድ ቀለም ከ8 ቢት በላይ ያለ ቪዲዮ ዝርዝሮችና የ8 ቢት ቪዲዮዎች እንደሚወጡት በ8 ቢት ከድራይቨሩ dithering ጋር ይወጣል፦ በእንደዚህ ያሉ አስማሚዎች deep colour አንዳንድ ማሳያዎችን ያለ ምስል ትቷቸዋል። በርቷል፦ ማሳያውና አስማሚው በሚያውጁት እጅግ ጥልቅ ቀለም ይወጣል። HDR አይለወጥም። \"ከፍተኛ የቢት ጥልቀት\" እሴት ባለበት፣ ያ እሴት ይወስናል። በሚቀጥለው የዘዴ ለውጥ ወይም በሚቀጥለው ቪዲዮ ተፈጻሚ ይሆናል።"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "አነስተኛ የተጠቃሚ ወኪል"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "ጠፍቷል (ነባሪው)፦ የራሱን የተጠቃሚ ወኪል የማያዘጋጅ ጥያቄ እንደ ሁልጊዜው ለሰርቨሩ Kodiን እና ሥሪቱን፣ መድረኩን፣ የሥርዓቱን ስምና ሥሪት እንዲሁም የዚህን ግንባታ ትክክለኛ ሥሪት ይነግራል። በርቷል፦ Kodi፣ ሥሪቱ እና መድረኩ ብቻ፣ ሰርቨሮች ስለዚህ ሥርዓት ያነሰ እንዲያውቁ። ከKodi የተጠቃሚ ወኪሉን የሚጠይቁ ተጨማሪዎች ተመሳሳዩን ያገኛሉ፤ የራሳቸውን የሚልኩት የራሳቸውን ይይዛሉ። አንድ ሰርቨር መመለስ ካቆመ ያጥፉት። ለውጥ ከሚቀጥለው ጥያቄ ጀምሮ ተፈጻሚ ይሆናል።"
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

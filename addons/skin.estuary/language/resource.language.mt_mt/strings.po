@@ -3900,6 +3900,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Grafika AMD permezz ta' adapter passiv minn DisplayPort għal HDMI (DP++) biss. Mitfi (id-default): vidjo ta' aktar minn 8 bits għal kull kulur joħroġ f'8 bits, bid-dithering tad-driver, kif jagħmlu l-menus u l-vidjos ta' 8 bits: il-kulur fond permezz ta' adapters bħal dawn ħalla xi skrins mingħajr immaġni. Mixgħul: joħroġ bl-iktar kulur fond li l-iskrin u l-adapter jiddikjaraw. L-HDR ma jinbidilx. Fejn \"Fond massimu tal-bits\" għandu valur, dak il-valur jiddeċiedi. Japplika mal-bidla li jmiss tal-modalità jew mal-vidjo li jmiss."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "User agent minimu"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Mitfi (id-default): talba li ma tissettjax user agent tagħha tgħid lis-server, bħal dejjem, Kodi u l-verżjoni tiegħu, il-pjattaforma, l-isem u l-verżjoni tas-sistema u l-verżjoni eżatta ta' dan il-build. Mixgħul: Kodi, il-verżjoni tiegħu u l-pjattaforma biss, biex is-servers isiru jafu inqas dwar din is-sistema. L-add-ons li jitolbu lil Kodi l-user agent tiegħu jieħdu l-istess; dawk li jibagħtu tagħhom iżommuh. Jekk server jieqaf iwieġeb, itfi din l-għażla. Bidla tapplika mit-talba li jmiss."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

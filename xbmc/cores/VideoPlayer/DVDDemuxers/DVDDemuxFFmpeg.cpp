@@ -48,6 +48,7 @@
 #include "utils/ProgressiveVideo.h"
 #include "utils/StreamUtils.h"
 #include "utils/StringUtils.h"
+#include "utils/SystemInfo.h"
 #include "utils/URIUtils.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
@@ -1203,8 +1204,8 @@ AVDictionary* CDVDDemuxFFmpeg::GetFFMpegOptionsFromInput()
     }
     if (!hasUserAgent)
     {
-      // set default xbmc user-agent.
-      av_dict_set(&options, "user_agent", CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_userAgent.c_str(), 0);
+      // set default xbmc user-agent (Hades: in full or minimal as the user chose it)
+      av_dict_set(&options, "user_agent", CSysInfo::GetUserAgent().c_str(), 0);
     }
 
     if (!headers.empty())

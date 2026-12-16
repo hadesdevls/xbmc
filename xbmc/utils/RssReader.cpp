@@ -23,6 +23,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/SystemClock.h"
 #include "utils/HTMLUtil.h"
+#include "utils/SystemInfo.h"
 #include "utils/XTimeUtils.h"
 #include "windowing/WinSystem.h"
 
@@ -124,7 +125,8 @@ void CRssReader::Process()
     m_strColors[iFeed].clear();
 
     auto http = XFILE::CreateHttpClient();
-    http->SetUserAgent(CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_userAgent);
+    // Hades: Kodi's, in full or minimal as the user chose it
+    http->SetUserAgent(CSysInfo::GetUserAgent());
     http->SetTimeout(2);
     std::string strXML;
     std::string strUrl = m_vecUrls[iFeed];

@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "AMD கிராபிக்ஸ் செயலற்ற DisplayPort-இலிருந்து HDMI அடாப்டர் (DP++) வழியாக மட்டும். அணைவில் (இயல்புநிலை): ஒரு நிறத்துக்கு 8 பிட்டுக்கு மேற்பட்ட காணொளி, மெனுக்களும் 8 பிட் காணொளிகளும் போல, இயக்கியின் டித்தரிங்குடன் 8 பிட்டில் செல்கிறது: அத்தகைய அடாப்டர்கள் வழியாக டீப் கலர் சில திரைகளைப் படம் இல்லாமல் விட்டது. இயக்கத்தில்: திரையும் அடாப்டரும் அறிவிக்கும் மிக ஆழமான நிறத்தில் செல்கிறது. HDR மாறாது. \"அதிகபட்ச பிட் ஆழம்\" மதிப்பு கொண்டிருக்கும் இடத்தில், அந்த மதிப்பே தீர்மானிக்கும். அடுத்த முறை மாற்றம் அல்லது அடுத்த காணொளியுடன் பொருந்தும்."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "குறைந்தபட்ச பயனர் முகவர்"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "அணைவில் (இயல்புநிலை): தனக்கென பயனர் முகவரை அமைக்காத கோரிக்கை, எப்போதும் போல, Kodi மற்றும் அதன் பதிப்பு, இயங்குதளம், அமைப்பின் பெயர் மற்றும் பதிப்பு, இந்த உருவாக்கத்தின் துல்லியமான பதிப்பு ஆகியவற்றைச் சேவையகத்துக்குத் தெரிவிக்கும். இயக்கத்தில்: Kodi, அதன் பதிப்பு, இயங்குதளம் மட்டுமே, இதனால் சேவையகங்கள் இந்த அமைப்பைப் பற்றிக் குறைவாக அறியும். Kodi-யிடம் அதன் பயனர் முகவரைக் கேட்கும் துணை-பயன்களும் இதையே பெறும்; தங்களுடையதை அனுப்புபவை அதையே வைத்திருக்கும். ஒரு சேவையகம் பதிலளிப்பதை நிறுத்தினால், இந்த விருப்பத்தை அணைக்கவும். மாற்றம் அடுத்த கோரிக்கையிலிருந்து பொருந்தும்."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Doar pentru grafică AMD printr-un adaptor DisplayPort-HDMI pasiv (DP++). Oprit (implicit): un videoclip cu mai mult de 8 biți pe culoare iese pe 8 biți, cu dithering-ul driverului, ca meniurile și videoclipurile de 8 biți: culoarea profundă prin astfel de adaptoare a lăsat unele ecrane fără imagine. Pornit: iese la cea mai profundă culoare declarată de ecran și de adaptor. HDR nu se schimbă. Unde „Adâncime maximă de biți” are o valoare, acea valoare decide. Se aplică la următoarea schimbare de mod sau la următorul videoclip."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Agent utilizator minim"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Oprit (implicit): o cerere care nu își stabilește propriul agent utilizator îi spune serverului, ca întotdeauna, Kodi și versiunea sa, platforma, numele și versiunea sistemului și versiunea exactă a acestei compilări. Pornit: doar Kodi, versiunea sa și platforma, pentru ca serverele să afle mai puțin despre acest sistem. Suplimentele care îi cer lui Kodi agentul său utilizator primesc același lucru; cele care îl trimit pe al lor îl păstrează. Dacă un server nu mai răspunde, opriți această opțiune. O schimbare se aplică de la următoarea cerere."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

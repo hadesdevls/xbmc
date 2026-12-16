@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "فقط گرافیک AMD از طریق آداپتر passive DisplayPort به HDMI (DP++). خاموش (پیش‌فرض): ویدیوی با بیش از 8 بیت در هر رنگ با 8 بیت و با dithering درایور خارج می‌شود، همان‌طور که منوها و ویدیوهای 8 بیتی می‌شوند: deep colour از طریق چنین آداپترها بعضی نمایشگرها را بدون تصویر گذاشته بود. روشن: با عمیق‌ترین رنگی که نمایشگر و آداپتر اعلام می‌کنند خارج می‌شود. HDR تغییر نمی‌کند. جایی که «حداکثر عمق بیت» مقداری دارد، همان مقدار تصمیم می‌گیرد. با تغییر بعدی حالت یا ویدیوی بعدی اعمال می‌شود."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "عامل کاربر حداقلی"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "خاموش (پیش‌فرض): درخواستی که عامل کاربر خودش را تعیین نمی‌کند، مانند همیشه Kodi و نسخهٔ آن، پلتفرم، نام و نسخهٔ سیستم و نسخهٔ دقیق این ساخت را به سرور می‌گوید. روشن: فقط Kodi، نسخهٔ آن و پلتفرم، تا سرورها کمتر دربارهٔ این سیستم بدانند. افزونه‌هایی که عامل کاربر Kodi را از آن می‌خواهند همین را می‌گیرند؛ آن‌هایی که عامل خود را می‌فرستند آن را نگه می‌دارند. اگر سروری دیگر پاسخ نداد، این گزینه را خاموش کنید. تغییر از درخواست بعدی اعمال می‌شود."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"
