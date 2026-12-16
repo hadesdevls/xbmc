@@ -2183,13 +2183,13 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the base layer of the stream is SDR (BT.1886, profile 8.2), and its pictures could not be composed and converted to PQ as ETSI GS CCM 001 clause 5.5 says (kodi.log says why); the video goes on as Kodi plays it, from its SDR base layer
 msgctxt "#31874"
-msgid "the SDR base layer (BT.1886) could not be composed as ETSI GS CCM 001 says"
+msgid "the SDR base layer could not be composed"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the base layer of the stream is in HLG (profile 8.4), and the RPU of its pictures does not declare its HDR picture in PQ (SMPTE ST 2084), which is the only one over an HLG base layer that the bridge composes (kodi.log says what it declares); the video plays as Kodi plays HLG, from its base layer
 msgctxt "#31875"
-msgid "the HLG base layer cannot be composed: its RPU declares no PQ picture"
+msgid "HLG base layer: its RPU declares no PQ picture"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -2429,7 +2429,7 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the graphics driver does not offer something that native output needs on this output (a property of the connector, or another plane is in use); the log says what
 msgctxt "#31930"
-msgid "the driver lacks something DV needs (see the log)"
+msgid "the driver lacks something DV needs (see log)"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -3444,13 +3444,13 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#32905"
-msgid "the converter of the board is turned off in the settings"
+msgid "the board's converter is turned off in the settings"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converterunlisted)
 msgctxt "#32906"
-msgid "the converter of the board is not on the list of those seen working with Dolby Vision (set \"Dolby Vision through a display converter\" to On to try it)"
+msgid "this board's converter is not known to work"
 msgstr ""
 
 #: system/settings/settings.xml
