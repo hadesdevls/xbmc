@@ -266,6 +266,9 @@ bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned m
 int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *levels,
                          unsigned max, unsigned l5[4]);
 
+/* Hades: a level 2 block for a target that one before it is for is left out, the first sent (l2_repeated below);
+ * before, the frame was refused */
+#define DVBRIDGE_L2_REPEATED 1
 /* Hades: how the metadata of the candidate was read, for the log. */
 struct dvbridge_reading {
     /* The level 5 offsets were read as those of a 3840x2160 master that the picture was cropped
@@ -333,6 +336,9 @@ struct dvbridge_reading {
     unsigned bright[3], bright_left_out;
     bool bright_l3;
     const char *bright_none;
+    /* Hades: level 2 blocks left out of this frame because one before them is for the same target (ETSI TS 103 572
+     * 4.3 allows no two): the first of them is sent, as a licensed decoder applies it */
+    unsigned l2_repeated;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;

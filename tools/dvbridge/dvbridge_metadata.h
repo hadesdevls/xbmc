@@ -83,6 +83,9 @@ struct dvbridge_dv_reading {
     unsigned bright_left_out;
     bool bright_l3;
     const char *bright_none;
+    /* Hades: level 2 blocks for a target that a level 2 block before them is for, which ETSI TS 103 572 4.3 does not
+     * allow: left out, the first sent (dvbridge_dv_metadata()); how many in this frame */
+    unsigned l2_repeated;
 };
 
 /* The state of the serializer of one output: the payload of 6.2 and the packets of 6.3 made from it. */
@@ -1163,6 +1166,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.bright_left_out = 0;
     d->reading.bright_l3 = false;
     d->reading.bright_none = NULL;
+    d->reading.l2_repeated = 0;
     /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
     d->payload[d->size++] = 0; /* reserved_0x00_8bits */
@@ -1322,8 +1326,20 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             if (raised)
                 memcpy(v, bright_l1, sizeof(bright_l1));
             break;
-        case 2: /* trim pass */
-            DV_REFUSE(!area, "a level 2 block after the level 5 one"); l12++; n = 7;
+        case 2: { /* trim pass */
+            DV_REFUSE(!area, "a level 2 block after the level 5 one");
+            /* Hades: a second level 2 block of one target ("those blocks shall have no duplicated target_max_PQ",
+             * ETSI TS 103 572 4.3): left out, and the first sent, as a licensed decoder applies the first of them
+             * alone (measured in 2.0 at 100, 1000 and 1202 cd/m2, in either order: dvbridge_trims.h). The frame was
+             * refused, and two seconds of such frames ended native output for the video. */
+            bool repeated = false;
+            for (unsigned j = 0; j < ntargets; j++)
+                repeated = repeated || targets[j] == e->l2.target_max_pq;
+            if (repeated) {
+                d->reading.l2_repeated++;
+                continue;
+            }
+            l12++; n = 7;
             v[0] = e->l2.target_max_pq;
             v[1] = e->l2.trim_slope;
             v[2] = e->l2.trim_offset;
@@ -1336,10 +1352,9 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             v[4] = e->l2.trim_chroma_weight;
             v[5] = e->l2.trim_saturation_gain;
             v[6] = (uint16_t)e->l2.ms_weight; /* 6.2.2: all bits 1 (-1) when unspecified */
-            for (unsigned j = 0; j < ntargets; j++)
-                DV_REFUSE(targets[j] != v[0], "two level 2 blocks of the same target display");
             targets[ntargets++] = v[0];
             break;
+        }
         case 5: /* active area */
             area++; n = 4;
             DV_REFUSE(area == 1, "two level 5 blocks");

@@ -535,6 +535,8 @@ namespace
 constexpr const char* NOT_SENT = "the Dolby Vision metadata of a frame cannot be sent natively";
 constexpr const char* NOT_DRAWN = "a Dolby Vision frame could not be drawn";
 constexpr const char* NOT_CONVERTED = "a Dolby Vision frame could not be converted for output";
+//! Hades: what of a frame's metadata is left out of what the display is sent, and why (once each in a stream)
+constexpr const char* SENT_IN_PART = "the Dolby Vision metadata of a frame are sent in part";
 constexpr const char* NOT_MAPPED = "an HDR10 or HLG picture could not be mapped for output";
 } // namespace
 
@@ -1015,6 +1017,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       m_pendingDetail.cm40Added = reading.cm40_added != 0;
       m_pendingDetail.cm40Auto = reading.cm40_auto;
       m_pendingDetail.cm40AutoNoTrims = reading.cm40_auto && m_cm40Applied == DVBRIDGE_CM40_AUTO_NO_TRIMS;
+      // Hades: two level 2 blocks for one target (dvbridge_dv_metadata())
+      if (reading.l2_repeated)
+        LogWhy(SENT_IN_PART, "two level 2 blocks of the metadata are for one target display, which ETSI TS 103 "
+                             "572 does not allow: the first is sent and the other left out, as a licensed "
+                             "decoder applies the first");
       if (reading.cm40_auto_revoked && !m_cm40Revoked)
         CLog::Log(LOGINFO,
                   "DVBridge: content mapping v4.0, automatic: a frame of this stream brings {}, so the "
