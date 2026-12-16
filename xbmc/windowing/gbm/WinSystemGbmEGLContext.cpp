@@ -12,10 +12,51 @@
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
+#include "utils/DRMHelpers.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
+
+#include <set>
+#include <string>
+#include <vector>
 
 using namespace KODI::WINDOWING::GBM;
 using namespace KODI::WINDOWING::LINUX;
+
+namespace
+{
+// Window-capable EGL configs of the given API as "R10G10B10A2:AB30", for diagnostics.
+std::string DescribeWindowConfigs(EGLDisplay display, EGLint renderableType)
+{
+  EGLint count = 0;
+  if (display == EGL_NO_DISPLAY || eglGetConfigs(display, nullptr, 0, &count) != EGL_TRUE ||
+      count <= 0)
+    return "none";
+  std::vector<EGLConfig> configs(count);
+  if (eglGetConfigs(display, configs.data(), count, &count) != EGL_TRUE)
+    return "none";
+  std::set<std::string> described;
+  for (int i = 0; i < count; ++i)
+  {
+    EGLint surface = 0, renderable = 0, r = 0, g = 0, b = 0, a = 0, visual = 0;
+    eglGetConfigAttrib(display, configs[i], EGL_SURFACE_TYPE, &surface);
+    eglGetConfigAttrib(display, configs[i], EGL_RENDERABLE_TYPE, &renderable);
+    if (!(surface & EGL_WINDOW_BIT) || !(renderable & renderableType))
+      continue;
+    eglGetConfigAttrib(display, configs[i], EGL_RED_SIZE, &r);
+    eglGetConfigAttrib(display, configs[i], EGL_GREEN_SIZE, &g);
+    eglGetConfigAttrib(display, configs[i], EGL_BLUE_SIZE, &b);
+    eglGetConfigAttrib(display, configs[i], EGL_ALPHA_SIZE, &a);
+    eglGetConfigAttrib(display, configs[i], EGL_NATIVE_VISUAL_ID, &visual);
+    described.insert(StringUtils::Format("R{}G{}B{}A{}:{}", r, g, b, a,
+                                         DRMHELPERS::FourCCToString(visual)));
+  }
+  std::string list;
+  for (const auto& config : described)
+    list += (list.empty() ? "" : " ") + config;
+  return list.empty() ? "none" : list;
+}
+} // namespace
 
 bool CWinSystemGbmEGLContext::InitWindowSystemEGL(EGLint renderableType, EGLint apiType)
 {
@@ -89,7 +130,8 @@ bool CWinSystemGbmEGLContext::ChooseEGLConfig(EGLint renderableType, int bitDept
                            return format.bpp >= 10 && format.bpp <= bitDepth;
                          return format.bpp <= 8;
                        });
-  std::ranges::sort(candidates, std::greater<>{}, &outputformat::bpp);
+  // Among formats of the same depth keep the order of the list (RGB before BGR).
+  std::ranges::stable_sort(candidates, std::greater<>{}, &outputformat::bpp);
 
   for (const auto& format : candidates)
   {
@@ -97,6 +139,17 @@ bool CWinSystemGbmEGLContext::ChooseEGLConfig(EGLint renderableType, int bitDept
       return true;
   }
 
+  // Say once why there is no high bit depth output: formats the planes lack, or no EGL config.
+  if (bitDepth > 8 && !m_highBitDepthReported)
+  {
+    m_highBitDepthReported = true;
+    std::string formats;
+    for (const auto& format : outputformats)
+      formats += StringUtils::Format(" {}:{}", DRMHELPERS::FourCCToString(format.drm),
+                                     format.active ? "plane" : "no-plane");
+    CLog::LogF(LOGWARNING, "no {}-bit output; output formats{}; EGL window configs: {}", bitDepth,
+               formats, DescribeWindowConfigs(m_eglContext.GetEGLDisplay(), renderableType));
+  }
   return false;
 }
 
