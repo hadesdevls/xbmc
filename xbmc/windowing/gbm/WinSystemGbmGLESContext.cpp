@@ -744,8 +744,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           m_dvStats.start = std::chrono::steady_clock::now();
           m_dvLastWindow = {};
           m_dvDiscards.store(0, std::memory_order_relaxed);
+          m_dvBaseImportFailures.store(0, std::memory_order_relaxed);
           if (m_dvBridge)
+          {
             m_dvBridge->TakeL1Changes();
+            m_dvBridge->TakeLayerImportFailures();
+          }
         }
       }
     }
@@ -8300,6 +8304,15 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
         "between flips and those against the player's clock (from asking for each to its first "
         "frame: the longest {:.0f} ms)",
         m_dvStats.seeks, m_dvStats.seekMaxMs);
+  // Hades: the pictures whose layers could not be imported, which kodi.log folds into "Skipped N
+  // duplicate messages" after the first warning of each kind
+  const unsigned int baseFailed = m_dvBaseImportFailures.exchange(0, std::memory_order_relaxed);
+  const unsigned int layerFailed = m_dvBridge ? m_dvBridge->TakeLayerImportFailures() : 0;
+  if (baseFailed || layerFailed)
+    ioctls += StringUtils::Format(
+        "; layers that could not be imported: the base layer {} times (the picture not drawn), the "
+        "enhancement layer {} times (the picture drawn without it)",
+        baseFailed, layerFailed);
   // Hades: the frames whose GUI the packer composited itself (video/dvguiinplace)
   if (m_dvStats.guiInPlace)
     ioctls += StringUtils::Format("; {} frames with GUI elements composited by the packer, from "

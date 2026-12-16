@@ -1328,6 +1328,8 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
     const std::string stage =
         std::string("enhancement-dmabuf-import ") + dvbridge_dmabuf_last_error();
     Fail(stage.c_str());
+    // (Hades: for the 10 s lines, where the repeated message is folded)
+    m_layerImportFailures.fetch_add(1, std::memory_order_relaxed);
     const bool result = Prepare(base, nullptr, metadata, geometry, allowPacked);
     if (result)
       ReportLayers(base, nullptr, enhancement, nullptr, false, false, metadata);

@@ -511,7 +511,16 @@ bool CRendererVAAPIGLES::UploadTexture(int index)
 
   m_vaapiTextures[index] = m_texturePool.Get(pic, m_vaapiTextures);
   if (!m_vaapiTextures[index])
+  {
+#ifdef HAVE_DVBRIDGE
+    // Hades: counted for the 10 s lines of Dolby Vision in kodi.log, where the repeated warning of
+    // the pool is folded into "Skipped N duplicate messages"
+    if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem()))
+      window->DVBaseImportFailed();
+#endif
     return false;
+  }
 
   YuvImage &im = buf.image;
   CYuvPlane (&planes)[3] = buf.fields[0];
