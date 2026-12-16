@@ -42,11 +42,11 @@ public:
   //! Hades: DVBRIDGE_DV_CONVERTER of a DisplayPort connector that has it (nothing otherwise)
   static std::optional<uint64_t> ConverterVerdict(CDRMConnector& connector);
   //! Hades: the backend of the connector can send Dolby Vision Low-Latency over its tunnel (the
-  //! kernel: DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9975 to 9977; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
+  //! kernel: DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9948 to 9950; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
   //! nvidia-open-kernel-modules-9030)
   static bool SupportsLowLatency(CDRMConnector& connector);
   //! Hades: the connector can send HDR as YCbCr 4:2:2 at 12 bits over its tunnel (the kernel:
-  //! DVBRIDGE_HDR10_TUNNEL_LAB, linux-9999-x1-tunnel; i915 and amdgpu: not nvidia-drm)
+  //! DVBRIDGE_HDR10_TUNNEL_LAB, linux-9973 to 9975; i915 and amdgpu: not nvidia-drm)
   static bool SupportsHdr10Tunnel(CDRMConnector& connector);
   //! Hades: ... and the older signalling, the HDMI 1.4b vendor InfoFrame (DVHdmi14b.h; the kernel:
   //! DVBRIDGE_DV_HDMI14B_LAB; nvidia-drm: NV_HDMI_DV_HDMI14B, nvidia-open-kernel-modules-9045 and

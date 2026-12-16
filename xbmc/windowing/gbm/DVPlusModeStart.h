@@ -27,7 +27,7 @@ namespace GBM
  *
  * i915 and xe signal 2160p24, 25 and 30 (and 4096x2160p24, and their 1000/1001 rates) with the HDMI
  * VIC in the HDMI vendor InfoFrame and VIC 0 in the AVI InfoFrame; HDR10+ takes that vendor DIP, so
- * with HDR10+ the mode goes out with its CTA VIC in the AVI InfoFrame instead (linux-9982). Only a
+ * with HDR10+ the mode goes out with its CTA VIC in the AVI InfoFrame instead (linux-9954). Only a
  * commit that may change the mode can change the AVI InfoFrame there, so HDR10+ has to be in the
  * commit of the mode of the video (CHDR10PlusOutput::WithMode()); after it, every commit with HDR10+
  * is refused, and after CHDR10PlusOutput::REFUSED_AFTER of them the video goes on as HDR10. A film's
@@ -170,7 +170,7 @@ public:
  * last
  *        mode set, because HDR10+ went out at it (CDVPlusModeStart::MidVideo::CTA_VIC_KEPT)
  *
- * i915 and xe (linux-9982) and NVKMS (nvidia-open-kernel-modules-9050) put the CTA VIC of a mode
+ * i915 and xe (linux-9954) and NVKMS (nvidia-open-kernel-modules-9050) put the CTA VIC of a mode
  * that DRM or NVKMS name by an HDMI VIC in the AVI InfoFrame where HDR10+ goes out, and keep it in
  * every commit of the same mode after it, with HDR10+ or without, until the next change of mode.
  * Taken as kept only after a commit that the kernel took with HDR10+ of Kodi's on the connector,

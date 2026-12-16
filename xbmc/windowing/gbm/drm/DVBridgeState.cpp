@@ -281,7 +281,7 @@ bool CDVBridgeState::Capture(
     // amdgpu_dm_dvbridge_check_connector()), and without the property there can be none. Every
     // other property of the transport is still required.
     if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
-        // Hades: the tunnel carries Low-Latency (linux-9975 to 9977)
+        // Hades: the tunnel carries Low-Latency (linux-9948 to 9950)
         (lowLatency && !save(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 1, true, false)) ||
         // Hades: ... or is signalled with the HDMI 1.4b vendor InfoFrame, which the kernel makes
         // for the mode of each commit

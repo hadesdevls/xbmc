@@ -165,7 +165,7 @@ public:
   //! AVI InfoFrame with HDR10+ (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus()), read from the raw EDID
   const HdmiVicSink& GetHdmiVicSink() const { return m_hdmiVicSink; }
   //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the kernel
-  //! backends (amdgpu, and i915/xe since linux-9965: the same one): exactly one Dolby VSVDB in
+  //! backends (amdgpu, and i915/xe since linux-9938: the same one): exactly one Dolby VSVDB in
   //! valid EDID blocks, of version 2 with the Standard interface, or of version 1 in its 12-byte
   //! form with the low-latency field 1, of any display management version (Hades: what a display of
   //! 2 or 3 is sent, see StandardDolbyVisionDmVersion()).

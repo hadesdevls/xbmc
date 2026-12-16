@@ -18,7 +18,7 @@ namespace KODI::WINDOWING::GBM
 
 /*!
  * \brief Hades: Dolby Vision through the DisplayPort to HDMI converter that some boards have
- *        between the graphics port and their HDMI socket (i915 and xe, linux-9999-pcon)
+ *        between the graphics port and their HDMI socket (i915 and xe, linux-9976 to 9978)
  *
  * Such a port is a DisplayPort connector for the driver, not an HDMI one, and native output was
  * offered on HDMI connectors only. The kernel gives a DisplayPort connector of a port that can

@@ -26,7 +26,7 @@
  * source writes them again the sink cannot read the link: no picture, while the source and its
  * state are as before. i915 reads TMDS_Config at each hot-plug event and sets the link up again
  * where the sink lost it (intel_hdmi_reset_link(), intel_ddi.c), and amdgpu does a commit for a
- * sink it saw leave (dm_restore_drm_connector_state(); linux-9964 for one that it did not see
+ * sink it saw leave (dm_restore_drm_connector_state(); linux-9937 for one that it did not see
  * leave). NVKMS writes them in the closed part of the driver, only when it sets a head up: after
  * such a pulse nvidia-drm sends the event, reads the same EDID and does nothing more. Issue #11
  * (RTX 3050, LG B7, HDMI-A-3, 3840x2160 at 50 Hz, 594 MHz, scrambled): no picture after the TV was
