@@ -47,7 +47,10 @@ namespace GBM
  * already (native Dolby Vision, whose transport sets "Full" and puts back what it found; the
  * clean-up of a session that ended with it). A commit with it that the driver refuses is asked
  * again with the next mode set, REFUSALS times: then Kodi makes the range itself on that output,
- * as before (fail closed). nvidia-drm has no such property: Kodi makes the range there, as before.
+ * as before (fail closed). nvidia-drm has the property with Hades' drivers (nvidia-open-kernel-modules-9056,
+ * nvidia-legacy-open-9067: "Limited 16:235" makes NVKMS compress the range of the head and say so in the AVI
+ * InfoFrame; never with the Dolby VSIF, whatever the property says); a driver without it: Kodi makes the
+ * range there, as before.
  */
 class CRgbRange
 {
