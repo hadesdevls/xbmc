@@ -122,6 +122,11 @@ bool CRendererVAAPIGLES::Configure(const VideoPicture& picture, float fps, unsig
 
 bool CRendererVAAPIGLES::ConfigChanged(const VideoPicture& picture)
 {
+#ifdef HAVE_DVBRIDGE
+  // Native Dolby Vision was given up during playback: reconfigure for the ordinary output.
+  if (m_dvRequested && !KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture))
+    return true;
+#endif
   CVaapiRenderPicture *pic = dynamic_cast<CVaapiRenderPicture*>(picture.videoBuffer);
   if ((pic->procPic.videoSurface != VA_INVALID_ID && !m_isVAAPIBuffer) ||
       (pic->procPic.videoSurface == VA_INVALID_ID && m_isVAAPIBuffer))

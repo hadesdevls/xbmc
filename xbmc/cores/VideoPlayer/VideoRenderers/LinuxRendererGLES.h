@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <vector>
 
 #include "system_gl.h"
@@ -135,7 +136,7 @@ protected:
 #ifdef HAVE_DVBRIDGE
   // Failure is terminal for this frame: never silently use the ordinary shader.
   virtual bool RenderDVBridge(int idx) { return false; }
-  bool m_dvRequested{false};
+  std::atomic<bool> m_dvRequested{false};
 #endif
   virtual void AfterRenderHook(int idx) {}
 

@@ -13,6 +13,7 @@
 #include "rendering/gles/RenderSystemGLES.h"
 #include "utils/EGLUtils.h"
 
+#include <chrono>
 #include <memory>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
@@ -62,6 +63,8 @@ public:
                        const CDVMetadataBuffer& metadata,
                        dvbridge_geometry geometry);
   bool EndDVBridge();
+  //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
+  void DVBridgeFrameShown(bool shown);
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
 #endif
@@ -97,6 +100,8 @@ private:
   bool m_dvSignalling = false;
   bool DVBridgeBeginRejected(const char* stage);
   DVBRIDGE::DiagnosticFailures m_dvBeginFailures;
+  unsigned int m_dvFailedFrames = 0;
+  std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
 #endif
 };
 
