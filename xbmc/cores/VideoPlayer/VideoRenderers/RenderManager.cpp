@@ -411,6 +411,16 @@ void CRenderManager::FrameMove()
 
     CheckEnableClockSync();
   }
+#ifdef HAVE_DVBRIDGE
+  // Hades: a seek (or a decoder reset) since the last pass: what was measured of the display latency
+  // until it is taken from here on, before a picture after it is chosen (DiscardBuffer())
+  if (m_latencyDiscarded.exchange(false))
+  {
+    if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem()))
+      dvWindow->VideoLatencyCommit(false);
+  }
+#endif
   {
     std::unique_lock lock2(m_presentlock);
 
@@ -1991,6 +2001,14 @@ void CRenderManager::DiscardBuffer()
   // Hades: the player's flush (a seek, a decoder reset or reopened): the first picture after it is
   // zoomed to its own area, without waiting for the pictures before it (ActiveAreaZoom.h)
   m_activeArea.Reset();
+#ifdef HAVE_DVBRIDGE
+  // Hades: ... and it takes what was measured of the display latency until it (CMeasuredLatency),
+  // where the picture changes anyway: FrameMove() commits it on the main thread before a picture
+  // after it is chosen. A seek comes here, not to Flush(): up to 1.2.3 a measurement said "from the
+  // next video or seek on" and a seek did not take it (the owner's Carrie and Avatar kept a period
+  // before their sound through every seek)
+  m_latencyDiscarded = true;
+#endif
 
   if(m_presentstep == PRESENT_READY)
     m_presentstep = PRESENT_IDLE;

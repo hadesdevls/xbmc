@@ -174,7 +174,18 @@ private:
  * ENTRIES at most, a space between them; the key is DVPathKey() of what tells the GPU, its driver
  * and the build (as CDVPathMemory), in 16 hexadecimal digits; the way is w (the way that waits), a
  * (a frame ahead) or o (the ordinary output). A new driver or build is a new key: what was found
- * with the one before is not taken for it.
+ * with the one before is not kept as measured for it.
+ *
+ * Hades 1.2.3: until a mode is measured with a key, it is not left at Kodi's latency (a period
+ * before its sound everywhere it was measured) when what was measured says otherwise: Provisional()
+ * takes what the same key measured at its other modes for that way, or, with nothing of that key,
+ * what the keys before measured at this mode for that way, when all of them agree. The periods are
+ * the code's (DVLatency.h: two periods from the choice of a frame to its flip, one for the way that
+ * waits, for three that Kodi takes), not the mode's, and every measurement so far agrees: on the
+ * owner's RTX 4080 SUPER, each new build put the first video at each rate a period before its sound
+ * (-38 ms of TrueHD at 23.976 Hz, -62 of E-AC-3 at 24 Hz) until it was measured, at -0.98 to -1.04
+ * periods in every mode. The frames of the video are measured as before, and what they say is kept
+ * and taken from the next video or seek on, as for a mode with nothing provisional.
  */
 class CLatencyMemory
 {
@@ -240,7 +251,83 @@ public:
     return false;
   }
 
+  //! Where Provisional() took the periods from
+  enum class From
+  {
+    NOTHING, //!< nothing to take: Kodi's latency
+    THIS_KEY, //!< the same GPU, driver and build, at its other modes
+    OTHER_KEYS, //!< other drivers or builds, at this mode
+  };
+
+  /*!
+   * \brief What is taken for a name that the text has nothing for, until its own measurement: the
+   *        periods of every entry of the same key and way at other modes, where there is one and
+   *        all of them agree; with no entry of the same key and way, those of every entry of the
+   *        same mode and way with other keys, where there is one and all of them agree; nothing
+   *        otherwise (entries of the same key that disagree: nothing, never the other keys)
+   */
+  static From Provisional(const std::string& all, const std::string& name, int& periods)
+  {
+    std::string key, mode;
+    char way = 0;
+    if (!Split(name + "=0", key, mode, way))
+      return From::NOTHING;
+    int same = 0, others = 0;
+    int sameValue = 0, othersValue = 0;
+    bool sameAgree = true, othersAgree = true;
+    for (size_t at = 0; at < all.size();)
+    {
+      const size_t end = std::min(all.find(' ', at), all.size());
+      const std::string entry = all.substr(at, end - at);
+      at = end + 1;
+      std::string eKey, eMode;
+      char eWay = 0;
+      if (!Well(entry) || !Split(entry, eKey, eMode, eWay) || eWay != way)
+        continue;
+      const int value = std::stoi(entry.substr(entry.find('=') + 1));
+      if (eKey == key && eMode != mode)
+      {
+        sameAgree = sameAgree && (same == 0 || value == sameValue);
+        sameValue = value;
+        ++same;
+      }
+      else if (eKey != key && eMode == mode)
+      {
+        othersAgree = othersAgree && (others == 0 || value == othersValue);
+        othersValue = value;
+        ++others;
+      }
+    }
+    if (same > 0)
+    {
+      if (!sameAgree)
+        return From::NOTHING;
+      periods = sameValue;
+      return From::THIS_KEY;
+    }
+    if (others > 0 && othersAgree)
+    {
+      periods = othersValue;
+      return From::OTHER_KEYS;
+    }
+    return From::NOTHING;
+  }
+
 private:
+  //! the key, the mode ("<w>x<h>@<mHz>[i]") and the way of an entry that is Well()
+  static bool Split(const std::string& entry, std::string& key, std::string& mode, char& way)
+  {
+    if (!Well(entry))
+      return false;
+    const size_t slash = entry.find('/', 17);
+    if (slash == std::string::npos || slash + 1 >= entry.size())
+      return false;
+    key = entry.substr(0, 16);
+    mode = entry.substr(17, slash - 17);
+    way = entry[slash + 1];
+    return true;
+  }
+
   //! "<16 hex>/<digits>x<digits>@<digits>[i]/<w|a|o>=<-1..2>"
   static bool Well(const std::string& entry)
   {

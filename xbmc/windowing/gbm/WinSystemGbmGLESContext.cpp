@@ -12247,7 +12247,16 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
   int periods = 0;
   const bool known =
       !name.empty() && period > 0.0 && CLatencyMemory::Get(LatencyMemory(), name, periods);
-  const int applied = known ? CLatencyMemory::Taken(LatencyOn(), LatencyMemory(), name) : 0;
+  // (Hades: nothing measured for this mode with this GPU, driver and build: what was measured at its
+  // other modes, or with the builds before at this one, until the frames of this video say it)
+  int provisional = 0;
+  const CLatencyMemory::From from =
+      !known && !name.empty() && period > 0.0
+          ? CLatencyMemory::Provisional(LatencyMemory(), name, provisional)
+          : CLatencyMemory::From::NOTHING;
+  const int applied = known ? CLatencyMemory::Taken(LatencyOn(), LatencyMemory(), name)
+                      : from != CLatencyMemory::From::NOTHING && LatencyOn() ? provisional
+                                                                             : 0;
   // (told when it changes: with each video, a mode, a way of presenting, or a seek that takes a
   // new measurement)
   if (!name.empty() && (name != m_latencyAppliedName || applied != m_latencyApplied))
@@ -12255,7 +12264,18 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
     m_latencyAppliedName = name;
     m_latencyApplied = applied;
     const double latency = LagLatencyMs();
-    if (applied != 0)
+    const char* const fromWhat = from == CLatencyMemory::From::THIS_KEY
+                                     ? "with this GPU, driver and build at its other display modes"
+                                     : "with the drivers or builds before at this display mode";
+    if (applied != 0 && !known)
+      CLog::Log(LOGINFO,
+                "Video: frames are chosen {} refresh period{} ({:.1f} ms) {} than Kodi's display "
+                "latency of {:.1f} ms says, at {}: nothing is measured there with this GPU, driver "
+                "and build yet, so as measured {}, until the frames of this video are (\"Picture in "
+                "step with its sound\" in Settings > Player > Videos turns it off)",
+                std::abs(applied), std::abs(applied) == 1 ? "" : "s", std::abs(applied) * period,
+                applied > 0 ? "later" : "sooner", latency, MeasuredWhere(way), fromWhat);
+    else if (applied != 0)
       CLog::Log(LOGINFO,
                 "Video: frames are chosen {} refresh period{} ({:.1f} ms) {} than Kodi's display "
                 "latency of {:.1f} ms says, at {}: as measured with this GPU, driver and build, so "
@@ -12263,6 +12283,13 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
                 "Settings > Player > Videos turns it off)",
                 std::abs(applied), std::abs(applied) == 1 ? "" : "s", std::abs(applied) * period,
                 applied > 0 ? "later" : "sooner", latency, MeasuredWhere(way));
+    else if (!known && from != CLatencyMemory::From::NOTHING && provisional != 0)
+      CLog::Log(LOGINFO,
+                "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}, although the "
+                "frames were measured {} to be chosen {} refresh period{} {}: \"Picture in step with "
+                "its sound\" is off",
+                latency, MeasuredWhere(way), fromWhat, std::abs(provisional),
+                std::abs(provisional) == 1 ? "" : "s", provisional > 0 ? "later" : "sooner");
     else if (known && periods != 0)
       CLog::Log(LOGINFO,
                 "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}, although with "
@@ -12274,8 +12301,13 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
       CLog::Log(LOGINFO, "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}: {}",
                 latency, MeasuredWhere(way),
                 known ? "it was measured right with this GPU, driver and build"
-                      : "nothing is measured with this GPU, driver and build yet (the frames of "
-                        "this video are)");
+                : from != CLatencyMemory::From::NOTHING
+                    ? StringUtils::Format("nothing is measured there with this GPU, driver and "
+                                          "build yet, and it was measured right {} (the frames of "
+                                          "this video are measured)",
+                                          fromWhat)
+                    : std::string("nothing is measured with this GPU, driver and build yet (the "
+                                  "frames of this video are)"));
   }
   return applied * period;
 }
@@ -12338,6 +12370,13 @@ void CWinSystemGbmGLESContext::MeasuredJudge(bool now)
     else if (known && before == v.periods)
       then = StringUtils::Format("the frames are chosen {} refresh period{} {} than it says, as "
                                  "they are",
+                                 std::abs(v.periods), std::abs(v.periods) == 1 ? "" : "s",
+                                 v.periods > 0 ? "later" : "sooner");
+    // (Hades: taken before this mode was measured, from what was measured elsewhere: kept now)
+    else if (!known && m_latencyAppliedName == name && m_latencyApplied == v.periods)
+      then = StringUtils::Format("the frames are chosen {} refresh period{} {} than it says, as "
+                                 "they were taken from what was measured elsewhere: kept for this "
+                                 "GPU, driver and build",
                                  std::abs(v.periods), std::abs(v.periods) == 1 ? "" : "s",
                                  v.periods > 0 ? "later" : "sooner");
     else
