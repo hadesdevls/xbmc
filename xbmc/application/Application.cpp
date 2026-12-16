@@ -1747,14 +1747,15 @@ void CApplication::CountPassForFluency(std::chrono::steady_clock::time_point now
                                        long long renderMs)
 {
   ReportFluency(now);
-  // Hades: a pass of more than two refresh periods while a video plays is a refresh that the loop
+  // Hades: a pass of more than 1.5 refresh periods while a video plays is a refresh that the loop
   // itself missed (the frames' own figures do not say why): counted, the longest with how its time
   // went and the windows on top (CVideoPasses)
   const auto winSystem = CServiceBroker::GetWinSystem();
   const float fps = winSystem ? winSystem->GetGfxContext().GetFPS() : 0.0f;
   const double periodMs = fps > 0.0f ? 1000.0 / static_cast<double>(fps) : 0.0;
   const long long tookMs = PassMs(took);
-  if (took < FLUENCY_PASS && !(periodMs > 0.0 && tookMs > 2.0 * periodMs))
+  if (took < FLUENCY_PASS &&
+      !(periodMs > 0.0 && static_cast<double>(tookMs) > CVideoPasses::MISSED_PERIODS * periodMs))
     return;
   // (the loop is paced by the frames of a video that plays: they have their own figures)
   const auto appPlayer = GetComponent<CApplicationPlayer>();
