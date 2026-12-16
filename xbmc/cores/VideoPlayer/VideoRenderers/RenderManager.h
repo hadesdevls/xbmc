@@ -152,6 +152,7 @@ public:
    * \brief Hades: a disc's menu composition (a group) to draw while no video is configured - a
    *        BD-J screen with no playlist, which a player shows over black - or nullptr. Drawn
    *        full screen in the fullscreen video window only. Player thread; cheap when unchanged.
+   *        A change marks the GUI dirty on the thread of the interface (FrameMove()).
    */
   void SetDiscMenuWithoutPicture(std::shared_ptr<CDVDOverlay> group);
   void ShowVideo(bool enable);
@@ -202,6 +203,9 @@ protected:
   void RenderWithoutPicture();
   //! Hades: SetDiscMenuWithoutPicture() holds a composition
   std::atomic<bool> m_menuWithoutPicture{false};
+  //! Hades: ... and it changed since the GUI was last marked dirty for it: marked by FrameMove(),
+  //! on the thread of the interface (the window manager's dirty regions are that thread's alone)
+  std::atomic<bool> m_menuWithoutPictureChanged{false};
 
   void PresentSingle(bool clear, DWORD flags, DWORD alpha);
   void PresentFields(bool clear, DWORD flags, DWORD alpha);
