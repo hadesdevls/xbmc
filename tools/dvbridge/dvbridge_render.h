@@ -357,6 +357,13 @@ int dvbridge_render_early_mask(const struct dvbridge_renderer *renderer, bool pa
 /* Hades: whether the area outside the active picture may be written before the reconstruction
  * (the default). Turned off to measure on hardware what it saves, and by the host test. */
 void dvbridge_render_allow_early_mask(struct dvbridge_renderer *renderer, bool allow);
+/* Hades: whether the source transport may take the decoder's planes as the composer's where the
+ * RPU maps the base layer with the identity (the default; see identity_planes() in
+ * dvbridge_render.c: the same codes, and the composer's pass is not made). Turned off by the host
+ * test, to compare. identity_planes: the last picture prepared took them. */
+#define DVBRIDGE_RENDER_IDENTITY_PLANES 1
+void dvbridge_render_allow_identity_planes(struct dvbridge_renderer *renderer, bool allow);
+bool dvbridge_render_identity_planes(const struct dvbridge_renderer *renderer);
 /* Hades: a step down from the faithful picture, for graphics that cannot draw a frame in the time
  * of a refresh. With libplacebo's reshaping (dvbridge_render_use_ccm_composer(), false), the
  * planes that are scaled up to the size of the picture are scaled up bilinearly (the sampling of
