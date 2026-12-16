@@ -436,6 +436,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLMANUAL = "videoscreen.hadesdvllmanual";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLPEAK = "videoscreen.hadesdvllpeak";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLGAMUT = "videoscreen.hadesdvllgamut";
+  //! Hades: ... and its black, cd/m2 (0: the black of the source kept)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLBLACK = "videoscreen.hadesdvllblack";
   //! Hades: native output with the older signalling, the HDMI 1.4b vendor InfoFrame, where the
   //! display asks for it (TVs of 2016); off by default, from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";

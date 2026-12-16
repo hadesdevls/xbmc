@@ -2823,3 +2823,15 @@ msgstr "HDR10: la luminancia que se dice como mucho"
 msgctxt "#32267"
 msgid "The highest luminance, in cd/m², that the HDR10 InfoFrame tells the display (the peak of the display, measured, for a projector). Applies from the next video."
 msgstr "La luminancia más alta, en cd/m², que el InfoFrame de HDR10 dice a la pantalla (el pico de la pantalla, medido, para un proyector). Se aplica desde el siguiente vídeo."
+
+#. Hades: label of setting "videoscreen.hadesdvllblack" (core #40980)
+#: system/settings/settings.xml
+msgctxt "#32276"
+msgid "Low-Latency: black of the display"
+msgstr "Low-Latency: negro de la pantalla"
+
+#. Hades: help of setting "videoscreen.hadesdvllblack" (core #40981)
+#: system/settings/settings.xml
+msgctxt "#32277"
+msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+msgstr "El negro que la pantalla tiene de verdad, en cd/m², medido en ella: Dolby Vision Low-Latency lleva entonces el negro de la película a él, con la elevación del nivel de negro de ITU-R BT.2390, para que lo que está justo por encima del negro no se hunda en el negro de la pantalla. Las partes más oscuras suben más, las más claras menos, y el pico nada. Medido en una película de prueba con 0,05 cd/m²: sus partes más oscuras salen a 0,06 cd/m², una sombra de 0,27 cd/m² a 0,54, una de 2 cd/m² a 2,5, los tonos medios de 22 cd/m² a 23, y las luces altas no cambian; con 0,0005 cd/m² (un OLED) las partes más oscuras salen a 0,0017 cd/m² y el resto casi como antes. Un valor demasiado alto agrisa los negros. 0 conserva el negro de la película, como antes. Se aplica desde el siguiente vídeo."

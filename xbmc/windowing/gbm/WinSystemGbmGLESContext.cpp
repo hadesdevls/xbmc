@@ -2893,6 +2893,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
                       : gamut == 2 ? DVBRIDGE_HDR10_GAMUT_BT709
                                    : DVBRIDGE_HDR10_GAMUT_P3_D65;
       dvbridge_hdr10_gamut_xy(mapping.gamut, mapping.target_xy);
+      // ... and its black (videoscreen.hadesdvllblack; 0: the black of the source kept), within what the
+      // mapping takes (dvbridge_hdr10_mapping::black)
+      const double black = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLBLACK)
+                               ? settings->GetNumber(CSettings::SETTING_VIDEOSCREEN_HADESDVLLBLACK)
+                               : 0.0;
+      mapping.black = std::isfinite(black) ? static_cast<float>(std::clamp(black, 0.0, 0.5)) : 0.0f;
       m_dvLowLatencyManual = true;
     }
     else
@@ -2925,7 +2931,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
     }
   }
   const auto same = [](const dvbridge_hdr10_mapping& a, const dvbridge_hdr10_mapping& b) {
-    if (a.enabled != b.enabled || a.source_known != b.source_known || a.peak != b.peak)
+    if (a.enabled != b.enabled || a.source_known != b.source_known || a.peak != b.peak ||
+        a.black != b.black)
       return false;
     for (int i = 0; i < 8; ++i)
       if (a.target_xy[i] != b.target_xy[i] || a.source_xy[i] != b.source_xy[i])
@@ -2937,13 +2944,19 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
               "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
               "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
               "{:.4f},{:.4f} {:.4f},{:.4f} {}, with the BT.2390 curve, guided by each scene's level 1 "
-              "metadata; the colours of the source within {}; its black kept{}",
+              "metadata; the colours of the source within {}; {}{}",
               mapping.peak, mapping.target_xy[0], mapping.target_xy[1], mapping.target_xy[2],
               mapping.target_xy[3], mapping.target_xy[4], mapping.target_xy[5],
               m_dvLowLatencyManual ? "set in the settings (videoscreen.hadesdvllmanual)"
                                    : "of its Dolby Vision block",
               mapping.source_known ? "the gamut of its mastering display"
                                    : "BT.2020 (its mastering display is not known)",
+              mapping.black > 0.0f
+                  ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black of the display set "
+                                        "in the settings, with the black level lift of ITU-R BT.2390 "
+                                        "(videoscreen.hadesdvllblack)",
+                                        mapping.black)
+                  : std::string("its black kept"),
               NativeDVLowLatencyOverStandard()
                   ? "; the display takes Dolby Vision Standard too, and Low-Latency is sent as the "
                     "setting asks (videoscreen.hadesdvllalways)"
