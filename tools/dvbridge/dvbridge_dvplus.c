@@ -15,8 +15,8 @@
 #include <string.h>
 
 const uint8_t dvbridge_dvplus_percentages[DVBRIDGE_DVPLUS_PLACES] = {1, 5, 10, 25, 50, 75, 90, 95, 99};
-/* the quantile of each place (the one at 99 made at 99.98 percent); 5 and 10 are not measured */
-static const double QUANTILES[DVBRIDGE_DVPLUS_PLACES] = {0.01, 0, 0, 0.25, 0.50, 0.75, 0.90, 0.95, 0.9998};
+/* the quantile of each place (the one at 99 made at 99.98 percent) */
+static const double QUANTILES[DVBRIDGE_DVPLUS_PLACES] = {0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.9998};
 
 /* (measured, dvbridge_dvplus.h: of the steps tried, 32 in PQ with no step in codes moved what is sent least for what
  * it costs against the ideal; and 24 measured pictures between two changes within a scene, unless a value moves by more
@@ -110,8 +110,6 @@ void dvbridge_dvplus_stats_of(const uint64_t *hist, unsigned bins, uint64_t coun
         frac = frac < 0 ? 0 : frac > 1 ? 1 : frac;
         stats->percentiles[i] = units(dvbridge_dvplus_nits((b + frac) / bins));
     }
-    stats->percentiles[1] = DVBRIDGE_DVPLUS_AT_5;
-    stats->percentiles[2] = DVBRIDGE_DVPLUS_AT_10;
     unsigned top = bins;
     while (top-- > 0 && !hist[top])
         ;
@@ -383,9 +381,14 @@ bool dvbridge_dvplus_measured(struct dvbridge_dvplus *m, const struct dvbridge_d
 
 void dvbridge_dvplus_metadata(const struct dvbridge_dvplus_stats *s, AVDynamicHDRPlus *out)
 {
+    dvbridge_dvplus_metadata_version(s, 1, out);
+}
+
+void dvbridge_dvplus_metadata_version(const struct dvbridge_dvplus_stats *s, int version, AVDynamicHDRPlus *out)
+{
     memset(out, 0, sizeof(*out));
     out->itu_t_t35_country_code = 0xB5;
-    out->application_version = 1;
+    out->application_version = version == 0 ? 0 : 1;
     out->num_windows = 1;
     out->targeted_system_display_maximum_luminance = (AVRational){0, 1};
     AVHDRPlusColorTransformParams *w = &out->params[0];
@@ -400,6 +403,29 @@ void dvbridge_dvplus_metadata(const struct dvbridge_dvplus_stats *s, AVDynamicHD
     w->fraction_bright_pixels = (AVRational){0, 1000};
     w->tone_mapping_flag = 0;
     w->color_saturation_mapping_flag = 0;
+}
+
+bool dvbridge_dvplus_provisional(const struct dvbridge_dvplus_rpu *rpu, struct dvbridge_dvplus_stats *stats)
+{
+    if (stats)
+        memset(stats, 0, sizeof(*stats));
+    if (!rpu || !rpu->level1 || !stats)
+        return false;
+    double mn = rpu->min_pq / 4095.0, av = rpu->avg_pq / 4095.0, mx = rpu->max_pq / 4095.0;
+    /* (a block out of order is put in order: the function never decreases) */
+    av = av < mn ? mn : av;
+    mx = mx < av ? av : mx;
+#define DVPLUS_L1_Q(p) ((p) <= 0.5 ? mn + (av - mn) * (p) / 0.5 : av + (mx - av) * ((p)-0.5) / 0.5)
+    double sum = 0;
+    const int n = 4000;
+    for (int i = 0; i < n; ++i)
+        sum += dvbridge_dvplus_nits(DVPLUS_L1_Q((i + 0.5) / n));
+    stats->average = units(sum / n);
+    for (unsigned i = 0; i < DVBRIDGE_DVPLUS_PLACES; ++i)
+        stats->percentiles[i] = units(dvbridge_dvplus_nits(DVPLUS_L1_Q(QUANTILES[i])));
+    stats->maxrgb = units(dvbridge_dvplus_nits(mx));
+#undef DVPLUS_L1_Q
+    return true;
 }
 
 bool dvbridge_dvplus_present_again(struct dvbridge_dvplus *m, double pts, struct dvbridge_dvplus_stats *stats)

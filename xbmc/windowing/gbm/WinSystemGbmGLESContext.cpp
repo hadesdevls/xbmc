@@ -2235,7 +2235,10 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
         CLog::Log(LOGINFO,
                   "DVBridge: Dolby Vision rebuilt as HDR10 goes out as HDR10+: dynamic metadata "
                   "measured from the rebuilt picture, per scene of its Dolby Vision metadata "
-                  "(application version 1, the luminance parameters, no tone mapping curve)");
+                  "(application version {}, the one the display declares; the luminance "
+                  "parameters, every percentile measured; no tone mapping curve, no targeted "
+                  "display luminance)",
+                  std::max(HDR10PlusOutputVersion(), 0));
     }
   }
   if (m_dvPlusOn != 1 || pts == DVD_NOPTS_VALUE)
@@ -2275,7 +2278,8 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
     return std::nullopt;
   }
   AVDynamicHDRPlus made{};
-  dvbridge_dvplus_metadata(&stats, &made);
+  // (Hades: of the application version that the display takes, 0 or 1)
+  dvbridge_dvplus_metadata_version(&stats, HDR10PlusOutputVersion(), &made);
   const char* refused = nullptr;
   std::optional<std::array<uint8_t, 27>> payload = KODI::UTILS::HDR10PLUS::MakeVsif(made, &refused);
   if (!payload)
@@ -2360,7 +2364,7 @@ void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
   if (!dvbridge_dvplus_present_again(m_dvPlus.get(), layer.pts, &stats))
     return;
   AVDynamicHDRPlus made{};
-  dvbridge_dvplus_metadata(&stats, &made);
+  dvbridge_dvplus_metadata_version(&stats, HDR10PlusOutputVersion(), &made);
   if (const auto payload = KODI::UTILS::HDR10PLUS::MakeVsif(made))
   {
     ++m_dvPlusStartsWaited;
