@@ -526,10 +526,15 @@ constexpr int FramePackedBufferWidth(const Mode& mode, uint32_t bytesPerPixel, u
 }
 
 /*!
- * \brief The video format number of CTA-861 (VIC) of a 2D mode, of those HDMI has 3D for
- * \return the number of its 16:9 form, or 0 for any other mode
+ * \brief The video format number of CTA-861 (VIC) of a 2D mode, of those that an EDID names in 3D
+ * \return the number of its 16:9 form (of 3840x2160; 256:135 of 4096x2160), or 0 for any other
+ *         mode
  *
- * The EDID names the formats that a display takes in 3D by these numbers.
+ * The EDID names the formats that a display takes in 3D by these numbers: its 3D_Structure_ALL
+ * and 3D_MASK cover the first sixteen video formats that it lists, whatever they are, and its
+ * 2D_VIC_order entries point at any of them. A display that lists a 2160p format among them names
+ * it so (the kernel makes 3D modes of such entries as of any other: drm_edid.c,
+ * add_3d_struct_modes()).
  */
 inline uint8_t VicOf(const Mode& mode)
 {
@@ -543,12 +548,14 @@ inline uint8_t VicOf(const Mode& mode)
     uint8_t p720;
     uint8_t p1080;
     uint8_t i1080; //!< by its field rate
+    uint8_t p2160; //!< 3840x2160
+    uint8_t p2160dci; //!< 4096x2160
   };
-  constexpr std::array<Rate, 5> RATES = {{{24.0, true, 60, 32, 0},
-                                          {25.0, false, 61, 33, 0},
-                                          {30.0, true, 62, 34, 0},
-                                          {50.0, false, 19, 31, 20},
-                                          {60.0, true, 4, 16, 5}}};
+  constexpr std::array<Rate, 5> RATES = {{{24.0, true, 60, 32, 0, 93, 98},
+                                          {25.0, false, 61, 33, 0, 94, 99},
+                                          {30.0, true, 62, 34, 0, 95, 100},
+                                          {50.0, false, 19, 31, 20, 96, 101},
+                                          {60.0, true, 4, 16, 5, 97, 102}}};
 
   const double rate = RefreshRate(mode);
   const bool interlaced = (mode.flags & FLAG_INTERLACE) != 0;
@@ -562,8 +569,39 @@ inline uint8_t VicOf(const Mode& mode)
       return row.p720;
     if (mode.hdisplay == 1920 && mode.vdisplay == 1080)
       return interlaced ? row.i1080 : row.p1080;
+    if (mode.vdisplay == 2160 && !interlaced)
+    {
+      if (mode.hdisplay == 3840)
+        return row.p2160;
+      if (mode.hdisplay == 4096)
+        return row.p2160dci;
+    }
   }
   return 0;
+}
+
+/*!
+ * \brief Hades: the size and rate of a format that VicOf() gives, as kodi.log names it
+ *        ("3840x2160@60"); "VIC n" for any other
+ */
+inline std::string VicName(uint8_t vic)
+{
+  struct Named
+  {
+    uint8_t vic;
+    const char* name;
+  };
+  static constexpr std::array<Named, 22> NAMES = {
+      {{4, "1280x720@60"},    {5, "1920x1080i@60"}, {16, "1920x1080@60"}, {19, "1280x720@50"},
+       {20, "1920x1080i@50"}, {31, "1920x1080@50"}, {32, "1920x1080@24"}, {33, "1920x1080@25"},
+       {34, "1920x1080@30"},  {60, "1280x720@24"},  {61, "1280x720@25"},  {62, "1280x720@30"},
+       {93, "3840x2160@24"},  {94, "3840x2160@25"}, {95, "3840x2160@30"}, {96, "3840x2160@50"},
+       {97, "3840x2160@60"},  {98, "4096x2160@24"}, {99, "4096x2160@25"}, {100, "4096x2160@30"},
+       {101, "4096x2160@50"}, {102, "4096x2160@60"}}};
+  for (const Named& named : NAMES)
+    if (named.vic == vic)
+      return named.name;
+  return "VIC " + std::to_string(vic);
 }
 
 /*!
@@ -817,6 +855,39 @@ inline bool TakesStereo(std::span<const Mode> modes, const Edid3D& edid)
  *        listed at the size of Kodi's mode is not used at it (Choose()): where a display declares
  *        3D at 1080p only, side by side and top and bottom of a 2160p mode go out untold.
  */
+inline std::string DeclaredLayouts(std::span<const Mode> modes);
+
+/*!
+ * \brief Hades: what an EDID declares of 3D (Parse(), Supports()), for kodi.log: "frame packing at
+ *        1920x1080@24, 1280x720@60; top-and-bottom at ...; side-by-side (half) at 1920x1080@60,
+ *        3840x2160@60", or empty where it declares nothing. For a driver that lists no 3D modes
+ *        (nvidia-drm), the formats whose half layouts Kodi can tell by the HDMI vendor InfoFrame.
+ */
+inline std::string EdidLayouts(const Edid3D& edid)
+{
+  std::vector<uint8_t> vics = {4,  5,  16, 19, 20, 31, 32, 33, 34,  60,  61,
+                               62, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102};
+  for (const Edid3D::Format& format : edid.listed)
+    if (std::ranges::find(vics, format.vic) == vics.end())
+      vics.push_back(format.vic);
+  std::string text;
+  for (const Layout layout :
+       {Layout::FRAME_PACKING, Layout::TOP_AND_BOTTOM, Layout::SIDE_BY_SIDE_HALF})
+  {
+    std::string names;
+    for (const uint8_t vic : vics)
+      if (Supports(edid, vic, layout))
+        names += (names.empty() ? "" : ", ") + VicName(vic);
+    if (names.empty())
+      continue;
+    text += text.empty() ? "" : "; ";
+    text += LayoutName(layout);
+    text += " at ";
+    text += names;
+  }
+  return text;
+}
+
 inline std::string DeclaredLayouts(std::span<const Mode> modes)
 {
   std::string text;
