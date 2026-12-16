@@ -72,6 +72,12 @@ struct LinkDepthOutput
   bool sdrAt8 = false;
   //! the top of the range of "max bpc": the drivers' own choice
   uint64_t maximum = 0;
+  //! the kernel gives this connector the top of the range at its start, and nothing in Kodi
+  //! lowers it: amdgpu, i915 and xe (drm_connector_attach_max_bpc_property() sets
+  //! max_requested_bpc to the maximum). Where another program that had the output before Kodi
+  //! (a Wayland compositor: Flatpak applications that Kodi starts after it stopped) left it lower,
+  //! the first commit of Kodi on the output puts it back, as it is on a connector that none had.
+  bool defaultsToMaximum = false;
 };
 
 //! "max bpc" holds the link at 8 bits (below 10: nvidia-drm asks NVKMS for 8 there and for
@@ -107,6 +113,9 @@ struct LinkDepthStep
   bool waits = false;
   //! a higher depth is wanted: the request is a modeset for it, where it was not one already
   bool raises = false;
+  //! the depth is the one that the kernel gives the connector, put back on the first commit of
+  //! Kodi on it: another program had left a lower one (defaultsToMaximum)
+  bool restores = false;
 };
 
 /*!
@@ -116,16 +125,31 @@ struct LinkDepthStep
  * \param current "max bpc" in the request being built, or else on the connector (the value of
  *        the last commit that the driver took)
  * \param setsHead the request sets the head again whatever its depth (see above)
+ * \param firstCommit the first commit of Kodi on this output (it sets the head, so setsHead too):
+ *        what it finds of "max bpc" is what the program before it left, which is put back to the
+ *        kernel's own value where that is the top of the range (LinkDepthOutput::defaultsToMaximum),
+ *        in whatever way the link is held, so that a depth below the one of the driver's choice
+ *        (10 where 12 goes) or one of 8 does not stay where Kodi asks for a picture that has more
  */
 constexpr LinkDepthStep LinkDepthFor(const LinkDepthOutput& out,
                                      LinkContent content,
                                      int hdrSetting,
                                      uint64_t current,
-                                     bool setsHead)
+                                     bool setsHead,
+                                     bool firstCommit = false)
 {
-  if (!out.managed || out.maximum < 8)
+  if (out.maximum < 8)
     return {};
+  if (!out.managed)
+  {
+    // (Kodi does not manage the depth here: only what another program left is put back)
+    if (firstCommit && out.defaultsToMaximum && current < out.maximum)
+      return {out.maximum, false, false, true};
+    return {};
+  }
   const uint64_t wanted = LinkDepthWanted(out, content, hdrSetting);
+  if (firstCommit && out.defaultsToMaximum && !LinkHeldAt8(wanted) && current != wanted)
+    return {wanted, false, false, true};
   if (LinkHeldAt8(wanted) == LinkHeldAt8(current))
     return {};
   if (LinkHeldAt8(wanted))
