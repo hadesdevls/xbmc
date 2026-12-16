@@ -28,7 +28,55 @@ struct FollowCandidate
   std::string name; //!< the driver's name of the output (CAEDeviceInfo::m_deviceName)
   Display display{Display::UNKNOWN};
   bool usable{false}; //!< it can be used for this kind of output (PCM, or passthrough)
+  std::string family; //!< OutputFamily() of the output; empty when not known
 };
+
+/*!
+ * \brief Hades: the outputs of the same kind on the same card as an output, to tell an output that
+ * could not be opened when the outputs were listed from one whose card is not there
+ * \param name the driver's name of the output
+ * \param friendlyName its friendly name (CAEDeviceInfo::GetFriendlyName(): the name of its card)
+ * \return for an ALSA name with a card ("hdmi:CARD=NVidia,DEV=0"), its kind and its card
+ *         ("hdmi:NVidia"); else the friendly name; empty when there is neither
+ *
+ * The four HDMI outputs of an NVIDIA card are "hdmi:NVidia" all four; the analog output of the
+ * sound chip of a laptop ("@:CARD=PCH,DEV=0") is not of the family of the HDMI output of its
+ * integrated graphics ("hdmi:CARD=PCH,DEV=0"), which is gone when the laptop starts with its
+ * dedicated graphics only.
+ */
+inline std::string OutputFamily(const std::string& name, const std::string& friendlyName)
+{
+  const size_t colon = name.find(':');
+  if (colon != std::string::npos)
+  {
+    size_t at = name.find("CARD=", colon + 1);
+    while (at != std::string::npos && name[at - 1] != ':' && name[at - 1] != ',')
+      at = name.find("CARD=", at + 1);
+    if (at != std::string::npos)
+    {
+      const size_t start = at + 5;
+      const size_t end = name.find(',', start);
+      const std::string card =
+          name.substr(start, end == std::string::npos ? std::string::npos : end - start);
+      if (!card.empty())
+        return name.substr(0, colon) + ':' + card;
+    }
+  }
+  return friendlyName;
+}
+
+//! Whether an output of a family (OutputFamily()) is among the outputs; never for an empty one
+inline bool FamilyListed(const std::vector<FollowCandidate>& outputs, const std::string& family)
+{
+  if (family.empty())
+    return false;
+  for (const auto& output : outputs)
+  {
+    if (output.family == family)
+      return true;
+  }
+  return false;
+}
 
 /*!
  * \brief Hades: the output that the engine uses for a configured one (CActiveAESink::FollowDisplay())
@@ -50,12 +98,17 @@ struct FollowCandidate
  * that was followed to stays in use while it is there, has no display either and is not the
  * configured one (a TV that is switched off, and an instant of every change of the display mode).
  * An output whose driver cannot tell (UNKNOWN), and a configured output that is not there and is
- * no HDMI or DisplayPort one, are not followed away from.
+ * no HDMI or DisplayPort one, are not followed away from. Nor is a configured output that is not
+ * there while other outputs of its family are (configuredFamily: OutputFamily()): that is a port
+ * of a card that is there, which could not be opened when the outputs were listed (in use, or the
+ * instant of a change of the display), not a graphics chip that is off; another output of that
+ * card is another display.
  */
 inline int FollowedDisplayOutput(const std::vector<FollowCandidate>& outputs,
                                  const std::string& configured,
                                  bool configuredIsDisplayOutput,
-                                 const std::string& followed)
+                                 const std::string& followed,
+                                 const std::string& configuredFamily = std::string())
 {
   int at = -1;
   for (size_t i = 0; i < outputs.size(); ++i)
@@ -68,7 +121,7 @@ inline int FollowedDisplayOutput(const std::vector<FollowCandidate>& outputs,
   }
 
   if (at >= 0 ? outputs[at].display != FollowCandidate::Display::ABSENT
-              : !configuredIsDisplayOutput)
+              : !configuredIsDisplayOutput || FamilyListed(outputs, configuredFamily))
     return -1;
 
   int first = -1;
@@ -105,9 +158,7 @@ inline int FollowedDisplayOutput(const std::vector<FollowCandidate>& outputs,
  * \param configured the device of the setting
  * \param followed the device that CActiveAESink::FollowDisplay() gives for it
  * \param missing the outputs that the engine listed in this start do not include the configured one
- * \param sameDevice the output that Kodi validates the configured one to
- *        (CActiveAESink::ValidateOuputDevice()) when Kodi takes it for the same device (the same
- *        driver and card name: AESinkDevice::IsSameDeviceAs()); empty otherwise
+ * \param familyListed ... but they include other outputs of its family (OutputFamily())
  * \param fallback the output that the sink opens when the one asked for cannot be opened
  *        (CActiveAESink::FallbackOutput()); empty when none
  * \return the device to use
@@ -118,21 +169,22 @@ inline int FollowedDisplayOutput(const std::vector<FollowCandidate>& outputs,
  * display takes, were asked of the configured output, whose formats are not known, so nothing passed
  * through (Dolby TrueHD decoded in every stream of a session of 2026-10-17, until the output was
  * chosen again in the settings). That output is now chosen before, so that all of it is about the
- * output in use: where the streams went is not changed. An output with the same card name is taken
- * for the configured one renamed, as Kodi does when it starts (it saved it in the setting then; the
- * setting is now not written). When the output is there again (a change of the outputs lists them
- * again), it is used again.
+ * output in use: where the streams went is not changed. When the output is there again (a change of
+ * the outputs lists them again), it is used again.
+ *
+ * Only an output whose family is not there at all is replaced so. One that is missing beside the
+ * other outputs of its family (the HDMI output of the TV on an NVIDIA card, which could not be
+ * opened when the outputs were listed) stays the output, and is tried as before: another output of
+ * its card would be another display, and it is most likely there again at the next listing.
  */
 inline std::string OutputForSetting(const std::string& configured,
                                     const std::string& followed,
                                     bool missing,
-                                    const std::string& sameDevice,
+                                    bool familyListed,
                                     const std::string& fallback)
 {
-  if (followed != configured || !missing)
+  if (followed != configured || !missing || familyListed)
     return followed;
-  if (!sameDevice.empty())
-    return sameDevice;
   if (!fallback.empty())
     return fallback;
   return configured;
