@@ -1,0 +1,156 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fi_fi\n"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Päivitä kaikki sisältö"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Lopeta päivitys"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Sisäänrakennettu"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR-päätekohtaiset toiminnot"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Päätekohtaiset asetukset"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Mikään aktiivisista PVR-päätteistä ei tarjoa päätekohtaisia asetuksia."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Kun sinun täytyy kirjoittaa tekstiä, Kodin virtuaalinäppäimistö tulee näkyviin tvOS:n sisäänrakennetun näppäimistön sijaan"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Suorita peliä samassa tahdissa näytön kanssa, kun niiden virkistystaajuudet ovat lähellä toisiaan, ja muunna sen ääni vastaamaan. Tämä välttää toistuvat ruudut ja pienentää ohjausviivettä."
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Tallennustilanteen voi ladata vain emulaattorilla '{0:s}'. Poistetaanko tallennustilanne ja jatketaanko?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Poista tallennustilanne"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Emulaattori '{0:s}' ei löytänyt tiedostoa {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Emulaattori '{0:s}' ei löytänyt tarvitsemiaan tiedostoja, kuten BIOS-tiedostoja."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Suurin nopeuden muutos"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Kuinka paljon pelin oma virkistystaajuus saa poiketa näytön taajuudesta, jotta peliä voi silti suorittaa samassa tahdissa. Pelin nopeus ja ääni muuttuvat enintään tämän verran."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Ansaitse kaksinkertaisia pisteitä tuovia saavutuksia. Taaksepäin, tallennustilanteiden lataus, hidastus ja huijaukset eivät ole käytettävissä tämän ollessa päällä, ja sen käyttöönotto käynnistää pelin uudelleen."
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Salli jo ansaittujen saavutusten lauetessa uudelleen."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} ei ole käytettävissä"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Hardcore-tila poistettu käytöstä. Saavutukset ansaitaan tavallisessa tilassa."
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Tallennustilanteiden lataus"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Taaksepäin"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Ohjekirja"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Hardcore-tila"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Hidastus"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Hardcore-istunnon aloittaminen käynnistää pelin uudelleen. Tallentamaton eteneminen menetetään."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Hardcore-tila: {0:d} / {1:d} saavutusta avattu"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Voi jäädä väliin"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Saavutussarja"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Läpäisty"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} / {1:d} läpäisyyn"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Ei käytössä"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Pääsarja"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Yritys käynnissä"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Tulee voimaan, kun seuraavan kerran lataat pelin."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Tämä asetus vie PVR-taustajärjestelmäsi erityisasetuksiin, jos PVR-lisäosa ja taustajärjestelmä tukevat niitä."
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Käytä Dolby Vision -laajennuksia"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Käytä järjestelmän Dolby Vision -laajennuksia Dolby Vision -profiilien 5, 7 (ei sisällä FEL-rekonstruktiota), 8 ja 10 videon oikeaan näyttämiseen."
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Valitse skannaustoiminto videoiden lisämateriaaleille 'extras'-kansiossa.[CR][Käytössä] Skannaa lisämateriaalit tavallisten videoiden tapaan.[CR][Ei käytössä] Lisää lisämateriaalit kirjastoon niihin liittyvälle videolle."
