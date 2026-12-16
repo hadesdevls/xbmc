@@ -248,7 +248,8 @@ struct dvbridge_candidate *dvbridge_prepare_why(
 
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover)
 {
-    if (!candidate || !candidate->metadata || cover > 63)
+    if (!candidate || !candidate->metadata ||
+        cover >= DVBRIDGE_DV_SUBTITLES_GONE * 2u)
         return false;
     if (cover == candidate->cover)
         return true;
@@ -258,6 +259,13 @@ bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cov
     candidate->state = state;
     candidate->cover = cover;
     return true;
+}
+
+unsigned dvbridge_candidate_subtitle_held(const struct dvbridge_candidate *candidate, const char **why)
+{
+    if (why)
+        *why = candidate ? candidate->state.sub_why : NULL;
+    return candidate ? candidate->state.sub_held : 0u;
 }
 
 void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate)

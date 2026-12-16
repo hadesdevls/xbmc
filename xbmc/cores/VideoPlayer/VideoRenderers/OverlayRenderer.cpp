@@ -968,6 +968,7 @@ void CRenderer::PrepareOverlays(int idx)
   bool doMarkDirty = false;
   bool newSubtitle = false;
   m_visible.Begin();
+  m_textDrawn.reset();
   for (auto& e : m_buffers[idx])
   {
     // Clear last frame's cached output; libass may have invalidated the
@@ -1011,6 +1012,19 @@ void CRenderer::PrepareOverlays(int idx)
         ovAss.GetLibassHandler()->RenderImage(e.pts, rOpts, m_overlayStyle, &currentChange);
     if (e.renderedImages)
       m_visible.Text();
+    // Hades: where the text is drawn (TextDrawn()): libass's frame is the screen (GetRenderOptions())
+    for (const ASS_Image* img = e.renderedImages; img; img = img->next)
+    {
+      if (img->w <= 0 || img->h <= 0)
+        continue;
+      const CRect r(m_rv.x1 + static_cast<float>(img->dst_x), m_rv.y1 + static_cast<float>(img->dst_y),
+                    m_rv.x1 + static_cast<float>(img->dst_x + img->w),
+                    m_rv.y1 + static_cast<float>(img->dst_y + img->h));
+      if (m_textDrawn)
+        m_textDrawn->Union(r);
+      else
+        m_textDrawn = r;
+    }
     if (currentChange > 0)
     {
       // Persist on the overlay so a skipped GUI render does not drop the change.

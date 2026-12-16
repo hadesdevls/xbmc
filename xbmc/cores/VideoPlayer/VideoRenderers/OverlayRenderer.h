@@ -176,6 +176,14 @@ namespace OVERLAY {
     // render overlays already in HDR (not sRGB)
     // Hades: returns the rectangle that bounds the quads drawn (screen coordinates; none: nothing drawn)
     std::optional<CRect> RenderHDROverlays(int idx);
+    //! Hades: the rectangle that bounds the text subtitles of the frame prepared last
+    //! (PrepareOverlays(): what libass draws, in screen coordinates; none: no text drawn), which the
+    //! GUI pass draws (for the bars of native Dolby Vision, issue #40)
+    std::optional<CRect> TextDrawn() const
+    {
+      std::unique_lock lock(m_section);
+      return m_textDrawn;
+    }
 
     /*!
      * \brief Pre-walk hook: render libass output for the present slot.
@@ -368,6 +376,8 @@ namespace OVERLAY {
     //! Hades: the subtitles on screen (GetSubtitleEvent()): set by PrepareOverlays(), and their
     //! place by the drawing of the left eye (or of the one picture)
     bool m_subtitleVisible{false};
+    // Hades: TextDrawn()
+    std::optional<CRect> m_textDrawn;
     uint64_t m_subtitleEventCount{0};
     std::optional<CRect> m_subtitleArea;
     // Current subtitle position

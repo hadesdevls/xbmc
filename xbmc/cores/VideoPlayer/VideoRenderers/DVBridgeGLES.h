@@ -349,6 +349,10 @@ public:
   //! Hades: the box of the raster that something is drawn in (x0, y0, x1, y1, rows from the top), for
   //! the next Pack() with Cover::BOX; supposed: not measured for this frame (dvbridge_render_set_cover_box())
   void SetCoverBox(const int box[4], bool supposed);
+  //! Hades: the subtitles of the frame, for the next Pack(): the box of the raster they are drawn in
+  //! (nullptr: none), and which subtitles are on (0: none), so that a bar that they keep coming over
+  //! stays in the level 5 area sent (issue #40, dvbridge_render_set_subtitles())
+  void SetSubtitles(const int box[4], unsigned int stream);
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover = Cover::NONE);
   //! Hades: a transport frame that marks the end of the signal (video/dveos): black, with the
   //! packets of the last frame with EOS set (dvbridge_eos.h), into framebuffer as Pack() packs.
@@ -720,6 +724,8 @@ private:
   DVBRIDGE::DiagnosticFailures m_failures;
   unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some
   bool m_reportedFrame{false};
+  //! Hades: the edges held in the level 5 area for subtitles, as kodi.log said them last (Pack())
+  unsigned int m_subtitleHeldSaid{0};
   //! Hades: the layers of the video and the RPU of its first picture drawn, in the log once a video,
   //! whichever bridge draws it (DVBridgeLayers.h). layer: the enhancement layer as imported, or nullptr;
   //! layerFrame: that layer as decoded (also one set aside, or one that could not be imported), or

@@ -9199,6 +9199,29 @@ void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays(
     glEnable(GL_SCISSOR_TEST);
 }
 
+void CWinSystemGbmGLESContext::SetDVBridgeSubtitles(const std::optional<std::array<float, 4>>& drawn,
+                                                    unsigned int stream)
+{
+  // Hades: in the raster as the overlays are taken (EndDVBridgeHDROverlays()), two pixels more on
+  // each side for the bilinear sample
+  if (!m_dvFrame || !m_dvBridge)
+    return;
+  const float sw = static_cast<float>(GetGfxContext().GetWidth());
+  const float sh = static_cast<float>(GetGfxContext().GetHeight());
+  if (!drawn || sw <= 0.0f || sh <= 0.0f)
+  {
+    m_dvBridge->SetSubtitles(nullptr, stream);
+    return;
+  }
+  const float sx = DVBRIDGE::TRANSPORT_WIDTH / sw, sy = DVBRIDGE::TRANSPORT_HEIGHT / sh;
+  const auto at = [](float v, int lo, int hi) { return std::clamp(static_cast<int>(v), lo, hi); };
+  const std::array<int, 4> box{at(std::floor((*drawn)[0] * sx) - 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
+                               at(std::floor((*drawn)[1] * sy) - 2, 0, DVBRIDGE::TRANSPORT_HEIGHT),
+                               at(std::ceil((*drawn)[2] * sx) + 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
+                               at(std::ceil((*drawn)[3] * sy) + 2, 0, DVBRIDGE::TRANSPORT_HEIGHT)};
+  m_dvBridge->SetSubtitles(box.data(), stream);
+}
+
 bool CWinSystemGbmGLESContext::EndDVBridgeAfterVideo()
 {
   // Hades: the output goes back to the menus in Dolby Vision, where they go on (CDVMenus::AfterVideo())

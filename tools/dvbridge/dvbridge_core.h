@@ -193,12 +193,23 @@ void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
  * blanking margins (dvbridge_active_area()) stay the film's.
  * Hades: with DVBRIDGE_DV_COVER_GUESS the edges of cover are supposed (a frame presented a frame ahead,
  * whose drawing is not measured yet) and held only until a cover with DVBRIDGE_DV_COVER_MEASURED, the
- * edges of what is drawn now, lets them go (dvbridge_dv_metadata()). Up to 63. */
+ * edges of what is drawn now, lets them go (dvbridge_dv_metadata()).
+ * Hades: DVBRIDGE_DV_COVER_SUBTITLES times the edges that subtitles are drawn over, and
+ * DVBRIDGE_DV_SUBTITLES_GONE where the subtitles were turned off or changed: a bar that subtitles keep
+ * coming over stays in the area (issue #40, dvbridge_metadata.h). Up to 2047. */
 #ifndef DVBRIDGE_DV_COVER_GUESS
 #define DVBRIDGE_DV_COVER_GUESS 16u
 #define DVBRIDGE_DV_COVER_MEASURED 32u
 #endif
+#ifndef DVBRIDGE_DV_COVER_SUBTITLES
+#define DVBRIDGE_DV_COVER_SUBTITLES 64u
+#define DVBRIDGE_DV_SUBTITLES_GONE 1024u
+#endif
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover);
+/* Hades: the edges (1 left, 2 right, 4 top, 8 bottom) that the candidate holds in the area sent for
+ * subtitles that keep coming over their bars; why (may be NULL): why one was last let go (a fixed
+ * text), NULL where none was */
+unsigned dvbridge_candidate_subtitle_held(const struct dvbridge_candidate *candidate, const char **why);
 /* Hades: the edges of the active picture (1 left, 2 right, 4 top, 8 bottom) whose bars a rectangle of
  * the 3840x2160 raster reaches into: box, x0, y0, x1, y1 with rows from the raster's top and x1, y1
  * past its last pixel (empty where x1 <= x0 or y1 <= y0); margins, the blanking margins

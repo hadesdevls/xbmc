@@ -114,6 +114,15 @@ struct dvbridge_dv {
      * (cover with DVBRIDGE_DV_COVER_GUESS: a frame presented a frame ahead, whose drawing is not known
      * yet); a measurement of what is drawn (DVBRIDGE_DV_COVER_MEASURED) takes these out at once */
     double guessed_until[4];
+    /* Hades: subtitles over the bars (DVBRIDGE_DV_COVER_SUBTITLES), for each edge (left, right, top,
+     * bottom): the last presentation time with subtitles drawn over the bar beyond it (sub_last;
+     * sub_seen: there was one since the video began or went back), and whether the frame before had
+     * them (sub_was); the edges held in the active area sent for subtitles that keep coming
+     * (sub_held), and why one was last let go (sub_why, a fixed text; NULL: none was) */
+    double sub_last[4];
+    bool sub_seen[4], sub_was[4];
+    unsigned sub_held;
+    const char *sub_why;
     /* Hades: the display reads Dolby Vision display management 2 or 3 (its Dolby VSVDB says so):
      * the frames carry the content mapping v2.9 part of their metadata, levels 1, 2, 4 and 5, and
      * the v4.0 part, levels 3, 8 to 11 and 254, is left out. An RPU carries the two parts as two
@@ -268,6 +277,21 @@ struct dvbridge_dv {
 #define DVBRIDGE_DV_COVER_GUESS 16u
 #define DVBRIDGE_DV_COVER_MEASURED 32u
 #endif
+/* Hades: subtitles over the bars (issue #40). DVBRIDGE_DV_COVER_SUBTITLES times the edges (1 left, 2
+ * right, 4 top, 8 bottom) whose bars the subtitles of the frame are drawn over; DVBRIDGE_DV_SUBTITLES_GONE:
+ * the subtitles were turned off, or others chosen, since the frame before. A bar that subtitles come
+ * over again within DVBRIDGE_DV_SUBTITLE_HOLD of the last ones over it (a second line, and every one
+ * after it) stays in the area sent until none has been drawn over it for that long, the subtitles are
+ * turned off or changed, or the video goes back or starts again: a display that lifts the shadows
+ * inside the area then lifts the black of that bar once, not with each line (it was: open with each
+ * line and closed DVBRIDGE_DV_COVER_HOLD after it). The first line is held as anything drawn is. What
+ * else is drawn (the OSD, the volume, a notice) comes when the user asks for it, not line after line:
+ * held as before, so that the bars are black again 2 s after it. */
+#ifndef DVBRIDGE_DV_COVER_SUBTITLES
+#define DVBRIDGE_DV_COVER_SUBTITLES 64u
+#define DVBRIDGE_DV_SUBTITLES_GONE 1024u
+#endif
+#define DVBRIDGE_DV_SUBTITLE_HOLD (30.0 * DVBRIDGE_PTS_PER_SECOND)
 /* A check that the enclosing function makes: it returns false when x does not hold. */
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Hades: the same where a frame is refused, saying why in d->refused: a fixed text, which the
@@ -871,6 +895,17 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         memset(d->held_until, 0, sizeof(d->held_until));
         memset(d->guessed_until, 0, sizeof(d->guessed_until));
     }
+    /* Hades: ... nor any held for subtitles (DVBRIDGE_DV_COVER_SUBTITLES), nor where the subtitles were
+     * turned off or changed */
+    const bool back = d->frames && pts < d->last_pts;
+    if (back || (cover & DVBRIDGE_DV_SUBTITLES_GONE)) {
+        if (d->sub_held)
+            d->sub_why = back ? "the video went back" : "the subtitles were turned off or changed";
+        memset(d->sub_last, 0, sizeof(d->sub_last));
+        memset(d->sub_seen, 0, sizeof(d->sub_seen));
+        memset(d->sub_was, 0, sizeof(d->sub_was));
+        d->sub_held = 0;
+    }
     /* Hades: a measurement of what is drawn over the picture now replaces what was supposed of it
      * (DVBRIDGE_DV_COVER_GUESS): the edges supposed while it was not known are let go at once, and
      * not held for DVBRIDGE_DV_COVER_HOLD as if something had been seen there */
@@ -884,7 +919,25 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             else
                 d->held_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
         }
-        if (d->held_until[j] > pts || d->guessed_until[j] > pts)
+        /* Hades: subtitles over the bar of this edge: a line that comes within DVBRIDGE_DV_SUBTITLE_HOLD of
+         * the last one over it holds the edge, until none has come for that long (a pause, a repeat of the
+         * frame, changes nothing) */
+        if (!repeat) {
+            const bool sub = (cover / DVBRIDGE_DV_COVER_SUBTITLES) >> j & 1;
+            if (sub) {
+                if (!d->sub_was[j] && d->sub_seen[j] &&
+                    pts - d->sub_last[j] <= DVBRIDGE_DV_SUBTITLE_HOLD)
+                    d->sub_held |= 1u << j;
+                d->sub_seen[j] = true;
+                d->sub_last[j] = pts;
+            }
+            d->sub_was[j] = sub;
+            if ((d->sub_held >> j & 1) && pts - d->sub_last[j] > DVBRIDGE_DV_SUBTITLE_HOLD) {
+                d->sub_held &= ~(1u << j);
+                d->sub_why = "no subtitle over it for 30 s";
+            }
+        }
+        if (d->held_until[j] > pts || d->guessed_until[j] > pts || (d->sub_held >> j & 1))
             taken |= 1u << j;
     }
     d->reading.skipped = d->reading.skipped_level = 0;
