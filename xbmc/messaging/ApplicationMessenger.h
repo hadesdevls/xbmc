@@ -439,8 +439,14 @@ public:
 
   /*
    * \brief Signals the shutdown of the application and message processing
+   *
+   * No message is accepted or processed any more. Every thread waiting for one that wasn't
+   * processed goes on, as the application waits for those threads next. So does one waiting for
+   * the answer to a question or a notice on screen (TMSG_GUI_DIALOG_YESNO, TMSG_GUI_DIALOG_OK):
+   * the application may be stopped from the loop of that dialog, and those don't use anything of
+   * the thread that waits once the dialog is open. It gets the result for no answer.
    */
-  void Stop() { m_bStop = true; }
+  void Stop();
 
   //! \brief Returns true if this is the process / app loop thread.
   bool IsProcessThread() const;
@@ -450,11 +456,16 @@ private:
   CApplicationMessenger const& operator=(CApplicationMessenger const&) = delete;
 
   int SendMsg(ThreadMessage&& msg, bool wait);
-  void Enqueue(ThreadMessage* msg);
+  /*!
+   * \brief Queue a message, unless message processing was stopped
+   * \return true if the message now belongs to the queue, false if it was deleted
+   */
+  bool Enqueue(ThreadMessage* msg);
   void ProcessMessage(ThreadMessage *pMsg);
 
   std::queue<ThreadMessage*> m_vecMessages; /*!< queue for regular messages */
   std::queue<ThreadMessage*> m_vecWindowMessages; /*!< queue for UI messages */
+  std::vector<std::shared_ptr<CEvent>> m_openDialogs; /*!< who waits for the dialogs being shown */
   std::map<int, IMessageTarget*> m_mapTargets; /*!< a map of registered receivers indexed on the message mask*/
   CCriticalSection m_critSection;
   std::thread::id m_guiThreadId;

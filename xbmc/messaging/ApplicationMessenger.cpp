@@ -61,6 +61,19 @@ CApplicationMessenger::~CApplicationMessenger()
   Cleanup();
 }
 
+void CApplicationMessenger::Stop()
+{
+  std::unique_lock lock(m_critSection);
+
+  // with the lock, so that no message is queued after Cleanup()
+  m_bStop = true;
+
+  for (const auto& waitEvent : m_openDialogs)
+    waitEvent->Set();
+
+  Cleanup();
+}
+
 void CApplicationMessenger::Cleanup()
 {
   std::unique_lock lock(m_critSection);
@@ -91,12 +104,12 @@ void CApplicationMessenger::Cleanup()
 int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
 {
   std::shared_ptr<CEvent> waitEvent;
-  std::shared_ptr<int> result;
+  std::shared_ptr<std::atomic<int>> result;
 
   if (wait)
   {
     //Initialize result here as it's not needed for posted messages
-    message.result = std::make_shared<int>(-1);
+    message.result = std::make_shared<std::atomic<int>>(-1);
     // check that we're not being called from our application thread, else we'll be waiting
     // forever!
     if (m_guiThreadId != CThread::GetCurrentThreadId())
@@ -122,7 +135,8 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
 
   // once queued the app thread may process and delete msg, so touching it after
   // this is a race (yarc - "yet another race condition")
-  Enqueue(msg);
+  if (!Enqueue(msg))
+    return -1;
 
   if (waitEvent) // ... it just so happens we have a spare reference to the
                  //  waitEvent ... just for such contingencies :)
@@ -143,13 +157,21 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
   return -1;
 }
 
-void CApplicationMessenger::Enqueue(ThreadMessage* msg)
+bool CApplicationMessenger::Enqueue(ThreadMessage* msg)
 {
   std::unique_lock lock(m_critSection);
+  if (m_bStop)
+  {
+    delete msg;
+    return false;
+  }
+
   if (msg->dwMessage == TMSG_GUI_MESSAGE)
     m_vecWindowMessages.push(msg);
   else
     m_vecMessages.push(msg);
+
+  return true;
 }
 
 int CApplicationMessenger::SendMsg(uint32_t messageId)
@@ -179,7 +201,8 @@ bool CApplicationMessenger::SendMsgAbortable(
   ThreadMessage* msg = new ThreadMessage{messageId, param1, param2, payload};
   msg->waitEvent = waitEvent;
   msg->claimed = claimed;
-  Enqueue(msg); // msg may be deleted from here on
+  if (!Enqueue(msg)) // msg may be deleted from here on
+    return false;
 
   // ensure the thread doesn't hold the graphics lock
   std::optional<CSingleExit> exit;
@@ -285,8 +308,21 @@ void CApplicationMessenger::ProcessMessage(ThreadMessage *pMsg)
   const auto it = m_mapTargets.find(mask);
   if (it != m_mapTargets.end())
   {
-    CSingleExit exit(m_critSection);
-    it->second->OnApplicationMessage(pMsg);
+    // Stop() may be called before this returns, and must let go whoever waits for it
+    const std::shared_ptr<CEvent> dialogEvent{pMsg->dwMessage == TMSG_GUI_DIALOG_YESNO ||
+                                                      pMsg->dwMessage == TMSG_GUI_DIALOG_OK
+                                                  ? pMsg->waitEvent
+                                                  : nullptr};
+    if (dialogEvent)
+      m_openDialogs.emplace_back(dialogEvent);
+
+    {
+      CSingleExit exit(m_critSection);
+      it->second->OnApplicationMessage(pMsg);
+    }
+
+    if (dialogEvent)
+      std::erase(m_openDialogs, dialogEvent);
   }
   else
     CLog::LogF(LOGERROR, "receiver {} is not defined", mask);
