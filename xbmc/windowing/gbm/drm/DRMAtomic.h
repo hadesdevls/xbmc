@@ -34,6 +34,8 @@ public:
   void FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, bool async) override;
   bool SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo) override;
   bool SetActive(bool active) override;
+  //! The CRTC is meant to be on (false while DPMS keeps the display off).
+  bool IsActive() const { return m_active; }
   bool InitDrm() override;
   void DestroyDrm() override;
   bool SupportsFencing() override { return true; }

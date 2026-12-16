@@ -3,6 +3,7 @@
 
 #include "DRMObject.h"
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace KODI::WINDOWING::GBM
@@ -38,8 +39,15 @@ public:
     m_saved.clear();
     m_owner = nullptr;
     m_transportLive = false;
+    m_backend = Backend::NONE;
+    m_restartNotice = true;
   }
   bool Captured() const { return !m_saved.empty(); }
+  //! The backend of the captured output (NONE when nothing is captured).
+  Backend CapturedBackend() const { return m_backend; }
+  //! True once per capture, so that a refused restart of the output, retried once a second while
+  //! the display refuses it, is logged as a warning only once.
+  bool TakeRestartNotice() { return std::exchange(m_restartNotice, false); }
   //! The transport has been committed once since the capture: the output already has the
   //! transport properties, so the next transport frames change only the framebuffer.
   bool TransportLive() const { return m_transportLive; }
@@ -58,5 +66,7 @@ private:
   std::vector<Property> m_saved;
   CDRMAtomic* m_owner = nullptr;
   bool m_transportLive = false;
+  Backend m_backend = Backend::NONE;
+  bool m_restartNotice = true;
 };
 }
