@@ -22,7 +22,7 @@ constexpr uint64_t NV_S31_32_ONE = uint64_t{1} << 32;
 CDVBridgeState::Backend CDVBridgeState::GetBackend(CDRMConnector& connector)
 {
   if (connector.SupportsProperty("DVBRIDGE_DV_STANDARD_LAB"))
-    return Backend::INTEL;
+    return Backend::KERNEL;
   if (connector.GetType() == "HDMI-A" && connector.SupportsProperty("NV_HDMI_VSIF_METADATA") &&
       connector.SupportsProperty("max bpc") && connector.SupportsProperty("dithering mode"))
     return Backend::NVIDIA;
@@ -41,7 +41,7 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
   const Backend backend = GetBackend(*connector);
   if (backend == Backend::NONE)
     return false;
-  if (backend == Backend::INTEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
+  if (backend == Backend::KERNEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
     return false;
   // Nothing else may already be sending its own HDMI vendor InfoFrame through the property.
   if (backend == Backend::NVIDIA && connector->GetPropertyValue("NV_HDMI_VSIF_METADATA") != 0)
@@ -76,7 +76,7 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
     return true;
   };
 
-  if (backend == Backend::INTEL)
+  if (backend == Backend::KERNEL)
   {
     if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
         !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||

@@ -444,7 +444,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
   const std::string status =
       reason ? std::string("unavailable: ") + reason
              : std::string("available with the ") +
-                   (backend == CDVBridgeState::Backend::NVIDIA ? "NVIDIA" : "Intel") +
+                   (backend == CDVBridgeState::Backend::NVIDIA ? "NVIDIA" : "kernel property") +
                    " backend";
   {
     std::unique_lock lock(m_dvOutputStatusLock);
