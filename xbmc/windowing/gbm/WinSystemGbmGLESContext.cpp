@@ -7877,13 +7877,22 @@ void CWinSystemGbmGLESContext::DVAheadWaited(bool late, double periodMs)
     return;
   if (m_dvAhead.PresentedWaiting(late, periodMs) != CDVAhead::Change::NEEDED)
     return;
-  CLog::Log(LOGINFO,
-            "DVBridge: frames presented the way that waits missed their refresh again and again "
-            "({} and then {} of {} frames without GUI elements, in two of the last three runs of "
-            "them; GPU {:.1f} ms on average, of the {:.1f} ms of a refresh): presenting them a "
-            "frame ahead is now called for",
-            m_dvAhead.MissedBefore(), m_dvAhead.MissedLast(), CDVAhead::MISS_WINDOW,
-            m_dvAhead.Average(), periodMs);
+  if (m_dvAhead.QuickRuns())
+    CLog::Log(LOGINFO,
+              "DVBridge: frames presented the way that waits missed their refresh with a large "
+              "part of them ({} and then {} of {} frames without GUI elements, in two runs of "
+              "them in a row; GPU {:.1f} ms on average, of the {:.1f} ms of a refresh): "
+              "presenting them a frame ahead is now called for",
+              m_dvAhead.QuickMissedBefore(), m_dvAhead.QuickMissedLast(), CDVAhead::QUICK_WINDOW,
+              m_dvAhead.Average(), periodMs);
+  else
+    CLog::Log(LOGINFO,
+              "DVBridge: frames presented the way that waits missed their refresh again and again "
+              "({} and then {} of {} frames without GUI elements, in two of the last three runs of "
+              "them; GPU {:.1f} ms on average, of the {:.1f} ms of a refresh): presenting them a "
+              "frame ahead is now called for",
+              m_dvAhead.MissedBefore(), m_dvAhead.MissedLast(), CDVAhead::MISS_WINDOW,
+              m_dvAhead.Average(), periodMs);
 #endif
 }
 
