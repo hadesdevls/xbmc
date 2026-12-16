@@ -208,6 +208,12 @@ private:
   void SetAmpMuted(bool bSetTo);
   void SetMenuLanguage(const char* strLanguage);
   void OnTvStandby(void);
+  //! Hades: an error or a warning of libCEC in kodi.log, without its repetitions (CecLogMessage())
+  void LogCecProblem(int level, const std::string& message);
+  //! Hades: the count of the repetitions of the last one, and of those not written, once their
+  //! minute has gone (or always)
+  void FlushCecProblem(bool always);
+  void FlushCecProblemLocked(bool repeats, bool dropped, std::chrono::steady_clock::time_point now);
 
   // callbacks from libCEC
   static void CecLogMessage(void* cbParam, const CEC::cec_log_message* message);
@@ -271,6 +277,17 @@ private:
   mutable std::mutex m_noteLock;
   std::string m_noteAdapter;
   std::string m_notePicture;
+  //! Hades: LogCecProblem(): the last error or warning of libCEC, when it was logged, and how many
+  //! times it came again since
+  std::mutex m_logProblemMutex;
+  std::string m_lastProblem;
+  int m_lastProblemLevel{0};
+  std::chrono::steady_clock::time_point m_lastProblemTime;
+  unsigned int m_lastProblemRepeats{0};
+  static constexpr unsigned int MAX_CEC_PROBLEMS_PER_MINUTE{20};
+  std::chrono::steady_clock::time_point m_problemWindowStart{};
+  unsigned int m_problemsInWindow{0};
+  unsigned int m_problemsDropped{0};
   //! Hades: ProcessAdapterState(): what the adapter was found to be, and when it is looked at next
   CEC_STATE::CWatch m_stateWatch;
   std::chrono::steady_clock::time_point m_stateNext{};
