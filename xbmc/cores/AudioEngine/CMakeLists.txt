@@ -46,6 +46,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEDeviceInfo.h
             Utils/AELimiter.h
             Utils/AEPackIEC61937.h
+            Utils/AEPcmChannels.h
             Utils/AERingBuffer.h
             Utils/AEStreamData.h
             Utils/AEStreamInfo.h

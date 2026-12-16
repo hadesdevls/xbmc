@@ -16,10 +16,12 @@
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Encoders/AEEncoderFFmpeg.h"
 #include "cores/AudioEngine/Interfaces/IAudioCallback.h"
+#include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/DataCacheCore.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
@@ -2975,6 +2977,7 @@ void CActiveAE::LoadSettings()
 
   m_settings.config = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CONFIG);
   m_settings.channels = (m_sink.GetDeviceType(m_settings.device) == AE_DEVTYPE_IEC958) ? AE_CH_LAYOUT_2_0 : settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CHANNELS);
+  LimitChannelsToDisplay();
   m_settings.samplerate = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_SAMPLERATE);
 
   m_settings.stereoupmix = IsSettingVisible(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX) ? settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX) : false;
@@ -2999,6 +3002,43 @@ void CActiveAE::LoadSettings()
   m_settings.silenceTimeoutMinutes = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_STREAMSILENCE);
   m_settings.mixSubLevel = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_MIXSUBLEVEL) / 100.0;
   m_settings.lowLatencyMode = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_LOWLATENCY);
+}
+
+// Hades: the channels of PCM are limited to what the display of the output takes, as its audio data
+// say (AEPcmChannels.h): a display that takes 2 channels of PCM gets 2, the same as with the
+// "Number of channels" setting at 2.0, and so does what Kodi does then: a multichannel track is
+// downmixed to stereo, or, where passthrough and "Enable Dolby Digital transcoding" are on,
+// encoded to Dolby Digital (Dolby Digital Plus where that passes through) and passed through
+// (ApplySettingsToFormat()). The setting is not changed: when the display takes more again (its audio data change, which
+// is a device change, and the settings are loaded again), the setting holds as it was.
+// <audio><pcmchannelsfromeld>false</pcmchannelsfromeld></audio> in advancedsettings.xml turns it
+// off, for a display that takes more than it says.
+void CActiveAE::LimitChannelsToDisplay()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  const unsigned int most = !advanced || advanced->m_audioPcmChannelsFromEld
+                                ? m_sink.GetMaxPcmChannels(m_settings.device)
+                                : 0;
+  const int limited = AE::PCM::LimitLayout(m_settings.channels, most);
+  // in the log when it changes
+  const std::string told = limited != m_settings.channels
+                               ? m_settings.device + '|' + std::to_string(m_settings.channels) +
+                                     '|' + std::to_string(most)
+                               : std::string();
+  if (told != m_channelsLimitTold)
+  {
+    m_channelsLimitTold = told;
+    if (!told.empty())
+      CLog::Log(LOGINFO,
+                "ActiveAE - the display of '{}' takes PCM in {} channels at most (its audio "
+                "data): PCM goes out in up to {} channels ({}), not {} (the setting is not "
+                "changed)",
+                m_settings.device, most, AE::PCM::ChannelsOfLayout(limited),
+                CAEUtil::GetStdChLayoutName(static_cast<AEStdChLayout>(limited)),
+                AE::PCM::ChannelsOfLayout(m_settings.channels));
+  }
+  m_settings.channels = limited;
 }
 
 std::string CActiveAE::FollowDisplay(const std::string& device,

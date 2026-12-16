@@ -115,6 +115,9 @@ public:
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);
+  //! Hades: the most channels of linear PCM that the display of an output takes
+  //! (CAEDeviceInfo::m_maxPcmChannels); 0 when not known
+  unsigned int GetMaxPcmChannels(const std::string& device) const;
   bool HasPassthroughDevice();
   bool SupportsFormat(const std::string &device, AEAudioFormat &format);
   bool DeviceExist(std::string driver, const std::string& device);

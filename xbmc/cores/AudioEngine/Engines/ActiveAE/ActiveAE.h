@@ -326,6 +326,9 @@ protected:
                             std::string& followedBefore,
                             bool passthrough) const;
   void ValidateOutputDevices(bool saveChanges);
+  //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
+  //! (see the definition)
+  void LimitChannelsToDisplay();
   void HandleDeviceCountChange(const std::string& driver, bool defaultDeviceChanged);
   bool NeedReconfigureBuffers();
   bool NeedReconfigureSink();
@@ -365,6 +368,9 @@ protected:
   //! configured output is the one in use.
   std::string m_followedDevice;
   std::string m_followedPassthroughDevice;
+  //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
+  //! not limit anything
+  std::string m_channelsLimitTold;
   //! The passthrough device that LoadSettings() took, for SupportsRaw(), which other threads
   //! call.
   std::string m_passthroughInUse;

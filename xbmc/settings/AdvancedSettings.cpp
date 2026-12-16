@@ -686,6 +686,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
                       20, 80);
     XMLUtils::GetBoolean(pElement, "allowmultichannelfloat", m_AllowMultiChannelFloat);
     XMLUtils::GetBoolean(pElement, "superviseaudiodelay", m_superviseAudioDelay);
+    XMLUtils::GetBoolean(pElement, "pcmchannelsfromeld", m_audioPcmChannelsFromEld);
   }
 
   pElement = pRootElement->FirstChildElement("x11");

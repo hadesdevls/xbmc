@@ -9,6 +9,7 @@
 #include "AEELDParser.h"
 
 #include "AEDeviceInfo.h"
+#include "AEPcmChannels.h"
 #include "utils/EndianSwap.h"
 
 #include <algorithm>
@@ -169,6 +170,9 @@ void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info
     if (!info.m_channels.HasChannel(AE_CH_BROC))
       info.m_channels += AE_CH_BROC;
   }
+
+  // Hades: how many channels of linear PCM the display takes (see AEPcmChannels.h)
+  info.m_maxPcmChannels = AE::PCM::MaxChannelsOfEld(data, length);
 
   const uint8_t *sad = data + 20 + header.monitor_name_length;
   for(uint8_t i = 0; i < header.sad_count; ++i)
