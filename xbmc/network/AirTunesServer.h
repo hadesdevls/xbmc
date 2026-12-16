@@ -72,6 +72,10 @@ private:
   raop_t* m_pRaop = nullptr;
   XFILE::CPipeFile *m_pPipe;
   static CAirTunesServer *ServerInstance;
+  // Set by Deinitialize() before raop_stop(), which waits for the threads that call the audio
+  // functions: one that waits for the app thread gives that up
+  // (CApplicationMessenger::CStopScope), as the app thread may be the one that waits.
+  static CEvent m_stopRequests;
   static std::string m_macAddress;
   static CCriticalSection m_metadataLock;
   static std::string m_metadata[3];//0 - album, 1 - title, 2 - artist

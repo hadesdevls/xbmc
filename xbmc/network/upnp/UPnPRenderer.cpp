@@ -59,6 +59,18 @@ CUPnPRenderer::CUPnPRenderer(const char* friendly_name,
 }
 
 /*----------------------------------------------------------------------
+|   CUPnPRenderer::OnAction
++---------------------------------------------------------------------*/
+NPT_Result CUPnPRenderer::OnAction(PLT_ActionReference& action,
+                                   const PLT_HttpRequestContext& context)
+{
+  // a message that this action waits for is given up once the device is stopped
+  // (KODI::MESSAGING::CApplicationMessenger::CStopScope): stopping it waits for the action
+  const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(m_stopRequests);
+  return PLT_MediaRenderer::OnAction(action, context);
+}
+
+/*----------------------------------------------------------------------
 |   CUPnPRenderer::~CUPnPRenderer
 +---------------------------------------------------------------------*/
 CUPnPRenderer::~CUPnPRenderer()

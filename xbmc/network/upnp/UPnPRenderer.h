@@ -9,6 +9,7 @@
 #pragma once
 
 #include "interfaces/IAnnouncer.h"
+#include "threads/Event.h"
 
 #include <Platinum/Source/Devices/MediaRenderer/PltMediaRenderer.h>
 
@@ -45,6 +46,12 @@ public:
                                              const NPT_HttpRequestContext& context,
                                              NPT_HttpResponse&             response) override;
 
+    // Each action may wait for the app thread, which may be the one that stops the device
+    NPT_Result OnAction(PLT_ActionReference& action,
+                        const PLT_HttpRequestContext& context) override;
+    //! rief Lets go the actions under way that wait for the app thread. Before the device stops.
+    void StopRequests() { m_stopRequests.Set(); }
+
     // AVTransport methods
     NPT_Result OnNext(PLT_ActionReference& action) override;
     NPT_Result OnPause(PLT_ActionReference& action) override;
@@ -69,6 +76,7 @@ private:
     NPT_Result Reset(PLT_Service* avt);
     NPT_String GetTransportState();
     NPT_Mutex m_state;
+    CEvent m_stopRequests{true};
 };
 
 } /* namespace UPNP */

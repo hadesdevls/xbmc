@@ -74,6 +74,7 @@ std::string CAirTunesServer::m_active_remote_header;
 CCriticalSection CAirTunesServer::m_actionQueueLock;
 std::list<CAction> CAirTunesServer::m_actionQueue;
 CEvent CAirTunesServer::m_processActions;
+CEvent CAirTunesServer::m_stopRequests{true};
 int CAirTunesServer::m_sampleRate = 44100;
 
 unsigned int CAirTunesServer::m_cachedStartTime = 0;
@@ -379,6 +380,8 @@ char session[]="Kodi-AirTunes";
 
 void* CAirTunesServer::AudioOutputFunctions::audio_init(void *cls, int bits, int channels, int samplerate)
 {
+  // Deinitialize() may be waiting on the app thread for this one
+  const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(m_stopRequests);
   XFILE::CPipeFile *pipe=(XFILE::CPipeFile *)cls;
   const CURL pathToUrl(XFILE::PipesManager::GetInstance().GetUniquePipeName());
   pipe->OpenForWrite(pathToUrl);
@@ -530,6 +533,8 @@ void  CAirTunesServer::AudioOutputFunctions::audio_process(void *cls, void *sess
 
 void  CAirTunesServer::AudioOutputFunctions::audio_destroy(void *cls, void *session)
 {
+  // Deinitialize() may be waiting on the app thread for this one
+  const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(m_stopRequests);
   XFILE::CPipeFile *pipe=(XFILE::CPipeFile *)cls;
   pipe->SetEof();
   pipe->Close();
@@ -718,6 +723,7 @@ bool CAirTunesServer::Initialize(const std::string &password)
   bool ret = false;
 
   Deinitialize();
+  m_stopRequests.Reset();
 
   raop_callbacks_t ao = {};
   ao.cls = m_pPipe;
@@ -762,6 +768,7 @@ void CAirTunesServer::Deinitialize()
 
   if (m_pRaop)
   {
+    m_stopRequests.Set();
     raop_stop(m_pRaop);
     raop_destroy(m_pRaop);
     m_pRaop = nullptr;

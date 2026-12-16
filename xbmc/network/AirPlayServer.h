@@ -102,6 +102,10 @@ private:
   bool m_usePassword;
   std::string m_password;
   int m_origVolume;
+  // Set by StopServer(true) before it waits for this thread: a request that waits for the app
+  // thread gives that up (CApplicationMessenger::CStopScope), as the app thread may be the one that
+  // waits.
+  CEvent m_stopRequests{true};
 
   static CCriticalSection ServerInstanceLock;
   static CAirPlayServer *ServerInstance;

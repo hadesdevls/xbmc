@@ -10,6 +10,7 @@
 
 #include "network/httprequesthandler/IHTTPRequestHandler.h"
 #include "threads/CriticalSection.h"
+#include "threads/Event.h"
 #include "utils/logtypes.h"
 
 #include <memory>
@@ -123,6 +124,9 @@ private:
   struct MHD_Daemon *m_daemon_ip6 = nullptr;
   struct MHD_Daemon *m_daemon_ip4 = nullptr;
   bool m_running = false;
+  // Set by Stop() before it waits for the requests under way: one that waits for the app thread
+  // gives that up (CApplicationMessenger::CStopScope), as the app thread may be the one that waits.
+  CEvent m_stopRequests{true};
   size_t m_thread_stacksize = 0;
   bool m_authenticationRequired = false;
   std::string m_authenticationUsername;

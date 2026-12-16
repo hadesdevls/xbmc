@@ -259,6 +259,8 @@ void CAirPlayServer::StopServer(bool bWait)
 
   if (ServerInstance)
   {
+    if (bWait)
+      ServerInstance->m_stopRequests.Set();
     ServerInstance->StopThread(bWait);
     if (bWait)
     {
@@ -341,6 +343,8 @@ void handleZeroconfAnnouncement()
 
 void CAirPlayServer::Process()
 {
+  // StopServer(true) may be waiting on the app thread for this one
+  const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(m_stopRequests);
   m_bStop = false;
   static int sessionCounter = 0;
 

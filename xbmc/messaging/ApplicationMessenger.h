@@ -332,6 +332,29 @@ public:
       uint32_t messageId, int param1, int param2, void* payload, CEvent& abortEvent);
 
   /*!
+   * \brief While it lives, the messages that this thread sends and waits for are given up once
+   * stop is set, as with SendMsgAbortable()
+   *
+   * For the threads that serve the requests of a server whose stop waits for them: the app thread
+   * may be the one that stops the server (the network services stop as a profile is loaded) and
+   * would never take their messages. The server sets stop before it waits for them. A message
+   * that is already being processed is still waited for, except a question or a notice that is
+   * on screen (TMSG_GUI_DIALOG_YESNO, TMSG_GUI_DIALOG_OK): its handler uses a copy of what was
+   * asked, as when the application stops. A message given up returns -1 (SendMsg()) or false.
+   */
+  class CStopScope
+  {
+  public:
+    explicit CStopScope(CEvent& stop);
+    ~CStopScope();
+    CStopScope(const CStopScope&) = delete;
+    CStopScope& operator=(const CStopScope&) = delete;
+
+  private:
+    CEvent* m_previous;
+  };
+
+  /*!
    * \brief Send a non-blocking message and return immediately
    *
    * If and what the response is depends entirely on the message being sent and
@@ -462,6 +485,13 @@ private:
    */
   bool Enqueue(ThreadMessage* msg);
   void ProcessMessage(ThreadMessage *pMsg);
+  /*!
+   * \brief Waits for a message sent with CStopScope until it is processed or stop is set
+   * \return false if it is given up (see CStopScope), true if it is to be waited for to the end
+   */
+  bool WaitUnlessStopped(const std::shared_ptr<CEvent>& waitEvent,
+                         std::atomic<bool>& claimed,
+                         CEvent& stop);
 
   std::queue<ThreadMessage*> m_vecMessages; /*!< queue for regular messages */
   std::queue<ThreadMessage*> m_vecWindowMessages; /*!< queue for UI messages */

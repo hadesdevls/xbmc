@@ -17,6 +17,7 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -27,6 +28,12 @@ namespace KODI
 {
 namespace MESSAGING
 {
+
+namespace
+{
+// the stop of the CStopScope of this thread, if any
+thread_local CEvent* t_stop = nullptr;
+} // unnamed namespace
 
 class CDelayedMessage : public CThread
 {
@@ -105,6 +112,7 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
 {
   std::shared_ptr<CEvent> waitEvent;
   std::shared_ptr<std::atomic<int>> result;
+  std::shared_ptr<std::atomic<bool>> claimed;
 
   if (wait)
   {
@@ -117,6 +125,12 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
       message.waitEvent = std::make_shared<CEvent>(true);
       waitEvent = message.waitEvent;
       result = message.result;
+      // a thread of a server that stops gives it up (CStopScope)
+      if (t_stop)
+      {
+        message.claimed = std::make_shared<std::atomic<bool>>(false);
+        claimed = message.claimed;
+      }
     }
     else
     {
@@ -149,12 +163,43 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
     if (winSystem)
     {
       CSingleExit exit(winSystem->GetGfxContext());
+      if (claimed && !WaitUnlessStopped(waitEvent, *claimed, *t_stop))
+        return -1;
       waitEvent->Wait();
     }
     return *result;
   }
 
   return -1;
+}
+
+bool CApplicationMessenger::WaitUnlessStopped(const std::shared_ptr<CEvent>& waitEvent,
+                                              std::atomic<bool>& claimed,
+                                              CEvent& stop)
+{
+  {
+    XbmcThreads::CEventGroup group{waitEvent.get(), &stop};
+    if (group.wait() != &stop)
+      return true;
+  }
+
+  // not taken yet: dropped, it is never processed
+  if (!claimed.exchange(true))
+    return false;
+
+  // being processed: waited for, unless it is a question or a notice on screen (see Stop())
+  std::unique_lock lock(m_critSection);
+  return std::ranges::find(m_openDialogs, waitEvent) == m_openDialogs.end();
+}
+
+CApplicationMessenger::CStopScope::CStopScope(CEvent& stop) : m_previous(t_stop)
+{
+  t_stop = &stop;
+}
+
+CApplicationMessenger::CStopScope::~CStopScope()
+{
+  t_stop = m_previous;
 }
 
 bool CApplicationMessenger::Enqueue(ThreadMessage* msg)
@@ -210,9 +255,12 @@ bool CApplicationMessenger::SendMsgAbortable(
     exit.emplace(winSystem->GetGfxContext());
 
   {
-    XbmcThreads::CEventGroup group{waitEvent.get(), &abortEvent};
+    // the stop of a CStopScope ends the wait as abortEvent does
+    XbmcThreads::CEventGroup group =
+        t_stop ? XbmcThreads::CEventGroup{waitEvent.get(), &abortEvent, t_stop}
+               : XbmcThreads::CEventGroup{waitEvent.get(), &abortEvent};
     // drop it, unless the app thread has already taken it
-    if (group.wait() == &abortEvent && !claimed->exchange(true))
+    if (group.wait() != waitEvent.get() && !claimed->exchange(true))
       return false;
   }
   waitEvent->Wait();

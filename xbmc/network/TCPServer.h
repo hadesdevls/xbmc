@@ -239,6 +239,10 @@ namespace JSONRPC
     std::mutex m_workersMutex;
     std::condition_variable m_workersDone;
     unsigned int m_activeWorkers{0};
+    // Set by StopServer(true) before it waits for the workers: a request that waits for the app
+    // thread gives that up (CApplicationMessenger::CStopScope), as the app thread may be the one
+    // that waits.
+    CEvent m_stopRequests{true};
 
     // Until when the listening sockets are left out of the select, after accept() found no
     // descriptor or memory for a connection. The server thread's alone.
