@@ -402,14 +402,16 @@ std::string Connected(const DRMLook& look)
   return names.empty() ? "none" : names;
 }
 
-// ---- Hades: a monitor that only a start of Kodi could take (DRMMonitorConfirm.h)
+// ---- Hades: a monitor that the next start takes, to be kept or not (DRMMonitorConfirm.h)
 
 namespace CONFIRM = MONITOR_CONFIRM;
 
-// How long the question waits for an answer, and how long a start waits for the interface to be
-// there to ask it (shown, no other dialog open) before the monitor counts as not kept
+// How long the question waits for an answer; how long, once the interface is up, a start waits
+// for it to be shown (no other dialog open) before the monitor counts as not kept; and how often a
+// start of Kodi that waits for what plays to end looks again
 constexpr unsigned int KEEP_SECONDS = 15;
 constexpr auto KEEP_WAIT_TIME = 90s;
+constexpr auto PLAYING_WAIT_TIME = 2s;
 
 enum : int
 {
@@ -426,7 +428,7 @@ std::string MonitorFile()
   return CSpecialProtocol::TranslatePath("special://masterprofile/hades-monitor-confirm");
 }
 
-std::optional<CONFIRM::Pending> ReadMonitorPending(bool& present)
+std::optional<CONFIRM::Note> ReadMonitorNote(bool& present)
 {
   std::ifstream file(MonitorFile());
   present = file.is_open();
@@ -437,11 +439,11 @@ std::optional<CONFIRM::Pending> ReadMonitorPending(bool& present)
 }
 
 // Written whole to the disk (synced), then put in place: a start finds the one before or this one
-bool WriteMonitorPending(const CONFIRM::Pending& pending)
+bool WriteMonitorNote(const CONFIRM::Note& note)
 {
   const std::string path = MonitorFile();
   const std::string temp = path + ".new";
-  const std::string text = CONFIRM::Serialize(pending);
+  const std::string text = CONFIRM::Serialize(note);
   const int fd = open(temp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
   if (fd < 0)
     return false;
@@ -462,24 +464,32 @@ bool WriteMonitorPending(const CONFIRM::Pending& pending)
   return true;
 }
 
-void RemoveMonitorPending()
+void RemoveMonitorNote()
 {
   const std::string path = MonitorFile();
   if (unlink(path.c_str()) != 0 && errno != ENOENT)
     CLog::LogF(LOGWARNING, "Monitor: {} could not be removed: {}", path, strerror(errno));
 }
 
-// What the setting's value is shown as: Default in the language of the user
-std::string MonitorLabel(const std::string& value)
+const char* StageName(CONFIRM::Stage stage)
+{
+  return stage == CONFIRM::Stage::CHOSEN     ? "the monitor chosen"
+         : stage == CONFIRM::Stage::PREVIOUS ? "the monitor of before"
+                                             : "Default, without what was not kept";
+}
+
+// How a value of the setting is shown: by the display it names, as the settings list it
+// (ValueLabel()); Default in the language of the user
+std::string MonitorLabel(const DRMLook& look, const std::string& value)
 {
   return value == CONFIRM::DEFAULT
              ? CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(571)
-             : value;
+             : ValueLabel(look.outputs, value);
 }
 
 // The functions from here to the end of this namespace run on the application thread.
 
-int AskKeepMonitor(const std::string& shown, const std::string& otherwise)
+int AskKeepMonitor(const std::string& shown, const std::string& otherwise, bool toDefault)
 {
   const int state = StateNow();
   if (state & STATE_STOPPING)
@@ -487,10 +497,10 @@ int AskKeepMonitor(const std::string& shown, const std::string& otherwise)
   if (!(state & STATE_UP) || (state & (STATE_MODAL | STATE_DARK)))
     return KEEP_NOT_PUT;
 
-  std::string text = otherwise == CONFIRM::DEFAULT ? CGUIUtils::GetHadesString(39861, 31732)
-                                                   : CGUIUtils::GetHadesString(39859, 31730);
+  std::string text = toDefault ? CGUIUtils::GetHadesString(39861, 31732)
+                               : CGUIUtils::GetHadesString(39859, 31730);
   StringUtils::Replace(text, "{0}", shown);
-  StringUtils::Replace(text, "{1}", MonitorLabel(otherwise));
+  StringUtils::Replace(text, "{1}", otherwise);
   namespace HELPERS = KODI::MESSAGING::HELPERS;
   const std::string heading = CGUIUtils::GetHadesString(39858, 31729);
   const HELPERS::DialogResponse answer = HELPERS::ShowYesNoDialogText(
@@ -501,13 +511,15 @@ int AskKeepMonitor(const std::string& shown, const std::string& otherwise)
 }
 
 // The setting is given a value of a decision, taken as it is (no move, no question), and saved;
-// then what is noted down for the next start is written (or removed), and Kodi is started again
-// where that is decided. In this order: a start finds what is noted down only with the setting
-// that goes with it.
-int SetMonitor(const std::string& value,
-               const std::optional<CONFIRM::Pending>& next,
-               bool restart,
-               const std::string& notice)
+// then what is noted down is written or removed (in this order: a start finds what is noted down
+// only with the setting that goes with it), and the user is told what there is to tell.
+// KEEP_NO where what was to be noted down could not be. Where the setting could not be saved, what
+// is noted down is not removed (a start without it would take the setting of before without a
+// question; with it, the start takes what was decided).
+int ApplyMonitor(const std::string& value,
+                 const std::optional<CONFIRM::Note>& write,
+                 bool remove,
+                 const std::string& notice)
 {
   if (g_application.IsStopping())
     return KEEP_STOPPING;
@@ -516,20 +528,49 @@ int SetMonitor(const std::string& value,
   if (!settings)
     return KEEP_NOT_PUT;
 
-  CONFIRM::g_quiet = true;
-  settings->SetString(CSettings::SETTING_VIDEOSCREEN_MONITOR, value);
-  CONFIRM::g_quiet = false;
-  settings->Save();
-  if (!next)
-    RemoveMonitorPending();
-  else if (!WriteMonitorPending(*next))
+  bool saved = true;
+  if (!value.empty() && settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR) != value)
+  {
+    CONFIRM::g_quiet = true;
+    settings->SetString(CSettings::SETTING_VIDEOSCREEN_MONITOR, value);
+    CONFIRM::g_quiet = false;
+    saved = settings->Save();
+    if (!saved)
+      CLog::LogF(LOGWARNING, "Monitor: the settings could not be saved with \"{}\"", value);
+  }
+  bool written = true;
+  if (write && !(written = WriteMonitorNote(*write)))
     CLog::LogF(LOGWARNING, "Monitor: {} could not be written: {}", MonitorFile(), strerror(errno));
+  if (remove && saved)
+    RemoveMonitorNote();
   if (!notice.empty())
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Info,
-        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246), notice, 10000);
-  if (restart)
-    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246), notice, 12000);
+  return written ? KEEP_YES : KEEP_NO;
+}
+
+// The user is told that Kodi stays where it is, since what the next start would use could not be
+// noted down
+int TellUnwritten(const std::string& shown)
+{
+  std::string text = CGUIUtils::GetHadesString(39865, 31736);
+  StringUtils::Replace(text, "{0}", shown);
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Warning,
+      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246), text, 12000);
+  return KEEP_YES;
+}
+
+// Kodi is started again, but never under something that plays: not now while it does
+int RestartUnlessPlaying()
+{
+  const int state = StateNow();
+  if (state & STATE_STOPPING)
+    return KEEP_STOPPING;
+  if (state & STATE_PLAYING)
+    return KEEP_NOT_PUT;
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
   return KEEP_YES;
 }
 } // namespace
@@ -538,149 +579,252 @@ bool CDRMDisplayWatch::ArmMonitorConfirm(const std::string& previous, const std:
 {
   if (previous.empty() || previous == chosen)
     return false;
-  if (!WriteMonitorPending(CONFIRM::Arm(previous, chosen)))
+  if (!WriteMonitorNote(CONFIRM::Arm(previous, chosen)))
   {
     CLog::LogF(LOGERROR, "Monitor: {} could not be written: {}", MonitorFile(), strerror(errno));
     return false;
   }
   CLog::LogF(LOGINFO,
-             "Monitor: \"{}\" is noted down in place of \"{}\": the start that follows asks "
+             "Monitor: \"{}\" is noted down in place of \"{}\": the next start uses it and asks "
              "whether to keep it",
              chosen, previous);
   return true;
 }
 
-void CDRMDisplayWatch::ConfirmMonitor()
+void CDRMDisplayWatch::ForgetMonitorConfirm()
 {
   bool present = false;
-  const std::optional<CONFIRM::Pending> pending = ReadMonitorPending(present);
-  if (!pending)
-  {
-    if (present)
-    {
-      CLog::LogF(LOGWARNING, "Monitor: {} cannot be read: it is forgotten", MonitorFile());
-      RemoveMonitorPending();
-    }
+  ReadMonitorNote(present);
+  if (!present)
     return;
+  RemoveMonitorNote();
+  CLog::LogF(LOGINFO, "Monitor: the setting names the monitor Kodi shows itself on again: what was "
+                      "noted down for the next start is forgotten");
+}
+
+CONFIRM::Begin CDRMDisplayWatch::BeginMonitorConfirm(const std::string& setting)
+{
+  bool present = false;
+  const std::optional<CONFIRM::Note> note = ReadMonitorNote(present);
+  CONFIRM::Begin begin = CONFIRM::AtBegin(note, present, setting);
+  if (begin.drop)
+  {
+    CLog::LogF(LOGINFO,
+               "Monitor: what was noted down for this start is forgotten ({}): the setting names "
+               "\"{}\"",
+               note ? "the setting was changed by other means since" : "it cannot be read",
+               setting);
+    RemoveMonitorNote();
+    return begin;
   }
+  if (!begin.active)
+    return begin;
+
+  // (written before anything else of this start: a start that ends before its question takes the
+  // next value, and never this one again; where it cannot be written, this start does not take
+  // this one either)
+  const bool written = WriteMonitorNote(*begin.next);
+  if (!written)
+  {
+    CLog::LogF(LOGERROR, "Monitor: {} could not be written ({}): {}", MonitorFile(),
+               strerror(errno),
+               begin.stage == CONFIRM::Stage::DEFAULT
+                   ? "Default asks nothing, and is used"
+                   : "this start does not use what it could not note down as tried, but what "
+                     "comes after it");
+    begin = CONFIRM::Unwritten(begin);
+  }
+  CLog::LogF(LOGINFO,
+             "Monitor: this start uses \"{}\" ({}, in place of \"{}\"){}; {} {} where this one "
+             "keeps nothing",
+             begin.use, StageName(begin.stage), begin.note.chosen,
+             begin.exclude.empty() ? std::string()
+                                   : ", without " + StringUtils::Join(begin.exclude, ", "),
+             written ? "the next start uses" : "nothing is noted down by it: the next would use",
+             StageName(begin.next->stage));
+  return begin;
+}
+
+void CDRMDisplayWatch::ConfirmMonitor()
+{
+  if (!m_confirm.active)
+    return;
 
   // What Kodi shows itself on, named as the looks name it, and whether that is the output that the
-  // setting names (Default: whatever the start chose)
-  const std::string setting = Asked();
+  // value of this start names (Default: whatever the start chose)
   const DRMOutput shown = m_seen.Empty() ? m_inUse : LabelInUse(m_seen, m_node, m_inUse);
-  const bool onNamed =
-      !shown.name.empty() && (setting == CONFIRM::DEFAULT || IsAskedOutput(shown, setting));
-  const std::string step = pending->step == CONFIRM::Step::CHOSEN ? "chosen" : "previous";
-  CLog::LogF(LOGINFO,
-             "Monitor: a start for \"{}\" (in place of \"{}\"), the {} one to be confirmed, "
-             "asked {} time(s) before; the setting names \"{}\", Kodi shows itself on {}",
-             pending->chosen, pending->previous, step, pending->tries, setting,
-             shown.name.empty() ? std::string("no output") : QualifiedOutputName(shown));
+  const auto names = [&shown](const std::string& value)
+  { return !shown.name.empty() && (value == CONFIRM::DEFAULT || IsAskedOutput(shown, value)); };
+  const std::string shownName =
+      shown.name.empty() ? std::string("no output") : QualifiedOutputName(shown);
+  CONFIRM::Gui gui =
+      CONFIRM::AtGui(m_confirm, names(m_confirm.use), names(m_confirm.note.previous));
+  CONFIRM::Note current = gui.write ? *gui.write : *m_confirm.next;
+  CLog::LogF(LOGINFO, "Monitor: this start shows Kodi on {}, for \"{}\" ({})", shownName,
+             m_confirm.use, StageName(m_confirm.stage));
 
-  CONFIRM::Decision decision = CONFIRM::AtStart(pending, setting, onNamed);
-  if (decision.act == CONFIRM::Act::ASK)
+  std::string notice;
+  if (gui.notTaken)
   {
-    // (counted before it is put: a start that ends while it is open does not keep the monitor)
-    if (!WriteMonitorPending(*decision.next))
-      CLog::LogF(LOGWARNING, "Monitor: {} could not be written: {}", MonitorFile(),
-                 strerror(errno));
+    CLog::LogF(LOGINFO, "Monitor: the start could not take \"{}\": it is not kept", m_confirm.use);
+    notice = CGUIUtils::GetHadesString(39860, 31731);
+    StringUtils::Replace(notice, "{0}", MonitorLabel(m_seen, m_confirm.use));
+    StringUtils::Replace(notice, "{1}", MonitorLabel(m_seen, gui.setting));
+  }
 
-    const std::string label = OutputLabel(shown, false);
-    const std::string otherwise =
-        decision.next->step == CONFIRM::Step::CHOSEN ? decision.next->previous : CONFIRM::DEFAULT;
-    const auto giveUp = std::chrono::steady_clock::now() + KEEP_WAIT_TIME;
-    int answer = KEEP_NOT_PUT;
-    while (!m_bStop && answer == KEEP_NOT_PUT && std::chrono::steady_clock::now() < giveUp)
+  if (gui.act == CONFIRM::Act::ASK)
+  {
+    // What is noted down for the next start where this one keeps nothing, and the setting where
+    // the start was on the monitor of before already, first: then the question
+    if (gui.write || !gui.setting.empty() || !notice.empty())
     {
-      answer = CallApp([label, otherwise] { return AskKeepMonitor(label, otherwise); }, 30s);
-      if (answer < 0)
-        answer = KEEP_NOT_PUT;
+      const std::optional<CONFIRM::Note> write = gui.write;
+      const std::string value = gui.setting;
+      const auto apply = [value, write, notice]
+      { return ApplyMonitor(value, write, false, notice); };
+      while (!m_bStop && CallApp(apply, 30s) < 0)
+      {
+      }
+    }
+
+    // The question waits for the interface; once it is up, for no more than KEEP_WAIT_TIME before
+    // the display counts as not kept (another dialog that stays open, a display that is asleep)
+    const std::string label = MonitorLabel(m_seen, shownName);
+    const bool toDefault = CONFIRM::After(current, gui.stage) == CONFIRM::Stage::DEFAULT;
+    const std::string otherwise =
+        toDefault ? std::string()
+                  : MonitorLabel(m_seen, CONFIRM::ValueOf(current, CONFIRM::Stage::PREVIOUS));
+    std::optional<std::chrono::steady_clock::time_point> giveUp;
+    int answer = KEEP_NOT_PUT;
+    while (!m_bStop && answer == KEEP_NOT_PUT &&
+           (!giveUp || std::chrono::steady_clock::now() < *giveUp))
+    {
+      if (!giveUp)
+      {
+        const int state = CallApp([] { return StateNow(); }, 5s);
+        if (state >= 0 && (state & STATE_STOPPING))
+          return;
+        if (state >= 0 && (state & STATE_UP))
+          giveUp = std::chrono::steady_clock::now() + KEEP_WAIT_TIME;
+      }
+      if (giveUp)
+      {
+        answer = CallApp([label, otherwise, toDefault]
+                         { return AskKeepMonitor(label, otherwise, toDefault); },
+                         30s);
+        if (answer < 0)
+          answer = KEEP_NOT_PUT;
+      }
       if (answer == KEEP_NOT_PUT)
         CThread::Sleep(1s);
     }
     if (m_bStop || answer == KEEP_STOPPING)
     {
-      CLog::LogF(LOGINFO, "Monitor: Kodi stops before an answer: the next start asks again");
+      CLog::LogF(LOGINFO, "Monitor: Kodi stops before an answer: the next start uses {}",
+                 StageName(current.stage));
       return;
     }
     if (answer == KEEP_YES)
+      CLog::LogF(LOGINFO, "Monitor: the user keeps {}", shownName);
+    else
+      CLog::LogF(LOGINFO, "Monitor: {} is not kept ({})", shownName,
+                 answer == KEEP_NO ? "no, back, or no answer in its time"
+                                   : "the question could not be shown in time");
+    gui = CONFIRM::AfterAnswer(current, gui.stage, answer == KEEP_YES,
+                               shown.name.empty() ? std::string() : QualifiedOutputName(shown));
+    notice.clear();
+  }
+
+  if (gui.act == CONFIRM::Act::FINAL)
+  {
+    // Neither was kept: the setting is Default from now on, as at a start where none is named,
+    // and the user is told what happened
+    // (each display once: one may be noted down by its value and by the name of its output)
+    std::vector<std::string> refused;
+    const auto add = [this, &refused](const std::string& name)
     {
-      CLog::LogF(LOGINFO, "Monitor: the user keeps {}", QualifiedOutputName(shown));
-      RemoveMonitorPending();
-      return;
+      std::string label = MonitorLabel(m_seen, name);
+      if (std::ranges::find(refused, label) == refused.end())
+        refused.emplace_back(std::move(label));
+    };
+    for (const std::string& name : m_confirm.note.refused)
+      add(name);
+    if (gui.notTaken)
+      add(m_confirm.use);
+    if (refused.empty())
+      add(m_confirm.note.chosen);
+    const std::string now = MonitorLabel(m_seen, shownName);
+    if (refused.size() > 1)
+    {
+      notice = CGUIUtils::GetHadesString(39863, 31734);
+      StringUtils::Replace(notice, "{0}", refused[0]);
+      StringUtils::Replace(notice, "{1}", refused[1]);
+      StringUtils::Replace(notice, "{2}", now);
     }
-    CLog::LogF(LOGINFO, "Monitor: {} is not kept ({})", QualifiedOutputName(shown),
-               answer == KEEP_NO ? "no, back, or no answer in its time"
-                                 : "the question could not be shown in time");
-    decision = CONFIRM::AfterAnswer(*decision.next, false);
-  }
-
-  switch (decision.act)
-  {
-    case CONFIRM::Act::NOTHING:
-      return;
-    case CONFIRM::Act::DROP:
-      CLog::LogF(LOGINFO, "Monitor: nothing to ask: the setting was changed by other means since, "
-                          "or there is nothing to fall back to; it is forgotten");
-      RemoveMonitorPending();
-      return;
-    case CONFIRM::Act::ASK:
-      return;
-    case CONFIRM::Act::BACK:
-    case CONFIRM::Act::TO_DEFAULT:
-    case CONFIRM::Act::BACK_QUIETLY:
-    case CONFIRM::Act::TO_DEFAULT_QUIETLY:
-      break;
-  }
-
-  // The setting is given its value, what the next start asks about is written (or nothing is),
-  // and Kodi is started again where that is decided. Done by the application thread, however long
-  // it takes to get to it: what is decided is not left half done.
-  const bool restart =
-      decision.act == CONFIRM::Act::BACK || decision.act == CONFIRM::Act::TO_DEFAULT;
-  std::string notice;
-  if (restart)
-  {
-    CLog::LogF(LOGINFO, "Monitor: the setting names \"{}\" again, and Kodi is started again{}",
-               decision.setting,
-               decision.next ? ": that start asks whether to keep it" : ", for the last time");
-  }
-  else
-  {
+    else
+    {
+      notice = CGUIUtils::GetHadesString(39864, 31735);
+      StringUtils::Replace(notice, "{0}", refused[0]);
+      StringUtils::Replace(notice, "{1}", now);
+    }
     CLog::LogF(LOGINFO,
-               "Monitor: the start did not take \"{}\" (Kodi shows itself on {}): the setting "
-               "names \"{}\" again, without a start",
-               setting, shown.name.empty() ? std::string("no output") : shown.name,
-               decision.setting);
-    notice = CGUIUtils::GetHadesString(39860, 31731);
-    StringUtils::Replace(notice, "{0}", MonitorLabel(setting));
-    StringUtils::Replace(notice, "{1}", MonitorLabel(decision.setting));
+               "Monitor: {} not kept: the setting is Default from now on, and Kodi stays on {}, "
+               "which the start chose without {}",
+               StringUtils::Join(refused, ", "), shownName,
+               m_confirm.exclude.empty() ? std::string("anything left out")
+                                         : StringUtils::Join(m_confirm.exclude, ", "));
   }
-  const std::string value = decision.setting;
-  const std::optional<CONFIRM::Pending> next = decision.next;
-  while (!m_bStop)
+  else if (gui.act == CONFIRM::Act::RESTART)
+    CLog::LogF(LOGINFO, "Monitor: the setting names \"{}\" now, and Kodi is started again once "
+                        "nothing plays (the next start uses {})",
+               gui.setting, StageName(gui.write->stage));
+  else if (gui.act == CONFIRM::Act::NOTHING && gui.remove)
+    CLog::LogF(LOGINFO, "Monitor: \"{}\" is kept: nothing is noted down any more", gui.setting);
+
+  // The setting, what is noted down and what is told, by the application thread however long it
+  // takes to get to it: what was decided is not left half done
+  int applied = -1;
   {
-    // (the notification is in the texts of the interface: once it is there)
-    if (!notice.empty())
+    const std::string value = gui.setting;
+    const std::optional<CONFIRM::Note> write = gui.write;
+    const bool remove = gui.remove;
+    const auto apply = [value, write, remove, notice]
+    { return ApplyMonitor(value, write, remove, notice); };
+    while (!m_bStop && (applied = CallApp(apply, 30s)) < 0)
     {
-      const int state = CallApp([] { return StateNow(); }, 5s);
-      if (state < 0 || !(state & (STATE_UP | STATE_STOPPING)))
-      {
-        CThread::Sleep(1s);
-        continue;
-      }
     }
-    if (CallApp([value, next, restart, notice] { return SetMonitor(value, next, restart, notice); },
-                30s) >= 0)
+  }
+
+  // ... and a start of Kodi, never under something that plays (where Kodi stops before what plays
+  // ends, the next start takes what is noted down), and only where what that start uses was noted
+  // down: otherwise it would take what this one took, and so on (Kodi stays, and says so)
+  if (gui.act == CONFIRM::Act::RESTART && applied == KEEP_NO)
+  {
+    CLog::LogF(LOGERROR, "Monitor: what the next start uses could not be noted down: Kodi is not "
+                         "started again, and stays on {}",
+               shownName);
+    const std::string label = MonitorLabel(m_seen, shownName);
+    while (!m_bStop && CallApp([label] { return TellUnwritten(label); }, 30s) < 0)
+    {
+    }
+    return;
+  }
+  while (!m_bStop && gui.act == CONFIRM::Act::RESTART)
+  {
+    const int done = CallApp([] { return RestartUnlessPlaying(); }, 30s);
+    if (done == KEEP_YES || done == KEEP_STOPPING)
       break;
+    CThread::Sleep(PLAYING_WAIT_TIME);
   }
 }
 
 CDRMDisplayWatch::CDRMDisplayWatch(DRMOutput inUse,
                                    std::string node,
                                    std::string asked,
-                                   DRMLook atStart)
+                                   DRMLook atStart,
+                                   MONITOR_CONFIRM::Begin confirm)
   : CThread("DRMDisplayWatch"),
+    m_confirm(std::move(confirm)),
     m_inUse(std::move(inUse)),
     m_node(std::move(node)),
     m_seen(std::move(atStart)),

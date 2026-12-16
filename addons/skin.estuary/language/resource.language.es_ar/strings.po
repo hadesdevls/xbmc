@@ -1313,6 +1313,30 @@ msgctxt "#31732"
 msgid "Hades shows itself on {0} now. Keep it? Without a yes, it starts again and chooses the display by itself."
 msgstr "Hades se muestra ahora en {0}. ¿Mantenerlo? Si no respondés que sí, vuelve a iniciarse y elige la pantalla por sí mismo."
 
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: a change of the Monitor setting that the next start would use could not be saved for that start to ask about it, and the setting keeps its value (core #39862)
+msgctxt "#31733"
+msgid "Hades could not save this monitor change safely, so the Monitor setting keeps its previous value."
+msgstr "Hades no pudo guardar este cambio de monitor de forma segura, así que el ajuste Monitor conserva su valor anterior."
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Notification: neither the monitor chosen nor the one of before was kept; {0} and {1} are those monitors, {2} the one Hades shows itself on now (core #39863)
+msgctxt "#31734"
+msgid "Neither {0} nor {1} was kept: Hades now chooses the display by itself, and shows itself on {2}."
+msgstr "No se conservó ni {0} ni {1}: ahora Hades elige la pantalla por sí mismo, y se muestra en {2}."
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Notification: the monitor chosen was not kept, and Hades chooses the display by itself; {0} is that monitor, {1} the one Hades shows itself on now (core #39864)
+msgctxt "#31735"
+msgid "{0} was not kept: Hades now chooses the display by itself, and shows itself on {1}."
+msgstr "No se conservó {0}: ahora Hades elige la pantalla por sí mismo, y se muestra en {1}."
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Notification: a monitor was not kept, but which one the next start uses could not be saved, so Hades does not start again; {0} is the monitor it stays on (core #39865)
+msgctxt "#31736"
+msgid "Hades could not save which monitor to start on next, so it does not restart and stays on {0}."
+msgstr "Hades no pudo guardar en qué monitor iniciarse la próxima vez, así que no se reinicia y se queda en {0}."
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label on the Dolby Vision page: the average GPU time of a native Dolby Vision frame in the last 10 seconds (of all frames drawn: those with the GUI on them, this page among it, too)
 msgctxt "#31740"

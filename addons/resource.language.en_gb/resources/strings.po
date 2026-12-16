@@ -25532,7 +25532,31 @@ msgctxt "#39861"
 msgid "Hades shows itself on {0} now. Keep it? Without a yes, it starts again and chooses the display by itself."
 msgstr ""
 
-#empty strings from id 39862 to 39869
+#. Hades: notification when a change of the Monitor setting that the next start would use could not be saved for that start to ask about it, and the setting keeps its value; translated in Estuary (#31733)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39862"
+msgid "Hades could not save this monitor change safely, so the Monitor setting keeps its previous value."
+msgstr ""
+
+#. Hades: notification when neither the monitor chosen nor the one of before was kept ("{0}" and "{1}" are those monitors, "{2}" the one Hades shows itself on now); translated in Estuary (#31734)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39863"
+msgid "Neither {0} nor {1} was kept: Hades now chooses the display by itself, and shows itself on {2}."
+msgstr ""
+
+#. Hades: notification when the monitor chosen was not kept and Hades chooses the display by itself ("{0}" is that monitor, "{1}" the one Hades shows itself on now); translated in Estuary (#31735)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39864"
+msgid "{0} was not kept: Hades now chooses the display by itself, and shows itself on {1}."
+msgstr ""
+
+#. Hades: notification when a monitor was not kept but which one the next start uses could not be saved, so Hades does not start again ("{0}" is the monitor it stays on); translated in Estuary (#31736)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39865"
+msgid "Hades could not save which monitor to start on next, so it does not restart and stays on {0}."
+msgstr ""
+
+#empty strings from id 39866 to 39869
 
 #. Hades: label of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31920)
 #: system/settings/settings.xml

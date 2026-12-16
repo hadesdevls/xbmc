@@ -128,6 +128,17 @@ public:
     m_chosenAmongDevices = false;
   }
   /*!
+   * \brief Hades: what this start of Kodi chooses its output by, where a monitor that the setting
+   *        named is to be kept or not (DRMMonitorConfirm.h): the value of the setting that it uses
+   *        in place of the one saved, and the outputs that it leaves out where another one can be
+   *        used (displays that were not kept). Set before the device is opened.
+   */
+  static void SetStartChoice(std::string use, std::vector<std::string> exclude)
+  {
+    s_startUse = std::move(use);
+    s_startExclude = std::move(exclude);
+  }
+  /*!
    * \brief Hades: where the Monitor setting takes Kodi with this output named in it, against where
    *        it is (MoveFor() of DRMOutputChoice.h: where a start of Kodi would take it)
    * \param now the outputs of this device as they are now (OwnOutputs()); as Kodi last read them
@@ -326,6 +337,13 @@ private:
   const char* m_renderDevicePath{nullptr};
 
   int m_drm_quirks{0};
+  //! Hades: see SetStartChoice()
+  static inline std::optional<std::string> s_startUse;
+  static inline std::vector<std::string> s_startExclude;
+  static std::string AskedAtStart(const std::string& setting)
+  {
+    return s_startUse ? *s_startUse : setting;
+  }
   static inline bool m_chosenAmongDevices{false};
   static inline bool m_useFirstDevice{false};
   //! Whether the device was last asked for with atomic modesetting (OpenDrm()): a later look at

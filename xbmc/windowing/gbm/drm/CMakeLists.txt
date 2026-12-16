@@ -15,6 +15,7 @@ set(HEADERS DRMAtomic.h
             DRMDisplayWatch.h
             DRMEncoder.h
             DRMLegacy.h
+            DRMMonitorConfirm.h
             DRMObject.h
             DRMOutputChoice.h
             DRMPlane.h

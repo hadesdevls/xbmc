@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "DRMMonitorConfirm.h"
 #include "DRMOutputChoice.h"
 #include "threads/CriticalSection.h"
 #include "threads/Thread.h"
@@ -75,8 +76,14 @@ public:
    * \param asked the output that the settings name
    * \param atStart the outputs of every graphics device as they were when the output was
    * chosen, or when none was found; empty when that is not known (they are looked at then)
+   * \param confirm (Hades) what this start does with a monitor to be kept or not
+   * (BeginMonitorConfirm()): the question, once the interface is up
    */
-  CDRMDisplayWatch(DRMOutput inUse, std::string node, std::string asked, DRMLook atStart);
+  CDRMDisplayWatch(DRMOutput inUse,
+                   std::string node,
+                   std::string asked,
+                   DRMLook atStart,
+                   MONITOR_CONFIRM::Begin confirm = {});
   ~CDRMDisplayWatch() override;
 
   //! The settings name another output now (from any thread)
@@ -99,21 +106,33 @@ public:
   void SetInUse(const DRMOutput& inUse);
 
   /*!
-   * \brief Hades: Kodi is started again for a monitor that the settings name from now on
-   *        (CWinSystemGbm::ChangeScreen(): one of another graphics card), and the start that
-   *        follows asks whether to keep it (DRMMonitorConfirm.h). Noted down where it outlasts
-   *        Kodi and a start of the system (the user's data), before Kodi is started again.
-   * \param previous the value of the setting before the change, \param chosen the one it has now
+   * \brief Hades: the settings name a monitor that the next start takes, not the one Kodi shows
+   *        itself on (CWinSystemGbm::ChangeScreen()), and that start asks whether to keep it
+   *        (DRMMonitorConfirm.h). Noted down where it outlasts Kodi and a start of the system
+   *        (the user's data), written whole and synced.
+   * \param previous the value of the setting that Kodi shows itself with, \param chosen the one
+   *        the setting has now
    * \return whether it was noted down: without it nothing would undo a monitor that shows nothing
    */
   static bool ArmMonitorConfirm(const std::string& previous, const std::string& chosen);
+  //! Hades: ... the settings name the monitor that Kodi shows itself on again: nothing is to be
+  //! kept or not any more
+  static void ForgetMonitorConfirm();
+  /*!
+   * \brief Hades: what this start does with what was noted down, decided before it chooses its
+   *        output (DRMMonitorConfirm.h, AtBegin()): what the next start uses where this one keeps
+   *        nothing is written first
+   * \param setting the value of the Monitor setting
+   */
+  static MONITOR_CONFIRM::Begin BeginMonitorConfirm(const std::string& setting);
 
 private:
   void Process() override;
   void Watch();
-  //! Hades: what a start does with a monitor that was noted down (ArmMonitorConfirm()): asks
-  //! whether to keep it, or puts the setting back, and starts Kodi again where that is decided
+  //! Hades: what this start does, once its interface is up, with a monitor to be kept or not
+  //! (m_confirm): the question, the setting, and a start of Kodi where that is decided
   void ConfirmMonitor();
+  MONITOR_CONFIRM::Begin m_confirm;
   static int64_t Now();
   std::string Asked() const;
   //! Has the application thread do something, and looks for what it gave
