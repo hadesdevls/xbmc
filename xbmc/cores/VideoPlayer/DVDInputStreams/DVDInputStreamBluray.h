@@ -477,6 +477,9 @@ protected:
 
   // PG (0), IG (1, also BD-J's graphics) and, Hades, the HAVi background (2, BD_OVERLAY_BG)
   SPlane m_planes[3];
+  // Hades: an image of HDMV refused for having no palette, and one cut to its plane (each said once)
+  std::atomic<bool> m_hdmvImageRefused{false};
+  std::atomic<bool> m_hdmvImageCut{false};
   // Hades: the planes are changed by the HDMV overlay callback (player thread), the BD-J one
   // (JVM graphics thread) and SetBackgroundVisible() (player thread)
   CCriticalSection m_overlayLock;
