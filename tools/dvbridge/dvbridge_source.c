@@ -1832,6 +1832,7 @@ struct common_uniforms {
     "uniform highp sampler2D eotf_table, oetf_table;\n" /* dvbridge_source_to_ipt() */            \
     /* the PQ EOTF of e in [0, 1] from eotf_table: a quadratic in each cell, of 1/4096 from 2^-6 on, */ \
     /* of 1/256 of an octave from 2^-22 to 2^-6 (cells 4096 on; e by the bits of its float), 0 below */ \
+    /* (cell 0, all 0 (ipt_tables()): 0 whatever t is, so t needs no case of its own there) */      \
     "float eotf1(float e)\n"                                                                      \
     "{\n"                                                                                         \
     "    float f = e * 4096.0;\n"                                                                 \
@@ -1839,13 +1840,14 @@ struct common_uniforms {
     "    uint b = floatBitsToUint(e);\n"                                                          \
     "    bool uni = e >= 1.0 / 64.0, zero = e < 1.0 / 4194304.0;\n"                               \
     "    int j = uni ? ju : zero ? 0 : int(b >> 15u) - 22784;\n" /* 4096 - (105 << 8) */          \
-    "    float t = uni ? f - float(ju) : zero ? 0.0 : float(b & 32767u) * (1.0 / 32768.0);\n"     \
+    "    float t = uni ? f - float(ju) : float(b & 32767u) * (1.0 / 32768.0);\n"                  \
     "    vec4 q = texelFetch(eotf_table, ivec2(j & 255, j >> 8), 0);\n"                           \
     "    return q.x + t * (q.y + t * q.z);\n"                                                     \
     "}\n"                                                                                         \
     /* the PQ OETF of x from oetf_table: cells of 1/128 of an octave from 2^-126 to 2 (x by the bits */ \
     /* of its float), each its value at its start as hi + lo and a quadratic for the rest; below 2^-126 */ \
-    /* (0, negative) PQ(0), cell 16383. As (hi, rest), not added: L' - M' and S' - M' are taken from */ \
+    /* (0, negative) PQ(0), cell 16383, whose quadratic is 0 (ipt_tables()): PQ(0) whatever t is, so */ \
+    /* t needs no case of its own there. As (hi, rest), not added: L' - M' and S' - M' are taken from */ \
     /* the hi (exact where they are close) and the rests */                                       \
     "vec2 oetf1(float x)\n"                                                                       \
     "{\n"                                                                                         \
@@ -1853,7 +1855,7 @@ struct common_uniforms {
     "    uint b = floatBitsToUint(v);\n"                                                          \
     "    bool tiny = !(v > 0.0) || b < 8388608u;\n"                                               \
     "    int k = tiny ? 16383 : int(b >> 16u) - 128;\n"                                           \
-    "    float t = tiny ? 0.0 : float(b & 65535u) * (1.0 / 65536.0);\n"                           \
+    "    float t = float(b & 65535u) * (1.0 / 65536.0);\n"                                        \
     "    vec4 q = texelFetch(oetf_table, ivec2(k & 255, k >> 8), 0);\n"                           \
     "    return vec2(q.x, q.y + t * (q.z + t * q.w));\n"                                          \
     "}\n"                                                                                         \
@@ -3263,7 +3265,10 @@ static void quadratic(double (*f)(double), double x0, double x1, double q[3])
  * a cell (Y at its start, c1, c2, 0) for each of 1/4096 of [2^-6, 1] (cells 64 to 4095) and each 1/256
  * of an octave of [2^-22, 2^-6) (4096 on), cell 0 Y = 0 (below 2^-22); oetf_table, 256 x 64 RGBA32F, a
  * cell (L' at its start as hi + lo, c1, c2) for each 1/128 of an octave of [2^-126, 2), and in cell
- * 16383 PQ(0) */
+ * 16383 PQ(0). Cell 0 of eotf_table is all 0 and the quadratic of cell 16383 of oetf_table is 0
+ * (c1 = c2 = 0): eotf1() and oetf1() take t from the bits of any value, also of one that they read
+ * from those cells, where t then counts for nothing (the same values as with t = 0, with fewer
+ * instructions: no select of t in the shader); checked here, the tables are not made otherwise */
 static bool ipt_tables(struct dvbridge_source_packer *p)
 {
     if (p->ipt_eotf && p->ipt_oetf)
@@ -3300,6 +3305,10 @@ static bool ipt_tables(struct dvbridge_source_packer *p)
         o[4 * 16383] = (float)z;
         o[4 * 16383 + 1] = (float)(z - (double)o[4 * 16383]);
     }
+    /* (the two cells that the lookups count on to make t count for nothing: without them, no
+     * tables, and the picture goes without the tunnel) */
+    ok = ok && e[0] == 0.0f && e[1] == 0.0f && e[2] == 0.0f && o[4 * 16383 + 2] == 0.0f &&
+         o[4 * 16383 + 3] == 0.0f;
     /* (the pixel store as it is by default, from no buffer, for the uploads; then as it was) */
     GLint unpack_buffer = 0, row_length = 0, skip_rows = 0, skip_pixels = 0, alignment = 4;
     glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack_buffer);
