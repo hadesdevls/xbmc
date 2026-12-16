@@ -1557,6 +1557,8 @@ std::atomic<int> g_dvStreamCompatibility{0};
 // ... and what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata
 // (CDVDStreamInfo::doviFromHdr10Plus), 2 the picture, measured (CDVDStreamInfo::doviMeasured)
 std::atomic<int> g_dvStreamOrigin{0};
+// Hades: ... and 2 because this output cannot send HDR10 (DVBRIDGE::Hdr10AsDolbyVision())
+std::atomic<bool> g_dvHdr10Needed{false};
 // Hades: a picture of it was refused for its base layer (DVBRIDGE::BaseLayerRefused())
 std::atomic<bool> g_dvBaseRefused{false};
 
@@ -1834,11 +1836,35 @@ bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMetho
 
 bool DVBRIDGE::Hdr10AsDolbyVision()
 {
-  if (!BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10, false) ||
-      !NativeAllowed(GetOutputChoice()))
+  if (!NativeAllowed(GetOutputChoice()))
     return false;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  return window && window->SupportsNativeDVOutput(true);
+  if (!window)
+    return false;
+  if (BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10, false))
+  {
+    g_dvHdr10Needed = false;
+    return window->SupportsNativeDVOutput(true);
+  }
+  // Hades: where this output cannot send HDR10 at all (its connector has no HDR_OUTPUT_METADATA, as
+  // i915 has none for HDMI of display version 9 in Linux 7.3, intel_hdmi.c) and the display takes
+  // Dolby Vision, an HDR10 video goes out as Dolby Vision measured from its picture, as "Dolby Vision
+  // as HDR10 when needed" does the other way: without it Kodi maps it to SDR. Not where the display
+  // takes HDR10, nor with <video><dvfromhdr10whenneeded>false</dvfromhdr10whenneeded></video> in
+  // advancedsettings.xml (for a comparison).
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const bool allowed =
+      !component || component->GetAdvancedSettings()->m_videoDVFromHdr10WhenNeeded;
+  const bool needed = allowed && !window->IsHDRDisplay() && window->SupportsNativeDVOutput(true);
+  if (needed && !g_dvHdr10Needed.exchange(true))
+    CLog::Log(LOGINFO,
+              "DVBridge: this output cannot send HDR10 (its connector has no HDR_OUTPUT_METADATA, or "
+              "the display declares no HDR10) and the display takes Dolby Vision: an HDR10 video goes "
+              "out as Dolby Vision measured from its picture (HDR10 as Dolby Vision, when needed), "
+              "where Kodi would map it to SDR");
+  else if (!needed)
+    g_dvHdr10Needed = false;
+  return needed;
 }
 
 bool DVBRIDGE::Hdr10PlusAsDolbyVision()
@@ -4923,8 +4949,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                                                         g_dvStreamCompatibility, true)
                            ? 2
                            : 0;
+    // (Hades: measured because this output cannot send HDR10: DVBRIDGE::Hdr10AsDolbyVision())
     if (origin)
-      info["hades.dv.origin"] = origin == 2 ? "measured" : "hdr10plus";
+      info["hades.dv.origin"] = origin == 2 ? (g_dvHdr10Needed ? "measuredauto" : "measured")
+                                            : "hdr10plus";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));

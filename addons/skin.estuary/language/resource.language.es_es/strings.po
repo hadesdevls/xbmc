@@ -2793,3 +2793,9 @@ msgstr "Low-Latency: colores de la pantalla"
 msgctxt "#32263"
 msgid "The gamut that Dolby Vision Low-Latency is mapped into, inside BT.2020. Applies from the next video."
 msgstr "La gama a la que se mapea Dolby Vision Low-Latency, dentro de BT.2020. Se aplica desde el siguiente vídeo."
+
+#. Hades: the value of the row "RPU" on the Dolby Vision page of the player information: measured from the picture of an HDR10 video because this output cannot send HDR10 (its driver has no HDR metadata for it) and the display takes Dolby Vision
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32273"
+msgid "measured by Hades from the picture (this output cannot send HDR10)"
+msgstr "medido por Hades en la imagen (esta salida no puede enviar HDR10)"

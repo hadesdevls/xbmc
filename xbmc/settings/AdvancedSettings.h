@@ -226,6 +226,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! video/dvcm40default; dvbridge_render_add_cm40_default()): a test of what a display of display
     //! management 4 does with it. Off, the default
     bool m_videoDVCm40Default;
+    //! Hades: an HDR10 video goes out as Dolby Vision measured from its picture where the output
+    //! cannot send HDR10 and the display takes Dolby Vision (video/dvfromhdr10whenneeded; true:
+    //! DVBRIDGE::Hdr10AsDolbyVision()); false for a comparison
+    bool m_videoDVFromHdr10WhenNeeded;
     //! Hades: HDR10 sent as Dolby Vision with metadata measured from the picture: the level 1 average is
     //! sent as measured, without dovi_tool's floor of content mapping v2.9 (819 codes;
     //! video/dvmeasurednoavgfloor; dvbridge_measured_params::avg_floor). Off, the default (with the floor)
