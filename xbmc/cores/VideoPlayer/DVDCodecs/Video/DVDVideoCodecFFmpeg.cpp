@@ -509,7 +509,30 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   m_pCodecContext->bits_per_coded_sample = hints.bitsperpixel;
   m_pCodecContext->bits_per_raw_sample = hints.bitdepth;
 
-  if (hints.extradata)
+  // Hades: the decoder of both views is opened with the parameter sets of the second view
+  // among those of the base view, where the private data has them in a box of their own
+  // (KODI::MULTIVIEW::WithSecondViewSets() says why). Any other decoder, and this one where
+  // there is nothing to add, gets the private data as it is.
+  std::vector<uint8_t> secondViewSets;
+  if (multiview && hints.extradata)
+    secondViewSets = KODI::MULTIVIEW::WithSecondViewSets(hints.extradata.GetData(),
+                                                         hints.extradata.GetSize());
+  if (!secondViewSets.empty())
+  {
+    m_pCodecContext->extradata =
+        (uint8_t*)av_mallocz(secondViewSets.size() + AV_INPUT_BUFFER_PADDING_SIZE);
+    if (m_pCodecContext->extradata)
+    {
+      m_pCodecContext->extradata_size = static_cast<int>(secondViewSets.size());
+      memcpy(m_pCodecContext->extradata, secondViewSets.data(), secondViewSets.size());
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg::Open() the parameter sets of the second view are given to "
+                "the decoder with those of the base view ({} bytes of private data, {} as the "
+                "file has it)",
+                secondViewSets.size(), hints.extradata.GetSize());
+    }
+  }
+  else if (hints.extradata)
   {
     m_pCodecContext->extradata =
         (uint8_t*)av_mallocz(hints.extradata.GetSize() + AV_INPUT_BUFFER_PADDING_SIZE);
