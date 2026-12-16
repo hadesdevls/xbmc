@@ -17,6 +17,7 @@
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
 #include "utils/Geometry.h"
 
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -92,6 +93,18 @@ public:
   virtual bool CompositeVideoCapture(KODI::RENDERING::CAPTURE::CaptureResult& result)
   {
     return true;
+  }
+  //! Hades: the frame of the video at its own size (VideoFrameCapture.h): whether this renderer drew
+  //! the picture presented last in a way of its own that gives it at its own size
+  //! (CaptureVideoOwnSize()). On the thread that draws, right after the picture is presented.
+  virtual bool CanCaptureVideoOwnSize() const { return false; }
+  //! Hades: ... that picture at its own size (the part of it that is shown, m_sourceRect, one pixel
+  //! to one), as this renderer draws it for the display but for the display's 3D LUT, into result
+  //! (pixels, size, format; not the colour tags); how, a few words for kodi.log
+  virtual bool CaptureVideoOwnSize(KODI::RENDERING::CAPTURE::CaptureResult& result,
+                                   std::string& how)
+  {
+    return false;
   }
   // Render info, can be called before configure
   virtual CRenderInfo GetRenderInfo() { return CRenderInfo(); }

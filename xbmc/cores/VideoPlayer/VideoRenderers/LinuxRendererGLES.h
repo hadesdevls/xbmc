@@ -104,6 +104,11 @@ public:
   bool Supports(ERENDERFEATURE feature) const override;
   bool Supports(ESCALINGMETHOD method) const override;
 
+  // Hades: the frame of the video at its own size (VideoFrameCapture.h)
+  bool CanCaptureVideoOwnSize() const override;
+  bool CaptureVideoOwnSize(KODI::RENDERING::CAPTURE::CaptureResult& result,
+                           std::string& how) override;
+
 protected:
   // Returns 0 if scaling is below hqscalers threshold.
   // Otherwise returns the scale factor: < 1.0 = downscale, > 1.0 = upscale.
@@ -426,6 +431,11 @@ protected:
   } m_fbo;
 
   int m_iYUVRenderBuffer{0};
+  //! Hades: the slot of the picture that Render() drew last with Kodi's own shaders, whole (not a
+  //! field), and whether in two passes (its picture before the scaler is then in m_fbo); -1 where
+  //! the last picture was drawn another way, or not drawn (CaptureVideoOwnSize())
+  int m_ownDrawn{-1};
+  bool m_ownDrawnMultiPass{false};
   int m_NumYUVBuffers{0};
 
   bool m_bConfigured{false};

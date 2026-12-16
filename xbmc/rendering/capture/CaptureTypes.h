@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 
 extern "C"
 {
@@ -66,6 +67,10 @@ struct CaptureSpec
   unsigned int width{0};
   unsigned int height{0};
   CaptureFormat format{CaptureFormat::BGRA8};
+  //! Hades: with VIDEO, the frame of the video alone at the video's own size: the part of its
+  //! picture that Kodi shows, one pixel of it to one of the capture, as it is drawn for the display
+  //! (VideoFrameCapture.h, CRenderManager::ServiceVideoFrame()); width and height are not read
+  bool videoOwnSize{false};
 };
 
 struct CaptureResult
@@ -88,6 +93,12 @@ struct CaptureResult
   AVMasteringDisplayMetadata displayMetadata{};
   bool hasLightMetadata{false};
   AVContentLightMetadata lightMetadata{};
+  //! Hades: a capture of CaptureSpec::videoOwnSize: whether it is at the video's own size (else at
+  //! the size the video is shown), how it was made, for kodi.log, and, where none could be made
+  //! (pixels empty), why
+  bool videoOwnSize{false};
+  std::string videoHow;
+  std::string videoWhyNot;
 };
 
 } // namespace CAPTURE
