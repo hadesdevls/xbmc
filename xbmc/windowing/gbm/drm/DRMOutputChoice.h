@@ -234,19 +234,28 @@ inline bool WouldChooseAnother(const std::vector<std::vector<DRMOutput>>& device
  *        CRTC (the bits of possible_crtcs)
  * \param current the index of the CRTC in use
  * \param count how many CRTCs the device has
+ * \param active the CRTCs that are on now, by their index: those that feed a display (the
+ *        console's, in the first seconds after Kodi starts)
  * \return current, where that output can be driven by it: what shows Kodi stays as it is then
- *         (its plane, which is often of one CRTC only); else the first of the others that can,
- *         which the commit of the move turns on as it turns current off; -1 when none can
+ *         (its plane, which is often of one CRTC only); else the first of the others that can and
+ *         is off; else the first of the others that can, whose display the commit of the move
+ *         takes off it (CDRMAtomic: every output on the CRTC of the move but its own leaves it);
+ *         -1 when none can. The commit turns current off.
  */
-inline int MoveCrtc(uint32_t possible, int current, int count)
+inline int MoveCrtc(uint32_t possible, int current, int count, uint32_t active = 0)
 {
-  const auto can = [possible](int index)
-  { return index >= 0 && index < 32 && (possible & (uint32_t{1} << index)) != 0; };
-  if (current < count && can(current))
+  const auto in = [](uint32_t mask, int index)
+  { return index >= 0 && index < 32 && (mask & (uint32_t{1} << index)) != 0; };
+  if (current < count && in(possible, current))
     return current;
   for (int index = 0; index < count; ++index)
   {
-    if (can(index))
+    if (in(possible, index) && !in(active, index))
+      return index;
+  }
+  for (int index = 0; index < count; ++index)
+  {
+    if (in(possible, index))
       return index;
   }
   return -1;
