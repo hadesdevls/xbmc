@@ -185,6 +185,7 @@ void CTCPServer::Process()
     fd_set          rfds;
     struct timeval  to     = {1, 0};
     bool backlogged = false;
+    bool answering = false;
     FD_ZERO(&rfds);
 
     fd_set wfds;
@@ -214,11 +215,27 @@ void CTCPServer::Process()
           continue;
         }
 
+        if (m_connections[i]->InputEnded() && m_connections[i]->Answered())
+        {
+          CLog::Log(LOGINFO, "JSONRPC Server: Disconnection detected, after the answers");
+          m_connections[i]->Disconnect();
+          m_connections.erase(m_connections.begin() + i);
+          continue;
+        }
+
         if (m_connections[i]->HasUnwrittenOutput())
         {
           FD_SET(m_connections[i]->m_socket, &wfds);
           if ((intptr_t)m_connections[i]->m_socket > (intptr_t)max_fd)
             max_fd = m_connections[i]->m_socket;
+        }
+
+        // Nothing more comes from a peer that has closed its sending side. It is kept until what
+        // it asked for is answered and written, which nothing in the select wakes for.
+        if (m_connections[i]->InputEnded())
+        {
+          answering = true;
+          continue;
         }
 
         // Reading faster than the worker parses would queue without limit, so a connection
@@ -236,9 +253,10 @@ void CTCPServer::Process()
       }
     }
 
-    // A held-back connection is not in the set, so nothing wakes the select when its worker
-    // drains. Look again soon rather than after the idle timeout.
-    if (backlogged)
+    // A held-back connection, or one waiting for its answers after its input ended, is not in
+    // the set, so nothing wakes the select when its worker is done. Look again soon rather than
+    // after the idle timeout.
+    if (backlogged || answering)
       to = {0, 50000};
 
     int res = select((intptr_t)max_fd + 1, &rfds, &wfds, NULL, &to);
@@ -289,7 +307,14 @@ void CTCPServer::Process()
               m_connections[i]->Enqueue(m_connections[i], this, buffer, nread);
             }
           }
-          else if (nread < 0 && (WouldBlock() || Interrupted()))
+          else if (nread == 0)
+          {
+            // The peer has closed its sending side. It may still be reading what it asked for,
+            // which a worker may be answering: the connection goes once that is written.
+            m_connections[i]->EndInput();
+            close = m_connections[i]->Answered();
+          }
+          else if (WouldBlock() || Interrupted())
             continue;
           else
             close = true;
@@ -873,6 +898,20 @@ bool CTCPServer::CTCPClient::Backlogged()
   return m_inboundBytes >= maxBufferLength;
 }
 
+bool CTCPServer::CTCPClient::Answered()
+{
+  {
+    // A worker clears m_workerStarted only once its last answer is written, or given up on
+    std::unique_lock<std::mutex> lock(m_inboundMutex);
+    if (m_workerStarted || !m_inbound.empty())
+      return false;
+  }
+
+  // What is queued now, an announcement included, is written by the server thread first
+  std::unique_lock<std::mutex> lock(m_outputMutex);
+  return m_output.empty();
+}
+
 void CTCPServer::CTCPClient::RunWorker(std::shared_ptr<CTCPClient> self,
                                        std::shared_ptr<CTCPServer> host)
 {
@@ -1034,6 +1073,7 @@ void CTCPServer::CTCPClient::Disconnect()
 void CTCPServer::CTCPClient::Copy(const CTCPClient& client)
 {
   m_new               = client.m_new;
+  m_inputEnded = client.m_inputEnded;
   m_socket            = client.m_socket;
   m_cliaddr           = client.m_cliaddr;
   m_addrlen           = client.m_addrlen;

@@ -119,6 +119,18 @@ namespace JSONRPC
       virtual bool Closing() const { return m_closing; }
 
       /*!
+       * \brief The peer has closed its sending side, so nothing more is read from it.
+       *
+       * It may still be reading: a client can send its requests and close its sending side
+       * before it reads the answers. Only the server thread calls this and InputEnded().
+       */
+      void EndInput() { m_inputEnded = true; }
+      bool InputEnded() const { return m_inputEnded; }
+
+      //! \brief Whether everything received has been answered and the answers written
+      bool Answered();
+
+      /*!
        * \brief Whether this connection has more accepted but unparsed input than it should.
        *
        * The server thread stops reading a backlogged connection, which closes the receive
@@ -171,6 +183,9 @@ namespace JSONRPC
       std::string m_buffer;
 
       std::atomic<bool> m_closing{false};
+
+      // The server thread's alone
+      bool m_inputEnded{false};
 
       // Held by whoever writes to the socket, and to close it. Only that writer removes from
       // m_output, so it writes from the front message without copying it.
