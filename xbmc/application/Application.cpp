@@ -1653,6 +1653,10 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
     // Stop() or StopServiceAddons() has already released the guard; don't take it back
     if (m_WaitingExternalCalls && !m_bStop && !m_frameMoveGuardReleased)
     {
+      // Hades: read before the guard is let go: the calls that come in count themselves with it held
+      // (LockFrameMoveGuard())
+      const unsigned int processedExternalCalls = m_ProcessedExternalCalls;
+
       CSingleExit ex(CServiceBroker::GetWinSystem()->GetGfxContext());
       m_frameMoveGuard.unlock();
 
@@ -1661,7 +1665,8 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
       unsigned int max_sleep = 10;
       if (!appPlayer->IsPlayingVideo() || appPlayer->IsPausedPlayback())
         max_sleep = 80;
-      unsigned int sleepTime = std::max(static_cast<unsigned int>(2), std::min(m_ProcessedExternalCalls >> 2, max_sleep));
+      unsigned int sleepTime =
+          std::max(static_cast<unsigned int>(2), std::min(processedExternalCalls >> 2, max_sleep));
       const auto opened = std::chrono::steady_clock::now();
       KODI::TIME::Sleep(std::chrono::milliseconds(sleepTime));
       m_frameMoveGuard.lock();
