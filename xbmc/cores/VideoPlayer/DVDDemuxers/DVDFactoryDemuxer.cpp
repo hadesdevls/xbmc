@@ -21,10 +21,6 @@
 #include "DVDDemuxBluray3D.h"
 #include "DVDInputStreams/DVDInputStreamBluray.h"
 #include "cores/VideoPlayer/MultiviewChoice.h"
-#include "ServiceBroker.h"
-#include "guilib/StereoscopicsManager.h"
-#include "settings/Settings.h"
-#include "settings/SettingsComponent.h"
 #endif
 
 CDVDDemux* CDVDFactoryDemuxer::CreateDemuxer(const std::shared_ptr<CDVDInputStream>& pInputStream,
@@ -104,9 +100,19 @@ CDVDDemux* CDVDFactoryDemuxer::CreateDemuxer(const std::shared_ptr<CDVDInputStre
       if (demuxer->Open(pInputStream))
         return demuxer.release();
 
-      // Fall through and play the base view on its own rather than failing outright.
-      CLog::Log(LOGWARNING,
-                "DVDFactoryDemuxer: could not open the dependent view, playing in 2D.");
+      // Hades: that demuxer does not open in two cases only. The base view did not open: that
+      // is the demuxer below on the same input, which has been read by now. A second try
+      // would start wherever the first one left the disc, so there is none, and the answer is
+      // the one that the demuxer below gives when it does not open. Or this build has no
+      // decoder of both views (it had one when the disc was opened): nothing was read of the
+      // disc then, and it goes to the demuxer below as every disc does.
+      if (demuxer->HasReadInput())
+      {
+        CLog::Log(LOGERROR, "DVDFactoryDemuxer: the base view of the disc could not be opened");
+        return nullptr;
+      }
+      CLog::Log(LOGWARNING, "DVDFactoryDemuxer: no decoder of both views; the disc is read as "
+                            "one without a second view");
     }
   }
 #endif
