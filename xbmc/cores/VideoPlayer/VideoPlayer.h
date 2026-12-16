@@ -891,6 +891,11 @@ protected:
   //! thread, cleared by TakeOpensNoMore() as the thread ends); both under m_openSection
   CCriticalSection m_openSection;
   bool m_takingOpens{false};
+  //! Hades: m_item is written by this thread (and OpenFile() before it starts) under this lock,
+  //! which other threads take to read it (PlaylistTypeHint())
+  mutable CCriticalSection m_itemSection;
+  //! Hades: the property "playlist_type_hint" of m_item, from any thread
+  int PlaylistTypeHint() const;
 
   CEdl m_Edl;
   bool m_SkipCommercials;
