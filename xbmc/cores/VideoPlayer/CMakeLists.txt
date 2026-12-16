@@ -17,6 +17,7 @@ set(SOURCES AudioSinkAE.cpp
             MatroskaEditionChoice.cpp
             MultiviewDisc.cpp
             PTSTracker.cpp
+            SubtitleSeekSearch.cpp
             VideoPlayer.cpp
             VideoPlayerAudio.cpp
             VideoPlayerAudioID3.cpp
@@ -53,6 +54,7 @@ set(HEADERS AudioSinkAE.h
             MultiviewDisc.h
             PTSTracker.h
             SubtitleSeekMemory.h
+            SubtitleSeekSearch.h
             VideoPlayer.h
             VideoPlayerAudio.h
             VideoPlayerAudioID3.h

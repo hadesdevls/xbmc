@@ -88,6 +88,10 @@ public:
     return true;
   }
 
+  //! The length of the file, known already (from Begin() of a source for the same place, whose Url()
+  //! this one was given): Fetch() without asking for the first range again
+  void Known(int64_t size) { m_size = size; }
+
   bool Fetch(int64_t offset, int64_t length, std::string& out) override
   {
     out.clear();
@@ -108,6 +112,8 @@ public:
   }
 
   int64_t Size() const { return m_size; }
+  //! where the file is, after the redirections of Begin()
+  const std::string& Url() const { return m_url; }
   int Requests() const { return m_requests; }
   int64_t Bytes() const { return m_bytes; } //!< bodies taken
   Failure GetFailure() const { return m_failure; }

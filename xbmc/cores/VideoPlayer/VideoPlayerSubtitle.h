@@ -57,6 +57,17 @@ public:
    * VideoPlayer allows it for sources that are not realtime.
    */
   void AllowSeekMemory(bool allow) { m_seekMemoryAllowed = allow; }
+  /*!
+   * \brief Hades: whether a search after a seek (SubtitleSeekSearch.h) may give lines of the stream
+   *        that is open: a text codec that decodes the demuxer's packets (SubRip, text, ASS, WebVTT)
+   */
+  bool SearchesAfterSeek();
+  /*!
+   * \brief Hades: a line that a search after a seek found in the file: decoded, and kept by the
+   *        memory, unless the same packet was decoded since the seek
+   * \return true if it was decoded
+   */
+  bool GiveFound(DemuxPacket* pPacket);
 
   bool IsInited() const override { return true; }
   bool IsStalled() const override { return m_pOverlayContainer->GetSize() == 0; }
@@ -76,7 +87,9 @@ private:
   CSubtitleSeekMemory m_seekMemory;
   bool m_seekMemoryAllowed{false};
   bool m_seekMemoryOn{false};
-
+  // Hades: what was decoded since the flush, for the lines a search after a seek finds
+  CSubtitleSeekSeen m_seen;
+  bool m_searchable{false};
 
   CCriticalSection    m_section;
   unsigned int m_subtitleStream{0};

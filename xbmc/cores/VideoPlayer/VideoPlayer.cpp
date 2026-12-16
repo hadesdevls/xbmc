@@ -1923,6 +1923,8 @@ void CVideoPlayer::Process()
 
     // make sure we run subtitle process here
     m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset);
+    // Hades: the lines a search after the latest seek found
+    DeliverFoundSubtitles();
 
     // tell demuxer if we want to fill buffers
     if (m_demuxerSpeed != DVD_PLAYSPEED_PAUSE)
@@ -3416,6 +3418,7 @@ void CVideoPlayer::OnExit()
   // no sense here. waitForBuffers is abused to clear subtitle overlays (false clears them)
   // subtitles are added from video player. after video player has finished, overlays have to be cleared.
   CloseStream(m_CurrentSubtitle, false);
+  m_subtitleSearch->Stop();
   m_overlayContainer.Clear();
 
   CServiceBroker::GetWinSystem()->UnregisterRenderLoop(this);
@@ -5641,6 +5644,8 @@ bool CVideoPlayer::OpenSubtitleStream(const CDVDStreamInfo& hint)
     // Hades: a text stream of a source that is not realtime remembers its lines, to give back
     // after a seek those read before it (CSubtitleSeekMemory)
     m_VideoPlayerSubtitle->AllowSeekMemory(m_pInputStream && !m_pInputStream->IsRealtime());
+    // what a search found for the stream before is not this one's
+    m_subtitleSearch->Stop();
     if (!player->OpenStream(hint))
       return false;
   }
@@ -5764,6 +5769,66 @@ bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
   return true;
 }
 
+void CVideoPlayer::StartSubtitleSearch(double target)
+{
+  m_subtitleSearch->Stop();
+  // a stream of the file's own demuxer, of a file that is not realtime, on the player's timeline
+  if (m_CurrentSubtitle.id < 0 || m_CurrentSubtitle.source != STREAM_SOURCE_DEMUX ||
+      !m_pInputStream || m_pInputStream->IsRealtime() ||
+      !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_FILE) || m_offset_pts != 0.0 ||
+      m_State.time_offset != 0.0 || !m_VideoPlayerSubtitle->SearchesAfterSeek())
+    return;
+  auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  if (!ffmpeg || ffmpeg->GetDemuxerId() != m_CurrentSubtitle.demuxerId)
+    return;
+  CDVDDemuxFFmpeg::MatroskaStream stream;
+  if (!ffmpeg->GetMatroskaStream(m_CurrentSubtitle.id, stream))
+    return;
+  CSubtitleSeekSearch::Target t;
+  t.path = m_item.GetDynPath();
+  t.size = m_pInputStream->GetLength();
+  t.stream = stream.index;
+  t.trackStreams = stream.trackStreams;
+  t.timeBaseNum = stream.timeBaseNum;
+  t.timeBaseDen = stream.timeBaseDen;
+  t.startTime = stream.startTime;
+  t.streamId = m_CurrentSubtitle.id;
+  t.demuxerId = m_CurrentSubtitle.demuxerId;
+  t.target = target;
+  t.readRate = m_cacheReadRate;
+  m_subtitleSearch->Start(t);
+}
+
+void CVideoPlayer::DeliverFoundSubtitles()
+{
+  const double now =
+      m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay();
+  m_subtitleSearch->SetClock(now);
+  std::vector<DemuxPacket*> found = m_subtitleSearch->Take();
+  if (found.empty())
+    return;
+  // a line is shown while it is on screen: from the target (the clock is set to it at the seek) on
+  const double from = std::max(now, m_subtitleSearch->LatestTarget());
+  int ended = 0;
+  for (DemuxPacket* pkt : found)
+  {
+    if (pkt->iStreamId == m_CurrentSubtitle.id && pkt->demuxerId == m_CurrentSubtitle.demuxerId)
+    {
+      UpdateCorrection(pkt, m_offset_pts);
+      if (pkt->pts != DVD_NOPTS_VALUE && pkt->pts + pkt->duration > from)
+        m_VideoPlayerSubtitle->GiveFound(pkt);
+      else
+        ended++;
+    }
+    CDVDDemuxUtils::FreeDemuxPacket(pkt);
+  }
+  if (ended > 0)
+    CLog::Log(LOGINFO,
+              "CSubtitleSeekSearch: {} subtitle line(s) found after the seek to {:.3f} s had ended "
+              "by the time they were found: not shown",
+              ended, m_subtitleSearch->LatestTarget() / DVD_TIME_BASE);
+}
+
 void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
 {
   m_syncStartPtsWait.reset();
@@ -5864,6 +5929,12 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
 
   if(pts != DVD_NOPTS_VALUE && sync)
     m_clock.Discontinuity(pts);
+  // Hades: the text lines on screen at the target that are stored before where the demuxer reads
+  // again: looked for in the file on a thread of their own (SubtitleSeekSearch.h)
+  if (pts != DVD_NOPTS_VALUE && sync)
+    StartSubtitleSearch(pts - m_VideoPlayerVideo->GetSubtitleDelay());
+  else
+    m_subtitleSearch->Stop();
   UpdatePlayState(0);
 
   m_demuxerSpeed = DVD_PLAYSPEED_NORMAL;
@@ -7046,6 +7117,9 @@ void CVideoPlayer::UpdatePlayState(double timeout)
   XFILE::SCacheStatus status;
   if (m_pInputStream && m_pInputStream->GetCacheStatus(&status))
   {
+    // Hades: how fast the cache reads while playing, for a search after a seek over the internet
+    if (status.currate > 0 && m_caching == CACHESTATE_DONE)
+      m_cacheReadRate = status.currate;
     state.cache_bytes = status.forward;
     if(state.timeMax)
       state.cache_bytes += m_pInputStream->GetLength() * (int64_t)(queueTime / state.timeMax);

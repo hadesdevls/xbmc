@@ -14,6 +14,7 @@
 #include "FileItem.h"
 #include "IVideoPlayer.h"
 #include "SeekPending.h"
+#include "SubtitleSeekSearch.h"
 #include "VideoOnlyReopen.h"
 #include "VideoPlayerAudioID3.h"
 #include "VideoPlayerRadioRDS.h"
@@ -505,6 +506,13 @@ protected:
   CacheInfo GetCachingTimes();
 
   void FlushBuffers(double pts, bool accurate, bool sync);
+  /*!
+   * \brief Hades: after a seek to target (the time the subtitles are looked up at), a search for
+   *        the text lines on screen there that are stored before where the demuxer reads again
+   */
+  void StartSubtitleSearch(double target);
+  //! Hades: the lines that search found, given to the subtitle player while still on screen
+  void DeliverFoundSubtitles();
 
   void HandleMessages();
   void HandlePlaySpeed();
@@ -707,6 +715,9 @@ protected:
   std::unique_ptr<IDVDStreamPlayerVideo> m_VideoPlayerVideo;
   std::unique_ptr<IDVDStreamPlayerAudio> m_VideoPlayerAudio;
   std::unique_ptr<CVideoPlayerSubtitle> m_VideoPlayerSubtitle;
+  // Hades: the subtitle lines on screen after a seek, stored before where the demuxer reads again
+  std::unique_ptr<CSubtitleSeekSearch> m_subtitleSearch = std::make_unique<CSubtitleSeekSearch>();
+  uint32_t m_cacheReadRate{0}; //!< bytes/s the cache read while playing (last known)
   std::unique_ptr<CDVDTeletextData> m_VideoPlayerTeletext;
   std::unique_ptr<CDVDRadioRDSData> m_VideoPlayerRadioRDS;
   std::unique_ptr<CVideoPlayerAudioID3> m_VideoPlayerAudioID3;
