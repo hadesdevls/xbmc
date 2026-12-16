@@ -8,86 +8,60 @@
 /* Hades: see dvbridge_scene_map.h. */
 #include "dvbridge_scene_map.h"
 
+#include <math.h>
 #include <stddef.h>
-
-/* The dead bands and the steps, in codes of 12-bit PQ. Within a scene, the measurement of the scene so far
- * already moves only by more than 16 codes for the brightest and 24 for the average (dvbridge_measured.c,
- * max_step, avg_step), which is right for metadata that a TV filters in time on its own; mapped here, every
- * change moves the curve of every pixel, so the bands are wider (32 codes is about 7 % of the luminance near
- * 1000 cd/m2) and a change is spread over at least 8 pictures (a third of a second at 24 fps). */
-const struct dvbridge_scene_map_params dvbridge_scene_map_default_params = {
-    .max_band = 32, .avg_band = 32, .max_rate = 4, .avg_rate = 4,
-};
-
-void dvbridge_scene_map_init(struct dvbridge_scene_map *s, const struct dvbridge_scene_map_params *params)
-{
-    if (!s)
-        return;
-    *s = (struct dvbridge_scene_map){0};
-    s->p = params ? *params : dvbridge_scene_map_default_params;
-}
 
 void dvbridge_scene_map_reset(struct dvbridge_scene_map *s)
 {
-    if (!s)
-        return;
-    const struct dvbridge_scene_map_params p = s->p;
-    *s = (struct dvbridge_scene_map){0};
-    s->p = p;
+    if (s)
+        *s = (struct dvbridge_scene_map){0};
 }
 
-/* the value moved towards its target by at most rate */
-static float approach(float value, unsigned target, unsigned rate)
+unsigned dvbridge_scene_map_peak_code(float nits)
 {
-    const float t = (float)target;
-    if (value < t)
-        return value + (float)rate < t ? value + (float)rate : t;
-    return value - (float)rate > t ? value - (float)rate : t;
+    if (!(nits > 0.0f) || !(nits < 10000.0f))
+        return 4095;
+    /* SMPTE ST 2084, the inverse of its EOTF */
+    const double m1 = 2610.0 / 16384, m2 = 2523.0 / 4096 * 128;
+    const double c1 = 3424.0 / 4096, c2 = 2413.0 / 4096 * 32, c3 = 2392.0 / 4096 * 32;
+    const double y = pow((double)nits / 10000.0, m1);
+    const double n = pow((c1 + c2 * y) / (1 + c3 * y), m2);
+    /* rounded down: a code above the peak would map from above it, and compress what the display can show a little
+     * more than the static metadata do (the white of 1000 cd/m2 is 3078.7 codes) */
+    const double c = floor(n * 4095);
+    return c < 0 ? 0 : c > 4095 ? 4095 : (unsigned)c;
 }
 
-static unsigned distance(float value, unsigned target)
+/* A rise within a scene is followed at once and whole. Followed by at most 4 codes a picture past a dead band of
+ * 32 codes, as earlier builds did, a light that came in stayed above what the mapping took, brought to the
+ * display's peak with its detail lost, for as long as it caught up: over the measurements of a test film, 8 % of
+ * its pictures, by 232 codes on average and up to 890. Followed at once, the curve changes on the picture whose
+ * content changes, and with BT.2390 only above its knee. */
+bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge_scene_map_picture *picture,
+                             float *max_out)
 {
-    const float d = value > (float)target ? value - (float)target : (float)target - value;
-    return (unsigned)(d + 0.5f);
-}
-
-bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, bool measured, bool refresh, unsigned max_pq,
-                             unsigned avg_pq, float *max_out, float *avg_out)
-{
-    if (!s || !max_out || !avg_out)
+    if (!s || !picture || !max_out)
         return false;
-    if (max_pq > 4095)
-        max_pq = 4095;
-    if (avg_pq > max_pq)
-        avg_pq = max_pq;
-    if (measured && (refresh || !s->present)) {
+    const unsigned bound = dvbridge_scene_map_peak_code(picture->static_peak);
+    unsigned max_pq = picture->max_pq > 4095 ? 4095 : picture->max_pq;
+    unsigned shown = picture->shown_max_pq > 4095 ? 4095 : picture->shown_max_pq;
+    const bool held_down = max_pq > bound || shown > bound;
+    max_pq = max_pq > bound ? bound : max_pq;
+    shown = shown > bound ? bound : shown;
+    if (picture->measured && (picture->refresh || !s->present)) {
         /* a new scene (or the first one measured): taken as it is */
         s->present = true;
-        s->max = (float)max_pq;
-        s->avg = (float)avg_pq;
-        s->target_max = max_pq;
-        s->target_avg = avg_pq;
+        s->max = max_pq;
         s->scenes++;
-    } else if (measured) {
-        /* within the scene: a target that moved past its band is the new target */
-        if (distance(s->max, max_pq) > s->p.max_band)
-            s->target_max = max_pq;
-        if (distance(s->avg, avg_pq) > s->p.avg_band)
-            s->target_avg = avg_pq;
+    } else if (picture->measured && s->present && shown > s->max) {
+        /* within the scene: the brightest up to this picture, where it is above what the mapping has (never down) */
+        s->max = shown;
+        s->rises++;
     }
-    if (!s->present)
+    if (!s->present || !s->max)
         return false;
-    const float before_max = s->max, before_avg = s->avg;
-    s->max = approach(s->max, s->target_max, s->p.max_rate);
-    s->avg = approach(s->avg, s->target_avg, s->p.avg_rate);
-    if (s->avg > s->max)
-        s->avg = s->max;
-    if (s->max != before_max || s->avg != before_avg)
-        s->moves++;
-    *max_out = s->max / 4095.0f;
-    /* libplacebo maps by the pair only where both are above 0 (pl_hdr_metadata_contains()) */
-    *avg_out = (s->avg < 1.0f ? 1.0f : s->avg) / 4095.0f;
-    if (*avg_out > *max_out)
-        *avg_out = *max_out;
-    return *max_out > 0.0f;
+    if (held_down)
+        s->bounded++;
+    *max_out = (float)s->max / 4095.0f;
+    return true;
 }

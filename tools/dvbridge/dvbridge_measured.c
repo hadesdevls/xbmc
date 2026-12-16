@@ -319,6 +319,12 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     if (cut)
         memset(&m->scene, 0, sizeof(m->scene));
     scene_add(&m->scene, p, m->p.avg_window);
+    if (m->scene.n) {
+        unsigned shown[3];
+        codes(&m->scene, m->p.avg_floor, shown);
+        m->sent.shown_max_pq = shown[1];
+    } else
+        m->sent.shown_max_pq = 0;
     /* what the scene is known to be: so far, and the pictures measured after this one that are of it */
     struct scene known = m->scene;
     const float *before = flash ? m->last_grid : p->grid;

@@ -11,18 +11,24 @@
  * HDR10 video carries one brightness for the whole film (its mastering display, or MaxCLL); mapped to a projector
  * or to SDR by that, a dark scene is compressed as much as the brightest scene of the film. Where Hades measures
  * each scene (dvbridge_measured.h, as for HDR10 sent as Dolby Vision: level 1 of ST 2094-10 over the active area,
- * held per scene, the cuts found from the picture), the mapping can take the brightest and the average of the
- * scene instead, as it takes level 1 of a Dolby Vision video shown as HDR10 (dvbridge_render.c, display_mapping():
- * PL_HDR_METADATA_CIE_Y).
+ * held per scene, the cuts found from the picture), the mapping can take the brightest of the scene instead
+ * (dvbridge_render.c, map_scene()): each scene is mapped as a film whose static metadata had the scene's brightest
+ * as their peak.
  *
- * This decides, picture by picture in the order of presentation, what the mapping is given, with hysteresis, so
- * that the picture does not pump within a shot:
+ * This decides, picture by picture in the order of presentation, the brightest the mapping is given:
  * - nothing measured yet (the start, after a seek): nothing (the static metadata map it, as before);
- * - the first picture of a scene (a cut, where the picture changes anyway): the scene as measured;
- * - within a scene the measurement of the scene so far can still rise (a highlight that comes in): a change of
- *   the brightest or of the average smaller than its dead band is not followed, and a larger one is followed
- *   gradually, by at most a step of codes a picture, so that the curve never jumps in the middle of a shot;
+ * - the first picture of a scene (a cut, where the picture changes anyway): the brightest of the scene as
+ *   measured, with the pictures of it already measured ahead;
+ * - within a scene it never falls, and it rises on the picture that brings a brighter light, at once: to the
+ *   brightest of the scene up to that picture, so that the light is not brought to the display's peak while the
+ *   mapping catches up (its detail lost), nor the picture changed before the light is there;
+ * - it is never above what the static metadata map from (the peak of the mastering display, or MaxCLL without it,
+ *   as libplacebo takes them: pl_color_space_nominal_luma_ex()): the colourist saw nothing brighter, and a mapping
+ *   from above it would compress what the display can show more than the static metadata do;
  * - a picture that was not measured in time keeps what the one before it had.
+ * With BT.2390, whose curve leaves the picture as mastered up to a knee that is the higher the dimmer the
+ * brightest it maps from, every picture is then mapped at least as near to the master as by the static metadata,
+ * and the lights up to that peak keep their detail as they do with them.
  * Values are codes of 12-bit PQ (0 to 4095), as level 1 carries them. It holds no GL and allocates nothing. */
 #include <stdbool.h>
 
@@ -30,32 +36,36 @@
 extern "C" {
 #endif
 
-struct dvbridge_scene_map_params {
-    unsigned max_band, avg_band; /* changes within a scene smaller than these are not followed (codes) */
-    unsigned max_rate, avg_rate; /* within a scene, the most a value moves in one picture (codes) */
+/* What is known of the picture presented now */
+struct dvbridge_scene_map_picture {
+    bool measured;         /* a level 1 of measurements is held (dvbridge_measured_l1::measured): its own, or where
+                            * it was not measured in time, what was taken last (the values below unchanged) */
+    bool refresh;          /* it is the first picture of a scene, or the first taken after a cut found late
+                            * (dvbridge_measured_l1::refresh) */
+    unsigned max_pq;       /* the brightest of its scene, with the pictures of it measured ahead (codes) */
+    unsigned shown_max_pq; /* ... up to it, without those (dvbridge_measured_l1::shown_max_pq; 0: none) */
+    float static_peak;     /* what its static metadata map from, cd/m2: the white of the mastering display, or MaxCLL
+                            * without it (0: neither, no bound) */
 };
-extern const struct dvbridge_scene_map_params dvbridge_scene_map_default_params;
 
 struct dvbridge_scene_map {
-    struct dvbridge_scene_map_params p;
-    bool present;          /* a scene is being mapped by */
-    float max, avg;        /* what the mapping was given last (codes, fractional while it moves) */
-    unsigned target_max, target_avg; /* what it moves towards within the scene */
-    unsigned scenes, moves; /* counts since the last reset, for the log: scenes begun, pictures that moved */
+    bool present;      /* a scene is being mapped by */
+    unsigned max;      /* the brightest the mapping was given last (codes) */
+    unsigned scenes;   /* counts since the last reset, for the log: scenes begun, */
+    unsigned rises;    /* pictures whose brightest rose within a scene, */
+    unsigned bounded;  /* and pictures whose measured brightest the static peak held down */
 };
 
-/* params NULL: the defaults. Starts with nothing (present false). */
-void dvbridge_scene_map_init(struct dvbridge_scene_map *s, const struct dvbridge_scene_map_params *params);
-/* A seek, a new stream, or a failure of the measurement: nothing until the next scene is measured */
+/* A new video, a seek, or a failure of the measurement: nothing until the next scene is measured */
 void dvbridge_scene_map_reset(struct dvbridge_scene_map *s);
 
-/* What the picture presented now is mapped by. measured: its scene was measured (dvbridge_measured_take()
- * returned true, or a level 1 of measurements is held: dvbridge_measured_l1::measured); refresh: it is the first
- * picture of a scene; max_pq, avg_pq: the level 1 of its scene so far (codes). Out: true and the brightest and
- * the average to map by, PQ in [0, 1] (the average at least one code: libplacebo takes the pair only with both
- * above 0); false: none (the static metadata). */
-bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, bool measured, bool refresh, unsigned max_pq,
-                             unsigned avg_pq, float *max_out, float *avg_out);
+/* The code of 12-bit PQ of a luminance in cd/m2 (ST 2084), rounded down; 4095 for 0 or less (no bound) */
+unsigned dvbridge_scene_map_peak_code(float nits);
+
+/* What the picture presented now is mapped by. Out: true and the brightest to map from, PQ in (0, 1]; false: none
+ * (the static metadata). */
+bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge_scene_map_picture *picture,
+                             float *max_out);
 
 #ifdef __cplusplus
 }

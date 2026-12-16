@@ -2895,23 +2895,32 @@ static bool value_within(float v, float lo, float hi)
     return isfinite(v) && v >= lo && v <= hi;
 }
 
-/* Hades: the mapping of a plain PQ picture (map_to_display(), already made) guided by its own scene as measured
- * (dvbridge_plain::scene, dvbridge_scene_map.h): libplacebo is given the brightest and the average of the scene as
- * the CIE Y metadata it maps by, as dvbridge_display_mapping() gives it the level 1 of a Dolby Vision picture shown as
- * HDR10, instead of the static metadata of the whole film (the gamut of its mastering display still bounds the
- * colours). The mapping asks for any metadata (PL_HDR_METADATA_ANY, dvbridge_display_mapping()), and libplacebo takes the
- * CIE Y pair over the static values wherever both are above 0 (pl_color_space_nominal_luma_ex()). A scene that
- * does not hold (a value outside (0, 1], an average above the brightest) is not taken: the picture is mapped by its
- * static metadata, as before, bit for bit. The tone curve's table is made again only where the values change
- * (pl_tone_map_params_equal()), which within a scene is rarely (dvbridge_scene_map.c); the gamut table does not
- * depend on them. Without dynamic_target (libplacebo-9943): the curve maps to the display's peak. */
-static void map_scene(struct pl_color_space *source, const struct dvbridge_plain *p)
+/* Hades: the mapping of a plain PQ picture (map_to_display(), already made, with its parameters in params) guided
+ * by its own scene as measured (dvbridge_plain::scene, dvbridge_scene_map.h): libplacebo is given the brightest of
+ * the scene as the CIE Y metadata it maps by, as dvbridge_display_mapping() gives it the level 1 of a Dolby Vision
+ * picture shown as HDR10, instead of the static metadata of the whole film (the gamut of its mastering display
+ * still bounds the colours). The mapping asks for any metadata (PL_HDR_METADATA_ANY, dvbridge_display_mapping()),
+ * and libplacebo takes the CIE Y pair over the static values wherever both are above 0
+ * (pl_color_space_nominal_luma_ex()). The average of the pair is where libplacebo puts the knee of a source without
+ * one (st2094_pick_knee(): knee_default of the way from its black, 0 in PQ, to its brightest), so that each curve
+ * maps the scene as it maps a film whose peak is the scene's brightest: BT.2390 does not read it, and the spline
+ * keeps the knee it has with the static metadata. Measured against the master over the measurements of two films
+ * on an SDR output, the spline given the scene's average instead (its knee there) moved the middle tones of each
+ * scene further from the master than the static metadata do (by up to a third: 36.1 Delta E ITP against 27.0, on
+ * neutral values) and pumped within shots; given this knee, it is nearer than with them (26.9; 21.0 against 21.9),
+ * as BT.2390 is. A scene that does not hold (outside (0, 1]) is not taken: the picture is mapped by its static
+ * metadata, as before, bit for bit. The tone curve's table is made again only where the brightest changes
+ * (pl_tone_map_params_equal()), at a cut or as a light comes in (dvbridge_scene_map.c); the gamut table does not
+ * depend on it. Without dynamic_target (libplacebo-9943): the curve maps to the display's peak. */
+static void map_scene(struct pl_color_space *source, const struct dvbridge_plain *p,
+                      const struct pl_color_map_params *params)
 {
+    const float knee = params->tone_constants.knee_default;
     if (!p->scene.present || !value_within(p->scene.max_pq, 0.0f, 1.0f) || !(p->scene.max_pq > 0.0f) ||
-        !value_within(p->scene.avg_pq, 0.0f, p->scene.max_pq) || !(p->scene.avg_pq > 0.0f))
+        !(knee > 0.0f) || !(knee < 1.0f))
         return;
     source->hdr.max_pq_y = p->scene.max_pq;
-    source->hdr.avg_pq_y = p->scene.avg_pq;
+    source->hdr.avg_pq_y = knee * p->scene.max_pq;
 }
 
 void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbridge_upscaler *u)
@@ -3582,7 +3591,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         /* Hades: ... or, without them, by its own scene as measured (dvbridge_plain::scene), as a Dolby Vision
          * picture is by its level 1 */
         if (plain && !plain->hlg && !plain->hdr10plus.present)
-            map_scene(&image.color, plain);
+            map_scene(&image.color, plain, &mapping);
         params.color_map_params = &mapping;
         if (!plain)
             trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
