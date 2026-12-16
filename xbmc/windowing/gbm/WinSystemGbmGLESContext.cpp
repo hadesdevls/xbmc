@@ -4568,6 +4568,12 @@ void DVBRIDGE::ConversionFailed(const char* reason)
     window->DisableDVConversion(reason);
 }
 
+bool DVBRIDGE::ConversionWithheld()
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->DVConversionWithheld();
+}
+
 void DVBRIDGE::ConversionHdr10Refused(const char* reason)
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
@@ -5023,6 +5029,7 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   // mapping method of a reference display; the same bridge, OpenGL ES 3 too)
   m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
+  m_dvConvertWithheld = false;
   m_dvConvertHdr10Refused = false;
   m_plainDisabled = false;
   // Hades: "Play HDR videos as SDR" (videoscreen.hadeshdrassdr) as it is now, for this video: only
@@ -5406,6 +5413,26 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
 
 void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
 {
+  // Hades: a base layer that is no picture by itself (profile 5, 10 and 20 with compatibility 0) or
+  // whose kind is not known is never played as Kodi plays it, in false colours: the bridge stays,
+  // the renderer draws nothing of the base layer, and the video stops, once (ConversionGivenUpOf())
+  const int profile = g_dvStreamProfile;
+  const int compatibility = g_dvStreamCompatibility;
+  if (DVBRIDGE::ConversionGivenUpOf(profile, compatibility) == DVBRIDGE::ConversionGivenUp::STOPPED)
+  {
+    if (!m_dvConvertWithheld.exchange(true))
+    {
+      CLog::Log(LOGERROR,
+                "DVBridge: Dolby Vision is not reconstructed in this video ({}), and its base layer "
+                "is no picture by itself (profile {}, base layer compatibility {}): it is not "
+                "played as Kodi plays it, in the wrong colours; the video stops, its place kept",
+                reason, profile, compatibility);
+      CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error, "Dolby Vision",
+                                            CGUIUtils::GetHadesString(63841, 55841), 15000);
+      CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_STOP);
+    }
+    return;
+  }
   if (!m_dvConvertDisabled.exchange(true))
     CLog::Log(LOGWARNING,
               "DVBridge: Dolby Vision is not reconstructed (for output as HDR10, or mapped to SDR) "

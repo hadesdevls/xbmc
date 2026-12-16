@@ -7072,3 +7072,8 @@ msgstr "Los patrones de prueba no están en este sistema."
 msgctxt "#55820"
 msgid "Dolby Vision plays as HDR10 here: the last check of the Dolby Vision output found that this graphics card changes the picture on this output. To check it again: LibreELEC settings > System > Check this setup > Check the Dolby Vision output."
 msgstr "Dolby Vision se reproduce aquí como HDR10: la última comprobación de la salida Dolby Vision encontró que esta tarjeta gráfica cambia la imagen en esta salida. Para comprobarlo de nuevo: Ajustes de LibreELEC > Sistema > Comprobar imagen y sonido > Comprobar la salida Dolby Vision."
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#55841"
+msgid "This Dolby Vision video was stopped: its picture could not be rebuilt on this output, and without that its colours would be wrong. The details are in the log."
+msgstr "Este video Dolby Vision se detuvo: su imagen no se pudo reconstruir en esta salida y, sin eso, sus colores serían incorrectos. Los detalles están en el registro."

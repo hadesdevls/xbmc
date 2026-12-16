@@ -3052,6 +3052,15 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
       return true;
     }
   }
+  // Hades: the reconstruction was given up in this video and its base layer is no picture by itself
+  // (DVBRIDGE::ConversionGivenUpOf()): the video is stopping, and a renderer configured without the
+  // bridge meanwhile (Configure(): the output did not take the signalling of the picture rebuilt)
+  // does not draw that base layer in the wrong colours
+  else if (DVBRIDGE::ConversionWithheld())
+  {
+    AfterRenderHook(index);
+    return false;
+  }
   if (m_plainMap)
   {
     // Hades: mapped to SDR by the bridge. A picture that cannot be mapped shows the last one that
