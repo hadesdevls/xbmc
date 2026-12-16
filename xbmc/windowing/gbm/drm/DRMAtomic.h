@@ -133,6 +133,9 @@ private:
     bool Empty() const { return m_atomicRequestItems.empty(); }
 
     bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
+    //! Hades: the blob of the mode that this request carries lives as long as it does (a blob
+    //! that is destroyed gives its id back to the kernel, which gives it to the next one)
+    void KeepModeBlob(CDRMPropertyBlob blob) { m_modeBlob = std::move(blob); }
     void CacheProperties();
     void LogAtomicRequest();
     void LogAtomicRequest(uint8_t logLevel) { LogAtomicRequest(logLevel, m_atomicRequestItems); }
@@ -144,6 +147,7 @@ private:
         uint8_t logLevel, std::map<CDRMObject*, std::map<uint32_t, uint64_t>>& atomicRequestItems);
 
     std::map<CDRMObject*, std::map<uint32_t, uint64_t>> m_atomicRequestItems;
+    CDRMPropertyBlob m_modeBlob; //!< Hades: see KeepModeBlob()
 
     struct DrmModeAtomicReqDeleter
     {

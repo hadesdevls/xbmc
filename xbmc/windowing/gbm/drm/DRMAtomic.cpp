@@ -8,6 +8,7 @@
 
 #include "DRMAtomic.h"
 
+#include "DRMRequestQueue.h"
 #include "DVBridgeRefused.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
@@ -169,6 +170,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
 
     if (!AddProperty(m_crtc, "MODE_ID", modeBlob.Get()))
       return reject();
+    // Hades: and as long as the request that names it: a request that the driver took is
+    // committed again when the test of a later one is refused (FinishRequest())
+    m_req->KeepModeBlob(std::move(modeBlob));
 
     if (!AddProperty(m_crtc, "ACTIVE", m_active ? 1 : 0))
       return reject();
@@ -332,12 +336,10 @@ void CDRMAtomic::FinishRequest(bool accepted)
     // after Disable()). Without this, stale cached values cause
     // incorrect plane cleanup on subsequent video playback.
     m_req->CacheProperties();
-
-    if (m_atomicRequestQueue.size() > 1)
-      m_atomicRequestQueue.pop_front();
   }
-  else if (!m_atomicRequestQueue.empty())
-    m_atomicRequestQueue.pop_back();
+  // Hades: the request that went out stays the one to fall back to, also when it was a fallback
+  // itself (FinishAtomicRequest())
+  FinishAtomicRequest(m_atomicRequestQueue, m_req, accepted);
 
   if (m_inFenceFd != -1)
   {
