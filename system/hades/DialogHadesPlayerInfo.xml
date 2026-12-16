@@ -3698,7 +3698,7 @@
 					<control type="label">
 						<left>290</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3712,9 +3712,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>368</left>
+						<left>362</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3728,9 +3728,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>446</left>
+						<left>434</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3744,9 +3744,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>524</left>
+						<left>506</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3760,9 +3760,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>602</left>
+						<left>578</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3776,9 +3776,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>680</left>
+						<left>650</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3792,9 +3792,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>758</left>
+						<left>722</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3808,9 +3808,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>836</left>
+						<left>794</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3824,9 +3824,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>914</left>
+						<left>866</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3840,9 +3840,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>992</left>
+						<left>938</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3856,9 +3856,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>1070</left>
+						<left>1010</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3872,9 +3872,9 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>1148</left>
+						<left>1082</left>
 						<top>156</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -3890,11 +3890,11 @@
 					<control type="group">
 						<left>290</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -3905,7 +3905,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.1),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -3913,7 +3913,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -3923,13 +3923,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>368</left>
+						<left>362</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -3940,7 +3940,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.2),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -3948,7 +3948,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -3958,13 +3958,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>446</left>
+						<left>434</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -3975,7 +3975,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.3),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -3983,7 +3983,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -3993,13 +3993,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>524</left>
+						<left>506</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4010,7 +4010,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.4),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4018,7 +4018,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4028,13 +4028,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>602</left>
+						<left>578</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4045,7 +4045,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.5),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4053,7 +4053,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4063,13 +4063,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>680</left>
+						<left>650</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4080,7 +4080,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.6),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4088,7 +4088,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4098,13 +4098,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>758</left>
+						<left>722</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4115,7 +4115,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.8),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4123,7 +4123,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4133,13 +4133,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>836</left>
+						<left>794</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4150,7 +4150,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.9),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4158,7 +4158,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4168,13 +4168,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>914</left>
+						<left>866</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4185,7 +4185,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.10),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4193,7 +4193,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4203,13 +4203,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>992</left>
+						<left>938</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4220,7 +4220,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.11),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4228,7 +4228,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4238,13 +4238,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>1070</left>
+						<left>1010</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4255,7 +4255,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.254),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4263,7 +4263,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4273,13 +4273,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>1148</left>
+						<left>1082</left>
 						<top>186</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvfile))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4290,7 +4290,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvfile.255),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4298,7 +4298,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4310,11 +4310,11 @@
 					<control type="group">
 						<left>290</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4325,7 +4325,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.1),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4333,7 +4333,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4343,13 +4343,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>368</left>
+						<left>362</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4360,7 +4360,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.2),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4368,7 +4368,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4378,13 +4378,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>446</left>
+						<left>434</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4395,7 +4395,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.3),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4403,7 +4403,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4413,13 +4413,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>524</left>
+						<left>506</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4430,7 +4430,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.4),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4438,7 +4438,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4448,13 +4448,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>602</left>
+						<left>578</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4465,7 +4465,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.5),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4473,7 +4473,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4483,13 +4483,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>680</left>
+						<left>650</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4500,7 +4500,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.6),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4508,7 +4508,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4518,13 +4518,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>758</left>
+						<left>722</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4535,7 +4535,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.8),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4543,7 +4543,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4553,13 +4553,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>836</left>
+						<left>794</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4570,7 +4570,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.9),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4578,7 +4578,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4588,13 +4588,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>914</left>
+						<left>866</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4605,7 +4605,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.10),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4613,7 +4613,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4623,13 +4623,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>992</left>
+						<left>938</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4640,7 +4640,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.11),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4648,7 +4648,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4658,13 +4658,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>1070</left>
+						<left>1010</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4675,7 +4675,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.254),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4683,7 +4683,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4693,13 +4693,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>1148</left>
+						<left>1082</left>
 						<top>216</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvused))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4710,7 +4710,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvused.255),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4718,7 +4718,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4730,11 +4730,11 @@
 					<control type="group">
 						<left>290</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4745,7 +4745,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.1),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4753,7 +4753,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4763,13 +4763,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>368</left>
+						<left>362</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4780,7 +4780,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.2),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4788,7 +4788,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4798,13 +4798,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>446</left>
+						<left>434</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4815,7 +4815,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.3),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4823,7 +4823,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4833,13 +4833,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>524</left>
+						<left>506</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4850,7 +4850,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.4),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4858,7 +4858,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4868,13 +4868,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>602</left>
+						<left>578</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4885,7 +4885,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.5),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4893,7 +4893,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4903,13 +4903,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>680</left>
+						<left>650</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4920,7 +4920,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.6),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4928,7 +4928,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4938,13 +4938,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>758</left>
+						<left>722</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4955,7 +4955,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.8),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4963,7 +4963,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -4973,13 +4973,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>836</left>
+						<left>794</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -4990,7 +4990,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.9),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -4998,7 +4998,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -5008,13 +5008,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>914</left>
+						<left>866</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -5025,7 +5025,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.10),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -5033,7 +5033,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -5043,13 +5043,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>992</left>
+						<left>938</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -5060,7 +5060,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.11),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -5068,7 +5068,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -5078,13 +5078,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>1070</left>
+						<left>1010</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -5095,7 +5095,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.254),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -5103,7 +5103,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -5113,13 +5113,13 @@
 						</control>
 					</control>
 					<control type="group">
-						<left>1148</left>
+						<left>1082</left>
 						<top>246</top>
-						<width>78</width>
+						<width>72</width>
 						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvsent))</visible>
 						<control type="image">
-							<left>25.5</left>
+							<left>22.5</left>
 							<top>1.5</top>
 							<width>27</width>
 							<height>27</height>
@@ -5130,7 +5130,7 @@
 						<control type="group">
 							<visible>String.IsEqual(Window(Home).Property(hades.dv.lvsent.255),-)</visible>
 							<control type="image">
-								<left>25.5</left>
+								<left>22.5</left>
 								<top>1.5</top>
 								<width>27</width>
 								<height>27</height>
@@ -5138,7 +5138,7 @@
 								<aspectratio>stretch</aspectratio>
 							</control>
 							<control type="image">
-								<left>28.5</left>
+								<left>25.5</left>
 								<top>4.5</top>
 								<width>21</width>
 								<height>21</height>
@@ -5148,9 +5148,9 @@
 						</control>
 					</control>
 					<control type="label">
-						<left>1262</left>
+						<left>1190</left>
 						<top>154</top>
-						<width>454</width>
+						<width>526</width>
 						<height>32</height>
 						<aligny>center</aligny>
 						<font>font20_title</font>
@@ -5163,7 +5163,7 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="image">
-						<left>1263.5</left>
+						<left>1191.5</left>
 						<top>190.5</top>
 						<width>27</width>
 						<height>27</height>
@@ -5171,7 +5171,7 @@
 						<aspectratio>stretch</aspectratio>
 					</control>
 					<control type="label">
-						<left>1294</left>
+						<left>1222</left>
 						<top>188</top>
 						<width>200</width>
 						<height>30</height>
@@ -5186,7 +5186,7 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="image">
-						<left>1503.5</left>
+						<left>1431.5</left>
 						<top>190.5</top>
 						<width>27</width>
 						<height>27</height>
@@ -5194,7 +5194,7 @@
 						<aspectratio>stretch</aspectratio>
 					</control>
 					<control type="image">
-						<left>1506.5</left>
+						<left>1434.5</left>
 						<top>193.5</top>
 						<width>21</width>
 						<height>21</height>
@@ -5202,9 +5202,9 @@
 						<aspectratio>stretch</aspectratio>
 					</control>
 					<control type="label">
-						<left>1534</left>
+						<left>1462</left>
 						<top>188</top>
-						<width>182</width>
+						<width>254</width>
 						<height>30</height>
 						<aligny>center</aligny>
 						<font>font10</font>
@@ -5217,10 +5217,10 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<left>1262</left>
+						<left>1190</left>
 						<top>220</top>
-						<width>454</width>
-						<height>64</height>
+						<width>526</width>
+						<height>62</height>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
 						<wrapmultiline estuary="true">false</wrapmultiline>
