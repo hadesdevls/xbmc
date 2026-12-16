@@ -2188,6 +2188,7 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
   hold.at = now;
   stream->m_rawHold = std::move(hold);
   stream->m_rawResumeCheck = false;
+  stream->m_rawLandedAt.reset();
 
   const double scale{IsTrueHDPassthrough() ? TRUEHD_SYNC_ERROR_SCALE : 1.0};
   CLog::Log(LOGINFO,
@@ -2338,6 +2339,7 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
 void CActiveAE::DropRawHold(CActiveAEStream* stream, const char* why)
 {
   stream->m_rawResumeCheck = false;
+  stream->m_rawLandedAt.reset();
   // the pools of copies go with the stream's buffers: deleted once the last of them is back, as
   // those of a stream (ClearDiscardedBuffers())
   for (auto& copies : stream->m_rawCopyPools)
@@ -3308,6 +3310,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     stream->m_resampleIntegral = 0;
     stream->m_lateStartHandedOver = false;
     stream->m_rawMuted = 0; // (Hades)
+    stream->m_rawLandedAt.reset(); // (Hades)
     CLog::Log(LOGDEBUG,"ActiveAE - start sync of audio stream");
   }
 
@@ -3358,37 +3361,50 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
            (clockFollowsAudio && syncError < 0 && -syncError <= MAX_LATE_START_MS);
   };
 
-  // Hades: where a correction of a passthrough stream lands (RawLanded(), RawLandingMs()): as close
-  // to the video as its sound can be put: a pause is as long as the error, so ahead it lands within a
-  // millisecond; a packet is left out whole, so behind it lands within half a packet (TrueHD 10 ms,
-  // E-AC-3 16 ms, DTS 5 ms). Up to 1.2.3 it stopped at 30 ms either way, and the stream kept that
-  // offset, different for each start, seek and resume, until the next correction (at 100 ms).
-  const double packet{stream->m_format.m_streamInfo.GetDuration() * scale};
+  // Hades: where a correction of a passthrough stream lands (ActiveAESyncLanding.h): within a
+  // millisecond of the video, ahead or behind: a pause is as long as the error, and behind, packets
+  // are left out until the stream is no longer behind, the pause then taking what that left ahead
+  // (RawLeaveOut()). Up to 1.2.3 it stopped at 30 ms either way, and the stream kept that offset,
+  // different for each start, seek and resume, until the next correction (at 100 ms); the 1.2.3 test
+  // builds kept up to half a packet behind (TrueHD 10 ms, E-AC-3 16 ms, DTS 5 ms) for the whole film.
   const auto landed = [&](double e)
   {
     if (m_mode != MODE_RAW)
       return fabs(e) < 30 * scale;
-    return AE::SYNC::RawLanded(e, packet, scale);
+    return AE::SYNC::RawLanded(e, scale);
   };
 
   // Hades: the first average of a passthrough stream that resumed in sync from a pause
-  // (ResumeRawStream()) is said, and held to where a correction lands (at least 10 ms, the noise of
-  // the average) rather than to the threshold: a resume that the reckoning got wrong is put back
-  // once, late or ahead (the player's clock does not follow passthrough sound, see
-  // clockFollowsAudio above).
+  // (ResumeRawStream()) is said, and held to 10 ms (the noise of the average) rather than to the
+  // threshold: a resume that the reckoning got wrong is put back once, late or ahead (the player's
+  // clock does not follow passthrough sound, see clockFollowsAudio above).
+  // Hades: the first average after a correction of a passthrough stream landed, measured, against
+  // where its reckoning put it (the packets left out and the pauses counted): said once, so that
+  // kodi.log shows where the sound really is (nothing is done for it here)
+  if (newerror && stream->m_rawLandedAt &&
+      stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
+  {
+    CLog::Log(LOGINFO,
+              "ActiveAE::SyncStream - the passthrough stream ({}) measured after its correction: "
+              "{:+.1f} ms against the video (reckoned at {:+.0f} ms; positive: the sound ahead)",
+              CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), error / scale,
+              *stream->m_rawLandedAt);
+    stream->m_rawLandedAt.reset();
+  }
+
   bool resumeOff{false};
   if (newerror && stream->m_rawResumeCheck &&
       stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
   {
     stream->m_rawResumeCheck = false;
-    resumeOff = fabs(error) >= AE::SYNC::RawResumeCheckMs(error, packet, scale) * scale;
+    resumeOff = fabs(error) >= AE::SYNC::RAW_RESUME_CHECK_MS * scale;
     CLog::Log(LOGINFO,
               "ActiveAE::SyncStream - the passthrough stream ({}) that resumed from a pause is "
               "{:.0f} ms {} the video{}",
               CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
               error > 0 ? "ahead of" : "behind",
-              resumeOff ? StringUtils::Format(", more than the {:.0f} ms a correction lands in",
-                                              AE::SYNC::RawResumeCheckMs(error, packet, scale))
+              resumeOff ? StringUtils::Format(", {:.0f} ms or more: it is put back",
+                                              AE::SYNC::RAW_RESUME_CHECK_MS)
                         : std::string());
   }
 
@@ -3417,9 +3433,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
                 "more than the {:.0f} ms allowed: it is put back with {}, each a cut in the sound",
                 CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
                 error > 0 ? "ahead of" : "behind",
-                (fabs(error) > threshold ? threshold
-                                         : AE::SYNC::RawResumeCheckMs(error, packet, scale) * scale) /
-                    scale,
+                (fabs(error) > threshold ? threshold : AE::SYNC::RAW_RESUME_CHECK_MS * scale) / scale,
                 error > 0 ? "pauses" : "packets left out");
     }
   }
@@ -3583,7 +3597,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       }
       if (m_mode == MODE_RAW)
       {
-        if (-error > stream->m_format.m_streamInfo.GetDuration() * scale / 2)
+        // (Hades: until it is no longer behind; a pause then takes what this leaves ahead)
+        if (AE::SYNC::RawLeaveOut(error, scale))
         {
           stream->m_syncError.Correction(stream->m_format.m_streamInfo.GetDuration() * scale);
           // Hades: the readings summed so far for the next average were taken before the packet was
@@ -3618,6 +3633,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       if (stream->m_rawAdjusting)
       {
         stream->m_rawAdjusting = false;
+        stream->m_rawLandedAt = error / scale;
         CLog::Log(LOGINFO,
                   "ActiveAE::SyncStream - the passthrough stream is in sync with the video again "
                   "after {} ms: {:.0f} ms of pauses, {} packets left out, {:+.0f} ms off{}",

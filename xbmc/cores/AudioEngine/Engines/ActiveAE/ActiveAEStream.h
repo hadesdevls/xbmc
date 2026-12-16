@@ -315,6 +315,9 @@ protected:
   //! Hades: resumed in sync from a pause: the first average is held to the band of a correction
   //! (CActiveAE::SyncStream())
   bool m_rawResumeCheck{false};
+  //! Hades: a correction of a passthrough stream landed where its reckoning says (ms, unscaled;
+  //! positive: ahead): the first average after it is said against that (CActiveAE::SyncStream())
+  std::optional<double> m_rawLandedAt;
 };
 }
 
