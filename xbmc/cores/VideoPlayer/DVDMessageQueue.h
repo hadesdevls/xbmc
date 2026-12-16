@@ -79,6 +79,16 @@ public:
   bool ReceivedAbortRequest() { return m_bAbortRequest; }
   void WaitUntilEmpty();
 
+  /*!
+   * \brief Hades: for a thread that has nothing to do until a message comes (the player paused at
+   *        the end of its input): the event that Put() sets, clear unless a message is queued
+   *        already or the queue was aborted
+   *
+   * The thread waits on it together with whatever else is to wake it (CThread::AbortableWait()); the
+   * message stays in the queue for Get().
+   */
+  CEvent& PrepareMessageWait();
+
   // non messagequeue related functions
   bool IsFull() const { return GetLevel() == 100; }
 
