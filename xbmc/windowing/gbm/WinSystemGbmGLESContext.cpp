@@ -8631,6 +8631,17 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
             info["hades.out.depthwhy"] = HDRShallowWhy();
         }
       }
+      // Hades: native Dolby Vision goes over HDMI as 8-bit RGB on every driver (the transport, the
+      // row above it: nvidia-drm with "max bpc" 8, i915 and amdgpu at the depth the tunnel sets),
+      // and its 12-bit picture travels in those 8 bits: the depth says so, not "8 bits (fixed)" or
+      // "up to", which read as a limit to raise (a user asked how to get 12 bits)
+      if (native)
+      {
+        info["hades.out.depthkind"] = "dv";
+        info["hades.out.depth"] = "8";
+        info["hades.out.linkformat"] = "";
+        info["hades.out.depthwhy"] = "";
+      }
 #endif
       // What the display is told of the picture: native Dolby Vision, or the EOTF of the HDR
       // static metadata InfoFrame that the driver has, with its mastering display and light
