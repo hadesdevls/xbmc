@@ -25,6 +25,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
 #include "DVEngineSettings.h"
+#include "PresentLag.h"
 #include "DVGuiLevel.h"
 #include "DVModeMove.h"
 #include "DVPathChoice.h"
@@ -240,6 +241,13 @@ public:
   {
     m_dvDiscards.fetch_add(1, std::memory_order_relaxed);
     m_dvStepSeeks.fetch_add(1, std::memory_order_relaxed);
+  }
+  //! Hades: the render manager chose a frame for the screen, whose time by the player's clock is
+  //! dueNs (steady clock, CPresentLag). Main thread, before the pass that presents it.
+  void VideoFrameChosen(int64_t dueNs)
+  {
+    m_lagChosenNs = dueNs;
+    m_lagChosenSerial++;
   }
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
@@ -636,6 +644,31 @@ private:
   //! Hades: a frame presented the way that waits that tells whether such frames miss their refresh
   //! (CDVAhead::PresentedWaiting()), and whether it missed its own
   void DVAheadWaited(bool late, double periodMs);
+  //! Hades: when the flips of the frames come against the player's clock, per way (CPresentLag):
+  //! the frame chosen last (VideoFrameChosen()) ...
+  std::atomic<int64_t> m_lagChosenNs{0};
+  std::atomic<uint64_t> m_lagChosenSerial{0};
+  uint64_t m_lagTakenSerial = 0;
+  //! ... taken by the pass that presents it: its time by the clock, 0 when no frame was chosen
+  //! for this pass (a repeat of the picture, the GUI)
+  int64_t TakeChosenFrame()
+  {
+    const uint64_t serial = m_lagChosenSerial.load();
+    if (serial == m_lagTakenSerial)
+      return 0;
+    m_lagTakenSerial = serial;
+    return m_lagChosenNs.load();
+  }
+  int64_t m_lagFrameNs = 0; //!< ... of the frame of this pass
+  CPresentLag m_dvLag; //!< ... of native output, for the line of every 10 s
+  int64_t m_dvLagAheadNs = 0; //!< ... of the frame presented a frame ahead whose flip is to come
+  CPresentLag m_videoLag; //!< ... of the ordinary output while a video plays, a line a minute
+  int64_t m_videoLagPendingNs = 0; //!< ... of the frame of its last commit, whose flip is to come
+  std::chrono::steady_clock::time_point m_videoLagSince;
+  //! The display latency that Kodi takes now, in ms (as CRenderManager::PrepareNextRender())
+  double LagLatencyMs();
+  //! ... and the line of the ordinary output, once a minute while there is something to tell
+  void VideoLagReport();
   //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see
   //! dvbridge_render_set_step()), of that kind of stream and that format (see CDVFrameLoad; 0: not
   //! known), with those levels that change anything for it: the one that the setting or
