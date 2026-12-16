@@ -15,6 +15,8 @@
 #include "URL.h"
 #include "Util.h"
 #include "addons/gui/GUIDialogAddonInfo.h"
+#include "application/ApplicationPlay.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogContextMenu.h"
 #include "dialogs/GUIDialogMediaSource.h"
 #include "dialogs/GUIDialogProgress.h"
@@ -33,8 +35,12 @@
 #include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
+#include "utils/log.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <memory>
 
 using namespace KODI;
 using namespace GAME;
@@ -238,12 +244,12 @@ bool CGUIWindowGames::OnAddMediaSource()
   return CGUIDialogMediaSource::ShowAndAddMediaSource("games");
 }
 
-bool CGUIWindowGames::GetDirectory(const std::string& strDirectory, CFileItemList& items)
+namespace
 {
-  if (!CGUIMediaWindow::GetDirectory(strDirectory, items))
-    return false;
-
-  // Now we must account for file folders not handled by DIR_FLAG_NO_FILE_DIRS
+//! The file folders of a listing of the games window, made and checked for games (Kodi's loop of
+//! CGUIWindowGames::GetDirectory(), moved here by Hades)
+void FilterFileFolders(CFileItemList& items)
+{
   for (int i = 0; i < items.Size(); ++i)
   {
     CFileItemPtr item = items[i];
@@ -291,6 +297,76 @@ bool CGUIWindowGames::GetDirectory(const std::string& strDirectory, CFileItemLis
       }
     }
   }
+}
+
+/*!
+ * \brief FilterFileFolders() with the thread of the interface going on while a server is asked
+ * (Hades)
+ *
+ * Each file folder of a listing (an archive) is opened and listed to see whether it holds games:
+ * for a share, requests to its server for each archive in the folder, on the thread of the
+ * interface once the listing has come (CGUIMediaWindow::GetDirectory() waits for the listing on a
+ * thread of its own). When a file folder of the listing is on a server
+ * (CApplicationPlay::AsksAServer()), on the thread of the interface, that is done on a thread of
+ * its own with copies of the items while the thread of the interface waits as
+ * CGUIDialogBusy::WaitDetached() does (drawing, taking input, the busy dialog after 100 ms); the
+ * copies, as made, then replace the items. Back cancels it, as it cancels the listing.
+ * \return false if the user cancelled the wait
+ */
+bool FilterFileFoldersKeepingGuiAlive(CFileItemList& items)
+{
+  const bool asksAServer =
+      CServiceBroker::GetAppMessenger()->IsProcessThread() &&
+      std::ranges::any_of(items,
+                          [](const std::shared_ptr<CFileItem>& item)
+                          {
+                            return !item->IsFolder() &&
+                                   item->IsFileFolder(FileFolderType::ALWAYS) &&
+                                   CApplicationPlay::AsksAServer(item->GetPath());
+                          });
+  if (!asksAServer)
+  {
+    FilterFileFolders(items);
+    return true;
+  }
+
+  // the work owns all it uses: the wait may be cancelled before it ends
+  const auto made = std::make_shared<CFileItemList>();
+  made->Copy(items);
+  const auto start = std::chrono::steady_clock::now();
+  const bool ended = CGUIDialogBusy::WaitDetached([made](const std::atomic<bool>&)
+                                                  { FilterFileFolders(*made); }, 100, true);
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count();
+  if (!ended)
+  {
+    CLog::Log(LOGINFO,
+              "CGUIWindowGames: the listing of {} is cancelled: the wait for its server was "
+              "cancelled after {} ms",
+              CURL::GetRedacted(items.GetPath()), ms);
+    return false;
+  }
+  items.ClearItems();
+  items.Append(*made);
+  if (ms >= 100)
+    CLog::Log(LOGINFO,
+              "CGUIWindowGames: the archives of {} were opened in {} ms, the interface going on "
+              "meanwhile",
+              CURL::GetRedacted(items.GetPath()), ms);
+  return true;
+}
+} // namespace
+
+bool CGUIWindowGames::GetDirectory(const std::string& strDirectory, CFileItemList& items)
+{
+  if (!CGUIMediaWindow::GetDirectory(strDirectory, items))
+    return false;
+
+  // Now we must account for file folders not handled by DIR_FLAG_NO_FILE_DIRS
+  // (Hades: each is opened, for a share a request to its server: with the interface going on)
+  if (!FilterFileFoldersKeepingGuiAlive(items))
+    return false;
 
   // Set label
   std::string label;
