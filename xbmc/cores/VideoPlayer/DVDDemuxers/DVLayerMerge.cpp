@@ -240,17 +240,38 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   for (unsigned int i = 0; i < context->nb_stream_groups; ++i)
   {
     const AVStreamGroup* group = context->stream_groups[i];
-    if (!group || group->type != AV_STREAM_GROUP_PARAMS_DOLBY_VISION || group->nb_streams != 2 ||
-        !group->params.layered_video || group->params.layered_video->el_index > 1)
+    if (!group || group->type != AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
       continue;
+    if (group->nb_streams != 2 || !group->params.layered_video ||
+        group->params.layered_video->el_index > 1)
+    {
+      refused.reason = "a Dolby Vision group of libavformat that is not a pair of tracks";
+      continue;
+    }
 
     AVStream* enhancement = group->streams[group->params.layered_video->el_index];
     AVStream* base = group->streams[1 - group->params.layered_video->el_index];
     if (!base || !enhancement || base == enhancement || !base->codecpar ||
-        !enhancement->codecpar || base->codecpar->codec_id != AV_CODEC_ID_HEVC ||
-        enhancement->codecpar->codec_id != AV_CODEC_ID_HEVC || !played(base) ||
-        !played(enhancement))
+        !enhancement->codecpar)
+    {
+      refused.reason = "a Dolby Vision group of libavformat that is not a pair of tracks";
       continue;
+    }
+    if (base->codecpar->codec_id != AV_CODEC_ID_HEVC ||
+        enhancement->codecpar->codec_id != AV_CODEC_ID_HEVC)
+    {
+      // (a transport stream whose enhancement layer is a private stream, as the Dolby Vision
+      // specification of the transport stream has it, is HEVC once libavformat has looked into
+      // its packets: an input that is not analysed before playback has it as data at first)
+      refused.reason =
+          "a track of the Dolby Vision group of libavformat is not (yet) known as HEVC";
+      continue;
+    }
+    if (!played(base) || !played(enhancement))
+    {
+      refused.reason = "a track of the Dolby Vision group is not in the program that plays";
+      continue;
+    }
 
     const AVCodecParameters* b = base->codecpar;
     const AVCodecParameters* e = enhancement->codecpar;
@@ -276,7 +297,11 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
       if (layers.record.dv_profile != 7 || !layers.record.el_present_flag ||
           !layers.record.rpu_present_flag ||
           (container != Container::MATROSKA && layers.record.bl_present_flag))
+      {
+        refused.reason = "the Dolby Vision record of the enhancement track is not one of a "
+                         "profile 7 enhancement layer with its RPU";
         continue;
+      }
       // libavformat pairs MP4 tracks by a reference, Matroska tracks by the records only: a
       // second HEVC track of another size than an enhancement layer has is none.
       if (container != Container::TRANSPORT_STREAM &&
@@ -290,6 +315,8 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     else if (container != Container::TRANSPORT_STREAM)
     {
       // an MP4 or Matroska pair is only known by the record (none: libavformat made no group)
+      refused.reason = "a Dolby Vision group of libavformat without the record of the enhancement "
+                       "track";
       continue;
     }
     else
@@ -337,13 +364,24 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
 
   // Matroska files that libavformat does not group (see the comment of Find() in the header):
   // only where it made no Dolby Vision group at all.
-  if (container != Container::MATROSKA || refused.result != Layers::Result::NONE)
+  if (refused.result != Layers::Result::NONE)
     return refused;
   for (unsigned int i = 0; i < context->nb_stream_groups; ++i)
   {
     if (context->stream_groups[i] &&
         context->stream_groups[i]->type == AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
       return refused;
+  }
+  if (container != Container::MATROSKA)
+  {
+    refused.reason = container == Container::MP4
+                         ? "no Dolby Vision group of libavformat (in MP4: the 'vdep' reference "
+                           "of an enhancement track with its Dolby Vision sample entry and "
+                           "record)"
+                         : "no Dolby Vision group of libavformat (in a transport stream: the "
+                           "Dolby Vision descriptor of the enhancement track, or the stream "
+                           "numbers of a Blu-ray program)";
+    return refused;
   }
   AVStream* tracks[2] = {};
   unsigned int hevc = 0;
@@ -359,7 +397,12 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     ++hevc;
   }
   if (hevc != 2)
+  {
+    refused.reason = hevc > 2 ? "no Dolby Vision group of libavformat, and more than two HEVC "
+                                "video tracks"
+                              : "no Dolby Vision group of libavformat";
     return refused;
+  }
   const auto area = [](const AVStream* s)
   { return static_cast<int64_t>(s->codecpar->width) * s->codecpar->height; };
   AVStream* base = area(tracks[0]) >= area(tracks[1]) ? tracks[0] : tracks[1];
@@ -368,9 +411,17 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   const AVCodecParameters* e = enhancement->codecpar;
   // sizes that are known, and that are the ones of a pair; a length before each unit
   if (b->width <= 0 || b->height <= 0 || e->width <= 0 || e->height <= 0 ||
-      !EnhancementSize(b->width, b->height, e->width, e->height) || !LengthSize(b) ||
-      !LengthSize(e))
+      !EnhancementSize(b->width, b->height, e->width, e->height))
+  {
+    refused.reason = "no Dolby Vision group of libavformat, and the two HEVC tracks do not have "
+                     "the sizes of a base layer and its enhancement layer";
     return refused;
+  }
+  if (!LengthSize(b) || !LengthSize(e))
+  {
+    refused.reason = "no Dolby Vision group of libavformat, and a track without an hvcC record";
+    return refused;
+  }
   // what records the tracks have must not speak against it: the first one says it has a base
   // layer, the second one an RPU, of profile 7 or 8 (a MEL)
   const auto recordOf = [](const AVCodecParameters* par) -> const AVDOVIDecoderConfigurationRecord*
@@ -387,7 +438,11 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   if ((baseRecord && !baseRecord->bl_present_flag) ||
       (layerRecord && (!layerRecord->rpu_present_flag ||
                        (layerRecord->dv_profile != 7 && layerRecord->dv_profile != 8))))
+  {
+    refused.reason = "no Dolby Vision group of libavformat, and Dolby Vision records that are not "
+                     "the ones of a base layer and of an enhancement layer with RPUs";
     return refused;
+  }
 
   Layers layers;
   layers.container = container;

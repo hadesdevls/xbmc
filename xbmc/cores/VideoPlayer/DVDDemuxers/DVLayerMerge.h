@@ -111,6 +111,9 @@ public:
     //! group (no record, or records that do not tell which is which); they are a pair only once
     //! their packets show it (Verification()), and the record is made for that case.
     bool verified = true;
+    //! when not joined: why, in words for the log (a static string; empty when the stream has no
+    //! second video track to speak of)
+    const char* reason = "";
   };
 
   /*!
