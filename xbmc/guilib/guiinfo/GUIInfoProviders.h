@@ -21,6 +21,9 @@
 #include "guilib/guiinfo/VisualisationGUIInfo.h"
 #include "guilib/guiinfo/WeatherGUIInfo.h"
 
+#include <atomic>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -43,17 +46,28 @@ public:
   virtual ~CGUIInfoProviders();
 
   /*!
-   * @brief Register a guiinfo provider.
+   * @brief Register a guiinfo provider that lives as long as this object (one of its own).
    * @param provider The provider to register.
    * @param bAppend True to append to the list of providers, false to insert before the first provider
    */
   void RegisterProvider(IGUIInfoProvider* provider, bool bAppend = true);
 
   /*!
+   * @brief Register a guiinfo provider that can be unregistered and destroyed while Kodi runs.
+   * Providers are registered and unregistered on any thread, while any thread gets values from
+   * them: a thread that took the list of providers before one was unregistered may still call it.
+   * The list shares the ownership of the provider, so that the provider lives until the last such
+   * call has returned.
+   * @param provider The provider to register.
+   * @param bAppend True to append to the list of providers, false to insert before the first provider
+   */
+  void RegisterProvider(std::shared_ptr<IGUIInfoProvider> provider, bool bAppend = true);
+
+  /*!
    * @brief Unregister a guiinfo provider.
    * @param provider The provider to unregister.
    */
-  void UnregisterProvider(IGUIInfoProvider* provider);
+  void UnregisterProvider(const IGUIInfoProvider* provider);
 
   /*!
    * @brief Init a new current guiinfo manager item. Gets called whenever the active guiinfo manager item changes.
@@ -141,7 +155,32 @@ public:
   CLibraryGUIInfo& GetLibraryInfoProvider() { return m_libraryGUIInfo; }
 
 private:
-  std::vector<IGUIInfoProvider*> m_providers;
+  //! The providers registered, in order. A list is never changed once published: a change
+  //! publishes a new one.
+  struct CProviderList
+  {
+    std::vector<IGUIInfoProvider*> providers;
+    //! The ownership of the providers registered with it (see RegisterProvider())
+    std::vector<std::shared_ptr<IGUIInfoProvider>> owners;
+  };
+
+  class CWalk;
+
+  void Register(IGUIInfoProvider* provider, std::shared_ptr<IGUIInfoProvider> owner, bool bAppend);
+  void Publish(std::shared_ptr<const CProviderList> list);
+  void TakePublished() const;
+
+  //! The list for the threads other than the application's: each holds it while it calls them
+  std::atomic<std::shared_ptr<const CProviderList>> m_published;
+  //! How many lists were published: the application's thread takes the new one when it changes
+  std::atomic<unsigned int> m_publishedCount{0};
+  //! Held while a list is made and published: changes are made one at a time
+  std::mutex m_changeMutex;
+  //! The application's thread's own list, the count it was published at, and how many walks of
+  //! it are under way; that thread alone uses them (see CWalk)
+  mutable std::shared_ptr<const CProviderList> m_own;
+  mutable unsigned int m_ownCount{0};
+  mutable unsigned int m_ownWalks{0};
 
   CAddonsGUIInfo m_addonsGUIInfo;
   CGamesGUIInfo m_gamesGUIInfo;

@@ -436,7 +436,7 @@ private:
   std::shared_ptr<CPVRRecordings> m_recordings; /*!< pointer to the recordings container */
   std::shared_ptr<CPVRTimers> m_timers; /*!< pointer to the timers container */
   std::shared_ptr<CPVRClients> m_addons; /*!< pointer to the pvr addon container */
-  std::unique_ptr<CPVRGUIInfo> m_guiInfo; /*!< pointer to the guiinfo data */
+  std::shared_ptr<CPVRGUIInfo> m_guiInfo; /*!< pointer to the guiinfo data */
   std::shared_ptr<CPVRComponentRegistration> m_components; /*!< pointer to the PVR components */
   std::unique_ptr<CPVREpgContainer> m_epgContainer; /*!< the epg container */
   //@}
