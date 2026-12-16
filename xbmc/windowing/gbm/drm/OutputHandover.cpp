@@ -40,6 +40,7 @@ std::atomic<int> g_converterUse{0};
 
 // ---- what the drivers call things (TransportSpecs.h) ----
 
+using OS::TRANSPORT::KERNEL_AVI_BT2020;
 using OS::TRANSPORT::KERNEL_DV;
 using OS::TRANSPORT::KERNEL_HDMI14B;
 using OS::TRANSPORT::KERNEL_HDR_TUNNEL;
@@ -520,6 +521,23 @@ bool COutputHandover::TakeOver(
   kind.hdmi14b = hdmi14b;
   kind.hdr10Tunnel = hdr10Tunnel;
   kind.signal = signal;
+  // Hades: BT.2020 in the AVI InfoFrame of the Standard tunnel where it is asked for
+  // (SetAviBt2020()); on the kernel's backends only where the driver has the property: an older
+  // kernel sends no colorimetry, as before, and the log says so
+  const bool standard = !lowLatency && !hdmi14b && !hdr10Tunnel;
+  kind.aviBt2020 = m_aviBt2020 && standard &&
+                   (driver == Driver::NVIDIA_DRM || connector->SupportsProperty(KERNEL_AVI_BT2020));
+  m_aviBt2020Taken = kind.aviBt2020;
+  if (m_aviBt2020)
+    CLog::Log(LOGINFO, "DVBridge: the AVI InfoFrame of the tunnel {}",
+              kind.aviBt2020 ? (driver == Driver::NVIDIA_DRM
+                                    ? "is to say BT.2020 colorimetry, as licensed set-top boxes send "
+                                      "it (Colorspace BT2020_RGB)"
+                                    : "is to say BT.2020 colorimetry, as licensed set-top boxes send "
+                                      "it (DVBRIDGE_DV_AVI_BT2020_LAB)")
+              : !standard ? "says what its signal says: BT.2020 in the AVI InfoFrame is set for "
+                            "Dolby Vision Standard only"
+                          : "says no colorimetry: the driver has no DVBRIDGE_DV_AVI_BT2020_LAB");
   const std::vector<OS::Spec> specs = OS::TRANSPORT::TransportSpecs(kind);
   constexpr auto CONNECTOR = OS::Role::CONNECTOR;
   constexpr auto CRTC = OS::Role::CRTC;
