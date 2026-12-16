@@ -310,6 +310,9 @@ protected:
   //! (CHDRSignal::Settle()): a commit that the driver refused left the output as it was. From the
   //! thread that draws.
   void SettleHDR();
+  //! Hades: the end of the HDR signalling that the driver refused, asked for again with the frame
+  //! that is about to be committed, where CHDRSignal::EndRetry says so. From the thread that draws.
+  void AskHDREndAgain();
   //! \brief A video is being set up, the output is being put back after one, or its mode is
   //! being set: the outputs are not looked at for a while after it (CDRMDisplayWatch). From
   //! the thread that draws.
@@ -778,6 +781,10 @@ private:
   std::optional<CHDRSignal::Reason> m_hdrTold;
   //! Hades: the state before a change of it that is not known to have gone out (SettleHDR())
   std::optional<CHDRSignal::Before<CDRMPropertyBlob>> m_hdrBefore;
+  //! Hades: ... and the end of the HDR signalling, followed until the kernel has it, and asked for
+  //! again where the driver refused it (CHDRSignal::EndRetry, AskHDREndAgain())
+  CHDRSignal::EndRetry m_hdrEndRetry;
+  bool m_hdrEndAgain = false; //!< SetHDR() is the request that asks for the end again
   //! Hades: HDR10+ (SetHDR10Plus()): what is queued, and the blobs of the last payloads, kept
   //! while a request that falls back may still name them
   CHDR10PlusOutput m_hdr10Plus;
