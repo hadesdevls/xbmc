@@ -650,6 +650,7 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   UseGamutSetting();
   UseMmrTableSetting();
   UseCm40DefaultSetting();
+  UseSceneRefreshSetting();
   // Hades: the transport that UseSourceTransport() asked for, also for a renderer made after it
   dvbridge_render_use_source_transport(m_renderer, m_sourceWanted);
   dvbridge_render_use_ipt(m_renderer, m_iptWanted);
@@ -2284,6 +2285,32 @@ void CDVBridgeGLES::KeepCm40Decision()
   dvbridge_cm40_decision decision{};
   if (m_renderer && dvbridge_render_cm40_decision(m_renderer, &decision))
     m_cm40Decision = decision;
+}
+
+// Hades: every frame of native output sent as the first picture of a scene (scene_refresh_flag 1, whatever
+// the RPU says), where advancedsettings.xml asks for it (<video><dvscenerefreshall>true</dvscenerefreshall>
+// </video>, dvbridge_render_refresh_all()). A comparison on a display: its mapping then follows each frame on
+// its own, without the filtering over time that it applies between the frames of a scene. Off by default: the
+// flag of the RPU, as a licensed player sends it. Said in the log when it changes.
+void CDVBridgeGLES::UseSceneRefreshSetting()
+{
+  if (!m_renderer)
+    return;
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  const bool all = settings && settings->GetAdvancedSettings() &&
+                   settings->GetAdvancedSettings()->m_videoDVSceneRefreshAll;
+  dvbridge_render_refresh_all(m_renderer, all);
+  if (static_cast<int>(all) == m_refreshAllApplied)
+    return;
+  const bool said = m_refreshAllApplied >= 0;
+  m_refreshAllApplied = all;
+  if (all)
+    CLog::Log(LOGINFO,
+              "DVBridge: every frame is sent as the first picture of a scene (scene_refresh_flag "
+              "1, whatever its RPU says), as advancedsettings.xml asks (dvscenerefreshall): a "
+              "comparison; the display's mapping follows each frame on its own");
+  else if (said)
+    CLog::Log(LOGINFO, "DVBridge: frames are sent with the scene_refresh_flag of their RPU again");
 }
 
 void CDVBridgeGLES::UseCm40DefaultSetting()

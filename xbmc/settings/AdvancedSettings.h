@@ -269,6 +269,12 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! video/dvcm40default; dvbridge_render_add_cm40_default()): a test of what a display of display
     //! management 4 does with it. Off, the default
     bool m_videoDVCm40Default;
+    //! Hades: every frame of native Dolby Vision is sent as the first picture of a scene
+    //! (scene_refresh_flag 1, whatever the RPU says; video/dvscenerefreshall;
+    //! dvbridge_render_refresh_all()): a comparison of what a display does when its mapping follows each
+    //! frame on its own, without its filtering between the frames of a scene. Off, the default: the flag
+    //! of the RPU, as a licensed player sends it
+    bool m_videoDVSceneRefreshAll;
     //! Hades: an HDR10 video goes out as Dolby Vision measured from its picture where the output
     //! cannot send HDR10 and the display takes Dolby Vision (video/dvfromhdr10whenneeded; true:
     //! DVBRIDGE::Hdr10AsDolbyVision()); false for a comparison

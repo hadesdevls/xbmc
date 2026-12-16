@@ -77,6 +77,12 @@ void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add)
         context->state.cm40_default = add;
 }
 
+void dvbridge_set_refresh_all(struct dvbridge_context *context, bool all)
+{
+    if (context)
+        context->state.refresh_all = all;
+}
+
 void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned display_peak_pq)
 {
     if (!context)

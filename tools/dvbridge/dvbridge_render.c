@@ -3806,6 +3806,12 @@ void dvbridge_render_add_cm40_default(struct dvbridge_renderer *r, bool add)
         dvbridge_set_cm40_default(r->context, add);
 }
 
+void dvbridge_render_refresh_all(struct dvbridge_renderer *r, bool all)
+{
+    if (r)
+        dvbridge_set_refresh_all(r->context, all);
+}
+
 void dvbridge_render_set_cm40(struct dvbridge_renderer *r, int mode, unsigned display_peak_pq)
 {
     if (r)

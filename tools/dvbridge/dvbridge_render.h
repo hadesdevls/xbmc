@@ -654,6 +654,9 @@ void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);
 /* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
  * (dvbridge_set_cm40_default()); false by default */
 void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool add);
+/* Hades: whether every frame is sent as the first picture of a scene (dvbridge_set_refresh_all()); false by
+ * default */
+void dvbridge_render_refresh_all(struct dvbridge_renderer *renderer, bool all);
 /* Hades: the content mapping v4.0 setting (dvbridge_set_cm40(): DVBRIDGE_CM40_*), the peak of the display a 12-bit
  * PQ level (0 not known) */
 void dvbridge_render_set_cm40(struct dvbridge_renderer *renderer, int mode, unsigned display_peak_pq);
