@@ -9,6 +9,7 @@
 #include "CurlFile.h"
 
 #include "File.h"
+#include "HttpSourceMemory.h"
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "filesystem/SpecialProtocol.h"
@@ -59,6 +60,30 @@ constexpr auto proxyType2CUrlProxyType{make_map<XFILE::CCurlFile::ProxyType, lon
 })};
 
 std::vector<uint8_t> cachedCaCertsBlob; // cached CA certs file
+
+/*!
+ * \brief Hades: an answer that says the address no longer gives the file to whoever asks: a token
+ *        in it that ran out (401, 403), a link that was taken away or expired (404, 410). The
+ *        address it came from, through a redirect, can be asked again for a new one.
+ */
+bool RefusesTheAddress(long httpCode)
+{
+  return httpCode == 401 || httpCode == 403 || httpCode == 404 || httpCode == 410;
+}
+
+/*!
+ * \brief Hades: an answer a server gives a connection beyond the ones it allows to a file: 403
+ *        (as many CDNs do, a token valid for one connection), 429 (too many requests) or 503.
+ */
+bool RefusesAnotherConnection(long httpCode)
+{
+  return httpCode == 403 || httpCode == 429 || httpCode == 503;
+}
+
+std::string HostOf(const std::string& url)
+{
+  return CURL(url).GetHostName();
+}
 
 } // unnamed namespace
 
@@ -517,6 +542,7 @@ void CCurlFile::Close()
   m_oldState = NULL;
 
   m_url.clear();
+  m_origUrl.clear();
   m_referer.clear();
   m_cookie.clear();
 
@@ -1150,6 +1176,9 @@ bool CCurlFile::Open(const CURL& url)
 
   CURL url2(url);
   ParseAndCorrectUrl(url2);
+  // Hades: the address asked, before any redirect, and where it came from (CHttpSourceMemory)
+  const std::string asked{m_url};
+  m_origUrl.clear();
 
   std::string redactPath = CURL::GetRedacted(m_url);
   CLog::Log(LOGDEBUG, "CurlFile::{} - <{}>", __FUNCTION__, redactPath);
@@ -1169,6 +1198,37 @@ bool CCurlFile::Open(const CURL& url)
   m_state->m_bRetry = m_allowRetry;
 
   m_httpresponse = m_state->Connect(m_bufferSize);
+
+  // Hades: an address that a redirect sent another file of Kodi to (the player opens the address
+  // its stream factory resolved; an add-on's resolver sends to its CDN with a token), refused
+  // as a CDN refuses it once the token ran out or was used: the address it came from is asked
+  // again, once, and sends to a new one
+  if (RefusesTheAddress(m_httpresponse) && (url2.IsProtocol("http") || url2.IsProtocol("https")))
+  {
+    if (const auto from = CHttpSourceMemory::FindByTarget(asked); from.has_value())
+    {
+      CLog::Log(LOGINFO,
+                "CCurlFile::Open - {} refused the address (HTTP {}), which a redirect of {} sent "
+                "to: asked again at {}",
+                CHttpSourceMemory::ShortForLog(asked), m_httpresponse,
+                CHttpSourceMemory::ShortForLog(from->origin),
+                CHttpSourceMemory::ShortForLog(from->origin));
+      m_state->Disconnect();
+      m_url = from->origin;
+      m_origUrl = from->origin;
+      SetCommonOptions(m_state,
+                       m_failOnError && !CServiceBroker::GetLogging().CanLogComponent(LOGCURL));
+      SetRequestHeaders(m_state);
+      m_state->m_sendRange = m_seekable;
+      m_state->m_bRetry = m_allowRetry;
+      m_httpresponse = m_state->Connect(m_bufferSize);
+      CLog::Log(LOGINFO, "CCurlFile::Open - {} answered HTTP {}{}",
+                CHttpSourceMemory::ShortForLog(from->origin), m_httpresponse,
+                RefusesTheAddress(m_httpresponse) || m_httpresponse < 0
+                    ? ": the file cannot be opened"
+                    : ": the file is opened");
+    }
+  }
 
   long hte = 0;
 
@@ -1223,6 +1283,16 @@ bool CCurlFile::Open(const CURL& url)
                 __FUNCTION__, redactPath);
       m_multisession = false;
     }
+    // Hades: a server that refused a second connection to a file before (Seek()) has its files
+    // read over one connection
+    else if (CHttpSourceMemory::AllowsOneConnection(url2.GetHostName()))
+    {
+      CLog::Log(LOGINFO,
+                "CCurlFile::Open - {}: the server refused a second connection to a file before, "
+                "so this file is read over one connection",
+                CHttpSourceMemory::ShortForLog(m_url));
+      m_multisession = false;
+    }
   }
 
   if(StringUtils::EqualsNoCase(m_state->m_httpheader.GetValue("Transfer-Encoding"), "chunked"))
@@ -1249,11 +1319,145 @@ bool CCurlFile::Open(const CURL& url)
       std::string redactEfpath = CURL::GetRedacted(efurl);
       CLog::Log(LOGDEBUG, "CCurlFile::{} - <{}> Effective URL is {}", __FUNCTION__, redactPath,
                 redactEfpath);
+      // Hades: kept, for a refusal of the address it sent to (Seek()), and for the other files
+      if (m_origUrl.empty())
+        m_origUrl = m_url;
+      CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
     }
     m_url = efurl;
   }
 
+  // Hades: an address that is itself where a redirect of another file sent to
+  if (m_origUrl.empty())
+  {
+    if (const auto from = CHttpSourceMemory::FindByTarget(m_url); from.has_value())
+      m_origUrl = from->origin;
+  }
+
   return true;
+}
+
+long CCurlFile::Reconnect(int64_t position, int64_t knownSize)
+{
+  m_state->Disconnect();
+  m_state->m_fileSize = knownSize;
+  SetCommonOptions(m_state);
+  SetRequestHeaders(m_state);
+  m_state->m_filePos = position;
+  m_state->m_sendRange = true;
+  m_state->m_bRetry = m_allowRetry;
+  return m_state->Connect(m_bufferSize);
+}
+
+long CCurlFile::AfterRefusal(long response, int64_t position, int64_t knownSize)
+{
+  // Another connection of this file is open (the multiple sessions of Seek()): a server that allows
+  // one connection to a file refuses the second. The first one is closed and this one asked for
+  // again at once; the file is read over one connection from now on. A server known to allow one
+  // connection may refuse the new one while it still counts the one this file just closed (Seek()
+  // closes its connection before it makes the new one): the same.
+  bool oneConnection = false;
+  bool hadSecond = false;
+  bool askedOrigin = false;
+  if (RefusesAnotherConnection(response) &&
+      (m_oldState || CHttpSourceMemory::AllowsOneConnection(HostOf(m_url))))
+  {
+    oneConnection = true;
+    hadSecond = m_oldState != nullptr;
+    if (hadSecond)
+      CLog::Log(LOGINFO,
+                "CCurlFile::Seek - {} refused a second connection to the file (HTTP {}) at byte "
+                "{}: the first one is closed, and the file read over one connection",
+                CHttpSourceMemory::ShortForLog(m_url), response, position);
+    else
+      CLog::Log(LOGINFO,
+                "CCurlFile::Seek - {} refused the connection (HTTP {}) at byte {}, as a server "
+                "that allows one may while it still counts the one just closed: asked again",
+                CHttpSourceMemory::ShortForLog(m_url), response, position);
+    delete m_oldState;
+    m_oldState = nullptr;
+    m_multisession = false;
+    response = Reconnect(position, knownSize);
+    CLog::Log(LOGINFO, "CCurlFile::Seek - {} answered HTTP {} over the one connection",
+              CHttpSourceMemory::ShortForLog(m_url), response);
+
+    // a server that notices a closed connection only when it next writes to it counts it a moment
+    // longer: asked once more after a short wait, before the address is taken for refused
+    if (RefusesAnotherConnection(response) && !(m_readAbort && *m_readAbort))
+    {
+      KODI::TIME::Sleep(std::chrono::milliseconds(300));
+      response = Reconnect(position, knownSize);
+      CLog::Log(LOGINFO,
+                "CCurlFile::Seek - {} answered HTTP {} over the one connection after 0.3 s",
+                CHttpSourceMemory::ShortForLog(m_url), response);
+    }
+  }
+
+  // The address refused (a token in it that ran out): the address it came from, through a redirect
+  // (the add-on's resolver), is asked again, and sends to a new one
+  if (RefusesTheAddress(response))
+  {
+    std::string origin{m_origUrl};
+    if (origin.empty())
+    {
+      if (const auto from = CHttpSourceMemory::FindByTarget(m_url); from.has_value())
+        origin = from->origin;
+    }
+    if (!origin.empty() && CHttpSourceMemory::Key(origin) != CHttpSourceMemory::Key(m_url))
+    {
+      CLog::Log(LOGINFO,
+                "CCurlFile::Seek - {} refused the address at byte {} (HTTP {}): asked again at the "
+                "address it came from, {}",
+                CHttpSourceMemory::ShortForLog(m_url), position, response,
+                CHttpSourceMemory::ShortForLog(origin));
+      askedOrigin = true;
+      m_url = origin;
+      m_origUrl = origin;
+      response = Reconnect(position, knownSize);
+      if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL); !efurl.empty())
+        m_url = efurl;
+      if (response >= 200 && response < 300)
+      {
+        CHttpSourceMemory::RememberRedirect(origin, m_url, m_state->m_httpheader.GetMimeType());
+        CLog::Log(LOGINFO,
+                  "CCurlFile::Seek - {} sent to a new address, {}: the file goes on "
+                  "from byte {}",
+                  CHttpSourceMemory::ShortForLog(origin), CHttpSourceMemory::ShortForLog(m_url),
+                  position);
+      }
+      else
+        CLog::Log(LOGWARNING, "CCurlFile::Seek - {} answered HTTP {} too",
+                  CHttpSourceMemory::ShortForLog(origin), response);
+    }
+  }
+
+  // Still refused by a server that allows one connection: it notices a closed connection only when
+  // it next writes to it, so it may still count the one just closed. Asked again after half a
+  // second and after a second more.
+  for (int attempt = 1; oneConnection && attempt <= 2 && RefusesAnotherConnection(response);
+       attempt++)
+  {
+    if (m_readAbort && *m_readAbort)
+      break;
+    KODI::TIME::Sleep(std::chrono::milliseconds(500 * attempt));
+    response = Reconnect(position, knownSize);
+    CLog::Log(LOGINFO, "CCurlFile::Seek - {} answered HTTP {} over the one connection (try {})",
+              CHttpSourceMemory::ShortForLog(m_url), response, attempt + 1);
+  }
+
+  // The second connection was what the server refused (one connection took what two did not, at
+  // the same address): every file of the server is read over one connection from now on. A refusal
+  // that a new address answered was the address (its token), not the second connection.
+  if (hadSecond && !askedOrigin && response >= 200 && response < 300 &&
+      !CHttpSourceMemory::AllowsOneConnection(HostOf(m_url)))
+  {
+    CHttpSourceMemory::RememberOneConnection(HostOf(m_url));
+    CLog::Log(LOGINFO,
+              "CCurlFile::Seek - {} allows one connection to a file: the files of the server are "
+              "read over one connection from now on",
+              CHttpSourceMemory::ShortForLog(m_url));
+  }
+  return response;
 }
 
 bool CCurlFile::OpenForWrite(const CURL& url, bool bOverWrite)
@@ -1562,6 +1766,10 @@ int64_t CCurlFile::Seek(int64_t iFilePosition, int iWhence)
   m_state->m_bRetry = m_allowRetry;
 
   long response = m_state->Connect(m_bufferSize);
+  // Hades: a refusal of this connection: another one of the file that the server does not allow,
+  // or an address whose token ran out (AfterRefusal())
+  if (RefusesAnotherConnection(response) || RefusesTheAddress(response))
+    response = AfterRefusal(response, nextPos, knownSize);
   if(response < 0 && (m_state->m_fileSize == 0 || m_state->m_fileSize != m_state->m_filePos))
   {
     if(m_multisession)

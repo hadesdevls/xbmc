@@ -155,6 +155,10 @@ namespace XFILE
       void SetCorrectHeaders(CReadState* state);
       bool Service(const std::string& strURL, std::string& strHTML);
       std::string GetInfoString(int infoType);
+      //! Hades: the connection of m_state made again at a position (Seek())
+      long Reconnect(int64_t position, int64_t knownSize);
+      //! Hades: what is done when a server refuses the connection Seek() made (CHttpSourceMemory)
+      long AfterRefusal(long response, int64_t position, int64_t knownSize);
 
     protected:
       CReadState* m_state;
@@ -163,6 +167,8 @@ namespace XFILE
       int64_t m_writeOffset = 0;
 
       std::string m_url;
+      //! Hades: the address a redirect came from, to ask again when the one it sent to is refused
+      std::string m_origUrl;
       std::string m_userAgent;
       ProxyType m_proxytype = ProxyType::HTTP;
       std::string m_proxyhost;

@@ -48,6 +48,7 @@
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
 #include "dialogs/GUIDialogKaiToast.h"
+#include "filesystem/HttpSourceMemory.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/StereoscopicsManager.h"
@@ -6306,6 +6307,15 @@ void CVideoPlayer::StartSubtitleSearch(double target)
   auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
   if (!ffmpeg || ffmpeg->GetDemuxerId() != m_CurrentSubtitle.demuxerId)
     return;
+  // Hades: the search reads the file over a connection of its own: not from a server that refused
+  // a second connection to a file (XFILE::CHttpSourceMemory), where it would take the player's
+  if (XFILE::CHttpSourceMemory::AllowsOneConnectionFor(m_item.GetDynPath()))
+  {
+    CLog::Log(LOGINFO,
+              "CSubtitleSeekSearch: not searched: the server of the video allows one connection to "
+              "it, which the player has");
+    return;
+  }
   CDVDDemuxFFmpeg::MatroskaStream stream;
   if (!ffmpeg->GetMatroskaStream(m_CurrentSubtitle.id, stream))
     return;
