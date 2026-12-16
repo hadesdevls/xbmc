@@ -4650,6 +4650,10 @@ void CWinSystemGbm::StartVrrVideo(const VrrWanted& wanted)
   m_vrrFenceRecent.Reset();
   m_vrrFenceAll.Reset();
   VrrFenceReset();
+  m_vrrFlipRate.Reset();
+  m_vrrFlipRateByFences = false;
+  m_vrrMeasuredHz = 0.0;
+  m_vrrMultipleNow = wanted.multiple;
   m_vrrFlips = 0;
   m_vrrLate = 0;
   m_vrrLastAsked = 0;
@@ -4669,8 +4673,9 @@ void CWinSystemGbm::StartVrrVideo(const VrrWanted& wanted)
     m_vrrSlotPeriod = period;
   }
   CLog::Log(LOGINFO,
-            "VRR video: on: {:.3f} fps at {:.3f} Hz, each picture {} time(s), {} (VRR_ENABLED 1{})",
-            wanted.fps, wanted.rate, wanted.multiple, PacingName(m_vrrPacing),
+            "VRR video: on: {:.3f} fps at {:.3f} Hz, each picture {} time(s) (the display's VRR "
+            "starts at {} Hz), {} (VRR_ENABLED 1{})",
+            wanted.fps, wanted.rate, wanted.multiple, wanted.vrrMin, PacingName(m_vrrPacing),
             m_vrrPacing == Pacing::MEDIA
                 ? StringUtils::Format(", {} {}", MEDIA_TARGET, wanted.mediaTarget)
                 : std::string());
@@ -4691,12 +4696,20 @@ void CWinSystemGbm::StopVrrVideo(const char* why)
   m_vrrSlotPeriod = 0.0;
   m_vrrSlotFirst = 0;
   m_vrrRefresh = 0.0f;
+  m_vrrMeasuredHz = 0.0;
+  m_vrrMultipleNow = 0;
   m_vrrSchedule.Stop();
   m_vrrApplied = static_cast<int>(Applied::NONE);
   CLog::Log(LOGINFO, "VRR video: off ({}) after {} flips, {} of them late for their time{}", why,
             m_vrrFlips, m_vrrLate, crtc ? "; VRR_ENABLED 0" : "");
   LogVrrIntervals(m_vrrAll, m_vrrOffsetAll, "the whole video");
   LogVrrFences(m_vrrFenceAll, "the whole video");
+  if (m_vrrFlipRate.Count())
+    CLog::Log(LOGINFO,
+              "VRR video: the rate of the flips that the player information said, by the {} of the "
+              "last {} flips asked one slot apart: {:.3f} Hz, for {:.3f} Hz asked",
+              m_vrrFlipRateByFences ? "out-fences" : "vblanks", m_vrrFlipRate.Count(),
+              m_vrrFlipRate.Hz(), m_vrrNow.rate);
   VrrFenceReset();
 }
 
@@ -4872,6 +4885,12 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
     }
     m_vrrRecent.Add(error, extra);
     m_vrrAll.Add(error, extra);
+    // (Hades: the rate of the flips for the player information, from the vblanks where no out-fence
+    // measured it: one vblank between two flips asked one slot apart; CFlipRate)
+    if (!m_vrrFlipRateByFences && m_vrrPacing != Pacing::MEDIA && m_vrrLastAsked &&
+        sequence - m_vrrLastSeq == 1 &&
+        m_vrrFlipRate.Add(interval, *asked - m_vrrLastAsked, period))
+      m_vrrMeasuredHz = m_vrrFlipRate.Hz();
     // (Hades: the vblanks between the two flips, with Media VRR too: one where the refresh
     // follows the flips; and the time against the one asked for, where it is known, 0 where not)
     m_vrrCheck.Interval(sequence - m_vrrLastSeq, error);
@@ -4961,6 +4980,13 @@ void CWinSystemGbm::VrrVideoFenced(std::optional<int64_t> asked)
       m_vrrCheck.FenceInterval(error);
       m_vrrFenceRecent.Add(error, 0);
       m_vrrFenceAll.Add(error, 0);
+      // (Hades: and the rate of the flips that went out, for the player information: CFlipRate)
+      if (m_vrrFlipRate.Add(*signalled - m_vrrFenceLastNs,
+                            m_vrrFencePendingAsked - m_vrrFenceLastAsked, 1e9 / m_vrrNow.rate))
+      {
+        m_vrrFlipRateByFences = true;
+        m_vrrMeasuredHz = m_vrrFlipRate.Hz();
+      }
     }
     m_vrrFenceLastNs = signalled.value_or(0);
     m_vrrFenceLastAsked = signalled ? m_vrrFencePendingAsked : 0;
@@ -5040,9 +5066,10 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
           LOGINFO,
           "VRR video: VRR is on at the output: its refreshes follow the flips ({}). Whether "
           "the display applies it is its own VRR setting, which it does not tell (it declares "
-          "VRR in its EDID either way, and HDMI has no register for it); the refresh rate that "
-          "a display shows in its menus may be that of the mode",
-          measured);
+          "VRR in its EDID either way, and HDMI has no register for it); with it on, a display "
+          "shows the rate of the flips ({:.3f} Hz, each picture {} time(s)) in its own "
+          "information, and the player information says that rate as the out-fences measure it",
+          measured, m_vrrNow.rate, m_vrrNow.multiple);
       return;
     case Applied::SAME_RATE:
       m_vrrApplied = static_cast<int>(applied);

@@ -324,6 +324,12 @@ public:
   //! Hades: the frame rate of the video whose VRR did not come on (0: none), for the player
   //! information: whether the mode it plays in has its rate. Any thread.
   double VrrVideoRefusedFps() const { return m_vrrRefusedFps.load(); }
+  //! Hades: the rate of the flips of the video at its own rate as the out-fences measured them
+  //! (VRR_VIDEO::CFlipRate; 0: not measured yet, or no video at its own rate), the rate asked for
+  //! and how many times each picture goes, for the player information. Any thread.
+  double VrrVideoMeasuredHz() const { return m_vrrMeasuredHz.load(); }
+  double VrrVideoAskedHz() const { return static_cast<double>(m_vrrRefresh.load()); }
+  int VrrVideoMultiple() const { return m_vrrMultipleNow.load(); }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
@@ -572,7 +578,7 @@ protected:
     KODI::WINDOWING::GBM::VRR_VIDEO::Pacing pacing = KODI::WINDOWING::GBM::VRR_VIDEO::Pacing::NONE;
     unsigned int mediaTarget = 0;
     double modeRefresh = 0.0; //!< the refresh rate of the mode of the menus, which stays
-    int vrrMin = 0; //!< the display's VRR minimum, in Hz (for the player information)
+    int vrrMin = 0; //!< the display's VRR minimum, in Hz (for kodi.log)
   };
   mutable std::mutex m_vrrLock;
   VrrWanted m_vrrWanted;
@@ -612,6 +618,12 @@ protected:
   //! out-fence, -1: none), the time asked for it, and the time and the asked time of the one before
   KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrFenceRecent;
   KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrFenceAll;
+  //! Hades: the rate of the flips by their out-fences (or the vblanks, where no out-fence came), for
+  //! the player information (VrrVideoMeasuredHz())
+  KODI::WINDOWING::GBM::VRR_VIDEO::CFlipRate m_vrrFlipRate;
+  bool m_vrrFlipRateByFences = false; //!< an out-fence measured it: the vblanks are not used
+  std::atomic<double> m_vrrMeasuredHz{0.0};
+  std::atomic<int> m_vrrMultipleNow{0};
   int m_vrrFencePending = -1;
   int64_t m_vrrFencePendingAsked = 0;
   int64_t m_vrrFenceLastNs = 0;

@@ -9071,6 +9071,24 @@ double ModeRefreshOf(const drmModeModeInfo& mode)
                                   (mode.flags & DRM_MODE_FLAG_DBLSCAN) != 0, mode.vscan);
 }
 
+// Hades: the mode that is set as the player information and the notice of the playback mode say it,
+// and the refresh rate that the display gets: where a video goes at its own rate with VRR and the
+// out-fences of its flips measured their rate, that rate ("2560x1440 @ 71.928 Hz (VRR)" in a mode of
+// 359.999 Hz: what the display shows in its own information, VRR_VIDEO::ShownRefresh()); else the
+// mode's (ModeTextOf())
+std::string ShownModeTextOf(const drmModeModeInfo& mode,
+                            const CWinSystemGbm& window,
+                            double* hz = nullptr)
+{
+  const double modeHz = ModeRefreshOf(mode);
+  const VRR_VIDEO::Shown shown = VRR_VIDEO::ShownRefresh(
+      window.VrrVideoApplied(), modeHz, window.VrrVideoAskedHz(), window.VrrVideoMeasuredHz());
+  if (hz)
+    *hz = shown.hz;
+  return shown.vrr ? KODI::UTILS::VrrModeText(mode.hdisplay, mode.vdisplay, shown.hz)
+                   : ModeTextOf(mode);
+}
+
 // Hades: the zoom to the active area of a Dolby Vision video (videoplayer.hadesactiveareazoom,
 // ActiveAreaZoom.h), in the words of the player information: what it does now, or why it does
 // nothing; empty with the setting off. It reads what the renderer said last (ACTIVEAREA::GetShown()):
@@ -9493,7 +9511,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   {
     if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
         mode && mode->htotal && mode->vtotal)
-      info["hades.dv.mode"] = ModeTextOf(*mode);
+      info["hades.dv.mode"] = ShownModeTextOf(*mode, *this);
     if (native && m_dvLastWindow.valid)
     {
       info["hades.dv.shown"] = std::to_string(m_dvLastWindow.shown);
@@ -9572,7 +9590,7 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
   mode.layers = value("hades.dv.layers");
   if (const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
       selected && selected->htotal && selected->vtotal)
-    mode.mode = ModeTextOf(*selected);
+    mode.mode = ShownModeTextOf(*selected, *this);
   // (how two formats are joined, in the language of the interface: "{0} to {1}")
   const std::string text = m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing,
                                                   m_playbackStarts.load(std::memory_order_relaxed),
@@ -11705,6 +11723,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.connector", ""},
       {"hades.out.driver", ""},
       {"hades.out.mode", ""},
+      {"hades.out.modeplain", ""},
       {"hades.out.signal", ""},
       {"hades.out.colorspace", ""},
       {"hades.out.depthkind", ""},
@@ -11717,6 +11736,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.tmdsmhz", ""},
       {"hades.out.pixelformat", ""},
       {"hades.out.vrr", ""},
+      {"hades.out.vrrtext", ""},
       {"hades.out.depthwhy", ""},
       {"hades.out.fbformat", ""},
       {"hades.out.fbdepth", ""},
@@ -11837,8 +11857,15 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     {
       // as the kernel takes the refresh rate of a mode (drm_mode_vrefresh()): in fields for an
       // interlaced one
-      info["hades.out.mode"] = ModeTextOf(*mode);
-      modeHz = ModeRefreshOf(*mode);
+      // (Hades: with VRR following a video at its own rate, the rate of its flips as measured, which
+      // the display shows: ShownModeTextOf())
+      info["hades.out.mode"] = ShownModeTextOf(*mode, *this, &modeHz);
+      // (... and without the mark of VRR for the System page, whose VRR row, just above, says it:
+      // the mode row there has no room for both)
+      std::string plain = info["hades.out.mode"];
+      if (StringUtils::EndsWith(plain, " (VRR)"))
+        plain.erase(plain.size() - 6);
+      info["hades.out.modeplain"] = plain;
     }
     if (connector && fd >= 0)
     {
@@ -11883,34 +11910,51 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
           info["hades.out.pixelformat"] = formats[static_cast<int>(*format)];
         }
         // VRR: for a video at its own rate, what became of it, measured (VRR_VIDEO::CStartCheck:
-        // being checked, the refreshes follow the video, the rate is the mode's, or it did not
-        // come on and the mode follows the video); else on where the CRTC is asked for it
-        // (VRR_ENABLED); held off where nvidia-drm's HDMI VRR is (NV_HDMI_VRR_OFF: HDR10+ and
-        // native Dolby Vision, CHdmiVrrOff); else what the display and the driver offer
-        // (vrr_capable)
+        // being checked, the refreshes follow the video, each picture more than once below the
+        // display's VRR minimum, the rate is the mode's, or it did not come on); native Dolby
+        // Vision, which changes the mode; on where the CRTC is asked for it (VRR_ENABLED); a video
+        // in a mode that does not show it evenly on a display with no mode at its rate; held off
+        // where nvidia-drm's HDMI VRR is (NV_HDMI_VRR_OFF: by the settings, or for HDR10+,
+        // CHdmiVrrOff); else what the display and the driver offer (vrr_capable).
+        // VRR_VIDEO::RowValue()
+        namespace VRR = KODI::WINDOWING::GBM::VRR_VIDEO;
         const auto* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
-        const auto enabled = crtc ? crtc->GetPropertyValue("VRR_ENABLED") : std::nullopt;
-        const auto heldOff = value(KODI::WINDOWING::GBM::CHdmiVrrOff::PROPERTY);
-        const auto capable = value("vrr_capable");
-        const auto applied = VrrVideoApplied();
-        info["hades.out.vrr"] = applied != KODI::WINDOWING::GBM::VRR_VIDEO::Applied::NONE
-                                    ? KODI::WINDOWING::GBM::VRR_VIDEO::AppliedName(applied)
-                                : enabled && *enabled ? "on"
-                                : heldOff && *heldOff ? "held"
-                                : capable             ? (*capable ? "offered" : "none")
-                                                      : "unknown";
-        // Hades: VRR did not come on, and the mode the video plays in has no whole multiple of its
-        // rate (a display without a mode at it): not "the mode follows the video", but that no
-        // mode is at its rate (the row of the mode says the rate it plays at)
-        if (info["hades.out.vrr"] == "fixed")
+        VRR::RowFacts facts;
+        facts.applied = VrrVideoApplied();
+        facts.multiple = VrrVideoMultiple();
+        // (the Dolby Vision transport has the output: native output, or HDR10 in its tunnel)
+        facts.nativeDV = NativeDVOutputInUse();
+        facts.enabled = crtc ? crtc->GetPropertyValue("VRR_ENABLED") : std::nullopt;
+        facts.heldOff = value(KODI::WINDOWING::GBM::CHdmiVrrOff::PROPERTY);
+        facts.heldBySetting = !KODI::WINDOWING::GBM::CHdmiVrrOff::Allowed(HdmiVrrAllowedBySetting(),
+                                                                          VrrVideoInModeSets());
+        facts.capable = value("vrr_capable");
+        // (VRR did not come on, and the mode the video plays in has no whole multiple of its rate:
+        // not "the mode follows the video", but that no mode is at its rate)
         {
           const double refresh = GetGfxContext().GetResInfo().fRefreshRate;
           const double fps = VrrVideoRefusedFps();
-          if (fps > 0.0 && refresh > 0.0 &&
-              !KODI::WINDOWING::GBM::VRR_VIDEO::WholeMultipleOf(refresh, fps))
-          {
-            info["hades.out.vrr"] = "nomode";
-          }
+          facts.refusedNoMode = fps > 0.0 && refresh > 0.0 && !VRR::WholeMultipleOf(refresh, fps);
+        }
+        // (a video in a mode that does not show it evenly, on a display without a mode at its rate
+        // or twice it: the Samsung Odyssey G60SD, 23.976 fps at 359.999 Hz with VRR off)
+        {
+          const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+          const double fps =
+              player && player->IsPlayingVideo()
+                  ? static_cast<double>(CServiceBroker::GetDataCacheCore().GetVideoFps())
+                  : 0.0;
+          facts.playingNoMode = fps > 0.0 && modeHz > 0.0 && !VRR::WholeMultipleOf(modeHz, fps) &&
+                                !VRR::DisplayHasModeFor(DisplayRefreshes(), fps);
+        }
+        info["hades.out.vrr"] = VRR::RowValue(facts);
+        // (Hades: each picture more than once, below the display's VRR minimum, which the row of
+        // its VRR range says: how many times, in the words of the page)
+        if (info["hades.out.vrr"] == "repeats")
+        {
+          std::string text = EstuaryWord(54307, "On: each picture {0} times");
+          StringUtils::Replace(text, "{0}", std::to_string(facts.multiple));
+          info["hades.out.vrrtext"] = text;
         }
       }
       if (const auto colorspace = value("Colorspace"))
