@@ -67,6 +67,7 @@ set(HEADERS AudioSinkAE.h
             FilmMemory.h
             FilmMemoryItem.h
             FilmTimer.h
+            ForcedSubtitleStandIn.h
             OverlayFrameMatch.h
             OverlaySelection.h
             PTSTracker.h
