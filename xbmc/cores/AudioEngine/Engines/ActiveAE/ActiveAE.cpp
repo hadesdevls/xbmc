@@ -24,6 +24,7 @@
 #include "cores/AudioEngine/Utils/AEStreamData.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/AudioEngine/Utils/TrueHDSyncScale.h"
 #include "cores/DataCacheCore.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
@@ -2303,8 +2304,7 @@ bool CActiveAE::RunStages()
 
   // TrueHD is very jumpy, meaning the frames don't come in equidistantly. They are only smoothed
   // at the end when the IEC packing happens. Therefore adjust earlier.
-  const bool isTrueHDPassthrough =
-      (m_mode == MODE_RAW && m_sinkFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD);
+  const bool isTrueHDPassthrough{IsTrueHDPassthrough()};
 
   if (m_settings.lowLatencyMode)
   {
@@ -2348,7 +2348,7 @@ bool CActiveAE::RunStages()
         // underestimate error for TrueHD passthrough
         // oscillations should be less than frametime 40ms to avoid unnecessary a/v sync corrections
         if (isTrueHDPassthrough)
-          error *= 0.45;
+          error *= TRUEHD_SYNC_ERROR_SCALE;
 
         if (error > maxError)
         {
@@ -2735,6 +2735,12 @@ bool CActiveAE::HasWork()
   return false;
 }
 
+bool CActiveAE::IsTrueHDPassthrough() const
+{
+  return m_mode == MODE_RAW &&
+         m_sinkFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD;
+}
+
 CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 {
   CSampleBuffer *ret = NULL;
@@ -2767,6 +2773,11 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         threshold *= 5;
     }
   }
+
+  // Hades: the errors of TrueHD passthrough are measured scaled down (RunStages()), and the
+  // thresholds of the decisions below are compared with them as they are. A correction is real
+  // time: a pause is as long as the error unscaled, and each correction counts scaled down.
+  const double scale{IsTrueHDPassthrough() ? TRUEHD_SYNC_ERROR_SCALE : 1.0};
 
   std::chrono::milliseconds timeout = (stream->m_syncState != CAESyncInfo::AESyncState::SYNC_INSYNC)
                                           ? 100ms
@@ -2813,8 +2824,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       CLog::Log(LOGINFO,
                 "ActiveAE::SyncStream - the passthrough stream ({}) is {:.0f} ms {} the video, "
                 "more than the {:.0f} ms allowed: it is put back with {}, each a cut in the sound",
-                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error),
-                error > 0 ? "ahead of" : "behind", threshold,
+                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
+                error > 0 ? "ahead of" : "behind", threshold / scale,
                 error > 0 ? "pauses" : "packets left out");
     }
   }
@@ -2836,6 +2847,22 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       stream->m_syncState = CAESyncInfo::AESyncState::SYNC_ADJUST;
       stream->m_lastSyncError = error;
       CLog::Log(LOGDEBUG, "ActiveAE::SyncStream - average error of {:f}, start adjusting", error);
+      // Hades: a passthrough stream that starts (or starts again) out of the landing band of the
+      // correction is told as above, and when it is in sync
+      if (m_mode == MODE_RAW)
+      {
+        stream->m_rawAdjusting = fabs(error) >= 30 * scale;
+        stream->m_rawAdjustSince = std::chrono::steady_clock::now();
+        stream->m_rawPauseMs = 0;
+        stream->m_rawDropped = 0;
+        if (stream->m_rawAdjusting)
+          CLog::Log(LOGINFO,
+                    "ActiveAE::SyncStream - the passthrough stream ({}) starts {:.0f} ms {} the "
+                    "video: it is put back with {}",
+                    CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type),
+                    fabs(error) / scale, error > 0 ? "ahead of" : "behind",
+                    error > 0 ? "pauses" : "packets left out");
+      }
     }
   }
 
@@ -2883,12 +2910,12 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         if (m_mode == MODE_RAW)
         {
           ret->pkt->nb_samples = 0;
-          ret->pkt->pause_burst_ms = error;
-          if (error > stream->m_format.m_streamInfo.GetDuration())
+          ret->pkt->pause_burst_ms = error / scale;
+          if (error / scale > stream->m_format.m_streamInfo.GetDuration())
             ret->pkt->pause_burst_ms = stream->m_format.m_streamInfo.GetDuration();
 
-          stream->m_syncError.Correction(-ret->pkt->pause_burst_ms);
-          error -= ret->pkt->pause_burst_ms;
+          stream->m_syncError.Correction(-ret->pkt->pause_burst_ms * scale);
+          error -= ret->pkt->pause_burst_ms * scale;
           stream->m_rawPauseMs += ret->pkt->pause_burst_ms; // (Hades)
         }
         else
@@ -2923,10 +2950,10 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       }
       if (m_mode == MODE_RAW)
       {
-        if (-error > stream->m_format.m_streamInfo.GetDuration() / 2)
+        if (-error > stream->m_format.m_streamInfo.GetDuration() * scale / 2)
         {
-          stream->m_syncError.Correction(stream->m_format.m_streamInfo.GetDuration());
-          error += stream->m_format.m_streamInfo.GetDuration();
+          stream->m_syncError.Correction(stream->m_format.m_streamInfo.GetDuration() * scale);
+          error += stream->m_format.m_streamInfo.GetDuration() * scale;
           buf->pkt->nb_samples = 0;
           stream->m_rawDropped++; // (Hades)
         }
@@ -2945,7 +2972,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       }
     }
 
-    if (fabs(error) < 30)
+    // (Hades: 30 ms of real time, scaled as the error is)
+    if (fabs(error) < 30 * scale)
     {
       // Hades: what the correction of a passthrough stream took
       if (stream->m_rawAdjusting)
@@ -2953,11 +2981,11 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         stream->m_rawAdjusting = false;
         CLog::Log(LOGINFO,
                   "ActiveAE::SyncStream - the passthrough stream is in sync with the video again "
-                  "after {} ms: {:.0f} ms of pauses, {} packets left out",
+                  "after {} ms: {:.0f} ms of pauses, {} packets left out, {:+.0f} ms off",
                   std::chrono::duration_cast<std::chrono::milliseconds>(
                       std::chrono::steady_clock::now() - stream->m_rawAdjustSince)
                       .count(),
-                  stream->m_rawPauseMs, stream->m_rawDropped);
+                  stream->m_rawPauseMs, stream->m_rawDropped, error / scale);
       }
       if (stream->m_lastSyncError > threshold * 2)
       {
