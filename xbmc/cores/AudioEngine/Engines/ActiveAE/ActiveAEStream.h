@@ -13,12 +13,15 @@
 #include "cores/AudioEngine/Interfaces/AEStream.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AELimiter.h"
+#include "cores/AudioEngine/Utils/PassthroughPause.h"
 #include "threads/Event.h"
 
 #include <atomic>
 #include <chrono>
 #include <deque>
+#include <memory>
 #include <optional>
+#include <vector>
 
 namespace ActiveAE
 {
@@ -88,6 +91,9 @@ public:
   {
     m_lastError += correction;
   }
+
+  //! Hades: the time that the average under way still has (a pause of passthrough keeps it)
+  std::chrono::milliseconds GetTimeLeft() const { return m_timer.GetTimeLeft(); }
 
 protected:
   double Get() const
@@ -274,6 +280,30 @@ protected:
   std::optional<std::chrono::steady_clock::time_point> m_rawSilenceWaitSince;
   unsigned int m_rawSilenceWaits{0};
   bool m_rawSilenceGaveUp{false};
+  //! Hades: a passthrough stream paused with the sound that the output had not played kept for its
+  //! resume (CActiveAE::HoldRawStream(), PassthroughPause.h)
+  struct RawHold
+  {
+    //! copies of the packets and of the pauses that the sink had not written, in the order it would
+    //! have played them (in a pool of m_rawCopyPools)
+    std::deque<CSampleBuffer*> packets;
+    double clockMs{0}; //!< the video clock when they were kept, ms (it stood still)
+    //! what the device played after the picture stopped, ms: before the engine heard of the pause,
+    //! and all that it held then
+    double heardMs{0};
+    CAESyncInfo::AESyncState syncState{CAESyncInfo::AESyncState::SYNC_OFF};
+    //! the time that the average under way still had (a stream that measured its error)
+    std::chrono::milliseconds averageLeft{0};
+    //! the average so far of a stream that measured its error (SYNC_MUTE), if it had any reading
+    std::optional<double> averageSoFar;
+    std::chrono::steady_clock::time_point at; //!< when they were kept
+  };
+  std::optional<RawHold> m_rawHold;
+  //! Hades: the pools of the copies that pauses kept, while any of them is in the engine or the
+  //! sink: a copy is a packet of the stream (a second pause keeps it again)
+  std::vector<std::unique_ptr<CActiveAEBufferPool>> m_rawCopyPools;
+  //! Hades: where the video clock last ran (PassthroughPause.h, NoteClock())
+  std::optional<AE::PTPAUSE::ClockRead> m_rawClockRead;
 };
 }
 
