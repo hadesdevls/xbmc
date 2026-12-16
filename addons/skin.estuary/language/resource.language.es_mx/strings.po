@@ -3561,6 +3561,54 @@ msgctxt "#32951"
 msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Hades decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Hades closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
 msgstr "Para una tarjeta gráfica NVIDIA que envía el sonido a la tele o al receptor por HDMI. Mientras se envía tal cual, sin que Hades lo decodifique (paso directo), Dolby TrueHD, DTS-HD o Dolby Digital Plus (E-AC-3), los relojes de la tarjeta se mantienen al máximo y se sueltan cuando el sonido se detiene o Hades se cierra. Pruébalo si el sonido se corta un instante cada pocos segundos, sobre todo en una computadora portátil conectada al cargador: la tarjeta cambia de velocidad y el audio pierde unas muestras (el registro del kernel dice entonces 'dma error'). Mientras está activado, la tarjeta consume más y se calienta más, y una tarjeta que no lo permite se queda como estaba: kodi.log dice qué pasó. Surte efecto cuando empieza el siguiente sonido. Viene desactivado."
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrgmp" (core #41090)
+msgctxt "#32970"
+msgid "HDR over HDMI on this Intel graphics"
+msgstr "HDR por HDMI en esta gráfica Intel"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrgmp" (core #41091)
+msgctxt "#32971"
+msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. Nobody has tried this on a TV yet: if HDR videos then look washed out or pale, the TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "Para expertos. El puerto HDMI de esta gráfica Intel (HD y UHD 6xx) no tiene un paquete propio para decirle a la tele que una imagen es HDR, así que Hades envía los videos HDR10 y HLG como Dolby Vision a una tele que tiene Dolby Vision, y en SDR a una que no lo tiene. Activado: llegan a la tele como HDR10 y HLG, con la información HDR en otro paquete del chip gráfico. Nadie lo ha probado todavía en una tele: si los videos HDR se ven entonces deslavados o pálidos, la tele no lo admite y hay que volver a desactivarlo. Desactivado de forma predeterminada. Se aplica desde el siguiente arranque: Hades pregunta si reiniciar ahora."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesdvdce" (core #41092)
+msgctxt "#32972"
+msgid "Dolby Vision on this Radeon (experimental)"
+msgstr "Dolby Vision en esta Radeon (experimental)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesdvdce" (core #41093)
+msgctxt "#32973"
+msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. It has been tried on one card only, an RX 550 with an LG G3, and the TV showed its Dolby Vision logo over a black picture. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Submit Log) checks what the card sends. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "Para expertos. Reproduce Dolby Vision como Dolby Vision en esta Radeon (RX 400 y 500, Vega y Radeon VII: el hardware de pantalla más antiguo de AMD). Desactivado de forma predeterminada, y entonces Dolby Vision se reproduce como HDR10, que funciona. Solo se ha probado en una tarjeta, una RX 550 con una LG G3, y la tele mostró su logotipo de Dolby Vision sobre una imagen negra. Si la imagen se queda en negro, detén el video: vuelven los menús, y puedes desactivarlo aquí. El botón \"Comprobar la salida Dolby Vision\" (ajustes de LibreELEC > Sistema > Enviar log) comprueba lo que envía la tarjeta. Se aplica desde el siguiente arranque: Hades pregunta si reiniciar ahora."
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: question after a kernel option of the boot menus was changed (core #41094)
+msgctxt "#32974"
+msgid "This takes effect from the next start. Restart now?"
+msgstr "Se aplica desde el siguiente arranque. ¿Reiniciar ahora?"
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: message: a kernel option of the boot menus could not be changed (core #41095)
+msgctxt "#32975"
+msgid "The boot menu could not be changed: it is as it was."
+msgstr "No se pudo cambiar el menú de arranque: está como estaba."
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: message: a kernel option of the boot menus could not be changed for certain (core #41096)
+msgctxt "#32976"
+msgid "The boot menu could not be changed for certain. Look at this setting again after the next start."
+msgstr "No se pudo cambiar el menú de arranque con certeza. Vuelve a revisar esta configuración después del siguiente arranque."
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: message: the boot partition is being written by something else (core #41097)
+msgctxt "#32977"
+msgid "Something else is writing to the boot partition right now. Try again in a moment."
+msgstr "Algo más está escribiendo en la partición de arranque en este momento. Vuelve a intentarlo en un momento."
+
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #: system/settings/settings.xml
 #. Video settings of the player, a value of the tone mapping method (the bridge's mapping with the BT.2390 curve of libplacebo's default knee), and a value of #31784; the core string #41460

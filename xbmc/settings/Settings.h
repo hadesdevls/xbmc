@@ -457,6 +457,9 @@ public:
   //! Hades: native output through the DisplayPort to HDMI converter of a board (i915 and xe): 0
   //! automatic (boards where it was seen working), 1 on, 2 off; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCONVERTER = "videoscreen.hadesdvconverter";
+  //! Hades: the kernel options of the boot menus (windowing/gbm/drm/BootOption.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDRGMP = "videoscreen.hadeshdrgmp";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVDCE = "videoscreen.hadesdvdce";
   //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game
   //! mode), mapped to the display by Hades; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLOWLATENCY = "videoscreen.hadesdvlowlatency";

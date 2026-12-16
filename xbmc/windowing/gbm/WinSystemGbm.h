@@ -18,6 +18,7 @@
 #include "OutputFormat.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
+#include "BootOptions.h"
 #include "DVDisplaySignal.h"
 #include "DisplayLook.h"
 #include "ModeChangeHold.h"
@@ -298,6 +299,12 @@ public:
   //! Hades: the connector has DVBRIDGE_DV_CONVERTER (a port that can carry the tunnel through the
   //! converter of its board; read when the output is chosen)
   bool SupportsDVConverterChoice() const override { return m_dvConverterChoice; }
+  //! Hades: the connector names the kernel option of the boot menus of that setting (read when the
+  //! output is chosen: CBootOptions)
+  bool OffersBootOption(std::string_view setting) const override
+  {
+    return m_bootOptions.Offers(setting);
+  }
   //! Hades: the setting of Dolby Vision for the menus is shown: the display takes Dolby Vision Standard
   //! (as the Dolby Vision decisions read it) and the resolution of the GUI is 3840x2160
   bool SupportsDVMenusChoice() const override;
@@ -707,6 +714,8 @@ protected:
   //! (SupportsDVConverterChoice()); read when the output is chosen (ReadDVConverterOutput())
   std::atomic<bool> m_dvConverterChoice{false};
   void ReadDVConverterOutput(CDRMConnector& connector);
+  //! Hades: the settings of the kernel options of the boot menus (BootOptions.h)
+  CBootOptions m_bootOptions;
   //! Hades: videoscreen.hadesdvconverter (DV_CONVERTER::Use), read as m_dvTurnedOff is: -1 not read
   //! yet; it also tells COutputHandover, whose backend follows it
   mutable std::atomic<int> m_dvConverterUse{-1};

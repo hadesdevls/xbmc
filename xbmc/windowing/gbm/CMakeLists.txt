@@ -1,6 +1,7 @@
 add_subdirectory(drm)
 
 set(SOURCES OptionalsReg.cpp
+            BootOptions.cpp
             WinSystemGbm.cpp
             VideoSyncGbm.cpp
             GBMUtils.cpp
@@ -8,6 +9,7 @@ set(SOURCES OptionalsReg.cpp
             GBMDPMSSupport.cpp)
 
 set(HEADERS OptionalsReg.h
+            BootOptions.h
             DVDisplaySignal.h
             WinSystemGbm.h
             VideoSyncGbm.h
