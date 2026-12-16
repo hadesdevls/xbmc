@@ -94,6 +94,23 @@ void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned disp
     context->cm29_forced = mode == DVBRIDGE_CM40_V29_ONLY;
 }
 
+/* (Hades: the values of dvbridge_core.h are those of dvbridge_metadata.h) */
+_Static_assert(DVBRIDGE_L5_PLACED == DVBRIDGE_DV_L5_PLACED && DVBRIDGE_L5_AS_GIVEN == DVBRIDGE_DV_L5_AS_GIVEN &&
+                   DVBRIDGE_L5_NONE == DVBRIDGE_DV_L5_NONE && DVBRIDGE_L5_UNMADE == DVBRIDGE_DV_L5_UNMADE,
+               "the forms of the level 5 block");
+
+void dvbridge_set_form(struct dvbridge_context *context, int l5, unsigned form)
+{
+    if (!context)
+        return;
+    context->state.l5_form = l5 == DVBRIDGE_L5_AS_GIVEN || l5 == DVBRIDGE_L5_NONE || l5 == DVBRIDGE_L5_UNMADE
+                                 ? (unsigned)l5
+                                 : DVBRIDGE_DV_L5_PLACED;
+    context->state.level_order = (form & DVBRIDGE_FORM_LEVEL_ORDER) != 0;
+    context->state.l254_zero = (form & DVBRIDGE_FORM_L254_ZERO) != 0;
+    context->state.l3_neutral = (form & DVBRIDGE_FORM_L3_NEUTRAL) != 0;
+}
+
 void dvbridge_set_cm40_video(struct dvbridge_context *context, unsigned video, bool menus,
                              const struct dvbridge_cm40_decision *known)
 {
@@ -286,6 +303,11 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->cm40_level = candidate->state.cm40_level;
     reading->cm40_length = candidate->state.cm40_length;
     reading->cm40_added = r->cm40_added;
+    reading->l5_left_out = r->l5_left_out;
+    reading->l5_as_given = r->l5_as_given;
+    reading->level_order = r->level_order;
+    reading->l3_added = r->l3_added;
+    reading->l254_zeroed = r->l254_zeroed;
     reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
     reading->cm40_auto_source = candidate->state.cm40_auto_source;
     reading->cm40_auto_revoked = candidate->state.cm40_auto_revoked;
@@ -329,7 +351,7 @@ int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *le
             levels[i] = level;
         pos += length;
     }
-    if (pos != d->size || (!area && !d->reading.l5_none))
+    if (pos != d->size || (!area && !d->reading.l5_none && !d->reading.l5_left_out))
         return -1;
     if (!area)
         for (unsigned j = 0; j < 4; ++j)

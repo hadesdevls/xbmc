@@ -141,6 +141,24 @@ static inline unsigned dvbridge_cm40_video_of(unsigned picture, unsigned now)
 /* Hades: the decision of the context (of its last committed frame); false where none is made */
 bool dvbridge_get_cm40_decision(const struct dvbridge_context *context, struct dvbridge_cm40_decision *decision);
 void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned display_peak_pq);
+/* Hades: the form of the metadata sent, to compare on a display with what a licensed player sends (dvbridge_dv::l5_form
+ * and the three after it in dvbridge_metadata.h). l5: the level 5 block, Hades' own (DVBRIDGE_L5_PLACED, the default:
+ * the RPU's active area where the picture is placed, edges taken out for what is drawn over the bars, a block of the
+ * place where the player adds bars), the same without that made block (DVBRIDGE_L5_UNMADE: none where the RPU has
+ * none, as the TV's own player), the RPU's as it is (DVBRIDGE_L5_AS_GIVEN), or none (DVBRIDGE_L5_NONE, as a
+ * licensed core sends in TV-led). form: DVBRIDGE_FORM_LEVEL_ORDER, the blocks in the order of their level;
+ * DVBRIDGE_FORM_L254_ZERO, level 254 with its dm_version_index 0; DVBRIDGE_FORM_L3_NEUTRAL, a level 3 block of no
+ * offsets added to an RPU of content mapping v2.9 for a display that reads v4.0. 0 and 0: as Hades sends them. Set and
+ * kept as dvbridge_set_trims(). */
+#define DVBRIDGE_FORM 1
+#define DVBRIDGE_L5_PLACED 0
+#define DVBRIDGE_L5_AS_GIVEN 1
+#define DVBRIDGE_L5_NONE 2
+#define DVBRIDGE_L5_UNMADE 3
+#define DVBRIDGE_FORM_LEVEL_ORDER 1u
+#define DVBRIDGE_FORM_L254_ZERO 2u
+#define DVBRIDGE_FORM_L3_NEUTRAL 4u
+void dvbridge_set_form(struct dvbridge_context *context, int l5, unsigned form);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
@@ -182,8 +200,8 @@ bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned m
  * block, the active area as left, right, top and bottom offsets on the 3840x2160 raster. Returns
  * how many blocks there are, or -1 when the payload does not read back as it is written.
  * Hades: a payload has at most one level 5 block: none where the metadata have none and the
- * picture fills the raster (dvbridge_dv_made_area() in dvbridge_metadata.h); its four values are
- * then DVBRIDGE_SENT_NO_L5. */
+ * picture fills the raster (dvbridge_dv_made_area() in dvbridge_metadata.h), or where the form of the
+ * metadata sends none (dvbridge_set_form()); its four values are then DVBRIDGE_SENT_NO_L5. */
 #define DVBRIDGE_SENT_NO_L5 0xFFFFFFFFu
 int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *levels,
                          unsigned max, unsigned l5[4]);
@@ -228,6 +246,11 @@ struct dvbridge_reading {
     unsigned cm40_level, cm40_length;
     /* Hades: blocks of the default v4.0 part added to this frame (dvbridge_set_cm40_default()) */
     unsigned cm40_added;
+    /* Hades: the form of the metadata (dvbridge_set_form()): no level 5 block sent where the frame had one or its place
+     * made one; the RPU's level 5 block sent as it is; the blocks in the order of their level; level 254 blocks sent
+     * with dm_version_index 0; a level 3 block of no offsets added */
+    bool l5_left_out, l5_as_given, level_order, l3_added;
+    unsigned l254_zeroed;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;

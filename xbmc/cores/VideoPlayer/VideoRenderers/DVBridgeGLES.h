@@ -431,6 +431,11 @@ public:
   //! Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10) from
   //! the next frame on (dvbridge_render_send_trims()); true until said otherwise
   void SendTrims(bool send);
+  //! Hades: the form of the metadata sent from the next frame on, to compare with what licensed
+  //! players send (dvbridge_render_set_form(): the level 5 block, DVBRIDGE_L5_*; the blocks in the
+  //! order of their level; level 254 with version 0; a neutral level 3 for content mapping v2.9);
+  //! Hades' own (DVBRIDGE_L5_PLACED, the order of the video, nothing changed) until said otherwise
+  void SetMetadataForm(int l5, bool levelOrder, bool l254Zero, bool l3Neutral);
   //! The prepared frame goes out in the source transport
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -730,6 +735,8 @@ private:
   bool m_llPattern = false;
   dvbridge_hdr10_mapping m_lowLatency{};
   bool m_trimsWanted = true; //!< Hades: see SendTrims()
+  int m_l5Form = 0; //!< Hades: see SetMetadataForm()
+  unsigned int m_formWanted = 0;
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
   //! Hades: the reasons of refused metadata and of frames not drawn logged in this stream
   //! (LogWhy()), up to eight

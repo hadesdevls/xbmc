@@ -651,6 +651,9 @@ bool dvbridge_render_rows_computed(const struct dvbridge_renderer *renderer);
 /* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
  * default */
 void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);
+/* Hades: the form of the metadata sent (dvbridge_set_form(): the level 5 block, DVBRIDGE_L5_*, and DVBRIDGE_FORM_*);
+ * DVBRIDGE_L5_PLACED and 0 by default */
+void dvbridge_render_set_form(struct dvbridge_renderer *renderer, int l5, unsigned form);
 /* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
  * (dvbridge_set_cm40_default()); false by default */
 void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool add);
