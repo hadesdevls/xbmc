@@ -172,7 +172,8 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     bool m_videoDVAheadAlways;
     //! Hades: the fidelity step-down level of native Dolby Vision frames, 0 to 3, forced for every
     //! frame (video/dvstepdown; dvbridge_render_set_step()). To measure on a GPU what each level
-    //! saves. -1, when it is not there: Kodi chooses, and keeps the faithful picture (0) for now
+    //! saves. -1, when it is not there: Kodi chooses, only where the GPU cannot keep up
+    //! (CDVStepDown, videoscreen.hadesdvstepdown)
     int m_videoDVStepDown;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
