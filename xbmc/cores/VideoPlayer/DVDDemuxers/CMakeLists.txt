@@ -20,6 +20,7 @@ if(TARGET ${APP_NAME_LC}::Bluray)
 endif()
 
 set(HEADERS BlurayOffsetMetadata.h
+            BlurayVc1Rate.h
             DemuxMultiSource.h
             DemuxReadStall.h
             DVDDemux.h
@@ -46,8 +47,7 @@ set(HEADERS BlurayOffsetMetadata.h
             DVDFactoryDemuxer.h)
 
 if(TARGET ${APP_NAME_LC}::Bluray)
-  list(APPEND HEADERS BlurayVc1Rate.h
-                      DVDDemuxBluray3D.h)
+  list(APPEND HEADERS DVDDemuxBluray3D.h)
 endif()
 
 if(ENABLE_DVBRIDGE)
