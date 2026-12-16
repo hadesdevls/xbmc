@@ -40,13 +40,44 @@ TEST(TestAEPackIEC61937, ADtsHdFrameLargerThanItsBurstIsDropped)
     ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written";
 }
 
-//! A period of 16384 is a 65536-byte burst, larger than the MAX_IEC61937_PACKET destination.
-TEST(TestAEPackIEC61937, ABurstLargerThanTheDestinationBufferIsDropped)
+//! A period of 16384 is a 65536-byte burst, the largest IEC 61937 defines: it is packed whole, in
+//! the MAX_IEC61937_PACKET destination and not a byte past it.
+TEST(TestAEPackIEC61937, APeriod16384BurstFitsTheDestinationBuffer)
 {
   std::vector<uint8_t> frame(1000, 0x11);
   std::vector<uint8_t> dest(MAX_IEC61937_PACKET + GUARD, CANARY);
 
-  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 16384));
+  ASSERT_EQ(65536u, MAX_IEC61937_PACKET);
+  EXPECT_EQ(65536, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 16384));
+  EXPECT_EQ(0x11u, dest[IEC61937_DATA_OFFSET]);
+  EXPECT_EQ(0u, dest[MAX_IEC61937_PACKET - 1]);
   for (unsigned int i = MAX_IEC61937_PACKET; i < dest.size(); ++i)
     ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written past the destination buffer";
+}
+
+//! The largest frame a period of 16384 takes, and one byte more
+TEST(TestAEPackIEC61937, AFrameThatFillsAPeriod16384BurstIsPackedAndOneMoreIsDropped)
+{
+  std::vector<uint8_t> dest(MAX_IEC61937_PACKET + GUARD, CANARY);
+  std::vector<uint8_t> frame(MAX_IEC61937_PACKET - IEC61937_DATA_OFFSET, 0x22);
+  EXPECT_EQ(65536, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 16384));
+  for (unsigned int i = MAX_IEC61937_PACKET; i < dest.size(); ++i)
+    ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written past the destination buffer";
+
+  std::fill(dest.begin(), dest.end(), CANARY);
+  frame.push_back(0x22);
+  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 16384));
+  for (unsigned int i = 0; i < dest.size(); ++i)
+    ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written";
+}
+
+//! A period IEC 61937 has no DTS type IV subtype for writes nothing
+TEST(TestAEPackIEC61937, AnUnknownPeriodIsDropped)
+{
+  std::vector<uint8_t> frame(1000, 0x11);
+  std::vector<uint8_t> dest(MAX_IEC61937_PACKET + GUARD, CANARY);
+
+  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 32768));
+  for (unsigned int i = 0; i < dest.size(); ++i)
+    ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written";
 }

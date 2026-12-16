@@ -11,7 +11,11 @@
 #include <list>
 #include <stdint.h>
 
-#define MAX_IEC61937_PACKET  61440
+// The largest burst IEC 61937 defines: DTS type IV (DTS-HD) with a repetition period of 16384
+// frames of 4 bytes, which a DTS-HD MA stream with a 1024-sample core at 48 kHz has
+// (CAEStreamParser::SyncDTS(), CAEPackIEC61937::PackDTSHD()). Also the largest packet of a
+// passthrough stream (raw buffers of the engine, CAEStreamParser).
+#define MAX_IEC61937_PACKET  65536
 #define IEC61937_DATA_OFFSET 8
 
 #define DTS1_FRAME_SIZE   512
