@@ -502,7 +502,10 @@ void CWinSystemGbmGLESContext::CompositeGui()
     const auto target = m_dvBridge->GetPQFramebuffer();
     if (!target)
     {
+      // The frame cannot carry the GUI: it is not presented, and it counts as not shown so that
+      // a persistent failure ends in the ordinary output instead of a frozen picture.
       m_dvFrame = false;
+      DVBridgeFrameShown(false, m_dvFramePts);
       return;
     }
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);

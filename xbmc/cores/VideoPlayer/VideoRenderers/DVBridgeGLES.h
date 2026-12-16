@@ -71,6 +71,7 @@ private:
   pl_tex m_scanout = nullptr;
   bool m_direct = false;
   bool m_directUsable = true;
+  unsigned int m_directFailures = 0; //!< packed-path failures on frames the float path drew
   bool m_prepared = false;
   bool m_packed = false;
   PresentedDetail m_pendingDetail;
