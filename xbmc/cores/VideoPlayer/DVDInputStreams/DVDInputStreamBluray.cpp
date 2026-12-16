@@ -334,6 +334,10 @@ bool CDVDInputStreamBluray::Open()
 
   m_stereoscopicDisc = disc_info->content_exist_3D != 0;
 
+  // Hades: the matrix of the disc's graphics is told by the video of its first playlist
+  // (UpdateGraphicsRange())
+  m_graphicsMatrixSet = false;
+
 #if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 5, 0))
   // Hades: the range of the disc's graphics until a playlist tells its own: what a BD-J disc draws
   // while it starts is made for the range it starts in (BlurayGraphicsRange.h)
@@ -1360,15 +1364,21 @@ int CDVDInputStreamBluray::ReadBlocks(uint8_t* buf, int lba, int num_blocks)
 
 void CDVDInputStreamBluray::UpdateGraphicsRange()
 {
-#if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 5, 0))
   const BLURAY_CLIP_INFO* clip = m_clip;
   if (!clip && m_titleInfo && m_titleInfo->clip_count > 0)
     clip = &m_titleInfo->clips[0];
   if (!clip || !clip->video_streams || clip->video_stream_count == 0)
     return;
-  SetGraphicsRange(KODI::BLURAYGRAPHICS::RangeOfVideo(clip->video_streams[0].dynamic_range_type),
-                   m_clip ? "the video of the play item" : "the video of the playlist");
+  const BLURAY_STREAM_INFO& video = clip->video_streams[0];
+  const char* from = m_clip ? "the video of the play item" : "the video of the playlist";
+#if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 5, 0))
+  SetGraphicsRange(KODI::BLURAYGRAPHICS::RangeOfVideo(video.dynamic_range_type), from);
+  // the colour space an Ultra HD Blu-ray clip declares (0 on a Blu-ray before Ultra HD)
+  const uint8_t colorSpace = video.color_space;
+#else
+  const uint8_t colorSpace = 0;
 #endif
+  SetGraphicsMatrix(KODI::BLURAYGRAPHICS::MatrixOfVideo(video.format, colorSpace), from);
 }
 
 void CDVDInputStreamBluray::SetGraphicsRange(KODI::BLURAYGRAPHICS::Range range, const char* from)
@@ -1381,6 +1391,18 @@ void CDVDInputStreamBluray::SetGraphicsRange(KODI::BLURAYGRAPHICS::Range range, 
             "CDVDInputStreamBluray - the graphics of the disc (its menus, what BD-J draws) are "
             "taken as {}, as {} says",
             KODI::BLURAYGRAPHICS::RangeName(range), from);
+}
+
+void CDVDInputStreamBluray::SetGraphicsMatrix(KODI::BLURAYGRAPHICS::Matrix matrix, const char* from)
+{
+  if (m_graphicsMatrixSet && m_graphicsMatrix == matrix)
+    return;
+  m_graphicsMatrixSet = true;
+  m_graphicsMatrix = matrix;
+  CLog::Log(LOGINFO,
+            "CDVDInputStreamBluray - the palettes of the disc's graphics in SDR (its menus) are "
+            "in the {} matrix, the one of {}",
+            KODI::BLURAYGRAPHICS::MatrixName(matrix), from);
 }
 
 void CDVDInputStreamBluray::OverlayClose()
@@ -1581,8 +1603,10 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
     // sees them one by one, without the group (CRenderer::SubtitleDepth())
     overlay->SetDiscMenu(true);
     // Hades: in the range the disc's graphics are made in: PQ on an HDR playlist of an Ultra HD
-    // Blu-ray (BlurayGraphicsRange.h), drawn as the PGS of a PQ video are
+    // Blu-ray (BlurayGraphicsRange.h), drawn as the PGS of a PQ video are; in SDR, in the matrix
+    // of the video they go over (BT.709 on a disc of HD video)
     const KODI::BLURAYGRAPHICS::Range range = m_graphicsRange;
+    const KODI::BLURAYGRAPHICS::Matrix matrix = m_graphicsMatrix;
     overlay->m_isHDROverlay = range == KODI::BLURAYGRAPHICS::Range::PQ;
 
     if (ov->palette)
@@ -1591,7 +1615,8 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
 
       for(unsigned i = 0; i < 256; i++)
         overlay->palette[i] = KODI::BLURAYGRAPHICS::PaletteEntryToRGBA(
-            ov->palette[i].Y, ov->palette[i].Cr, ov->palette[i].Cb, ov->palette[i].T, range);
+            ov->palette[i].Y, ov->palette[i].Cr, ov->palette[i].Cb, ov->palette[i].T, range,
+            matrix);
     }
     else
       overlay->palette.clear();

@@ -48,6 +48,45 @@ constexpr const char* RangeName(Range range)
   return range == Range::PQ ? "PQ (BT.2020, ST 2084)" : "SDR";
 }
 
+/*!
+ * \brief (Hades) The matrix of the Y'CbCr of the palettes of a disc's graphics in SDR
+ *
+ * The colours of a palette of a disc's graphics are in the matrix of the video they go over:
+ * "Y, Cr and Cb have the same color matrix as the associated video stream" (libbluray, overlay.h,
+ * BD_PG_PALETTE_ENTRY), as the Blu-ray specification has it for its palette definition segment:
+ * ITU-R BT.601 for 525-60 and 625-50 video, ITU-R BT.709 for 1080i and 720p. FFmpeg's PGS decoder,
+ * which decodes the subtitles of the same disc in Kodi, takes BT.709 for a video over 576 lines.
+ * Kodi decoded the palettes of the menus libbluray draws (HDMV's interactive graphics; Kodi decodes
+ * the subtitles itself) with the coefficients of BT.601 on every disc: on a Blu-ray of HD video
+ * their colours were not the disc's, nor the ones of its subtitles. A disc of SD video, or one
+ * whose video is not known, keeps them as they were.
+ */
+enum class Matrix
+{
+  BT601, //!< ITU-R BT.601, as Kodi has always converted them: 480i, 576i, 480p, 576p, not known
+  BT709, //!< ITU-R BT.709: 720p, 1080i, 1080p, and a clip that declares BT.709
+  BT2020, //!< ITU-R BT.2020 (non-constant luminance): a clip that declares it (Ultra HD Blu-ray)
+};
+
+//! The matrix of the video of a clip: the colour space an Ultra HD Blu-ray clip declares
+//! (bd_color_space_e: 1 BT.709, 2 BT.2020; 0 on a Blu-ray before Ultra HD), else its format
+//! (bd_video_format_e: 4 1080i, 5 720p and 6 1080p are BT.709; 1 480i, 2 576i, 3 480p, 7 576p,
+//! and a format not known, are BT.601 as they were)
+constexpr Matrix MatrixOfVideo(uint8_t format, uint8_t colorSpace)
+{
+  if (colorSpace == 2)
+    return Matrix::BT2020;
+  if (colorSpace == 1 || format == 4 || format == 5 || format == 6)
+    return Matrix::BT709;
+  return Matrix::BT601;
+}
+
+//! The text of a matrix for kodi.log
+constexpr const char* MatrixName(Matrix matrix)
+{
+  return matrix == Matrix::BT709 ? "BT.709" : (matrix == Matrix::BT2020 ? "BT.2020" : "BT.601");
+}
+
 namespace DETAIL
 {
 constexpr uint8_t Clamp(double v)
@@ -61,31 +100,47 @@ constexpr uint32_t Pack(uint8_t t, double r, double g, double b)
          static_cast<uint32_t>(Clamp(g)) << PIXEL_GSHIFT |
          static_cast<uint32_t>(Clamp(b)) << PIXEL_BSHIFT;
 }
+
+//! A limited-range Y'CbCr of the matrix of Kr and Kb (non-constant luminance) as R'G'B'
+constexpr uint32_t FromMatrix(uint8_t y, uint8_t cr, uint8_t cb, uint8_t t, double kr, double kb)
+{
+  const double kg = 1.0 - kr - kb;
+  const double luma = 255.0 / 219.0 * (y - 16);
+  const double pb = 255.0 / 224.0 * (cb - 128);
+  const double pr = 255.0 / 224.0 * (cr - 128);
+  return Pack(t, luma + 2.0 * (1.0 - kr) * pr,
+              luma - 2.0 * kb * (1.0 - kb) / kg * pb - 2.0 * kr * (1.0 - kr) / kg * pr,
+              luma + 2.0 * (1.0 - kb) * pb);
+}
 } // namespace DETAIL
 
 /*!
  * \brief The colour of an entry of a palette of a disc's graphics (Y, Cr, Cb and its alpha T, as
  * BD_PG_PALETTE_ENTRY has them), packed as Kodi's overlays are (PIXEL_*SHIFT)
  *
- * SDR: as Kodi has always converted them (BT.601 coefficients), byte for byte. PQ: with the
- * coefficients of ITU-R BT.2020 (non-constant luminance, Kr 0.2627, Kb 0.0593), limited range, as
- * the subtitles of the same video (FFmpeg's PGS decoder, told the video's BT.2020 matrix).
+ * PQ: with the coefficients of ITU-R BT.2020 (non-constant luminance, Kr 0.2627, Kb 0.0593),
+ * limited range, as the subtitles of the same video (FFmpeg's PGS decoder, told the video's BT.2020
+ * matrix). SDR: in the matrix of the video (MatrixOfVideo); BT.601 as Kodi has always converted
+ * them, byte for byte; BT.709 (Kr 0.2126, Kb 0.0722) and BT.2020 from their definitions, limited
+ * range.
  */
-constexpr uint32_t PaletteEntryToRGBA(uint8_t y, uint8_t cr, uint8_t cb, uint8_t t, Range range)
+constexpr uint32_t PaletteEntryToRGBA(
+    uint8_t y, uint8_t cr, uint8_t cb, uint8_t t, Range range, Matrix matrix)
 {
-  if (range == Range::SDR)
-    return DETAIL::Pack(t, 1.164 * (y - 16) + 1.596 * (cr - 128),
-                        1.164 * (y - 16) - 0.391 * (cb - 128) - 0.813 * (cr - 128),
-                        1.164 * (y - 16) + 2.018 * (cb - 128));
-
-  constexpr double kr = 0.2627;
-  constexpr double kb = 0.0593;
-  constexpr double kg = 1.0 - kr - kb;
-  const double luma = 255.0 / 219.0 * (y - 16);
-  const double pb = 255.0 / 224.0 * (cb - 128);
-  const double pr = 255.0 / 224.0 * (cr - 128);
-  return DETAIL::Pack(t, luma + 2.0 * (1.0 - kr) * pr,
-                      luma - 2.0 * kb * (1.0 - kb) / kg * pb - 2.0 * kr * (1.0 - kr) / kg * pr,
-                      luma + 2.0 * (1.0 - kb) * pb);
+  if (range == Range::PQ || matrix == Matrix::BT2020)
+  {
+    constexpr double kr = 0.2627;
+    constexpr double kb = 0.0593;
+    return DETAIL::FromMatrix(y, cr, cb, t, kr, kb);
+  }
+  if (matrix == Matrix::BT709)
+  {
+    constexpr double kr = 0.2126;
+    constexpr double kb = 0.0722;
+    return DETAIL::FromMatrix(y, cr, cb, t, kr, kb);
+  }
+  return DETAIL::Pack(t, 1.164 * (y - 16) + 1.596 * (cr - 128),
+                      1.164 * (y - 16) - 0.391 * (cb - 128) - 0.813 * (cr - 128),
+                      1.164 * (y - 16) + 2.018 * (cb - 128));
 }
 } // namespace KODI::BLURAYGRAPHICS
