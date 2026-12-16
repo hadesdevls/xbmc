@@ -1,0 +1,5172 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: th_th\n"
+
+msgctxt "#168"
+msgid "{0:s}- {1:s}"
+msgstr "{0:s}- {1:s}"
+
+msgctxt "#177"
+msgid "{0:s} successfully started"
+msgstr "เริ่มต้น {0:s} สำเร็จแล้ว"
+
+msgctxt "#178"
+msgid "{0:s} has been successfully started."
+msgstr "เริ่มต้น {0:s} สำเร็จแล้ว"
+
+msgctxt "#197"
+msgid "Querying {0:s} information"
+msgstr "กำลังสอบถามข้อมูล {0:s}"
+
+msgctxt "#241"
+msgid "Full screen #{0:d}"
+msgstr "เต็มจอ #{0:d}"
+
+msgctxt "#245"
+msgid "Sizing: ({0:d},{1:d})->({2:d},{3:d}) (Zoom x{4:2.2f}) AR:{5:2.2f}:1 (Pixels: {6:2.2f}:1) (VShift: {7:2.2f})"
+msgstr "การปรับขนาด: ({0:d},{1:d})->({2:d},{3:d}) (ซูม x{4:2.2f}) AR:{5:2.2f}:1 (พิกเซล: {6:2.2f}:1) (VShift: {7:2.2f})"
+
+msgctxt "#282"
+msgid "Found {0:d} items"
+msgstr "พบ {0:d} รายการ"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "โหมดความหน่วงต่ำ"
+
+msgctxt "#299"
+msgid "Bookmark {0:d}"
+msgstr "ที่คั่นหน้า {0:d}"
+
+msgctxt "#307"
+msgid "Media default"
+msgstr "ค่าเริ่มต้นของสื่อ"
+
+msgctxt "#310"
+msgid "Virtual keyboard layouts"
+msgstr "รูปแบบแป้นพิมพ์เสมือน"
+
+msgctxt "#311"
+msgid "{0:s} {1:s}"
+msgstr "{0:s} {1:s}"
+
+msgctxt "#322"
+msgid "Cleaning genres, roles etc...."
+msgstr "กำลังล้างประเภท ตำแหน่ง ฯลฯ...."
+
+msgctxt "#323"
+msgid "Error cleaning genres, roles etc."
+msgstr "เกิดข้อผิดพลาดในการล้างประเภท ตำแหน่ง ฯลฯ"
+
+msgctxt "#407"
+msgid "Hardware keyboard layouts"
+msgstr "รูปแบบแป้นพิมพ์ฮาร์ดแวร์"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "คุณต้องการนำ '{0:s}' ออกจากคลังข้อมูลจริง ๆ หรือไม่?"
+
+msgctxt "#434"
+msgid "From {0:s} at {1:d} {2:s}"
+msgstr "จาก {0:s} ที่ {1:d} {2:s}"
+
+msgctxt "#436"
+msgid "This video is stored on an optical disc (e.g. DVD, Blu-ray) and cannot be played as your device does not have an appropriate drive."
+msgstr "วิดีโอนี้ถูกเก็บไว้บนแผ่นออปติคัล (เช่น DVD, Blu-ray) และไม่สามารถเล่นได้ เนื่องจากอุปกรณ์ของคุณไม่มีไดร์ฟที่เหมาะสม"
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "สตรีมคำบรรยาย"
+
+msgctxt "#506"
+msgid "Checking media files..."
+msgstr "กำลังตรวจสอบไฟล์สื่อ..."
+
+msgctxt "#534"
+msgid "View: {0:s}"
+msgstr "มุมมอง: {0:s}"
+
+msgctxt "#550"
+msgid "Sort by: {0:s}"
+msgstr "เรียงโดย: {0:s}"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "พรีแอมป์สำหรับไฟล์ที่มีข้อมูล ReplayGain"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "พรีแอมป์สำหรับไฟล์ที่ไม่มีข้อมูล ReplayGain"
+
+msgctxt "#643"
+msgid "Avoid clipping protection on ReplayGained files"
+msgstr "หลีกเลี่ยงการป้องกันเสียงแตกในไฟล์ที่ใช้ ReplayGain"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "เปิดใช้งานการแปลงรหัส Dolby Digital"
+
+msgctxt "#682"
+msgid "Verbose logging for the [B]Database[/B] component"
+msgstr "บันทึกแบบละเอียดสำหรับส่วนประกอบ [B]ฐานข้อมูล[/B]"
+
+msgctxt "#683"
+msgid "Verbose logging of [B]audio/video timing information[/B]"
+msgstr "บันทึกแบบละเอียดของ[B]ข้อมูลจังหวะเวลาเสียง/วิดีโอ[/B]"
+
+msgctxt "#684"
+msgid "Verbose logging of [B]Windowing[/B] component"
+msgstr "บันทึกแบบละเอียดของส่วนประกอบ[B]ระบบหน้าต่าง[/B]"
+
+msgctxt "#685"
+msgid "Verbose logging of [B]PVR[/B] component"
+msgstr "บันทึกแบบละเอียดของส่วนประกอบ [B]PVR[/B]"
+
+msgctxt "#686"
+msgid "Verbose logging of [B]EPG[/B] component"
+msgstr "บันทึกแบบละเอียดของส่วนประกอบ [B]EPG[/B]"
+
+msgctxt "#687"
+msgid "From metadata"
+msgstr "จากข้อมูลเมต้า"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "ตั้งค่าขนาดขอบ"
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "ตั้งค่าสีขอบ"
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "ตั้งค่าความเบลอ"
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "ตั้งค่าสีเงา"
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "ตั้งค่าความทึบของเงา"
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "ตั้งค่าขนาดเงา"
+
+msgctxt "#703"
+msgid "Can't clean up library while running background tasks"
+msgstr "ไม่สามารถล้างคลังข้อมูลได้ขณะที่มีงานเบื้องหลังกำลังทำงาน"
+
+msgctxt "#729"
+msgid "Enable SSL"
+msgstr "เปิดใช้งาน SSL"
+
+msgctxt "#745"
+msgid "Background colour"
+msgstr "สีพื้นหลัง"
+
+msgctxt "#746"
+msgid "Background opacity"
+msgstr "ความทึบของพื้นหลัง"
+
+msgctxt "#752"
+msgid "Opacity"
+msgstr "ความทึบ"
+
+msgctxt "#768"
+msgid "Dark Grey"
+msgstr "เทาเข้ม"
+
+msgctxt "#770"
+msgid "Error {0:d}: share not available"
+msgstr "ข้อผิดพลาด {0:d}: ไม่สามารถใช้งานที่แชร์ได้"
+
+msgctxt "#802"
+msgid "{0:s} of {1:s} available"
+msgstr "{0:s} จาก {1:s} ที่มีอยู่"
+
+msgctxt "#819"
+msgid "One time (Scheduled by timer rule)"
+msgstr "ครั้งเดียว (ตั้งเวลาโดยกฎการตั้งเวลา)"
+
+msgctxt "#824"
+msgid "Reminder: {0:s}"
+msgstr "การเตือน: {0:s}"
+
+msgctxt "#825"
+msgid "Recording: {0:s}"
+msgstr "การบันทึก: {0:s}"
+
+msgctxt "#826"
+msgid "Set reminder"
+msgstr "ตั้งการเตือน"
+
+msgctxt "#827"
+msgid "Delete reminder"
+msgstr "ลบการเตือน"
+
+msgctxt "#829"
+msgid "View reminder"
+msgstr "ดูการเตือน"
+
+msgctxt "#830"
+msgid "Edit reminder"
+msgstr "แก้ไขการเตือน"
+
+msgctxt "#838"
+msgid "Première"
+msgstr "ตอนแรก"
+
+msgctxt "#839"
+msgid "Live"
+msgstr "สด"
+
+msgctxt "#842"
+msgid "New"
+msgstr "ใหม่"
+
+msgctxt "#849"
+msgid "Finale"
+msgstr "ตอนจบ"
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "ช่องใดก็ได้จากลูกข่าย \"{0:s}\""
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "ช่องใดก็ได้จากลูกข่ายใดก็ได้"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "ช่องที่เพิ่งเพิ่ม"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "ลูกข่าย"
+
+msgctxt "#857"
+msgid "System"
+msgstr "ระบบ"
+
+msgctxt "#858"
+msgid "User"
+msgstr "ผู้ใช้"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [ช่องรายการทั้งหมด]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "ลบหลังจากดู"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "กำหนดว่าจะลบการบันทึกหลังจากดูหรือไม่"
+
+msgctxt "#862"
+msgid "No"
+msgstr "ไม่"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "ถาม"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "ใช่"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "คุณต้องการลบการบันทึกนี้หรือไม่?"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "ลบการบันทึกแล้ว: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "ป้อนพาธ..."
+
+msgctxt "#1041"
+msgid "Retrieved {0:d} items"
+msgstr "ดึงข้อมูลได้ {0:d} รายการ"
+
+msgctxt "#1042"
+msgid "Retrieved {0:d} of {1:d} items"
+msgstr "ดึงข้อมูลได้ {0:d} จาก {1:d} รายการ"
+
+msgctxt "#1052"
+msgid "Require authentication"
+msgstr "ต้องยืนยันตัวตน"
+
+msgctxt "#1053"
+msgid "Choose whether requests to the web server require a username and a password, which must be set below if enabled. It is recommended to always leave this setting enabled."
+msgstr "เลือกว่าคำขอไปยังเว็บเซิร์ฟเวอร์ต้องใช้ชื่อผู้ใช้และรหัสผ่านหรือไม่ ซึ่งต้องตั้งค่าไว้ด้านล่างหากเปิดใช้งาน แนะนำให้เปิดการตั้งค่านี้ไว้เสมอ"
+
+msgctxt "#1186"
+msgid "HTTPS"
+msgstr "HTTPS"
+
+msgctxt "#1201"
+msgid "NFS Client"
+msgstr "ลูกข่าย NFS"
+
+msgctxt "#1275"
+msgid "Filter {0:s}"
+msgstr "กรอง {0:s}"
+
+msgctxt "#1374"
+msgid "Breezy"
+msgstr "ลมโชย"
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "เล่นต่อหลังจากปลุกเครื่อง"
+
+msgctxt "#2102"
+msgid "{0:s} error"
+msgstr "ข้อผิดพลาดของ {0:s}"
+
+msgctxt "#2203"
+msgid "Use DTS Core"
+msgstr "ใช้ DTS Core"
+
+msgctxt "#2204"
+msgid "Select this option if you want to passthrough DTS-HD formats as DTS, otherwise, DTS-HD formats will be played via PCM"
+msgstr "เลือกตัวเลือกนี้หากต้องการส่งผ่านรูปแบบ DTS-HD เป็น DTS มิฉะนั้นรูปแบบ DTS-HD จะถูกเล่นผ่าน PCM"
+
+msgctxt "#10006"
+msgid "N/A"
+msgstr "N/A"
+
+msgctxt "#10008"
+msgid "Play next"
+msgstr "เล่นถัดไป"
+
+msgctxt "#10009"
+msgid "Confirm add-on configuration removal"
+msgstr "ยืนยันการลบการกำหนดค่าส่วนเสริม"
+
+msgctxt "#10010"
+msgid "Select add-on configuration to remove"
+msgstr "เลือกการกำหนดค่าส่วนเสริมที่จะลบ"
+
+msgctxt "#10012"
+msgid "Add-on configurations and settings"
+msgstr "การกำหนดค่าและการตั้งค่าส่วนเสริม"
+
+msgctxt "#10013"
+msgid "Edit add-on settings"
+msgstr "แก้ไขการตั้งค่าส่วนเสริม"
+
+msgctxt "#10014"
+msgid "Add add-on configuration"
+msgstr "เพิ่มการกำหนดค่าส่วนเสริม"
+
+msgctxt "#10015"
+msgid "Remove add-on configuration"
+msgstr "ลบการกำหนดค่าส่วนเสริม"
+
+msgctxt "#10017"
+msgid "Add-on configuration"
+msgstr "การกำหนดค่าส่วนเสริม"
+
+msgctxt "#10018"
+msgid "Settings - Service"
+msgstr "การตั้งค่า - บริการ"
+
+msgctxt "#10019"
+msgid "Do you want to remove the add-on configuration \"{0:s}\"?"
+msgstr "คุณต้องการลบการกำหนดค่าส่วนเสริม \"{0:s}\" หรือไม่?"
+
+msgctxt "#10020"
+msgid "Edit \"{0:s}\" [{1:s}]"
+msgstr "แก้ไข \"{0:s}\" [{1:s}]"
+
+msgctxt "#10022"
+msgid "Settings - Games"
+msgstr "การตั้งค่า - เกมส์"
+
+msgctxt "#10024"
+msgid "Titles"
+msgstr "ชื่อเรื่อง"
+
+msgctxt "#10030"
+msgid "Settings - Player"
+msgstr "การตั้งค่า - ตัวเล่น"
+
+msgctxt "#10031"
+msgid "Settings - Media"
+msgstr "การตั้งค่า - สื่อ"
+
+msgctxt "#10032"
+msgid "Settings - Interface"
+msgstr "การตั้งค่า - หน้าตา"
+
+msgctxt "#10035"
+msgid "Skin Settings"
+msgstr "การตั้งค่าหน้าตา"
+
+msgctxt "#10058"
+msgid "Remove tag from library"
+msgstr "นำแท็กออกจากคลังข้อมูล"
+
+msgctxt "#10099"
+msgid "Pointer"
+msgstr "ตัวชี้"
+
+msgctxt "#10100"
+msgid "Yes / No dialog"
+msgstr "กล่องโต้ตอบ ใช่ / ไม่"
+
+msgctxt "#10101"
+msgid "Progress dialog"
+msgstr "กล่องโต้ตอบความคืบหน้า"
+
+msgctxt "#10103"
+msgid "Virtual keyboard"
+msgstr "แป้นพิมพ์เสมือน"
+
+msgctxt "#10104"
+msgid "Volume bar"
+msgstr "แถบระดับเสียง"
+
+msgctxt "#10106"
+msgid "Context menu"
+msgstr "เมนูบริบท"
+
+msgctxt "#10107"
+msgid "Notification dialog"
+msgstr "กล่องโต้ตอบการแจ้งเตือน"
+
+msgctxt "#10109"
+msgid "Numeric Input"
+msgstr "การป้อนตัวเลข"
+
+msgctxt "#10110"
+msgid "Gamepad input"
+msgstr "การป้อนจากเกมแพด"
+
+msgctxt "#10111"
+msgid "Shutdown menu"
+msgstr "เมนูปิดระบบ"
+
+msgctxt "#10114"
+msgid "Player controls"
+msgstr "ปุ่มควบคุมตัวเล่น"
+
+msgctxt "#10115"
+msgid "Seek bar"
+msgstr "แถบเลื่อนเวลา"
+
+msgctxt "#10122"
+msgid "Visualization preset list"
+msgstr "รายการพรีเซ็ตการแสดงแสงสี"
+
+msgctxt "#10123"
+msgid "Video OSD settings"
+msgstr "การตั้งค่า OSD ของวิดีโอ"
+
+msgctxt "#10124"
+msgid "Audio OSD settings"
+msgstr "การตั้งค่า OSD ของเสียง"
+
+msgctxt "#10125"
+msgid "Video bookmarks"
+msgstr "ที่คั่นหน้าวิดีโอ"
+
+msgctxt "#10127"
+msgid "channels"
+msgstr "ช่องสัญญาณ"
+
+msgctxt "#10135"
+msgid "Song info"
+msgstr "ข้อมูลเพลง"
+
+msgctxt "#10139"
+msgid "Picture info"
+msgstr "ข้อมูลรูปภาพ"
+
+msgctxt "#10142"
+msgid "Fullscreen info"
+msgstr "ข้อมูลเต็มจอ"
+
+msgctxt "#10145"
+msgid "Slider dialog"
+msgstr "กล่องโต้ตอบแถบเลื่อน"
+
+msgctxt "#10146"
+msgid "Add-on info"
+msgstr "ข้อมูลส่วนเสริม"
+
+msgctxt "#10147"
+msgid "Text viewer"
+msgstr "ตัวดูข้อความ"
+
+msgctxt "#10150"
+msgid "Peripheral settings"
+msgstr "การตั้งค่าอุปกรณ์ต่อพ่วง"
+
+msgctxt "#10151"
+msgid "Extended progress dialog"
+msgstr "กล่องโต้ตอบความคืบหน้าแบบขยาย"
+
+msgctxt "#10152"
+msgid "Media filter"
+msgstr "ตัวกรองสื่อ"
+
+msgctxt "#10153"
+msgid "Subtitle search"
+msgstr "ค้นหาคำบรรยาย"
+
+msgctxt "#10157"
+msgid "OSD CMS settings"
+msgstr "การตั้งค่า OSD CMS"
+
+msgctxt "#10159"
+msgid "Subtitle OSD settings"
+msgstr "การตั้งค่า OSD ของคำบรรยาย"
+
+msgctxt "#10503"
+msgid "Music playlist editor"
+msgstr "ตัวแก้ไขรายการเล่นเพลง"
+
+msgctxt "#10600"
+msgid "PVR guide info"
+msgstr "ข้อมูลไกด์ PVR"
+
+msgctxt "#10601"
+msgid "PVR recording info"
+msgstr "ข้อมูลการบันทึก PVR"
+
+msgctxt "#10602"
+msgid "PVR timer setting"
+msgstr "การตั้งค่าตัวตั้งเวลา PVR"
+
+msgctxt "#10603"
+msgid "PVR group manager"
+msgstr "ตัวจัดการกลุ่ม PVR"
+
+msgctxt "#10604"
+msgid "PVR channel manager"
+msgstr "ตัวจัดการช่อง PVR"
+
+msgctxt "#10605"
+msgid "PVR guide search"
+msgstr "ค้นหาไกด์ PVR"
+
+msgctxt "#10606"
+msgid "PVR channel scan"
+msgstr "การสแกนช่อง PVR"
+
+msgctxt "#10607"
+msgid "PVR update progress"
+msgstr "ความคืบหน้าการอัปเดต PVR"
+
+msgctxt "#10608"
+msgid "PVR OSD channels"
+msgstr "ช่อง OSD ของ PVR"
+
+msgctxt "#10609"
+msgid "PVR OSD guide"
+msgstr "ไกด์ OSD ของ PVR"
+
+msgctxt "#10610"
+msgid "PVR radio RDS info"
+msgstr "ข้อมูล RDS วิทยุ PVR"
+
+msgctxt "#10611"
+msgid "PVR recording setting"
+msgstr "การตั้งค่าการบันทึก PVR"
+
+msgctxt "#10701"
+msgid "TV recordings"
+msgstr "การบันทึกทีวี"
+
+msgctxt "#10703"
+msgid "TV timers"
+msgstr "ตัวตั้งเวลาทีวี"
+
+msgctxt "#10704"
+msgid "TV search"
+msgstr "ค้นหาทีวี"
+
+msgctxt "#10706"
+msgid "Radio recordings"
+msgstr "การบันทึกวิทยุ"
+
+msgctxt "#10708"
+msgid "Radio timers"
+msgstr "ตัวตั้งเวลาวิทยุ"
+
+msgctxt "#10709"
+msgid "Radio search"
+msgstr "ค้นหาวิทยุ"
+
+msgctxt "#10710"
+msgid "TV timer rules"
+msgstr "กฎการตั้งเวลาทีวี"
+
+msgctxt "#10711"
+msgid "Radio timer rules"
+msgstr "กฎการตั้งเวลาวิทยุ"
+
+msgctxt "#10800"
+msgid "Fullscreen live TV"
+msgstr "ทีวีสดเต็มจอ"
+
+msgctxt "#10801"
+msgid "Fullscreen radio"
+msgstr "วิทยุเต็มจอ"
+
+msgctxt "#10820"
+msgid "Controller Configuration"
+msgstr "การกำหนดค่าตัวควบคุม"
+
+msgctxt "#10822"
+msgid "Menu"
+msgstr "เมนู"
+
+msgctxt "#10823"
+msgid "Video Filter"
+msgstr "ตัวกรองวิดีโอ"
+
+msgctxt "#10824"
+msgid "Stretch Mode"
+msgstr "โหมดการยืดภาพ"
+
+msgctxt "#10825"
+msgid "Volume"
+msgstr "เสียง"
+
+msgctxt "#10826"
+msgid "Advanced Settings"
+msgstr "การตั้งค่าขั้นสูง"
+
+msgctxt "#10827"
+msgid "Video Rotation"
+msgstr "การหมุนวิดีโอ"
+
+msgctxt "#10828"
+msgid "Port Setup"
+msgstr "การตั้งค่าพอร์ต"
+
+msgctxt "#10829"
+msgid "Select Savestate"
+msgstr "เลือกสถานะที่บันทึก"
+
+msgctxt "#10830"
+msgid "Select Savestate"
+msgstr "เลือกสถานะที่บันทึก"
+
+msgctxt "#10831"
+msgid "Players"
+msgstr "ผู้เล่น"
+
+msgctxt "#12000"
+msgid "Select dialog"
+msgstr "กล่องโต้ตอบการเลือก"
+
+msgctxt "#12001"
+msgid "Music info"
+msgstr "ข้อมูลเพลง"
+
+msgctxt "#12002"
+msgid "OK dialog"
+msgstr "กล่องโต้ตอบ OK"
+
+msgctxt "#12003"
+msgid "Video info"
+msgstr "ข้อมูลวิดีโอ"
+
+msgctxt "#12022"
+msgid "Resume from {0:s}"
+msgstr "เล่นต่อจาก {0:s}"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "เล่นต่อจาก"
+
+msgctxt "#12308"
+msgid "Show password"
+msgstr "แสดงรหัสผ่าน"
+
+msgctxt "#12309"
+msgid "Hide password"
+msgstr "ซ่อนรหัสผ่าน"
+
+msgctxt "#12343"
+msgid "retries left"
+msgstr "ครั้งที่เหลือให้ลองใหม่"
+
+msgctxt "#12381"
+msgid "Switch to visualisation on playback"
+msgstr "สลับไปที่การแสดงแสงสีเมื่อเล่น"
+
+msgctxt "#12382"
+msgid "{0:s} xx"
+msgstr "{0:s} xx"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "ขอบคุณ!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "Kodi ถูกมอบให้คุณด้วยความรักจาก Kodi Foundation องค์กรไม่แสวงหากำไร 501(c)(3) ขอบคุณที่ใช้ซอฟต์แวร์ของเรา!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#12906"
+msgid "Fullscreen game"
+msgstr "เกมเต็มจอ"
+
+msgctxt "#12999"
+msgid "Startup"
+msgstr "เริ่มต้นระบบ"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "แผ่นออปติคัลที่เมานต์แล้ว"
+
+msgctxt "#13027"
+msgid "Wake-on-LAN ({0:s})"
+msgstr "Wake-on-LAN ({0:s})"
+
+msgctxt "#13034"
+msgid "Updated for {0:s}"
+msgstr "อัปเดตสำหรับ {0:s}"
+
+msgctxt "#13035"
+msgid "Found for {0:s}"
+msgstr "พบสำหรับ {0:s}"
+
+msgctxt "#13036"
+msgid "Failed for {0:s}"
+msgstr "ล้มเหลวสำหรับ {0:s}"
+
+msgctxt "#13172"
+msgid "After {0:d} secs"
+msgstr "หลังจาก {0:d} วินาที"
+
+msgctxt "#13201"
+msgid "Delete profile '{0:s}'?"
+msgstr "ลบโปรไฟล์ '{0:s}' หรือไม่?"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "โหลดโปรไฟล์ '{0:s}' ใหม่หรือไม่?"
+
+msgctxt "#13210"
+msgid "Started, alarm in {0:d}m"
+msgstr "เริ่มแล้ว การปลุกในอีก {0:d} นาที"
+
+msgctxt "#13212"
+msgid "Cancelled with {0:d}m{1:d}s left"
+msgstr "ยกเลิกเมื่อเหลือ {0:d} นาที {1:d} วินาที"
+
+msgctxt "#13213"
+msgid "{0:2.0f}m"
+msgstr "{0:2.0f} นาที"
+
+msgctxt "#13214"
+msgid "{0:2.0f}s"
+msgstr "{0:2.0f} วินาที"
+
+msgctxt "#13298"
+msgid "Disconnected"
+msgstr "ตัดการเชื่อมต่อแล้ว"
+
+msgctxt "#13328"
+msgid "{0:s} not found"
+msgstr "ไม่พบ {0:s}"
+
+msgctxt "#13329"
+msgid "Error opening {0:s}"
+msgstr "เกิดข้อผิดพลาดในการเปิด {0:s}"
+
+msgctxt "#13330"
+msgid "Unable to load {0:s}"
+msgstr "ไม่สามารถโหลด {0:s}"
+
+msgctxt "#13362"
+msgid "Continue watching"
+msgstr "ดูต่อ"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "เรียกเนื้อหาทั้งหมดใหม่"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "หยุดการเรียกใหม่"
+
+msgctxt "#13389"
+msgid "There are no presets available for this visualisation"
+msgstr "ไม่มีพรีเซ็ตสำหรับการแสดงแสงสีนี้"
+
+msgctxt "#13390"
+msgid "There are no settings available[CR]for this visualisation"
+msgstr "ไม่มีการตั้งค่า[CR]สำหรับการแสดงแสงสีนี้"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "การเลือกสตรีม"
+
+msgctxt "#13396"
+msgid "Audio settings"
+msgstr "การตั้งค่าเสียง"
+
+msgctxt "#13401"
+msgid "Browse for {0:s}"
+msgstr "เรียกดู {0:s}"
+
+msgctxt "#13407"
+msgid "{0:s} presets"
+msgstr "พรีเซ็ต {0:s}"
+
+msgctxt "#13417"
+msgid "Allow use DXVA Video Super Resolution"
+msgstr "อนุญาตให้ใช้ DXVA Video Super Resolution"
+
+msgctxt "#13418"
+msgid "Use high precision processing"
+msgstr "ใช้การประมวลผลความแม่นยำสูง"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "เลือกรายการเล่น"
+
+msgctxt "#13430"
+msgid "Allow using DRM PRIME decoder"
+msgstr "อนุญาตให้ใช้ตัวถอดรหัส DRM PRIME"
+
+msgctxt "#13436"
+msgid "Adjust display HDR mode"
+msgstr "ปรับโหมด HDR ของจอแสดงผล"
+
+msgctxt "#13438"
+msgid "Allow hardware acceleration with DRM PRIME"
+msgstr "อนุญาตการเร่งความเร็วด้วยฮาร์ดแวร์ด้วย DRM PRIME"
+
+msgctxt "#13453"
+msgid "Use VP8 VAAPI"
+msgstr "ใช้ VP8 VAAPI"
+
+msgctxt "#13454"
+msgid "Enable this option to use hardware acceleration for the VP8 codec. If disabled the CPU will be used instead."
+msgstr "เปิดใช้ตัวเลือกนี้เพื่อใช้การเร่งความเร็วด้วยฮาร์ดแวร์สำหรับโคเดก VP8 หากปิดใช้งาน จะใช้ CPU แทน"
+
+msgctxt "#13455"
+msgid "Use VP9 VAAPI"
+msgstr "ใช้ VP9 VAAPI"
+
+msgctxt "#13456"
+msgid "Enable this option to use hardware acceleration for the VP9 codec. If disabled the CPU will be used instead."
+msgstr "เปิดใช้ตัวเลือกนี้เพื่อใช้การเร่งความเร็วด้วยฮาร์ดแวร์สำหรับโคเดก VP9 หากปิดใช้งาน จะใช้ CPU แทน"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "ใช้ตัวกรองตัวถอดรหัส"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "เปิด/ปิดตัวกรองที่บล็อกตัวถอดรหัสซอฟต์แวร์ของ Android บางตัว ตัวกรองนี้ปรับแต่งได้ผ่านไฟล์ [userdata]/decoderfilter.xml"
+
+msgctxt "#13460"
+msgid "Use HEVC VAAPI"
+msgstr "ใช้ HEVC VAAPI"
+
+msgctxt "#13461"
+msgid "Enable this option to use hardware acceleration for the HEVC codec. If disabled the CPU will be used instead."
+msgstr "เปิดใช้ตัวเลือกนี้เพื่อใช้การเร่งความเร็วด้วยฮาร์ดแวร์สำหรับโคเดก HEVC หากปิดใช้งาน จะใช้ CPU แทน"
+
+msgctxt "#13462"
+msgid "PRIME Render Method"
+msgstr "วิธีการเรนเดอร์ PRIME"
+
+msgctxt "#13463"
+msgid "This option switches between direct-to-plane and EGL rendering methods."
+msgstr "ตัวเลือกนี้สลับระหว่างวิธีการเรนเดอร์แบบ direct-to-plane และ EGL"
+
+msgctxt "#13464"
+msgid "Direct To Plane"
+msgstr "Direct To Plane"
+
+msgctxt "#13465"
+msgid "EGL"
+msgstr "EGL"
+
+msgctxt "#13466"
+msgid "1080 / 720 (>30Hz)"
+msgstr "1080 / 720 (>30Hz)"
+
+msgctxt "#13467"
+msgid "Unlimited / 1080 (>30Hz)"
+msgstr "ไม่จำกัด / 1080 (>30Hz)"
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "ใช้ AVC VAAPI"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "เปิดใช้ตัวเลือกนี้เพื่อใช้การเร่งความเร็วด้วยฮาร์ดแวร์สำหรับโคเดก AVC หากปิดใช้งาน จะใช้ CPU แทน"
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "รูปแบบกลางของตัวขยายภาพ HQ"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "กำหนดความแม่นยำของบัฟเฟอร์การปรับขนาดระดับกลางที่ใช้ในเส้นทางการเรนเดอร์ของ GPU ความแม่นยำ 16 บิตน่าจะต้องใช้ประสิทธิภาพมากกว่า หากฮาร์ดแวร์ไม่รองรับรูปแบบที่เลือก Kodi จะถอยไปใช้รูปแบบที่ดีที่สุดถัดไป"
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "8 บิตต่อช่อง"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "10 บิตต่อช่อง"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "16 บิตต่อช่อง"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 บิต"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 บิต"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 บิต"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 บิต"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 บิต"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 บิต"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 บิต"
+
+msgctxt "#13516"
+msgid "Add art type"
+msgstr "เพิ่มประเภทงานศิลป์"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "เมื่อความเร็วเปลี่ยนเกินเกณฑ์นี้ จะมีการใช้ตัวกรองแก้ระดับเสียง ซึ่งช่วยหลีกเลี่ยง \"เสียงกระรอก\" ที่มักเกิดจากการเร่งความเร็ววิดีโอ"
+
+msgctxt "#13519"
+msgid "Embedded art"
+msgstr "งานศิลป์ที่ฝังไว้"
+
+msgctxt "#13520"
+msgid "Embedded fanart"
+msgstr "แฟนอาร์ตที่ฝังไว้"
+
+msgctxt "#13521"
+msgid "Choose art type"
+msgstr "เลือกประเภทงานศิลป์"
+
+msgctxt "#13522"
+msgid "Split albums into individual discs"
+msgstr "แยกอัลบั้มเป็นแผ่นแต่ละแผ่น"
+
+msgctxt "#13523"
+msgid "When enabled, opening a multi-disc album shows the discs as individual items instead of all the songs. Opening a disc then shows the songs on that disc."
+msgstr "เมื่อเปิดใช้งาน การเปิดอัลบั้มหลายแผ่นจะแสดงแผ่นแต่ละแผ่นเป็นรายการแทนที่จะแสดงเพลงทั้งหมด จากนั้นการเปิดแผ่นจะแสดงเพลงในแผ่นนั้น"
+
+msgctxt "#13524"
+msgid "Use original release date of albums for year"
+msgstr "ใช้วันที่วางจำหน่ายครั้งแรกของอัลบั้มเป็นปี"
+
+msgctxt "#13525"
+msgid "When enabled, use the original year of release rather than the album release year (if available)."
+msgstr "เมื่อเปิดใช้งาน จะใช้ปีที่วางจำหน่ายครั้งแรกแทนปีที่วางจำหน่ายอัลบั้ม (หากมี)"
+
+msgctxt "#13552"
+msgid "{0:.1f} second"
+msgstr "{0:.1f} วินาที"
+
+msgctxt "#13553"
+msgid "{0:.1f} seconds"
+msgstr "{0:.1f} วินาที"
+
+msgctxt "#13554"
+msgid "{0:d} Minute"
+msgstr "{0:d} นาที"
+
+msgctxt "#13555"
+msgid "{0:d} Minutes"
+msgstr "{0:d} นาที"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "ความเร็วกรอไปข้างหน้าแบบลื่นไหลสูงสุด"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#13601"
+msgid "Apple TV"
+msgstr "Apple TV"
+
+msgctxt "#14044"
+msgid "{0:d} min"
+msgstr "{0:d} นาที"
+
+msgctxt "#14045"
+msgid "{0:d} sec"
+msgstr "{0:d} วินาที"
+
+msgctxt "#14046"
+msgid "{0:d} ms"
+msgstr "{0:d} ms"
+
+msgctxt "#14047"
+msgid "{0:d} %"
+msgstr "{0:d} %"
+
+msgctxt "#14048"
+msgid "{0:d} kbps"
+msgstr "{0:d} kbps"
+
+msgctxt "#14049"
+msgid "{0:d} kb"
+msgstr "{0:d} kb"
+
+msgctxt "#14050"
+msgid "{0:d}.0 dB"
+msgstr "{0:d}.0 dB"
+
+msgctxt "#14054"
+msgid "{0:2.1f} dB"
+msgstr "{0:2.1f} dB"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "การดำเนินการเมื่อใส่แผ่นวิดีโอ"
+
+msgctxt "#14119"
+msgid "Level: {0:s}"
+msgstr "ระดับ: {0:s}"
+
+msgctxt "#14126"
+msgid "Whitelist"
+msgstr "รายชื่ออนุญาต"
+
+msgctxt "#14127"
+msgid "Allow 3:2 pulldown refresh rates"
+msgstr "อนุญาตอัตรารีเฟรชแบบ 3:2 pulldown"
+
+msgctxt "#14128"
+msgid "Allow double refresh rates"
+msgstr "อนุญาตอัตรารีเฟรชสองเท่า"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "ขั้นสูง"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "คิวเสียง/วิดีโอของตัวเล่น"
+
+msgctxt "#14224"
+msgid "Startup"
+msgstr "เริ่มต้นระบบ"
+
+msgctxt "#14227"
+msgid "Startup Settings"
+msgstr "การตั้งค่าการเริ่มต้นระบบ"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "การบำรุงรักษา"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "ล้างแคชรูปภาพ"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "นำรูปภาพที่ไม่ได้ใช้ออกจากแคชทันที - รูปภาพที่ไม่เกี่ยวข้องกับรายการใดในคลังสื่อและไม่ได้เปิดดูเมื่อเร็ว ๆ นี้ Kodi จะทำสิ่งนี้เองเป็นระยะในเบื้องหลัง"
+
+msgctxt "#15011"
+msgid "{0:d} Items failed to export"
+msgstr "ส่งออก {0:d} รายการไม่สำเร็จ"
+
+msgctxt "#15013"
+msgid "What would you like to do with media items from {0:s}"
+msgstr "คุณต้องการทำอะไรกับรายการสื่อจาก {0:s}"
+
+msgctxt "#15217"
+msgid "Action"
+msgstr "การดำเนินการ"
+
+msgctxt "#15218"
+msgid "Play media"
+msgstr "เล่นสื่อ"
+
+msgctxt "#15219"
+msgid "Show picture"
+msgstr "แสดงรูปภาพ"
+
+msgctxt "#15220"
+msgid "Show content in \"{}\""
+msgstr "แสดงเนื้อหาใน \"{}\""
+
+msgctxt "#15221"
+msgid "Execute script"
+msgstr "เรียกใช้สคริปต์"
+
+msgctxt "#15222"
+msgid "Execute Android app"
+msgstr "เรียกใช้แอป Android"
+
+msgctxt "#15223"
+msgid "Execute add-on"
+msgstr "เรียกใช้ส่วนเสริม"
+
+msgctxt "#15312"
+msgid "Achievements"
+msgstr "ความสำเร็จ"
+
+msgctxt "#15313"
+msgid "Login to RetroAchievements"
+msgstr "เข้าสู่ระบบ RetroAchievements"
+
+msgctxt "#15315"
+msgid "Save progress to a new save file"
+msgstr "บันทึกความคืบหน้าลงในไฟล์บันทึกใหม่"
+
+msgctxt "#15316"
+msgid "Autosave"
+msgstr "บันทึกอัตโนมัติ"
+
+msgctxt "#16296"
+msgid "Pixelate"
+msgstr "แสดงพิกเซลแบบหยัก"
+
+msgctxt "#16297"
+msgid "Smooth"
+msgstr "ทำให้เรียบ"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "ในตัว"
+
+msgctxt "#16303"
+msgid "Bicubic (B-Spline)"
+msgstr "Bicubic (B-Spline)"
+
+msgctxt "#16314"
+msgid "Bicubic (Mitchell)"
+msgstr "Bicubic (Mitchell)"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - เร็ว"
+
+msgctxt "#16321"
+msgid "Bicubic (Catmull-Rom)"
+msgstr "Bicubic (Catmull-Rom)"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - เร็ว"
+
+msgctxt "#16326"
+msgid "Bicubic (0,0.75)"
+msgstr "Bicubic (0,0.75)"
+
+msgctxt "#16330"
+msgid "Bicubic (0,1.)"
+msgstr "Bicubic (0,1.)"
+
+msgctxt "#17997"
+msgid "{0:d} MByte"
+msgstr "{0:d} MByte"
+
+msgctxt "#17998"
+msgid "{0:d} hours"
+msgstr "{0:d} ชั่วโมง"
+
+msgctxt "#17999"
+msgid "{0:d} days"
+msgstr "{0:d} วัน"
+
+msgctxt "#19016"
+msgid "PVR backend {0:d} - {1:s}"
+msgstr "ส่วนหลัง PVR {0:d} - {1:s}"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "ไม่สามารถเล่น {0:s} ได้"
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "ไม่สามารถเล่นการบันทึกนี้ได้"
+
+msgctxt "#19041"
+msgid "Refresh channel logos"
+msgstr "เรียกโลโก้ช่องใหม่"
+
+msgctxt "#19042"
+msgid "Channel Groups"
+msgstr "กลุ่มช่อง"
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "โปรดตรวจสอบการปรับตั้งค่าของคุณ"
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "ยังไม่มีลูกข่าย PVR ที่เริ่มทำงาน โปรดรอให้ลูกข่าย PVR เริ่มทำงาน"
+
+msgctxt "#19063"
+msgid "First programme"
+msgstr "รายการแรก"
+
+msgctxt "#19064"
+msgid "Last programme"
+msgstr "รายการสุดท้าย"
+
+msgctxt "#19068"
+msgid "Recording settings"
+msgstr "การตั้งค่าการบันทึก"
+
+msgctxt "#19070"
+msgid "Current programme"
+msgstr "รายการปัจจุบัน"
+
+msgctxt "#19072"
+msgid "In order to add/update a timer the end date and time must be greater than the start date and time."
+msgstr "การจะเพิ่ม/อัปเดตตัวตั้งเวลา วันที่และเวลาสิ้นสุดต้องมากกว่าวันที่และเวลาเริ่มต้น"
+
+msgctxt "#19085"
+msgid "Unknown channel {0:s}"
+msgstr "ช่องที่ไม่รู้จัก {0:s}"
+
+msgctxt "#19090"
+msgid "Record the next {0:d} minutes"
+msgstr "บันทึก {0:d} นาทีถัดไป"
+
+msgctxt "#19091"
+msgid "Record current show ({0:s})"
+msgstr "บันทึกรายการปัจจุบัน ({0:s})"
+
+msgctxt "#19092"
+msgid "Record next show ({0:s})"
+msgstr "บันทึกรายการถัดไป ({0:s})"
+
+msgctxt "#19093"
+msgid "Instant recording: {0:s}"
+msgstr "การบันทึกทันที: {0:s}"
+
+msgctxt "#19094"
+msgid "Timer creation failed. Unsupported timer type."
+msgstr "สร้างตัวตั้งเวลาไม่สำเร็จ ไม่รองรับประเภทตัวตั้งเวลานี้"
+
+msgctxt "#19095"
+msgid "Timer rule creation failed. Unsupported timer type."
+msgstr "สร้างกฎการตั้งเวลาไม่สำเร็จ ไม่รองรับประเภทตัวตั้งเวลานี้"
+
+msgctxt "#19096"
+msgid "\"Smart select\""
+msgstr "\"เลือกอัจฉริยะ\""
+
+msgctxt "#19097"
+msgid "Enter the name for the timer"
+msgstr "ป้อนชื่อสำหรับตัวตั้งเวลา"
+
+msgctxt "#19106"
+msgid "Next recording on"
+msgstr "การบันทึกถัดไปเมื่อ"
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "ไม่สามารถบันทึกตัวตั้งเวลาได้"
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "ไม่สามารถลบตัวตั้งเวลาได้"
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "ส่วนหลัง PVR ผิดพลาด"
+
+msgctxt "#19119"
+msgid "On which backend do you want to search?"
+msgstr "คุณต้องการค้นหาบนส่วนหลังใด?"
+
+msgctxt "#19147"
+msgid "Setting the lifetime of this recording to {0:d} days will immediately expire the recording, which might result in instant deletion of the recording. Proceed anyway?"
+msgstr "การตั้งอายุของการบันทึกนี้เป็น {0:d} วันจะทำให้การบันทึกหมดอายุทันที ซึ่งอาจทำให้การบันทึกถูกลบทันที ดำเนินการต่อหรือไม่?"
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "ไม่สามารถเริ่มการบันทึกได้"
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "ไม่สามารถหยุดการบันทึกได้"
+
+msgctxt "#19171"
+msgid "Switch to full screen"
+msgstr "สลับไปที่เต็มจอ"
+
+msgctxt "#19173"
+msgid "TV channel groups"
+msgstr "กลุ่มช่องทีวี"
+
+msgctxt "#19174"
+msgid "Radio channel groups"
+msgstr "กลุ่มช่องวิทยุ"
+
+msgctxt "#19182"
+msgid "Future days to display"
+msgstr "จำนวนวันล่วงหน้าที่แสดง"
+
+msgctxt "#19186"
+msgid "All selected data will be cleared. Some information cannot be restored from the clients afterwards. Proceed anyway?"
+msgstr "ข้อมูลที่เลือกทั้งหมดจะถูกล้าง ข้อมูลบางส่วนไม่สามารถกู้คืนจากลูกข่ายได้ภายหลัง ดำเนินการต่อหรือไม่?"
+
+msgctxt "#19187"
+msgid "Clearing data."
+msgstr "กำลังล้างข้อมูล"
+
+msgctxt "#19188"
+msgid "All guide data will be cleared. Are you sure?"
+msgstr "ข้อมูลไกด์ทั้งหมดจะถูกล้าง คุณแน่ใจหรือไม่?"
+
+msgctxt "#19189"
+msgid "The PVR backend does not allow to record this event."
+msgstr "ส่วนหลัง PVR ไม่อนุญาตให้บันทึกเหตุการณ์นี้"
+
+msgctxt "#19190"
+msgid "Play programme"
+msgstr "เล่นรายการ"
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "ไม่สามารถเริ่มการสแกนช่องได้"
+
+msgctxt "#19195"
+msgid "Delay mark last watched"
+msgstr "หน่วงเวลาการทำเครื่องหมายว่าดูล่าสุด"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "การดำเนินการเฉพาะของลูกข่าย PVR"
+
+msgctxt "#19197"
+msgid "Recording started on: {0:s}"
+msgstr "เริ่มการบันทึกบน: {0:s}"
+
+msgctxt "#19198"
+msgid "Recording finished on: {0:s}"
+msgstr "การบันทึกเสร็จสิ้นบน: {0:s}"
+
+msgctxt "#19215"
+msgid "Reminders"
+msgstr "การเตือน"
+
+msgctxt "#19229"
+msgid "Past days to display"
+msgstr "จำนวนวันย้อนหลังที่แสดง"
+
+msgctxt "#19239"
+msgid "Creating PVR clients"
+msgstr "กำลังสร้างลูกข่าย PVR"
+
+msgctxt "#19240"
+msgid "Client priorities"
+msgstr "ลำดับความสำคัญของลูกข่าย"
+
+msgctxt "#19241"
+msgid "View timer"
+msgstr "ดูตัวตั้งเวลา"
+
+msgctxt "#19250"
+msgid "TV and radio channels"
+msgstr "ช่องทีวีและวิทยุ"
+
+msgctxt "#19255"
+msgid "{0:d} scheduled"
+msgstr "ตั้งเวลาไว้ {0:d} รายการ"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "ไม่สามารถอัปเดตตัวตั้งเวลาได้"
+
+msgctxt "#19265"
+msgid "The entered PIN was incorrect."
+msgstr "PIN ที่ป้อนไม่ถูกต้อง"
+
+msgctxt "#19269"
+msgid "Preselect playing channel in lists"
+msgstr "เลือกช่องที่กำลังเล่นไว้ล่วงหน้าในรายการ"
+
+msgctxt "#19272"
+msgid "To use PVR you need to install, enable and configure a PVR add-on. Please visit http://kodi.wiki/view/PVR to learn more."
+msgstr "การใช้ PVR คุณต้องติดตั้ง เปิดใช้งาน และปรับตั้งค่าส่วนเสริม PVR โปรดไปที่ http://kodi.wiki/view/PVR เพื่อเรียนรู้เพิ่มเติม"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "การตั้งค่าเฉพาะของลูกข่าย"
+
+msgctxt "#19288"
+msgid "Date selector"
+msgstr "ตัวเลือกวันที่"
+
+msgctxt "#19293"
+msgid "Remove all deleted recordings from trash? This operation cannot be reverted."
+msgstr "ลบการบันทึกที่ถูกลบทั้งหมดออกจากถังขยะหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+
+msgctxt "#19294"
+msgid "Remove this deleted recording from trash? This operation cannot be reverted."
+msgstr "ลบการบันทึกที่ถูกลบนี้ออกจากถังขยะหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+
+msgctxt "#19297"
+msgid "Vertical channels"
+msgstr "ช่องแนวตั้ง"
+
+msgctxt "#19298"
+msgid "Horizontal channels"
+msgstr "ช่องแนวนอน"
+
+msgctxt "#19299"
+msgid "Expires"
+msgstr "หมดอายุ"
+
+msgctxt "#19300"
+msgid "Vertical channels, no group selector"
+msgstr "ช่องแนวตั้ง ไม่มีตัวเลือกกลุ่ม"
+
+msgctxt "#19301"
+msgid "Horizontal channels, no group selector"
+msgstr "ช่องแนวนอน ไม่มีตัวเลือกกลุ่ม"
+
+msgctxt "#19302"
+msgid "Do you want to record the selected programme or to switch to the current programme?"
+msgstr "คุณต้องการบันทึกรายการที่เลือกหรือสลับไปที่รายการปัจจุบัน?"
+
+msgctxt "#19304"
+msgid "View timer rule"
+msgstr "ดูกฎการตั้งเวลา"
+
+msgctxt "#19305"
+msgid "Deleted missed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "ลบการเตือน PVR ที่พลาดสำหรับ '{0:s}' บนช่อง '{1:s}' เวลา '{2:s}' แล้ว"
+
+msgctxt "#19306"
+msgid "Deleted missed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "ลบการเตือน PVR ที่พลาดสำหรับช่อง '{0:s}' เวลา '{1:s}' แล้ว"
+
+msgctxt "#19307"
+msgid "Reminder for [B]{0:s}[/B] on channel [B]{1:s}[/B] at [B]{2:s}[/B]."
+msgstr "การเตือนสำหรับ [B]{0:s}[/B] บนช่อง [B]{1:s}[/B] เวลา [B]{2:s}[/B]"
+
+msgctxt "#19308"
+msgid "Reminder for channel [B]{0:s}[/B] at [B]{1:s}[/B]."
+msgstr "การเตือนสำหรับช่อง [B]{0:s}[/B] เวลา [B]{1:s}[/B]"
+
+msgctxt "#19309"
+msgid "(Auto-close of this reminder will schedule a recording...)"
+msgstr "(การปิดการเตือนนี้อัตโนมัติจะตั้งเวลาบันทึก...)"
+
+msgctxt "#19310"
+msgid "Scheduled recording for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "ตั้งเวลาบันทึกสำหรับการเตือน PVR '{0:s}' บนช่อง '{1:s}' เวลา '{2:s}' ที่ปิดอัตโนมัติแล้ว"
+
+msgctxt "#19311"
+msgid "Scheduled recording for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "ตั้งเวลาบันทึกสำหรับการเตือน PVR ช่อง '{0:s}' เวลา '{1:s}' ที่ปิดอัตโนมัติแล้ว"
+
+msgctxt "#19312"
+msgid "PVR reminder"
+msgstr "การเตือน PVR"
+
+msgctxt "#19313"
+msgid "Automatically close reminder popup after"
+msgstr "ปิดป๊อปอัพการเตือนอัตโนมัติหลังจาก"
+
+msgctxt "#19314"
+msgid "Schedule recording when auto-closing the reminder popup"
+msgstr "ตั้งเวลาบันทึกเมื่อป๊อปอัพการเตือนปิดอัตโนมัติ"
+
+msgctxt "#19315"
+msgid "Backend order"
+msgstr "ลำดับของส่วนหลัง"
+
+msgctxt "#19316"
+msgid "Start group channel numbers from 1"
+msgstr "เริ่มหมายเลขช่องของกลุ่มจาก 1"
+
+msgctxt "#19317"
+msgid "12 hours back"
+msgstr "ย้อนหลัง 12 ชั่วโมง"
+
+msgctxt "#19318"
+msgid "12 hours forward"
+msgstr "ล่วงหน้า 12 ชั่วโมง"
+
+msgctxt "#19319"
+msgid "Previous group"
+msgstr "กลุ่มก่อนหน้า"
+
+msgctxt "#19320"
+msgid "Next group"
+msgstr "กลุ่มถัดไป"
+
+msgctxt "#19321"
+msgid "Group selector"
+msgstr "ตัวเลือกกลุ่ม"
+
+msgctxt "#19322"
+msgid "First channel"
+msgstr "ช่องแรก"
+
+msgctxt "#19323"
+msgid "Playing channel"
+msgstr "ช่องที่กำลังเล่น"
+
+msgctxt "#19324"
+msgid "Last channel"
+msgstr "ช่องสุดท้าย"
+
+msgctxt "#19325"
+msgid "Programme"
+msgstr "รายการ"
+
+msgctxt "#19326"
+msgid "Navigate..."
+msgstr "นำทาง..."
+
+msgctxt "#19327"
+msgid "Delete watched"
+msgstr "ลบที่ดูแล้ว"
+
+msgctxt "#19328"
+msgid "Delete all watched recordings in this folder?"
+msgstr "ลบการบันทึกที่ดูแล้วทั้งหมดในโฟลเดอร์นี้หรือไม่?"
+
+msgctxt "#19329"
+msgid "Allow backend channel numbers with more than one PVR add-on"
+msgstr "อนุญาตหมายเลขช่องของส่วนหลังเมื่อมีส่วนเสริม PVR มากกว่าหนึ่งตัว"
+
+msgctxt "#19330"
+msgid "Switch to channel when auto-closing the reminder popup"
+msgstr "สลับไปที่ช่องเมื่อป๊อปอัพการเตือนปิดอัตโนมัติ"
+
+msgctxt "#19331"
+msgid "(Auto-close of this reminder will switch to channel...)"
+msgstr "(การปิดการเตือนนี้อัตโนมัติจะสลับไปที่ช่อง...)"
+
+msgctxt "#19332"
+msgid "Switched to channel for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "สลับไปที่ช่องสำหรับการเตือน PVR '{0:s}' บนช่อง '{1:s}' เวลา '{2:s}' ที่ปิดอัตโนมัติแล้ว"
+
+msgctxt "#19333"
+msgid "Switched to channel for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "สลับไปที่ช่องสำหรับการเตือน PVR ช่อง '{0:s}' เวลา '{1:s}' ที่ปิดอัตโนมัติแล้ว"
+
+msgctxt "#19334"
+msgid "Providers"
+msgstr "ผู้ให้บริการ"
+
+msgctxt "#19335"
+msgid "New search..."
+msgstr "ค้นหาใหม่..."
+
+msgctxt "#19336"
+msgid "Edit search..."
+msgstr "แก้ไขการค้นหา..."
+
+msgctxt "#19337"
+msgid "Saved searches"
+msgstr "การค้นหาที่บันทึกไว้"
+
+msgctxt "#19338"
+msgid "Delete this saved search?"
+msgstr "ลบการค้นหาที่บันทึกไว้นี้หรือไม่?"
+
+msgctxt "#19339"
+msgid "Ignore finished broadcasts"
+msgstr "ไม่สนใจรายการที่ออกอากาศจบแล้ว"
+
+msgctxt "#19340"
+msgid "Ignore future broadcasts"
+msgstr "ไม่สนใจรายการที่จะออกอากาศ"
+
+msgctxt "#19341"
+msgid "Save the current search?"
+msgstr "บันทึกการค้นหาปัจจุบันหรือไม่?"
+
+msgctxt "#19342"
+msgid "[not saved]"
+msgstr "[ยังไม่บันทึก]"
+
+msgctxt "#19343"
+msgid "[saved]"
+msgstr "[บันทึกแล้ว]"
+
+msgctxt "#19344"
+msgid "Do you want to set a reminder for the selected programme or to switch to the current programme?"
+msgstr "คุณต้องการตั้งการเตือนสำหรับรายการที่เลือกหรือสลับไปที่รายการปัจจุบัน?"
+
+msgctxt "#19345"
+msgid "PVR client add-ons"
+msgstr "ส่วนเสริมลูกข่าย PVR"
+
+msgctxt "#19346"
+msgid "Display and manage available PVR client add-ons."
+msgstr "แสดงและจัดการส่วนเสริมลูกข่าย PVR ที่มีอยู่"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "ไม่มีลูกข่าย PVR ที่ใช้งานอยู่ตัวใดมีการตั้งค่าเฉพาะของลูกข่าย"
+
+msgctxt "#19349"
+msgid "User preference"
+msgstr "ความชอบของผู้ใช้"
+
+msgctxt "#19350"
+msgid "Use channel group order from backend(s)"
+msgstr "ใช้ลำดับกลุ่มช่องจากส่วนหลัง"
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "ดูย้อนหลัง / วิดีโอตามสั่ง"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "เล่นรายการถัดไปอัตโนมัติ"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "เล่นรายการตั้งแต่ตรงนี้"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "เล่นเฉพาะรายการนี้"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "ทำสำเนา"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "สำเนาของ '{0:s}'"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "ลบการบันทึก"
+
+msgctxt "#19584"
+msgid "Jazz"
+msgstr "แจ๊ส"
+
+msgctxt "#19686"
+msgid "Channel guide"
+msgstr "ไกด์ช่อง"
+
+msgctxt "#19690"
+msgid "PVR has scheduled a reminder for '{0:s}' on channel '{1:s}' in {2:s}."
+msgstr "PVR ได้ตั้งการเตือนสำหรับ '{0:s}' บนช่อง '{1:s}' ในอีก {2:s}"
+
+msgctxt "#19691"
+msgid "PVR is currently recording '{0:s}' on channel '{1:s}'."
+msgstr "PVR กำลังบันทึก '{0:s}' บนช่อง '{1:s}'"
+
+msgctxt "#19692"
+msgid "PVR will start recording '{0:s}' on channel '{1:s}' in {2:s}."
+msgstr "PVR จะเริ่มบันทึก '{0:s}' บนช่อง '{1:s}' ในอีก {2:s}"
+
+msgctxt "#19693"
+msgid "Daily wakeup is due in {0:s}."
+msgstr "การปลุกระบบรายวันจะถึงในอีก {0:s}"
+
+msgctxt "#19694"
+msgid "{0:d} minutes"
+msgstr "{0:d} นาที"
+
+msgctxt "#20035"
+msgid "Regional ({0:s})"
+msgstr "ในภูมิภาค ({0:s})"
+
+msgctxt "#20036"
+msgid "{0:s} ({1:s})"
+msgstr "{0:s} ({1:s})"
+
+msgctxt "#20047"
+msgid "Create profile '{0:s}'?"
+msgstr "สร้างโปรไฟล์ '{0:s}' หรือไม่?"
+
+msgctxt "#20112"
+msgid "Last login: {0:s}"
+msgstr "เข้าสู่ระบบล่าสุด: {0:s}"
+
+msgctxt "#20114"
+msgid "Profile {0:d} / {1:d}"
+msgstr "โปรไฟล์ {0:d} / {1:d}"
+
+msgctxt "#20139"
+msgid "In port {0:d}, slot {1:d}"
+msgstr "ในพอร์ต {0:d} ช่อง {1:d}"
+
+msgctxt "#20146"
+msgid "Started, shutdown in {0:d}m"
+msgstr "เริ่มแล้ว ปิดระบบในอีก {0:d} นาที"
+
+msgctxt "#20152"
+msgid "Lock preferences for {0:s}"
+msgstr "ล็อกการตั้งค่าสำหรับ {0:s}"
+
+msgctxt "#20174"
+msgid "FTPS server"
+msgstr "เซิร์ฟเวอร์ FTPS"
+
+msgctxt "#20191"
+msgid "Enable debug logging"
+msgstr "เปิดใช้งานการบันทึกแก้จุดบกพร่อง"
+
+msgctxt "#20223"
+msgid "Artist information folder"
+msgstr "โฟลเดอร์ข้อมูลศิลปิน"
+
+msgctxt "#20224"
+msgid "Prefer online album art"
+msgstr "ให้ความสำคัญกับปกอัลบั้มออนไลน์"
+
+msgctxt "#20225"
+msgid "Where no local album cover exists, online art will be used. Where neither is available, cover images embedded in music files will be used"
+msgstr "หากไม่มีปกอัลบั้มในเครื่อง จะใช้ภาพออนไลน์ หากไม่มีทั้งสองอย่าง จะใช้ภาพปกที่ฝังอยู่ในไฟล์เพลง"
+
+msgctxt "#20226"
+msgid "Movie set information folder"
+msgstr "โฟลเดอร์ข้อมูลภาพยนตร์ชุด"
+
+msgctxt "#20228"
+msgid "Use artist sortname when sorting by artist"
+msgstr "ใช้ชื่อสำหรับเรียงลำดับของศิลปินเมื่อเรียงตามศิลปิน"
+
+msgctxt "#20245"
+msgid "Windows music library"
+msgstr "คลังเพลงของ Windows"
+
+msgctxt "#20246"
+msgid "Windows videos library"
+msgstr "คลังวิดีโอของ Windows"
+
+msgctxt "#20247"
+msgid "Windows pictures library"
+msgstr "คลังรูปภาพของ Windows"
+
+msgctxt "#20248"
+msgid "Windows photos library"
+msgstr "คลังภาพถ่ายของ Windows"
+
+msgctxt "#20249"
+msgid "Windows documents"
+msgstr "เอกสารของ Windows"
+
+msgctxt "#20304"
+msgid "RSS Feed (HTTP)"
+msgstr "ฟีด RSS (HTTP)"
+
+msgctxt "#20305"
+msgid "RSS Feed (HTTPS)"
+msgstr "ฟีด RSS (HTTPS)"
+
+msgctxt "#20317"
+msgid "Scanning movies using {0:s}"
+msgstr "กำลังสแกนภาพยนตร์โดยใช้ {0:s}"
+
+msgctxt "#20318"
+msgid "Scanning music videos using {0:s}"
+msgstr "กำลังสแกนวิดีโอเพลงโดยใช้ {0:s}"
+
+msgctxt "#20319"
+msgid "Scanning TV shows using {0:s}"
+msgstr "กำลังสแกนรายการทีวีโดยใช้ {0:s}"
+
+msgctxt "#20320"
+msgid "Scanning artists using {0:s}"
+msgstr "กำลังสแกนศิลปินโดยใช้ {0:s}"
+
+msgctxt "#20321"
+msgid "Scanning albums using {0:s}"
+msgstr "กำลังสแกนอัลบั้มโดยใช้ {0:s}"
+
+msgctxt "#20326"
+msgid "Do you want reset the calibration to their defaults for \"{0:s}\" resolution?"
+msgstr "คุณต้องการคืนค่าการปรับเทียบเป็นค่าเดิมสำหรับความละเอียด \"{0:s}\" หรือไม่?"
+
+msgctxt "#20327"
+msgid "Current value: {}"
+msgstr "ค่าปัจจุบัน: {}"
+
+msgctxt "#20350"
+msgid "{0:s} ({1:s} votes)"
+msgstr "{0:s} ({1:s} โหวต)"
+
+msgctxt "#20358"
+msgid "Season {0:d}"
+msgstr "ฤดู {0:d}"
+
+msgctxt "#20369"
+msgid "Show information for unwatched items"
+msgstr "แสดงข้อมูลสำหรับรายการที่ยังไม่ดู"
+
+msgctxt "#20433"
+msgid "Extract video information from files"
+msgstr "ดึงข้อมูลวิดีโอจากไฟล์"
+
+msgctxt "#20460"
+msgid "Add {0:s}"
+msgstr "เพิ่ม {0:s}"
+
+msgctxt "#20461"
+msgid "Remove {0:s}"
+msgstr "ลบ {0:s}"
+
+msgctxt "#20463"
+msgid "A tag with the name '{0:s}' already exists."
+msgstr "มีแท็กที่ชื่อ '{0:s}' อยู่แล้ว"
+
+msgctxt "#20464"
+msgid "Select {0:s}"
+msgstr "เลือก {0:s}"
+
+msgctxt "#20467"
+msgid "No set (remove from {0:s})"
+msgstr "ไม่มีชุด (ลบออกจาก {0:s})"
+
+msgctxt "#20469"
+msgid "Keep current set ({0:s})"
+msgstr "เก็บชุดปัจจุบันไว้ ({0:s})"
+
+msgctxt "#20472"
+msgid "Show all performers for music videos"
+msgstr "แสดงผู้แสดงทั้งหมดสำหรับวิดีโอเพลง"
+
+msgctxt "#20473"
+msgid "Premiered"
+msgstr "เข้าฉายเมื่อ"
+
+msgctxt "#20474"
+msgid "HDR type"
+msgstr "ชนิด HDR"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "มีหลายเวอร์ชั่น"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "มีวิดีโอพิเศษ"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "คุณต้องการสร้างโปรไฟล์ใหม่ในโฟลเดอร์ที่กำหนดเองหรือไม่?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "โปรไฟล์ DV"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "โหมดดูแล้ว"
+
+msgctxt "#21336"
+msgid "Connecting to: {0:s}"
+msgstr "กำลังเชื่อมต่อกับ: {0:s}"
+
+msgctxt "#21339"
+msgid "Version {0:s}"
+msgstr "เวอร์ชั่น {0:s}"
+
+msgctxt "#21342"
+msgid "There are currently no versions available for this add-on."
+msgstr "ขณะนี้ไม่มีเวอร์ชั่นที่ใช้ได้สำหรับส่วนเสริมนี้"
+
+msgctxt "#21343"
+msgid "Use video tags"
+msgstr "ใช้แท็กวิดีโอ"
+
+msgctxt "#21344"
+msgid "Enable to use embedded tags in mp4 or mkv files for library metadata. Will prevent scrapers from operating correctly."
+msgstr "เปิดใช้เพื่อใช้แท็กที่ฝังอยู่ในไฟล์ mp4 หรือ mkv สำหรับข้อมูลเมต้าของคลังข้อมูล จะทำให้ตัวดึงข้อมูลทำงานไม่ถูกต้อง"
+
+msgctxt "#21345"
+msgid "Uncategorized"
+msgstr "ไม่ได้จัดหมวด"
+
+msgctxt "#21346"
+msgid "Extension: \"{0:s}\""
+msgstr "ส่วนขยายแฟ้ม: \"{0:s}\""
+
+msgctxt "#21347"
+msgid "MIME type: \"{0:s}\""
+msgstr "ชนิด MIME: \"{0:s}\""
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "พิเศษ {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "ตอน {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "พิเศษ"
+
+msgctxt "#21358"
+msgid "Enable UPnP support"
+msgstr "เปิดใช้งานการรองรับ UPnP"
+
+msgctxt "#21368"
+msgid "Override subtitles fonts"
+msgstr "แทนที่ตัวอักษรของคำบรรยาย"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "ระหว่าง"
+
+msgctxt "#21436"
+msgid "{0:d} items"
+msgstr "{0:d} รายการ"
+
+msgctxt "#21438"
+msgid "{0:c} Drive"
+msgstr "ไดร์ฟ {0:c}"
+
+msgctxt "#21460"
+msgid "Position on screen"
+msgstr "ตำแหน่งบนหน้าจอ"
+
+msgctxt "#21463"
+msgid "Bottom of screen"
+msgstr "ด้านล่างของหน้าจอ"
+
+msgctxt "#21465"
+msgid "Top of screen"
+msgstr "ด้านบนของหน้าจอ"
+
+msgctxt "#21467"
+msgid "{0:.1f} to {1:.1f}"
+msgstr "{0:.1f} ถึง {1:.1f}"
+
+msgctxt "#21468"
+msgid "{0:d} to {1:d}"
+msgstr "{0:d} ถึง {1:d}"
+
+msgctxt "#21469"
+msgid "{0:s} to {1:s}"
+msgstr "{0:s} ถึง {1:s}"
+
+msgctxt "#21470"
+msgid "{0:s} [{1:d}]"
+msgstr "{0:s} [{1:d}]"
+
+msgctxt "#21484"
+msgid "Show support"
+msgstr "แสดงสิ่งที่รองรับ"
+
+msgctxt "#21485"
+msgid "Supported file extensions and media types"
+msgstr "ส่วนขยายแฟ้มและชนิดสื่อที่รองรับ"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "ตอน {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "ตอน {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "ฤดู {0:d} ตอน {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "ฤดู {0:d} ตอน {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "พิเศษ"
+
+msgctxt "#22003"
+msgid "{0:2.3f}s"
+msgstr "{0:2.3f} วินาที"
+
+msgctxt "#22004"
+msgid "Delayed by: {0:2.3f}s"
+msgstr "ช้าไป: {0:2.3f} วินาที"
+
+msgctxt "#22005"
+msgid "Ahead by: {0:2.3f}s"
+msgstr "เร็วไป: {0:2.3f} วินาที"
+
+msgctxt "#22076"
+msgid "Default play action"
+msgstr "การเล่นเริ่มต้น"
+
+msgctxt "#22077"
+msgid "Ask if resumable"
+msgstr "ถามหากเล่นต่อได้"
+
+msgctxt "#23051"
+msgid "Part {0:d}"
+msgstr "ส่วนที่ {0:d}"
+
+msgctxt "#23052"
+msgid "Buffering {0:d} bytes"
+msgstr "กำลังบัฟเฟอร์ {0:d} ไบต์"
+
+msgctxt "#24042"
+msgid "Downloading {0:d}%"
+msgstr "กำลังดาวน์โหลด {0:d}%"
+
+msgctxt "#24044"
+msgid "Installing {0:d}%"
+msgstr "กำลังติดตั้ง {0:d}%"
+
+msgctxt "#24046"
+msgid "{0:s} is used by the following installed add-on(s)"
+msgstr "{0:s} ถูกใช้โดยส่วนเสริมที่ติดตั้งแล้วต่อไปนี้"
+
+msgctxt "#24049"
+msgid "Add-on has been marked deprecated in repository."
+msgstr "ส่วนเสริมถูกทำเครื่องหมายว่าเลิกใช้ในแหล่งข้อมูล"
+
+msgctxt "#24056"
+msgid "Last updated {0:s}"
+msgstr "ปรับปรุงล่าสุด {0:s}"
+
+msgctxt "#24057"
+msgid "Installing {0:s}..."
+msgstr "กำลังติดตั้ง {0:s}..."
+
+msgctxt "#24069"
+msgid "Versions"
+msgstr "เวอร์ชั่น"
+
+msgctxt "#24084"
+msgid "Add-on installed"
+msgstr "ติดตั้งส่วนเสริมแล้ว"
+
+msgctxt "#24088"
+msgid "Failed to install repository"
+msgstr "ติดตั้งแหล่งข้อมูลไม่สำเร็จ"
+
+msgctxt "#24093"
+msgid "Checking {0:s}..."
+msgstr "กำลังตรวจสอบ {0:s}..."
+
+msgctxt "#24094"
+msgid "Add-on disabled due to being marked broken in repository."
+msgstr "ส่วนเสริมถูกระงับเนื่องจากถูกทำเครื่องหมายว่าเสียหายในแหล่งข้อมูล"
+
+msgctxt "#24096"
+msgid "Add-on has been marked broken in repository."
+msgstr "ส่วนเสริมถูกทำเครื่องหมายว่าเสียหายในแหล่งข้อมูล"
+
+msgctxt "#24108"
+msgid "{0:d} subtitles found"
+msgstr "พบคำบรรยาย {0:d} รายการ"
+
+msgctxt "#24122"
+msgid "Install all updates"
+msgstr "ติดตั้งการอัปเดตทั้งหมด"
+
+msgctxt "#24133"
+msgid "Subtitle settings"
+msgstr "การตั้งค่าคำบรรยาย"
+
+msgctxt "#24134"
+msgid "Download subtitle..."
+msgstr "ดาวน์โหลดคำบรรยาย..."
+
+msgctxt "#24135"
+msgid "To use this feature you must enable an add-on:"
+msgstr "การจะใช้ฟีเจอร์นี้ คุณต้องเปิดใช้งานส่วนเสริม:"
+
+msgctxt "#24137"
+msgid "Install auto updates only"
+msgstr "ติดตั้งเฉพาะการอัปเดตอัตโนมัติ"
+
+msgctxt "#24142"
+msgid "The dependency on {0:s} version {1:s} could not be satisfied."
+msgstr "ไม่สามารถตอบสนองการพึ่งพา {0:s} เวอร์ชั่น {1:s} ได้"
+
+msgctxt "#24143"
+msgid "Installing the add-on from zip file located at {0:s} failed due to an invalid structure."
+msgstr "การติดตั้งส่วนเสริมจากไฟล์ zip ที่อยู่ที่ {0:s} ล้มเหลวเนื่องจากโครงสร้างไม่ถูกต้อง"
+
+msgctxt "#24147"
+msgid "Failed to scan {0:s}: {1:s}"
+msgstr "สแกน {0:s} ไม่สำเร็จ: {1:s}"
+
+msgctxt "#24149"
+msgid "The following add-ons are incompatible with this version of Kodi and have been automatically disabled: {0:s}."
+msgstr "ส่วนเสริมต่อไปนี้ไม่เข้ากันกับ Kodi เวอร์ชั่นนี้และถูกระงับโดยอัตโนมัติ: {0:s}"
+
+msgctxt "#24152"
+msgid "The add-on is not compatible with this version of Kodi."
+msgstr "ส่วนเสริมไม่เข้ากันกับ Kodi เวอร์ชั่นนี้"
+
+msgctxt "#24153"
+msgid "Enable to make the Siri remote match the normal Apple tvOS behavior"
+msgstr "เปิดใช้เพื่อให้รีโมต Siri ทำงานตรงกับพฤติกรรมปกติของ Apple tvOS"
+
+msgctxt "#24154"
+msgid "Consider Siri remote in idle state after N seconds"
+msgstr "ถือว่ารีโมต Siri อยู่ในสถานะว่างหลังจาก N วินาที"
+
+msgctxt "#24155"
+msgid "Time to wait before considering the Siri remote in idle state"
+msgstr "เวลาที่รอก่อนถือว่ารีโมต Siri อยู่ในสถานะว่าง"
+
+msgctxt "#24156"
+msgid "30 Seconds"
+msgstr "30 วินาที"
+
+msgctxt "#24157"
+msgid "60 Seconds"
+msgstr "60 วินาที"
+
+msgctxt "#24158"
+msgid "90 Seconds"
+msgstr "90 วินาที"
+
+msgctxt "#24159"
+msgid "120 Seconds"
+msgstr "120 วินาที"
+
+msgctxt "#24160"
+msgid "Ignore first tap/swipe/pan of the Siri remote after a period of inactivity"
+msgstr "ไม่สนใจการแตะ/ปัด/ลากครั้งแรกของรีโมต Siri หลังจากไม่ได้ใช้งานช่วงหนึ่ง"
+
+msgctxt "#24161"
+msgid "This prevents you from accidental tap/swipe/pan action when you grab the remote in your hand"
+msgstr "ช่วยป้องกันการแตะ/ปัด/ลากโดยไม่ตั้งใจเมื่อคุณหยิบรีโมตขึ้นมา"
+
+msgctxt "#24162"
+msgid "Use Kodi virtual keyboard"
+msgstr "ใช้แป้นพิมพ์เสมือนของ Kodi"
+
+msgctxt "#24163"
+msgid "The higher the value, the more sensitive the pan gesture"
+msgstr "ยิ่งค่าสูง ท่าทางการลากยิ่งไวขึ้น"
+
+msgctxt "#24164"
+msgid "Add-on \"{0:s}\" broken"
+msgstr "ส่วนเสริม \"{0:s}\" เสียหาย"
+
+msgctxt "#24165"
+msgid "Add-on marked as broken with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "ส่วนเสริมถูกทำเครื่องหมายว่าเสียหายพร้อมหมายเหตุต่อไปนี้:[CR][B][I]{0:s}[/I][/B][CR][CR]คุณต้องการเปิดใช้งานหรือไม่?"
+
+msgctxt "#24166"
+msgid "Add-on \"{0:s}\" deprecated"
+msgstr "ส่วนเสริม \"{0:s}\" เลิกใช้แล้ว"
+
+msgctxt "#24167"
+msgid "Add-on marked as deprecated with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "ส่วนเสริมถูกทำเครื่องหมายว่าเลิกใช้พร้อมหมายเหตุต่อไปนี้:[CR][B][I]{0:s}[/I][/B][CR][CR]คุณต้องการเปิดใช้งานหรือไม่?"
+
+msgctxt "#24168"
+msgid "Deprecated: {0:s}"
+msgstr "เลิกใช้: {0:s}"
+
+msgctxt "#24170"
+msgid "Deprecated"
+msgstr "เลิกใช้"
+
+msgctxt "#24180"
+msgid "Minimum: {0:s}{3:s}"
+msgstr "ขั้นต่ำ: {0:s}{3:s}"
+
+msgctxt "#24181"
+msgid "Minimum: {0:s} => Install: {2:s}{3:s}"
+msgstr "ขั้นต่ำ: {0:s} => ติดตั้ง: {2:s}{3:s}"
+
+msgctxt "#24182"
+msgid "Minimum: {0:s} / Installed: {1:s}{3:s}"
+msgstr "ขั้นต่ำ: {0:s} / ติดตั้งแล้ว: {1:s}{3:s}"
+
+msgctxt "#24183"
+msgid "Minimum: {0:s} / Installed: {1:s} => Update to: {2:s}{3:s}"
+msgstr "ขั้นต่ำ: {0:s} / ติดตั้งแล้ว: {1:s} => อัปเดตเป็น: {2:s}{3:s}"
+
+msgctxt "#24184"
+msgid " (optional)"
+msgstr " (ไม่บังคับ)"
+
+msgctxt "#24185"
+msgid "Minimum: {0:s} / Not available{3:s}"
+msgstr "ขั้นต่ำ: {0:s} / ไม่สามารถใช้ได้{3:s}"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "กำลังเชื่อมต่อกับฐานข้อมูล - กรุณารอสักครู่"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "เริ่มต้นฐานข้อมูลไม่สำเร็จ - จะออกใน {} วินาที"
+
+msgctxt "#25004"
+msgid "Play main title: {0:d}"
+msgstr "เล่นชื่อเรื่องหลัก: {0:d}"
+
+msgctxt "#25005"
+msgid "Title: {0:d}"
+msgstr "ชื่อเรื่อง: {0:d}"
+
+msgctxt "#25007"
+msgid "Chapters: {0:d} - duration: {1:s}"
+msgstr "บท: {0:d} - ระยะเวลา: {1:s}"
+
+msgctxt "#25010"
+msgid "Chapter {0:d}"
+msgstr "บท {0:d}"
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "ไม่พบเพลย์ลิสต์ภาพยนตร์ที่ถูกต้อง"
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "ไม่พบเพลย์ลิสต์ตอนที่ถูกต้อง"
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "เลือกเมนูอัตโนมัติ"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "ใช้โดย {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "ใช้โดยภาพยนตร์"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "ใช้โดยวิดีโอพิเศษ"
+
+msgctxt "#29803"
+msgid "BD-J menu error"
+msgstr "ข้อผิดพลาดของเมนู BD-J"
+
+msgctxt "#29804"
+msgid "There was an error encountered loading Java, so BD-J menus will not be functional at this time. BD-J menus require the Java Runtime Environment so make sure this is installed and functioning on your system."
+msgstr "เกิดข้อผิดพลาดในการโหลด Java เมนู BD-J จึงจะยังใช้งานไม่ได้ในขณะนี้ เมนู BD-J ต้องใช้ Java Runtime Environment โปรดตรวจสอบว่าติดตั้งและทำงานอยู่ในระบบของคุณ"
+
+msgctxt "#29805"
+msgid "This Blu-ray disc (or file) is encrypted and can't be played."
+msgstr "แผ่น (หรือไฟล์) Blu-ray นี้ถูกเข้ารหัสและไม่สามารถเล่นได้"
+
+msgctxt "#29983"
+msgid "RDS informs you about traffic advisory messages"
+msgstr "RDS แจ้งข้อความประกาศการจราจรให้คุณทราบ"
+
+msgctxt "#29995"
+msgid "{0:s} (Disc {1:s})"
+msgstr "{0:s} (แผ่น {1:s})"
+
+msgctxt "#33033"
+msgid "Map list {0:s} category"
+msgstr "จับคู่หมวด {0:s} ของรายการ"
+
+msgctxt "#33038"
+msgid "{0:s} day"
+msgstr "{0:s} วัน"
+
+msgctxt "#33040"
+msgid "{0:s} devices"
+msgstr "อุปกรณ์ {0:s}"
+
+msgctxt "#33104"
+msgid "You have previously enabled the web interface without setting up a password. The web server has been disabled until you either explicitly allow this or set up authentication. Please review your settings."
+msgstr "ก่อนหน้านี้คุณเปิดใช้งานส่วนติดต่อผ่านเว็บโดยไม่ได้ตั้งรหัสผ่าน เว็บเซิร์ฟเวอร์ถูกปิดใช้งานจนกว่าคุณจะอนุญาตอย่างชัดเจนหรือตั้งค่าการยืนยันตัวตน โปรดตรวจสอบการตั้งค่าของคุณ"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "เมื่อคุณต้องป้อนข้อความ แป้นพิมพ์เสมือนของ Kodi จะแสดงขึ้นแทนแป้นพิมพ์ tvOS ในตัว"
+
+msgctxt "#34009"
+msgid "Siri remote pan gesture horizontal sensitivity"
+msgstr "ความไวของท่าทางการลากแนวนอนของรีโมต Siri"
+
+msgctxt "#34010"
+msgid "Siri remote pan gesture vertical sensitivity"
+msgstr "ความไวของท่าทางการลากแนวตั้งของรีโมต Siri"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "รวม LFE เมื่อดาวน์มิกซ์"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "หากเปิดใช้งาน การตั้งค่านี้จะรวมช่อง LFE เข้าในการมิกซ์เมื่อไม่มีช่องเอาต์พุต LFE โดยเฉพาะ ซึ่งเหมาะกับลำโพงเต็มช่วงเท่านั้น"
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "ปิด"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#34129"
+msgid "352.8"
+msgstr "352.8"
+
+msgctxt "#34130"
+msgid "384.0"
+msgstr "384.0"
+
+msgctxt "#34220"
+msgid "HDR status"
+msgstr "สถานะ HDR"
+
+msgctxt "#34224"
+msgid "Tone mapping method"
+msgstr "วิธี Tone mapping"
+
+msgctxt "#35014"
+msgid "Some controllers have buttons and axes that interfere with mapping. Press these now to disable them:[CR]{0:s}"
+msgstr "ตัวควบคุมบางตัวมีปุ่มและแกนที่รบกวนการแมป กดปุ่มเหล่านี้ตอนนี้เพื่อปิดใช้งาน:[CR]{0:s}"
+
+msgctxt "#35015"
+msgid "Button {0:d}"
+msgstr "ปุ่ม {0:d}"
+
+msgctxt "#35016"
+msgid "Axis {0:d}"
+msgstr "แกน {0:d}"
+
+msgctxt "#35019"
+msgid "Ignore input"
+msgstr "ไม่สนใจอินพุต"
+
+msgctxt "#35020"
+msgid "Press all analog buttons now to detect them:[CR][CR]{0:s}"
+msgstr "กดปุ่มอนาล็อกทั้งหมดตอนนี้เพื่อตรวจจับ:[CR][CR]{0:s}"
+
+msgctxt "#35021"
+msgid "Get all"
+msgstr "รับทั้งหมด"
+
+msgctxt "#35022"
+msgid "Nothing to map"
+msgstr "ไม่มีอะไรให้แมป"
+
+msgctxt "#35047"
+msgid "Driver settings"
+msgstr "การตั้งค่าไดรเวอร์"
+
+msgctxt "#35048"
+msgid "View and configure peripheral add-ons."
+msgstr "ดูและปรับแต่งส่วนเสริมอุปกรณ์ต่อพ่วง"
+
+msgctxt "#35053"
+msgid "Enable rumble for notifications"
+msgstr "เปิดใช้การสั่นสำหรับการแจ้งเตือน"
+
+msgctxt "#35054"
+msgid "Activates controller rumble motors when a notification occurs."
+msgstr "เปิดมอเตอร์สั่นของคอนโทรลเลอร์เมื่อมีการแจ้งเตือน"
+
+msgctxt "#35071"
+msgid "Racing wheel"
+msgstr "พวงมาลัยแข่งรถ"
+
+msgctxt "#35072"
+msgid "Paddles"
+msgstr "แพดเดิล"
+
+msgctxt "#35073"
+msgid "Joysticks"
+msgstr "จอยสติ๊ก"
+
+msgctxt "#35090"
+msgid "Press {0:s}"
+msgstr "กด {0:s}"
+
+msgctxt "#35091"
+msgid "Press {0:s} ({1:d})"
+msgstr "กด {0:s} ({1:d})"
+
+msgctxt "#35092"
+msgid "Move {0:s} up"
+msgstr "เลื่อน {0:s} ขึ้น"
+
+msgctxt "#35093"
+msgid "Move {0:s} up ({1:d})"
+msgstr "เลื่อน {0:s} ขึ้น ({1:d})"
+
+msgctxt "#35094"
+msgid "Move {0:s} down"
+msgstr "เลื่อน {0:s} ลง"
+
+msgctxt "#35095"
+msgid "Move {0:s} down ({1:d})"
+msgstr "เลื่อน {0:s} ลง ({1:d})"
+
+msgctxt "#35096"
+msgid "Move {0:s} right"
+msgstr "เลื่อน {0:s} ไปทางขวา"
+
+msgctxt "#35097"
+msgid "Move {0:s} right ({1:d})"
+msgstr "เลื่อน {0:s} ไปทางขวา ({1:d})"
+
+msgctxt "#35098"
+msgid "Move {0:s} left"
+msgstr "เลื่อน {0:s} ไปทางซ้าย"
+
+msgctxt "#35099"
+msgid "Move {0:s} left ({1:d})"
+msgstr "เลื่อน {0:s} ไปทางซ้าย ({1:d})"
+
+msgctxt "#35100"
+msgid "Enable controller support"
+msgstr "เปิดใช้งานการรองรับคอนโทรลเลอร์"
+
+msgctxt "#35102"
+msgid "Disable controllers when this device is present"
+msgstr "ปิดใช้งานคอนโทรลเลอร์เมื่อมีอุปกรณ์นี้อยู่"
+
+msgctxt "#35104"
+msgid "Pointers"
+msgstr "ตัวชี้"
+
+msgctxt "#35105"
+msgid "Light gun"
+msgstr "ปืนแสง"
+
+msgctxt "#35106"
+msgid "Shoot offscreen"
+msgstr "ยิงออกนอกจอ"
+
+msgctxt "#35107"
+msgid "Console switches"
+msgstr "สวิตช์คอนโซล"
+
+msgctxt "#35108"
+msgid "Hardware buttons"
+msgstr "ปุ่มฮาร์ดแวร์"
+
+msgctxt "#35109"
+msgid "Keypad"
+msgstr "แป้นตัวเลข"
+
+msgctxt "#35110"
+msgid "Ports"
+msgstr "พอร์ต"
+
+msgctxt "#35111"
+msgid "Port Setup"
+msgstr "การตั้งค่าพอร์ต"
+
+msgctxt "#35112"
+msgid "Port {0:s}"
+msgstr "พอร์ต {0:s}"
+
+msgctxt "#35113"
+msgid "Select a Controller"
+msgstr "เลือกคอนโทรลเลอร์"
+
+msgctxt "#35114"
+msgid "Failed to change controller"
+msgstr "เปลี่ยนคอนโทรลเลอร์ไม่สำเร็จ"
+
+msgctxt "#35150"
+msgid "Keyboard"
+msgstr "แป้นพิมพ์"
+
+msgctxt "#35151"
+msgid "Player configuration"
+msgstr "การกำหนดค่าผู้เล่น"
+
+msgctxt "#35152"
+msgid "Enable keyboard"
+msgstr "เปิดใช้งานแป้นพิมพ์"
+
+msgctxt "#35153"
+msgid "This allows the keyboard to emulate up to 8 game controllers. If disabled, the keyboard can still be used to control emulators like DOSBox which require a full keyboard."
+msgstr "ช่วยให้แป้นพิมพ์จำลองเป็นคอนโทรลเลอร์เกมได้สูงสุด 8 ตัว หากปิดใช้งาน ยังคงใช้แป้นพิมพ์ควบคุมอีมูเลเตอร์อย่าง DOSBox ที่ต้องใช้แป้นพิมพ์เต็มรูปแบบได้"
+
+msgctxt "#35154"
+msgid "Number of keyboard players"
+msgstr "จำนวนผู้เล่นแป้นพิมพ์"
+
+msgctxt "#35155"
+msgid "Set the number of players using the keyboard. This is intended for devices that use keyboard drivers, but you can also see how many people fit around a keyboard!"
+msgstr "ตั้งจำนวนผู้เล่นที่ใช้แป้นพิมพ์ ตัวเลือกนี้มีไว้สำหรับอุปกรณ์ที่ใช้ไดรเวอร์แป้นพิมพ์ แต่คุณก็ลองดูได้ว่ามีกี่คนที่นั่งรอบแป้นพิมพ์ได้!"
+
+msgctxt "#35156"
+msgid "{0:d}"
+msgstr "{0:d}"
+
+msgctxt "#35157"
+msgid "Configure keyboard player 1"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 1"
+
+msgctxt "#35158"
+msgid "Configure keyboard player 2"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 2"
+
+msgctxt "#35159"
+msgid "Configure keyboard player 3"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 3"
+
+msgctxt "#35160"
+msgid "Configure keyboard player 4"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 4"
+
+msgctxt "#35161"
+msgid "Configure keyboard player 5"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 5"
+
+msgctxt "#35162"
+msgid "Configure keyboard player 6"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 6"
+
+msgctxt "#35163"
+msgid "Configure keyboard player 7"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 7"
+
+msgctxt "#35164"
+msgid "Configure keyboard player 8"
+msgstr "ปรับแต่งผู้เล่นแป้นพิมพ์ 8"
+
+msgctxt "#35165"
+msgid "Keyboard player"
+msgstr "ผู้เล่นแป้นพิมพ์"
+
+msgctxt "#35166"
+msgid "All keys"
+msgstr "ทุกปุ่ม"
+
+msgctxt "#35167"
+msgid "Single keys"
+msgstr "ปุ่มเดี่ยว"
+
+msgctxt "#35168"
+msgid "Select key"
+msgstr "เลือกปุ่ม"
+
+msgctxt "#35169"
+msgid "Press a key"
+msgstr "กดปุ่มหนึ่ง"
+
+msgctxt "#35170"
+msgid "Press a key ({1:d})"
+msgstr "กดปุ่มหนึ่ง ({1:d})"
+
+msgctxt "#35171"
+msgid "Mouse"
+msgstr "เมาส์"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "ผู้เล่น"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "ไม่มีคอนโทรลเลอร์ที่เชื่อมต่อ"
+
+msgctxt "#35200"
+msgid "ALL YOUR BASE ARE BELONG[CR]TO US"
+msgstr "ALL YOUR BASE ARE BELONG[CR]TO US"
+
+msgctxt "#35201"
+msgid "Gameplay"
+msgstr "การเล่นเกม"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "เล่นเกมให้ตรงจังหวะกับจอเมื่ออัตราใกล้เคียงกัน และสุ่มตัวอย่างเสียงใหม่ให้ตรงกัน ช่วยหลีกเลี่ยงเฟรมซ้ำและลดความหน่วงของอินพุต"
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "เปิดใช้งานการย้อนกลับ (หากรองรับ)"
+
+msgctxt "#35204"
+msgid "Enable real-time rewinding during game play, if supported. Press rewind or manually seek backwards using the seek bar."
+msgstr "เปิดใช้งานการย้อนกลับแบบเรียลไทม์ระหว่างเล่นเกม หากรองรับ กดย้อนกลับหรือเลื่อนย้อนหลังเองด้วยแถบเลื่อนเวลา"
+
+msgctxt "#35205"
+msgid "Maximum rewind time"
+msgstr "เวลาย้อนกลับสูงสุด"
+
+msgctxt "#35206"
+msgid "Maximum time possible to rewind, if supported. Large rewind histories can use a lot of RAM."
+msgstr "เวลาสูงสุดที่ย้อนกลับได้ หากรองรับ ประวัติการย้อนกลับที่ยาวอาจใช้ RAM มาก"
+
+msgctxt "#35207"
+msgid "Emulators"
+msgstr "อีมูเลเตอร์"
+
+msgctxt "#35208"
+msgid "Standalone games"
+msgstr "เกมแบบสแตนด์อโลน"
+
+msgctxt "#35209"
+msgid "Game resources"
+msgstr "ทรัพยากรเกม"
+
+msgctxt "#35210"
+msgid "Failed to play game"
+msgstr "เล่นเกมไม่สำเร็จ"
+
+msgctxt "#35211"
+msgid "This game requires the following add-on: {0:s}"
+msgstr "เกมนี้ต้องใช้ส่วนเสริมต่อไปนี้: {0:s}"
+
+msgctxt "#35212"
+msgid "This game isn't compatible with any available emulators."
+msgstr "เกมนี้ไม่เข้ากันกับอีมูเลเตอร์ที่มีอยู่"
+
+msgctxt "#35213"
+msgid "The emulator \"{0:s}\" had an internal error."
+msgstr "อีมูเลเตอร์ \"{0:s}\" เกิดข้อผิดพลาดภายใน"
+
+msgctxt "#35214"
+msgid "This game can only be played directly from a hard drive or partition. Compressed files must be extracted."
+msgstr "เกมนี้เล่นได้โดยตรงจากฮาร์ดไดร์ฟหรือพาร์ทิชันเท่านั้น ต้องแตกไฟล์บีบอัดก่อน"
+
+msgctxt "#35215"
+msgid "This game depends on a disabled add-on. Would you like to enable it?"
+msgstr "เกมนี้ขึ้นอยู่กับส่วนเสริมที่ถูกปิดใช้งาน คุณต้องการเปิดใช้งานหรือไม่?"
+
+msgctxt "#35216"
+msgid "Support add-ons"
+msgstr "ส่วนเสริมสนับสนุน"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "สถานะที่บันทึกนี้โหลดได้เฉพาะกับ \"{0:s}\" ลบสถานะที่บันทึกและดำเนินการต่อหรือไม่?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "ลบสถานะที่บันทึก"
+
+msgctxt "#35219"
+msgid "The required files can't be found."
+msgstr "ไม่พบไฟล์ที่จำเป็น"
+
+msgctxt "#35220"
+msgid "Game providers"
+msgstr "ผู้ให้บริการเกม"
+
+msgctxt "#35223"
+msgid "Missing: {0:s}"
+msgstr "ขาดหายไป: {0:s}"
+
+msgctxt "#35224"
+msgid "Pause / Resume"
+msgstr "หยุดชั่วคราว / เล่นต่อ"
+
+msgctxt "#35225"
+msgid "Video filter"
+msgstr "ตัวกรองวิดีโอ"
+
+msgctxt "#35226"
+msgid "Advanced settings"
+msgstr "การตั้งค่าขั้นสูง"
+
+msgctxt "#35227"
+msgid "Rotation"
+msgstr "การหมุน"
+
+msgctxt "#35228"
+msgid "0°"
+msgstr "0°"
+
+msgctxt "#35229"
+msgid "90°"
+msgstr "90°"
+
+msgctxt "#35230"
+msgid "180°"
+msgstr "180°"
+
+msgctxt "#35231"
+msgid "270°"
+msgstr "270°"
+
+msgctxt "#35232"
+msgid "Fullscreen"
+msgstr "เต็มจอ"
+
+msgctxt "#35233"
+msgid "Stretch mode"
+msgstr "โหมดการยืดภาพ"
+
+msgctxt "#35234"
+msgid "Controls"
+msgstr "การควบคุม"
+
+msgctxt "#35235"
+msgid "Press {0:s} to open the in-game menu."
+msgstr "กด {0:s} เพื่อเปิดเมนูในเกม"
+
+msgctxt "#35236"
+msgid "In this release, only controllers can be used to play games."
+msgstr "ในรุ่นนี้ เล่นเกมได้ด้วยคอนโทรลเลอร์เท่านั้น"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "พิกเซลสี่เหลี่ยมจัตุรัส"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "จำนวนเต็ม"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "จำนวนเต็ม (พิกเซลสี่เหลี่ยมจัตุรัส)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "อีมูเลเตอร์ \"{0:s}\" ไม่พบ {1:s}"
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "อีมูเลเตอร์ \"{0:s}\" ไม่พบไฟล์ที่ต้องใช้ เช่น ไฟล์ BIOS"
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "การเปลี่ยนแปลงความเร็วสูงสุด"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "อัตราของเกมเองต่างจากอัตราของจอได้มากเท่าใดและยังเล่นตรงจังหวะกับจอได้ ความเร็วและเสียงจะเปลี่ยนไปได้ไม่เกินค่านี้"
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "บันทึก / โหลด"
+
+msgctxt "#35250"
+msgid "Add games..."
+msgstr "เพิ่มเกม..."
+
+msgctxt "#35251"
+msgid "Add game source"
+msgstr "เพิ่มแหล่งเกม"
+
+msgctxt "#35252"
+msgid "Edit game source"
+msgstr "แก้ไขแหล่งเกม"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "เปิดใช้งานการบันทึกอัตโนมัติ (หากรองรับ)"
+
+msgctxt "#35254"
+msgid "Save the game automatically during game play, if supported. Resume playing where you left off."
+msgstr "บันทึกเกมโดยอัตโนมัติระหว่างเล่น หากรองรับ เล่นต่อจากที่ค้างไว้"
+
+msgctxt "#35256"
+msgid "Failed to install add-on."
+msgstr "ติดตั้งส่วนเสริมไม่สำเร็จ"
+
+msgctxt "#35257"
+msgid "Installed"
+msgstr "ติดตั้งแล้ว"
+
+msgctxt "#35258"
+msgid "Select emulator for {0:s} file"
+msgstr "เลือกอีมูเลเตอร์สำหรับไฟล์ {0:s}"
+
+msgctxt "#35259"
+msgid "Saved"
+msgstr "บันทึกแล้ว"
+
+msgctxt "#35260"
+msgid "Select savestate"
+msgstr "เลือกสถานะที่บันทึก"
+
+msgctxt "#35261"
+msgid "New"
+msgstr "ใหม่"
+
+msgctxt "#35262"
+msgid "Enter your RetroAchievements account username"
+msgstr "ป้อนชื่อผู้ใช้บัญชี RetroAchievements ของคุณ"
+
+msgctxt "#35263"
+msgid "Enter your RetroAchievements account password"
+msgstr "ป้อนรหัสผ่านบัญชี RetroAchievements ของคุณ"
+
+msgctxt "#35264"
+msgid "RetroAchievements"
+msgstr "RetroAchievements"
+
+msgctxt "#35265"
+msgid "Incorrect User/Password!"
+msgstr "ชื่อผู้ใช้/รหัสผ่านไม่ถูกต้อง!"
+
+msgctxt "#35266"
+msgid "Failed to contact server"
+msgstr "ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ"
+
+msgctxt "#35267"
+msgid "Invalid response from server"
+msgstr "การตอบกลับจากเซิร์ฟเวอร์ไม่ถูกต้อง"
+
+msgctxt "#35268"
+msgid "Logged in"
+msgstr "เข้าสู่ระบบแล้ว"
+
+msgctxt "#35269"
+msgid "Toggle this setting to log in or out of RetroAchievements."
+msgstr "สลับการตั้งค่านี้เพื่อเข้าสู่ระบบหรือออกจากระบบ RetroAchievements"
+
+msgctxt "#35270"
+msgid "Your account is not verified. Please check your email to complete your sign up."
+msgstr "บัญชีของคุณยังไม่ได้รับการยืนยัน โปรดตรวจสอบอีเมลเพื่อสมัครให้เสร็จสมบูรณ์"
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "เมนูแผ่น"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "การเลือกแผ่น"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "ไม่มีแผ่น"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "ดีดออก"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "ใส่"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "เล่นเกมต่อ"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "ไม่สามารถดีดแผ่นออกได้ในขณะนี้"
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "ไม่สามารถใส่แผ่นได้ในขณะนี้"
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "เลือกแผ่น"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "ปลดล็อกความสำเร็จแล้ว"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "เล่นเกมจนเชี่ยวชาญ"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "เล่นเกมจบแล้ว"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "ปลดล็อกความสำเร็จแล้ว {0:d} จาก {1:d}"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "เข้าสู่ระบบ RetroAchievements ในการตั้งค่าเพื่อใช้ฟีเจอร์นี้"
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "เกมนี้ไม่รองรับ RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "ความสำเร็จ"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "สำเร็จแล้ว {0:d}%"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "ปลดล็อกเมื่อ {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "ทั่วไป"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "ไม่ค่อยพบ"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "หายาก"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "หายากมาก"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} แต้ม"
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "เข้าสู่ระบบในชื่อ {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "การปลดล็อกจะถูกส่งเมื่อการเชื่อมต่อกลับมา"
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "ส่งการปลดล็อกที่ค้างอยู่แล้ว"
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "สถานะที่บันทึกนี้ถูกบีบอัดและ Kodi เวอร์ชั่นนี้โหลดไม่ได้"
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "ยังกำลังค้นหาเกมนี้..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi เริ่มต้นการเรนเดอร์ {0:s} สำหรับเกมนี้ไม่ได้ จอแสดงผลนี้รองรับ {1:s}"
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi เริ่มต้นการเรนเดอร์ {0:s} สำหรับเกมนี้บนจอแสดงผลนี้ไม่ได้"
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "รับความสำเร็จที่มีคะแนนสองเท่า ย้อนกลับ การโหลดสถานะที่บันทึก สโลว์โมชั่น และโกงจะใช้ไม่ได้ขณะเปิดอยู่ และการเปิดจะรีสตาร์ทเกม"
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "โหมดเอนคอร์"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "อนุญาตให้ความสำเร็จที่คุณได้รับแล้วถูกกระตุ้นอีกครั้ง"
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} ไม่พร้อมใช้งาน"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "โหมดฮาร์ดคอร์ถูกปิด ความสำเร็จจะได้รับในโหมดทั่วไป"
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "ชุดย่อยเสร็จสิ้น"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "การโหลดสถานะที่บันทึก"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "ย้อนกลับเร็ว"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "คู่มือ"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "โกง"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "โฟลเดอร์โกง"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "ตั้งโฟลเดอร์ที่กำหนดเองซึ่งมีรหัสโกงของ libretro หรือติดตั้งรหัสโกงในตัวจัดการส่วนเสริม"
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "ไม่พบรหัสโกงสำหรับเกมนี้"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "ชุดรหัสโกง..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "มีหลายชุดรหัสโกงที่ตรงกับเกมนี้ เลือกหนึ่งชุดเพื่อโหลดรหัสโกง"
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "เปิดใช้รหัสโกง 1 รายการ"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "เปิดใช้รหัสโกง {0:d} รายการ"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "มีรหัสโกง 0 รายการ"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "ตารางคะแนน"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "ตารางคะแนนเป็นแบบอ่านอย่างเดียวจนกว่าอีมูเลเตอร์นี้จะได้รับอนุมัติสำหรับโหมดฮาร์ดคอร์"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "ลงชื่อเข้าใช้ RetroAchievements เพื่อดูตารางคะแนน"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "เกมนี้ไม่มีตารางคะแนน"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "เวลาที่เร็วที่สุด"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "เวลาที่นานที่สุด"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "คะแนนต่ำสุด"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "คะแนนสูงสุด"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} รายการ"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "อันดับของคุณ: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "ไม่มีอันดับ"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "กำลังโหลดอันดับ..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "ไม่สามารถโหลดอันดับได้"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "อันดับ"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "คะแนน"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "เมื่อวาน"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "{0:d} วันที่แล้ว"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "{0:d} เดือนที่แล้ว"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "{0:d} ปีที่แล้ว"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "สถิติดีที่สุดของคุณ"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "เดือนที่แล้ว"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "ปีที่แล้ว"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "เริ่มการแข่งขันตารางคะแนนแล้ว"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "การแข่งขันตารางคะแนนล้มเหลว"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "ส่งการแข่งขันตารางคะแนนแล้ว"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "อันดับของคุณ: {0:d} จาก {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "สถิติดีที่สุดของคุณยังคงเป็น {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "ตัวบอกความท้าทาย"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "ตัวบอก"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "แสดงตัวบอกความท้าทายที่มุมจอขณะกำลังพยายามทำความสำเร็จ"
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "สแกนเพื่อสร้างบัญชี RetroAchievements ฟรี"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "รับความสำเร็จ ติดตามความคืบหน้า และเปรียบเทียบกับผู้เล่นคนอื่น"
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "ยังไม่มีใครส่งผลมายังตารางคะแนนนี้"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "ไม่สามารถโหลดตารางคะแนนได้"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "สร้างบัญชีฟรี"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} รายการ"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} รายการ"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "ผลของคุณ"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "ส่งเมื่อ"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "ยังไม่ได้ส่ง"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "คุณ:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "อีมูเลเตอร์เริ่มต้น"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "ปัจจุบัน"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "โหมดฮาร์ดคอร์"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "สโลว์โมชั่น"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "การเริ่มเซสชันฮาร์ดคอร์จะรีสตาร์ทเกม ความคืบหน้าที่ยังไม่ได้บันทึกจะสูญหาย"
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "โหมดฮาร์ดคอร์: ปลดล็อกความสำเร็จแล้ว {0:d} จาก {1:d}"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "พลาดได้"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "ชุดความสำเร็จ"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "ผ่านแล้ว"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "อีก {0:d} จาก {1:d} จึงจะผ่าน"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "ปิดอยู่"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "ชุดหลัก"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "กำลังพยายามทำ"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "มีผลเมื่อคุณโหลดเกมครั้งถัดไป"
+
+msgctxt "#36013"
+msgid "CEC client device mode"
+msgstr "โหมดอุปกรณ์ลูกข่าย CEC"
+
+msgctxt "#36040"
+msgid "Detected version of libCEC interface ({0:x}) is lower than the supported version {1:x}."
+msgstr "libCEC อินเทอร์เฟซเวอร์ชั่นที่ตรวจพบ ({0:x}) ต่ำกว่าเวอร์ชั่นที่รองรับ {1:x}"
+
+msgctxt "#36047"
+msgid "Remote button press delay before repeating (ms)"
+msgstr "การหน่วงเวลาการกดปุ่มรีโมตก่อนเริ่มทำซ้ำ (ms)"
+
+msgctxt "#36048"
+msgid "Remote button press repeat rate (ms)"
+msgstr "อัตราการทำซ้ำของการกดปุ่มรีโมต (ms)"
+
+msgctxt "#36049"
+msgid "Remote button press release time (ms)"
+msgstr "เวลาปล่อยการกดปุ่มรีโมต (ms)"
+
+msgctxt "#36050"
+msgid "On start"
+msgstr "เมื่อเริ่มต้น"
+
+msgctxt "#36051"
+msgid "Recording Device"
+msgstr "อุปกรณ์บันทึก"
+
+msgctxt "#36052"
+msgid "Playback Device"
+msgstr "อุปกรณ์เล่น"
+
+msgctxt "#36053"
+msgid "Tuner Device"
+msgstr "อุปกรณ์จูนเนอร์"
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "หมดเวลาการกดปุ่มรีโมตสองครั้ง (ms) (0 = ปิด)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "เสมอ"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "ยกเว้นขณะกำลังเล่นสื่อ"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "ส่งคำสั่งระดับเสียงผ่าน CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "ใช้สมดุลความสว่าง HDR/SDR ของระบบ"
+
+msgctxt "#36097"
+msgid "GUI peak luminance in HDR PQ mode"
+msgstr "ความสว่างสูงสุดของ GUI ในโหมด HDR PQ"
+
+msgctxt "#36098"
+msgid "Use 10 bit for SDR"
+msgstr "ใช้ 10 บิตสำหรับ SDR"
+
+msgctxt "#36116"
+msgid "Choose which character set is used for displaying text in the user interface. This doesn't change the character set used for subtitles, for that go to Player > Language."
+msgstr "เลือกชุดอักขระที่ใช้แสดงข้อความในส่วนติดต่อผู้ใช้ ตัวเลือกนี้ไม่เปลี่ยนชุดอักขระที่ใช้กับคำบรรยาย ซึ่งต้องไปที่ ตัวเล่น > ภาษา"
+
+msgctxt "#36141"
+msgid "Show information for unwatched media in the video library or hide them if not selected to prevent spoilers. Available options are 'Movie plot', 'Episode plot' and 'Episode thumb'."
+msgstr "แสดงข้อมูลสำหรับสื่อที่ยังไม่ดูในคลังข้อมูลวิดีโอ หรือซ่อนหากไม่ได้เลือกเพื่อป้องกันการสปอยล์ ตัวเลือกที่มีคือ 'เรื่องย่อ ภาพยนตร์', 'เรื่องย่อ ตอน' และ 'รูปย่อตอน'"
+
+msgctxt "#36145"
+msgid "When enabled, movies belonging to a \"Movie set\" are grouped together under one entry for the set in the movie library, this entry can then be opened to display the individual movies. When disabled, each movie will have its own entry in the movie library even if it belongs to a set."
+msgstr "เมื่อเปิดใช้งาน ภาพยนตร์ที่อยู่ใน \"ภาพยนตร์ชุด\" จะถูกจัดกลุ่มไว้ภายใต้รายการเดียวของชุดนั้นในคลังภาพยนตร์ และเปิดรายการนี้เพื่อแสดงภาพยนตร์แต่ละเรื่องได้ เมื่อปิดใช้งาน ภาพยนตร์แต่ละเรื่องจะมีรายการของตัวเองในคลังภาพยนตร์ แม้จะอยู่ในชุดก็ตาม"
+
+msgctxt "#36150"
+msgid "Import an XML file into the video library database."
+msgstr "นำเข้าไฟล์ XML ไปยังฐานข้อมูลคลังข้อมูลวิดีโอ"
+
+msgctxt "#36152"
+msgid "Enable automatic playback of the next file in the list for selected playlist types."
+msgstr "เปิดใช้งานการเล่นไฟล์ถัดไปในรายการโดยอัตโนมัติสำหรับชนิดรายการเล่นที่เลือก"
+
+msgctxt "#36161"
+msgid "Select an action Kodi will perform on startup."
+msgstr "เลือกการดำเนินการที่ Kodi จะทำเมื่อเริ่มต้น"
+
+msgctxt "#36172"
+msgid "Enable PRIME decoding of video files"
+msgstr "เปิดใช้งานการถอดรหัส PRIME ของไฟล์วิดีโอ"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "สลับระหว่าง [เลือก], [เล่น] (ค่าเริ่มต้น), [แสดงข้อมูล] และ [เพิ่มลงรายการที่จะเล่น][CR][เลือก] จะเปิดเมนูบริบทเพื่อเลือกรายการ เช่น แสดงข้อมูล[CR][เล่น] จะเล่นวิดีโอตามที่กำหนดในการตั้งค่า 'การเล่นเริ่มต้น'[CR][แสดงข้อมูล] จะเปิดกล่องข้อมูลของวิดีโอ[CR][เพิ่มลงรายการที่จะเล่น] จะต่อวิดีโอท้ายรายการเล่นวิดีโอ"
+
+msgctxt "#36178"
+msgid "Extract metadata information such as codec and aspect ratio from videos."
+msgstr "ดึงข้อมูลเมต้า เช่น โคเดกและอัตราส่วนภาพ จากวิดีโอ"
+
+msgctxt "#36180"
+msgid "Extract thumbnails to display in library mode."
+msgstr "ดึงรูปย่อเพื่อแสดงในโหมดคลังข้อมูล"
+
+msgctxt "#36185"
+msgid "Set the font type to be used for subtitles."
+msgstr "ตั้งชนิดตัวอักษรที่ใช้กับคำบรรยาย"
+
+msgctxt "#36190"
+msgid "Override subtitles fonts in subtitle formats such as ASS / SSA."
+msgstr "แทนที่ตัวอักษรของคำบรรยายในรูปแบบคำบรรยายเช่น ASS / SSA"
+
+msgctxt "#36192"
+msgid "Location of subtitles on the screen. [Bottom of video] / [Top of video] When possible the subtitles will be positioned within the video area (depends on video encoding). Please note that some forced positions in the subtitles cannot be changed."
+msgstr "ตำแหน่งของคำบรรยายบนหน้าจอ [ล่างสุดของวิดีโอ] / [บนสุดของวิดีโอ] หากเป็นไปได้ คำบรรยายจะอยู่ในพื้นที่วิดีโอ (ขึ้นอยู่กับการเข้ารหัสวิดีโอ) โปรดทราบว่าตำแหน่งบังคับบางอย่างในคำบรรยายไม่สามารถเปลี่ยนได้"
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "สลับระหว่าง [ถามหากเล่นต่อได้] (ค่าเริ่มต้น), [เล่นต่อ] และ [เล่นจากจุดเริ่มต้น][CR][ถามหากเล่นต่อได้] จะถามว่าจะเล่นจากจุดเริ่มต้นหรือเล่นต่อ (หากมีจุดเล่นต่อ)[CR][เล่นต่อ] จะเล่นต่อโดยอัตโนมัติจากตำแหน่งล่าสุดที่คุณดูอยู่ หากไม่มีจุดเล่นต่อ จะเริ่มเล่นจากจุดเริ่มต้นโดยอัตโนมัติ[CR][เล่นจากจุดเริ่มต้น] จะเริ่มเล่นจากจุดเริ่มต้นโดยอัตโนมัติ โดยไม่สนใจตำแหน่งเล่นต่อที่มีอยู่"
+
+msgctxt "#36205"
+msgid "Sort the channels by channel number from the backend, but use local numbering for channels."
+msgstr "เรียงช่องตามหมายเลขช่องจากส่วนหลัง แต่ใช้การกำหนดหมายเลขภายในเครื่องสำหรับช่อง"
+
+msgctxt "#36206"
+msgid "Use the channel numbering from the backend."
+msgstr "ใช้การกำหนดหมายเลขช่องจากส่วนหลัง"
+
+msgctxt "#36209"
+msgid "Clear the databases for PVR data like channels, groups, reminders and guide. Please note that not all data can be restored from the backend afterwards."
+msgstr "ล้างฐานข้อมูลของข้อมูล PVR เช่น ช่อง กลุ่ม การเตือน และไกด์ โปรดทราบว่าข้อมูลบางส่วนไม่สามารถกู้คืนจากส่วนหลังได้ภายหลัง"
+
+msgctxt "#36210"
+msgid "Open the client priorities dialog which allows modifying the priority for enabled PVR clients according to your personal preferences, for instance to order channels client by client. Higher value means higher priority."
+msgstr "เปิดกล่องลำดับความสำคัญของลูกข่ายซึ่งให้แก้ไขลำดับความสำคัญของลูกข่าย PVR ที่เปิดใช้งานตามความชอบของคุณ เช่น เรียงช่องทีละลูกข่าย ค่ายิ่งสูงยิ่งสำคัญ"
+
+msgctxt "#36211"
+msgid "This category contains the settings for PVR channels and channel groups."
+msgstr "หมวดนี้มีการตั้งค่าสำหรับช่อง PVR และกลุ่มช่อง"
+
+msgctxt "#36214"
+msgid "Preselect the playing channel in windows and dialogs containing channel lists. If enabled and there is a playing channel, the playing channel will be selected when opening a window or dialog containing a channel list. If disabled, the channel previously selected in a window or dialog will be selected when opening a window containing a channel list. "
+msgstr "เลือกช่องที่กำลังเล่นไว้ล่วงหน้าในหน้าต่างและกล่องโต้ตอบที่มีรายการช่อง หากเปิดใช้งานและมีช่องที่กำลังเล่น จะเลือกช่องที่กำลังเล่นเมื่อเปิดหน้าต่างหรือกล่องโต้ตอบที่มีรายการช่อง หากปิดใช้งาน จะเลือกช่องที่เลือกไว้ก่อนหน้าในหน้าต่างหรือกล่องโต้ตอบเมื่อเปิดหน้าต่างที่มีรายการช่อง "
+
+msgctxt "#36219"
+msgid "Number of past days to show in the guide and to import from backends."
+msgstr "จำนวนวันย้อนหลังที่แสดงในไกด์และนำเข้าจากส่วนหลัง"
+
+msgctxt "#36220"
+msgid "Number of future days to show in the guide and to import from backends."
+msgstr "จำนวนวันล่วงหน้าที่แสดงในไกด์และนำเข้าจากส่วนหลัง"
+
+msgctxt "#36223"
+msgid "Enable PRIME hardware decoding of video files, used if ffmpeg PRIME hwaccel is available."
+msgstr "เปิดใช้งานการถอดรหัสด้วยฮาร์ดแวร์ PRIME ของไฟล์วิดีโอ ใช้เมื่อมี ffmpeg PRIME hwaccel"
+
+msgctxt "#36227"
+msgid "Switch to full screen display when starting playback of channels."
+msgstr "สลับไปยังการแสดงผลเต็มจอเมื่อเริ่มเล่นช่อง"
+
+msgctxt "#36228"
+msgid "Set the colour to be used for the subtitle background."
+msgstr "ตั้งสีที่ใช้กับพื้นหลังของคำบรรยาย"
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "ตั้งความทึบของพื้นหลังคำบรรยาย"
+
+msgctxt "#36231"
+msgid "When flipping through channels using channel up/down buttons, channel switches must be confirmed using the OK button."
+msgstr "เมื่อไล่เปลี่ยนช่องด้วยปุ่มช่องขึ้น/ลง ต้องยืนยันการเปลี่ยนช่องด้วยปุ่ม OK"
+
+msgctxt "#36233"
+msgid "This category contains settings for recordings."
+msgstr "หมวดนี้มีการตั้งค่าสำหรับการบันทึก"
+
+msgctxt "#36236"
+msgid "If set to a value greater than zero last watched time of channels will be stored the given amount of time after start of channel playback. Otherwise the last watched time will be stored immediately at start of channel playback."
+msgstr "หากตั้งเป็นค่ามากกว่าศูนย์ เวลาที่ดูช่องล่าสุดจะถูกจัดเก็บหลังจากเริ่มเล่นช่องไปตามระยะเวลาที่กำหนด มิฉะนั้นเวลาที่ดูล่าสุดจะถูกจัดเก็บทันทีที่เริ่มเล่นช่อง"
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "ตัวเลือกนี้จะพาคุณไปยังการตั้งค่าเฉพาะของส่วนหลัง PVR ของคุณ หากส่วนเสริม PVR และส่วนหลังรองรับ"
+
+msgctxt "#36262"
+msgid "Export parts of the music library to an XML file or NFO files. This will optionally overwrite your current NFO and artwork files."
+msgstr "ส่งออกบางส่วนของคลังข้อมูลเพลงเป็นไฟล์ XML หรือไฟล์ NFO อาจเขียนทับไฟล์ NFO และงานศิลป์ปัจจุบันของคุณได้ตามต้องการ"
+
+msgctxt "#36263"
+msgid "Import an XML file into the music library database."
+msgstr "นำเข้าไฟล์ XML ไปยังฐานข้อมูลคลังข้อมูลเพลง"
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "ระดับพรีแอมป์ที่ใช้กับไฟล์ที่มีข้อมูล ReplayGain ฝังอยู่"
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "ระดับพรีแอมป์ที่ใช้กับไฟล์ที่ไม่มีข้อมูล ReplayGain ฝังอยู่"
+
+msgctxt "#36270"
+msgid "Play file at lower volume, if necessary, to avoid audio limiting clipping protection. Otherwise clipping protection will be provided by the audioengine in those parts that need it."
+msgstr "เล่นไฟล์ที่ระดับเสียงต่ำลงหากจำเป็น เพื่อหลีกเลี่ยงการจำกัดเสียงเพื่อป้องกันเสียงแตก มิฉะนั้นเอนจินเสียงจะป้องกันเสียงแตกในส่วนที่จำเป็น"
+
+msgctxt "#36274"
+msgid "When browsing music files in file view read the tags of those not in the music library as you go. This can make large directories slow to display, especially over a network."
+msgstr "เมื่อเรียกดูไฟล์เพลงในมุมมองไฟล์ ให้อ่านแท็กของไฟล์ที่ไม่อยู่ในคลังข้อมูลเพลงไปเรื่อย ๆ ซึ่งอาจทำให้ไดเรกทอรีขนาดใหญ่แสดงช้า โดยเฉพาะผ่านเครือข่าย"
+
+msgctxt "#36284"
+msgid "Read the information belonging to an audio CD, like song title and artist, from the Internet database gnudb.org."
+msgstr "อ่านข้อมูลของแผ่นซีดีเพลง เช่น ชื่อเพลงและศิลปิน จากฐานข้อมูลอินเทอร์เน็ต gnudb.org"
+
+msgctxt "#36292"
+msgid "This category contains startup settings."
+msgstr "หมวดนี้มีการตั้งค่าการเริ่มต้นระบบ"
+
+msgctxt "#36293"
+msgid "Select the folder where artist information (nfo files and images) should be saved in."
+msgstr "เลือกโฟลเดอร์ที่จะบันทึกข้อมูลศิลปิน (ไฟล์ nfo และรูปภาพ)"
+
+msgctxt "#36294"
+msgid "When sorting music items by artist use sortname e.g. Parton, Dolly rather than name."
+msgstr "เมื่อเรียงรายการเพลงตามศิลปิน ให้ใช้ชื่อสำหรับเรียงลำดับ เช่น Parton, Dolly แทนชื่อ"
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "ตั้งความทึบของคำบรรยาย"
+
+msgctxt "#36296"
+msgid "This category contains settings for reminders."
+msgstr "หมวดนี้มีการตั้งค่าสำหรับการเตือน"
+
+msgctxt "#36297"
+msgid "Choose a time in seconds after which PVR reminder popups will be automatically closed."
+msgstr "เลือกเวลาเป็นวินาทีที่ป๊อปอัพการเตือน PVR จะปิดโดยอัตโนมัติ"
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "หากเปิดใช้งาน จะตั้งเวลาบันทึกรายการที่ต้องเตือนเมื่อป๊อปอัพการเตือนปิดอัตโนมัติ หากส่วนเสริม PVR และส่วนหลังรองรับ"
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "อนุญาตให้เปลี่ยนโหมด HDR ของจอแสดงผลให้เหมาะกับสื่อที่สุด เมื่อปิดใช้งาน Kodi จะใช้ tonemapping หากจำเป็น (และฮาร์ดแวร์ของคุณรองรับ) เพื่อปรับสื่อให้เข้ากับโหมด HDR ปัจจุบันของจอแสดงผล"
+
+msgctxt "#36300"
+msgid "Select the folder where movie set information (images) are saved locally."
+msgstr "เลือกโฟลเดอร์ที่จะบันทึกข้อมูลภาพยนตร์ชุด (รูปภาพ) ไว้ในเครื่อง"
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "ยังไม่ได้ตั้ง 'โฟลเดอร์ข้อมูลภาพยนตร์ชุด' สำหรับเก็บรูปภาพภาพยนตร์ชุด จึงจะไม่ส่งออกรูปภาพเหล่านั้น คุณต้องการดำเนินการต่อหรือไม่?"
+
+msgctxt "#36306"
+msgid "If not using backend channel numbers then start all groups channel numbers from 1."
+msgstr "หากไม่ใช้หมายเลขช่องจากส่วนหลัง ให้เริ่มหมายเลขช่องของทุกกลุ่มจาก 1"
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "เมื่อเปิดใช้งาน จะแสดงผู้แสดงทั้งหมดในรายการศิลปินของวิดีโอเพลง ไม่ใช่เฉพาะศิลปินหลัก"
+
+msgctxt "#36326"
+msgid "Enable the UPnP control point. This allows you to stream media to any UPnP client and control its playback."
+msgstr "เปิดใช้งานจุดควบคุม UPnP ช่วยให้คุณสตรีมสื่อไปยังลูกข่าย UPnP ใดก็ได้และควบคุมการเล่นของลูกข่ายนั้น"
+
+msgctxt "#36328"
+msgid "Enable remote users to control this application through the built-in web server. Never expose the web server port to the Internet."
+msgstr "อนุญาตให้ผู้ใช้ระยะไกลควบคุมแอปพลิเคชันนี้ผ่านเว็บเซิร์ฟเวอร์ในตัว ห้ามเปิดพอร์ตเว็บเซิร์ฟเวอร์สู่อินเทอร์เน็ตโดยเด็ดขาด"
+
+msgctxt "#36330"
+msgid "Define the web server username. Must be set when authentication is enabled."
+msgstr "กำหนดชื่อผู้ใช้ของเว็บเซิร์ฟเวอร์ ต้องตั้งเมื่อเปิดใช้งานการยืนยันตัวตน"
+
+msgctxt "#36331"
+msgid "Define the web server password. Must be set when authentication is enabled."
+msgstr "กำหนดรหัสผ่านของเว็บเซิร์ฟเวอร์ ต้องตั้งเมื่อเปิดใช้งานการยืนยันตัวตน"
+
+msgctxt "#36334"
+msgid "Allow programs on this device to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication."
+msgstr "อนุญาตให้โปรแกรมบนอุปกรณ์นี้ควบคุมแอปพลิเคชันนี้ผ่าน JSON-RPC over WebSocket, JSON-RPC over TCP หรือโปรโตคอล EventServer โดยไม่ต้องยืนยันตัวตน"
+
+msgctxt "#36338"
+msgid "Allow programs on the network to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication. It allows anyone with access to the network to completely control this application and, therefore, this device. Never expose these interfaces to the Internet."
+msgstr "อนุญาตให้โปรแกรมบนเครือข่ายควบคุมแอปพลิเคชันนี้ผ่าน JSON-RPC over WebSocket, JSON-RPC over TCP หรือโปรโตคอล EventServer โดยไม่ต้องยืนยันตัวตน ซึ่งทำให้ทุกคนที่เข้าถึงเครือข่ายได้ควบคุมแอปพลิเคชันนี้ และอุปกรณ์นี้ ได้อย่างสมบูรณ์ ห้ามเปิดอินเทอร์เฟซเหล่านี้สู่อินเทอร์เน็ตโดยเด็ดขาด"
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "หมวดนี้มีการตั้งค่าเกี่ยวกับวิธีจัดการลูกข่าย NFS"
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "อนุญาตให้ใช้หมายเลขช่องจากหลายส่วนหลัง โปรดทราบว่ากลุ่มช่องรายการทั้งหมดอาจมีหมายเลขช่องเดียวกันหลายช่องหากใช้ตัวเลือกนี้ ซึ่งหมายความว่าการข้ามไปยังหมายเลขช่องอาจทำงานไม่ถูกต้องสำหรับกลุ่มช่องรายการทั้งหมด"
+
+msgctxt "#36378"
+msgid "Use a game controller to control the interface."
+msgstr "ใช้คอนโทรลเลอร์เกมเพื่อควบคุมส่วนติดต่อ"
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "เริ่มเล่นไฟล์ที่เล่นล่าสุดใหม่เมื่อปลุกเครื่อง"
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "ลดความหน่วงในการประมวลผลเสียง ช่วยให้เริ่มเล่น เล่นต่อ และกรอได้เร็วขึ้น (เสียงกลับมาเร็วกว่า)\nคุณปิดการตั้งค่านี้ได้หากพบปัญหาเรื่องเสียง"
+
+msgctxt "#36422"
+msgid "Update official add-ons from"
+msgstr "อัปเดตส่วนเสริมทางการจาก"
+
+msgctxt "#36423"
+msgid "By default, add-ons from official repositories will be prevented from being auto-updated from private repositories. For cases such as updating from an add-ons beta repository this option can be switched to [Any repositories] (bear in mind this is a less secure option and enabling it could cause incompatibility and crashes)."
+msgstr "โดยค่าเริ่มต้น ส่วนเสริมจากแหล่งข้อมูลทางการจะไม่ถูกอัปเดตอัตโนมัติจากแหล่งข้อมูลส่วนตัว สำหรับกรณีเช่นการอัปเดตจากแหล่งข้อมูลเบต้าของส่วนเสริม ตัวเลือกนี้สลับเป็น [แหล่งข้อมูลใดก็ได้] ได้ (โปรดทราบว่าเป็นตัวเลือกที่ปลอดภัยน้อยกว่า และการเปิดใช้งานอาจทำให้เกิดความไม่เข้ากันและโปรแกรมขัดข้อง)"
+
+msgctxt "#36424"
+msgid "Select what will happen when an item is selected in the guide: [Show context menu] Will trigger the context menu from where you can choose further actions; [Switch to channel] Will instantly tune to the related channel; [Show information] Will display a detailed information with plot and further options; [Record] Will create a recording timer for the selected item. [\"Smart select\"] The action is choosen dynamically, depending on whether the event is in the past, now or in the future."
+msgstr "เลือกสิ่งที่จะเกิดขึ้นเมื่อเลือกรายการในไกด์: [แสดงเมนูเนื้อหา] จะเรียกเมนูบริบทที่คุณเลือกการดำเนินการอื่นได้; [เปลี่ยนช่อง] จะปรับไปยังช่องที่เกี่ยวข้องทันที; [แสดงข้อมูล] จะแสดงข้อมูลโดยละเอียดพร้อมเรื่องย่อและตัวเลือกอื่น; [บันทึก] จะสร้างตัวตั้งเวลาบันทึกสำหรับรายการที่เลือก [\"เลือกอัจฉริยะ\"] การดำเนินการจะถูกเลือกแบบไดนามิกตามว่าเหตุการณ์อยู่ในอดีต ปัจจุบัน หรืออนาคต"
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "เลือกตัวเลือกนี้หากการเชื่อมต่อเสียงออกรองรับเสียงหลายช่องเฉพาะ Dolby Digital 5.1 (AC-3) เช่นการเชื่อมต่อ S/PDIF เมื่อเปิดใช้งานการส่งผ่าน E-AC3 ด้วย จะใช้ Dolby Digital Plus (E-AC3) เพื่อคุณภาพที่สูงขึ้น หากระบบของคุณรองรับเสียง PCM หลายช่องผ่าน HDMI ให้ปิดตัวเลือกนี้ไว้"
+
+msgctxt "#36434"
+msgid "If enabled, switch to the channel with the programme to remind when auto-closing the reminder popup."
+msgstr "หากเปิดใช้งาน จะสลับไปยังช่องที่มีรายการที่ต้องเตือนเมื่อป๊อปอัพการเตือนปิดอัตโนมัติ"
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "เรียงกลุ่มช่องตามลำดับที่ส่วนหลังให้มา หากเปิดใช้งาน จะจัดเรียงกลุ่มใหม่ในตัวจัดการกลุ่มไม่ได้"
+
+msgctxt "#36436"
+msgid "Select hardware keyboard layout."
+msgstr "เลือกรูปแบบแป้นพิมพ์ฮาร์ดแวร์"
+
+msgctxt "#36437"
+msgid "Official repositories only (default)"
+msgstr "แหล่งข้อมูลทางการเท่านั้น (ค่าเริ่มต้น)"
+
+msgctxt "#36438"
+msgid "Any repositories"
+msgstr "แหล่งข้อมูลใดก็ได้"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "เปิดใช้งานการเล่นรายการถัดไปอัตโนมัติเมื่อเล่นรายการที่ผ่านไปแล้ว (catchup) หรือช่องวิดีโอตามสั่ง (VOD) โปรดทราบว่า catchup และ VOD ใช้ได้เมื่อผู้ให้บริการช่องรองรับเท่านั้น"
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "การดำเนินการเมื่อใส่แผ่นวิดีโอ"
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "การดำเนินการเมื่อใส่แผ่นซีดีเพลง"
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "โหมดในรายชื่ออนุญาตให้ผู้ใช้ควบคุมได้ว่าโหมดการแสดงผลใดอนุญาตหรือไม่อนุญาตให้ใช้"
+
+msgctxt "#36444"
+msgid "Select this option to allow using 3:2 pulldown refresh rates (playing 23.976 FPS video on a 59.94 Hz monitor or playing 24 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 23.976 Hz or 24 Hz mode."
+msgstr "เลือกตัวเลือกนี้เพื่ออนุญาตให้ใช้อัตรารีเฟรชแบบ 3:2 pulldown (เล่นวิดีโอ 23.976 FPS บนจอ 59.94 Hz หรือเล่นวิดีโอ 24 FPS บนจอ 60 Hz) คุณอาจต้องการใช้ตัวเลือกนี้หากจอของคุณไม่มีโหมด 23.976 Hz หรือ 24 Hz"
+
+msgctxt "#36445"
+msgid "Select this option to allow using double refresh rates (playing 29.97 FPS video on a 59.94 Hz monitor or playing 30 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 29.97 Hz or 30 Hz mode."
+msgstr "เลือกตัวเลือกนี้เพื่ออนุญาตให้ใช้อัตรารีเฟรชสองเท่า (เล่นวิดีโอ 29.97 FPS บนจอ 59.94 Hz หรือเล่นวิดีโอ 30 FPS บนจอ 60 Hz) คุณอาจต้องการใช้ตัวเลือกนี้หากจอของคุณไม่มีโหมด 29.97 Hz หรือ 30 Hz"
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "เรียงลำดับ"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "ลำดับการแสดงสตรีมของไฟล์วิดีโอ"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "เฉพาะไฟล์วิดีโอ: ลำดับการแสดงในกล่องเลือกสตรีม [สื่อ] ลำดับสตรีมในสื่อ, [เรียงลำดับ] เรียงตามคุณสมบัติของสตรีม[CR]"
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "ตั้งระดับความสว่างสูงสุดสำหรับองค์ประกอบ GUI ขณะที่จอแสดงผลอยู่ในโหมด HDR PQ มีผลกับ OSD คำบรรยาย และกราฟิกทั้งหมดที่เดิมเป็น SDR"
+
+msgctxt "#36553"
+msgid "Tone mapping"
+msgstr "Tone mapping"
+
+msgctxt "#36554"
+msgid "off"
+msgstr "ปิด"
+
+msgctxt "#36555"
+msgid "Reinhard"
+msgstr "Reinhard"
+
+msgctxt "#36556"
+msgid "Tone mapping parameter"
+msgstr "พารามิเตอร์ Tone mapping"
+
+msgctxt "#36557"
+msgid "ACES Filmic"
+msgstr "ACES Filmic"
+
+msgctxt "#36558"
+msgid "Hable"
+msgstr "Hable"
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "ปรับปรุงคุณภาพวิดีโอโดยใช้พื้นผิววิดีโอ 10 บิตสำหรับวิดีโอ Standard Dynamic Range (SDR)[CR][ค้นหาอัตโนมัติ] เปิดใช้ 10 บิตสำหรับ SDR เฉพาะเมื่อจอแสดงผลที่เชื่อมต่อรองรับ HDR[CR][เสมอ] เปิดใช้ 10 บิตสำหรับ SDR แม้จอแสดงผลที่เชื่อมต่อจะไม่รองรับ HDR[CR][ไม่เคย] ไม่ใช้ 10 บิตสำหรับ SDR[CR]โหมดส่งผ่าน HDR ใช้ 10 บิตเสมอไม่ว่าจะตั้งค่านี้อย่างไร"
+
+msgctxt "#36579"
+msgid "UHDTV (BT.2020)"
+msgstr "UHDTV (BT.2020)"
+
+msgctxt "#36597"
+msgid "{0:1.2f}"
+msgstr "{0:1.2f}"
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "ความแม่นยำของเอาต์พุตการเกลื่ยวิดีโอเป็นบิต อัตโนมัติจะเปิดการเกลื่ยเฉพาะเมื่อเป็นประโยชน์ (ช่วงสัญญาณจำกัด/เต็มไม่ตรงกัน การลดความลึกบิต การลดขนาดภาพ หรือ HDR tone mapping) และใช้ความลึก 8 หรือ 10 บิตตามที่จอรองรับ ค่าที่ต่ำกว่ามีไว้เพื่อการทดสอบเท่านั้น"
+
+msgctxt "#36621"
+msgid "Maximum protocol version"
+msgstr "เวอร์ชั่นโปรโตคอลสูงสุด"
+
+msgctxt "#36622"
+msgid "Set the maximum SMB protocol version to negotiate when making connections. Forcing SMBv2 or SMBv1 compatibility may be required with older NAS and Windows shares."
+msgstr "ตั้งเวอร์ชั่นโปรโตคอล SMB สูงสุดที่จะต่อรองเมื่อเชื่อมต่อ อาจต้องบังคับใช้ SMBv2 หรือ SMBv1 เพื่อให้เข้ากันได้กับ NAS รุ่นเก่าและการแชร์ของ Windows"
+
+msgctxt "#36624"
+msgid "SMBv1"
+msgstr "SMBv1"
+
+msgctxt "#36625"
+msgid "SMBv2"
+msgstr "SMBv2"
+
+msgctxt "#36626"
+msgid "SMBv3"
+msgstr "SMBv3"
+
+msgctxt "#36628"
+msgid "Minimum protocol version"
+msgstr "เวอร์ชั่นโปรโตคอลต่ำสุด"
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "ตั้งเวอร์ชั่นโปรโตคอล SMB ต่ำสุดที่จะต่อรองเมื่อเชื่อมต่อ อาจต้องบังคับใช้ SMBv2 เพื่อป้องกันการใช้ SMBv1 ในบางระบบ มีเพียง SMBv2.1 และ SMBv3 เท่านั้นที่รองรับ Large MTU (ขนาดก้อนข้อมูล > 64 KB)"
+
+msgctxt "#36630"
+msgid "Use legacy security"
+msgstr "ใช้ความปลอดภัยแบบเดิม"
+
+msgctxt "#36631"
+msgid "Force weak SMBv1 security for compatibility with the USB sharing features on some WiFi routers and NAS devices."
+msgstr "บังคับใช้ความปลอดภัยแบบอ่อนของ SMBv1 เพื่อให้เข้ากันได้กับฟีเจอร์แชร์ USB บนเราเตอร์ WiFi และอุปกรณ์ NAS บางรุ่น"
+
+msgctxt "#36632"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should never be exposed on the Internet. A password should be set below. Proceed?"
+msgstr "ทุกคนที่เข้าถึงส่วนติดต่อผ่านเว็บได้จะควบคุมแอปพลิเคชันนี้และอุปกรณ์นี้ได้อย่างสมบูรณ์ จึงไม่ควรเปิดสู่อินเทอร์เน็ตโดยเด็ดขาด ควรตั้งรหัสผ่านด้านล่าง ดำเนินการต่อหรือไม่?"
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "บริการเหล่านี้ไม่มีทั้งการยืนยันตัวตนและการเข้ารหัส ทุกคนที่เชื่อมต่อได้จะควบคุมแอปพลิเคชันนี้และอุปกรณ์นี้ได้อย่างสมบูรณ์ จึงไม่ควรเปิดสู่อินเทอร์เน็ตโดยเด็ดขาด ดำเนินการต่อหรือไม่?"
+
+msgctxt "#36634"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should be secured by a password. Are you sure you want to disable authentication?"
+msgstr "ทุกคนที่เข้าถึงส่วนติดต่อผ่านเว็บได้จะควบคุมแอปพลิเคชันนี้และอุปกรณ์นี้ได้อย่างสมบูรณ์ จึงควรป้องกันด้วยรหัสผ่าน คุณแน่ใจหรือว่าต้องการปิดใช้งานการยืนยันตัวตน?"
+
+msgctxt "#36635"
+msgid "If web server authentication is enabled, a password must be entered as well."
+msgstr "หากเปิดใช้งานการยืนยันตัวตนของเว็บเซิร์ฟเวอร์ ต้องป้อนรหัสผ่านด้วย"
+
+msgctxt "#36636"
+msgid "You must first enter a password before web server authentication can be enabled."
+msgstr "คุณต้องป้อนรหัสผ่านก่อนจึงจะเปิดใช้งานการยืนยันตัวตนของเว็บเซิร์ฟเวอร์ได้"
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 และ Large MTU"
+
+msgctxt "#36638"
+msgid "Remove all orphaned add-ons"
+msgstr "ลบส่วนเสริมที่ไม่ถูกใช้งานทั้งหมด"
+
+msgctxt "#36639"
+msgid "Remove all modules and support libraries that have been automatically installed and are in an orphaned state."
+msgstr "ลบโมดูลและไลบรารีสนับสนุนทั้งหมดที่ติดตั้งโดยอัตโนมัติและอยู่ในสถานะไม่ถูกใช้งาน"
+
+msgctxt "#36640"
+msgid "Orphaned add-ons"
+msgstr "ส่วนเสริมที่ไม่ถูกใช้งาน"
+
+msgctxt "#36641"
+msgid "The following orphaned add-ons were removed from your system: {0:s}."
+msgstr "ลบส่วนเสริมที่ไม่ถูกใช้งานต่อไปนี้ออกจากระบบของคุณแล้ว: {0:s}"
+
+msgctxt "#36642"
+msgid "No orphaned add-ons to remove."
+msgstr "ไม่มีส่วนเสริมที่ไม่ถูกใช้งานให้ลบ"
+
+msgctxt "#36899"
+msgid "Enables SSL encryption in the webserver. Certificate special://userdata/server.pem and Key special://userdata/server.key must be created manually"
+msgstr "เปิดใช้งานการเข้ารหัส SSL ในเว็บเซิร์ฟเวอร์ ต้องสร้างใบรับรอง special://userdata/server.pem และคีย์ special://userdata/server.key ด้วยตนเอง"
+
+msgctxt "#37033"
+msgid "This category contains the settings for subtitles"
+msgstr "หมวดนี้มีการตั้งค่าสำหรับคำบรรยาย"
+
+msgctxt "#37046"
+msgid "1080"
+msgstr "1080"
+
+msgctxt "#37047"
+msgid "WS-Discovery"
+msgstr "WS-Discovery"
+
+msgctxt "#37048"
+msgid "Enable WS-Discovery Service"
+msgstr "เปิดใช้งานบริการ WS-Discovery"
+
+msgctxt "#37049"
+msgid "Enable service to search for SMB services using the WS-Discovery protocol"
+msgstr "เปิดใช้งานบริการเพื่อค้นหาบริการ SMB โดยใช้โปรโตคอล WS-Discovery"
+
+msgctxt "#37050"
+msgid "Verbose logging for the [B]WS-Discovery[/B] component"
+msgstr "บันทึกแบบละเอียดสำหรับส่วนประกอบ [B]WS-Discovery[/B]"
+
+msgctxt "#37051"
+msgid "NFS Protocol Version"
+msgstr "เวอร์ชั่นโปรโตคอล NFS"
+
+msgctxt "#37052"
+msgid "NFS protocol version to use when establishing NFS connections"
+msgstr "เวอร์ชั่นโปรโตคอล NFS ที่ใช้เมื่อสร้างการเชื่อมต่อ NFS"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "ขนาดก้อนข้อมูล"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "ขนาดก้อนข้อมูล NFS"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "ขนาดก้อนข้อมูลที่ใช้ในการเชื่อมต่อ NFS"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "ขนาดก้อนข้อมูล SMB"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "ขนาดก้อนข้อมูลที่ใช้ในการเชื่อมต่อ SMB"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "การแคช"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "หมวดนี้มีการตั้งค่าที่กำหนดการแคชไฟล์ในเครื่อง ไฟล์บนเครือข่าย และสตรีมอินเทอร์เน็ต"
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "โหมดบัฟเฟอร์"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "กำหนดเนื้อหาสื่อที่จะบัฟเฟอร์"
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "ขนาดหน่วยความจำ"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "ขนาดบัฟเฟอร์ในหน่วยความจำเป็น Mbytes การตั้งเป็นศูนย์ (0) จะบังคับให้บัฟเฟอร์ลงดิสก์ ซึ่งไม่แนะนำสำหรับอุปกรณ์จัดเก็บแบบแฟลช (eMMC, การ์ด SD, SSD)"
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "ตัวคูณการอ่าน"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "กำหนดอัตราการเติมแคชเป็นบิตเรตเฉลี่ยของสตรีม x ตัวคูณการอ่าน เมื่อเพิ่มตัวคูณนี้ แคชจะเติมเร็วขึ้น ตัวคูณที่สูงมากอาจทำให้ CPU พุ่งสูงในบางอุปกรณ์ ทำให้การเชื่อมต่ออิ่มตัวและประสิทธิภาพแย่ลง[CR][ปรับตามสถานการณ์] ใช้ตัวคูณการอ่านที่คำนวณแบบไดนามิกตามระดับแคช"
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "ขนาดก้อนข้อมูลที่ใช้เมื่อระบบไฟล์หรือโปรโตคอลไม่ได้บังคับค่า เช่น NFS จะแทนที่ค่านี้ด้วยค่าของตัวเอง"
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "ไม่บัฟเฟอร์"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "บัฟเฟอร์เฉพาะสตรีมอินเทอร์เน็ตจริง: HTTP, HTTPS ฯลฯ"
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "บัฟเฟอร์ระบบไฟล์อินเทอร์เน็ตทั้งหมด รวมถึง: FTP, WebDAV ฯลฯ"
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "บัฟเฟอร์ระบบไฟล์เครือข่ายทั้งหมด รวมถึง: SMB, NFS ฯลฯ"
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "บัฟเฟอร์ระบบไฟล์ทั้งหมด รวมถึงไฟล์ในเครื่อง"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "แคชไฟล์ทั้งไฟล์ลงในที่จัดเก็บบนดิสก์"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "ปรับตามสถานการณ์"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "จุดตัดของโหมดกรอไปข้างหน้าแบบอนาล็อกที่แสดงทุกภาพ ฮาร์ดแวร์บางตัวอาจตามความต้องการที่สูงขึ้นของความเร็วที่สูงไม่ทัน"
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} ไบต์"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} KB"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} MB"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} GB"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} วินาที"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} วินาที"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "เวลาคิวเสียง/วิดีโอ"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "ระยะเวลาเป็นวินาทีของคิวเสียง/วิดีโอ ระยะเวลากำหนดปริมาณข้อมูลที่เก็บในหน่วยความจำ"
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "ขนาดสูงสุดของคิววิดีโอ"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "จำกัดการใช้หน่วยความจำสูงสุดสำหรับคิววิดีโอ ปริมาณหน่วยความจำที่ใช้ขึ้นอยู่กับบิตเรตของวิดีโอและความยาวของคิว หากถึงขีดจำกัดหน่วยความจำ จะลดเวลาคิวตามความจำเป็น"
+
+msgctxt "#38016"
+msgid "{0:d} fps"
+msgstr "{0:d} fps"
+
+msgctxt "#38062"
+msgid "Do full tag scan even when music files are unchanged?"
+msgstr "สแกนแท็กทั้งหมดแม้ไฟล์เพลงไม่มีการเปลี่ยนแปลงหรือไม่?"
+
+msgctxt "#38063"
+msgid "Set default information provider"
+msgstr "ตั้งผู้ให้บริการข้อมูลเริ่มต้น"
+
+msgctxt "#38064"
+msgid "Set for this artist"
+msgstr "ตั้งสำหรับศิลปินนี้"
+
+msgctxt "#38065"
+msgid "Set for all artists shown"
+msgstr "ตั้งสำหรับศิลปินทั้งหมดที่แสดง"
+
+msgctxt "#38066"
+msgid "Set for this album"
+msgstr "ตั้งสำหรับอัลบั้มนี้"
+
+msgctxt "#38067"
+msgid "Set for all albums shown"
+msgstr "ตั้งสำหรับอัลบั้มทั้งหมดที่แสดง"
+
+msgctxt "#38068"
+msgid "Use this information provider for all the artists shown here?"
+msgstr "ใช้ผู้ให้บริการข้อมูลนี้สำหรับศิลปินทั้งหมดที่แสดงที่นี่หรือไม่?"
+
+msgctxt "#38069"
+msgid "Use this information provider for all the albums shown here?"
+msgstr "ใช้ผู้ให้บริการข้อมูลนี้สำหรับอัลบั้มทั้งหมดที่แสดงที่นี่หรือไม่?"
+
+msgctxt "#38070"
+msgid "Use this information provider for all artists, clearing any previous settings for specific artists?"
+msgstr "ใช้ผู้ให้บริการข้อมูลนี้สำหรับศิลปินทั้งหมด โดยล้างการตั้งค่าก่อนหน้าสำหรับศิลปินแต่ละคนหรือไม่?"
+
+msgctxt "#38071"
+msgid "Use this information provider for all albums, clearing any previous settings for specific albums?"
+msgstr "ใช้ผู้ให้บริการข้อมูลนี้สำหรับอัลบั้มทั้งหมด โดยล้างการตั้งค่าก่อนหน้าสำหรับอัลบั้มแต่ละอัลบั้มหรือไม่?"
+
+msgctxt "#38072"
+msgid "Do you want to refresh information for all these items now?"
+msgstr "คุณต้องการเรียกข้อมูลของรายการเหล่านี้ทั้งหมดใหม่ตอนนี้หรือไม่?"
+
+msgctxt "#38073"
+msgid "Do you want to refresh information for this item now?"
+msgstr "คุณต้องการเรียกข้อมูลของรายการนี้ใหม่ตอนนี้หรือไม่?"
+
+msgctxt "#38074"
+msgid "Boxsets"
+msgstr "ชุดบ็อกซ์เซ็ต"
+
+msgctxt "#38075"
+msgid "* All discs"
+msgstr "* ทุกแผ่น"
+
+msgctxt "#38076"
+msgid "Disc title"
+msgstr "ชื่อแผ่น"
+
+msgctxt "#38077"
+msgid "Total discs"
+msgstr "จำนวนแผ่นทั้งหมด"
+
+msgctxt "#38078"
+msgid "Original year"
+msgstr "ปีแรกเริ่ม"
+
+msgctxt "#38079"
+msgid "Original date"
+msgstr "วันที่แรกเริ่ม"
+
+msgctxt "#38080"
+msgid "BPM"
+msgstr "BPM"
+
+msgctxt "#38081"
+msgid "Release status"
+msgstr "สถานะการวางจำหน่าย"
+
+msgctxt "#38082"
+msgid "Added to end of playlist"
+msgstr "เพิ่มท้ายรายการเล่นแล้ว"
+
+msgctxt "#38083"
+msgid "Added to playlist to play next"
+msgstr "เพิ่มลงรายการเล่นเพื่อเล่นถัดไปแล้ว"
+
+msgctxt "#38101"
+msgid "Section that contains the settings for sources and how media information is collected, stored, shown and navigated"
+msgstr "ส่วนที่มีการตั้งค่าสำหรับแหล่งข้อมูลและวิธีเก็บรวบรวม จัดเก็บ แสดง และนำทางข้อมูลสื่อ"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "หมวดนี้มีการตั้งค่าสำหรับภาษาของเสียง/คำบรรยายและการเข้าถึง"
+
+msgctxt "#38112"
+msgid "Automatically go to the visualisation window when audio playback starts"
+msgstr "ไปยังหน้าต่างการแสดงแสงสีโดยอัตโนมัติเมื่อเริ่มเล่นเสียง"
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "หมวดนี้มีการตั้งค่าขั้นสูงสำหรับการเล่นวิดีโอ"
+
+msgctxt "#38190"
+msgid "Extract thumbnails from video files"
+msgstr "ดึงรูปย่อจากไฟล์วิดีโอ"
+
+msgctxt "#38209"
+msgid "Reset resume position"
+msgstr "รีเซ็ตตำแหน่งเล่นต่อ"
+
+msgctxt "#38300"
+msgid "Export Music Library"
+msgstr "ส่งออกคลังข้อมูลเพลง"
+
+msgctxt "#38302"
+msgid "Separate files for each item"
+msgstr "ไฟล์แยกสำหรับแต่ละรายการ"
+
+msgctxt "#38303"
+msgid "To library folders"
+msgstr "ไปยังโฟลเดอร์คลังข้อมูล"
+
+msgctxt "#38304"
+msgid "Choose kind of export output"
+msgstr "เลือกชนิดของเอาต์พุตการส่งออก"
+
+msgctxt "#38305"
+msgid "Destination folder"
+msgstr "โฟลเดอร์ปลายทาง"
+
+msgctxt "#38306"
+msgid "Items to export"
+msgstr "รายการที่จะส่งออก"
+
+msgctxt "#38307"
+msgid "Include artwork such as thumbnails and fanart"
+msgstr "รวมงานศิลป์ เช่น ภาพตัวอย่างและแฟนอาร์ต"
+
+msgctxt "#38308"
+msgid "Include items that have not been scraped (to create template NFO files)"
+msgstr "รวมรายการที่ยังไม่ได้ดึงข้อมูล (เพื่อสร้างไฟล์ NFO แม่แบบ)"
+
+msgctxt "#38309"
+msgid "Output information to NFO files"
+msgstr "ส่งข้อมูลออกเป็นไฟล์ NFO"
+
+msgctxt "#38310"
+msgid "Output information to NFO files (currently exporting artist folders only)"
+msgstr "ส่งข้อมูลออกเป็นไฟล์ NFO (ขณะนี้ส่งออกเฉพาะโฟลเดอร์ศิลปิน)"
+
+msgctxt "#38311"
+msgid "Overwrite existing files"
+msgstr "เขียนทับไฟล์ที่มีอยู่"
+
+msgctxt "#38312"
+msgid "Song artists"
+msgstr "ศิลปินของเพลง"
+
+msgctxt "#38313"
+msgid "Other artists"
+msgstr "ศิลปินอื่น"
+
+msgctxt "#38317"
+msgid "Unable to export to library folders as the system artist information folder setting is empty"
+msgstr "ส่งออกไปยังโฟลเดอร์คลังข้อมูลไม่ได้ เนื่องจากการตั้งค่าโฟลเดอร์ข้อมูลศิลปินของระบบว่างเปล่า"
+
+msgctxt "#38318"
+msgid "Unable to export data as the destination folder does not exist"
+msgstr "ส่งออกข้อมูลไม่ได้ เนื่องจากไม่มีโฟลเดอร์ปลายทาง"
+
+msgctxt "#38319"
+msgid "Export"
+msgstr "ส่งออก"
+
+msgctxt "#38320"
+msgid "Do you have local artist information (NFO) and art files that you want to fetch? Set the location of these artist folders now"
+msgstr "คุณมีไฟล์ข้อมูลศิลปิน (NFO) และงานศิลป์ในเครื่องที่ต้องการดึงหรือไม่? ตั้งตำแหน่งของโฟลเดอร์ศิลปินเหล่านี้ตอนนี้"
+
+msgctxt "#38321"
+msgid "Artist folders only"
+msgstr "เฉพาะโฟลเดอร์ศิลปิน"
+
+msgctxt "#38322"
+msgid "Artists exported to Artist Information Folder and albums to music folders"
+msgstr "ส่งออกศิลปินไปยังโฟลเดอร์ข้อมูลศิลปินและอัลบั้มไปยังโฟลเดอร์เพลง"
+
+msgctxt "#38323"
+msgid "Albums exported to music folders"
+msgstr "ส่งออกอัลบั้มไปยังโฟลเดอร์เพลง"
+
+msgctxt "#38324"
+msgid "Artists exported to Artist Information Folder"
+msgstr "ส่งออกศิลปินไปยังโฟลเดอร์ข้อมูลศิลปิน"
+
+msgctxt "#38325"
+msgid "Artist subfolders created in Artist Information Folder"
+msgstr "สร้างโฟลเดอร์ย่อยของศิลปินในโฟลเดอร์ข้อมูลศิลปิน"
+
+msgctxt "#38330"
+msgid "Set Music Information Providers"
+msgstr "ตั้งผู้ให้บริการข้อมูลเพลง"
+
+msgctxt "#38331"
+msgid "Set Album Information Provider"
+msgstr "ตั้งผู้ให้บริการข้อมูลอัลบั้ม"
+
+msgctxt "#38332"
+msgid "Set Artist Information Provider"
+msgstr "ตั้งผู้ให้บริการข้อมูลศิลปิน"
+
+msgctxt "#38333"
+msgid "Fetch additional information and art during scan"
+msgstr "ดึงข้อมูลและงานศิลป์เพิ่มเติมระหว่างการสแกน"
+
+msgctxt "#38334"
+msgid "Album information provider"
+msgstr "ผู้ให้บริการข้อมูลอัลบั้ม"
+
+msgctxt "#38335"
+msgid "Artist information provider"
+msgstr "ผู้ให้บริการข้อมูลศิลปิน"
+
+msgctxt "#38336"
+msgid "Local artist information folder"
+msgstr "โฟลเดอร์ข้อมูลศิลปินในเครื่อง"
+
+msgctxt "#38337"
+msgid "Options for fetching additional information"
+msgstr "ตัวเลือกสำหรับการดึงข้อมูลเพิ่มเติม"
+
+msgctxt "#38338"
+msgid "Choose how to apply settings"
+msgstr "เลือกวิธีใช้การตั้งค่า"
+
+msgctxt "#38339"
+msgid "How to apply information provider settings"
+msgstr "วิธีใช้การตั้งค่าผู้ให้บริการข้อมูล"
+
+msgctxt "#38350"
+msgid "Importing song playback history"
+msgstr "กำลังนำเข้าประวัติการเล่นเพลง"
+
+msgctxt "#38351"
+msgid "Matching data"
+msgstr "กำลังจับคู่ข้อมูล"
+
+msgctxt "#38352"
+msgid "Updating songs"
+msgstr "กำลังอัปเดตเพลง"
+
+msgctxt "#38353"
+msgid "Importing song history - {0:d} updated out of {0:d} imported songs"
+msgstr "กำลังนำเข้าประวัติเพลง - อัปเดต {0:d} จาก {0:d} เพลงที่นำเข้า"
+
+msgctxt "#38354"
+msgid "Unable to read xml file"
+msgstr "ไม่สามารถอ่านไฟล์ xml"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "หมวดนี้ให้เข้าถึงหน้าต่างสำหรับการจัดการแหล่งข้อมูลและการจัดการคลังข้อมูล"
+
+msgctxt "#39011"
+msgid "Maximum wait time for network"
+msgstr "เวลารอเครือข่ายสูงสุด"
+
+msgctxt "#39012"
+msgid "Set the maximum time to wait for the network to come up after starting or waking up. When time has passed before network is up startup will continue."
+msgstr "ตั้งเวลาสูงสุดที่จะรอให้เครือข่ายพร้อมหลังเริ่มต้นหรือปลุกเครื่อง เมื่อเวลาผ่านไปก่อนที่เครือข่ายจะพร้อม การเริ่มต้นจะดำเนินต่อไป"
+
+msgctxt "#39013"
+msgid "Virtual filesystems"
+msgstr "ระบบไฟล์เสมือน"
+
+msgctxt "#39014"
+msgid "Would you also like to remove all related data (e.g. settings) of this add-on?"
+msgstr "คุณต้องการลบข้อมูลที่เกี่ยวข้องทั้งหมด (เช่น การตั้งค่า) ของส่วนเสริมนี้ด้วยหรือไม่?"
+
+msgctxt "#39015"
+msgid "Image decoder"
+msgstr "ตัวถอดรหัสรูปภาพ"
+
+msgctxt "#39016"
+msgid "Resume audiobook"
+msgstr "เล่นหนังสือเสียงต่อ"
+
+msgctxt "#39017"
+msgid "Enables UPnP. This allows you to stream media in your libraries to a UPnP client and to detect remote UPnP servers."
+msgstr "เปิดใช้งาน UPnP ช่วยให้คุณสตรีมสื่อในคลังข้อมูลของคุณไปยังลูกข่าย UPnP และตรวจหาเซิร์ฟเวอร์ UPnP ระยะไกลได้"
+
+msgctxt "#39018"
+msgid "optional"
+msgstr "ไม่บังคับ"
+
+msgctxt "#39019"
+msgid "installed"
+msgstr "ติดตั้งแล้ว"
+
+msgctxt "#39020"
+msgid "The following additional add-ons will be installed"
+msgstr "จะติดตั้งส่วนเสริมเพิ่มเติมต่อไปนี้"
+
+msgctxt "#39021"
+msgid "Proceed with installation?"
+msgstr "ดำเนินการติดตั้งต่อหรือไม่?"
+
+msgctxt "#39022"
+msgid "({0:s})"
+msgstr "({0:s})"
+
+msgctxt "#39023"
+msgid "({0:s}, {1:s})"
+msgstr "({0:s}, {1:s})"
+
+msgctxt "#39025"
+msgid "Gender"
+msgstr "เพศ"
+
+msgctxt "#39026"
+msgid "Disambiguation"
+msgstr "ข้อแยกแยะ"
+
+msgctxt "#39027"
+msgid "Sortname"
+msgstr "ชื่อสำหรับเรียงลำดับ"
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "ส่วนเสริม: {0:s}[CR]ที่มา: {1:s}[CR]เวอร์ชั่น: {2:s}[CR]- จะถูกถอนการติดตั้งและแทนที่ คุณต้องการดำเนินการต่อหรือไม่?"
+
+msgctxt "#39029"
+msgid "Manually installed"
+msgstr "ติดตั้งด้วยตนเอง"
+
+msgctxt "#39031"
+msgid "Sources"
+msgstr "แหล่งข้อมูล"
+
+msgctxt "#39100"
+msgid "Perform on startup"
+msgstr "ดำเนินการเมื่อเริ่มต้น"
+
+msgctxt "#39101"
+msgid "Play TV"
+msgstr "เล่นทีวี"
+
+msgctxt "#39102"
+msgid "Play Radio"
+msgstr "เล่นวิทยุ"
+
+msgctxt "#39103"
+msgid "Unable to configure network location. Invalid path given."
+msgstr "ไม่สามารถปรับตั้งค่าตำแหน่งเครือข่ายได้ ระบุพาธไม่ถูกต้อง"
+
+msgctxt "#39104"
+msgid "View as text"
+msgstr "ดูเป็นข้อความ"
+
+msgctxt "#39105"
+msgid "default"
+msgstr "ค่าปริยาย"
+
+msgctxt "#39106"
+msgid "forced"
+msgstr "บังคับ"
+
+msgctxt "#39107"
+msgid "captions"
+msgstr "คำบรรยาย CC"
+
+msgctxt "#39108"
+msgid "audio description"
+msgstr "คำบรรยายภาพด้วยเสียง"
+
+msgctxt "#39109"
+msgid "Select Program"
+msgstr "เลือกโปรแกรม"
+
+msgctxt "#39110"
+msgid "Select Resolution"
+msgstr "เลือกความละเอียด"
+
+msgctxt "#39111"
+msgid "original"
+msgstr "ต้นฉบับ"
+
+msgctxt "#39112"
+msgid "Downmix: Center Mix Level"
+msgstr "ดาวน์มิกซ์: ระดับการมิกซ์ช่องกลาง"
+
+msgctxt "#39113"
+msgid "Center Mix Level in dB relative to metadata or default (-3 dB)"
+msgstr "ระดับการมิกซ์ช่องกลางเป็น dB เทียบกับข้อมูลเมต้าหรือค่าปริยาย (-3 dB)"
+
+msgctxt "#39114"
+msgid "Episode thumb"
+msgstr "รูปย่อตอน"
+
+msgctxt "#39117"
+msgid "Verbose logging for the [B]Announcer[/B] component"
+msgstr "บันทึกแบบละเอียดสำหรับส่วนประกอบ [B]Announcer[/B]"
+
+msgctxt "#39118"
+msgid "Share debug log"
+msgstr "แชร์บันทึกแก้จุดบกพร่อง"
+
+msgctxt "#39119"
+msgid "Last modified"
+msgstr "แก้ไขล่าสุด"
+
+msgctxt "#39120"
+msgid "Skip filename matching for external audio tracks"
+msgstr "ข้ามการจับคู่ชื่อไฟล์สำหรับแทร็กเสียงภายนอก"
+
+msgctxt "#39121"
+msgid "Library Display and Navigation"
+msgstr "การแสดงผลและการนำทางของคลังข้อมูล"
+
+msgctxt "#39122"
+msgid "Library Information Sources"
+msgstr "แหล่งข้อมูลของคลังข้อมูล"
+
+msgctxt "#39124"
+msgid "Verbose logging for the [B]Add-ons[/B] component"
+msgstr "บันทึกแบบละเอียดสำหรับส่วนประกอบ [B]ส่วนเสริม[/B]"
+
+msgctxt "#39125"
+msgid "Enable tag reading in file view"
+msgstr "เปิดใช้งานการอ่านแท็กในมุมมองไฟล์"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "บันทึกแบบละเอียดสำหรับส่วนประกอบ [B]Bluray[/B]"
+
+msgctxt "#39127"
+msgid "Use all local image files as artwork"
+msgstr "ใช้ไฟล์รูปภาพในเครื่องทั้งหมดเป็นงานศิลป์"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "ไฟล์รูปภาพทั้งหมดที่อยู่ข้างไฟล์สื่อจะถูกเก็บเป็นงานศิลป์ระหว่างสแกนคลังข้อมูล โดยใช้ชื่อไฟล์เป็นชนิดงานศิลป์"
+
+msgctxt "#39129"
+msgid "Use all remote artwork fetched by scrapers"
+msgstr "ใช้งานศิลป์จากภายนอกทั้งหมดที่ตัวดึงข้อมูลดึงมา"
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "ใช้งานศิลป์จากภายนอกแต่ละชนิดชิ้นแรกในผลของตัวดึงข้อมูลเพื่อเติมงานศิลป์ที่ขาดซึ่งไม่มีในเครื่อง"
+
+msgctxt "#39131"
+msgid "Artist art types whitelist"
+msgstr "รายชื่ออนุญาตชนิดงานศิลป์ของศิลปิน"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "จำกัดงานศิลป์ของศิลปินที่ดึงในเครื่องหรือนำมาจากผลงานศิลป์ภายนอกของตัวดึงข้อมูลให้เหลือเฉพาะชนิดงานศิลป์ในรายชื่ออนุญาต"
+
+msgctxt "#39133"
+msgid "Album art types whitelist"
+msgstr "รายชื่ออนุญาตชนิดงานศิลป์ของอัลบั้ม"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "จำกัดงานศิลป์ของอัลบั้มที่ดึงในเครื่องหรือนำมาจากผลงานศิลป์ภายนอกของตัวดึงข้อมูลให้เหลือเฉพาะชนิดงานศิลป์ในรายชื่ออนุญาต"
+
+msgctxt "#39135"
+msgid "Thumbnail image files"
+msgstr "ไฟล์รูปย่อ"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "ชื่อไฟล์ที่เก็บงานศิลป์หลัก (รูปย่อ) ซึ่งโดยทั่วไปเป็นสี่เหลี่ยมจัตุรัสและใช้ทั้งขนาดเต็มและย่อเพื่อระบุโฟลเดอร์ ศิลปิน อัลบั้ม หรือเพลงด้วยภาพ"
+
+msgctxt "#39137"
+msgid "Artwork level"
+msgstr "ระดับงานศิลป์"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "ปริมาณงานศิลป์ที่เลือกโดยอัตโนมัติ - [สูงสุด] รูปภาพในเครื่องและงานศิลป์ภายนอกทั้งหมด; [เบื้องต้น] ประหยัดพื้นที่ในอุปกรณ์ที่จำกัดหรือเมื่อใช้หน้าตาแบบเรียบง่าย; [กำหนดเอง] ผู้ใช้ปรับแต่งเพื่อควบคุมโดยละเอียด; [ไม่มี] ไม่มีงานศิลป์"
+
+msgctxt "#39143"
+msgid "Movie art types whitelist"
+msgstr "รายชื่ออนุญาตชนิดงานศิลป์ของภาพยนตร์"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "จำกัดงานศิลป์ของภาพยนตร์และภาพยนตร์ชุดที่ดึงในเครื่องหรือนำมาจากผลงานศิลป์ภายนอกของตัวดึงข้อมูลให้เหลือเฉพาะชนิดงานศิลป์ในรายชื่ออนุญาต"
+
+msgctxt "#39145"
+msgid "TV show art types whitelist"
+msgstr "รายชื่ออนุญาตชนิดงานศิลป์ของรายการทีวี"
+
+msgctxt "#39146"
+msgid "Limit the TV show and season artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "จำกัดงานศิลป์ของรายการทีวีและฤดูที่ดึงในเครื่องหรือนำมาจากผลงานศิลป์ภายนอกของตัวดึงข้อมูลให้เหลือเฉพาะชนิดงานศิลป์ในรายชื่ออนุญาต"
+
+msgctxt "#39147"
+msgid "Episode art types whitelist"
+msgstr "รายชื่ออนุญาตชนิดงานศิลป์ของตอน"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "จำกัดงานศิลป์ของตอนที่ดึงในเครื่องหรือนำมาจากผลงานศิลป์ภายนอกของตัวดึงข้อมูลให้เหลือเฉพาะชนิดงานศิลป์ในรายชื่ออนุญาต"
+
+msgctxt "#39149"
+msgid "Music video art types whitelist"
+msgstr "รายชื่ออนุญาตชนิดงานศิลป์ของวิดีโอเพลง"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "จำกัดงานศิลป์ของวิดีโอเพลงที่ดึงในเครื่องหรือนำมาจากผลงานศิลป์ภายนอกของตัวดึงข้อมูลให้เหลือเฉพาะชนิดงานศิลป์ในรายชื่ออนุญาต"
+
+msgctxt "#39153"
+msgid "Windowing system:"
+msgstr "ระบบหน้าต่าง:"
+
+msgctxt "#39154"
+msgid "Override subtitles styles"
+msgstr "แทนที่รูปแบบของคำบรรยาย"
+
+msgctxt "#39155"
+msgid "Some subtitle formats such as SSA / ASS / WebVTT can include metadata like font style, colors, size, alignments, positions, etc. you can override the styles with your customizations (please note that side effects may occur in some cases)."
+msgstr "รูปแบบคำบรรยายบางชนิด เช่น SSA / ASS / WebVTT อาจมีข้อมูลเมต้า เช่น รูปแบบตัวอักษร สี ขนาด การจัดแนว ตำแหน่ง ฯลฯ คุณแทนที่รูปแบบด้วยการปรับแต่งของคุณได้ (โปรดทราบว่าอาจมีผลข้างเคียงในบางกรณี)"
+
+msgctxt "#39156"
+msgid "Positions"
+msgstr "ตำแหน่ง"
+
+msgctxt "#39158"
+msgid "Styles and positions"
+msgstr "รูปแบบและตำแหน่ง"
+
+msgctxt "#39159"
+msgid "Border size"
+msgstr "ขนาดขอบ"
+
+msgctxt "#39160"
+msgid "Border colour"
+msgstr "สีขอบ"
+
+msgctxt "#39161"
+msgid "Text alignment"
+msgstr "การจัดแนวข้อความ"
+
+msgctxt "#39162"
+msgid "Left"
+msgstr "ซ้าย"
+
+msgctxt "#39163"
+msgid "Center"
+msgstr "กึ่งกลาง"
+
+msgctxt "#39164"
+msgid "Right"
+msgstr "ขวา"
+
+msgctxt "#39165"
+msgid "Background type"
+msgstr "ชนิดพื้นหลัง"
+
+msgctxt "#39166"
+msgid "Shadow"
+msgstr "เงา"
+
+msgctxt "#39167"
+msgid "Box"
+msgstr "กล่อง"
+
+msgctxt "#39168"
+msgid "Square box"
+msgstr "กล่องสี่เหลี่ยมจัตุรัส"
+
+msgctxt "#39169"
+msgid "Type of background to apply to subtitles."
+msgstr "ชนิดพื้นหลังที่ใช้กับคำบรรยาย"
+
+msgctxt "#39170"
+msgid "Shadow size"
+msgstr "ขนาดเงา"
+
+msgctxt "#39171"
+msgid "Shadow colour"
+msgstr "สีเงา"
+
+msgctxt "#39172"
+msgid "Shadow opacity"
+msgstr "ความทึบของเงา"
+
+msgctxt "#39173"
+msgid "Blur"
+msgstr "ความเบลอ"
+
+msgctxt "#39174"
+msgid "Display supported HDR types"
+msgstr "ชนิด HDR ที่จอแสดงผลรองรับ"
+
+msgctxt "#39175"
+msgid "Building font cache in progress - please wait"
+msgstr "กำลังสร้างแคชตัวอักษร - กรุณารอสักครู่"
+
+msgctxt "#39176"
+msgid "Relative volume for gui sounds"
+msgstr "ระดับเสียงสัมพัทธ์ของเสียง GUI"
+
+msgctxt "#39177"
+msgid "Speech to text"
+msgstr "แปลงเสียงพูดเป็นข้อความ"
+
+msgctxt "#39178"
+msgid "Speech recognition service not available"
+msgstr "บริการรู้จำเสียงพูดไม่พร้อมใช้งาน"
+
+msgctxt "#39179"
+msgid "Listening..."
+msgstr "กำลังฟัง..."
+
+msgctxt "#39180"
+msgid "No recognition result matched"
+msgstr "ไม่มีผลการรู้จำที่ตรงกัน"
+
+msgctxt "#39181"
+msgid "Speech recognition error"
+msgstr "ข้อผิดพลาดในการรู้จำเสียงพูด"
+
+msgctxt "#39182"
+msgid "Vertical margin"
+msgstr "ระยะขอบแนวตั้ง"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "ช่วยให้คุณเพิ่มระยะขอบในข้อความที่จัดชิดด้านบนและด้านล่าง การเปลี่ยนการตั้งค่านี้จะมีผลต่อตำแหน่งคำบรรยายที่ตั้งด้วยการปรับเทียบวิดีโอด้วย"
+
+msgctxt "#39184"
+msgid "Current value: {0:d} (with vertical margin: {1:d})"
+msgstr "ค่าปัจจุบัน: {0:d} (พร้อมระยะขอบแนวตั้ง: {1:d})"
+
+msgctxt "#39185"
+msgid "Insufficient permissions for speech recognition"
+msgstr "สิทธิ์ไม่เพียงพอสำหรับการรู้จำเสียงพูด"
+
+msgctxt "#39186"
+msgid "Styles for text based subtitles"
+msgstr "รูปแบบสำหรับคำบรรยายที่เป็นข้อความ"
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "คำบรรยาย Closed Caption"
+
+msgctxt "#39188"
+msgid "No background"
+msgstr "ไม่มีพื้นหลัง"
+
+msgctxt "#39189"
+msgid "Available only with manual subtitle position"
+msgstr "ใช้ได้เฉพาะเมื่อตั้งตำแหน่งคำบรรยายด้วยตนเอง"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[เปิด] ความสว่างของ GUI ในโหมด HDR เป็นไปตามการตั้งค่าของระบบ มีผลกับ OSD คำบรรยาย และกราฟิกทั้งหมดที่เดิมเป็น SDR[CR][ปิด] ตั้งความสว่างสูงสุดด้วยตนเอง"
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "ปิดตัวพักหน้าจอขณะเล่นเสียง"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "หากกำลังเล่นเพลง ตัวพักหน้าจอจะไม่ทำงานเลย"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "เปิดใช้งานตัวขยายภาพ DXVA ขั้นสูงโดยใช้ \"RTX Video Super Resolution\" ของ NVIDIA หรือ \"Intel Video Super Resolution\"[CR]ใช้เมื่อต้นทางวิดีโอมีขนาด 2560x1440 หรือน้อยกว่า และความละเอียดต้นทางต่ำกว่าความละเอียดของจอแสดงผล[CR]ใช้ได้เฉพาะฮาร์ดแวร์บางรุ่น: NVIDIA RTX และ Intel Arc"
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "เปิดตัวเลือกนี้เพื่อคุณภาพภาพที่ดีที่สุด การปิดช่วยลดภาระของระบบที่มีทรัพยากรจำกัด"
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "โหมดความเข้ากันได้ของ Dolby Vision"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "หากเปิดใช้งาน Dolby Vision โปรไฟล์ 7 จะถูกแปลงเป็นโปรไฟล์ 8.1 ซึ่งอุปกรณ์ส่วนใหญ่รองรับมากกว่า เปิดใช้งานหากอุปกรณ์ของคุณรองรับ Dolby Vision แต่มีปัญหากับวิดีโอบางไฟล์"
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "รูปแบบข้อมูลเมต้าไดนามิก HDR ที่อนุญาต"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "เปลี่ยนบิตสตรีมวิดีโอเพื่อลบข้อมูลเมต้าไดนามิก HDR เลือกรูปแบบ HDR ที่อุปกรณ์และจอแสดงผลของคุณรองรับ"
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "ระยะห่างระหว่างบรรทัด"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "ปรับระยะห่างระหว่างบรรทัดของข้อความ การตั้งค่าต่ำเกินไปอาจทำให้กล่องซ้อนทับกันเมื่อใช้การตั้งค่า \"ชนิดพื้นหลัง\""
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "ตั้งคำบรรยาย CC สำหรับผู้บกพร่องทางการได้ยินเท่านั้น"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "เมื่อเปิดใช้งาน คำบรรยาย CC จะถูกระบุว่าสำหรับผู้บกพร่องทางการได้ยิน ซึ่งมีผลต่อการเลือกคำบรรยายอัตโนมัติ ที่หากไม่ได้ระบุไว้เป็นอย่างอื่นจะไม่แสดงโดยค่าปริยาย"
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "ใช้ตัวถอดรหัส Starfish"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish คือตัวถอดรหัสวิดีโอด้วยฮาร์ดแวร์ของ webOS ของ LG ปิดใช้งานเพื่อแก้ไขปัญหาหรือทดสอบ"
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: แทนที่ข้อมูลเมต้าระดับ 5 เป็นศูนย์"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "หากเปิดใช้งาน ไฟล์ Dolby Vision จะถูกแทนที่ข้อมูลเมต้าระดับ 5 (พื้นที่แสดงผล) เป็นออฟเซตศูนย์ เปิดใช้งานหากจอแสดงผลของคุณมีปัญหาภาพถูกตัดไม่ถูกต้องเมื่อเล่น Dolby Vision"
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "ไม่แสดงคำบรรยายที่ตรงกับภาษาของเสียง"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "ไม่เปิดคำบรรยายที่เป็นภาษาเดียวกับเสียงที่กำลังเล่น จะเปิดคำบรรยายบังคับในภาษานั้นแทน หากวิดีโอมี"
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "รายละเอียดภาษาที่จะแสดง"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "สตรีมเสียงใดที่ภาษา โคเดก และจำนวนช่องที่แสดงข้างรายการอธิบายถึง[CR][ตัวเล่น][ค่าปริยาย] ภาษาที่จะเล่นตามปกติ[CR][ค่าเริ่มต้นของสื่อ] ภาษาเริ่มต้นของสื่อ หากไม่ได้ตั้ง จะแสดงสตรีมเสียงที่ดีที่สุด[CR][ดีที่สุด] สตรีมเสียงที่ดีที่สุดตามคุณภาพโคเดกและจำนวนช่อง"
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "ตัวเล่น"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "ค่าเริ่มต้นของสื่อ"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "ดีที่สุด"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "ใช้ส่วนขยาย Dolby Vision"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "ใช้ส่วนขยาย Dolby Vision ของระบบเพื่อแสดงวิดีโอ Dolby Vision โปรไฟล์ 5, 7 (ไม่รวมการสร้าง FEL ใหม่), 8 และ 10 อย่างถูกต้อง"
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} และ {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} และ {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} หรือ {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} หรือ {1}"
+
+msgctxt "#40000"
+msgid "Versions"
+msgstr "เวอร์ชั่น"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "จัดการเวอร์ชั่น"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "เพิ่มเป็นเวอร์ชั่นของ..."
+
+msgctxt "#40003"
+msgid "Version"
+msgstr "เวอร์ชั่น"
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "เลือกชนิด"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "ไม่รองรับการดำเนินการนี้"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "ภาพยนตร์ที่เลือกมีหลายเวอร์ชั่น จึงแปลงเป็นเวอร์ชั่นของภาพยนตร์เรื่องอื่นไม่ได้ ให้ลบเวอร์ชั่นออกจากภาพยนตร์ สแกนคลังข้อมูลใหม่ และแปลงทีละรายการ"
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "มีเวอร์ชั่น \"{0:s}\" อยู่แล้ว!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "พบภาพยนตร์เวอร์ชั่นอื่น"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "พบภาพยนตร์ \"{0:s}\" เวอร์ชั่นอื่น: {1:s} คุณต้องการแปลงเป็นเวอร์ชั่นเพิ่มเติมของต้นฉบับหรือไม่?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "เวอร์ชั่นวิดีโอ"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "เวอร์ชั่นวิดีโอ"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "เวอร์ชั่นวิดีโอ"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "เวอร์ชั่นวิดีโอ"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "เพิ่มเวอร์ชั่น"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "เพิ่มวิดีโอพิเศษ"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "วิดีโอที่เลือกเป็นภาพยนตร์เวอร์ชั่น \"{0:s}\" อยู่แล้ว"
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "วิดีโอที่เลือกคือภาพยนตร์เวอร์ชั่น \"{0:s}\" ของเรื่อง \"{1:s}\" คุณต้องการย้ายเวอร์ชั่นไปยังภาพยนตร์เรื่องนี้หรือไม่?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "ลบเวอร์ชั่นวิดีโอ"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "ลบเวอร์ชั่นปริยายของภาพยนตร์ไม่ได้ ตั้งเวอร์ชั่นปริยายอื่นแล้วลองอีกครั้ง"
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "คุณแน่ใจหรือว่าต้องการลบเวอร์ชั่น \"{0:s}\" ออกจากคลังข้อมูล?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "คุณต้องการลบ '{0:s}' และทุกเวอร์ชั่นของเรื่องนี้ออกจากคลังข้อมูลจริง ๆ หรือไม่?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "จัดการ {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "ตั้งเป็นค่าปริยาย"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "ตัวจัดการเวอร์ชั่น: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "ตัวจัดการวิดีโอพิเศษ: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "วิดีโอที่เลือกเป็นวิดีโอพิเศษ \"{0:s}\" ของภาพยนตร์อยู่แล้ว"
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "วิดีโอที่เลือกคือวิดีโอพิเศษ \"{0:s}\" ของภาพยนตร์เรื่อง \"{1:s}\" คุณต้องการย้ายวิดีโอพิเศษไปยังภาพยนตร์เรื่องนี้หรือไม่?"
+
+msgctxt "#40028"
+msgid "Browse files"
+msgstr "เรียกดูแฟ้ม"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "เรียกดูคลังข้อมูล"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "เลือกภาพยนตร์ที่จะเพิ่มเป็นเวอร์ชั่น"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "ไม่พบภาพยนตร์เรื่องอื่นในคลังข้อมูล"
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "ไม่พบภาพยนตร์ที่คล้ายกันในคลังข้อมูล"
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "เพิ่มเวอร์ชั่นอื่นจากแผ่นนี้หรือไม่?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "เวอร์ชั่นปริยายของภาพยนตร์ที่มีหลายเวอร์ชั่นไม่สามารถเพิ่มเป็นวิดีโอพิเศษของภาพยนตร์เรื่องอื่นได้ โปรดย้ายหรือลบเวอร์ชั่นอื่นก่อน"
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "คุณกำลังจะแปลงวิดีโอพิเศษของภาพยนตร์เป็นเวอร์ชั่นของภาพยนตร์ คุณแน่ใจหรือไม่?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "คุณกำลังจะแปลงเวอร์ชั่นของภาพยนตร์เป็นวิดีโอพิเศษของภาพยนตร์ คุณแน่ใจหรือไม่?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "ภาพยนตร์ที่จะเพิ่มมีหลายเวอร์ชั่น[CR]ชนิดของเวอร์ชั่นปริยายจะเลือกในกล่องโต้ตอบถัดไป เวอร์ชั่นอื่นจะคงชนิดเดิม[CR]คุณต้องการดำเนินการต่อหรือไม่?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "เวอร์ชั่นปริยายของภาพยนตร์ที่มีหลายเวอร์ชั่นไม่สามารถเพิ่มไปยังภาพยนตร์เรื่องอื่นได้ โปรดย้ายหรือลบเวอร์ชั่นอื่นก่อน"
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "ลบวิดีโอพิเศษ"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "คุณแน่ใจหรือว่าต้องการลบวิดีโอพิเศษ \"{0:s}\"?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "กำหนดรายการเล่นให้เวอร์ชั่นภาพยนตร์ปัจจุบันหรือไม่?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "พบภาพยนตร์ \"{0:s}\" เวอร์ชั่นอื่นในรายการเล่น {1:s} ของ {2:s} - ความยาว {3:s} คุณต้องการแปลงเป็นเวอร์ชั่นเพิ่มเติมของต้นฉบับหรือไม่?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "เลิกจัดกลุ่มเวอร์ชั่นวิดีโอ"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "เลิกจัดกลุ่มเวอร์ชั่นปริยายของภาพยนตร์ไม่ได้ ตั้งเวอร์ชั่นปริยายอื่นแล้วลองอีกครั้ง"
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "คุณแน่ใจหรือว่าต้องการเลิกจัดกลุ่มเวอร์ชั่น \"{0:s}\"?[CR]จะถูกแปลงเป็นรายการภาพยนตร์ในคลังข้อมูล"
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "เลิกจัดกลุ่ม"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "รายการเล่นนี้เป็นของเวอร์ชั่นอื่นของภาพยนตร์เรื่องนี้อยู่แล้ว"
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "รายการเล่นที่เลือกถูกกำหนดให้ตอนอื่นแล้ว กำหนดใหม่หรือไม่?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "รายการเล่นที่เลือกถูกกำหนดให้เวอร์ชั่นภาพยนตร์อื่นแล้ว กำหนดใหม่หรือไม่?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "รายการเล่นที่เลือกถูกใช้ร่วมกันโดยหลายตอน ใช้กับรายการนี้ด้วยหรือไม่?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "รายการเล่นนี้ยังถูกใช้โดยเวอร์ชั่นภาพยนตร์อื่นและกำหนดใหม่ไม่ได้"
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "ไม่สนใจเวอร์ชั่นวิดีโอที่ต่างกันเมื่อสแกน"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "เลือกการดำเนินการของตัวสแกนสำหรับเวอร์ชั่นวิดีโอที่ต่างกัน[CR][ปิด] เพิ่มเวอร์ชั่นของวิดีโอลงในคลังข้อมูลเป็นรายการแยก[CR][ถาม] ถามว่าจะเพิ่มเวอร์ชั่นที่ต่างกันแยกหรือจัดกลุ่มกับต้นฉบับ[CR][อัตโนมัติ] สร้างและจัดกลุ่มเวอร์ชั่นเพิ่มเติมกับต้นฉบับโดยอัตโนมัติ"
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "ไม่สนใจวิดีโอพิเศษเมื่อสแกน"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "เลือกการดำเนินการของตัวสแกนสำหรับวิดีโอพิเศษในโฟลเดอร์ \"extras\"[CR][เปิดใช้แล้ว] สแกนวิดีโอพิเศษเหมือนวิดีโอทั่วไป[CR][ปิดการใช้งาน] เพิ่มวิดีโอพิเศษลงในคลังข้อมูลสำหรับวิดีโอที่เกี่ยวข้อง"
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "แอสเซต"
+
+msgctxt "#40210"
+msgid "Versions"
+msgstr "เวอร์ชั่น"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "วิดีโอพิเศษ"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "ซิงโครไนซ์ระดับเสียงไปยังตัวเล่น UPnP ระยะไกล"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "หากเลือก ระดับเสียงของตัวเล่นระยะไกลจะซิงโครไนซ์กับระดับเสียงของแอปพลิเคชันนี้[CR]คำเตือน: ระดับเสียงของระบบโดยรวมอาจต่างจากระดับเสียงของแอปพลิเคชัน เพราะควบคุมแยกกัน[CR]ซึ่งอาจทำให้ตัวเล่นระยะไกลถูกตั้งเป็นระดับเสียง 100% หากแอปพลิเคชันมีระดับเสียง 100% แต่ระดับเสียงของระบบโดยรวมต่ำกว่า"
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "เลือกชนิดเวอร์ชั่น"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "ชนิดใหม่..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "ชนิดเวอร์ชั่นใหม่"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "เลือกชื่อวิดีโอพิเศษ"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "ชื่อใหม่..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "ชื่อวิดีโอพิเศษใหม่"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "จัดกลุ่มเวอร์ชั่นต่าง ๆ ของวิดีโอ"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "ให้เวอร์ชั่นล่าสุดเป็นเวอร์ชั่นปริยาย"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "ให้เวอร์ชั่นที่สแกนล่าสุดของภาพยนตร์เป็นเวอร์ชั่นปริยายของภาพยนตร์เรื่องนั้น[CR]ช่วยระบุเวอร์ชั่นภาพยนตร์ใหม่ว่าเพิ่งเพิ่ม และหาพบเมื่อเปิดตัวกรอง \"ยังไม่ดู\" ของคลังข้อมูล"
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "ดึงงานศิลป์"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "กำหนดว่าจะดึงงานศิลป์พร้อมกันระหว่างการดึงข้อมูล หรือในเบื้องหลังภายหลัง[CR][ระหว่างการดึงข้อมูล] ดึงงานศิลป์พร้อมกันระหว่างการดึงข้อมูล ซึ่งทำให้ใช้เวลาดึงข้อมูลนานขึ้นมาก[CR][หลังการดึงข้อมูล][ค่าปริยาย] ดึงงานศิลป์ในเบื้องหลังหลังการดึงข้อมูล รูปย่อนักแสดงอาจใช้เวลาสักครู่จึงจะปรากฏ"
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "ระหว่างการดึงข้อมูล"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "หลังการดึงข้อมูล"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "แยกเวอร์ชั่นภาพยนตร์"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "เปิดเพื่อแสดงแต่ละเวอร์ชั่นในมุมมองภาพยนตร์ ปิดเพื่อจัดกลุ่ม"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "ฉบับมาตรฐาน"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "ฉบับขยาย"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "ฉบับไม่จัดเรต"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "ฉบับไม่ตัดต่อ"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "ฉบับรีมาสเตอร์"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "ฉบับฉายโรง"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "ฉบับผู้กำกับ"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "ฉบับพิเศษ"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "ฉบับจำกัด"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "ฉบับสมบูรณ์"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "ฉบับสุดท้าย"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "ฉบับซูเปอร์ดูเปอร์"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "ฉบับสะสม"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "ฉบับสะสมสุดยอด"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "ฉบับ Criterion Collection"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "ฉบับแฟนตัดต่อ"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "ฉบับขาว-ดำ"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "ฉบับครบรอบ 10 ปี"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "ฉบับครบรอบ 20 ปี"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "ฉบับครบรอบ 25 ปี"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "ฉบับครบรอบ 30 ปี"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "ฉบับครบรอบ 40 ปี"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "ฉบับครบรอบ 50 ปี"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "ยืนยันการลบไฟล์"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "หากเปิดใช้งาน จะแสดงกล่องยืนยันเมื่อจะลบไฟล์ หากปิดใช้งาน จะลบไฟล์โดยไม่ขอการยืนยันจากผู้ใช้"
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "การเปลี่ยนจอแสดงผลอาจต้องรีสตาร์ท"
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
