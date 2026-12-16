@@ -145,6 +145,13 @@ public:
    */
   const MKV_EDITIONS::File& GetMatroskaEditions() const { return m_mkvEditions; }
 
+  /*!
+   * \brief Hades: the chapter list becomes that of an edition of the file (MKV_EDITIONS::
+   *        EditionChapters(): in file time, its enabled chapters that are not hidden), for the
+   *        edition chosen before playback. Not called otherwise: the list is the file's, as always.
+   */
+  void UseEditionChapters(size_t index);
+
   AVFormatContext* m_pFormatContext;
   std::shared_ptr<CDVDInputStream> m_pInput;
 
