@@ -460,11 +460,24 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
               : m_dvConvertSdr ? "decoded to be rebuilt and mapped to SDR with the metadata of "
                                  "each picture (the output takes no HDR10, and the tone mapping "
                                  "method of the video is that of a reference display)"
-              : m_dvConvert    ? (m_dvNoNative ? "decoded for output as HDR10, as the user chose "
-                                                 "for this video"
-                                               : "decoded for output as HDR10")
-              : m_dvNoNative   ? "decoded for the ordinary output, as the user chose for this video"
-                               : "decoded for the ordinary output");
+              : m_dvConvert && m_dvNoNative ? "decoded for output as HDR10, as the user chose "
+                                              "for this video"
+              : m_dvConvert && DVBRIDGE::BaseLayerIsNoPicture(
+                                   hints.dovi.dv_profile, hints.dovi.dv_bl_signal_compatibility_id)
+                  ? "decoded for output as HDR10 where it is not sent natively (the base layer is "
+                    "no picture by itself: rebuilt whatever \"Dolby Vision as HDR10 when needed\" "
+                    "says)"
+              : m_dvConvert ? "decoded for output as HDR10"
+              : DVBRIDGE::BaseLayerIsNoPicture(hints.dovi.dv_profile,
+                                               hints.dovi.dv_bl_signal_compatibility_id)
+                  ? (m_dvNoNative ? "decoded for the ordinary output, as the user chose for this "
+                                    "video (the base layer is no picture by itself: its colours "
+                                    "are wrong)"
+                                  : "decoded for the ordinary output (the base layer is no picture "
+                                    "by itself, and it cannot be rebuilt here: its colours are "
+                                    "wrong)")
+              : m_dvNoNative ? "decoded for the ordinary output, as the user chose for this video"
+                             : "decoded for the ordinary output");
   if (m_dvFromHdr10Plus)
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are made from its HDR10+ metadata, picture by "
                        "picture{}",

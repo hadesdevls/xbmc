@@ -1548,6 +1548,16 @@ bool BoolSetting(const std::shared_ptr<CSettings>& settings, const char* id, boo
   return settings && settings->GetSetting(id) ? settings->GetBool(id) : absent;
 }
 
+// Hades: Dolby Vision rebuilt as HDR10 is sent as HDR10+ (videoscreen.hadesdvashdr10plus) only
+// while the setting it is under is on, as the settings window shows it (greyed out while "Dolby
+// Vision as HDR10 when needed" is off): with that off, a stream whose base layer is no picture by
+// itself is rebuilt all the same (DVBRIDGE::ConversionSettingOf()), and goes out as plain HDR10
+bool Hdr10PlusSettingOn(const std::shared_ptr<CSettings>& settings)
+{
+  return BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10, true) &&
+         BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10PLUS, false);
+}
+
 DVBRIDGE::ConversionSetting ConversionSettingNow()
 {
   const auto settings = SettingsNow();
@@ -1938,8 +1948,7 @@ void CWinSystemGbmGLESContext::DVPlusFree::operator()(dvbridge_dvplus_picture* p
 
 bool CWinSystemGbmGLESContext::DVPlusPossible() const
 {
-  return BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10PLUS, false) &&
-         GetDisplayHDRCapabilities().SupportsHDR10Plus();
+  return Hdr10PlusSettingOn(SettingsNow()) && GetDisplayHDRCapabilities().SupportsHDR10Plus();
 }
 
 void CWinSystemGbmGLESContext::DVPlusEnd()
@@ -2022,7 +2031,7 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
   {
     // decided once a video, with its first picture drawn this way
     m_dvPlusOn = 0;
-    if (BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10PLUS, false))
+    if (Hdr10PlusSettingOn(SettingsNow()))
     {
       const char* why = nullptr;
       if (!GetDisplayHDRCapabilities().SupportsHDR10Plus())

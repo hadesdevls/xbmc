@@ -226,7 +226,13 @@ enum class ConversionSetting
 {
   NEEDED, //!< reconstructed and sent as HDR10 when its base layer is no picture by itself
   ALSO_ENHANCEMENT, //!< ... and also when it has an enhancement layer
+  //! nothing: the user chose Kodi's own output for the video, or native output measured
+  //! (ConversionSettingFor())
   NEVER,
+  //! Hades: only a stream whose base layer is no picture by itself, which has no other picture to
+  //! show (videoscreen.hadesdvashdr10 off: the setting is for the streams whose base layer is a
+  //! picture); not profile 8.1 for Dolby Vision sent as HDR10+ either
+  NO_PICTURE_ONLY,
   //! every one, whatever its profile: the picture is mapped to the display (projectors), which
   //! only a reconstructed picture can be; or the user chose it for the video that plays
   EVERY,
@@ -274,11 +280,14 @@ constexpr ConversionSetting ConversionSettingFor(ConversionSetting settings, Out
  *        and of the mapping to the display (videoscreen.hadesdvhdr10map), as one
  *
  * The mapping can only be done to a reconstructed picture: while it is on, every Dolby Vision
- * stream that is reconstructed at all is (EVERY), but nothing is while the conversion is off.
+ * stream that is reconstructed at all is (EVERY). Hades: while the conversion is off, only a
+ * stream whose base layer is no picture by itself is (NO_PICTURE_ONLY): played as it is, which is
+ * how Kodi plays it, its colours are wrong (issue #2: profile 5 green and purple with the setting
+ * off). The setting is for the streams whose base layer is a picture by itself.
  */
 constexpr ConversionSetting ConversionSettingOf(bool convert, bool alsoEnhancement, bool mapped)
 {
-  return !convert ? ConversionSetting::NEVER
+  return !convert ? ConversionSetting::NO_PICTURE_ONLY
          : mapped ? ConversionSetting::EVERY
          : alsoEnhancement ? ConversionSetting::ALSO_ENHANCEMENT
                            : ConversionSetting::NEEDED;
@@ -348,10 +357,11 @@ constexpr bool MeasuredInPlaceOfOwn(OutputChoice choice,
  * \brief Whether a Dolby Vision stream is one that is reconstructed and sent as HDR10 where it
  *        is not sent natively
  *
- * One whose base layer is no picture by itself (BaseLayerIsNoPicture()). Every other stream is
- * played as before; a stream of profile 7 with an enhancement layer is reconstructed too when
- * the setting says so. Never what is kept from the Dolby Vision renderer anyway: software
- * decoding, interlaced or stereoscopic video.
+ * One whose base layer is no picture by itself (BaseLayerIsNoPicture()), whatever the setting of
+ * the conversion says (NO_PICTURE_ONLY where it is off), and not where the user chose Kodi's own
+ * output for the video (NEVER). Every other stream is played as before; a stream of profile 7
+ * with an enhancement layer is reconstructed too when the setting says so. Never what is kept from
+ * the Dolby Vision renderer anyway: software decoding, interlaced or stereoscopic video.
  */
 constexpr bool ConversionEligible(ConversionSetting setting,
                                   int profile,
@@ -389,7 +399,8 @@ constexpr bool ConversionEligibleForHDR10Plus(bool hdr10Plus,
                                               bool interlaced,
                                               bool stereo)
 {
-  return hdr10Plus && setting != ConversionSetting::NEVER && !softwareProbe && !interlaced &&
+  return hdr10Plus && setting != ConversionSetting::NEVER &&
+         setting != ConversionSetting::NO_PICTURE_ONLY && !softwareProbe && !interlaced &&
          !stereo && profile == 8 && BaseLayerIsHdr10(profile, compatibility) && !enhancementLayer;
 }
 
@@ -532,6 +543,13 @@ constexpr bool SdrConversionHolds(bool baseIsPicture, bool reference)
  * \param settings what the settings say of the conversion (ConversionSettingOf()), for HDR10 only
  * \param reference the tone mapping method of the video is that of a reference display, for SDR
  *        only (SdrConversionEligible())
+ *
+ * A stream whose base layer is no picture by itself is reconstructed wherever the output takes
+ * HDR10, whatever the settings say, and mapped to SDR where it takes no HDR10; only the user's
+ * choice of Kodi's own output for the video (not offered for it, OutputChoiceOffered()) keeps it
+ * from either. Native output measured (MEASURED) is a choice for a base layer that is HDR10 only
+ * (MeasuredInPlaceOfOwn()): for a stream of another kind (the choice made for another video stream
+ * of the same file) the settings decide, as they decide its native output.
  */
 constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
                                               bool sdrOutput,
@@ -546,6 +564,8 @@ constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
                                               bool stereo,
                                               bool hdr10Plus = false)
 {
+  if (choice == OutputChoice::MEASURED && !BaseLayerIsHdr10(profile, compatibility))
+    choice = OutputChoice::AUTOMATIC;
   if (hdr10Output)
     return ConversionEligible(ConversionSettingFor(settings, choice), profile, compatibility,
                               enhancementLayer, softwareProbe, interlaced, stereo) ||
