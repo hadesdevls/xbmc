@@ -112,6 +112,9 @@ public:
   bool HasQuirk(int quirk) const { return m_drm_quirks & quirk; }
 
   std::vector<std::string> GetConnectedConnectorNames();
+  //! Hades: the same outputs, each with what the settings show it by (OfferedOutputs()): the
+  //! value of each is its name of GetConnectedConnectorNames()
+  std::vector<DRMOutputOption> GetOfferedOutputs();
   //! With several graphics devices: whether the one that is open was chosen among them for its
   //! display (OpenDrm()); and a way to have the first one that has a display taken from then on,
   //! as it was before that choice existed, for when the one that was chosen cannot be started.

@@ -980,24 +980,26 @@ void CDisplaySettings::SettingOptionsMonitorsFiller(const SettingConstPtr& setti
   if (!settings)
     return;
 
-  const std::vector<std::string> monitors = winSystem->GetConnectedOutputs();
+  // Hades: each shown by what the window system shows it by (the name of its display), and kept
+  // by its name as before
+  const std::vector<CWinSystemBase::OutputOption> monitors = winSystem->GetConnectedOutputOptions();
   std::string currentMonitor = settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
 
   bool foundMonitor = false;
   for (auto const& monitor : monitors)
   {
-    if (monitor == currentMonitor)
+    if (monitor.value == currentMonitor)
     {
       foundMonitor = true;
     }
-    list.emplace_back(monitor, monitor);
+    list.emplace_back(monitor.label, monitor.value);
   }
 
   if (!foundMonitor && !current.empty())
   {
     // Add current value so no monitor change is triggered when entering the settings screen and
     // the preferred monitor is preserved
-    list.emplace_back(current, current);
+    list.emplace_back(winSystem->GetMissingOutputLabel(current), current);
   }
 }
 
