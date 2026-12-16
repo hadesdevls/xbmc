@@ -17,6 +17,8 @@
 #include "SettingConditions.h"
 #include "SettingDefinitions.h"
 #include "SettingDependency.h"
+#include "threads/Condition.h"
+#include "threads/CriticalSection.h"
 #include "threads/SharedSection.h"
 #include "utils/logtypes.h"
 
@@ -24,7 +26,9 @@
 #include <memory>
 #include <set>
 #include <string_view>
+#include <thread>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 class CSettingCategory;
@@ -231,9 +235,16 @@ public:
   /*!
    \brief Unregisters the given ISettingCallback implementation.
 
+   \details Once this returns, no new call of the callback starts. A call that another thread
+   started before can still be under way: with waitForCallsInProgress, this waits for it, so that
+   the callback can be destroyed right after. A call on the thread that unregisters (a callback
+   that unregisters itself from its own call) is never waited for. Only ask to wait when the
+   callback takes no lock that the caller may hold (never the one of the GUI).
+
    \param callback ISettingCallback implementation
+   \param waitForCallsInProgress Wait for the calls of the callback that other threads have under way
    */
-  void UnregisterCallback(ISettingCallback *callback);
+  void UnregisterCallback(ISettingCallback* callback, bool waitForCallsInProgress = false);
 
   /*!
    \brief Registers a custom setting type and its ISettingCreator
@@ -612,8 +623,39 @@ private:
   using SettingOptionsFillerMap = std::map<std::string, SettingOptionsFiller, std::less<>>;
   SettingOptionsFillerMap m_optionsFillers;
 
+  /*!
+   \brief Marks the call of a callback for a setting as under way, if the callback is still
+   registered for it. A callback is only called through this.
+   */
+  class CCallbackCall
+  {
+  public:
+    CCallbackCall(const CSettingsManager& manager,
+                  const std::string& settingId,
+                  ISettingCallback* callback);
+    ~CCallbackCall();
+    CCallbackCall(const CCallbackCall&) = delete;
+    CCallbackCall& operator=(const CCallbackCall&) = delete;
+
+    explicit operator bool() const { return m_underWay; }
+
+  private:
+    const CSettingsManager& m_manager;
+    ISettingCallback* m_callback;
+    bool m_underWay = false;
+  };
+
+  bool StartCallbackCall(const std::string& settingId, ISettingCallback* callback) const;
+  void EndCallbackCall(ISettingCallback* callback) const;
+
   mutable CSharedSection m_critical;
   mutable CSharedSection m_settingsCritical;
+
+  // The calls of callbacks under way, with their threads. Taken after m_settingsCritical, never
+  // before it, and nothing is called with it.
+  mutable CCriticalSection m_callbackCallsCritical;
+  mutable XbmcThreads::ConditionVariable m_callbackCallEnded;
+  mutable std::vector<std::pair<ISettingCallback*, std::thread::id>> m_callbackCalls;
 
   Logger m_logger;
 };

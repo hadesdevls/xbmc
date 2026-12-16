@@ -444,11 +444,67 @@ void CSettingsManager::RegisterCallback(ISettingCallback* callback,
   }
 }
 
-void CSettingsManager::UnregisterCallback(ISettingCallback *callback)
+void CSettingsManager::UnregisterCallback(ISettingCallback* callback,
+                                          bool waitForCallsInProgress /* = false */)
 {
-  std::unique_lock lock(m_settingsCritical);
-  for (auto& [_, setting] : m_settings)
-    setting.callbacks.erase(callback);
+  {
+    std::unique_lock lock(m_settingsCritical);
+    for (auto& [_, setting] : m_settings)
+      setting.callbacks.erase(callback);
+  }
+
+  // A call is only started while the callback is registered, with m_settingsCritical held
+  // (StartCallbackCall()): from here on, no new one starts.
+  if (!waitForCallsInProgress)
+    return;
+
+  const std::thread::id self = std::this_thread::get_id();
+  std::unique_lock lock(m_callbackCallsCritical);
+  m_callbackCallEnded.wait(lock,
+                           [this, callback, self]
+                           {
+                             return std::ranges::none_of(
+                                 m_callbackCalls, [callback, self](const auto& call)
+                                 { return call.first == callback && call.second != self; });
+                           });
+}
+
+bool CSettingsManager::StartCallbackCall(const std::string& settingId,
+                                         ISettingCallback* callback) const
+{
+  std::shared_lock lock(m_settingsCritical);
+  const auto settingIt = FindSetting(settingId);
+  if (settingIt == m_settings.end() || !settingIt->second.callbacks.contains(callback))
+    return false;
+
+  std::unique_lock callsLock(m_callbackCallsCritical);
+  m_callbackCalls.emplace_back(callback, std::this_thread::get_id());
+  return true;
+}
+
+void CSettingsManager::EndCallbackCall(ISettingCallback* callback) const
+{
+  std::unique_lock lock(m_callbackCallsCritical);
+  const auto it =
+      std::ranges::find(m_callbackCalls, std::make_pair(callback, std::this_thread::get_id()));
+  if (it != m_callbackCalls.end())
+    m_callbackCalls.erase(it);
+  m_callbackCallEnded.notifyAll();
+}
+
+CSettingsManager::CCallbackCall::CCallbackCall(const CSettingsManager& manager,
+                                               const std::string& settingId,
+                                               ISettingCallback* callback)
+  : m_manager(manager),
+    m_callback(callback),
+    m_underWay(manager.StartCallbackCall(settingId, callback))
+{
+}
+
+CSettingsManager::CCallbackCall::~CCallbackCall()
+{
+  if (m_underWay)
+    m_manager.EndCallbackCall(m_callback);
 }
 
 void CSettingsManager::RegisterSettingType(const std::string &settingType, ISettingCreator *settingCreator)
@@ -883,9 +939,10 @@ bool CSettingsManager::OnSettingChanging(const std::shared_ptr<const CSetting>& 
   // now that we have a copy of the setting's data, we can leave the lock
   settingsLock.unlock();
 
-  for (auto& callback : settingData.callbacks)
+  for (auto* callback : settingData.callbacks)
   {
-    if (!callback->OnSettingChanging(setting))
+    const CCallbackCall call(*this, setting->GetId(), callback);
+    if (call && !callback->OnSettingChanging(setting))
       return false;
   }
 
@@ -938,8 +995,11 @@ void CSettingsManager::OnSettingChanged(const std::shared_ptr<const CSetting>& s
   // now that we have a copy of the setting's data, we can leave the lock
   lock.unlock();
 
-  for (auto& callback : settingData.callbacks)
-    callback->OnSettingChanged(setting);
+  for (auto* callback : settingData.callbacks)
+  {
+    if (const CCallbackCall call(*this, setting->GetId(), callback); call)
+      callback->OnSettingChanged(setting);
+  }
 
   // now handle any settings which depend on the changed setting
   const SettingDependencyMap dependencies = GetDependencies(setting);
@@ -964,8 +1024,11 @@ void CSettingsManager::OnSettingAction(const std::shared_ptr<const CSetting>& se
   // now that we have a copy of the setting's data, we can leave the lock
   lock.unlock();
 
-  for (auto& callback : settingData.callbacks)
-    callback->OnSettingAction(setting);
+  for (auto* callback : settingData.callbacks)
+  {
+    if (const CCallbackCall call(*this, setting->GetId(), callback); call)
+      callback->OnSettingAction(setting);
+  }
 }
 
 bool CSettingsManager::OnSettingUpdate(const SettingPtr& setting,
@@ -985,8 +1048,11 @@ bool CSettingsManager::OnSettingUpdate(const SettingPtr& setting,
   lock.unlock();
 
   bool ret = false;
-  for (auto& callback : settingData.callbacks)
-    ret |= callback->OnSettingUpdate(setting, oldSettingId, oldSettingNode);
+  for (auto* callback : settingData.callbacks)
+  {
+    if (const CCallbackCall call(*this, setting->GetId(), callback); call)
+      ret |= callback->OnSettingUpdate(setting, oldSettingId, oldSettingNode);
+  }
 
   return ret;
 }
@@ -1006,8 +1072,11 @@ void CSettingsManager::OnSettingPropertyChanged(const std::shared_ptr<const CSet
   // now that we have a copy of the setting's data, we can leave the lock
   lock.unlock();
 
-  for (auto& callback : settingData.callbacks)
-    callback->OnSettingPropertyChanged(setting, propertyName);
+  for (auto* callback : settingData.callbacks)
+  {
+    if (const CCallbackCall call(*this, setting->GetId(), callback); call)
+      callback->OnSettingPropertyChanged(setting, propertyName);
+  }
 
   // check the changed property and if it may have an influence on the
   // children of the setting
