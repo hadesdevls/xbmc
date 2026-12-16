@@ -124,6 +124,35 @@ const ChromaTimerQueries& ChromaQueries()
   }();
   return queries;
 }
+
+#ifdef HAVE_DVBRIDGE
+// Hades: an SDR picture that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo) is drawn into
+// the framebuffer that the window system gives for it, under their GUI
+// (CWinSystemGbmGLESContext::BeginDVMenusSdrVideo()), and the framebuffer of the GUI is bound again after it
+class CDVMenusSdrTarget
+{
+public:
+  explicit CDVMenusSdrTarget(bool wanted)
+  {
+    if (!wanted)
+      return;
+    m_window =
+        dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+    m_bound = m_window && m_window->BeginDVMenusSdrVideo();
+  }
+  ~CDVMenusSdrTarget()
+  {
+    if (m_bound)
+      m_window->EndDVMenusSdrVideo();
+  }
+  CDVMenusSdrTarget(const CDVMenusSdrTarget&) = delete;
+  CDVMenusSdrTarget& operator=(const CDVMenusSdrTarget&) = delete;
+
+private:
+  KODI::WINDOWING::GBM::CWinSystemGbmGLESContext* m_window = nullptr;
+  bool m_bound = false;
+};
+#endif
 } // namespace
 
 CLinuxRendererGLES::CLinuxRendererGLES()
@@ -131,6 +160,7 @@ CLinuxRendererGLES::CLinuxRendererGLES()
   m_format = AV_PIX_FMT_NONE;
 
   m_fullRange = !CServiceBroker::GetWinSystem()->UseLimitedColor();
+  m_fullRangeOrdinary = m_fullRange;
 
   m_renderSystem = dynamic_cast<CRenderSystemGLES*>(CServiceBroker::GetRenderSystem());
 #if defined(GL_ES_VERSION_3_0)
@@ -393,6 +423,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
                    : "for native output when the output allows it, else for the reconstruction");
     }
     dvWindow->SetDVBridgeRendererNative(native);
+    // Hades: an SDR picture that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo): drawn
+    // under their GUI (RenderUpdate()) and converted with it; asked before the output transition, which takes it
+    // or ends the menus
+    m_sdrInMenus = !native && dvWindow->SdrInDVMenus(picture);
+    dvWindow->AskDVMenusSdr(m_sdrInMenus);
     // Hades: ... and how Dolby Vision Low-Latency maps its pictures to the display, where it is that
     // (from the static metadata of the picture: the gamut of its mastering display)
     m_dvLowLatency = native && dvWindow->NativeDVLowLatency();
@@ -488,6 +523,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   CServiceBroker::GetWinSystem()->SetColorimetry(&output);
 
 #ifdef HAVE_DVBRIDGE
+  // Hades: ... taken, or not (the menus ended: the ordinary output, as before); in full range, as the GUI is
+  // drawn under the composite, which encodes the range of the output (IsGuiComposite())
+  m_sdrInMenus = m_sdrInMenus && dvWindow && dvWindow->DVMenusCarrySdr();
+  m_fullRange = m_sdrInMenus || m_fullRangeOrdinary;
   m_dvConvert = false;
   m_dvConvertSdr = false;
   m_dvRequested = WantsDVBridge(picture);
@@ -696,7 +735,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
               "SDR output gamut: this HDR video ({}x{}) mapped to SDR goes out in BT.709, as Kodi "
               "sends SDR: {}",
               picture.iWidth, picture.iHeight, sdrMappedWhy);
-  if (!sdrPlainWhy.empty() && ordinaryOutput && !m_passthroughHDR && !m_hdrFboActive)
+  if (!sdrPlainWhy.empty() && ordinaryOutput && !m_passthroughHDR && !m_hdrFboActive && !m_sdrInMenus)
     CLog::Log(LOGINFO,
               "SDR output gamut: this SDR video ({}x{}) goes out in BT.709, as Kodi sends SDR: {}",
               picture.iWidth, picture.iHeight, sdrPlainWhy);
@@ -1037,7 +1076,10 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            // WantsMappedUpscale())
            WantsUpscale(picture) != m_upscaleAsked ||
            UpscaleMethod(picture) != m_upscaleMethodAsked ||
-           ((m_plainMap || m_dvConvert) && WantsMappedUpscale(picture) != m_upscaleMappedAsked);
+           ((m_plainMap || m_dvConvert) && WantsMappedUpscale(picture) != m_upscaleMappedAsked) ||
+           // (Hades: and when an SDR picture starts or stops going out in Dolby Vision with the menus: they
+           // start, end, or carry it; videoscreen.hadesdvsdrvideo)
+           (window && window->SdrInDVMenus(picture)) != m_sdrInMenus;
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
   // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the
@@ -1522,6 +1564,10 @@ bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** 
     no = "it failed or was too slow earlier in this video";
   else if (WantsDVBridge(picture))
     no = "the picture goes out as native Dolby Vision, which is rebuilt as the specification says";
+  // (Hades: an SDR picture that goes out in Dolby Vision with the menus is drawn under their GUI; the upscaler
+  // draws into the window only)
+  else if (window->SdrInDVMenus(picture))
+    no = "the SDR picture goes out in Dolby Vision with the menus, drawn under their GUI";
   else if (WantsDVConversion(picture) || WantsPlainMapping(picture) || WantsHdr10Adapt(picture))
     no = nullptr; // (rebuilt or mapped by the bridge, which draws it with the upscaler: not this way,
                   // WantsMappedUpscale())
@@ -2406,6 +2452,11 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
   {
     return;
   }
+
+#ifdef HAVE_DVBRIDGE
+  // Hades: an SDR picture that goes out in Dolby Vision with the menus: into the framebuffer under their GUI
+  const CDVMenusSdrTarget sdrTarget(m_sdrInMenus && IsGuiLayer());
+#endif
 
   // Hades: the HDR10+ metadata of this picture goes out with this frame where its HDR is passed
   // through as it is: not for a picture rebuilt from Dolby Vision, nor for native Dolby Vision. A

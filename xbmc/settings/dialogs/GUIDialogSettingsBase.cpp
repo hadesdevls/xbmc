@@ -934,6 +934,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: Dolby Vision for the menus: label, help
   if (labelId == 60990 || labelId == 60991)
     return CGUIUtils::GetHadesString(labelId, 52190 + (labelId - 60990));
+  // Hades: SDR videos in Dolby Vision with the menus (Expert): label, help (the same numbers in Estuary)
+  if (labelId == 60430 || labelId == 60431)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   // Hades: with Dolby Vision and HDR10+ in one video: label, help, values
   if (labelId >= 60994 && labelId <= 60997)
     return CGUIUtils::GetHadesString(labelId, 52420 + (labelId - 60994));

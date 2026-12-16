@@ -3925,6 +3925,33 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: an SDR video goes out in Dolby Vision with the menus (xbmc/windowing/gbm/DVMenus.h,
+           CDVMenus::CarriesSdr()); Expert, off by default -->
+      <setting id="videoscreen.hadesdvsdrvideo" type="boolean" label="60430" help="60431">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvmenus" operator="is">true</condition>
+            </and>
+          </dependency>
+          <dependency type="visible">
+            <or>
+              <condition on="property" name="supportsdvmenus" />
+              <condition on="property" name="hadesexpertlevel" />
+            </or>
+          </dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: the brightness of a whole Dolby Vision film on a disk of this device, measured in the
            background from the level 1 metadata of its frames and drawn on the Dolby Vision page of the
            player information (xbmc/cores/VideoPlayer/DVDDemuxers/DoviL1Graph.h) -->

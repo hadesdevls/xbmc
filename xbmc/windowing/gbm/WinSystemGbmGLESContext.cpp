@@ -3642,6 +3642,9 @@ std::atomic<int> g_dvDecoderShortfall{static_cast<int>(DVBRIDGE::DecoderShortfal
 std::atomic<int> g_dvStreamProfile{0};
 // Hades: the video stream of the video that plays is 3D (DVBRIDGE::StreamIs3D())
 std::atomic<bool> g_dvStreamStereo{false};
+// Hades: ... or SDR: no HDR type, neither PQ nor HLG, no Dolby Vision, not 3D, not of BT.2020 primaries (a
+// video that the menus in Dolby Vision may carry, DVModeMoves(): CDVMenus::CarriesSdr())
+std::atomic<bool> g_dvStreamSdr{false};
 std::atomic<int> g_dvStreamCompatibility{0};
 // ... and what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata
 // (CDVDStreamInfo::doviFromHdr10Plus), 2 the picture, measured (CDVDStreamInfo::doviMeasured)
@@ -3863,6 +3866,7 @@ void DVBRIDGE::NewVideo()
   g_dvStreamHdr10Plus = false;
   g_dvStreamPq = false;
   g_dvStreamHlg = false;
+  g_dvStreamSdr = false;
   g_dvHlgTold = false;
   {
     std::unique_lock lock(g_dvHdr10PlusWhyLock);
@@ -4057,6 +4061,9 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
                  stream.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084;
   g_dvStreamHlg = stream.hdrType == StreamHdrType::HDR_TYPE_HLG ||
                   stream.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67;
+  g_dvStreamSdr = stream.hdrType == StreamHdrType::HDR_TYPE_NONE && !g_dvStreamPq && !g_dvStreamHlg &&
+                  stream.dovi.dv_profile == 0 && !stream.doviMeasured && !stream.doviFromHdr10Plus &&
+                  !stream.doviFromHlg && !g_dvStreamStereo && stream.colorPrimaries != AVCOL_PRI_BT2020;
   // Hades: and whether it has HDR10+ of its own beside its Dolby Vision, and is sent as that
   // (CDVDDemuxFFmpeg::ProbeDualHdr10Plus(): known once its packets are looked at)
   g_dvStreamDual = stream.doviHdr10Plus;
@@ -4268,6 +4275,13 @@ std::shared_ptr<CSettings> SettingsNow()
 bool BoolSetting(const std::shared_ptr<CSettings>& settings, const char* id, bool absent)
 {
   return settings && settings->GetSetting(id) ? settings->GetBool(id) : absent;
+}
+
+// Hades: an SDR video goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo, Expert, off by
+// default; CDVMenus::CarriesSdr())
+bool DVMenusSdrSetting()
+{
+  return BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVSDRVIDEO, false);
 }
 
 // Hades: Dolby Vision rebuilt as HDR10 is sent as HDR10+ (videoscreen.hadesdvashdr10plus) only
@@ -7883,7 +7897,9 @@ int CWinSystemGbmGLESContext::VideoOutputBitDepth(const VideoPicture* picture) c
 {
   // A picture that the renderer does not draw natively (system-memory frames, zoom, a mode that
   // cannot carry the transport) keeps the ordinary output depth.
-  return m_dvRendererNative && DVBridgeRequested(picture)
+  // (Hades: nor an SDR picture that the menus in Dolby Vision carry, asked by its renderer: SdrInDVMenus())
+  return (m_dvRendererNative && DVBridgeRequested(picture)) ||
+                 (picture && m_dvMenusSdrAsked && SdrInDVMenus(*picture))
              ? 8
              : CWinSystemGbmEGLContext::VideoOutputBitDepth(picture);
 }
@@ -8552,6 +8568,27 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
     DVMenusHandToVideo();
     return CWinSystemGbmEGLContext::SetVideoOutput(picture);
   }
+  // Hades: an SDR video that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo): its renderer
+  // asked for it and draws it under their GUI, and the output keeps the surface of the transport for it
+  // (CDVMenus::CarriesSdr()): nothing is restored, and the TV keeps its picture mode
+  if (picture && m_dvMenus && m_dvMenusSdrAsked)
+  {
+    CDVMenus::Sdr v;
+    v.open = SdrInDVMenus(*picture);
+    v.standard = v.sdr = v.primaries = v.mono = true; // (SdrInDVMenus() asked them)
+    v.drawn = !m_dvRendererNative;
+    v.surface = v.open && VideoOutputKeepsSurface(picture);
+    if (CDVMenus::CarriesSdr(v))
+    {
+      DVMenusCarrySdr(*picture);
+      const bool set = CWinSystemGbmEGLContext::SetVideoOutput(picture);
+      m_dvMenusSdrAsked = false;
+      return set;
+    }
+  }
+  // (any other output: an SDR video that they carried has gone, or another one ends them below)
+  m_dvMenusSdrAsked = false;
+  m_dvMenusSdr = false;
   // Hades: the renderer of the next video, configured while native output keeps the output
   // (the end of the video before waits for a change of mode, or a move kept it for this video):
   // where it draws natively in the same output surface, its frames go on in the transport, and
@@ -9967,6 +10004,13 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   // Hades: the menus in Dolby Vision (CDVMenus), and whether a video opens with this change
   state.menus = m_dvMenus;
   state.videoOpens = OutputToldFor(res) != 0;
+  // Hades: ... and whether that video is SDR, which they carry with the setting for it in the Standard signal
+  // (CDVMenus::CarriesSdr(); its renderer may still not take it: then their transport ends after the move, in the
+  // new mode)
+  state.sdrOpens = m_dvMenus &&
+                   OutputToldFor(res) == static_cast<int>(DVBRIDGE::OpenedOutput::ORDINARY) &&
+                   g_dvStreamSdr && DVMenusSdrSetting() &&
+                   NativeDVSignal() == DV_DISPLAY::Signal::STANDARD;
   if (!CDVModeMove::Moves(state))
     return false;
   // As HoldModeChange() chooses a mode: selected, and the next commit carries it (a modeset
@@ -9997,8 +10041,9 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
               "DVBridge: the menus in Dolby Vision go on into the mode {}x{} @ {:.3f} Hz{}: their next "
               "frame carries the change of mode, in one commit",
               res.iScreenWidth, res.iScreenHeight, res.fRefreshRate,
-              nativeOpens ? ", of the native Dolby Vision video that opens and takes the output from them"
-                          : "");
+              nativeOpens      ? ", of the native Dolby Vision video that opens and takes the output from them"
+              : state.sdrOpens ? ", of the SDR video that opens and goes out with them"
+                               : "");
     return true;
   }
   CLog::Log(LOGINFO,
@@ -10364,6 +10409,8 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
              (m_wokeAt != std::chrono::steady_clock::time_point{} && now - m_wokeAt < DV_MENUS_AFTER_WAKE);
   s.stereo = GetGfxContext().GetStereoMode() != RenderStereoMode::OFF;
   s.regions = DVMenusPartialRedraws();
+  s.sdrVideo = m_dvMenusSdr;
+  s.sdrSetting = DVMenusSdrSetting();
   if (!forStart)
     return s;
   const auto& components = CServiceBroker::GetAppComponents();
@@ -10388,17 +10435,29 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
 void CWinSystemGbmGLESContext::DVMenusUpdate()
 {
   m_dvMenusTarget = false;
+  // Hades: a pass of the GUI (the framebuffer of an SDR video that goes out with them is cleared once in each),
+  // and that framebuffer given back once none goes out with them
+  ++m_dvMenusSdrPass;
+  if (!m_dvMenusSdr && m_dvMenusSdrFbo.IsValid())
+    DVMenusReleaseSdrFbo();
   DVMenusKeepStep();
   if (m_dvMenus)
   {
     const auto& components = CServiceBroker::GetAppComponents();
     const auto player = components.GetComponent<CApplicationPlayer>();
-    const auto why = CDVMenus::Stays(DVMenusState(false), DVMenusHotplugs() != m_dvMenusHotplugs,
+    const CDVMenus::State state = DVMenusState(false);
+    const auto why = CDVMenus::Stays(state, DVMenusHotplugs() != m_dvMenusHotplugs,
                                      player && player->IsPlayingGame());
     if (why != CDVMenus::Why::NONE)
       DVMenusEnd(CDVMenus::Text(why), false);
+    // Hades: an SDR video whose pictures cannot be drawn under them (no framebuffer could be made for them)
+    else if (m_dvMenusSdr && m_dvMenusSdrFboFailed)
+      DVMenusEnd("no framebuffer could be made for the pictures of the SDR video that went out with them", true);
+    // Hades: ... and whether an SDR picture may go out with them (SdrInDVMenus())
+    m_dvMenusSdrOpen = m_dvMenus && state.sdrSetting;
     return;
   }
+  m_dvMenusSdrOpen = false;
   // (while they are off, asked twice a second at most; nothing at all while the setting is off, which is the
   // default, but that turning it off and on again forgives what failed)
   const auto now = std::chrono::steady_clock::now();
@@ -10706,6 +10765,10 @@ bool CWinSystemGbmGLESContext::DVMenusPrepare()
   }
   m_dvMenusWhite = white;
   m_dvFrame = true;
+  // Hades: ... with the SDR video that goes out with them under the GUI, drawn in this pass
+  // (videoscreen.hadesdvsdrvideo)
+  if (m_dvMenusSdr && m_dvMenusSdrDrawn == m_dvMenusSdrPass && m_dvMenusSdrFbo.IsValid())
+    DVMenusDrawSdrVideo();
   return true;
 }
 
@@ -10851,6 +10914,9 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
 void CWinSystemGbmGLESContext::DVMenusHandToVideo()
 {
   m_dvMenus = false;
+  m_dvMenusSdr = false;
+  m_dvMenusSdrOpen = false;
+  m_dvMenusSdrAsked = false;
   m_dvFrame = false;
   m_dvMenusPrepareFailed = false;
   m_dvFromMenus = true;
@@ -10869,6 +10935,151 @@ void CWinSystemGbmGLESContext::DVMenusHandToVideo()
             "sent): the TV keeps its picture mode{}",
             m_dvMenusFrames,
             m_dvMovePending ? ", and the next frame carries the change of mode" : "");
+}
+
+bool CWinSystemGbmGLESContext::SdrInDVMenus(const VideoPicture& picture) const
+{
+  CDVMenus::Sdr v;
+  v.open = m_dvMenusSdrOpen;
+  // (the signal for this video: the settings of Low-Latency and of the HDMI 1.4b signalling are read again when a
+  // video starts, DVNewVideo(); where they choose one of them, the video ends the menus and goes out in SDR)
+  v.standard = NativeDVSignal() == DV_DISPLAY::Signal::STANDARD;
+  v.sdr = picture.hdrType == StreamHdrType::HDR_TYPE_NONE &&
+          picture.color_transfer != AVCOL_TRC_SMPTE2084 &&
+          picture.color_transfer != AVCOL_TRC_ARIB_STD_B67 && !DVBridgeRequested(&picture);
+  v.primaries = picture.color_primaries != AVCOL_PRI_BT2020;
+  v.mono = !KODI::UTILS::STEREO3D::IsStereo(picture.stereoMode);
+  return CDVMenus::SdrPicture(v);
+}
+
+void CWinSystemGbmGLESContext::DVMenusCarrySdr(const VideoPicture& picture)
+{
+  m_dvMenusSdr = true;
+  m_dvMenusSdrFboFailed = false;
+  // what Kodi asks of the output meanwhile (the renderer sets up the colorimetry and the HDR signalling of its
+  // SDR picture) goes back after the restoration that ends the menus, as after a native video
+  m_dvRestoreRequeue = true;
+  const int white = m_compositeShader ? m_compositeShader->GetReferenceWhite() : 0;
+  CLog::Log(LOGINFO,
+            "DVBridge: this SDR video ({}x{}) goes out in Dolby Vision with the menus (SDR videos in Dolby "
+            "Vision too): drawn under their GUI at 10 bits a component and converted as the GUI is, its white "
+            "at the GUI's ({:.1f} cd/m2, tone curve {}), with their static metadata; the TV keeps its picture "
+            "mode, and the brightness does not change when the GUI is opened over it. The upscalers and the 3D "
+            "LUT of the display are not used for it",
+            picture.iWidth, picture.iHeight, 2.03 * white,
+            m_compositeShader ? CGuiCompositeShaderGLES::CurveName(m_compositeShader->GetGamma()) : "-");
+}
+
+bool CWinSystemGbmGLESContext::BeginDVMenusSdrVideo()
+{
+  if (!m_dvMenus || !m_dvMenusSdr || m_dvMenusSdrBound || m_dvMenusSdrFboFailed)
+    return false;
+  GLint previous = 0;
+  glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previous);
+  if (!m_dvMenusSdrFbo.IsValid() || m_dvMenusSdrFboWidth != m_nWidth ||
+      m_dvMenusSdrFboHeight != m_nHeight)
+  {
+    m_dvMenusSdrFbo.Cleanup();
+    // (GL_RGB10_A2: renderable in OpenGL ES 3.0 without an extension; the menus need OpenGL ES 3)
+    if (!m_dvMenusSdrFbo.Initialize() ||
+        !m_dvMenusSdrFbo.CreateAndBindToTexture(GL_TEXTURE_2D, m_nWidth, m_nHeight, GL_RGB10_A2,
+                                                GL_UNSIGNED_INT_2_10_10_10_REV))
+    {
+      m_dvMenusSdrFbo.Cleanup();
+      m_dvMenusSdrFboFailed = true;
+      glBindFramebuffer(GL_FRAMEBUFFER, previous);
+      CLog::Log(LOGWARNING, "DVBridge: no framebuffer of 10 bits could be made for the SDR video under the "
+                            "menus in Dolby Vision ({}x{}): they end, and it goes out in SDR",
+                m_nWidth, m_nHeight);
+      return false;
+    }
+    m_dvMenusSdrFboWidth = m_nWidth;
+    m_dvMenusSdrFboHeight = m_nHeight;
+    m_dvMenusSdrCleared = 0;
+  }
+  if (!m_dvMenusSdrFbo.BeginRender())
+  {
+    glBindFramebuffer(GL_FRAMEBUFFER, previous);
+    return false;
+  }
+  m_dvMenusSdrPrevious = previous;
+  m_dvMenusSdrBound = true;
+  // once in a pass of the GUI, all of it, whatever box the scissor test has (the video in a window draws into its
+  // own place only: the rest is black, under the GUI)
+  if (m_dvMenusSdrCleared != m_dvMenusSdrPass)
+  {
+    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+    glDisable(GL_SCISSOR_TEST);
+    ClearWhole(m_nWidth, m_nHeight, 0.0f, 0.0f, 0.0f, 0.0f);
+    if (scissor)
+      glEnable(GL_SCISSOR_TEST);
+    m_dvMenusSdrCleared = m_dvMenusSdrPass;
+  }
+  m_dvMenusSdrDrawn = m_dvMenusSdrPass;
+  return true;
+}
+
+void CWinSystemGbmGLESContext::EndDVMenusSdrVideo()
+{
+  if (std::exchange(m_dvMenusSdrBound, false))
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(m_dvMenusSdrPrevious));
+}
+
+void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo()
+{
+  const auto target = m_dvBridge ? m_dvBridge->GetPQFramebuffer() : 0;
+  if (!target || !m_compositeShader)
+    return;
+  GLint previousFramebuffer = 0;
+  GLint previousViewport[4]{};
+  glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
+  glGetIntegerv(GL_VIEWPORT, previousViewport);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  const GLboolean blend = glIsEnabled(GL_BLEND);
+  glDisable(GL_SCISSOR_TEST);
+  glDisable(GL_BLEND);
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  glViewport(0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
+  // the colour of the picture only: its alpha stays that of a pixel that nothing is drawn over (2, as
+  // dvbridge_render_graphics() clears it), and the GUI is composited over it as over the black (CompositeGui())
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, m_dvMenusSdrFbo.Texture());
+  // the same conversion as the GUI's, into the same logical orientation (CompositeGui())
+  const float w = static_cast<float>(m_dvMenusSdrFboWidth);
+  const float h = static_cast<float>(m_dvMenusSdrFboHeight);
+  GLfloat proj[16] = {2.0f / w, 0, 0, 0, 0, 2.0f / h, 0, 0, 0, 0, -1, 0, -1.0f, -1.0f, 0, 1};
+  m_compositeShader->SetProjection(proj);
+  m_compositeShader->Enable();
+  const GLint posLoc = m_compositeShader->GetPosLoc();
+  const GLint texLoc = m_compositeShader->GetTexLoc();
+  GLfloat vert[4][2] = {{0, 0}, {w, 0}, {w, h}, {0, h}};
+  GLfloat tex[4][2] = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
+  GLubyte idx[4] = {0, 1, 3, 2};
+  glVertexAttribPointer(posLoc, 2, GL_FLOAT, GL_FALSE, 0, vert);
+  glVertexAttribPointer(texLoc, 2, GL_FLOAT, GL_FALSE, 0, tex);
+  glEnableVertexAttribArray(posLoc);
+  glEnableVertexAttribArray(texLoc);
+  glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, idx);
+  glDisableVertexAttribArray(posLoc);
+  glDisableVertexAttribArray(texLoc);
+  m_compositeShader->Disable();
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+  glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(previousFramebuffer));
+  glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+  if (blend)
+    glEnable(GL_BLEND);
+}
+
+void CWinSystemGbmGLESContext::DVMenusReleaseSdrFbo()
+{
+  m_dvMenusSdrFbo.Cleanup();
+  m_dvMenusSdrFboWidth = 0;
+  m_dvMenusSdrFboHeight = 0;
+  m_dvMenusSdrCleared = 0;
+  m_dvMenusSdrDrawn = 0;
 }
 
 bool CWinSystemGbmGLESContext::DVEndOfStreamWanted() const
@@ -10920,6 +11131,8 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
   // over: m_dvMenusVideo, for the player information)
   if (std::exchange(m_dvMenus, false))
     m_dvMenusVideo = 2;
+  m_dvMenusSdr = false;
+  m_dvMenusSdrOpen = false;
   m_dvFromMenus = false;
   // (Any restoration ends the wait of EndDVBridgeAfterVideo(). One that ends it puts back, after the
   // output state of before the video, what Kodi has asked for since: the renderer that went cleared
@@ -11410,11 +11623,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // the reason, but where Dolby Vision is turned off in the settings (StreamIs3D())
   if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
     reason = "stereo";
-  // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), they were in
-  // Dolby Vision before it and it goes out in its own format (own), or they were not (sdr); nothing while
-  // the setting is off
+  // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), it is an SDR video
+  // that goes out with them (sdrdv: videoscreen.hadesdvsdrvideo), they were in Dolby Vision before it and it goes
+  // out in its own format (own), or they were not (sdr); nothing while the setting is off
   const std::string menus = !DVMenusSetting()                                  ? ""
                             : native && m_dvFromMenus                          ? "dv"
+                            : !native && m_dvMenusSdr                          ? "sdrdv"
                             : !native && m_dvMenusVideo.load() == 2            ? "own"
                                                                                : "sdr";
   std::map<std::string, std::string> info{

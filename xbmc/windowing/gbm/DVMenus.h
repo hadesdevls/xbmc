@@ -30,6 +30,15 @@ namespace GBM
  * before its picture, and the menus go out in Dolby Vision again once nothing is left of it. That is two
  * changes of the TV's picture mode more for each such video: why it is a setting.
  *
+ * An SDR video (no HDR, not 3D, not of BT.2020 primaries) may go out with them as well
+ * (videoscreen.hadesdvsdrvideo, Expert, off by default; CarriesSdr()): Kodi's GLES renderer draws its pictures
+ * under their GUI, into a framebuffer of 10 bits a component, and each frame of the menus converts that as it
+ * converts the GUI (the white of "GUI and subtitle brightness in HDR", its tone curve, BT.709 into BT.2020),
+ * with their static metadata: the TV keeps its picture mode at the start and at the end of the video, and the
+ * brightness does not change when the GUI is opened over it. A change of mode for it moves their transport
+ * into the mode that Kodi chose for it (CDVModeMove, sdrOpens), never into another one; a mode that cannot carry
+ * it ends them, as for any other video.
+ *
  * This class decides only: Start() whether they may start now, Stays() whether they go on, AfterVideo()
  * whether a native video that ends hands the output back to them; and the wait after a failure. Fail closed:
  * anything that is not known to be right keeps the ordinary output (SDR menus, as without the setting).
@@ -54,6 +63,7 @@ public:
     STEREO, //!< the GUI is drawn in stereoscopic 3D
     LOOK, //!< a hot-plug event of the display came, and it has not been looked at since
     FAILED, //!< they failed, and the wait before they are tried again is not over
+    SDR_OFF, //!< an SDR video goes out with them, and the setting for that is turned off
   };
 
   struct State
@@ -70,6 +80,9 @@ public:
     bool regions = false;
     bool stereo = false;
     bool looked = true; //!< the display was looked at since the last hot-plug event of its device
+    //! an SDR video goes out with them (CarriesSdr()), and whether the setting for that is on
+    bool sdrVideo = false;
+    bool sdrSetting = false;
   };
 
   //! Whether they may start now (asked while they are off), and else the first reason
@@ -107,8 +120,9 @@ public:
   /*!
    * \brief What ends them while they go out (asked with every frame, cheaply): the setting, native output
    *        turned off, the display put to sleep, a hot-plug event (the display may have dropped Dolby Vision:
-   *        it is looked at again before they start again), a game, the GUI in 3D. A video's own changes of the
-   *        output and of the mode are handled where they happen (SetVideoOutput(), SetFullScreen()).
+   *        it is looked at again before they start again), a game, the GUI in 3D; and, while an SDR video goes
+   *        out with them, the setting for that turned off (the video goes out in SDR then). A video's own changes
+   *        of the output and of the mode are handled where they happen (SetVideoOutput(), SetFullScreen()).
    * \param hotplug a hot-plug event came since they started
    * \param game a game plays (RetroPlayer draws it as GUI)
    */
@@ -118,6 +132,8 @@ public:
       return Why::SETTING;
     if (s.nativeOff)
       return Why::NATIVE_OFF;
+    if (s.sdrVideo && !s.sdrSetting)
+      return Why::SDR_OFF;
     if (s.asleep)
       return Why::ASLEEP;
     if (hotplug)
@@ -150,6 +166,32 @@ public:
     return a.setting && !a.nativeOff && a.standard && a.live && a.window && a.modeAfter && !a.asleep &&
            !a.regions && !a.hotplug && !waiting;
   }
+
+  //! An SDR video that goes out with them (videoscreen.hadesdvsdrvideo): what is asked of its picture, of its
+  //! renderer and of the output
+  struct Sdr
+  {
+    bool open = false; //!< they go out, and videoscreen.hadesdvsdrvideo is on
+    //! the display is sent the Standard mode for this video, as the settings read when it started say: not
+    //! Low-Latency nor the HDMI 1.4b signalling, in which the menus never go out (Start())
+    bool standard = false;
+    //! the picture is SDR: no HDR type, neither PQ nor HLG, and it does not ask for Dolby Vision
+    bool sdr = false;
+    //! ... of primaries that Kodi's shaders draw in BT.709 as they are (not BT.2020: such a video goes out as
+    //! before, in BT.2020 where "SDR video gamut" asks for it)
+    bool primaries = false;
+    bool mono = false; //!< ... not 3D (their GUI is never drawn in 3D: Stays())
+    //! its renderer draws it under their GUI (Kodi's GLES renderer, which asks for it): another one ends them
+    bool drawn = false;
+    bool surface = false; //!< the output keeps its surface for it (the 8-bit buffers of the transport)
+  };
+
+  //! Whether a picture may go out with them, as its renderer asks before its output is set up
+  static bool SdrPicture(const Sdr& v) { return v.open && v.sdr && v.primaries && v.mono && v.standard; }
+
+  //! Whether they carry an SDR video whose output is set up now (SetVideoOutput()): else they end, as for any
+  //! other video
+  static bool CarriesSdr(const Sdr& v) { return SdrPicture(v) && v.drawn && v.surface; }
 
   //! The wait after a failure: 30 s after the first, 5 minutes after the second; after the third, until the
   //! display changes, the setting is turned off and on again, or Kodi starts again (Forgive()).
@@ -221,6 +263,9 @@ public:
       case Why::FAILED:
         return "they failed, and are tried again later (after 30 s, then after 5 minutes, then when the "
                "display changes or the setting is turned off and on)";
+      case Why::SDR_OFF:
+        return "SDR videos in Dolby Vision was turned off while an SDR video went out with them: the video "
+               "goes out in SDR";
     }
     return "";
   }

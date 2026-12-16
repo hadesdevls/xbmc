@@ -27270,6 +27270,18 @@ msgctxt "#60991"
 msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown for a TV that takes Dolby Vision, with the menus at 3840x2160, and for any display at the Expert level. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. Off by default."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadesdvsdrvideo"; the same number in Estuary
+#: system/settings/settings.xml
+msgctxt "#60430"
+msgid "SDR videos in Dolby Vision too"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvsdrvideo"; the same number in Estuary
+#: system/settings/settings.xml
+msgctxt "#60431"
+msgid "With 'Dolby Vision for the menus' on, an SDR video (not 3D, not in BT.2020 colours) plays in Dolby Vision as well, as the menus do: the TV does not switch its picture mode when the video starts or ends, and the brightness does not change when you open the menus over it. The video is converted as the menus are, its white at the white of 'GUI and subtitle brightness in HDR', so it looks as bright as the menus; the TV shows it in its Dolby Vision picture mode, which may look different from its SDR one. The upscalers of Player > Videos and the 3D LUT of the display are not used for such a video, and the change of refresh rate that Kodi makes for it stays as it is. Where the mode that Kodi chooses for the video cannot carry Dolby Vision, the video plays in SDR, as before. Off: an SDR video plays in SDR, as before. Expert setting, off by default."
+msgstr ""
+
 #. Hades: text of the question that follows turning on "videoscreen.hadesdvmenus"; translated in Estuary (#52196). {0}: seconds
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 msgctxt "#60992"

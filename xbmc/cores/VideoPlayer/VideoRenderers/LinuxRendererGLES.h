@@ -605,6 +605,11 @@ protected:
   ESCALINGMETHOD m_scalingMethod{VS_SCALINGMETHOD_LINEAR};
   ESCALINGMETHOD m_scalingMethodGui{VS_SCALINGMETHOD_MAX};
   bool m_fullRange;
+  //! Hades: ... that of the ordinary output (UseLimitedColor() when the renderer is made); and an SDR picture
+  //! that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo), drawn in full range under their
+  //! GUI (Configure(), RenderUpdate(); read by ConfigChanged() on the thread of the video)
+  bool m_fullRangeOrdinary = true;
+  std::atomic<bool> m_sdrInMenus{false};
   AVColorPrimaries m_srcPrimaries;
   bool m_toneMap = false;
   ETONEMAPMETHOD m_toneMapMethod = VS_TONEMAPMETHOD_OFF;

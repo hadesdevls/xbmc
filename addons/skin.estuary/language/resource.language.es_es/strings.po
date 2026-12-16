@@ -2633,6 +2633,24 @@ msgid "Dolby Vision for the menus is on. If the picture is right, choose Yes to 
 msgstr "Dolby Vision para los menús está activado. Si la imagen se ve bien, elige Sí para mantenerlo. Si no, vuelve a desactivado por sí solo en {0} segundos."
 
 #: system/settings/settings.xml
+#. Setting label (core #60430)
+msgctxt "#60430"
+msgid "SDR videos in Dolby Vision too"
+msgstr "Vídeos SDR también en Dolby Vision"
+
+#: system/settings/settings.xml
+#. Setting help of #60430 (core #60431)
+msgctxt "#60431"
+msgid "With 'Dolby Vision for the menus' on, an SDR video (not 3D, not in BT.2020 colours) plays in Dolby Vision as well, as the menus do: the TV does not switch its picture mode when the video starts or ends, and the brightness does not change when you open the menus over it. The video is converted as the menus are, its white at the white of 'GUI and subtitle brightness in HDR', so it looks as bright as the menus; the TV shows it in its Dolby Vision picture mode, which may look different from its SDR one. The upscalers of Player > Videos and the 3D LUT of the display are not used for such a video, and the change of refresh rate that Kodi makes for it stays as it is. Where the mode that Kodi chooses for the video cannot carry Dolby Vision, the video plays in SDR, as before. Off: an SDR video plays in SDR, as before. Expert setting, off by default."
+msgstr "Con 'Dolby Vision para los menús' activado, un vídeo SDR (que no sea 3D ni de colores BT.2020) también se reproduce en Dolby Vision, como los menús: la tele no cambia su modo de imagen cuando el vídeo empieza o termina, y el brillo no cambia al abrir los menús encima. El vídeo se convierte como los menús, con su blanco en el blanco de 'Brillo de la interfaz y los subtítulos en HDR', así que se ve tan brillante como ellos; la tele lo muestra en su modo de imagen Dolby Vision, que puede verse distinto del SDR. Los escaladores de Reproductor > Vídeos y la LUT 3D de la pantalla no se usan con un vídeo así, y el cambio de frecuencia de refresco que Kodi hace para él se mantiene. Donde el modo que Kodi elige para el vídeo no puede llevar Dolby Vision, el vídeo se reproduce en SDR, como antes. Desactivado: un vídeo SDR se reproduce en SDR, como antes. Ajuste de nivel Experto, viene desactivado."
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Value of the row of Dolby Vision for the menus: an SDR video that goes out in Dolby Vision with them (SDR videos in Dolby Vision too)
+msgctxt "#60432"
+msgid "Yes: SDR video in Dolby Vision too"
+msgstr "Sí: vídeo SDR también en Dolby Vision"
+
+#: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #59220)
 msgctxt "#52290"
 msgid "Bitmap subtitle zoom"

@@ -182,6 +182,19 @@ public:
   //! Whether the configured video renderer draws its pictures natively; set before its output
   //! transition. Only then does the output use the 8-bit transport format.
   void SetDVBridgeRendererNative(bool native) { m_dvRendererNative = native; }
+  //! Hades: an SDR video that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo,
+  //! CDVMenus::CarriesSdr()): whether this picture would, as things are now (any thread: the renderer asks it
+  //! as it is configured, and for each picture, ConfigChanged())
+  bool SdrInDVMenus(const VideoPicture& picture) const;
+  //! ... the renderer configured now draws it under their GUI (into the framebuffer of
+  //! BeginDVMenusSdrVideo()): told before its output transition, which takes it or ends them
+  void AskDVMenusSdr(bool asked) { m_dvMenusSdrAsked = asked; }
+  //! ... they carry the video of the renderer (its output transition took it)
+  bool DVMenusCarrySdr() const { return m_dvMenusSdr; }
+  //! ... its pictures are drawn into a framebuffer of 10 bits a component under their GUI, made at the size of
+  //! the window and cleared once in each pass of the GUI: false where they do not carry it, and nothing bound
+  bool BeginDVMenusSdrVideo();
+  void EndDVMenusSdrVideo();
   //! Hades: the picture asks for native Dolby Vision output and the output takes it, but a view
   //! setting of the user (zoom, stretch, shift) keeps it on the ordinary output: said in the
   //! player information. Set by the renderer on every pass, cleared first thing when it goes.
@@ -1458,6 +1471,26 @@ private:
   //! were in Dolby Vision before the video that plays and it took the output (1) or ended them (2), 0 not
   bool m_dvFromMenus = false;
   std::atomic<int> m_dvMenusVideo{0};
+  //! Hades: an SDR video goes out with them (videoscreen.hadesdvsdrvideo, CDVMenus::CarriesSdr()): they carry
+  //! one now (SetVideoOutput()); they go out and the setting is on (DVMenusUpdate(), read by SdrInDVMenus() on
+  //! any thread); the renderer configured now asked for it (AskDVMenusSdr(), taken by SetVideoOutput())
+  std::atomic<bool> m_dvMenusSdr{false};
+  std::atomic<bool> m_dvMenusSdrOpen{false};
+  bool m_dvMenusSdrAsked = false;
+  //! ... the framebuffer of its pictures (10 bits a component), the passes of the GUI (DVMenusUpdate()) that it
+  //! was cleared in and drawn in, the framebuffer bound before it, and a framebuffer that could not be made
+  CFrameBufferObject m_dvMenusSdrFbo;
+  int m_dvMenusSdrFboWidth = 0;
+  int m_dvMenusSdrFboHeight = 0;
+  uint64_t m_dvMenusSdrPass = 0;
+  uint64_t m_dvMenusSdrCleared = 0;
+  uint64_t m_dvMenusSdrDrawn = 0;
+  GLint m_dvMenusSdrPrevious = 0;
+  bool m_dvMenusSdrBound = false;
+  bool m_dvMenusSdrFboFailed = false;
+  void DVMenusCarrySdr(const VideoPicture& picture);
+  void DVMenusDrawSdrVideo();
+  void DVMenusReleaseSdrFbo();
   //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame
   //! of the menus that reached the display, and the application thread's question
   //! (DVMenusAskKeep())
