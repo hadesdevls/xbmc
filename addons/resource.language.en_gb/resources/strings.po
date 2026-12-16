@@ -29208,10 +29208,10 @@ msgctxt "#63601"
 msgid "Subtitles you add from a file or download are moved, while the video plays, so that they appear with the dialogue: Hades listens to the speech in the sound and corrects a fixed delay, subtitles made for another frame rate (such as 25 fps against 23.976 fps) and the cuts of another version of the film. Nothing moves until the match is certain, usually within the first minutes of dialogue, and a message says what was done. The subtitle delay you set still adds to it, and it can be turned off for one video in the subtitle settings of the player. Subtitles inside the video are not changed."
 msgstr ""
 
-#. Hades: heading of the notification when subtitles of a file were moved to the speech; translated in Estuary (#55602)
+#. Hades: heading of the notification when subtitles of a file were matched to the speech (short: a notification heading is not scrolled); translated in Estuary (#55602)
 #: xbmc/cores/VideoPlayer/SubtitleSpeech/SubtitleSpeechSync.cpp
 msgctxt "#63602"
-msgid "Subtitles matched to the speech"
+msgid "Subtitle timing"
 msgstr ""
 
 #. Hades: the subtitles were moved earlier by {0} seconds; translated in Estuary (#55603)

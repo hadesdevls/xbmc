@@ -7065,9 +7065,9 @@ msgid "Subtitles you add from a file or download are moved, while the video play
 msgstr ""
 
 #: xbmc/cores/VideoPlayer/SubtitleSpeech/SubtitleSpeechSync.cpp
-#. Hades: heading of the notification when subtitles of a file were moved to the speech (core #63602)
+#. Hades: heading of the notification when subtitles of a file were matched to the speech, short: a notification heading is not scrolled (core #63602)
 msgctxt "#55602"
-msgid "Subtitles matched to the speech"
+msgid "Subtitle timing"
 msgstr ""
 
 #: xbmc/cores/VideoPlayer/SubtitleSpeech/SubtitleSpeechSync.cpp
