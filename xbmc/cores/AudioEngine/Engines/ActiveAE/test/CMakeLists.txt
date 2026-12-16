@@ -1,4 +1,5 @@
-set(SOURCES TestActiveAEEngineStats.cpp
+set(SOURCES TestActiveAEBufferTimes.cpp
+            TestActiveAEEngineStats.cpp
             TestActiveAEFlushRequest.cpp
             TestActiveAEResampleFFMPEG.cpp)
 

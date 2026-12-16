@@ -218,7 +218,7 @@ void CActiveAEBufferPoolResample::ChangeResampler()
   m_changeResampler = false;
 }
 
-bool CActiveAEBufferPoolResample::ResampleBuffers(int64_t timestamp)
+bool CActiveAEBufferPoolResample::ResampleBuffers(std::optional<double> timestamp)
 {
   bool busy = false;
   CSampleBuffer *in;
@@ -326,15 +326,18 @@ bool CActiveAEBufferPoolResample::ResampleBuffers(int64_t timestamp)
         }
 
         // pts of last sample we added to the buffer
-        m_lastSamplePts += static_cast<int64_t>(in->pkt->nb_samples - in->pkt_start_offset) * 1000 /
-                           in->pkt->config.sample_rate;
+        if (m_lastSamplePts)
+          *m_lastSamplePts += static_cast<double>(in->pkt->nb_samples - in->pkt_start_offset) *
+                              1000 / in->pkt->config.sample_rate;
       }
 
       // calculate pts for last sample in m_procSample
       int bufferedSamples = m_resampler->GetBufferedSamples();
       m_procSample->pkt_start_offset = m_procSample->pkt->nb_samples;
-      m_procSample->timestamp =
-          m_lastSamplePts - static_cast<int64_t>(bufferedSamples) * 1000 / m_format.m_sampleRate;
+      m_procSample->timestamp.reset();
+      if (m_lastSamplePts)
+        m_procSample->timestamp =
+            *m_lastSamplePts - static_cast<double>(bufferedSamples) * 1000 / m_format.m_sampleRate;
 
       if ((m_drain || m_changeResampler) && m_empty)
       {
@@ -548,8 +551,9 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
         in->timestamp = m_lastSamplePts;
       }
 
-      m_lastSamplePts += static_cast<int64_t>(in->pkt->nb_samples - in->pkt_start_offset) * 1000 /
-                         m_format.m_sampleRate;
+      if (m_lastSamplePts)
+        *m_lastSamplePts += static_cast<double>(in->pkt->nb_samples - in->pkt_start_offset) * 1000 /
+                            m_format.m_sampleRate;
 
       m_outputSamples.push_back(in);
       busy = true;
@@ -615,15 +619,18 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
           in->pkt_start_offset = 0;
 
         // pts of last sample we added to the buffer
-        m_lastSamplePts += static_cast<int64_t>(in->pkt->nb_samples - in->pkt_start_offset) * 1000 /
-                           m_format.m_sampleRate;
+        if (m_lastSamplePts)
+          *m_lastSamplePts += static_cast<double>(in->pkt->nb_samples - in->pkt_start_offset) *
+                              1000 / m_format.m_sampleRate;
       }
 
       // calculate pts for last sample in m_procSample
       int bufferedSamples = m_pTempoFilter->GetBufferedSamples();
       m_procSample->pkt_start_offset = m_procSample->pkt->nb_samples;
-      m_procSample->timestamp =
-          m_lastSamplePts - static_cast<int64_t>(bufferedSamples) * 1000 / m_format.m_sampleRate;
+      m_procSample->timestamp.reset();
+      if (m_lastSamplePts)
+        m_procSample->timestamp =
+            *m_lastSamplePts - static_cast<double>(bufferedSamples) * 1000 / m_format.m_sampleRate;
 
       if ((m_drain || m_changeFilter) && m_empty)
       {

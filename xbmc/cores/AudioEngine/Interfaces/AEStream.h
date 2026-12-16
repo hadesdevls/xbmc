@@ -9,6 +9,8 @@
 #pragma once
 
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
+
+#include <optional>
 #include <stdint.h>
 
 extern "C" {
@@ -59,7 +61,8 @@ protected:
 public:
   struct ExtData
   {
-    double pts = 0;
+    //! ms (Hades: none is not 0)
+    std::optional<double> pts;
     bool hasDownmix = false;
     double centerMixLevel = 1;
   };
