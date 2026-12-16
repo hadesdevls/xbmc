@@ -200,6 +200,20 @@ public:
                             AVRational rate,
                             AVDOVIDecoderConfigurationRecord& record);
 
+  /*!
+   * \brief Hades: the record of an AV1 stream that no Dolby Vision record declares, from the RPU
+   *        of its ITU-T T.35 metadata (dvbridge_rpu_probe_av1())
+   *
+   * Profile 10, the Dolby Vision of AV1, single-layer: where RecordFromRpu() would tell profile 5
+   * (compatibility 0) or profile 8 (1, 4 or 2 by the colour of the stream), with the same
+   * compatibility and level. Nothing else: an RPU of an enhancement layer has no picture to go
+   * with in AV1.
+   */
+  static bool RecordFromAv1Rpu(const struct dvbridge_rpu_probe& probe,
+                               const AVCodecParameters* parameters,
+                               AVRational rate,
+                               AVDOVIDecoderConfigurationRecord& record);
+
   //! \brief What the packets of an unverified pair said (Layers::verified)
   enum class Verification
   {

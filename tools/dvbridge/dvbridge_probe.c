@@ -24,21 +24,11 @@ static bool find_layer_unit(const uint8_t *unit, size_t size, void *context)
     return true;
 }
 
-void dvbridge_rpu_probe_packet(const uint8_t *data, size_t size, int length_size,
-                               struct dvbridge_rpu_probe *out)
+/* The header of an RPU, unescaped and with its prefix (25) first, as ff_dovi_rpu_parse() reads it:
+ * what dvbridge_rpu_probe says of it (out was set to zeros) */
+static void probe_rpu_header(const uint8_t *rpu, size_t n, bool layer,
+                             struct dvbridge_rpu_probe *out)
 {
-    memset(out, 0, sizeof(*out));
-    if (!data || !size || length_size < 0 || length_size > 4)
-        return;
-
-    bool layer = false;
-    dvbridge_rpu_units(data, size, length_size, find_layer_unit, &layer);
-    struct dvbridge_rpu_find find = {0};
-    dvbridge_rpu_units(data, size, length_size, dvbridge_rpu_find_unit, &find);
-    if (!find.rpu)
-        return;
-    uint8_t rpu[DVBRIDGE_RPU_BYTES];
-    size_t n = dvbridge_rpu_unescape(find.rpu, find.size, rpu);
     while (n && !rpu[n - 1])
         --n;
     if (n < 5 || rpu[0] != 25) /* the prefix of an RPU in a NAL unit */
@@ -91,6 +81,53 @@ void dvbridge_rpu_probe_packet(const uint8_t *data, size_t size, int length_size
         out->profile = out->vdr_bit_depth == 12 ? 7 : 4;
     else if (rpu_profile == 1)
         out->profile = 8;
+}
+
+void dvbridge_rpu_probe_packet(const uint8_t *data, size_t size, int length_size,
+                               struct dvbridge_rpu_probe *out)
+{
+    memset(out, 0, sizeof(*out));
+    if (!data || !size || length_size < 0 || length_size > 4)
+        return;
+
+    bool layer = false;
+    dvbridge_rpu_units(data, size, length_size, find_layer_unit, &layer);
+    struct dvbridge_rpu_find find = {0};
+    dvbridge_rpu_units(data, size, length_size, dvbridge_rpu_find_unit, &find);
+    if (!find.rpu)
+        return;
+    uint8_t rpu[DVBRIDGE_RPU_BYTES];
+    const size_t n = dvbridge_rpu_unescape(find.rpu, find.size, rpu);
+    probe_rpu_header(rpu, n, layer, out);
+}
+
+void dvbridge_rpu_probe_av1(const uint8_t *data, size_t size, struct dvbridge_rpu_probe *out)
+{
+    memset(out, 0, sizeof(*out));
+    if (!data || !size)
+        return;
+    /* the EMDF container of Dolby Vision in AV1, as ff_dovi_rpu_parse() takes it for profile 10:
+     * its fixed header (27 bits: emdf_version 0, key_id 6, emdf_payload_id 31 and its extension
+     * 225, and the flags), the size of the RPU (variable_bits(8), 6 to 512 bytes), the RPU, which
+     * is not aligned to a byte, and the protection after it (0x400 in 17 bits) */
+    struct dvbridge_rpu_bits b = {.data = data, .size = size};
+    if (dvbridge_rpu_bits_get(&b, 27) != 0x01be6841u)
+        return;
+    uint64_t length = dvbridge_rpu_bits_get(&b, 8);
+    while (!b.over && dvbridge_rpu_bits_get(&b, 1)) {
+        if (length > 512)
+            return;
+        length = (length + 1) << 8 | dvbridge_rpu_bits_get(&b, 8);
+    }
+    if (b.over || length < 6 || length > 512)
+        return;
+    uint8_t rpu[1 + 512];
+    rpu[0] = 25; /* as in a NAL unit of HEVC, for probe_rpu_header() */
+    for (size_t i = 0; i < length; ++i)
+        rpu[1 + i] = (uint8_t)dvbridge_rpu_bits_get(&b, 8);
+    if (dvbridge_rpu_bits_get(&b, 17) != 0x400 || b.over)
+        return;
+    probe_rpu_header(rpu, 1 + (size_t)length, false, out);
 }
 
 struct dvbridge_residual_probe {

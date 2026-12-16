@@ -41,6 +41,14 @@ struct dvbridge_rpu_probe {
 void dvbridge_rpu_probe_packet(const uint8_t *data, size_t size, int length_size,
                                struct dvbridge_rpu_probe *out);
 
+/* Hades: the same of the RPU of an AV1 temporal unit: data is the payload of its ITU-T T.35
+ * metadata of Dolby after the provider oriented code 0x00000800 (KODI::UTILS::AV1::
+ * DolbyVisionRpuPayload()), the EMDF container that ff_dovi_rpu_parse() takes for profile 10. Its
+ * header is read as that of HEVC; layer is never set (an AV1 stream has no enhancement layer), and
+ * profile is FFmpeg's guess for HEVC, of which profile 10 is the AV1 form of 5 and 8
+ * (CDVLayerMerge::RecordFromAv1Rpu()). out is all zeros where it has no RPU that can be read. */
+void dvbridge_rpu_probe_av1(const uint8_t *data, size_t size, struct dvbridge_rpu_probe *out);
+
 /* Hades: for the video library (CDVDFileInfo): what the RPUs of the access units of a profile 7
  * stream say of the residual of their pictures, read as the bridge reads them before it decodes
  * the enhancement layer (dvbridge_rpu_nlq_packet(), dvbridge_mel.h), with the mappings that the

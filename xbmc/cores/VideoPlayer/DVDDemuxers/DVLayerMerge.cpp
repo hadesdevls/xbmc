@@ -540,6 +540,18 @@ bool CDVLayerMerge::RecordFromRpu(const dvbridge_rpu_probe& probe,
   return true;
 }
 
+bool CDVLayerMerge::RecordFromAv1Rpu(const dvbridge_rpu_probe& probe,
+                                     const AVCodecParameters* parameters,
+                                     AVRational rate,
+                                     AVDOVIDecoderConfigurationRecord& record)
+{
+  // (an RPU of both layers would make profile 7: AV1 has no enhancement layer)
+  if (probe.layer || !RecordFromRpu(probe, parameters, rate, record))
+    return false;
+  record.dv_profile = 10;
+  return true;
+}
+
 CDVLayerMerge::~CDVLayerMerge()
 {
   Forget(m_base);
