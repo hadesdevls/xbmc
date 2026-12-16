@@ -232,6 +232,10 @@ std::vector<REFRESHRATE> CWinSystemBase::RefreshRates(int width, int height, uin
 
 REFRESHRATE CWinSystemBase::DefaultRefreshRate(const std::vector<REFRESHRATE>& rates)
 {
+  // Hades: none of an empty list (rates[0] read past its end)
+  if (rates.empty())
+    return REFRESHRATE{0.0f, RES_INVALID};
+
   REFRESHRATE bestmatch = rates[0];
   float bestfitness = -1.0f;
   float targetfps = CDisplaySettings::GetInstance().GetResolutionInfo(RES_DESKTOP).fRefreshRate;

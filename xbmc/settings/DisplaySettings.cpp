@@ -936,7 +936,9 @@ void CDisplaySettings::SettingOptionsRefreshRatesFiller(const SettingConstPtr& s
     list.emplace_back(StringUtils::Format("{:.2f}", refreshrate.RefreshRate), screenmode);
   }
 
-  if (!match)
+  // Hades: not from an empty list (the display no longer has a mode of that size, after a change
+  // of its EDID): the setting keeps its value, and there is nothing to fall back to
+  if (!match && !refreshrates.empty())
     current = GetStringFromResolution(res, CServiceBroker::GetWinSystem()->DefaultRefreshRate(refreshrates).RefreshRate);
 }
 
