@@ -223,7 +223,7 @@
 				<aligny>center</aligny>
 				<font>font10</font>
 				<textcolor>FFA9B6CC</textcolor>
-				<label>[COLOR FFFFDEB3]→[/COLOR]  $VAR[HadesSumTodoVar]</label>
+				<label>$VAR[HadesSumTodoVar]</label>
 				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
@@ -9173,7 +9173,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.composebits)]</label>
+							<label>$INFO[Window(Home).Property(hades.dv.composebits)]$INFO[Window(Home).Property(hades.dv.composeout),$COMMA $ADDON[skin.estuary 41893] ,]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>

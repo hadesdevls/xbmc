@@ -4591,7 +4591,7 @@ msgid "it is not"
 msgstr "no está"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, Dolby Vision page of the player information: the bits of the composer, of the base layer, the enhancement layer and the result (its value: BL 10 + EL 10 → 12)
+#. Hades, Dolby Vision page of the player information: the bits of the composer, of the base layer, the enhancement layer and the result (its value: BL 10 + EL 10, out 12; out is #41893)
 msgctxt "#41884"
 msgid "Composer bits"
 msgstr "Bits del compositor"
@@ -4643,3 +4643,9 @@ msgstr "Mapeo enviado"
 msgctxt "#41892"
 msgid "Rendering speed"
 msgstr "Velocidad de renderizado"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: the bits of the result of the composer, after those of its layers ("BL 10 + EL 10, out 12")
+msgctxt "#41893"
+msgid "out"
+msgstr "salida"
