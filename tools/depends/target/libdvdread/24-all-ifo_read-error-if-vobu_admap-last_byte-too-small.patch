@@ -1,0 +1,27 @@
+From 09530764823f3fb5b9ab32b80e4620438c1eed53 Mon Sep 17 00:00:00 2001
+From: Steve Lhomme <robux4@ycbcr.xyz>
+Date: Fri, 14 Aug 2026 09:22:39 +0200
+Subject: [PATCH] ifo_read: issue an error if the VOBU_ADMAP last_byte is too
+ small
+
+We cannot parse the data.
+---
+ src/ifo_read.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/ifo_read.c b/src/ifo_read.c
+index 80e6a64f6f9c..e145eb13bebe 100644
+--- a/src/ifo_read.c
++++ b/src/ifo_read.c
+@@ -3131,6 +3131,11 @@ static int ifoRead_VOBU_ADMAP_internal(ifo_handle_t *ifofile,
+ 
+   if(vobu_admap->last_byte >= VOBU_ADMAP_SIZE - 1)
+     info_length = vobu_admap->last_byte + 1 - VOBU_ADMAP_SIZE;
++  else {
++    Log0(ifop->ctx, "VOBU_ADMAP last_byte too small in %s:%i %" PRIu32,
++         __FILE__, __LINE__, vobu_admap->last_byte );
++    return 0;
++  }
+   /* assert(info_length > 0);
+      Magic Knight Rayearth Daybreak is mastered very strange and has
+      Titles with a VOBS that has no VOBUs. */

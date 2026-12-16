@@ -1,0 +1,35 @@
+From 602cb1d3e299d1a01d9e6f4b0217609881585639 Mon Sep 17 00:00:00 2001
+From: Steve Lhomme <slhomme@matroska.org>
+Date: Mon, 11 Aug 2025 07:45:27 +0200
+Subject: [PATCH] dvd_udf: only return 0 or 1 in UDFGetAVDP()
+
+The callers only check against a return value of 0 for success/error.
+---
+ src/dvd_udf.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/dvd_udf.c b/src/dvd_udf.c
+index 36fec7e2fd28..5909812b956d 100644
+--- a/src/dvd_udf.c
++++ b/src/dvd_udf.c
+@@ -675,7 +675,7 @@ static int UDFScanDir( dvd_reader_t *ctx, struct AD Dir, char *FileName,
+ 
+ 
+ /**
+- * Return 1 on success, 0 or negative on error.
++ * Return 1 on success, 0 on error.
+  */
+ static int UDFGetAVDP( dvd_reader_t *ctx,
+                        struct avdp_t *avdp)
+@@ -700,9 +700,9 @@ static int UDFGetAVDP( dvd_reader_t *ctx,
+   for(;;) {
+     ret = DVDReadLBUDF( ctx, lbnum, 1, Anchor, 0 );
+     if( ret < 0 ) {
+-      return ret;
++      return 0;
+     }
+-    else if( ret == 0 ) {
++    if( ret == 0 ) {
+       TagID = 0;
+     }
+     else {

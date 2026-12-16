@@ -1,0 +1,30 @@
+From c1de931322491457b7630d6eb004c91956191d54 Mon Sep 17 00:00:00 2001
+From: Saifelden Mohamed Ismail <saifeldenmi@gmail.com>
+Date: Mon, 10 Aug 2026 15:34:56 +0300
+Subject: [PATCH] ifo_read: read the PTT entries without an unaligned cast
+
+---
+ src/ifo_read.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/ifo_read.c b/src/ifo_read.c
+index d0c1ca904838..21fcabdbe50f 100644
+--- a/src/ifo_read.c
++++ b/src/ifo_read.c
+@@ -2582,12 +2582,12 @@ int ifoRead_VTS_PTT_SRPT(ifo_handle_t *ifofile) {
+       goto fail;
+     }
+     for(j = 0; j < vts_ptt_srpt->title[i].nr_of_ptts; j++) {
++      const char *entry = (const char *)data + data[i] + 4*j - VTS_PTT_SRPT_SIZE;
++
+       /* The assert placed here because of Magic Knight Rayearth Daybreak */
+       CHECK_VALUE(data[i] + sizeof(ptt_info_t) <= vts_ptt_srpt->last_byte + 1);
+-      vts_ptt_srpt->title[i].ptt[j].pgcn
+-        = *(uint16_t*)(((char *)data) + data[i] + 4*j - VTS_PTT_SRPT_SIZE);
+-      vts_ptt_srpt->title[i].ptt[j].pgn
+-        = *(uint16_t*)(((char *)data) + data[i] + 4*j + 2 - VTS_PTT_SRPT_SIZE);
++      memcpy(&vts_ptt_srpt->title[i].ptt[j].pgcn, entry, 2);
++      memcpy(&vts_ptt_srpt->title[i].ptt[j].pgn, entry + 2, 2);
+     }
+   }
+ 

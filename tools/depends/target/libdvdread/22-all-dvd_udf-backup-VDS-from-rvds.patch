@@ -1,0 +1,28 @@
+From ce9bdb7775601f4e6b95136b875bc72a53c5ba7d Mon Sep 17 00:00:00 2001
+From: Petri Hintukainen <phintuka@gmail.com>
+Date: Sat, 8 Aug 2026 01:37:46 +0300
+Subject: [PATCH] dvd_udf: use the backup volume descriptor sequence from the
+ AVDP rvds
+
+When the partition or volume could not be found in the main volume
+descriptor sequence, the fallback retried the same main sequence again
+instead of the backup sequence.
+---
+ src/dvd_udf.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/dvd_udf.c b/src/dvd_udf.c
+index 3f3ff7ea3b21..11c884c7ddbd 100644
+--- a/src/dvd_udf.c
++++ b/src/dvd_udf.c
+@@ -819,8 +819,8 @@ static int UDFFindPartition( dvd_reader_t *ctx, int partnum,
+ 
+     if( ( !part->valid) || ( !volvalid ) ) {
+       /* Backup volume descriptor */
+-      MVDS_location = avdp.mvds.location;
+-      MVDS_length = avdp.mvds.length;
++      MVDS_location = avdp.rvds.location;
++      MVDS_length = avdp.rvds.length;
+     }
+   } while( i-- && ( ( !part->valid ) || ( !volvalid ) ) );
+ 
