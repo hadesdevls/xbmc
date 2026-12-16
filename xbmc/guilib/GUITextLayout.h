@@ -197,6 +197,10 @@ private:
     //! @todo: unicode spaces are not handled, to check also all other GUI parts
     return ch == L' ';
   };
+  //! The next place in [from, end) where a line may wrap: a space, or the place between two letters of Chinese or
+  //! Japanese writing where a line may break (end if none)
+  vecText::const_iterator NextWrapPosition(vecText::const_iterator from,
+                                           vecText::const_iterator end) const;
   static void AppendToUTF32(const std::string &utf8, character_t colStyle, vecText &utf32);
   static void AppendToUTF32(const std::wstring &utf16, character_t colStyle, vecText &utf32);
   static void ParseText(const std::wstring& text,

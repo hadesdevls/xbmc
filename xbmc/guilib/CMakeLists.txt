@@ -160,6 +160,7 @@ set(HEADERS AspectRatio.h
             SkinMapManager.h
             StereoOutputChoice.h
             StereoscopicsManager.h
+            TextLineBreak.h
             Texture.h
             TextureBase.h
             TextureBundle.h

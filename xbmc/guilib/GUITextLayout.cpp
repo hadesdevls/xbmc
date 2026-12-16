@@ -11,6 +11,7 @@
 #include "GUIColorManager.h"
 #include "GUIComponent.h"
 #include "GUIFont.h"
+#include "TextLineBreak.h"
 #include "ServiceBroker.h"
 #include "utils/CharsetConverter.h"
 #include "utils/StringUtils.h"
@@ -634,8 +635,8 @@ void CGUITextLayout::WrapText(const vecText &text, float maxWidth)
     nMaxLines = std::numeric_limits<size_t>::max();
 
   // Split lines that exceed the maximum width,
-  // lines can be split by last space char or if there are no spaces by character
-  // to mimics the line behavior of word processors
+  // lines can be split by last space char, between two letters of Chinese or Japanese writing,
+  // or if there are no spaces by character to mimics the line behavior of word processors
   for (const CGUIString& line : lines)
   {
     if (m_lines.size() >= nMaxLines)
@@ -671,10 +672,9 @@ void CGUITextLayout::WrapText(const vecText &text, float maxWidth)
 
     while (current != line.m_text.end())
     {
-      // Find next candidate wrap position
-      auto wordEnd = std::find_if(current, line.m_text.end(),
-                                  std::bind_front(&CGUITextLayout::CanWrapAtLetter, this));
-      const bool hasSpace = (wordEnd != line.m_text.end());
+      // Find next candidate wrap position: a space, or a break between two letters (nothing to skip)
+      auto wordEnd = NextWrapPosition(current, line.m_text.end());
+      const bool hasSpace = (wordEnd != line.m_text.end() && CanWrapAtLetter(*wordEnd));
       const float wordWidth = widthOf(current, wordEnd);
 
       // Try to include word + trailing space
@@ -749,6 +749,20 @@ void CGUITextLayout::WrapText(const vecText &text, float maxWidth)
     if (!m_lines.empty())
       m_lines.back().m_carriageReturn = line.m_carriageReturn;
   }
+}
+
+vecText::const_iterator CGUITextLayout::NextWrapPosition(vecText::const_iterator from,
+                                                         vecText::const_iterator end) const
+{
+  for (auto it = from; it != end; ++it)
+  {
+    if (CanWrapAtLetter(*it))
+      return it;
+    if (it != from && KODI::GUILIB::LINE_BREAK::CanBreakBetween(static_cast<char16_t>(*(it - 1) & 0xffff),
+                                                                 static_cast<char16_t>(*it & 0xffff)))
+      return it;
+  }
+  return end;
 }
 
 void CGUITextLayout::LineBreakText(const vecText &text, std::vector<CGUIString> &lines)
