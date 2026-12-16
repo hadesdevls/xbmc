@@ -5,13 +5,15 @@ Kodi is provided under the terms of the GNU General Public License v2.0 or later
 
 The `ENABLE_DVBRIDGE` build, the only one that LibreELEC Hades makes, adds the
 DVBridge helpers of `tools/dvbridge` and of `xbmc`. They are GPL-2.0-or-later,
-except `xbmc/windowing/gbm/drm/DVBridgeState.cpp` and `DVBridgeState.h`, whose
-SPDX line says GPL-3.0-or-later: the build that includes them is distributed
-under GPL-3.0-or-later; see **[LICENSES/GPL-3.0-or-later](GPL-3.0-or-later)**.
-Existing files retain their original notices. With the option off, those two
-files are not compiled, and no file that is compiled includes their header: it
-is included under `HAVE_DVBRIDGE`, or by files that are compiled only with the
-option. A build with the option off is not tested.
+as is the rest of the code that LibreELEC Hades adds to Kodi. The pages of its
+player information for other skins (`system/hades/HadesIncludes.xml` and
+`DialogHadesPlayerInfo.xml`) are made from the files of Estuary and keep their
+licence, GPL-2.0-only. Existing files retain their original notices.
+
+As LibreELEC builds it, the program is linked with the Samba client
+(GPL-3.0-or-later) and with FFmpeg built under version 3 of the GPL, so the
+Kodi of LibreELEC Hades is distributed under GPL-3.0-or-later; see
+**[LICENSES/GPL-3.0-or-later](GPL-3.0-or-later)**.
 
 This file provides a description of how each source file should be annotated to make its license clear and unambiguous. **It doesn't replace Kodi's license**.
 
