@@ -100,9 +100,12 @@ void CRendererDRMPRIME::Register()
   if (winSystem && std::dynamic_pointer_cast<CDRMAtomic>(winSystem->GetDrm()))
   {
     const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-    const bool visible = CSysInfo::GetBuildTargetCpuFamily() != "x86" ||
-                         settings->GetBool(CSettings::SETTING_VIDEOPLAYER_USEPRIMEDECODER);
-    settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_USEPRIMERENDERER)->SetVisible(visible);
+    // as the decoder's own settings: on x86, only at the expert level while the decoder is off
+    const auto setting = settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_USEPRIMERENDERER);
+    setting->SetVisible(true);
+    if (CSysInfo::GetBuildTargetCpuFamily() == "x86" &&
+        !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_USEPRIMEDECODER))
+      setting->SetLevel(SettingLevel::Expert);
     VIDEOPLAYER::CRendererFactory::RegisterRenderer("drm_prime", CRendererDRMPRIME::Create);
     return;
   }
