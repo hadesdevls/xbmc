@@ -221,6 +221,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! samples (video/dvmmrtable; dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to
     //! measure on a GPU whether it is faster. Off, the default
     bool m_videoDVMmrTable;
+    //! Hades: a frame whose RPU has no content mapping v4.0 part is sent to the display with the one that
+    //! dovi_tool adds as its "safe" default (levels 3, 9, 11 and 254, no level 8 trims;
+    //! video/dvcm40default; dvbridge_render_add_cm40_default()): a test of what a display of display
+    //! management 4 does with it. Off, the default
+    bool m_videoDVCm40Default;
     //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before

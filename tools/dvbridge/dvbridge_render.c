@@ -22,6 +22,7 @@ enum {
     NOTE_CM40_DROPPED = 32,
     NOTE_LEVEL3 = 64,
     NOTE_LEVEL3_REFUSED = 128,
+    NOTE_CM40_ADDED = 256,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -489,6 +490,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->cm40_dropped = r->fresh & NOTE_CM40_DROPPED;
     notes->level3_added = r->fresh & NOTE_LEVEL3;
     notes->level3_refused = r->fresh & NOTE_LEVEL3_REFUSED;
+    notes->cm40_added = r->fresh & NOTE_CM40_ADDED;
     r->fresh = 0;
     return true;
 }
@@ -729,6 +731,8 @@ static void note_reading(struct dvbridge_renderer *r)
             fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
         if (reading.cm40_dropped)
             fresh = note(r, NOTE_CM40_DROPPED) || fresh;
+        if (reading.cm40_added)
+            fresh = note(r, NOTE_CM40_ADDED) || fresh;
         if (fresh)
             r->notes.reading = reading;
     }
@@ -2337,6 +2341,12 @@ void dvbridge_render_send_trims(struct dvbridge_renderer *r, bool send)
 {
     if (r)
         dvbridge_set_trims(r->context, send);
+}
+
+void dvbridge_render_add_cm40_default(struct dvbridge_renderer *r, bool add)
+{
+    if (r)
+        dvbridge_set_cm40_default(r->context, add);
 }
 
 void dvbridge_render_set_window(struct dvbridge_renderer *r, pl_tex window)

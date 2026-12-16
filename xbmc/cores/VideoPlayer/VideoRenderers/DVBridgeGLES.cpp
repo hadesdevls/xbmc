@@ -511,6 +511,7 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   UseComposerSetting();
   UseGamutSetting();
   UseMmrTableSetting();
+  UseCm40DefaultSetting();
   // Hades: the transport that UseSourceTransport() asked for, also for a renderer made after it
   dvbridge_render_use_source_transport(m_renderer, m_sourceWanted);
   // ... and Low-Latency (SetLowLatency())
@@ -878,6 +879,11 @@ void CDVBridgeGLES::LogNotes()
               "v2.9 part only (levels 1, 2, 4 and 5, which CCM 001 defines), as to a display of "
               "display management 2 or 3, until the stream ends",
               r.cm40_why ? r.cm40_why : "", r.cm40_level, r.cm40_length);
+  if (notes.cm40_added)
+    CLog::Log(LOGINFO,
+              "DVBridge: the RPUs of this stream have no content mapping v4.0 part: the frames go out "
+              "with dovi_tool's default one ({} blocks), as advancedsettings.xml asks (dvcm40default)",
+              r.cm40_added);
   if (notes.bl_depth)
     CLog::Log(LOGWARNING,
               "DVBridge: the base layer is decoded to {} bits and its RPU is for {}: such frames are "
@@ -1532,6 +1538,24 @@ void CDVBridgeGLES::UseMmrTableSetting()
             dvbridge_render_mmr_table(m_renderer)
                 ? "; with dvpasstimes its chroma pass is timed apart (\"MMR table\")"
                 : ", but this libplacebo has no such table: every term is computed");
+}
+
+// Hades: a frame whose RPU has no content mapping v4.0 part is sent with the one that dovi_tool adds as
+// its "safe" default (levels 3 with no offsets, 9 DCI-P3 D65, 11 cinema and 254 of CM v4.0.2; no level 8
+// trims, no level 10), where advancedsettings.xml asks for it (<video><dvcm40default>true</dvcm40default>
+// </video>, dvbridge_render_add_cm40_default()). A test of what a display of display management 4 does
+// with it, to be judged on the display; not a conversion of the v2.9 trims. Off by default.
+void CDVBridgeGLES::UseCm40DefaultSetting()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  if (!m_renderer || !settings || !settings->GetAdvancedSettings()->m_videoDVCm40Default)
+    return;
+  dvbridge_render_add_cm40_default(m_renderer, true);
+  CLog::Log(LOGINFO,
+            "DVBridge: RPUs without a content mapping v4.0 part are sent with dovi_tool's default one "
+            "(levels 3 with no offsets, 9 DCI-P3 D65, 11 cinema and 254 of CM v4.0.2; no level 8 "
+            "trims), as advancedsettings.xml asks (dvcm40default): a test for a display of display "
+            "management 4, not a conversion of the v2.9 trims");
 }
 
 void CDVBridgeGLES::UseGamutTable(bool fine)

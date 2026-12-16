@@ -68,6 +68,10 @@ void dvbridge_set_display_management(struct dvbridge_context *context, unsigned 
  * of level 8); true until said otherwise. Set before the frames of a stream (a frame prepared before
  * it was made with what held then), and kept by dvbridge_reset(). */
 void dvbridge_set_trims(struct dvbridge_context *context, bool send);
+/* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
+ * (dvbridge_dv::cm40_default in dvbridge_metadata.h); false until said otherwise. Set and kept as
+ * dvbridge_set_trims(). */
+void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
@@ -134,6 +138,8 @@ struct dvbridge_reading {
     unsigned cm40_dropped;
     const char *cm40_why;
     unsigned cm40_level, cm40_length;
+    /* Hades: blocks of the default v4.0 part added to this frame (dvbridge_set_cm40_default()) */
+    unsigned cm40_added;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;
