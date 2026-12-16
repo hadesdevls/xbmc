@@ -346,3 +346,49 @@ bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbrid
     out->avg += out->offset[2] / 2048.0f;
     return true;
 }
+
+bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out)
+{
+    if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
+        !dvbridge_dv_readable(metadata, bytes))
+        return false;
+    *out = (struct dvbridge_trim){0};
+    if (!(peak >= 1.0f) || peak > 10000.0f)
+        return true;
+    const AVDOVIMetadata *m = metadata;
+    const unsigned want = dvbridge_trim_pq12(peak);
+    int best = -1;
+    unsigned best_distance = 2;
+    bool tie = false;
+    for (int i = 0; i < m->num_ext_blocks; ++i) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
+        if (e->level != 2)
+            continue;
+        const unsigned target = e->l2.target_max_pq;
+        if (out->blocks < 8)
+            out->targets[out->blocks] = target;
+        ++out->blocks;
+        const unsigned distance = target > want ? target - want : want - target;
+        if (distance > 1)
+            continue;
+        if (best < 0 || distance < best_distance) {
+            best = i;
+            best_distance = distance;
+            tie = false;
+        } else if (distance == best_distance) {
+            tie = true; /* two blocks of one target, or of the codes either side of it: no pass */
+        }
+    }
+    if (best < 0 || tie)
+        return true;
+    const AVDOVIDmData *e = av_dovi_get_ext(m, best);
+    const unsigned code[5] = {e->l2.trim_slope, e->l2.trim_offset, e->l2.trim_power,
+                              e->l2.trim_chroma_weight, e->l2.trim_saturation_gain};
+    const struct dvbridge_trim listed = *out;
+    if (!dvbridge_trim_decode(out, e->l2.target_max_pq, code))
+        *out = (struct dvbridge_trim){0};
+    out->blocks = listed.blocks;
+    for (int i = 0; i < 8; ++i)
+        out->targets[i] = listed.targets[i];
+    return true;
+}

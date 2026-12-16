@@ -13,6 +13,7 @@
 #include <libplacebo/renderer.h>
 #include "dvbridge_core.h"
 #include "dvbridge_passtime.h"
+#include "dvbridge_trims.h"
 
 struct dvbridge_renderer;
 /* log: where libplacebo reports why a render or a GPU object failed (may be NULL). */
@@ -44,6 +45,7 @@ void dvbridge_render_set_display_management(struct dvbridge_renderer *renderer, 
 void dvbridge_render_texture_drawn(struct dvbridge_renderer *renderer);
 /* Hades: what the renderer noticed of a stream, once each between two resets. */
 #define DVBRIDGE_RENDER_DEPTH_NOTES 1
+#define DVBRIDGE_RENDER_TRIM_NOTE 1
 #define DVBRIDGE_RENDER_PAIRS_NOTE 1
 #define DVBRIDGE_RENDER_CM40_NOTE 1
 struct dvbridge_render_notes {
@@ -70,6 +72,17 @@ struct dvbridge_render_notes {
      * dvbridge_level1_effective() */
     bool level3_added, level3_refused;
     struct dvbridge_level1 level3, level3_not_used;
+    /* Hades: the trim pass (level 2) of the metadata of a picture mapped to the display
+     * (dvbridge_hdr10_mapping::trims, dvbridge_trims.h), once each in a stream, of the first picture that has it:
+     * trim_used, a pass was drawn (trim: its block); trim_identity, a block of the display's target was found
+     * and every code of it is neutral, nothing to draw; trim_none, the metadata have level 2 blocks and none is
+     * for the display's peak (trim_peak, cd/m2; trim.targets, trim.blocks: the targets there are). */
+    bool trim_used, trim_identity, trim_none;
+    /* ... and trim_failed: a pass could not be drawn on this GPU; the pictures of the rest of the stream are mapped
+     * without it (they were not lost) */
+    bool trim_failed;
+    struct dvbridge_trim trim;
+    float trim_peak;
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);

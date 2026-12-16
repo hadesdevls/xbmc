@@ -14,6 +14,7 @@
 #include <stddef.h>
 #include <libplacebo/colorspace.h>
 #include "dvbridge_core.h"
+#include "dvbridge_trims.h"
 
 struct dvbridge_color {
     struct pl_color_space color;
@@ -42,8 +43,10 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
  * display, with nothing above that peak. The black of the source is kept (that of the display is
  * not known). How the tones below the peak change depends on the curve; and libplacebo lowers a
  * whole shot a little when its brightest is above the peak (to a virtual target between the two),
- * more when its average is bright too. The creative trims of the metadata (levels 2 and 8) are not
- * applied: how Dolby's display management applies them is not public. */
+ * more when its average is bright too. The creative trims of the metadata: level 2 is applied as
+ * SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the target that a level 2 block is
+ * for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); level 8 is not: no public document defines
+ * what it does. */
 enum dvbridge_hdr10_gamut {
     DVBRIDGE_HDR10_GAMUT_BT2020 = 0,
     DVBRIDGE_HDR10_GAMUT_P3_D65 = 1,
@@ -111,6 +114,9 @@ struct dvbridge_hdr10_mapping {
     /* Hades: an SDR target with the pure 2.2 power as its EOTF, not BT.1886's 2.4 (dvbridge_sdr_mapping_for()).
      * Of an SDR target only. false where nothing sets it: as before, bit for bit. */
     bool gamma22;
+    /* Hades: the trim pass (level 2) of a picture's metadata is applied where one is for this display's peak
+     * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for bit. */
+    bool trims;
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
 /* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
@@ -160,4 +166,9 @@ const char *dvbridge_map_color_refused(const void *metadata, size_t bytes);
  * (pl_map_avdovi_metadata(): code / 4095.0f). false where the metadata do not read or have no level 1. */
 #define DVBRIDGE_LEVEL1_EFFECTIVE 1
 bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbridge_level1 *out);
+/* Hades: the trim pass of the metadata of a picture for a display whose peak is `peak` cd/m2
+ * (dvbridge_trims.h says which block and why). false: the metadata do not read. true: out->found says
+ * whether a block of that target was found (out->blocks: how many level 2 blocks there are), out->active
+ * whether it changes the picture (a block of all codes 2048 does not). */
+bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out);
 #endif

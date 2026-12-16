@@ -33,6 +33,10 @@ enum {
     NOTE_LEVEL3_REFUSED = 128,
     NOTE_CM40_ADDED = 256,
     NOTE_L5_IGNORED = 512,
+    NOTE_TRIM = 1024,
+    NOTE_TRIM_IDENTITY = 2048,
+    NOTE_TRIM_NONE = 4096,
+    NOTE_TRIM_FAILED = 8192,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -156,6 +160,9 @@ struct dvbridge_renderer {
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
     struct dvbridge_hdr10_mapping ll_mapping;
+    /* Hades: the trim pass (dvbridge_trims.h): the render in hand has one (trim_tried); one could not be drawn on
+     * this GPU, and pictures are mapped without it from here on (trim_failed; trim_retry()) */
+    bool trim_tried, trim_failed;
     /* Hades: the table of the gamut mapping (dvbridge_render_set_gamut_table()): asked for, whether the
      * finer one failed, and what the last render that mapped a picture took (gamut_last) */
     int gamut_asked;
@@ -173,6 +180,13 @@ struct dvbridge_renderer {
  * and goes below it wherever something is (dvbridge_source.h, dvbridge_source_cover()). The packers
  * take the colour; what captures read of it is clamped to 1. */
 #define PICTURE_ALPHA "2.0"
+
+/* Hades: the trim pass of a picture mapped to a display (dvbridge_trims.h): what the shader of the pass takes. */
+struct trim_pass {
+    bool on, called;
+    struct dvbridge_trim trim;
+    float a[4], b[4], luma[3], to[9], from[9]; /* the variables of DVBRIDGE_TRIM_GLSL, the matrices by rows */
+};
 
 struct active_mask {
     float rect[4];
@@ -450,6 +464,20 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
     return (struct pl_hook_res) { .failed = mask->failed, .output = PL_HOOK_SIG_NONE };
 }
 
+/* Hades: the variables of DVBRIDGE_TRIM_GLSL (DVBRIDGE_TRIM_VARIABLES of them) */
+static void trim_variables(struct trim_pass *t, struct pl_shader_var *v)
+{
+    v[0] = (struct pl_shader_var){.var = pl_var_vec4("dvbridge_trim_a"), .data = t->a, .dynamic = true};
+    v[1] = (struct pl_shader_var){.var = pl_var_vec4("dvbridge_trim_b"), .data = t->b, .dynamic = true};
+    v[2] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_luma"), .data = t->luma, .dynamic = true};
+    v[3] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to0"), .data = &t->to[0], .dynamic = true};
+    v[4] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to1"), .data = &t->to[3], .dynamic = true};
+    v[5] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to2"), .data = &t->to[6], .dynamic = true};
+    v[6] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from0"), .data = &t->from[0], .dynamic = true};
+    v[7] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from1"), .data = &t->from[3], .dynamic = true};
+    v[8] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from2"), .data = &t->from[6], .dynamic = true};
+}
+
 /* Hades: the test pattern of Low-Latency (dvbridge_render_set_ll_pattern()), in the converted
  * transport's own terms: PQ R'G'B' in BT.2020 that it packs as BT.2020 YCbCr of the narrow range at
  * 12 bits (Y = 256 + 3504 Y', C = 2048 + 3584 (B' or R' - Y') / 1.8814 or 1.4746). The staircases are
@@ -564,8 +592,13 @@ static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hd
                            const struct dvbridge_level1 *level1);
 static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, const void *metadata,
                                                   size_t bytes, struct dvbridge_level1 *level1);
+static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
+                         const void *metadata, size_t bytes, struct trim_pass *t);
+static struct pl_hook_res trim_hook_run(void *priv, const struct pl_hook_params *p);
 static bool fine_gamut_table(const struct dvbridge_renderer *r, bool ll);
 static bool gamut_table_retry(struct dvbridge_renderer *r, bool fine, bool ok);
+static bool trim_retry(struct dvbridge_renderer *r, bool ok);
+static void trim_kept(struct dvbridge_renderer *r, bool ok);
 static void gamut_table_kept(struct dvbridge_renderer *r, bool ok);
 
 struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log)
@@ -641,6 +674,7 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
         pl_renderer_flush_cache(r->renderer);
     dvbridge_reset(r->context);
     r->noted = r->fresh = 0;
+    r->trim_failed = false;
 }
 
 void dvbridge_render_set_frame_period(struct dvbridge_renderer *r, double period)
@@ -676,6 +710,10 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->level3_added = r->fresh & NOTE_LEVEL3;
     notes->level3_refused = r->fresh & NOTE_LEVEL3_REFUSED;
     notes->cm40_added = r->fresh & NOTE_CM40_ADDED;
+    notes->trim_used = r->fresh & NOTE_TRIM;
+    notes->trim_identity = r->fresh & NOTE_TRIM_IDENTITY;
+    notes->trim_none = r->fresh & NOTE_TRIM_NONE;
+    notes->trim_failed = r->fresh & NOTE_TRIM_FAILED;
     r->fresh = 0;
     return true;
 }
@@ -1437,6 +1475,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     /* Hades: Low-Latency: mapped to the display (as dvbridge_render_hdr10() maps a picture with the
      * same mapping) and within its peak; the test pattern covers the raster, bars too */
     struct pl_color_map_params ll_color;
+    struct trim_pass trim = {0};
     if (r->low_latency) {
         struct dvbridge_level1 level1;
         map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color,
@@ -1449,6 +1488,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                          ? pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.black) / mask.peak
                          : 0.0f;
         mask.pattern = r->ll_pattern;
+        trim_prepare(r, &r->ll_mapping, metadata, bytes, &trim);
     }
     /* Only a picture that is not scaled is one shader from its planes to the target. */
     mask.early_mask = early && !mask.pattern && dvbridge_geometry_whole(&geometry) &&
@@ -1477,9 +1517,15 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         .signature = packed            ? (mask.early_mask ? 0x4456425246555302ULL : 0x4456425246555301ULL)
                      : mask.low_latency ? (mask.early_mask ? 0x445642524c4c0002ULL : 0x445642524c4c0001ULL)
                                        : (mask.early_mask ? 0x445642524c350002ULL : 0x445642524c350001ULL)};
-    const struct pl_hook *hooks[] = {&hook};
-    params.hooks = hooks;
-    params.num_hooks = 1;
+    /* Hades: a Low-Latency render's trim pass (dvbridge_trims.h) is a hook of its own before the one above, which
+     * then blanks the bars, writes the test pattern, lifts the black and holds the peak over it (the pass is
+     * neither over the bars nor under the pattern). The same hook as the HDR10 render's. */
+    const struct pl_hook trim_hook = {
+        .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &trim, .hook = trim_hook_run,
+        .signature = 0x4456424844525431ULL};
+    const struct pl_hook *hooks[] = {&trim_hook, &hook};
+    params.hooks = trim.on ? hooks : hooks + 1;
+    params.num_hooks = trim.on ? 2 : 1;
     /* The area outside the place of a picture that does not fill the raster is black: libplacebo
      * writes the place alone (PL_CLEAR_SKIP), all of it, every frame. Hades: so the texture is
      * cleared only when what is outside is not known to be black: a new texture, a picture at
@@ -1497,7 +1543,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     time_render(r, &params);
     const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
-    r->ready = rendered && mask.called && !mask.failed;
+    r->ready = rendered && mask.called && !mask.failed && (!trim.on || trim.called);
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
@@ -1568,11 +1614,18 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = r && fine_gamut_table(r, true);
+    if (r)
+        r->trim_tried = false;
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (r && gamut_table_retry(r, fine, ok)) {
         ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
         gamut_table_kept(r, ok);
+    }
+    /* Hades: without the trim pass where it could not be drawn */
+    if (r && trim_retry(r, ok)) {
+        ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
+        trim_kept(r, ok);
     }
     restore_gl_state(&state);
     /* Hades: what was to be drawn over this frame (dvbridge_render_set_drawn()) is this frame's */
@@ -1620,11 +1673,17 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, true);
+    r->trim_tried = false;
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (gamut_table_retry(r, fine, ok)) {
         ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
         gamut_table_kept(r, ok);
+    }
+    /* Hades: without the trim pass where it could not be drawn */
+    if (trim_retry(r, ok)) {
+        ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
+        trim_kept(r, ok);
     }
     const bool gl_clean = glGetError() == GL_NO_ERROR;
     if (ok && !gl_clean)
@@ -1698,6 +1757,22 @@ static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_para
                                 : "DV picture within the peak of the display it is mapped to"};
     c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
+}
+
+/* Hades: the trim pass (dvbridge_trims.h) of a picture mapped to a display, as a hook of its own on the output of
+ * the render, before the clamp to the display's peak. */
+static struct pl_hook_res trim_hook_run(void *priv, const struct pl_hook_params *p)
+{
+    struct trim_pass *t = priv;
+    struct pl_shader_var vars[DVBRIDGE_TRIM_VARIABLES];
+    trim_variables(t, vars);
+    const struct pl_custom_shader shader = {
+        .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+        .body = DVBRIDGE_TRIM_GLSL,
+        .variables = vars, .num_variables = DVBRIDGE_TRIM_VARIABLES,
+        .description = "DV trim pass (level 2) of the display's target"};
+    t->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res){.failed = !t->called, .output = PL_HOOK_SIG_NONE};
 }
 
 static bool view_fits(struct dvbridge_view view, const struct pl_frame *source, int width,
@@ -1874,6 +1949,62 @@ static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hd
     params->lut3d_size[2] = size[2];
 }
 
+/* Hades: the trim pass of the metadata of a picture mapped to a display (dvbridge_hdr10_mapping::trims): the pass
+ * to draw, or false: none (the picture is mapped as before, bit for bit). The log notes (once each in a stream):
+ * a pass drawn; a block of the display's target that changes nothing; level 2 blocks and none for the peak. */
+static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
+                         const void *metadata, size_t bytes, struct trim_pass *t)
+{
+    *t = (struct trim_pass){0};
+    if (!m->trims || r->trim_failed || !metadata || !dvbridge_trim_select(metadata, bytes, m->peak, &t->trim) ||
+        !t->trim.blocks)
+        return false;
+    if (!t->trim.found) {
+        if (note(r, NOTE_TRIM_NONE)) {
+            r->notes.trim = t->trim;
+            r->notes.trim_peak = m->peak;
+        }
+        return false;
+    }
+    if (!t->trim.active) {
+        if (note(r, NOTE_TRIM_IDENTITY)) {
+            r->notes.trim = t->trim;
+            r->notes.trim_peak = m->peak;
+        }
+        return false;
+    }
+    /* The container is BT.2020 for an HDR10 output and BT.709 for an SDR one; the display's own primaries are
+     * inside it (what the gamut mapping wrote). Where they cannot be had, no pass. */
+    const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
+    float display[8], container[8];
+    struct dvbridge_trim_space space;
+    if (!(m->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM ? dvbridge_hdr10_custom_xy(m, display)
+                                                  : dvbridge_hdr10_gamut_xy(m->gamut, display)) ||
+        !dvbridge_hdr10_gamut_xy(sdr ? DVBRIDGE_HDR10_GAMUT_BT709 : DVBRIDGE_HDR10_GAMUT_BT2020, container) ||
+        !dvbridge_trim_space(container, display, &space))
+        return false;
+    t->a[0] = t->trim.gain;
+    t->a[1] = t->trim.offset;
+    t->a[2] = t->trim.power;
+    t->a[3] = 1.0f / t->trim.target_nits;
+    t->b[0] = t->trim.chroma;
+    t->b[1] = t->trim.saturation;
+    t->b[2] = sdr ? (m->gamma22 ? 2.2f : 2.4f) : 0.0f;
+    for (int i = 0; i < 3; ++i)
+        t->luma[i] = (float)space.luma[i];
+    for (int i = 0; i < 9; ++i) {
+        t->to[i] = (float)space.to_display[i];
+        t->from[i] = (float)space.from_display[i];
+    }
+    t->on = true;
+    r->trim_tried = true;
+    if (note(r, NOTE_TRIM)) {
+        r->notes.trim = t->trim;
+        r->notes.trim_peak = m->peak;
+    }
+    return true;
+}
+
 /* Hades: the render about to be made maps a picture with the finer gamut table: Low-Latency (ll) or
  * a mapping of the picture for output as HDR10 */
 static bool fine_gamut_table(const struct dvbridge_renderer *r, bool ll)
@@ -1899,6 +2030,28 @@ static void gamut_table_kept(struct dvbridge_renderer *r, bool ok)
 {
     if (!ok)
         r->gamut_fine_failed = false;
+}
+
+/* Hades: after a render with a trim pass that failed: whether to make it again without the pass (the pass is noted
+ * as failed, for the rest of the stream, and the errors that libplacebo keeps reset). The caller makes it again;
+ * if that fails as well, the pass was not why (trim_kept()). A picture is never lost to a pass that this GPU
+ * cannot draw. */
+static bool trim_retry(struct dvbridge_renderer *r, bool ok)
+{
+    if (ok || !r->trim_tried)
+        return false;
+    r->trim_failed = true;
+    r->trim_tried = false;
+    note(r, NOTE_TRIM_FAILED);
+    pl_renderer_reset_errors(r->renderer, NULL);
+    dvbridge_gl_drain_errors();
+    return true;
+}
+
+static void trim_kept(struct dvbridge_renderer *r, bool ok)
+{
+    if (!ok)
+        r->trim_failed = false;
 }
 
 void dvbridge_render_set_gamut_table(struct dvbridge_renderer *r, int table)
@@ -2109,15 +2262,27 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const struct pl_hook *display_hooks[] = {&display_hook};
     const bool peak_hook =
         r->hdr10_mapping.enabled && r->hdr10_mapping.target != DVBRIDGE_HDR10_TARGET_SDR;
+    struct trim_pass trim = {0};
     if (r->hdr10_mapping.enabled) {
         struct dvbridge_level1 level1;
         map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping,
                        level1_noted(r, metadata, bytes, &level1));
         params.color_map_params = &mapping;
+        if (!plain)
+            trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
     }
     if (peak_hook) {
         to_display.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->hdr10_mapping.peak);
         params.hooks = display_hooks;
+    }
+    /* Hades: the trim pass of the display's target, before the clamp (dvbridge_trims.h) */
+    const struct pl_hook trim_hook = {
+        .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &trim, .hook = trim_hook_run,
+        .signature = 0x4456424844525431ULL};
+    const struct pl_hook *trim_hooks[] = {&trim_hook, params.hooks[0]};
+    if (trim.on) {
+        params.hooks = trim_hooks;
+        params.num_hooks = 2;
     }
     /* (Hades: the hook of the output, either of them, and the one of a plain picture's signal) */
     const struct pl_hook *plain_hooks[] = {params.hooks[0], &signal_hook};
@@ -2131,7 +2296,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->hdr10_whole = false;
     time_render(r, &params);
     const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
-    bool ok = rendered && (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped);
+    bool ok = rendered && (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped) &&
+              (!trim.on || trim.called);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     const bool clean = !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
     if (!rendered)
@@ -2167,6 +2333,7 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, false);
+    r->trim_tried = false;
     r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
                                   NULL);
     /* Hades: with the standard gamut table where the finer one could not be made */
@@ -2174,6 +2341,12 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
         r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
                                       NULL);
         gamut_table_kept(r, r->hdr10_ready);
+    }
+    /* Hades: without the trim pass where it could not be drawn */
+    if (trim_retry(r, r->hdr10_ready)) {
+        r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
+                                      NULL);
+        trim_kept(r, r->hdr10_ready);
     }
     restore_gl_state(&state);
     return r->hdr10_ready;
