@@ -16,12 +16,14 @@
 #include "settings/lib/ISettingsHandler.h"
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <map>
 #include <string>
 
 constexpr int VOLUME_DRC_MINIMUM = 0; // 0dB
 constexpr int VOLUME_DRC_MAXIMUM = 6000; // 60dB
 
+class CVideoDatabase;
 class TiXmlNode;
 
 enum class WatchedMode
@@ -108,8 +110,19 @@ public:
   static std::optional<WatchedMode> ToWatchedMode(int value);
   static int WatchedModesCount();
 
+  /*!
+   * \brief Hades: the video settings kept for files (the video database) whose tone mapping method
+   *        is Off take the default method, once per profile (HADES_TONEMAP::FilesPending()): Off was
+   *        the default that every profile got up to LibreELEC Hades 1.0, and it went into the
+   *        settings of every file kept then. Before the first video's settings are read
+   *        (CApplicationPlayerCallback::RequestVideoSettings()); said in the log.
+   * \param db the video database, open
+   */
+  void ToneMapOfFilesOnce(CVideoDatabase& db);
+
 protected:
-  CMediaSettings() = default;
+  //! Hades: the tone mapping method of a reference display is the default (ToneMapDefault.h)
+  CMediaSettings();
   CMediaSettings(const CMediaSettings&) = delete;
   CMediaSettings& operator=(CMediaSettings const&) = delete;
   ~CMediaSettings() override = default;
@@ -118,6 +131,9 @@ protected:
 
 private:
   CVideoSettings m_defaultVideoSettings;
+  //! Hades: ToneMapOfFilesOnce() is still to be done for this profile (written as
+  //! hadestonemapfiles)
+  std::atomic<bool> m_toneMapFilesPending{false};
 
   CGameSettings m_defaultGameSettings;
   CGameSettings m_currentGameSettings;

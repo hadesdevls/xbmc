@@ -47,6 +47,7 @@ set(HEADERS AdvancedSettings.h
             SkinSettings.h
             SettingsComponent.h
             SubtitlesSettings.h
+            ToneMapDefault.h
             VideoVersionsSettings.h)
 
 if(TARGET ${APP_NAME_LC}::Bluray)

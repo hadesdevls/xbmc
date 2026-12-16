@@ -21,6 +21,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
+#include "settings/ToneMapDefault.h"
 #include "settings/dialogs/GUIDialogLibExportSettings.h"
 #include "settings/lib/Setting.h"
 #include "storage/MediaManager.h"
@@ -42,6 +43,14 @@ using namespace KODI;
 using namespace KODI::MESSAGING;
 
 using KODI::MESSAGING::HELPERS::DialogResponse;
+
+CMediaSettings::CMediaSettings()
+{
+  // Hades: the tone mapping method of a reference display is the default, also of the settings file
+  // of a new profile, which is written from these values before it is first read
+  // (ToneMapDefault.h); CVideoSettings itself, which Kodi also makes for other purposes, keeps Off
+  m_defaultVideoSettings.m_ToneMapMethod = VS_TONEMAPMETHOD_BT2390;
+}
 
 CMediaSettings& CMediaSettings::GetInstance()
 {
@@ -101,21 +110,44 @@ bool CMediaSettings::Load(const TiXmlNode *settings)
     if (!XMLUtils::GetInt(pElement, "centermixlevel", m_defaultVideoSettings.m_CenterMixLevel))
       m_defaultVideoSettings.m_CenterMixLevel = 0;
 
-    int toneMapMethod;
-    if (!XMLUtils::GetInt(pElement, "tonemapmethod", toneMapMethod, VS_TONEMAPMETHOD_OFF,
-                          VS_TONEMAPMETHOD_MAX))
-      toneMapMethod = VS_TONEMAPMETHOD_BT2390;
     // Hades: the method of a reference display is the default, where Kodi's was Hable. A Hable
-    // saved before that method existed is taken for Kodi's default and becomes this one, once:
-    // from then on the file says so (hadestonemap), and Hable chosen again stays.
+    // saved before that method existed is taken for Kodi's default and becomes this one, once; so
+    // does an Off saved up to 1.0, which every profile got without a choice (ToneMapDefault.h).
+    // From then on the file says so (hadestonemap), and Hable or Off chosen again stays. (A value
+    // out of the range of the methods is not taken: Kodi clamped it to VS_TONEMAPMETHOD_MAX, which
+    // names no method.)
+    int toneMapMethod = VS_TONEMAPMETHOD_BT2390;
+    const bool toneMapPresent = XMLUtils::GetInt(pElement, "tonemapmethod", toneMapMethod) &&
+                                HADES_TONEMAP::ValidMethod(toneMapMethod);
     int hadesToneMap = 0;
     XMLUtils::GetInt(pElement, "hadestonemap", hadesToneMap);
-    if (hadesToneMap < 1 && toneMapMethod == VS_TONEMAPMETHOD_HABLE)
-      toneMapMethod = VS_TONEMAPMETHOD_BT2390;
-    m_defaultVideoSettings.m_ToneMapMethod = static_cast<ETONEMAPMETHOD>(toneMapMethod);
+    const int toneMapLoaded =
+        HADES_TONEMAP::MethodLoaded(toneMapPresent, toneMapMethod, hadesToneMap);
+    if (toneMapPresent && toneMapLoaded != toneMapMethod)
+      CLog::Log(LOGINFO,
+                "CMediaSettings: the default tone mapping method of this profile was {} (saved by "
+                "an earlier version, hadestonemap {}): it is Reference (BT.2390) from now on, once. "
+                "{}; a method chosen again stays",
+                toneMapMethod == VS_TONEMAPMETHOD_OFF ? "Off" : "Hable", hadesToneMap,
+                toneMapMethod == VS_TONEMAPMETHOD_OFF
+                    ? "Every profile got Off up to LibreELEC Hades 1.0 without a choice, which left "
+                      "HDR videos unmapped on a display without HDR"
+                    : "Hable was Kodi's default before Hades had a method of its own");
+    m_defaultVideoSettings.m_ToneMapMethod = static_cast<ETONEMAPMETHOD>(toneMapLoaded);
+    // ... and the video settings kept for files, once (ToneMapOfFilesOnce())
+    int hadesToneMapFiles = 0;
+    XMLUtils::GetInt(pElement, "hadestonemapfiles", hadesToneMapFiles);
+    m_toneMapFilesPending = HADES_TONEMAP::FilesPending(true, hadesToneMapFiles);
 
     if (!XMLUtils::GetFloat(pElement, "tonemapparam", m_defaultVideoSettings.m_ToneMapParam, 0.1f, 5.0f))
       m_defaultVideoSettings.m_ToneMapParam = 1.0f;
+  }
+  else
+  {
+    // Hades: settings without them are no profile of an earlier version (what Kodi reads before it
+    // makes the file of a new profile from the defaults): the settings kept for files are not
+    // looked at for them (ToneMapDefault.h)
+    m_toneMapFilesPending = HADES_TONEMAP::FilesPending(false, 0);
   }
 
   m_defaultGameSettings.Reset();
@@ -231,7 +263,10 @@ bool CMediaSettings::Save(TiXmlNode *settings) const
   XMLUtils::SetInt(pNode, "centermixlevel", m_defaultVideoSettings.m_CenterMixLevel);
   XMLUtils::SetInt(pNode, "tonemapmethod", m_defaultVideoSettings.m_ToneMapMethod);
   XMLUtils::SetFloat(pNode, "tonemapparam", m_defaultVideoSettings.m_ToneMapParam);
-  XMLUtils::SetInt(pNode, "hadestonemap", 1);
+  // Hades: the method above is not one saved up to 1.0 (ToneMapDefault.h); and whether the settings
+  // kept for files have been looked at (ToneMapOfFilesOnce())
+  XMLUtils::SetInt(pNode, "hadestonemap", HADES_TONEMAP::DEFAULTS_MARKER);
+  XMLUtils::SetInt(pNode, "hadestonemapfiles", m_toneMapFilesPending ? 0 : 1);
 
   // default audio settings for dsp addons
   TiXmlElement audioSettingsNode("defaultaudiosettings");
@@ -298,6 +333,35 @@ bool CMediaSettings::Save(TiXmlNode *settings) const
   XMLUtils::SetInt(pNode, "needsupdate", m_videoNeedsUpdate);
 
   return true;
+}
+
+void CMediaSettings::ToneMapOfFilesOnce(CVideoDatabase& db)
+{
+  // (taken first: once, also where two videos start together)
+  if (!m_toneMapFilesPending.exchange(false))
+    return;
+  const int off = static_cast<int>(VS_TONEMAPMETHOD_OFF);
+  const int count =
+      db.GetSingleValueInt(db.PrepareSQL("SELECT COUNT(1) FROM settings WHERE TonemapMethod=%i", off));
+  if (count > 0 &&
+      !db.ExecuteQuery(db.PrepareSQL("UPDATE settings SET TonemapMethod=%i WHERE TonemapMethod=%i",
+                                     static_cast<int>(VS_TONEMAPMETHOD_BT2390), off)))
+  {
+    // (tried again with the next video)
+    m_toneMapFilesPending = true;
+    CLog::Log(LOGWARNING,
+              "CMediaSettings: the video settings kept for {} files have the tone mapping method "
+              "Off, as they were kept up to LibreELEC Hades 1.0, but they could not be changed to "
+              "Reference (BT.2390) now; tried again with the next video",
+              count);
+    return;
+  }
+  CLog::Log(LOGINFO,
+            "CMediaSettings: the video settings kept for files were looked at once for the tone "
+            "mapping method Off, which every profile had up to LibreELEC Hades 1.0 without a choice "
+            "(hadestonemapfiles): {} of them had it, and have Reference (BT.2390) from now on; a "
+            "method chosen again for a file stays",
+            count);
 }
 
 void CMediaSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
