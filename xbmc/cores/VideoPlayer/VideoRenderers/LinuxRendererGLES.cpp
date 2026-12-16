@@ -3659,7 +3659,7 @@ void CLinuxRendererGLES::TellChroma(KODI::CHROMA::Filter filter)
   if (m_chromaTold)
     return;
   m_chromaTold = true;
-  if (filter == KODI::CHROMA::Filter::KODI && !m_chroma.Forced())
+  if (!Chroma420())
   {
     CLog::Log(LOGINFO,
               "Chroma: the chroma of this {}x{} video is not 4:2:0 in a format whose chroma the "
