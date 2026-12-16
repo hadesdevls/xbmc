@@ -554,229 +554,229 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
 {
   // The settings of Hades have English core strings, translated in Estuary
   // (CGUIUtils::GetHadesString)
-  if (labelId == 39997)
-    return CGUIUtils::GetHadesString(39997, 31690);
-  if (labelId == 39998)
-    return CGUIUtils::GetHadesString(39998, 31691);
-  if (labelId == 39993)
-    return CGUIUtils::GetHadesString(39993, 31694);
-  if (labelId == 39994)
-    return CGUIUtils::GetHadesString(39994, 31695);
-  if (labelId >= 39989 && labelId <= 39992)
-    return CGUIUtils::GetHadesString(labelId, 31696 + (labelId - 39989));
-  if (labelId == 39987 || labelId == 39988)
-    return CGUIUtils::GetHadesString(labelId, 31701 + (labelId - 39987));
-  if (labelId == 39890 || labelId == 39891)
-    return CGUIUtils::GetHadesString(labelId, 31960 + (labelId - 39890));
+  if (labelId == 59997)
+    return CGUIUtils::GetHadesString(59997, 51690);
+  if (labelId == 59998)
+    return CGUIUtils::GetHadesString(59998, 51691);
+  if (labelId == 59993)
+    return CGUIUtils::GetHadesString(59993, 51694);
+  if (labelId == 59994)
+    return CGUIUtils::GetHadesString(59994, 51695);
+  if (labelId >= 59989 && labelId <= 59992)
+    return CGUIUtils::GetHadesString(labelId, 51696 + (labelId - 59989));
+  if (labelId == 59987 || labelId == 59988)
+    return CGUIUtils::GetHadesString(labelId, 51701 + (labelId - 59987));
+  if (labelId == 59890 || labelId == 59891)
+    return CGUIUtils::GetHadesString(labelId, 51960 + (labelId - 59890));
   // the dialogue normalisation in passthrough (System > Audio): label, help
-  if (labelId == 39760 || labelId == 39761)
-    return CGUIUtils::GetHadesString(labelId, 32360 + (labelId - 39760));
+  if (labelId == 59760 || labelId == 59761)
+    return CGUIUtils::GetHadesString(labelId, 52360 + (labelId - 59760));
   // the dynamic range compression of Dolby Digital (System > Audio): label, help
-  if (labelId == 39762 || labelId == 39763)
-    return CGUIUtils::GetHadesString(labelId, 32362 + (labelId - 39762));
+  if (labelId == 59762 || labelId == 59763)
+    return CGUIUtils::GetHadesString(labelId, 52362 + (labelId - 59762));
   // the downmix (System > Audio): the centre level, the track's centre level, three levels of the LFE
-  if (labelId >= 39764 && labelId <= 39770)
-    return CGUIUtils::GetHadesString(labelId, 32366 + (labelId - 39764));
-  if (labelId >= 39880 && labelId <= 39883)
-    return CGUIUtils::GetHadesString(labelId, 32110 + (labelId - 39880));
-  if (labelId == 39962 || labelId == 39963)
-    return CGUIUtils::GetHadesString(labelId, 31747 + (labelId - 39962));
+  if (labelId >= 59764 && labelId <= 59770)
+    return CGUIUtils::GetHadesString(labelId, 52366 + (labelId - 59764));
+  if (labelId >= 59880 && labelId <= 59883)
+    return CGUIUtils::GetHadesString(labelId, 52110 + (labelId - 59880));
+  if (labelId == 59962 || labelId == 59963)
+    return CGUIUtils::GetHadesString(labelId, 51747 + (labelId - 59962));
   // the transport of native Dolby Vision (System > Display, "Dolby Vision engine"): label, help, values
-  if (labelId >= 39894 && labelId <= 39897)
-    return CGUIUtils::GetHadesString(labelId, 32000 + (labelId - 39894));
-  if (labelId == 39898)
-    return CGUIUtils::GetHadesString(39898, 32006);
-  if (labelId == 39960 || labelId == 39961)
-    return CGUIUtils::GetHadesString(labelId, 31721 + (labelId - 39960));
-  if (labelId == 39978 || labelId == 39979)
-    return CGUIUtils::GetHadesString(labelId, 31711 + (39979 - labelId));
+  if (labelId >= 59894 && labelId <= 59897)
+    return CGUIUtils::GetHadesString(labelId, 52000 + (labelId - 59894));
+  if (labelId == 59898)
+    return CGUIUtils::GetHadesString(59898, 52006);
+  if (labelId == 59960 || labelId == 59961)
+    return CGUIUtils::GetHadesString(labelId, 51721 + (labelId - 59960));
+  if (labelId == 59978 || labelId == 59979)
+    return CGUIUtils::GetHadesString(labelId, 51711 + (59979 - labelId));
   // the engine of native Dolby Vision output (System > Display): the group, labels, help, values
-  if (labelId >= 39964 && labelId <= 39977)
-    return CGUIUtils::GetHadesString(labelId, 31900 + (labelId - 39964));
-  if (labelId == 39950)
-    return CGUIUtils::GetHadesString(39950, 31914);
+  if (labelId >= 59964 && labelId <= 59977)
+    return CGUIUtils::GetHadesString(labelId, 51900 + (labelId - 59964));
+  if (labelId == 59950)
+    return CGUIUtils::GetHadesString(59950, 51914);
   // the finer gamut mapping table (System > Display, "Dolby Vision engine"): label, help
-  if (labelId == 39230 || labelId == 39231)
-    return CGUIUtils::GetHadesString(labelId, 31755 + (labelId - 39230));
+  if (labelId == 59230 || labelId == 59231)
+    return CGUIUtils::GetHadesString(labelId, 51755 + (labelId - 59230));
   // BD-Live (Player > Discs, Blu-ray): label, help
-  if (labelId == 39886 || labelId == 39887)
-    return CGUIUtils::GetHadesString(labelId, 32299 + (labelId - 39886));
+  if (labelId == 59886 || labelId == 59887)
+    return CGUIUtils::GetHadesString(labelId, 52299 + (labelId - 59886));
   // "Simulate a 3D display" (Player > Discs, Blu-ray): label, help
-  if (labelId == 39892 || labelId == 39893)
-    return CGUIUtils::GetHadesString(labelId, 32340 + (labelId - 39892));
+  if (labelId == 59892 || labelId == 59893)
+    return CGUIUtils::GetHadesString(labelId, 52340 + (labelId - 59892));
   // the image based subtitles (Player > Subtitles): the group, labels, help
-  if (labelId >= 39220 && labelId <= 39226)
-    return CGUIUtils::GetHadesString(labelId, 32290 + (labelId - 39220));
+  if (labelId >= 59220 && labelId <= 59226)
+    return CGUIUtils::GetHadesString(labelId, 52290 + (labelId - 59220));
   // the saturation of image based subtitles (Player > Subtitles): label, help
-  if (labelId == 39232 || labelId == 39233)
-    return CGUIUtils::GetHadesString(labelId, 32301 + (labelId - 39232));
+  if (labelId == 59232 || labelId == 59233)
+    return CGUIUtils::GetHadesString(labelId, 52301 + (labelId - 59232));
   // what image based subtitles are made for (Player > Subtitles): label, help, values
-  if (labelId >= 39234 && labelId <= 39238)
-    return CGUIUtils::GetHadesString(labelId, 32303 + (labelId - 39234));
+  if (labelId >= 59234 && labelId <= 59238)
+    return CGUIUtils::GetHadesString(labelId, 52303 + (labelId - 59234));
   // the content mapping v4.0, and Low-Latency where the TV takes Standard with its target set by hand
   // (System > Display): labels, help, values
-  if (labelId >= 40960 && labelId <= 40973)
-    return CGUIUtils::GetHadesString(labelId, 32250 + (labelId - 40960));
-  if (labelId == 40978)
-    return CGUIUtils::GetHadesString(40978, 32274);
+  if (labelId >= 60960 && labelId <= 60973)
+    return CGUIUtils::GetHadesString(labelId, 52250 + (labelId - 60960));
+  if (labelId == 60978)
+    return CGUIUtils::GetHadesString(60978, 52274);
   // the notice of the playback mode (label, help, heading of the notice) and the headings of the
   // groups of the Dolby Vision settings (System > Display)
-  if (labelId >= 41101 && labelId <= 41106)
-    return CGUIUtils::GetHadesString(labelId, 32502 + (labelId - 41101));
+  if (labelId >= 61101 && labelId <= 61106)
+    return CGUIUtils::GetHadesString(labelId, 52502 + (labelId - 61101));
   // the kernel options of the boot menus (System > Display): labels and help (the messages:
   // BootOptions.cpp)
-  if (labelId >= 41090 && labelId <= 41093)
-    return CGUIUtils::GetHadesString(labelId, 32970 + (labelId - 41090));
+  if (labelId >= 61090 && labelId <= 61093)
+    return CGUIUtils::GetHadesString(labelId, 52970 + (labelId - 61090));
   // the sound behind a DisplayPort to HDMI converter, a kernel option of the boot menus (System >
   // Audio): label and help
-  if (labelId >= 42160 && labelId <= 42161)
-    return CGUIUtils::GetHadesString(labelId, 32978 + (labelId - 42160));
+  if (labelId >= 62160 && labelId <= 62161)
+    return CGUIUtils::GetHadesString(labelId, 52978 + (labelId - 62160));
   // HDR10 and HDR10+ adapted to the display (System > Display): label, help
-  if (labelId == 40984 || labelId == 40985)
-    return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 40984));
+  if (labelId == 60984 || labelId == 60985)
+    return CGUIUtils::GetHadesString(labelId, 52280 + (labelId - 60984));
   // the luminance told to the display by the HDR10 InfoFrame, limited (System > Display): labels, help
-  if (labelId >= 40974 && labelId <= 40977)
-    return CGUIUtils::GetHadesString(labelId, 32264 + (labelId - 40974));
+  if (labelId >= 60974 && labelId <= 60977)
+    return CGUIUtils::GetHadesString(labelId, 52264 + (labelId - 60974));
   // the black of the display for Dolby Vision Low-Latency (System > Display): label, help
-  if (labelId >= 40980 && labelId <= 40983)
-    return CGUIUtils::GetHadesString(labelId, 32276 + (labelId - 40980));
+  if (labelId >= 60980 && labelId <= 60983)
+    return CGUIUtils::GetHadesString(labelId, 52276 + (labelId - 60980));
   // the black that the display's Dolby Vision block gives for Low-Latency (System > Display): label,
   // help
-  if (labelId == 41980 || labelId == 41981)
-    return CGUIUtils::GetHadesString(labelId, 41174 + (labelId - 41980));
+  if (labelId == 61980 || labelId == 61981)
+    return CGUIUtils::GetHadesString(labelId, 61174 + (labelId - 61980));
   // the video scaling method (the video settings of the player): Kodi's own label, and where it
   // does not apply: the Dolby Vision bridge scales the picture itself, with its own filters
 #ifdef HAVE_DVBRIDGE
   if (labelId == 16300)
     return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(16300) + " " +
-           CGUIUtils::GetHadesString(41140, 32620);
+           CGUIUtils::GetHadesString(61140, 52620);
 #endif
   // HLG sent as Dolby Vision (System > Display): label, help; and its values
-  if (labelId >= 41150 && labelId <= 41151)
-    return CGUIUtils::GetHadesString(labelId, 32630 + (labelId - 41150));
-  if (labelId >= 41152 && labelId <= 41154)
-    return CGUIUtils::GetHadesString(labelId, 32633 + (labelId - 41152));
+  if (labelId >= 61150 && labelId <= 61151)
+    return CGUIUtils::GetHadesString(labelId, 52630 + (labelId - 61150));
+  if (labelId >= 61152 && labelId <= 61154)
+    return CGUIUtils::GetHadesString(labelId, 52633 + (labelId - 61152));
   // the display that HDR mapped to SDR is made for (System > Display): label, help, values, and the white
   // and the gamma of a custom one: labels, help
-  if (labelId >= 41130 && labelId <= 41139)
-    return CGUIUtils::GetHadesString(labelId, 32610 + (labelId - 41130));
+  if (labelId >= 61130 && labelId <= 61139)
+    return CGUIUtils::GetHadesString(labelId, 52610 + (labelId - 61130));
   // the black of the display for the pictures mapped to it as HDR10 (System > Display): label, help
-  if (labelId == 41141 || labelId == 41142)
-    return CGUIUtils::GetHadesString(labelId, 32621 + (labelId - 41141));
+  if (labelId == 61141 || labelId == 61142)
+    return CGUIUtils::GetHadesString(labelId, 52621 + (labelId - 61141));
   // HDR videos played as SDR on a display that takes HDR (System > Display): label, help, values
-  if (labelId >= 41110 && labelId <= 41114)
-    return CGUIUtils::GetHadesString(labelId, 32590 + (labelId - 41110));
+  if (labelId >= 61110 && labelId <= 61114)
+    return CGUIUtils::GetHadesString(labelId, 52590 + (labelId - 61110));
   // the peak of the content mapping v4.0 set by hand (System > Display): labels, help
-  if (labelId >= 41120 && labelId <= 41123)
-    return CGUIUtils::GetHadesString(labelId, 32600 + (labelId - 41120));
+  if (labelId >= 61120 && labelId <= 61123)
+    return CGUIUtils::GetHadesString(labelId, 52600 + (labelId - 61120));
   // the help of the Monitor setting (System > Display), in place of Kodi's #40803
-  if (labelId == 39853)
-    return CGUIUtils::GetHadesString(39853, 31724);
+  if (labelId == 59853)
+    return CGUIUtils::GetHadesString(59853, 51724);
 #ifdef HAVE_DVBRIDGE
   // Kodi's help of its decoders, with what they mean for Dolby Vision here after it (Kodi's own
   // text, in the language of its own translations, first)
   if (labelId == 36156)
     return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36156) + " " +
-           CGUIUtils::GetHadesString(39951, 31915);
+           CGUIUtils::GetHadesString(59951, 51915);
   if (labelId == 36172 && !DVBRIDGE::PrimeHardwareDecoders())
     return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36172) + " " +
-           CGUIUtils::GetHadesString(39952, 31916);
+           CGUIUtils::GetHadesString(59952, 51916);
 #endif
   // Dolby Vision without its trims, HDR10+ as Dolby Vision, HDR10 as Dolby Vision measured, Dolby
   // Vision as HDR10+: labels, help
-  if (labelId >= 40920 && labelId <= 40927)
-    return CGUIUtils::GetHadesString(labelId, 32094 + (labelId - 40920));
+  if (labelId >= 60920 && labelId <= 60927)
+    return CGUIUtils::GetHadesString(labelId, 52094 + (labelId - 60920));
   // Hades: the trim pass where Hades maps Dolby Vision to the display itself: label, help
-  if (labelId == 41461 || labelId == 41462)
-    return CGUIUtils::GetHadesString(labelId, 33461 + (labelId - 41461));
+  if (labelId == 61461 || labelId == 61462)
+    return CGUIUtils::GetHadesString(labelId, 53461 + (labelId - 61461));
   // Hades: the variety of a language that goes first (castellano or latino...): label, help,
   // options
-  if (labelId >= 42040 && labelId <= 42050)
-    return CGUIUtils::GetHadesString(labelId, 34040 + (labelId - 42040));
+  if (labelId >= 62040 && labelId <= 62050)
+    return CGUIUtils::GetHadesString(labelId, 54040 + (labelId - 62040));
   // Hades: Kodi's own player information in place of the pages of Hades: label, help
-  if (labelId == 42200 || labelId == 42201)
-    return CGUIUtils::GetHadesString(labelId, 34200 + (labelId - 42200));
+  if (labelId == 62200 || labelId == 62201)
+    return CGUIUtils::GetHadesString(labelId, 54200 + (labelId - 62200));
   // Hades: HDMI VRR left to the driver or left off in Kodi's mode sets (System > Display): label, help
-  if (labelId == 42140 || labelId == 42141)
-    return CGUIUtils::GetHadesString(labelId, 34140 + (labelId - 42140));
+  if (labelId == 62140 || labelId == 62141)
+    return CGUIUtils::GetHadesString(labelId, 54140 + (labelId - 62140));
   // Hades: a video at its own rate with VRR (System > Display): label, help
-  if (labelId == 42142 || labelId == 42143)
-    return CGUIUtils::GetHadesString(labelId, 34142 + (labelId - 42142));
+  if (labelId == 62142 || labelId == 62143)
+    return CGUIUtils::GetHadesString(labelId, 54142 + (labelId - 62142));
   // Hades: the tone curve of the GUI in HDR (System > Display): label, help, options
-  if (labelId >= 42190 && labelId <= 42194)
-    return CGUIUtils::GetHadesString(labelId, 34190 + (labelId - 42190));
+  if (labelId >= 62190 && labelId <= 62194)
+    return CGUIUtils::GetHadesString(labelId, 54190 + (labelId - 62190));
   // Hades: the graphics card kept at full speed while HD audio plays through: label, help
-  if (labelId == 41850 || labelId == 41851)
-    return CGUIUtils::GetHadesString(labelId, 32950 + (labelId - 41850));
+  if (labelId == 61850 || labelId == 61851)
+    return CGUIUtils::GetHadesString(labelId, 52950 + (labelId - 61850));
   // Hades: the display of the audio output kept lit for its sound: label, help
-  if (labelId == 41852 || labelId == 41853)
-    return CGUIUtils::GetHadesString(labelId, 32952 + (labelId - 41852));
+  if (labelId == 61852 || labelId == 61853)
+    return CGUIUtils::GetHadesString(labelId, 52952 + (labelId - 61852));
   // Hades: Dolby Vision for the menus: label, help
-  if (labelId == 40990 || labelId == 40991)
-    return CGUIUtils::GetHadesString(labelId, 32190 + (labelId - 40990));
+  if (labelId == 60990 || labelId == 60991)
+    return CGUIUtils::GetHadesString(labelId, 52190 + (labelId - 60990));
   // Hades: with Dolby Vision and HDR10+ in one video: label, help, values
-  if (labelId >= 40994 && labelId <= 40997)
-    return CGUIUtils::GetHadesString(labelId, 32420 + (labelId - 40994));
+  if (labelId >= 60994 && labelId <= 60997)
+    return CGUIUtils::GetHadesString(labelId, 52420 + (labelId - 60994));
   // Hades: Dolby Vision Low-Latency
-  if (labelId == 39870 || labelId == 39871)
-    return CGUIUtils::GetHadesString(labelId, 31920 + (labelId - 39870));
+  if (labelId == 59870 || labelId == 59871)
+    return CGUIUtils::GetHadesString(labelId, 51920 + (labelId - 59870));
   // Hades: Dolby Vision with the older signalling (HDMI 1.4b)
-  if (labelId == 39878 || labelId == 39879)
-    return CGUIUtils::GetHadesString(labelId, 31923 + (labelId - 39878));
+  if (labelId == 59878 || labelId == 59879)
+    return CGUIUtils::GetHadesString(labelId, 51923 + (labelId - 59878));
   // HDR where RGB would be 8 bits: label, help, values
-  if (labelId >= 39848 && labelId <= 39851)
-    return CGUIUtils::GetHadesString(labelId, 31980 + (labelId - 39848));
+  if (labelId >= 59848 && labelId <= 59851)
+    return CGUIUtils::GetHadesString(labelId, 51980 + (labelId - 59848));
   // Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits: label, help
-  if (labelId >= 41400 && labelId <= 41419)
-    return CGUIUtils::GetHadesString(labelId, 33000 + (labelId - 41400));
+  if (labelId >= 61400 && labelId <= 61419)
+    return CGUIUtils::GetHadesString(labelId, 53000 + (labelId - 61400));
   // Hades: the colour format and the bits of the link: labels, helps, values
-  if (labelId >= 41310 && labelId <= 41322)
-    return CGUIUtils::GetHadesString(labelId, 32910 + (labelId - 41310));
+  if (labelId >= 61310 && labelId <= 61322)
+    return CGUIUtils::GetHadesString(labelId, 52910 + (labelId - 61310));
   // Hades: Dolby Vision through the converter of the board: label, help, values
-  if (labelId >= 41300 && labelId <= 41304)
-    return CGUIUtils::GetHadesString(labelId, 32900 + (labelId - 41300));
+  if (labelId >= 61300 && labelId <= 61304)
+    return CGUIUtils::GetHadesString(labelId, 52900 + (labelId - 61300));
   // the depth of HDR on the link (NVIDIA): label, help, values
-  if (labelId >= 39873 && labelId <= 39876)
-    return CGUIUtils::GetHadesString(labelId, 32114 + (labelId - 39873));
+  if (labelId >= 59873 && labelId <= 59876)
+    return CGUIUtils::GetHadesString(labelId, 52114 + (labelId - 59873));
   // HDR at more than 8 bits where the card sends RGB at 8 (NVIDIA), and RGB at 12 bits first:
   // labels, help
-  if (labelId >= 41011 && labelId <= 41014)
-    return CGUIUtils::GetHadesString(labelId, 32510 + (labelId - 41011));
+  if (labelId >= 61011 && labelId <= 61014)
+    return CGUIUtils::GetHadesString(labelId, 52510 + (labelId - 61011));
   // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values
-  if (labelId >= 39830 && labelId <= 39847)
-    return CGUIUtils::GetHadesString(labelId, 31770 + (labelId - 39830));
+  if (labelId >= 59830 && labelId <= 59847)
+    return CGUIUtils::GetHadesString(labelId, 51770 + (labelId - 59830));
   // the tone mapping method of a reference display (the video settings of the player)
-  if (labelId == 39827)
-    return CGUIUtils::GetHadesString(39827, 31714);
+  if (labelId == 59827)
+    return CGUIUtils::GetHadesString(59827, 51714);
   // ... and the same mapping with libplacebo's knee (a method of the player, and a value of
   // videoscreen.hadesdvhdr10curve)
-  if (labelId == 41460)
-    return CGUIUtils::GetHadesString(41460, 33460);
+  if (labelId == 61460)
+    return CGUIUtils::GetHadesString(61460, 53460);
   // the question which edition of a Matroska file to play (Player > Videos): label, help
-  if (labelId == 39805 || labelId == 39806)
-    return CGUIUtils::GetHadesString(labelId, 32286 + (labelId - 39805));
+  if (labelId == 59805 || labelId == 59806)
+    return CGUIUtils::GetHadesString(labelId, 52286 + (labelId - 59805));
   // the picture in step with its sound (Player > Videos): label, help
-  if (labelId == 41030 || labelId == 41031)
-    return CGUIUtils::GetHadesString(labelId, 32530 + (labelId - 41030));
+  if (labelId == 61030 || labelId == 61031)
+    return CGUIUtils::GetHadesString(labelId, 52530 + (labelId - 61030));
   // films rebuilt from interlaced video (Player > Videos, Processing): label, help
-  if (labelId == 41190 || labelId == 41191)
-    return CGUIUtils::GetHadesString(labelId, 33190 + (labelId - 41190));
+  if (labelId == 61190 || labelId == 61191)
+    return CGUIUtils::GetHadesString(labelId, 53190 + (labelId - 61190));
   // whole-number multiples of the frame rate in the whitelist (System > Display): label, help
-  if (labelId == 39815 || labelId == 39816)
-    return CGUIUtils::GetHadesString(labelId, 32245 + (labelId - 39815));
+  if (labelId == 59815 || labelId == 59816)
+    return CGUIUtils::GetHadesString(labelId, 52245 + (labelId - 59815));
   // the output of the Dolby Vision video that plays (the video settings of the player)
-  if (labelId >= 39820 && labelId <= 39826)
-    return CGUIUtils::GetHadesString(labelId, 31762 + (labelId - 39820));
+  if (labelId >= 59820 && labelId <= 59826)
+    return CGUIUtils::GetHadesString(labelId, 51762 + (labelId - 59820));
   // Hades: the upscalers (Player > Videos) and HDR10 mapped by its own scene (System > Display):
   // labels, help, values (Estuary: the core id less 8000)
-  if (labelId >= 42060 && labelId <= 42075)
+  if (labelId >= 62060 && labelId <= 62075)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // SDR videos of BT.2020 sent as they are (System > Display): label, help
-  if (labelId == 42120 || labelId == 42121)
-    return CGUIUtils::GetHadesString(labelId, 34120 + (labelId - 42120));
+  if (labelId == 62120 || labelId == 62121)
+    return CGUIUtils::GetHadesString(labelId, 54120 + (labelId - 62120));
   // the zoom to the active area of a Dolby Vision video (Player > Videos): label, help (Estuary:
   // the core id less 8000)
-  if (labelId == 42260 || labelId == 42261)
+  if (labelId == 62260 || labelId == 62261)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }

@@ -119,7 +119,7 @@ bool CPosixDirectory::GetDirectory(const CURL& url, CFileItemList& items)
               "the list is not shown because it would be incomplete",
               __FUNCTION__, url.GetRedacted(), fileItems.size(), reason, readError);
     if (m_flags & DIR_FLAG_ALLOW_PROMPT)
-      SetErrorDialog(257, StringUtils::Format(CGUIUtils::GetHadesString(41800, 33800), reason));
+      SetErrorDialog(257, StringUtils::Format(CGUIUtils::GetHadesString(61800, 53800), reason));
     return false;
   }
 

@@ -110,8 +110,8 @@ static int RebootToWindows(const std::vector<std::string>& params)
     return 0;
   }
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning,
-                                        CGUIUtils::GetHadesString(42240, 34240),
-                                        CGUIUtils::GetHadesString(42241, 34241), 10000);
+                                        CGUIUtils::GetHadesString(62240, 54240),
+                                        CGUIUtils::GetHadesString(62241, 54241), 10000);
 #endif
   return 0;
 }

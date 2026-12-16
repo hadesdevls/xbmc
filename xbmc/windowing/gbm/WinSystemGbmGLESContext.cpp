@@ -5225,8 +5225,8 @@ void CWinSystemGbmGLESContext::DisableUpscaler(const char* reason, bool tellOnSc
             name && method ? name : "the upscaler", reason ? reason : "it failed");
   if (tellOnScreen)
     CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning,
-                                          CGUIUtils::GetHadesString(42072, 34072),
-                                          CGUIUtils::GetHadesString(42073, 34073), 8000, false);
+                                          CGUIUtils::GetHadesString(62072, 54072),
+                                          CGUIUtils::GetHadesString(62073, 54073), 8000, false);
 }
 
 bool CWinSystemGbmGLESContext::BridgeUpscaler()
@@ -8188,14 +8188,14 @@ void CWinSystemGbmGLESContext::DVMenusAskKeep()
     return;
   }
 
-  std::string text = CGUIUtils::GetHadesString(40992, 32196);
+  std::string text = CGUIUtils::GetHadesString(60992, 52196);
   StringUtils::Replace(text, "{0}", std::to_string(CDVMenusKeep::ASK_SECONDS));
   CLog::Log(LOGINFO, "DVBridge: the user is asked to keep Dolby Vision for the menus ({} s)",
             CDVMenusKeep::ASK_SECONDS);
   // (the default button is "No": a dialog that something else closes answers no, and only a press
   // of "Yes" keeps the setting)
   const HELPERS::DialogResponse answer = HELPERS::ShowYesNoDialogText(
-      CVariant{CGUIUtils::GetHadesString(40990, 32190)}, CVariant{text}, CVariant{}, CVariant{},
+      CVariant{CGUIUtils::GetHadesString(60990, 52190)}, CVariant{text}, CVariant{}, CVariant{},
       CDVMenusKeep::ASK_SECONDS * 1000);
   if (g_application.IsStopping())
   {
@@ -9075,7 +9075,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (d.l6[0] >= 0)
       info["hades.dv.l6"] = KODI::UTILS::PLAYERINFO::LightLevelsText(
           static_cast<unsigned int>(d.l6[0]), static_cast<unsigned int>(std::max(d.l6[1], 0)),
-          EstuaryWord(31834, "not given"));
+          EstuaryWord(51834, "not given"));
     // Hades: the same L1 as the 12-bit PQ codes of the RPU; the source display of the RPU (min /
     // max nits); the targets of its L2 trims; its blocks and, as the display is sent them, the
     // blocks of the metadata of the frame. (Hades: the labels named as in the CoreELEC builds read
@@ -9121,7 +9121,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // (dvbridge_dv_made_area()): the row "L5 sent" says "none"
       if (d.sentL5[0] < 0)
       {
-        info["hades.dv.l5sent"] = EstuaryWord(31838, "none");
+        info["hades.dv.l5sent"] = EstuaryWord(51838, "none");
         info["hades.dv.l5origin"] = "rpu";
       }
     }
@@ -9260,7 +9260,7 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
     return;
   CLog::Log(LOGINFO, "Playback mode: {}", text);
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info,
-                                        CGUIUtils::GetHadesString(41103, 32504), text, 5000);
+                                        CGUIUtils::GetHadesString(61103, 52504), text, 5000);
 }
 
 void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
@@ -11209,11 +11209,11 @@ KODI::UTILS::PLAYERINFO::ColourWords ColourWordsOf()
 {
   const auto take = [](uint32_t id, std::string& word) { word = EstuaryWord(id, word); };
   KODI::UTILS::PLAYERINFO::ColourWords words;
-  take(31834, words.notGiven);
-  take(32007, words.assumed);
-  take(32008, words.fullRange);
-  take(32009, words.limitedRange);
-  take(32010, words.linear);
+  take(51834, words.notGiven);
+  take(52007, words.assumed);
+  take(52008, words.fullRange);
+  take(52009, words.limitedRange);
+  take(52010, words.linear);
   return words;
 }
 
@@ -11692,7 +11692,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                                       frame.max_display_mastering_luminance);
             info["hades.out.primaries"] = MasteringPrimaries(frame);
             info["hades.out.cll"] = KODI::UTILS::PLAYERINFO::LightLevelsText(
-                frame.max_cll, frame.max_fall, EstuaryWord(31834, "not given"));
+                frame.max_cll, frame.max_fall, EstuaryWord(51834, "not given"));
           }
         }
       }
@@ -11918,7 +11918,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     if (source.maxCll >= 0)
       info["hades.src.cll"] = LightLevelsText(static_cast<unsigned int>(source.maxCll),
                                               static_cast<unsigned int>(source.maxFall),
-                                              EstuaryWord(31834, "not given"));
+                                              EstuaryWord(51834, "not given"));
     info["hades.out.ratefit"] = FitRate(modeHz, cache.GetVideoFps());
     // the part of the picture that is not bars, where the RPU says (its level 5, in pixels of the
     // picture: hades.dv.l5 is "left / right / top / bottom")

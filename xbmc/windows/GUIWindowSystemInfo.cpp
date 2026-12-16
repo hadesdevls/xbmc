@@ -279,7 +279,7 @@ void CGUIWindowSystemInfo::FrameMove()
   }
   else if (m_section == CONTROL_BT_DONATE)
   {
-    SET_CONTROL_LABEL(40, CGUIUtils::GetHadesString(39958, 31719));
+    SET_CONTROL_LABEL(40, CGUIUtils::GetHadesString(59958, 51719));
   }
   CGUIWindow::FrameMove();
 }

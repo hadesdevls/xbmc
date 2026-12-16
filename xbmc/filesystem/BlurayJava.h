@@ -103,15 +103,15 @@ inline BdjMessageIds BdjMessage(BdjState state)
   switch (state)
   {
     case BdjState::NO_SERVICE:
-      return {39866, 32119};
+      return {59866, 52119};
     case BdjState::SERVICE_NOT_RUNNING:
-      return {39867, 32120};
+      return {59867, 52120};
     case BdjState::UNAVAILABLE:
-      return {39868, 32121};
+      return {59868, 52121};
     case BdjState::NO_JAR:
-      return {39869, 32122}; // {0}: the version of libbluray
+      return {59869, 52122}; // {0}: the version of libbluray
     case BdjState::START_FAILED:
-      return {39885, 32298};
+      return {59885, 52298};
     case BdjState::READY:
       break;
   }

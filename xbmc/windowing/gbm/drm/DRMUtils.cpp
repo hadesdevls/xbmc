@@ -1589,7 +1589,7 @@ void CDRMUtils::QueueSoundBringBack(CDRMConnector& connector, const char* why)
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Info,
       CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(292),
-      StringUtils::Format(CGUIUtils::GetHadesString(41010, 32440), display), 10000);
+      StringUtils::Format(CGUIUtils::GetHadesString(61010, 52440), display), 10000);
 }
 
 void CDRMUtils::ReconsiderSoundOutputs()

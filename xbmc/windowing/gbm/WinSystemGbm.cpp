@@ -2280,8 +2280,8 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
             lowLatency ? ", or to turn Dolby Vision Low-Latency on" : "");
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Warning, "Dolby Vision",
-      lowLatency ? CGUIUtils::GetHadesString(39872, 31922)
-                 : CGUIUtils::GetHadesString(39999, 31689));
+      lowLatency ? CGUIUtils::GetHadesString(59872, 51922)
+                 : CGUIUtils::GetHadesString(59999, 51689));
 }
 
 bool CWinSystemGbm::CheckDisplayChange(bool& another)
@@ -3134,7 +3134,7 @@ void CWinSystemGbm::NotifyLimitedInput()
                         "HDMI Forum block: an HDR TV input in its HDMI 1.4 compatibility mode; "
                         "the user is told");
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "HDMI",
-                                        CGUIUtils::GetHadesString(39995, 31693), 20000);
+                                        CGUIUtils::GetHadesString(59995, 51693), 20000);
 }
 
 namespace
@@ -3365,7 +3365,7 @@ void CWinSystemGbm::RefreshModes()
       CGUIDialogKaiToast::QueueNotification(
           CGUIDialogKaiToast::Warning,
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220),
-          CGUIUtils::GetHadesString(39957, 31977), 10000);
+          CGUIUtils::GetHadesString(59957, 51977), 10000);
     }
     return;
   }
@@ -3430,7 +3430,7 @@ void CWinSystemGbm::RefreshModes()
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Info,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220),
-        CGUIUtils::GetHadesString(39955, 31975));
+        CGUIUtils::GetHadesString(59955, 51975));
     return;
   }
 
@@ -3451,10 +3451,10 @@ void CWinSystemGbm::RefreshModes()
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Warning,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220),
-        CGUIUtils::GetHadesString(39957, 31977), 10000);
+        CGUIUtils::GetHadesString(59957, 51977), 10000);
     return;
   }
-  std::string text = CGUIUtils::GetHadesString(39956, 31976);
+  std::string text = CGUIUtils::GetHadesString(59956, 51976);
   StringUtils::Replace(text, "{0}", ModeText(currentNow));
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Info,
@@ -3706,7 +3706,7 @@ std::string CWinSystemGbm::GetMissingOutputLabel(const std::string& output)
 {
   // the output named in the settings, which is not among the connected outputs: its name, and
   // that it is not connected
-  std::string label = CGUIUtils::GetHadesString(39852, 31723);
+  std::string label = CGUIUtils::GetHadesString(59852, 51723);
   StringUtils::Replace(label, "{0}", output);
   return label;
 }
@@ -3800,8 +3800,8 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Info,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
-        whilePlaying ? CGUIUtils::GetHadesString(39856, 31727)
-                     : CGUIUtils::GetHadesString(39857, 31728),
+        whilePlaying ? CGUIUtils::GetHadesString(59856, 51727)
+                     : CGUIUtils::GetHadesString(59857, 51728),
         8000);
     return ScreenChange::REFUSED;
   };
@@ -3833,7 +3833,7 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Warning,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
-        CGUIUtils::GetHadesString(39862, 31733), 10000);
+        CGUIUtils::GetHadesString(59862, 51733), 10000);
     return ScreenChange::REFUSED;
   };
   // ... the user's answer to whether to start Kodi again now: yes, or the next start
@@ -3866,7 +3866,7 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     CLog::Log(LOGINFO, "Monitor: \"{}\" takes Kodi to {}, of another graphics device: only a start "
                        "of Kodi takes it; the user is asked whether to start Kodi again now",
               screen, QualifiedOutputName(target));
-    return startFor(AskRestart(label, 39854, 31725));
+    return startFor(AskRestart(label, 59854, 51725));
   }
 
   // Another output of this device. Not from another thread than the one that draws, and not while
@@ -3881,7 +3881,7 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Info,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
-        CGUIUtils::GetHadesString(39986, 31703), 10000);
+        CGUIUtils::GetHadesString(59986, 51703), 10000);
     return ScreenChange::DONE;
   }
 
@@ -3898,7 +3898,7 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     case OutputMoved::STAYED:
       // The driver would not take it, or did not, and Kodi is on the output it was on: a start of
       // Kodi takes it, its console having turned on every display that is connected
-      return startFor(AskRestart(label, 39855, 31726));
+      return startFor(AskRestart(label, 59855, 51726));
     case OutputMoved::LOST:
       break;
   }

@@ -96,7 +96,7 @@
 				<aligny>center</aligny>
 				<font>font37</font>
 				<textcolor>FFEEF1F6</textcolor>
-				<label>$ADDON[skin.estuary 32708]</label>
+				<label>$ADDON[skin.estuary 52708]</label>
 				<visible>String.IsEmpty(Window(Home).Property(hades.sum.state))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
@@ -160,7 +160,7 @@
 				<aligny>center</aligny>
 				<font>font10</font>
 				<textcolor>FF8C93A1</textcolor>
-				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 32737]</label>
+				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 52737]</label>
 				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
@@ -204,7 +204,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52741][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -280,7 +280,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52743][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -356,7 +356,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52745][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -460,7 +460,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32760]</label>
+								<label>$ADDON[skin.estuary 52760]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -511,7 +511,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 32761]</label>
+									<label>$ADDON[skin.estuary 52761]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -563,7 +563,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31836]</label>
+								<label>$ADDON[skin.estuary 51836]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -606,7 +606,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31833]</label>
+								<label>$ADDON[skin.estuary 51833]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -649,7 +649,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32771]</label>
+								<label>$ADDON[skin.estuary 52771]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -692,7 +692,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31818]</label>
+								<label>$ADDON[skin.estuary 51818]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -745,7 +745,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32765]</label>
+								<label>$ADDON[skin.estuary 52765]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -796,7 +796,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 31681]</label>
+									<label>$ADDON[skin.estuary 51681]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -836,7 +836,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31660]</label>
+								<label>$ADDON[skin.estuary 51660]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -887,7 +887,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 32768]</label>
+									<label>$ADDON[skin.estuary 52768]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -927,7 +927,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32769]</label>
+								<label>$ADDON[skin.estuary 52769]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -943,7 +943,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FFEEF1F6</textcolor>
-								<label>$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 32795])]</label>
+								<label>$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 52795])]</label>
 								<scroll estuary="false">true</scroll>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -970,7 +970,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31819]</label>
+								<label>$ADDON[skin.estuary 51819]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1023,7 +1023,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32773]</label>
+								<label>$ADDON[skin.estuary 52773]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1066,7 +1066,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32775]</label>
+								<label>$ADDON[skin.estuary 52775]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1109,7 +1109,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31833]</label>
+								<label>$ADDON[skin.estuary 51833]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1195,7 +1195,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31667]</label>
+								<label>$ADDON[skin.estuary 51667]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1246,7 +1246,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 32776]</label>
+									<label>$ADDON[skin.estuary 52776]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -1286,7 +1286,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32777]</label>
+								<label>$ADDON[skin.estuary 52777]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1346,7 +1346,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52741][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -1422,7 +1422,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52743][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -1498,7 +1498,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52745][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -1602,7 +1602,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32760]</label>
+								<label>$ADDON[skin.estuary 52760]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1653,7 +1653,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 32761]</label>
+									<label>$ADDON[skin.estuary 52761]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -1705,7 +1705,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31836]</label>
+								<label>$ADDON[skin.estuary 51836]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1748,7 +1748,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31833]</label>
+								<label>$ADDON[skin.estuary 51833]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1791,7 +1791,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32771]</label>
+								<label>$ADDON[skin.estuary 52771]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1834,7 +1834,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31818]</label>
+								<label>$ADDON[skin.estuary 51818]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1887,7 +1887,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32765]</label>
+								<label>$ADDON[skin.estuary 52765]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -1938,7 +1938,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 31681]</label>
+									<label>$ADDON[skin.estuary 51681]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -1978,7 +1978,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31660]</label>
+								<label>$ADDON[skin.estuary 51660]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2029,7 +2029,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 32768]</label>
+									<label>$ADDON[skin.estuary 52768]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -2077,7 +2077,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 41889]</label>
+									<label>$ADDON[skin.estuary 61889]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -2117,7 +2117,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32769]</label>
+								<label>$ADDON[skin.estuary 52769]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2133,7 +2133,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FFEEF1F6</textcolor>
-								<label>$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 32795])]</label>
+								<label>$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 52795])]</label>
 								<scroll estuary="false">true</scroll>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2160,7 +2160,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31819]</label>
+								<label>$ADDON[skin.estuary 51819]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2213,7 +2213,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32773]</label>
+								<label>$ADDON[skin.estuary 52773]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2256,7 +2256,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32775]</label>
+								<label>$ADDON[skin.estuary 52775]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2299,7 +2299,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31833]</label>
+								<label>$ADDON[skin.estuary 51833]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2385,7 +2385,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31667]</label>
+								<label>$ADDON[skin.estuary 51667]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2436,7 +2436,7 @@
 									<aligny>center</aligny>
 									<font>font10</font>
 									<textcolor>FF8C93A1</textcolor>
-									<label>$ADDON[skin.estuary 32776]</label>
+									<label>$ADDON[skin.estuary 52776]</label>
 									<align>left</align>
 									<disabledcolor>40FFFFFF</disabledcolor>
 									<selectedcolor>FFFFB70F</selectedcolor>
@@ -2476,7 +2476,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32777]</label>
+								<label>$ADDON[skin.estuary 52777]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2533,7 +2533,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 52741][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -2569,7 +2569,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31805]</label>
+								<label>$ADDON[skin.estuary 51805]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2621,7 +2621,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31806]</label>
+							<label>$ADDON[skin.estuary 51806]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -2664,7 +2664,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31807]</label>
+							<label>$ADDON[skin.estuary 51807]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -2767,7 +2767,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31808]</label>
+							<label>$ADDON[skin.estuary 51808]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -2853,7 +2853,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32760]</label>
+							<label>$ADDON[skin.estuary 52760]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -2921,7 +2921,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32761]</label>
+								<label>$ADDON[skin.estuary 52761]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -2973,7 +2973,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32762]</label>
+							<label>$ADDON[skin.estuary 52762]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3033,7 +3033,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31812]</label>
+							<label>$ADDON[skin.estuary 51812]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3119,7 +3119,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31833]</label>
+							<label>$ADDON[skin.estuary 51833]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3179,7 +3179,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32764]</label>
+							<label>$ADDON[skin.estuary 52764]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3292,7 +3292,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 31801][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 51801][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3320,7 +3320,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31665]</label>
+							<label>$ADDON[skin.estuary 51665]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3380,7 +3380,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32773]</label>
+							<label>$ADDON[skin.estuary 52773]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3440,7 +3440,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31824]</label>
+							<label>$ADDON[skin.estuary 51824]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3500,7 +3500,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31667]</label>
+							<label>$ADDON[skin.estuary 51667]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3543,7 +3543,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31825]</label>
+							<label>$ADDON[skin.estuary 51825]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3586,7 +3586,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31827]</label>
+							<label>$ADDON[skin.estuary 51827]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3602,7 +3602,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 31828]</label>
+							<label>$ADDON[skin.estuary 51828]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3629,7 +3629,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32775]</label>
+							<label>$ADDON[skin.estuary 52775]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3672,7 +3672,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31829]</label>
+							<label>$ADDON[skin.estuary 51829]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3773,7 +3773,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32765][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 52765][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3801,7 +3801,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31809]</label>
+							<label>$ADDON[skin.estuary 51809]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3844,7 +3844,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31810]</label>
+							<label>$ADDON[skin.estuary 51810]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3887,7 +3887,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31811]</label>
+							<label>$ADDON[skin.estuary 51811]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3934,7 +3934,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 31803][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 51803][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -3962,7 +3962,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31833]</label>
+							<label>$ADDON[skin.estuary 51833]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -4022,7 +4022,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31860]</label>
+							<label>$ADDON[skin.estuary 51860]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -4125,7 +4125,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32060]</label>
+							<label>$ADDON[skin.estuary 52060]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -4185,7 +4185,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32061]</label>
+							<label>$ADDON[skin.estuary 52061]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -4245,7 +4245,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32062]</label>
+							<label>$ADDON[skin.estuary 52062]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -4313,7 +4313,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41889]</label>
+								<label>$ADDON[skin.estuary 61889]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -4347,7 +4347,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 31854]</label>
+						<label>$ADDON[skin.estuary 51854]</label>
 						<visible>String.IsEmpty(VideoPlayer.HdrType) + String.IsEmpty(Window(Home).Property(hades.out.cll))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -4361,7 +4361,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 31858]</label>
+						<label>$ADDON[skin.estuary 51858]</label>
 						<visible>!String.IsEmpty(VideoPlayer.HdrType) + !String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEmpty(Window(Home).Property(hades.out.cll))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -4375,7 +4375,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 41886]</label>
+						<label>$ADDON[skin.estuary 61886]</label>
 						<visible>String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEmpty(Window(Home).Property(hades.out.cll))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -4398,7 +4398,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 32798]</label>
+						<label>$ADDON[skin.estuary 52798]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -4413,7 +4413,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 32799]</label>
+						<label>$ADDON[skin.estuary 52799]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -4428,7 +4428,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 32800]</label>
+						<label>$ADDON[skin.estuary 52800]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -5895,7 +5895,7 @@
 						<aligny>center</aligny>
 						<font>font20_title</font>
 						<textcolor>FFA9B6CC</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32801][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52801][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -5918,7 +5918,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FFB6BDC9</textcolor>
-						<label>$ADDON[skin.estuary 41882]</label>
+						<label>$ADDON[skin.estuary 61882]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -5949,7 +5949,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FFB6BDC9</textcolor>
-						<label>$ADDON[skin.estuary 41883]</label>
+						<label>$ADDON[skin.estuary 61883]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -5964,7 +5964,7 @@
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
 						<wrapmultiline estuary="true">false</wrapmultiline>
-						<label>$ADDON[skin.estuary 41881]</label>
+						<label>$ADDON[skin.estuary 61881]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -5980,7 +5980,7 @@
 					<aligny>center</aligny>
 					<font>font12</font>
 					<textcolor>FF8C93A1</textcolor>
-					<label>$ADDON[skin.estuary 32815]</label>
+					<label>$ADDON[skin.estuary 52815]</label>
 					<visible>String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
 					<align>left</align>
 					<disabledcolor>40FFFFFF</disabledcolor>
@@ -6016,7 +6016,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31651]</label>
+							<label>$ADDON[skin.estuary 51651]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6084,7 +6084,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31681]</label>
+								<label>$ADDON[skin.estuary 51681]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -6124,7 +6124,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31661]</label>
+							<label>$ADDON[skin.estuary 51661]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6167,7 +6167,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31660]</label>
+							<label>$ADDON[skin.estuary 51660]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6227,7 +6227,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31835]</label>
+							<label>$ADDON[skin.estuary 51835]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6270,7 +6270,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 41884]</label>
+							<label>$ADDON[skin.estuary 61884]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6286,7 +6286,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.composebits)]$INFO[Window(Home).Property(hades.dv.composeout),$COMMA $ADDON[skin.estuary 41893] ,]</label>
+							<label>$INFO[Window(Home).Property(hades.dv.composebits)]$INFO[Window(Home).Property(hades.dv.composeout),$COMMA $ADDON[skin.estuary 61893] ,]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6321,7 +6321,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41885]</label>
+								<label>$ADDON[skin.estuary 61885]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -6361,7 +6361,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32776]</label>
+							<label>$ADDON[skin.estuary 52776]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6412,7 +6412,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32000]</label>
+								<label>$ADDON[skin.estuary 52000]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -6452,7 +6452,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31665]</label>
+							<label>$ADDON[skin.estuary 51665]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6468,7 +6468,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 31666]</label>
+							<label>$ADDON[skin.estuary 51666]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6495,7 +6495,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31928]</label>
+							<label>$ADDON[skin.estuary 51928]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6511,7 +6511,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 31929]</label>
+							<label>$ADDON[skin.estuary 51929]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6546,7 +6546,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41890]</label>
+								<label>$ADDON[skin.estuary 61890]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -6562,7 +6562,7 @@
 							<align>right</align>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 31872]</label>
+							<label>$ADDON[skin.estuary 51872]</label>
 						</control>
 						<control type="image">
 							<left>0</left>
@@ -6596,7 +6596,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31836]</label>
+							<label>$ADDON[skin.estuary 51836]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6656,7 +6656,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31662]</label>
+							<label>$ADDON[skin.estuary 51662]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6776,7 +6776,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31837]</label>
+							<label>$ADDON[skin.estuary 51837]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6836,7 +6836,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32803]</label>
+							<label>$ADDON[skin.estuary 52803]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6896,7 +6896,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32804]</label>
+							<label>$ADDON[skin.estuary 52804]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -6956,7 +6956,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31839]</label>
+							<label>$ADDON[skin.estuary 51839]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7016,7 +7016,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31840]</label>
+							<label>$ADDON[skin.estuary 51840]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7076,7 +7076,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31841]</label>
+							<label>$ADDON[skin.estuary 51841]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7136,7 +7136,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32005]</label>
+							<label>$ADDON[skin.estuary 52005]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7196,7 +7196,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31663]</label>
+							<label>$ADDON[skin.estuary 51663]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7256,7 +7256,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32805]</label>
+							<label>$ADDON[skin.estuary 52805]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7316,7 +7316,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32806]</label>
+							<label>$ADDON[skin.estuary 52806]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7376,7 +7376,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31671]</label>
+							<label>$ADDON[skin.estuary 51671]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7392,7 +7392,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 31673]]</label>
+							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 51672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 51673]]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7419,7 +7419,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31674]</label>
+							<label>$ADDON[skin.estuary 51674]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7462,7 +7462,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31675]</label>
+							<label>$ADDON[skin.estuary 51675]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7515,7 +7515,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32807]</label>
+							<label>$ADDON[skin.estuary 52807]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7575,7 +7575,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32808]</label>
+							<label>$ADDON[skin.estuary 52808]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7635,7 +7635,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32809]</label>
+							<label>$ADDON[skin.estuary 52809]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7695,7 +7695,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32810]</label>
+							<label>$ADDON[skin.estuary 52810]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7763,7 +7763,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31842]</label>
+								<label>$ADDON[skin.estuary 51842]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -7811,7 +7811,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31843]</label>
+								<label>$ADDON[skin.estuary 51843]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -7863,7 +7863,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31844]</label>
+							<label>$ADDON[skin.estuary 51844]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7914,7 +7914,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41891]</label>
+								<label>$ADDON[skin.estuary 61891]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -7966,7 +7966,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32090]</label>
+							<label>$ADDON[skin.estuary 52090]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7982,7 +7982,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 32091]</label>
+							<label>$ADDON[skin.estuary 52091]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8025,7 +8025,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 32092]</label>
+							<label>$ADDON[skin.estuary 52092]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8068,7 +8068,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 33130]</label>
+							<label>$ADDON[skin.estuary 53130]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8111,7 +8111,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 32093]</label>
+							<label>$ADDON[skin.estuary 52093]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8154,7 +8154,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 32273]</label>
+							<label>$ADDON[skin.estuary 52273]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8197,7 +8197,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 32632]</label>
+							<label>$ADDON[skin.estuary 52632]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8237,7 +8237,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32771][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 52771][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8259,7 +8259,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 31838]</label>
+						<label>$ADDON[skin.estuary 51838]</label>
 						<visible>String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -8279,7 +8279,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31806]</label>
+							<label>$ADDON[skin.estuary 51806]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8339,7 +8339,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31813]</label>
+							<label>$ADDON[skin.estuary 51813]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8382,7 +8382,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31814]</label>
+							<label>$ADDON[skin.estuary 51814]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8425,7 +8425,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32241]</label>
+							<label>$ADDON[skin.estuary 52241]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8468,7 +8468,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32244]</label>
+							<label>$ADDON[skin.estuary 52244]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8484,7 +8484,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
+							<label>$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 52365] ,)]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8511,7 +8511,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32364]</label>
+							<label>$ADDON[skin.estuary 52364]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8527,7 +8527,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
+							<label>$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 52365] ,)]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8554,7 +8554,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31815]</label>
+							<label>$ADDON[skin.estuary 51815]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8640,7 +8640,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31818]</label>
+							<label>$ADDON[skin.estuary 51818]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8683,7 +8683,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31819]</label>
+							<label>$ADDON[skin.estuary 51819]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8779,7 +8779,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32777][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 52777][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8858,7 +8858,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31816]</label>
+								<label>$ADDON[skin.estuary 51816]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -8918,7 +8918,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31817]</label>
+								<label>$ADDON[skin.estuary 51817]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -8958,7 +8958,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31812]</label>
+							<label>$ADDON[skin.estuary 51812]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -9009,7 +9009,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31676]</label>
+								<label>$ADDON[skin.estuary 51676]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -9049,7 +9049,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32364]</label>
+							<label>$ADDON[skin.estuary 52364]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -9065,7 +9065,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$ADDON[skin.estuary 32365]</label>
+							<label>$ADDON[skin.estuary 52365]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -9102,7 +9102,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32812][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 52812][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10347,7 +10347,7 @@
 					<aligny>center</aligny>
 					<font>font10</font>
 					<textcolor>FF8C93A1</textcolor>
-					<label>$ADDON[skin.estuary 31853]</label>
+					<label>$ADDON[skin.estuary 51853]</label>
 					<visible>String.IsEmpty(Window(Home).Property(hades.audio.spk))</visible>
 					<align>left</align>
 					<disabledcolor>40FFFFFF</disabledcolor>
@@ -10378,7 +10378,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 31804][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 51804][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10406,7 +10406,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31740]</label>
+							<label>$ADDON[skin.estuary 51740]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10449,7 +10449,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31741]</label>
+							<label>$ADDON[skin.estuary 51741]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10500,7 +10500,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31749]</label>
+								<label>$ADDON[skin.estuary 51749]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -10552,7 +10552,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31847]</label>
+							<label>$ADDON[skin.estuary 51847]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10595,7 +10595,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31850]</label>
+							<label>$ADDON[skin.estuary 51850]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10646,7 +10646,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31851]</label>
+								<label>$ADDON[skin.estuary 51851]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -10706,7 +10706,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 32192]</label>
+								<label>$ADDON[skin.estuary 52192]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -10754,7 +10754,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41892]</label>
+								<label>$ADDON[skin.estuary 61892]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -10794,7 +10794,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31852]</label>
+							<label>$ADDON[skin.estuary 51852]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10847,7 +10847,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 41894][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 61894][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10875,7 +10875,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 41895]</label>
+							<label>$ADDON[skin.estuary 61895]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -10926,7 +10926,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41896]</label>
+								<label>$ADDON[skin.estuary 61896]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -10974,7 +10974,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41900]</label>
+								<label>$ADDON[skin.estuary 61900]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11022,7 +11022,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 31832]</label>
+								<label>$ADDON[skin.estuary 51832]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11210,7 +11210,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 41888][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 61888][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11238,7 +11238,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31671]</label>
+							<label>$ADDON[skin.estuary 51671]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11254,7 +11254,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 31673]]</label>
+							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 51672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 51673]]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11281,7 +11281,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31864]</label>
+							<label>$ADDON[skin.estuary 51864]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11324,7 +11324,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31677]</label>
+							<label>$ADDON[skin.estuary 51677]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11340,7 +11340,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Player.Process(videoqueuelevel),,%]$INFO[Player.Process(videoqueuedatalevel), ($ADDON[skin.estuary 31856] ,%)]</label>
+							<label>$INFO[Player.Process(videoqueuelevel),,%]$INFO[Player.Process(videoqueuedatalevel), ($ADDON[skin.estuary 51856] ,%)]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11367,7 +11367,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31678]</label>
+							<label>$ADDON[skin.estuary 51678]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11383,7 +11383,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Player.Process(audioqueuelevel),,%]$INFO[Player.Process(audioqueuedatalevel), ($ADDON[skin.estuary 31856] ,%)]</label>
+							<label>$INFO[Player.Process(audioqueuelevel),,%]$INFO[Player.Process(audioqueuedatalevel), ($ADDON[skin.estuary 51856] ,%)]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11420,7 +11420,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 41909][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 61909][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11456,7 +11456,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41910]</label>
+								<label>$ADDON[skin.estuary 61910]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11552,7 +11552,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41911]</label>
+								<label>$ADDON[skin.estuary 61911]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11600,7 +11600,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41912]</label>
+								<label>$ADDON[skin.estuary 61912]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11778,7 +11778,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>$ADDON[skin.estuary 41923]</label>
+						<label>$ADDON[skin.estuary 61923]</label>
 						<visible>String.IsEmpty(Window(Home).Property(hades.tv.hdr))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -11802,7 +11802,7 @@
 							<aligny>center</aligny>
 							<font>font20_title</font>
 							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 41905][/UPPERCASE]</label>
+							<label>[UPPERCASE]$ADDON[skin.estuary 61905][/UPPERCASE]</label>
 							<align>left</align>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -11886,7 +11886,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41906]</label>
+								<label>$ADDON[skin.estuary 61906]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11934,7 +11934,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41907]</label>
+								<label>$ADDON[skin.estuary 61907]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -11982,7 +11982,7 @@
 								<aligny>center</aligny>
 								<font>font10</font>
 								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 41908]</label>
+								<label>$ADDON[skin.estuary 61908]</label>
 								<align>left</align>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
@@ -12042,7 +12042,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32746][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52746][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12077,7 +12077,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32747][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52747][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12112,7 +12112,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 31852][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 51852][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12147,7 +12147,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32750][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52750][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12182,7 +12182,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32751][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52751][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12228,7 +12228,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32746][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52746][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12263,7 +12263,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32747][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52747][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12298,7 +12298,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 31852][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 51852][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12333,7 +12333,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32750][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52750][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12368,7 +12368,7 @@
 						<aligny>center</aligny>
 						<font>font_flag</font>
 						<textcolor>FF8C93A1</textcolor>
-						<label>[UPPERCASE]$ADDON[skin.estuary 32751][/UPPERCASE]</label>
+						<label>[UPPERCASE]$ADDON[skin.estuary 52751][/UPPERCASE]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -12432,7 +12432,7 @@
 				<aligny>center</aligny>
 				<textcolor>FFEEF1F6</textcolor>
 				<focusedcolor>FF0D0E12</focusedcolor>
-				<label>$ADDON[skin.estuary 41880]</label>
+				<label>$ADDON[skin.estuary 61880]</label>
 				<label2>$INFO[Player.Process(videodvoutputchoice)]</label2>
 				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
@@ -12469,7 +12469,7 @@
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
 					<focusedcolor>FF0D0E12</focusedcolor>
-					<label>$ADDON[skin.estuary 31800]</label>
+					<label>$ADDON[skin.estuary 51800]</label>
 					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)</usealttexture>
@@ -12490,7 +12490,7 @@
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
 					<focusedcolor>FF0D0E12</focusedcolor>
-					<label>$ADDON[skin.estuary 31862]</label>
+					<label>$ADDON[skin.estuary 51862]</label>
 					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</usealttexture>
@@ -12510,7 +12510,7 @@
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
 					<focusedcolor>FF0D0E12</focusedcolor>
-					<label>$ADDON[skin.estuary 31650]</label>
+					<label>$ADDON[skin.estuary 51650]</label>
 					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)</usealttexture>
@@ -12531,7 +12531,7 @@
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
 					<focusedcolor>FF0D0E12</focusedcolor>
-					<label>$ADDON[skin.estuary 31863]</label>
+					<label>$ADDON[skin.estuary 51863]</label>
 					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)</usealttexture>

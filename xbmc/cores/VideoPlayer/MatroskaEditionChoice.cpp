@@ -482,7 +482,7 @@ std::optional<CFileItem> AskBeforePlayback(const CFileItem& item)
   if (!dialog)
     return std::nullopt;
   dialog->Reset();
-  dialog->SetHeading(CVariant{CGUIUtils::GetHadesString(39807, 32288)});
+  dialog->SetHeading(CVariant{CGUIUtils::GetHadesString(59807, 52288)});
   const size_t fileDefault = DefaultEdition(file);
   int preselect = 0;
   for (size_t k = 0; k < offered.size(); k++)
@@ -490,7 +490,7 @@ std::optional<CFileItem> AskBeforePlayback(const CFileItem& item)
     const size_t i = offered[k];
     const Plan plan = PlanEdition(file, i, durationMs);
     const std::string label = file.editions[i].name.empty()
-                                  ? StringUtils::Format(CGUIUtils::GetHadesString(39808, 32289), i + 1)
+                                  ? StringUtils::Format(CGUIUtils::GetHadesString(59808, 52289), i + 1)
                                   : file.editions[i].name;
     CFileItem entry(label);
     entry.SetLabel2(StringUtils::SecondsToTimeString(static_cast<long>(plan.durationMs / 1000)));
