@@ -370,7 +370,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$INFO[Window(Home).Property(hades.video.color)]</label>
+							<label>$VAR[HadesVideoColorVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
 							<scroll>false</scroll>
@@ -2132,7 +2132,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$INFO[Window(Home).Property(hades.video.color)]</label>
+							<label>$VAR[HadesVideoColorVar]</label>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.video.color),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -2148,7 +2148,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
-							<label>$INFO[Window(Home).Property(hades.video.color)]</label>
+							<label>$VAR[HadesVideoColorVar]</label>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.video.color),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>

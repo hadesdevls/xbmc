@@ -3873,6 +3873,12 @@ msgctxt "#32753"
 msgid "Change output for this video…"
 msgstr ""
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, the colour of a Dolby Vision film of profile 5, which its pictures are coded in
+msgctxt "#32754"
+msgid "IPT-PQ-c2 (Dolby Vision)"
+msgstr ""
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, footer: the cache of the player
 msgctxt "#32755"

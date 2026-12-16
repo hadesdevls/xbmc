@@ -179,7 +179,7 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 32761]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.video.color)]"/>
+						<param name="value" value="$VAR[HadesVideoColorVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
@@ -613,7 +613,7 @@
 						<param name="namewidth" value="120"/>
 						<param name="valuewidth" value="410"/>
 						<param name="name" value="$ADDON[skin.estuary 32761]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.video.color)]"/>
+						<param name="value" value="$VAR[HadesVideoColorVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
 						<param name="flash" value="video.color"/>
 						<param name="font" value="font10"/>
