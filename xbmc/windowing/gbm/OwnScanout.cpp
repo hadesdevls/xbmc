@@ -226,8 +226,12 @@ void COwnScanout::FlipBlit(unsigned int source, unsigned int target, int width, 
     glEnable(GL_SCISSOR_TEST);
 }
 
-bool COwnScanout::FlipProbe(unsigned int frame, unsigned int target, int width, int height,
-                            bool floating, std::string& failed)
+bool COwnScanout::FlipProbe(unsigned int frame,
+                            unsigned int target,
+                            int width,
+                            int height,
+                            bool floating,
+                            std::string& failed)
 {
   GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
   GLfloat clear[4]{};

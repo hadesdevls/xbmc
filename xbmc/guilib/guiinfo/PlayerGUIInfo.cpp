@@ -12,7 +12,6 @@
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
 #include "URL.h"
-#include "utils/SideData.h"
 #include "Util.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -33,6 +32,7 @@
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "utils/SideData.h"
 #include "utils/StringUtils.h"
 #include "utils/TimeUtils.h"
 #include "utils/URIUtils.h"
@@ -528,7 +528,8 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     case PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE:
       value = PlayingVideo() ? HadesProperty("hades.out.hdrtype") : "";
       return true;
-    // Hades: the original Dolby Vision and HDR payloads of the picture on screen, as one JSON object
+    // Hades: the original Dolby Vision and HDR payloads of the picture on screen, as one JSON
+    // object
     // (utils/SideData.h). Reading it is what makes the player collect them: nothing is collected
     // per picture before. Built here from the snapshot of the last picture shown, holding nothing
     // of the player or the renderer.

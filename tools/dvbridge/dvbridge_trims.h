@@ -7,10 +7,13 @@
  */
 #ifndef DVBRIDGE_TRIMS_H
 #define DVBRIDGE_TRIMS_H
-/* Hades: the trim pass (level 2) of the metadata of a picture mapped to a display, as it is published.
+/* Hades: the trim pass (level 2) of the metadata of a picture mapped to a display, as it is
+   published.
  *
- * Sources, all public: ETSI TS 103 572 V1.2.1 (2020-10) 4.3 (what the 12-bit codes of a level 2 block
- * mean, its equations (4) to (8)); SMPTE ST 2094-10:2021 (6.2.1 equation (1), 6.2.2 to 6.2.4, 6.3.1,
+ * Sources, all public: ETSI TS 103 572 V1.2.1 (2020-10) 4.3 (what the 12-bit codes of a level 2
+ * block
+ * mean, its equations (4) to (8)); SMPTE ST 2094-10:2021 (6.2.1 equation (1), 6.2.2 to 6.2.4,
+ * 6.3.1,
  * 6.3.2; Annex B.3 equations (8) and (9), informative); SMPTE ST 2094-1:2016 (the introduction: "a
  * receiver of the metadata can use the targeted system display metadata to select the metadata sets
  * that are most applicable to the actual output device").
@@ -24,18 +27,24 @@
  *   all of them 2048 (= 1, 0, 1, 0, 0) when absent: no change.
  *
  * What it does to the colour components E of the picture already mapped to the targeted display
- * (SMPTE ST 2094-10 Annex B.3, with y3 = TargetedSystemDisplayMaximumLuminance, the target_max_PQ of the
+ * (SMPTE ST 2094-10 Annex B.3, with y3 = TargetedSystemDisplayMaximumLuminance, the target_max_PQ
+ * of the
  * block):
  *   F_i = ( min( max( 0, (E_i / y3) * S + O ), 1 ) ) ^ P * y3                           (8)
  *   G_i = F_i * ( (1 + CW) * F_i / Y ) ^ SG,  Y = the luminance of F from the primaries    (9)
- * (Y = 0.22897 R + 0.69174 G + 0.07929 B for DCI-P3 primaries with a D65 white, ST 2094-10 Annex B.3
+ * (Y = 0.22897 R + 0.69174 G + 0.07929 B for DCI-P3 primaries with a D65 white, ST 2094-10 Annex
+ * B.3
  * quoting SMPTE EG 432-1; here from the primaries of the display it is mapped to.)
  *
- * Which block: the standard defines no way to take a trim pass to a display that is not the one it was
- * made for (ST 2094-1 only says that a receiver can select the sets that fit the display best), so a
+ * Which block: the standard defines no way to take a trim pass to a display that is not the one it
+ * was
+ * made for (ST 2094-1 only says that a receiver can select the sets that fit the display best), so
+ * a
  * pass is used only for the display it was made for: the block whose target_max_PQ is the display's
- * peak in 12-bit PQ, to within one code (what the rounding of a peak in cd/m2 to a code is). With no
- * such block the picture is mapped as it was before, bit for bit; no interpolation between the targets
+ * peak in 12-bit PQ, to within one code (what the rounding of a peak in cd/m2 to a code is). With
+ * no
+ * such block the picture is mapped as it was before, bit for bit; no interpolation between the
+ * targets
  * of two blocks, which no public document defines. ms_weight is reserved in TS 103 572 (a decoder
  * ignores it; the streams at hand carry 2048 there, not the -1 that its text says).
  *
@@ -81,7 +90,8 @@ static inline unsigned dvbridge_trim_pq12(double nits)
     return (unsigned)floor(dvbridge_trim_nits_to_pq(nits) * 4095.0 + 0.5);
 }
 
-/* The meaning of the codes of one block (TS 103 572 (4) to (8) turned round). false: a code over 12 bits. */
+/* The meaning of the codes of one block (TS 103 572 (4) to (8) turned round). false: a code over 12
+   bits. */
 static inline bool dvbridge_trim_decode(struct dvbridge_trim *t, unsigned target_pq,
                                         const unsigned code[5])
 {
@@ -106,7 +116,8 @@ static inline bool dvbridge_trim_decode(struct dvbridge_trim *t, unsigned target
     return true;
 }
 
-/* The pass on a pixel in linear light, normalised so that 1 is the target's peak (E / y3), in the RGB of
+/* The pass on a pixel in linear light, normalised so that 1 is the target's peak (E / y3), in the
+   RGB of
  * the display: equations (8) and (9), with the luminance coefficients yc of its primaries. Double
  * precision: the reference the GLSL of the renderer is tested against. */
 static inline void dvbridge_trim_apply(const struct dvbridge_trim *t, const double yc[3],
@@ -120,12 +131,15 @@ static inline void dvbridge_trim_apply(const struct dvbridge_trim *t, const doub
     }
     const double y = yc[0] * f[0] + yc[1] * f[1] + yc[2] * f[2];
     for (int i = 0; i < 3; ++i)
-        /* a component or a luminance of 0 stays 0: (0/0)^SG and 0^-SG are not numbers a pixel has */
+        /* a component or a luminance of 0 stays 0: (0/0)^SG and 0^-SG are not numbers a pixel has
+            */
         out[i] = f[i] > 0 && y > 0 ? f[i] * pow((1.0 + (double)t->chroma) * f[i] / y, (double)t->saturation) : f[i];
 }
 
-/* The rows of the matrix that takes linear RGB of primaries a (CIE 1931 xy of red, green, blue, white) to
- * XYZ, as SMPTE RP 177 derives it; row 1 is the luminance coefficients. false: primaries that are no gamut. */
+/* The rows of the matrix that takes linear RGB of primaries a (CIE 1931 xy of red, green, blue,
+   white) to
+ * XYZ, as SMPTE RP 177 derives it; row 1 is the luminance coefficients. false: primaries that are
+ * no gamut. */
 static inline bool dvbridge_trim_rgb2xyz(const float xy[8], double m[9])
 {
     double p[3][3]; /* columns: X, Y, Z of each primary at Y = 1 */
@@ -189,8 +203,10 @@ static inline void dvbridge_trim_mul(const double a[9], const double b[9], doubl
 }
 
 /* The pass for a signal of linear RGB of the container primaries (xy) shown on a display of its own
- * primaries (xy): the matrix into the display's RGB, the one back, and the luminance coefficients of the
- * display's RGB. false: primaries that give none (or a container that does not hold the display's). */
+ * primaries (xy): the matrix into the display's RGB, the one back, and the luminance coefficients
+ * of the
+ * display's RGB. false: primaries that give none (or a container that does not hold the display's).
+ *  */
 struct dvbridge_trim_space {
     double to_display[9], from_display[9], luma[3];
 };
@@ -209,12 +225,18 @@ static inline bool dvbridge_trim_space(const float container_xy[8], const float 
     return true;
 }
 
-/* GLSL of the pass, as a body of a libplacebo custom shader over the signal in color.rgb (encoded: PQ, or
- * for an SDR output the power law of its EOTF). Variables, all dynamic: vec4 dvbridge_trim_a = (S, O, P,
- * 1 / y3 with y3 in cd/m2: PQ only), vec4 dvbridge_trim_b = (CW, SG, the power of an SDR output's EOTF, 0
- * for PQ, 0), vec3 dvbridge_trim_luma, and the rows of the two matrices, vec3 dvbridge_trim_to0..2 (the
- * container's linear RGB into the display's) and dvbridge_trim_from0..2 (back). The pixel comes out held
- * within [0, 1] (the peak of the display: what a gain or a saturation gain can push above it is clipped
+/* GLSL of the pass, as a body of a libplacebo custom shader over the signal in color.rgb (encoded:
+   PQ, or
+ * for an SDR output the power law of its EOTF). Variables, all dynamic: vec4 dvbridge_trim_a = (S,
+ * O, P,
+ * 1 / y3 with y3 in cd/m2: PQ only), vec4 dvbridge_trim_b = (CW, SG, the power of an SDR output's
+ * EOTF, 0
+ * for PQ, 0), vec3 dvbridge_trim_luma, and the rows of the two matrices, vec3 dvbridge_trim_to0..2
+ * (the
+ * container's linear RGB into the display's) and dvbridge_trim_from0..2 (back). The pixel comes out
+ * held
+ * within [0, 1] (the peak of the display: what a gain or a saturation gain can push above it is
+ * clipped
  * there, as the display clamp that follows does for everything else). */
 #define DVBRIDGE_TRIM_VARIABLES 9
 #define DVBRIDGE_TRIM_GLSL \

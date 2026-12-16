@@ -13,15 +13,20 @@ class VideoPicture;
 namespace DVBRIDGE
 {
 // Keep software metadata probes and ordinary HDR/SDR playback on Kodi's path.
-constexpr bool Eligible(bool standardDVDisplay, bool transportAvailable,
-                        bool dolbySource, bool softwareProbe, bool interlaced, bool stereo,
+constexpr bool Eligible(bool standardDVDisplay,
+                        bool transportAvailable,
+                        bool dolbySource,
+                        bool softwareProbe,
+                        bool interlaced,
+                        bool stereo,
                         bool fitsRaster = true)
 {
-  return standardDVDisplay && transportAvailable && dolbySource &&
-         !softwareProbe && !interlaced && !stereo && fitsRaster;
+  return standardDVDisplay && transportAvailable && dolbySource && !softwareProbe && !interlaced &&
+         !stereo && fitsRaster;
 }
 
-//! Hades: the largest picture the bridge takes in (tools/dvbridge/dvbridge_limits.h): a source larger
+//! Hades: the largest picture the bridge takes in (tools/dvbridge/dvbridge_limits.h): a source
+//! larger
 //! than the 3840x2160 raster of the transport is scaled down to its place on it (a 4096-wide cinema
 //! picture, a surface of the decoder's pool at most 4096x2304)
 constexpr int SOURCE_MAX_WIDTH = 4096;
@@ -422,13 +427,13 @@ enum class ChoiceSource
  */
 constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr10Plus)
 {
-  return origin == 3               ? ChoiceSource::NONE
-         : origin == 1             ? ChoiceSource::HDR10PLUS
-         : origin == 2             ? (hdr10Plus ? ChoiceSource::HDR10PLUS : ChoiceSource::HDR10)
-         : profile > 0             ? ChoiceSource::DOLBY_VISION
-         : hdr10Plus               ? ChoiceSource::HDR10PLUS
-         : pq                      ? ChoiceSource::HDR10
-                                   : ChoiceSource::NONE;
+  return origin == 3   ? ChoiceSource::NONE
+         : origin == 1 ? ChoiceSource::HDR10PLUS
+         : origin == 2 ? (hdr10Plus ? ChoiceSource::HDR10PLUS : ChoiceSource::HDR10)
+         : profile > 0 ? ChoiceSource::DOLBY_VISION
+         : hdr10Plus   ? ChoiceSource::HDR10PLUS
+         : pq          ? ChoiceSource::HDR10
+                       : ChoiceSource::NONE;
 }
 
 /*!
@@ -445,19 +450,23 @@ constexpr bool Hdr10AsDolbyVisionFor(bool setting, OutputChoice choice, bool nat
 //! Hades: the values of videoscreen.hadeshlgasdv (HLG as Dolby Vision)
 enum class HlgMode
 {
-  AUTO = 0, //!< only where this output cannot send HLG and the display takes Dolby Vision (the default)
+  //! only where this output cannot send HLG and the display takes Dolby Vision (the default)
+  AUTO = 0,
   ON = 1, //!< wherever the display takes native Dolby Vision
   OFF = 2, //!< never: HLG plays as HLG
 };
 
 /*!
  * \brief Hades: whether an HLG stream is sent as native Dolby Vision (DVBRIDGE::HlgAsDolbyVision(),
- *        videoscreen.hadeshlgasdv), by the setting, the choice for the video and what the output sends
+ *        videoscreen.hadeshlgasdv), by the setting, the choice for the video and what the output
+ *        sends
  * \param mode videoscreen.hadeshlgasdv
  * \param native the display takes native Dolby Vision in a mode that carries it
- * \param hlgSendable the output can send HLG as HLG: it has HDR metadata (HDR_OUTPUT_METADATA) and the
+ * \param hlgSendable the output can send HLG as HLG: it has HDR metadata (HDR_OUTPUT_METADATA) and
+ * the
  *        display declares the HLG transfer
- * \param whenNeededAllowed <video><dvfromhdr10whenneeded> of advancedsettings.xml (true by default: the
+ * \param whenNeededAllowed <video><dvfromhdr10whenneeded> of advancedsettings.xml (true by default:
+ * the
  *        switch that HDR10 measured as Dolby Vision, when needed, has, for a comparison)
  *
  * ON: wherever native output is had. AUTO: only where HLG cannot be sent and native output is had,
@@ -466,18 +475,16 @@ enum class HlgMode
  * video (AUTOMATIC: any other choice, Kodi's own output included, keeps the HLG as it is; an HLG
  * video has no choice of its own to make, ChoiceSourceOf(): NONE). OFF: never.
  */
-constexpr bool HlgAsDolbyVisionFor(HlgMode mode,
-                                   OutputChoice choice,
-                                   bool native,
-                                   bool hlgSendable,
-                                   bool whenNeededAllowed = true)
+constexpr bool HlgAsDolbyVisionFor(
+    HlgMode mode, OutputChoice choice, bool native, bool hlgSendable, bool whenNeededAllowed = true)
 {
   return native && choice == OutputChoice::AUTOMATIC &&
          (mode == HlgMode::ON || (mode == HlgMode::AUTO && !hlgSendable && whenNeededAllowed));
 }
 
 /*!
- * \brief Hades: the transfer characteristic that a decoder gives the pictures of an HEVC stream: the
+ * \brief Hades: the transfer characteristic that a decoder gives the pictures of an HEVC stream:
+ * the
  *        one of its VUI, or the preferred one of an alternative transfer characteristics SEI
  *        (payload 147) where there is one that names a transfer
  *
@@ -499,7 +506,8 @@ constexpr int HlgTransferOf(int vuiTransfer, int alternativeTransfer)
  *        non-constant luminance), in 10 bits and 4:2:0, in limited range, a single layer that is
  *        not interlaced (the measurement and the conversion are written for exactly that)
  * \param aribB67 the transfer characteristic of the stream is ARIB STD-B67 (18), as the decoder
- *        gives it (HlgTransferOf(): the VUI's, or the SEI's that says HLG for a VUI of BT.2020 10-bit).
+ *        gives it (HlgTransferOf(): the VUI's, or the SEI's that says HLG for a VUI of BT.2020
+ *        10-bit).
  *        Not PQ, nor BT.709, nor unspecified: fail-closed, they stay as they are
  * \param progressive the stream says nothing against it (not interlaced, not two views)
  */
@@ -1334,8 +1342,10 @@ inline bool Hdr10PlusAsDolbyVisionFor(bool settingOn,
 //! (videoscreen.hadesdvfromhdr10, dvbridge_measured.h): the setting is on, the user chose no other
 //! output for the video, and the display takes native Dolby Vision in a mode that carries it.
 bool Hdr10AsDolbyVision();
-//! Hades: whether an HLG stream is sent as native Dolby Vision, converted to PQ and measured from the
-//! picture (videoscreen.hadeshlgasdv, HlgAsDolbyVisionFor()): the setting says on, or says automatic
+//! Hades: whether an HLG stream is sent as native Dolby Vision, converted to PQ and measured from
+//! the
+//! picture (videoscreen.hadeshlgasdv, HlgAsDolbyVisionFor()): the setting says on, or says
+//! automatic
 //! and this output cannot send HLG; the user chose no other output for the video; and the display
 //! takes native Dolby Vision in a mode that carries it. Said once in the log, with the reason.
 bool HlgAsDolbyVision();

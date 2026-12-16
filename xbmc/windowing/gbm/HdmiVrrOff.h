@@ -42,8 +42,10 @@ namespace GBM
  *
  * Native Dolby Vision leaves it off too, with the rest of the state of its transport
  * (CDVBridgeState: the property is captured, set to 1 with the transport and put back with its
- * end): the EMP of HDMI VRR would go out beside the Dolby InfoFrame in every mode of 50 Hz and up on
- * a display that declares HDMI VRR, and Kodi never flips with VRR. While native Dolby Vision has the
+ * end): the EMP of HDMI VRR would go out beside the Dolby InfoFrame in every mode of 50 Hz and up
+ * on
+ * a display that declares HDMI VRR, and Kodi never flips with VRR. While native Dolby Vision has
+ * the
  * output, nothing here stages it (Stage(): nativeDV).
  */
 class CHdmiVrrOff

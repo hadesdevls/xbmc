@@ -45,9 +45,12 @@ bool TakeUnit(const uint8_t* unit, size_t size, void* context)
     for (const CHevcSei& sei : messages)
       if (sei.m_payloadType == 137)
         au->mastering = true;
-      // Hades: the alternative transfer characteristics SEI (payload 147: preferred_transfer_characteristics,
-      // one byte), which FFmpeg's decoder takes for the transfer of the stream (DVBRIDGE::HlgTransferOf())
-      else if (sei.m_payloadType == 147 && sei.m_payloadSize >= 1 && sei.m_payloadOffset < buf.size())
+      // Hades: the alternative transfer characteristics SEI (payload 147:
+      // preferred_transfer_characteristics,
+      // one byte), which FFmpeg's decoder takes for the transfer of the stream
+      // (DVBRIDGE::HlgTransferOf())
+      else if (sei.m_payloadType == 147 && sei.m_payloadSize >= 1 &&
+               sei.m_payloadOffset < buf.size())
         au->alternativeTransfer = buf[sei.m_payloadOffset];
     if (au->t35.empty())
       if (const auto hdr10plus = CHevcSei::FindHdr10PlusSeiMessage(buf, messages))
@@ -155,15 +158,17 @@ bool CDVHdr10Plus::HlgMeasurable(const AccessUnit& unit, const AVCodecParameters
     return false;
   const AVPixFmtDescriptor* desc =
       av_pix_fmt_desc_get(static_cast<AVPixelFormat>(parameters->format));
-  const bool tenBits420 = desc && !(desc->flags & AV_PIX_FMT_FLAG_RGB) && desc->nb_components == 3 &&
-                          desc->comp[0].depth == 10 && desc->log2_chroma_w == 1 &&
-                          desc->log2_chroma_h == 1;
+  const bool tenBits420 = desc && !(desc->flags & AV_PIX_FMT_FLAG_RGB) &&
+                          desc->nb_components == 3 && desc->comp[0].depth == 10 &&
+                          desc->log2_chroma_w == 1 && desc->log2_chroma_h == 1;
   return DVBRIDGE::HlgDolbyVisionEligible(
       DVBRIDGE::HlgTransferOf(parameters->color_trc, unit.alternativeTransfer) ==
           AVCOL_TRC_ARIB_STD_B67,
-      parameters->color_primaries == AVCOL_PRI_BT2020, parameters->color_space == AVCOL_SPC_BT2020_NCL,
-      tenBits420 ? 10 : 0, tenBits420, parameters->color_range == AVCOL_RANGE_JPEG,
-      parameters->field_order == AV_FIELD_PROGRESSIVE || parameters->field_order == AV_FIELD_UNKNOWN);
+      parameters->color_primaries == AVCOL_PRI_BT2020,
+      parameters->color_space == AVCOL_SPC_BT2020_NCL, tenBits420 ? 10 : 0, tenBits420,
+      parameters->color_range == AVCOL_RANGE_JPEG,
+      parameters->field_order == AV_FIELD_PROGRESSIVE ||
+          parameters->field_order == AV_FIELD_UNKNOWN);
 }
 
 bool CDVHdr10Plus::HlgRecord(const AVCodecParameters* parameters,

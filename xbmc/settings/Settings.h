@@ -434,11 +434,14 @@ public:
   //! Hades: native Dolby Vision output at all (off: as on a display without it); from the next
   //! video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNATIVE = "videoscreen.hadesdvnative";
-  //! Hades: the colour format of the output: 0 automatic (what Hades does without the setting), 1 RGB,
-  //! 2 YCbCr 4:4:4, 3 YCbCr 4:2:2, 4 YCbCr 4:2:0 (the connector property "color format" of Linux 7.3,
+  //! Hades: the colour format of the output: 0 automatic (what Hades does without the setting), 1
+  //! RGB,
+  //! 2 YCbCr 4:4:4, 3 YCbCr 4:2:2, 4 YCbCr 4:2:0 (the connector property "color format" of Linux
+  //! 7.3,
   //! amdgpu); OutputFormat.h
   static constexpr auto SETTING_VIDEOSCREEN_HADESCOLORFORMAT = "videoscreen.hadescolorformat";
-  //! Hades: HDR10, HLG and HDR10+ over the tunnel as YCbCr 4:2:2 at 12 bits where the ordinary output
+  //! Hades: HDR10, HLG and HDR10+ over the tunnel as YCbCr 4:2:2 at 12 bits where the ordinary
+  //! output
   //! would send 4:2:0 or RGB at 8 bits (3840x2160 at 50 and 60 Hz over HDMI 2.0): HDR10Tunnel.h
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10TUNNEL = "videoscreen.hadeshdr10tunnel";
   //! Hades: the depth of the link by the user's choice: 0 automatic, 8, 10 or 12 ("max bpc")
@@ -454,7 +457,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLMANUAL = "videoscreen.hadesdvllmanual";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLPEAK = "videoscreen.hadesdvllpeak";
   //! Hades: the peak that the content mapping v4.0 is decided against, set by hand (cd/m2)
-  //! Hades: the display that Dolby Vision mapped to SDR is made for (Reference, Bright room, Projector)
+  //! Hades: the display that Dolby Vision mapped to SDR is made for (Reference, Bright room,
+  //! Projector)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRTARGET = "videoscreen.hadesdvsdrtarget";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40MANUAL = "videoscreen.hadesdvcm40manual";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40PEAK = "videoscreen.hadesdvcm40peak";

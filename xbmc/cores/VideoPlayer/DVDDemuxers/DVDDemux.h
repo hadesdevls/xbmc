@@ -159,7 +159,8 @@ public:
   bool interlaced = false; // unknown or progressive => false, otherwise true.
   //! Hades: a film with soft telecine, which the demuxer found out from the flags of its pictures
   //! (KODI::MPEG2::CSoftTelecineDetector): each picture is shown once, at the pace of the film
-  //! (VideoPlayerVideo, FilmTimer.h). iFpsRate and iFpsScale say 24000/1001 and interlaced is false.
+  //! (VideoPlayerVideo, FilmTimer.h). iFpsRate and iFpsScale say 24000/1001 and interlaced is
+  //! false.
   bool softTelecine = false;
   int iHeight = 0; // height of the stream reported by the demuxer
   int iWidth = 0; // width of the stream reported by the demuxer
@@ -196,8 +197,10 @@ public:
   //! Hades: the stream was HDR10 and is Dolby Vision with metadata measured from the picture
   //! (CDVHdr10Plus, DVBRIDGE::Hdr10AsDolbyVision())
   bool doviMeasured = false;
-  //! Hades: ... and the stream is HLG, sent as Dolby Vision profile 8.1 with its picture converted to PQ
-  //! (with doviMeasured; CDVHdr10Plus::HlgMeasurable(), DVBRIDGE::HlgAsDolbyVision(), videoscreen.hadeshlgasdv)
+  //! Hades: ... and the stream is HLG, sent as Dolby Vision profile 8.1 with its picture converted
+  //! to PQ
+  //! (with doviMeasured; CDVHdr10Plus::HlgMeasurable(), DVBRIDGE::HlgAsDolbyVision(),
+  //! videoscreen.hadeshlgasdv)
   bool doviFromHlg = false;
   //! Hades: Dolby Vision of its own whose packets carry HDR10+ metadata of their own too
   //! (CDVDDemuxFFmpeg::ProbeDualHdr10Plus()); and sent as that HDR10+ (DVBRIDGE::DualVerdictOf(),

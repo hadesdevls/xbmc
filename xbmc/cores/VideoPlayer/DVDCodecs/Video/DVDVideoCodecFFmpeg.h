@@ -172,9 +172,11 @@ protected:
   //! Hades: HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): the metadata that each
   //! picture carries until the window system measures it (dvbridge_measured_placeholder()), made once
   bool m_dvMeasured{false};
-  //! Hades: ... of an HLG stream (CDVDStreamInfo::doviFromHlg, HLG as Dolby Vision): its pictures go
+  //! Hades: ... of an HLG stream (CDVDStreamInfo::doviFromHlg, HLG as Dolby Vision): its pictures
+  //! go
   //! to the bridge as HLG to be converted to PQ (VideoPicture::doviBaseTransfer), their metadata
-  //! are those of a source of 1000 cd/m2 (dvbridge_measured_placeholder_hlg()) until measured; where
+  //! are those of a source of 1000 cd/m2 (dvbridge_measured_placeholder_hlg()) until measured;
+  //! where
   //! native output is not had they are given back as the HLG pictures they are
   bool m_dvHlg{false};
   //! Hades: ... in place of the stream's own Dolby Vision metadata, as the user chose for the video
@@ -251,7 +253,8 @@ protected:
   //! the picture's payloads, and the last that was carried (what a picture without one holds)
   std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> BuildSideData(const VideoPicture& picture);
   std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> m_sideDataLast;
-  std::map<int64_t, std::vector<uint8_t>> m_av1SideRpus; // the T.35 of the Dolby Vision RPU, by packet pts
+  std::map<int64_t, std::vector<uint8_t>>
+      m_av1SideRpus; // the T.35 of the Dolby Vision RPU, by packet pts
 
   //! Hades: while the two views of a stream that codes its eyes as two views (H.264 MVC) come
   //! from the decoder of both views, what makes one picture of them (see KODI::MULTIVIEW)

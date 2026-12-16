@@ -11,12 +11,6 @@
 #include "DVBridgeGLES.h"
 
 #include "DVBridgeLayers.h"
-
-#include <algorithm>
-#include <atomic>
-#include <cmath>
-#include <iterator>
-#include <string_view>
 #include "DVBridgeShaders.h"
 #include "DVShaderCacheKey.h"
 #include "ServiceBroker.h"
@@ -29,10 +23,16 @@
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
+
+#include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
+#include <iterator>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 #include <vector>
@@ -181,7 +181,8 @@ std::string DescribeLayerSize(int baseWidth, int baseHeight, int width, int heig
 // from that. One cache for each GPU, driver and build (the GL strings, which with Mesa carry its
 // version and the kernel's, and libplacebo's version; not the version of the system, see
 // DVShaderCacheKey.h): each in a file of its own under Kodi's temporary folder, of which the four
-// written last are kept, for a disk that is started on more than one computer. A cache is never freed: a pl_gpu that
+// written last are kept, for a disk that is started on more than one computer. A cache is never
+// freed: a pl_gpu that
 // was given one may use it until it goes.
 constexpr size_t SHADER_CACHE_BYTES = 32 * 1024 * 1024;
 constexpr size_t SHADER_CACHE_FILES = 4;
@@ -862,60 +863,60 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     {
       // Hades: in the log without debugging, to tell a stream whose picture comes out wrong
       // from one that plays right
-      CLog::Log(LOGINFO,
-                "DVBridge: the first picture of this stream: base {}x{} (layout {}{}){}, {}, "
-                "content mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} "
-                "render, sent {}",
-                base.width, base.height, static_cast<int>(base.layout),
-                base.baseTransfer == DVBRIDGE_BASE_SDR
-                    ? "; SDR in BT.1886, composed at 14 bits and converted to SMPTE ST 2084 as ETSI GS "
-                      "CCM 001 clause 5.5 says"
-                : base.baseTransfer == DVBRIDGE_BASE_HLG
-                    ? "; HLG, its RPU declaring its HDR picture in SMPTE ST 2084, composed as ETSI GS CCM "
-                      "001 composes a base layer in ST 2084"
-                : base.baseTransfer == DVBRIDGE_BASE_HLG_TO_PQ
-                    ? "; HLG sent as Dolby Vision: converted to SMPTE ST 2084 as the BT.2100 reference "
-                      "display of 1000 cd/m2 shows it, not composed, and not in the source transport"
-                    : "",
-                DescribeLayerSize(base.width, base.height, layerWidth, layerHeight),
-                fel       ? "with the residual of its enhancement layer"
-                : omitted ? "without the residual of its enhancement layer, which is missing"
-                : !enhancement && m_layerNotDecoded
-                    ? "with an enhancement layer that carries no residual and is not decoded"
-                : layered ? "with an enhancement layer that carries no residual"
-                          : "no enhancement layer",
-                !(m_pendingInfo & CDVPlaybackInfo::CM4)
-                    ? (m_pendingDetail.cm40Added
-                           ? std::string(m_pendingDetail.cm40AutoNoTrims
-                                             ? "v2.9, sent with the default v4.0 part added (the "
-                                               "automatic choice: no trims in the video)"
-                                         : m_pendingDetail.cm40Auto
-                                             ? "v2.9, sent with the default v4.0 part added (the "
-                                               "automatic choice: mastered brighter than the display)"
-                                             : "v2.9, sent with the default v4.0 part added (the "
-                                               "setting)")
-                           : std::string("v2.9"))
-                : m_pendingDetail.cm29Set
-                    ? std::string("v4.0, sent as v2.9 as the setting asks (videoscreen.hadesdvcm40)")
-                : m_pendingDetail.cm29For
-                    ? StringUtils::Format("v4.0, sent as v2.9 for display management {}",
-                                          m_pendingDetail.cm29For)
-                : m_pendingDetail.cm40Dropped
-                    ? std::string("v4.0, sent as v2.9 (its v4.0 part cannot be carried)")
-                    : std::string("v4.0"),
-                DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
-                geometry.width, geometry.height, m_direct ? "packed" : "float-composition",
-                m_pendingDetail.transport == 3
-                    ? "as Dolby Vision Low-Latency (mapped to the display, YCbCr 4:2:2 at 12 bits, "
-                      "no metadata)"
-                : m_pendingDetail.transport == 0 && m_pendingDetail.ipt
-                    ? "in IPT-PQ-c2, as licensed players send it (the composer's picture "
-                      "converted)"
-                : m_pendingDetail.transport == 0
-                    ? (m_pendingDetail.signalColorSpace == 2
-                           ? "as composed (the composer's picture, ICtCp)"
-                           : "as composed (the composer's picture, YCbCr)")
-                    : "converted to BT.2020");
+      CLog::Log(
+          LOGINFO,
+          "DVBridge: the first picture of this stream: base {}x{} (layout {}{}){}, {}, "
+          "content mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} "
+          "render, sent {}",
+          base.width, base.height, static_cast<int>(base.layout),
+          base.baseTransfer == DVBRIDGE_BASE_SDR
+              ? "; SDR in BT.1886, composed at 14 bits and converted to SMPTE ST 2084 as ETSI GS "
+                "CCM 001 clause 5.5 says"
+          : base.baseTransfer == DVBRIDGE_BASE_HLG ? "; HLG, its RPU declaring its HDR picture in "
+                                                     "SMPTE ST 2084, composed as ETSI GS CCM "
+                                                     "001 composes a base layer in ST 2084"
+          : base.baseTransfer == DVBRIDGE_BASE_HLG_TO_PQ
+              ? "; HLG sent as Dolby Vision: converted to SMPTE ST 2084 as the BT.2100 reference "
+                "display of 1000 cd/m2 shows it, not composed, and not in the source transport"
+              : "",
+          DescribeLayerSize(base.width, base.height, layerWidth, layerHeight),
+          fel       ? "with the residual of its enhancement layer"
+          : omitted ? "without the residual of its enhancement layer, which is missing"
+          : !enhancement && m_layerNotDecoded
+              ? "with an enhancement layer that carries no residual and is not decoded"
+          : layered ? "with an enhancement layer that carries no residual"
+                    : "no enhancement layer",
+          !(m_pendingInfo & CDVPlaybackInfo::CM4)
+              ? (m_pendingDetail.cm40Added
+                     ? std::string(m_pendingDetail.cm40AutoNoTrims
+                                       ? "v2.9, sent with the default v4.0 part added (the "
+                                         "automatic choice: no trims in the video)"
+                                   : m_pendingDetail.cm40Auto
+                                       ? "v2.9, sent with the default v4.0 part added (the "
+                                         "automatic choice: mastered brighter than the display)"
+                                       : "v2.9, sent with the default v4.0 part added (the "
+                                         "setting)")
+                     : std::string("v2.9"))
+          : m_pendingDetail.cm29Set
+              ? std::string("v4.0, sent as v2.9 as the setting asks (videoscreen.hadesdvcm40)")
+          : m_pendingDetail.cm29For
+              ? StringUtils::Format("v4.0, sent as v2.9 for display management {}",
+                                    m_pendingDetail.cm29For)
+          : m_pendingDetail.cm40Dropped
+              ? std::string("v4.0, sent as v2.9 (its v4.0 part cannot be carried)")
+              : std::string("v4.0"),
+          DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
+          geometry.width, geometry.height, m_direct ? "packed" : "float-composition",
+          m_pendingDetail.transport == 3
+              ? "as Dolby Vision Low-Latency (mapped to the display, YCbCr 4:2:2 at 12 bits, "
+                "no metadata)"
+          : m_pendingDetail.transport == 0 && m_pendingDetail.ipt
+              ? "in IPT-PQ-c2, as licensed players send it (the composer's picture "
+                "converted)"
+          : m_pendingDetail.transport == 0 ? (m_pendingDetail.signalColorSpace == 2
+                                                  ? "as composed (the composer's picture, ICtCp)"
+                                                  : "as composed (the composer's picture, YCbCr)")
+                                           : "converted to BT.2020");
       m_reportedFrame = true;
     }
   }
@@ -1658,7 +1659,9 @@ bool CDVBridgeGLES::SetTunnel(bool on)
   return taken;
 }
 
-bool CDVBridgeGLES::PrepareTunnel(const Layer& base, const dvbridge_plain& plain, dvbridge_view view)
+bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
+                                  const dvbridge_plain& plain,
+                                  dvbridge_view view)
 {
   m_prepared = m_packed = false;
   m_direct = false;
@@ -1684,12 +1687,13 @@ bool CDVBridgeGLES::PrepareTunnel(const Layer& base, const dvbridge_plain& plain
   }
   m_prepared = true;
   if (!m_tunnelDrawn++)
-    CLog::Log(LOGINFO,
-              "DVBridge: an {} picture drawn as it is for the tunnel: {}x{} into {}x{} of the 3840x2160 "
-              "raster, its mastering display {} to {} cd/m2, its light {} (largest) and {} (average) "
-              "cd/m2 (0: not known); packed as YCbCr 4:2:2 at 12 bits with no metadata in the pixels",
-              plain.hlg ? "HLG" : "HDR10", base.width, base.height, view.dst_width, view.dst_height,
-              plain.min_luma, plain.max_luma, plain.max_cll, plain.max_fall);
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: an {} picture drawn as it is for the tunnel: {}x{} into {}x{} of the 3840x2160 "
+        "raster, its mastering display {} to {} cd/m2, its light {} (largest) and {} (average) "
+        "cd/m2 (0: not known); packed as YCbCr 4:2:2 at 12 bits with no metadata in the pixels",
+        plain.hlg ? "HLG" : "HDR10", base.width, base.height, view.dst_width, view.dst_height,
+        plain.min_luma, plain.max_luma, plain.max_cll, plain.max_fall);
   if (m_failures.Count())
     m_failures.Reset();
   return true;

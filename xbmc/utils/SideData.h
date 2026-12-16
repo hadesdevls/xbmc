@@ -39,7 +39,8 @@ namespace SIDEDATA
 {
 
 /*!
- * \brief The original Dolby Vision and HDR payloads of the picture that is shown, as one JSON object
+ * \brief The original Dolby Vision and HDR payloads of the picture that is shown, as one JSON
+ * object
  *
  * Nothing here runs per picture unless something asked for the label (Request()): the decoder
  * builds a Snapshot of a picture, and the renderer hands it on when it chooses that picture to be
@@ -145,8 +146,8 @@ inline std::vector<uint8_t> SerializeDoviConfig(const AVDOVIDecoderConfiguration
   out[2] = ((dovi.dv_profile & 0x7f) << 1) | ((dovi.dv_level >> 5) & 0x01);
   out[3] = ((dovi.dv_level & 0x1f) << 3) | (!!dovi.rpu_present_flag << 2) |
            (!!dovi.el_present_flag << 1) | !!dovi.bl_present_flag;
-  out[4] = ((dovi.dv_bl_signal_compatibility_id & 0x0f) << 4) |
-           ((dovi.dv_md_compression & 0x03) << 2);
+  out[4] =
+      ((dovi.dv_bl_signal_compatibility_id & 0x0f) << 4) | ((dovi.dv_md_compression & 0x03) << 2);
   return out;
 }
 

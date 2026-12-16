@@ -15,7 +15,8 @@ namespace KODI::WINDOWING::GBM
 {
 
 /*!
- * \brief Hades: when HDR is sent over the tunnel as YCbCr 4:2:2 at 12 bits (DVBRIDGE_HDR10_TUNNEL_LAB,
+ * \brief Hades: when HDR is sent over the tunnel as YCbCr 4:2:2 at 12 bits
+ * (DVBRIDGE_HDR10_TUNNEL_LAB,
  *        linux-9932 to 9934), and why not
  *
  * The tunnel carries the picture packed as YCbCr 4:2:2 at 12 bits in RGB 8 bpc pixels, which the
@@ -49,18 +50,23 @@ enum class Link
 struct Input
 {
   bool setting = false; //!< the user allows HDR over the tunnel
-  bool disabled = false; //!< a tunnel of this display failed earlier in this session (until it changes)
-  //! the frames of the tunnel in this mode did not keep up earlier in this session (CHdr10TunnelGuard): not
+  bool disabled =
+      false; //!< a tunnel of this display failed earlier in this session (until it changes)
+  //! the frames of the tunnel in this mode did not keep up earlier in this session
+  //! (CHdr10TunnelGuard): not
   //! tried again for the mode
   bool tooSlow = false;
   bool formatChosen = false; //!< the user chose a colour format, or RGB at 8 bits for HDR: theirs
   bool kernelBackend = false; //!< the connector has DVBRIDGE_DV_STANDARD_LAB (i915, xe, amdgpu)
   bool hasProperty = false; //!< ... and DVBRIDGE_HDR10_TUNNEL_LAB
   bool hdmiTmds = false; //!< an HDMI connector that the driver drives as TMDS (no FRL)
-  bool displayYcbcr422 = false; //!< the EDID declares YCbCr 4:2:2 (CDisplayInfo::SupportsYCbCr422())
+  bool displayYcbcr422 =
+      false; //!< the EDID declares YCbCr 4:2:2 (CDisplayInfo::SupportsYCbCr422())
   bool displayHdr = false; //!< the EDID has an HDR static metadata block
-  bool hdrPicture = false; //!< what is shown is HDR10, HLG or HDR10+ (not Dolby Vision, which has its own ways)
-  //! ... and one that the bridge draws as it is: BT.2020 with the matrix for non-constant luminance,
+  bool hdrPicture =
+      false; //!< what is shown is HDR10, HLG or HDR10+ (not Dolby Vision, which has its own ways)
+  //! ... and one that the bridge draws as it is: BT.2020 with the matrix for non-constant
+  //! luminance,
   //! progressive and 2D (as for the other pictures that it draws, DVBRIDGE::PlainMappingEligible())
   bool pictureTaken = true;
   bool nativeDolbyVision = false; //!< native Dolby Vision output has the output (the other tunnel)
@@ -87,8 +93,10 @@ enum class Why
   ORDINARY, //!< the ordinary output is as good, or not known
 };
 
-//! The link of the ordinary output from what DVBRIDGE_LINK_FORMAT says of it (DVBRIDGE::LINK::Format): RGB at
-//! 8 bits, RGB at more, YCbCr 4:2:0 and YCbCr 4:2:2 are the ones that the rule knows; 4:4:4, a depth that is
+//! The link of the ordinary output from what DVBRIDGE_LINK_FORMAT says of it
+//! (DVBRIDGE::LINK::Format): RGB at
+//! 8 bits, RGB at more, YCbCr 4:2:0 and YCbCr 4:2:2 are the ones that the rule knows; 4:4:4, a
+//! depth that is
 //! not said, anything else: not known (fail closed)
 constexpr Link LinkOf(std::string_view format, unsigned bpc)
 {
@@ -103,14 +111,16 @@ constexpr Link LinkOf(std::string_view format, unsigned bpc)
   return Link::UNKNOWN;
 }
 
-//! What is shown is HDR10, HLG or HDR10+ (a PQ or an HLG picture), and not Dolby Vision: a Dolby Vision picture
+//! What is shown is HDR10, HLG or HDR10+ (a PQ or an HLG picture), and not Dolby Vision: a Dolby
+//! Vision picture
 //! goes native or reconstructed as HDR10, its own ways, which this does not take over
 constexpr bool IsHdrPicture(bool pq, bool hlg, bool dolbyVision)
 {
   return (pq || hlg) && !dolbyVision;
 }
 
-//! A picture that the bridge draws as it is (dvbridge_render_plain()): PQ or HLG, BT.2020 primaries with the
+//! A picture that the bridge draws as it is (dvbridge_render_plain()): PQ or HLG, BT.2020 primaries
+//! with the
 //! matrix for non-constant luminance, progressive, 2D
 constexpr bool PictureTaken(bool pq, bool hlg, bool bt2020, bool ncl, bool interlaced, bool stereo)
 {

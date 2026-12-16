@@ -24,7 +24,8 @@
  *        which ones are films with soft telecine (DiscSoftTelecine.h)
  *
  * Started when the player's navigator has opened the disc, on a second navigator on the same image
- * or folder (nothing is shared with the first one: not the virtual machine, not the reads). It takes
+ * or folder (nothing is shared with the first one: not the virtual machine, not the reads). It
+ * takes
  * the titles of at least two minutes, the longest twelve, and plays each from its start until the
  * cadence is known or a limit is reached. The player asks, when a title starts, what was found for
  * it, and waits a little if that title is being read now.

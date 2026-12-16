@@ -433,7 +433,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     }
   }
   // Hades: the properties of the user's choice that the request carries (the colour format, the
-  // depth of the link) that the driver refuses go out as they were: the request is tested again with
+  // depth of the link) that the driver refuses go out as they were: the request is tested again
+  // with
   // what they were (a mode that the driver cannot carry as chosen is still a mode)
   if (ret < 0 && !strict && !m_soft.empty())
   {
@@ -445,7 +446,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
         tried.emplace_back(soft.name, soft.value);
     if (!tried.empty())
     {
-      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without the choices of the user",
+      CLog::LogF(LOGDEBUG,
+                 "test commit failed: ({}) - testing it again without the choices of the user",
                  strerror(error));
       ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
       if (ret >= 0)

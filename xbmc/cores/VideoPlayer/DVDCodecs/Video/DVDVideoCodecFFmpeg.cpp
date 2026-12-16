@@ -438,7 +438,8 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
       DVBRIDGE::GetOutputChoice(), hints.dovi.dv_profile, hints.dovi.dv_bl_signal_compatibility_id,
       !hints.doviMeasured && !hints.doviFromHdr10Plus);
   m_dvMeasured = hints.doviMeasured || m_dvMeasuredInPlace;
-  // Hades: ... an HLG one converted to PQ, only where the demuxer measured it so (a stream of HDR10 that
+  // Hades: ... an HLG one converted to PQ, only where the demuxer measured it so (a stream of HDR10
+  // that
   // says it too, or one whose own metadata are measured in place, never)
   m_dvHlg = hints.doviFromHlg && hints.doviMeasured && !m_dvMeasuredInPlace;
   m_dvMeasuredPlaceholderTold = false;
@@ -1483,7 +1484,7 @@ void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
     av_free(made);
   }
   else if (m_dvMeasuredPlaceholder.empty() && picture->hasDisplayMetadata &&
-      picture->displayMetadata.has_luminance)
+           picture->displayMetadata.has_luminance)
   {
     size_t size = 0;
     AVDOVIMetadata* made = dvbridge_measured_placeholder(
@@ -1510,7 +1511,8 @@ void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 {
-  // Hades: an HLG picture that is not to go out natively (no native output was had for the video) is
+  // Hades: an HLG picture that is not to go out natively (no native output was had for the video)
+  // is
   // the ordinary HLG picture it is: no Dolby Vision metadata, the HLG type (the output signals HLG
   // from its transfer), as if the setting were off. The same where the metadata are missing, below.
   if (m_dvHlg && picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !m_dvNativeOutput)
@@ -2386,10 +2388,12 @@ std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> CDVDVideoCodecFFmpeg::Bui
       m_av1SideRpus.erase(m_av1SideRpus.begin(), std::next(it));
     }
   }
-  else if (const AVFrameSideData* rpu = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+  else if (const AVFrameSideData* rpu =
+               av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
            rpu && rpu->size > 0)
     snapshot->doviRpu = HevcRpuNal(rpu->data, rpu->size);
-  if (const AVFrameSideData* plus = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
+  if (const AVFrameSideData* plus =
+          av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
       plus && plus->size >= sizeof(AVDynamicHDRPlus))
   {
     // (FFmpeg writes the payload from the application mode on: the T.35 header goes in front)

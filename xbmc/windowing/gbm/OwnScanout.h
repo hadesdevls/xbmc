@@ -164,7 +164,8 @@ struct OwnDmaBuf
  * buffer, as it takes one of the window's (CGBMSurface::LockFrontBuffer()).
  * GLES only. Made and destroyed on the render thread, with its GL context current.
  *
- * A framebuffer object holds the bottom row of the picture first, so a frame drawn into one of these
+ * A framebuffer object holds the bottom row of the picture first, so a frame drawn into one of
+ * these
  * buffers is upside down for the display. Where the plane can reflect it (rotation, reflect-y) it
  * does (CDRMUtils::SetReflectY()); where it cannot (the 580 driver of NVIDIA), the frame is drawn
  * into a framebuffer object of the same format that stands for the window, and the GPU flips it
@@ -219,8 +220,12 @@ public:
   //! format) and read back from its top row, where they have to be the same values, with the
   //! bottom row of \p target still black (a copy that did not flip fails). \p target is then
   //! cleared to black. The GL state that it touches is put back.
-  static bool FlipProbe(unsigned int frame, unsigned int target, int width, int height,
-                        bool floating, std::string& failed);
+  static bool FlipProbe(unsigned int frame,
+                        unsigned int target,
+                        int width,
+                        int height,
+                        bool floating,
+                        std::string& failed);
   //! \brief The whole of \p source blitted, flipped from top to bottom, into \p target (the
   //! scissor test is off for it, and put back)
   static void FlipBlit(unsigned int source, unsigned int target, int width, int height);

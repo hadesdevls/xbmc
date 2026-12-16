@@ -42,6 +42,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <functional>
+#include <limits.h>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -52,7 +53,6 @@
 
 #include <dirent.h>
 #include <dlfcn.h>
-#include <limits.h>
 #include <unistd.h>
 
 namespace AE
@@ -172,7 +172,8 @@ inline std::string LinkBase(const std::string& path)
   return Base(std::string(target, static_cast<size_t>(length)));
 }
 
-//! Whether the PCI function at \a dir is made by NVIDIA (0x10de) and is of the class that starts with \a classPrefix
+//! Whether the PCI function at \a dir is made by NVIDIA (0x10de) and is of the class that starts
+//! with \a classPrefix
 inline bool IsNvidiaFunction(const std::string& dir, const char* classPrefix)
 {
   const auto vendor = ReadLine(dir + "/vendor");
@@ -189,7 +190,8 @@ inline bool IsNvidiaFunction(const std::string& dir, const char* classPrefix)
  * \return its PCI address ("0000:01:00.0") when the audio function is NVIDIA's (class 0x0403,
  * function 1 of a card whose function 0 is a display controller that the driver "nvidia" runs)
  */
-inline std::optional<std::string> NvidiaGpuOfAudio(const std::string& root, const std::string& device)
+inline std::optional<std::string> NvidiaGpuOfAudio(const std::string& root,
+                                                   const std::string& device)
 {
   const auto at = device.find("CARD=");
   if (at == std::string::npos)
@@ -219,7 +221,8 @@ inline std::optional<std::string> NvidiaGpuOfAudio(const std::string& root, cons
   return gpu;
 }
 
-//! Whether the system has an NVIDIA display controller that the driver "nvidia" runs (for the setting to be shown)
+//! Whether the system has an NVIDIA display controller that the driver "nvidia" runs (for the
+//! setting to be shown)
 inline bool NvidiaGpuPresent(const std::string& root)
 {
   const std::string base = root + "/sys/bus/pci/devices";
@@ -286,7 +289,9 @@ public:
   //! \param pci the PCI address of the display function ("0000:01:00.0")
   //! \param marker the file in /run that says a lock was made ("" for none)
   CNvmlClocks(std::string pci, std::string marker, std::string library = "libnvidia-ml.so.1")
-    : m_pci(std::move(pci)), m_marker(std::move(marker)), m_library(std::move(library))
+    : m_pci(std::move(pci)),
+      m_marker(std::move(marker)),
+      m_library(std::move(library))
   {
   }
 
@@ -321,14 +326,16 @@ public:
     else
       memory = "no list of memory clocks";
 
-    const std::vector<unsigned int> graphicsClocks = memoryClock == 0
-        ? std::vector<unsigned int>()
-        : List(
-              [this, memoryClock](unsigned int* count, unsigned int* clocks)
-              {
-                return m_supportedGraphics ? m_supportedGraphics(m_device, memoryClock, count, clocks)
-                                           : ERROR_MISSING;
-              });
+    const std::vector<unsigned int> graphicsClocks =
+        memoryClock == 0
+            ? std::vector<unsigned int>()
+            : List(
+                  [this, memoryClock](unsigned int* count, unsigned int* clocks)
+                  {
+                    return m_supportedGraphics
+                               ? m_supportedGraphics(m_device, memoryClock, count, clocks)
+                               : ERROR_MISSING;
+                  });
     if (m_setGraphics && !graphicsClocks.empty())
     {
       const unsigned int clock = *std::max_element(graphicsClocks.begin(), graphicsClocks.end());
@@ -348,12 +355,14 @@ public:
     if (!any)
     {
       Close();
-      return {false, "the graphics card " + m_pci + " was not kept at full speed, and stays as it was: graphics clocks " +
+      return {false, "the graphics card " + m_pci +
+                         " was not kept at full speed, and stays as it was: graphics clocks " +
                          graphics + ", memory clock " + memory};
     }
     if (!m_marker.empty())
       std::ofstream(m_marker) << m_pci << '\n';
-    return {true, "the graphics card " + m_pci + " is kept at full speed while HD audio plays through: graphics clocks " +
+    return {true, "the graphics card " + m_pci +
+                      " is kept at full speed while HD audio plays through: graphics clocks " +
                       graphics + ", memory clock " + memory};
   }
 
@@ -385,7 +394,8 @@ private:
 
   static std::string Reset(int status)
   {
-    return status == NVML::SUCCESS ? "back to the driver's" : "not reset (" + NVML::Reason(status) + ")";
+    return status == NVML::SUCCESS ? "back to the driver's"
+                                   : "not reset (" + NVML::Reason(status) + ")";
   }
 
   //! The clocks that a call lists: asked for their number first, then for them
@@ -416,7 +426,8 @@ private:
     const auto symbol = [this](const char* name) { return dlsym(m_handle, name); };
     auto init = reinterpret_cast<NVML::Init>(symbol("nvmlInit_v2"));
     m_shutdown = reinterpret_cast<NVML::Shutdown>(symbol("nvmlShutdown"));
-    auto byBus = reinterpret_cast<NVML::HandleByPciBusId>(symbol("nvmlDeviceGetHandleByPciBusId_v2"));
+    auto byBus =
+        reinterpret_cast<NVML::HandleByPciBusId>(symbol("nvmlDeviceGetHandleByPciBusId_v2"));
     m_supportedMemory =
         reinterpret_cast<NVML::SupportedMemoryClocks>(symbol("nvmlDeviceGetSupportedMemoryClocks"));
     m_supportedGraphics = reinterpret_cast<NVML::SupportedGraphicsClocks>(
@@ -424,7 +435,8 @@ private:
     m_setGraphics = reinterpret_cast<NVML::SetLocked>(symbol("nvmlDeviceSetGpuLockedClocks"));
     m_setMemory = reinterpret_cast<NVML::SetLocked>(symbol("nvmlDeviceSetMemoryLockedClocks"));
     m_resetGraphics = reinterpret_cast<NVML::ResetLocked>(symbol("nvmlDeviceResetGpuLockedClocks"));
-    m_resetMemory = reinterpret_cast<NVML::ResetLocked>(symbol("nvmlDeviceResetMemoryLockedClocks"));
+    m_resetMemory =
+        reinterpret_cast<NVML::ResetLocked>(symbol("nvmlDeviceResetMemoryLockedClocks"));
     if (!init || !m_shutdown || !byBus || !m_setGraphics || !m_setMemory || !m_resetGraphics ||
         !m_resetMemory)
     {
@@ -453,7 +465,8 @@ private:
     if (m_shutdown)
       m_shutdown();
     m_shutdown = nullptr;
-    m_device = nullptr; // the library stays loaded: unloading the driver's library is not something NVML documents
+    // the library stays loaded: unloading the driver's library is not something NVML documents
+    m_device = nullptr;
   }
 
   std::string m_pci;
@@ -517,7 +530,8 @@ public:
         return; // nothing was ever asked
     }
     Request(std::string(), false, true);
-    // a moment for the unlock; a driver that does not answer is left alone, as the thread owns what it needs
+    // a moment for the unlock; a driver that does not answer is left alone, as the thread owns what
+    // it needs
     std::unique_lock<std::mutex> lock(m_state->mutex);
     m_state->cv.wait_for(lock, std::chrono::seconds(2), [this] { return m_state->finished; });
   }
@@ -525,7 +539,8 @@ public:
   CAsyncHold(const CAsyncHold&) = delete;
   CAsyncHold& operator=(const CAsyncHold&) = delete;
 
-  //! \brief Hold the clocks of the card \a pci (wanted) or let them go. \a pci is ignored when not wanted.
+  //! \brief Hold the clocks of the card \a pci (wanted) or let them go. \a pci is ignored when not
+  //! wanted.
   void Set(const std::string& pci, bool wanted) { Request(pci, wanted, false); }
 
 private:

@@ -109,7 +109,9 @@ struct Nav
 } // namespace
 
 CDiscSoftTelecineScan::CDiscSoftTelecineScan(const CFileItem& item, std::string path, bool image)
-  : m_item(item), m_path(std::move(path)), m_image(image)
+  : m_item(item),
+    m_path(std::move(path)),
+    m_image(image)
 {
 }
 
@@ -132,14 +134,14 @@ void CDiscSoftTelecineScan::Stop()
     m_thread.join();
 }
 
-CDiscSoftTelecineScan::State CDiscSoftTelecineScan::Get(int title,
-                                                        std::chrono::milliseconds wait)
+CDiscSoftTelecineScan::State CDiscSoftTelecineScan::Get(int title, std::chrono::milliseconds wait)
 {
   std::unique_lock lock(m_mutex);
   const auto known = [&] { return m_results.contains(title) || m_finished || m_stop; };
   const auto expected = [&] { return !m_planned || m_plan.contains(title); };
   if (!known() && expected() && wait.count() > 0)
-    m_changed.wait_for(lock, wait, [&] { return known() || (m_planned && !m_plan.contains(title)); });
+    m_changed.wait_for(lock, wait,
+                       [&] { return known() || (m_planned && !m_plan.contains(title)); });
   const auto it = m_results.find(title);
   return it == m_results.end() ? State::UNKNOWN : it->second;
 }
@@ -172,7 +174,8 @@ void CDiscSoftTelecineScan::Run()
     return finish();
   if (m_image)
   {
-    stream = std::make_unique<CDVDInputStreamFile>(m_item, XFILE::READ_TRUNCATED | XFILE::READ_BITRATE);
+    stream =
+        std::make_unique<CDVDInputStreamFile>(m_item, XFILE::READ_TRUNCATED | XFILE::READ_BITRATE);
     if (!stream->Open())
       return finish();
 #if DVDNAV_VERSION >= 60100
@@ -239,13 +242,14 @@ void CDiscSoftTelecineScan::Run()
     else if (r.verdict == CSoftTelecineDetector::Verdict::NOT_FILM)
       state = State::NOT_FILM;
     films += state == State::FILM;
-    CLog::Log(LOGDEBUG,
-              "CDiscSoftTelecineScan: title {} ({:.0f} s): {} after {} pictures, {} bytes of video{}",
-              title.second, static_cast<double>(title.first) / 90000.0,
-              state == State::FILM       ? "soft telecine"
-              : state == State::NOT_FILM ? "not soft telecine"
-                                         : "not told",
-              r.pictures, r.videoBytes, r.outOfBudget ? " (a limit was reached)" : "");
+    CLog::Log(
+        LOGDEBUG,
+        "CDiscSoftTelecineScan: title {} ({:.0f} s): {} after {} pictures, {} bytes of video{}",
+        title.second, static_cast<double>(title.first) / 90000.0,
+        state == State::FILM       ? "soft telecine"
+        : state == State::NOT_FILM ? "not soft telecine"
+                                   : "not told",
+        r.pictures, r.videoBytes, r.outOfBudget ? " (a limit was reached)" : "");
     std::lock_guard lock(m_mutex);
     m_results[title.second] = state;
     m_changed.notify_all();

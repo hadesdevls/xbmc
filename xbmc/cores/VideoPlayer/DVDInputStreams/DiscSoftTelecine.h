@@ -91,7 +91,8 @@ inline MPEG2::CSoftTelecineDetector::Verdict VerdictOfVideo(const std::vector<ui
   bool progressiveSequence = false;
   std::vector<MPEG2::PictureFlags> found;
   MPEG2::ParsePictures(video.data(), video.size(), progressiveSequence, found);
-  // Only the groups of pictures that are complete count: the end of what was read is in the middle of
+  // Only the groups of pictures that are complete count: the end of what was read is in the middle
+  // of
   // one, whose last pictures (in display order) are not there, and which would look like a break
   // in the cadence.
   MPEG2::CSoftTelecineDetector::Verdict verdict = detector.GetVerdict();
@@ -105,9 +106,11 @@ inline MPEG2::CSoftTelecineDetector::Verdict VerdictOfVideo(const std::vector<ui
 /*!
  * \brief Reads the start of a title with a navigator and tells whether its video is soft telecine
  *
- * \tparam Nav needs: `bool Play(int title)`; `Nav::Event Next(const uint8_t*& data, int& size)` that
+ * \tparam Nav needs: `bool Play(int title)`; `Nav::Event Next(const uint8_t*& data, int& size)`
+ * that
  *         returns Nav::Event::BLOCK for a sector (2048 bytes), STILL or WAIT for a still frame or a
- *         wait (they are skipped with `Skip()`), STOP or ERROR to end, and anything else for an event
+ *         wait (they are skipped with `Skip()`), STOP or ERROR to end, and anything else for an
+ *         event
  *         that does not matter; `void Skip()`.
  * \param stop called often: true to give up (the disc is closed)
  */

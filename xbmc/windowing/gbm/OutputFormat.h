@@ -60,7 +60,8 @@ enum class Format
 
 constexpr int FORMAT_COUNT = 5;
 
-//! The name that the kernel gives the value of the property (drm_hdmi_connector_get_output_format_name())
+//! The name that the kernel gives the value of the property
+//! (drm_hdmi_connector_get_output_format_name())
 constexpr std::string_view KernelName(Format format)
 {
   switch (format)
@@ -129,7 +130,8 @@ constexpr Format FormatOfSetting(int value)
  * \param nativeDV native Dolby Vision has the output: its transport owns the property
  * \param chosen the value of the property for the choice of the user (AUTO is 0): nothing where the
  *        connector has no value of that name, which the caller leaves to the kernel's
- * \param kernel what the connector has now (what the last request that the driver took set), nothing
+ * \param kernel what the connector has now (what the last request that the driver took set),
+ * nothing
  *        without the property
  * \param hasProperty the connector has "color format"
  * \param refusedForThisMode the driver refused this choice for the mode that the request carries:
@@ -171,7 +173,8 @@ struct Hdr422Input
  *
  * HDMI carries 4:2:2 at 12 bits in the clock of RGB at 8 bits (HDMI 2.0, 4.4.1: 12 bits in the
  * 24-bit container), so a TMDS link that carries a mode in RGB at 8 bits carries it in 4:2:2 at
- * 12. RGB at 10 bits needs 1.25 times that clock: above 480 MHz it does not fit the 600 MHz of TMDS,
+ * 12. RGB at 10 bits needs 1.25 times that clock: above 480 MHz it does not fit the 600 MHz of
+ * TMDS,
  * and a link without FRL (the EDID declares none) has no other way. There RGB would leave HDR at 8
  * bits (2 bits lost in the picture); the video is 4:2:0 already, so 4:2:2 loses none of its
  * chroma. Where the sink declares FRL, RGB can go over it at 10 bits and with full chroma: that is
@@ -216,7 +219,10 @@ struct BitsStep
  *        of mode, a change of the HDR signalling
  * \param refusedForThisMode the driver refused this depth for the mode of the request
  */
-constexpr BitsStep BitsFor(uint64_t wanted, uint64_t current, bool setsMode, bool refusedForThisMode)
+constexpr BitsStep BitsFor(uint64_t wanted,
+                           uint64_t current,
+                           bool setsMode,
+                           bool refusedForThisMode)
 {
   if (wanted == 0 || wanted == current)
     return {};
@@ -229,7 +235,8 @@ constexpr BitsStep BitsFor(uint64_t wanted, uint64_t current, bool setsMode, boo
 
 //! The request of a refused test goes out again without the choice: the value that stands for
 //! Automatic, where the request carries another one (nothing where it does not)
-constexpr std::optional<uint64_t> FormatWithout(std::optional<uint64_t> inRequest, uint64_t autoValue)
+constexpr std::optional<uint64_t> FormatWithout(std::optional<uint64_t> inRequest,
+                                                uint64_t autoValue)
 {
   if (!inRequest || *inRequest == autoValue)
     return std::nullopt;

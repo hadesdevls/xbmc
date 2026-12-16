@@ -1256,7 +1256,8 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     video that goes out natively says `sdr` here\, since it travels in a vendor InfoFrame (see
 ///     `videooutputhdrtype` and `videodvoutput`).
 ///     <p><hr>
-///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videooutputeotf `Player.Process(videooutputeotf)`\endlink
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videooutputeotf
+///     `Player.Process(videooutputeotf)`\endlink
 ///     <p>
 ///   }
 ///   \table_row3{   <b>`Player.Process(video.sidedata)`</b>,
@@ -1279,7 +1280,8 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     pictures)\, and it stops ten seconds after the last read. The player is not slowed down by
 ///     it while nobody reads it.
 ///     <p><hr>
-///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_sidedata `Player.Process(video.sidedata)`\endlink
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_sidedata
+///     `Player.Process(video.sidedata)`\endlink
 ///     <p>
 ///   }
 ///   \table_row3{   <b>`Player.Process(videodvoutput)`</b>,

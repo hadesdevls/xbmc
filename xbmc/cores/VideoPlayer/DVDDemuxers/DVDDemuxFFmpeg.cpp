@@ -9,9 +9,9 @@
 #include "DVDDemuxFFmpeg.h"
 
 #include "DVDDemuxUtils.h"
-#include "Mpeg2SoftTelecine.h"
-#include "DVDInputStreams/DVDInputStreamNavigator.h"
 #include "DVDInputStreams/DVDInputStream.h"
+#include "DVDInputStreams/DVDInputStreamNavigator.h"
+#include "Mpeg2SoftTelecine.h"
 #ifdef HAVE_LIBBLURAY
 #include "DVDInputStreams/DVDInputStreamBluray.h"
 #endif
@@ -1652,9 +1652,11 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   auto* video = static_cast<CDemuxStreamVideo*>(stream);
   const bool containerMastering =
       video->masteringMetaData && video->masteringMetaData->has_luminance;
-  // Hades: an HLG stream (BT.2020, ARIB STD-B67): no HDR10 or HDR10+ in it; it is sent as Dolby Vision
+  // Hades: an HLG stream (BT.2020, ARIB STD-B67): no HDR10 or HDR10+ in it; it is sent as Dolby
+  // Vision
   // where the setting says so (ProbeHlg())
-  if (m_dvMeasuredHlg.count(streamIdx) || CDVHdr10Plus::Hlg(avStream->codecpar, unit.alternativeTransfer))
+  if (m_dvMeasuredHlg.count(streamIdx) ||
+      CDVHdr10Plus::Hlg(avStream->codecpar, unit.alternativeTransfer))
   {
     ProbeHlg(stream, streamIdx, CDVHdr10Plus::HlgMeasurable(unit, avStream->codecpar),
              unit.dolbyVision);
@@ -1754,9 +1756,12 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   PromoteDolbyVision(stream, record, nullptr);
 }
 
-// Hades: an HLG stream that no Dolby Vision declares, whose packets bring no RPU, sent as Dolby Vision
-// where the setting says (DVBRIDGE::HlgAsDolbyVision(), videoscreen.hadeshlgasdv: off by default): the
-// first access unit that can be measured (CDVHdr10Plus::HlgMeasurable()) makes it Dolby Vision of profile
+// Hades: an HLG stream that no Dolby Vision declares, whose packets bring no RPU, sent as Dolby
+// Vision
+// where the setting says (DVBRIDGE::HlgAsDolbyVision(), videoscreen.hadeshlgasdv: off by default):
+// the
+// first access unit that can be measured (CDVHdr10Plus::HlgMeasurable()) makes it Dolby Vision of
+// profile
 // 8.1 from here on, its picture converted to PQ by the bridge and its metadata measured from that
 // picture. Anything else, and every doubt, leaves it HLG as it is: the stream is looked at over the
 // packets that follow, and units of Dolby Vision give it back.
@@ -1780,14 +1785,15 @@ void CDVDDemuxFFmpeg::ProbeHlg(CDemuxStream* stream,
       av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
   if (!CDVHdr10Plus::HlgRecord(avStream->codecpar, rate, record))
     return;
-  CLog::Log(LOGINFO,
-            "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, 10 bits, limited range; as its decoder takes "
-            "it, also where only an SEI says HLG): it is Dolby Vision profile 8.1 from here on (HLG "
-            "as Dolby Vision, videoscreen.hadeshlgasdv, and the display takes Dolby Vision): its "
-            "picture is converted to PQ as the reference display of "
-            "BT.2100 shows HLG (1000 cd/m2, system gamma 1.2) and its metadata are measured from that "
-            "picture. This changes the picture on purpose",
-            streamIdx);
+  CLog::Log(
+      LOGINFO,
+      "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, 10 bits, limited range; as its decoder takes "
+      "it, also where only an SEI says HLG): it is Dolby Vision profile 8.1 from here on (HLG "
+      "as Dolby Vision, videoscreen.hadeshlgasdv, and the display takes Dolby Vision): its "
+      "picture is converted to PQ as the reference display of "
+      "BT.2100 shows HLG (1000 cd/m2, system gamma 1.2) and its metadata are measured from that "
+      "picture. This changes the picture on purpose",
+      streamIdx);
   m_dvPromoted[streamIdx] = record;
   m_dvMeasured[streamIdx] = true;
   m_dvMeasuredHlg[streamIdx] = true;
@@ -1867,7 +1873,8 @@ void CDVDDemuxFFmpeg::DVOutputChoiceChanged()
     }
     if (m_dvMeasured.count(streamIdx))
     {
-      // (Hades: an HLG stream is sent as Dolby Vision for HLG as Dolby Vision, not for HDR10 measured)
+      // (Hades: an HLG stream is sent as Dolby Vision for HLG as Dolby Vision, not for HDR10
+      // measured)
       if (!(m_dvMeasuredHlg.count(streamIdx) ? fromHlg : measured))
       {
         UnmakeMeasured(stream, streamIdx, "the user chose another output for this video");
@@ -1950,7 +1957,8 @@ void CDVDDemuxFFmpeg::TellDVOffset()
 }
 #endif
 
-// Hades: the player's navigator knows, when a title starts, whether it was read as soft telecined film
+// Hades: the player's navigator knows, when a title starts, whether it was read as soft telecined
+// film
 // (CDiscSoftTelecineScan). Told here, at the first picture of the title, before the player has
 // opened its video: the stream says 23.976, not interlaced, and the mode is chosen for it once.
 void CDVDDemuxFFmpeg::ApplyDiscSoftTelecine(CDemuxStream* stream)
@@ -1981,10 +1989,11 @@ void CDVDDemuxFFmpeg::ApplyDiscSoftTelecine(CDemuxStream* stream)
     video->iFpsScale = 1001;
     video->interlaced = false;
     video->softTelecine = true;
-    CLog::Log(LOGINFO,
-              "CDVDDemuxFFmpeg: this DVD title is MPEG-2 video with soft telecine (the pictures of a "
-              "film at 23.976 that carry the flags to be shown at 29.97, as read before it started): "
-              "each is shown once, at the pace of the film");
+    CLog::Log(
+        LOGINFO,
+        "CDVDDemuxFFmpeg: this DVD title is MPEG-2 video with soft telecine (the pictures of a "
+        "film at 23.976 that carry the flags to be shown at 29.97, as read before it started): "
+        "each is shown once, at the pace of the film");
   }
   else
   {
@@ -2007,7 +2016,8 @@ void CDVDDemuxFFmpeg::ClearPrefetched()
   m_prefetched.clear();
 }
 
-// Hades: a film on a DVD or from one is MPEG-2 with soft telecine: pictures coded at 23.976 per second
+// Hades: a film on a DVD or from one is MPEG-2 with soft telecine: pictures coded at 23.976 per
+// second
 // that carry the flags to be shown at 29.97 (repeat_first_field on every second one). Kodi showed
 // each at 59.94 Hz with the 3:2 cadence. Whether a stream is such is in the flags of its first
 // pictures, which are read here without decoding, before the streams are given to the player: it

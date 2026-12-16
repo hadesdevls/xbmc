@@ -230,7 +230,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     m_dvOutputRestores = dvWindow->DVOutputRestores();
     const bool native = WantsDVBridge(picture);
-    // Hades: ... and what it is: HDR over the tunnel, or Dolby Vision (decided again below, with the
+    // Hades: ... and what it is: HDR over the tunnel, or Dolby Vision (decided again below, with
+    // the
     // same answer: what changes it is a failure, which ends the tunnel)
     m_hdr10Tunnel = native && dvWindow->Hdr10TunnelWanted(picture);
     // Hades: a picture that the processor decoded, of single-layer Dolby Vision: whether the bridge
@@ -344,8 +345,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_passthroughHDR = false;
     m_hdr10Tunnel = m_hdr10Tunnel && window && window->Hdr10TunnelWanted(picture);
     m_hdrFboActive = window && window->BeginDVBridge(m_hdr10Tunnel, picture.color_transfer);
-    // Hades: HDR over the tunnel: the output carries the HDR metadata of the stream (the kernel requires
-    // it: HDR_OUTPUT_METADATA is not set to 0 as it is for Dolby Vision), and the HDR10+ InfoFrame goes
+    // Hades: HDR over the tunnel: the output carries the HDR metadata of the stream (the kernel
+    // requires
+    // it: HDR_OUTPUT_METADATA is not set to 0 as it is for Dolby Vision), and the HDR10+ InfoFrame
+    // goes
     // with each frame as for any HDR video (RenderUpdate()); an output that takes no HDR signalling
     // for this picture is no output for it: the ordinary one
     bool tunnelNoHdr = false;
@@ -356,8 +359,9 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
       {
         tunnelNoHdr = true;
         m_hdrFboActive = false;
-        CLog::Log(LOGERROR, "DVBridge: the output took no HDR signalling for this picture: no HDR over "
-                            "the tunnel for it");
+        CLog::Log(LOGERROR,
+                  "DVBridge: the output took no HDR signalling for this picture: no HDR over "
+                  "the tunnel for it");
       }
     }
     if (m_hdrFboActive)
@@ -497,10 +501,12 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
-  // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the mode)
+  // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the
+  // mode)
   if (m_hdr10Tunnel)
   {
-    // (the decision keeps what it asked of the display: it is not a change of the window system's state
+    // (the decision keeps what it asked of the display: it is not a change of the window system's
+    // state
     // that this question makes)
     auto* decider = const_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(window);
     return !decider || !decider->Hdr10TunnelWanted(picture) || !CanRenderDVBridge(picture);
@@ -564,7 +570,8 @@ bool CLinuxRendererGLES::DVGeometry(dvbridge_geometry& geometry) const
   // of the raster draw the part of the picture that Kodi shows where Kodi draws it, natively too
   // (a view in the geometry: DVBRIDGE::ViewGeometry()); they kept the ordinary output.
   if (m_sourceWidth == 0 || m_sourceHeight == 0 ||
-      !DVBRIDGE::SourceFitsRaster(static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight)))
+      !DVBRIDGE::SourceFitsRaster(static_cast<int>(m_sourceWidth),
+                                  static_cast<int>(m_sourceHeight)))
     return false;
   const double aspect = static_cast<double>(m_sourceHeight) / m_sourceWidth;
   if (m_sourceRect.x1 != 0 || m_sourceRect.y1 != 0 || m_sourceRect.Width() != m_sourceWidth ||
@@ -631,7 +638,9 @@ const char* CLinuxRendererGLES::DVCpuWhyNot(const VideoPicture& picture) const
   // for a VAAPI surface.
   if (picture.videoBuffer->GetFormat() != AV_PIX_FMT_YUV420P10)
     return "its pixel format is not 10-bit 4:2:0";
-  if (picture.iWidth < 2 || picture.iHeight < 2 || !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight)))
+  if (picture.iWidth < 2 || picture.iHeight < 2 ||
+      !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
+                                  static_cast<int>(picture.iHeight)))
     return "it is larger than 4096x2304";
   if (picture.iWidth % 2 || picture.iHeight % 2)
     return "it is of an odd width or height";

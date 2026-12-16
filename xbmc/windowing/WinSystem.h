@@ -102,7 +102,8 @@ public:
   //! \brief Hades: the output has the connector property "color format" (amdgpu, Linux 7.3): the
   //! setting of the colour format is shown.
   virtual bool SupportsOutputFormatChoice() const { return false; }
-  //! \brief Hades: the connector has DVBRIDGE_HDR10_TUNNEL_LAB (HDR as YCbCr 4:2:2 at 12 bits over the
+  //! \brief Hades: the connector has DVBRIDGE_HDR10_TUNNEL_LAB (HDR as YCbCr 4:2:2 at 12 bits over
+  //! the
   //! tunnel, i915 and amdgpu): the setting of it is shown.
   virtual bool SupportsHdr10TunnelChoice() const { return false; }
   //! \brief Hades: Kodi can set the depth of the link ("max bpc") on this output by the user's

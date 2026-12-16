@@ -9,22 +9,21 @@
 #pragma once
 
 #include "FlipStallRecovery.h"
-#include "HotplugRelink.h"
 #include "HDR10TunnelGuard.h"
-
-#include <set>
+#include "HotplugRelink.h"
 #include "WinSystemGbmEGLContext.h"
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
 #include "utils/EGLUtils.h"
 
-#include <chrono>
-#include <future>
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <future>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -141,15 +140,20 @@ public:
   //! Restorations of the ordinary output that succeeded only on a later retry, over the output
   //! state of a renderer configured meanwhile: such a renderer is configured again.
   unsigned int DVOutputRestores() const { return m_dvOutputRestores; }
-  //! \param hdr10Tunnel Hades: the output is the tunnel of HDR over YCbCr 4:2:2 at 12 bits, not Dolby Vision
-  //! \param guiTransfer ... and the transfer that the GUI is composited for (the picture's: PQ or HLG; 0: PQ)
+  //! \param hdr10Tunnel Hades: the output is the tunnel of HDR over YCbCr 4:2:2 at 12 bits, not
+  //! Dolby Vision
+  //! \param guiTransfer ... and the transfer that the GUI is composited for (the picture's: PQ or
+  //! HLG; 0: PQ)
   bool BeginDVBridge(bool hdr10Tunnel = false, int guiTransfer = 0);
-  //! Hades: this picture goes out over the tunnel of HDR (HDR10Tunnel.h): decided from the setting, the
-  //! driver, the display, the picture, the mode and what the ordinary output would send. Any thread; the
+  //! Hades: this picture goes out over the tunnel of HDR (HDR10Tunnel.h): decided from the setting,
+  //! the
+  //! driver, the display, the picture, the mode and what the ordinary output would send. Any
+  //! thread; the
   //! verdict is told in the log when it changes.
   bool Hdr10TunnelWanted(const VideoPicture& picture);
   bool Hdr10TunnelOwnsOutput() const override;
-  //! Hades: draw a picture of HDR as it is into the tunnel (1 drawn, -1 not: Kodi shows nothing of it)
+  //! Hades: draw a picture of HDR as it is into the tunnel (1 drawn, -1 not: Kodi shows nothing of
+  //! it)
   int RenderHdr10Tunnel(const CDVBridgeGLES::Layer& layer,
                         const dvbridge_plain& plain,
                         const CRect& source,
@@ -764,10 +768,12 @@ private:
   bool DVEndOfStreamWanted() const;
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
-  //! Hades: HDR over the tunnel (Hdr10TunnelWanted()): what the ordinary output sends in a mode, asked
+  //! Hades: HDR over the tunnel (Hdr10TunnelWanted()): what the ordinary output sends in a mode,
+  //! asked
   //! once (TEST_ONLY) for each mode, and the verdict told last
   std::mutex m_hdr10TunnelLock;
-  //! Hades: the guard of the tunnel (HDR10TunnelGuard.h): what its frames cost, the modes where they did not keep
+  //! Hades: the guard of the tunnel (HDR10TunnelGuard.h): what its frames cost, the modes where
+  //! they did not keep
   //! up (not tried again in this session), and what was told
   KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelGuard m_hdr10TunnelGuard;
   std::set<uint64_t> m_hdr10TunnelSlow;

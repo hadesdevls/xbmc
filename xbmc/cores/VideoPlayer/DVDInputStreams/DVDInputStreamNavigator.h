@@ -132,7 +132,8 @@ public:
   float GetVideoAspectRatio();
 
   /*!
-   * \brief (Hades) Whether the title that plays is a film with soft telecine, read before it was played
+   * \brief (Hades) Whether the title that plays is a film with soft telecine, read before it was
+   * played
    * \param generation changes whenever the title that plays changes (a new title, a new title set)
    * \param wait how long to wait if the title is being read now
    * \return 1 for soft telecine, 0 if it is not (or this is a menu), -1 if it could not be told

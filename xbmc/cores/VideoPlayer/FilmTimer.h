@@ -29,8 +29,10 @@ namespace KODI::VIDEOPLAYER
 class CFilmTimer
 {
 public:
-  static constexpr double DURATION = 1000000.0 * 1001.0 / 24000.0; //!< of a film picture, in DVD_TIME_BASE units
-  static constexpr double TOLERANCE = 25000.0; //!< how far the time of the stream may be from the pace
+  static constexpr double DURATION =
+      1000000.0 * 1001.0 / 24000.0; //!< of a film picture, in DVD_TIME_BASE units
+  static constexpr double TOLERANCE =
+      25000.0; //!< how far the time of the stream may be from the pace
 
   void Reset() { m_anchored = false; }
 

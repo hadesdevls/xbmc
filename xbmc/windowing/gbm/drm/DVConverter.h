@@ -28,7 +28,8 @@ namespace KODI::WINDOWING::GBM
  * list of those where that was seen working, or every converter taken as verified on the command
  * line (dv_pcon=1). A converter that does not carry the vendor InfoFrame leaves the display
  * without Dolby Vision, or without a picture, so the default is to offer it only where somebody
- * has seen it work (the list is the kernel's); the user can ask for it anywhere (videoscreen.hadesdvconverter)
+ * has seen it work (the list is the kernel's); the user can ask for it anywhere
+ * (videoscreen.hadesdvconverter)
  * or turn it off where the board is on the list.
  *
  * Nothing of DRM is here: a test runs it on the host.
@@ -97,19 +98,21 @@ inline Offer Decide(Use use, bool displayPort, const std::optional<uint64_t>& ve
   if (v == Verdict::NONE)
   {
     offer.code = "converter";
-    offer.reason = "the display is on a connector that the driver calls DisplayPort, and no "
-                   "DisplayPort to HDMI converter that the driver takes is behind it (a DisplayPort "
-                   "or USB-C adapter, a converter that may go to FRL, or no converter); native "
-                   "output needs an HDMI connector or such a converter";
+    offer.reason =
+        "the display is on a connector that the driver calls DisplayPort, and no "
+        "DisplayPort to HDMI converter that the driver takes is behind it (a DisplayPort "
+        "or USB-C adapter, a converter that may go to FRL, or no converter); native "
+        "output needs an HDMI connector or such a converter";
     return offer;
   }
   if (use == Use::AUTO && v == Verdict::UNLISTED)
   {
     offer.code = "converterunlisted";
-    offer.reason = "a DisplayPort to HDMI converter is behind this port, and this board is not on "
-                   "the list of those where Dolby Vision was seen working through it; "
-                   "\"Dolby Vision through a display converter\" (System > Display) set to On tries "
-                   "it";
+    offer.reason =
+        "a DisplayPort to HDMI converter is behind this port, and this board is not on "
+        "the list of those where Dolby Vision was seen working through it; "
+        "\"Dolby Vision through a display converter\" (System > Display) set to On tries "
+        "it";
     return offer;
   }
   offer.offered = true;
@@ -130,9 +133,10 @@ inline std::string Way(Use use, const std::optional<uint64_t>& verdict)
       return ", through the DisplayPort to HDMI converter of the board (the kernel takes every "
              "converter as verified: dv_pcon=1; not tried on this board)";
     case Verdict::UNLISTED:
-      return use == Use::ON ? ", through the DisplayPort to HDMI converter of the board (nobody has "
-                              "seen it carry Dolby Vision; the setting is On)"
-                            : std::string();
+      return use == Use::ON
+                 ? ", through the DisplayPort to HDMI converter of the board (nobody has "
+                   "seen it carry Dolby Vision; the setting is On)"
+                 : std::string();
     default:
       return {};
   }
