@@ -88,6 +88,16 @@ public:
   virtual bool DestroyWindow(){ return false; }
   virtual bool ResizeWindow(int newWidth, int newHeight, int newLeft, int newTop) = 0;
   virtual bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) = 0;
+  /*!
+   * \brief Hades: a change to another resolution than the one that is set, both full screen, where
+   *        the output of the new one is on the screen already (CGraphicContext::
+   *        SetVideoResolutionInternal())
+   * \param res the new resolution (its 3D output, where it has one)
+   * \return whether it was set in place: nothing of the output changes with it, so the display is
+   *         not set again and no one is told of a change. False: res is set as any other
+   *         (SetFullScreen())
+   */
+  virtual bool SetResolutionInPlace(RESOLUTION_INFO& res) { return false; }
   virtual void SetDirtyRegions(const CDirtyRegionList& dirtyRegionsList) {}
   virtual int GetBufferAge() { return 2; }
   //! \brief Bits per color channel of the presented output.

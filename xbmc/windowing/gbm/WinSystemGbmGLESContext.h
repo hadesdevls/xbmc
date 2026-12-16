@@ -617,6 +617,11 @@ protected:
   //! The GL objects of the GUI composite (FBO, shader and LUTs, tile mask) are deleted with the
   //! context they were made in current, before the window system takes it down
   void ReleaseGuiComposite();
+  //! Hades: ... and, where the output is kept, what a change of mode does besides it: the
+  //! conversion of the pictures begins again, and the renderer is reset
+  bool SetResolutionInPlace(RESOLUTION_INFO& res) override;
+  void AddResolutionInPlaceFacts(const RESOLUTION_INFO& res,
+                                 RESOLUTION_IN_PLACE::Facts& facts) override;
 #ifdef HAVE_DVBRIDGE
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
   bool NativeDVOutputInUse() const override { return m_outputHandover.HoldsOutput(); }

@@ -9248,6 +9248,35 @@ bool CWinSystemGbmGLESContext::HoldsModeForVideo(const RESOLUTION_INFO& res)
   return CModeChangeHold::StartHolds(video, ModeChangeOf(res));
 }
 
+bool CWinSystemGbmGLESContext::SetResolutionInPlace(RESOLUTION_INFO& res)
+{
+  if (!CWinSystemGbm::SetResolutionInPlace(res))
+    return false;
+#ifdef HAVE_DVBRIDGE
+  // (as after a change of mode, SetFullScreen(): the conversion of the pictures begins again for
+  // what comes next)
+  EndDVConversion();
+#endif
+  CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+  return true;
+}
+
+void CWinSystemGbmGLESContext::AddResolutionInPlaceFacts(const RESOLUTION_INFO& res,
+                                                         RESOLUTION_IN_PLACE::Facts& facts)
+{
+  // (the output turned off after flips that did not come is turned on by a change of mode)
+  facts.outputOff = facts.outputOff || m_flipOutputOff;
+#ifdef HAVE_DVBRIDGE
+  // Native Dolby Vision that waits for the next change of mode (SetFullScreen(): its end, its move
+  // into the mode of the next video, its start signal, its menus) or holds the output; and a video
+  // that opens in it, whose signal or hold goes with the change of mode (DVStartSignal(),
+  // HoldsModeForVideo())
+  facts.nativeDV = facts.nativeDV || m_dvEndDeferred || m_dvMovePending || m_dvHandOver ||
+                   m_dvStartWaits || m_dvMenus || m_outputHandover.HoldsOutput();
+  facts.nativeDVOpens = OutputToldFor(res) == static_cast<int>(DVBRIDGE::OpenedOutput::NATIVE_DV);
+#endif
+}
+
 bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
 {
   // Only the change that VideoPlayer told of for a video that goes out natively, and only where

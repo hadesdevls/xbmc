@@ -773,6 +773,71 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   return result;
 }
 
+bool CWinSystemGbm::SetResolutionInPlace(RESOLUTION_INFO& res)
+{
+  RESOLUTION_IN_PLACE::Facts facts = ResolutionInPlaceFacts(res);
+  AddResolutionInPlaceFacts(res, facts);
+  if (!RESOLUTION_IN_PLACE::InPlace(facts))
+    return false;
+
+  // The mode of res is selected, as SetFullScreen() selects it first: its timing is the one on the
+  // output, so nothing of it waits for a commit (IsSelectedModeCommitted() stays true)
+  if (!m_DRM->SetMode(res))
+    return false;
+  CLog::Log(
+      LOGINFO,
+      "Display: {} is the mode on the screen already, in the same window, and nothing else of "
+      "the output changes with it: the mode is not set again and the display is not lost for "
+      "it",
+      res.strMode);
+  return true;
+}
+
+RESOLUTION_IN_PLACE::Facts CWinSystemGbm::ResolutionInPlaceFacts(const RESOLUTION_INFO& res)
+{
+  // What SetFullScreen() would do about the output for res, asked of what Kodi knows of it
+  RESOLUTION_IN_PLACE::Facts facts;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const drmModeModeInfo* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  const int index = res.strId.empty() ? -1 : std::atoi(res.strId.c_str());
+  const drmModeModeInfo* mode = connector && index >= 0 && index < connector->GetModesCount()
+                                    ? connector->GetModeForIndex(index)
+                                    : nullptr;
+  facts.atomic = drm && drm->IsActive();
+  facts.sameWindow = res.iWidth == m_nWidth && res.iHeight == m_nHeight;
+  facts.modeOfRes = mode != nullptr;
+  facts.sameTiming =
+      mode && selected && CCommittedMode<drmModeModeInfo>::SameTiming(*mode, *selected);
+  facts.selectedCommitted = drm && drm->IsSelectedModeCommitted();
+  // (what PrepareStereoInfoFrame(), CheckStereoInfoFrame() and CheckStereoOutput() do with the
+  // commit of a mode, and a 3D way of drawing the eyes, now or with the next frame)
+  auto& gfx = GetGfxContext();
+  facts.stereo = (res.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0 ||
+                 (mode && STEREO::LayoutOf(mode->flags) != STEREO::Layout::NONE) ||
+                 (selected && STEREO::LayoutOf(selected->flags) != STEREO::Layout::NONE) ||
+                 gfx.GetStereoMode() != RenderStereoMode::OFF ||
+                 gfx.GetNextStereoMode() != RenderStereoMode::OFF || m_stereoInfoFrame.IsValid() ||
+                 m_stereoInfoFramePending.IsValid() || m_stereoInfoFrameQueued ||
+                 m_stereoLayout != STEREO::Layout::NONE || m_stereoRefusedFramePacking ||
+                 m_stereoRefusedHalfModes || m_stereoRefusedInfoFrame;
+  facts.nativeDV = NativeDVOutputInUse();
+  // (the depth of the link for what the output carries goes with the commit of a mode:
+  // QueueLinkDepth())
+  facts.linkChanges = LinkContentOfMode(res) != CurrentLinkContent();
+  // (the first commit on the output, where QueueLinkDepth() acts on it: on an output whose depth
+  // Kodi neither manages nor puts back, m_linkNewOutput stays, and that commit has nothing to do)
+  facts.firstCommit =
+      m_linkNewOutput && (m_linkDepth.managed || m_linkDepth.defaultsToMaximum || m_maxBitsChoice);
+#ifdef HAVE_DVBRIDGE
+  facts.held = m_modeHold.Holding() != CModeChangeHold::Kind::NONE || m_modeHeldFrom ||
+               m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::NONE;
+#endif
+  facts.lostSent = m_displayLostSent;
+  facts.resetPending = m_dispReset;
+  return facts;
+}
+
 // Hades: stereoscopic 3D over HDMI. While Kodi draws the two eyes of a picture one above the
 // other or side by side, the display is given the mode that tells it of that layout, and shows
 // 3D by itself. What is chosen, and the rules of it, are in drm/DRMStereo.h.
