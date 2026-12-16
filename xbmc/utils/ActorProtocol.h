@@ -64,6 +64,11 @@ public:
   CEvent *event = nullptr;
 
   void Release();
+  /*!
+   * \brief answers the message
+   * \return false where the answer goes nowhere: a synchronous message whose sender stopped
+   *         waiting for it (Hades)
+   */
   bool Reply(int sig, void *data = nullptr, size_t size = 0);
 
 private:

@@ -1049,7 +1049,23 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           stream = CreateStream(streamMsg);
           if(stream)
           {
-            msg->Reply(CActiveAEDataProtocol::ACC, &stream, sizeof(CActiveAEStream*));
+            // Hades: MakeStream() waits ten seconds for the stream. One made after that has
+            // nobody to free it: it stayed for good, and a passthrough stream after it was refused
+            // (CreateStream()). It is freed as its player would free it: after the orders that its
+            // making sent (the control port goes first), and without its clock from now on
+            if (!msg->Reply(CActiveAEDataProtocol::ACC, &stream, sizeof(CActiveAEStream*)))
+            {
+              CLog::Log(LOGWARNING, "ActiveAE - a stream was made after its maker had stopped "
+                                    "waiting for it: it is freed");
+              if (stream->m_pClock)
+                stream->m_pClock->Release();
+              MsgStreamFree msgFree;
+              msgFree.stream = stream;
+              msgFree.finish = false;
+              m_dataPort.SendOutMessage(CActiveAEDataProtocol::FREESTREAM, &msgFree,
+                                        sizeof(MsgStreamFree));
+              return;
+            }
             LoadSettings();
             Configure();
             if (!m_extError)
