@@ -49,6 +49,10 @@ struct dvbridge_dv_reading {
      * source display's; and a level 1 block of those values was written before the level 5 block, which 6.2.2 does
      * not let follow no level 1 or 2 block (l1_made; dvbridge_dv_inferred_l1()) */
     bool l1_none, l1_made;
+    /* Hades: the maximum of the level 1 block of Hades' own metadata (dvbridge_dv::own_metadata), above the source
+     * display, sent at the source display's: [0] the maximum of the metadata, [1] the one sent (12-bit PQ); 0 0 when
+     * nothing was lowered */
+    unsigned l1_capped[2];
     /* Extension blocks of a level that CCM 001 reserves, which a display ignores: left out. */
     unsigned skipped, skipped_level;
     /* Hades: blocks of the content mapping v4.0 part of the metadata (levels 3, 8 to 11 and 254),
@@ -118,6 +122,20 @@ struct dvbridge_dv {
      * displays, defines levels 1, 2 and 5 and has the others reserved. Set for each frame from its
      * context (dvbridge_set_display_management()). */
     bool cm29_only;
+    /* Hades: the metadata of the frame are Hades' own, made from what the video has (HDR10+ sent as Dolby Vision,
+     * HDR10 or HLG measured as Dolby Vision: dvbridge_hdr10plus.h, dvbridge_measured.h), not an RPU of the video. The
+     * maximum of their level 1 block is the brightest of the scene, which may be above the mastering display: HDR10+
+     * MaxSCL and a measured picture are of the pixels, which the mastering display does not bound (a 1000 cd/m2 master
+     * with end credits measured at 1002 to 1010 cd/m2). Such a block says that the scene goes past the source display
+     * (source_max_PQ), which ETSI GS CCM 001 V1.1.1 6.2.2 has as the range the content is in (a missing level 1
+     * block is inferred to be that range), and the mapping of some displays fails on it: a red screen in TV-led
+     * output. Their maximum is sent at most at the source display's, and not below 2081 (the lowest maximum of a level
+     * 1 block that dovi_tool makes, ExtMetadataBlockLevel1::clamp_values_int()), with the average below it as
+     * dovi_tool has it (at most the maximum - 1). An RPU of the video goes as it is, as a licensed player sends it.
+     * The display maps only what it is sent: with Low-Latency, where Hades maps the picture, the level 1 block of the
+     * metadata keeps the brightest of the scene (the payload is not sent). Set for each frame from its context
+     * (dvbridge_set_own_metadata()). */
+    bool own_metadata;
     /* Hades: the v4.0 part of the metadata is left out for the rest of the stream, as for a display
      * of display management 2 or 3: a frame of it had a block of that part that cannot be carried
      * (its bytes not kept by the decoder, or a length or a value that dvbridge_cm4_wire() does not
@@ -873,6 +891,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.l5_ignored = NULL;
     d->reading.l5_none = false;
     d->reading.l1_none = d->reading.l1_made = false;
+    d->reading.l1_capped[0] = d->reading.l1_capped[1] = 0;
     d->reading.cm40_left_out = d->reading.cm40_dropped = d->reading.cm40_added = 0;
     d->reading.l5_left_out = d->reading.l5_as_given = d->reading.level_order = d->reading.l3_added = false;
     d->reading.l254_zeroed = 0;
@@ -997,6 +1016,17 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             DV_REFUSE(!area, "a level 1 block after the level 5 one"); l1++; l12++; n = 3;
             v[0] = e->l1.min_pq; v[1] = e->l1.max_pq; v[2] = e->l1.avg_pq;
             DV_REFUSE(v[0] <= v[1], "a level 1 block whose minimum is above its maximum");
+            /* Hades: Hades' own metadata, at most the source display (dvbridge_dv::own_metadata) */
+            if (d->own_metadata) {
+                const unsigned top = c->source_max_pq < 2081 ? 2081 : c->source_max_pq;
+                if (v[1] > top && v[0] <= top) {
+                    d->reading.l1_capped[0] = v[1];
+                    d->reading.l1_capped[1] = top;
+                    v[1] = top;
+                    if (v[2] > top - 1)
+                        v[2] = top - 1;
+                }
+            }
             /* An average outside [min, max] is an encoder inconsistency: send it clamped
              * instead of refusing every frame of the shot. */
             if (v[2] < v[0]) v[2] = v[0];

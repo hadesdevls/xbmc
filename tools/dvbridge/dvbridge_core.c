@@ -21,6 +21,8 @@ struct dvbridge_context {
     bool cm29_only;
     /* Hades: DVBRIDGE_CM40_V29_ONLY (dvbridge_set_cm40()): the v2.9 part only, whatever the display */
     bool cm29_forced;
+    /* Hades: dvbridge_set_own_metadata(); given to each frame's state when it is prepared, as cm29_only */
+    bool own_metadata;
 };
 
 struct dvbridge_candidate {
@@ -69,6 +71,12 @@ void dvbridge_set_trims(struct dvbridge_context *context, bool send)
 {
     if (context)
         context->state.no_trims = !send;
+}
+
+void dvbridge_set_own_metadata(struct dvbridge_context *context, bool own)
+{
+    if (context)
+        context->own_metadata = own;
 }
 
 void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add)
@@ -212,6 +220,7 @@ struct dvbridge_candidate *dvbridge_prepare_why(
     candidate->revision = context->revision;
     candidate->state.fel_verified = fel_reconstructed;
     candidate->state.cm29_only = context->cm29_only || context->cm29_forced;
+    candidate->state.own_metadata = context->own_metadata;
     /* (the serializer refuses more than one level 5 block, and sets the margins from the one
      * there is, or from none: dvbridge_dv_margins()) */
     /* (Hades: and the part of the picture drawn, where the geometry says it) */
@@ -313,6 +322,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->l5_none = r->l5_none;
     reading->l1_none = r->l1_none;
     reading->l1_made = r->l1_made;
+    memcpy(reading->l1_capped, r->l1_capped, sizeof(reading->l1_capped));
     reading->skipped = r->skipped;
     reading->skipped_level = r->skipped_level;
     reading->cm40_left_out = r->cm40_left_out;

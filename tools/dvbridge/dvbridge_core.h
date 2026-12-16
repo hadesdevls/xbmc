@@ -77,6 +77,12 @@ void dvbridge_set_display_management(struct dvbridge_context *context, unsigned 
  * of level 8); true until said otherwise. Set before the frames of a stream (a frame prepared before
  * it was made with what held then), and kept by dvbridge_reset(). */
 void dvbridge_set_trims(struct dvbridge_context *context, bool send);
+/* Hades: whether the frames prepared from now on carry metadata that Hades made itself (HDR10+ sent as Dolby Vision,
+ * HDR10 or HLG measured as Dolby Vision), not an RPU of the video: the maximum of their level 1 block is sent at most
+ * at the source display's (dvbridge_dv::own_metadata in dvbridge_metadata.h); false until said otherwise. Set for each
+ * frame before it is prepared; kept by dvbridge_reset(). */
+#define DVBRIDGE_OWN_METADATA 1
+void dvbridge_set_own_metadata(struct dvbridge_context *context, bool own);
 /* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
  * (dvbridge_dv::cm40_default in dvbridge_metadata.h); false until said otherwise. Set and kept as
  * dvbridge_set_trims(). */
@@ -242,6 +248,9 @@ struct dvbridge_reading {
      * (ETSI GS CCM 001 V1.1.1 6.2.2); l1_made: a block of those values was sent before the level 5 block
      * (dvbridge_dv_inferred_l1() in dvbridge_metadata.h) */
     bool l1_none, l1_made;
+    /* Hades: the maximum of the level 1 block of Hades' own metadata ([0]) was sent at the source display's ([1]),
+     * 12-bit PQ (dvbridge_set_own_metadata()); 0 0 when nothing was lowered */
+    unsigned l1_capped[2];
     /* Extension blocks of reserved levels, left out (a display ignores them): how many, and the
      * level of the first one */
     unsigned skipped, skipped_level;
