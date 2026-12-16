@@ -285,6 +285,8 @@ protected:
     //! that cannot be reconstructed (DVConversionShowsBase(), DVBRIDGE::ConversionRepeats())
     uintptr_t doviEpoch = 0;
     bool doviBaseIsPicture{false};
+    //! Hades: VideoPicture::doviVideo, for the bridge (CDVBridgeGLES::Layer::video)
+    unsigned int doviVideo{0};
     //! Hades: VideoPicture::doviBaseTransfer, for the bridge (CDVBridgeGLES::Layer::baseTransfer)
     int doviBaseTransfer{0};
 #endif

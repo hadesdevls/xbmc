@@ -100,6 +100,11 @@ public:
   //! came (CDVDVideoCodecFFmpeg::AddData()): pictures and enhancement pictures of different
   //! counts are not paired by their times
   uintptr_t doviSourceEpoch = 0;
+  //! Hades: the video the picture is of (DVBRIDGE::VideoNumber() when the first packet came after its
+  //! decoder was opened or reset: CDVDVideoCodecFFmpeg::AddData()); 0 not known. The Dolby Vision bridge
+  //! makes the decisions of a video by it (dvbridge_cm40_video_of()), not by the video of now when it
+  //! draws the picture
+  unsigned int doviVideo = 0;
   //! the picture is of a stream that is reconstructed and sent as HDR10 where it is not sent
   //! natively (DVBRIDGE::ConversionEligible())
   bool doviConvert = false;

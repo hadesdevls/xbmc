@@ -2307,6 +2307,11 @@ const char* DVChoiceName(DVBRIDGE::OutputChoice choice)
 }
 } // namespace
 
+unsigned int DVBRIDGE::VideoNumber()
+{
+  return CDVBridgeGLES::ContentMappingVideo();
+}
+
 void DVBRIDGE::NewVideo()
 {
   // what the user chose for the video before is not for this one (Hades: a choice kept for the

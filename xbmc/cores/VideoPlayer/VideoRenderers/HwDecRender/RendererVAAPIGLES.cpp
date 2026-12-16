@@ -357,6 +357,7 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;
   layer.baseTransfer = buffer.doviBaseTransfer;
+  layer.video = buffer.doviVideo;
   // A picture without a time has no enhancement picture either (they are paired by it)
   const bool timed = buffer.doviPts != DVD_NOPTS_VALUE;
   layer.pts = timed ? buffer.doviPts : 0.0;
@@ -447,6 +448,7 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;
   layer.baseTransfer = buffer.doviBaseTransfer;
+  layer.video = buffer.doviVideo;
   layer.pts = buffer.doviPts;
   layer.duration = buffer.doviDuration;
   for (int p = 0; p < 2; ++p)

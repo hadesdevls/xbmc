@@ -510,6 +510,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviLayerNotDecoded = picture.doviLayerNotDecoded;
   buf.doviChroma = picture.chroma_position;
   buf.doviEpoch = picture.doviSourceEpoch;
+  buf.doviVideo = picture.doviVideo;
   buf.doviBaseIsPicture = picture.doviBaseIsPicture;
   buf.doviBaseTransfer = picture.doviBaseTransfer;
 #endif
