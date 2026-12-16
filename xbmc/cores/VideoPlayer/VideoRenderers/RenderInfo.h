@@ -27,6 +27,7 @@ struct CRenderInfo
   {
     max_buffer_size = 0;
     opaque_pointer = nullptr;
+    scene_mapped = false;
     m_deintMethods.clear();
     formats.clear();
   }
@@ -36,4 +37,7 @@ struct CRenderInfo
   std::vector<EINTERLACEMETHOD> m_deintMethods;
   // Can be used for initialising video codec with information from renderer (e.g. a shared image pool)
   void *opaque_pointer;
+  // Hades: the renderer maps the video by its scene, measured on the pictures queued for the display
+  // (SceneAhead.h)
+  bool scene_mapped;
 };

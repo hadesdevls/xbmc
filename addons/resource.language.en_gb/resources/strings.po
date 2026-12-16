@@ -29642,3 +29642,15 @@ msgstr ""
 msgctxt "#64864"
 msgid "For experts, with \"HDR10 mapped scene by scene\". The brightest light of a scene is measured over the whole picture, so a single tiny bright speck (a star, a reflection) decides how the whole scene is mapped. On: the few brightest specks of each picture are left out of the measurement, so the rest of the scene is squeezed less; those specks are then clipped at the display's peak. Not the most faithful. Off by default. Applies from the next video."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10lookahead"; translated in Estuary (#56865)
+#: system/settings/settings.xml
+msgctxt "#64865"
+msgid "HDR10 scenes: look further ahead"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10lookahead"; translated in Estuary (#56866)
+#: system/settings/settings.xml
+msgctxt "#64866"
+msgid "For experts, with \"HDR10 mapped scene by scene\" and hardware decoding (VA-API). A light that comes into a scene is measured 2 pictures before it is shown, and the mapping rises toward it over those pictures. On: it is measured 4 pictures before, so the mapping changes more gently and less often within a shot. Most useful on projectors and dim displays, where the mapping changes the most. Costs 2 more decoded pictures in video memory (about 50 MB for 4K). Off by default. Applies from the next video."
+msgstr ""

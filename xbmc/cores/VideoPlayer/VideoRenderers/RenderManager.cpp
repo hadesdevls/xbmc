@@ -14,6 +14,7 @@
 #include "RenderFactory.h"
 #include "RenderFlags.h"
 #include "RenderQueueOrder.h"
+#include "SceneAhead.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -137,7 +138,8 @@ bool CRenderManager::Configure(const VideoPicture& picture,
                                float fps,
                                unsigned int orientation,
                                int buffers,
-                               bool progressive)
+                               bool progressive,
+                               int lookAhead)
 {
 
   // check if something has changed
@@ -148,7 +150,8 @@ bool CRenderManager::Configure(const VideoPicture& picture,
       return true;
 
     if (m_pRenderer != nullptr && m_picture.IsSameParams(picture) && m_orientation == orientation &&
-        m_NumberBuffers == buffers && !m_pRenderer->ConfigChanged(picture))
+        m_NumberBuffers == buffers && m_lookAhead == lookAhead &&
+        !m_pRenderer->ConfigChanged(picture))
     {
       const bool fpsChanged = m_fps != fps;
       if (fpsChanged)
@@ -221,6 +224,7 @@ bool CRenderManager::Configure(const VideoPicture& picture,
     UpdateWholeMultipleVideo(picture);
     m_orientation = orientation;
     m_NumberBuffers  = buffers;
+    m_lookAhead = lookAhead;
     m_renderState = STATE_CONFIGURING;
     m_stateEvent.Reset();
     m_clockSync.Reset();
@@ -280,9 +284,15 @@ bool CRenderManager::Configure()
   {
     CRenderInfo info = m_pRenderer->GetRenderInfo();
     int renderbuffers = info.max_buffer_size;
-    m_QueueSize = renderbuffers;
-    if (m_NumberBuffers > 0)
-      m_QueueSize = std::min(m_NumberBuffers, renderbuffers);
+    // (Hades: with the pictures that the decoder keeps for HDR10 measured further ahead, where the
+    // video is mapped by its scene; as Kodi sizes it otherwise, SceneAhead.h)
+    m_QueueSize = KODI::RENDERQUEUE::SCENEAHEAD::Queue(m_NumberBuffers, renderbuffers, m_lookAhead,
+                                                       info.scene_mapped);
+    if (m_NumberBuffers > 0 && m_QueueSize > std::min(m_NumberBuffers, renderbuffers))
+      CLog::Log(LOGINFO,
+                "CRenderManager::Configure - HDR10 mapped by its scene, measured further ahead: a "
+                "queue of {} pictures ({} for the decoder, {} more that it keeps for them)",
+                m_QueueSize, m_NumberBuffers, m_QueueSize - m_NumberBuffers);
 
     if(m_QueueSize < 2)
     {

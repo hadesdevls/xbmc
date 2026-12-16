@@ -162,11 +162,14 @@ public:
 
   //! progressive: the stream is progressive (CDVDStreamInfo::progressive) and no picture of it
   //! was marked as interlaced; a change re-chooses the display mode, as a change of fps does
+  //! lookAhead (Hades): the pictures more that the decoder keeps for HDR10 measured further ahead,
+  //! queued where the renderer maps the video by its scene (SceneAhead.h)
   bool Configure(const VideoPicture& picture,
                  float fps,
                  unsigned int orientation,
                  int buffers = 0,
-                 bool progressive = false);
+                 bool progressive = false,
+                 int lookAhead = 0);
   bool AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait);
   void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts);
   /*!
@@ -395,6 +398,7 @@ protected:
   std::atomic<float> m_fps{0.0f};
   unsigned int m_orientation = 0;
   int m_NumberBuffers = 0;
+  int m_lookAhead = 0; //!< Hades: Configure()
   int m_lateframes = -1;
   double m_presentpts = 0.0;
   EPRESENTSTEP m_presentstep = PRESENT_IDLE;

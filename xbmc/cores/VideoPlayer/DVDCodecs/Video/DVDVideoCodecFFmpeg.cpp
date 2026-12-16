@@ -3630,6 +3630,11 @@ unsigned CDVDVideoCodecFFmpeg::GetAllowedReferences()
     return 0;
 }
 
+unsigned CDVDVideoCodecFFmpeg::GetLookAheadReferences()
+{
+  return m_pHardware ? m_pHardware->GetLookAheadReferences() : 0;
+}
+
 bool CDVDVideoCodecFFmpeg::GetCodecStats(double &pts, int &droppedFrames, int &skippedPics)
 {
   if (m_decoderPts != DVD_NOPTS_VALUE)

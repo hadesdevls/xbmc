@@ -316,6 +316,13 @@ public:
   virtual unsigned GetAllowedReferences() { return 0; }
 
   /**
+   * Hades: the pictures that the renderer may queue beyond GetAllowedReferences() where it maps HDR10
+   * by its scene, measured on the queued pictures (videoscreen.hadeshdr10lookahead,
+   * VideoRenderers/SceneAhead.h): the decoder keeps that many more for them. 0: none.
+   */
+  virtual unsigned GetLookAheadReferences() { return 0; }
+
+  /**
    * Hades: the frame rate that the bitstream declares (the timing of an H.264 or HEVC VUI, an
    * MPEG-2 sequence header), 0 when the decoder knows none. A declaration, not a measurement:
    * see CDeclaredFrameRate.
@@ -389,6 +396,8 @@ public:
   virtual CDVDVideoCodec::VCReturn Check(AVCodecContext* avctx) = 0;
   virtual void Reset() {}
   virtual unsigned GetAllowedReferences() { return 0; }
+  //! Hades: CDVDVideoCodec::GetLookAheadReferences()
+  virtual unsigned GetLookAheadReferences() { return 0; }
   virtual bool CanSkipDeint() {return false; }
   virtual const std::string Name() = 0;
   virtual void SetCodecControl(int flags) {}
