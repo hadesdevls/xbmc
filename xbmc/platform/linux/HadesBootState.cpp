@@ -100,8 +100,9 @@ std::string Describe(const BootState& state)
     return "this PC did not start by UEFI, or its firmware gives no boot order: 'Restart into "
            "Windows' is not shown";
   const std::string where = "this start came from " + Entry(state.current, state.currentName) +
-                            "; a plain restart starts " + Entry(state.next, state.nextName) +
-                            "; the boot order is " + (state.order.empty() ? "empty" : state.order);
+                            "; the firmware starts " + Entry(state.next, state.nextName) +
+                            " next when nothing chooses another" + "; the boot order is " +
+                            (state.order.empty() ? "empty" : state.order);
   if (!IsEntryNumber(state.windows))
     return "no entry of Windows in the boot order of the firmware: 'Restart into Windows' is not "
            "shown; " +
@@ -113,7 +114,7 @@ std::string Describe(const BootState& state)
            where;
   return "Windows is " + Entry(state.windows, state.windowsName) +
          ": 'Restart into Windows' is shown" +
-         (state.next == state.windows ? " (a plain restart starts Windows too)" : "") + "; " +
+         (state.next == state.windows ? " (Windows comes first in the boot order)" : "") + "; " +
          where;
 }
 
@@ -132,5 +133,62 @@ SetResult ParseSetResult(std::string_view output, int exitStatus)
   if (!r.done && r.error.empty())
     r.error = exitStatus > 0 ? "exit " + std::to_string(exitStatus) : "no answer";
   return r;
+}
+
+KeepResult ParseKeepResult(std::string_view output, int exitStatus)
+{
+  KeepResult r;
+  std::string bootNext, kept;
+  Lines(output,
+        [&](std::string_view key, std::string_view value)
+        {
+          if (key == "bootnext")
+            bootNext = Value(value);
+          else if (key == "kept")
+            kept = Value(value);
+          else if (key == "error")
+            r.error = Value(value);
+        });
+  const bool ended = exitStatus == 0 || exitStatus == -1;
+  if (r.error == "no-current-entry")
+    r.outcome = KeepResult::Outcome::NO_CURRENT;
+  else if (!r.error.empty() || !ended)
+    r.outcome = KeepResult::Outcome::FAILED;
+  else if (IsEntryNumber(bootNext))
+  {
+    r.outcome = KeepResult::Outcome::SET;
+    r.entry = bootNext;
+  }
+  else if (bootNext == "none" && IsEntryNumber(kept))
+  {
+    r.outcome = KeepResult::Outcome::CHOSEN;
+    r.entry = kept;
+  }
+  else if (bootNext == "none" && kept.empty())
+    r.outcome = KeepResult::Outcome::ALREADY;
+  if (r.outcome == KeepResult::Outcome::FAILED && r.error.empty())
+    r.error = exitStatus > 0 ? "exit " + std::to_string(exitStatus) : "no answer";
+  return r;
+}
+
+std::string Describe(const KeepResult& result)
+{
+  switch (result.outcome)
+  {
+    case KeepResult::Outcome::SET:
+      return "'Reboot' comes back to this system: BootNext=" + result.entry +
+             " (a plain restart would start another entry)";
+    case KeepResult::Outcome::ALREADY:
+      return "'Reboot': a plain restart starts this system already; nothing written";
+    case KeepResult::Outcome::CHOSEN:
+      return "'Reboot': the next start was chosen already (BootNext=" + result.entry +
+             "), left as it is";
+    case KeepResult::Outcome::NO_CURRENT:
+      return "'Reboot' goes by the boot order of the firmware: it does not say which entry this "
+             "start came from, or the PC started by BIOS; nothing written";
+    default:
+      return "'Reboot' goes by the boot order of the firmware: BootNext could not be set (" +
+             result.error + ")";
+  }
 }
 } // namespace KODI::PLATFORM::LINUX::HADESBOOT

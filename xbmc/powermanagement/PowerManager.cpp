@@ -39,6 +39,10 @@
 
 #include "windowing/WinSystem.h"
 
+#if defined(TARGET_LINUX)
+#include "platform/linux/HadesFirmwareBoot.h"
+#endif
+
 #include <list>
 #include <memory>
 
@@ -138,6 +142,12 @@ bool CPowerManager::Hibernate()
 
 bool CPowerManager::Reboot()
 {
+#if defined(TARGET_LINUX)
+  // Hades: the restart comes back to this system (BootNext = BootCurrent), also where the boot order of the firmware
+  // starts Windows first, unless the next start was chosen already ("Restart into Windows"); see HadesFirmwareBoot.h
+  if (CanReboot())
+    KODI::PLATFORM::LINUX::HADESBOOT::KeepThisStartForReboot();
+#endif
   bool success = CanReboot() ? m_instance->Reboot() : false;
 
   if (success)

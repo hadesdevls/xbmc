@@ -38,7 +38,7 @@ TEST(TestHadesBootState, PcOfTheUser)
   EXPECT_EQ(s.next, "0000");
   EXPECT_TRUE(OffersWindows(s));
   const std::string said = Describe(s);
-  EXPECT_NE(said.find("'Restart into Windows' is shown (a plain restart starts Windows too)"),
+  EXPECT_NE(said.find("'Restart into Windows' is shown (Windows comes first in the boot order)"),
             std::string::npos)
       << said;
   EXPECT_NE(said.find("this start came from Boot0003 \"UEFI: HIKSEMI, Partition 1\""),
@@ -102,6 +102,32 @@ TEST(TestHadesBootState, AnswerOfTheHelper)
   EXPECT_FALSE(ParseSetResult("bootnext=none\n", 0).done);
   EXPECT_FALSE(ParseSetResult("bootnext=0000\nerror=not-written\n", 0).done);
   EXPECT_FALSE(ParseSetResult("bootnext=0000\n", 128).done);
+}
+
+TEST(TestHadesBootState, AnswerBeforeReboot)
+{
+  using O = KeepResult::Outcome;
+  KeepResult r = ParseKeepResult("bootnext=0003\n", 0);
+  EXPECT_EQ(r.outcome, O::SET);
+  EXPECT_EQ(r.entry, "0003");
+  EXPECT_NE(Describe(r).find("comes back to this system: BootNext=0003"), std::string::npos);
+  EXPECT_EQ(ParseKeepResult("bootnext=0003\n", -1).outcome, O::SET);
+  EXPECT_EQ(ParseKeepResult("bootnext=none\n", 0).outcome, O::ALREADY);
+  r = ParseKeepResult("bootnext=none\nkept=0000\n", 0);
+  EXPECT_EQ(r.outcome, O::CHOSEN);
+  EXPECT_EQ(r.entry, "0000");
+  EXPECT_NE(Describe(r).find("chosen already (BootNext=0000)"), std::string::npos);
+  r = ParseKeepResult("error=no-current-entry\n", 1);
+  EXPECT_EQ(r.outcome, O::NO_CURRENT);
+  EXPECT_NE(Describe(r).find("started by BIOS; nothing written"), std::string::npos);
+  r = ParseKeepResult("error=not-written\n", 1);
+  EXPECT_EQ(r.outcome, O::FAILED);
+  EXPECT_NE(Describe(r).find("(not-written)"), std::string::npos);
+  EXPECT_EQ(ParseKeepResult("bootnext=0003\n", 1).outcome, O::FAILED);
+  EXPECT_EQ(ParseKeepResult("", 0).outcome, O::FAILED);
+  EXPECT_EQ(ParseKeepResult("", 0).error, "no answer");
+  EXPECT_EQ(ParseKeepResult("sh: can't open\n", 127).error, "exit 127");
+  EXPECT_EQ(ParseKeepResult("bootnext=none\nkept=junk\n", 0).outcome, O::FAILED);
 }
 
 TEST(TestHadesBootState, EntryNumbers)

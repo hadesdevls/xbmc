@@ -59,6 +59,27 @@ struct SetResult
  */
 SetResult ParseSetResult(std::string_view output, int exitStatus);
 
+//! What "hades-bootnext again --keep-chosen" answered before "Reboot".
+struct KeepResult
+{
+  enum class Outcome
+  {
+    SET, //!< BootNext = this start: the restart comes back to this system
+    ALREADY, //!< a plain restart starts this system already: nothing written
+    CHOSEN, //!< the next start was chosen already ("Restart into Windows"): left as it is
+    NO_CURRENT, //!< the firmware does not say which entry this start came from, or the PC started by BIOS
+    FAILED, //!< the firmware did not take it, or no answer
+  };
+  Outcome outcome{Outcome::FAILED};
+  std::string entry; //!< the entry of BootNext: set, or kept
+  std::string error;
+};
+
+KeepResult ParseKeepResult(std::string_view output, int exitStatus);
+
+//! One line for kodi.log: where the restart goes.
+std::string Describe(const KeepResult& result);
+
 //! Four hexadecimal digits in capitals, as the helper writes the number of an entry.
 bool IsEntryNumber(std::string_view value);
 } // namespace KODI::PLATFORM::LINUX::HADESBOOT
