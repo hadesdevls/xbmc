@@ -520,6 +520,8 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   FreeSyncRange(edid, m_freeSyncMin, m_freeSyncMax);
   // Hades: and what NVIDIA's driver names 4K modes by (GetHdmiVicSink())
   m_hdmiVicSink = HdmiVicSinkOf(edid);
+  // Hades: and where the EDID comes from, with the sound formats it declares (GetHdmiPath())
+  m_hdmiPath = EdidHdmiPathOf(edid);
   // Hades: and FreeSync over HDMI, by AMD's block (DeclaresFreeSync())
   m_freeSync = EdidDeclaresFreeSync(edid);
 }
@@ -775,6 +777,24 @@ void CDisplayInfo::LogInfo() const
                   : StringUtils::Format("from {} Hz", m_hdmiForum.vrrMinHz));
   if (m_freeSync)
     CLog::Log(LOGINFO, "[display-info] freesync: declared (AMD's block)");
+  // Hades: where the EDID comes from (EdidHdmiPath.h): through a sound bar, an AV receiver or a switch, what it
+  // declares (the Dolby Vision block, the sound formats, the FRL) is that device's, which can differ from the TV's own
+  if (m_hdmiPath.Between() > 0)
+    CLog::Log(LOGINFO,
+              "[display-info] hdmi address {}: this EDID comes through {} device{} between the source and the "
+              "display (a sound bar, an AV receiver or a switch): its Dolby Vision block, sound formats and FRL are "
+              "what that device passes on, which can differ from the display's own",
+              m_hdmiPath.AddressText(), m_hdmiPath.Between(), m_hdmiPath.Between() == 1 ? "" : "s");
+  else if (m_hdmiPath.Between() == 0)
+    CLog::Log(LOGINFO, "[display-info] hdmi address {}: the source is on an input of the display itself",
+              m_hdmiPath.AddressText());
+  else if (m_hdmiPath.address != EdidHdmiPath::NONE)
+    CLog::Log(LOGINFO, "[display-info] hdmi address {}: says nothing of where the source is",
+              m_hdmiPath.AddressText());
+  {
+    const std::string audio = m_hdmiPath.AudioText();
+    CLog::Log(LOGINFO, "[display-info] sound formats declared: {}", audio.empty() ? "none" : audio);
+  }
 
   if (m_hdr_static_metadata)
   {

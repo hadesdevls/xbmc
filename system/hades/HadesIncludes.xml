@@ -421,6 +421,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.allm),yes)">$ADDON[skin.estuary 61914]</value>
 		<value>$ADDON[skin.estuary 61913]</value>
 	</variable>
+	<variable name="HadesTvAudioVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.audio),none)">$ADDON[skin.estuary 61913]</value>
+		<value>$INFO[Window(Home).Property(hades.tv.audio)]</value>
+	</variable>
 	<variable name="HadesTvDvVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),stdll)">$ADDON[skin.estuary 61919]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),std)">Standard$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
@@ -442,6 +446,10 @@
 	<variable name="HadesTvHdrVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.hdr),none)">$ADDON[skin.estuary 61913]</value>
 		<value>$INFO[Window(Home).Property(hades.tv.hdr)]</value>
+	</variable>
+	<variable name="HadesTvPathVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.path),through)">$ADDON[skin.estuary 54522]$INFO[Window(Home).Property(hades.tv.address), (,)]</value>
+		<value>$ADDON[skin.estuary 54521]$INFO[Window(Home).Property(hades.tv.address), (,)]</value>
 	</variable>
 	<variable name="HadesTvQmsVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.qms),yes)">$ADDON[skin.estuary 61914]</value>
