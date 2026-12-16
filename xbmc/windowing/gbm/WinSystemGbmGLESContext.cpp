@@ -2449,54 +2449,91 @@ void CWinSystemGbmGLESContext::SpeakerPlanInfo(std::map<std::string, std::string
       sent.insert(name);
   sent = SP::Positions(sent);
 
-  // what the display or receiver declares: the speaker allocation of the EDID of the display that
-  // Kodi shows on, where the sink opened the output of that display (its ELD names the same display)
-  std::optional<SP::Places> declared;
-  std::string why;
-  SP::EdidAudio edidAudio;
+  // what the display or receiver declares (SpeakerPlan.h, DeclaredBy()): of the sound output that
+  // the sink opened or, while the audio engine has not said that one, of the output of the path in
+  // use; the EDID of its display where an output of the graphics cards has that display (the one
+  // Kodi shows on, or another: an AV receiver on an output of its own), else its ELD. Worked out
+  // again with every publication of the page: an ELD that comes later, or changes with a mode, is
+  // taken as soon as the audio engine says it.
+  SP::SinkFacts facts;
+  std::string declaredBy;
   if (path != SP::Path::NOT_KNOWN)
   {
     uint64_t generation = 0;
     const std::vector<KODI::UTILS::SoundOutput> outputs =
         KODI::UTILS::CSoundOutputsInUse::Get(generation);
-    const auto opened = std::find_if(
-        outputs.begin(), outputs.end(), [](const KODI::UTILS::SoundOutput& o)
-        { return o.role.find("the output that the sink opened") != std::string::npos; });
-    const auto display = ShownDisplayInfo();
-    if (opened == outputs.end())
-      why = "notknown";
-    else if (opened->kind != KODI::UTILS::SoundOutput::Kind::DISPLAY)
-      why = "other";
-    else if (!display || !KODI::UTILS::SameDisplay(opened->identity,
-                                                   KODI::UTILS::IdentityOfEdid(display->Edid())))
-      why = "otherdisplay";
-    else
+    const auto withRole = [&outputs](const char* role)
     {
-      edidAudio = SP::AudioOfEdid(display->Edid());
-      const SP::Places places =
-          edidAudio.allocation ? SP::Declared(*edidAudio.allocation) : SP::Places{};
-      if (places.empty())
-        why = "none";
-      else
+      return std::find_if(outputs.begin(), outputs.end(), [role](const KODI::UTILS::SoundOutput& o)
+                          { return o.role.find(role) != std::string::npos; });
+    };
+    auto output = withRole("the output that the sink opened");
+    if (output == outputs.end())
+      output = withRole(path == SP::Path::PASSTHROUGH ? "the passthrough output in use"
+                                                      : "the audio output in use");
+    if (output != outputs.end())
+    {
+      facts.output = true;
+      facts.kind = output->kind == KODI::UTILS::SoundOutput::Kind::DISPLAY
+                       ? SP::SinkFacts::Kind::DISPLAY
+                   : output->kind == KODI::UTILS::SoundOutput::Kind::OTHER
+                       ? SP::SinkFacts::Kind::OTHER
+                       : SP::SinkFacts::Kind::UNKNOWN;
+      facts.identity = output->identity.Known();
+      facts.eld = output->eld;
+      const auto display = ShownDisplayInfo();
+      if (facts.identity && display &&
+          KODI::UTILS::SameDisplay(output->identity, KODI::UTILS::IdentityOfEdid(display->Edid())))
       {
-        declared = places;
-        info["hades.audio.declby"] = DisplayModel();
-        std::string off;
-        for (const std::string& name : SP::DeclaredOffPlan(*edidAudio.allocation))
-          off += (off.empty() ? "" : ", ") + name;
-        info["hades.audio.declmore"] = off;
+        facts.shown = true;
+        facts.edid = display->Edid();
+        declaredBy = DisplayModel();
+      }
+      else if (facts.identity)
+      {
+        if (m_DRM)
+          facts.edid = m_DRM->EdidOfSoundDisplay(output->identity);
+        declaredBy = output->identity.model.empty() ? output->identity.MakerLetters()
+                                                    : output->identity.model;
       }
     }
   }
+  const SP::SinkDeclared declared = SP::DeclaredBy(facts);
+  if (declared.places)
+  {
+    info["hades.audio.declby"] = declaredBy;
+    std::string off;
+    for (const std::string& name : declared.off)
+      off += (off.empty() ? "" : ", ") + name;
+    info["hades.audio.declmore"] = off;
+  }
+  info["hades.audio.declfrom"] = declared.from == "eld" ? "eld" : "";
+  // ... and kodi.log says where they come from, each time that changes
+  {
+    const std::string said =
+        declared.places
+            ? StringUtils::Format("{} by {} ({}){}", SP::LayoutName(*declared.places), declaredBy,
+                                  declared.from == "edid"        ? "the EDID of the display shown"
+                                  : declared.from == "edidother" ? "the EDID of its own output"
+                                                                 : "its ELD: no heights",
+                                  declared.off.empty() ? "" : ", and speakers the plan has no place for")
+            : "none: " + declared.why;
+    if (said != m_speakersDeclaredSaid)
+    {
+      m_speakersDeclaredSaid = said;
+      CLog::Log(LOGINFO, "Player information: the speakers that the display or receiver declares: {}",
+                said);
+    }
+  }
   const SP::ObjectStream objects = SP::ObjectStreamOf(codec);
-  const SP::Plan plan = SP::PlanOf(path, SP::Positions(SP::Names(streamLit)), sent, declared,
-                                   objects, SP::ObjectsDeclared(edidAudio, objects));
+  const SP::Plan plan = SP::PlanOf(path, SP::Positions(SP::Names(streamLit)), sent, declared.places,
+                                   objects, SP::ObjectsDeclared(declared.audio, objects));
   info["hades.audio.spk"] = plan.sound;
   info["hades.audio.spkobj"] = plan.objects;
   info["hades.audio.spkdecl"] = plan.declared;
   info["hades.audio.objects"] = plan.objectsSaid;
-  info["hades.audio.decl"] = declared ? SP::LayoutName(*declared) : "";
-  info["hades.audio.declwhy"] = why;
+  info["hades.audio.decl"] = declared.places ? SP::LayoutName(*declared.places) : "";
+  info["hades.audio.declwhy"] = declared.places ? "" : declared.why;
   if (path != SP::Path::DECODED || sentNames.empty())
     return;
   // (by its layout: the plan shows where each channel goes)
@@ -13254,6 +13291,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.audio.declby", ""},
       {"hades.audio.declwhy", ""},
       {"hades.audio.declmore", ""},
+      {"hades.audio.declfrom", ""},
       {"hades.audio.sent", ""},
       {"hades.audio.fold", ""},
       {"hades.audio.folddrop", ""},

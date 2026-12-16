@@ -69,6 +69,9 @@ public:
   //! Hades: who the display of an HDMI or DisplayPort output is, by its audio data (ELD:
   //! KODI::UTILS::IdentityOfEld()); maker 0 when not known
   KODI::UTILS::DisplayIdentity m_displayIdentity;
+  //! Hades: its ELD as ALSA gave it (empty when it has none), for what the display or receiver
+  //! declares of its speakers (KODI::UTILS::SPEAKER_PLAN::AudioOfEld())
+  std::vector<uint8_t> m_eld;
 
   //! Hades: where the sound card of the output is, for the windowing system, which keeps on the
   //! graphics output whose sound is in use (KODI::UTILS::CSoundOutputsInUse): the PCI address of

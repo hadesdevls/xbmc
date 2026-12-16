@@ -848,6 +848,9 @@ private:
   //! video of that number (DVBRIDGE::VideoNumber()); kodi.log says so once a video, after 3 s
   std::chrono::steady_clock::time_point m_speakersUnknownSince{};
   unsigned int m_speakersUnknownVideo{0};
+  //! Hades: what kodi.log said last of the speakers that the display or receiver declares
+  //! (SpeakerPlanInfo())
+  mutable std::string m_speakersDeclaredSaid;
   bool m_speakersUnknownSaid{false};
   //! Hades: the values of the player information that changed a moment ago (lit for 750 ms of the
   //! two beats a second that publish them), from both publications

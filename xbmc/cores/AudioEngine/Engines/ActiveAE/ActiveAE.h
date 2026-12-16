@@ -489,6 +489,7 @@ protected:
     KODI::UTILS::DisplayIdentity identity;
     std::string card;
     std::vector<std::string> suppliers;
+    std::vector<uint8_t> eld; // (its ELD then)
   };
   std::map<std::string, SoundSeen> m_soundSeen;
   //! The channels of "Number of channels" before LimitChannelsToDisplay() (2.0 for S/PDIF)

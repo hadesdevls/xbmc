@@ -4056,7 +4056,8 @@ void CActiveAE::PublishSoundOutputs()
   for (const auto& [key, info] : listed)
   {
     if (info.m_display == CAEDeviceInfo::Display::PRESENT && info.m_displayIdentity.Known())
-      m_soundSeen[key] = {info.m_displayIdentity, info.m_cardDevice, info.m_cardSuppliers};
+      m_soundSeen[key] = {info.m_displayIdentity, info.m_cardDevice, info.m_cardSuppliers,
+                          info.m_eld};
   }
 
   const auto component = CServiceBroker::GetSettingsComponent();
@@ -4115,6 +4116,7 @@ void CActiveAE::PublishSoundOutputs()
       out.fromBefore = true;
       out.card = seen->second.card;
       out.cardSuppliers = seen->second.suppliers;
+      out.eld = seen->second.eld;
       out.why = "it is not listed now";
       outputs.push_back(std::move(out));
       continue;
@@ -4145,10 +4147,14 @@ void CActiveAE::PublishSoundOutputs()
     if (out.kind == SoundOutput::Kind::DISPLAY)
     {
       if (d.m_display == CAEDeviceInfo::Display::PRESENT && d.m_displayIdentity.Known())
+      {
         out.identity = d.m_displayIdentity;
+        out.eld = d.m_eld;
+      }
       else if (seen != m_soundSeen.end())
       {
         out.identity = seen->second.identity;
+        out.eld = seen->second.eld;
         out.fromBefore = true;
         if (out.card.empty())
         {
@@ -4625,6 +4631,11 @@ void CActiveAE::HandleDeviceCountChange(const std::string& driver, bool defaultD
   ChooseOutputsForTheDisplay();
   // Hades: ... and the display of a setting is kept once its output has one (RememberDisplays())
   RememberDisplays();
+  // Hades: ... and what is known of the outputs now, also where the sink stays as it is (below):
+  // an output that was not listed, or had no display, when the audio engine last said its outputs
+  // (an HDMI output whose ELD came after the sink opened) has them now, for the windowing system
+  // and for the speakers that the player information shows (SpeakerPlan.h)
+  PublishSoundOutputs();
 
   const bool passthrough = m_mode == MODE_RAW;
   // Hades: decided with the output that the settings give with the outputs listed again (the

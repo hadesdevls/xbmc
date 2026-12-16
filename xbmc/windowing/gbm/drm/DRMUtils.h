@@ -398,6 +398,15 @@ protected:
   static KEEP_OUTPUTS::GraphicsDevice SurveyDevice(int fd, const std::string& node);
   //! Hades: this device, as SurveyDevice() gives the others
   KEEP_OUTPUTS::GraphicsDevice SurveyOwnDevice() const;
+
+public:
+  //! Hades: the EDID of a display that a sound output plays to (its ELD names it), from the
+  //! output of this device that has it, or of the other devices as they were surveyed for the sound
+  //! (DecideSoundOutputs()); empty where no connected output has it. For the speakers that a
+  //! receiver on an output of its own declares (SpeakerPlan.h).
+  std::vector<uint8_t> EdidOfSoundDisplay(const KODI::UTILS::DisplayIdentity& identity) const;
+
+protected:
   //! Hades: the audio engine says other outputs now (another audio output was chosen) since the
   //! outputs that Kodi does not use were turned off: the outputs that carry their sound now are
   //! kept on, and an output of another device that was turned off comes back (TurnOffOtherDevice()

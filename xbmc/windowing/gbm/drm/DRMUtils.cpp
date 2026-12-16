@@ -1467,6 +1467,7 @@ KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyDevice(int fd, const std::string& 
       const std::vector<uint8_t> edid = EdidOf(fd, *connector);
       output.identity = IdentityOf(edid, output.name);
       output.audio = KODI::UTILS::EdidCarriesAudio(edid);
+      output.edid = edid;
     }
     const std::optional<uint64_t> atomicCrtc =
         atomic ? AtomicCrtcOf(fd, connector->connector_id) : std::nullopt;
@@ -1503,11 +1504,36 @@ KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyOwnDevice() const
       const std::vector<uint8_t> edid = connector->GetEDID();
       output.identity = IdentityOf(edid, output.name);
       output.audio = KODI::UTILS::EdidCarriesAudio(edid);
+      output.edid = edid;
     }
     output.lit = connector->GetPropertyValue("CRTC_ID").value_or(0) != 0;
     device.outputs.push_back(std::move(output));
   }
   return device;
+}
+
+std::vector<uint8_t> CDRMUtils::EdidOfSoundDisplay(const KODI::UTILS::DisplayIdentity& identity) const
+{
+  if (!identity.Known())
+    return {};
+  for (const auto& connector : m_connectors)
+  {
+    if (!connector->IsConnected())
+      continue;
+    std::vector<uint8_t> edid = connector->GetEDID();
+    if (KODI::UTILS::SameDisplay(identity, IdentityOf(edid, connector->GetName())))
+      return edid;
+  }
+  for (const auto& survey : m_otherSurveys)
+  {
+    for (const auto& output : survey.outputs)
+    {
+      if (output.connected && !output.edid.empty() &&
+          KODI::UTILS::SameDisplay(identity, output.identity))
+        return output.edid;
+    }
+  }
+  return {};
 }
 
 bool CDRMUtils::LightOthersForSound()

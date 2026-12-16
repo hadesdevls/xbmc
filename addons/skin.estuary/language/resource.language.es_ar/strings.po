@@ -6616,3 +6616,9 @@ msgstr "Solo declarado"
 msgctxt "#54952"
 msgid "Automatic, keep 2160p"
 msgstr "Automático, mantener 2160p"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: the speakers declared come from the ELD of the sound output alone, which carries no heights (SpeakerPlan.h)
+msgctxt "#54953"
+msgid "ELD only: no heights"
+msgstr "solo ELD: sin alturas"
