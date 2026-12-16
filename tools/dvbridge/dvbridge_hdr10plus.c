@@ -341,6 +341,10 @@ struct dvbridge_hdr10plus_scene {
     AVDOVIMetadata *first; /* those metadata, with a scene refresh: what the first picture of the scene gets */
     AVDOVIMetadata *made;  /* ... and without one: what the next pictures get */
     size_t size;
+    /* the HDR10+ metadata of the last picture that had any, whether metadata could be made of them or not
+     * (dvbridge_hdr10plus_next_of()) */
+    AVDynamicHDRPlus seen;
+    bool have_seen;
 };
 
 struct dvbridge_hdr10plus_scene *dvbridge_hdr10plus_scene_create(void)
@@ -402,6 +406,32 @@ const AVDOVIMetadata *dvbridge_hdr10plus_next(struct dvbridge_hdr10plus_scene *s
     *repeated = true;
     *size = s->size;
     return s->made;
+}
+
+const AVDOVIMetadata *dvbridge_hdr10plus_next_of(struct dvbridge_hdr10plus_scene *s,
+                                                 const AVDynamicHDRPlus *hdr10plus,
+                                                 const AVMasteringDisplayMetadata *mastering,
+                                                 const AVContentLightMetadata *light, size_t *size,
+                                                 bool *repeated, unsigned *of)
+{
+    const AVDOVIMetadata *made = dvbridge_hdr10plus_next(s, hdr10plus, mastering, light, size, repeated);
+    if (!s)
+        return made;
+    if (of) {
+        if (!hdr10plus)
+            *of = DVBRIDGE_HDR10PLUS_NONE;
+        else if (made && repeated && !*repeated)
+            /* (made of them: the first picture of a scene has the metadata with the scene refresh) */
+            *of = DVBRIDGE_HDR10PLUS_OWN | (made == s->first ? DVBRIDGE_HDR10PLUS_CUT : 0);
+        else
+            *of = DVBRIDGE_HDR10PLUS_INCOMPLETE |
+                  (!s->have_seen || !dvbridge_hdr10plus_same_scene(&s->seen, hdr10plus) ? DVBRIDGE_HDR10PLUS_CUT : 0);
+    }
+    if (hdr10plus) {
+        s->seen = *hdr10plus;
+        s->have_seen = true;
+    }
+    return made;
 }
 
 void dvbridge_hdr10plus_units(const uint8_t *data, size_t size, int length_size,
