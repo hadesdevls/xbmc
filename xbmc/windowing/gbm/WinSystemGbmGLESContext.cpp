@@ -11227,8 +11227,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     std::string output = info["hades.out.hdrtype"];
     if (output.empty() && ReadOutputEotf() == CHDROutputRead::Eotf::NO_PROPERTY)
       output = "sdr";
+    // (Hades: and the mode of the output, whose change also starts the projector's wait: the refresh
+    // rate of a video is set once its first picture is decoded, after the video has begun)
     PROJECTOR::FeedSignal(info["hades.src.hdrtype"], output,
-                          stereo != RenderStereoMode::OFF && stereo != RenderStereoMode::MONO);
+                          stereo != RenderStereoMode::OFF && stereo != RenderStereoMode::MONO,
+                          StringUtils::Format("{}x{}@{:.3f}", m_nWidth, m_nHeight, m_fRefreshRate));
   }
   AnnouncePlaybackMode(info);
 }

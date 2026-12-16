@@ -37,8 +37,13 @@ void FeedNewVideo();
  */
 void FeedPicture(double frameRatio, int height, int barRows, const char* barHow, bool measured);
 
-//! The signal (the window system, twice a second): hades.src.hdrtype, hades.out.hdrtype, 3D output
-void FeedSignal(const std::string& source, const std::string& output, bool stereo);
+//! The signal (the window system, twice a second): hades.src.hdrtype, hades.out.hdrtype, 3D output;
+//! Hades: and the mode of the output (its size, refresh rate and layout, as the window system says
+//! them: any text that changes when the mode does)
+void FeedSignal(const std::string& source,
+                const std::string& output,
+                bool stereo,
+                const std::string& mode = std::string());
 
 //! Hades: the control wants the gamut of the SDR picture (while it is on): set by the control, read
 //! by the render thread
@@ -68,6 +73,8 @@ struct Fed
   std::string how;
   HowKind howKind = HowKind::FRAME;
   Signal signal = Signal::NONE;
+  //! Hades: the mode of the output (FeedSignal())
+  std::string mode;
   //! Hades: the gamut of the SDR picture (FeedGamut())
   int gamut = 0;
   //! seconds since the picture, the signal and the gamut were last told (a large value: never)

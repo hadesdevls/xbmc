@@ -41,7 +41,11 @@
  * the projector has timeouts on every step; one command at a time; after a lens memory, no other one
  * for LENS_QUIET_SECONDS (a lens takes many seconds to move, and a JVC answers only once it has). A
  * projector that does not answer, or is off, is asked again after 5 s, then twice as long each time
- * up to 5 minutes, and the user is told once (only while a video plays), not at every try. A command
+ * up to 5 minutes, and the user is told once (only while a video plays), not at every try. Hades:
+ * nothing is sent until the output has lasted SIGNAL_SECONDS (its kind and its mode, as a refresh
+ * rate set for a video), no talk begins sooner than a second after the last one ended, and for
+ * SETTLE_SECONDS after the output changed a projector that is busy or slow (locking onto the new
+ * signal) is asked again every 2 s without a notice (ProjectorPolicy.h, QuietRetry()). A command
  * that the projector refuses is not repeated: it is said once, and in kodi.log with its answer.
  * kodi.log has every byte sent and received (the password aside), and the player information a row
  * while it is on.
@@ -134,8 +138,23 @@ private:
       const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode);
   //! a talk with the projector, stopped by stop (the thread's stop where none is given)
   std::unique_ptr<CSession> MakeSession(const Config& config, const std::atomic<bool>* stop = nullptr);
-  //! a failure of a talk: its retry, its notice (once), its line in the player information
-  void Failed(const Config& config, const Result& result, bool playing, const char* doing);
+  //! a failure of a talk: its retry, its notice (once), its line in the player information; Hades:
+  //! settling, the talk began while the output settled (QuietRetry())
+  void Failed(const Config& config,
+              const Result& result,
+              bool playing,
+              const char* doing,
+              bool settling = false);
+  //! Hades: at the end of a talk (its session closed before): the next one not before
+  //! TalkGapSeconds()
+  struct TalkEnd
+  {
+    explicit TalkEnd(CProjectorControl& control) : m_control(control) {}
+    ~TalkEnd() { m_control.m_talkAfter = m_control.Now() + TalkGapSeconds(); }
+    TalkEnd(const TalkEnd&) = delete;
+    TalkEnd& operator=(const TalkEnd&) = delete;
+    CProjectorControl& m_control;
+  };
   void Notify(const std::string& text);
   void Publish();
   //! Hades: the band that the player controls and the subtitles are kept in (SafeBand()): to the
@@ -161,6 +180,7 @@ private:
   int m_sentCode = -1;
   int m_failures = 0;
   double m_retryAt = 0.0;
+  double m_talkAfter = 0.0; //!< (Hades) TalkEnd
   bool m_blocked = false; //!< the password: nothing more until the settings change
   bool m_addressSaid = false;
   bool m_noticeGiven = false;

@@ -44,7 +44,10 @@
  * mapped to SDR in it); SDR otherwise, as before. A kind is taken once it has lasted SIGNAL_SECONDS
  * (the projector locks onto the new signal first, and its own choice of mode for it comes before
  * Hades' one), and each kind once: a mode the user then chooses on the projector stays until the
- * signal changes (a video paused with its controls shown is still the video).
+ * signal changes (a video paused with its controls shown is still the video). Hades: the wait counts
+ * from the last change of the output itself too (its mode: the refresh rate of a video is set after
+ * the video has begun), and for SETTLE_SECONDS after a change a projector that does not answer is
+ * asked again quietly (QuietRetry()).
  *
  * The player controls inside the picture of a film wider than the screen (SafeBand()): where the
  * projector shows a scope picture (the lens memory or the anamorphic mode of a wide class taken),
@@ -52,6 +55,8 @@
  * or stretched by the anamorphic mode). The controls, the notices and the subtitles are then kept in
  * a band of the shape of the picture (2.40:1 at least, the narrowest band of a scope screen).
  */
+
+#include "ProjectorLink.h"
 
 #include <string>
 
@@ -322,17 +327,35 @@ inline Signal KindOf(
   return Signal::SDR;
 }
 
+/*!
+ * \brief Hades: how long the output is taken to be settling after it changed (its kind of signal, or
+ *        its mode: size, refresh rate, 3D). A projector locks onto a new signal for many seconds (a
+ *        JVC D-ILA behind an AV receiver was seen to take 10 to 13 s), and may answer late, or not at
+ *        all, while it does: a talk that fails then is tried again every SETTLE_RETRY_SECONDS without
+ *        a notice (QuietRetry()), and a command it did not answer is sent again (CommandRefused()).
+ *        A failure that lasts beyond it is said as before.
+ */
+constexpr double SETTLE_SECONDS = 20.0;
+constexpr double SETTLE_RETRY_SECONDS = 2.0;
+
 class CSignalFollow
 {
 public:
-  //! the kind whose mode is to be sent now (once for each change), NONE otherwise
-  Signal Update(double now, Signal signal)
+  /*!
+   * \brief the kind whose mode is to be sent now (once for each change), NONE otherwise. Hades: taken
+   *        once the output has lasted SIGNAL_SECONDS, its kind and its mode (output: its size,
+   *        refresh rate and layout as the window system says them): a mode change of the output,
+   *        such as the refresh rate set for a video, starts the wait again, so that nothing is sent
+   *        to a projector while the output changes under it
+   */
+  Signal Update(double now, Signal signal, const std::string& output = std::string())
   {
     if (signal == Signal::NONE)
       return Signal::NONE;
-    if (signal != m_seen)
+    if (signal != m_seen || output != m_output)
     {
       m_seen = signal;
+      m_output = output;
       m_since = now;
     }
     if (m_seen != m_taken && now - m_since >= SIGNAL_SECONDS)
@@ -343,10 +366,18 @@ public:
     return Signal::NONE;
   }
   Signal Taken() const { return m_taken; }
+  //! Hades: the output changed less than SETTLE_SECONDS ago (its kind or its mode)
+  bool Settling(double now) const
+  {
+    return m_seen != Signal::NONE && now - m_since < SETTLE_SECONDS;
+  }
+  //! Hades: seconds since the output last changed (a large value: never seen)
+  double SinceChange(double now) const { return m_seen != Signal::NONE ? now - m_since : 1e9; }
   void Reset() { *this = CSignalFollow(); }
 
 private:
   Signal m_seen = Signal::NONE;
+  std::string m_output; //!< (Hades) its mode
   Signal m_taken = Signal::NONE;
   double m_since = 0.0;
 };
@@ -440,6 +471,42 @@ inline double RetryAfter(int failures)
   for (int i = 1; i < failures && wait < 300.0; i++)
     wait *= 2.0;
   return wait > 300.0 ? 300.0 : wait;
+}
+
+/*!
+ * \brief Hades: a talk that failed so, begun while the output was settling (CSignalFollow::Settling()),
+ *        is tried again SETTLE_RETRY_SECONDS later, without a notice and without counting as a
+ *        failure (RetryAfter()): a projector locking onto the new signal is busy (JVC: "PJ_NG", which
+ *        its specification says is also "busy with other processing", to be met by connecting again),
+ *        slow to answer, or refuses the connection for a while. A password or an address that is
+ *        wrong is not met so, nor an answer that is not of its protocol.
+ */
+inline bool QuietRetry(Failure failure, bool settling)
+{
+  return settling && (failure == Failure::NO_ANSWER || failure == Failure::BUSY ||
+                      failure == Failure::UNREACHABLE);
+}
+
+/*!
+ * \brief A command that the projector refused, or did not answer, is not sent again (it may have been
+ *        done: a lens that moved; a model ignores a value that it has not). Hades: one that it did
+ *        not answer while the output was settling is (QuietRetry()): a projector locking onto the
+ *        new signal may not have taken it.
+ */
+inline bool CommandRefused(Failure failure, bool settling)
+{
+  return failure == Failure::REJECTED || failure == Failure::NOT_AVAILABLE ||
+         failure == Failure::PROTOCOL || (failure == Failure::NO_ANSWER && !settling);
+}
+
+/*!
+ * \brief Hades: the least time between the end of a talk with the projector and the next one, in
+ *        seconds: the least time between two commands of one talk (Timeouts::gapMs), as a projector
+ *        takes the next command only after the last one, also on another connection
+ */
+inline double TalkGapSeconds()
+{
+  return Timeouts{}.gapMs / 1000.0;
 }
 
 } // namespace PROJECTOR
