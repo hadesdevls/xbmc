@@ -37,6 +37,11 @@ using namespace XFILE;
 
 namespace
 {
+// A source that stops before the end of the file is reopened this many times, after pauses of
+// 0.5, 1, 2 and 4 s: 7.5 s in all, within the 10 s that Read() waits for data.
+constexpr int MAX_SOURCE_REOPENS = 4;
+constexpr std::chrono::milliseconds FIRST_REOPEN_PAUSE{500};
+
 class CFileCacheSource final : public IFileCacheSource
 {
 public:
@@ -347,6 +352,7 @@ void CFileCache::Process()
         m_nSeekResult = m_seekPos;
         m_seekError = 0;
         m_sourcePositionValid = true;
+        m_sourceReopens = 0;
         if (bCompleteReset)
         {
           CLog::Log(LOGDEBUG,
@@ -426,6 +432,33 @@ void CFileCache::Process()
         // and retry:
         continue; // while (!m_bStop)
       }
+      else if (m_fileSize != 0 && m_writePos < m_fileSize &&
+               m_sourceReopens < MAX_SOURCE_REOPENS)
+      {
+        // The source stopped before the end of the file and nothing is left in the cache. An HTTP
+        // server may answer the range request of a seek with 429 (too many requests) or 503;
+        // CCurlFile then reports a successful seek followed by no data, and reporting EOF here
+        // would end playback. Reopen the source at the write position after a short pause that
+        // grows with each attempt; a seek request or StopThread() interrupts the pause.
+        const auto pause = FIRST_REOPEN_PAUSE * (1 << m_sourceReopens);
+        m_sourceReopens++;
+        CLog::Log(LOGWARNING,
+                  "CFileCache::{} - <{}> source read returned {} at {} of {} bytes, reopening it in "
+                  "{} ms (attempt {} of {})",
+                  __FUNCTION__, m_sourcePath, iRead, m_writePos, m_fileSize.load(),
+                  pause.count(), m_sourceReopens, MAX_SOURCE_REOPENS);
+        if (m_seekEvent.Wait(pause))
+        {
+          if (!m_bStop)
+            m_seekEvent.Set(); // hack so that later we realize seek is needed
+          continue; // while (!m_bStop)
+        }
+        const int64_t reopened = m_source->Seek(m_writePos, SEEK_SET);
+        if (reopened != m_writePos)
+          CLog::Log(LOGWARNING, "CFileCache::{} - <{}> reopening at {} returned {}", __FUNCTION__,
+                    m_sourcePath, m_writePos, reopened);
+        continue; // while (!m_bStop)
+      }
       else
       {
         if (iRead < 0)
@@ -454,6 +487,9 @@ void CFileCache::Process()
           break; // while (!m_bStop)
       }
     }
+
+    if (iRead > 0)
+      m_sourceReopens = 0;
 
     int iTotalWrite = 0;
     while (!m_bStop && (iTotalWrite < iRead))

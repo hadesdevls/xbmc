@@ -115,6 +115,7 @@ public:
     int64_t m_forwardCacheSize = 0;
     int64_t m_maxForward = 0;
     bool m_bFilling = false;
+    int m_sourceReopens = 0; // consecutive reopens of a source that stopped before the end
     std::atomic<int64_t> m_fileSize;
     unsigned int m_flags;
     CCriticalSection m_sync;
