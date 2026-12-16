@@ -621,6 +621,10 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             (*buffer)->Return();
           }
           return;
+        // (Hades: the output is opened again in any case: in an error, or by a reconfiguration)
+        case CSinkDataProtocol::OPENFAILED:
+          m_sinkInitFailed = true;
+          return;
         default:
           break;
         }
@@ -1141,6 +1145,15 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           m_extTimeout = 0ms;
           m_state = AE_TOP_CONFIGURED_PLAY;
           return;
+        // Hades: the sink was closed (idle, or after an error) and does not open: as an output that
+        // does not open when it is configured, it is tried again, and the player knows meanwhile
+        case CSinkDataProtocol::OPENFAILED:
+          CLog::Log(LOGERROR, "CActiveAE - the output did not open again for a packet");
+          m_sinkInitFailed = true;
+          m_extError = true;
+          m_state = AE_TOP_ERROR;
+          m_extTimeout = 500ms;
+          return;
         default:
           break;
         }
@@ -1235,6 +1248,8 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           {
             (*buffer)->Return();
           }
+          return;
+        case CSinkDataProtocol::OPENFAILED: // (Hades: it is opened when this state ends)
           return;
         default:
           break;
@@ -2144,6 +2159,11 @@ bool CActiveAE::SinkHold(AEDelayStatus& device, std::deque<CSampleBuffer*>& unwr
   Message* msg;
   while (m_sink.m_dataPort.ReceiveInMessage(&msg))
   {
+    if (msg->signal == CSinkDataProtocol::OPENFAILED)
+    {
+      m_sinkInitFailed = true;
+      m_extError = true;
+    }
     CSampleBuffer* buffer = msg->data ? *reinterpret_cast<CSampleBuffer**>(msg->data) : nullptr;
     if (buffer && held && msg->signal == CSinkDataProtocol::RETURNUNWRITTEN)
       unwritten.push_back(buffer);
