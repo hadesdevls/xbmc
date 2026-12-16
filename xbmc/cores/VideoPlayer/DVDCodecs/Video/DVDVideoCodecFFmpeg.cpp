@@ -1225,19 +1225,15 @@ void CDVDVideoCodecFFmpeg::RestartAfterDrain()
   std::deque<CDrainRestart::Kept> kept = m_drainRestart.TakeKept();
   const double accessTime = m_drainRestart.AccessTime();
   const size_t count = kept.size();
-  double lastGiven;
-  const bool given = m_drainRestart.LastGiven(lastGiven);
   Reset();
-  m_drainRestart.GiveAgain(std::move(kept), given, lastGiven);
+  m_drainRestart.GiveAgain(std::move(kept));
   const unsigned restarts = m_drainRestart.Restarts();
   if (restarts <= 10 || restarts % 100 == 0)
     CLog::Log(LOGINFO,
               "CDVDVideoCodecFFmpeg: the stream goes on after its decoder was drained (it had run "
               "dry); the decoder starts again at its random-access point of {:.3f} s, with the {} "
-              "packets since then given again, whose pictures went out before and are left out "
-              "(and so are those presented before the last one that went out, which cannot go "
-              "out in their order any more), so that no other picture is lost{} (restart {} of "
-              "this stream)",
+              "packets since then given again, whose pictures went out before and are left out, "
+              "so that no picture is lost{} (restart {} of this stream)",
               accessTime / DVD_TIME_BASE, count,
 #ifdef HAVE_DVBRIDGE
               m_dvFel ? "; the Dolby Vision enhancement layer starts again with it" : "",
@@ -1473,13 +1469,9 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
 #endif
     if (result == VC_EOF)
       m_drainRestart.Ended();
-    if (result != VC_PICTURE || pVideoPicture->pts == DVD_NOPTS_VALUE)
+    if (result != VC_PICTURE || pVideoPicture->pts == DVD_NOPTS_VALUE ||
+        !m_drainRestart.Drop(pVideoPicture->pts))
       break;
-    if (!m_drainRestart.Drop(pVideoPicture->pts))
-    {
-      m_drainRestart.Given(pVideoPicture->pts);
-      break;
-    }
 #ifdef HAVE_DVBRIDGE
     // (the counts of the enhancement layer are of the pictures that go out)
     if (m_dvFel && !pVideoPicture->doviLayerNotDecoded)
@@ -2585,6 +2577,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
 
   if (pVideoPicture->pts != DVD_NOPTS_VALUE)
     m_decoderPts = pVideoPicture->pts;
+  // Hades: a picture made from a packet given again after a drain is told by the mark its packet
+  // carried (CDrainRestart: GetPicture() leaves it out)
+  if (pVideoPicture->pts != DVD_NOPTS_VALUE)
+    m_drainRestart.Decoded(m_pFrame->opaque_ref, pVideoPicture->pts);
 
   if (m_requestSkipDeint)
   {
