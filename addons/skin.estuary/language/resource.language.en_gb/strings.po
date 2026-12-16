@@ -1308,7 +1308,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of #31696
 msgctxt "#31697"
-msgid "When Dolby Vision cannot be sent as such (a display without it, or a TV input in its game mode), Hades rebuilds the video from its Dolby Vision data and sends it as HDR10. A Dolby Vision video whose base layer is no picture by itself (profile 5, as streaming services use) is always rebuilt, whatever this says: played as it is, its colours would be wrong. This setting is for the other Dolby Vision videos (profiles 7 and 8): while it is on, the settings below can have them rebuilt too; while it is off, they play their own HDR10 base picture. Where rebuilding fails, the video plays as Kodi plays it. On by default. Takes effect from the next video."
+msgid "When Dolby Vision cannot be sent as such (a display without it, a TV input in its game mode with Low-Latency off, or one whose Low-Latency peak and colours cannot be used), Hades rebuilds the video from its Dolby Vision data, enhancement layer included, and sends it as HDR10: the display shows it in its HDR10 mode. A Dolby Vision video whose base layer is no picture by itself (profile 5, as streaming services use) is always rebuilt, whatever this says: played as it is, its colours would be wrong. This setting is for the other Dolby Vision videos (profiles 7 and 8): while it is on, the settings below can have them rebuilt too; while it is off, they play their own HDR10 base picture. Where rebuilding fails, the video plays as Kodi plays it. On by default. Takes effect from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -1667,7 +1667,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of #31772 (core #39833)
 msgctxt "#31773"
-msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off (the default): the picture is sent as it was mastered and the display adapts it. To this display: Hades adapts the picture itself, shot by shot, to the peak brightness and colours set below, and tells the display that the picture now fits it. While 'Show Dolby Vision as HDR10 when the display cannot' is on, every Dolby Vision video that is not sent natively is then sent this way. Turn off the display's own dynamic tone mapping for HDR10. The studio's trims are not applied. Takes effect from the next video."
+msgid "For projectors and HDR10 displays that adapt HDR10 poorly. It applies where Dolby Vision goes out as HDR10 (see 'Show Dolby Vision as HDR10 when the display cannot'): the display is then in its HDR10 mode, not its Dolby Vision mode. Off (the default): the picture is sent as it was mastered, and the display adapts it from the HDR10 metadata alone. To this display: Hades adapts the picture itself, shot by shot from the Dolby Vision metadata, to the peak brightness and colours set below, and tells the display that the picture now fits it; turn off the display's own dynamic tone mapping for HDR10. While 'Show Dolby Vision as HDR10 when the display cannot' is on, every Dolby Vision video that is not sent natively is then sent this way. The studio's trims are not applied. This is not Low-Latency, which keeps the display in its Dolby Vision mode. Takes effect from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -2387,7 +2387,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvlowlatency" (core #39871)
 msgctxt "#31921"
-msgid "Some TV inputs offer Dolby Vision only as Low-Latency (their game mode). With this on, Hades sends Dolby Vision that way and does the tone mapping to your display itself, with its own method and not Dolby's. Off by default: such an input then plays the video as HDR10, and Hades shows a notice. On some TVs, turning off the game mode brings back Dolby Vision Standard. A TV input that takes Standard keeps it. Takes effect from the next video."
+msgid "Dolby Vision comes in two forms. Standard: the TV maps the picture to its screen itself, with Dolby's processing; most Dolby Vision TVs take it, and Hades uses it wherever it can. Low-Latency: the source maps the picture, and the TV shows it as it comes; some TV inputs offer only this form (their game mode). With this on, Hades sends Low-Latency to such an input and does that mapping itself, with its own method and not Dolby's, to the peak and colours the TV gives for it. Off by default: such an input then gets the video as HDR10 (see 'Show Dolby Vision as HDR10 when the display cannot'), and Hades shows a notice. On some TVs, turning off the game mode brings back Standard. Where the peak and colours the TV gives for Low-Latency cannot be used, it gets HDR10 as well; 'Low-Latency: peak and colours set here' sets them by hand. Takes effect from the next video."
 msgstr ""
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
@@ -2920,7 +2920,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllalways" (core #40967)
 #: system/settings/settings.xml
 msgctxt "#32257"
-msgid "Sends Low-Latency also to TV inputs that accept Dolby Vision Standard, so that Hades does the tone mapping instead of the TV. For a projector, or a display whose own Dolby Vision mapping you do not want. This changes the picture: the TV's mapping is the one the film was graded for. Takes effect from the next video."
+msgid "Sends Low-Latency also to displays that take Dolby Vision Standard, so that Hades maps the picture instead of the display. For a projector, or a display whose own Dolby Vision mapping you do not want. This changes the picture: Standard, the display's own mapping, is the one the film was graded for. Where the peak and colours the display gives for Low-Latency cannot be used, Hades sends Standard instead, as without this setting; 'Low-Latency: peak and colours set here' sets them by hand. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvllmanual" (core #40968)
@@ -2932,7 +2932,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllmanual" (core #40969)
 #: system/settings/settings.xml
 msgctxt "#32259"
-msgid "Maps Low-Latency video to the peak brightness and colours set below instead of the ones your display announces. For a display that announces more or less than it really shows, such as a projector or a display you have measured. Takes effect from the next video."
+msgid "Maps Low-Latency video to the peak brightness and colours set below instead of the ones your display gives for Low-Latency. For a display that gives more or less than it really shows, such as a projector or a display you have measured, or one whose own values Hades cannot use. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvllpeak" (core #40970)
@@ -2956,7 +2956,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvllgamut" (core #40973)
 #: system/settings/settings.xml
 msgctxt "#32263"
-msgid "The range of colours (inside BT.2020) that Low-Latency Dolby Vision is mapped into. Takes effect from the next video."
+msgid "The range of colours that Low-Latency Dolby Vision is mapped into. BT.2020 is the widest that the signal carries: choose it for a display that covers it, or that gives colours beyond it. DCI-P3 (D65) suits most HDR projectors and TVs. Takes effect from the next video."
 msgstr ""
 
 #. Hades: the value of the row "RPU" on the Dolby Vision page of the player information: measured from the picture of an HDR10 video because this output cannot send HDR10 (its driver has no HDR metadata for it) and the display takes Dolby Vision
@@ -4519,4 +4519,9 @@ msgstr ""
 #. Hades, Display row of the Dolby Vision page of the player information: no Dolby Vision block in an EDID that was not read whole, so whether the TV input offers it is not known
 msgctxt "#41172"
 msgid "unknown: EDID read in part"
+msgstr ""
+
+#. Reason on the Dolby Vision page of the player information: the display offers Dolby Vision Low-Latency only, and the target its Dolby Vision block gives for it cannot be used (hades.dv.reason lltarget)
+msgctxt "#41173"
+msgid "DV Low-Latency only, its peak or colours cannot be used"
 msgstr ""

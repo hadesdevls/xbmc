@@ -1621,6 +1621,21 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     reason = "the output driver cannot send Dolby Vision Low-Latency (it has no "
              "DVBRIDGE_DV_LOW_LATENCY_LAB or NV_HDMI_DV_LOW_LATENCY)";
   }
+  else if (lowLatency && info &&
+           DV_DISPLAY::LowLatencyWayOf(info->SupportsStandardDolbyVision(), true, true,
+                                       DVLowLatencyAlways(),
+                                       [this] { return DVLowLatencyTargetUsable(); }) ==
+               DV_DISPLAY::LowLatencyWay::NO_TARGET)
+  {
+    // Hades: a display of Low-Latency only (NativeDVLowLatencyOverStandard() takes Standard where
+    // the display has it) whose target cannot be mapped to: no native output, and its Dolby Vision
+    // plays as on a display without it. It was refused when its first picture came
+    // ("low-latency-mapping"), and played as its base layer, without its enhancement layer.
+    code = "lltarget";
+    reason = "the display offers Dolby Vision Low-Latency only, and the target its Dolby Vision "
+             "block gives for it cannot be used (the warning before says why); \"Low-Latency: peak "
+             "and colours set here\" (System > Display) sets one";
+  }
   else if (hdmi14b && !COutputHandover::SupportsHdmi14b(*connector))
   {
     // Hades: a kernel or NVIDIA module without the HDMI 1.4b signalling of the tunnel (fail closed:
@@ -1712,9 +1727,16 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                         ? ", on a dual-mode DisplayPort connector that the graphics card drives "
                           "as HDMI (NV_DUAL_MODE_TMDS is 1)"
                         : "") +
-                   (lowLatency ? ", as Dolby Vision Low-Latency (the display offers no other), the "
-                                 "picture mapped to the display by LibreELEC Hades"
-                               : "") +
+                   // Hades: ... and why Low-Latency: the display offers no other, or the settings
+                   // ask for it where the display takes Standard too (it said "offers no other" for
+                   // both: issue #25)
+                   (!lowLatency ? ""
+                    : NativeDVLowLatencyOverStandard()
+                        ? ", as Dolby Vision Low-Latency, which the settings ask for also where the "
+                          "display takes Dolby Vision Standard (\"Low-Latency also where the TV takes "
+                          "Standard\" is on), the picture mapped to the display by LibreELEC Hades"
+                        : ", as Dolby Vision Low-Latency (the display offers no other), the picture "
+                          "mapped to the display by LibreELEC Hades") +
                    (hdmi14b ? ", with the older signalling that the display asks for, the HDMI "
                               "1.4b vendor InfoFrame (\"Dolby Vision with the older signalling "
                               "(HDMI 1.4b)\", System > Display, is on)"
@@ -1899,8 +1921,23 @@ bool CWinSystemGbm::NativeDVLowLatencyOverStandard() const
   // too and that is asked (videoscreen.hadesdvllalways, off by default: the mapping is then that of
   // Hades, not that of the display)
   const auto info = DVDisplayInfo();
-  return info && info->SupportsStandardDolbyVision() && info->GetDolbyVideoBlock().valid &&
-         info->GetDolbyVideoBlock().lowLatency && DVLowLatencyAlways();
+  if (!info || !info->SupportsStandardDolbyVision())
+    return false;
+  // Hades: ... where its Low-Latency target can be used. Where it cannot, the display's Standard,
+  // which it takes: refused when its first picture came, it played the base layer as HDR10, without
+  // the enhancement layer, while Standard with it worked on the same display (issue #25)
+  const DV_DISPLAY::LowLatencyWay way = DV_DISPLAY::LowLatencyWayOf(
+      true, info->GetDolbyVideoBlock().valid && info->GetDolbyVideoBlock().lowLatency,
+      DVLowLatencyOn(), DVLowLatencyAlways(), [this] { return DVLowLatencyTargetUsable(); });
+  if (way != DV_DISPLAY::LowLatencyWay::STANDARD)
+    return way == DV_DISPLAY::LowLatencyWay::LOW_LATENCY;
+  if (!m_dvLlFellBackTold.exchange(true))
+    CLog::Log(LOGINFO,
+              "DVBridge: Dolby Vision Low-Latency is asked also where the display takes Standard "
+              "(videoscreen.hadesdvllalways), but the Low-Latency target of this display cannot be "
+              "used (the line before says why): this video goes out as Dolby Vision Standard, which "
+              "the display takes");
+  return false;
 }
 
 DV_DISPLAY::Signal CWinSystemGbm::NativeDVSignal() const
@@ -2057,8 +2094,11 @@ bool CWinSystemGbm::DVNewVideo()
                 : now == 2 ? "off"
                            : "automatic (boards where it was seen working)");
   }
-  // Hades: and Dolby Vision Low-Latency
+  // Hades: and Dolby Vision Low-Latency (and what is decided of it once a video: whether its target
+  // can be used, DVLowLatencyTargetUsable(), and the fall back to Standard told)
   {
+    ++m_dvVideoGeneration;
+    m_dvLlFellBackTold = false;
     const bool before = m_dvLowLatencyOn > 0;
     m_dvLowLatencyOn = -1;
     const bool now = DVLowLatencyOn();

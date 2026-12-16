@@ -806,6 +806,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edidpart)">$ADDON[skin.estuary 41171]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lloff)">$LOCALIZE[31926]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lldriver)">$LOCALIZE[31927]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lltarget)">$ADDON[skin.estuary 41173]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hdmi14bdriver)">$LOCALIZE[31932]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),legacy)">$LOCALIZE[31684]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),invalid)">$LOCALIZE[31687]</value>
