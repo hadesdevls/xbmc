@@ -20,7 +20,24 @@ struct addrinfo;
 namespace KODI::NETWORK
 {
 std::string SelectDNSAddress(const addrinfo* results);
-}
+
+/*!
+ * \brief getaddrinfo(), without waiting for a resolver that never answers one of the two families
+ *
+ * A lookup of both families (AF_UNSPEC) sends the queries for IPv4 (A) and IPv6 (AAAA) together
+ * and returns when both are answered. A resolver that never answers AAAA queries (some routers
+ * do) leaves it waiting for its timeout once per attempt: glibc sends the two queries three times,
+ * 15 s with one nameserver, and then returns the IPv4 address that came at once. For such a
+ * lookup the IPv4 one runs beside it, as libcurl and RFC 8305 do: once it is answered, the lookup
+ * of both families has 50 ms more (the resolution delay of RFC 8305), and whenever it answers by
+ * then its answer is returned, as getaddrinfo() returns it (both families in the order of RFC
+ * 6724). Otherwise the IPv4 answer is returned. A name without an IPv4 address waits for both,
+ * as before. Any other lookup is getaddrinfo() itself.
+ *
+ * \return 0 and the addresses in \p res (freed with freeaddrinfo()), or the error of getaddrinfo()
+ */
+int GetAddrInfo(const char* node, const char* service, const addrinfo* hints, addrinfo** res);
+} // namespace KODI::NETWORK
 
 class CDNSNameCache final
 {
