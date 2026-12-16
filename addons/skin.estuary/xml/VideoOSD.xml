@@ -180,6 +180,13 @@
 						</include>
 						<onclick>Info</onclick>
 					</control>
+					<control type="radiobutton" id="70049">
+						<include content="OSDButton">
+							<param name="texture" value="osd/fullscreen/buttons/processinfo.png"/>
+						</include>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>ActivateWindow(playerprocessinfo)</onclick>
+					</control>
 					<control type="radiobutton" id="70044">
 						<include content="OSDButton">
 							<param name="texture" value="osd/fullscreen/buttons/bookmarks.png"/>
