@@ -993,6 +993,12 @@
 		<!-- the beds and the dynamic objects of Dolby Atmos: "bed 7.1.2 + 9 objects" -->
 		<value>$INFO[Player.Process(audiobedlayout),$ADDON[skin.estuary 32242] , + ]$INFO[Player.Process(audio.object.count),, $ADDON[skin.estuary 32243]]</value>
 	</variable>
+	<!-- Hades: the sound on the overview, where decoded to PCM without its reason: the heading says it, and the
+	     audio page in full -->
+	<variable name="HadesOvAudioOutVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 31821]</value>
+		<value>$VAR[HadesAudioOutVar]</value>
+	</variable>
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$LOCALIZE[31822]</value>
 		<!-- (Hades: decoded because "Sync playback to display" is on, hades.audio.why: as in Kodi, sound

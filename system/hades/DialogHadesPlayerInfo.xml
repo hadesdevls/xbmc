@@ -815,7 +815,7 @@
 							<height>44</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVLayersShortVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -1032,7 +1032,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$VAR[HadesAudioOutVar]</label>
+							<label>$VAR[HadesOvAudioOutVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
 							<scroll>false</scroll>
@@ -1054,7 +1054,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>210</width>
+							<width>170</width>
 							<height>44</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -1067,13 +1067,13 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>210</left>
+							<left>170</left>
 							<top>0</top>
-							<width>330</width>
+							<width>370</width>
 							<height>44</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvSubtitlesVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -1286,7 +1286,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>100</width>
+							<width>70</width>
 							<height>44</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -1299,9 +1299,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>100</left>
+							<left>70</left>
 							<top>0</top>
-							<width>440</width>
+							<width>470</width>
 							<height>44</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -1759,7 +1759,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>110</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -1772,13 +1772,13 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>110</left>
 							<top>0</top>
-							<width>280</width>
+							<width>420</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesSourceFormatVar]$INFO[VideoPlayer.HdrDetail, P]</label>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.src.hdrtype),1)</visible>
@@ -1788,13 +1788,13 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>110</left>
 							<top>0</top>
-							<width>280</width>
+							<width>420</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesSourceFormatVar]$INFO[VideoPlayer.HdrDetail, P]</label>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.src.hdrtype),1)</visible>
@@ -2506,7 +2506,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>330</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -2519,9 +2519,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>330</left>
 							<top>0</top>
-							<width>280</width>
+							<width>200</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -2535,9 +2535,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>330</left>
 							<top>0</top>
-							<width>280</width>
+							<width>200</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -3006,7 +3006,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>200</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -3019,9 +3019,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>200</left>
 							<top>0</top>
-							<width>280</width>
+							<width>330</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -3049,7 +3049,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>200</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -3062,9 +3062,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>200</left>
 							<top>0</top>
-							<width>280</width>
+							<width>330</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -3386,7 +3386,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>330</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -3399,9 +3399,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>330</left>
 							<top>0</top>
-							<width>280</width>
+							<width>200</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -3415,9 +3415,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>330</left>
 							<top>0</top>
-							<width>280</width>
+							<width>200</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -3446,7 +3446,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>330</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -3459,9 +3459,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>330</left>
 							<top>0</top>
-							<width>280</width>
+							<width>200</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -3475,9 +3475,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>330</left>
 							<top>0</top>
-							<width>280</width>
+							<width>200</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -4104,7 +4104,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>160</width>
+							<width>140</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -4117,9 +4117,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>160</left>
+							<left>140</left>
 							<top>0</top>
-							<width>370</width>
+							<width>390</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -4319,7 +4319,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>160</width>
+							<width>200</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -4332,9 +4332,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>160</left>
+							<left>200</left>
 							<top>0</top>
-							<width>370</width>
+							<width>330</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -4912,7 +4912,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>340</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -4925,9 +4925,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>340</left>
 							<top>0</top>
-							<width>280</width>
+							<width>190</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -4941,9 +4941,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>340</left>
 							<top>0</top>
-							<width>280</width>
+							<width>190</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5574,7 +5574,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>150</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5587,9 +5587,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>150</left>
 							<top>0</top>
-							<width>280</width>
+							<width>380</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5617,7 +5617,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>60</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5630,9 +5630,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>60</left>
 							<top>0</top>
-							<width>280</width>
+							<width>470</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5660,7 +5660,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>60</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5673,9 +5673,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>60</left>
 							<top>0</top>
-							<width>280</width>
+							<width>470</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5703,7 +5703,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>60</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5716,9 +5716,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>60</left>
 							<top>0</top>
-							<width>280</width>
+							<width>470</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5746,7 +5746,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>60</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5759,9 +5759,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>60</left>
 							<top>0</top>
-							<width>280</width>
+							<width>470</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -5915,7 +5915,7 @@
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesAudioCodecVar]</label>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.audio.format),1)</visible>
@@ -5931,7 +5931,7 @@
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesAudioCodecVar]</label>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.audio.format),1)</visible>
@@ -6085,7 +6085,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>230</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6098,13 +6098,13 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>230</left>
 							<top>0</top>
-							<width>280</width>
+							<width>300</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -6128,7 +6128,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>230</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6141,13 +6141,13 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>230</left>
 							<top>0</top>
-							<width>280</width>
+							<width>300</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -6300,7 +6300,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>180</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6313,13 +6313,13 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>180</left>
 							<top>0</top>
-							<width>280</width>
+							<width>350</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, · ,]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -6343,7 +6343,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>320</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6356,9 +6356,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>320</left>
 							<top>0</top>
-							<width>280</width>
+							<width>210</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -6431,7 +6431,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>280</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6444,9 +6444,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>280</left>
 							<top>0</top>
-							<width>280</width>
+							<width>250</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -6469,7 +6469,7 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>66</height>
+						<height>90</height>
 						<visible>!String.IsEmpty(VideoPlayer.AudioCodec)</visible>
 						<control type="label">
 							<left>0</left>
@@ -6488,13 +6488,13 @@
 						</control>
 						<control type="label">
 							<left>0</left>
-							<top>28</top>
+							<top>30</top>
 							<width>530</width>
-							<height>36</height>
+							<height>58</height>
 							<align>right</align>
-							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
+							<wrapmultiline>true</wrapmultiline>
 							<label>$VAR[HadesAudioOutVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -7960,13 +7960,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>36</height>
+						<height>90</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.step))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>270</width>
-							<height>36</height>
+							<width>530</width>
+							<height>30</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -7978,14 +7978,14 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>270</left>
-							<top>0</top>
-							<width>260</width>
-							<height>36</height>
+							<left>0</left>
+							<top>30</top>
+							<width>530</width>
+							<height>58</height>
 							<align>right</align>
-							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
+							<wrapmultiline>true</wrapmultiline>
 							<label>$VAR[HadesInfoDVStepVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -8003,13 +8003,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>36</height>
+						<height>66</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.menus))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>270</width>
-							<height>36</height>
+							<width>530</width>
+							<height>30</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -8021,9 +8021,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>270</left>
-							<top>0</top>
-							<width>260</width>
+							<left>0</left>
+							<top>28</top>
+							<width>530</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
@@ -8330,7 +8330,7 @@
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesSysGpuVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
