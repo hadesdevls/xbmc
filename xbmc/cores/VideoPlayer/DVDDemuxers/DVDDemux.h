@@ -415,6 +415,13 @@ public:
    *        stream Dolby Vision.
    */
   virtual void DVOutputChoiceChanged() {}
+
+  /*!
+   * \brief Hades: the video stream (its uniqueId) of a file that carries the picture twice, as Dolby
+   *        Vision and as HDR10+, that the settings and the display choose
+   *        (CDVDDemuxFFmpeg::ChooseHdrStream()); -1 where there is no such choice
+   */
+  virtual int GetPreferredVideoStream() const { return -1; }
 #endif
 
   /*

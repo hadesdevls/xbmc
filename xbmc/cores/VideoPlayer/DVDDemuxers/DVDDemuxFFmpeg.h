@@ -131,6 +131,7 @@ public:
 
 #ifdef HAVE_DVBRIDGE
   void DVOutputChoiceChanged() override;
+  int GetPreferredVideoStream() const override { return m_preferredVideo; }
 #endif
 
   bool Aborted();
@@ -372,6 +373,13 @@ protected:
   std::map<int, StreamHdrType> m_dvHdrBefore;
   //! Hades: a Dolby Vision stream with HDR10+ metadata of its own, and which of them it is sent with
   void ProbeDualHdr10Plus(CDemuxStream* stream, int streamIdx, const uint8_t* data, int size);
+  //! Hades: a file that carries the picture twice, as Dolby Vision and as HDR10+, in two video
+  //! streams: the one that plays (GetPreferredVideoStream(), DVBRIDGE::TwoStreamsOf())
+  void ChooseHdrStream();
+  //! ... whether the first packets of the HDR10 stream carry HDR10+ metadata, read ahead into
+  //! m_prefetched; what was looked at, for the log
+  std::string FindHdr10Plus(int index, bool& seen);
+  int m_preferredVideo{-1};
   void UpdateDualHdr10Plus(CDemuxStream* stream, int streamIdx);
   void ProbeHdr10Plus(CDemuxStream* stream,
                       int streamIdx,

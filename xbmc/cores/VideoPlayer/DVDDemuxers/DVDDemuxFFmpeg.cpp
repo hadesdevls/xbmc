@@ -859,6 +859,12 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
   if (!fileinfo)
     PrefetchForSoftTelecine();
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: the picture twice, as Dolby Vision and as HDR10+: the stream that plays
+  if (!fileinfo)
+    ChooseHdrStream();
+#endif
+
   // Hades: the editions of a Matroska file (ffmpeg-9940), for the cuts of the one chosen before
   // playback (VideoPlayer); kodi.log says what there is
   m_mkvEditions = {};
@@ -1643,6 +1649,110 @@ void CDVDDemuxFFmpeg::UpdateDualHdr10Plus(CDemuxStream* stream, int streamIdx)
   video->changes++;
   CLog::Log(LOGINFO, "CDVDDemuxFFmpeg: stream {} plays as {} from here on: it is opened again", streamIdx,
             wins ? "the HDR10+ it also is" : "Dolby Vision");
+}
+
+// Hades: a file that carries the picture twice, as a video stream with a Dolby Vision record of its own
+// and one of HDR10 (or HDR10+) without Dolby Vision, plays the one that videoscreen.hadesdualhdr and the
+// display choose (DVBRIDGE::TwoStreamsOf()), as a stream with both does; Kodi opened the first stream
+// flagged default, or the first. Whether the HDR10 stream has HDR10+ metadata is known from its first
+// packets, read ahead only where the choice depends on it (FindHdr10Plus()). Two tracks of one Dolby
+// Vision picture (CDVLayerMerge) are one stream here, not two; a stream the user chose for the file
+// stays (VideoPlayer).
+void CDVDDemuxFFmpeg::ChooseHdrStream()
+{
+  m_preferredVideo = -1;
+  int dolbyVision = -1;
+  int hdr10 = -1;
+  int profile = 0;
+  for (const auto& [index, stream] : m_streams)
+  {
+    if (!stream || stream->type != StreamType::VIDEO)
+      continue;
+    const auto* video = static_cast<const CDemuxStreamVideo*>(stream);
+    if (video->hdr_type == StreamHdrType::HDR_TYPE_DOLBYVISION && video->dovi.dv_profile != 0)
+    {
+      if (dolbyVision < 0)
+      {
+        dolbyVision = index;
+        profile = video->dovi.dv_profile;
+      }
+    }
+    else if ((video->hdr_type == StreamHdrType::HDR_TYPE_HDR10 ||
+              video->hdr_type == StreamHdrType::HDR_TYPE_HDR10PLUS) &&
+             video->dovi.dv_profile == 0 && hdr10 < 0)
+      hdr10 = index;
+  }
+  if (dolbyVision < 0 || hdr10 < 0)
+    return;
+  int setting = 0;
+  bool nativeDV = false;
+  bool hdr10Plus = false;
+  DVBRIDGE::TwoStreamsDisplay(setting, nativeDV, hdr10Plus);
+  bool seen = false;
+  std::string looked = "not needed for the choice";
+  if (DVBRIDGE::TwoStreamsNeedHdr10Plus(setting, nativeDV, hdr10Plus))
+    looked = FindHdr10Plus(hdr10, seen);
+  const DVBRIDGE::TwoStreams verdict = DVBRIDGE::TwoStreamsOf(setting, nativeDV, hdr10Plus, seen);
+  m_preferredVideo = DVBRIDGE::TwoStreamsPick(verdict, m_streams[dolbyVision]->uniqueId,
+                                              m_streams[hdr10]->uniqueId);
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: the picture twice, Dolby Vision (stream {}, profile {}) and HDR10 "
+            "(stream {}; HDR10+ metadata in its first packets: {}); the display takes native Dolby "
+            "Vision: {}, HDR10+: {}; \"Videos with both Dolby Vision and HDR10+\" "
+            "(videoscreen.hadesdualhdr): {}: {}",
+            dolbyVision, profile, hdr10, looked, nativeDV ? "yes" : "no", hdr10Plus ? "yes" : "no",
+            setting == static_cast<int>(DVBRIDGE::DualHdr::HDR10PLUS) ? "HDR10+" : "Dolby Vision",
+            DVBRIDGE::TwoStreamsText(verdict));
+}
+
+// Hades: only a file read from its start by a plain input, as PrefetchForSoftTelecine(): a disc has
+// its navigation run inside the reading, and a stream that is live must not be read ahead; the
+// packets go to the player after, as if they had not been read (ReadFrame())
+std::string CDVDDemuxFFmpeg::FindHdr10Plus(int index, bool& seen)
+{
+  static constexpr unsigned int MAX_UNITS = 24;
+  static constexpr size_t MAX_PACKETS = 600;
+  static constexpr size_t MAX_BYTES = 32 * 1024 * 1024;
+  static constexpr auto MAX_TIME = std::chrono::milliseconds(1500);
+
+  seen = false;
+  if (!m_pFormatContext || !m_pInput || !m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE) ||
+      m_pInput->IsRealtime() || m_checkTransportStream || !m_prefetched.empty() ||
+      m_dvBaseIndex >= 0 || index < 0 ||
+      static_cast<unsigned int>(index) >= m_pFormatContext->nb_streams)
+    return "not known (not read ahead: not a file read from its start by a plain input)";
+  const AVCodecParameters* par = m_pFormatContext->streams[index]->codecpar;
+  if (par->codec_id != AV_CODEC_ID_HEVC)
+    return "not known (not HEVC)";
+  const int lengthSize = CDVLayerMerge::LengthSize(par);
+  unsigned int units = 0;
+  size_t bytes = 0;
+  const auto begin = std::chrono::steady_clock::now();
+  m_timeout.Set(2s);
+  while (!seen && units < MAX_UNITS && m_prefetched.size() < MAX_PACKETS && bytes < MAX_BYTES &&
+         std::chrono::steady_clock::now() - begin < MAX_TIME)
+  {
+    AVPacket* packet = av_packet_alloc();
+    if (!packet)
+      break;
+    if (av_read_frame(m_pFormatContext, packet) < 0)
+    {
+      av_packet_free(&packet);
+      break;
+    }
+    bytes += static_cast<size_t>(std::max(packet->size, 0));
+    m_prefetched.push_back(packet);
+    if (packet->stream_index != index || packet->size <= 0)
+      continue;
+    ++units;
+    seen = !CDVHdr10Plus::Read(packet->data, static_cast<size_t>(packet->size), lengthSize)
+                .t35.empty();
+  }
+  m_timeout.SetInfinite();
+  return seen ? StringUtils::Format("yes, in its access unit {}", units)
+              : StringUtils::Format("none in its first {} access units ({} packets, {} KiB read "
+                                    "ahead)",
+                                    units, m_prefetched.size(), bytes / 1024);
 }
 
 // Hades: a HEVC stream that no Dolby Vision record declares, whose packets bring no RPU, and whose HDR10+
