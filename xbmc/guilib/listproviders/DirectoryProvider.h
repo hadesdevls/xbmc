@@ -16,6 +16,7 @@
 
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -46,6 +47,21 @@ public:
   virtual bool OnEventPublished(Topic topic = Topic::UNSPECIFIED) = 0;
 };
 
+/*!
+ \ingroup listproviders
+ \brief A list provider that gets its items from a directory, in a job.
+
+ The job and the timer call back on threads of their own, where nothing may wait for the GUI: the
+ thread that calls this provider holds the lock of the graphics context as it takes m_section, and
+ waits for those callbacks to return when the provider is destroyed. So the lock of the graphics
+ context must not be taken with m_section held, nor by those callbacks at all. That leaves for the
+ caller of Update():
+ - to evaluate the info labels, which take that lock and aren't safe to evaluate from several
+   threads. What else needs them uses the values of the last update.
+ - to evaluate the visible conditions of the items.
+ - to destroy or free the items that a container may have had, as their layouts take it too. The
+   items of a finished job are set aside until the next update.
+ */
 class CDirectoryProvider : public IListProvider,
                            public IJobCallback,
                            public ISubscriberCallback,
@@ -92,6 +108,11 @@ private:
     DONE
   };
 
+  CDirectoryProvider(const CDirectoryProvider& other, const std::unique_lock<CCriticalSection>&);
+
+  /*! \brief Start a job to get the items, with the values of the last update.
+   Must be called with m_section held.
+   */
   void StartDirectoryJob();
 
   // ITimerCallback implementation
@@ -101,7 +122,8 @@ private:
   unsigned int m_jobID = 0;
   bool m_jobPending{false};
   std::chrono::time_point<std::chrono::system_clock> m_lastJobStartedAt;
-  CTimer m_nextJobTimer;
+  //! Runs while the next job is due later. It's never started again, as it may not have ended yet.
+  std::unique_ptr<CTimer> m_nextJobTimer;
 
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_url;
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_target;
@@ -110,11 +132,15 @@ private:
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_limit;
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_browse;
   std::string m_currentUrl;
+  std::string m_currentTargetLabel; ///< \brief value of m_target
   std::string m_currentTarget; ///< \brief node.target property on the list as a whole
   SortDescription m_currentSort;
   unsigned int m_currentLimit{0};
   BrowseMode m_currentBrowse{BrowseMode::AUTO};
   std::vector<CGUIStaticItemPtr> m_items;
+  std::vector<CGUIStaticItemPtr> m_conditionalItems; ///< \brief those of m_items with a condition
+  std::vector<CGUIStaticItemPtr> m_newItems; ///< \brief of the last job, until the next update
+  bool m_hasNewItems{false};
   std::vector<InfoTagType> m_itemTypes;
   mutable CCriticalSection m_section;
 
@@ -122,6 +148,7 @@ private:
   bool UpdateLimit();
   bool UpdateSort();
   bool UpdateBrowse();
+  void UpdateTarget();
 
   std::string GetTarget(const CFileItem& item) const;
 
