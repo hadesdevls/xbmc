@@ -534,7 +534,7 @@
 					<width>27</width>
 					<height>27</height>
 					<texture colordiffuse="$PARAM[color]">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
-					<visible>String.IsEqual(Window(Home).Property($PARAM[property]),+)</visible>
+					<visible>!String.IsEmpty(Window(Home).Property($PARAM[property])) + !String.IsEqual(Window(Home).Property($PARAM[property]),-)</visible>
 				</control>
 				<control type="group">
 					<visible>String.IsEqual(Window(Home).Property($PARAM[property]),-)</visible>
