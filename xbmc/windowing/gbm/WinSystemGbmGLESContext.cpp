@@ -1924,6 +1924,9 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
     m_guiFboHeight = 0;
     m_guiFboAttachDepth = false;
     m_compositeShader.reset();
+    m_dvGuiReuse.Restart();
+    m_guiSeen = false;
+    m_guiReusing = false;
   }
 
   return m_guiCompositing;
@@ -1976,13 +1979,6 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 
   m_guiWillRender = guiWillRender;
   m_guiReusing = false;
-#ifdef HAVE_DVBRIDGE
-  // Hades: what the GUI pass of a frame left out leaves to the frames that follow it is known only
-  // for native Dolby Vision output, whose frames are all seen by RenderDVBridge()
-  if (!m_dvState.Captured())
-    m_guiSeen = false;
-#endif
-
   int width = m_nWidth;
   int height = m_nHeight;
 
@@ -2048,6 +2044,22 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
       m_dvGuiReuse.Skipped();
   }
   DVGuiReuseTell();
+  // Hades: the HDR composite (not native output) is told in a line of its own
+  if (!m_dvState.Captured())
+  {
+    m_dvGuiReuse.HdrFrame(m_guiReusing);
+    const auto now = std::chrono::steady_clock::now();
+    if (m_guiHdrLogAt == std::chrono::steady_clock::time_point{})
+      m_guiHdrLogAt = now;
+    else if (now - m_guiHdrLogAt >= std::chrono::seconds(10))
+    {
+      m_guiHdrLogAt = now;
+      if (const std::string line = m_dvGuiReuse.HdrLine(); !line.empty())
+        CLog::Log(LOGINFO, "{}", line);
+    }
+  }
+  else
+    m_guiHdrLogAt = {};
 #endif
   // When GUI render is being skipped, leave the FBO bind/clear out: nothing
   // will draw into it this frame. The FBO's prior sRGB GUI content is
@@ -5366,7 +5378,6 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             bool measuredPicture,
                                             unsigned int hdr10Plus)
 {
-  m_guiVideoNow = true; // (Hades: GuiPassReusable())
   m_dvFrame = false;
   m_dvRepeat = false;
   m_dvPrepared = {};
@@ -6208,13 +6219,9 @@ bool CWinSystemGbmGLESContext::GuiPassReusable() const
 
 void CWinSystemGbmGLESContext::DVGuiReuseTell()
 {
-  // once a frame, where native output is captured: what is told is a change of the reason
-  if (!m_dvState.Captured())
-  {
-    m_dvGuiReuse.Restart();
-    return;
-  }
-  const std::string text = m_dvGuiReuse.Declined(CDVGuiReuse::Check(GuiReuseFacts()));
+  // once a frame, where the GUI is composited: what is told is a change of the reason
+  const std::string text =
+      m_dvGuiReuse.Declined(CDVGuiReuse::Check(GuiReuseFacts()), m_dvState.Captured());
   if (!text.empty())
     CLog::Log(LOGINFO, "{}", text);
 }
