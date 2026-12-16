@@ -4150,6 +4150,9 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect(Hdr10AdaptStats& into)
   // (reading the disjoint state clears it; a disjoint period makes the results in flight useless)
   GLint disjoint = 0;
   glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  // Hades: ... and those of the passes of the bridge (libplacebo leaves this state to Kodi)
+  if (disjoint && m_dvConvertBridge)
+    m_dvConvertBridge->PassTimesLost();
   for (size_t n = 0; n < m_hdr10AdaptTimers.size(); ++n)
   {
     auto& timer = m_hdr10AdaptTimers[(m_hdr10AdaptTimerIndex + n) % m_hdr10AdaptTimers.size()];
@@ -4624,6 +4627,11 @@ void CWinSystemGbmGLESContext::EndDVConversion()
   m_hdr10AdaptTimersMade = false;
   if (!m_dvConvertBridge)
     return;
+  // Hades: what is left of the window of the GPU time of its passes
+  ConversionPassTimes(true);
+  m_convPasses.clear();
+  m_convPassesStart = {};
+  m_convPassesAt = {};
   m_dvConvertBridge->LogConversion();
   m_dvConvertBridge.reset();
   // Hades: (GPUPOWER, as at the end of native output)
@@ -5198,6 +5206,10 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     return -1;
   if (!ConversionBridge(true))
     return -1;
+  // Hades: the GPU time of its passes (ConversionPassTimes()), and the state that says whether the
+  // times of the GPU are to be trusted, which no other timer reads in this way of drawing
+  ConversionPassTimes(false);
+  ConversionTimesDisjoint();
   // mapped to the display as the output was told when the renderer was configured
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
@@ -5296,6 +5308,8 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
     return -1;
   if (!ConversionBridge(false))
     return -1;
+  // Hades: the GPU time of its passes (ConversionPassTimes())
+  ConversionPassTimes(false);
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
   // Hades: adapted to the display (an HDR10 target): what it costs, in the line of every 10 s
@@ -5323,6 +5337,9 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
     Hdr10AdaptTimerCollect(m_upscaleStats);
     Hdr10AdaptTimerMark(true);
   }
+  // (Hades: mapped to SDR without the upscaler: no timer of Kodi reads the state of the GPU's times)
+  if (!adapted && !upscaling)
+    ConversionTimesDisjoint();
   const bool mapped =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)
@@ -5484,6 +5501,8 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
     return -1;
   if (!ConversionBridge(false))
     return -1;
+  // Hades: the GPU time of its passes (ConversionPassTimes())
+  ConversionPassTimes(false);
   m_dvConvertBridge->SetConversionMapping(dvbridge_hdr10_mapping{});
   m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
   if (!BridgeUpscaler())
@@ -5513,6 +5532,39 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   return drawn ? 1 : 0;
 }
 
+void CWinSystemGbmGLESContext::ConversionPassTimes(bool end)
+{
+  if (!m_dvConvertBridge)
+    return;
+  const auto now = std::chrono::steady_clock::now();
+  if (m_convPassesStart == std::chrono::steady_clock::time_point{})
+    m_convPassesStart = now;
+  if (!end && now - m_convPassesStart < std::chrono::seconds(10))
+    return;
+  m_convPassesStart = now;
+  const auto passes = m_dvConvertBridge->TakePassTimes(CDVPassTimes::LOGGED);
+  if (passes.empty())
+    return;
+  CLog::Log(LOGINFO,
+            "DVBridge: pictures of the conversion bridge (Dolby Vision converted, HDR10 adapted to "
+            "the display, the upscaler), {}{}",
+            end ? "at the end" : "last 10 s",
+            CDVPassTimes::Line(passes, m_dvConvertBridge->PassSampleEvery()));
+  m_convPasses = CDVPassTimes::Compact(passes);
+  m_convPassesAt = now;
+}
+
+void CWinSystemGbmGLESContext::ConversionTimesDisjoint()
+{
+  if (!m_dvConvertBridge || !m_dvConvertBridge->PassSampleEvery())
+    return;
+  // (reading it clears it)
+  GLint disjoint = 0;
+  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  if (disjoint)
+    m_dvConvertBridge->PassTimesLost();
+}
+
 void CWinSystemGbmGLESContext::UpscaleStatsLog(bool end)
 {
   const auto now = std::chrono::steady_clock::now();
@@ -5526,21 +5578,16 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(bool end)
   const double period = DVRefreshPeriodMs();
   if (s.mapped || s.kept || s.notMapped)
   {
-    // (and the passes that took the most of it, where advancedsettings.xml asks for their times:
-    // dvpasstimes)
-    std::string passes;
-    if (m_dvConvertBridge)
-      if (const auto times = m_dvConvertBridge->TakePassTimes(CDVPassTimes::LOGGED); !times.empty())
-        passes = "; passes: " + CDVPassTimes::Line(times);
+    // (its passes are in the line of the pictures of the conversion bridge: ConversionPassTimes())
     CLog::Log(
         LOGINFO,
         "DVBridge: pictures drawn with the upscaler {}, {}: {} drawn, {} shown again in place "
-        "of one that could not be, {} not drawn; GPU time {} (refresh period {:.1f} ms){}",
+        "of one that could not be, {} not drawn; GPU time {} (refresh period {:.1f} ms)",
         name ? name : "(none)", end ? "at the end" : "last 10 s", s.mapped, s.kept, s.notMapped,
         s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
                                       s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
                 : std::string("not timed (no GL_EXT_disjoint_timer_query)"),
-        period, passes);
+        period);
     // an upscaler that does not keep up with the display drops pictures: where its pictures took 85 %
     // of a refresh or more on average, over at least 24 timed, it is turned off for the rest of the
     // video, and the screen says so
@@ -9623,7 +9670,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       if (m_dvLastWindow.gpuMs >= 0)
       {
         info["hades.dv.gpu"] = StringUtils::Format("{:.1f}", m_dvLastWindow.gpuMs);
-        // Hades: and the passes that took the most of it, where they are timed (dvpasstimes)
+        // Hades: and the passes that took the most of it (one frame in PASS_SAMPLE_EVERY timed)
         info["hades.dv.passes"] = m_dvLastWindow.passes;
         if (m_dvLastWindow.periodMs > 0)
         {
@@ -9651,6 +9698,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
         info["hades.dv.guiround"] = "yes";
     }
   }
+  // Hades: ... and those of the pictures that the conversion bridge drew (Dolby Vision converted, HDR10
+  // adapted to the display, the upscaler), from their last window (ConversionPassTimes())
+  if (!native && m_dvConvertBridge && now - m_convPassesAt < std::chrono::seconds(12))
+    info["hades.dv.passes"] = m_convPasses;
   for (const auto& [key, value] : info)
   {
     auto& published = m_dvPublished[key];
@@ -10280,7 +10331,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
   // reading the disjoint state also clears it; a disjoint period invalidates pending results
   GLint disjoint = 0;
   glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
-  // Hades: ... and so are those of the passes, where they are timed (dvpasstimes)
+  // Hades: ... and so are those of the passes (libplacebo leaves this state to Kodi: libplacebo-9944)
   if (disjoint && m_dvBridge)
     m_dvBridge->PassTimesLost();
   // In the order of the frames: the timer that the next frame takes is that of the oldest one.
@@ -11361,10 +11412,12 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   auto* const gui = CServiceBroker::GetGUI();
   ioctls += m_dvGuiReuse.Line(gui ? gui->GetWindowManager().GetActiveWindowOrDialog() : -1);
   m_dvLag.Reset();
-  // Hades: the GPU time of each pass, where advancedsettings.xml asks for it (dvpasstimes)
+  // Hades: the GPU time of each pass, of the frames that were timed (one in PASS_SAMPLE_EVERY; every
+  // one where advancedsettings.xml asks for it: dvpasstimes)
   std::vector<dvbridge_pass_time> passes;
   if (m_dvBridge)
     passes = m_dvBridge->TakePassTimes(CDVPassTimes::LOGGED);
+  const unsigned int passEvery = m_dvBridge ? m_dvBridge->PassSampleEvery() : 1;
   CLog::Log(LOGINFO,
             "DVBridge: {}: {} frames shown ({} of them keeping the picture on the screen, which "
             "was not drawn again), {} not shown, {} composed with GUI elements; "
@@ -11398,7 +11451,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                 ? StringUtils::Format("; {} of the pictures kept were committed again",
                                       m_dvStats.keptByCommit)
                 : std::string(),
-            ioctls, CDVPassTimes::Line(passes),
+            ioctls, CDVPassTimes::Line(passes, passEvery),
             // Hades: the GPU's clock in this span, and its power profile (GPUPOWER)
             m_gpuPower ? m_gpuPower->TakeClockText() : std::string());
   m_dvLastWindow.valid = true;

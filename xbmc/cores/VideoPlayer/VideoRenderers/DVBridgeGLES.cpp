@@ -552,13 +552,15 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   params.egl_display = eglGetCurrentDisplay();
   params.egl_context = eglGetCurrentContext();
   params.allow_software = allowSoftware;
-  // Hades: the GPU time of each pass, to measure on a GPU what each part of a frame costs:
-  // <video><dvpasstimes>true</dvpasstimes></video>. libplacebo times its passes on OpenGL ES only
-  // where it is made so (libplacebo-9944): every pass then begins and ends a timer query, which is
-  // why it is off by default
+  // Hades: the GPU time of each pass, to say on any GPU what each part of a frame costs (the System
+  // page of the player information, the line of every 10 s in kodi.log, and so a diagnostic report).
+  // libplacebo times its passes on OpenGL ES only where it is made so (libplacebo-9944), and a pass
+  // that is timed begins and ends a timer query: one frame in PASS_SAMPLE_EVERY is (SamplePasses(),
+  // libplacebo-9947), and the others begin none. Every frame where advancedsettings.xml asks for it:
+  // <video><dvpasstimes>true</dvpasstimes></video>
   const auto component = CServiceBroker::GetSettingsComponent();
-  const bool passTimes = component && component->GetAdvancedSettings()->m_videoDVPassTimes;
-  params.gles_timer_queries = passTimes;
+  const bool everyFrame = component && component->GetAdvancedSettings()->m_videoDVPassTimes;
+  params.gles_timer_queries = true;
   if (params.egl_context == EGL_NO_CONTEXT)
     return Fail("egl-context");
   if (!m_log)
@@ -581,19 +583,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   m_renderer = dvbridge_renderer_create(m_gl->gpu, m_log);
   // Hades: before the mapping of Low-Latency is set, below (it makes its gamut table ahead)
   UseGamutAheadSetting();
-  if (passTimes && m_renderer)
-  {
-    dvbridge_render_time_passes(m_renderer, true);
-    m_passTimes = true;
-    bool placebo = false;
-    bool own = false;
-    dvbridge_render_passes_timed(m_renderer, &placebo, &own);
-    CLog::Log(LOGINFO,
-              "DVBridge: the GPU time of each pass of a frame is measured, as advancedsettings.xml "
-              "asks (dvpasstimes): libplacebo's passes {}, the bridge's own {}",
-              placebo ? "timed" : "not timed (no GL_EXT_disjoint_timer_query)",
-              own ? "timed" : "not timed (no GL_EXT_disjoint_timer_query)");
-  }
+  if (m_renderer)
+    TimePasses(everyFrame);
   // To measure on hardware what it saves, advancedsettings.xml can turn off the writing of the
   // bars before the reconstruction: <video><dvearlymask>false</dvearlymask></video>
   if (const auto settings = CServiceBroker::GetSettingsComponent();
@@ -766,6 +757,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   m_direct = false;
   if (!m_renderer || !metadata.Data())
     return Fail("renderer-or-metadata-missing");
+  SamplePasses();
   TakeStaleGLErrors("a picture is prepared");
   Cm40Video(base.video, false);
   // Hades: a base layer in BT.1886 (profile 8.2): composed as ETSI GS CCM 001 clause 5.5 says, or
@@ -1767,6 +1759,7 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
   m_pendingDetail = {};
   if (!m_renderer || m_lowLatencyOn)
     return Fail("graphics-unavailable");
+  SamplePasses();
   Cm40Video(0, true);
   // the metadata of this white (dvbridge_graphics_metadata()), made again only when it changes; the first frame
   // of a white starts a scene
@@ -1912,6 +1905,7 @@ bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
   m_pendingDetail = {};
   if (!m_renderer || !m_tunnelOn)
     return Fail("renderer-or-tunnel-missing");
+  SamplePasses();
   const CKeptGLState kept;
   TakeStaleGLErrors("a picture of HDR over the tunnel is drawn");
   dvbridge_gl_frame bl{};
@@ -2012,6 +2006,37 @@ unsigned int CDVBridgeGLES::TakeL1Changes()
   const unsigned int changes = m_l1Changes;
   m_l1Changes = 0;
   return changes;
+}
+
+void CDVBridgeGLES::TimePasses(bool everyFrame)
+{
+  dvbridge_render_time_passes(m_renderer, true);
+  bool placebo = false;
+  bool own = false;
+  dvbridge_render_passes_timed(m_renderer, &placebo, &own);
+  // (a GL without GL_EXT_disjoint_timer_query has no timers: nothing is sampled then)
+  m_passTimes = placebo || own;
+  if (!m_passTimes)
+  {
+    dvbridge_render_time_passes(m_renderer, false);
+    CLog::Log(LOGINFO, "DVBridge: the GPU time of each pass is not measured: the GL has no "
+                       "GL_EXT_disjoint_timer_query");
+    return;
+  }
+  m_passEvery = everyFrame ? 1 : PASS_SAMPLE_EVERY;
+  m_passFrame = 0;
+  CLog::Log(LOGINFO,
+            "DVBridge: the GPU time of each pass is measured in one frame of {}{}: libplacebo's "
+            "passes {}, the bridge's own {}",
+            m_passEvery, everyFrame ? " (every one, as advancedsettings.xml asks: dvpasstimes)" : "",
+            placebo ? "timed" : "not timed", own ? "timed" : "not timed");
+}
+
+void CDVBridgeGLES::SamplePasses()
+{
+  if (!m_passTimes || !m_renderer)
+    return;
+  dvbridge_render_sample_passes(m_renderer, m_passEvery <= 1 || m_passFrame++ % m_passEvery == 0);
 }
 
 std::vector<dvbridge_pass_time> CDVBridgeGLES::TakePassTimes(unsigned int max)
@@ -2483,11 +2508,11 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   params.egl_display = eglGetCurrentDisplay();
   params.egl_context = eglGetCurrentContext();
   params.allow_software = allowSoftware;
-  // Hades: the GPU time of each pass, as for native output (Initialize()), where advancedsettings.xml
-  // asks for it (dvpasstimes): for the line of the pictures drawn with an upscaler
+  // Hades: the GPU time of each pass, as for native output (Initialize()): of the pictures converted,
+  // adapted to the display or upscaled
   const auto component = CServiceBroker::GetSettingsComponent();
-  const bool passTimes = component && component->GetAdvancedSettings()->m_videoDVPassTimes;
-  params.gles_timer_queries = passTimes;
+  const bool everyFrame = component && component->GetAdvancedSettings()->m_videoDVPassTimes;
+  params.gles_timer_queries = true;
   if (params.egl_context == EGL_NO_CONTEXT)
     return Fail("egl-context");
   // Kodi goes on drawing its frame after this, and libplacebo changes the GL state when it
@@ -2508,11 +2533,8 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   UseShaderCache();
   m_conversion = true;
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
-  if (passTimes && m_renderer)
-  {
-    dvbridge_render_time_passes(m_renderer, true);
-    m_passTimes = true;
-  }
+  if (m_renderer)
+    TimePasses(everyFrame);
   UseGamutAheadSetting();
   UseComposerSetting();
   UseGamutSetting();
@@ -2541,6 +2563,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                      height == m_convertAskedHeight && SameView(view, m_convertAsked);
   if (again && m_convertDrawn)
     return true;
+  SamplePasses();
   m_convertSerial = serial;
   m_convertAsked = view;
   m_convertAskedWidth = width;
@@ -2698,6 +2721,7 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
                      height == m_convertAskedHeight && SameView(view, m_convertAsked);
   if (again && m_convertDrawn)
     return true;
+  SamplePasses();
   m_convertSerial = serial;
   m_convertAsked = view;
   m_convertAskedWidth = width;

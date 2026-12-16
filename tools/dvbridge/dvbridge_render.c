@@ -233,6 +233,8 @@ struct dvbridge_renderer {
      * bridge's own passes timed where the GL has the timer queries (gl_timers) */
     struct dvbridge_passtime *passtime;
     bool gl_timers;
+    /* (the frames from now on are timed: dvbridge_render_sample_passes()) */
+    bool passtime_now;
     struct pass_timer timers[PASS_TIMERS];
     /* Hades: the gamut mapping table of the mapping to a display, made ahead on a thread of its
      * own while nothing waits for it (gamut_ahead_start()): the one asked for (ahead), how
@@ -1267,7 +1269,7 @@ static void time_render(struct dvbridge_renderer *r, struct pl_render_params *pa
 static void timer_begin(struct dvbridge_renderer *r, int which)
 {
     struct pass_timer *t = &r->timers[which];
-    if (!r->passtime || !r->gl_timers || t->open)
+    if (!r->passtime || !r->gl_timers || !r->passtime_now || t->open)
         return;
     if (!t->made) {
         glGenQueries(TIMER_QUERIES, t->q);
@@ -4194,10 +4196,19 @@ void dvbridge_render_time_passes(struct dvbridge_renderer *r, bool on)
         r->passtime = calloc(1, sizeof(*r->passtime));
         pl_opengl gl = pl_opengl_get(r->gpu);
         r->gl_timers = r->passtime && gl && pl_opengl_has_ext(gl, "GL_EXT_disjoint_timer_query");
+        dvbridge_render_sample_passes(r, true);
     } else if (!on && r->passtime) {
         free(r->passtime);
         r->passtime = NULL;
     }
+}
+
+void dvbridge_render_sample_passes(struct dvbridge_renderer *r, bool now)
+{
+    if (!r || !r->passtime || r->passtime_now == now)
+        return;
+    r->passtime_now = now;
+    pl_opengl_pause_timers(r->gpu, !now);
 }
 
 bool dvbridge_render_passes_timed(const struct dvbridge_renderer *r, bool *placebo, bool *own)
