@@ -12,6 +12,7 @@
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Interfaces/AESink.h"
+#include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "threads/Event.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -124,9 +125,13 @@ public:
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);
-  //! Hades: the most channels of linear PCM that the display of an output takes
-  //! (CAEDeviceInfo::m_maxPcmChannels); 0 when not known
-  unsigned int GetMaxPcmChannels(const std::string& device) const;
+  //! Hades: what the display of an output takes by its audio data (CAEDeviceInfo::m_maxPcmChannels),
+  //! as the last listing of the outputs read them
+  //! \param displayThere set to whether the driver said that a display was there (a valid ELD)
+  //! \return false when the output is not in the list
+  bool GetDisplayAudio(const std::string& device,
+                       AE::PCM::DisplayAudio& audio,
+                       bool& displayThere) const;
   bool HasPassthroughDevice();
   bool SupportsFormat(const std::string &device, AEAudioFormat &format);
   bool DeviceExist(std::string driver, const std::string& device);

@@ -18,6 +18,7 @@
 
 #include <atomic>
 #include <list>
+#include <map>
 #include <memory>
 #include <queue>
 #include <string>
@@ -344,6 +345,11 @@ protected:
   //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
   //! (see the definition)
   void LimitChannelsToDisplay();
+  //! Hades: the audio data of the display of an output (AE::PCM::KeepWhileAway()): those of the
+  //! last listing of the outputs, or, while its display is away (a change of display mode), the
+  //! last ones read from it in this run
+  //! \param kept set, when not null, to whether they are the kept ones
+  AE::PCM::DisplayAudio DisplayAudioOf(const std::string& device, bool* kept = nullptr);
   void HandleDeviceCountChange(const std::string& driver, bool defaultDeviceChanged);
   bool NeedReconfigureBuffers();
   bool NeedReconfigureSink();
@@ -390,6 +396,9 @@ protected:
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;
+  //! The audio data of the display of each output, the last ones read from a display of it in this
+  //! run (DisplayAudioOf()), by "driver:name"
+  std::map<std::string, AE::PCM::DisplayAudio> m_keptDisplayAudio;
   //! The passthrough device that LoadSettings() took, for SupportsRaw(), which other threads
   //! call.
   std::string m_passthroughInUse;
@@ -404,6 +413,9 @@ protected:
   // Hades: in the error state, the display was lost and has not said it is back (DISPLAYRESET):
   // device changes do not bring the next try of the sink forward
   bool m_extDisplayLost{false};
+  // Hades: configured, with the sink suspended for a lost display, a device change came: the
+  // outputs are listed again when the display is back (DISPLAYRESET)
+  bool m_extDeviceChangeWhileSuspended{false};
   bool m_extDrain;
   XbmcThreads::EndTime<> m_extDrainTimer;
   std::chrono::milliseconds m_extKeepConfig;

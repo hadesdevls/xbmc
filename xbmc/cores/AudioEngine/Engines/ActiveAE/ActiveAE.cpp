@@ -1035,7 +1035,12 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
         case CActiveAEControlProtocol::INIT:
           m_extError = false;
           m_extSuspended = false;
-          if (!displayReset)
+          // Hades: and when the display is back after device changes that came while the sink was
+          // suspended for it (see DEVICECHANGE below), the outputs as they are now
+          if (displayReset && m_extDeviceChangeWhileSuspended)
+            CLog::Log(LOGINFO, "ActiveAE - the outputs changed while the display was being reset: "
+                               "they are listed again");
+          if (!displayReset || m_extDeviceChangeWhileSuspended)
           {
             m_controlPort.PurgeOut(CActiveAEControlProtocol::DEVICECHANGE);
             m_controlPort.PurgeOut(CActiveAEControlProtocol::DEFAULTDEVICECHANGE);
@@ -1044,6 +1049,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             LoadSettings();
             ValidateOutputDevices(false);
           }
+          m_extDeviceChangeWhileSuspended = false;
           Configure();
           if (!displayReset)
             msg->Reply(CActiveAEControlProtocol::ACC);
@@ -1063,6 +1069,12 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
         case CActiveAEControlProtocol::DEVICECHANGE:
         case CActiveAEControlProtocol::DEFAULTDEVICECHANGE:
         case CActiveAEControlProtocol::DEVICECOUNTCHANGE:
+          // Hades: not acted on while suspended, as before, but not forgotten: a change of display
+          // mode takes the audio of an HDMI output away and brings it back (amdgpu tells the audio
+          // driver both in the commit that sets the mode), and when that falls here, between
+          // DISPLAYLOST and DISPLAYRESET, the outputs were not listed again. A listing read while
+          // the audio data were away then stayed (the TV of 2026-10-21 got 5.1 PCM for a film).
+          m_extDeviceChangeWhileSuspended = true;
           return;
         default:
           break;
@@ -3018,28 +3030,49 @@ void CActiveAE::LimitChannelsToDisplay()
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  bool kept = false;
   const unsigned int most = !advanced || advanced->m_audioPcmChannelsFromEld
-                                ? m_sink.GetMaxPcmChannels(m_settings.device)
+                                ? DisplayAudioOf(m_settings.device, &kept).pcm
                                 : 0;
   const int limited = AE::PCM::LimitLayout(m_settings.channels, most);
   // in the log when it changes
   const std::string told = limited != m_settings.channels
                                ? m_settings.device + '|' + std::to_string(m_settings.channels) +
-                                     '|' + std::to_string(most)
+                                     '|' + std::to_string(most) + (kept ? "|kept" : "")
                                : std::string();
   if (told != m_channelsLimitTold)
   {
     m_channelsLimitTold = told;
     if (!told.empty())
       CLog::Log(LOGINFO,
-                "ActiveAE - the display of '{}' takes PCM in {} channels at most (its audio "
-                "data): PCM goes out in up to {} channels ({}), not {} (the setting is not "
-                "changed)",
-                m_settings.device, most, AE::PCM::ChannelsOfLayout(limited),
+                "ActiveAE - the display of '{}' takes PCM in {} channels at most ({}): PCM goes "
+                "out in up to {} channels ({}), not {} (the setting is not changed)",
+                m_settings.device, most,
+                kept ? "the audio data it had last: it has none at this moment, as during a "
+                       "change of display mode"
+                     : "its audio data",
+                AE::PCM::ChannelsOfLayout(limited),
                 CAEUtil::GetStdChLayoutName(static_cast<AEStdChLayout>(limited)),
                 AE::PCM::ChannelsOfLayout(m_settings.channels));
   }
   m_settings.channels = limited;
+}
+
+AE::PCM::DisplayAudio CActiveAE::DisplayAudioOf(const std::string& device, bool* kept)
+{
+  if (kept)
+    *kept = false;
+  AE::PCM::DisplayAudio read;
+  bool displayThere = false;
+  if (!m_sink.GetDisplayAudio(device, read, displayThere))
+    return {};
+
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  const AE::PCM::DisplayAudio used =
+      AE::PCM::KeepWhileAway(read, displayThere, m_keptDisplayAudio[dev.driver + ':' + dev.name]);
+  if (kept)
+    *kept = !displayThere && !(used == AE::PCM::DisplayAudio{});
+  return used;
 }
 
 std::string CActiveAE::ResolveOutput(const std::string& device,
