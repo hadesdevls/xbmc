@@ -13,6 +13,7 @@
 #include "NFSFile.h"
 
 #include "ServiceBroker.h"
+#include "jobs/JobManager.h"
 #include "network/DNSNameCache.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
@@ -399,12 +400,14 @@ void CNfsConnection::CheckIfIdle()
    worst case scenario is that m_OpenConnections could read 0 and then changed to 1 if this happens it will enter the if which will lead to another check, which is locked.  */
   if (m_OpenConnections == 0 && m_pNfsContext != NULL)
   { /* I've set the the maximum IDLE time to be 1 min and 30 sec. */
-    std::unique_lock lock(*this);
-    if (m_OpenConnections == 0 /* check again - when locked */)
+    // Hades: without waiting (this is the thread of the interface): a client that another thread
+    // holds is not idle
+    std::unique_lock lock(*this, std::try_to_lock);
+    if (lock.owns_lock() && m_OpenConnections == 0 /* check again - when locked */)
     {
       const auto now = std::chrono::steady_clock::now();
 
-      if (m_IdleTimeout < now)
+      if (m_IdleTimeout.load() < now)
       {
         CLog::Log(LOGINFO, "NFS is idle. Closing the remaining connections.");
         gNfsConnection.Deinit();
@@ -414,20 +417,50 @@ void CNfsConnection::CheckIfIdle()
 
   if( m_pNfsContext != NULL )
   {
-    std::unique_lock lock(keepAliveLock);
-
-    const auto now = std::chrono::steady_clock::now();
-
-    //handle keep alive on opened files
-    for (auto& it : m_KeepAliveTimeouts)
+    // Hades: the keep-alives that are due are sent in a job, not here on the thread of the
+    // interface: a keep-alive is a read from the server, which waits for the client's lock while
+    // another thread reads (a video that waits for the server) and for the server itself, up to
+    // the client's timeout. A paused video whose server went away stopped the interface for that
+    // long every 45 s. Each due file is marked as refreshed now, so it is sent once.
+    std::vector<std::pair<struct nfsfh*, std::string>> due;
     {
-      if (it.second.refreshTime < now)
+      std::unique_lock lock(keepAliveLock);
+
+      const auto now = std::chrono::steady_clock::now();
+
+      //handle keep alive on opened files
+      for (auto& it : m_KeepAliveTimeouts)
       {
-        keepAlive(it.second.exportPath, it.first);
-        //reset timeout
-        resetKeepAlive(it.second.exportPath, it.first);
+        if (it.second.refreshTime < now)
+        {
+          due.emplace_back(it.first, it.second.exportPath);
+          it.second.refreshTime = now + KEEP_ALIVE_TIMEOUT;
+        }
       }
     }
+    // one job at a time; the flag is cleared when the job ends or is dropped without running
+    if (!due.empty() && !m_keepAliveRunning.exchange(true))
+    {
+      std::shared_ptr<void> turn(nullptr, [this](void*) { m_keepAliveRunning = false; });
+      CServiceBroker::GetJobManager()->Submit([this, due = std::move(due), turn]()
+                                              { SendKeepAlives(due); });
+    }
+  }
+}
+
+void CNfsConnection::SendKeepAlives(const std::vector<std::pair<struct nfsfh*, std::string>>& due)
+{
+  for (const auto& [handle, exportPath] : due)
+  {
+    // the client's lock first, as CNFSFile::Close() takes it: a file is taken out of the list
+    // under it before it is closed, so a file found in the list here is open
+    std::unique_lock lock(*this);
+    {
+      std::unique_lock keepAlives(keepAliveLock);
+      if (m_KeepAliveTimeouts.find(handle) == m_KeepAliveTimeouts.end())
+        continue;
+    }
+    keepAlive(exportPath, handle);
   }
 }
 
@@ -535,22 +568,33 @@ int CNfsConnection::stat(const CURL& url, nfs_stat_64* statbuff)
 
 /* The following two function is used to keep track on how many Opened files/directories there are.
 needed for unloading the dylib*/
+// Hades: without the lock. A read holds it for as long as the server takes to answer (up to the
+// client's timeout), and a file or a folder is made (CNFSFile(), CNFSDirectory()) on the thread of
+// the interface when a window lists a share: the interface stopped for that long just to count it.
+// The count is atomic; CheckIfIdle() still looks at it under the lock before it closes the
+// contexts, and every use of the client takes the lock and connects again if they were closed
+// (Connect()), so a count that changes in between only makes a closed context be made again, as it
+// was when the count waited for the lock.
 void CNfsConnection::AddActiveConnection()
 {
-  std::unique_lock lock(*this);
   m_OpenConnections++;
 }
 
 void CNfsConnection::AddIdleConnection()
 {
-  std::unique_lock lock(*this);
-  m_OpenConnections--;
   /* If we close a file we reset the idle timer so that we don't have any weird behaviours if a user
    leaves the movie paused for a long while and then press stop */
+  // Hades: the timer first, so that CheckIfIdle() never sees no connection with an old timer
   const auto now = std::chrono::steady_clock::now();
   m_IdleTimeout = now + IDLE_TIMEOUT;
+  m_OpenConnections--;
 }
 
+bool CNfsConnection::IsBusy()
+{
+  std::unique_lock lock(*this, std::try_to_lock);
+  return !lock.owns_lock();
+}
 
 void CNfsConnection::setOptions(struct nfs_context* context)
 {

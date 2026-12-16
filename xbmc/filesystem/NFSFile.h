@@ -14,9 +14,13 @@
 #include "URL.h"
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <chrono>
 #include <list>
 #include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 struct nfs_stat_64;
 
@@ -57,6 +61,11 @@ public:
   void AddActiveConnection();
   void AddIdleConnection();
   void CheckIfIdle();
+  /*!
+   * \brief Hades: another thread holds the client (a read that waits for the server holds it for as
+   * long as the server takes, up to the client's timeout)
+   */
+  bool IsBusy();
   void Deinit();
   //adds the filehandle to the keep alive list or resets
   //the timeout for this filehandle if already in list
@@ -82,8 +91,11 @@ private:
   std::string m_resolvedHostName;//current connected host - as ip
   uint64_t m_readChunkSize = 0;//current read chunksize of connected server
   uint64_t m_writeChunkSize = 0;//current write chunksize of connected server
-  int m_OpenConnections = 0; //number of open connections
-  std::chrono::time_point<std::chrono::steady_clock> m_IdleTimeout;
+  // Hades: atomic, counted without the lock (AddActiveConnection())
+  std::atomic<int> m_OpenConnections{0}; //number of open connections
+  std::atomic<std::chrono::time_point<std::chrono::steady_clock>> m_IdleTimeout;
+  //! Hades: a job sends the keep-alives that are due (SendKeepAlives())
+  std::atomic<bool> m_keepAliveRunning{false};
   tFileKeepAliveMap m_KeepAliveTimeouts;//mapping filehandles to its idle timeout
   tOpenContextMap m_openContextMap;//unique map for tracking all open contexts
   std::chrono::time_point<std::chrono::steady_clock>
@@ -101,6 +113,8 @@ private:
   void destroyContext(const std::string &exportName);
   void resolveHost(const CURL &url);//resolve hostname by dnslookup
   void keepAlive(const std::string& _exportPath, struct nfsfh* _pFileHandle);
+  //! Hades: the keep-alives of these files that are still open, in a job (CheckIfIdle())
+  void SendKeepAlives(const std::vector<std::pair<struct nfsfh*, std::string>>& due);
   static void setOptions(struct nfs_context* context);
 };
 
