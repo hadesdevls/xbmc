@@ -2337,27 +2337,34 @@ void CWinSystemGbmGLESContext::CompositeGui()
   // Hades: the same quad, drawn under glScissor for each rectangle of the tile mask of the GUI that
   // this frame composites (the GUI pass was left out, and the mask is that of its content): the
   // fragments inside the rectangles are those of the whole quad, and outside them the whole quad
-  // discards (dvbridge_tiles.h). Any doubt (no mask yet, another GUI): the whole quad.
+  // discards (dvbridge_tiles.h). Any doubt (no mask yet, another GUI): the whole quad. Kodi's
+  // render system keeps the scissor test on (the HDR10/HLG composite: the box of what it draws),
+  // and the whole quad is drawn within that box: each rectangle is taken within it, and the box
+  // and the test are left as they were (the Dolby Vision composite has the test off).
   if (m_guiCompositing)
     HdrTilesUpdate(dvComposite);
   const bool maskFits = dvComposite ? (m_tilesKind == TILES_PACKER || m_tilesKind == TILES_GUI_DV)
                                     : m_tilesKind == TILES_GUI_HDR;
-  if (m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && maskFits && !m_tilesRects.empty() &&
-      glIsEnabled(GL_SCISSOR_TEST) == GL_FALSE)
+  if (m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && maskFits && !m_tilesRects.empty())
   {
-    constexpr int TILE = DVBRIDGE_SOURCE_TILE;
+    const GLboolean scissorOn = glIsEnabled(GL_SCISSOR_TEST);
     GLint box[4]{};
     glGetIntegerv(GL_SCISSOR_BOX, box);
     glEnable(GL_SCISSOR_TEST);
+    unsigned int drawn = 0;
     for (const auto& r : m_tilesRects)
     {
-      glScissor(static_cast<GLint>(r.x) * TILE, static_cast<GLint>(r.y) * TILE,
-                static_cast<GLsizei>(r.w) * TILE, static_cast<GLsizei>(r.h) * TILE);
+      int rect[4];
+      if (!dvbridge_tiles_scissor(&r, DVBRIDGE_SOURCE_TILE, scissorOn ? box : nullptr, rect))
+        continue;
+      glScissor(rect[0], rect[1], rect[2], rect[3]);
       glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, idx);
+      ++drawn;
     }
-    glDisable(GL_SCISSOR_TEST);
     glScissor(box[0], box[1], box[2], box[3]);
-    m_dvGuiReuse.Scissored(static_cast<unsigned int>(m_tilesRects.size()), dvComposite);
+    if (!scissorOn)
+      glDisable(GL_SCISSOR_TEST);
+    m_dvGuiReuse.Scissored(drawn, dvComposite);
   }
   else
 #endif
