@@ -322,6 +322,11 @@ bool CWinSystemGbm::DestroyWindowSystem()
   m_displayWatch.reset();
   m_libinput.reset();
 
+  // Hades: an HDMI vendor InfoFrame that the driver has from the 3D output (nvidia-drm) does
+  // not outlive Kodi. Left there, it is sent with whatever shows a picture next, and the next
+  // Kodi finds the property taken until its first modeset has cleared it.
+  ReleaseStereoInfoFrame();
+
   return true;
 }
 
@@ -887,6 +892,41 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
     m_stereoInfoFrameAskedEnds = false;
     m_stereoInfoFrameQueued = true;
   }
+}
+
+void CWinSystemGbm::ReleaseStereoInfoFrame()
+{
+  if (!m_stereoInfoFrame.IsValid())
+    return;
+
+  // (only while the driver still has it: native Dolby Vision output may have taken its place)
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (connector &&
+      connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) == m_stereoInfoFrame.Get())
+  {
+    if (connector->SetProperty("NV_HDMI_VSIF_METADATA", 0))
+      CLog::Log(LOGINFO, "3D output: the HDMI vendor InfoFrame that the driver had from Kodi is "
+                         "taken away");
+    else
+      CLog::Log(LOGWARNING, "3D output: the HDMI vendor InfoFrame that the driver has from Kodi "
+                            "could not be taken away; the next start clears it");
+  }
+  m_stereoInfoFrame = CDRMPropertyBlob();
+  m_stereoInfoFrameLayout = STEREO::Layout::NONE;
+  m_stereoInfoFrameEnds = false;
+}
+
+void CWinSystemGbm::DropEndedStereoInfoFrame()
+{
+  if (!m_stereoInfoFrameEnds || !m_stereoInfoFrame.IsValid())
+    return;
+
+  // (while the driver still has it; that it is gone is found out when the next mode is set)
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (connector &&
+      connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) == m_stereoInfoFrame.Get())
+    drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0);
 }
 
 void CWinSystemGbm::CheckStereoInfoFrame()
@@ -1859,6 +1899,12 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
       m_hdrBlob = CDRMPropertyBlob(drm->GetFileDescriptor(), &hdr_metadata, sizeof(hdr_metadata));
     }
 
+    // Hades: the HDMI vendor InfoFrame that says "no 3D", where the driver still has it from
+    // here (nvidia-drm, after a half 3D layout), goes with the commit that signals HDR: NVKMS
+    // takes no HDR signalling next to a vendor InfoFrame of its user on most graphics cards.
+    if (m_hdrBlob.IsValid())
+      DropEndedStereoInfoFrame();
+
     drm->AddProperty(connector, "HDR_OUTPUT_METADATA", m_hdrBlob.Get());
     drm->SetActive(true);
     m_queuedHdrMetadata = m_hdrBlob.Get();
@@ -1878,6 +1924,9 @@ void CWinSystemGbm::RequeueOutputProperties()
     drm->AddProperty(connector, "Colorspace", *m_queuedColorspace);
   if (m_queuedHdrMetadata)
     drm->AddProperty(connector, "HDR_OUTPUT_METADATA", *m_queuedHdrMetadata);
+  // (Hades: ... and with HDR metadata, what SetHDR() takes away with them)
+  if (m_queuedHdrMetadata && *m_queuedHdrMetadata)
+    DropEndedStereoInfoFrame();
   drm->AllowModeset();
 }
 

@@ -289,6 +289,11 @@ private:
   void PrepareStereoInfoFrame(const RESOLUTION_INFO& res);
   //! After that commit: whether the driver took it
   void CheckStereoInfoFrame();
+  //! When Kodi ends: what the driver has from here is taken away, by a commit of its own
+  void ReleaseStereoInfoFrame();
+  //! Before HDR is signalled: the InfoFrame that says "no 3D", where the driver has it from
+  //! here, is taken away with the commit that is being made
+  void DropEndedStereoInfoFrame();
   //! Tells the log what the 3D output is, when that is something else than it was told last
   void TellStereoOutput(const std::string& status);
   //! (read by other threads: GetStereoOutputArrangement())
