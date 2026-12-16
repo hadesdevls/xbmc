@@ -9,6 +9,7 @@
 #pragma once
 
 #include "DVDResource.h"
+#include "DVMetadataBuffer.h"
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
@@ -80,6 +81,11 @@ public:
   //! Hades: Kodi's doviRpu, renamed, as this tree has a doviRpu of its own (below, the coded RPU
   //! that the Dolby Vision bridge pairs the layers by)
   std::shared_ptr<const DoviRpu> doviRpuNal;
+  CDVMetadataBuffer doviMetadata;
+  int64_t doviSourcePts = AV_NOPTS_VALUE;
+#ifdef HAVE_DVBRIDGE
+  std::shared_ptr<AVFrame> doviEnhancement;
+#endif
 
   bool hasDisplayMetadata = false;
   AVMasteringDisplayMetadata displayMetadata;

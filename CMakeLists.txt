@@ -5,6 +5,12 @@ endif()
 
 project(kodi LANGUAGES CXX C ASM)
 
+option(ENABLE_DVBRIDGE "Build experimental native DV bridge (requires patched dependencies)" OFF)
+if(ENABLE_DVBRIDGE)
+  # Headers change class layout: every translation unit must use the same ABI.
+  add_compile_definitions(HAVE_DVBRIDGE=1)
+endif()
+
 if(POLICY CMP0069)
   set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
   cmake_policy(SET CMP0069 NEW)
