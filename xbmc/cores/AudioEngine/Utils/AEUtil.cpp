@@ -10,9 +10,11 @@
 #endif
 
 #include "AEUtil.h"
-#include "utils/log.h"
-#include "utils/TimeUtils.h"
 
+#include "utils/TimeUtils.h"
+#include "utils/log.h"
+
+#include <bit>
 #include <cassert>
 
 #if defined(HAVE_SSE) && defined(__SSE__)
@@ -496,6 +498,21 @@ CAEChannelInfo CAEUtil::GetAEChannelLayout(uint64_t layout)
   if (layout & AV_CH_TOP_BACK_RIGHT)   channelLayout += AE_CH_TBR;
 
   return channelLayout;
+}
+
+uint64_t CAEUtil::GetAVLayoutMask(const AVChannelLayout& layout)
+{
+  if (layout.order != AV_CHANNEL_ORDER_NATIVE || !av_channel_layout_check(&layout))
+    return 0;
+  return layout.u.mask;
+}
+
+CAEChannelInfo CAEUtil::NameChannels(const CAEChannelInfo& decoded, uint64_t mask)
+{
+  const CAEChannelInfo named = GetAEChannelLayout(mask);
+  if (named.Count() != decoded.Count() || std::popcount(mask) != static_cast<int>(named.Count()))
+    return decoded;
+  return named;
 }
 
 AVSampleFormat CAEUtil::GetAVSampleFormat(AEDataFormat format)

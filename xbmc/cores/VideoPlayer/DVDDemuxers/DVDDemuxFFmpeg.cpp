@@ -23,6 +23,7 @@
 #include "URL.h"
 #include "Util.h"
 #include "commons/Exception.h"
+#include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/FFmpeg.h"
 #include "cores/MenuType.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/MultiviewPacker.h"
@@ -3775,7 +3776,9 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
         CDemuxStreamAudioFFmpeg* st = new CDemuxStreamAudioFFmpeg(pStream);
         stream = st;
         int codecparChannels = pStream->codecpar->ch_layout.nb_channels;
-        int codecparChannelLayout = pStream->codecpar->ch_layout.u.mask;
+        // (Hades: not the mask of a layout that has none, nor only its first 32 bits)
+        const uint64_t codecparChannelLayout =
+            CAEUtil::GetAVLayoutMask(pStream->codecpar->ch_layout);
         st->iChannels = codecparChannels;
         st->iChannelLayout = codecparChannelLayout;
         st->iSampleRate = pStream->codecpar->sample_rate;

@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "AudioFrameChannels.h"
 #include "DVDAudioCodec.h"
 
 extern "C" {
@@ -40,26 +41,20 @@ public:
   bool UpdateDecoderSettings() override;
 
 protected:
-  int GetData(uint8_t** dst);
-  enum AEDataFormat GetDataFormat();
-  int GetSampleRate();
-  int GetChannels();
-  CAEChannelInfo GetChannelMap();
   int GetBitRate() override;
-  void BuildChannelMap();
 
   AEAudioFormat m_format;
   AVCodecContext* m_pCodecContext;
-  enum AVSampleFormat m_iSampleFormat = AV_SAMPLE_FMT_NONE;
-  CAEChannelInfo m_channelLayout;
   enum AVMatrixEncoding m_matrixEncoding = AV_MATRIX_ENCODING_NONE;
   AVFrame* m_pFrame;
   AVDownmixInfo m_downmixInfo;
   bool m_hasDownmix = false;
   bool m_eof;
-  int m_channels;
-  uint64_t m_layout;
   std::string m_codecName;
-  uint64_t m_hint_layout;
+  uint64_t m_hint_layout{0};
+  bool m_normalizeMix{true};
+  CAudioFrameChannels m_frameChannels; //!< Hades: the channels of each frame
+  std::string m_frameChannelsSaid;
+  bool m_frameRefusedSaid{false};
 };
 

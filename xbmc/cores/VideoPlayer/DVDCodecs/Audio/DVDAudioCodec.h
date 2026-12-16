@@ -24,9 +24,12 @@ class CDVDStreamInfo;
 class CDVDCodecOption;
 class CDVDCodecOptions;
 
+//! The planes that a frame holds
+constexpr unsigned int DVD_AUDIO_MAX_PLANES = 16;
+
 typedef struct stDVDAudioFrame
 {
-  uint8_t* data[16];
+  uint8_t* data[DVD_AUDIO_MAX_PLANES];
   double pts;
   bool hasTimestamp;
   double duration;

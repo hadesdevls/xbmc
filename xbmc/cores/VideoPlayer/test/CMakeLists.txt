@@ -1,4 +1,5 @@
 set(SOURCES TestActiveAreaZoom.cpp
+            TestAudioFrameChannels.cpp
             TestDVDSubtitlesLibass.cpp
             TestFilmMemory.cpp
             TestOverlayRendererUtil.cpp

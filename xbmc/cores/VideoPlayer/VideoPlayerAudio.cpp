@@ -814,8 +814,10 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     }
 
     // demuxer reads metatags that influence channel layout
+    // (Hades: where it names as many as the frame has, see NameChannels())
     if (m_streaminfo.codec == AV_CODEC_ID_FLAC && m_streaminfo.channellayout)
-      audioframe.format.m_channelLayout = CAEUtil::GetAEChannelLayout(m_streaminfo.channellayout);
+      audioframe.format.m_channelLayout =
+          CAEUtil::NameChannels(audioframe.format.m_channelLayout, m_streaminfo.channellayout);
 
     // we have successfully decoded an audio frame, setup renderer to match
     if (!m_audioSink.IsValidFormat(audioframe))

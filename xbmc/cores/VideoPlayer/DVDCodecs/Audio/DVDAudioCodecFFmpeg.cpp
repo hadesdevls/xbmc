@@ -18,6 +18,10 @@
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"
 
+#include <algorithm>
+#include <iterator>
+#include <utility>
+
 extern "C" {
 #include <libavutil/opt.h>
 }
@@ -25,9 +29,6 @@ extern "C" {
 CDVDAudioCodecFFmpeg::CDVDAudioCodecFFmpeg(CProcessInfo &processInfo) : CDVDAudioCodec(processInfo)
 {
   m_pCodecContext = NULL;
-
-  m_channels = 0;
-  m_layout = 0;
 
   m_pFrame = nullptr;
   m_eof = false;
@@ -79,7 +80,6 @@ bool CDVDAudioCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 #endif
 
   m_matrixEncoding = AV_MATRIX_ENCODING_NONE;
-  m_channels = 0;
   av_channel_layout_uninit(&m_pCodecContext->ch_layout);
 
   if (hints.channels > 0 && hints.channellayout > 0)
@@ -93,7 +93,9 @@ bool CDVDAudioCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     av_channel_layout_default(&m_pCodecContext->ch_layout, hints.channels);
   }
 
-  m_hint_layout = m_pCodecContext->ch_layout.u.mask;
+  m_hint_layout = CAEUtil::GetAVLayoutMask(m_pCodecContext->ch_layout);
+  m_normalizeMix = !CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      CSettings::SETTING_AUDIOOUTPUT_MAINTAINORIGINALVOLUME);
 
   m_pCodecContext->sample_rate = hints.samplerate;
   m_pCodecContext->block_align = hints.blockalign;
@@ -154,7 +156,6 @@ bool CDVDAudioCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     return false;
   }
 
-  m_iSampleFormat = AV_SAMPLE_FMT_NONE;
   m_matrixEncoding = AV_MATRIX_ENCODING_NONE;
   m_hasDownmix = false;
 
@@ -257,26 +258,61 @@ void CDVDAudioCodecFFmpeg::GetData(DVDAudioFrame &frame)
 {
   frame.nb_frames = 0;
 
-  uint8_t* data[16]{};
-  int bytes = GetData(data);
-  if (!bytes)
+  if (avcodec_receive_frame(m_pCodecContext, m_pFrame) != 0)
+    return;
+
+  for (int i = 0; i < m_pFrame->nb_side_data; i++)
   {
+    AVFrameSideData* sd = m_pFrame->side_data[i];
+    if (sd->data)
+    {
+      if (sd->type == AV_FRAME_DATA_MATRIXENCODING)
+      {
+        m_matrixEncoding = *(enum AVMatrixEncoding*)sd->data;
+      }
+      else if (sd->type == AV_FRAME_DATA_DOWNMIX_INFO)
+      {
+        m_downmixInfo = *(AVDownmixInfo*)sd->data;
+        m_hasDownmix = true;
+      }
+    }
+  }
+
+  // Hades: what the frame itself says it has is what the engine gets, in a layout that Kodi knows
+  // (AudioFrameChannels.h)
+  CAudioFrameChannels::SOutput output;
+  if (!m_frameChannels.Convert(*m_pFrame, m_hint_layout, m_normalizeMix, output))
+  {
+    if (!m_frameRefusedSaid)
+      CLog::Log(LOGERROR,
+                "CDVDAudioCodecFFmpeg::GetData - a frame that cannot be read ({} channels, format "
+                "{}, {} samples) is left out",
+                m_pFrame->ch_layout.nb_channels, m_pFrame->format, m_pFrame->nb_samples);
+    m_frameRefusedSaid = true;
     return;
   }
+  m_frameRefusedSaid = false;
+  if (std::string said = m_frameChannels.Describe(); said != m_frameChannelsSaid)
+  {
+    m_frameChannelsSaid = std::move(said);
+    if (!m_frameChannelsSaid.empty())
+      CLog::Log(LOGINFO, "CDVDAudioCodecFFmpeg::GetData - {}", m_frameChannelsSaid);
+  }
+
+  m_format.m_dataFormat = output.dataFormat;
+  m_format.m_channelLayout = output.layout;
+  m_format.m_sampleRate =
+      m_pFrame->sample_rate > 0 ? m_pFrame->sample_rate : m_pCodecContext->sample_rate;
+  m_format.m_frameSize = output.layout.Count() * CAEUtil::DataFormatToBits(output.dataFormat) >> 3;
 
   frame.passthrough = false;
   frame.format.m_dataFormat = m_format.m_dataFormat;
   frame.format.m_channelLayout = m_format.m_channelLayout;
-  frame.framesize = (CAEUtil::DataFormatToBits(frame.format.m_dataFormat) >> 3) * frame.format.m_channelLayout.Count();
-  if(frame.framesize == 0)
-    return;
-
-  frame.nb_frames = bytes/frame.framesize;
+  frame.framesize = m_format.m_frameSize;
+  frame.nb_frames = output.samples;
   frame.framesOut = 0;
-  frame.planes = AE_IS_PLANAR(frame.format.m_dataFormat) ? frame.format.m_channelLayout.Count() : 1;
-
-  for (unsigned int i=0; i<frame.planes; i++)
-    frame.data[i] = data[i];
+  frame.planes = output.planes;
+  std::ranges::copy(output.data, std::begin(frame.data));
 
   frame.bits_per_sample = CAEUtil::DataFormatToBits(frame.format.m_dataFormat);
   frame.format.m_sampleRate = m_format.m_sampleRate;
@@ -302,86 +338,10 @@ void CDVDAudioCodecFFmpeg::GetData(DVDAudioFrame &frame)
   }
 }
 
-int CDVDAudioCodecFFmpeg::GetData(uint8_t** dst)
-{
-  int ret = avcodec_receive_frame(m_pCodecContext, m_pFrame);
-  if (!ret)
-  {
-    if (m_pFrame->nb_side_data)
-    {
-      for (int i = 0; i < m_pFrame->nb_side_data; i++)
-      {
-        AVFrameSideData *sd = m_pFrame->side_data[i];
-        if (sd->data)
-        {
-          if (sd->type == AV_FRAME_DATA_MATRIXENCODING)
-          {
-            m_matrixEncoding = *(enum AVMatrixEncoding*)sd->data;
-          }
-          else if (sd->type == AV_FRAME_DATA_DOWNMIX_INFO)
-          {
-            m_downmixInfo = *(AVDownmixInfo*)sd->data;
-            m_hasDownmix = true;
-          }
-        }
-      }
-    }
-
-    m_format.m_dataFormat = GetDataFormat();
-    m_format.m_channelLayout = GetChannelMap();
-    m_format.m_sampleRate = GetSampleRate();
-    m_format.m_frameSize = m_format.m_channelLayout.Count() *
-                           CAEUtil::DataFormatToBits(m_format.m_dataFormat) >> 3;
-
-    int channels = m_pFrame->ch_layout.nb_channels;
-    int planes = av_sample_fmt_is_planar(m_pCodecContext->sample_fmt) ? channels : 1;
-
-    for (int i=0; i<planes; i++)
-      dst[i] = m_pFrame->extended_data[i];
-
-    return m_pFrame->nb_samples * channels * av_get_bytes_per_sample(m_pCodecContext->sample_fmt);
-  }
-
-  return 0;
-}
-
 void CDVDAudioCodecFFmpeg::Reset()
 {
   if (m_pCodecContext) avcodec_flush_buffers(m_pCodecContext);
   m_eof = false;
-}
-
-int CDVDAudioCodecFFmpeg::GetChannels()
-{
-  return m_pCodecContext->ch_layout.nb_channels;
-}
-
-int CDVDAudioCodecFFmpeg::GetSampleRate()
-{
-  if (m_pCodecContext)
-    return m_pCodecContext->sample_rate;
-  return 0;
-}
-
-enum AEDataFormat CDVDAudioCodecFFmpeg::GetDataFormat()
-{
-  switch(m_pCodecContext->sample_fmt)
-  {
-    case AV_SAMPLE_FMT_U8 : return AE_FMT_U8;
-    case AV_SAMPLE_FMT_U8P : return AE_FMT_U8P;
-    case AV_SAMPLE_FMT_S16: return AE_FMT_S16NE;
-    case AV_SAMPLE_FMT_S16P: return AE_FMT_S16NEP;
-    case AV_SAMPLE_FMT_S32: return AE_FMT_S32NE;
-    case AV_SAMPLE_FMT_S32P: return AE_FMT_S32NEP;
-    case AV_SAMPLE_FMT_FLT: return AE_FMT_FLOAT;
-    case AV_SAMPLE_FMT_FLTP: return AE_FMT_FLOATP;
-    case AV_SAMPLE_FMT_DBL: return AE_FMT_DOUBLE;
-    case AV_SAMPLE_FMT_DBLP: return AE_FMT_DOUBLEP;
-    case AV_SAMPLE_FMT_NONE:
-    default:
-      CLog::Log(LOGERROR, "CDVDAudioCodecFFmpeg::GetDataFormat - invalid data format");
-      return AE_FMT_INVALID;
-  }
 }
 
 int CDVDAudioCodecFFmpeg::GetBitRate()
@@ -408,58 +368,4 @@ int CDVDAudioCodecFFmpeg::GetProfile()
   if (m_pCodecContext)
     return m_pCodecContext->profile;
   return 0;
-}
-
-static unsigned count_bits(int64_t value)
-{
-  unsigned bits = 0;
-  for(;value;++bits)
-    value &= value - 1;
-  return bits;
-}
-
-void CDVDAudioCodecFFmpeg::BuildChannelMap()
-{
-  int codecChannels = m_pCodecContext->ch_layout.nb_channels;
-  uint64_t codecChannelLayout = m_pCodecContext->ch_layout.u.mask;
-  if (m_channels == codecChannels && m_layout == codecChannelLayout)
-    return; //nothing to do here
-
-  m_channels = codecChannels;
-  m_layout = codecChannelLayout;
-
-  int64_t layout;
-
-  int bits = count_bits(codecChannelLayout);
-  if (bits == codecChannels)
-    layout = codecChannelLayout;
-  else
-  {
-    CLog::Log(LOGINFO,
-              "CDVDAudioCodecFFmpeg::GetChannelMap - FFmpeg reported {} channels, but the layout "
-              "contains {} - trying hints",
-              codecChannels, bits);
-    if (static_cast<int>(count_bits(m_hint_layout)) == codecChannels)
-      layout = m_hint_layout;
-    else
-    {
-      AVChannelLayout def_layout = {};
-      av_channel_layout_default(&def_layout, codecChannels);
-      layout = def_layout.u.mask;
-      av_channel_layout_uninit(&def_layout);
-      CLog::Log(LOGINFO, "Using default layout...");
-    }
-  }
-
-  // Hades: the one translation of an FFmpeg layout (CAEUtil::GetAEChannelLayout()), not a copy
-  // of it that took the top-back channels for the back ones
-  m_channelLayout = CAEUtil::GetAEChannelLayout(static_cast<uint64_t>(layout));
-
-  m_channels = codecChannels;
-}
-
-CAEChannelInfo CDVDAudioCodecFFmpeg::GetChannelMap()
-{
-  BuildChannelMap();
-  return m_channelLayout;
 }
