@@ -123,6 +123,12 @@ public:
   {
     return m_dolbyVideo.standard ? m_dolbyVideo.version : 0;
   }
+  //! Hades: the version of Dolby Vision display management that the block which advertises Dolby
+  //! Vision Standard gives (2 and up), 0 without it: which content mapping the display reads.
+  unsigned int StandardDolbyVisionDmVersion() const
+  {
+    return m_dolbyVideo.standard ? m_dolbyVideo.dmVersion : 0;
+  }
   //! The EDID has a Dolby Vision block that the rule above does not read: in an EDID block that is
   //! not valid, or with several Dolby Vision blocks.
   bool DolbyVisionBlockInvalid() const { return m_dolbyVision && !m_dolbyVideo.valid; }

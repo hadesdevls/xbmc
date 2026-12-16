@@ -22,6 +22,10 @@ void dvbridge_renderer_recover(struct dvbridge_renderer *renderer);
 /* Hades: the duration of a frame of the stream, in the units of the presentation times
  * (dvbridge_set_frame_period()); 0 when not known */
 void dvbridge_render_set_frame_period(struct dvbridge_renderer *renderer, double period);
+/* Hades: the version of Dolby Vision display management that the display reads
+ * (dvbridge_set_display_management()) */
+#define DVBRIDGE_RENDER_DISPLAY_MANAGEMENT 1
+void dvbridge_render_set_display_management(struct dvbridge_renderer *renderer, unsigned version);
 /* Hades: the caller drew into the picture of dvbridge_render_texture() (the GUI, subtitles): the
  * next render of a picture that does not fill the raster clears it first. It is not cleared
  * otherwise, when the picture comes to the same place (libplacebo writes all of the place and

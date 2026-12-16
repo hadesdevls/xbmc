@@ -467,6 +467,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   if (!dvbridge_render_set_low_latency(m_renderer, m_lowLatencyOn ? &m_lowLatency : nullptr))
     m_lowLatencyOn = false;
   dvbridge_render_set_ll_pattern(m_renderer, m_lowLatencyOn && m_llPattern);
+  // Hades: and the display management version that UseDisplayManagement() was given
+  dvbridge_render_set_display_management(m_renderer, m_displayManagement);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -679,6 +681,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       m_pendingDetail.sentCount = sent;
       std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
     }
+    // Hades: the v4.0 part of the content mapping, left out for an older display management
+    dvbridge_reading reading{};
+    if (dvbridge_candidate_reading(dvbridge_render_candidate(m_renderer), &reading) &&
+        reading.cm40_left_out)
+      m_pendingDetail.cm29For = m_displayManagement;
     if (!m_reportedFrame)
     {
       // Hades: in the log without debugging, to tell a stream whose picture comes out wrong
@@ -693,7 +700,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                     ? "with an enhancement layer that carries no residual and is not decoded"
                 : layered ? "with an enhancement layer that carries no residual"
                           : "no enhancement layer",
-                (m_pendingInfo & CDVPlaybackInfo::CM4) ? "v4.0" : "v2.9",
+                !(m_pendingInfo & CDVPlaybackInfo::CM4) ? std::string("v2.9")
+                : m_pendingDetail.cm29For
+                    ? StringUtils::Format("v4.0, sent as v2.9 for display management {}",
+                                          m_pendingDetail.cm29For)
+                    : std::string("v4.0"),
                 DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
                 geometry.width, geometry.height, m_direct ? "packed" : "float-composition",
                 m_pendingDetail.transport == 3
@@ -1106,6 +1117,24 @@ bool CDVBridgeGLES::SetLowLatency(const dvbridge_hdr10_mapping* mapping)
                     "dvllpattern)"
                   : "");
   return taken;
+}
+
+void CDVBridgeGLES::UseDisplayManagement(unsigned int version)
+{
+  const auto older = [](unsigned int v) { return v == 2 || v == 3; };
+  if (older(version) && version != m_displayManagement)
+    CLog::Log(LOGINFO,
+              "DVBridge: the display reads Dolby Vision display management {}: frames carry the "
+              "content mapping v2.9 part of their metadata (levels 1, 2, 4 and 5), and the v4.0 "
+              "part (levels 3, 8 to 11 and 254), which a display of that version does not read, "
+              "is left out",
+              version);
+  else if (!older(version) && older(m_displayManagement))
+    CLog::Log(LOGINFO, "DVBridge: the display reads Dolby Vision display management {}: frames "
+                       "carry all of their metadata",
+              version ? std::to_string(version) : std::string("(not known)"));
+  m_displayManagement = version;
+  dvbridge_render_set_display_management(m_renderer, version);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

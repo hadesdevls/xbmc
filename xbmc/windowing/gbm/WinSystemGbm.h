@@ -176,6 +176,10 @@ public:
   //! older version only), lowlatency (DV without the Standard interface), none, or empty without
   //! display information.
   std::string DisplayDolbyVisionSupport() const;
+  //! Hades: the version of Dolby Vision display management of the display's block that advertises
+  //! Dolby Vision Standard (2 and up), 0 without one or without display information: which content
+  //! mapping the display reads.
+  unsigned int DisplayDolbyVisionDmVersion() const;
   //! Hades: the display's model as its EDID names it (its maker when it names no model), from
   //! the same display information; empty when there is none, or the EDID names neither
   std::string DisplayModel() const;

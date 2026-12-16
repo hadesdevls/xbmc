@@ -2045,6 +2045,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   m_dvShown = {};
   m_dvRepeatFlipPending = false;
   DVEngineRead();
+  // Hades: what of the metadata the display reads, from its Dolby Vision block
+  m_dvBridge->UseDisplayManagement(DisplayDolbyVisionDmVersion());
   // Hades: whether its frames reach the display is found for this native output
   m_dvPresentStall.Reset();
   // Hades: the warm-up and the check of the bytes, for this native output (its first frame)
@@ -2913,7 +2915,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
       {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""},
       {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
-      {"hades.dv.transport", ""}, {"hades.dv.signal", ""}};
+      {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""}};
   // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered, and
   // the format, where it said it (ProbeOutputDepth()); not asked of one mapped to SDR
   if (converted && !convertedSdr)
@@ -2947,6 +2949,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                               : d.enhancement      ? "MEL"
                                                    : "BL";
     info["hades.dv.cm"] = d.cm4 ? "4.0" : "2.9";
+    // Hades: the v4.0 part was left out for a display of display management 2 or 3
+    if (d.cm29For)
+      info["hades.dv.cmsent"] = std::to_string(d.cm29For);
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));

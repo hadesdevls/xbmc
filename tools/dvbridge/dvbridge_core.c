@@ -6,6 +6,9 @@
 struct dvbridge_context {
     struct dvbridge_dv state;
     uint64_t revision;
+    /* Hades: dvbridge_set_display_management(); given to each frame's state when it is prepared
+     * (not kept in the state: a commit puts back the state of its frame) */
+    bool cm29_only;
 };
 
 struct dvbridge_candidate {
@@ -44,6 +47,12 @@ void dvbridge_set_frame_period(struct dvbridge_context *context, double period)
         context->state.period = isfinite(period) && period > 0 ? period : 0;
 }
 
+void dvbridge_set_display_management(struct dvbridge_context *context, unsigned version)
+{
+    if (context)
+        context->cm29_only = version == 2 || version == 3;
+}
+
 struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed)
@@ -70,6 +79,7 @@ struct dvbridge_candidate *dvbridge_prepare_transport(
     candidate->owner = context;
     candidate->revision = context->revision;
     candidate->state.fel_verified = fel_reconstructed;
+    candidate->state.cm29_only = context->cm29_only;
     /* (the serializer refuses more than one level 5 block, and sets the margins from the one
      * there is, or from none: dvbridge_dv_margins()) */
     if (!dvbridge_dv_geometry(&candidate->state, geometry.source_width, geometry.source_height,
@@ -146,6 +156,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     memcpy(reading->margins, candidate->state.margins, sizeof(reading->margins));
     reading->skipped = r->skipped;
     reading->skipped_level = r->skipped_level;
+    reading->cm40_left_out = r->cm40_left_out;
     reading->packets = candidate->state.count;
     reading->scene_refresh = candidate->state.size > 1 && candidate->state.payload[1] == 1;
     reading->metadata_id = candidate->state.id;

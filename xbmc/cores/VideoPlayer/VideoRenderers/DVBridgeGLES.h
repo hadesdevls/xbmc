@@ -117,6 +117,9 @@ public:
     bool fel = false; //!< the enhancement layer reconstructs residuals (NLQ active)
     bool felWithoutLayer = false; //!< FEL drawn without its residual (layer resynchronizing)
     bool cm4 = false; //!< content mapping v4.0 levels are present
+    //! Hades: the v4.0 part of its content mapping was left out for a display of display
+    //! management 2 or 3: that version (0: nothing was left out)
+    unsigned int cm29For = 0;
     int l1[3] = {-1, -1, -1}; //!< L1 min, avg, max as 12-bit PQ codes; -1 when absent
     int l2Trims = 0;
     int l5[4] = {-1, -1, -1, -1}; //!< L5 left, right, top, bottom offsets
@@ -181,6 +184,10 @@ public:
   //! the picture. False (and Low-Latency off) for a mapping the renderer does not take.
   bool SetLowLatency(const dvbridge_hdr10_mapping* mapping);
   bool LowLatency() const { return m_lowLatencyOn; }
+  //! Hades: the version of Dolby Vision display management that the display reads (from its
+  //! Dolby VSVDB; 0 not known): with 2 or 3 the frames carry the content mapping v2.9 part of their
+  //! metadata only. Logged when that starts or stops.
+  void UseDisplayManagement(unsigned int version);
   //! The prepared frame goes out as certified source devices send it
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -365,6 +372,7 @@ private:
   bool m_llPattern = false;
   dvbridge_hdr10_mapping m_lowLatency{};
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
+  unsigned int m_displayManagement = 0; //!< see UseDisplayManagement()
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
   dvbridge_view m_convertView{}; //!< of the last picture that was reconstructed

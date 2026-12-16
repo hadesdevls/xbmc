@@ -972,6 +972,12 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.notsent),none)">$LOCALIZE[31838]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.notsent)]</value>
 	</variable>
+	<!-- (Hades: the content mapping sent, where the v4.0 part is left out for a TV of display
+	     management 2 or 3: hades.dv.cmsent is that version) -->
+	<variable name="HadesDVCmSentVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),2)">$LOCALIZE[32051]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),3)">$LOCALIZE[32052]</value>
+	</variable>
 	<!-- (the fidelity step-down level of native Dolby Vision frames, hades.dv.step: 0 is the
 	     faithful picture) -->
 	<variable name="HadesInfoDVStepVar">
