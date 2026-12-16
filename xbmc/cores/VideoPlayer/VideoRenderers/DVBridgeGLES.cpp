@@ -690,6 +690,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   // frames and non-fullscreen geometry retain the original 32F composition.
   // (Hades: with the source transport, also a picture drawn at its own size elsewhere on the raster.)
   bool packedFailed = false;
+  // Hades: why the direct way failed, for the line that gives it up (the composed way that drew the
+  // frame after it has said nothing of it)
+  const char* packedWhy = nullptr;
   if (allowPacked && m_directUsable && m_scanout && dvbridge_render_direct_fits(m_renderer, geometry))
   {
     m_direct = dvbridge_render_packed(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
@@ -698,6 +701,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     if (!m_direct)
     {
       packedFailed = true;
+      packedWhy = dvbridge_render_refused(m_renderer) ? dvbridge_render_refused(m_renderer)
+                                                      : dvbridge_render_not_drawn(m_renderer);
       // Hades: libplacebo's errors and cache only; the metadata goes on from the last presented
       // frame (a reset here restarted its id and refreshed the scene of the next frame)
       dvbridge_renderer_recover(m_renderer);
@@ -712,7 +717,10 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   // frame that neither path accepts (its metadata) says nothing about the packed path.
   if (packedFailed && m_prepared && ++m_directFailures >= 3)
   {
-    CLog::Log(LOGINFO, "DVBridge: packed render unavailable; retaining full-precision composition path");
+    CLog::Log(LOGINFO,
+              "DVBridge: packed render unavailable; retaining full-precision composition path (the "
+              "last time it failed: {})",
+              packedWhy ? packedWhy : "no reason given");
     m_directUsable = false;
   }
   else if (m_direct)
