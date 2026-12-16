@@ -57,6 +57,8 @@ struct Offer
   const char* code = "";
   //! ... and in a sentence, for the log
   const char* reason = "";
+  //! an adaptor is there that does not say that it is an HDMI one ("other adaptor")
+  bool other = false;
 };
 
 /*!
@@ -72,6 +74,7 @@ inline Offer Decide(bool displayPort, const std::optional<uint64_t>& value)
   offer.applies = true;
   // (a value this Kodi does not know is taken as none: fail closed)
   const auto adaptor = static_cast<Adaptor>(*value > 2 ? 0 : *value);
+  offer.other = adaptor == Adaptor::OTHER;
   if (adaptor == Adaptor::HDMI)
   {
     offer.offered = true;
@@ -94,15 +97,56 @@ inline Offer Decide(bool displayPort, const std::optional<uint64_t>& value)
 
 /*!
  * \brief Whether a connector that has the kernel's tunnel property (DVBRIDGE_DV_STANDARD_LAB) is an
- *        output of the kernel's tunnel: where the policy of the converter of a board applies
- *        (DVConverter.h, i915 and xe), what it says; where this one applies (amdgpu), what it says;
- *        otherwise always, as before either existed (an HDMI connector, or a kernel without them)
+ *        output of the kernel's tunnel: where the policy of a converter applies (DVConverter.h:
+ *        i915 and xe, and amdgpu since linux-9831), what it offers; where this one applies
+ *        (amdgpu), what it offers. A DisplayPort connector of amdgpu has both, and either way in
+ *        is taken: a passive adaptor that says it is an HDMI one, or a converter that the policy
+ *        offers (the kernel finds a converter only where the display is a DisplayPort sink to the
+ *        port, and an adaptor only where it is an HDMI one: never both). Otherwise always, as
+ *        before either existed (an HDMI connector, or a kernel without them).
  */
 inline bool KernelOffered(bool converterApplies, bool converterOffered, const Offer& dual)
 {
-  if (converterApplies)
-    return converterOffered;
-  return !dual.applies || dual.offered;
+  if (converterApplies && converterOffered)
+    return true;
+  if (dual.applies && dual.offered)
+    return true;
+  return !converterApplies && !dual.applies;
+}
+
+//! Why not, for the player information and the log
+struct Why
+{
+  const char* code = "";
+  const char* reason = "";
+};
+
+/*!
+ * \brief Why a DisplayPort connector of the kernel's tunnel is not an output of it (where
+ *        KernelOffered() says no): the converter's reason where a converter is behind the port, or
+ *        where no adaptor policy applies (i915 and xe); the adaptor's where no converter is behind
+ *        it (amdgpu), and, where amdgpu looked for a converter too and found no adaptor, a reason
+ *        that names both; nothing where neither policy applies
+ * \param converterFound DVBRIDGE_DV_CONVERTER is there and is not none
+ */
+inline Why WhyNotOffered(bool converterApplies,
+                         const char* converterCode,
+                         const char* converterReason,
+                         bool converterFound,
+                         const Offer& dual)
+{
+  if (converterApplies && (converterFound || !dual.applies))
+    return {converterCode, converterReason};
+  if (!dual.applies)
+    return {};
+  if (converterApplies && !dual.other)
+    return {"converter",
+            "the display is on a connector that the driver calls DisplayPort, and neither a "
+            "passive dual-mode (DP++) adaptor that says it is an HDMI one nor a DisplayPort to "
+            "HDMI converter that the driver takes is behind it (a DisplayPort display, an adapter "
+            "to another kind of socket, a converter behind an MST hub or on a UHBR link, or "
+            "nothing); native output needs an HDMI connector, or such an adaptor or converter"};
+  return {dual.code, dual.reason};
 }
 
 /*!

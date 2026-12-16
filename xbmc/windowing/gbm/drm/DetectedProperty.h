@@ -20,7 +20,8 @@ namespace KODI::WINDOWING::GBM
  *        display, kept between the times it does
  *
  * DVBRIDGE_DV_CONVERTER of i915 and xe is written by the detect of the connector, and only there
- * (intel_dp_set_edid() and intel_dp_unset_edid(), linux-9977); NV_DUAL_MODE_TMDS of nvidia-drm
+ * (intel_dp_set_edid() and intel_dp_unset_edid(), linux-9977), and amdgpu's after its detect
+ * (update_connector_after_detect(), linux-9831); NV_DUAL_MODE_TMDS of nvidia-drm
  * likewise (__nv_drm_connector_detect_internal(), nvidia-open-kernel-modules-9011). The kernel
  * runs that detect when a display is plugged or unplugged, and sends the hot-plug event after it
  * (the event that CDRMDisplayWatch hears), and when a program probes the connector (Kodi when it
