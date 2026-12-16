@@ -13,6 +13,7 @@
 #include "Edl.h"
 #include "FileItem.h"
 #include "IVideoPlayer.h"
+#include "SeekPending.h"
 #include "VideoPlayerAudioID3.h"
 #include "VideoPlayerRadioRDS.h"
 #include "VideoPlayerSubtitle.h"
@@ -502,6 +503,11 @@ protected:
   bool IsInMenuInternal() const;
   void SynchronizeDemuxer();
   bool IsNearStreamEnd(std::chrono::milliseconds time) const;
+  //! Hades: puts a seek to targetMs (as GetTime() reports it) to the player. Asked for from the
+  //! thread that draws the interface and the video, it is not waited for (CSeekPending); from any
+  //! other thread, as before, for up to 500 ms (SynchronizeDemuxer()).
+  void PutSeek(const CDVDMsgPlayerSeek::CMode& mode, double targetMs);
+  std::shared_ptr<CSeekPending> m_seekPending = std::make_shared<CSeekPending>();
   void QueueAutoSceneSkip(std::chrono::milliseconds seekTime);
   void MarkCommBreakSkipped(const EDL::Edit& edit, std::chrono::milliseconds seekTime);
   void CheckAutoSceneSkip();
