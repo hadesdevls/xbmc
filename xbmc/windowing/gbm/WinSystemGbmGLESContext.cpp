@@ -2227,6 +2227,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     return -1;
   // mapped to the display as the output was told when the renderer was configured
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
+  m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
       layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded, epoch);
   // ... or the picture before it, when this one could not be reconstructed and that one is
@@ -2291,6 +2293,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   if (!m_dvConvertBridge->InitializeConversion())
     return -1;
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
   const bool mapped =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)

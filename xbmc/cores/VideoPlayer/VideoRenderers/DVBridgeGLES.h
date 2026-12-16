@@ -342,6 +342,11 @@ public:
                       const dvbridge_gl_rect* area = nullptr);
   //! What was reconstructed with this bridge, for the log
   void LogConversion() const;
+  //! Hades: the framebuffer that CopyConversion() copies the pictures that follow to, and the range
+  //! it writes (dvbridge_render_hdr10_store()): before PrepareConversion() or PreparePlain(), after
+  //! InitializeConversion(). Into a 10-bit window in full range the picture is kept as its codes. A
+  //! picture that was drawn in the other form is drawn again.
+  void SetConversionTarget(unsigned int framebuffer, bool limited);
   //! The mapping to the display of the pictures that follow (dvbridge_render_hdr10_mapping()),
   //! after InitializeConversion(). A picture that was drawn with another one is drawn again.
   void SetConversionMapping(const dvbridge_hdr10_mapping& mapping);
@@ -469,6 +474,8 @@ private:
   const char* m_convertLayers = ""; //!< see ConversionLayers()
   dvbridge_hdr10_mapping m_convertMapping{}; //!< see SetConversionMapping()
   bool m_convertMappingSet = false;
+  //! Hades: the pictures are kept as 10-bit codes (SetConversionTarget()); -1 before it is told
+  int m_convertCodes = -1;
   //! Hades: a mapping to SDR was asked for and the renderer did not take it: nothing is drawn
   bool m_convertSdrRefused = false;
   unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
