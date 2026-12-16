@@ -3798,6 +3798,42 @@ msgctxt "#60000"
 msgid "ArtCNN (animation)"
 msgstr "ArtCNN (animación)"
 
+#: system/settings/settings.xml
+#. Hades (2.0): label of setting "videoplayer.hadesupscalerfast" (core #60001)
+msgctxt "#60001"
+msgid "Upscaler for videos above 30 frames per second"
+msgstr "Escalador para videos de más de 30 fotogramas por segundo"
+
+#: system/settings/settings.xml
+#. Hades (2.0): help of setting "videoplayer.hadesupscalerfast" (core #60002)
+msgctxt "#60002"
+msgid "For experts. A separate choice for videos of more than 30 frames per second (50 and 60 fps video, such as sport), which ask the graphics card for twice as many pictures each second. \"Same as the other two\" (the default) keeps the two choices above. Choose a lighter one here, or Kodi's scaling, if your graphics card cannot draw a strong one that fast. Animation keeps its own choice. Applies at once."
+msgstr "Para expertos. Una elección aparte para los videos de más de 30 fotogramas por segundo (video de 50 y 60 fps, como el deporte), que piden a la tarjeta gráfica el doble de imágenes cada segundo. \"Igual que los otros dos\" (por defecto) mantiene las dos elecciones de arriba. Elige aquí uno más ligero, o el escalado de Kodi, si tu tarjeta gráfica no llega a dibujar uno fuerte tan rápido. La animación mantiene su propia elección. Se aplica al momento."
+
+#: system/settings/settings.xml
+#. Hades (2.0): label of setting "videoplayer.hadesupscaleranimefolder", and the heading of its folder browser (core #60003)
+msgctxt "#60003"
+msgid "Folder of animation"
+msgstr "Carpeta de animación"
+
+#: system/settings/settings.xml
+#. Hades (2.0): help of setting "videoplayer.hadesupscaleranimefolder" (core #60004)
+msgctxt "#60004"
+msgid "For experts. The videos in this folder and in its folders count as animation for \"Upscaler for animation\", also when no genre says so (for instance a folder of anime that is not in your library). Empty (the default): only the genre counts. Applies from the next video."
+msgstr "Para expertos. Los videos de esta carpeta y de sus carpetas cuentan como animación para \"Escalador para animación\", también cuando ningún género lo dice (por ejemplo, una carpeta de anime que no está en tu biblioteca). Vacío (por defecto): solo cuenta el género. Se aplica desde el siguiente video."
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades (2.0): the button of the upscaler on the Video page of the player information, for a video above 30 frames per second (core #60005)
+msgctxt "#60005"
+msgid "Upscaler (above 30 fps)"
+msgstr "Escalador (más de 30 fps)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades (2.0): the heading of the list of the upscaler of the player information, for a video above 30 frames per second (core #60006)
+msgctxt "#60006"
+msgid "Upscaler for every video above 30 fps"
+msgstr "Escalador para todos los videos de más de 30 fps"
+
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #. Hades: the button of the upscaler on the Video page of the player information, for a video of 1080p and above (core #62076)
 msgctxt "#54076"

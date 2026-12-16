@@ -350,6 +350,8 @@ protected:
   //! The size the picture is drawn at (ManageRenderArea(), render thread), for ShadersRun()
   std::atomic<float> m_upscaleDestWidth{0.0f};
   std::atomic<float> m_upscaleDestHeight{0.0f};
+  //! Hades: the frame rate that Configure() was given (UpscaleMethod())
+  std::atomic<float> m_upscaleConfigFps{0.0f};
   //! pictures in a row that could not be drawn so, and the last of them
   unsigned int m_upscaleFailures = 0;
   unsigned int m_upscaleFailedSerial = 0;

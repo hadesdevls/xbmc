@@ -131,6 +131,9 @@ public:
   static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERHD = "videoplayer.hadesupscalerhd";
   static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERSD = "videoplayer.hadesupscalersd";
   static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERANIME = "videoplayer.hadesupscaleranime";
+  static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERFAST = "videoplayer.hadesupscalerfast";
+  static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERANIMEFOLDER =
+      "videoplayer.hadesupscaleranimefolder";
   static constexpr auto SETTING_VIDEOPLAYER_USESUPERRESOLUTION = "videoplayer.usesuperresolution";
   static constexpr auto SETTING_VIDEOPLAYER_HIGHPRECISIONPROCESSING = "videoplayer.highprecision";
   static constexpr auto SETTING_VIDEOPLAYER_USEMEDIACODEC = "videoplayer.usemediacodec";

@@ -822,7 +822,8 @@ bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from)
   if (!appPlayer || !appPlayer->IsPlayingVideo() || !settings ||
       !settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD) ||
       !settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD) ||
-      !settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME))
+      !settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME) ||
+      !settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST))
     return false;
   auto& cache = CServiceBroker::GetDataCacheCore();
   const int width = cache.GetVideoWidth();
@@ -833,7 +834,9 @@ bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from)
   s.hd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD);
   s.sd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD);
   s.anime = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME);
-  U::Choose(s, width, height, U::PlayingAnimation().load(std::memory_order_relaxed), &from);
+  s.fast = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST);
+  U::Choose(s, width, height, U::PlayingAnimation().load(std::memory_order_relaxed),
+            cache.GetVideoFps(), &from);
   switch (from)
   {
     case U::From::HD:
@@ -845,17 +848,21 @@ bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from)
     case U::From::ANIME:
       id = CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME;
       break;
+    case U::From::FAST:
+      id = CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST;
+      break;
   }
   return true;
 }
 
 // The values of a setting of the upscaler, in the order of Player > Videos ("same as the other
-// two" and ArtCNN only for animation), and their names, the strings of those settings
+// two" for animation and for videos above 30 frames per second, ArtCNN only for animation), and their
+// names, the strings of those settings
 std::vector<int> UpscalerValues(KODI::UPSCALER::From from)
 {
   namespace U = KODI::UPSCALER;
   std::vector<int> values;
-  if (from == U::From::ANIME)
+  if (from == U::From::ANIME || from == U::From::FAST)
     values.push_back(U::SAME_AS_OTHERS);
   for (const int value :
        {U::OFF, U::RAVU, U::FSRCNNX8, U::FSRCNNX16, U::AIUPSCALE, U::AIUPSCALE_LINEART})
@@ -907,6 +914,9 @@ std::string UpscalerScope(KODI::UPSCALER::From from, bool heading)
     case U::From::ANIME:
       return heading ? CGUIUtils::GetHadesString(62081, 54081)
                      : CGUIUtils::GetHadesString(62078, 54078);
+    case U::From::FAST:
+      return heading ? CGUIUtils::GetHadesString(60006, 60006)
+                     : CGUIUtils::GetHadesString(60005, 60005);
   }
   return {};
 }

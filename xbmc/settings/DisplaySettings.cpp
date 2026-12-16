@@ -320,6 +320,8 @@ constexpr std::string_view HADES_RESET[] = {
     "videoplayer.hadesupscalerhd",
     "videoplayer.hadesupscalersd",
     "videoplayer.hadesupscaleranime",
+    "videoplayer.hadesupscalerfast",
+    "videoplayer.hadesupscaleranimefolder",
     "videoplayer.hadesfilmfields",
     "videoplayer.hades3dmvc",
     "videoplayer.hades3dmvcbase",
