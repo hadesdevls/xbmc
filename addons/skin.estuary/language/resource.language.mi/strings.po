@@ -3446,8 +3446,8 @@ msgstr "Ka tukuna tēnei ataata HDR hei SDR, pērā i tā \"Purei i ngā ataata 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
-msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Advanced level)."
-msgstr "Hei tuku i a ia hei HDR, tautuhia \"Purei i ngā ataata HDR hei SDR\" ki Kore rawa (Whakatūringi > Pūnaha > Whakaatu, taumata Arā Atu Anō)."
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
+msgstr "Hei tuku i a ia hei HDR, tautuhia \"Purei i ngā ataata HDR hei SDR\" ki Kore rawa (Whakatūringi > Pūnaha > HDR, taumata Arā Atu Anō)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)

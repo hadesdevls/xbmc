@@ -3446,8 +3446,8 @@ msgstr "Mae'r fideo HDR hwn yn cael ei anfon fel SDR, fel y mae \"Chwarae fideos
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
-msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Advanced level)."
-msgstr "I'w anfon fel HDR, gosodwch \"Chwarae fideos HDR fel SDR\" i Byth (Gosodiadau > System > Dangosydd, lefel Uwch)."
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
+msgstr "I'w anfon fel HDR, gosodwch \"Chwarae fideos HDR fel SDR\" i Byth (Gosodiadau > System > HDR, lefel Uwch)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)
