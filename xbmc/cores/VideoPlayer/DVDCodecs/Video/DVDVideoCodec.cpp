@@ -55,6 +55,10 @@ void VideoPicture::Reset()
   pict_type = 0;
 
   hdrType = StreamHdrType::HDR_TYPE_NONE;
+  // Hades: and the other HDR type of the picture and the layer of its Dolby Vision, which a codec
+  // sets only where the picture has them (they were left from an earlier picture, or not set)
+  hdrTypeAlt = StreamHdrType::HDR_TYPE_NONE;
+  strDVELType.clear();
   doviRpuNal.reset();
   doviMetadata.Reset();
   doviSourcePts = AV_NOPTS_VALUE;
