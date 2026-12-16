@@ -89,6 +89,10 @@ public:
   //! state of a renderer configured meanwhile: such a renderer is configured again.
   unsigned int DVOutputRestores() const { return m_dvOutputRestores; }
   bool BeginDVBridge();
+  //! Hades: the reason code of the player information for the last BeginDVBridge() that was
+  //! rejected, where it has one of its own ("capture": the output state could not be captured,
+  //! CDVBridgeState::CaptureFailure() says why in the log); "" otherwise
+  const char* DVBeginRejectedCode() const { return m_dvBeginCode; }
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
   bool DVBridgeCaptured() const { return m_dvState.Captured(); }
   //! (not while the restoration waits for the change of mode after a video: no frame is there)
@@ -334,7 +338,8 @@ private:
   bool m_dvOverlayScissor = false;
   //! A Dolby Vision frame has reached the display since the output was last restored
   bool m_dvSignalling = false;
-  bool DVBridgeBeginRejected(const char* stage);
+  bool DVBridgeBeginRejected(const char* stage, const std::string& detail = std::string());
+  const char* m_dvBeginCode = ""; //!< see DVBeginRejectedCode()
   DVBRIDGE::DiagnosticFailures m_dvBeginFailures;
   unsigned int m_dvFailedFrames = 0;
   std::chrono::steady_clock::duration m_dvShownTime{}; //!< playback shown natively, see DVBridgeFrameShown

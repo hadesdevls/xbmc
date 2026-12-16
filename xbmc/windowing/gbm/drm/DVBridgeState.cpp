@@ -4,6 +4,7 @@
 #include "DRMConnector.h"
 
 #include <cstdint>
+#include <string>
 
 using namespace KODI::WINDOWING::GBM;
 
@@ -72,37 +73,51 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
 
 bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
 {
-  if (Captured())
+  // Hades: what stands in the way is said (CaptureFailure()); nothing else changes with it
+  m_captureFailure.clear();
+  const auto fail = [this](std::string why)
+  {
+    m_captureFailure = std::move(why);
     return false;
+  };
+  if (Captured())
+    return fail("an output is captured already");
   auto* connector = drm.GetConnector();
   auto* crtc = drm.GetCrtc();
   auto* plane = drm.GetGuiPlane() ? drm.GetGuiPlane() : drm.GetVideoPlane();
-  if (!connector || !crtc || !plane || (drm.GetGuiPlane() && drm.GetVideoPlane()))
-    return false;
+  if (!connector || !crtc || !plane)
+    return fail("no connector, CRTC or plane is in use");
+  if (drm.GetGuiPlane() && drm.GetVideoPlane())
+    return fail("a GUI plane and a video plane are both in use");
   const Backend backend = GetBackend(*connector);
   if (backend == Backend::NONE)
-    return false;
+    return fail("the connector has no Dolby Vision backend");
   if (backend == Backend::KERNEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
-    return false;
+    return fail("DVBRIDGE_DV_STANDARD_LAB is set on the connector already");
   // Nothing else may already be sending its own HDMI vendor InfoFrame through the property.
   // (But the one that Kodi's 3D output leaves there to tell the display that a 3D layout
   // ended: it says nothing of the picture, and the Dolby one takes its place for good.)
   const auto vsifBefore = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA");
   const bool vsifOwn = ownVsif != 0 && vsifBefore == ownVsif;
   if (backend == Backend::NVIDIA && vsifBefore != 0 && !vsifOwn)
-    return false;
+    return fail("another HDMI vendor InfoFrame is set on the connector (NV_HDMI_VSIF_METADATA)");
 
   std::vector<Property> saved;
   const auto save = [&](CDRMObject* object, const char* name, uint64_t transport,
                         bool required, bool blob, const char* enumName = nullptr) {
+    const auto lacks = [&](const std::string& what)
+    {
+      m_captureFailure = "the " + object->GetTypeName() + " property \"" + name + "\" " + what;
+      return false;
+    };
     auto value = object->GetPropertyValue(name);
     if (!value)
-      return !required;
+      return !required || lacks("is not there");
     if (enumName)
     {
       auto selected = object->GetPropertyEnumValue(name, enumName);
       if (!selected)
-        return false;
+        return lacks(std::string("has no value \"") + enumName + "\"");
       transport = *selected;
     }
     Property property{object, name, *value, transport, {}, {}};
@@ -110,11 +125,11 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
     {
       auto* original = drmModeGetPropertyBlob(drm.GetFileDescriptor(), *value);
       if (!original)
-        return false;
+        return lacks("could not be read (its blob)");
       property.blob = CDRMPropertyBlob(drm.GetFileDescriptor(), original->data, original->length);
       drmModeFreePropertyBlob(original);
       if (!property.blob.IsValid())
-        return false;
+        return lacks("could not be copied (its blob)");
       property.original = property.blob.Get();
     }
     saved.push_back(std::move(property));
@@ -123,17 +138,31 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
 
   if (backend == Backend::KERNEL)
   {
+    // Hades: HDR_OUTPUT_METADATA, which native output sets to 0, may not be there. i915 offers
+    // the tunnel from display version 9 on (Skylake to Comet Lake, UHD 6xx: intel_dv_lab_policy.h)
+    // and attaches HDR_OUTPUT_METADATA to an HDMI connector from display version 10 on
+    // (intel_hdmi_add_properties()): such a connector has no HDR metadata to keep or put back.
+    // The kernel refuses the tunnel with HDR metadata in the connector state (intel_dv_lab_validate(),
+    // amdgpu_dm_dvbridge_check_connector()), and without the property there can be none. Every
+    // other property of the transport is still required.
     if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
-        !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
+        !save(connector, "HDR_OUTPUT_METADATA", 0, false, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
         !save(connector, "Colorspace", 0, true, false, "Default"))
       return false;
+    if (!connector->SupportsProperty("HDR_OUTPUT_METADATA"))
+      CLog::Log(LOGINFO,
+                "DVBridge: the connector has no HDR_OUTPUT_METADATA (an HDMI output that sends no HDR "
+                "metadata, as on Intel graphics before display version 10): native output keeps and "
+                "puts back the rest of the output state");
   }
   else
   {
     CDRMPropertyBlob vsif(drm.GetFileDescriptor(), DOLBY_VSIF_PAYLOAD, sizeof(DOLBY_VSIF_PAYLOAD));
-    if (!vsif.IsValid() || !save(connector, "NV_HDMI_VSIF_METADATA", vsif.Get(), true, true))
+    if (!vsif.IsValid())
+      return fail("the blob of the Dolby vendor InfoFrame could not be made");
+    if (!save(connector, "NV_HDMI_VSIF_METADATA", vsif.Get(), true, true))
       return false;
     saved.back().transportBlob = std::move(vsif);
     if (vsifOwn)
@@ -180,22 +209,25 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
   // Do not silently corrupt tunnel bytes with another plane or hardware cursor.
   auto* planes = drmModeGetPlaneResources(drm.GetFileDescriptor());
   if (!planes)
-    return false;
-  bool safe = true;
+    return fail("the planes could not be listed");
+  std::string clash;
   for (uint32_t i = 0; i < planes->count_planes; ++i)
   {
     auto* other = drmModeGetPlane(drm.GetFileDescriptor(), planes->planes[i]);
     if (!other)
     {
-      safe = false;
+      if (clash.empty())
+        clash = "a plane could not be read";
       break;
     }
-    safe &= other->plane_id == plane->GetId() || other->crtc_id != crtc->GetCrtcId();
+    if (other->plane_id != plane->GetId() && other->crtc_id == crtc->GetCrtcId() && clash.empty())
+      clash = "another plane (" + std::to_string(other->plane_id) +
+              ") is on the CRTC: what it shows would mix with the transport";
     drmModeFreePlane(other);
   }
   drmModeFreePlaneResources(planes);
-  if (!safe)
-    return false;
+  if (!clash.empty())
+    return fail(clash);
   m_saved = std::move(saved);
   m_owner = &drm;
   m_backend = backend;

@@ -1353,7 +1353,7 @@ bool CWinSystemGbm::NativeDVTakesRate(double refresh) const
          !DVBRIDGE::TransportRateNeeds2160p60(refresh);
 }
 
-void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
+void CWinSystemGbm::DisableNativeDVOutput(const char* reason, const char* code)
 {
   // Hades: what the driver said of the refusals of this native output (DVBRIDGE_REFUSED), for the
   // player information and the log: the refusals since the output was captured for it, or since
@@ -1368,6 +1368,9 @@ void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
     {
       std::unique_lock statusLock(m_dvOutputStatusLock);
       m_dvFailedCode = DVBRIDGE::REFUSED::Code(refused);
+      // Hades: ... or the code of the caller, where the driver said nothing
+      if (m_dvFailedCode.empty() && code)
+        m_dvFailedCode = code;
     }
     m_dvDisabled = true;
     m_dvRetryBackoff = std::min(m_dvRetryBackoff ? m_dvRetryBackoff * 2 : 1u, 8u);
