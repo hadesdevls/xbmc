@@ -2,7 +2,7 @@
  *  Copyright (C) 2026 Hades
  *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
  *
- *  SPDX-License-Identifier: GPL-3.0-or-later
+ *  SPDX-License-Identifier: GPL-2.0-or-later
  *  See LICENSES/README.md for more information.
  */
 /* Hades: the Dolby Vision signal of the composer's picture, as composed or in IPT-PQ-c2 (see
@@ -718,22 +718,89 @@ static const char PICTURE[] =
 /* Hades: what pass 8 writes for a pixel that nothing was drawn over (the codes are below 4096) */
 #define NOT_OVER "65535u"
 
-/* What the two forms of pass 4 share: the parity of a code, */
-#define PACK_PARITY                                                                               \
-    "uint parity(uint v)\n"                                                                       \
-    "{\n"                                                                                         \
-    "    v ^= v >> 16u; v ^= v >> 8u; v ^= v >> 4u; v ^= v >> 2u; v ^= v >> 1u;\n"               \
-    "    return v & 1u;\n"                                                                        \
+/* What every form of pass 4 shares (ETSI GS CCM 001 V1.1.1, clause 6.4): the functions that put a bit of
+ * the metadata packets, scrambled, into the least significant bit of the chroma code of its pixel and
+ * write the 12-bit YCbCr 4:2:2 codes of a pixel as HDMI carries them in RGB888, before main(); they read
+ * metadata_words and packet_count, which each program declares before them, */
+#define CCM_HELPERS \
+    /* Embedding of HDR DM metadata transmission packets in the least significant */ \
+    /* bits of the 12-bit chroma samples (ETSI GS CCM 001 V1.1.1, clause 6.4), and */ \
+    /* the bytes of a 12-bit YCbCr 4:2:2 pixel sent through an RGB888 framebuffer. */ \
+    /* They read only the uniforms metadata_words[128] and packet_count, which the */ \
+    /* including shader declares (as highp) before this text. */ \
+    /* All integer work is highp: a pixel index reaches 3840 * 2160 and a metadata */ \
+    /* word has 32 bits, more than mediump guarantees. */ \
+    /* Parity of v: 1 when an odd number of its bits are set (the XOR of all bits). */ \
+    "highp uint ccm_parity(highp uint v)\n" \
+    "{\n" \
+    "    v ^= v >> 16u;\n" \
+    "    v ^= v >> 8u;\n" \
+    "    v ^= v >> 4u;\n" \
+    "    v ^= v >> 2u;\n" \
+    "    v ^= v >> 1u;\n" \
+    "    return v & 1u;\n" \
+    "}\n" \
+    /* Bit b (0 .. 1023) of packet number packet (0-based), in transmission order. */ \
+    /* Clause 6.4.1: the first byte goes first and each byte goes most significant */ \
+    /* bit first, so bit b is bit[m] of byte[n] with b = n*8 + (7 - m). */ \
+    "highp uint ccm_packet_bit(highp uint packet, highp uint b)\n" \
+    "{\n" \
+    "    highp uint n = b / 8u;\n" /* byte of the packet, 0 .. 127 */ \
+    "    highp uint m = 7u - (b % 8u);\n" /* bit of that byte, 7 = most significant */ \
+    /* Packet P is words P*32 .. P*32+31; byte n is in word n/4, and the first */ \
+    /* byte of a word is in its bits 31..24, the next in 23..16, and so on. */ \
+    "    highp uint w = packet * 32u + n / 4u;\n" \
+    "    highp uint word = metadata_words[int(w / 4u)][int(w % 4u)];\n" \
+    "    highp uint byte_shift = 24u - 8u * (n % 4u);\n" \
+    "    return (word >> (byte_shift + m)) & 1u;\n" \
+    "}\n" \
+    /* The chroma code c of pixel i (raster order, i = 3840*row + column) with the */ \
+    /* metadata bit that clause 6.4 places on that pixel; y is the luma code of the */ \
+    /* same pixel. A pixel that carries no metadata gets c back unchanged. */ \
+    "highp uint ccm_embed_metadata(highp uint i, highp uint y, highp uint c)\n" \
+    "{\n" \
+    /* metadata_words holds at most 16 packets of 32 words. */ \
+    "    highp uint count = min(packet_count, 16u);\n" \
+    /* Clauses 6.4.3 and 6.4.4: packet P takes the 3072 pixels starting at */ \
+    /* P*3072, three consecutive copies of its 1024 bits. Pixels after the */ \
+    /* last packet carry nothing. */ \
+    "    if (i >= count * 3072u)\n" \
+    "        return c;\n" \
+    "    highp uint packet = i / 3072u;\n" \
+    /* Position inside the copy: copies 1, 2 and 3 start at pixels 0, 1024 and */ \
+    /* 2048 of the packet's run and carry the same bits (clause 6.4.3). */ \
+    "    highp uint b = (i % 3072u) % 1024u;\n" \
+    "    highp uint md_bit = ccm_packet_bit(packet, b);\n" \
+    /* Clause 6.4.2: the bit is scrambled with the parity of bits 11..1 of this */ \
+    /* chroma sample combined (XOR) with the parity of bits 11..0 of the luma */ \
+    /* sample that follows it in the 4:2:2 stream (table 14: Cb0 Y0 Cr0 Y1 ...), */ \
+    /* which is the luma of the same pixel. */ \
+    "    highp uint scrambled = md_bit ^ ccm_parity((c >> 1u) & 0x7FFu) ^ ccm_parity(y & 0xFFFu);\n" \
+    /* Clause 6.4.1: the result is the least significant bit of the chroma code. */ \
+    "    return (c & ~1u) | scrambled;\n" \
+    "}\n" \
+    /* The framebuffer value of a pixel with 12-bit codes y (luma) and c (chroma): */ \
+    /* HDMI "YCbCr 4:2:2, 12 bits" in RGB888, TMDS channels 0, 1, 2 being the blue, */ \
+    /* green and red components. */ \
+    "highp vec4 ccm_rgb888(highp uint y, highp uint c)\n" \
+    "{\n" \
+    "    highp uint r = (c >> 4u) & 0xFFu;\n" /* channel 2: chroma bits 11..4 */ \
+    "    highp uint g = (y >> 4u) & 0xFFu;\n" /* channel 1: luma bits 11..4 */ \
+    "    highp uint b = ((c & 0xFu) << 4u) | (y & 0xFu);\n" /* channel 0: chroma bits 3..0, luma bits 3..0 */ \
+    /* Normalized RGBA8: each 8-bit value v is written as v / 255.0; alpha 255. */ \
+    "    return vec4(float(r) / 255.0, float(g) / 255.0, float(b) / 255.0, 255.0 / 255.0);\n" \
     "}\n"
-/* and the end of main(): the bit of the metadata, and the bytes of the pixel. */
-#define PACK_END                                                                                  \
-    "    uint index = uint(p.y * 3840 + p.x), packet = index / 3072u;\n"                          \
-    "    if (packet < packet_count) {\n"                                                          \
-    "        uint bit = index % 1024u, word = packet * 32u + bit / 32u;\n"                        \
-    "        uint value = (metadata_words[word / 4u][int(word % 4u)] >> (31u - bit % 32u)) & 1u;\n" \
-    "        c = (c & 4094u) | (value ^ parity(c >> 1u) ^ parity(y));\n"                         \
-    "    }\n"                                                                                     \
-    "    color = vec4(float(c >> 4u), float(y >> 4u), float((y & 15u) | ((c & 15u) << 4u)), 255.0) / 255.0;\n" \
+/* and the end of main(): p, y and c in scope (the raster position, the luma and chroma codes). */
+#define CCM_END \
+    /* Clause 6.4.1: raster-order index of the pixel, i = W*row + column with */ \
+    /* W = 3840 (row 0 at the top). Only a pixel inside the picture's columns */ \
+    /* and rows is indexed; every pixel of a 3840x2160 target is. */ \
+    "    if (p.x >= 0 && p.x < 3840 && p.y >= 0) {\n" \
+    "        highp uint ccm_row = uint(p.y);\n" \
+    "        highp uint ccm_i = ccm_row * 3840u + uint(p.x);\n" \
+    "        c = ccm_embed_metadata(ccm_i, y, c);\n" \
+    "    }\n" \
+    "    color = ccm_rgb888(y, c);\n" \
     "}\n"
 
 /* 4. The transport. */
@@ -748,7 +815,7 @@ static const char PACK[] =
     "uniform uint flip_y;\n"
     "flat in int tile_drawn;\n" /* Hades: (TILED_VERTEX) something may be drawn over this tile */
     "out vec4 color;\n"
-    PACK_PARITY
+    CCM_HELPERS
     DRAWN_OVER_CODE
     "void main()\n"
     "{\n"
@@ -772,7 +839,7 @@ static const char PACK[] =
     "        uvec2 cc = pair_chroma(ex, p.y);\n"
     "        c = odd ? cc.y : cc.x;\n"
     "    }\n"
-    PACK_END;
+    CCM_END;
 
 /* Hades: 4 with Kodi's GUI read in place (dvbridge_source_gui_in_place()). What CompositeGui()
  * would composite over the picture of pass 3 is composited here, at each pixel, with the arithmetic
@@ -827,7 +894,7 @@ static const char PACK_GUI[] =
     "uniform uint flip_y;\n"
     "flat in int tile_drawn;\n" /* (TILED_VERTEX) the GUI may reach this tile */
     "out vec4 color;\n"
-    PACK_PARITY
+    CCM_HELPERS
     DRAWN_OVER_CODE
     "void main()\n"
     "{\n"
@@ -849,7 +916,7 @@ static const char PACK_GUI[] =
     "        uvec2 cc = pair_chroma(ex, p.y);\n"
     "        c = odd ? cc.y : cc.x;\n"
     "    }\n"
-    PACK_END;
+    CCM_END;
 
 /* Hades: 4 for the frames whose pixels drawn over pass 8 converted (pairs_made; the other branch is
  * that of PACK). A program of its own, so that PACK stays what it was for every other frame, and
@@ -868,7 +935,7 @@ static const char PACK_PAIRS[] =
     "uniform uint flip_y;\n"
     "flat in int tile_drawn;\n" /* Hades: (TILED_VERTEX) something may be drawn over this tile */
     "out vec4 color;\n"
-    PACK_PARITY
+    CCM_HELPERS
     "void main()\n"
     "{\n"
     "    ivec2 p = ivec2(gl_FragCoord.xy);\n"
@@ -905,7 +972,7 @@ static const char PACK_PAIRS[] =
     "        uvec2 cc = pair_chroma(ex, p.y);\n"
     "        c = odd ? cc.y : cc.x;\n"
     "    }\n"
-    PACK_END;
+    CCM_END;
 
 /* Hades: 8. The pixels drawn over converted back to codes (where decoding is not affine), before
  * pass 4: a fragment for each pair of the raster (fragment x is the pair whose even pixel is 2 x,
