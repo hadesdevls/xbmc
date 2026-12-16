@@ -1228,6 +1228,7 @@ void CDVDInputStreamBluray::OverlayClose()
   group->SetOverlayContainerFlushable(false);
   m_player->OnDiscNavResult(static_cast<void*>(&group), BD_EVENT_MENU_OVERLAY);
   m_hasOverlay = false;
+  m_menuShows = false;
 #endif
 }
 
@@ -1279,6 +1280,27 @@ void CDVDInputStreamBluray::OverlayClear(SPlane& plane, int x, int y, int w, int
 #endif
 }
 
+bool CDVDInputStreamBluray::PlaneShows(const SPlane& plane)
+{
+#if(BD_OVERLAY_INTERFACE_VERSION >= 2)
+  for (const SOverlay& o : plane.o)
+  {
+    if (!o->palette.empty())
+      return true;
+    // ARGB as libbluray gives it: one 32-bit word for each pixel, alpha in its top byte
+    const size_t count = o->pixels.size() / 4;
+    for (size_t i = 0; i < count; ++i)
+    {
+      uint32_t pixel;
+      memcpy(&pixel, o->pixels.data() + i * 4, sizeof(pixel));
+      if (pixel >> 24)
+        return true;
+    }
+  }
+#endif
+  return false;
+}
+
 void CDVDInputStreamBluray::OverlayFlush(int64_t pts)
 {
 #if(BD_OVERLAY_INTERFACE_VERSION >= 2)
@@ -1304,6 +1326,16 @@ void CDVDInputStreamBluray::OverlayFlush(int64_t pts)
   // background plane alone, which is a picture behind the video, not a menu
   if (!(m_planes[0].o.empty() && m_planes[1].o.empty() && !m_planes[2].o.empty()))
     m_hasOverlay = true;
+  // Hades: but the disc is in its menu (IsInMenu()) only while the IG plane (the menus of HDMV,
+  // the graphics of BD-J) shows something. A BD-J disc keeps its plane open, and fully
+  // transparent, through the film, and PG alone is subtitles: taken as a menu, as before, they
+  // sent every key to the disc (no seeking, no arrows, no player information) for the whole
+  // film. The menus of HDMV are also told by the disc itself (m_menu, BD_EVENT_MENU).
+  const bool shows = PlaneShows(m_planes[1]);
+  if (shows != m_menuShows.exchange(shows))
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray - the menu plane of the disc {}",
+              shows ? "shows something: keys go to the disc"
+                    : "shows nothing: keys go to the player");
 #endif
 }
 
@@ -1438,6 +1470,8 @@ void CDVDInputStreamBluray::OverlayCallbackARGB(const struct bd_argb_overlay_s *
       // the menu graphics closed and the background stays: no menu, as a close said before
       if (m_planes[0].o.empty() && m_planes[1].o.empty())
         m_hasOverlay = false;
+      if (m_planes[1].o.empty())
+        m_menuShows = false;
     }
     return;
   }
@@ -2214,7 +2248,8 @@ bool CDVDInputStreamBluray::IsInMenu()
   // since there is no way to tell in a BD-J blu-ray when a popup menu actually is visible,
   // we have to assume that the blu-ray is in menu/navigation mode when there is an overlay
   // on screen, even if it might be invisible (which is impossible to detect)
-  if(m_menu || m_hasOverlay)
+  // (Hades: an overlay that shows nothing is no menu: m_menuShows, OverlayFlush())
+  if(m_menu || m_menuShows)
     return true;
   return false;
 }
