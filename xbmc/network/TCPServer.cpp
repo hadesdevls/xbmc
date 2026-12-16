@@ -347,6 +347,20 @@ void CTCPServer::Process()
               break;
             }
           }
+#if !defined(TARGET_WINDOWS)
+          else if (newconnection->m_socket >= FD_SETSIZE)
+          {
+            // select() watches descriptors below FD_SETSIZE only, and FD_SET on a higher one
+            // writes past the set. Kodi may have that many open (its service allows more), so the
+            // connection is refused rather than watched.
+            CLog::Log(LOGERROR,
+                      "JSONRPC Server: Refused a connection, its descriptor {} is beyond the {} "
+                      "that can be watched",
+                      newconnection->m_socket, FD_SETSIZE);
+            closesocket(newconnection->m_socket);
+            newconnection->m_socket = INVALID_SOCKET;
+          }
+#endif
           else
           {
             CLog::Log(LOGINFO, "JSONRPC Server: New connection added");
