@@ -129,4 +129,11 @@ int dvbridge_render_step(const struct dvbridge_renderer *renderer);
  * does. A caller that lowers the fidelity by itself steps only between the levels of the mask: a
  * level outside it would change nothing. */
 unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *renderer, bool residual);
+/* Hades: whether the picture is composed as the composer of ETSI GS CCM 001 V1.1.1 (clause 5.4)
+ * composes it (the default): the chroma mapped at 4:2:0 with the luma down-sampled as the clause
+ * says, codes read as s / 2^n, the residual inverse-quantized on the integer codes of the
+ * resampled enhancement layer (libplacebo's pl_render_params.dovi_ccm). Off: libplacebo's own
+ * reshaping, as before, to compare on hardware. A picture outside the clause's scope is composed
+ * by libplacebo's reshaping either way (libplacebo logs why). */
+void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *renderer, bool use);
 #endif

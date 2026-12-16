@@ -179,6 +179,8 @@ private:
   //! Hades: what the renderer noticed of the stream (its level 5 offsets read as those of a
   //! master, reserved levels left out, layers of another bit depth than their RPU), once each
   void LogNotes();
+  //! The composer of the renderer, as advancedsettings.xml asks (video/dvccmcomposer)
+  void UseComposerSetting();
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
   void TakeStaleGLErrors(const char* before);
