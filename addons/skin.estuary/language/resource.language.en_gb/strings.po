@@ -3339,9 +3339,9 @@ msgid "For NVIDIA cards whose HDMI output would send HDR in RGB at only 8 bits: 
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogButtonMenu.xml
-#. Hades, power menu: restarts only the application (RestartApp), the system keeps running
+#. Hades, power menu: restarts only the interface (RestartApp: the application), the system keeps running
 msgctxt "#52501"
-msgid "Restart LibreELEC Hades"
+msgid "Restart the interface"
 msgstr ""
 
 #: system/settings/settings.xml
@@ -5148,4 +5148,10 @@ msgstr ""
 #. Hades: notice when the flips do not come back after a change of mode to HDMI FRL and the menus go to a mode over TMDS: {0} the mode that did not come back, {1} the mode of the menus now (core #62300)
 msgctxt "#54305"
 msgid "The picture did not come back in {0}: the menus go on in {1} for now. Your resolution stays as you chose it."
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogButtonMenu.xml
+#. Hades, power menu: restarts the PC (Reset), which comes back to this system (in place of core #13013 "Reboot")
+msgctxt "#54304"
+msgid "Restart LibreELEC Hades"
 msgstr ""
