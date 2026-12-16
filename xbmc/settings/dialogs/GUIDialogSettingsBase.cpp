@@ -903,6 +903,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // labels, help, values and messages (network/ProjectorControl.h; Estuary: the core id less 8000)
   if (labelId >= 62700 && labelId <= 62779)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // Hades: the speech sync of subtitles (Player > Subtitles, and the subtitle settings of the
+  // player): labels, help and its words (Estuary: the core id less 8000)
+  if (labelId >= 63600 && labelId <= 63612)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 

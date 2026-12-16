@@ -11,6 +11,7 @@
 #include "DVDCodecs/DVDFactoryCodec.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Overlay/DVDOverlayCodec.h"
+#include "DVDCodecs/Overlay/DVDOverlayLibass.h"
 #include "DVDCodecs/Overlay/DVDOverlaySpu.h"
 #include "DVDDemuxers/DVDDemuxUtils.h"
 #include "DVDSubtitles/DVDSubtitleParser.h"
@@ -217,6 +218,11 @@ bool CVideoPlayerSubtitle::OpenStream(CDVDStreamInfo &hints, std::string &filena
       CloseStream(true);
       return false;
     }
+    // Hades: the lines of a text file are in one libass track, which its one overlay holds
+    if (const std::shared_ptr<CDVDOverlay> overlay = m_pSubtitleFileParser->Parse(0.0);
+        overlay && (overlay->IsOverlayType(DVDOVERLAY_TYPE_TEXT) ||
+                    overlay->IsOverlayType(DVDOVERLAY_TYPE_SSA)))
+      m_fileLibass = std::static_pointer_cast<CDVDOverlayLibass>(overlay)->GetLibassHandler();
     m_pSubtitleFileParser->Reset();
     return true;
   }
@@ -245,6 +251,7 @@ void CVideoPlayerSubtitle::CloseStream(bool bWaitForBuffers)
   std::unique_lock lock(m_section);
 
   m_pSubtitleFileParser.reset();
+  m_fileLibass.reset();
   m_pOverlayCodec.reset();
   m_seekMemory.Clear();
   m_seekMemoryOn = false;
@@ -371,6 +378,12 @@ bool CVideoPlayerSubtitle::GiveFound(DemuxPacket* pPacket)
                           pPacket->pData, size);
   DecodePacket(pPacket);
   return true;
+}
+
+std::shared_ptr<CDVDSubtitlesLibass> CVideoPlayerSubtitle::GetFileLibass()
+{
+  std::unique_lock lock(m_section);
+  return m_fileLibass;
 }
 
 bool CVideoPlayerSubtitle::AcceptsData() const

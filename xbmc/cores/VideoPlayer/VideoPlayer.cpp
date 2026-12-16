@@ -36,6 +36,7 @@
 #include "FileItem.h"
 #include "LangInfo.h"
 #include "ServiceBroker.h"
+#include "SubtitleSpeech/SubtitleSpeechSync.h"
 #include "URL.h"
 #include "Util.h"
 #include "VideoPlayerAudio.h"
@@ -868,6 +869,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
     m_pCCDemuxer(nullptr),
     m_renderManager(m_clock, this)
 {
+  m_speechSync = std::make_unique<KODI::SUBTITLES::SPEECH::CSubtitleSpeechSync>();
   m_players_created = false;
 
   m_dvd.Clear();
@@ -2902,6 +2904,10 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
       drop = true;
   }
 
+  // Hades: the speech sync of subtitles hears the same packets (a copy, while it listens)
+  if (!drop)
+    m_speechSync->AddAudio(*pPacket);
+
   m_VideoPlayerAudio->SendMessage(std::make_shared<CDVDMsgDemuxerPacket>(pPacket, drop));
 
   if (!drop)
@@ -4385,6 +4391,7 @@ void CVideoPlayer::SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int
 void CVideoPlayer::OnExit()
 {
   CLog::Log(LOGINFO, "CVideoPlayer::OnExit()");
+  m_speechSync->Stop(); // (Hades: the speech sync of subtitles ends with the playback)
   m_seekPending->Clear(); // (Hades)
   DropSeekLeftOut("playback stopped"); // (Hades)
   // Hades: the most the subtitle packets kept for a switch of stream took (CSubtitleTrackMemory)
@@ -6396,6 +6403,13 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
       current.avsync = CCurrentStream::AV_SYNC_CHECK;
     if(stream)
       current.changes = stream->changes;
+
+    // Hades: the speech sync of subtitles follows the audio stream and the subtitles of a text file
+    if (current.type == StreamType::AUDIO)
+      m_speechSync->SetAudio(hint);
+    else if (current.type == StreamType::SUBTITLE)
+      m_speechSync->SetSubtitles(m_VideoPlayerSubtitle->GetFileLibass(),
+                                 URIUtils::GetFileName(hint.filename));
   }
   else
   {
@@ -7136,6 +7150,12 @@ bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
       m_messenger.Flush(CDVDMsg::PLAYER_AUDIO_OUTPUT_FAILED);
   }
 
+  // Hades: the speech sync of subtitles has no audio, or no subtitles, from here
+  if (current.type == StreamType::AUDIO)
+    m_speechSync->SetAudio(CDVDStreamInfo());
+  else if (current.type == StreamType::SUBTITLE)
+    m_speechSync->SetSubtitles(nullptr, "");
+
   current.Clear();
   return true;
 }
@@ -7224,6 +7244,8 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
   m_subtitleTracks.Reset();
   // Hades: ... and nothing read before is shown: what is, is read with the offset of now
   OffsetReadAnew();
+  // Hades: the sound heard by the speech sync of subtitles starts again elsewhere
+  m_speechSync->Flush();
 
   // Hades: what was read and will not be shown: the BD-J application gets what was held for
   // it now (a seek, a jump), as without presentation timing

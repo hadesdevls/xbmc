@@ -12,6 +12,7 @@
 #include "ServiceBroker.h"
 #include "cores/DataCacheCore.h"
 #include "cores/IPlayer.h"
+#include "cores/VideoPlayer/SubtitleSpeech/SubtitleSpeechSync.h"
 #include "cores/VideoPlayer/VideoPlayer.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
 #include "guilib/GUIComponent.h"
@@ -1171,6 +1172,27 @@ void CApplicationPlayer::SetUpdateStreamDetails()
   CVideoPlayer* vp = dynamic_cast<CVideoPlayer*>(player.get());
   if (vp)
     vp->SetUpdateStreamDetails();
+}
+
+bool CApplicationPlayer::GetSubtitleSpeechSync(bool& on, std::string& status) const
+{
+  const std::shared_ptr<const IPlayer> player = GetInternal();
+  const CVideoPlayer* vp = dynamic_cast<const CVideoPlayer*>(player.get());
+  if (!vp || !vp->GetSubtitleSpeechSync())
+    return false;
+  using namespace KODI::SUBTITLES::SPEECH;
+  CSubtitleSpeechSync* sync = vp->GetSubtitleSpeechSync();
+  on = sync->IsOnForVideo();
+  status = CSubtitleSpeechSync::Describe(sync->GetStatus(static_cast<double>(GetTime())));
+  return true;
+}
+
+void CApplicationPlayer::SetSubtitleSpeechSync(bool on)
+{
+  std::shared_ptr<IPlayer> player = GetInternal();
+  CVideoPlayer* vp = dynamic_cast<CVideoPlayer*>(player.get());
+  if (vp && vp->GetSubtitleSpeechSync())
+    vp->GetSubtitleSpeechSync()->SetOnForVideo(on);
 }
 
 bool CApplicationPlayer::HasGameAgent() const

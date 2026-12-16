@@ -21,6 +21,7 @@ class CDVDSubtitleStream;
 class CDVDSubtitleParser;
 class CDVDInputStreamNavigator;
 class CDVDOverlayCodec;
+class CDVDSubtitlesLibass;
 
 class CVideoPlayerSubtitle : public IDVDStreamPlayer
 {
@@ -69,6 +70,12 @@ public:
    */
   bool GiveFound(DemuxPacket* pPacket);
 
+  /*!
+   * \brief Hades: the libass track of the text file of the stream open (SRT, ASS, WebVTT and the
+   *        other text formats), for the speech sync of subtitles; none for other subtitles
+   */
+  std::shared_ptr<CDVDSubtitlesLibass> GetFileLibass();
+
   bool IsInited() const override { return true; }
   bool IsStalled() const override { return m_pOverlayContainer->GetSize() == 0; }
 private:
@@ -77,6 +84,7 @@ private:
   CDVDOverlayContainer* m_pOverlayContainer;
 
   std::unique_ptr<CDVDSubtitleParser> m_pSubtitleFileParser;
+  std::shared_ptr<CDVDSubtitlesLibass> m_fileLibass; // Hades: the track of that file's lines
   std::unique_ptr<CDVDOverlayCodec> m_pOverlayCodec;
   CDVDDemuxSPU        m_dvdspus;
 

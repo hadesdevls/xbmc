@@ -13,6 +13,8 @@
 #include "utils/ColorUtils.h"
 
 #include <memory>
+#include <utility>
+#include <vector>
 
 #include <ass/ass.h>
 #include <ass/ass_types.h>
@@ -57,6 +59,12 @@ public:
   * \return The number of events in the ASS track
   */
   int GetNrOfEvents() const;
+  //! Hades: the start and the duration of each line (ms), in the order of the track (the speech
+  //! sync of subtitles, SubtitleSpeech/SubtitleSpeechSync.h)
+  std::vector<std::pair<long long, long long>> GetEventTimes() const;
+  //! Hades: new times for the lines, one for each of GetEventTimes(); false, and nothing changed,
+  //! if the track has another number of lines now
+  bool SetEventTimes(const std::vector<std::pair<long long, long long>>& times);
 
   /*!
   * \brief Decode Header of ASS/SSA, needed to properly decode

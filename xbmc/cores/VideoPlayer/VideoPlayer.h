@@ -46,6 +46,11 @@
 #include <utility>
 #include <vector>
 
+namespace KODI::SUBTITLES::SPEECH
+{
+class CSubtitleSpeechSync;
+}
+
 struct SPlayerState
 {
   SPlayerState() { Clear(); }
@@ -421,6 +426,11 @@ public:
   void SetVideoSettings(CVideoSettings& settings) override;
 
   void SetUpdateStreamDetails();
+  //! Hades: the speech sync of subtitles from a file (SubtitleSpeech/SubtitleSpeechSync.h)
+  KODI::SUBTITLES::SPEECH::CSubtitleSpeechSync* GetSubtitleSpeechSync() const
+  {
+    return m_speechSync.get();
+  }
 
   //! \brief Note which offset sequence the subtitle stream just opened follows, if any.
   void UpdateSubtitleOffsetSequence(const CDemuxStream* stream);
@@ -828,6 +838,8 @@ protected:
   std::unique_ptr<CVideoPlayerSubtitle> m_VideoPlayerSubtitle;
   // Hades: the subtitle lines on screen after a seek, stored before where the demuxer reads again
   std::unique_ptr<CSubtitleSeekSearch> m_subtitleSearch = std::make_unique<CSubtitleSeekSearch>();
+  // Hades: subtitles from a file matched to the speech of the sound (made in the constructor)
+  std::unique_ptr<KODI::SUBTITLES::SPEECH::CSubtitleSpeechSync> m_speechSync;
   // Hades: the subtitle packets of every stream as read, for a switch of stream (on the player's
   // thread only)
   CSubtitleTrackMemory m_subtitleTracks;
