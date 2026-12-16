@@ -136,6 +136,14 @@ public:
     return static_cast<uint32_t>(1000 * (m_size / (m_time.count() + time_bias)));
   }
 
+  // Hades: what was written up to from counts, and the writes go on at to (the source moved to fill
+  // another zone): the time goes on, the move included
+  void Move(int64_t from, int64_t to)
+  {
+    Rate(from);
+    m_pos = to;
+  }
+
 private:
   std::chrono::time_point<std::chrono::steady_clock> m_stamp;
   int64_t  m_pos;
@@ -294,6 +302,11 @@ bool CFileCache::Open(const CURL& url)
     return false;
   }
 
+  // Hades: the zones of a video read in several places by turns are filled by turns (Process())
+  m_zones = dynamic_cast<CDoubleCache*>(m_pCache.get());
+  if (m_zones)
+    m_zones->AllowTurns();
+
   m_readPos = 0;
   m_writePos = 0;
   m_writeRate = 1024 * 1024;
@@ -340,6 +353,40 @@ void CFileCache::Process()
 
   CWriteRate limiter;
   CWriteRate average;
+
+  // Hades: by turns, the source goes to the end of the zone filled next (#51). false where it stops or
+  // fails: then the turns end and, as after a seek that failed, the reader reads what is left where it
+  // reads and is given the error.
+  const auto moveSource = [&](int64_t position)
+  {
+    const auto seekStart = std::chrono::steady_clock::now();
+    const int64_t result = m_source->Seek(position, SEEK_SET);
+    m_sourceSeeks.fetch_add(1);
+    m_sourceWaitUs.fetch_add(static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - seekStart)
+            .count()));
+    const DWORD error = GetLastError();
+    if (m_bStop)
+      return false;
+    if (result != position)
+    {
+      CLog::Log(LOGERROR, "CFileCache::{} - <{}> error {} seeking to fill a zone. Seek returned {}",
+                __FUNCTION__, m_sourcePath, error != 0 ? error : static_cast<DWORD>(EIO), result);
+      m_seekError = error != 0 ? error : EIO;
+      m_seekPossible = m_source->IoControl(IOControl::SEEK_POSSIBLE, NULL);
+      m_zones->LeaveTurns();
+      m_pCache->EndOfInput();
+      m_sourcePositionValid = false;
+      return false;
+    }
+    limiter.Move(m_writePos, position);
+    average.Move(m_writePos, position);
+    m_writePos = position;
+    m_sourceReopens = 0;
+    m_lastSourceData = std::chrono::steady_clock::now();
+    return true;
+  };
 
   while (!m_bStop)
   {
@@ -438,15 +485,61 @@ void CFileCache::Process()
         continue;
     }
 
+    // Hades: a video read in several places by turns has its zones filled by turns, one at a time,
+    // each in a long run (CDoubleCache::PlanTurn()), and the reads of the source follow the rate of the
+    // stream by what the zones hold for the reader, not by the distance between two places (#51)
+    bool byTurns = false;
+    if (m_zones)
+    {
+      m_zones->SetStreamRate(m_writeRate);
+      byTurns = m_zones->InTurns();
+    }
+    if (byTurns)
+    {
+      const CDoubleCache::STurn turn = m_zones->PlanTurn(m_chunkSize, m_fileSize);
+      if (turn.action == CDoubleCache::STurn::Action::MOVE)
+      {
+        if (!moveSource(turn.position) && m_bStop)
+          break; // while (!m_bStop)
+        continue;
+      }
+      if (turn.action == CDoubleCache::STurn::Action::WAIT)
+      {
+        if (m_seekEvent.Wait(m_processWait) && !m_bStop)
+          m_seekEvent.Set();
+        continue;
+      }
+      if (!m_zones->InTurns())
+        continue;
+      if (useAdaptativeReadFactor && turn.maxForward > 0)
+      {
+        const double level = static_cast<double>(turn.forward) / turn.maxForward;
+        readFactor = static_cast<float>(level * -2.5 + 4.0);
+      }
+      // (the zones read together need turn.need bytes a second: more than the stream's own rate
+      // where each place holds all of its tracks)
+      if (m_writeRate && turn.forward >= m_writeRate * readFactor)
+      {
+        if (limiter.Rate(m_writePos) >= turn.need * static_cast<double>(readFactor))
+        {
+          if (m_seekEvent.Wait(m_processWait) && !m_bStop)
+            m_seekEvent.Set();
+          continue;
+        }
+      }
+      else
+        limiter.Reset(m_writePos);
+    }
+
     // variable read factor based on cache level
-    if (useAdaptativeReadFactor)
+    if (useAdaptativeReadFactor && !byTurns)
     {
       // cache level [0.0 - 1.0]
       const double level = static_cast<double>(m_writePos - m_readPos) / m_maxForward;
       readFactor = static_cast<float>(level * -2.5 + 4.0); // read factor [4.0x - 1.5x]
     }
 
-    while (m_writeRate)
+    while (m_writeRate && !byTurns)
     {
       if (m_writePos - m_readPos < m_writeRate * readFactor)
       {
@@ -499,6 +592,20 @@ void CFileCache::Process()
       // A read that StopThread() ended is no end of the file and no error of the source
       if (m_bStop)
         break; // while (!m_bStop)
+
+      // Hades: by turns, the zone filled holds the file to its end (PlanTurn() marks it, the others go
+      // on); a source that fails ends the turns, and it is read again where the reader reads, as with
+      // one zone (its stalls, reopenings and errors are handled below)
+      if (byTurns && m_zones->InTurns())
+      {
+        if (m_fileSize <= 0 || m_writePos < m_fileSize)
+        {
+          const int64_t end = m_zones->LeaveTurns();
+          if (end != m_writePos && !moveSource(end) && m_bStop)
+            break; // while (!m_bStop)
+        }
+        continue; // while (!m_bStop)
+      }
 
       // Check for actual EOF and retry as long as we still have data in our cache
       if (m_writePos < m_fileSize && m_pCache->WaitForData(0, 0ms) > 0)
@@ -620,7 +727,20 @@ void CFileCache::Process()
     * rate will become approximately the current-rate which can flag false
     * low read-rate conditions.
     */
-    if (m_bFilling && m_forwardCacheSize != 0)
+    int64_t turnForward = 0;
+    int64_t turnMaxForward = 0;
+    if (m_bFilling && byTurns && m_zones->TurnForward(turnForward, turnMaxForward))
+    {
+      // Hades: by turns, what the zones hold for the reader, against what they can hold
+      if (turnForward + m_chunkSize >= turnMaxForward)
+      {
+        if (m_writeRateActual < m_writeRate)
+          m_writeRateLowSpeed = m_writeRateActual;
+
+        m_bFilling = false;
+      }
+    }
+    else if (m_bFilling && m_forwardCacheSize != 0)
     {
       const int64_t forward = m_pCache->WaitForData(0, 0ms);
       if (forward + m_chunkSize >= m_forwardCacheSize)
@@ -774,7 +894,27 @@ int64_t CFileCache::Seek(int64_t iFilePosition, int iWhence)
     return m_readPos;
 
   const bool sourcePositionInvalid = !m_sourcePositionValid;
-  if ((m_nSeekResult = m_pCache->Seek(iTarget)) != iTarget || sourcePositionInvalid)
+  m_nSeekResult = m_pCache->Seek(iTarget);
+  // Hades: by turns (CDoubleCache::Seek()), a place of the file read by turns goes on a little past the
+  // data of its zone, which is on its way: the reader waits for it as at a read, for up to 5 s (as
+  // CCircularCache does just past its end), then asks the cache thread
+  if (m_nSeekResult == CACHE_RC_WOULD_BLOCK && !sourcePositionInvalid)
+  {
+    XbmcThreads::EndTime<> deadline{5s};
+    while (m_nSeekResult == CACHE_RC_WOULD_BLOCK && !deadline.IsTimePast())
+    {
+      bool aborted = false;
+      WaitForCacheData(1, 100ms, aborted);
+      if (aborted)
+      {
+        CLog::Log(LOGDEBUG, "CFileCache::{} - <{}> seek aborted by the reader", __FUNCTION__,
+                  m_sourcePath);
+        return -1;
+      }
+      m_nSeekResult = m_pCache->Seek(iTarget);
+    }
+  }
+  if (m_nSeekResult != iTarget || sourcePositionInvalid)
   {
     if (m_seekPossible == 0)
     {
@@ -1052,6 +1192,15 @@ int CFileCache::IoControl(IOControl request, void* param)
     SCacheStatus* status = (SCacheStatus*)param;
     status->maxforward = m_maxForward;
     status->forward = m_pCache->WaitForData(0, 0ms);
+    // Hades: by turns, the bytes of the stream that the zones hold for the reader (the zone it reads
+    // now is one of several), and that they hold once full
+    int64_t forward = 0;
+    int64_t maxForward = 0;
+    if (m_zones && m_zones->TurnForward(forward, maxForward))
+    {
+      status->maxforward = maxForward;
+      status->forward = forward;
+    }
     status->maxrate = m_writeRate;
     status->currate = m_writeRateActual;
     status->lowrate = m_writeRateLowSpeed;

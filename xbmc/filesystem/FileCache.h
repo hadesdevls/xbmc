@@ -134,6 +134,9 @@ public:
     void FollowForwardSize();
 
     std::unique_ptr<CCacheStrategy> m_pCache;
+    //! Hades: m_pCache where it is a CDoubleCache (a video): the cache thread fills its zones by
+    //! turns once the file is read in several places by turns (Process())
+    CDoubleCache* m_zones = nullptr;
     int m_seekPossible = 0;
     std::unique_ptr<IFileCacheSource> m_source;
     std::string m_sourcePath;
