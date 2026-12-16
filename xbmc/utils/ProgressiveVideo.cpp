@@ -464,6 +464,20 @@ struct HevcSpsRead
   std::optional<Colour> colour;
 };
 
+// Hades: the nuh_layer_id of a NAL unit (its header has at least two bytes)
+unsigned int HevcLayerId(std::span<const uint8_t> nal)
+{
+  return ((nal[0] & 1u) << 5) | (nal[1] >> 3);
+}
+
+// An SPS of any layer, as ff_hevc_parse_sps() reads it with the nuh_layer_id of its NAL unit. Hades:
+// the SPS of a layer above the base (MV-HEVC, SHVC) has the syntax of H.265 Annex F (F.7.3.2.2.1):
+// where its sps_ext_or_max_sub_layers_minus1 is 7 (MultiLayerExtSpsFlag) it has no
+// profile_tier_level, no picture size, bit depths or sub-layer ordering of its own (they come from
+// the VPS extension), an update_rep_format_flag after its id, and a sps_infer_scaling_list_flag;
+// FFmpeg rejects a set that names a rep_format other than the first or infers its scaling lists, and
+// so does this. Every other SPS, of any layer, has the syntax of the base layer. The VUI, with its
+// field_seq_flag and frame_field_info_present_flag, is read the same in both.
 HevcSpsRead ReadHevcSps(std::span<const uint8_t> nal)
 {
   const std::vector<uint8_t> rbsp = Rbsp(nal.subspan(2));
@@ -472,43 +486,68 @@ HevcSpsRead ReadHevcSps(std::span<const uint8_t> nal)
                               std::nullopt};
 
   br.Skip(4); // sps_video_parameter_set_id
+  // sps_max_sub_layers_minus1, or sps_ext_or_max_sub_layers_minus1 above the base layer
   const uint32_t maxSubLayersMinus1 = br.Bits(3);
-  if (maxSubLayersMinus1 > 6)
+  const bool multiLayerExt = HevcLayerId(nal) != 0 && maxSubLayersMinus1 == 7;
+  if (maxSubLayersMinus1 > 6 && !multiLayerExt)
     return truncated;
-  br.Skip(1); // sps_temporal_id_nesting_flag
-  SkipHevcProfileTierLevel(br, maxSubLayersMinus1);
-  br.UE(); // sps_seq_parameter_set_id
-  const uint32_t chromaFormatIdc = br.UE();
-  if (chromaFormatIdc > 3)
-    return truncated;
-  if (chromaFormatIdc == 3)
-    br.Skip(1); // separate_colour_plane_flag
-  br.UE(); // pic_width_in_luma_samples
-  br.UE(); // pic_height_in_luma_samples
-  if (br.Bit()) // conformance_window_flag
+  if (!multiLayerExt)
   {
-    for (int i = 0; i < 4; i++)
-      br.UE(); // conf_win_{left,right,top,bottom}_offset
+    br.Skip(1); // sps_temporal_id_nesting_flag
+    SkipHevcProfileTierLevel(br, maxSubLayersMinus1);
   }
-  br.UE(); // bit_depth_luma_minus8
-  br.UE(); // bit_depth_chroma_minus8
+  br.UE(); // sps_seq_parameter_set_id
+  if (multiLayerExt)
+  {
+    if (br.Bit() && br.Bits(8) != 0) // update_rep_format_flag, sps_rep_format_idx
+      return {{false, "HEVC: a sequence parameter set of another layer names a rep_format FFmpeg "
+                      "does not take"},
+              std::nullopt};
+  }
+  else
+  {
+    const uint32_t chromaFormatIdc = br.UE();
+    if (chromaFormatIdc > 3)
+      return truncated;
+    if (chromaFormatIdc == 3)
+      br.Skip(1); // separate_colour_plane_flag
+    br.UE(); // pic_width_in_luma_samples
+    br.UE(); // pic_height_in_luma_samples
+    if (br.Bit()) // conformance_window_flag
+    {
+      for (int i = 0; i < 4; i++)
+        br.UE(); // conf_win_{left,right,top,bottom}_offset
+    }
+    br.UE(); // bit_depth_luma_minus8
+    br.UE(); // bit_depth_chroma_minus8
+  }
   const uint32_t log2MaxPocLsb = br.UE() + 4; // log2_max_pic_order_cnt_lsb_minus4
   if (log2MaxPocLsb > 16)
     return truncated;
-  const bool subLayerOrderingInfo = br.Bit() != 0;
-  for (uint32_t i = subLayerOrderingInfo ? 0 : maxSubLayersMinus1; i <= maxSubLayersMinus1; i++)
+  if (!multiLayerExt)
   {
-    br.UE(); // sps_max_dec_pic_buffering_minus1
-    br.UE(); // sps_max_num_reorder_pics
-    br.UE(); // sps_max_latency_increase_plus1
+    const bool subLayerOrderingInfo = br.Bit() != 0;
+    for (uint32_t i = subLayerOrderingInfo ? 0 : maxSubLayersMinus1; i <= maxSubLayersMinus1; i++)
+    {
+      br.UE(); // sps_max_dec_pic_buffering_minus1
+      br.UE(); // sps_max_num_reorder_pics
+      br.UE(); // sps_max_latency_increase_plus1
+    }
   }
   // log2_min_luma_coding_block_size_minus3, log2_diff_max_min_luma_coding_block_size,
   // log2_min_luma_transform_block_size_minus2, log2_diff_max_min_luma_transform_block_size,
   // max_transform_hierarchy_depth_inter, max_transform_hierarchy_depth_intra
   for (int i = 0; i < 6; i++)
     br.UE();
-  if (br.Bit() && br.Bit()) // scaling_list_enabled_flag, sps_scaling_list_data_present_flag
-    SkipHevcScalingListData(br);
+  if (br.Bit()) // scaling_list_enabled_flag
+  {
+    if (multiLayerExt && br.Bit()) // sps_infer_scaling_list_flag
+      return {{false, "HEVC: a sequence parameter set of another layer infers its scaling lists, "
+                      "which FFmpeg does not take"},
+              std::nullopt};
+    if (br.Bit()) // sps_scaling_list_data_present_flag
+      SkipHevcScalingListData(br);
+  }
   br.Skip(2); // amp_enabled_flag, sample_adaptive_offset_enabled_flag
   if (br.Bit()) // pcm_enabled_flag
   {
@@ -649,20 +688,27 @@ Result CheckHevc(std::span<const uint8_t> data)
   // Hades: a set whose only bar is frame_field_info_present_flag leaves it to the picture timing
   // (byPictureTiming), unless another set says more
   std::optional<Result> byTiming;
+  // Hades: FFmpeg parses the SPS of every layer (MV-HEVC, SHVC: H.265 Annex F), and each is read
+  // here with its own syntax (ReadHevcSps()): a field_seq_flag in any of them is fields
+  bool otherLayer = false;
   for (const auto& nal : nals)
   {
     if (nal.size() < 3 || ((nal[0] >> 1) & 0x3f) != HEVC_NAL_SPS)
       continue;
-    // FFmpeg parses the SPS of every layer, and a picture timing SEI of any layer can set the
-    // picture structure: another layer (MV-HEVC, SHVC) is not looked into
-    if ((((nal[0] & 1) << 5) | (nal[1] >> 3)) != 0) // nuh_layer_id
-      return {false, "HEVC: a sequence parameter set of another layer"};
+    otherLayer = otherLayer || HevcLayerId(nal) != 0;
     result = HevcSps(nal);
     if (result.byPictureTiming)
       byTiming = result;
     else if (!result.progressive)
       return result;
   }
+  // FFmpeg reads a picture timing SEI of any layer it decodes into the same state, with the
+  // frame_field_info_present_flag of the SPS that the SEI names, whatever its layer; the timing read
+  // before playback (HevcPictureTiming()) is the base layer's only, so it proves nothing where there
+  // is another layer
+  if (byTiming && otherLayer)
+    return {false, "HEVC: a stream of more than one layer whose sequence parameter sets let a "
+                   "picture timing SEI signal fields; the timing of the other layers is not read"};
   return byTiming.value_or(result);
 }
 
