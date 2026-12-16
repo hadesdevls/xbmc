@@ -64,9 +64,9 @@ bool dvbridge_gl_frame_import(struct dvbridge_gl_frame *out, pl_gpu gpu,
             plane->component_mapping[1] = 2;
     }
     /* Hades: the place of the chroma samples, as an offset of the subsampled planes (libplacebo
-     * takes them centred without one). It also reaches the planes of an enhancement layer, which
-     * libplacebo aligns with the base layer by it. A plane that is not subsampled (4:4:4) gets
-     * none. */
+     * takes them centred without one). A plane that is not subsampled (4:4:4) gets none. The
+     * chroma planes of an enhancement layer get theirs from the base layer when the two are
+     * drawn (align_layer_chroma() in dvbridge_render.c). */
     pl_frame_set_chroma_location(&candidate.frame, pl_chroma_from_av(chroma_location));
     *out = candidate;
     return true;
