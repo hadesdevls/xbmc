@@ -629,8 +629,8 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 52250 + (labelId - 60960));
   if (labelId == 60978)
     return CGUIUtils::GetHadesString(60978, 52274);
-  // the notice of the playback mode (label, help, heading of the notice) and the headings of the
-  // groups of the Dolby Vision settings (System > Display)
+  // the notice of the playback mode (Player > Videos: label, help, heading of the notice) and the
+  // headings of the groups of the Dolby Vision settings (System > Display)
   if (labelId >= 61101 && labelId <= 61106)
     return CGUIUtils::GetHadesString(labelId, 52502 + (labelId - 61101));
   // the kernel options of the boot menus (System > Display): labels and help (the messages:
@@ -703,7 +703,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // options
   if (labelId >= 62040 && labelId <= 62050)
     return CGUIUtils::GetHadesString(labelId, 54040 + (labelId - 62040));
-  // Hades: Kodi's own player information in place of the pages of Hades: label, help
+  // Hades: Kodi's own player information in place of the pages of Hades (Player > Videos): label, help
   if (labelId == 62200 || labelId == 62201)
     return CGUIUtils::GetHadesString(labelId, 54200 + (labelId - 62200));
   // Hades: HDMI VRR left to the driver or left off in Kodi's mode sets (System > Display): label, help
@@ -802,6 +802,11 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: the depth of subtitles and menus over a 3D video (Player > Subtitles): label, help, the
   // value Fixed (Estuary: the core id less 8000)
   if (labelId >= 62390 && labelId <= 62392)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // Hades: the headings of the groups "Other videos as Dolby Vision" (System > Display) and "Player
+  // information" (Player > Videos), and Hades' help of Kodi's "Adjust display HDR mode" (System >
+  // Display), which says what Off does here (Estuary: the core id less 8000)
+  if (labelId >= 62500 && labelId <= 62502)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }

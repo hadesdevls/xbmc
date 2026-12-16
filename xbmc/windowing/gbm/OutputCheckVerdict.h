@@ -24,7 +24,7 @@ namespace KODI::WINDOWING::GBM
 /*!
  * \brief Hades: what the last check of the Dolby Vision output (hades-output-check) said of the card
  *
- * The check (LibreELEC settings > System > Submit Log, "Check the Dolby Vision output") runs before
+ * The check (LibreELEC settings > System > Check this setup, "Check the Dolby Vision output") runs before
  * Kodi starts, sets the kernel's tunnel on the HDMI output that has it, and measures with the card's
  * own CRC of its output whether the card passes the bytes through unchanged. It writes its report
  * to RESULT_FILE: "result: exact" or "result: not-exact", the device, driver and output it used, the
