@@ -39,6 +39,7 @@ if(TARGET ${APP_NAME_LC}::Bluray)
                       BlurayGraphicsRange.h
                       BlurayJoin.h
                       BlurayMenuState.h
+                      BlurayStillWait.h
                       BlurayPreroll.h
                       BlurayTitleTime.h
                       DVDInputStreamBluray.h

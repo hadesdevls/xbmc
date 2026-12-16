@@ -629,6 +629,14 @@ protected:
    * \return 0 no, 1 a screen with no playlist, 2 a playlist selected, not started
    */
   int DiscWaitState(bool drain);
+  //! Hades (point 32): a Blu-ray's BD-J title held at a still (BlurayStillWait.h)
+  bool DiscStillWait();
+  //! Hades: the timed still of a disc ends at its deadline (a still of 0 never does): true where it
+  //! ended now
+  bool SkipStillAtDeadline();
+  //! Hades (point 32): the demuxer waits for the disc to play again after a still
+  //! (OpenDemuxStream())
+  bool m_bdjStillWait{false};
   /*!
    * \brief Hades: present a BD-J screen with no playlist (busy dialog gone, fullscreen video
    *        window, keys to the disc) once it has stayed so with menu graphics up for a while,
