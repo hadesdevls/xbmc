@@ -1,4 +1,5 @@
 set(SOURCES TestActiveAEDeviceChange.cpp
+            TestActiveAEDeviceChangePace.cpp
             TestActiveAEErrorRetry.cpp
             TestActiveAEFollowDisplay.cpp
             TestActiveAEKeptOutputs.cpp)
