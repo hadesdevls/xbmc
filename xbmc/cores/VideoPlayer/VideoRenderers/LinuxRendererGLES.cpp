@@ -1570,8 +1570,12 @@ void CLinuxRendererGLES::Lut3dTake()
     dvbridge_lut_atlas layout{};
     if (!dvbridge_lut_atlas_layout(lut, maxSize, &layout, atlasWhy, sizeof(atlasWhy)))
       why = atlasWhy;
-    else if (m_lut3d.Begin(layout.width, layout.height, why))
+    else if (m_lut3d.Begin(layout.width, layout.height, why) &&
+             (!layout.curve_size ||
+              m_lut3d.PutCurve(lut->curve, layout.curve_size, layout.curve_width, layout.curve_height, why)))
     {
+      // (its 1D LUT, where it has one, on the GPU at once: 768 KB at most)
+      std::copy(std::begin(layout.curve), std::end(layout.curve), m_lut3d.m_curve);
       std::copy(std::begin(layout.grid), std::end(layout.grid), m_lut3d.m_grid);
       std::copy(std::begin(layout.in), std::end(layout.in), m_lut3d.m_in);
       std::copy(std::begin(layout.shaper), std::end(layout.shaper), m_lut3d.m_shaper);
@@ -1613,9 +1617,13 @@ void CLinuxRendererGLES::Lut3dTake()
       m_lut3d.Ready();
       CLog::Log(LOGINFO,
                 "3D LUT: the table of {} points a side on the GPU for Kodi's renderer in {} frames ({:.0f} ms in all, "
-                "{} MB at most a frame): {}x{} texels of 32-bit floats ({} MB), {} slices a row",
+                "{} MB at most a frame): {}x{} texels of 32-bit floats ({} MB), {} slices a row{}",
                 n, m_lut3dFrames, m_lut3dMs, LUT_PART_BYTES >> 20, m_lut3dWidth, m_lut3dHeight,
-                m_lut3d.Bytes() >> 20, m_lut3dCols);
+                m_lut3d.Bytes() >> 20, m_lut3dCols,
+                m_lut3d.HasCurve()
+                    ? StringUtils::Format(", and its 1D LUT of {} points before it",
+                                          static_cast<int>(m_lut3d.m_curve[0]) + 1)
+                    : std::string());
     }
     else if (m_lut3d.Started())
       m_lut3dPending = true;
@@ -1631,6 +1639,9 @@ void CLinuxRendererGLES::Lut3dTake()
     lut = nullptr;
   }
   const bool want = lut != nullptr && m_lut3d.Valid();
+  // (Hades: and with its 1D LUT where it has one: a LUT that takes the place of another in one frame changes the
+  // shaders where one has a 1D LUT and the other none)
+  const bool curve = want && m_lut3d.HasCurve();
   if (!lut && m_lut3d.Started())
   {
     m_lut3d.Release();
@@ -1639,9 +1650,10 @@ void CLinuxRendererGLES::Lut3dTake()
   }
   // the shaders made again with it or without it where it comes or goes (the setting, the LUT of another display, the
   // video going out as HDR), the scaler of a second pass too: once, as for a change of the scaling method
-  if (want != m_lut3dShaders)
+  if (want != m_lut3dShaders || curve != m_lut3dCurveShaders)
   {
     m_lut3dShaders = want;
+    m_lut3dCurveShaders = curve;
     m_reloadShaders = true;
     m_scalingMethodGui = VS_SCALINGMETHOD_MAX;
     CLog::Log(LOGDEBUG, "3D LUT: the shaders of Kodi's renderer are made again {} it", want ? "with" : "without");
@@ -2749,6 +2761,7 @@ void CLinuxRendererGLES::UnInit()
   // Hades: the table of the 3D LUT let go (the shaders are made again when the renderer is validated again)
   m_lut3d.Release();
   m_lut3dShaders = false;
+  m_lut3dCurveShaders = false;
   m_lut3dOf = nullptr;
   m_lut3dSig = 0;
 #endif

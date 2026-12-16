@@ -349,8 +349,9 @@ protected:
   //! ... and the one that this GPU did not take
   const void* m_lut3dFailedOf = nullptr;
   uint64_t m_lut3dFailedSig = 0;
-  //! the shaders are made with it
+  //! the shaders are made with it (and with its 1D LUT: Hades, gles_lut3d_curve.frag)
   bool m_lut3dShaders = false;
+  bool m_lut3dCurveShaders = false;
   //! the picture in hand is drawn into the window (Lut3dTake() asked the window system), and the LUT it gave was
   //! refused by this GPU
   bool m_lut3dTaken = false;

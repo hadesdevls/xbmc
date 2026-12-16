@@ -127,7 +127,7 @@ ConvolutionFilterShader::ConvolutionFilterShader(ESCALINGMETHOD method,
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
   // Hades: the 3D LUT of the display, where it is given one (Lut3dGLES.h): this pass writes the picture to the
   // window; before the dither (a shader whose files could not be put together has none: HasLut3d())
-  if (m_lut3d && !CLut3dGLES::Insert(*PixelShader(), "gl_FragColor"))
+  if (m_lut3d && !m_lut3d->Insert(*PixelShader(), "gl_FragColor"))
     m_lut3d = nullptr;
   PixelShader()->InsertSource("gles_dither_body.frag", "gl_FragColor");
 }

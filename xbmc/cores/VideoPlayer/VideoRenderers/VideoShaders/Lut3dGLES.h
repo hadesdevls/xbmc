@@ -35,6 +35,8 @@ class CLut3dGLES
 public:
   //! The texture unit of the table (0 to 2: the planes; 3: the scaling kernel or the dither; 4: the dither)
   static constexpr int UNIT = 5;
+  //! ... and of its 1D LUT
+  static constexpr int CURVE_UNIT = 6;
 
   CLut3dGLES() = default;
   ~CLut3dGLES() { Release(); }
@@ -50,6 +52,15 @@ public:
    */
   bool Begin(int width, int height, std::string& why);
   bool Put(const float* rgb, int x, int y, int width, int height, std::string& why);
+  /*!
+   * rief Hades: the 1D LUT applied before the table, where the LUT has one (dvbridge_lut_atlas: curve_*): its points
+   *        (size of them, 3 floats each, one after the other) put on the GPU at once, in rows of width texels
+   *        (height of them, the last filled as far as they go), after Begin(); false and why where the GPU does not take
+   *        it (no texture is then kept, the table's neither). A shader made with it applies it (gles_lut3d_curve.frag).
+   */
+  bool PutCurve(const float* rgb, int size, int width, int height, std::string& why);
+  //! the LUT has a 1D LUT on the GPU (its shaders take gles_lut3d_curve.frag)
+  bool HasCurve() const { return m_curveTexture != 0; }
   void Ready() { m_ready = m_texture != 0; }
   void Release();
   //! the texture is made (its parts may not all be in it yet)
@@ -63,6 +74,7 @@ public:
   float m_in[2]{1.0f, 0.0f};
   float m_shaper[4]{0.0f, 0.0f, 0.0f, 0.0f};
   float m_out[2]{1.0f, 0.0f};
+  float m_curve[4]{1.0f, 1.0f, 1.0f, 1.0f};
 
   /*!
    * \brief The range of the picture's signal (limited: 64 to 940 of 1023, as CConvertMatrix makes it) and whether the
@@ -72,8 +84,8 @@ public:
   bool Applied() const { return m_apply; }
 
   //! Puts the shader files of the LUT into a pixel shader: its functions before main(), its call before marker (the
-  //! place where the dither goes, which is put in after it)
-  static bool Insert(CShader& pixel, const std::string& marker);
+  //! place where the dither goes, which is put in after it); the functions of its 1D LUT first, where it has one
+  bool Insert(CShader& pixel, const std::string& marker) const;
 
   struct Handles
   {
@@ -83,16 +95,20 @@ public:
     GLint shaper{-1};
     GLint out{-1};
     GLint signal{-1};
+    GLint curveTable{-1};
+    GLint curve{-1};
   };
   //! The uniforms of the LUT in a linked program
   static void Locate(GLuint program, Handles& handles);
-  //! The table on its unit and the values of the uniforms (the program in use); the active unit is left at 0
+  //! The table on its unit (and its 1D LUT on the next) and the values of the uniforms (the program in use); the
+  //! active unit is left at 0
   void Bind(const Handles& handles) const;
-  //! The unit of the table emptied; the active unit is left at 0
+  //! The units of the table and of its 1D LUT emptied; the active unit is left at 0
   static void Unbind();
 
 private:
   GLuint m_texture{0};
+  GLuint m_curveTexture{0};
   size_t m_bytes{0};
   bool m_ready{false};
   bool m_limited{false};
