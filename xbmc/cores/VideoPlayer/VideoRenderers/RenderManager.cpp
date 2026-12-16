@@ -676,6 +676,10 @@ void CRenderManager::ServiceVideoCaptures()
       result.displayMetadata = m_picture.displayMetadata;
       result.hasLightMetadata = m_picture.hasLightMetadata;
       result.lightMetadata = m_picture.lightMetadata;
+      // Hades: ... unless the window system knows those of the picture on the output, which the
+      // capture is of: the video's in passthrough, or those of the picture made for the output
+      // from it (adapted to the display, Dolby Vision rebuilt as HDR10 or composed natively)
+      FillOutputHdrMetadata(*CServiceBroker::GetWinSystem(), result);
       result.content = CaptureContent::VIDEO; // this tap delivers video-only
       captureService->Complete(request, std::move(result));
     }
