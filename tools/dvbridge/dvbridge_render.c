@@ -2451,6 +2451,18 @@ void dvbridge_render_set_cm40(struct dvbridge_renderer *r, int mode, unsigned di
         dvbridge_set_cm40(r->context, mode, display_peak_pq);
 }
 
+void dvbridge_render_set_cm40_video(struct dvbridge_renderer *r, unsigned video, bool menus,
+                                    const struct dvbridge_cm40_decision *known)
+{
+    if (r)
+        dvbridge_set_cm40_video(r->context, video, menus, known);
+}
+
+bool dvbridge_render_cm40_decision(const struct dvbridge_renderer *r, struct dvbridge_cm40_decision *decision)
+{
+    return r && dvbridge_get_cm40_decision(r->context, decision);
+}
+
 void dvbridge_render_set_window(struct dvbridge_renderer *r, pl_tex window)
 {
     if (r)

@@ -629,6 +629,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   if (!m_renderer || !metadata.Data())
     return Fail("renderer-or-metadata-missing");
   TakeStaleGLErrors("a picture is prepared");
+  Cm40Video(false);
   // Hades: a base layer in BT.1886 (profile 8.2): composed as ETSI GS CCM 001 clause 5.5 says, or
   // not drawn (libplacebo says why); one in HLG (profile 8.4): as one in SMPTE ST 2084 where its RPU
   // declares that, or not drawn
@@ -1244,6 +1245,7 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
                                   bool layerWithoutResidual, bool layerNotDecoded)
 {
   m_prepared = m_packed = false;
+  Cm40Video(false);
   m_layerWithoutResidual = !enhancement && layerWithoutResidual;
   m_layerNotDecoded = m_layerWithoutResidual && layerNotDecoded;
   if (!enhancement)
@@ -1373,6 +1375,7 @@ void CDVBridgeGLES::StartSignalPresented(bool presented)
   if (presented && !dvbridge_render_commit(m_renderer))
     CLog::Log(LOGWARNING, "DVBridge: the metadata of the frame that set the Dolby Vision signal up "
                           "could not be committed");
+  KeepCm40Decision();
   dvbridge_renderer_reset(m_renderer);
   m_prepared = m_packed = false;
   m_direct = false;
@@ -1386,6 +1389,7 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
   m_pendingDetail = {};
   if (!m_renderer || m_lowLatencyOn)
     return Fail("graphics-unavailable");
+  Cm40Video(true);
   // the metadata of this white (dvbridge_graphics_metadata()), made again only when it changes; the first frame
   // of a white starts a scene
   if (!m_graphics || m_graphicsWhite != whitePercent || m_graphicsScene != newScene)
@@ -1642,6 +1646,37 @@ void CDVBridgeGLES::UseContentMapping(int mode, unsigned int displayPeakPq)
   m_cm40Mode = mode >= DVBRIDGE_CM40_AS_GIVEN && mode <= DVBRIDGE_CM40_AUTO_NO_TRIMS ? mode : 0;
   m_cm40PeakPq = displayPeakPq;
   UseCm40DefaultSetting();
+}
+
+namespace
+{
+// Hades: the video of now, for the automatic choice of the content mapping v4.0 (ContentMappingNewVideo())
+std::atomic<unsigned int> g_cm40Video{0};
+} // namespace
+
+void CDVBridgeGLES::ContentMappingNewVideo()
+{
+  ++g_cm40Video;
+}
+
+void CDVBridgeGLES::Cm40Video(bool menus)
+{
+  if (!m_renderer)
+    return;
+  const unsigned int video = g_cm40Video.load();
+  // (the decision kept here, for a renderer made again within this video; dvbridge_set_cm40_video()
+  // takes it only where the renderer's own is not of this video)
+  dvbridge_render_set_cm40_video(m_renderer, video, menus,
+                                 m_cm40Decision.decided && m_cm40Decision.video == video
+                                     ? &m_cm40Decision
+                                     : nullptr);
+}
+
+void CDVBridgeGLES::KeepCm40Decision()
+{
+  dvbridge_cm40_decision decision{};
+  if (m_renderer && dvbridge_render_cm40_decision(m_renderer, &decision))
+    m_cm40Decision = decision;
 }
 
 void CDVBridgeGLES::UseCm40DefaultSetting()
@@ -2233,6 +2268,8 @@ bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture,
 bool CDVBridgeGLES::Presented(bool success)
 {
   const bool committed = success && m_prepared && m_packed && dvbridge_render_commit(m_renderer);
+  if (committed)
+    KeepCm40Decision();
   CDVPlaybackInfo::presented.store(committed ? m_pendingInfo : 0);
   if (committed && m_pendingDetail.valid)
   {

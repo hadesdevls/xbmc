@@ -85,6 +85,22 @@ void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add);
  * trims of the colourist), whatever the peaks; with either automatic choice, a later RPU with what the choice was made
  * without (a v4.0 part of its own; with this one, also level 2) ends the addition for the rest of the stream */
 #define DVBRIDGE_CM40_AUTO_NO_TRIMS 4
+/* Hades: the decision of an automatic choice, which is of a video: made (decided), the default part added (on),
+ * taken back (revoked), the mastering peak it was made on (source, 12-bit PQ), and the video (as given to
+ * dvbridge_set_cm40_video()) */
+struct dvbridge_cm40_decision {
+    bool decided, on, revoked;
+    unsigned source, video;
+};
+/* Hades: the frames prepared from now on are of video (a number that changes with each video) and, with menus, of
+ * the menus (which make no decision of an automatic choice and take none back). Where video is not the one of the
+ * context's decision, the context takes known (the decision of that video kept by the caller, as when a renderer
+ * is made again within a video; NULL: none, the next frame of the video decides). The decision then lasts the
+ * video, through dvbridge_reset(). */
+void dvbridge_set_cm40_video(struct dvbridge_context *context, unsigned video, bool menus,
+                             const struct dvbridge_cm40_decision *known);
+/* Hades: the decision of the context (of its last committed frame); false where none is made */
+bool dvbridge_get_cm40_decision(const struct dvbridge_context *context, struct dvbridge_cm40_decision *decision);
 void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned display_peak_pq);
 
 /* No state advances until presentation succeeds and commit is called. */

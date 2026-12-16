@@ -78,6 +78,33 @@ void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned disp
     context->cm29_forced = mode == DVBRIDGE_CM40_V29_ONLY;
 }
 
+void dvbridge_set_cm40_video(struct dvbridge_context *context, unsigned video, bool menus,
+                             const struct dvbridge_cm40_decision *known)
+{
+    if (!context)
+        return;
+    struct dvbridge_dv *d = &context->state;
+    d->cm40_menus = menus;
+    if (d->cm40_video == video)
+        return;
+    const bool take = known && known->decided && known->video == video;
+    d->cm40_video = video;
+    d->cm40_auto_decided = take;
+    d->cm40_auto_on = take && known->on;
+    d->cm40_auto_revoked = take && known->revoked;
+    d->cm40_auto_source = take ? known->source : 0;
+}
+
+bool dvbridge_get_cm40_decision(const struct dvbridge_context *context, struct dvbridge_cm40_decision *decision)
+{
+    if (!context || !decision)
+        return false;
+    const struct dvbridge_dv *d = &context->state;
+    *decision = (struct dvbridge_cm40_decision){d->cm40_auto_decided, d->cm40_auto_on, d->cm40_auto_revoked,
+                                                d->cm40_auto_source, d->cm40_video};
+    return d->cm40_auto_decided;
+}
+
 struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed)
