@@ -25370,7 +25370,49 @@ msgctxt "#39763"
 msgid "How much of the dynamic range compression that AC-3 and E-AC-3 tracks ask for is applied when Kodi decodes them: 100 % (as Kodi) applies all of it, which brings loud passages down and quiet ones up; 0 % applies none, the full range of the mix. Not for sound that is passed through: there the receiver applies its own. Applies at once. <applydrc> in advancedsettings.xml, where it is set, takes priority."
 msgstr ""
 
-#empty strings from id 39764 to 39804
+#. Hades: label of setting "audiooutput.hadescentrelevel"; translated in Estuary (#32366)
+#: system/settings/settings.xml
+msgctxt "#39764"
+msgid "Centre channel level when downmixing"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadescentrelevel"; translated in Estuary (#32367)
+#: system/settings/settings.xml
+msgctxt "#39765"
+msgid "How loud the centre channel (the dialogue) is mixed into the front speakers when a track plays on fewer speakers than it has (5.1 or 7.1 on a TV, a stereo sound bar or headphones), in steps of 0.5 dB. It is added to the level that the track asks for and to that of each video (the audio settings of the video, in steps of 1 dB). 0.0 dB (as Kodi) changes nothing. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Applies at once."
+msgstr ""
+
+#. Hades: label of setting "audiooutput.hadesdownmixlevels"; translated in Estuary (#32368)
+#: system/settings/settings.xml
+msgctxt "#39766"
+msgid "Use the track's centre level when downmixing"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadesdownmixlevels"; translated in Estuary (#32369)
+#: system/settings/settings.xml
+msgctxt "#39767"
+msgid "On (as Kodi): when a track plays on fewer speakers than it has, the centre channel is mixed at the level that the track asks for (AC-3 and E-AC-3 tracks carry one). Off: at -3 dB, as for a track that asks for none. In both, the level of the video and \"Centre channel level when downmixing\" are added to it. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Applies at once."
+msgstr ""
+
+#. Hades: value of setting "audiooutput.mixsublevel"; translated in Estuary (#32370)
+#: system/settings/settings.xml
+msgctxt "#39768"
+msgid "150%"
+msgstr ""
+
+#. Hades: value of setting "audiooutput.mixsublevel"; translated in Estuary (#32371)
+#: system/settings/settings.xml
+msgctxt "#39769"
+msgid "200%"
+msgstr ""
+
+#. Hades: value of setting "audiooutput.mixsublevel"; translated in Estuary (#32372)
+#: system/settings/settings.xml
+msgctxt "#39770"
+msgid "300%"
+msgstr ""
+
+#empty strings from id 39771 to 39804
 
 #. Hades: label of the setting that asks which edition of a Matroska file to play; translated in Estuary (#32286)
 #: system/settings/settings.xml

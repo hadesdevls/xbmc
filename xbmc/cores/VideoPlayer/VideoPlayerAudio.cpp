@@ -15,6 +15,7 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/AudioEngine/Utils/AudioSettingsWatch.h"
+#include "cores/AudioEngine/Utils/DownmixLevels.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "settings/AdvancedSettings.h"
@@ -323,6 +324,7 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
   m_pAudioCodec = std::move(codec);
   m_livePassthrough = livePassthrough;
   m_settingsSeen = settings;
+  m_centreLevelSaid = -1.0;
 
   m_processInfo.ResetAudioCodecInfo();
 
@@ -816,11 +818,28 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
 
     SetSyncType(audioframe.passthrough);
 
-    // downmix
-    double clev = audioframe.hasDownmix ? audioframe.centerMixLevel : M_SQRT1_2;
-    double curDB = 20 * log10(clev);
-    audioframe.centerMixLevel = pow(10, (curDB + m_processInfo.GetVideoSettings().m_CenterMixLevel) / 20);
-    audioframe.hasDownmix = true;
+    // downmix (Hades: the track's centre level where the setting takes it, and the level of
+    // Settings > System > Audio added to the video's: DownmixLevels.h)
+    {
+      const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+      const bool useTrackLevel =
+          settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESDOWNMIXLEVELS);
+      const double settingDb = settings->GetNumber(CSettings::SETTING_AUDIOOUTPUT_HADESCENTRELEVEL);
+      const std::optional<double> trackLevel =
+          audioframe.hasDownmix ? std::optional<double>(audioframe.centerMixLevel) : std::nullopt;
+      const int videoDb = m_processInfo.GetVideoSettings().m_CenterMixLevel;
+      audioframe.centerMixLevel =
+          KODI::AE::DOWNMIX::CentreMixLevel(trackLevel, useTrackLevel, videoDb, settingDb);
+      audioframe.hasDownmix = true;
+      if (KODI::AE::DOWNMIX::HadesLevel(trackLevel, useTrackLevel, settingDb) &&
+          audioframe.centerMixLevel != m_centreLevelSaid)
+      {
+        m_centreLevelSaid = audioframe.centerMixLevel;
+        CLog::Log(LOGINFO, "CVideoPlayerAudio: {}",
+                  KODI::AE::DOWNMIX::Describe(trackLevel, useTrackLevel, videoDb, settingDb,
+                                              audioframe.centerMixLevel));
+      }
+    }
   }
   else if (m_outputFailingSince && !m_audioSink.IsValidFormat(audioframe) && OutputRetryDue())
   {

@@ -574,6 +574,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the dynamic range compression of Dolby Digital (System > Audio): label, help
   if (labelId == 39762 || labelId == 39763)
     return CGUIUtils::GetHadesString(labelId, 32362 + (labelId - 39762));
+  // the downmix (System > Audio): the centre level, the track's centre level, three levels of the LFE
+  if (labelId >= 39764 && labelId <= 39770)
+    return CGUIUtils::GetHadesString(labelId, 32366 + (labelId - 39764));
   if (labelId >= 39880 && labelId <= 39883)
     return CGUIUtils::GetHadesString(labelId, 32110 + (labelId - 39880));
   if (labelId == 39962 || labelId == 39963)

@@ -3150,3 +3150,45 @@ msgstr ""
 msgctxt "#32365"
 msgid "sent as"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, label of setting "audiooutput.hadescentrelevel"; the core string #39764
+msgctxt "#32366"
+msgid "Centre channel level when downmixing"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, help of setting "audiooutput.hadescentrelevel"; the core string #39765
+msgctxt "#32367"
+msgid "How loud the centre channel (the dialogue) is mixed into the front speakers when a track plays on fewer speakers than it has (5.1 or 7.1 on a TV, a stereo sound bar or headphones), in steps of 0.5 dB. It is added to the level that the track asks for and to that of each video (the audio settings of the video, in steps of 1 dB). 0.0 dB (as Kodi) changes nothing. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Applies at once."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, label of setting "audiooutput.hadesdownmixlevels"; the core string #39766
+msgctxt "#32368"
+msgid "Use the track's centre level when downmixing"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, help of setting "audiooutput.hadesdownmixlevels"; the core string #39767
+msgctxt "#32369"
+msgid "On (as Kodi): when a track plays on fewer speakers than it has, the centre channel is mixed at the level that the track asks for (AC-3 and E-AC-3 tracks carry one). Off: at -3 dB, as for a track that asks for none. In both, the level of the video and \"Centre channel level when downmixing\" are added to it. Not for sound that is passed through, nor for sound that plays on as many speakers as it has. Applies at once."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "audiooutput.mixsublevel"; the core string #39768
+msgctxt "#32370"
+msgid "150%"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "audiooutput.mixsublevel"; the core string #39769
+msgctxt "#32371"
+msgid "200%"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "audiooutput.mixsublevel"; the core string #39770
+msgctxt "#32372"
+msgid "300%"
+msgstr ""

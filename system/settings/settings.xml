@@ -4378,9 +4378,33 @@
               <option label="34116">0</option>
               <option label="34117">50</option>
               <option label="34118">100</option>
+              <!-- Hades: more of the LFE in a downmix (swresample's lfe_mix_level; p3i's idea) -->
+              <option label="39768">150</option>
+              <option label="39769">200</option>
+              <option label="39770">300</option>
             </options>
           </constraints>
           <control type="list" format="string" />
+        </setting>
+        <!-- Hades: the centre level of a downmix, in steps of 0.5 dB, added to the track's (or -3 dB) and to
+             the video's; and whether it takes the track's (cores/AudioEngine/Utils/DownmixLevels.h). Read for
+             every frame: they apply at once -->
+        <setting id="audiooutput.hadescentrelevel" type="number" label="39764" help="39765">
+          <level>2</level>
+          <default>0.0</default>
+          <constraints>
+            <minimum>-10.0</minimum>
+            <step>0.5</step>
+            <maximum>10.0</maximum>
+          </constraints>
+          <control type="slider" format="number">
+            <formatlabel>40804</formatlabel>
+          </control>
+        </setting>
+        <setting id="audiooutput.hadesdownmixlevels" type="boolean" label="39766" help="39767">
+          <level>2</level>
+          <default>true</default>
+          <control type="toggle" />
         </setting>
       </group>
       <group id="2" label="15108">

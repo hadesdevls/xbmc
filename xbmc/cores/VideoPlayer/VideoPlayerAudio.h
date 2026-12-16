@@ -143,6 +143,8 @@ protected:
   //! Hades: the counts of the audio settings that the stream follows, as the codec in use was
   //! made with them (AudioSettingsWatch.h); read and written on the thread of this player
   LIVEAUDIO::SETTINGS::SGenerations m_settingsSeen;
+  //! Hades: the centre level of a downmix that kodi.log said last for this stream (DownmixLevels.h)
+  double m_centreLevelSaid = -1.0;
 
   // Without an output the frame in hand could never go: it was offered again and again, the queue
   // of this player filled up, the demuxer stopped reading (it does while a queue is full) and
