@@ -1468,7 +1468,8 @@ void CLinuxRendererGLES::UpscaleColourOf(int idx, dvbridge_plain& plain) const
   }
   // an SDR picture: its matrix as Kodi's shaders take it (CYUV2RGB shaders, SetColParams(): an
   // unspecified one by the size of the picture) and its primaries (CConvertMatrix: unspecified is
-  // BT.709); the bridge draws it in BT.709, converting other primaries as Kodi's shaders do
+  // BT.709); the bridge draws it in the container of the output, converting other primaries as
+  // Kodi's shaders do
   AVColorSpace space = buffer.m_srcColSpace;
   if (space == AVCOL_SPC_UNSPECIFIED)
     space = m_sourceWidth > 1024 || m_sourceHeight >= 600 ? AVCOL_SPC_BT709 : AVCOL_SPC_BT470BG;
@@ -1502,6 +1503,11 @@ void CLinuxRendererGLES::UpscaleColourOf(int idx, dvbridge_plain& plain) const
       plain.sdr_primaries = DVBRIDGE_PLAIN_PRIM_BT709;
       break;
   }
+  // Hades: SDR of BT.2020 sent in BT.2020 (SdrWideConfigure(): the display is told BT.2020): the bridge draws it in
+  // that container, as Kodi's shaders do then; it drew BT.709 for a display told BT.2020 (the colours taken into
+  // BT.709 and shown as BT.2020: too saturated). (An HDR picture mapped to SDR in a container is not drawn here.)
+  if (m_sdrWide && !m_sdrWideMapped)
+    plain.sdr_container = DVBRIDGE_PLAIN_PRIM_BT2020;
 }
 
 int CLinuxRendererGLES::RenderUpscaled(int idx)

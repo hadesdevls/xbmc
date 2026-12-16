@@ -3292,6 +3292,8 @@ static bool plain_color(struct dvbridge_color *out, const struct dvbridge_plain 
         }
         if (p->hlg)
             return false;
+        if (p->sdr_container != DVBRIDGE_PLAIN_PRIM_BT709 && p->sdr_container != DVBRIDGE_PLAIN_PRIM_BT2020)
+            return false;
         *out = (struct dvbridge_color){
             .color = {.primaries = prim, .transfer = PL_COLOR_TRC_BT_1886},
             .repr = {.sys = sys, .levels = p->full_range ? PL_COLOR_LEVELS_FULL : PL_COLOR_LEVELS_LIMITED},
@@ -3439,10 +3441,12 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     };
     /* Hades: an SDR picture goes out in BT.709, as Kodi's own shaders draw one without HDR (the primaries of
      * BT.601 or BT.2020 converted in linear light and clipped, CConvertMatrix): the same conversion, no gamut
-     * mapping */
+     * mapping. Hades: or in BT.2020, where the display is told that container (dvbridge_plain::sdr_container: SDR of
+     * BT.2020 sent in BT.2020); it was BT.709 always, and a display told BT.2020 got colours taken into BT.709 */
     struct pl_color_map_params sdr_map;
     if (sdr) {
-        target.color.primaries = PL_COLOR_PRIM_BT_709;
+        target.color.primaries = plain->sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? PL_COLOR_PRIM_BT_2020
+                                                                                    : PL_COLOR_PRIM_BT_709;
         sdr_map = pl_color_map_default_params;
         sdr_map.gamut_mapping = &pl_gamut_map_clip;
         sdr_map.tone_mapping_function = &pl_tone_map_clip;
