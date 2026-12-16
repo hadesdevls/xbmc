@@ -448,6 +448,12 @@ public:
 
 protected:
   void OnLostDevice();
+  //! Hades: what the EDID of the display says of 3D, as SetStereoEdid() keeps it (under its lock)
+  STEREO::Edid3D StereoEdid() const
+  {
+    std::unique_lock lock(m_infoLock);
+    return m_stereoEdid;
+  }
   //! Hades: the EDID of the display declares BT.2020 RGB (its CTA colorimetry data block), and the
   //! connector has the Colorspace property with the value BT2020_RGB: what an SDR video of BT.2020
   //! sent as it is needs (KODI::UTILS::SDRWIDE)

@@ -36,6 +36,10 @@
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 #include "windows/GUIMediaWindow.h"
+#ifdef HAVE_DVBRIDGE
+#include "windowing/gbm/FramePackingCheck.h"
+#include "windowing/gbm/WinSystemGbmEGLContext.h"
+#endif
 
 #include <charconv>
 
@@ -467,6 +471,26 @@ static int SetStereoMode(const std::vector<std::string>& params)
   return 0;
 }
 
+/*! \brief Hades: the card "3D: frame packing" of Check this setup: whether the driver takes the
+ *  frame-packed mode that the display declares, asked in test commits only (nothing changes on the
+ *  screen); the answer, a line of JSON, in the property hades.check.fp.result of the Home window
+ *  (KODI::WINDOWING::GBM::FP_CHECK). Runs on the thread that draws, as every builtin.
+ */
+static int HadesFramePackingCheck(const std::vector<std::string>&)
+{
+  std::string answer = R"({"result":"notasked","why":"not the window system of GBM"})";
+  std::string property = "hades.check.fp.result";
+#ifdef HAVE_DVBRIDGE
+  property = KODI::WINDOWING::GBM::FP_CHECK::PROPERTY;
+  if (auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmEGLContext*>(
+          CServiceBroker::GetWinSystem()))
+    answer = gbm->FramePackingCheck();
+#endif
+  if (CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME))
+    home->SetProperty(property, answer);
+  return 0;
+}
+
 /*! \brief Toggle visualization of dirty regions.
  *  \param params Ignored.
  */
@@ -657,6 +681,14 @@ static int ToggleDirty(const std::vector<std::string>&)
 ///     it can be had so\, saved as videoNNNNN.png (and videoNNNNN-sdr.png in HDR).
 ///   }
 ///   \table_row2_l{
+///     <b>`HadesFramePackingCheck`</b>
+///     ,
+///     (LibreELEC Hades) Asks the driver\, in test commits only\, whether it takes the HDMI 3D
+///     frame-packed mode that the display declares\, with the buffers that a 3D video would go out
+///     in. The answer\, a line of JSON\, goes to the property hades.check.fp.result of the Home
+///     window (the card "3D: frame packing" of Check this setup).
+///   }
+///   \table_row2_l{
 ///     <b>`ToggleDirtyRegionVisualization`</b>
 ///     ,
 ///     makes dirty regions visible for debugging proposes.
@@ -690,6 +722,7 @@ CBuiltins::CommandMap CGUIBuiltins::GetOperations() const
            {"setproperty",                    {"Sets a window property for the current focused window/dialog (key,value)", 2, SetProperty}},
            {"setstereomode",                  {"Changes the stereo mode of the GUI. Params can be: toggle, next, previous, select, tomono or any of the supported stereomodes (off, split_vertical, split_horizontal, row_interleaved, hardware_based, anaglyph_cyan_red, anaglyph_green_magenta, anaglyph_yellow_blue, monoscopic)", 1, SetStereoMode}},
            {"takescreenshot",                 {"Takes a Screenshot", 0, Screenshot}},
+           {"hadesframepackingcheck",         {"Asks the driver whether it takes the frame-packed mode of the display (Hades)", 0, HadesFramePackingCheck}},
            {"toggledirtyregionvisualization", {"Enables/disables dirty-region visualization", 0, ToggleDirty}},
            {"control.resetgrouplist",         {"Resets a grouplist control's focus to its first item", 1, ResetGroupList}},
          };

@@ -85,6 +85,14 @@ public:
   //! Hades: the frames go out through buffers that Kodi allocates itself (COwnScanout), not
   //! through the window of EGL: output of more than 8 bits where EGL has no window of them
   bool OwnScanoutOn() const { return m_ownScanout != nullptr; }
+  /*!
+   * \brief Hades: the card "3D: frame packing" of Check this setup (FramePackingCheck.h): whether
+   *        the driver takes the frame-packed mode that the display declares, with the buffers that
+   *        a 3D video would go out in, asked in test commits only. On the render thread, with no
+   *        video playing.
+   * \return the answer, a line of JSON (FP_CHECK::PROPERTY)
+   */
+  std::string FramePackingCheck();
 
 protected:
   CWinSystemGbmEGLContext(EGLenum platform, std::string const& platformExtension)
