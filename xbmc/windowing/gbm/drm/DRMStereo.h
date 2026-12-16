@@ -190,6 +190,9 @@ struct Offer
   //! whoever knows the driver and the EDID (see Parse() and Supports()).
   bool infoFrameTopAndBottom{false};
   bool infoFrameSideBySide{false};
+  //! Where the user has a whitelist of modes: this 2D mode is one of it. Set by whoever
+  //! knows the whitelist (see Allowed::otherSize).
+  bool whitelisted{false};
 };
 
 /*!
@@ -261,9 +264,12 @@ struct Allowed
   bool framePacking{true};
   bool halfModes{true}; //!< the modes of top-and-bottom and of side-by-side (half)
   bool infoFrame{true}; //!< those layouts told by the InfoFrame alone
-  //! A mode of another size than the one Kodi chose, at the same refresh rate: where the user
-  //! has no whitelist of modes. (The 3D mode of a mode of the whitelist is that mode, sent
-  //! another way; a mode of another size is another mode, which the whitelist may not have.)
+  //! A mode of another size than the one Kodi chose, at the same refresh rate, whichever it
+  //! is: where the user has no whitelist of modes. (The 3D mode of a mode of the whitelist is
+  //! that mode, sent another way; a mode of another size is another mode.) With a whitelist,
+  //! only the timing of a 2D mode that the whitelist has (Offer::whitelisted): a film of two
+  //! whole pictures side by side is as wide as a 2160p mode, which Kodi then chooses, and
+  //! frame packing is of 1080p.
   bool otherSize{true};
 };
 
@@ -326,24 +332,24 @@ inline Choice Choose(std::span<const Offer> offers,
     constexpr int FILM_LINES = 1080;
     return offer.height >= (own.height < FILM_LINES ? own.height : FILM_LINES);
   };
+  // (a timing of another size than the one Kodi chose)
+  const auto otherSize = [&allowed](const Offer& offer)
+  { return allowed.otherSize || offer.whitelisted; };
 
   if (arrangement == Arrangement::TOP_AND_BOTTOM && allowed.framePacking && !own.interlaced)
   {
     if (own.framePacking >= 0)
       return {Layout::FRAME_PACKING, own.base, own.framePacking, false};
 
-    if (allowed.otherSize)
+    const Offer* best = nullptr;
+    for (const Offer& offer : offers)
     {
-      const Offer* best = nullptr;
-      for (const Offer& offer : offers)
-      {
-        if (offer.framePacking >= 0 && sameRate(offer) && enoughLines(offer) &&
-            (!best || area(offer) > area(*best)))
-          best = &offer;
-      }
-      if (best)
-        return {Layout::FRAME_PACKING, best->base, best->framePacking, false};
+      if (otherSize(offer) && offer.framePacking >= 0 && sameRate(offer) && enoughLines(offer) &&
+          (!best || area(offer) > area(*best)))
+        best = &offer;
     }
+    if (best)
+      return {Layout::FRAME_PACKING, best->base, best->framePacking, false};
   }
 
   const Layout layout = arrangement == Arrangement::TOP_AND_BOTTOM ? Layout::TOP_AND_BOTTOM
@@ -365,18 +371,15 @@ inline Choice Choose(std::span<const Offer> offers,
   if (const Choice choice = half(own); choice.layout != Layout::NONE)
     return choice;
 
-  if (allowed.otherSize)
+  const Offer* best = nullptr;
+  for (const Offer& offer : offers)
   {
-    const Offer* best = nullptr;
-    for (const Offer& offer : offers)
-    {
-      if (sameRate(offer) && area(offer) <= area(own) && enoughLines(offer) &&
-          half(offer).layout != Layout::NONE && (!best || area(offer) > area(*best)))
-        best = &offer;
-    }
-    if (best)
-      return half(*best);
+    if (otherSize(offer) && sameRate(offer) && area(offer) <= area(own) && enoughLines(offer) &&
+        half(offer).layout != Layout::NONE && (!best || area(offer) > area(*best)))
+      best = &offer;
   }
+  if (best)
+    return half(*best);
 
   return {};
 }
