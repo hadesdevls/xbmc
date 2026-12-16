@@ -38,6 +38,7 @@ set(HEADERS AudioSinkAE.h
             DVDStreamInfo.h
             DeclaredFrameRate.h
             Edl.h
+            EofPresentation.h
             Edl/EdlParser.h
             Edl/EdlParserFactory.h
             Edl/EdlParsers/BeyondTVParser.h

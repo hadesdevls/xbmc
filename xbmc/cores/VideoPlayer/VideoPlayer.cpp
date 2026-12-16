@@ -30,6 +30,7 @@
 #include "DVDInputStreams/DVDInputStreamNavigator.h"
 #include "DVDInputStreams/InputStreamPVRBase.h"
 #include "DVDMessage.h"
+#include "EofPresentation.h"
 #include "FileItem.h"
 #include "LangInfo.h"
 #include "ServiceBroker.h"
@@ -3982,6 +3983,8 @@ void CVideoPlayer::OnExit()
     AttachPlayedVideo(fileItem);
 
   CloseStream(m_CurrentAudio, !m_bAbortRequest);
+  // Hades: whether the file has a video stream, for the wait for its last pictures below
+  const bool hadVideo = m_CurrentVideo.id >= 0;
   CloseStream(m_CurrentVideo, !m_bAbortRequest);
   CloseStream(m_CurrentTeletext,!m_bAbortRequest);
   CloseStream(m_CurrentRadioRDS, !m_bAbortRequest);
@@ -3994,6 +3997,32 @@ void CVideoPlayer::OnExit()
   m_subtitleSearch->Stop();
   m_overlayContainer.Clear();
 
+  // Hades: at the end of a file, its last pictures are shown before the render loop goes and the
+  // render manager is flushed (KODI::VIDEOPLAYER::EOF_PRESENTATION)
+  {
+    namespace EOFP = KODI::VIDEOPLAYER::EOF_PRESENTATION;
+    const auto start = std::chrono::steady_clock::now();
+    int late = 0, queued = 0, discard = 0, atStart = 0;
+    double pts = 0.0;
+    std::chrono::milliseconds waited{0};
+    m_renderManager.GetStats(late, pts, queued, discard);
+    atStart = queued;
+    while (EOFP::Waits(!m_bAbortRequest, hadVideo, queued, waited))
+    {
+      CThread::Sleep(EOFP::STEP);
+      m_renderManager.GetStats(late, pts, queued, discard);
+      waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now() - start);
+    }
+    if (atStart > 0 && !m_bAbortRequest && hadVideo)
+      CLog::Log(queued > 0 ? LOGWARNING : LOGINFO,
+                "VideoPlayer: at the end of the file, {} of its pictures were still to be shown: {} "
+                "in {} ms{}",
+                atStart, queued > 0 ? "not all of them were" : "they were", waited.count(),
+                queued > 0 ? StringUtils::Format(" ({} left, given up after {} ms)", queued,
+                                                 EOFP::MAX_WAIT.count())
+                           : std::string());
+  }
   CServiceBroker::GetWinSystem()->UnregisterRenderLoop(this);
 
   IPlayerCallback *cb = &m_callback;
