@@ -198,11 +198,21 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   m_dvBridge.reset();
   EndDVConversion();
 #endif
+  // Hades: what is set is res. Only when res is a 3D output whose window cannot be made (the
+  // frame of both eyes, in a buffer that the driver takes for it) is it the resolution without
+  // that output, until the resolution is set once more (StereoWindowFailed()).
+  RESOLUTION_INFO plain;
+  RESOLUTION_INFO* output = &res;
   if (res.iWidth != m_nWidth || res.iHeight != m_nHeight)
   {
     CLog::Log(LOGDEBUG, "CWinSystemGbmGLESContext::{} - resolution changed, creating a new window",
               __FUNCTION__);
-    CreateNewWindow("", fullScreen, res);
+    if (!CreateNewWindow("", fullScreen, res) &&
+        StereoWindowFailed(res, "its window could not be made", plain))
+    {
+      output = &plain;
+      CreateNewWindow("", fullScreen, plain);
+    }
   }
 
   if (!m_eglContext.TrySwapBuffers())
@@ -211,8 +221,8 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
     throw std::runtime_error("eglSwapBuffers failed");
   }
 
-  CWinSystemGbm::SetFullScreen(fullScreen, res, blankOtherDisplays);
-  CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+  CWinSystemGbm::SetFullScreen(fullScreen, *output, blankOtherDisplays);
+  CRenderSystemGLES::ResetRenderSystem(output->iWidth, output->iHeight);
 
   return true;
 }

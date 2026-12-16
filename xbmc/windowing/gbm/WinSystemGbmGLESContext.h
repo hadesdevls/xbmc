@@ -143,6 +143,7 @@ protected:
   bool CreateContext() override;
 #ifdef HAVE_DVBRIDGE
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
+  bool NativeDVOutputInUse() const override { return m_dvState.Captured(); }
 #endif
 
 private:
