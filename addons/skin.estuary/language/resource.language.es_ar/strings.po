@@ -1204,3 +1204,15 @@ msgstr "Se ha conectado una pantalla en {0}. Para mostrarse en ella, Kodi tiene 
 msgctxt "#31710"
 msgid "the view settings (zoom, stretch or shift)"
 msgstr "los ajustes de vista (zoom, estirar o mover)"
+
+#: system/settings/settings.xml
+#. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
+msgctxt "#31721"
+msgid "Decode both views of 3D Blu-ray video (MVC)"
+msgstr "Decodificar las dos vistas del vídeo de Blu-ray 3D (MVC)"
+
+#: system/settings/settings.xml
+#. Setting help of #31721
+msgctxt "#31722"
+msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC), and so does a Matroska file made of one. With this setting both views are decoded, by the processor, and the video is shown as a stereoscopic one. Without it, or where the second view cannot be decoded, the video plays in 2D as before, with hardware decoding. Applies from the next video."
+msgstr "Un Blu-ray 3D guarda la imagen de cada ojo como una vista aparte (H.264 MVC), y también un archivo Matroska hecho de uno. Con este ajuste se decodifican las dos vistas, con el procesador, y el vídeo se muestra como estereoscópico. Sin él, o donde la segunda vista no se puede decodificar, el vídeo se reproduce en 2D como antes, con decodificación por hardware. Se aplica desde el siguiente vídeo."
