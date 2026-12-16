@@ -29,6 +29,7 @@ set(HEADERS BootOption.h
 if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES OutputHandover.cpp)
   list(APPEND HEADERS DVBridgeRefused.h
+                      DVDualMode.h
                       OutputHandover.h
                       DVHdmi14b.h
                       LibdrmKms.h

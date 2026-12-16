@@ -91,6 +91,12 @@ CDetectedProperty& DualModeKept()
   static CDetectedProperty kept;
   return kept;
 }
+//! Hades: DVBRIDGE_DUAL_MODE of the connector in use, as the kernel wrote it (DVDualMode.h)
+CDetectedProperty& KernelDualModeKept()
+{
+  static CDetectedProperty kept;
+  return kept;
+}
 
 bool AnySet(CDRMConnector& connector, const char* const* names, size_t count)
 {
@@ -134,6 +140,21 @@ DV_CONVERTER::Offer COutputHandover::ConverterOffer(CDRMConnector& connector)
                               ConverterVerdict(connector));
 }
 
+std::optional<uint64_t> COutputHandover::DualModeVerdict(CDRMConnector& connector)
+{
+  if (connector.GetType() != "DP" || !connector.SupportsProperty(DV_DUAL_MODE::PROPERTY))
+    return std::nullopt;
+  // (the kernel writes it when it looks at the display: so from the kernel, once after each of
+  // those looks, CDetectedProperty)
+  return KernelDualModeKept().Get(connector.GetId(), [&connector]
+                                  { return connector.ReadPropertyValue(DV_DUAL_MODE::PROPERTY); });
+}
+
+DV_DUAL_MODE::Offer COutputHandover::DualModeOffer(CDRMConnector& connector)
+{
+  return DV_DUAL_MODE::Decide(connector.GetType() == "DP", DualModeVerdict(connector));
+}
+
 COutputHandover::Driver COutputHandover::DriverOf(CDRMConnector& connector)
 {
   if (connector.SupportsProperty(KERNEL_DV))
@@ -141,8 +162,12 @@ COutputHandover::Driver COutputHandover::DriverOf(CDRMConnector& connector)
     // A DisplayPort connector that reaches the display through the converter of its board
     // (DVBRIDGE_DV_CONVERTER) is a kernel output only where the policy offers it: a board where it
     // was seen working, or one the user asked for. Without that property: always.
+    // Hades: ... and one of amdgpu (DVBRIDGE_DUAL_MODE) only through a passive dual-mode adaptor
+    // that identifies itself as an HDMI one (DVDualMode.h). Without either property: always.
     const auto offer = ConverterOffer(connector);
-    return (!offer.applies || offer.offered) ? Driver::KMS_PROPERTIES : Driver::NONE;
+    return DV_DUAL_MODE::KernelOffered(offer.applies, offer.offered, DualModeOffer(connector))
+               ? Driver::KMS_PROPERTIES
+               : Driver::NONE;
   }
   // nvidia-drm: an HDMI connector, or a DisplayPort one that the card drives as HDMI now
   // (NvidiaDualMode.h; the kernel sets the value when the display is found)

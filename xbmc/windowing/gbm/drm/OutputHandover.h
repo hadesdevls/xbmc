@@ -10,6 +10,7 @@
 
 #include "DRMObject.h"
 #include "DVConverter.h"
+#include "DVDualMode.h"
 #include "DVHdmi14b.h"
 #include "OutputState.h"
 
@@ -58,6 +59,12 @@ public:
   static DV_CONVERTER::Offer ConverterOffer(CDRMConnector& connector);
   //! DVBRIDGE_DV_CONVERTER of a DisplayPort connector that has it (nothing otherwise)
   static std::optional<uint64_t> ConverterVerdict(CDRMConnector& connector);
+  //! Hades: what DV_DUAL_MODE::Decide() says of this connector: a DisplayPort connector of the
+  //! kernel's tunnel behind a passive dual-mode adaptor (read from the kernel after each look at
+  //! the display)
+  static DV_DUAL_MODE::Offer DualModeOffer(CDRMConnector& connector);
+  //! Hades: DVBRIDGE_DUAL_MODE of a DisplayPort connector that has it (nothing otherwise)
+  static std::optional<uint64_t> DualModeVerdict(CDRMConnector& connector);
   //! The driver of the connector can send Dolby Vision Low-Latency over its tunnel (the kernel:
   //! DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9948 to 9950; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
   //! nvidia-open-kernel-modules-9030)
