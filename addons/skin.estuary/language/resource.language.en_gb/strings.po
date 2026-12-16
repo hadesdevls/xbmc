@@ -2531,7 +2531,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades, help of setting "videoscreen.hadesdvtransport"; the core string #39895
 msgctxt "#32001"
-msgid "For experts. How native Dolby Vision is sent to the TV. As licensed players send (IPT), the default: the picture the composer of ETSI GS CCM 001 builds, converted to IPT-PQ-c2 for profiles 7 and 8, as licensed players are reported to send every profile (profile 5 is IPT already); where a graphics chip cannot keep up, the automatic fidelity step-down sends it as composed at its last level. As composed: that picture as it is, in the colour representation the video describes (YCbCr, or IPT for profile 5). Converted to BT.2020: the picture is rebuilt in RGB and converted to BT.2020 YCbCr, as earlier builds sent it, to compare on a display. Menus or subtitles drawn over the video are converted into the representation that is sent. What the step-down finds is not kept while Converted to BT.2020 is chosen. Takes effect from the next video."
+msgid "For experts. How native Dolby Vision is sent to the TV. As composed, the default: the picture the composer of ETSI GS CCM 001 builds, exactly as it is, in the colour representation the video describes (YCbCr, or IPT for profile 5). As licensed players send (IPT): profiles 7 and 8 converted to IPT-PQ-c2, as licensed players are reported to send them (where a graphics chip cannot keep up, it goes out as composed). It measured a little less faithful: the TV gives the right pixel of each pair the colour worked out for the left one, which shows where the light changes sharply inside a strong colour. Converted to BT.2020: the picture is rebuilt in RGB and converted to BT.2020 YCbCr, as earlier builds sent it, to compare on a display. Menus or subtitles drawn over the video are converted into the representation that is sent. What the step-down finds is not kept while Converted to BT.2020 is chosen. Takes effect from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -2559,7 +2559,7 @@ msgid "L5 sent (with the overlays)"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (the default); also on the Dolby Vision page of the player information; the core string #39898
+#. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (an expert choice); also on the Dolby Vision page of the player information; the core string #39898
 msgctxt "#32006"
 msgid "As licensed players send (IPT)"
 msgstr ""
