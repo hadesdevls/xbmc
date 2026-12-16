@@ -1111,15 +1111,33 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // before it, and that the display is back after it (CHeldModeAnnouncement)
     AnnounceHeldModeChange(false);
 #endif
+    // Hades: the GPU work of the frame goes to its commit as an in-fence whether the commit waits
+    // for its flip or not, with low latency presentation (a game full screen) too: without it the
+    // kernel would wait only for a fence that the driver attaches to the buffer itself, which
+    // egl-gbm on NVIDIA may not (FlipHeldGui() and the frames of native Dolby Vision output that
+    // wait finish their GPU work for that reason). With low latency the waits for the flip of the
+    // frame before return at once: it came with its own commit, which waited for it.
+    const bool fenced = !videoLayer && m_eglFence;
     // A frame committed without waiting reaches the screen a vblank later
-    bool async = !videoLayer && m_eglFence && !m_lowLatencyPresentation;
+    bool async = fenced && !m_lowLatencyPresentation;
+    // (Hades: said once each way)
+    if (const bool lowLatency = fenced && m_lowLatencyPresentation; lowLatency != m_lowLatencySaid)
+    {
+      m_lowLatencySaid = lowLatency;
+      CLog::LogF(LOGINFO, "{}",
+                 lowLatency ? "low latency presentation (a game is full screen): each frame is "
+                              "committed with the fence of its GPU work and waited for until it is "
+                              "on the screen"
+                            : "low latency presentation has ended: frames are committed without "
+                              "waiting for their flip again");
+    }
     int lagFd = -1; // (Hades: the out-fence of the frame before, to read when it flipped)
     if (rendered)
     {
       // Hades: before the fence of the frame, which stands for all of its GPU work
       ClearStereoGap();
 #if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
-      if (async)
+      if (fenced)
       {
         int fd = m_DRM->TakeOutFenceFd();
         if (fd != -1)
@@ -1145,7 +1163,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       }
 
 #if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
-      if (async)
+      if (fenced)
       {
         int fd = m_eglFence->FlushFence();
 
