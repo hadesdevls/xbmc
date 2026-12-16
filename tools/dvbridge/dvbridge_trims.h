@@ -101,14 +101,44 @@
  * code. Its trim_chroma_weight and trim_saturation_gain are read as those of level 2 and drawn where those are (at
  * 100 cd/m2 one of the decoder's chroma tables was the same for a level 8 saturation gain as for a level 2 one of
  * the same code; at 1202 a neutral level 8 block itself changed two words of one, and the two did not agree; the
- * chroma weight's agreed at neither: not verified). The other values of level 8 (ms_weight, target_mid_contrast,
- * clip_trim and the six saturation and six hue vectors) are defined in none of the documents above and are not
- * applied (the decoder, measured in 2.0 with one of them moved at a time in a block for its target: ms_weight 3072 and
- * a saturation or a hue vector moved by 64 changed none of its tables, registers or composer at any of the three
+ * chroma weight's agreed at neither: not verified). The other values of level 8 (ms_weight, target_mid_contrast and
+ * the six saturation and six hue vectors) are defined in none of the documents above and are not applied (the
+ * decoder, measured in 2.0 with one of them moved at a time in a block for its target: ms_weight 3072 and a
+ * saturation or a hue vector moved by 64 changed none of its tables, registers or composer at any of the three
  * targets; a target_mid_contrast moved its tone table about the scene's average in proportion to its code, to within
  * 2 % at codes left out of the fit, but with a shape that five scene averages from 0.1 to 300 cd/m2 did not define,
- * 62 % off at an average of 10 left out; a clip_trim moved it in the highlights, not in proportion to its code, and at
- * 1000 and 1202 cd/m2 below 2048 only for scenes of 2000 cd/m2). Of several level 8 blocks for the display's peak (to
+ * 62 % off at an average of 10 left out). Hades: clip_trim, defined in none of them either, is taken as the decoder
+ * was measured to take it in 2.0 (blocks for 100, 1000 and 1202 cd/m2, and one of 100 cd/m2 for the others; scenes
+ * of 150 to 4000 cd/m2; codes from 16 to 256 above 2048): it moves the scene's brightest that the tone curve maps
+ * from (level 1's maximum, with level 3's offset) up by one 12-bit PQ code for each code above 2048 (1.00 to 1.06 at
+ * 1000 and 1202 cd/m2 for scenes of 1500 to 4000), never past 4095, and where that brightest is still at or below
+ * the display's peak nothing is mapped, as for any such scene. A block for a lower target than the display's moves
+ * it by the share (S - T) / (S - Tb) of its code in PQ, S the peak of the source (source_max_pq), T the display's
+ * and Tb the block's target (0.38 at 1000 cd/m2 and 0.33 at 1202 for a block of 100 cd/m2 and a source of 4000;
+ * measured 0.375 to 0.40 and 0.31 to 0.35), and not at all from a source no brighter than the display. With
+ * several blocks and none for the display's target, the decoder blended the nearest target below and the nearest
+ * above, in PQ (two to four blocks for 100, 600, 1000 and 2000 cd/m2, a source of 4000, at 1000 and 1202 cd/m2):
+ * (Tu - T) / (Tu - Tb) of the block below and (T - Tb) / (Tu - Tb) of the block above (0.236 and 0.764 for 100 and
+ * 2000 at 1000 cd/m2, measured 0.234 to 0.246 and 0.754 to 0.797; 0.575 and 0.425 for 600 and 2000, measured 0.570
+ * to 0.598 and 0.422 to 0.445; at 1202, 0.735 and 0.265 for 1000 and 2000, measured 0.750 to 0.781 and 0.266 to
+ * 0.277), the farther blocks nothing; with none above, the share (S - T) / (S - Tb) of the nearest below (0.730 for
+ * 600 at 1000 cd/m2, measured 0.723 to 0.758; 0.867 for 1000 at 1202, measured 0.883 to 0.922); with none below,
+ * the nearest above whole (2000 at 1000 cd/m2: 0.980 to 1.039; for SDR, of blocks for 600 and 1000, that of 600
+ * moved the table and that of 1000 nothing). Each share was measured with the other block at 2048; a blend with
+ * codes in both blocks was not measured, and nothing is taken from it. The bridge's
+ * curve, moved so, came nearer to the decoder's tables in each of these scenes (at 1000 and 1202 cd/m2 from 30 to
+ * 84 codes rms to the 25 to 28 that the two curves differ by without a clip; for SDR from 60 to 136 to 42 to 114)
+ * and further in none. A code below 2048 moved the decoder's scene down by the same shares (1.02 to 1.06 of it for
+ * the block of the target, 0.34 to 0.44 for one of 100 cd/m2), but the bridge's curve, moved so, went further from
+ * the decoder's tables in 15 of 24 scenes (codes of -32 to -256 at 1000 and 1202 cd/m2), as the decoder's curve
+ * then comes nearer to the bridge's own: it is not taken. dvbridge_level1_clip() takes it where
+ * the trims are drawn (on by default for an HDR display, off for SDR: the decoder's curve to SDR is not the
+ * bridge's, and the rule of the block for the target took 5 of 10 scenes of two films further from the decoder's
+ * picture there, by 0.5 to 2.5 codes), from the first block for the display's target, or else from the blend; a
+ * block whose target is not known, two blocks of the nearest target, a source no brighter than the display or than
+ * the block above, codes in both blocks of a blend, and a code below 2048 were not measured or went further, and
+ * nothing is taken. Of several level 8
+ * blocks for the display's peak (to
  * within the one code), the first in the order of the metadata is taken, whatever primaries its level 10 block or
  * its preset gives, and not the nearest to the peak: what the decoder took (measured in 2.0: of two blocks of one
  * target, indices 20 and 21 with level 10 blocks of DCI-P3, BT.2020 or BT.709 primaries, or the presets 48 and 49 of
