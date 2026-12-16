@@ -105,6 +105,43 @@ inline bool KernelOffered(bool converterApplies, bool converterOffered, const Of
   return !dual.applies || dual.offered;
 }
 
+/*!
+ * \brief Why a display that takes 3D gets no 3D mode on a DisplayPort connector: what is behind it,
+ *        as the driver says (amdgpu: DVBRIDGE_DUAL_MODE, on every DisplayPort connector since
+ *        linux-9860; nvidia-drm: NV_DUAL_MODE_TMDS). The drivers list HDMI 3D modes on such a
+ *        connector only where a passive dual-mode (DP++) adaptor carries HDMI to the display
+ *        (amdgpu_dm_stereo_layout()). Nothing where such an adaptor is there, or nothing is known:
+ *        the reason of before stands ("no 3D mode for it at this refresh rate").
+ * \param amdgpu DVBRIDGE_DUAL_MODE, nothing where the connector has no such property
+ * \param nvidiaTmds NV_DUAL_MODE_TMDS, nothing where the connector has no such property
+ */
+inline const char* WhyNoStereo(const std::optional<uint64_t>& amdgpu,
+                               const std::optional<uint64_t>& nvidiaTmds)
+{
+  if (amdgpu)
+  {
+    if (*amdgpu == static_cast<uint64_t>(Adaptor::HDMI))
+      return nullptr;
+    if (*amdgpu == static_cast<uint64_t>(Adaptor::OTHER))
+      return "the display takes 3D, but the passive dual-mode adaptor on this DisplayPort output "
+             "does not identify itself as an HDMI one (or the display takes DVI only): the "
+             "graphics card sends HDMI 3D only through an adaptor that says HDMI";
+    // (none, or a value this Kodi does not know)
+    return "the display takes 3D, but no passive dual-mode (DP++) adaptor is behind this "
+           "DisplayPort output: an active DisplayPort or USB-C to HDMI converter, or a DisplayPort "
+           "display, gets no HDMI 3D from this graphics card; a passive DP++ adaptor that says "
+           "HDMI, or an HDMI port, carries it";
+  }
+  if (nvidiaTmds)
+    return *nvidiaTmds == 1
+               ? nullptr
+               : "the display takes 3D, but this DisplayPort output of the NVIDIA card drives it "
+                 "as DisplayPort (an active converter, or a DisplayPort display): HDMI 3D goes "
+                 "out only where the card drives it as HDMI, a dual-mode port with a passive "
+                 "adaptor";
+  return nullptr;
+}
+
 //! What kodi.log says of the way in, for the status of native output
 inline std::string_view Way(const std::optional<uint64_t>& value)
 {

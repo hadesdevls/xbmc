@@ -900,6 +900,9 @@ private:
                        STEREO::Allowed& allowed,
                        const char*& reason,
                        bool drawing) const;
+  //! Hades: why a display that takes 3D gets no 3D mode on this DisplayPort output, by what is
+  //! behind it (DV_DUAL_MODE::WhyNoStereo()); nothing where that is not the reason
+  const char* StereoAdaptorReason() const;
   //! After the commit of a mode: whether the output is in the 3D mode that was asked for, or
   //! has left the one it was in
   void CheckStereoOutput();
