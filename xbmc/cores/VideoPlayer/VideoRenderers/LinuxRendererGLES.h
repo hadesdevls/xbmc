@@ -137,7 +137,10 @@ protected:
   //! Hades: says in kodi.log which settings change the picture of this video from the film
   //! (settings/PictureDefaults.h): nativeDV, it goes out as Dolby Vision; dvAsHdr10, a Dolby Vision
   //! video rebuilt as HDR10
-  void LogPictureSettings(const VideoPicture& picture, bool nativeDV, bool dvAsHdr10);
+  void LogPictureSettings(const VideoPicture& picture,
+                          bool nativeDV,
+                          bool dvAsHdr10,
+                          bool asSdr = false);
   virtual void LoadShaders(int field=FIELD_FULL);
   virtual void ReleaseShaders();
   void SetTextureFilter(GLenum method);

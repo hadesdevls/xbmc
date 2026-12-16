@@ -1779,6 +1779,10 @@ constexpr const char* Hdr10PlusAsDolbyVisionWhy(bool settingOn,
 //! it (once its demuxer found HDR10+ metadata); "" where it was sent so or nothing was decided yet. For
 //! the player information; any thread.
 std::string Hdr10PlusAsDolbyVisionWhyNow();
+//! Hades: what the Dolby Vision of the video that plays is made from where it is not its own, as the
+//! player information names it (hades.dv.origin): "measured", "measuredauto", "measuredhlg",
+//! "hdr10plus", or "" (its own, or none). For kodi.log's line of the picture settings; any thread.
+std::string MadeDolbyVisionFromNow();
 //! Hades: whether an HDR10 stream without HDR10+ or Dolby Vision metadata is sent as native Dolby
 //! Vision, with metadata that Hades measures from the picture as it plays
 //! (videoscreen.hadesdvfromhdr10, dvbridge_measured.h): the setting is on, the user chose no other
