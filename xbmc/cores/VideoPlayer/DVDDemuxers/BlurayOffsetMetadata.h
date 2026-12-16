@@ -103,7 +103,7 @@ public:
   std::optional<int> GetOffset(double pts, unsigned int sequence) const;
 
   /*!
-   * rief Hades: whether a block kept carries the sequence: the title places in depth what
+   * \brief Hades: whether a block kept carries the sequence: the title places in depth what
    *        follows it (CVideoPlayer::SubtitleDepthFromDisc()). A stream that follows a sequence
    *        no block carries is placed by nothing the title says.
    */

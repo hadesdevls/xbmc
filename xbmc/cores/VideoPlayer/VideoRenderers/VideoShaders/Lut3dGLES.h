@@ -53,7 +53,7 @@ public:
   bool Begin(int width, int height, std::string& why);
   bool Put(const float* rgb, int x, int y, int width, int height, std::string& why);
   /*!
-   * rief Hades: the 1D LUT applied before the table, where the LUT has one (dvbridge_lut_atlas: curve_*): its points
+   * \brief Hades: the 1D LUT applied before the table, where the LUT has one (dvbridge_lut_atlas: curve_*): its points
    *        (size of them, 3 floats each, one after the other) put on the GPU at once, in rows of width texels
    *        (height of them, the last filled as far as they go), after Begin(); false and why where the GPU does not take
    *        it (no texture is then kept, the table's neither). A shader made with it applies it (gles_lut3d_curve.frag).

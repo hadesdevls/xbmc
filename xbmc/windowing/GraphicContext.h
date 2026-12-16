@@ -180,14 +180,14 @@ public:
   void RestoreStereoFactor();
 
   /*!
-   * rief Hades: the depth of the interface drawn over a 3D video in full screen: a shift of each
+   * \brief Hades: the depth of the interface drawn over a 3D video in full screen: a shift of each
    *        eye's picture of it, in pixels of the screen, added to the depth the skin gives each
    *        control. Set once a frame by the render manager (KODI::STEREODEPTH::CStereoDepthMeter),
    *        0 where nothing is measured.
    */
   void SetGuiDepthOverVideo(float pixels) { m_guiDepthOverVideo = pixels; }
   /*!
-   * rief Hades: whether what is drawn from now on is over the video (the controls of the
+   * \brief Hades: whether what is drawn from now on is over the video (the controls of the
    *        full-screen video window, after the video and its subtitles, and the dialogs over it):
    *        it then takes SetGuiDepthOverVideo(). Off at each SetStereoView(), and while the video
    *        and its subtitles are drawn (CGUIWindowFullScreen::Render()).

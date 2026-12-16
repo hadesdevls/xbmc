@@ -21,7 +21,7 @@ struct AVFrame;
 namespace KODI::MULTIVIEW
 {
 /*!
- * rief The decoder that outputs both views of a stream of this codec, where this build of
+ * \brief The decoder that outputs both views of a stream of this codec, where this build of
  *        FFmpeg has one: h264_mvc for H.264 (DECODER_NAME), FFmpeg's own HEVC decoder where it
  *        takes the option that asks for the views (HEVC_DECODER_NAME, DECODER_VIEWS_OPTION: FFmpeg
  *        7.1 and later); nothing for any other codec
@@ -100,7 +100,7 @@ public:
   void Fail(const char* reason);
 
   /*!
-   * rief A picture went out: how the playback kept up with it (KODI::MULTIVIEW::Paced()). Where
+   * \brief A picture went out: how the playback kept up with it (KODI::MULTIVIEW::Paced()). Where
    *        the processor is taken not to keep up, the second view is given up (GivenUp(), Slow())
    */
   void Paced(bool late, bool judged);
