@@ -30,6 +30,9 @@ extern "C" {
 #include <libavutil/pixdesc.h>
 }
 
+// Hades: subtitles in the black bars (the measurement of the bars)
+#include "SubtitleBarsGLES.h"
+
 #ifdef HAVE_DVBRIDGE
 #include "UpscalerChoice.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -111,6 +114,11 @@ protected:
 
   int NextYUVTexture();
   virtual bool ValidateRenderTarget();
+  //! Hades: subtitles in the black bars (SubtitleBars.h): the luma of the picture in the slot index,
+  //! about to be drawn, measured where the setting is on (twice a second at most, SubtitleBarsGLES.h)
+  void SubtitleBarsTick(int index);
+  KODI::SUBTITLES::BARS::CBarsMeasureGLES m_barsMeasure;
+  std::chrono::steady_clock::time_point m_barsSettingRead{};
   //! Hades: says in kodi.log which settings change the picture of this video from the film
   //! (settings/PictureDefaults.h): nativeDV, it goes out as Dolby Vision; dvAsHdr10, a Dolby Vision
   //! video rebuilt as HDR10

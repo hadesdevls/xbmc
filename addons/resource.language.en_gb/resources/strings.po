@@ -28170,3 +28170,15 @@ msgstr ""
 msgctxt "#62421"
 msgid "These settings make the picture differ from the film as it was mastered. Put them back to their defaults?{0}[CR][CR]Some of them take effect from the next video."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "subtitles.hadesinbars"; translated in Estuary (#54450)
+msgctxt "#62450"
+msgid "Subtitles in the black bars"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "subtitles.hadesinbars"; translated in Estuary (#54451)
+msgctxt "#62451"
+msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go into the black bar under the picture, so that they never cover it. Hades finds the bar itself: from the Dolby Vision data of a video that has it, otherwise by measuring the picture (in a bright scene, a few seconds after the film starts; dark scenes and fades never move the subtitles, and when an IMAX scene fills more of the screen they move back up at once). Two lines must fit in the bar at your subtitle size: at a size of 38 or less they fit the bar of a 2.39:1 film on a 16:9 screen, at 34 or less that of a 2.35:1 one; otherwise subtitles stay where they are. Text subtitles and picture subtitles (Blu-ray PGS) both go there; subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles and 3D videos are left as they are. Off by default."
+msgstr ""

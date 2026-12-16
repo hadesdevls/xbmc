@@ -19,15 +19,18 @@
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayLibass.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlaySpu.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayStereoUtils.h"
+#include "cores/VideoPlayer/DVDSubtitles/DVDSubtitlesLibass.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <mutex>
 #include <utility>
@@ -480,8 +483,10 @@ CRect CRenderer::GetContentRect(const COverlay& o, const SRenderState& state)
 
 void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
 {
-  // (Hades: or, while the video is zoomed to its active area, kept on the screen only)
-  if (!m_bitmapPosition && !m_bitmapsInView)
+  // (Hades: or, while the video is zoomed to its active area, kept on the screen only; or placed in
+  // the room under the picture, subtitles in the black bars)
+  const bool bars = BarsApply();
+  if (!m_bitmapPosition && !m_bitmapsInView && !bars)
     return;
 
   std::vector<std::pair<size_t, CRect>> subs;
@@ -556,13 +561,47 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
     first = last + 1;
   }
 
+  // Hades: subtitles in the black bars (SubtitleBars.h): the lowest group of lines bound for the
+  // bottom goes into the room under the picture where it fits there with the gaps, its bottom where
+  // the bottom of two lines goes (the tallest group placed so far is the room of two lines); a group
+  // that does not fit stays as the rest of this function places it
+  size_t inBar = groups.size();
+  if (bars)
+  {
+    for (size_t i = groups.size(); i-- > 0;)
+    {
+      if (groups[i].toTop)
+        continue;
+      SGroup& g = groups[i];
+      const float gap = SUBTITLES::BARS::GapOf(m_rv.Height());
+      const SUBTITLES::BARS::Place place = BarsPlace(g.rect.Height(), "picture");
+      const float bottom = SUBTITLES::BARS::GroupBottom(place, g.rect.Height(), m_barsTallest, gap);
+      if (bottom >= 0.0f)
+      {
+        m_barsTallest = std::max(m_barsTallest, g.rect.Height());
+        const float offset = bottom - g.rect.y2;
+        for (size_t k = g.first; k <= g.last; ++k)
+          items[subs[k].first].state.y += offset;
+        g.rect.y1 += offset;
+        g.rect.y2 += offset;
+        inBar = i;
+      }
+      break;
+    }
+    if (!m_bitmapPosition && !m_bitmapsInView)
+      return;
+  }
+
   // Hades: kept on the screen only (the zoom to the active area draws the picture's bars beyond
   // it, ActiveAreaZoom.h): a line of text that reaches beyond the screen is moved back onto it, no
   // further; one that is on it stays where the disc put it, and one taller than the screen as it is
   if (!m_bitmapPosition)
   {
-    for (const SGroup& g : groups)
+    for (size_t n = 0; n < groups.size(); ++n)
     {
+      if (n == inBar)
+        continue;
+      const SGroup& g = groups[n];
       const float offset = ACTIVEAREA::KeptInViewOffset(g.rect.y1, g.rect.y2, m_rv.y1, m_rv.y2);
       for (size_t i = g.first; i <= g.last; ++i)
         items[subs[i].first].state.y += offset;
@@ -587,11 +626,13 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
       nextTop = g.rect.y2 + shift(g, nextTop - g.rect.y1) + stackGap;
   }
 
-  float nextBottom = bottomTarget;
-  for (auto g = groups.rbegin(); g != groups.rend(); ++g)
+  // (Hades: above a group placed in the room under the picture, where one is)
+  float nextBottom = inBar < groups.size() ? groups[inBar].rect.y1 - stackGap : bottomTarget;
+  for (size_t n = groups.size(); n-- > 0;)
   {
-    if (!g->toTop)
-      nextBottom = g->rect.y1 + shift(*g, nextBottom - g->rect.y2) - stackGap;
+    const SGroup& g = groups[n];
+    if (!g.toTop && n != inBar)
+      nextBottom = g.rect.y1 + shift(g, nextBottom - g.rect.y2) - stackGap;
   }
 }
 
@@ -624,6 +665,91 @@ bool CRenderer::HasVisibleOverlay(int idx) const
     }
   }
   return false;
+}
+
+bool CRenderer::BarsApply() const
+{
+  // Hades: subtitles in the black bars (SubtitleBars.h): only at the bottom (Bottom of video or of
+  // screen: not the user's own Manual place, nor the top), not for 3D (each eye has its place and
+  // depth), not while a menu of a disc is shown
+  return m_barsOn && !m_barsMenu &&
+         (m_subtitleAlign == SUBTITLES::Align::BOTTOM_INSIDE ||
+          m_subtitleAlign == SUBTITLES::Align::BOTTOM_OUTSIDE) &&
+         (m_stereomode.empty() || m_stereomode == "mono") && m_rv.Height() > 0.0f;
+}
+
+SUBTITLES::BARS::Place CRenderer::BarsPlace(float need, const char* kind) const
+{
+  namespace BARS = SUBTITLES::BARS;
+  const BARS::Rect source{m_rs.x1, m_rs.y1, m_rs.x2, m_rs.y2};
+  const BARS::Rect dest{m_rd.x1, m_rd.y1, m_rd.x2, m_rd.y2};
+  const BARS::Rect view{m_rv.x1, m_rv.y1, m_rv.x2, m_rv.y2};
+  const BARS::Place place =
+      BARS::PlaceIn(source, dest, view, m_bars, need, BARS::GapOf(m_rv.Height()));
+  // (a line in kodi.log where what is done changes: the bar, the room, and whether it holds them;
+  // compared field by field, nothing made at each frame)
+  const long room = std::lround(place.room);
+  if (!m_barsSaid.kind || std::strcmp(m_barsSaid.kind, kind) != 0 ||
+      m_barsSaid.rows != m_bars.rows || m_barsSaid.height != m_bars.height ||
+      m_barsSaid.room != room || m_barsSaid.inBar != place.inBar)
+  {
+    m_barsSaid = {kind, m_bars.rows, m_bars.height, room, place.inBar};
+    if (m_bars.rows > 0)
+      CLog::Log(
+          LOGINFO,
+          "Subtitles in the bars: the bar under the picture is {} of its {} rows ({}); the room "
+          "under the picture on the screen is {:.0f} px, {} {} need {:.0f} px: {}",
+          m_bars.rows, m_bars.height, m_bars.how ? m_bars.how : "", place.room,
+          std::string(kind) == "text" ? "two lines of" : "these lines of", kind, need,
+          place.inBar ? "they go into it" : place.why);
+    else
+      CLog::Log(
+          LOGINFO,
+          "Subtitles in the bars: no bar found inside the picture (yet: a bright scene shows it); "
+          "the room under the picture on the screen is {:.0f} px, {} {} need {:.0f} px: {}",
+          place.room, std::string(kind) == "text" ? "two lines of" : "these lines of", kind, need,
+          place.inBar ? "they go into it"
+          : place.why ? place.why
+                      : "");
+  }
+  return place;
+}
+
+std::optional<double> CRenderer::BarsTextPosition(const CDVDOverlayLibass& overlay,
+                                                  const SUBTITLES::STYLE::style& style) const
+{
+  // Hades: subtitles in the black bars (SubtitleBars.h): the text that Kodi styles itself (SubRip,
+  // WebVTT and the like: an adapted subtitle); styled ASS subtitles keep the places of their author.
+  // The bottom of the box of the lower line goes where the bottom of two lines goes, less its border
+  // and shadow under it. libass puts the bottom of the box at the line position p (in % of the frame,
+  // from its bottom margin to its top: ass_render.c) of y = sb (1 - p / 100), sb the bottom of the
+  // frame less the vertical margin of the style (MarginV of ApplyStyle(), in units of a frame 720
+  // high), the frame being the screen.
+  namespace BARS = SUBTITLES::BARS;
+  if (!BarsApply() || overlay.IsForcedMargins())
+    return std::nullopt;
+  const auto handler = overlay.GetLibassHandler();
+  if (!handler || handler->GetSubtitleType() != ADAPTED)
+    return std::nullopt;
+  BARS::Border border = BARS::Border::OUTLINE_NO_SHADOW;
+  if (style.borderStyle == SUBTITLES::STYLE::BorderType::OUTLINE)
+    border = BARS::Border::OUTLINE;
+  else if (style.borderStyle == SUBTITLES::STYLE::BorderType::BOX)
+    border = BARS::Border::BOX;
+  else if (style.borderStyle == SUBTITLES::STYLE::BorderType::SQUARE_BOX)
+    border = BARS::Border::SQUARE_BOX;
+  const float frame = m_rv.Height();
+  const BARS::TextSize text = BARS::TextOf(static_cast<int>(style.fontSize), style.lineSpacing,
+                                           style.fontBorderSize, style.shadowSize, border, frame);
+  const BARS::Place place = BarsPlace(text.twoLines, "text");
+  if (!place.inBar)
+    return std::nullopt;
+  const double bottom = static_cast<double>(place.blockBottom - text.below - m_rv.y1);
+  const double sb =
+      static_cast<double>(frame) * (1.0 - static_cast<double>(style.marginVertical) / 720.0);
+  if (sb <= 0.0)
+    return std::nullopt;
+  return 100.0 * (1.0 - bottom / sb);
 }
 
 void CRenderer::SetVideoRect(CRect &source, CRect &dest, CRect &view)
@@ -1000,6 +1126,9 @@ SUBTITLES::STYLE::renderOpts CRenderer::GetRenderOptions(const CDVDOverlayLibass
 {
   SUBTITLES::STYLE::renderOpts rOpts;
 
+  // Hades: subtitles in the black bars: where the text goes into the room under the picture
+  const std::optional<double> inBars = BarsTextPosition(overlay, style);
+
   // Three rects: source (subtitle canvas), video (playing size), frame
   // (render target; may exceed video to include letterbox bars so libass
   // can place subtitles in them).
@@ -1033,6 +1162,11 @@ SUBTITLES::STYLE::renderOpts CRenderer::GetRenderOptions(const CDVDOverlayLibass
   if (overlay.IsForcedMargins())
   {
     rOpts.marginsMode = SUBTITLES::STYLE::MarginsMode::DISABLED;
+  }
+  else if (inBars)
+  {
+    // (Hades: margins of the frame, the whole screen, as Bottom of screen: the room is in it)
+    rOpts.position = *inBars;
   }
   else if (m_subtitleAlign == SUBTITLES::Align::MANUAL)
   {

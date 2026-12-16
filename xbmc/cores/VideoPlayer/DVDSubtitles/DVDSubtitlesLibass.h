@@ -88,6 +88,10 @@ public:
   */
   int GetPlayResY();
 
+  //! Hades: the kind of subtitle of this handler (subtitles in the black bars place only the text
+  //! that Kodi styles: ADAPTED)
+  ASSSubType GetSubtitleType() const { return m_subtitleType; }
+
 protected:
   /*!
   * \brief Create a new empty ASS track
