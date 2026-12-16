@@ -201,9 +201,13 @@ bool dvbridge_source_setup(struct dvbridge_source_params *out, const void *metad
  * five times what it takes for the affine profiles. There pass 8 converts them first, a fragment
  * for each pair, with the code of pass 4 (DRAWN_OVER) in the calls that pass 4 made but the odd
  * pixel's second one, and pass 4 takes their codes.
- * Hades: and pass 3 (PICTURE_CORR) writes, with the picture, what those calls take of the picture
- * under each pixel (the correction of the first form, and whether it holds), once for each pixel
- * where each call made it again: the calls of pass 8 make one PQ round trip each, not three. */
+ * Hades: and where the frames with GUI elements of such a picture are measured not to keep up
+ * (dvbridge_source_gui_level()), pass 3 can write with the picture what those calls take of the
+ * picture under each pixel (level 1, PICTURE_CORR: the correction of the first form, and whether it
+ * holds), once for each pixel where each call made it again: the calls of pass 8 (PAIRS_CORR) make
+ * one PQ round trip each, not three, with the same codes; and, at level 2, without that correction
+ * (PICTURE_FLAG, PAIRS_SIMPLE: a code apart in values close to a half). Level 0, the default, is
+ * pass 8 as it was. */
 #define DRAWN_TILE 16
 #define DRAWN_COLUMNS ((3840 + DRAWN_TILE - 1) / DRAWN_TILE)
 #define DRAWN_ROWS ((2160 + DRAWN_TILE - 1) / DRAWN_TILE)
@@ -586,6 +590,32 @@ static const char PAIRS[] =
     COMMON
     DRAWN_OVER
     "uniform highp sampler2D drawn;\n"
+    "uniform int apart;\n"
+    "out uvec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 e = ivec2(gl_FragCoord.xy) * ivec2(2, 1), o = e + ivec2(1, 0);\n"
+    "    vec4 de = texelFetch(drawn, e, 0), dq = texelFetch(drawn, o, 0);\n"
+    "    uvec4 r = uvec4(" NOT_OVER ");\n"
+    "    if (de.a != 2.0) {\n"
+    "        vec4 de2 = texelFetch(drawn, ivec2(e.x + apart, e.y), 0);\n"
+    "        r.x = code(drawn_over(e, de).x);\n"
+    "        vec3 v = drawn_over(ivec2(e.x + apart, e.y), de2);\n"
+    "        r.z = code(v.y);\n"
+    "        r.w = code(v.z);\n"
+    "    }\n"
+    "    if (dq.a != 2.0)\n"
+    "        r.y = code(drawn_over(o, dq).x);\n"
+    "    color = r;\n"
+    "}\n";
+
+/* Hades: pass 8 at level 1 (dvbridge_source_gui_level()): the calls of PAIRS with what pass 3
+ * (PICTURE_CORR) wrote of the picture under each pixel, the same codes */
+static const char PAIRS_CORR[] =
+    "#version 300 es\n"
+    COMMON
+    DRAWN_OVER
+    "uniform highp sampler2D drawn;\n"
     /* Hades: of pass 3 (PICTURE_CORR), for each pixel: the correction of drawn_over()'s first form
      * and 1 where that form holds, 0 where it does not */
     "uniform highp sampler2D corrections;\n"
@@ -651,8 +681,9 @@ static const char PICTURE_CORR[] =
     "    correction = exact ? vec4(codes - to_source(under), 1.0) : vec4(0.0);\n"
     "}\n";
 
-/* Hades: the simplified rounding under the GUI, which the caller asks for where the frames with
- * GUI elements of a profile 5 picture do not keep up (dvbridge_source_simplify()): passes 3 and 8
+/* Hades: the simplified rounding under the GUI, level 2 of dvbridge_source_gui_level(), which the
+ * caller asks for where the frames with GUI elements of a profile 5 picture do not keep up at
+ * level 1: passes 3 and 8
  * without the correction of the first form of drawn_over(), the float error of the round trip of
  * the picture under the pixel, which the rounding of a code takes in all but a value close to a
  * half; and the even pixel's luma and the chroma of the pair from one call. A pixel drawn over can
@@ -905,22 +936,25 @@ struct dvbridge_source_packer {
     GLuint pairs_program, pack_pairs;
     struct common_uniforms qc, wc;
     struct {
-        GLint drawn, code_max, ycc_inverse, lms_inverse, tiles, mode, flip, apart, corrections;
+        GLint drawn, code_max, ycc_inverse, lms_inverse, tiles, mode, flip, apart;
     } q;
-    /* Hades: pass 3 for pass 8 (PICTURE_CORR: picture_corr, its uniforms, its framebuffer with the
-     * picture and the corrections), made with pass 8 or not at all. corrections_made: the last
-     * picture of dvbridge_source_picture() has its corrections wherever pass 8 reads them. */
-    GLuint picture_corr, corrections_fbo;
+    /* Hades: level 1 of the conversion under the GUI: pass 8 that takes the picture under each
+     * pixel from pass 3 (PAIRS_CORR) and the pass 3 that writes it (PICTURE_CORR), both or none and
+     * with pass 8 only; the corrections and their framebuffer with the picture, made when a picture
+     * is drawn at that level and freed by dvbridge_source_gui_release(). */
+    GLuint pairs_corr, picture_corr, corrections_fbo;
+    struct common_uniforms q1c;
+    struct {
+        GLint drawn, code_max, ycc_inverse, lms_inverse, tiles, mode, flip, apart, corrections;
+    } q1;
     struct common_uniforms rc;
     struct {
         GLint tiles, mode, flip, ycc_inverse, lms_inverse;
     } r_more;
     struct texture corrections;
-    bool corrections_made;
-    /* Hades: the simplified rounding under the GUI (PICTURE_FLAG and PAIRS_SIMPLE, both or none,
-     * and the framebuffer of PICTURE_FLAG with the picture and the flags): asked for (simplify),
-     * drawn by pass 3 of the last picture (corrections_simple: the flags were written, not the
-     * corrections), and drawn by pass 8 of the last frame packed (simplified) */
+    /* Hades: level 2, the simplified rounding under the GUI (PICTURE_FLAG and PAIRS_SIMPLE, both or
+     * none and with level 1 only; the flags and their framebuffer with the picture, as the
+     * corrections) */
     GLuint picture_flag, pairs_simple, flags_fbo;
     struct texture flags;
     struct common_uniforms fc, sc;
@@ -930,7 +964,11 @@ struct dvbridge_source_packer {
     struct {
         GLint drawn, code_max, ycc_inverse, lms_inverse, tiles, mode, flip, flags;
     } s_more;
-    bool simplify, corrections_simple, simplified;
+    /* Hades: the level asked for (gui_level), the one pass 3 drew the last picture of
+     * dvbridge_source_picture() at, wherever pass 8 reads it (picture_level: 0 where it did not, or
+     * not everywhere), and the one pass 8 drew the last frame packed at (drawn_level: 0 where pass 8
+     * was not drawn) */
+    int gui_level, picture_level, drawn_level;
     struct pack_uniforms w;
     struct {
         GLint pairs, pairs_made, tiles, mode, flip;
@@ -1010,6 +1048,8 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
     static const char *const pack[] = {"drawn", "has_layer", "code_max", "ycc_inverse",
         "lms_inverse", "metadata_words", "packet_count", "flip_y"};
     static const char *const pairs[] = {"drawn", "code_max", "ycc_inverse", "lms_inverse",
+        "drawn_tiles", "tiles_mode", "tiles_flip", "apart"};
+    static const char *const pairs_corr[] = {"drawn", "code_max", "ycc_inverse", "lms_inverse",
         "drawn_tiles", "tiles_mode", "tiles_flip", "apart", "corrections"};
     static const char *const pack_pairs[] = {"pairs", "pairs_made", "drawn_tiles", "tiles_mode",
                                              "tiles_flip"};
@@ -1028,6 +1068,7 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
     _Static_assert(sizeof(p->h) == COUNT(resite) * sizeof(GLint), "resite uniforms");
     _Static_assert(sizeof(p->v) == COUNT(rows) * sizeof(GLint), "rows uniforms");
     _Static_assert(sizeof(p->q) == COUNT(pairs) * sizeof(GLint), "pairs uniforms");
+    _Static_assert(sizeof(p->q1) == COUNT(pairs_corr) * sizeof(GLint), "pairs_corr uniforms");
     _Static_assert(sizeof(p->w_more) == COUNT(pack_pairs) * sizeof(GLint), "pack_pairs uniforms");
     _Static_assert(sizeof(p->r_more) == COUNT(picture_corr) * sizeof(GLint), "picture_corr uniforms");
     _Static_assert(sizeof(p->f_more) == COUNT(picture_flag) * sizeof(GLint), "picture_flag uniforms");
@@ -1076,31 +1117,44 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
         dvbridge_source_packer_destroy(p);
         return NULL;
     }
-    /* Hades: pass 8, the form of pass 4 that takes its codes and the form of pass 3 that writes the
-     * corrections it takes, after the rest, which they do not change: all three or none, so that a
-     * GPU that cannot make one of them has the packer it had before them (said once here; Kodi's
-     * log says it of a stream that would take them, through dvbridge_source_pairs_missed()) */
+    /* Hades: pass 8 and the form of pass 4 that takes its codes, after the rest, which they do not
+     * change: both or neither, so that a GPU that cannot make one of them has the packer it had
+     * before them (said once here; Kodi's log says it of a stream that would take them, through
+     * dvbridge_source_pairs_missed()) */
     p->pairs_program = link_with(TILED_VERTEX, PAIRS);
     p->pack_pairs = link_with(TILED_VERTEX, PACK_PAIRS);
-    p->picture_corr = link_with(TILED_VERTEX, PICTURE_CORR);
-    if (!p->pairs_program || !p->pack_pairs || !p->picture_corr ||
+    if (!p->pairs_program || !p->pack_pairs ||
         !locate(p->pairs_program, &p->qc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
         !locate(p->pairs_program, &p->q.drawn, pairs, COUNT(pairs)) ||
         !locate(p->pack_pairs, &p->wc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
         !locate(p->pack_pairs, &p->w.drawn, pack, COUNT(pack)) ||
-        !locate(p->pack_pairs, &p->w_more.pairs, pack_pairs, COUNT(pack_pairs)) ||
-        !locate(p->picture_corr, &p->rc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
-        !locate(p->picture_corr, &p->r_more.tiles, picture_corr, COUNT(picture_corr))) {
+        !locate(p->pack_pairs, &p->w_more.pairs, pack_pairs, COUNT(pack_pairs))) {
         glDeleteProgram(p->pairs_program);
         glDeleteProgram(p->pack_pairs);
-        glDeleteProgram(p->picture_corr);
-        p->pairs_program = p->pack_pairs = p->picture_corr = 0;
+        p->pairs_program = p->pack_pairs = 0;
         fprintf(stderr, "DV source transport: the pass that converts the pixels drawn over a "
                         "profile 5 picture once could not be made; they are converted as before\n");
     }
-    /* Hades: the simplified rounding under the GUI, with those three and only with them: both of
-     * its programs or none (then the rounding is the exact one whatever is asked) */
+    /* Hades: the levels of the conversion under the GUI, each with the one below it only, and each
+     * with both of its programs or none (then the levels above are not drawn, whatever is asked):
+     * level 1, the corrections of pass 3 */
     if (p->pairs_program) {
+        p->pairs_corr = link_with(TILED_VERTEX, PAIRS_CORR);
+        p->picture_corr = link_with(TILED_VERTEX, PICTURE_CORR);
+        if (!p->pairs_corr || !p->picture_corr ||
+            !locate(p->pairs_corr, &p->q1c.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
+            !locate(p->pairs_corr, &p->q1.drawn, pairs_corr, COUNT(pairs_corr)) ||
+            !locate(p->picture_corr, &p->rc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
+            !locate(p->picture_corr, &p->r_more.tiles, picture_corr, COUNT(picture_corr))) {
+            glDeleteProgram(p->pairs_corr);
+            glDeleteProgram(p->picture_corr);
+            p->pairs_corr = p->picture_corr = 0;
+            fprintf(stderr, "DV source transport: the conversion under the GUI with the picture under "
+                            "each pixel from pass 3 could not be made; it is converted as before\n");
+        }
+    }
+    /* ... level 2, the simplified rounding */
+    if (p->pairs_corr) {
         p->picture_flag = link_with(TILED_VERTEX, PICTURE_FLAG);
         p->pairs_simple = link_with(TILED_VERTEX, PAIRS_SIMPLE);
         if (!p->picture_flag || !p->pairs_simple ||
@@ -1144,10 +1198,7 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     texture_destroy(&p->gui_tiles);
     texture_destroy(&p->tiles);
     texture_destroy(&p->pairs);
-    texture_destroy(&p->corrections);
-    glDeleteFramebuffers(1, &p->corrections_fbo);
-    texture_destroy(&p->flags);
-    glDeleteFramebuffers(1, &p->flags_fbo);
+    dvbridge_source_gui_release(p);
     glDeleteVertexArrays(1, &p->vao);
     glDeleteSamplers(1, &p->sampler);
     glDeleteProgram(p->pack);
@@ -1163,6 +1214,7 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     glDeleteProgram(p->picture_corr);
     glDeleteProgram(p->picture_flag);
     glDeleteProgram(p->pairs_simple);
+    glDeleteProgram(p->pairs_corr);
     free(p);
 }
 
@@ -1381,7 +1433,7 @@ void dvbridge_source_forget(struct dvbridge_source_packer *p)
         return;
     p->gui = 0;
     p->tiles_mode = 0;
-    p->corrections_made = p->corrections_simple = false;
+    p->picture_level = 0;
 }
 
 /* Hades: passes 6 and 7, for the texture that dvbridge_source_drawn() gave: false where they could
@@ -1468,16 +1520,16 @@ static bool flags_target(struct dvbridge_source_packer *p, unsigned framebuffer)
     return second_target(framebuffer, &p->flags, GL_R8, &p->flags_fbo);
 }
 
-/* pass 3 into framebuffer: how 0 everywhere, 1 in the tiles, 2 outside them. Hades: *corrected,
- * whether the corrections of pass 8 were written with it (PICTURE_CORR), or, where simple asks for
- * it and it can be drawn, the flags of the simplified rounding alone (PICTURE_FLAG: *simple) */
+/* pass 3 into framebuffer: how 0 everywhere, 1 in the tiles, 2 outside them. Hades: at the level
+ * of the conversion under the GUI asked for (level), or the highest below it that can be drawn:
+ * *drawn (0: the picture alone, as before; 1, with the corrections, PICTURE_CORR; 2, with the
+ * flags of the simplified rounding, PICTURE_FLAG) */
 static bool draw_picture(struct dvbridge_source_packer *p,
                          const struct dvbridge_source_params *params, unsigned luma, int width,
                          int height, int x, int y, const unsigned margins[4], unsigned framebuffer,
-                         int how, bool simple, bool *corrected, bool *simplified)
+                         int how, int level, int *drawn)
 {
-    *corrected = false;
-    *simplified = false;
+    *drawn = 0;
     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     GLint red = 0, alpha = 0, type = 0;
     glGetIntegerv(GL_RED_BITS, &red);
@@ -1489,22 +1541,21 @@ static bool draw_picture(struct dvbridge_source_packer *p,
         alpha != 32 || type != GL_FLOAT)
         return false;
     glViewport(0, 0, 3840, 2160);
-    /* Hades: where pass 8 will convert what is drawn over the picture, the picture with its
-     * corrections, or with the flags of the simplified rounding where that is asked for and its
-     * target can be made; where neither can be written, the picture alone (pass 8 is then not
-     * drawn) */
-    if (!params->affine && p->picture_corr) {
-        if (simple && p->picture_flag && flags_target(p, framebuffer)) {
+    /* Hades: where pass 8 will convert what is drawn over the picture and a level is asked for, the
+     * picture with the flags of the simplified rounding (level 2) or with its corrections (level 1),
+     * where their programs were made and their target can be; else the picture alone */
+    if (!params->affine && level >= 1 && p->picture_corr) {
+        if (level >= 2 && p->picture_flag && flags_target(p, framebuffer)) {
             glUseProgram(p->picture_flag);
             set_common(p, &p->fc, params, luma, width, height, x, y, margins);
             set_tiles(p, p->f_more.tiles, p->f_more.mode, how);
             glUniform1i(p->f_more.flip, 0);
             glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
-            *corrected = *simplified = true;
+            *drawn = 2;
             return true;
         }
     }
-    if (!params->affine && p->picture_corr && corrections_target(p, framebuffer)) {
+    if (!params->affine && level >= 1 && p->picture_corr && corrections_target(p, framebuffer)) {
         glUseProgram(p->picture_corr);
         set_common(p, &p->rc, params, luma, width, height, x, y, margins);
         set_tiles(p, p->r_more.tiles, p->r_more.mode, how);
@@ -1512,7 +1563,7 @@ static bool draw_picture(struct dvbridge_source_packer *p,
         set_matrix(p->r_more.ycc_inverse, params->ycc_inverse);
         set_matrix(p->r_more.lms_inverse, params->lms_inverse);
         glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
-        *corrected = true;
+        *drawn = 1;
         return true;
     }
     glUseProgram(p->picture);
@@ -1530,7 +1581,7 @@ bool dvbridge_source_picture(struct dvbridge_source_packer *p,
 {
     if (p) {
         p->tiles_mode = 0;
-        p->corrections_made = p->corrections_simple = false;
+        p->picture_level = 0;
     }
     if (!picture_fits(p, params, width, height, x, y, margins) || !luma || !framebuffer ||
         !rows_of(p, width, height, x, y, margins)) {
@@ -1547,14 +1598,13 @@ bool dvbridge_source_picture(struct dvbridge_source_packer *p,
     p->gui = 0;
     for (int i = 0; !how && i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
-    bool corrected = false, simplified = false;
+    int level = 0;
     const bool drawn = draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, how,
-                                    p->simplify, &corrected, &simplified);
+                                    p->gui_level, &level);
     if (!end(&state, drawn))
         return false;
     p->tiles_mode = how;
-    p->corrections_made = corrected;
-    p->corrections_simple = simplified;
+    p->picture_level = level;
     return true;
 }
 
@@ -1570,17 +1620,17 @@ bool dvbridge_source_complete(struct dvbridge_source_packer *p,
         return false;
     struct dvbridge_gl_state state;
     begin(p, &state);
-    /* (Hades: the rest of the corrections as those of the picture were drawn: exact, or the flags of
-     * the simplified rounding) */
-    bool corrected = false, simplified = false;
-    if (!draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, 2,
-                      p->corrections_simple, &corrected, &simplified)) {
-        p->corrections_made = false;
+    /* (Hades: the rest at the level the picture was drawn at) */
+    int level = 0;
+    if (!draw_picture(p, params, luma, width, height, x, y, margins, framebuffer, 2, p->picture_level,
+                      &level)) {
+        p->picture_level = 0;
         return end(&state, false);
     }
-    /* Hades: the corrections are wherever pass 8 reads them only where both draws wrote them, of
-     * one kind */
-    p->corrections_made = p->corrections_made && corrected && simplified == p->corrections_simple;
+    /* Hades: what pass 3 writes for pass 8 is wherever pass 8 reads it only where both draws wrote
+     * it at one level; else pass 8 takes nothing from pass 3 (level 0) */
+    if (level != p->picture_level)
+        p->picture_level = 0;
     if (!end(&state, true))
         return false;
     p->tiles_mode = 0;
@@ -1593,8 +1643,10 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
                           unsigned framebuffer, const uint32_t packets[512], unsigned count,
                           bool flip_y)
 {
-    if (p)
-        p->pairs_missed = p->simplified = false;
+    if (p) {
+        p->pairs_missed = false;
+        p->drawn_level = 0;
+    }
     if (!picture_fits(p, params, width, height, x, y, margins) || !luma || !packets || !count ||
         count > 16 || !rows_of(p, width, height, x, y, margins))
         return false;
@@ -1618,11 +1670,12 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
      * tiles that it may reach (or over the whole raster): the pixels drawn over converted back once
      * each. Where it is not drawn, pass 4 converts them itself (the same codes, more slowly). */
     bool pairs = false;
-    if (layer && !params->affine && p->pairs_program && p->corrections_made) {
+    if (layer && !params->affine && p->pairs_program) {
         const int pairs_how = p->tiles_mode ? 1 : 0;
         if (target(&p->pairs, GL_RGBA16UI, 1920, 2160)) {
-            if (p->corrections_simple) {
-                /* Hades: the simplified rounding, as pass 3 drew its flags */
+            /* Hades: at the level pass 3 drew the picture at */
+            const int level = p->picture_level;
+            if (level == 2 && p->pairs_simple) {
                 glUseProgram(p->pairs_simple);
                 set_common(p, &p->sc, params, luma, width, height, x, y, margins);
                 bind(p, 2, layer);
@@ -1632,8 +1685,17 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
                 set_inverse(p->s_more.ycc_inverse, p->s_more.lms_inverse, p->s_more.code_max, params);
                 bind(p, 5, p->flags.texture);
                 glUniform1i(p->s_more.flags, 5);
-                glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(pairs_how));
-                pairs = p->simplified = glGetError() == GL_NO_ERROR;
+            } else if (level == 1 && p->pairs_corr) {
+                glUseProgram(p->pairs_corr);
+                set_common(p, &p->q1c, params, luma, width, height, x, y, margins);
+                bind(p, 2, layer);
+                glUniform1i(p->q1.drawn, 2);
+                set_tiles(p, p->q1.tiles, p->q1.mode, pairs_how);
+                glUniform1i(p->q1.flip, 0);
+                set_inverse(p->q1.ycc_inverse, p->q1.lms_inverse, p->q1.code_max, params);
+                glUniform1i(p->q1.apart, 0);
+                bind(p, 5, p->corrections.texture);
+                glUniform1i(p->q1.corrections, 5);
             } else {
                 glUseProgram(p->pairs_program);
                 set_common(p, &p->qc, params, luma, width, height, x, y, margins);
@@ -1643,11 +1705,11 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
                 glUniform1i(p->q.flip, 0);
                 set_inverse(p->q.ycc_inverse, p->q.lms_inverse, p->q.code_max, params);
                 glUniform1i(p->q.apart, 0);
-                bind(p, 5, p->corrections.texture);
-                glUniform1i(p->q.corrections, 5);
-                glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(pairs_how));
-                pairs = glGetError() == GL_NO_ERROR;
             }
+            glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(pairs_how));
+            pairs = glGetError() == GL_NO_ERROR;
+            if (pairs && ((level == 2 && p->pairs_simple) || (level == 1 && p->pairs_corr)))
+                p->drawn_level = level;
         }
         for (int i = 0; !pairs && i < 16 && glGetError() != GL_NO_ERROR; ++i)
             ;
@@ -1685,20 +1747,40 @@ bool dvbridge_source_pairs_missed(const struct dvbridge_source_packer *p)
     return p && p->pairs_missed;
 }
 
-void dvbridge_source_simplify(struct dvbridge_source_packer *p, bool simplify)
+void dvbridge_source_gui_level(struct dvbridge_source_packer *p, int level)
 {
     if (p)
-        p->simplify = simplify;
+        p->gui_level = level < 0 ? 0 : level > 2 ? 2 : level;
 }
 
-bool dvbridge_source_can_simplify(const struct dvbridge_source_packer *p)
+int dvbridge_source_gui_top(const struct dvbridge_source_packer *p)
 {
-    return p && p->pairs_simple && p->picture_flag;
+    if (!p || !p->pairs_program || !p->pairs_corr)
+        return 0;
+    return p->pairs_simple ? 2 : 1;
 }
 
-bool dvbridge_source_simplified(const struct dvbridge_source_packer *p)
+int dvbridge_source_gui_drawn(const struct dvbridge_source_packer *p)
 {
-    return p && p->simplified;
+    return p ? p->drawn_level : 0;
+}
+
+void dvbridge_source_gui_release(struct dvbridge_source_packer *p)
+{
+    if (!p)
+        return;
+    glDeleteFramebuffers(1, &p->corrections_fbo);
+    glDeleteFramebuffers(1, &p->flags_fbo);
+    p->corrections_fbo = p->flags_fbo = 0;
+    texture_destroy(&p->corrections);
+    texture_destroy(&p->flags);
+    p->picture_level = 0;
+}
+
+void dvbridge_source_gui_targets(const struct dvbridge_source_packer *p, unsigned names[2])
+{
+    names[0] = p ? p->corrections.texture : 0;
+    names[1] = p ? p->flags.texture : 0;
 }
 
 bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
