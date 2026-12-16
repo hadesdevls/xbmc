@@ -463,6 +463,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DHDR = "videoscreen.hadeslut3dhdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DRANGE = "videoscreen.hadeslut3drange";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT = "videoscreen.hadeslut3dsdrgamut";
+  //! Hades: the test patterns (an action: the package hades-patterns, /usr/share/hades/patterns)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPATTERNS = "videoscreen.hadespatterns";
   //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB
   //! at 8 bits (the connector property DVBRIDGE_HDR_YCBCR420 of i915 and amdgpu)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR420 = "videoscreen.hadeshdr420";

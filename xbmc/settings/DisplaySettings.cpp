@@ -8,14 +8,20 @@
 
 #include "DisplaySettings.h"
 
+#include "FileItem.h"
 #include "ResolutionListReplace.h"
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/VideoRenderers/ColorManager.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogKaiToast.h"
+#include "dialogs/GUIDialogSelect.h"
+#include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
+#include "guilib/GUIWindowManager.h"
 #include "guilib/StereoscopicsManager.h"
+#include "guilib/WindowIDs.h"
+#include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "messaging/helpers/DialogOKHelper.h"
 #include "rendering/RenderSystem.h"
@@ -244,6 +250,58 @@ void CDisplaySettings::Clear()
 
 namespace
 {
+// Hades: the test patterns of the package hades-patterns (System > Display, or Picture calibration): one
+// file for each signal, every pattern a chapter that stays until the next (gen_patterns.py). The chosen
+// file plays as any video, full screen: the player's next and previous chapter (Up and Down, the skip
+// buttons) and its chapter list move between patterns, Stop leaves.
+void ShowHadesPatterns()
+{
+  struct PatternFile
+  {
+    const char* file;
+    uint32_t label;
+    uint32_t description;
+  };
+  static constexpr PatternFile FILES[] = {
+      {"hades-patterns-sdr.mkv", 63803, 63804},
+      {"hades-patterns-hdr10.mkv", 63805, 63806},
+      {"hades-patterns-dv81.mkv", 63807, 63808},
+  };
+  static constexpr const char* FOLDER = "/usr/share/hades/patterns/";
+  const auto str = [](uint32_t id) { return CGUIUtils::GetHadesString(id, 55800 + (id - 63800)); };
+
+  auto* dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(
+      WINDOW_DIALOG_SELECT);
+  if (!dialog)
+    return;
+  dialog->Reset();
+  dialog->SetHeading(CVariant{str(63800)});
+  dialog->SetUseDetails(true);
+  for (const PatternFile& f : FILES)
+  {
+    CFileItem item(str(f.label));
+    item.SetLabel2(str(f.description));
+    dialog->Add(item);
+  }
+  dialog->Open();
+  const int chosen = dialog->GetSelectedItem();
+  if (!dialog->IsConfirmed() || chosen < 0 || chosen >= static_cast<int>(std::size(FILES)))
+    return;
+
+  const std::string path = std::string(FOLDER) + FILES[chosen].file;
+  if (!XFILE::CFile::Exists(path))
+  {
+    CLog::Log(LOGERROR, "Hades: test patterns: {} is not there", path);
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error, str(63800), str(63809));
+    return;
+  }
+  CLog::Log(LOGINFO, "Hades: test patterns: {}", path);
+  CFileItem item(path, false);
+  item.SetLabel(str(FILES[chosen].label));
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_PLAY, 0, 0,
+                                             static_cast<void*>(new CFileItem(item)));
+}
+
 /* Hades: "Reset the settings of LibreELEC Hades" (System > Display). An explicit list, never a prefix:
    these options of Hades go back to their defaults. Every setting of Hades in settings.xml is in it or
    in HADES_RESET_KEPT, with the reason; the tests of the build check that against settings.xml. */
@@ -413,6 +471,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     // actions, which have no value
     "videoscreen.hadesprojectortest",
     "videoscreen.hadesreset",
+    // (the test patterns: an action too, it has no value)
+    "videoscreen.hadespatterns",
     // (the settings of LibreELEC are in its own add-on, with its own reset)
 };
 
@@ -480,6 +540,11 @@ void CDisplaySettings::OnSettingAction(const std::shared_ptr<const CSetting>& se
     return;
 
   const std::string &settingId = setting->GetId();
+  if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS)
+  {
+    ShowHadesPatterns();
+    return;
+  }
   if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESRESET)
     ResetHadesSettings();
   else if (settingId == "videoscreen.cms3dlut")

@@ -743,6 +743,9 @@ protected:
   bool m_players_created;
 
   CFileItem m_item;
+  //! Hades: the item is one of the test patterns (/usr/share/hades/patterns): its pictures stay an hour each, and
+  //! a chapter back is the pattern before (CheckContinuity(), GetPreviousChapter())
+  std::atomic<bool> m_hadesPatterns{false};
   CPlayerOptions m_playerOptions;
   bool m_bAbortRequest;
   bool m_error;

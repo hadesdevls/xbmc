@@ -924,6 +924,17 @@ CVideoPlayer::~CVideoPlayer()
   }
 }
 
+namespace
+{
+// Hades: the folder of the test patterns (settings/DisplaySettings.cpp, ShowHadesPatterns())
+constexpr const char* HADES_PATTERNS_FOLDER = "/usr/share/hades/patterns/";
+
+bool IsHadesPatterns(const CFileItem& item)
+{
+  return StringUtils::StartsWith(item.GetDynPath(), HADES_PATTERNS_FOLDER);
+}
+} // unnamed namespace
+
 bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
 {
   CLog::Log(LOGINFO, "VideoPlayer::OpenFile: {}", CURL::GetRedacted(file.GetPath()));
@@ -967,6 +978,7 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
   // Hades: other threads read the item (PlaylistTypeHint())
   std::unique_lock itemLock(m_itemSection);
   m_item = file;
+  m_hadesPatterns = IsHadesPatterns(m_item);
   m_playerOptions = options;
   itemLock.unlock();
   m_supersede = false;
@@ -3898,6 +3910,13 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
   if (m_playSpeed < DVD_PLAYSPEED_PAUSE)
     return false;
 
+  // Hades: the test patterns (the package hades-patterns) are pictures that stay on the screen an hour each, one
+  // after the other, and nothing else plays with them: their times are the file's. Without this, the jump of an
+  // hour to the next picture would be taken for a break in the stream and closed, and every pattern would be shown
+  // for one frame.
+  if (m_hadesPatterns)
+    return false;
+
   if( pPacket->dts == DVD_NOPTS_VALUE || current.dts == DVD_NOPTS_VALUE)
     return false;
 
@@ -4605,6 +4624,7 @@ void CVideoPlayer::HandleMessages()
       // Hades: other threads read the item (PlaylistTypeHint())
       std::unique_lock itemLock(m_itemSection);
       m_item = msg.GetItem();
+      m_hadesPatterns = IsHadesPatterns(m_item);
       m_playerOptions = msg.GetOptions();
       itemLock.unlock();
       m_seekPending->Clear(); // (Hades)
@@ -8125,6 +8145,10 @@ int CVideoPlayer::GetPreviousChapter()
   // 5-second grace period from chapter start to skip backwards to previous chapter
   // Afterwards skip to start of current chapter.
   const int chapter = GetChapter();
+
+  // Hades: a chapter of the test patterns is a pattern: back is always the pattern before
+  if (m_hadesPatterns)
+    return chapter > 1 ? chapter - 1 : chapter;
 
   if (chapter > 0 && (GetTime() < (GetChapterPos(chapter) + 5) * 1000))
     return chapter - 1;
