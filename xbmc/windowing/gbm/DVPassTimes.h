@@ -108,8 +108,7 @@ struct CDVPassTimes
     for (const auto& p : passes)
     {
       std::snprintf(number, sizeof(number), " %.1f", Average(p));
-      const std::string part = (text.empty() ? "" : " \xc2\xb7 ") + Short(p.name) + number; // ·
-      // (the middle dot is one character of two bytes)
+      const std::string part = (text.empty() ? "" : ", ") + Short(p.name) + number;
       const size_t shown = Chars(text) + Chars(part) + 3;
       if (!text.empty() && shown > most)
         break;
