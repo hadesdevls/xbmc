@@ -75,6 +75,30 @@ CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurface(gbm_surface* surface) : m_surfac
 {
 }
 
+CGBMUtils::CGBMDevice::CGBMSurface::~CGBMSurface()
+{
+  // Hades: the buffers of the window went with its EGL surface, destroyed before this one (Mesa's
+  // dri2_drm_destroy_surface() and NVIDIA's egl-gbm destroy every buffer of their gbm_surface, also
+  // those still locked): given back to it they would be used after they were freed. Those that stand
+  // for the window's are given back to their own, here, while it may still be there.
+  const auto abandon = [](const std::unique_ptr<CGBMSurfaceBuffer>& buffer)
+  {
+    if (buffer)
+      buffer->Abandon();
+  };
+  std::ranges::for_each(m_buffers, abandon);
+  abandon(m_scanoutBuffer);
+  abandon(m_pendingBuffer);
+  abandon(m_retiredBuffer);
+  m_buffers.clear();
+  m_scanoutBuffer.reset();
+  m_pendingBuffer.reset();
+  m_retiredBuffer.reset();
+  m_own.reset();
+  if (m_surface)
+    gbm_surface_destroy(m_surface);
+}
+
 std::unique_ptr<CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer> CGBMUtils::CGBMDevice::
     CGBMSurface::MakeBuffer() const
 {
