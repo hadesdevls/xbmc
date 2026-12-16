@@ -2595,7 +2595,11 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
     return DVBridgeBeginRejected("low-latency-mapping");
   if (!m_dvBridge->SetLowLatency(lowLatency ? &m_dvLowLatencyMapping : nullptr))
     return DVBridgeBeginRejected("low-latency-renderer");
-  if (!m_dvState.Captured() && !m_dvState.Capture(*drm, EndedStereoInfoFrame(), lowLatency))
+  // Hades: ... or the HDMI 1.4b signalling, where the display asks for it and it is turned on
+  // (fail closed where the driver cannot send it: the capture says so)
+  const bool hdmi14b = NativeDVHdmi14b();
+  if (!m_dvState.Captured() &&
+      !m_dvState.Capture(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b))
   {
     // Hades: what the output lacks, in the log, and a reason of its own on the Dolby Vision page of
     // the player information (DVBeginRejectedCode())

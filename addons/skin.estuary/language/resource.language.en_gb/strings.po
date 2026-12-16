@@ -2384,6 +2384,18 @@ msgctxt "#31922"
 msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesdvhdmi14b" (core #39878)
+msgctxt "#31923"
+msgid "Dolby Vision with the older signalling (HDMI 1.4b)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesdvhdmi14b" (core #39879)
+msgctxt "#31924"
+msgid "Sends Dolby Vision, in place of HDR10, to this TV with the older HDMI 1.4b signalling that TVs of 2016 (LG OLED among them) and some later ones ask for. Whether the TV takes it cannot be checked from here: if the picture comes out with wrong colours, turn this off. Shown only for a display that asks for that signalling. Applies from the next video."
+msgstr ""
+
 #: addons/skin.estuary/xml/Variables.xml
 #. How the signal is sent, on the Dolby Vision page of the player information: Dolby Vision Low-Latency, the picture mapped to the display by LibreELEC Hades
 msgctxt "#31925"
@@ -2412,6 +2424,12 @@ msgstr ""
 #. Reason on the Dolby Vision page of the player information: the output has 3840x2160 modes, but none at the refresh rate in use (an HDMI port of 300 MHz reaches 30 Hz at 3840x2160); Dolby Vision does not change the refresh rate
 msgctxt "#31931"
 msgid "this output has no 3840x2160 mode at this rate"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the display asks for the older signalling of Dolby Vision (HDMI 1.4b), it is turned on in the settings, and the kernel or module of the output cannot send it
+msgctxt "#31932"
+msgid "the driver cannot send the HDMI 1.4b signalling"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml

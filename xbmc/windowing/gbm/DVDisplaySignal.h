@@ -37,20 +37,36 @@ enum class Signal
   //! Dolby Vision Low-Latency (player-led), where the display offers no other and it is turned
   //! on in the settings (videoscreen.hadesdvlowlatency)
   LOW_LATENCY,
+  //! the tunnel of the Standard mode told by the older signalling, the HDMI 1.4b vendor InfoFrame
+  //! (DVHdmi14b.h), where the display asks for it (CDisplayInfo::SupportsHdmi14bDolbyVision()) and
+  //! it is turned on in the settings (videoscreen.hadesdvhdmi14b)
+  HDMI14B,
 };
+
+//! The setting of the HDMI 1.4b signalling is offered for the display: it asks for that signalling
+inline bool OffersHdmi14b(const UTILS::CDisplayInfo* info)
+{
+  return info && info->SupportsHdmi14bDolbyVision();
+}
 
 /*!
  * \brief How native output signals Dolby Vision to a display
  * \param info its display information (nullptr: none)
  * \param lowLatencyOn whether Dolby Vision Low-Latency is turned on, as read for the video: asked
  *        only of a display that offers Low-Latency only
+ * \param hdmi14bOn whether the HDMI 1.4b signalling is turned on, as read for the video: asked
+ *        only of a display that asks for it (the two kinds of display have nothing in common:
+ *        Low-Latency only is a version 2 block, the HDMI 1.4b signalling a version 0 or 1 one)
  */
-template<typename LowLatencyOn>
-Signal SignalOf(const UTILS::CDisplayInfo* info, LowLatencyOn lowLatencyOn)
+template<typename LowLatencyOn, typename Hdmi14bOn>
+Signal SignalOf(const UTILS::CDisplayInfo* info, LowLatencyOn lowLatencyOn, Hdmi14bOn hdmi14bOn)
 {
   if (info && !info->SupportsStandardDolbyVision() && info->SupportsLowLatencyDolbyVisionOnly() &&
       lowLatencyOn())
     return Signal::LOW_LATENCY;
+  if (info && !info->SupportsStandardDolbyVision() && info->SupportsHdmi14bDolbyVision() &&
+      hdmi14bOn())
+    return Signal::HDMI14B;
   return Signal::STANDARD;
 }
 
@@ -60,26 +76,28 @@ Signal SignalOf(const UTILS::CDisplayInfo* info, LowLatencyOn lowLatencyOn)
  *        not valid, or several), legacy (Dolby Vision with the older signalling only), lloff
  *        (Low-Latency only, turned off in the settings), display (no Dolby Vision Standard, or no
  *        display information); "" where the display takes the signal. What of the output stands
- *        in the way is asked after this.
+ *        in the way is asked after this. A display that asks for the HDMI 1.4b signalling is
+ *        "legacy" as before where the setting of it is off (the signal is not HDMI14B then).
  */
 inline const char* Reason(const UTILS::CDisplayInfo* info, Signal signal)
 {
   if (info && info->DolbyVisionBlockInvalid())
     return "invalid";
-  if (info && info->SupportsLegacyDolbyVisionOnly())
+  if (info && info->SupportsLegacyDolbyVisionOnly() && signal != Signal::HDMI14B)
     return "legacy";
   // (Low-Latency would be there, and the user has not turned it on)
   if (info && !info->SupportsStandardDolbyVision() && info->SupportsLowLatencyDolbyVisionOnly() &&
       signal != Signal::LOW_LATENCY)
     return "lloff";
-  if (!info || !(info->SupportsStandardDolbyVision() || signal == Signal::LOW_LATENCY))
+  if (!info || !(info->SupportsStandardDolbyVision() || signal != Signal::STANDARD))
     return "display";
   return "";
 }
 
 //! The AVI InfoFrame of the signal says full range RGB, which needs the display to let the source
 //! select the RGB range (QS): every signal but Low-Latency, whose AVI InfoFrame says YCbCr in the
-//! limited range
+//! limited range (a display that asks for the HDMI 1.4b signalling is taken only with QS in its
+//! EDID, and asked here as well)
 constexpr bool NeedsRangeSelection(Signal signal)
 {
   return signal != Signal::LOW_LATENCY;
@@ -88,21 +106,31 @@ constexpr bool NeedsRangeSelection(Signal signal)
 //! The display takes the signal at 2160p above 30 Hz
 inline bool Takes2160p60(const UTILS::CDisplayInfo& info, Signal signal)
 {
-  return signal == Signal::LOW_LATENCY ? info.SupportsLowLatencyDolbyVision2160p60()
-                                       : info.SupportsStandardDolbyVision2160p60();
+  switch (signal)
+  {
+    case Signal::LOW_LATENCY:
+      return info.SupportsLowLatencyDolbyVision2160p60();
+    case Signal::HDMI14B:
+      return info.SupportsHdmi14bDolbyVision2160p60();
+    default:
+      return info.SupportsStandardDolbyVision2160p60();
+  }
 }
 
 //! The version of Dolby Vision display management that the display reads with the signal (2 and
 //! up; 0 not known): which content mapping its metadata carry
-inline unsigned int DmVersion(const UTILS::CDisplayInfo& info, Signal /*signal*/)
+inline unsigned int DmVersion(const UTILS::CDisplayInfo& info, Signal signal)
 {
-  return info.StandardDolbyVisionDmVersion();
+  return signal == Signal::HDMI14B ? info.Hdmi14bDolbyVisionDmVersion()
+                                   : info.StandardDolbyVisionDmVersion();
 }
 
 //! What native output depends on in the display information (nullptr: none): when it changes, the
-//! display counts as another one (CWinSystemGbm::CheckDisplayChange())
-inline auto Capabilities(const UTILS::CDisplayInfo* info)
+//! display counts as another one (CWinSystemGbm::CheckDisplayChange()). The HDMI 1.4b signalling
+//! counts only with its setting on (hdmi14bOn, as read for the video): off, nothing changes.
+inline auto Capabilities(const UTILS::CDisplayInfo* info, bool hdmi14bOn)
 {
+  const bool hdmi14b = hdmi14bOn && info && info->SupportsHdmi14bDolbyVision();
   return std::make_tuple(info != nullptr, info && info->SupportsDolbyVision(),
                          info && info->SupportsStandardDolbyVision(),
                          info ? info->StandardDolbyVisionVersion() : 0u,
@@ -110,7 +138,10 @@ inline auto Capabilities(const UTILS::CDisplayInfo* info)
                          info && info->SupportsRGBQuantizationSelection(),
                          // Hades: Dolby Vision Low-Latency, and the display it maps to
                          info && info->SupportsLowLatencyDolbyVisionOnly(),
-                         info ? info->GetDolbyVideoBlock().targetMaxPq : 0u);
+                         info ? info->GetDolbyVideoBlock().targetMaxPq : 0u,
+                         // Hades: the HDMI 1.4b signalling
+                         hdmi14b, hdmi14b && info->SupportsHdmi14bDolbyVision2160p60(),
+                         hdmi14b ? info->Hdmi14bDolbyVisionDmVersion() : 0u);
 }
 } // namespace DV_DISPLAY
 

@@ -25643,7 +25643,17 @@ msgctxt "#39872"
 msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
 msgstr ""
 
-#empty strings from id 39873 to 39879
+#. Hades: label of setting "videoscreen.hadesdvhdmi14b"; translated in Estuary (#31923)
+#: system/settings/settings.xml
+msgctxt "#39878"
+msgid "Dolby Vision with the older signalling (HDMI 1.4b)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvhdmi14b"; translated in Estuary (#31924)
+#: system/settings/settings.xml
+msgctxt "#39879"
+msgid "Sends Dolby Vision, in place of HDR10, to this TV with the older HDMI 1.4b signalling that TVs of 2016 (LG OLED among them) and some later ones ask for. Whether the TV takes it cannot be checked from here: if the picture comes out with wrong colours, turn this off. Shown only for a display that asks for that signalling. Applies from the next video."
+msgstr ""
 
 #. Hades: label of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32110)
 #: system/settings/settings.xml

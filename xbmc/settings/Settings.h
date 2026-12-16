@@ -424,6 +424,9 @@ public:
   //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game
   //! mode), mapped to the display by Hades; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLOWLATENCY = "videoscreen.hadesdvlowlatency";
+  //! Hades: native output with the older signalling, the HDMI 1.4b vendor InfoFrame, where the
+  //! display asks for it (TVs of 2016); off by default, from the next video
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";
   //! Hades: native Dolby Vision is sent without the trims of its metadata (levels 2 and 8, and
   //! 10, the targets of level 8), for displays that map it better without them (some
   //! projectors); from the next video (CDVEngineSettings::trims)

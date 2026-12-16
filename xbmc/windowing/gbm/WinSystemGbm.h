@@ -145,8 +145,15 @@ public:
   //! send it is for SupportsNativeDVOutput() to say ("lldriver").
   bool NativeDVLowLatency() const;
   //! Hades: how native output signals Dolby Vision to the display (DV_DISPLAY::SignalOf()): Low-
-  //! Latency as NativeDVLowLatency() says, else the Standard mode
+  //! Latency as NativeDVLowLatency() says, the HDMI 1.4b signalling as NativeDVHdmi14b() says, else
+  //! the Standard mode
   DV_DISPLAY::Signal NativeDVSignal() const;
+  //! Hades: native output is signalled with the HDMI 1.4b vendor InfoFrame: it is turned on in the
+  //! settings (videoscreen.hadesdvhdmi14b, as read when the last video started) and the display
+  //! asks for it (CDisplayInfo::SupportsHdmi14bDolbyVision(): TVs of 2016, LG OLED among them).
+  //! Whether the output's driver can send it is for SupportsNativeDVOutput() to say
+  //! ("hdmi14bdriver"); whether the display takes it, nobody can tell from here.
+  bool NativeDVHdmi14b() const;
   //! Hades: the display's Dolby VSVDB as the Dolby Vision decisions read it (valid false without
   //! display information): the target of the mapping of Low-Latency
   UTILS::DolbyVideoBlock DVDolbyVideoBlock() const;
@@ -192,7 +199,8 @@ public:
   //! said why it refused (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused; or
   //! capture (the output lacks something that native output needs: CDVBridgeState::Capture()).
   //! Hades: lloff (the display offers Dolby Vision Low-Latency only, and it is turned off) and
-  //! lldriver (the driver cannot send it).
+  //! lldriver (the driver cannot send it); hdmi14bdriver (the HDMI 1.4b signalling is turned on for
+  //! a display that asks for it, and the driver cannot send it).
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
   //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard with
@@ -235,6 +243,9 @@ public:
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
+  //! Hades: where the display asks for the HDMI 1.4b Dolby Vision signalling
+  //! (DV_DISPLAY::OffersHdmi14b(), of the display information of the Dolby Vision decisions)
+  bool SupportsDVHdmi14bChoice() const override;
 
   // holding the returned reference defers video plane teardown until it is released
   std::shared_ptr<CVideoLayerBridge> GetVideoLayerBridge() const { return m_videoLayerBridge; }
@@ -425,6 +436,10 @@ protected:
   //! read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvLowLatencyOn{-1};
   bool DVLowLatencyOn() const;
+  //! Hades: the HDMI 1.4b signalling is turned on in the settings (videoscreen.hadesdvhdmi14b),
+  //! read as m_dvTurnedOff is: -1 not read yet
+  mutable std::atomic<int> m_dvHdmi14bOn{-1};
+  bool DVHdmi14bOn() const;
   unsigned int m_dvRetryWait{0}; //!< videos still to start before native output is tried again
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
   std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)
