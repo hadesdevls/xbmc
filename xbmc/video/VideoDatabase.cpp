@@ -13086,12 +13086,20 @@ bool CVideoDatabase::SetVideoUserRating(int dbId, int rating, const MediaType& m
 }
 
 CDateTime CVideoDatabase::GetDateAdded(const std::string& filename,
-                                       CDateTime dateAdded /* = CDateTime() */)
+                                       CDateTime dateAdded /* = CDateTime() */) const
 {
   if (!dateAdded.IsValid())
   {
+    // The server of an internet stream is not asked when told so: one that does not answer holds
+    // the caller for as long as its retries take (a minute), and gives the current date then
+    const bool askServer{m_askServersForDates || !URIUtils::IsInternetStream(filename)};
+    if (!askServer)
+      CLog::LogF(LOGDEBUG,
+                 "the server of {} is not asked when it was changed: it gets the current date",
+                 CURL::GetRedacted(filename));
+
     // suppress warnings if we have plugin source
-    if (!URIUtils::IsPlugin(filename))
+    if (!URIUtils::IsPlugin(filename) && askServer)
     {
       const auto dateAddedSetting =
           CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_iVideoLibraryDateAdded;

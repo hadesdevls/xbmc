@@ -141,6 +141,11 @@ void CSaveFileState::DoWork(CFileItem& item,
       }
       else
       {
+        // The player waits for this when it is closed, and the interface for the player, so the
+        // server of a stream is not asked when its file was changed: one that does not answer
+        // would hold both for a minute. A file of the library is there already, with its date.
+        videodatabase.SetAskServersForDates(false);
+
         if (URIUtils::IsPlugin(progressTrackingFile) && !(item.HasVideoInfoTag() && item.GetVideoInfoTag()->m_iDbId >= 0))
         {
           // FileItem from plugin can lack information, make sure all needed fields are set

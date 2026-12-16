@@ -859,6 +859,14 @@ public:
    */
   void UpdateFileDateAdded(CVideoInfoTag& details);
 
+  /*!
+   \brief Whether the server of an internet stream is asked when its file was changed, for
+   the date that a file added without one gets (as the date added setting says). It is,
+   unless this says otherwise; saving the state of a played video says otherwise.
+   \param ask false: such a file gets the current date, as when its server does not answer
+   */
+  void SetAskServersForDates(bool ask) { m_askServersForDates = ask; }
+
   void ExportToXML(const std::string &path, bool singleFile = true, bool images=false, bool actorThumbs=false, bool overwrite=false);
   void ExportArt(const CFileItem& item, const KODI::ART::Artwork& artwork, bool overwrite) const;
   void ExportActorThumbs(const std::string& path,
@@ -1363,5 +1371,7 @@ private:
 
   static void AnnounceRemove(const std::string& content, int id, bool scanning = false);
 
-  static CDateTime GetDateAdded(const std::string& filename, CDateTime dateAdded = CDateTime());
+  CDateTime GetDateAdded(const std::string& filename, CDateTime dateAdded = CDateTime()) const;
+
+  bool m_askServersForDates{true};
 };
