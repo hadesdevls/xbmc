@@ -398,8 +398,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   m_dvNativeOutput = DVBRIDGE::WantsNativeOutputMode(hints);
   // ... or to be reconstructed and sent as HDR10 where native output is not to be had: its
   // pictures keep their Dolby Vision metadata, and the stream its enhancement layer. (Hades: or
-  // mapped to SDR, on an output that takes no HDR10, where its base layer is no picture by itself)
-  const DVBRIDGE::ConversionTarget target = DVBRIDGE::ConversionTargetOf(hints);
+  // mapped to SDR, on an output that takes no HDR10, where its base layer is no picture by itself,
+  // or is HDR10 and the tone mapping method of the video is that of a reference display)
+  const DVBRIDGE::ConversionTarget target =
+      DVBRIDGE::ConversionTargetOf(hints, m_processInfo.GetVideoSettings().m_ToneMapMethod);
   m_dvConvert = target != DVBRIDGE::ConversionTarget::NONE;
   m_dvConvertSdr = target == DVBRIDGE::ConversionTarget::SDR;
   // ... and never natively, where the user chose another output for this video: its pictures say
@@ -422,8 +424,14 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
               hints.dovi.el_present_flag ? "yes" : "no",
               hints.dovi.bl_present_flag ? "yes" : "no",
               m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
-              : m_dvConvertSdr ? "decoded to be rebuilt and mapped to SDR (the output takes no "
-                                 "HDR10, and the base layer is no picture by itself)"
+              : m_dvConvertSdr && DVBRIDGE::BaseLayerIsNoPicture(
+                                      hints.dovi.dv_profile,
+                                      hints.dovi.dv_bl_signal_compatibility_id)
+                  ? "decoded to be rebuilt and mapped to SDR (the output takes no HDR10, and the "
+                    "base layer is no picture by itself)"
+              : m_dvConvertSdr ? "decoded to be rebuilt and mapped to SDR with the metadata of "
+                                 "each picture (the output takes no HDR10, and the tone mapping "
+                                 "method of the video is that of a reference display)"
               : m_dvConvert    ? (m_dvNoNative ? "decoded for output as HDR10, as the user chose "
                                                  "for this video"
                                                : "decoded for output as HDR10")
