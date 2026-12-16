@@ -49,6 +49,7 @@
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "rendering/MatrixGL.h"
+#include "rendering/gles/GuiCompositeClear.h"
 #include "rendering/gles/GuiCompositeShaderGLES.h"
 #include "rendering/gles/ScreenshotSurfaceGLES.h"
 #include "resources/LocalizeStrings.h"
@@ -2424,9 +2425,9 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
   // never called. Without this clear, letterbox areas retain stale content
   // from the swap chain when the display resolution doesn't change between
   // GUI and video playback.
-  // (Hades: SDR of BT.2020 in limited range, single plane: the black of that range, as Kodi draws
-  // the bars of SDR video there, DrawBlackBars(); the HDR composite is left as it was)
-  const float black = m_compositeSdrWide && m_compositeLimited && !isD2P ? 16.0f / 255.0f : 0.0f;
+  // (Hades: in limited range, the black of that range on a single plane, for PQ, HLG and SDR of
+  // BT.2020 alike: KODI::RENDERING::GLES::GuiCompositeClearBlack())
+  const float black = KODI::RENDERING::GLES::GuiCompositeClearBlack(m_compositeLimited, isD2P);
   glClearColor(black, black, black, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 }
