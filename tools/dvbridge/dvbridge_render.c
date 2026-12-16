@@ -87,6 +87,8 @@ struct dvbridge_renderer {
     /* Hades: the picture is composed by libplacebo's own reshaping, not as ETSI GS CCM 001 composes it
      * (dvbridge_render_use_ccm_composer()) */
     bool legacy_composer;
+    /* Hades: the MMR of the chroma with a table per axis (dvbridge_render_use_mmr_table()) */
+    bool mmr_table;
     /* Hades: the transfer of the base layer (dvbridge_render_set_base_transfer(), DVBRIDGE_BASE_*); the
      * last render of a picture whose base layer is not in PQ was not composed (base_refused: its
      * transfer, else DVBRIDGE_BASE_PQ) */
@@ -939,6 +941,9 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     params.dovi_ccm_planes[1] = r->planes[1];
     params.dovi_ccm_composed = composed;
     params.dovi_ccm_bl_transfer = base_transfer(r);
+#ifdef PL_DOVI_CCM_MMR_TABLE
+    params.dovi_ccm_mmr_table = r->mmr_table;
+#endif
     step_down(&params, r->step);
     /* the rows of the bars are not composed: the packer writes them black without reading them,
      * and its filter reads at most 6 chroma rows beyond the active ones, which the composer
@@ -1138,6 +1143,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     params.border = PL_CLEAR_SKIP;
     params.dovi_ccm = !r->legacy_composer;
     params.dovi_ccm_bl_transfer = base_transfer(r);
+#ifdef PL_DOVI_CCM_MMR_TABLE
+    params.dovi_ccm_mmr_table = r->mmr_table;
+#endif
     bool ccm_composed = false;
     params.dovi_ccm_composed = &ccm_composed;
     step_down(&params, r->step);
@@ -1735,6 +1743,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.dovi_ccm = !r->legacy_composer;
     /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
     params.dovi_ccm_bl_transfer = plain ? PL_COLOR_TRC_UNKNOWN : base_transfer(r);
+#ifdef PL_DOVI_CCM_MMR_TABLE
+    params.dovi_ccm_mmr_table = r->mmr_table;
+#endif
     bool ccm_composed = false;
     params.dovi_ccm_composed = &ccm_composed;
     /* (the levels step down the reconstruction: a plain picture has none) */
@@ -1949,6 +1960,22 @@ void dvbridge_render_set_base_transfer(struct dvbridge_renderer *r, int transfer
                                : DVBRIDGE_BASE_PQ;
 }
 
+void dvbridge_render_use_mmr_table(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        r->mmr_table = use;
+}
+
+bool dvbridge_render_mmr_table(const struct dvbridge_renderer *r)
+{
+#ifdef PL_DOVI_CCM_MMR_TABLE
+    return r && r->mmr_table;
+#else
+    (void)r;
+    return false;
+#endif
+}
+
 int dvbridge_render_composed(const struct dvbridge_renderer *r)
 {
     return r ? r->composed : DVBRIDGE_COMPOSED_NONE;
@@ -2001,6 +2028,9 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->rgb_clean = false;
     ref->step = main->step;
     ref->legacy_composer = main->legacy_composer;
+    /* (Hades: and every term of the MMR evaluated in the shader, whatever main does: the table is to
+     * give the same bytes, which this then checks, dvbridge_render_use_mmr_table()) */
+    ref->mmr_table = false;
     /* (Hades: the transfer of the base layer: as main's pictures have it) */
     ref->base_transfer = main->base_transfer;
     /* the transport: as certified source devices send it, or converted (it changes the bytes on

@@ -410,6 +410,9 @@ private:
   void UseComposerSetting();
   //! The gamut mapping table of the renderer, as UseGamutTable() asked
   void UseGamutSetting();
+  //! Hades: the MMR of the composer with a table per axis, where advancedsettings.xml asks for it
+  //! (dvmmrtable; with a renderer that has just been made)
+  void UseMmrTableSetting();
   //! Hades: which gamut mapping table the last mapping took, when that is new (once for a table
   //! and its format)
   void LogGamutTable();

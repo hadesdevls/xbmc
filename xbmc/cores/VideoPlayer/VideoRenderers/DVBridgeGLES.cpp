@@ -485,6 +485,7 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   }
   UseComposerSetting();
   UseGamutSetting();
+  UseMmrTableSetting();
   // Hades: the transport that UseSourceTransport() asked for, also for a renderer made after it
   dvbridge_render_use_source_transport(m_renderer, m_sourceWanted);
   // ... and Low-Latency (SetLowLatency())
@@ -1333,6 +1334,26 @@ void CDVBridgeGLES::UseGamutSetting()
                                                             : DVBRIDGE_GAMUT_TABLE_STANDARD);
 }
 
+// Hades: the composer maps the chroma by MMR with a table for each of its three samples, where
+// advancedsettings.xml asks for it (<video><dvmmrtable>true</dvmmrtable></video>,
+// dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to measure on a GPU whether it is
+// faster. With dvpasstimes the composer's chroma pass is timed apart ("DV composer: chroma (CCM 001
+// 5.4, MMR table)"); with dvverify the frames are checked against the composer that computes every
+// term (the reference of the check never takes the table). Off by default.
+void CDVBridgeGLES::UseMmrTableSetting()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  if (!m_renderer || !settings || !settings->GetAdvancedSettings()->m_videoDVMmrTable)
+    return;
+  dvbridge_render_use_mmr_table(m_renderer, true);
+  CLog::Log(LOGINFO,
+            "DVBridge: the composer maps the chroma by MMR with a table for each of its samples, as "
+            "advancedsettings.xml asks (dvmmrtable): the same pictures{}",
+            dvbridge_render_mmr_table(m_renderer)
+                ? "; with dvpasstimes its chroma pass is timed apart (\"MMR table\")"
+                : ", but this libplacebo has no such table: every term is computed");
+}
+
 void CDVBridgeGLES::UseGamutTable(bool fine)
 {
   m_fineGamut = fine;
@@ -1400,6 +1421,7 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
   UseComposerSetting();
   UseGamutSetting();
+  UseMmrTableSetting();
   m_copier = dvbridge_gl_copier_create();
   CLog::Log(LOGDEBUG, "DVBridge: GL initialized for output as HDR10 renderer={} copier={}",
             m_renderer != nullptr, m_copier != nullptr);
