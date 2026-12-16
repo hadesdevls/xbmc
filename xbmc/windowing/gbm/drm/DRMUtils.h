@@ -13,6 +13,7 @@
 #include "DRMEncoder.h"
 #include "DRMOutputChoice.h"
 #include "DRMPlane.h"
+#include "DRMSoundOutputs.h"
 #include "DRMStereo.h"
 #include "FloatRefusal.h"
 #include "windowing/Resolution.h"
@@ -20,6 +21,7 @@
 
 #include <atomic>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -316,11 +318,54 @@ protected:
   //! Turns the outputs of those devices off. The devices are then kept open until
   //! DestroyDrm(): the kernel turns the displays of a device on again when it is closed.
   void DisableOtherDevices();
-  //! Hades: whether the user keeps any output on (the file hades-keep-outputs, KEEP_OUTPUTS)
-  static bool KeepsAnyOutputOn();
-  //! Hades: whether the user keeps this output on for its sound. \param node the device
+  //! Hades: whether any output is kept on for its sound: by the user (the file hades-keep-outputs,
+  //! KEEP_OUTPUTS) or because its sound is in use (DecideSoundOutputs())
+  bool KeepsAnyOutputOn() const;
+  //! Hades: whether this output is kept on for its sound. \param node the device
   //! ("/dev/dri/card1"), \param connector the name of the output ("DP-1")
-  static bool KeepsOutputOn(const std::string& node, const std::string& connector);
+  bool KeepsOutputOn(const std::string& node, const std::string& connector) const;
+  //! Hades: what keeps these outputs of a device on, for the log: "hades-keep-outputs", "the
+  //! sound in use", or both
+  std::string KeptBy(const std::string& node, const std::vector<std::string>& connectors) const;
+  /*!
+   * \brief Hades: which outputs carry the sound that the audio engine uses
+   *        (KEEP_OUTPUTS::OutputsForSound(), with KODI::UTILS::CSoundOutputsInUse): they are kept
+   *        on until Kodi ends (m_soundKept only grows), and each is said once in the log
+   * \param others the other graphics devices that drive a display, as SurveyDevice() found them
+   */
+  void DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevice>& others);
+  //! Hades: the outputs of a graphics device that Kodi does not use, for DecideSoundOutputs():
+  //! asked of the state the driver has (no display is probed), with its PCI address
+  static KEEP_OUTPUTS::GraphicsDevice SurveyDevice(int fd, const std::string& node);
+  //! Hades: this device, as SurveyDevice() gives the others
+  KEEP_OUTPUTS::GraphicsDevice SurveyOwnDevice() const;
+  //! Hades: the audio engine says other outputs now (another audio output was chosen) since the
+  //! outputs that Kodi does not use were turned off: the outputs that carry their sound now are
+  //! kept on, and an output of another device that was turned off comes back (TurnOffOtherDevice()
+  //! once more, after the console has it back); one of this device does not (see the definition)
+  void ReconsiderSoundOutputs();
+  //! Hades: whether ReconsiderSoundOutputs() has something to do
+  bool SoundOutputsChanged() const;
+  //! Hades: whether the turning off of the outputs that Kodi does not use waits a while more for
+  //! the audio engine to say which audio outputs it uses (5 s each time, six times at most)
+  bool WaitsForSoundOutputs();
+  //! Hades: turns off the outputs of another device that are not kept on, with that device open on
+  //! fd, which is held when anything was turned off or is kept on, and closed otherwise
+  void TurnOffOtherDevice(const std::string& node, int fd);
+  //! Hades: the outputs kept on because their sound is in use, as (node, name)
+  std::set<std::pair<std::string, std::string>> m_soundKept;
+  //! Hades: the generation of KODI::UTILS::CSoundOutputsInUse that the last decision was made with
+  uint64_t m_soundGeneration{0};
+  //! Hades: the outputs not used by Kodi were turned off once (DisableOtherDevices())
+  bool m_otherOutputsDone{false};
+  //! Hades: the other devices as DisableOtherDevices() found them, for ReconsiderSoundOutputs()
+  std::vector<KEEP_OUTPUTS::GraphicsDevice> m_otherSurveys;
+  //! Hades: the node of each device of m_otherDeviceFds
+  std::vector<std::string> m_otherDeviceFdNodes;
+  //! Hades: what DecideSoundOutputs() said last of what was not certain, so that it is said once
+  std::vector<std::string> m_soundNotesTold;
+  //! Hades: how many times DisableOtherDevices() waited for the audio engine to say its outputs
+  int m_soundWaits{0};
   //! Hades: says, once, which entries of hades-keep-outputs name none of the outputs of this
   //! device and of those that DisableOtherDevices() looked at, and which outputs of this device
   //! that it names drive nothing (DisableOtherOutputs() says what became of the others)

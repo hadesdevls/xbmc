@@ -163,16 +163,27 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       std::chrono::steady_clock::now() >= *m_otherOutputsOff)
   {
     m_otherOutputsOff.reset();
-    // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
-    DisableOtherDevices();
-    if (DisableOtherOutputs(flags))
+    // (Hades: not before the audio engine has said which audio outputs it uses, whose graphics
+    // outputs stay on: DecideSoundOutputs())
+    if (WaitsForSoundOutputs())
+      m_otherOutputsOff = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    else
     {
-      tells = false;
-      othersOff = true;
+      // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
+      DisableOtherDevices();
+      if (DisableOtherOutputs(flags))
+      {
+        tells = false;
+        othersOff = true;
+      }
+      // (Hades: what of hades-keep-outputs named nothing, once)
+      ReportKeptOutputs();
     }
-    // (Hades: what of hades-keep-outputs named nothing, once)
-    ReportKeptOutputs();
   }
+  // Hades: another audio output is in use since the outputs were turned off: the outputs that
+  // carry its sound are kept on, and one of another device comes back (ReconsiderSoundOutputs())
+  else if (!strict && !moving && SoundOutputsChanged())
+    ReconsiderSoundOutputs();
 
   // Hades: a commit that changes "Broadcast RGB" allows a mode set (CRgbRange::ChangesRange()).
   // Kodi asks for a change of it only in a commit that allows one already (CRgbRange::Stage():
@@ -630,8 +641,9 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::Kee
             AddOtherOutputsOff(nothing, m_crtc, m_connector, nullptr, KeepMode::OFF);
         CLog::LogF(LOGWARNING,
                    "the driver refused turning off {} output(s) not used by Kodi, also with {} "
-                   "that hades-keep-outputs keeps on ({})",
-                   all.off, StringUtils::Join(all.keptOff, ", "), strerror(refusedError));
+                   "kept on for its sound ({}; {})",
+                   all.off, StringUtils::Join(all.keptOff, ", "), KeptBy(GetNode(), all.keptOff),
+                   strerror(refusedError));
         OtherOutputsOffRefused(refusedError);
         return false;
       }
@@ -661,26 +673,27 @@ void CDRMAtomic::LogKeptOutputs(const OtherOutputsOff& done,
   if (!done.kept.empty())
   {
     const std::string names = StringUtils::Join(done.kept, ", ");
+    // (Hades: what keeps them on, "hades-keep-outputs" or "the sound in use")
+    const std::string by = KeptBy(GetNode(), done.kept);
     if (mode == KeepMode::DETACHED)
-      text = fmt::format("{} stay(s) on, black, for its sound (hades-keep-outputs)", names);
+      text = fmt::format("{} stay(s) on, black, for its sound ({})", names, by);
     else if (HasQuirk(QUIRK_NEEDSPRIMARY))
       text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound "
-                         "(hades-keep-outputs; the driver needs a plane on a CRTC that is on)",
-                         names);
+                         "({}; the driver needs a plane on a CRTC that is on)",
+                         names, by);
     else if (refusedError != 0)
       text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound "
-                         "(hades-keep-outputs; the driver did not take it on with nothing on it: "
-                         "{})",
-                         names, strerror(refusedError));
+                         "({}; the driver did not take it on with nothing on it: {})",
+                         names, by, strerror(refusedError));
     else
-      text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound "
-                         "(hades-keep-outputs)",
-                         names);
+      text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound ({})", names,
+                         by);
   }
   if (!done.keptOff.empty())
-    text += fmt::format("{}{} go(es) off although hades-keep-outputs keeps it on: the driver "
+    text += fmt::format("{}{} go(es) off although it is kept on for its sound ({}): the driver "
                         "would take turning off the outputs Kodi does not use only with it ({})",
                         text.empty() ? "" : "; ", StringUtils::Join(done.keptOff, ", "),
+                        KeptBy(GetNode(), done.keptOff),
                         refusedError != 0 ? strerror(refusedError) : "no other way was asked");
   if (text.empty() || text == m_keptLogged)
     return;

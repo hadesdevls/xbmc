@@ -19,6 +19,7 @@ set(HEADERS DRMAtomic.h
             DRMObject.h
             DRMOutputChoice.h
             DRMPlane.h
+            DRMSoundOutputs.h
             DRMStereo.h
             DRMUtils.h
             OffScreenModeSetting.h)
