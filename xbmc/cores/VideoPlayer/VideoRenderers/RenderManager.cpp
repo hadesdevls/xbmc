@@ -999,6 +999,11 @@ void CRenderManager::SeekFrameChosen(int idx)
   if (line.empty())
     return;
   CLog::Log(LOGINFO, "{}", line);
+#ifdef HAVE_DVBRIDGE
+  if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    dvWindow->VideoSeekShown(askedNs);
+#endif
 }
 
 void CRenderManager::SeekTraceEnded()
