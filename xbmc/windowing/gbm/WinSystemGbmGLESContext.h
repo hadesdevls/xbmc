@@ -721,8 +721,18 @@ private:
   unsigned int m_relinkHotplugs{0};
   //! ... the outputs of the device as the last look found them (connected, and their EDID),
   //! taken first with the first frame; and the driver of the device
-  std::map<uint32_t, std::pair<bool, std::vector<uint8_t>>> m_relinkOutputs;
+  using RelinkOutputs = std::map<uint32_t, std::pair<bool, std::vector<uint8_t>>>;
+  RelinkOutputs m_relinkOutputs;
   bool m_relinkOutputsTaken{false};
+  //! ... the probe of the outputs after an event (nvidia-drm), made on a thread of its own (a frame
+  //! never waits for it: it held one up for about 250 ms with three displays connected), and the
+  //! facts of the event that it is for
+  HOTPLUG_RELINK::OffFrame<RelinkOutputs> m_relinkProbe;
+  HOTPLUG_RELINK::Facts m_relinkProbeFacts;
+  int64_t m_relinkProbeLongestMs{0};
+  //! ... the look after an event, from the outputs that the probe found (nvidia-drm) or without
+  //! them (nullptr): the facts of the output now, the read of the display's SCDC, the decision
+  void RelinkWithOutputs(HOTPLUG_RELINK::Facts facts, RelinkOutputs* probed);
   std::string m_relinkDriver;
   //! ... when the output was last turned off and on for it
   bool m_relinkDone{false};
