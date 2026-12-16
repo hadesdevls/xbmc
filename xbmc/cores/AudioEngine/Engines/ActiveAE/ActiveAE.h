@@ -67,6 +67,9 @@ struct AudioSettings
   int silenceTimeoutMinutes;
   float mixSubLevel;
   bool lowLatencyMode;
+  //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM
+  //! (CActiveAE::DolbyForDisplay()); STREAM_TYPE_NULL, none
+  CAEStreamInfo::DataType dolbyForDisplay{CAEStreamInfo::STREAM_TYPE_NULL};
 };
 
 class CActiveAEControlProtocol : public Protocol
@@ -350,6 +353,11 @@ protected:
   //! last ones read from it in this run
   //! \param kept set, when not null, to whether they are the kept ones
   AE::PCM::DisplayAudio DisplayAudioOf(const std::string& device, bool* kept = nullptr);
+  //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM that takes
+  //! Dolby in more channels (AE::PCM::DolbyForStereoDisplay()); STREAM_TYPE_NULL, none
+  CAEStreamInfo::DataType DolbyForDisplay();
+  //! Hades: whether the encoder of this format opens for 5.1 at 48 kHz (once for each format)
+  bool EncoderOpens(CAEStreamInfo::DataType type);
   void HandleDeviceCountChange(const std::string& driver, bool defaultDeviceChanged);
   bool NeedReconfigureBuffers();
   bool NeedReconfigureSink();
@@ -399,6 +407,12 @@ protected:
   //! The audio data of the display of each output, the last ones read from a display of it in this
   //! run (DisplayAudioOf()), by "driver:name"
   std::map<std::string, AE::PCM::DisplayAudio> m_keptDisplayAudio;
+  //! The channels of "Number of channels" before LimitChannelsToDisplay() (2.0 for S/PDIF)
+  int m_channelsSetting{AE_CH_LAYOUT_2_0};
+  //! What DolbyForDisplay() last logged, empty when it was not the case
+  std::string m_dolbyForDisplayTold;
+  //! EncoderOpens(), by format
+  std::map<int, bool> m_encoderOpens;
   //! The passthrough device that LoadSettings() took, for SupportsRaw(), which other threads
   //! call.
   std::string m_passthroughInUse;

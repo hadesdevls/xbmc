@@ -4063,6 +4063,27 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: decoded multichannel sound as Dolby for a display of stereo PCM (CActiveAE::DolbyForDisplay()) -->
+        <setting id="audiooutput.hadessurroundtodolby" type="boolean" parent="audiooutput.ac3passthrough" label="39882" help="39883">
+          <level>2</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <and>
+                <condition setting="audiooutput.passthrough" operator="is">true</condition>
+                <condition setting="audiooutput.ac3passthrough" operator="is">true</condition>
+              </and>
+            </dependency>
+            <dependency type="visible">
+              <and>
+                <condition setting="audiooutput.hadespcmlimit" operator="is">true</condition>
+                <condition on="property" name="aesettingvisible" setting="audiooutput.config">audiooutput.hadessurroundtodolby</condition>
+                <condition on="property" name="aesettingvisible" setting="audiooutput.channels">audiooutput.hadessurroundtodolby</condition>
+              </and>
+            </dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <setting id="audiooutput.eac3passthrough" type="boolean" label="448" help="37016">
           <level>1</level>
           <default>true</default>

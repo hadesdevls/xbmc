@@ -2453,3 +2453,15 @@ msgstr ""
 msgctxt "#32111"
 msgid "On: sound that Kodi decodes goes out in no more channels of PCM than the display says it takes in its audio data (from its EDID), whatever \"Number of channels\" says: a TV that declares PCM in 2 channels gets stereo, and one that declares 6 gets 5.1. Off: decoded sound follows \"Number of channels\" alone, for a display that takes more channels of PCM than it declares. A display that does not take them gives no sound with the multichannel tracks that Kodi decodes. Passthrough is not affected."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: decoded surround as Dolby for a display of stereo PCM (core #39882)
+msgctxt "#32112"
+msgid "Surround as Dolby when the display takes only stereo PCM"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: decoded surround as Dolby for a display of stereo PCM (core #39883)
+msgctxt "#32113"
+msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus or its passthrough is off, and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
+msgstr ""

@@ -1463,8 +1463,28 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
       if (!m_encoder)
       {
         m_encoder = new CAEEncoderFFmpeg();
-        m_encoder->Initialize(outputFormat, true);
+        const CAEStreamInfo::DataType wanted = outputFormat.m_streamInfo.m_type;
+        const bool opened = m_encoder->Initialize(outputFormat, true);
         m_encoderFormat = outputFormat;
+        // Hades: fail closed for the Dolby of a display of stereo PCM (DolbyForDisplay(), which
+        // tried the encoder already): an encoder that does not open, or opens another format than
+        // the sink was opened for, is not used, and the engine is configured again with PCM,
+        // mixed down to stereo as before. ("Enable Dolby Digital transcoding" is as Kodi has it.)
+        if (!m_settings.ac3transcode &&
+            m_settings.dolbyForDisplay != CAEStreamInfo::STREAM_TYPE_NULL &&
+            (!opened || outputFormat.m_streamInfo.m_type != wanted))
+        {
+          CLog::Log(LOGERROR,
+                    "ActiveAE - the encoder of {} did not open: multichannel tracks that Kodi "
+                    "decodes are mixed down to stereo PCM",
+                    CAEUtil::StreamTypeToStr(wanted));
+          m_encoderOpens[wanted] = false;
+          delete m_encoder;
+          m_encoder = nullptr;
+          m_settings.dolbyForDisplay = CAEStreamInfo::STREAM_TYPE_NULL;
+          Configure(desiredFmt);
+          return;
+        }
       }
       else
         outputFormat = m_encoderFormat;
@@ -1928,18 +1948,27 @@ void CActiveAE::ApplySettingsToFormat(AEAudioFormat& format,
   else if (settings.channels <= AE_CH_LAYOUT_2_0 && // no multichannel pcm
            settings.passthrough &&
            settings.ac3passthrough &&
-           settings.ac3transcode &&
            !m_streams.empty() &&
-           (format.m_channelLayout.Count() > 2 || settings.stereoupmix))
+           ((settings.ac3transcode &&
+             (format.m_channelLayout.Count() > 2 || settings.stereoupmix)) ||
+            // Hades: a multichannel track for a display that takes stereo PCM only and Dolby in
+            // more channels (DolbyForDisplay())
+            (settings.dolbyForDisplay != CAEStreamInfo::STREAM_TYPE_NULL &&
+             format.m_channelLayout.Count() > 2)))
   {
     format.m_dataFormat = AE_FMT_RAW;
     format.m_sampleRate = 48000;
     format.m_channelLayout = AE_CH_LAYOUT_2_0;
     format.m_streamInfo.m_channels = 2;
     format.m_streamInfo.m_sampleRate = 48000;
-    format.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_EAC3;
-    if (!settings.eac3passthrough || !m_sink.SupportsFormat(settings.passthroughdevice, format))
-      format.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_AC3;
+    if (settings.ac3transcode)
+    {
+      format.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_EAC3;
+      if (!settings.eac3passthrough || !m_sink.SupportsFormat(settings.passthroughdevice, format))
+        format.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_AC3;
+    }
+    else
+      format.m_streamInfo.m_type = settings.dolbyForDisplay;
     if (mode)
       *mode = MODE_TRANSCODE;
   }
@@ -3015,6 +3044,116 @@ void CActiveAE::LoadSettings()
   m_settings.silenceTimeoutMinutes = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_STREAMSILENCE);
   m_settings.mixSubLevel = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_MIXSUBLEVEL) / 100.0;
   m_settings.lowLatencyMode = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_LOWLATENCY);
+  m_settings.dolbyForDisplay = DolbyForDisplay();
+}
+
+// Hades: decoded multichannel sound for a display that takes stereo PCM only but Dolby in more
+// channels (AE::PCM::DolbyForStereoDisplay()): encoded to Dolby Digital Plus 5.1, else Dolby
+// Digital 5.1, and passed through (ApplySettingsToFormat()), rather than mixed down to stereo.
+// "Surround as Dolby when the display takes only stereo PCM" (audiooutput.hadessurroundtodolby,
+// System > Audio, on by default) turns it off. The log says once what it does, and why.
+CAEStreamInfo::DataType CActiveAE::DolbyForDisplay()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+
+  AE::PCM::StereoDisplayCase c;
+  c.enabled = !settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY);
+  c.setting = m_channelsSetting;
+  c.limited = m_settings.channels;
+  c.passthrough = m_settings.passthrough;
+  c.ac3Passthrough = m_settings.ac3passthrough;
+  c.eac3Passthrough = m_settings.eac3passthrough;
+  c.display = DisplayAudioOf(m_settings.passthroughdevice);
+
+  // the encoders are tried only where one would be used
+  bool eac3Opens = true;
+  AE::PCM::DolbyChoice choice = AE::PCM::DolbyForStereoDisplay(c, true, true);
+  if (choice.encode == AE::PCM::DolbyEncode::EAC3 && !EncoderOpens(CAEStreamInfo::STREAM_TYPE_EAC3))
+  {
+    eac3Opens = false;
+    choice = AE::PCM::DolbyForStereoDisplay(c, false, true);
+  }
+  if (choice.encode == AE::PCM::DolbyEncode::AC3 && !EncoderOpens(CAEStreamInfo::STREAM_TYPE_AC3))
+    choice = AE::PCM::DolbyForStereoDisplay(c, eac3Opens, false);
+
+  const CAEStreamInfo::DataType type =
+      choice.encode == AE::PCM::DolbyEncode::EAC3  ? CAEStreamInfo::STREAM_TYPE_EAC3
+      : choice.encode == AE::PCM::DolbyEncode::AC3 ? CAEStreamInfo::STREAM_TYPE_AC3
+                                                   : CAEStreamInfo::STREAM_TYPE_NULL;
+
+  // in the log when it changes
+  const std::string told =
+      choice.why == AE::PCM::DolbyWhy::NOT_THE_CASE
+          ? std::string()
+          : m_settings.passthroughdevice + '|' + std::to_string(static_cast<int>(choice.why)) + '|' +
+                std::to_string(static_cast<int>(type)) + '|' + std::to_string(c.display.ac3) + '|' +
+                std::to_string(c.display.eac3);
+  if (told != m_dolbyForDisplayTold)
+  {
+    m_dolbyForDisplayTold = told;
+    const char* stereo = "multichannel tracks that Kodi decodes are mixed down to stereo PCM";
+    switch (choice.why)
+    {
+      case AE::PCM::DolbyWhy::ENCODED:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - the display of '{}' takes stereo PCM, Dolby Digital in {} channels "
+                  "and Dolby Digital Plus in {}: multichannel tracks that Kodi decodes go out "
+                  "encoded to {} 5.1 and passed through, not mixed down to stereo",
+                  m_settings.passthroughdevice, c.display.ac3, c.display.eac3,
+                  type == CAEStreamInfo::STREAM_TYPE_EAC3 ? "Dolby Digital Plus" : "Dolby Digital");
+        break;
+      case AE::PCM::DolbyWhy::SETTING_OFF:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - the display of '{}' takes stereo PCM: {} (\"Surround as Dolby when "
+                  "the display takes only stereo PCM\" is off)",
+                  m_settings.passthroughdevice, stereo);
+        break;
+      case AE::PCM::DolbyWhy::NO_PASSTHROUGH:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - the display of '{}' takes stereo PCM: {} (passthrough or Dolby "
+                  "Digital passthrough is off)",
+                  m_settings.passthroughdevice, stereo);
+        break;
+      case AE::PCM::DolbyWhy::NO_DOLBY:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - the display of '{}' takes stereo PCM and declares no Dolby Digital in "
+                  "more than 2 channels: {}",
+                  m_settings.passthroughdevice, stereo);
+        break;
+      case AE::PCM::DolbyWhy::NO_ENCODER:
+        CLog::Log(LOGWARNING,
+                  "ActiveAE - the display of '{}' takes stereo PCM and Dolby in more channels, but "
+                  "no encoder of what it takes opens: {}",
+                  m_settings.passthroughdevice, stereo);
+        break;
+      case AE::PCM::DolbyWhy::NOT_THE_CASE:
+        break;
+    }
+  }
+  return type;
+}
+
+bool CActiveAE::EncoderOpens(CAEStreamInfo::DataType type)
+{
+  const auto it = m_encoderOpens.find(type);
+  if (it != m_encoderOpens.end())
+    return it->second;
+
+  // what Configure() asks of it for a transcode (MODE_TRANSCODE)
+  AEAudioFormat format;
+  format.m_dataFormat = AE_FMT_FLOATP;
+  format.m_sampleRate = 48000;
+  format.m_channelLayout = AE_CH_LAYOUT_5_1;
+  format.m_streamInfo.m_type = type;
+  CAEEncoderFFmpeg encoder;
+  // (an encoder of E-AC-3 that is not there falls back to AC-3 in Initialize(): not this one)
+  const bool opens = encoder.Initialize(format, true) && format.m_streamInfo.m_type == type;
+  if (!opens)
+    CLog::Log(LOGWARNING, "ActiveAE - the encoder of {} does not open",
+              CAEUtil::StreamTypeToStr(type));
+  m_encoderOpens[type] = opens;
+  return opens;
 }
 
 // Hades: the channels of PCM are limited to what the display of the output takes, as its audio data
@@ -3035,6 +3174,7 @@ void CActiveAE::LimitChannelsToDisplay()
   const auto settings = component ? component->GetSettings() : nullptr;
   const bool fromDisplay = (!advanced || advanced->m_audioPcmChannelsFromEld) &&
                            (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
+  m_channelsSetting = m_settings.channels;
   bool kept = false;
   const unsigned int most = fromDisplay ? DisplayAudioOf(m_settings.device, &kept).pcm : 0;
   const int limited = AE::PCM::LimitLayout(m_settings.channels, most);
@@ -3449,6 +3589,18 @@ bool CActiveAE::IsSettingVisible(const std::string &settingId)
     if (m_sink.HasPassthroughDevice() ||
         CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_AUDIOOUTPUT_CHANNELS) > AE_CH_LAYOUT_2_0)
     return true;
+  }
+  // Hades: shown where "Number of channels" asks for more than 2.0 (for 2.0 and S/PDIF, "Enable Dolby
+  // Digital transcoding" is the setting)
+  else if (settingId == CSettings::SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY)
+  {
+    const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+    if (m_sink.HasPassthroughDevice() &&
+        settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CONFIG) != AE_CONFIG_FIXED &&
+        settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CHANNELS) > AE_CH_LAYOUT_2_0 &&
+        m_sink.GetDeviceType(settings->GetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE)) !=
+            AE_DEVTYPE_IEC958)
+      return true;
   }
   else if (settingId == CSettings::SETTING_AUDIOOUTPUT_AC3TRANSCODE)
   {

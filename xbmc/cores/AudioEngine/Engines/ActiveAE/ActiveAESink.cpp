@@ -101,6 +101,8 @@ bool CActiveAESink::GetDisplayAudio(const std::string& device,
       {
         audio = AE::PCM::DisplayAudio{};
         audio.pcm = info.m_maxPcmChannels;
+        audio.ac3 = info.m_maxAc3Channels;
+        audio.eac3 = info.m_maxEac3Channels;
         displayThere = info.m_display == CAEDeviceInfo::Display::PRESENT;
         return true;
       }
