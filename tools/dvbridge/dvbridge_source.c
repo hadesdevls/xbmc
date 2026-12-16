@@ -163,6 +163,7 @@ bool dvbridge_source_setup(struct dvbridge_source_params *out, const void *metad
             WHY("the matrices of the RPU are not in the units of the DM header");
         yccm[i] = c->ycc_to_rgb_matrix[i].num / 8192.0;
         lms[i] = c->rgb_to_lms_matrix[i].num / 16384.0;
+        out->lms_rpu[i] = c->rgb_to_lms_matrix[i].num;
     }
     if (!invert3(yccm, yccinv))
         WHY("the YCCtoRGB matrix of the RPU cannot be inverted");
@@ -2923,7 +2924,7 @@ static void set_inverse(GLint ycc, GLint lms, GLint code_max,
 bool dvbridge_source_ipt_setup(struct dvbridge_source_params *ipt,
                                const struct dvbridge_source_params *src)
 {
-    if (!ipt || !src || !src->affine || src->bits != 12)
+    if (!ipt || !src || src->bits != 12)
         return false;
     static const int ycc[9] = DVBRIDGE_IPT_YCC, lms[9] = DVBRIDGE_IPT_LMS,
                      lms2020[9] = DVBRIDGE_LMS_2020;
@@ -2983,7 +2984,7 @@ bool dvbridge_source_to_ipt(struct dvbridge_source_packer *p,
     if (ipt_luma)
         *ipt_luma = 0;
     if (!picture_fits(p, src, width, height, x, y, margins) || !luma || !ipt_luma ||
-        !src->affine || !dvbridge_source_can_ipt(p) || !rows_of(p, width, height, x, y, margins) ||
+        !dvbridge_source_can_ipt(p) || !rows_of(p, width, height, x, y, margins) ||
         p->rows_ipt)
         return false;
     /* the active picture in the picture, and its pairs (those whose even pixel is in it, as pass 2) */
@@ -2998,19 +2999,21 @@ bool dvbridge_source_to_ipt(struct dvbridge_source_packer *p,
     dvbridge_source_filter(0.5, weights, &first, &taps);
     if (taps != 12 || first != -5)
         return false;
-    /* YCCtoRGB of the RPU; the linear BT.2020 RGB to the LMS of profile 5 without its crosstalk; and
-     * the inverse of YCCtoRGB of profile 5 (row-major here, set_matrix() transposes) */
-    static const int ycc[9] = DVBRIDGE_IPT_YCC, lms[9] = DVBRIDGE_IPT_LMS,
-                     lms2020[9] = DVBRIDGE_LMS_2020;
-    double yccm[9], yccinv[9], l[9], linv[9], l2020[9], to_lms[9];
+    /* YCCtoRGB of the RPU; the T of the RPU (linear BT.2020 RGB for profiles 7 and 8, the LMS of
+     * profile 5 without its crosstalk) to the LMS of the tunnel without its crosstalk, through the
+     * RPU's own RGBtoLMS (Hades: so that a picture of profile 5 goes from the matrices of its RPU to
+     * those of the tunnel, as a licensed core sends it); and the inverse of YCCtoRGB of the tunnel
+     * (row-major here, set_matrix() transposes) */
+    static const int ycc[9] = DVBRIDGE_IPT_YCC, lms[9] = DVBRIDGE_IPT_LMS;
+    double yccm[9], yccinv[9], l[9], linv[9], lsrc[9], to_lms[9];
     for (int i = 0; i < 9; ++i) {
         yccm[i] = ycc[i] / 8192.0;
         l[i] = lms[i] / 16384.0;
-        l2020[i] = lms2020[i] / 16384.0;
+        lsrc[i] = src->lms_rpu[i] / 16384.0;
     }
     if (!invert3(yccm, yccinv) || !invert3(l, linv))
         return false;
-    multiply3(linv, l2020, to_lms);
+    multiply3(linv, lsrc, to_lms);
     float to_lmsf[9], to_iptf[9];
     for (int i = 0; i < 9; ++i) {
         to_lmsf[i] = (float)to_lms[i];

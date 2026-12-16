@@ -72,6 +72,9 @@ struct dvbridge_source_params {
     /* the RPU's rgb_to_lms is that of BT.2020 (profiles 7 and 8): T' is BT.2020 R'G'B' itself, and
      * decoding and its inverse are affine */
     int affine;
+    /* Hades: the RPU's rgb_to_lms, its integers (14 fractional bits): the IPT tunnel takes the LMS of
+     * the picture through it (dvbridge_source_to_ipt()) */
+    int lms_rpu[9];
     /* the vertical filter for even [0] and odd [1] rows of the picture: it reads taps[i] chroma
      * rows from (row >> 1) + first[i], with weights[i] (sum 2^14). One tap: the row itself. */
     int vtaps[2], vfirst[2], vweights[2][DVBRIDGE_SOURCE_TAPS];
@@ -323,11 +326,13 @@ bool dvbridge_source_gui_cache_tiles(struct dvbridge_source_packer *packer, unsi
  * the cache [1], read back */
 bool dvbridge_source_gui_cache_read(struct dvbridge_source_packer *packer, unsigned counts[2]);
 
-/* Hades: the tunnel in IPT-PQ-c2 (dvbridge_ipt.h) for a composer's picture in YCbCr whose RGBtoLMS is
- * that of BT.2020 (src->affine: profiles 7 and 8, an AV1 stream of profile 10 with such a base
- * layer). ipt: the parameters of that transport, as dvbridge_source_setup() makes them for an RPU of
- * profile 5 (not affine: the calls below then convert what is drawn over as for profile 5), with the
- * filters and the chroma place of src; false where src is not such a picture. */
+/* Hades: the tunnel in IPT-PQ-c2 with the matrices of a licensed core (dvbridge_ipt.h) for a composer's
+ * picture of 12 bits: YCbCr whose RGBtoLMS is that of BT.2020 (src->affine: profiles 7 and 8, an AV1
+ * stream of profile 10 with such a base layer), or IPT-PQ-c2 with the matrices of its RPU (profile 5,
+ * which a licensed core sends in its own matrices as well). ipt: the parameters of that transport, as
+ * dvbridge_source_setup() makes them for an RPU of profile 5 with those matrices (not affine: the calls
+ * below then convert what is drawn over as for profile 5), with the filters and the chroma place of
+ * src; false where src is not of 12 bits. */
 bool dvbridge_source_ipt_setup(struct dvbridge_source_params *ipt,
                                const struct dvbridge_source_params *src);
 /* Hades: whether the passes of the IPT tunnel were made on this GPU */
@@ -346,9 +351,9 @@ bool dvbridge_source_compute_rows_usable(const struct dvbridge_source_packer *pa
 bool dvbridge_source_rows_computed(const struct dvbridge_source_packer *packer);
 /* Hades: after dvbridge_source_rows() or dvbridge_source_scale() of a picture of src, its codes in
  * IPT-PQ-c2, 12 bits, in two passes: the chroma of every pixel (between the pairs, Lanczos 6 in
- * integers, the filter of the rows, DVBRIDGE_SOURCE_LANCZOS), its YCbCr through YCCtoRGB of the RPU,
- * the PQ EOTF, RGBtoLMS of BT.2020, the crosstalk of profile 5 undone, the PQ OETF and the inverse of
- * YCCtoRGB of profile 5, in floats; I of every pixel, P and T of each pair from its even pixel (where
+ * integers, the filter of the rows, DVBRIDGE_SOURCE_LANCZOS), its codes through YCCtoRGB of the RPU,
+ * the PQ EOTF, RGBtoLMS of the RPU (src->lms_rpu), the crosstalk of the tunnel undone, the PQ OETF and
+ * the inverse of YCCtoRGB of the tunnel (dvbridge_ipt.h), in floats; I of every pixel, P and T of each pair from its even pixel (where
  * the chroma of the composer is, so that those samples are the composer's colour exactly). luma: the
  * luma that the calls above would take (the composed one, or *scaled_luma), at width x height;
  * *ipt_luma: the one that they take instead, with the parameters of dvbridge_source_ipt_setup(). The

@@ -1404,8 +1404,8 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
 {
     *composed = false;
     const char *why = NULL;
-    /* Hades: in IPT-PQ-c2 where it is asked for, the picture is YCbCr with the RGBtoLMS of BT.2020
-     * (profiles 7 and 8), the passes were made, and the fidelity step-down is below level 3, which
+    /* Hades: in IPT-PQ-c2 where it is asked for (every picture of the source transport: YCbCr of
+     * profiles 7 and 8, and IPT of profile 5 in the matrices of the tunnel), the passes were made, and the fidelity step-down is below level 3, which
      * sends the composer's YCbCr (dvbridge_render_step_levels()) */
     r->ipt = r->ipt_wanted && r->step < 3 && dvbridge_source_can_ipt(r->source_packer) &&
              dvbridge_source_ipt_setup(&r->ipt_params, &r->source_params);

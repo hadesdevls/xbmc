@@ -73,8 +73,9 @@ struct CDVEngineSettings
   //! videoscreen.hadesdvtransport: how the signal is sent (ETSI GS CCM 001 V1.1.1, clause 6)
   enum class Transport
   {
-    LICENSED = 0, //!< an expert choice: the composer's picture in IPT-PQ-c2 for profiles 7 and 8,
-                  //!< as licensed players are reported to send it (dvbridge_render_use_ipt()).
+    LICENSED = 0, //!< an expert choice: the composer's picture in IPT-PQ-c2 with the matrices of a
+                  //!< licensed core, every profile, as licensed players send it
+                  //!< (dvbridge_render_use_ipt(), dvbridge_ipt.h).
                   //!< Measured in delta E ITP over I, P and T of every pixel, on pictures of films
                   //!< it is no closer to the picture than COMPOSED however a display fills in the
                   //!< right pixel of a 4:2:2 pair, and further where the light changes sharply
@@ -211,7 +212,8 @@ struct CDVEngineSettings
       text += " (advancedsettings.xml: dvccmcomposer)";
     text += "; transport ";
     text += !sourceTransport ? "converted to BT.2020"
-            : ipt            ? "in IPT-PQ-c2 as licensed players send it (profiles 7 and 8)"
+            : ipt            ? "in IPT-PQ-c2 as licensed players send it (every profile, in the "
+                               "matrices of a licensed core)"
                              : "as composed";
     text += "; repeated pictures ";
     text += keepRepeats ? "kept on the screen" : "drawn again";
