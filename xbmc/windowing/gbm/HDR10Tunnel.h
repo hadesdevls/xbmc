@@ -27,6 +27,15 @@ namespace KODI::WINDOWING::GBM
  * (amdgpu on DCN that can, linux-9945), or RGB at 10 or 12 (any other mode), the ordinary output is
  * as good or better and the tunnel is not used.
  *
+ * In every mode (Input::everyMode, videoscreen.hadeshdr10tunnelall: an expert setting, off by
+ * default), the tunnel also takes the place of RGB at 10 bits or more, in any mode the window has.
+ * On these drivers Kodi draws HDR into a buffer of 10 bits, which rounds each pixel after its
+ * conversion from YCbCr to RGB, whatever the depth of the link: measured against 10-bit masters,
+ * 0.22 to 0.29 delta E ITP on average and never 1, where 4:2:2 at 12 bits carries a 10-bit video
+ * exactly. What is drawn over the video then has half the horizontal colour detail of RGB. The
+ * driver's own 4:2:2 (made from the same buffer, by a subsampling not measured here), a link not
+ * known and no mode at all stay "no".
+ *
  * Fail closed: the format of the ordinary output must be known (DVBRIDGE_LINK_FORMAT, asked with a
  * test commit) and worse than the tunnel's; anything not known is "no". Not on an output whose card
  * the last check of the Dolby Vision output found to change the pixels of the tunnel
@@ -53,6 +62,9 @@ enum class Link
 struct Input
 {
   bool setting = false; //!< the user allows HDR over the tunnel
+  //! ... and asks for it in every mode, also where the ordinary output is RGB at 10 bits or more
+  //! (videoscreen.hadeshdr10tunnelall)
+  bool everyMode = false;
   bool disabled =
       false; //!< a tunnel of this display failed earlier in this session (until it changes)
   //! the frames of the tunnel in this mode did not keep up earlier in this session
@@ -96,7 +108,7 @@ enum class Why
   PICTURE, //!< not HDR
   FORMAT, //!< HDR that the bridge does not draw as it is (not BT.2020 NCL, interlaced, 3D)
   DOLBY_VISION, //!< native Dolby Vision has the output
-  MODE, //!< not 3840x2160 at 50 or 60 Hz
+  MODE, //!< not 3840x2160 at 50 or 60 Hz (in every mode: no mode known)
   ORDINARY, //!< the ordinary output is as good, or not known
 };
 
@@ -141,6 +153,13 @@ constexpr bool IsUhd2160p50Or60(int width, int height, double refresh)
   return width == 3840 && height == 2160 && refresh >= 49.5 && refresh < 60.5;
 }
 
+//! A mode is known: its width, height and refresh rate are not zero (in every mode, the tunnel is
+//! never asked for without one)
+constexpr bool IsKnownMode(int width, int height, double refresh)
+{
+  return width > 0 && height > 0 && refresh > 0.0;
+}
+
 constexpr Why Decide(const Input& in)
 {
   if (!in.setting)
@@ -165,9 +184,11 @@ constexpr Why Decide(const Input& in)
     return Why::FORMAT;
   if (in.nativeDolbyVision)
     return Why::DOLBY_VISION;
-  if (!IsUhd2160p50Or60(in.width, in.height, in.refresh))
+  if (in.everyMode ? !IsKnownMode(in.width, in.height, in.refresh)
+                   : !IsUhd2160p50Or60(in.width, in.height, in.refresh))
     return Why::MODE;
-  if (in.ordinary != Link::RGB8 && in.ordinary != Link::YCBCR420)
+  if (in.ordinary != Link::RGB8 && in.ordinary != Link::YCBCR420 &&
+      !(in.everyMode && in.ordinary == Link::RGB_DEEP))
     return Why::ORDINARY;
   return Why::USE;
 }

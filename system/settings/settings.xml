@@ -5553,6 +5553,25 @@
         <default>true</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades (2.0): ... and in every mode, also where the ordinary output is RGB at 10 bits or more,
+           which a buffer of 10 bits rounds after the conversion from YCbCr (HDR10Tunnel.h,
+           Input::everyMode): off, because what it gains is below what can be seen and what is drawn
+           over the video has half the horizontal colour detail of RGB over the tunnel -->
+      <setting id="videoscreen.hadeshdr10tunnelall" type="boolean" parent="videoscreen.hadeshdr10tunnel" label="60490" help="60491">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdr10tunnel"/>
+          <dependency type="enable" setting="videoscreen.hadeshdr10tunnel">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadeshdr420" type="integer" label="59848" help="59849">
         <requirement>
           <and>

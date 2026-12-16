@@ -417,6 +417,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesguiwhite",
     "videoscreen.hadesguicurve",
     "videoscreen.hadeshdr10tunnel",
+    "videoscreen.hadeshdr10tunnelall",
     "videoscreen.hadeshdr420",
     "videoscreen.hadescolorformat",
     "videoscreen.hadesmaxbpc",

@@ -509,6 +509,9 @@ public:
   //! output would send 4:2:0 or RGB at 8 bits (3840x2160 at 50 and 60 Hz over HDMI 2.0):
   //! HDR10Tunnel.h
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10TUNNEL = "videoscreen.hadeshdr10tunnel";
+  //! Hades (2.0): ... and in every mode, also where the ordinary output is RGB at 10 bits or more:
+  //! HDR10Tunnel.h, Input::everyMode
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10TUNNELALL = "videoscreen.hadeshdr10tunnelall";
   //! Hades: the depth of the link by the user's choice: 0 automatic, 8, 10 or 12 ("max bpc")
   static constexpr auto SETTING_VIDEOSCREEN_HADESMAXBPC = "videoscreen.hadesmaxbpc";
   //! Hades: native output through the DisplayPort to HDMI converter of a board (i915 and xe): 0
