@@ -17,6 +17,7 @@ if("gbm" IN_LIST CORE_PLATFORM_NAME_LC)
     list(APPEND HEADERS LibInputHandler.h
                         LibInputKeyboard.h
                         LibInputPointer.h
+                        LibInputPointerAxis.h
                         LibInputSettings.h
                         LibInputTouch.h)
   endif()
