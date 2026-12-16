@@ -463,9 +463,10 @@ private:
   //! Hades: RenderDVBridge() ran in this frame, and in the frame before it
   bool m_guiVideoNow{false};
   bool m_guiVideoLast{false};
-  //! Hades: the content of the GUI FBO changes with every frame whose GUI pass draws (it counts those),
-  //! and the tile mask of what the GUI can reach (the bridge's pass 7, read back without waiting)
-  //! belongs to one of them (DVTilesUpdate(); the composite under scissor rectangles, CompositeGui())
+  //! Hades: the content of the GUI FBO changes with every frame whose GUI pass draws (it counts
+  //! those), and the tile mask of what the GUI can reach (the bridge's pass 7, read back without
+  //! waiting) belongs to one of them (DVTilesUpdate(); the composite under scissor rectangles,
+  //! CompositeGui())
   unsigned m_guiGen{1};
   unsigned m_tilesGen{0};
   bool m_tilesPending{false};

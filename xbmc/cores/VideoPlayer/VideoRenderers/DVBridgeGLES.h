@@ -309,10 +309,10 @@ public:
   //! to be drawn into the PQ picture for it. False once the picture is made whole (CompletePicture()).
   bool GuiInPlace() const;
   //! Hades: the tile mask of what is drawn over the prepared frame, to the CPU without waiting
-  //! (dvbridge_render_tiles_request(), _poll()): one byte a tile of 16 x 16 pixels, 240 x 135, row 0 the
-  //! top of the raster. Request only after PrepareHardware() of a frame composed in the source
-  //! transport with its GUI told (SetDrawnOver()); Poll: 1 where it is back (and serial that of its
-  //! request), 0 where not yet, -1 where nothing waits.
+  //! (dvbridge_render_tiles_request(), _poll()): one byte a tile of 16 x 16 pixels, 240 x 135, row
+  //! 0 the top of the raster. Request only after PrepareHardware() of a frame composed in the
+  //! source transport with its GUI told (SetDrawnOver()); Poll: 1 where it is back (and serial that
+  //! of its request), 0 where not yet, -1 where nothing waits.
   bool RequestDrawnTiles(unsigned int serial);
   int PollDrawnTiles(uint8_t* mask, unsigned int& serial);
   //! Hades: the picture of the prepared frame whole, for what else is drawn into it (PQ subtitles,
