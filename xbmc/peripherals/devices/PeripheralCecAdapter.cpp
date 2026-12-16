@@ -386,8 +386,10 @@ bool CPeripheralCecAdapter::OpenConnection(void)
       CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36000), strMessage);
 
   bool bConnectionFailedDisplayed(false);
-  // Hades: whether the log said that nothing answers on the line
+  // Hades: whether the log said that nothing answers on the line, or that the adapter has no
+  // physical address
   bool deadTold = false;
+  bool noAddressTold = false;
 
   while (!m_bStop && !bIsOpen)
   {
@@ -405,6 +407,26 @@ bool CPeripheralCecAdapter::OpenConnection(void)
         asked);
     if (m_bStop)
       continue;
+    // Hades: an adapter of a DisplayPort output without a physical address can send nothing: it is
+    // opened once its display is there (CEC_LINE::PollPlan::NO_ADDRESS), without an open of libCEC
+    // that fails every 10 s with "could not initialise" meanwhile
+    if (line == CEC_LINE::Line::NO_ADDRESS)
+    {
+      if (!noAddressTold)
+        CLog::Log(LOGINFO,
+                  "CEC: the adapter {} has no physical address: the display behind its output is "
+                  "not there (or is off, behind a DisplayPort converter); it is opened as soon as "
+                  "it has one",
+                  m_strComPort);
+      noAddressTold = true;
+      WaitUnlessStopped(std::chrono::seconds(CEC_LINE::NO_ADDRESS_SECONDS));
+      continue;
+    }
+    if (noAddressTold)
+    {
+      CLog::Log(LOGINFO, "CEC: the adapter {} has a physical address now", m_strComPort);
+      noAddressTold = false;
+    }
     if (line == CEC_LINE::Line::DEAD)
     {
       if (!deadTold)
@@ -2140,12 +2162,53 @@ CEC_LINE::Line CPeripheralCecAdapter::AskLine()
   const int fd = open(m_strComPort.c_str(), O_RDWR | O_CLOEXEC);
   if (fd < 0)
     return CEC_LINE::Line::UNKNOWN;
-  // (an adapter that has logical addresses is in use, by libCEC or by another program: not asked)
+  // (an adapter that has logical addresses is in use, by libCEC or by another program: not asked;
+  // Hades: one that needs the hot-plug of its display is given the unregistered address first,
+  // CEC_LINE::PlanPoll())
+  struct cec_caps caps = {};
   struct cec_log_addrs addrs = {};
-  if (ioctl(fd, CEC_ADAP_G_LOG_ADDRS, &addrs) != 0 || addrs.log_addr_mask != 0)
+  uint16_t physicalAddress = CEC_PHYS_ADDR_INVALID;
+  if (ioctl(fd, CEC_ADAP_G_CAPS, &caps) != 0 || ioctl(fd, CEC_ADAP_G_LOG_ADDRS, &addrs) != 0 ||
+      ioctl(fd, CEC_ADAP_G_PHYS_ADDR, &physicalAddress) != 0)
   {
     close(fd);
     return CEC_LINE::Line::UNKNOWN;
+  }
+  const CEC_LINE::PollPlan plan =
+      CEC_LINE::PlanPoll((caps.capabilities & CEC_CAP_NEEDS_HPD) != 0, physicalAddress,
+                         addrs.num_log_addrs, addrs.log_addr_mask);
+  if (plan == CEC_LINE::PollPlan::IN_USE)
+  {
+    close(fd);
+    return CEC_LINE::Line::UNKNOWN;
+  }
+  if (plan == CEC_LINE::PollPlan::NO_ADDRESS)
+  {
+    close(fd);
+    return CEC_LINE::Line::NO_ADDRESS;
+  }
+  if (plan == CEC_LINE::PollPlan::CLAIM_FIRST)
+  {
+    // (the unregistered address, as libCEC's own open sets it first; taken at once, no polls)
+    struct cec_log_addrs unregistered = {};
+    unregistered.cec_version = CEC_OP_CEC_VERSION_1_4;
+    unregistered.vendor_id = CEC_VENDOR_ID_NONE;
+    unregistered.num_log_addrs = 1;
+    unregistered.log_addr[0] = CEC_LOG_ADDR_UNREGISTERED;
+    unregistered.log_addr_type[0] = CEC_LOG_ADDR_TYPE_UNREGISTERED;
+    unregistered.primary_device_type[0] = CEC_OP_PRIM_DEVTYPE_SWITCH;
+    unregistered.all_device_types[0] = CEC_OP_ALL_DEVTYPE_SWITCH;
+    if (ioctl(fd, CEC_ADAP_S_LOG_ADDRS, &unregistered) != 0 || unregistered.log_addr_mask == 0)
+    {
+      struct cec_log_addrs none = {};
+      ioctl(fd, CEC_ADAP_S_LOG_ADDRS, &none);
+      close(fd);
+      CLog::Log(LOGDEBUG,
+                "CEC: the line of {} could not be asked: the unregistered address was "
+                "not taken",
+                m_strComPort);
+      return CEC_LINE::Line::UNKNOWN;
+    }
   }
   // a poll from the unregistered address to the TV, blocking: the kernel returns once the line
   // gave a result or its retries ended
@@ -2153,10 +2216,17 @@ CEC_LINE::Line CPeripheralCecAdapter::AskLine()
   poll.len = 1;
   poll.msg[0] = 0xf0;
   const bool transmitted = ioctl(fd, CEC_TRANSMIT, &poll) == 0;
+  if (plan == CEC_LINE::PollPlan::CLAIM_FIRST)
+  {
+    // (left as it was found: no logical address, for libCEC's open)
+    struct cec_log_addrs none = {};
+    ioctl(fd, CEC_ADAP_S_LOG_ADDRS, &none);
+  }
   close(fd);
   const CEC_LINE::Line line = CEC_LINE::Of(transmitted, poll.tx_status);
-  CLog::Log(LOGDEBUG, "CEC: a poll of the TV on the line of {}: {} (tx_status 0x{:02x})",
+  CLog::Log(LOGDEBUG, "CEC: a poll of the TV on the line of {}{}: {} (tx_status 0x{:02x})",
             m_strComPort,
+            plan == CEC_LINE::PollPlan::CLAIM_FIRST ? ", from the unregistered address" : "",
             line == CEC_LINE::Line::ALIVE  ? "a result of the line"
             : line == CEC_LINE::Line::DEAD ? "no result of the line"
                                            : "nothing said",

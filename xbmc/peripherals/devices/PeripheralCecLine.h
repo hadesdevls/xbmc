@@ -39,6 +39,9 @@ enum class Line
   ALIVE, //!< the poll got a result of the line: an acknowledgement, or a negative one
   DEAD, //!< it got no result of the line at all
   UNKNOWN, //!< the poll could not be asked, or ended without saying (aborted)
+  //! Hades: an adapter that needs the hot-plug of its display has no physical address yet: it can
+  //! send nothing, and libCEC is not asked to open it until it has one (PollPlan::NO_ADDRESS)
+  NO_ADDRESS,
 };
 
 //! The bits of tx_status of the kernel's struct cec_msg (linux/cec.h), here so that this is tested
@@ -66,6 +69,46 @@ constexpr Line Of(bool transmitted, uint8_t status)
     return Line::DEAD;
   return Line::UNKNOWN;
 }
+
+/*!
+ * \brief How the line of an adapter is asked (CPeripheralCecAdapter::AskLine())
+ *
+ * The kernel refuses every message of an adapter that needs the hot-plug of its display
+ * (CEC_CAP_NEEDS_HPD: the adapters of DisplayPort outputs, drm_dp_cec.c, which issue 24 is about)
+ * while it has no logical address, the poll of the unregistered address too (cec_transmit_msg_fh():
+ * "adapter is unconfigured and needs HPD", -ENONET). So in 1.2 the poll of such an adapter said
+ * nothing, and libCEC opened the line of issue 24 as before. Such an adapter is given the
+ * unregistered address first (CEC_LOG_ADDR_TYPE_UNREGISTERED, which the kernel takes without
+ * polls, as libCEC's own open does), asked, and left as it was; without a physical address it can
+ * send nothing at all, and it is not opened until it has one.
+ */
+enum class PollPlan
+{
+  AS_IS, //!< the poll of the unregistered address, as it is
+  CLAIM_FIRST, //!< the unregistered address first, the poll, and the address taken away again
+  NO_ADDRESS, //!< no physical address on an adapter that needs one: nothing can be sent yet
+  IN_USE, //!< logical addresses set by someone (libCEC, another program): not asked
+};
+
+//! \param needsHpd CEC_CAP_NEEDS_HPD of the adapter
+//! \param physicalAddress its physical address (CEC_ADAP_G_PHYS_ADDR); 0xffff for none
+//! \param logicalAddresses num_log_addrs of CEC_ADAP_G_LOG_ADDRS
+//! \param claimed log_addr_mask of CEC_ADAP_G_LOG_ADDRS
+constexpr PollPlan PlanPoll(bool needsHpd,
+                            uint16_t physicalAddress,
+                            unsigned int logicalAddresses,
+                            uint16_t claimed)
+{
+  if (logicalAddresses != 0 || claimed != 0)
+    return PollPlan::IN_USE;
+  if (!needsHpd)
+    return PollPlan::AS_IS;
+  return physicalAddress == 0xffff ? PollPlan::NO_ADDRESS : PollPlan::CLAIM_FIRST;
+}
+
+//! How long the thread of the adapter waits between two looks at an adapter without a physical
+//! address (PollPlan::NO_ADDRESS), in seconds
+inline constexpr int NO_ADDRESS_SECONDS = 1;
 
 //! A line is given up on (libCEC is not asked to open it) after this many polls in a row that got no
 //! result: one may be a line that is busy

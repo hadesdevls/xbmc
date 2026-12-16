@@ -6,6 +6,7 @@
  *  See LICENSES/README.md for more information.
  */
 
+#include "peripherals/devices/PeripheralCecLine.h"
 #include "peripherals/devices/PeripheralCecState.h"
 
 #include <chrono>
@@ -200,3 +201,21 @@ TEST(TestPeripheralCecState, ALongLossWithoutAFailedClaimIsNotAskedAgain)
     EXPECT_FALSE(run.Look(Claiming()).reclaim);
 }
 
+TEST(TestPeripheralCecState, ThePollOfALineThatNeedsTheHotPlug)
+{
+  using CEC_LINE::PlanPoll;
+  using CEC_LINE::PollPlan;
+  // the adapter of a DisplayPort output (CEC_CAP_NEEDS_HPD) with a display: the unregistered
+  // address first, else the kernel refuses the poll (1.2 asked it as it was: nothing said)
+  EXPECT_TRUE(PlanPoll(true, 0x1000, 0, 0) == PollPlan::CLAIM_FIRST);
+  // ... without a display: nothing can be sent, libCEC waits
+  EXPECT_TRUE(PlanPoll(true, 0xffff, 0, 0) == PollPlan::NO_ADDRESS);
+  // an adapter that does not need it: as before
+  EXPECT_TRUE(PlanPoll(false, 0x1000, 0, 0) == PollPlan::AS_IS);
+  EXPECT_TRUE(PlanPoll(false, 0xffff, 0, 0) == PollPlan::AS_IS);
+  // logical addresses set by someone, claimed or not: not asked, whatever the rest
+  EXPECT_TRUE(PlanPoll(true, 0x1000, 1, 0) == PollPlan::IN_USE);
+  EXPECT_TRUE(PlanPoll(true, 0x1000, 1, 1u << 4) == PollPlan::IN_USE);
+  EXPECT_TRUE(PlanPoll(false, 0x1000, 0, 1u << 15) == PollPlan::IN_USE);
+  EXPECT_TRUE(PlanPoll(true, 0xffff, 1, 0) == PollPlan::IN_USE);
+}
