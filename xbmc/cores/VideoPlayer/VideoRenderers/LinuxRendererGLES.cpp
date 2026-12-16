@@ -528,6 +528,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
       // window system draws the pictures with it that are drawn larger than they are (NativeUpscaler()).
       if (window)
       {
+        // (Hades, 2.0: what it is handed over with, for a change of the settings while the video plays:
+        // FollowNativeUpscaler())
+        m_upscaleSettingsAsked = UpscaleSettings();
+        m_upscalePicture.SetParams(picture);
         const char* nativeWhy = nullptr;
         const bool nativeUp = WantsNativeUpscale(picture, &nativeWhy);
         KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
@@ -1046,6 +1050,8 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
     auto* decider = const_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(window);
     return !decider || !decider->Hdr10TunnelWanted(picture) || !CanRenderDVBridge(picture);
   }
+  // (Hades, 2.0: a change of the upscaler settings is none of these: it is handed over while the output stays as it
+  // is, FollowNativeUpscaler(); a configuration again would end the native output and begin it again)
   return !window || !window->SupportsNativeDVOutput() || picture.doviNoNative ||
          !CanRenderDVBridge(picture);
 }
@@ -1477,19 +1483,29 @@ void CLinuxRendererGLES::TellHdr10Plus(int index)
 int CLinuxRendererGLES::UpscaleMethod(const VideoPicture& picture, KODI::UPSCALER::From* from) const
 {
   namespace U = KODI::UPSCALER;
+  return U::Choose(UpscaleSettings(), static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight),
+                   U::PlayingAnimation().load(std::memory_order_relaxed), UpscaleFps(), from);
+}
+
+KODI::UPSCALER::Settings CLinuxRendererGLES::UpscaleSettings() const
+{
+  // (no settings: all off, as by default)
+  KODI::UPSCALER::Settings s;
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!settings)
-    return U::OFF;
-  U::Settings s;
+    return s;
   s.hd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD);
   s.sd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD);
   s.anime = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME);
   s.fast = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST);
+  return s;
+}
+
+float CLinuxRendererGLES::UpscaleFps() const
+{
   // (the rate that the render manager gives later, or the one of Configure() until it does)
-  const float fps = m_fps > 0.0f ? m_fps : m_upscaleConfigFps.load(std::memory_order_relaxed);
-  return U::Choose(s, static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight),
-                   U::PlayingAnimation().load(std::memory_order_relaxed), fps, from);
+  return m_fps > 0.0f ? m_fps : m_upscaleConfigFps.load(std::memory_order_relaxed);
 }
 
 bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** why) const
@@ -1572,11 +1588,10 @@ bool CLinuxRendererGLES::WantsMappedUpscale(const VideoPicture& picture, const c
   return false;
 }
 
-bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const char** why) const
+bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const char** why, int method) const
 {
   if (why)
     *why = nullptr;
-  const int method = UpscaleMethod(picture);
   if (method == KODI::UPSCALER::OFF)
     return false;
   const auto* window =
@@ -1608,6 +1623,37 @@ bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const c
   if (why)
     *why = no;
   return false;
+}
+
+bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const char** why) const
+{
+  return WantsNativeUpscale(picture, why, UpscaleMethod(picture));
+}
+
+void CLinuxRendererGLES::FollowNativeUpscaler()
+{
+  namespace U = KODI::UPSCALER;
+  const U::Settings now = UpscaleSettings();
+  U::From from = U::From::HD;
+  const int method = U::ChangedForVideo(
+      m_upscaleSettingsAsked, m_upscaleMethodAsked.load(std::memory_order_relaxed), now,
+      static_cast<int>(m_upscalePicture.iWidth), static_cast<int>(m_upscalePicture.iHeight),
+      U::PlayingAnimation().load(std::memory_order_relaxed), UpscaleFps(), &from);
+  m_upscaleSettingsAsked = now;
+  if (method < 0)
+    return;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return;
+  const char* why = nullptr;
+  const bool up = WantsNativeUpscale(m_upscalePicture, &why, method);
+  CLog::Log(LOGINFO, "Upscaler: the settings changed while this video goes out natively: the upscaler that they "
+                     "give it is handed over for its next picture, the output as it is");
+  m_upscaleMethodAsked = method;
+  // (as Configure() hands it over: HDR over the tunnel takes none, WantsNativeUpscale())
+  window->TakeUpscaler(up ? method : U::OFF, method, from, m_upscalePicture, false, false, why, !m_hdr10Tunnel,
+                       true);
 }
 
 bool CLinuxRendererGLES::CanUpscale(const VideoPicture& picture) const
@@ -3280,6 +3326,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   }
   if (m_dvRequested)
   {
+    // (Hades, 2.0: a change of the upscaler settings while it plays, handed over with the output as it is)
+    FollowNativeUpscaler();
     // (Hades: HDR over the tunnel draws the picture as it is: no metadata, nothing of Dolby Vision)
     const bool rendered = m_currentField == FIELD_FULL &&
                           (m_hdr10Tunnel ? RenderHdr10Tunnel(index) >= 0 : RenderDVBridge(index));

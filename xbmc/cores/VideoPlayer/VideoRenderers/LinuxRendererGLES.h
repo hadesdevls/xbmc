@@ -317,6 +317,10 @@ protected:
   //! The upscaler that the settings give this picture (by its size, and whether the file is
   //! animation), and which setting gave it; KODI::UPSCALER::OFF: Kodi's own scaling
   int UpscaleMethod(const VideoPicture& picture, KODI::UPSCALER::From* from = nullptr) const;
+  //! The four settings of the upscalers as they are now (UpscalerChoice.h)
+  KODI::UPSCALER::Settings UpscaleSettings() const;
+  //! The frame rate that UpscaleMethod() takes: the render manager's, or the one of Configure() until it gives one
+  float UpscaleFps() const;
   //! The picture is drawn as it is by the bridge, with the upscaler: nothing else of the bridge draws
   //! it (native Dolby Vision, a reconstruction, a mapping), the settings give it one, it is drawn large
   //! enough for its shaders to run (KODI::UPSCALER::ShadersRun()), it is progressive and 2D, Kodi's
@@ -332,6 +336,15 @@ protected:
   //! that the bridge takes for Dolby Vision (dvbridge_upscale_for_dolby_vision()), the pictures that it draws
   //! larger than they are (the window system decides that per frame, NativeUpscaler())
   bool WantsNativeUpscale(const VideoPicture& picture, const char** why = nullptr) const;
+  //! ... with the upscaler that is asked for (a change of the settings while it plays: FollowNativeUpscaler())
+  bool WantsNativeUpscale(const VideoPicture& picture, const char** why, int method) const;
+  //! Hades (2.0): a change of the upscaler settings while a video goes out natively (Dolby Vision, or HDR over its
+  //! tunnel, which takes none), handed to the window system at once (CWinSystemGbmGLESContext::TakeUpscaler()), for the next picture that it draws; render
+  //! thread, before each picture of native output. Not a configuration of the renderer again: that would end the
+  //! native output and begin it again (the display would leave Dolby Vision and come back). Only where the
+  //! settings changed and give the video another upscaler (KODI::UPSCALER::ChangedForVideo()); nothing else that
+  //! changes while it plays hands one over.
+  void FollowNativeUpscaler();
   //! Whether this renderer can give the bridge the planes of the picture: a 4:2:0 picture of the
   //! processor, three planes: of 10 bits (as for Dolby Vision of the processor), or of 8 bits where
   //! they are in GL_R8 textures (m_planarR8); CRendererVAAPIGLES, a VAAPI surface of 4:2:0 (NV12, P010,
@@ -356,6 +369,10 @@ protected:
   std::atomic<float> m_upscaleDestHeight{0.0f};
   //! Hades: the frame rate that Configure() was given (UpscaleMethod())
   std::atomic<float> m_upscaleConfigFps{0.0f};
+  //! Hades (2.0): the settings and the picture with which the upscaler of a video of native output was handed over
+  //! (Configure(), FollowNativeUpscaler(); render thread)
+  KODI::UPSCALER::Settings m_upscaleSettingsAsked;
+  VideoPicture m_upscalePicture;
   //! pictures in a row that could not be drawn so, and the last of them
   unsigned int m_upscaleFailures = 0;
   unsigned int m_upscaleFailedSerial = 0;
