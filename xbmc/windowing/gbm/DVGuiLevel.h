@@ -57,11 +57,11 @@ namespace GBM
  * window that raised it). If it takes no less than NO_GAIN of what the level below took, the level
  * saves nothing (level 1 costs 132.7 MB, level 2 changes bytes): it is left at once, and not raised
  * to again for NO_GAIN_WAIT measured frames; a level is never kept for nothing, as CDVGuiStep does
- * not keep a level that is not measured to save time. Down again by one only when the level below would take, by that, no more
- * than RELEASE_AHEAD or RELEASE_WAITING of the period (room to spare below the marks), and only
- * RELEASE_WAIT measured frames after the level was reached; where a level has to be raised to
- * again after coming down from it, before the level below kept up for as long, its wait doubles.
- * Nothing comes down on a guess.
+ * not keep a level that is not measured to save time. Down again by one only when the level below
+ * would take, by that, no more than RELEASE_AHEAD or RELEASE_WAITING of the period (room to spare
+ * below the marks), and only RELEASE_WAIT measured frames after the level was reached; where a
+ * level has to be raised to again after coming down from it, before the level below kept up for as
+ * long, its wait doubles. Nothing comes down on a guess.
  *
  * This class only decides. The window system asks it for each frame with GUI elements, tells it
  * their GPU times and presentations, logs what changes and frees the targets of the levels when
@@ -201,8 +201,8 @@ private:
   //! to be raised to again, up to about an hour of film
   static constexpr unsigned int RELEASE_WAIT = 1440;
   static constexpr unsigned int RELEASE_MAX_WAIT = 64 * RELEASE_WAIT;
-  //! a level that took this part of what the level below took or more (the window raised it for) saves
-  //! nothing worth its cost: the window after a raise is as long as any other, and the first
+  //! a level that took this part of what the level below took or more (the window raised it for)
+  //! saves nothing worth its cost: the window after a raise is as long as any other, and the first
   //! window's own noise is a few per cent
   static constexpr double NO_GAIN = 0.95;
   //! measured frames before a level that saved nothing is raised to again (conditions change: the

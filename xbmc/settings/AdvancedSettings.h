@@ -187,9 +187,9 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! picture in 32-bit floats that it was composited into (video/dvguiinplace; the same bytes
     //! wherever the GUI covers nothing). Off for a measurement of what that saves
     bool m_videoDVGuiInPlace;
-    //! Hades: native Dolby Vision output leaves the GUI pass out of the frames where no control is dirty
-    //! and puts the GUI of the frame before over the picture (video/dvguireuse; the same bytes). Off for
-    //! a measurement of what that saves
+    //! Hades: native Dolby Vision output leaves the GUI pass out of the frames where no control is
+    //! dirty and puts the GUI of the frame before over the picture (video/dvguireuse; the same
+    //! bytes). Off for a measurement of what that saves
     bool m_videoDVGuiReuse;
     //! Hades: native Dolby Vision Low-Latency shows a test pattern in place of the picture
     //! (video/dvllpattern), for a first look at a display (dvbridge_render_set_ll_pattern())
