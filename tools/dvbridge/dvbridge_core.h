@@ -165,6 +165,12 @@ void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned disp
 #define DVBRIDGE_FORM_L254_ZERO 2u
 #define DVBRIDGE_FORM_L3_NEUTRAL 4u
 void dvbridge_set_form(struct dvbridge_context *context, int l5, unsigned form);
+/* Hades: the black adjustment of standard (TV-led) output (videoscreen.hadesdvblackstep, issue #37): step, in codes
+ * of 12 bits, added to trim_offset of every level 2 block and of the video's level 8 block, clamped; a neutral level 2
+ * block for the display's peak with it where a frame sends neither (black_step in dvbridge_metadata.h). 0, the
+ * default: the metadata as before. Taken within -2048..2047. */
+#define DVBRIDGE_BLACK_STEP 1
+void dvbridge_set_black_step(struct dvbridge_context *context, int step);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
@@ -289,6 +295,11 @@ struct dvbridge_reading {
      * with dm_version_index 0; a level 3 block of no offsets added */
     bool l5_left_out, l5_as_given, level_order, l3_added;
     unsigned l254_zeroed;
+    /* Hades: the black step (dvbridge_set_black_step()), the level 2 and level 8 blocks whose trim_offset it moved,
+     * the offsets clamped, and whether a level 2 block of its own was added */
+    int black_step;
+    unsigned black_l2, black_l8, black_clamped;
+    bool black_l2_added;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;

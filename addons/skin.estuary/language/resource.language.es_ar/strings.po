@@ -5281,6 +5281,18 @@ msgid "For experts. On: a video whose metadata are of content mapping v2.9 goes 
 msgstr "Para expertos. Activado: un video cuyos metadatos son de content mapping v2.9 va a la tele con un bloque de nivel 3 sin desplazamientos añadido, como lo envían los reproductores externos con licencia a una tele de gestión de pantalla Dolby Vision 4. No se añade nada para una tele de una gestión de pantalla anterior, ni a un video de v4.0. Desactivado, lo predeterminado: como lo trae el video. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvblackstep"; the core string #63832
+msgctxt "#55832"
+msgid "Black adjustment (Dolby Vision)"
+msgstr "Ajuste del negro (Dolby Vision)"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvblackstep"; the core string #63833
+msgctxt "#55833"
+msgid "For experts. With Dolby Vision that your TV maps itself (standard, not Low-Latency): moves the black of the picture by this many steps, added to the trim offset of the metadata the TV is sent (every level 2 block, and the video's level 8 block where it has one; a frame with neither gets a neutral level 2 block for your TV's peak with only this offset). The pixels are not changed. What it is for: on a TV whose Dolby Vision black is lifted, a negative value lowers it; or lower the TV's brightness until black is black, then raise this until the detail near black is back. How the TV applies the offset is up to the TV: try small steps, such as 8, 16 or 32, on a dark scene. 0, the default: the metadata as the video has them. Takes effect from the next video."
+msgstr "Para expertos. Con Dolby Vision que la tele mapea por su cuenta (estándar, no Low-Latency): mueve el negro de la imagen tantos pasos como indiques, sumados al desplazamiento (trim offset) de los metadatos que recibe la tele (cada bloque de nivel 2, y el bloque de nivel 8 del video si lo tiene; un fotograma sin ninguno de los dos recibe un bloque de nivel 2 neutro para el pico de tu tele, solo con este desplazamiento). Los píxeles no cambian. Para qué sirve: en una tele cuyo negro de Dolby Vision sale levantado, un valor negativo lo baja; o bajá el brillo de la tele hasta que el negro sea negro y luego subí este valor hasta que vuelva el detalle cerca del negro. Cómo aplica el desplazamiento lo decide la tele: probá pasos pequeños, como 8, 16 o 32, en una escena oscura. 0, lo predeterminado: los metadatos como los trae el video. Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadesdvavibt2020"; the core string #62361
 msgctxt "#54381"
 msgid "BT.2020 in the AVI InfoFrame"
@@ -5345,6 +5357,12 @@ msgstr "nivel 254 cambiado"
 msgctxt "#54427"
 msgid "level 3 added"
 msgstr "nivel 3 agregado"
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvblackstep away from 0
+msgctxt "#55834"
+msgid "black adjusted"
+msgstr "negro ajustado"
 
 #: xbmc/settings/PictureDefaults.h
 #. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvtransport "As licensed players send (IPT)"

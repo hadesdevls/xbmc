@@ -28171,6 +28171,18 @@ msgctxt "#62360"
 msgid "For experts. On: a video whose metadata are of content mapping v2.9 goes to the TV with a level 3 block of no offsets added, as licensed set-top boxes send it to a TV of Dolby Vision display management 4. Nothing is added for a TV of an older display management, nor to a video of v4.0. Off, the default: as the video has it. Takes effect from the next video."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadesdvblackstep"; translated in Estuary (#55832)
+#: system/settings/settings.xml
+msgctxt "#63832"
+msgid "Black adjustment (Dolby Vision)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvblackstep"; translated in Estuary (#55833)
+#: system/settings/settings.xml
+msgctxt "#63833"
+msgid "For experts. With Dolby Vision that your TV maps itself (standard, not Low-Latency): moves the black of the picture by this many steps, added to the trim offset of the metadata the TV is sent (every level 2 block, and the video's level 8 block where it has one; a frame with neither gets a neutral level 2 block for your TV's peak with only this offset). The pixels are not changed. What it is for: on a TV whose Dolby Vision black is lifted, a negative value lowers it; or lower the TV's brightness until black is black, then raise this until the detail near black is back. How the TV applies the offset is up to the TV: try small steps, such as 8, 16 or 32, on a dark scene. 0, the default: the metadata as the video has them. Takes effect from the next video."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdvavibt2020"; translated in Estuary (#54381)
 #: system/settings/settings.xml
 msgctxt "#62361"

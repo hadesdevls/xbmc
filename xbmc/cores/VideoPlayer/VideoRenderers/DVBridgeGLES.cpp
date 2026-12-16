@@ -692,6 +692,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   dvbridge_render_send_trims(m_renderer, m_trimsWanted);
   // ... and the form of the metadata (SetMetadataForm())
   dvbridge_render_set_form(m_renderer, m_l5Form, m_formWanted);
+  // ... and the black adjustment (SetBlackStep())
+  dvbridge_render_set_black_step(m_renderer, m_blackStep);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -1090,6 +1092,20 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
         if (reading.l3_added)
           form += "; a neutral level 3 added to content mapping v2.9, as licensed set-top boxes "
                   "(the setting)";
+        // Hades: the black adjustment of standard output (videoscreen.hadesdvblackstep), once a video
+        if (reading.black_step)
+          form += StringUtils::Format(
+              "; the black adjusted by {:+d} codes of the trim offset (the setting): {} level 2 and {} "
+              "level 8 blocks of the video moved{}{}",
+              reading.black_step, reading.black_l2, reading.black_l8,
+              reading.black_l2_added ? ", and a neutral level 2 block added for the display's peak "
+                                       "(the frame sends no trims)"
+              : reading.black_l2 || reading.black_l8
+                  ? ""
+                  : ", and none added: the frame sends no trims and the display's peak is not known",
+              reading.black_clamped ? StringUtils::Format(" ({} offsets held at the end of their range)",
+                                                          reading.black_clamped)
+                                    : std::string());
         CLog::Log(LOGINFO, "DVBridge: the display is sent the metadata blocks of levels {}{}",
                   levels.empty() ? std::string("(none)") : levels, form);
       }
@@ -2141,6 +2157,12 @@ void CDVBridgeGLES::SetMetadataForm(int l5, bool levelOrder, bool l254Zero, bool
                  (l254Zero ? DVBRIDGE_FORM_L254_ZERO : 0u) |
                  (l3Neutral ? DVBRIDGE_FORM_L3_NEUTRAL : 0u);
   dvbridge_render_set_form(m_renderer, l5, m_formWanted);
+}
+
+void CDVBridgeGLES::SetBlackStep(int step)
+{
+  m_blackStep = step;
+  dvbridge_render_set_black_step(m_renderer, step);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

@@ -4416,6 +4416,12 @@ void dvbridge_render_set_own_metadata(struct dvbridge_renderer *r, bool own)
         dvbridge_set_own_metadata(r->context, own);
 }
 
+void dvbridge_render_set_black_step(struct dvbridge_renderer *r, int step)
+{
+    if (r)
+        dvbridge_set_black_step(r->context, step);
+}
+
 void dvbridge_render_set_form(struct dvbridge_renderer *r, int l5, unsigned form)
 {
     if (r)

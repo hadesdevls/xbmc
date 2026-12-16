@@ -466,6 +466,9 @@ public:
   //! order of their level; level 254 with version 0; a neutral level 3 for content mapping v2.9);
   //! Hades' own (DVBRIDGE_L5_PLACED, the order of the video, nothing changed) until said otherwise
   void SetMetadataForm(int l5, bool levelOrder, bool l254Zero, bool l3Neutral);
+  //! Hades: the black adjustment of standard (TV-led) output, in codes of the trim offset
+  //! (videoscreen.hadesdvblackstep, dvbridge_render_set_black_step()); 0 by default
+  void SetBlackStep(int step);
   //! The prepared frame goes out in the source transport
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -797,6 +800,7 @@ private:
   bool m_llPattern = false;
   dvbridge_hdr10_mapping m_lowLatency{};
   bool m_trimsWanted = true; //!< Hades: see SendTrims()
+  int m_blackStep = 0; //!< Hades: see SetBlackStep()
   int m_l5Form = 0; //!< Hades: see SetMetadataForm()
   unsigned int m_formWanted = 0;
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged

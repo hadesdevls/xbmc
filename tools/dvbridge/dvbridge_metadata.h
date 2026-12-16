@@ -69,6 +69,10 @@ struct dvbridge_dv_reading {
      * 254 blocks whose dm_version_index went as 0 (l254_zeroed); a level 3 block of no offsets was added (l3_added) */
     bool l5_left_out, l5_as_given, level_order, l3_added;
     unsigned l254_zeroed;
+    /* Hades: the black step (dvbridge_dv::black_step): the level 2 and level 8 blocks whose trim_offset it moved, the
+     * offsets it took past 0 or 4095 (clamped), and whether a level 2 block of its own was added */
+    unsigned black_l2, black_l8, black_clamped;
+    bool black_l2_added;
 };
 
 /* The state of the serializer of one output: the payload of 6.2 and the packets of 6.3 made from it. */
@@ -257,6 +261,18 @@ struct dvbridge_dv {
      *    (cm40_dropped), nor where the default v4.0 part is added (cm40_default: it has a level 3 block of its own). */
     unsigned l5_form;
     bool level_order, l254_zero, l3_neutral;
+    /* Hades: black_step, the black adjustment of standard (TV-led) output (dvbridge_set_black_step(), the setting
+     * videoscreen.hadesdvblackstep; issue #37): a step, in codes of 12 bits, added to trim_offset of every level 2
+     * block sent and of the video's level 8 block (its second field of 12 bits, bytes 3 and 4 of its form for the
+     * display), clamped to 0..4095. Where a frame sends no level 2 block and no level 8 block (none in the video, or
+     * the trims or the v4.0 part left out for the display) and has a level 1 block, a level 2 block for the display's
+     * peak (cm40_auto_peak_pq, from its Dolby VSVDB) whose trims are all neutral (2048) but this offset: the trims of
+     * a target are applied by the display where it is that target, and neutral trims are no trims (fandangos, LG C1
+     * and a MediaTek TV: a neutral level 2 block maps as none). None where the display's peak is not known. A level 8
+     * block is never made: its targets are those of level 10 and of the display's own list, which are not public.
+     * The pixels are not changed. 0: the metadata as before, byte for byte. Kept through dvbridge_dv_restart(): the
+     * user's. */
+    int black_step;
 };
 #define DVBRIDGE_DV_L5_PLACED 0
 #define DVBRIDGE_DV_L5_AS_GIVEN 1
@@ -636,11 +652,13 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     /* (Hades: and the form of the metadata, which is the user's) */
     const unsigned l5_form = d->l5_form;
     const bool level_order = d->level_order, l254_zero = d->l254_zero, l3_neutral = d->l3_neutral;
+    const int black_step = d->black_step;
     memset(d, 0, sizeof(*d));
     d->l5_form = l5_form;
     d->level_order = level_order;
     d->l254_zero = l254_zero;
     d->l3_neutral = l3_neutral;
+    d->black_step = black_step;
     d->l5_picture = l5_picture;
     d->l5_picture_video = l5_picture_video;
     d->l5_ignored = l5_ignored;
@@ -860,6 +878,29 @@ static inline bool dvbridge_dv_order_by_level(struct dvbridge_dv *d, unsigned co
  * target lift). What is left is what an RPU without trims carries: the content range of level 1
  * and the rest, which the display maps from itself. dovi_tool's "safe" CM v4.0 default is such a
  * set as well (levels 3, 9, 11 and 254, without 8 and 10). */
+/* Hades: trim_offset with the black step added (dvbridge_dv::black_step), clamped to its 12 bits */
+static inline unsigned dvbridge_dv_black(struct dvbridge_dv *d, unsigned offset)
+{
+    const int v = (int)offset + d->black_step;
+    if (v < 0 || v > 4095)
+        d->reading.black_clamped++;
+    return v < 0 ? 0u : v > 4095 ? 4095u : (unsigned)v;
+}
+/* Hades: the level 2 block of the black step, for a frame that sends no trims (dvbridge_dv::black_step): the
+ * display's peak as its target, every trim neutral but the offset. Not where it would leave no room for the level 5
+ * block made where the metadata have none (13 bytes, a block). */
+static inline void dvbridge_dv_black_l2(struct dvbridge_dv *d, unsigned count_pos)
+{
+    const unsigned v[7] = {d->cm40_auto_peak_pq, 2048, dvbridge_dv_black(d, 2048), 2048, 2048, 2048, 2048};
+    if (d->size + 5 + 14 + 13 > DVBRIDGE_DV_MAX_PAYLOAD || d->payload[count_pos] + 2u > AV_DOVI_MAX_EXT_BLOCKS)
+        return;
+    dvbridge_dv_u32(d, 14); /* ext_block_length (6.2.2) */
+    d->payload[d->size++] = 2;
+    for (unsigned j = 0; j < 7; j++)
+        dvbridge_dv_u16(d, v[j]);
+    d->payload[count_pos]++;
+    d->reading.black_l2_added = true;
+}
 /* Hades: source: 0 the picture converted to BT.2020, 1 the composer's picture as it is, 2 the
  * composer's picture (YCbCr, or ICtCp with the matrices of its RPU) in IPT-PQ-c2 with the matrices of a
  * licensed core (dvbridge_source_to_ipt(), dvbridge_ipt.h) */
@@ -948,6 +989,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.cm40_left_out = d->reading.cm40_dropped = d->reading.cm40_added = 0;
     d->reading.l5_left_out = d->reading.l5_as_given = d->reading.level_order = d->reading.l3_added = false;
     d->reading.l254_zeroed = 0;
+    d->reading.black_l2 = d->reading.black_l8 = d->reading.black_clamped = 0;
+    d->reading.black_l2_added = false;
     /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
     d->payload[d->size++] = 0; /* reserved_0x00_8bits */
@@ -1031,11 +1074,13 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     unsigned order[AV_DOVI_MAX_EXT_BLOCKS];
     bool rpu_v40 = false; /* (Hades: the RPU has a block of the v4.0 part, cm40_default) */
     bool rpu_l2 = false;  /* (Hades: ... and one of level 2, the trims of v2.9: cm40_auto_no_trims) */
+    bool rpu_l8 = false;  /* (Hades: ... and one of level 8, the trims of v4.0: black_step) */
     for (int i = 0; i < m->num_ext_blocks; i++) {
         const AVDOVIDmData *e = av_dovi_get_ext(m, i);
         unsigned rank = e->level;
         if(e->level==3 || (e->level>=8 && e->level<=11) || e->level==254){rank+=256;rpu_v40=true;}
         if(e->level==2) rpu_l2=true;
+        if(e->level==8) rpu_l8=true;
         /* a stable insertion by rank: after every block already placed whose rank is not greater */
         int k = i;
         for (; k > 0 && order[k - 1] > rank; k--) {
@@ -1045,9 +1090,17 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         order[k] = rank;
         ordered[k] = e;
     }
+    /* Hades: the black step (black_step) on a frame that sends no trims: a level 2 block of its own, after the
+     * level 1 block and before every block of a higher level (the level 5 block among them, 6.2.2) */
+    const bool l8_sent = rpu_l8 && !d->cm29_only && !d->no_trims && !d->cm40_dropped;
+    bool black_l2 = d->black_step && (!rpu_l2 || d->no_trims) && !l8_sent && d->cm40_auto_peak_pq;
     for (int i = 0; i < m->num_ext_blocks; i++) {
         const AVDOVIDmData *e = ordered[i];
         unsigned v[7] = {0}, n = 0; /* the values of a block of level 1, 2 or 5, and how many */
+        if (black_l2 && order[i] > 2 && l1 == 1 && !area) {
+            dvbridge_dv_black_l2(d, count_pos);
+            black_l2 = false;
+        }
         /* Hades: the level 5 block made for the raster, where the metadata have none, goes where an
          * RPU's own goes: at the end of the v2.9 part, before the first block of the v4.0 part. (It
          * went after the v4.0 part, an order that no RPU has.) */
@@ -1090,6 +1143,11 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             v[0] = e->l2.target_max_pq;
             v[1] = e->l2.trim_slope;
             v[2] = e->l2.trim_offset;
+            /* Hades: the black step (black_step) */
+            if (d->black_step && v[2] <= 4095) {
+                v[2] = dvbridge_dv_black(d, v[2]);
+                d->reading.black_l2++;
+            }
             v[3] = e->l2.trim_power;
             v[4] = e->l2.trim_chroma_weight;
             v[5] = e->l2.trim_saturation_gain;
@@ -1191,6 +1249,14 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             /* Hades: level 254 with its dm_version_index 0 (l254_zero) */
             if (e->level == 254 && dvbridge_dv_l254_form(d, wire, size))
                 d->reading.l254_zeroed++;
+            /* Hades: the black step (black_step) on trim_offset of level 8: bytes 3 and 4 of its form for the
+             * display (target_display_index, then trim_slope and trim_offset, two bytes each) */
+            if (e->level == 8 && d->black_step && size >= 5) {
+                const unsigned o = dvbridge_dv_black(d, (unsigned)wire[3] << 8 | wire[4]);
+                wire[3] = (uint8_t)(o >> 8);
+                wire[4] = (uint8_t)(o & 255u);
+                d->reading.black_l8++;
+            }
             dvbridge_dv_u32(d, (unsigned)size); /* ext_block_length (6.2.1 table 4) */
             d->payload[d->size++] = e->level;   /* ext_block_level */
             memcpy(d->payload + d->size, wire, (size_t)size);
@@ -1220,6 +1286,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     }
     DV_REFUSE(l1 <= 1, "two level 1 blocks");
     d->reading.l1_none = !l1;
+    if (black_l2 && l1 == 1 && !area)
+        dvbridge_dv_black_l2(d, count_pos);
     if (!area && !dvbridge_dv_made_area(d, taken, count_pos, l12 ? NULL : c))
         return false; /* (d->refused says why) */
     /* Hades: the default v4.0 part (cm40_default), after the v2.9 part as an RPU has it, converted for

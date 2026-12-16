@@ -92,6 +92,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadesdvlevelorder", DV_NATIVE, 1, 54425, "blocks reordered"},
       {"videoscreen.hadesdvl254zero", DV_NATIVE, 1, 54426, "level 254 changed"},
       {"videoscreen.hadesdvl3neutral", DV_NATIVE, 1, 54427, "level 3 added"},
+      {"videoscreen.hadesdvblackstep", DV_NATIVE, ANY_VALUE, 55834, "black adjusted"},
       // how it is sent
       {"videoscreen.hadesdvtransport", DV_NATIVE, 0, 54428, "sent in IPT"},
       {"videoscreen.hadesdvtransport", DV_NATIVE, 1, 54429, "converted to BT.2020"},
