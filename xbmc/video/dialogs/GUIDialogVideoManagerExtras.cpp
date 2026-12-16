@@ -14,6 +14,7 @@
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "cores/VideoPlayer/DVDFileInfo.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogOK.h"
 #include "dialogs/GUIDialogYesNo.h"
@@ -25,6 +26,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "storage/MediaManager.h"
+#include "threads/IRunnable.h"
 #include "utils/FileExtensionProvider.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -36,6 +38,24 @@
 
 static constexpr unsigned int CONTROL_BUTTON_ADD_EXTRAS = 23;
 static constexpr unsigned int CONTROL_BUTTON_RENAME_EXTRA = 28;
+
+namespace
+{
+// Hades: the stream details of a file are read with the busy dialog, on a thread of their own: they
+// open the file and read and decode some of it (of a Dolby Vision profile 7 stream, up to 48 access
+// units more, to tell its enhancement layer), over the network too, which on the thread of the
+// interface held it still. CGUIDialogBusy::Wait() returns once Run() has returned (without a
+// cancel, it waits for the event; and CBusyWaiter's destructor waits for its thread).
+class CStreamDetailsRead : public IRunnable
+{
+public:
+  explicit CStreamDetailsRead(CFileItem& item) : m_item(item) {}
+  void Run() override { CDVDFileInfo::GetFileStreamDetails(&m_item); }
+
+private:
+  CFileItem& m_item;
+};
+} // namespace
 
 CGUIDialogVideoManagerExtras::CGUIDialogVideoManagerExtras()
   : CGUIDialogVideoManager(WINDOW_DIALOG_MANAGE_VIDEO_EXTRAS)
@@ -232,7 +252,8 @@ bool CGUIDialogVideoManagerExtras::AddVideoExtra()
     if (newAsset.m_idFile <= 0 && CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
                                       CSettings::SETTING_MYVIDEOS_EXTRACTFLAGS))
     {
-      CDVDFileInfo::GetFileStreamDetails(&item);
+      CStreamDetailsRead read(item);
+      CGUIDialogBusy::Wait(&read, 100, false);
       CLog::LogF(LOGDEBUG, "Extracted filestream details from video file {}",
                  CURL::GetRedacted(item.GetPath()));
     }
