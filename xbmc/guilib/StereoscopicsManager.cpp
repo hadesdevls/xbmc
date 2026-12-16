@@ -610,6 +610,24 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
       m_wholeEyesAsked = false;
       m_wholeEyesShown = CServiceBroker::GetWinSystem()->SetStereoWholeEyes(false);
     }
+    // Hades: ... and is drawn as it is set, not as side by side for a display that shows
+    // two pictures (OnTwoPictureDisplay()): that is no longer in use, so the mode asked
+    // before it is not set over this one when such a display goes (FollowTwoPictures()).
+    // No 3D set so on such a display is drawn side by side, as it is from anywhere else:
+    // the display is followed again on the GUI thread once this change is over.
+    if (!m_settingFromHere)
+    {
+      if (m_twoPicturesInUse.exchange(false))
+        CLog::Log(LOGINFO,
+                  "StereoscopicsManager: side by side for a display that shows two pictures is "
+                  "no longer in use: the 3D mode was set in its setting");
+      if (TwoPicturesFollowed())
+      {
+        if (CGUIComponent* gui = CServiceBroker::GetGUI())
+          gui->GetWindowManager().SendThreadMessage(
+              CGUIMessage(GUI_MSG_HADES_STEREO, 0, 0, STEREO_STEP_TWO_PICTURES));
+      }
+    }
     // Hades: over/under drawn for frame packing is named so, by every reader, for as long as the mode
     // that SetStereoMode() set is in use; a change of the setting from anywhere else is the mode it
     // is
