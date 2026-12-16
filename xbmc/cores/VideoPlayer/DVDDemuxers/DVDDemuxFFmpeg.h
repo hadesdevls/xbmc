@@ -27,6 +27,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <thread>
 #include <vector>
 
 extern "C" {
@@ -127,11 +128,27 @@ public:
   //! Hades: the jumps of the times of the file found when it was opened, in its order (ScanTimeline()),
   //! on the demuxer's time; only once TimelineReady()
   std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> TimelineJumps();
-  //! Hades: the demuxer's time has its origin (a transport stream: after its first packets)
-  bool TimelineReady() const { return !m_checkTransportStream || m_startTime != 0.0; }
+  //! Hades: the demuxer's time has its origin (a transport stream: after its first packets), and the scan of
+  //! an internet source, in the background, has ended
+  bool TimelineReady() const
+  {
+    return (!m_checkTransportStream || m_startTime != 0.0) && !m_timelinePending;
+  }
+  //! Hades: what ScanTimeline() found
+  struct TimelineScanOutcome
+  {
+    std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> jumps;
+    std::optional<double> span; //!< the time between the first and the last timestamps (DVD time)
+    int reads = 0;
+    bool complete = true;
+    bool opened = false;
+  };
   //! Hades: a transport stream with jumps reads its first packets for the origin of its times, as
   //! SeekTime() does, so that TimelineJumps() is known before a seek at the start of playback
   void PrepareTimeline();
+  //! Hades: the scan of an internet source, in the background, is waited for, up to the end of its time (a seek
+  //! needs its parts)
+  void WaitTimelineScan();
   int GetStreamLength() override;
   //! Hades: the length of the parts of the file less also \p found, the sum of the jumps of its times that
   //! playback met and ScanTimeline() did not find (DVD time); GetStreamLength() where the length of the file is
@@ -478,6 +495,19 @@ protected:
   //! Hades: the jumps of the times found when the file was opened (times of the file, DVD time), and the
   //! length of its parts (ms; -1: not found, the length of libavformat stands)
   void ScanTimeline();
+  void ApplyTimelineScan(const TimelineScanOutcome& outcome,
+                         std::chrono::steady_clock::time_point started,
+                         bool background);
+  void StopTimelineScan();
+  //! Hades: the time the scan of an internet source has, in its thread (its reads are new requests to the server,
+  //! each one a round trip or two)
+  static constexpr std::chrono::milliseconds TIMELINE_SCAN_TIME_INTERNET{8000};
+  std::thread m_timelineThread;
+  std::atomic<bool> m_timelineAbort{false};
+  std::atomic<bool> m_timelinePending{false};
+  std::chrono::steady_clock::time_point m_timelineDeadline; //!< the end of the time of that scan
+  //! m_timelineJumps, m_timelineLength and m_timelineSpan, written by the thread of the scan
+  mutable CCriticalSection m_timelineSection;
   std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> m_timelineJumps;
   int m_timelineLength = -1;
   //! Hades: the time between the first and the last timestamps of the file (DVD time), where its length is that
