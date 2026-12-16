@@ -50,7 +50,8 @@ static void describe_layout(const AVDRMFrameDescriptor *desc)
  * decoder's pool that hold it (hw_frames_ctx, at least the size of the picture) can be larger,
  * aligned to the blocks of the codec, so the layout of a surface is checked up to 4096x2304, as in
  * the fork's first version. Written as two numbers each, they looked like two limits for the same
- * picture. */
+ * picture. The images are made at the picture's size (make_planes()), not the surface's: what of the
+ * surface is outside the picture is not part of any texture. */
 #define DVBRIDGE_DMABUF_PICTURE_MAX_WIDTH 3840
 #define DVBRIDGE_DMABUF_PICTURE_MAX_HEIGHT 2160
 #define DVBRIDGE_DMABUF_SURFACE_MAX_WIDTH 4096
@@ -110,16 +111,24 @@ static void delete_planes(EGLDisplay display, PFNEGLDESTROYIMAGEKHRPROC destroy,
     }
 }
 
-/* The two planes of a mapped surface as EGL images and textures. On failure nothing is left. */
-static bool make_planes(const struct egl_entry *egl, const AVDRMFrameDescriptor *desc, int pool_width,
-                        int pool_height, EGLImage images[2], struct dvbridge_gl_plane planes[3])
+/* The two planes of a mapped surface as EGL images and textures, of the picture's size (picture_width x
+ * picture_height, at the top left of the surface; the surface's own layout, its pitch and the offset of each
+ * plane, as the descriptor gives it). On failure nothing is left.
+ * Hades: they were of the size of the surface of the decoder's pool, which can be larger than the picture
+ * (a stream coded at 1920x1088 and cropped to 1080 rows): the rows and columns past the picture were then
+ * part of the textures, and every pass that reads a sample at an edge of the picture read them (filters
+ * that replicate the edge of a texture, libplacebo's scalers). The renderer's import takes a texture of
+ * the picture's size alone (dvbridge_gl_frame_import()); Kodi imports the base layer so already
+ * (CVaapi2Texture::Import()). */
+static bool make_planes(const struct egl_entry *egl, const AVDRMFrameDescriptor *desc, int picture_width,
+                        int picture_height, EGLImage images[2], struct dvbridge_gl_plane planes[3])
 {
     for (int i = 0; i < 2; ++i) {
         const AVDRMLayerDescriptor *layer = &desc->layers[i];
         const AVDRMPlaneDescriptor *plane = &layer->planes[0];
         const AVDRMObjectDescriptor *object = &desc->objects[plane->object_index];
-        int width = i ? (pool_width + 1) / 2 : pool_width;
-        int height = i ? (pool_height + 1) / 2 : pool_height;
+        int width = i ? (picture_width + 1) / 2 : picture_width;
+        int height = i ? (picture_height + 1) / 2 : picture_height;
         if (object->format_modifier != DRM_FORMAT_MOD_INVALID &&
             object->format_modifier != DRM_FORMAT_MOD_LINEAR && !egl->modifiers) {
             snprintf(last_error, sizeof(last_error), "modifier=0x%llx without EGL_EXT_image_dma_buf_import_modifiers",
@@ -311,6 +320,14 @@ bool dvbridge_dmabuf_import_cached(struct dvbridge_dmabuf_cache *cache, struct d
                  name ? name : "unknown", hw->width, hw->height, source->width, source->height);
         return false;
     }
+    /* Hades: the picture at the top left of its surface: FFmpeg leaves a crop at the top or the left of a
+     * hardware frame to its caller (only the right and bottom ones go into its size), and the images are
+     * made from the top left (make_planes()). Such a picture is not imported, as one of another layout. */
+    if (source->crop_top || source->crop_left) {
+        snprintf(last_error, sizeof(last_error), "frame cropped at the top (%zu) or the left (%zu)",
+                 source->crop_top, source->crop_left);
+        return false;
+    }
     struct dvbridge_dmabuf candidate = {.display = display, .layout = DVBRIDGE_P010};
     candidate.mapping = av_frame_alloc();
     if (!candidate.mapping) {
@@ -345,7 +362,7 @@ bool dvbridge_dmabuf_import_cached(struct dvbridge_dmabuf_cache *cache, struct d
         }
         cache->pool = hw;
         struct surface_identity identity;
-        if (identify(&identity, desc, hw->width, hw->height)) {
+        if (identify(&identity, desc, source->width, source->height)) {
             ++cache->clock;
             struct cache_entry *found = NULL, *room = NULL;
             for (int i = 0; i < CACHE_ENTRIES && !found; ++i) {
@@ -358,7 +375,7 @@ bool dvbridge_dmabuf_import_cached(struct dvbridge_dmabuf_cache *cache, struct d
             if (!found) {
                 /* the least recently used surface, if every entry has one */
                 cache_drop(cache, room);
-                if (!make_planes(&egl, desc, hw->width, hw->height, room->images, room->planes))
+                if (!make_planes(&egl, desc, source->width, source->height, room->images, room->planes))
                     goto fail;
                 room->identity = identity;
                 room->used = true;
@@ -377,7 +394,7 @@ bool dvbridge_dmabuf_import_cached(struct dvbridge_dmabuf_cache *cache, struct d
         /* (fstat() of a dma-buf does not fail: if it did, the surface is imported for this frame
          * alone, as without a cache) */
     }
-    if (!make_planes(&egl, desc, hw->width, hw->height, candidate.images, candidate.planes))
+    if (!make_planes(&egl, desc, source->width, source->height, candidate.images, candidate.planes))
         goto fail;
     *out = candidate;
     last_error[0] = 0;
