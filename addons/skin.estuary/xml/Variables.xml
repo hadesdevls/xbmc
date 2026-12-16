@@ -1255,4 +1255,99 @@
 		<value condition="Window.IsActive(visualisation) + !String.IsEmpty(MusicPlayer.BMP)">$INFO[MusicPlayer.BMP]</value>
 		<value condition="!String.IsEmpty(ListItem.BMP)">$INFO[ListItem.BMP]</value>
 	</variable>
+	<!-- Hades: the player information, key O. What its overview page says is decided by the window system
+	     (hades.sum.*: the sentence, hades.sum.vbadge and abadge: the badges of the formats) and drawn here -->
+	<variable name="HadesSumHeadVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv)">$LOCALIZE[32700]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_hdr10)">$LOCALIZE[32701]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_sdr)">$LOCALIZE[32702]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10plus)">$LOCALIZE[32703]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10)">$LOCALIZE[32704]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hlg)">$LOCALIZE[32705]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr)">$LOCALIZE[32706]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_lost)">$LOCALIZE[32707]</value>
+		<value>$LOCALIZE[32708]</value>
+	</variable>
+	<variable name="HadesHdrWhyVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noprop)">$LOCALIZE[32720]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noedid)">$LOCALIZE[32721]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),nostatic)">$LOCALIZE[32722]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noeotf)">$LOCALIZE[32723]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noblob) | String.IsEqual(Window(Home).Property(hades.sum.arg),notqueued)">$LOCALIZE[32724]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),setting)">$LOCALIZE[32725]</value>
+	</variable>
+	<variable name="HadesAudioWhyVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$LOCALIZE[32726]</value>
+	</variable>
+	<variable name="HadesSumSubVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),ok)">$LOCALIZE[32710]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),dv_not_native)">$LOCALIZE[32711]$VAR[HadesDVReasonVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_to_sdr)">$LOCALIZE[32712]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_not_sent)">$LOCALIZE[32713]$VAR[HadesHdrWhyVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_failed)">$INFO[Window(Home).Property(hades.sum.arg)] $LOCALIZE[32714]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),step_down)">$LOCALIZE[32715]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),fel_resync)">$LOCALIZE[32716]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$LOCALIZE[32717]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),audio_decoded)">$LOCALIZE[32718]$VAR[HadesAudioWhyVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),unknown_output)">$LOCALIZE[32719]</value>
+	</variable>
+	<variable name="HadesSumTodoVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),tv)">$LOCALIZE[32730]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),mode)">$LOCALIZE[32731]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),choice)">$LOCALIZE[32732]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$LOCALIZE[32733]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$LOCALIZE[32734]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$LOCALIZE[32735]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$LOCALIZE[32736]</value>
+	</variable>
+	<variable name="HadesOvFilmFormatVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.vbadge))">$INFO[Window(Home).Property(hades.sum.vbadge)]</value>
+		<value>$VAR[HadesSourceFormatVar]</value>
+	</variable>
+	<variable name="HadesOvFilmSoundVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.abadge))">$INFO[Window(Home).Property(hades.sum.abadge)]</value>
+		<value>$VAR[AudioCodecVar]</value>
+	</variable>
+	<variable name="HadesOvDVOutVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$LOCALIZE[32780]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$LOCALIZE[32782]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$LOCALIZE[32781]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$LOCALIZE[32783]</value>
+		<value>$LOCALIZE[32784]</value>
+	</variable>
+	<variable name="HadesOvSubtitlesVar">
+		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[SubtitleCodecVar, &#183; ,]</value>
+		<value>$LOCALIZE[32796]</value>
+	</variable>
+	<variable name="HadesOvSignalVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[32785]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">$LOCALIZE[32787]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">$LOCALIZE[32786]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">$LOCALIZE[32788]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">$LOCALIZE[32790]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">$LOCALIZE[32789]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
+	<!-- (the EOTF that the display is told: none while it is Dolby Vision; otherwise what the driver
+	     says, Player.Process(videooutputeotf), where the build has that label) -->
+	<variable name="HadesOvEotfVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[32791]</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),pq)">PQ</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),hlg)">HLG</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),sdr)">$LOCALIZE[32789]</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),hdrgamma)">$LOCALIZE[32790]</value>
+		<value>$INFO[Player.Process(videooutputeotf)]</value>
+	</variable>
+	<variable name="HadesOvLinkVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[32792]</value>
+		<value>$VAR[HadesOutDepthVar]</value>
+	</variable>
+	<variable name="HadesOvSignallingVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)">$LOCALIZE[32794]</value>
+		<value>$LOCALIZE[32793]</value>
+	</variable>
+	<variable name="HadesDVL9Var">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l9),custom)">$LOCALIZE[32811]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.l9)]</value>
+	</variable>
 </includes>

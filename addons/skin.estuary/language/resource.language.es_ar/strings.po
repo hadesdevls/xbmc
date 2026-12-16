@@ -3394,3 +3394,567 @@ msgstr "Para una tarjeta gráfica NVIDIA que envía el sonido a la tele o al rec
 msgctxt "#33800"
 msgid "The list of this folder could not be read to its end ({}). Some of its files may be missing, so nothing is shown. This usually means that the disk or its file system is damaged: check the disk."
 msgstr "No se pudo leer la lista de esta carpeta hasta el final ({}). Puede que falten archivos, así que no se muestra nada. Suele significar que el disco o su sistema de archivos está dañado: revisa el disco."
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, player information (key O): begin
+#. Hades, heading of the player information: native Dolby Vision
+msgctxt "#32700"
+msgid "Dolby Vision, as your TV expects it"
+msgstr "Dolby Vision, como lo espera tu TV"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: Dolby Vision rebuilt as HDR10
+msgctxt "#32701"
+msgid "HDR10, not Dolby Vision"
+msgstr "HDR10, no Dolby Vision"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: Dolby Vision mapped to SDR
+msgctxt "#32702"
+msgid "SDR, not Dolby Vision"
+msgstr "SDR, no Dolby Vision"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an HDR10+ video
+msgctxt "#32703"
+msgid "HDR10+, as the film was made"
+msgstr "HDR10+, como se hizo la película"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an HDR10 video
+msgctxt "#32704"
+msgid "HDR10, as the film was made"
+msgstr "HDR10, como se hizo la película"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an HLG video
+msgctxt "#32705"
+msgid "HLG, as the film was made"
+msgstr "HLG, como se hizo la película"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an SDR video
+msgctxt "#32706"
+msgid "SDR, as the film was made"
+msgstr "SDR, como se hizo la película"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an HDR video whose display is not told
+msgctxt "#32707"
+msgid "SDR: the TV is not told this video is HDR"
+msgstr "SDR: a la TV no se le dice que este video es HDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading while nothing is playing that has a sentence
+msgctxt "#32708"
+msgid "Player information"
+msgstr "Información del reproductor"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: all well
+msgctxt "#32710"
+msgid "Everything is working as intended."
+msgstr "Todo funciona como debe."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, start of the sentence; the reason follows and then a full stop
+msgctxt "#32711"
+msgid "Not sent as Dolby Vision: "
+msgstr "No se envía como Dolby Vision: "
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: Dolby Vision mapped to SDR
+msgctxt "#32712"
+msgid "Dolby Vision is mapped to SDR for this display."
+msgstr "El Dolby Vision se adapta a SDR para esta pantalla."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, start of the sentence; why follows and then a full stop
+msgctxt "#32713"
+msgid "The TV is not told this video is HDR: "
+msgstr "A la TV no se le dice que este video es HDR: "
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence, after a number of frames
+msgctxt "#32714"
+msgid "frames could not be shown in the last 10 seconds."
+msgstr "fotogramas no se pudieron mostrar en los últimos 10 segundos."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: fidelity step-down
+msgctxt "#32715"
+msgid "Your graphics card cannot draw every frame at full precision: the drawing is simplified (see System)."
+msgstr "Tu tarjeta gráfica no puede dibujar cada fotograma a plena precisión: el dibujo se simplifica (mira Sistema)."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: FEL resynchronizing
+msgctxt "#32716"
+msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
+msgstr "La capa de mejora se pone al día tras un salto; mientras tanto se ve la imagen base."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: refresh rate mismatch
+msgctxt "#32717"
+msgid "Motion may be uneven: the display refresh rate does not match the video."
+msgstr "El movimiento puede ir a saltos: la frecuencia de la pantalla no encaja con la del video."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, start of the sentence; why follows and then a full stop
+msgctxt "#32718"
+msgid "Sound is decoded to PCM: "
+msgstr "El sonido se decodifica a PCM: "
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: the output cannot be read
+msgctxt "#32719"
+msgid "What the TV receives could not be read from the graphics driver."
+msgstr "No se pudo leer del controlador gráfico lo que recibe la TV."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why HDR is not sent
+msgctxt "#32720"
+msgid "the connector has no HDR property"
+msgstr "el conector no tiene propiedad HDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why HDR is not sent
+msgctxt "#32721"
+msgid "the display's identification could not be read"
+msgstr "no se pudo leer la identificación de la pantalla"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why HDR is not sent
+msgctxt "#32722"
+msgid "the display declares no HDR"
+msgstr "la pantalla no declara HDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why HDR is not sent
+msgctxt "#32723"
+msgid "the display does not declare this kind of HDR"
+msgstr "la pantalla no declara este tipo de HDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why HDR is not sent
+msgctxt "#32724"
+msgid "the graphics driver did not take the HDR metadata"
+msgstr "el controlador gráfico no aceptó los metadatos HDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why HDR is not sent
+msgctxt "#32725"
+msgid "HDR is turned off in the display settings"
+msgstr "el HDR está desactivado en los ajustes de pantalla"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why the sound is decoded
+msgctxt "#32726"
+msgid "Sync playback to display is on"
+msgstr "«Sincronizar reproducción con la pantalla» está activado"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32730"
+msgid "Check this TV input: its game mode and its Dolby Vision setting."
+msgstr "Revisa esta entrada de la TV: su modo juego y su ajuste de Dolby Vision."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32731"
+msgid "Set the display mode to 3840x2160 at 24 to 60 Hz in the display settings."
+msgstr "Pon el modo de pantalla en 3840x2160 a 24–60 Hz en los ajustes de pantalla."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32732"
+msgid "Choose the output for this video again with the button below, or in the player settings."
+msgstr "Elige otra vez la salida de este video con el botón de abajo, o en los ajustes del reproductor."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32733"
+msgid "Turn on Adjust display refresh rate in the player settings."
+msgstr "Activa «Ajustar la frecuencia de la pantalla» en los ajustes del reproductor."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32734"
+msgid "Check the HDR setting of this TV input and the display settings of Hades."
+msgstr "Revisa el ajuste HDR de esta entrada de la TV y los ajustes de pantalla de Hades."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32735"
+msgid "Turn off Sync playback to display to send the sound untouched."
+msgstr "Desactiva «Sincronizar reproducción con la pantalla» para enviar el sonido sin tocar."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32736"
+msgid "See the System page."
+msgstr "Mira la página Sistema."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, after a number: 2 more notes
+msgctxt "#32737"
+msgid "more notes: see the pages"
+msgstr "notas más: mira las páginas"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, kicker of the first column
+msgctxt "#32740"
+msgid "What the file carries"
+msgstr "Lo que trae el archivo"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, first column
+msgctxt "#32741"
+msgid "The film"
+msgstr "La película"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, kicker of the second column
+msgctxt "#32742"
+msgid "What Hades does"
+msgstr "Lo que hace Hades"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, second column
+msgctxt "#32743"
+msgid "Hades"
+msgstr "Hades"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, kicker of the third column
+msgctxt "#32744"
+msgid "What leaves the box"
+msgstr "Lo que sale de la caja"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, third column
+msgctxt "#32745"
+msgid "Your TV"
+msgstr "Tu TV"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, footer
+msgctxt "#32746"
+msgid "CPU"
+msgstr "CPU"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, footer and heading
+msgctxt "#32747"
+msgid "GPU"
+msgstr "GPU"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, footer: pictures the player dropped
+msgctxt "#32750"
+msgid "Dropped"
+msgstr "Descartados"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, footer: pictures the renderer skipped
+msgctxt "#32751"
+msgid "Skipped"
+msgstr "Saltados"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, footer, after the arrows
+msgctxt "#32752"
+msgid "more pages"
+msgstr "más páginas"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, button of the overview and Dolby Vision pages
+msgctxt "#32753"
+msgid "Change output for this video…"
+msgstr "Cambiar la salida de este video…"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: the part of the picture that is not bars
+msgctxt "#32760"
+msgid "Picture area"
+msgstr "Zona de imagen"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: primaries, transfer function and range of the picture
+msgctxt "#32761"
+msgid "Colour"
+msgstr "Color"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: the colour matrix
+msgctxt "#32762"
+msgid "Matrix"
+msgstr "Matriz"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: peak of the mastering display
+msgctxt "#32763"
+msgid "Mastered at"
+msgstr "Masterizado a"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32764"
+msgid "MaxCLL / MaxFALL (file)"
+msgstr "MaxCLL / MaxFALL (archivo)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: the decoder
+msgctxt "#32765"
+msgid "Decoding"
+msgstr "Decodificación"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: layers of Dolby Vision
+msgctxt "#32767"
+msgid "Enhancement layer"
+msgstr "Capa de mejora"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: blocks of Dolby Vision metadata sent
+msgctxt "#32768"
+msgid "Metadata sent"
+msgstr "Metadatos enviados"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: GPU time per frame
+msgctxt "#32769"
+msgid "Graphics card"
+msgstr "Tarjeta gráfica"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row and heading
+msgctxt "#32771"
+msgid "Sound"
+msgstr "Sonido"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: the transfer function that the display is told
+msgctxt "#32773"
+msgid "HDMI EOTF"
+msgstr "EOTF de HDMI"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: what the link carries
+msgctxt "#32774"
+msgid "Link"
+msgstr "Enlace"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: how Dolby Vision is signalled
+msgctxt "#32775"
+msgid "Signalling"
+msgstr "Señalización"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: what the TV offers for Dolby Vision
+msgctxt "#32776"
+msgid "TV offers"
+msgstr "La TV ofrece"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row: the audio signal
+msgctxt "#32777"
+msgid "Sound out"
+msgstr "Sonido de salida"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value
+msgctxt "#32780"
+msgid "Native, TV-led"
+msgstr "Nativo, TV-led"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value
+msgctxt "#32781"
+msgid "Rebuilt, sent as HDR10"
+msgstr "Reconstruido, enviado como HDR10"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value
+msgctxt "#32782"
+msgid "Rebuilt, sent as HDR10+"
+msgstr "Reconstruido, enviado como HDR10+"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value
+msgctxt "#32783"
+msgid "Rebuilt, mapped to SDR"
+msgstr "Reconstruido, adaptado a SDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value
+msgctxt "#32784"
+msgid "Ordinary, without Dolby Vision"
+msgstr "Normal, sin Dolby Vision"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives
+msgctxt "#32785"
+msgid "Dolby Vision (TV-led)"
+msgstr "Dolby Vision (TV-led)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives
+msgctxt "#32786"
+msgid "HDR10 (PQ)"
+msgstr "HDR10 (PQ)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives
+msgctxt "#32787"
+msgid "HDR10+ (PQ)"
+msgstr "HDR10+ (PQ)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives
+msgctxt "#32788"
+msgid "HLG"
+msgstr "HLG"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives
+msgctxt "#32789"
+msgid "SDR"
+msgstr "SDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the TV receives
+msgctxt "#32790"
+msgid "HDR (gamma)"
+msgstr "HDR (gamma)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: no HDR transfer function is signalled
+msgctxt "#32791"
+msgid "none (Dolby Vision)"
+msgstr "ninguna (Dolby Vision)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: what the link carries
+msgctxt "#32792"
+msgid "DV 12-bit in RGB 8-bit"
+msgstr "DV de 12 bits en RGB de 8 bits"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: signalling
+msgctxt "#32793"
+msgid "Dolby vendor InfoFrame"
+msgstr "InfoFrame de Dolby"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: signalling
+msgctxt "#32794"
+msgid "HDMI 1.4b vendor InfoFrame"
+msgstr "InfoFrame HDMI 1.4b"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, after ms: 9 ms · 33 ms spare
+msgctxt "#32795"
+msgid "spare"
+msgstr "libres"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: subtitles off
+msgctxt "#32796"
+msgid "Off"
+msgstr "Desactivados"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row of the table of levels
+msgctxt "#32798"
+msgid "In the file"
+msgstr "En el archivo"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row of the table of levels
+msgctxt "#32799"
+msgid "Used by Hades"
+msgstr "Que usa Hades"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row of the table of levels
+msgctxt "#32800"
+msgid "Sent to the TV"
+msgstr "Enviados a la TV"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading of the table of levels
+msgctxt "#32801"
+msgid "Dolby Vision metadata levels"
+msgstr "Niveles de metadatos de Dolby Vision"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, legend of the table of levels
+msgctxt "#32802"
+msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them; the others it carries to the TV as they are."
+msgstr "+ el nivel está, - no está. Que usa: Hades lee sus valores y actúa según ellos; los demás los lleva a la TV tal cual."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32803"
+msgid "L3 offsets (min / avg / max)"
+msgstr "L3 desfases (mín / media / máx)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32804"
+msgid "L4 anchor (nits) / power"
+msgstr "L4 ancla (nits) / potencia"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32805"
+msgid "L8 trims, target display ids"
+msgstr "L8 ajustes, id de pantalla"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32806"
+msgid "L9 source primaries"
+msgstr "L9 primarios de origen"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32807"
+msgid "L10 targets (id: nits)"
+msgstr "L10 destinos (id: nits)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32808"
+msgid "L11 type / white point / reference"
+msgstr "L11 tipo / punto blanco / referencia"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32809"
+msgid "L254 DM mode / version"
+msgstr "L254 modo DM / versión"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row
+msgctxt "#32810"
+msgid "L255 run mode / version"
+msgstr "L255 modo de ejecución / versión"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: primaries that are none of the usual ones
+msgctxt "#32811"
+msgid "custom"
+msgstr "propios"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading of the speaker layout
+msgctxt "#32812"
+msgid "Speakers"
+msgstr "Altavoces"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#32815"
+msgid "The levels are shown while a Dolby Vision video plays."
+msgstr "Los niveles se ven mientras se reproduce un video Dolby Vision."
