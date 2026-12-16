@@ -281,6 +281,9 @@ protected:
   //! Hades: the time of a packet of a Blu-ray on the title's timeline, from the play item it was
   //! read in, whatever timeline the packet is on (DemuxPacket::titleShift)
   void SetBlurayTitleShift(DemuxPacket* packet, const AVStream* stream);
+  //! Hades: what FFmpeg is told of the streams of a Blu-ray before avformat_find_stream_info(), so
+  //! that its analysis reads less of the disc (BlurayAnalysis.h)
+  void TellBlurayStreams();
 #endif
   bool IsProgramChange();
   unsigned int HLSSelectProgram();

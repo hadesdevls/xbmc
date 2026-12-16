@@ -19,7 +19,8 @@ if(TARGET ${APP_NAME_LC}::Bluray)
   list(APPEND SOURCES DVDDemuxBluray3D.cpp)
 endif()
 
-set(HEADERS BlurayOffsetMetadata.h
+set(HEADERS BlurayAnalysis.h
+            BlurayOffsetMetadata.h
             BlurayVc1Rate.h
             DemuxMultiSource.h
             DemuxReadStall.h
