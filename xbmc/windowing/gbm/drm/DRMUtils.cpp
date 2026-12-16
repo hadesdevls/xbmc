@@ -59,8 +59,14 @@ std::string DriverOf(int fd)
 }
 
 // An output as the choice among the outputs looks at it (DRMOutputChoice.h). display: its
-// display is looked at too (the EDID), which the name of the output does not take.
-DRMOutput Describe(CDRMConnector& connector, const std::string& device, bool display)
+// display is looked at too (the EDID), which the name of the output does not take. later: for
+// a start of Kodi that is still to come, the display of an HDMI output that is connected and
+// off is looked at as well (by then it is on: WouldChooseAnother()), and what is read of a
+// display is not written to the log again each time.
+DRMOutput Describe(CDRMConnector& connector,
+                   const std::string& device,
+                   bool display,
+                   bool later = false)
 {
   DRMOutput output;
   output.name = connector.GetName();
@@ -70,9 +76,10 @@ DRMOutput Describe(CDRMConnector& connector, const std::string& device, bool dis
   output.usable = output.connected && connector.GetEncoderId() > 0;
   output.nonDesktop = connector.GetPropertyValue("non-desktop").value_or(0) != 0;
   // (only where it can make a difference)
-  if (display && output.usable && output.type == "HDMI-A" && !output.nonDesktop)
+  if (display && (later ? output.connected : output.usable) && output.type == "HDMI-A" &&
+      !output.nonDesktop)
   {
-    const auto info = KODI::UTILS::CDisplayInfo::Create(connector.GetEDID());
+    const auto info = KODI::UTILS::CDisplayInfo::Create(connector.GetEDID(), !later);
     output.dolbyVision = info && info->SupportsStandardDolbyVision();
   }
   return output;
@@ -86,6 +93,9 @@ struct SurveyedDevice
   std::string place; // its address on the bus, or the name of its node
   std::string name; // what tells it from the others: DeviceNames()
   std::string unfit; // why Kodi cannot show itself with it; empty when it can
+  // whether it could be asked this time: one that could not be opened or read says nothing of
+  // what is connected to it
+  bool read{true};
   std::vector<DRMOutput> outputs;
 };
 
@@ -107,18 +117,19 @@ std::string PlaceOf(drmDevicePtr device)
 // device that cannot be asked is not in the way of the others: it has no outputs then.
 // Closing a device that nothing else has open makes the kernel put its console back on it,
 // which turns on the displays connected to it: Survey() relies on that.
-// evenOff: the display of an HDMI output that is connected and off is looked at too, for a
-// start of Kodi that is still to come (by then it is on: WouldChooseAnother()).
-void Look(SurveyedDevice& found, bool atomic, bool evenOff = false)
+// later: the look is for a start of Kodi that is still to come (see Describe()).
+void Look(SurveyedDevice& found, bool atomic, bool later = false)
 {
   found.outputs.clear();
   found.unfit.clear();
+  found.read = true;
 
   const char* node = found.device->nodes[DRM_NODE_PRIMARY];
   const int fd = open(node, O_RDWR | O_CLOEXEC);
   if (fd < 0)
   {
     found.unfit = "it cannot be opened";
+    found.read = false;
     return;
   }
 
@@ -135,25 +146,22 @@ void Look(SurveyedDevice& found, bool atomic, bool evenOff = false)
       for (const uint32_t id : ids)
       {
         CDRMConnector connector(fd, id);
-        DRMOutput output = Describe(connector, "", true);
-        if (evenOff && output.connected && !output.usable && output.type == "HDMI-A" &&
-            !output.nonDesktop)
-        {
-          const auto info = KODI::UTILS::CDisplayInfo::Create(connector.GetEDID());
-          output.dolbyVision = info && info->SupportsStandardDolbyVision();
-        }
-        found.outputs.emplace_back(output);
+        found.outputs.emplace_back(Describe(connector, "", true, later));
       }
     }
-    catch (const std::runtime_error& error)
+    catch (const std::exception& error)
     {
       CLog::LogF(LOGWARNING, "{}: {}", node, error.what());
       found.outputs.clear();
       found.unfit = "its outputs cannot be read";
+      found.read = false;
     }
   }
   else
+  {
     found.unfit = "it has no outputs";
+    found.read = false;
+  }
 
   // Kodi draws with the device that it shows itself on: a device that only shows what
   // another one draws (a USB display, the framebuffer that the firmware left) is not for it.
@@ -192,14 +200,27 @@ std::vector<SurveyedDevice> DevicesToLookAt(const std::vector<drmDevicePtr>& dev
   return found;
 }
 
+// What was found, as it is kept and compared with a later look (DRMOutputChoice.h)
+DRMLook AsLook(const std::vector<SurveyedDevice>& found)
+{
+  DRMLook look;
+  look.outputs = FitOutputs(found);
+  for (const SurveyedDevice& device : found)
+  {
+    look.nodes.emplace_back(device.device->nodes[DRM_NODE_PRIMARY]);
+    look.read.push_back(device.read);
+  }
+  return look;
+}
+
 // Looks at each of them (Look()) and names each so that it is told from the others
-void LookAtAll(std::vector<SurveyedDevice>& found, bool atomic, bool evenOff = false)
+void LookAtAll(std::vector<SurveyedDevice>& found, bool atomic, bool later = false)
 {
   std::vector<std::string> drivers;
   std::vector<std::string> places;
   for (SurveyedDevice& device : found)
   {
-    Look(device, atomic, evenOff);
+    Look(device, atomic, later);
     drivers.emplace_back(device.driver);
     places.emplace_back(device.place);
   }
@@ -727,9 +748,16 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
   m_otherOutputs.clear();
   m_otherDeviceNodes.clear();
   m_devicePosition = 0;
-  m_outputsAtStart.clear();
+  m_lookAtStart = {};
+  m_node.clear();
+  m_otherDevicesPending = false;
   if (needConnector)
     m_atomicAsked = atomic;
+
+  // (devices that have outputs to ask for: with one of them there is nothing to choose)
+  const auto primaries = std::ranges::count_if(
+      devices, [](const drmDevicePtr device)
+      { return device && (device->available_nodes & 1 << DRM_NODE_PRIMARY); });
   if (needConnector && !m_useFirstDevice)
   {
     std::string asked = "Default";
@@ -756,7 +784,7 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
       const std::vector<std::vector<DRMOutput>> outputs = FitOutputs(found);
       const int best = BestDevice(outputs, asked);
       Tell(found, best);
-      m_outputsAtStart = outputs;
+      m_lookAtStart = AsLook(found);
 
       if (best >= 0)
       {
@@ -782,6 +810,9 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
   }
 
   m_chosenAmongDevices = chosen != nullptr;
+  // (their displays are turned off a while after Kodi is up: until then they are not opened
+  // by anything else of Kodi, see OtherDevicesPending())
+  m_otherDevicesPending = !m_otherDeviceNodes.empty();
 
   for (const auto device : devices)
   {
@@ -811,18 +842,22 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
       if (!FindConnector())
         continue;
 
-      // Where the devices were not looked at one by one (there is one, or the first that has a
-      // display is taken), the outputs of this one are what is known of this start.
-      if (m_outputsAtStart.empty())
+      // With one device there was nothing to look at one by one: its outputs, as they were
+      // read just now, are what this start saw. (Where the first of several devices that has
+      // a display is taken, the others were not looked at: nothing is kept, see LookAtStart().)
+      if (m_lookAtStart.Empty() && primaries == 1)
       {
         const std::string driver = DriverOf(m_fd);
         std::vector<DRMOutput> own;
         for (const auto& connector : m_connectors)
           own.emplace_back(Describe(*connector, driver, false));
-        m_outputsAtStart.emplace_back(std::move(own));
+        m_lookAtStart.nodes.emplace_back(device->nodes[DRM_NODE_PRIMARY]);
+        m_lookAtStart.outputs.emplace_back(std::move(own));
+        m_lookAtStart.read.push_back(true);
       }
     }
 
+    m_node = device->nodes[DRM_NODE_PRIMARY];
     CLog::LogF(LOGDEBUG, "Opened device: {}", device->nodes[DRM_NODE_PRIMARY]);
 
     drmVersionPtr version = drmGetVersion(m_fd);
@@ -1144,6 +1179,7 @@ void CDRMUtils::DisableOtherDevices()
   }
 
   m_otherDeviceNodes.clear();
+  m_otherDevicesPending = false;
 }
 
 void CDRMUtils::DestroyDrm()
@@ -1153,6 +1189,7 @@ void CDRMUtils::DestroyDrm()
     close(fd);
   m_otherDeviceFds.clear();
   m_otherDeviceNodes.clear();
+  m_otherDevicesPending = false;
 
   RestoreOriginalMode();
 
@@ -1314,10 +1351,11 @@ DRMOutput CDRMUtils::OutputInUse()
   if (!m_connector)
     return {};
 
-  return Describe(*m_connector, m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName, true);
+  // (its display is not read again for this: who asks knows it already)
+  return Describe(*m_connector, m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName, false);
 }
 
-std::vector<std::vector<DRMOutput>> CDRMUtils::LookAtOutputs()
+DRMLook CDRMUtils::LookAtOutputs()
 {
   const int numDevices = drmGetDevices2(0, nullptr, 0);
   if (numDevices <= 0)
@@ -1329,12 +1367,21 @@ std::vector<std::vector<DRMOutput>> CDRMUtils::LookAtOutputs()
     return {};
   devices.resize(filled);
 
-  std::vector<SurveyedDevice> found = DevicesToLookAt(devices);
-  LookAtAll(found, m_atomicAsked, true);
-  std::vector<std::vector<DRMOutput>> outputs = FitOutputs(found);
+  DRMLook look;
+  try
+  {
+    std::vector<SurveyedDevice> found = DevicesToLookAt(devices);
+    LookAtAll(found, m_atomicAsked, true);
+    look = AsLook(found);
+  }
+  catch (const std::exception& error)
+  {
+    CLog::LogF(LOGWARNING, "{}", error.what());
+    look = {};
+  }
 
   drmFreeDevices(devices.data(), devices.size());
-  return outputs;
+  return look;
 }
 
 std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()

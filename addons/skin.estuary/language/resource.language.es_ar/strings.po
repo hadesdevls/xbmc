@@ -1172,8 +1172,8 @@ msgstr "Se ha conectado una pantalla"
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 #. Question: a display was connected that Kodi would rather show itself on; {0} is the output, {1} the seconds after which Kodi moves by itself
 msgctxt "#31705"
-msgid "A display was connected to {0}. Kodi restarts in {1} seconds to show itself there."
-msgstr "Se ha conectado una pantalla en {0}. Kodi se reinicia en {1} segundos para mostrarse en ella."
+msgid "A display was connected to {0}. With no answer, Kodi restarts in {1} seconds to show itself there."
+msgstr "Se ha conectado una pantalla en {0}. Sin respuesta, Kodi se reinicia en {1} segundos para mostrarse en ella."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 #. Button of the question #31705 that moves Kodi at once

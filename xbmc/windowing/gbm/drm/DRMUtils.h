@@ -16,6 +16,7 @@
 #include "windowing/Resolution.h"
 #include "windowing/gbm/GBMUtils.h"
 
+#include <atomic>
 #include <string>
 #include <utility>
 #include <vector>
@@ -115,18 +116,26 @@ public:
   bool WouldUseAnotherOutput(const std::string& asked);
   //! The output that Kodi shows itself on, as the choice among the outputs looks at it
   //! (DRMOutputChoice.h); one without a name when Kodi shows itself on none
+  //! (whether its display takes Dolby Vision is not looked at: the caller knows its display)
   DRMOutput OutputInUse();
-  //! The outputs of every graphics device as they were when this one was opened for its output,
-  //! in the order of LookAtOutputs(): what a later look is compared with. Empty when no output
-  //! was looked for (Kodi shows itself on none).
-  const std::vector<std::vector<DRMOutput>>& OutputsAtStart() const { return m_outputsAtStart; }
+  //! The node of the device that is open ("/dev/dri/card1"); empty when none is
+  const std::string& GetNode() const { return m_node; }
+  //! The outputs of every graphics device as this start saw them, when it chose its own: what
+  //! a later look is compared with. Empty where the start did not look at every device (no
+  //! output was looked for, or the first of several devices that has a display was taken).
+  const DRMLook& LookAtStart() const { return m_lookAtStart; }
   //! The outputs of every graphics device as they are now, in the order in which the devices
   //! are looked at when Kodi starts; those of a device that Kodi cannot show itself with are
   //! left out. Each device is opened for the question and closed again (the one in use through
   //! a second handle, which is not its master). An output that is asked reads its display
   //! again, which can take its driver a while: not for the thread that draws, and not while a
-  //! video plays (CDRMDisplayWatch sees to both).
-  static std::vector<std::vector<DRMOutput>> LookAtOutputs();
+  //! video plays, nor while OtherDevicesPending() (CDRMDisplayWatch sees to all three).
+  //! Empty when the devices cannot be listed.
+  static DRMLook LookAtOutputs();
+  //! Whether the displays of the devices that Kodi does not use are still to be turned off
+  //! (DisableOtherDevices(), a while after Kodi is up). Turning them off takes being the first
+  //! to open each of those devices: nothing else of Kodi opens a device until it is done.
+  static bool OtherDevicesPending() { return m_otherDevicesPending.load(); }
 
   virtual RESOLUTION_INFO GetCurrentMode();
   virtual std::vector<RESOLUTION_INFO> GetModes();
@@ -192,6 +201,7 @@ private:
   //! Whether the device was last asked for with atomic modesetting (OpenDrm()): a later look at
   //! the devices (LookAtOutputs()) leaves out the same ones
   static inline bool m_atomicAsked{false};
+  static inline std::atomic<bool> m_otherDevicesPending{false}; //!< see OtherDevicesPending()
   //! What tells this device from the others in the name of an output (DRMOutputChoice.h), when
   //! it was chosen among several. Empty when there was nothing to choose: it is the driver then.
   std::string m_deviceName;
@@ -205,7 +215,8 @@ private:
   std::vector<std::string> m_otherDeviceNodes;
   //! Those devices, held open once their outputs were turned off
   std::vector<int> m_otherDeviceFds;
-  std::vector<std::vector<DRMOutput>> m_outputsAtStart; //!< see OutputsAtStart()
+  DRMLook m_lookAtStart; //!< see LookAtStart()
+  std::string m_node; //!< see GetNode()
   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;

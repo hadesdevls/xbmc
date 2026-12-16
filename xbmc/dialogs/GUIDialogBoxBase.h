@@ -37,6 +37,7 @@ public:
   bool HasText() const;
   void SetHeading(const CVariant& heading);
   bool HasHeading() const;
+  std::string GetHeading() const;
   void SetChoice(int iButton, const CVariant &choice);
 protected:
   std::string GetDefaultLabel(int controlId) const;

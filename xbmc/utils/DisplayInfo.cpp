@@ -146,7 +146,7 @@ void CDisplayInfo::DiInfoDeleter::operator()(di_info* p)
   di_info_destroy(p);
 }
 
-std::unique_ptr<CDisplayInfo> CDisplayInfo::Create(const std::vector<uint8_t>& edid)
+std::unique_ptr<CDisplayInfo> CDisplayInfo::Create(const std::vector<uint8_t>& edid, bool log)
 {
   auto info = std::unique_ptr<CDisplayInfo>(new CDisplayInfo(edid));
   if (!info->IsValid())
@@ -154,7 +154,8 @@ std::unique_ptr<CDisplayInfo> CDisplayInfo::Create(const std::vector<uint8_t>& e
 
   info->Parse();
 
-  info->LogInfo();
+  if (log)
+    info->LogInfo();
 
   return info;
 }
