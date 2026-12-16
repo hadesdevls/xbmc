@@ -520,6 +520,23 @@ uint32_t CDRMUtils::DrmOpaqueFbGetFromBo(struct gbm_bo* bo)
   // extra pixel storage. Never let scanout alpha blend a packed DV transport.
   uint32_t handles[4]{}, strides[4]{}, offsets[4]{};
   uint64_t modifiers[4]{};
+  // Hades: a framebuffer made of a dumb buffer of the driver (drm_fb::own): the view of that buffer,
+  // never of the small buffer of GBM that stands for it in Kodi's queue
+  if (const drm_fb::Own* own = OwnFramebufferOf(bo))
+  {
+    handles[0] = own->handle;
+    strides[0] = own->pitch;
+    modifiers[0] = own->modifier;
+    if (drmModeAddFB2WithModifiers(m_fd, own->width, own->height, DRM_FORMAT_XRGB8888, handles,
+                                   strides, offsets, modifiers, &fb->opaque_fb_id,
+                                   DRM_MODE_FB_MODIFIERS) != 0)
+    {
+      fb->opaque_fb_id = 0;
+      CLog::LogF(LOGERROR, "Cannot create opaque transport framebuffer of a dumb buffer: {}",
+                 strerror(errno));
+    }
+    return fb->opaque_fb_id;
+  }
 #if defined(HAS_GBM_MODIFIERS)
   const int planes = gbm_bo_get_plane_count(bo);
   if (planes < 1 || planes > 4)
@@ -2226,6 +2243,26 @@ bool CDRMUtils::FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) c
     return false;
   }
 
+  // Hades: a dumb buffer of the driver, which the buffer of GBM only stands for (drm_fb::own): what
+  // its framebuffer was made of
+  if (const drm_fb::Own* own = OwnFramebufferOf(bo))
+  {
+    if (own->modifier != DRM_FORMAT_MOD_LINEAR)
+      wrong = StringUtils::Format("its framebuffer was made with the modifier {}, not "
+                                  "DRM_FORMAT_MOD_LINEAR",
+                                  DRMHELPERS::ModifierToString(own->modifier));
+    else if (!STEREO::SecondEyeAligned(own->pitch, StereoModeOf(*m_mode),
+                                       STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT))
+      wrong = StringUtils::Format("with its pitch of {} bytes the second eye begins at byte {}, "
+                                  "which is no multiple of {}",
+                                  own->pitch, static_cast<uint64_t>(own->pitch) * m_mode->vtotal,
+                                  STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
+    else if (own->width < m_mode->hdisplay || own->height < ScanoutHeight())
+      wrong = StringUtils::Format("it is {}x{}, smaller than the frame of {}x{}", own->width,
+                                  own->height, m_mode->hdisplay, ScanoutHeight());
+    return wrong.empty();
+  }
+
 #if defined(HAS_GBM_MODIFIERS)
   const uint64_t modifier = gbm_bo_get_modifier(bo);
   const uint32_t pitch = gbm_bo_get_stride_for_plane(bo, 0);
@@ -2255,6 +2292,16 @@ std::string CDRMUtils::DescribeFramePackedBuffer(struct gbm_bo* bo) const
 {
   if (!bo || !FramePackedByOffsets())
     return {};
+  // Hades: a dumb buffer of the driver (drm_fb::own), as its framebuffer was made
+  if (const drm_fb::Own* own = OwnFramebufferOf(bo))
+    return StringUtils::Format(
+        "a dumb buffer of {}x{} ({}), pitch {} bytes, modifier {}, the second eye from line {} "
+        "(byte {}), for a mode of {}x{} with {} lines in all",
+        own->width, own->height,
+        DRMHELPERS::FourCCToString(static_cast<const drm_fb*>(gbm_bo_get_user_data(bo))->format),
+        own->pitch, DRMHELPERS::ModifierToString(own->modifier), m_mode->vtotal,
+        static_cast<uint64_t>(own->pitch) * m_mode->vtotal, m_mode->hdisplay, m_mode->vdisplay,
+        ScanoutHeight());
 #if defined(HAS_GBM_MODIFIERS)
   const uint32_t pitch = gbm_bo_get_stride_for_plane(bo, 0);
   return StringUtils::Format(

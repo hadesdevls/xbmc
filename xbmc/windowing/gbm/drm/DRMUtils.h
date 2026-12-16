@@ -11,6 +11,7 @@
 #include "DRMConnector.h"
 #include "DRMCrtc.h"
 #include "DRMEncoder.h"
+#include "DRMFramebuffer.h"
 #include "DRMOutputChoice.h"
 #include "DRMPlane.h"
 #include "DRMSoundOutputs.h"
@@ -45,14 +46,6 @@ constexpr const char* SETTING_VIDEOSCREEN_COLORRANGE = "videoscreen.colorrange";
 //
 // amdgpu drm driver needs at least 1 primary plane to active when doing a modeset
 inline constexpr int QUIRK_NEEDSPRIMARY = 1 << 0;
-
-struct drm_fb
-{
-  struct gbm_bo* bo = nullptr;
-  uint32_t fb_id;
-  uint32_t format;
-  uint32_t opaque_fb_id = 0;
-};
 
 struct outputformat
 {

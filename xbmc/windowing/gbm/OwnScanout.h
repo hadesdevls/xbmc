@@ -180,12 +180,17 @@ struct OwnDmaBuf
  * Where GBM cannot make those (NVIDIA's GBM refuses a linear buffer for scanout and rendering), they
  * are the driver's own dumb buffers (Memory::DUMB): nvidia-drm makes a dumb buffer pitch linear, for
  * scanout, in video memory on a card that has it (nvidia-drm-gem-nvkms-memory.c,
- * nv_drm_dumb_create()), which its display engine scans out. Each is made on Kodi's DRM file, given
- * a dma-buf, its handle closed at once (the dma-buf holds the memory), and imported into GBM, whose
- * buffer then holds the only handle of it: gbm_bo_destroy() closes nothing else. Where the EGL of
- * the driver cannot draw into such a buffer, the frame drawn into the framebuffer object of the
- * frame is read back and copied by the processor into the buffer, flipped, in each frame
- * (CopiesOnCpu(): checked before use like the rest).
+ * nv_drm_dumb_create()), which its display engine scans out. GBM takes no part in them: NVIDIA's
+ * GBM refuses to import one ("Invalid argument", issue #33, RTX 5090 with 1.2.2). Each is made on
+ * Kodi's DRM file, its framebuffer is made of its handle with DRM_FORMAT_MOD_LINEAR, and a small
+ * buffer of GBM stands for it in Kodi's queue, which holds buffers of GBM: the user data of that
+ * small buffer is the framebuffer (drm_fb::own, DRMFramebuffer.h), which CDRMUtils::DrmFbGetFromBo()
+ * gives for it. The small buffer is never drawn into or shown. Each dumb buffer is mapped for the
+ * processor. Where the EGL of the driver imports it (its dma-buf), the GPU flips each frame into it,
+ * as into GBM's, and that the GPU writes where the display engine reads is checked through the
+ * mapping before use (DumbLayoutProbe()); otherwise, or where that check fails, the frame drawn
+ * into the framebuffer object of the frame is read back and copied by the processor into the
+ * buffer, flipped, in each frame (CopiesOnCpu(): checked before use like the rest).
  */
 class COwnScanout : public IOwnBuffers
 {
@@ -198,7 +203,7 @@ public:
   enum class Memory
   {
     GBM, //!< gbm_bo_create*(), for scanout and rendering
-    DUMB, //!< dumb buffers of the DRM driver, imported into GBM by their dma-buf (8 bits only)
+    DUMB, //!< dumb buffers of the DRM driver, with framebuffers of their own (8 bits only)
   };
 
   ~COwnScanout() override;
@@ -245,6 +250,14 @@ public:
                               uint32_t format,
                               uint8_t* target,
                               uint32_t pitch);
+  /*!
+   * \brief (Hades) Whether a row of a buffer of \p format (8 bits, MemoryIsBgra()) holds, in its
+   *        first four pixels, the values of the probes (\p probe) or black: what the GPU's flip or
+   *        the processor's copy of a probe frame leaves in its bottom row and in its top row
+   * \param[out] failed which value was not, in plain words (\p where names the row)
+   */
+  static bool RowHolds(
+      const uint8_t* row, uint32_t format, bool probe, const char* where, std::string& failed);
 
   //! The format is one these buffers can be made of (8-bit, 10-bit or half-float RGB)
   static bool Supported(uint32_t format);
@@ -321,11 +334,14 @@ private:
 
   struct Buffer
   {
+    //! (Hades: for Memory::DUMB, the small buffer of GBM that stands for the dumb one in Kodi's
+    //! queue, whose user data is the framebuffer of the dumb one: drm_fb::own)
     gbm_bo* bo{nullptr};
     EGLImageKHR image{EGL_NO_IMAGE_KHR};
     unsigned int renderbuffer{0};
     unsigned int framebuffer{0};
-    //! (Hades) Memory::DUMB: its pitch and, where the frames are copied, its mapping
+    //! (Hades) Memory::DUMB: its handle on the DRM file, its pitch and its mapping
+    uint32_t dumbHandle{0};
     uint32_t pitch{0};
     uint8_t* map{nullptr};
     size_t mapSize{0};
@@ -334,10 +350,17 @@ private:
   void ReleaseTargets();
   //! (Hades) The frame read back from its framebuffer object and copied into the buffer at index
   bool CopyOut(unsigned int index, std::string& failed);
-  //! (Hades) The copy checked: four pixels of the bottom row of the frame come back from the top
-  //! row of the first buffer, and its bottom row stays black; the buffer is black after
+  //! (Hades) The copy checked: four pixels of the bottom row of the frame come back from the
+  //! bottom row of the first buffer (its last one in memory, the last line that the display
+  //! shows), and its top row stays black; the buffer is black after
   bool CopyProbe(std::string& failed);
+  //! (Hades) Memory::DUMB drawn by the GPU: for each buffer, four pixels of the bottom row of the
+  //! frame, flipped by the GPU into it, are read by the processor through its mapping where the
+  //! display engine reads them, at its pitch (its last row), and its first row is black; each
+  //! buffer is black after
+  bool DumbLayoutProbe(std::string& failed);
   Memory m_memory{Memory::GBM};
+  int m_drmFd{-1}; //!< (Hades) Memory::DUMB: the DRM file that the dumb buffers are of
   bool m_copy{false};
   bool m_readBgra{false};
   std::string m_copyReason;

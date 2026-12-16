@@ -1236,17 +1236,22 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
   const auto rows = FP_OWN::RowsOf(mode);
   const bool dumb = own->MemoryKind() == COwnScanout::Memory::DUMB;
   const std::string made =
-      dumb ? "that the driver allocates as dumb buffers (video memory, for scanout; of Kodi's own "
-             "buffers, " +
+      dumb ? "that the driver allocates as dumb buffers (video memory, for scanout; each with a "
+             "framebuffer of its own, without GBM; of Kodi's own buffers, " +
                  gbmWhat + ")"
            : std::string("that Kodi allocates itself for scanout");
   const std::string how =
       own->CopiesOnCpu()
           ? "drawn upright, read back and copied from top to bottom by the processor into the "
-            "buffer when each frame is swapped (the EGL of the driver cannot draw into them: " +
+            "buffer when each frame is swapped, the same bytes (the EGL of the driver cannot draw "
+            "into them: " +
                 own->CopyReason() + ")"
-          : std::string("drawn upright and flipped from top to bottom by the GPU when each frame "
-                        "is swapped");
+          : std::string(dumb ? "drawn upright and flipped from top to bottom by the GPU when each "
+                               "frame is swapped (the EGL of the driver imports them; what the "
+                               "GPU draws was read back by the processor where the display "
+                               "engine reads it)"
+                             : "drawn upright and flipped from top to bottom by the GPU when each "
+                               "frame is swapped");
   CLog::LogF(LOGINFO,
              "3D output: the driver refused the window's buffer in a test commit of the "
              "frame-packed mode ({}) and takes Kodi's own: {}. The frame goes out in {} buffers "

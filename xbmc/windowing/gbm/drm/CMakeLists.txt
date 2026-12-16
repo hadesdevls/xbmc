@@ -15,6 +15,7 @@ set(HEADERS BootOption.h
             DRMCrtc.h
             DRMDisplayWatch.h
             DRMEncoder.h
+            DRMFramebuffer.h
             DRMLegacy.h
             DRMMonitorConfirm.h
             DRMObject.h
