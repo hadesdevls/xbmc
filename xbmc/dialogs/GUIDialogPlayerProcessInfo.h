@@ -17,4 +17,11 @@ public:
   ~CGUIDialogPlayerProcessInfo(void) override;
 
   bool OnAction(const CAction &action) override;
+
+protected:
+  void OnWindowLoaded() override;
+
+private:
+  //! Hades: the skin's dialog shows the player information of Hades (CGUIDialogHadesPlayerInfo)
+  bool m_showsHades = false;
 };

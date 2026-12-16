@@ -715,6 +715,12 @@
       <title>PlayerProcessInfo</title>
     </remote>
   </PlayerProcessInfo>
+  <!-- Hades: the player information of Hades (CGUIDialogHadesPlayerInfo) -->
+  <hadesplayerinfo>
+    <remote>
+      <title>PlayerProcessInfo</title>
+    </remote>
+  </hadesplayerinfo>
   <FullScreenLiveTV>
     <remote>
       <last>Number0</last>
