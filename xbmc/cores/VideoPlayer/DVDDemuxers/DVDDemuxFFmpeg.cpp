@@ -20,6 +20,7 @@
 #include "commons/Exception.h"
 #include "cores/FFmpeg.h"
 #include "cores/MenuType.h"
+#include "cores/VideoPlayer/MultiviewChoice.h"
 #include "filesystem/CurlFile.h"
 #include "filesystem/Directory.h"
 #include "filesystem/File.h"
@@ -2201,6 +2202,49 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           stereoMode = GetStereoModeFromMetadata(m_pFormatContext->metadata);
         if (!stereoMode.empty())
           st->stereo_mode = stereoMode;
+
+        // Hades: a track whose two eyes are coded as two views (H.264 MVC, as a Matroska file
+        // made of a 3D Blu-ray has it) is announced as what its decoder gives, one picture with
+        // both eyes side by side, and marked for that decoder. Only when the private data of the
+        // codec says that there is a second view, the setting allows it, this build has that
+        // decoder and the container names no layout within the picture
+        // (KODI::MULTIVIEW::TwoViews): any other track is the stream it always was.
+        if (pStream->codecpar->codec_id == AV_CODEC_ID_H264 &&
+            pStream->codecpar->extradata_size > 0 &&
+            KODI::MULTIVIEW::HasMvcConfiguration(pStream->codecpar->extradata,
+                                                 pStream->codecpar->extradata_size))
+        {
+          const std::string containerMode = st->stereo_mode;
+          KODI::MULTIVIEW::Track track;
+          track.h264 = true;
+          track.allowed = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+              CSettings::SETTING_VIDEOPLAYER_HADES3DMVC);
+          track.decoder = avcodec_find_decoder_by_name(KODI::MULTIVIEW::DECODER_NAME) != nullptr;
+          track.extradata = pStream->codecpar->extradata;
+          track.extradataSize = pStream->codecpar->extradata_size;
+          track.stereoMode = containerMode;
+          if (const auto baseEye = KODI::MULTIVIEW::TwoViews(track))
+          {
+            st->multiview = true;
+            st->multiviewBaseRight = *baseEye == KODI::MULTIVIEW::BaseEye::RIGHT;
+            st->stereo_mode = KODI::MULTIVIEW::PACKED_STEREO_MODE;
+            CLog::Log(LOGINFO,
+                      "CDVDDemuxFFmpeg::AddStream - stream {}: H.264 with a second view (MVC); "
+                      "both views are to be decoded, the base view as the {} eye (the container "
+                      "says \"{}\")",
+                      pStream->index, st->multiviewBaseRight ? "right" : "left", containerMode);
+          }
+          else
+          {
+            CLog::Log(LOGINFO,
+                      "CDVDDemuxFFmpeg::AddStream - stream {}: H.264 with a second view (MVC) "
+                      "that is not decoded ({}); its base view plays, as before",
+                      pStream->index,
+                      !track.allowed   ? "the setting is off"
+                      : !track.decoder ? "this build has no decoder for it"
+                                       : "the container names another layout");
+          }
+        }
 
 
         if (m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD))
