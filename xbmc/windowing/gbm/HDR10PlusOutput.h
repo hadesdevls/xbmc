@@ -124,6 +124,21 @@ public:
   }
 
   bool Refused() const { return m_refused; }
+
+  /*!
+   * \brief A value of HDR10PLUS_VSIF that a previous session left on the connector (Kodi killed
+   *        or crashed while it sent HDR10+) is staged as 0 for the first commit of this one: the
+   *        driver would otherwise send that InfoFrame with every frame, over SDR and HDR10 too,
+   *        and the Dolby Vision tunnel is refused while it is set. True when there was one.
+   */
+  template<typename Drm, typename Connector>
+  static bool ClearLeftover(Drm& drm, Connector& connector)
+  {
+    if (!connector.SupportsProperty(PROPERTY) ||
+        connector.GetPropertyValue(PROPERTY).value_or(0) == 0)
+      return false;
+    return drm.AddProperty(&connector, PROPERTY, 0);
+  }
   bool Active() const { return m_queued.has_value(); }
 
 private:
