@@ -515,13 +515,14 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   // was not shown may have started one)
   dvbridge_render_set_frame_period(m_renderer, base.duration);
   dvbridge_gl_frame bl{}, el{};
-  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes))
+  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
+                                base.chroma))
     return Fail("base-layer-import");
   double elPts = std::numeric_limits<double>::quiet_NaN();
   if (enhancement)
   {
     if (dvbridge_gl_frame_import(&el, m_gl->gpu, enhancement->layout, enhancement->width,
-                                 enhancement->height, enhancement->planes))
+                                 enhancement->height, enhancement->planes, enhancement->chroma))
     {
       bl.frame.enhancement_layer = &el.frame;
       elPts = enhancement->pts;
@@ -782,6 +783,7 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
   layer.width = enhancement->width;
   layer.height = enhancement->height;
   layer.pts = static_cast<double>(enhancement->pts);
+  layer.chroma = enhancement->chroma_location;
   for (int i = 0; i < 3; ++i)
     layer.planes[i] = imported.planes[i];
   bool result = Prepare(base, &layer, metadata, geometry, allowPacked);
@@ -893,7 +895,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   const CKeptGLState kept;
   TakeStaleGLErrors("a picture is reconstructed");
   dvbridge_gl_frame bl{}, el{};
-  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes))
+  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
+                                base.chroma))
   {
     m_convertFailed += again ? 0 : 1;
     return Fail("base-layer-import");
@@ -919,7 +922,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     mapped = dvbridge_dmabuf_import_cached(m_layerCache, &imported, enhancement);
     if (mapped)
       layered = dvbridge_gl_frame_import(&el, m_gl->gpu, imported.layout, enhancement->width,
-                                         enhancement->height, imported.planes);
+                                         enhancement->height, imported.planes,
+                                         enhancement->chroma_location);
     if (layered)
     {
       bl.frame.enhancement_layer = &el.frame;

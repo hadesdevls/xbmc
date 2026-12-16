@@ -25,14 +25,20 @@ void main()
 {
     ivec2 p = ivec2(gl_FragCoord.xy);
     if (flip_y != 0u) p.y = 2159 - p.y;
-    ivec2 q = ivec2(p.x & ~1, p.y);
-    vec3 a = clamp(texelFetch(pq_input, q, 0).rgb, 0.0, 1.0);
-    vec3 b = clamp(texelFetch(pq_input, q + ivec2(1, 0), 0).rgb, 0.0, 1.0);
+    // Hades: the luma of each pixel is its own; the chroma of a pair of pixels is that of its even
+    // pixel. 4:2:2 over HDMI is co-sited: a receiver puts the chroma of a pair on its even pixel.
+    // The picture has its chroma samples where the stream has them (dvbridge_gl_frame_import()):
+    // with the left or top-left siting of HEVC, on the even pixels, where the scaler (Lanczos)
+    // keeps each sample as it is. The mean of the two pixels was half a pixel to the right of
+    // where the receiver puts it, and blurred. (A filter centred on the even pixel would reach
+    // past the pair, which the direct way, dvbridge_render.c, cannot.)
+    vec3 s = clamp(texelFetch(pq_input, p, 0).rgb, 0.0, 1.0);
+    vec3 a = clamp(texelFetch(pq_input, ivec2(p.x & ~1, p.y), 0).rgb, 0.0, 1.0);
+    float ys = dot(s, vec3(.2627, .6780, .0593));
     float ya = dot(a, vec3(.2627, .6780, .0593));
-    float yb = dot(b, vec3(.2627, .6780, .0593));
-    uint y = uint(floor(256.0 + 3504.0 * ((p.x & 1) == 0 ? ya : yb) + .5));
-    float cb = 2048.0 + 3584.0 * ((a.b - ya) + (b.b - yb)) / (2.0 * 1.8814);
-    float cr = 2048.0 + 3584.0 * ((a.r - ya) + (b.r - yb)) / (2.0 * 1.4746);
+    uint y = uint(floor(256.0 + 3504.0 * ys + .5));
+    float cb = 2048.0 + 3584.0 * (a.b - ya) / 1.8814;
+    float cr = 2048.0 + 3584.0 * (a.r - ya) / 1.4746;
     uint c = uint(floor(((p.x & 1) == 0 ? cb : cr) + .5));
     uint index = uint(p.y * 3840 + p.x);
     uint packet = index / 3072u;

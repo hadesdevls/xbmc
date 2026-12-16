@@ -31,6 +31,8 @@ public:
     //! Hades: the duration of a frame of the stream, in the units of pts; 0 when not known
     //! (dvbridge_set_frame_period())
     double duration;
+    //! Hades: where the chroma samples of the picture are (dvbridge_gl_frame_import())
+    AVChromaLocation chroma = AVCHROMA_LOC_UNSPECIFIED;
   };
 
   CDVBridgeGLES() = default;
