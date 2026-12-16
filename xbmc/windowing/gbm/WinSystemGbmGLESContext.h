@@ -514,7 +514,8 @@ private:
   static constexpr int TILES_GUI_DV = 2;
   static constexpr int TILES_GUI_HDR = 3;
   int m_tilesKind{0};
-  //! ... this frame's pass 7 mask was asked for, or came (the GUI texture's is not made then)
+  //! ... this frame's pass 7 mask was asked for, or came (the GUI texture's is not made then);
+  //! false at the start of every frame (BeginGuiComposite())
   bool m_packerTried{false};
   //! ... the mask of the GUI texture that waits is for the Dolby Vision composite
   bool m_hdrMaskDv{false};
