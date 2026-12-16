@@ -653,8 +653,13 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
                          "unless it fails on this GPU, which the log then says");
     }
     // Hades: and the conversion of the IPT tunnel (where it is chosen) by one compute pass that
-    // takes each pixel once, where the fragment passes take the left pixel of a pair twice
-    if (computeRows && dvbridge_render_compute_ipt_usable(m_renderer))
+    // takes each pixel once, where the fragment passes take the left pixel of a pair twice; or
+    // by neither, where its passes could not be made on this GPU (then the pictures go out as
+    // composed, in YCbCr)
+    if (!dvbridge_render_can_ipt(m_renderer))
+      CLog::Log(LOGWARNING, "DVBridge: the passes of the IPT tunnel could not be made on this GPU: "
+                            "where it is chosen, the pictures go out as composed (YCbCr)");
+    else if (computeRows && dvbridge_render_compute_ipt_usable(m_renderer))
     {
       m_computeIptSaid = true;
       CLog::Log(LOGINFO, "DVBridge: the conversion of the IPT tunnel, where it is chosen, is made by a "

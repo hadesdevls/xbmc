@@ -683,6 +683,11 @@ bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *rendere
 #define DVBRIDGE_RENDER_COMPUTE_IPT 1
 bool dvbridge_render_compute_ipt_usable(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_ipt_computed(const struct dvbridge_renderer *renderer);
+/* Hades: whether the passes of the IPT tunnel were made on this GPU at all
+ * (dvbridge_source_can_ipt()); without them, a picture of the source transport goes out as composed
+ * where the tunnel is asked for */
+#define DVBRIDGE_RENDER_CAN_IPT 1
+bool dvbridge_render_can_ipt(const struct dvbridge_renderer *renderer);
 /* Hades: which forms of pass 4 of the source transport take the even pixel's codes of a pair drawn
  * over from the invocation next to it (dvbridge_source_quad(): bit 1, the GUI read in place; bit 0,
  * the composited picture, is never set); 0 without quad operations, and in the reference of a check
