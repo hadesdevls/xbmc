@@ -4801,3 +4801,15 @@ msgstr "Un bloque que Hades no puede usar"
 msgctxt "#41923"
 msgid "Not read from the TV"
 msgstr "No se pudo leer de la tele"
+
+#. Hades: label of the entry "Restart into Windows" of the power menu, and heading of its message (core #42240)
+#: addons/skin.estuary/xml/DialogButtonMenu.xml
+msgctxt "#34240"
+msgid "Restart into Windows"
+msgstr "Reiniciar en Windows"
+
+#. Hades: message of builtin RebootToWindows when the firmware does not take the next start (core #42241)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#34241"
+msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
+msgstr "No se ha podido preparar el PC para que arranque Windows la próxima vez, así que no se ha reiniciado. No ha cambiado nada. Para ir a Windows, reinicia y elígelo en el menú de arranque del PC."

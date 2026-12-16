@@ -56,6 +56,11 @@
 						<visible>System.CanReboot</visible>
 					</item>
 					<item>
+						<label>$ADDON[skin.estuary 34240]</label>
+						<onclick>RebootToWindows</onclick>
+						<visible>System.CanRebootToWindows</visible>
+					</item>
+					<item>
 						<label>$ADDON[skin.estuary 32501]</label>
 						<onclick>RestartApp()</onclick>
 						<visible>System.Platform.Linux</visible>

@@ -27928,3 +27928,15 @@ msgstr ""
 msgctxt "#42121"
 msgid "A few SDR videos (some Ultra HD Blu-rays and some streams) are made with the wider colours of BT.2020. Off (the default): they are converted to the ordinary colours of BT.709, as Kodi always does, and colours outside them are clipped. On: they go out as they are, with the menus and subtitles converted to match, on a display that says it takes BT.2020 (in its EDID); elsewhere they play as with this off. Other videos are not affected. kodi.log says how each such video goes out. Applies from the next video."
 msgstr ""
+
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+#. Hades: label of the entry "Restart into Windows" of the power menu (Estuary: DialogButtonMenu.xml) and heading of its message; translated in Estuary (#34240)
+msgctxt "#42240"
+msgid "Restart into Windows"
+msgstr ""
+
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+#. Hades: message of builtin RebootToWindows when the firmware does not take the next start; translated in Estuary (#34241)
+msgctxt "#42241"
+msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
+msgstr ""

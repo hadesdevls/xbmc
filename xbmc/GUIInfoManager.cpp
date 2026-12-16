@@ -1818,6 +1818,13 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     @return **True** if Kodi can reboot the system.
 ///     <p>
 ///   }
+///   \table_row3{   <b>`System.CanRebootToWindows`</b>,
+///                  \anchor System_CanRebootToWindows
+///                  _boolean_,
+///     @return **True** if the UEFI firmware of the PC has a boot entry of Windows that the next start can be set
+///     to, once (LibreELEC Hades: builtin RebootToWindows).
+///     <p>
+///   }
 ///   \table_row3{   <b>`System.ScreenSaverActive`</b>,
 ///                  \anchor System_ScreenSaverActive
 ///                  _boolean_,
@@ -2269,7 +2276,7 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     <p>
 ///   }
 // clang-format off
-constexpr std::array<InfoMap, 75> system_labels = {{
+constexpr std::array<InfoMap, 76> system_labels = {{
     {"hasnetwork",              SYSTEM_ETHERNET_LINK_ACTIVE},
     {"hasmediadvd",             SYSTEM_MEDIA_DVD},
     {"hasmediaaudiocd",         SYSTEM_MEDIA_AUDIO_CD},
@@ -2290,6 +2297,7 @@ constexpr std::array<InfoMap, 75> system_labels = {{
     {"cansuspend",              SYSTEM_CAN_SUSPEND},
     {"canhibernate",            SYSTEM_CAN_HIBERNATE},
     {"canreboot",               SYSTEM_CAN_REBOOT},
+    {"canreboottowindows",      SYSTEM_CAN_REBOOT_TO_WINDOWS}, // Hades
     {"screensaveractive",       SYSTEM_SCREENSAVER_ACTIVE},
     {"dpmsactive",              SYSTEM_DPMS_ACTIVE},
     {"cputemperature",          SYSTEM_CPU_TEMPERATURE}, // labels from here

@@ -105,6 +105,7 @@ bool CBuiltins::IsSystemPowerdownCommand(const std::string& execString)
 
   // Check if action is resulting in system powerdown.
   if (execute == "reboot"    ||
+      execute == "reboottowindows" ||
       execute == "restart"   ||
       execute == "reset"     ||
       execute == "powerdown" ||
