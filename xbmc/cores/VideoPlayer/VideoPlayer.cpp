@@ -63,11 +63,12 @@
 #include "interfaces/AnnouncementManager.h"
 #include "jobs/JobQueue.h"
 #include "messaging/ApplicationMessenger.h"
+#include "pictures/HdrPicture.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
-#include "settings/Settings.h"
 #include "settings/MediaSettings.h"
+#include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/Event.h"
 #include "threads/SingleLock.h"
@@ -933,6 +934,12 @@ bool IsHadesPatterns(const CFileItem& item)
 {
   return StringUtils::StartsWith(item.GetDynPath(), HADES_PATTERNS_FOLDER);
 }
+
+// Hades: a file whose pictures stay as long as its times say (the test patterns, the still of a photo of HDR)
+bool IsHadesStills(const CFileItem& item)
+{
+  return IsHadesPatterns(item) || KODI::PICTURES::HDRPICTURE::IsStill(item.GetDynPath());
+}
 } // unnamed namespace
 
 bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
@@ -979,6 +986,7 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
   std::unique_lock itemLock(m_itemSection);
   m_item = file;
   m_hadesPatterns = IsHadesPatterns(m_item);
+  m_hadesStills = IsHadesStills(m_item);
   m_hadesStillsDrained = false;
   m_playerOptions = options;
   itemLock.unlock();
@@ -2542,8 +2550,9 @@ void CVideoPlayer::PlayLoop()
       // patterns, after a seek near the end) are in the decoder and the renderer, waiting for their
       // time an hour apart, and the queues are empty. Ending here would show them at once and stop:
       // the player waits for the time of the end, as it plays (a seek, a stop or another file is
-      // handled meanwhile), and then ends as any file does.
-      if (m_hadesPatterns)
+      // handled meanwhile), and then ends as any file does. The same for the still of a photo of HDR:
+      // its two pictures are read at once, and it stays as long as its time says.
+      if (m_hadesStills)
       {
         // (once after each seek, as at the end of any file: the decoder gives the pictures that it
         // keeps back, its frame threads' among them; ending is what waits)
@@ -3942,8 +3951,8 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
   // Hades: the test patterns (the package hades-patterns) are pictures that stay on the screen an hour each, one
   // after the other, and nothing else plays with them: their times are the file's. Without this, the jump of an
   // hour to the next picture would be taken for a break in the stream and closed, and every pattern would be shown
-  // for one frame.
-  if (m_hadesPatterns)
+  // for one frame. The same for the still of a photo of HDR (pictures/HdrPicture.h): its picture again at the end.
+  if (m_hadesStills)
     return false;
 
   if( pPacket->dts == DVD_NOPTS_VALUE || current.dts == DVD_NOPTS_VALUE)
@@ -4654,6 +4663,7 @@ void CVideoPlayer::HandleMessages()
       std::unique_lock itemLock(m_itemSection);
       m_item = msg.GetItem();
       m_hadesPatterns = IsHadesPatterns(m_item);
+      m_hadesStills = IsHadesStills(m_item);
       m_playerOptions = msg.GetOptions();
       itemLock.unlock();
       m_seekPending->Clear(); // (Hades)
@@ -6563,8 +6573,9 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   std::shared_ptr<CDVDInputStream::IMenus> pMenus = std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream);
   if(pMenus && pMenus->IsInMenu())
     hint.stills = true;
-  // Hades: the pictures of the test patterns wait for their time (VideoPlayerVideo)
-  hint.hadesStills = m_hadesPatterns;
+  // Hades: the pictures of the test patterns and of the still of a photo of HDR wait for their time
+  // (VideoPlayerVideo)
+  hint.hadesStills = m_hadesStills;
 
   if (hint.stereo_mode.empty())
   {

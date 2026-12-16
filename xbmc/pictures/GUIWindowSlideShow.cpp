@@ -30,6 +30,7 @@
 #include "input/mouse/MouseEvent.h"
 #include "interfaces/AnnouncementManager.h"
 #include "pictures/GUIViewStatePictures.h"
+#include "pictures/HdrPicture.h"
 #include "pictures/PictureThumbLoader.h"
 #include "pictures/SlideShowDelegator.h"
 #include "playlists/PlayListTypes.h"
@@ -48,6 +49,7 @@
 #include "video/VideoFileItemClassify.h"
 #include "windowing/WinSystem.h"
 
+#include <algorithm>
 #include <memory>
 
 using namespace KODI;
@@ -55,6 +57,20 @@ using namespace KODI::VIDEO;
 using namespace MESSAGING;
 using namespace XFILE;
 using namespace std::chrono_literals;
+
+namespace
+{
+// Hades: how long a photo of HDR stays when the slideshow does not run (until the next is asked for)
+constexpr int64_t HDR_PICTURE_BROWSING_MS = 8 * 3600 * 1000;
+
+// Hades: a slide that the video player shows: a video, or a photo of HDR (an AVIF or a HEIF of PQ or HLG,
+// pictures/HdrPicture.h), which goes out as HDR video does
+bool IsVideoSlide(const CFileItem& item)
+{
+  return IsVideo(item) || (!item.IsFolder() && PICTURES::HDRPICTURE::SignalOfFile(item.GetPath()) !=
+                                                   PICTURES::HDRSTILL::Signal::NONE);
+}
+} // unnamed namespace
 
 #define MAX_ZOOM_FACTOR                     10
 #define MAX_PICTURE_SIZE             2048*2048
@@ -273,6 +289,21 @@ void CGUIWindowSlideShow::Reset()
 
 void CGUIWindowSlideShow::OnDeinitWindow(int nextWindowID)
 {
+  // Hades: the still of a photo of HDR plays only for the slideshow: leaving it (Back) stops it, as
+  // Stop does, so that the output goes back to what the interface shows
+  {
+    auto& components = CServiceBroker::GetAppComponents();
+    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+    if (appPlayer->IsPlayingVideo() &&
+        PICTURES::HDRPICTURE::IsStill(g_application.CurrentFileItem().GetDynPath()))
+    {
+      CLog::Log(LOGINFO, "HDR picture: the slideshow is left: its still is stopped");
+      appPlayer->ClosePlayer();
+      m_bPlayingVideo = false;
+      m_iVideoSlide = -1;
+    }
+  }
+
   if (m_Resolution != CDisplaySettings::GetInstance().GetCurrentResolution())
   {
     //FIXME: Use GUI resolution for now
@@ -485,13 +516,14 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
       {
         CLog::Log(LOGERROR, "Error loading the current image {}: {}", m_iCurrentSlide,
                   m_slides.at(m_iCurrentSlide)->GetPath());
-        if (!IsVideo(*m_slides.at(m_iCurrentSlide)))
+        if (!IsVideoSlide(*m_slides.at(m_iCurrentSlide)))
         {
           // try next if we are in slideshow
           CLog::Log(LOGINFO, "set image {} unplayable", m_slides.at(m_iCurrentSlide)->GetPath());
           m_slides.at(m_iCurrentSlide)->SetProperty("unplayable", true);
         }
-        if (m_bLoadNextPic || (bSlideShow && !m_bPause && !IsVideo(*m_slides.at(m_iCurrentSlide))))
+        if (m_bLoadNextPic ||
+            (bSlideShow && !m_bPause && !IsVideoSlide(*m_slides.at(m_iCurrentSlide))))
         {
           // change to next item, wait loading.
           m_iCurrentSlide = m_iNextSlide;
@@ -506,7 +538,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
       CLog::Log(LOGERROR, "Error loading the next image {}: {}", m_iNextSlide,
                 m_slides.at(m_iNextSlide)->GetPath());
       // load next image failed, then skip to load next of next if next is not video.
-      if (!IsVideo(*m_slides.at(m_iNextSlide)))
+      if (!IsVideoSlide(*m_slides.at(m_iNextSlide)))
       {
         CLog::Log(LOGINFO, "set image {} unplayable", m_slides.at(m_iNextSlide)->GetPath());
         m_slides.at(m_iNextSlide)->SetProperty("unplayable", true);
@@ -542,7 +574,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     std::string picturePath = GetPicturePath(item.get());
     if (!picturePath.empty())
     {
-      if (IsVideo(*item))
+      if (IsVideoSlide(*item))
         CLog::Log(LOGDEBUG, "Loading the thumb {} for current video {}: {}", picturePath,
                   m_iCurrentSlide, item->GetPath());
       else
@@ -574,7 +606,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     std::string picturePath = GetPicturePath(item.get());
     if (!picturePath.empty())
     {
-      if (IsVideo(*item))
+      if (IsVideoSlide(*item))
         CLog::Log(LOGDEBUG, "Loading the thumb {} for next video {}: {}", picturePath, m_iNextSlide,
                   item->GetPath());
       else
@@ -588,7 +620,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     }
   }
 
-  bool bPlayVideo = IsVideo(*m_slides.at(m_iCurrentSlide)) && m_iVideoSlide != m_iCurrentSlide;
+  bool bPlayVideo = IsVideoSlide(*m_slides.at(m_iCurrentSlide)) && m_iVideoSlide != m_iCurrentSlide;
   if (bPlayVideo)
     bSlideShow = false;
 
@@ -643,7 +675,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
       m_Image[1 - m_iCurrentPic]->SetTransitionTime(0,
                                                     m_Image[m_iCurrentPic]->GetTransitionTime(1));
       m_Image[1 - m_iCurrentPic]->Pause(!m_bSlideShow || m_bPause ||
-                                        IsVideo(*m_slides.at(m_iNextSlide)));
+                                        IsVideoSlide(*m_slides.at(m_iNextSlide)));
       m_Image[1 - m_iCurrentPic]->Process(currentTime, regions);
     }
     else // next pic isn't loaded.  We should hang around if it is in progress
@@ -694,7 +726,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
       m_iCurrentSlide = m_iNextSlide;
       m_iNextSlide    = GetNextSlide();
 
-      bPlayVideo = IsVideo(*m_slides.at(m_iCurrentSlide)) && m_iVideoSlide != m_iCurrentSlide;
+      bPlayVideo = IsVideoSlide(*m_slides.at(m_iCurrentSlide)) && m_iVideoSlide != m_iCurrentSlide;
     }
     AnnouncePlayerPlay(m_slides.at(m_iCurrentSlide));
 
@@ -714,7 +746,8 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
   // render pass): MarkDirty every frame to keep the render pass running.
   // D2P (video has its own hardware plane): video updates independently
   // of the render pass.
-  if (IsVideo(*m_slides.at(m_iCurrentSlide)) && appPlayer && !appPlayer->IsRenderingVideoLayer())
+  if (IsVideoSlide(*m_slides.at(m_iCurrentSlide)) && appPlayer &&
+      !appPlayer->IsRenderingVideoLayer())
   {
     MarkDirtyRegion();
   }
@@ -730,15 +763,15 @@ void CGUIWindowSlideShow::Render()
   CGraphicContext& gfxCtx = CServiceBroker::GetWinSystem()->GetGfxContext();
   // HDR video is drawn underneath the GUI, by the window below the slideshow
   // (Hades: and SDR video of BT.2020 sent as it is: IsGuiComposite())
-  const bool hdrVideo =
-      IsVideo(*m_slides.at(m_iCurrentSlide)) && CServiceBroker::GetWinSystem()->IsGuiComposite();
+  const bool hdrVideo = IsVideoSlide(*m_slides.at(m_iCurrentSlide)) &&
+                        CServiceBroker::GetWinSystem()->IsGuiComposite();
   gfxCtx.Clear(hdrVideo ? 0 : 0xff000000);
 
   auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
 
   // Keep the video's thumbnail up until its first frame
-  if (IsVideo(*m_slides.at(m_iCurrentSlide)) && appPlayer->IsRenderingVideo())
+  if (IsVideoSlide(*m_slides.at(m_iCurrentSlide)) && appPlayer->IsRenderingVideo())
   {
     gfxCtx.SetViewWindow(0, 0, m_coordsRes.iWidth, m_coordsRes.iHeight);
     gfxCtx.SetRenderingResolution(gfxCtx.GetVideoResolution(), false);
@@ -775,7 +808,7 @@ void CGUIWindowSlideShow::Render()
 
 void CGUIWindowSlideShow::RenderEx()
 {
-  if (IsVideo(*m_slides.at(m_iCurrentSlide)))
+  if (IsVideoSlide(*m_slides.at(m_iCurrentSlide)))
   {
     auto& components = CServiceBroker::GetAppComponents();
     const auto appPlayer = components.GetComponent<CApplicationPlayer>();
@@ -936,7 +969,7 @@ bool CGUIWindowSlideShow::OnAction(const CAction &action)
   case ACTION_PLAYER_PLAY:
     if (m_slides.empty())
       break;
-    if (IsVideo(*m_slides.at(m_iCurrentSlide)))
+    if (IsVideoSlide(*m_slides.at(m_iCurrentSlide)))
     {
       if (!m_bPlayingVideo)
       {
@@ -1240,15 +1273,37 @@ void CGUIWindowSlideShow::Move(float fX, float fY)
 bool CGUIWindowSlideShow::PlayVideo()
 {
   CFileItemPtr item = m_slides.at(m_iCurrentSlide);
-  if (!item || !IsVideo(*item))
+  if (!item || !IsVideoSlide(*item))
     return false;
   CLog::Log(LOGDEBUG, "Playing current video slide {}", item->GetPath());
   m_bPlayingVideo = true;
   m_iVideoSlide = m_iCurrentSlide;
+  // Hades: a photo of HDR plays as a still made of it, for as long as a slide stays while the slideshow runs, and
+  // until the next is asked for otherwise; one whose still cannot be made is drawn as a picture
+  CFileItem play(*item);
+  if (!IsVideo(*item))
+  {
+    const int64_t hold =
+        m_bSlideShow && !m_bPause
+            ? int64_t{1000} *
+                  std::max(1, CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                                  CSettings::SETTING_SLIDESHOW_STAYTIME))
+            : HDR_PICTURE_BROWSING_MS;
+    const std::string still = PICTURES::HDRPICTURE::MakeStillFile(item->GetPath(), hold);
+    if (still.empty())
+    {
+      PICTURES::HDRPICTURE::MarkFailed(item->GetPath());
+      m_bPlayingVideo = false;
+      m_iVideoSlide = -1;
+      return false;
+    }
+    play = CFileItem(still, false);
+    play.SetLabel(item->GetLabel());
+  }
   // The clip plays inside the slideshow, so it mustn't switch the display mode like a film
   const bool startWindowed = CMediaSettings::GetInstance().DoesMediaStartWindowed();
   CMediaSettings::GetInstance().SetMediaStartWindowed(true);
-  bool ret = g_application.PlayFile(*item, "");
+  bool ret = g_application.PlayFile(play, "");
   CMediaSettings::GetInstance().SetMediaStartWindowed(startWindowed);
   if (ret == true)
     return true;
@@ -1264,7 +1319,7 @@ bool CGUIWindowSlideShow::PlayVideo()
 
 CSlideShowPic::DISPLAY_EFFECT CGUIWindowSlideShow::GetDisplayEffect(int iSlideNumber) const
 {
-  if (m_bSlideShow && !m_bPause && !IsVideo(*m_slides.at(iSlideNumber)))
+  if (m_bSlideShow && !m_bPause && !IsVideoSlide(*m_slides.at(iSlideNumber)))
     return CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_SLIDESHOW_DISPLAYEFFECTS) ? CSlideShowPic::EFFECT_RANDOM : CSlideShowPic::EFFECT_NONE;
   else
     return CSlideShowPic::EFFECT_NO_TIMEOUT;
@@ -1456,7 +1511,7 @@ void CGUIWindowSlideShow::GetCheckedSize(float width, float height, int &maxWidt
 
 std::string CGUIWindowSlideShow::GetPicturePath(CFileItem *item)
 {
-  bool isVideo = IsVideo(*item);
+  bool isVideo = IsVideoSlide(*item);
   std::string picturePath = item->GetDynPath();
   if (isVideo)
   {

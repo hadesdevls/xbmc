@@ -570,6 +570,16 @@ AVFrame* CFFmpegImage::ExtractStreamFrame()
       av_packet_unref(&pkt);
 
     ret = av_read_frame(m_fctx, &pkt);
+    // Hades: the end of the file and no picture yet: a decoder that keeps pictures back for
+    // reordering (an HEVC picture whose stream allows B pictures, as x265 codes by default) gives
+    // it only when drained. Without this such a HEIF was "not loaded".
+    if (ret == AVERROR_EOF && avcodec_send_packet(m_codec_ctx, nullptr) >= 0 &&
+        avcodec_receive_frame(m_codec_ctx, frame) >= 0)
+    {
+      frame_decoded = 1;
+      ret = 0;
+      break;
+    }
     if (ret < 0)
     {
       CLog::Log(LOGDEBUG, "Error [{}] while reading frame: {}", ret, strerror(AVERROR(ret)));
