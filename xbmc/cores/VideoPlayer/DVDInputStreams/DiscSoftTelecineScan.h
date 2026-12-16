@@ -38,7 +38,9 @@ class CDiscSoftTelecineScan
 public:
   using State = KODI::DISC::CScanResults::State;
 
-  CDiscSoftTelecineScan(const CFileItem& item, std::string path, bool image);
+  //! \param fields (Hades) also tell which titles are films in the fields of interlaced video
+  //!        (FieldCadence.h): their video is decoded at their start and at three points
+  CDiscSoftTelecineScan(const CFileItem& item, std::string path, bool image, bool fields = false);
   ~CDiscSoftTelecineScan();
 
   void Start();
@@ -60,18 +62,25 @@ public:
    * \param title the number of the title as libdvdnav counts them
    * \param wait how long to wait, at the most, if the title has not been read yet but will be
    */
-  State Get(int title, std::chrono::milliseconds wait) { return m_results->Get(title, wait); }
+  State Get(int title,
+            std::chrono::milliseconds wait,
+            KODI::DISC::FilmFields* fields = nullptr)
+  {
+    return m_results->Get(title, wait, fields);
+  }
 
 private:
   //! The reading, on its own thread, with copies of what it needs
   static void Run(const CFileItem& item,
                   const std::string& path,
                   bool image,
+                  bool fields,
                   KODI::DISC::CScanResults& results);
 
   CFileItem m_item;
   std::string m_path;
   bool m_image;
+  bool m_fields;
   bool m_started = false;
   std::shared_ptr<KODI::DISC::CScanResults> m_results;
 };

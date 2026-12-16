@@ -136,9 +136,13 @@ public:
    * played
    * \param generation changes whenever the title that plays changes (a new title, a new title set)
    * \param wait how long to wait if the title is being read now
+   * \param fields (Hades) set, where not null, to whether the title is a film in the fields of
+   *        interlaced video (FieldCadence.h), as it was read too; nothing in a menu
    * \return 1 for soft telecine, 0 if it is not (or this is a menu), -1 if it could not be told
    */
-  int GetSoftTelecine(unsigned int& generation, std::chrono::milliseconds wait);
+  int GetSoftTelecine(unsigned int& generation,
+                      std::chrono::milliseconds wait,
+                      KODI::DISC::FilmFields* fields = nullptr);
 
   CDVDInputStream::IPosTime* GetIPosTime() override { return this; }
   bool PosTime(int iTimeInMsec) override; //seek within current pg(c)
