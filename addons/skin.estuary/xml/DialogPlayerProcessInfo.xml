@@ -2207,6 +2207,9 @@
 					<alttexturefocus border="21" colordiffuse="button_focus">buttons/button-fo.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5556,Home)</onfocus>
+					<!-- Hades: OK on this tab, or on that of Dolby Vision, asks for the output of the video that
+					     plays, as their button does: O and OK change the conversion of Dolby Vision -->
+					<onclick condition="!String.IsEmpty(Player.Process(videodvoutputchoice))">PlayerControl(HadesDVOutput)</onclick>
 				</control>
 				<control type="button" id="5551">
 					<width>160</width>
@@ -2246,6 +2249,7 @@
 					<alttexturefocus border="21" colordiffuse="button_focus">buttons/button-fo.png</alttexturefocus>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5555,Home)</onfocus>
+					<onclick condition="!String.IsEmpty(Player.Process(videodvoutputchoice))">PlayerControl(HadesDVOutput)</onclick>
 				</control>
 				<control type="button" id="5558">
 					<width>160</width>

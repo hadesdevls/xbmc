@@ -742,14 +742,26 @@ std::string CGUIDialogVideoSettings::DVOutputChoiceName()
 
 void CGUIDialogVideoSettings::SelectDVOutput()
 {
+  // (Hades: asked for by the button of the player information, OK on its overview or Dolby Vision
+  // tab, the video OSD or a key of a keymap: each step says in the log what it did, as nothing
+  // shows on the screen where there is nothing to choose)
   const auto list = DVOutputChoices();
   if (list.size() < 2)
+  {
+    CLog::Log(LOGINFO, "DVBridge: change of output for this video asked for: there is no other "
+                       "output to choose for it now ({} in the list)",
+              list.size());
     return;
+  }
   auto* gui = CServiceBroker::GetGUI();
   auto* dialog = gui ? gui->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT)
                      : nullptr;
   if (!dialog)
+  {
+    CLog::Log(LOGERROR, "DVBridge: change of output for this video asked for: the list dialog of "
+                        "the skin is not there");
     return;
+  }
   const int current = static_cast<int>(DVBRIDGE::ListedOutputChoice());
   dialog->Reset();
   dialog->SetHeading(CVariant{DVOutputHeading()});
@@ -762,12 +774,18 @@ void CGUIDialogVideoSettings::SelectDVOutput()
   }
   if (selected >= 0)
     dialog->SetSelected(selected);
+  CLog::Log(LOGINFO, "DVBridge: change of output for this video: a list of {} outputs, now {}",
+            list.size(), selected >= 0 ? list[selected].label : std::string("none of them"));
   dialog->Open();
   // Only what the user chose: a list closed another way (back, or by something else) changes
   // nothing, and neither does the output that was chosen already
   const int chosen = dialog->IsConfirmed() ? dialog->GetSelectedItem() : -1;
   if (chosen < 0 || chosen >= static_cast<int>(list.size()) || list[chosen].value == current)
+  {
+    CLog::Log(LOGINFO, "DVBridge: change of output for this video: the list was closed without a "
+                       "change");
     return;
+  }
   ApplyDVOutput(list[chosen].value);
 }
 
