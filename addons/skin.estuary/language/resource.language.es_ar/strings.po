@@ -6764,3 +6764,38 @@ msgstr "Calibración de la imagen"
 msgctxt "#55707"
 msgid "A 3D LUT made by a calibration program for this display, applied as the last step of the picture."
 msgstr "Una 3D LUT hecha con un programa de calibración para esta pantalla, aplicada como último paso de la imagen."
+
+#. Hades, the group of "videoscreen.hadesreset" (System > Display) (core #63710)
+msgctxt "#55710"
+msgid "LibreELEC Hades"
+msgstr "LibreELEC Hades"
+
+#. Hades, label of setting "videoscreen.hadesreset", and the heading of its questions (core #63711)
+msgctxt "#55711"
+msgid "Reset the settings of LibreELEC Hades"
+msgstr "Restablecer los ajustes de LibreELEC Hades"
+
+#. Hades, help of setting "videoscreen.hadesreset" (core #63712)
+msgctxt "#55712"
+msgid "Sets the options that LibreELEC Hades adds back to their defaults (picture, Dolby Vision, HDR, 3D, upscalers, subtitles, sound, and the lens memories and picture modes of a projector), after saying how many change. Not changed: the connection to a projector (its type, address and password), the files of the 3D LUTs, the variety of a language, the values that Hades measures and keeps, Kodi's own settings, and the settings of LibreELEC, which have their own reset."
+msgstr "Devuelve a sus valores por defecto las opciones que agrega LibreELEC Hades (imagen, Dolby Vision, HDR, 3D, escaladores, subtítulos, sonido, y las memorias de lente y los modos de imagen de un proyector), después de decir cuántas cambian. No cambian: la conexión con un proyector (su tipo, su dirección y su contraseña), los archivos de las 3D LUT, la variedad de un idioma, los valores que Hades mide y guarda, los ajustes propios de Kodi ni los de LibreELEC, que tienen su propio restablecimiento."
+
+#. Hades, the question of "videoscreen.hadesreset": how many settings go back ({} is the number) (core #63714)
+msgctxt "#55714"
+msgid "{} settings of LibreELEC Hades will go back to their defaults. The connection to a projector, the files of the 3D LUTs, Kodi's own settings and the settings of LibreELEC do not change."
+msgstr "{} ajustes de LibreELEC Hades van a volver a su valor por defecto. No cambian la conexión con un proyector, los archivos de las 3D LUT, los ajustes propios de Kodi ni los de LibreELEC."
+
+#. Hades, what "videoscreen.hadesreset" says when nothing would change (core #63715)
+msgctxt "#55715"
+msgid "All the settings of LibreELEC Hades are at their defaults."
+msgstr "Todos los ajustes de LibreELEC Hades están en su valor por defecto."
+
+#. Hades, added to the question of "videoscreen.hadesreset" where a boot option changes (core #63716)
+msgctxt "#55716"
+msgid "Some of them apply from the next start: LibreELEC Hades asks whether to restart."
+msgstr "Algunos se aplican desde el próximo inicio: LibreELEC Hades pregunta si reiniciar."
+
+#. Hades, the notification after "videoscreen.hadesreset" ({} is the number) (core #63717)
+msgctxt "#55717"
+msgid "{} settings of LibreELEC Hades are back to their defaults."
+msgstr "{} ajustes de LibreELEC Hades volvieron a su valor por defecto."

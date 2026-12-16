@@ -632,6 +632,7 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORCONFIRMED =
       "videoscreen.hadesprojectorconfirmed";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORTEST = "videoscreen.hadesprojectortest";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESRESET = "videoscreen.hadesreset";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENS = "videoscreen.hadesprojectorlens";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSNARROW =
       "videoscreen.hadesprojectorlensnarrow";

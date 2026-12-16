@@ -3759,6 +3759,14 @@
           <control type="button" format="action" />
         </setting>
       </group>
+      <!-- Hades: "Reset the settings of LibreELEC Hades": the list of what goes back to its default and
+           what is kept, and why, is in CDisplaySettings (settings/DisplaySettings.cpp) -->
+      <group id="13" label="63710">
+        <setting id="videoscreen.hadesreset" type="action" label="63711" help="63712">
+          <level>1</level>
+          <control type="button" format="action" />
+        </setting>
+      </group>
     </category>
     <category id="dolbyvision" label="63700" help="63701">
       <group id="1" label="61104">

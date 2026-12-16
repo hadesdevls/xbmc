@@ -608,7 +608,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   if (labelId == 59997)
     return CGUIUtils::GetHadesString(59997, 51690);
   // the categories Dolby Vision, HDR, Projector and Picture calibration (System): labels, help
-  if (labelId >= 63700 && labelId <= 63707)
+  if ((labelId >= 63700 && labelId <= 63707) || (labelId >= 63710 && labelId <= 63712))
     return CGUIUtils::GetHadesString(labelId, 55700 + (labelId - 63700));
   // the help of the screenshot folder (System > Logging), with the frame of the video; the button that
   // saves that frame (the video settings of the player)
