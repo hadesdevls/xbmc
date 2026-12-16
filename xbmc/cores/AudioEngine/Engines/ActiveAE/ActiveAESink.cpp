@@ -1630,11 +1630,19 @@ void CActiveAESink::GenerateNoise()
   srcConfig.bits_per_sample = CAEUtil::DataFormatToUsedBits(m_sinkFormat.m_dataFormat);
   srcConfig.dither_bits = CAEUtil::DataFormatToDitherBits(m_sinkFormat.m_dataFormat);
 
-  resampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, nullptr, AE_QUALITY_UNKNOWN, false,
-                  0.0);
-
-  resampler->Resample(m_sampleOfSilence.pkt->data, m_sampleOfSilence.pkt->max_nb_samples,
-                     (uint8_t**)&noise, m_sampleOfSilence.pkt->max_nb_samples, 1.0);
+  // Hades: where the resampler does not open, the packet is silence, as without noise: what
+  // av_samples_alloc() left in it was sent otherwise
+  if (resampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, nullptr, AE_QUALITY_UNKNOWN,
+                      false, 0.0))
+    resampler->Resample(m_sampleOfSilence.pkt->data, m_sampleOfSilence.pkt->max_nb_samples,
+                        (uint8_t**)&noise, m_sampleOfSilence.pkt->max_nb_samples, 1.0);
+  else
+  {
+    CLog::Log(LOGERROR, "CActiveAESink::{} - the resampler did not open: silence without noise",
+              __FUNCTION__);
+    av_samples_set_silence(m_sampleOfSilence.pkt->data, 0, m_sampleOfSilence.pkt->max_nb_samples,
+                           config.channels, config.fmt);
+  }
 
   KODI::MEMORY::AlignedFree(noise);
 }
