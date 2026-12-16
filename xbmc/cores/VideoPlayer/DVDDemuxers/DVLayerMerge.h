@@ -126,6 +126,15 @@ public:
     //! when not joined: why, in words for the log (a static string; empty when the stream has no
     //! second video track to speak of)
     const char* reason = "";
+
+    // Hades: for an unverified pair, what its packets are held to (Verification)
+    //! bits of a sample of the first track, as its parameters say; 0: not known
+    int baseDepth = 0;
+    //! The record of the first track with the RPUs of the second one alone: profile 8.1, where
+    //! the first track says the colour of HDR10 or says none (as the record of the pair takes it,
+    //! an HDR10 base); rpuJoin false where it says another one
+    AVDOVIDecoderConfigurationRecord rpuRecord{};
+    bool rpuJoin = false;
   };
 
   /*!
@@ -146,7 +155,8 @@ public:
    * a Matroska file with exactly two HEVC tracks, one of the size of an enhancement layer of the
    * other, and no record that speaks against it, the pair is found unverified (Layers::verified):
    * it is one only if the first packets of the second track have an RPU, and the ones of the
-   * first track have none. (Hades) So is a Matroska group the wrong way round, whose
+   * first track have none (Hades: and with an RPU made for the bit depth of the first track,
+   * see Verification). (Hades) So is a Matroska group the wrong way round, whose
    * "enhancement" track is the larger one: libavformat takes the track with the record as the
    * enhancement layer, and some files have the record on the base track alone (a one-track
    * Dolby Vision file with a second HEVC track is grouped alike, and its packets refuse it).
@@ -221,7 +231,24 @@ public:
                                AVRational rate,
                                AVDOVIDecoderConfigurationRecord& record);
 
-  //! \brief What the packets of an unverified pair said (Layers::verified)
+  /*!
+   * \brief What the packets of an unverified pair said (Layers::verified)
+   *
+   * (Hades) What the RPU of a packet of the second track says (ETSI GS CCM 001):
+   * - The bit depth of the base layer that it is made for must be that of the first track
+   *   (Layers::baseDepth; one that is not known does not speak against it). Else no pair: the
+   *   bridge would draw no frame of it (it reconstructs no picture from samples of another
+   *   scale), so it plays as two tracks.
+   * - An RPU whose residual is disabled uses no enhancement layer (profile 8): the pictures of the
+   *   second track are not used, whatever they are. Where the first track says the colour of
+   *   HDR10 or says none (Layers::rpuJoin), the pair is one of the RPUs alone (RpuOnly()): its
+   *   pictures are not joined, the RPUs are, and the first track becomes profile 8.1
+   *   (Layers::rpuRecord), the picture that the layer without residual made before. With another
+   *   colour the pair is joined with its layer, as before.
+   * - An RPU whose residual is not disabled (FEL, MEL) makes the pair with its layer, as before.
+   * Where both come before the pair is known, the RPUs of an enhancement layer make it (no
+   * residual is left out).
+   */
   enum class Verification
   {
     VERIFIED, //!< a pair, or one whose container said so
@@ -229,6 +256,23 @@ public:
     REFUSED, //!< no pair: what waits goes out as it was read, then every packet as it is read
   };
   Verification GetVerification() const { return m_verification; }
+
+  //! \brief Hades: a pair whose second track is joined with its RPUs alone (Verification)
+  bool RpuOnly() const { return m_rpuOnly; }
+
+  //! \brief Hades: the record of the stream that the pair becomes: Layers::record, or
+  //!        Layers::rpuRecord for RPUs alone
+  const AVDOVIDecoderConfigurationRecord& Record() const
+  {
+    return m_rpuOnly ? m_rpuRecord : m_record;
+  }
+
+  //! \brief Hades: why the packets refused the pair, in words for the log (a static string; empty
+  //!        while they did not)
+  const char* Refusal() const { return m_refusal; }
+
+  //! \brief Hades: the bits of a sample of a track as its parameters say, 0 when they do not
+  static int Depth(const AVCodecParameters* parameters);
 
   //! \brief No packet waits (after a refusal, the join can be left)
   bool Empty() const { return m_base.waiting.empty() && m_enhancement.waiting.empty(); }
@@ -421,6 +465,8 @@ public:
    * \param baseLengthSize framing of the base packet, and of what is appended: the bytes of the
    *        length before each unit, 0 for start codes
    * \param enhancementLengthSize framing of the enhancement access unit
+   * \param rpuOnly Hades: only its RPU is appended (RpuOnly()); an access unit without one
+   *        appends nothing
    * \return false when the enhancement layer is not a sequence of units, has a unit of type 63
    *         (no enhancement layer has one: such a track would be the one-track form itself), a
    *         unit does not fit the length of the base framing, or there is no memory; the base
@@ -430,7 +476,8 @@ public:
                      const uint8_t* enhancement,
                      size_t size,
                      int baseLengthSize = 0,
-                     int enhancementLengthSize = 0);
+                     int enhancementLengthSize = 0,
+                     bool rpuOnly = false);
 
   /*!
    * \brief The level of a Dolby Vision stream (Dolby Vision Profiles and Levels): the first one
@@ -511,8 +558,18 @@ private:
   Verification m_verification = Verification::VERIFIED;
   unsigned int m_verifyLayer = 0; //!< packets of the second track probed without an RPU
   unsigned int m_verifyBase = 0; //!< packets of the first track probed without one
-  bool m_layerRpu = false; //!< a packet of the second track had the RPU of a dual-layer stream
+  //! a packet of the second track had the RPU of a dual-layer stream (Hades: for a base of the
+  //! bit depth of the first track, see Verification)
+  bool m_layerRpu = false;
   bool m_verifyDone = false; //!< the packets said it (VERIFIED or REFUSED)
+  // Hades: what the RPUs of the second track said (Verification)
+  bool m_layerResidual = false; //!< one whose residual is not disabled
+  bool m_rpuOnly = false; //!< the pair is one of the RPUs alone
+  const char* m_refusal = "";
+  int m_baseDepth = 0;
+  AVDOVIDecoderConfigurationRecord m_record{};
+  AVDOVIDecoderConfigurationRecord m_rpuRecord{};
+  bool m_rpuJoin = false;
   int64_t m_offset = 0; //!< Hades: see CONFIRM
   //! Hades: an enhancement packet that left the queue (joined or dropped), as LearnOffset() looks
   //! at it: oldest first, at most SEEN, none from before the last Clear()

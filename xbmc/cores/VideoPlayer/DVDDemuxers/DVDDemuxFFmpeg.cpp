@@ -1397,8 +1397,9 @@ void CDVDDemuxFFmpeg::FindDVLayers()
     if (joined)
     {
       // more may be known of it by now (the size, the frame rate)
-      m_dvRecord = layers.record;
       m_dvMerge.Configure(layers);
+      // (Hades: the record of a pair of RPUs alone stays that)
+      m_dvRecord = m_dvMerge.Record();
     }
     return;
   }
@@ -1472,23 +1473,36 @@ void CDVDDemuxFFmpeg::CheckDVLayers()
   if (verification == Verification::VERIFIED)
   {
     m_dvVerified = true;
-    CLog::Log(LOGINFO,
-              "CDVDDemuxFFmpeg: stream {} has the RPUs of a Dolby Vision enhancement layer and "
-              "stream {} none: they are a pair, and stream {} is Dolby Vision profile 7 from "
-              "here on",
-              m_dvEnhancementIndex, m_dvBaseIndex, m_dvBaseIndex);
+    // Hades: the RPUs of the second track may use no enhancement layer (CDVLayerMerge::
+    // Verification): its pictures are then not joined, and the first track becomes profile 8.1
+    m_dvRecord = m_dvMerge.Record();
+    if (m_dvMerge.RpuOnly())
+      CLog::Log(LOGINFO,
+                "CDVDDemuxFFmpeg: the RPUs of stream {} use no enhancement layer (their residual "
+                "is disabled: profile 8), and stream {} has none: only the RPUs of stream {} are "
+                "joined to stream {}, which is Dolby Vision profile 8.1 from here on; the pictures "
+                "of stream {} are not joined (they are no enhancement layer, and no RPU uses them)",
+                m_dvEnhancementIndex, m_dvBaseIndex, m_dvEnhancementIndex, m_dvBaseIndex,
+                m_dvEnhancementIndex);
+    else
+      CLog::Log(LOGINFO,
+                "CDVDDemuxFFmpeg: stream {} has the RPUs of a Dolby Vision enhancement layer and "
+                "stream {} none: they are a pair, and stream {} is Dolby Vision profile 7 from "
+                "here on",
+                m_dvEnhancementIndex, m_dvBaseIndex, m_dvBaseIndex);
     if (CDemuxStream* stream = GetStream(m_dvBaseIndex))
       PromoteDolbyVision(stream, m_dvRecord,
-                         m_pFormatContext->streams[m_dvEnhancementIndex]->codecpar);
+                         m_dvRecord.el_present_flag
+                             ? m_pFormatContext->streams[m_dvEnhancementIndex]->codecpar
+                             : nullptr);
   }
   else if (verification == Verification::REFUSED)
   {
     if (m_dvEnhancementIndex >= 0)
       CLog::Log(LOGINFO,
-                "CDVDDemuxFFmpeg: streams {} and {} are no Dolby Vision pair (no RPU in the "
-                "first packets of the second, or one in those of the first): two streams, as "
-                "they were",
-                m_dvBaseIndex, m_dvEnhancementIndex);
+                "CDVDDemuxFFmpeg: streams {} and {} are no Dolby Vision pair ({}): two streams, "
+                "as they were",
+                m_dvBaseIndex, m_dvEnhancementIndex, m_dvMerge.Refusal());
     // the second track becomes a stream with its next packet (AddStream())
     m_dvEnhancementIndex = -1;
     // what waited goes out first
@@ -2180,12 +2194,13 @@ void CDVDDemuxFFmpeg::ReportDVLayers()
         counts.offset * av_q2d(m_pFormatContext->streams[m_dvBaseIndex]->time_base) * 1000,
         counts.offsets, counts.unconfirmed);
   CLog::Log(LOGINFO,
-            "CDVDDemuxFFmpeg: Dolby Vision in two tracks so far: {} access units joined and {} "
+            "CDVDDemuxFFmpeg: Dolby Vision in two tracks so far{}: {} access units joined and {} "
             "without their enhancement layer; {} enhancement packets had no base packet ({} of "
             "them before the first access unit joined after the start or a seek) and {} were not "
             "unit streams; at most {} base and {} enhancement packets waited for the other layer; "
             "the time of {} enhancement access units could not be used (they are presented "
             "before the start time of the file){}",
+            m_dvMerge.RpuOnly() ? " (the RPUs of the second track alone, profile 8.1)" : "",
             counts.joined, counts.alone, counts.dropped, counts.droppedFirst, counts.malformed,
             counts.waited, counts.queued, counts.unusable, offset);
 }
@@ -4731,9 +4746,11 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           // of its track, and may be nowhere else ('dvh1'): its decoder takes that record, as it
           // takes the one of the enhancement layer of a one-track MP4 file. A transport stream has
           // them in the stream and no record.
+          // (Hades: none for a pair of RPUs alone, which has no enhancement layer)
           const AVCodecParameters* layer =
               m_pFormatContext->streams[m_dvEnhancementIndex]->codecpar;
-          if (CDVLayerMerge::IsConfigurationRecord(layer->extradata, layer->extradata_size))
+          if (m_dvRecord.el_present_flag &&
+              CDVLayerMerge::IsConfigurationRecord(layer->extradata, layer->extradata_size))
             st->doviELConfig = FFmpegExtraData(layer->extradata, layer->extradata_size);
         }
 #endif

@@ -33,6 +33,8 @@ struct dvbridge_rpu_probe {
     /* the profile as FFmpeg guesses it from the header (ff_dovi_guess_profile_hevc()): 4, 5, 7 or
      * 8; 0 when it cannot be told */
     unsigned profile;
+    /* Hades: bl_bit_depth_minus8 + 8, the bit depth of the base layer that the RPU is made for */
+    unsigned bl_bit_depth;
 };
 
 /* data: an access unit framed with a length of length_size bytes before each unit (an hvcC
