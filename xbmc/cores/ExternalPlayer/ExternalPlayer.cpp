@@ -86,6 +86,7 @@ bool CExternalPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &opti
 {
   try
   {
+    m_openId = options.openId;
     m_file = file;
     m_bIsPlaying = true;
     m_time = 0;
@@ -306,8 +307,8 @@ void CExternalPlayer::Process()
               __FUNCTION__);
   }
 
-  m_callback.OnPlayBackStarted(m_file);
-  m_callback.OnAVStarted(m_file);
+  m_callback.OnPlayBackStartedOf(m_openId, m_file);
+  m_callback.OnAVStartedOf(m_openId, m_file);
 
   bool ret = true;
 #if defined(TARGET_WINDOWS_DESKTOP)
@@ -395,9 +396,9 @@ void CExternalPlayer::Process()
   appPower->WakeUpScreenSaverAndDPMS();
 
   if (!ret || (m_playOneStackItem && g_application.CurrentFileItem().IsStack()))
-    m_callback.OnPlayBackStopped();
+    m_callback.OnPlayBackStoppedOf(m_openId);
   else
-    m_callback.OnPlayBackEnded();
+    m_callback.OnPlayBackEndedOf(m_openId);
 }
 
 #if defined(TARGET_WINDOWS_DESKTOP)

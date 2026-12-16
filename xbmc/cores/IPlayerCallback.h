@@ -35,6 +35,20 @@ public:
   virtual void OnPlayBackSpeedChanged(int iSpeed) {}
   virtual void OnAVChange() {}
   virtual void OnAVStarted(const CFileItem& file) {}
+  /*!
+   * \brief Hades: OnPlayBackStarted(), OnAVStarted(), OnPlayBackEnded(), OnPlayBackStopped() and
+   *        OnPlayBackError() of one open of a file, named by its CPlayerOptions::openId (0: not
+   *        known). A notification of an open that a later one has replaced is left out
+   *        (CApplicationPlayerCallback): it is about a file that no longer plays.
+   */
+  virtual void OnPlayBackStartedOf(unsigned int openId, const CFileItem& file)
+  {
+    OnPlayBackStarted(file);
+  }
+  virtual void OnAVStartedOf(unsigned int openId, const CFileItem& file) { OnAVStarted(file); }
+  virtual void OnPlayBackEndedOf(unsigned int openId) { OnPlayBackEnded(); }
+  virtual void OnPlayBackStoppedOf(unsigned int openId) { OnPlayBackStopped(); }
+  virtual void OnPlayBackErrorOf(unsigned int openId) { OnPlayBackError(); }
   virtual void RequestVideoSettings(const CFileItem& fileItem) {}
   virtual void StoreVideoSettings(const CFileItem& fileItem, const CVideoSettings& vs) {}
   /*!

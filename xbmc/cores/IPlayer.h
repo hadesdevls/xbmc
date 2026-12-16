@@ -49,6 +49,9 @@ public:
   bool fullscreen; /* player is allowed to switch to fullscreen */
   bool videoOnly; /* player is not allowed to play audio streams, video streams only */
   bool preferStereo; /* prefer stereo streams when selecting initial audio stream*/
+  //! Hades: which open of a file this is (CApplicationPlayer::OpenFile(), 0: not known); the
+  //! player names it in the notifications of that open (IPlayerCallback::OnPlayBack...Of())
+  unsigned int openId{0};
 };
 
 class CFileItem;

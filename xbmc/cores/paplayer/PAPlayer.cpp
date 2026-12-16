@@ -238,6 +238,8 @@ bool PAPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
   }
   lock.unlock();
 
+  // Hades: the open that this thread plays from now on (CPlayerOptions::openId)
+  m_openId = options.openId;
   if (!IsRunning())
     Create();
 
@@ -248,7 +250,7 @@ bool PAPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
   // OnPlayBackStarted to be made only once. Callback processing may be slower than player process
   // so clear signal flag first otherwise async stream processing could also make callback
   m_signalStarted = false;
-  m_callback.OnPlayBackStarted(file);
+  m_callback.OnPlayBackStartedOf(options.openId, file);
 
   return true;
 }
@@ -768,14 +770,14 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
       si->m_stream->Resume();
     si->m_stream->FadeVolume(0.0f, 1.0f, m_upcomingCrossfadeMS);
     if (m_signalStarted)
-      m_callback.OnPlayBackStarted(*si->m_fileItem);
+      m_callback.OnPlayBackStartedOf(m_openId, *si->m_fileItem);
     m_signalStarted = true;
     if (m_fullScreen)
     {
       CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SWITCHTOFULLSCREEN);
       m_fullScreen = false;
     }
-    m_callback.OnAVStarted(*si->m_fileItem);
+    m_callback.OnAVStartedOf(m_openId, *si->m_fileItem);
   }
 
   /* if we have not started yet and the stream has been primed */
@@ -860,9 +862,9 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
 
       UpdateGUIData(si);
       if (m_signalStarted)
-        m_callback.OnPlayBackStarted(*si->m_fileItem);
+        m_callback.OnPlayBackStartedOf(m_openId, *si->m_fileItem);
       m_signalStarted = true;
-      m_callback.OnAVStarted(*si->m_fileItem);
+      m_callback.OnAVStartedOf(m_openId, *si->m_fileItem);
     }
     else
     {
@@ -951,10 +953,11 @@ bool PAPlayer::QueueData(StreamInfo *si)
 void PAPlayer::OnExit()
 {
   //@todo signal OnPlayBackError if there was an error on last stream
+  // (Hades: of the open this thread played)
   if (m_isFinished && !m_bStop)
-    m_callback.OnPlayBackEnded();
+    m_callback.OnPlayBackEndedOf(m_openId);
   else
-    m_callback.OnPlayBackStopped();
+    m_callback.OnPlayBackStoppedOf(m_openId);
 }
 
 void PAPlayer::OnNothingToQueueNotify()
@@ -1231,9 +1234,9 @@ void PAPlayer::CloseFileCB(StreamInfo &si)
 void PAPlayer::AdvancePlaylistOnError(CFileItem &fileItem)
 {
   if (m_signalStarted)
-    m_callback.OnPlayBackStarted(fileItem);
+    m_callback.OnPlayBackStartedOf(m_openId, fileItem);
   m_signalStarted = true;
-  m_callback.OnAVStarted(fileItem);
+  m_callback.OnAVStartedOf(m_openId, fileItem);
 }
 
 PAPlayer::StreamInfo* PAPlayer::PlayingStream() const

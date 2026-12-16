@@ -48,9 +48,44 @@
 using namespace KODI;
 using namespace std::chrono_literals;
 
+namespace
+{
+/*!
+ * \brief Hades: a notification of a player is about the latest open of a file that the application
+ *        handed to it; with CApplicationPlayer::LockOpens() held. One of an earlier open is left
+ *        out: it is about a file that no longer plays, and would act on the later one (an end that
+ *        moves on in a playlist or closes the player, a stop that ends the playlist).
+ */
+bool OfLatestOpen(const CApplicationPlayer& appPlayer, unsigned int openId, const char* what)
+{
+  if (appPlayer.IsLatestOpen(openId))
+    return true;
+  CLog::Log(LOGINFO,
+            "CApplicationPlayerCallback: the {} of an earlier open ({}) is left out: another file "
+            "has been opened since",
+            what, openId);
+  return false;
+}
+
+std::shared_ptr<CApplicationPlayer> GetAppPlayer()
+{
+  return CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+}
+} // namespace
+
 void CApplicationPlayerCallback::OnPlayBackEnded()
 {
+  OnPlayBackEndedOf(0);
+}
+
+void CApplicationPlayerCallback::OnPlayBackEndedOf(unsigned int openId)
+{
   CLog::LogF(LOGDEBUG, "call");
+
+  const auto appPlayer{GetAppPlayer()};
+  const auto lock{appPlayer->LockOpens()};
+  if (!OfLatestOpen(*appPlayer, openId, "end"))
+    return;
 
   CGUIMessage msg(GUI_MSG_PLAYBACK_ENDED, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
@@ -77,14 +112,23 @@ bool ShouldUpdateStreamDetails(const CFileItem& file)
 
 void CApplicationPlayerCallback::OnPlayBackStarted(const CFileItem& file)
 {
+  OnPlayBackStartedOf(0, file);
+}
+
+void CApplicationPlayerCallback::OnPlayBackStartedOf(unsigned int openId, const CFileItem& file)
+{
   CLog::LogF(LOGDEBUG, "call");
   std::shared_ptr<CFileItem> itemCurrentFile;
+
+  // Hades: what follows is done for the latest open only (OfLatestOpen())
+  const auto appPlayer{GetAppPlayer()};
+  const auto lock{appPlayer->LockOpens()};
+  if (!OfLatestOpen(*appPlayer, openId, "start"))
+    return;
 
   // check if VideoPlayer should set file item stream details from its current streams
   if (ShouldUpdateStreamDetails(file))
   {
-    auto& components = CServiceBroker::GetAppComponents();
-    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
     appPlayer->SetUpdateStreamDetails();
   }
 
@@ -435,7 +479,17 @@ void CApplicationPlayerCallback::OnPlayBackResumed()
 
 void CApplicationPlayerCallback::OnPlayBackStopped()
 {
+  OnPlayBackStoppedOf(0);
+}
+
+void CApplicationPlayerCallback::OnPlayBackStoppedOf(unsigned int openId)
+{
   CLog::LogF(LOGDEBUG, "call");
+
+  const auto appPlayer{GetAppPlayer()};
+  const auto lock{appPlayer->LockOpens()};
+  if (!OfLatestOpen(*appPlayer, openId, "stop"))
+    return;
 
   CGUIMessage msg(GUI_MSG_PLAYBACK_STOPPED, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
@@ -443,11 +497,22 @@ void CApplicationPlayerCallback::OnPlayBackStopped()
 
 void CApplicationPlayerCallback::OnPlayBackError()
 {
+  OnPlayBackErrorOf(0);
+}
+
+void CApplicationPlayerCallback::OnPlayBackErrorOf(unsigned int openId)
+{
+  // (Hades: the error and the stop that follows it in one step, for the latest open only)
+  const auto appPlayer{GetAppPlayer()};
+  const auto lock{appPlayer->LockOpens()};
+  if (!OfLatestOpen(*appPlayer, openId, "error"))
+    return;
+
   //@todo Playlists can be continued by calling OnPlaybackEnded instead
   // open error dialog
   CGUIMessage msg(GUI_MSG_PLAYBACK_ERROR, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
-  OnPlayBackStopped();
+  OnPlayBackStoppedOf(openId);
 }
 
 void CApplicationPlayerCallback::OnQueueNextItem()
@@ -504,7 +569,17 @@ void CApplicationPlayerCallback::OnAVChange()
 
 void CApplicationPlayerCallback::OnAVStarted(const CFileItem& file)
 {
+  OnAVStartedOf(0, file);
+}
+
+void CApplicationPlayerCallback::OnAVStartedOf(unsigned int openId, const CFileItem& file)
+{
   CLog::LogF(LOGDEBUG, "call");
+
+  const auto appPlayer{GetAppPlayer()};
+  const auto lock{appPlayer->LockOpens()};
+  if (!OfLatestOpen(*appPlayer, openId, "start of audio and video"))
+    return;
 
   CGUIMessage msg(GUI_MSG_PLAYBACK_AVSTARTED, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);

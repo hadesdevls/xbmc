@@ -786,6 +786,19 @@ bool CApplicationMessageHandling::OnMessage(const CGUIMessage& message)
 
     case GUI_MSG_PLAYBACK_ENDED:
     {
+      // Hades: another file waits for this player to close (CApplicationPlayer::OpenFile(): it
+      // plays in another player): the file before it ended as it was closed for that one. Its end
+      // is taken as the stop it was asked for, which opens that file (PlaybackCleanup()); as an
+      // end it would move on in the playlist or close the player, and the file would not open.
+      if (m_app.GetComponent<CApplicationPlayer>()->HasNextItem())
+      {
+        CLog::LogF(LOGINFO, "a file waits for the player to close: the end of the file before "
+                            "it is taken as its stop");
+        CGUIMessage stopped(GUI_MSG_PLAYBACK_STOPPED, message.GetSenderId(),
+                            message.GetControlId());
+        return OnMessage(stopped);
+      }
+
       ScheduleSkinReloadAfterPlayback();
 
       CServiceBroker::GetPVRManager().OnPlaybackEnded(m_app.CurrentFileItem());

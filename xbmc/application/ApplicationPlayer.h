@@ -18,6 +18,7 @@
 
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -51,6 +52,18 @@ public:
    \brief Whether a file waits to be opened once the playing one is closed.
    */
   bool HasNextItem() const { return m_nextItem.pItem != nullptr; }
+  /*!
+   * \brief Hades: the notifications of a player about one open of a file (its openId,
+   *        IPlayerCallback::OnPlayBack...Of()) are sent to the application while this lock is held,
+   *        and only where IsLatestOpen(): OpenFile() names each open it hands to a player, and
+   *        removes what is queued of the earlier ones, under the same lock.
+   */
+  std::unique_lock<CCriticalSection> LockOpens() const
+  {
+    return std::unique_lock<CCriticalSection>(m_openSection);
+  }
+  //! Hades: with LockOpens() held: openId is the latest open handed to a player (0: not known)
+  bool IsLatestOpen(unsigned int openId) const { return openId == 0 || openId == m_openId; }
   void SetPlaySpeed(float speed);
   void SetTempo(float tempo);
   void FrameAdvance(int frames);
@@ -220,6 +233,9 @@ private:
 
   std::shared_ptr<IPlayer> m_pPlayer;
   mutable CCriticalSection m_playerLock;
+  //! Hades: LockOpens(), and the latest open handed to a player (OpenFile(), under that lock)
+  mutable CCriticalSection m_openSection;
+  unsigned int m_openId{0};
   CSeekHandler m_seekHandler;
 
   // cache player state

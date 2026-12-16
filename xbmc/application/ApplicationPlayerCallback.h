@@ -34,6 +34,12 @@ public:
   void OnPlayBackSpeedChanged(int iSpeed) override;
   void OnAVChange() override;
   void OnAVStarted(const CFileItem& file) override;
+  //! Hades: those of an open that a later one has replaced are left out (IPlayerCallback)
+  void OnPlayBackStartedOf(unsigned int openId, const CFileItem& file) override;
+  void OnAVStartedOf(unsigned int openId, const CFileItem& file) override;
+  void OnPlayBackEndedOf(unsigned int openId) override;
+  void OnPlayBackStoppedOf(unsigned int openId) override;
+  void OnPlayBackErrorOf(unsigned int openId) override;
   void RequestVideoSettings(const CFileItem& fileItem) override;
   void StoreVideoSettings(const CFileItem& fileItem, const CVideoSettings& vs) override;
   //! Hades: the settings kept for films and episodes, in the video database (FilmMemory.h)

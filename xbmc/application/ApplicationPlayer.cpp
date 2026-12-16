@@ -8,6 +8,7 @@
 
 #include "ApplicationPlayer.h"
 
+#include "GUIUserMessages.h"
 #include "ServiceBroker.h"
 #include "cores/DataCacheCore.h"
 #include "cores/IPlayer.h"
@@ -17,6 +18,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/log.h"
 #include "video/VideoFileItemClassify.h"
 
 #include <mutex>
@@ -147,7 +149,28 @@ bool CApplicationPlayer::OpenFile(const CFileItem& item, const CPlayerOptions& o
       return false;
   }
 
-  bool ret = player->OpenFile(item, options);
+  // Hades: this open is named, and what is queued of the earlier ones is removed, under the lock
+  // that a player's notifications are sent under (LockOpens()): no notification of an earlier open
+  // reaches the application after this, however late its player sends it (an end that its thread
+  // sends while this one opens, or that waits in its queue of notifications)
+  CPlayerOptions openOptions{options};
+  {
+    const auto lock = LockOpens();
+    m_openId = m_openId + 1 == 0 ? 1 : m_openId + 1;
+    openOptions.openId = m_openId;
+    if (CGUIComponent* gui = CServiceBroker::GetGUI(); gui)
+    {
+      static constexpr int EARLIER_OPENS[] = {GUI_MSG_PLAYBACK_STARTED, GUI_MSG_PLAYBACK_AVSTARTED,
+                                              GUI_MSG_PLAYBACK_ENDED,   GUI_MSG_PLAYBACK_STOPPED,
+                                              GUI_MSG_PLAYBACK_ERROR,   0};
+      if (const int removed{gui->GetWindowManager().RemoveThreadMessageByMessageIds(EARLIER_OPENS)};
+          removed > 0)
+        CLog::LogF(LOGINFO, "{} notification(s) of the playback before open {} left out", removed,
+                   m_openId);
+    }
+  }
+
+  bool ret = player->OpenFile(item, openOptions);
 
   m_nextItem.pItem.reset();
 
