@@ -13,6 +13,7 @@
 #include "LinkDepth.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
+#include "DVDisplaySignal.h"
 #include "DisplayLook.h"
 #include "ModeChangeHold.h"
 #endif
@@ -143,6 +144,9 @@ public:
   //! game mode). A display that takes Dolby Vision Standard keeps it. Whether the output's driver can
   //! send it is for SupportsNativeDVOutput() to say ("lldriver").
   bool NativeDVLowLatency() const;
+  //! Hades: how native output signals Dolby Vision to the display (DV_DISPLAY::SignalOf()): Low-
+  //! Latency as NativeDVLowLatency() says, else the Standard mode
+  DV_DISPLAY::Signal NativeDVSignal() const;
   //! Hades: the display's Dolby VSVDB as the Dolby Vision decisions read it (valid false without
   //! display information): the target of the mapping of Low-Latency
   UTILS::DolbyVideoBlock DVDolbyVideoBlock() const;
