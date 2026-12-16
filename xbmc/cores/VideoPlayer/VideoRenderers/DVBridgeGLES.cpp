@@ -779,6 +779,11 @@ void CDVBridgeGLES::LogNotes()
               "DVBridge: the enhancement layer is decoded to {} bits and its RPU is for {}: its "
               "residual is omitted (as when the layer is missing), not added at another scale",
               notes.el_bits, notes.rpu_el_bits);
+  if (notes.pairs_missed)
+    CLog::Log(LOGINFO,
+              "DVBridge: the pixels that the GUI covers in this stream are converted back by the "
+              "transport itself, as before: the pass that converts each pair of them once could not "
+              "be made or drawn on this GPU (the same bytes, more GPU time)");
 }
 
 void CDVBridgeGLES::PQTextureDrawn()

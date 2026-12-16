@@ -34,11 +34,15 @@ void dvbridge_render_set_display_management(struct dvbridge_renderer *renderer, 
 void dvbridge_render_texture_drawn(struct dvbridge_renderer *renderer);
 /* Hades: what the renderer noticed of a stream, once each between two resets. */
 #define DVBRIDGE_RENDER_DEPTH_NOTES 1
+#define DVBRIDGE_RENDER_PAIRS_NOTE 1
 struct dvbridge_render_notes {
     bool l5_master;     /* level 5 offsets read as those of a 3840x2160 master (reading) */
     bool level_skipped; /* extension blocks of reserved levels left out (reading) */
     bool bl_depth;      /* a frame refused: its base layer is not of the depth of its RPU */
     bool el_depth;      /* an enhancement layer not used: not of the depth of its RPU */
+    /* Hades: the pixels drawn over a picture of profile 5 converted by the transport itself, as
+     * before the pass that converts each pair of them once (dvbridge_source_pairs_missed()) */
+    bool pairs_missed;
     unsigned bl_bits, rpu_bl_bits;   /* for bl_depth: of the layer, and of the RPU */
     unsigned el_bits, rpu_el_bits;   /* for el_depth */
     struct dvbridge_reading reading; /* of the frame that brought the first two */

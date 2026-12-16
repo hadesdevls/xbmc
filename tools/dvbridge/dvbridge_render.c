@@ -18,6 +18,7 @@ enum {
     NOTE_LEVEL_SKIPPED = 2,
     NOTE_BL_DEPTH = 4,
     NOTE_EL_DEPTH = 8,
+    NOTE_PAIRS_MISSED = 16,
 };
 
 struct dvbridge_renderer {
@@ -416,6 +417,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->level_skipped = r->fresh & NOTE_LEVEL_SKIPPED;
     notes->bl_depth = r->fresh & NOTE_BL_DEPTH;
     notes->el_depth = r->fresh & NOTE_EL_DEPTH;
+    notes->pairs_missed = r->fresh & NOTE_PAIRS_MISSED;
     r->fresh = 0;
     return true;
 }
@@ -673,10 +675,15 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
     if (!packets || !dvbridge_active_area(r->pending, margins))
         return false;
     const unsigned luma = pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL);
-    return luma && dvbridge_source_pack(r->source_packer, &r->source_params, luma,
-                                        r->geometry.source_width, r->geometry.source_height,
-                                        r->geometry.x, r->geometry.y, layer, margins, framebuffer,
-                                        packets, count, flip);
+    const bool packed = luma && dvbridge_source_pack(r->source_packer, &r->source_params, luma,
+                                                     r->geometry.source_width,
+                                                     r->geometry.source_height, r->geometry.x,
+                                                     r->geometry.y, layer, margins, framebuffer,
+                                                     packets, count, flip);
+    /* Hades: the pixels drawn over a profile 5 picture converted by the transport itself */
+    if (packed && dvbridge_source_pairs_missed(r->source_packer))
+        note(r, NOTE_PAIRS_MISSED);
+    return packed;
 }
 
 /* Hades: the source transport (dvbridge_source.h). libplacebo composes the planes into ours and
