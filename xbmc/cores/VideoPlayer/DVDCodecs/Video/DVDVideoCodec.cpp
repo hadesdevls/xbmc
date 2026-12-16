@@ -8,6 +8,7 @@
 
 #include "DVDVideoCodec.h"
 
+#include "HdrStaticMetadata.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 
 #include <string>
@@ -117,19 +118,12 @@ bool VideoPicture::IsFullRange(AVColorRange range, AVPixelFormat format)
 
 bool VideoPicture::CompareDisplayMetadata(const VideoPicture& pic) const
 {
-  if (this->hasDisplayMetadata != pic.hasDisplayMetadata)
-    return false;
-
-  // both this and pic not has display metadata (e.g. SDR video)
-  // returns true because it is equal and there is no need to compare
-  if (!pic.hasDisplayMetadata)
-    return true;
-
-  // both this and pic has display metadata
-  return this->displayMetadata.max_luminance.num == pic.displayMetadata.max_luminance.num &&
-         this->displayMetadata.max_luminance.den == pic.displayMetadata.max_luminance.den &&
-         this->displayMetadata.min_luminance.num == pic.displayMetadata.min_luminance.num &&
-         this->displayMetadata.min_luminance.den == pic.displayMetadata.min_luminance.den;
+  // Hades: the same mastering display in another form (the SEI's fractions, the container's) is
+  // the same: compared by value as the bitstream codes it, the luminance where both pictures have
+  // one, the primaries and white point where both have them (HdrStaticMetadata.h). The numerators
+  // and denominators were compared, which made the renderer again between pictures of one stream.
+  return VIDEOPLAYER::HDR_STATIC::SameMasteringDisplay(hasDisplayMetadata, displayMetadata,
+                                                       pic.hasDisplayMetadata, pic.displayMetadata);
 }
 
 bool VideoPicture::IsSameParams(const VideoPicture& pic) const

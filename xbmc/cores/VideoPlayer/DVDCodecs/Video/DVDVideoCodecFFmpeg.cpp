@@ -402,6 +402,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 
   m_hints = hints;
   m_options = options;
+  m_inBandHdr.Reset(); // Hades: nothing is kept from one stream to the next
 #ifdef HAVE_DVBRIDGE
   // The stream is set up for native output (dual-layer decoding) when a transport mode can carry
   // it, also before the output switches to that mode.
@@ -464,8 +465,6 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
                                                   !m_dvMeasured && !m_dvFromHdr10Plus);
   m_dvDecoderTold = false;
   m_dvBaseTold = false;
-  m_dvDisplayMetadata.reset();
-  m_dvLightMetadata.reset();
   // Hades: what the stream says it is, in the log without debugging, with the metadata of its
   // first picture (DVBridge) what tells a stream whose picture comes out wrong from one that
   // plays right
@@ -971,8 +970,6 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvConvert = false;
   m_dvConvertSdr = false;
   m_dvNoNative = false;
-  m_dvDisplayMetadata.reset();
-  m_dvLightMetadata.reset();
   m_dvFromHdr10Plus = false;
   m_dvHdr10PlusFill = false;
   dvbridge_hdr10plus_scene_destroy(m_dvHdr10PlusScene);
@@ -983,6 +980,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvMeasuredPlaceholder.clear();
 #endif
   m_hdr10PlusGap.Reset(); // Hades
+  m_inBandHdr.Reset(); // Hades
   av_frame_free(&m_pFrame);
   av_frame_free(&m_pDecodedFrame);
   av_frame_free(&m_pFilterFrame);
@@ -2340,23 +2338,17 @@ void CDVDVideoCodecFFmpeg::Reset()
 
 void CDVDVideoCodecFFmpeg::Reopen()
 {
-#ifdef HAVE_DVBRIDGE
-  // the same stream goes on: what it carried in band is still its static metadata
-  const auto displayMetadata = m_dvDisplayMetadata;
-  const auto lightMetadata = m_dvLightMetadata;
-#endif
+  // Hades: the same stream goes on: what it carried in band is still its static metadata
+  const auto inBandHdr = m_inBandHdr;
   Dispose();
   if (!Open(m_hints, m_options))
   {
     Dispose();
   }
-#ifdef HAVE_DVBRIDGE
   else
   {
-    m_dvDisplayMetadata = displayMetadata;
-    m_dvLightMetadata = lightMetadata;
+    m_inBandHdr = inBandHdr;
   }
-#endif
 }
 
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::HandleHwFatal()
@@ -2586,55 +2578,23 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->pict_type = m_pFrame->pict_type;
 
   // metadata
-  pVideoPicture->hasDisplayMetadata = false;
-  pVideoPicture->hasLightMetadata = false;
+  // Hades: what the picture carries in band, else the last that the stream carried in band with the
+  // same transfer function, else the container's (HdrStaticMetadata.h). The static metadata of
+  // HDR10 describes the whole stream, but an encoder may carry its SEI only on the first IRAP
+  // picture: a later picture without it compared as another format (VideoPicture::IsSameParams()),
+  // and the renderer was made again, which changes what the display is told in the middle of the
+  // video, and ends native Dolby Vision output and starts it again. (Kept so for the streams set up
+  // for native output or for the reconstruction before; for every stream now.)
   sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_MASTERING_DISPLAY_METADATA);
-  if (sd)
-  {
-    pVideoPicture->displayMetadata = *(AVMasteringDisplayMetadata *)sd->data;
-    pVideoPicture->hasDisplayMetadata = true;
-#ifdef HAVE_DVBRIDGE
-    m_dvDisplayMetadata = pVideoPicture->displayMetadata;
-#endif
-  }
-#ifdef HAVE_DVBRIDGE
-  // The static metadata of HDR10 describes the whole stream, but an encoder may carry its SEI
-  // only on the first IRAP picture. A later picture without it compares as another format
-  // (VideoPicture::IsSameParams()): the renderer is made again, which ends native Dolby Vision
-  // output and starts it again, two changes of the display mode in the middle of the video.
-  // A stream set up for native output keeps the last metadata it carried; a new SEI replaces it.
-  else if ((m_dvNativeOutput || m_dvConvert) && m_dvDisplayMetadata)
-  {
-    pVideoPicture->displayMetadata = *m_dvDisplayMetadata;
-    pVideoPicture->hasDisplayMetadata = true;
-  }
-#endif
-  else if (m_hints.masteringMetadata)
-  {
-    pVideoPicture->displayMetadata = *m_hints.masteringMetadata.get();
-    pVideoPicture->hasDisplayMetadata = true;
-  }
+  pVideoPicture->hasDisplayMetadata = m_inBandHdr.Display(
+      sd ? reinterpret_cast<const AVMasteringDisplayMetadata*>(sd->data) : nullptr,
+      pVideoPicture->color_transfer, m_hints.masteringMetadata.get(),
+      pVideoPicture->displayMetadata);
   sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_CONTENT_LIGHT_LEVEL);
-  if (sd)
-  {
-    pVideoPicture->lightMetadata = *(AVContentLightMetadata *)sd->data;
-    pVideoPicture->hasLightMetadata = true;
-#ifdef HAVE_DVBRIDGE
-    m_dvLightMetadata = pVideoPicture->lightMetadata;
-#endif
-  }
-#ifdef HAVE_DVBRIDGE
-  else if ((m_dvNativeOutput || m_dvConvert) && m_dvLightMetadata)
-  {
-    pVideoPicture->lightMetadata = *m_dvLightMetadata;
-    pVideoPicture->hasLightMetadata = true;
-  }
-#endif
-  else if (m_hints.contentLightMetadata)
-  {
-    pVideoPicture->lightMetadata = *m_hints.contentLightMetadata.get();
-    pVideoPicture->hasLightMetadata = true;
-  }
+  pVideoPicture->hasLightMetadata =
+      m_inBandHdr.Light(sd ? reinterpret_cast<const AVContentLightMetadata*>(sd->data) : nullptr,
+                        pVideoPicture->color_transfer, m_hints.contentLightMetadata.get(),
+                        pVideoPicture->lightMetadata);
 
   pVideoPicture->doviMetadata.Reset();
 #ifdef HAVE_DVBRIDGE

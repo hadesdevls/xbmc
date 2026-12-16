@@ -376,6 +376,7 @@ bool CDVDVideoCodecDRMPRIME::Open(CDVDStreamInfo& hints, CDVDCodecOptions& optio
     return false;
 
   m_hints = hints;
+  m_inBandHdr.Reset(); // Hades: nothing is kept from one stream to the next
 
   const AVCodecHWConfig* pConfig = FindHWConfig(pCodec);
   if (pConfig && (pConfig->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX))
@@ -675,31 +676,19 @@ void CDVDVideoCodecDRMPRIME::SetPictureParams(VideoPicture* pVideoPicture)
   if (!m_hdr10PlusGap.Message().empty())
     CLog::Log(LOGINFO, "HDR10+: {}", m_hdr10PlusGap.Message());
 
-  pVideoPicture->hasDisplayMetadata = false;
+  // Hades: what the picture carries in band, else the last that the stream carried in band with the
+  // same transfer function, else the container's (HdrStaticMetadata.h)
   AVFrameSideData* sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_MASTERING_DISPLAY_METADATA);
-  if (sd)
-  {
-    pVideoPicture->displayMetadata = *reinterpret_cast<AVMasteringDisplayMetadata*>(sd->data);
-    pVideoPicture->hasDisplayMetadata = true;
-  }
-  else if (m_hints.masteringMetadata)
-  {
-    pVideoPicture->displayMetadata = *m_hints.masteringMetadata.get();
-    pVideoPicture->hasDisplayMetadata = true;
-  }
+  pVideoPicture->hasDisplayMetadata = m_inBandHdr.Display(
+      sd ? reinterpret_cast<const AVMasteringDisplayMetadata*>(sd->data) : nullptr,
+      pVideoPicture->color_transfer, m_hints.masteringMetadata.get(),
+      pVideoPicture->displayMetadata);
 
-  pVideoPicture->hasLightMetadata = false;
   sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_CONTENT_LIGHT_LEVEL);
-  if (sd)
-  {
-    pVideoPicture->lightMetadata = *reinterpret_cast<AVContentLightMetadata*>(sd->data);
-    pVideoPicture->hasLightMetadata = true;
-  }
-  else if (m_hints.contentLightMetadata)
-  {
-    pVideoPicture->lightMetadata = *m_hints.contentLightMetadata.get();
-    pVideoPicture->hasLightMetadata = true;
-  }
+  pVideoPicture->hasLightMetadata =
+      m_inBandHdr.Light(sd ? reinterpret_cast<const AVContentLightMetadata*>(sd->data) : nullptr,
+                        pVideoPicture->color_transfer, m_hints.contentLightMetadata.get(),
+                        pVideoPicture->lightMetadata);
 
   pVideoPicture->iRepeatPicture = 0;
   pVideoPicture->iFlags = 0;

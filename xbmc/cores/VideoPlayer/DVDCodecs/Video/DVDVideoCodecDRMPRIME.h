@@ -11,6 +11,7 @@
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DRMPRIMEHandBack.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/HdrStaticMetadata.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "utils/HDR10PlusVsif.h"
 
@@ -58,4 +59,7 @@ protected:
   bool m_handBackTold = false;
   //! Hades: HDR10+ across pictures without metadata of their own
   KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
+  //! Hades: the HDR10 static metadata that the stream carried in band, for its pictures that come
+  //! without it (HdrStaticMetadata.h)
+  VIDEOPLAYER::HDR_STATIC::CInBandHdrMetadata m_inBandHdr;
 };
