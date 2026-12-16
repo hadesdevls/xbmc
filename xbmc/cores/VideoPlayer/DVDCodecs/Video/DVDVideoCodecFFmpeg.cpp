@@ -387,6 +387,8 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // The stream is set up for native output (dual-layer decoding) when a transport mode can carry
   // it, also before the output switches to that mode.
   m_dvNativeOutput = DVBRIDGE::WantsNativeOutputMode(hints);
+  m_dvDisplayMetadata.reset();
+  m_dvLightMetadata.reset();
 #endif
 
   const int doviProfile = hints.dovi.dv_profile;
@@ -579,6 +581,8 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvRpuBack = DV_RPU_BACK;
   m_dvRpuReturns = 0;
   m_dvNativeOutput = false;
+  m_dvDisplayMetadata.reset();
+  m_dvLightMetadata.reset();
 #endif
   av_frame_free(&m_pFrame);
   av_frame_free(&m_pDecodedFrame);
@@ -1321,11 +1325,23 @@ void CDVDVideoCodecFFmpeg::Reset()
 
 void CDVDVideoCodecFFmpeg::Reopen()
 {
+#ifdef HAVE_DVBRIDGE
+  // the same stream goes on: what it carried in band is still its static metadata
+  const auto displayMetadata = m_dvDisplayMetadata;
+  const auto lightMetadata = m_dvLightMetadata;
+#endif
   Dispose();
   if (!Open(m_hints, m_options))
   {
     Dispose();
   }
+#ifdef HAVE_DVBRIDGE
+  else
+  {
+    m_dvDisplayMetadata = displayMetadata;
+    m_dvLightMetadata = lightMetadata;
+  }
+#endif
 }
 
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::HandleHwFatal()
@@ -1499,7 +1515,22 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   {
     pVideoPicture->displayMetadata = *(AVMasteringDisplayMetadata *)sd->data;
     pVideoPicture->hasDisplayMetadata = true;
+#ifdef HAVE_DVBRIDGE
+    m_dvDisplayMetadata = pVideoPicture->displayMetadata;
+#endif
   }
+#ifdef HAVE_DVBRIDGE
+  // The static metadata of HDR10 describes the whole stream, but an encoder may carry its SEI
+  // only on the first IRAP picture. A later picture without it compares as another format
+  // (VideoPicture::IsSameParams()): the renderer is made again, which ends native Dolby Vision
+  // output and starts it again, two changes of the display mode in the middle of the video.
+  // A stream set up for native output keeps the last metadata it carried; a new SEI replaces it.
+  else if (m_dvNativeOutput && m_dvDisplayMetadata)
+  {
+    pVideoPicture->displayMetadata = *m_dvDisplayMetadata;
+    pVideoPicture->hasDisplayMetadata = true;
+  }
+#endif
   else if (m_hints.masteringMetadata)
   {
     pVideoPicture->displayMetadata = *m_hints.masteringMetadata.get();
@@ -1510,7 +1541,17 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   {
     pVideoPicture->lightMetadata = *(AVContentLightMetadata *)sd->data;
     pVideoPicture->hasLightMetadata = true;
+#ifdef HAVE_DVBRIDGE
+    m_dvLightMetadata = pVideoPicture->lightMetadata;
+#endif
   }
+#ifdef HAVE_DVBRIDGE
+  else if (m_dvNativeOutput && m_dvLightMetadata)
+  {
+    pVideoPicture->lightMetadata = *m_dvLightMetadata;
+    pVideoPicture->hasLightMetadata = true;
+  }
+#endif
   else if (m_hints.contentLightMetadata)
   {
     pVideoPicture->lightMetadata = *m_hints.contentLightMetadata.get();

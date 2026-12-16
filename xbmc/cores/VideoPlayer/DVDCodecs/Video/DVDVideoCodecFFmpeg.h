@@ -15,6 +15,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #ifdef HAVE_DVBRIDGE
@@ -80,6 +81,9 @@ protected:
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
   bool m_dvNativeOutput{false};
+  //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
+  std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
+  std::optional<AVContentLightMetadata> m_dvLightMetadata;
 #endif
   void Dispose();
   CDVDVideoCodec::VCReturn HandleHwFatal();
