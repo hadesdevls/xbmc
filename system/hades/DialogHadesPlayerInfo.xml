@@ -24,7 +24,7 @@
 					<left>-1</left>
 					<top>-1</top>
 					<width>1762</width>
-					<height>796</height>
+					<height>814</height>
 					<texture colordiffuse="FF262A33">special://xbmc/system/hades/colors-white.png</texture>
 					<aspectratio>stretch</aspectratio>
 				</control>
@@ -32,7 +32,7 @@
 					<left>0</left>
 					<top>0</top>
 					<width>1760</width>
-					<height>794</height>
+					<height>812</height>
 					<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/colors-white.png</texture>
 					<aspectratio>stretch</aspectratio>
 				</control>
@@ -43,7 +43,7 @@
 					<left>-1</left>
 					<top>-1</top>
 					<width>1762</width>
-					<height>710</height>
+					<height>728</height>
 					<texture colordiffuse="FF262A33">special://xbmc/system/hades/colors-white.png</texture>
 					<aspectratio>stretch</aspectratio>
 				</control>
@@ -51,7 +51,7 @@
 					<left>0</left>
 					<top>0</top>
 					<width>1760</width>
-					<height>708</height>
+					<height>726</height>
 					<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/colors-white.png</texture>
 					<aspectratio>stretch</aspectratio>
 				</control>
@@ -284,128 +284,282 @@
 			</control>
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)</visible>
-				<control type="grouplist">
+				<control type="image">
 					<left>44</left>
 					<top>156</top>
 					<width>540</width>
-					<height>542</height>
+					<height>158</height>
+					<texture colordiffuse="FF14171C">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>156</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>174</top>
+					<width>444</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>font20_title</font>
+					<textcolor>FFA9B6CC</textcolor>
+					<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>202</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$VAR[HadesOvFilmFormatVar]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>252</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), · , fps]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>280</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$VAR[HadesVideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate), · , Mb/s]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="image">
+					<left>610</left>
+					<top>156</top>
+					<width>540</width>
+					<height>158</height>
+					<texture colordiffuse="FF14171C">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>610</left>
+					<top>156</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FFDBE6FF">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>1092</left>
+					<top>172</top>
+					<width>34</width>
+					<height>34</height>
+					<texture colordiffuse="FFDBE6FF">special://xbmc/media/vendor_icon.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="label">
+					<left>634</left>
+					<top>174</top>
+					<width>444</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>font20_title</font>
+					<textcolor>FFA9B6CC</textcolor>
+					<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>634</left>
+					<top>202</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$VAR[HadesPathPictureVar]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>634</left>
+					<top>252</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$VAR[HadesOvAudioOutVar]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>634</left>
+					<top>280</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$VAR[HadesPathHealthVar]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="image">
+					<left>1176</left>
+					<top>156</top>
+					<width>540</width>
+					<height>158</height>
+					<texture colordiffuse="FF14171C">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>1176</left>
+					<top>156</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="label">
+					<left>1200</left>
+					<top>174</top>
+					<width>444</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>font20_title</font>
+					<textcolor>FFA9B6CC</textcolor>
+					<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>1200</left>
+					<top>202</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$VAR[HadesOvSignalVar]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>1200</left>
+					<top>252</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>1200</left>
+					<top>280</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$VAR[HadesOvLinkVar]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="image">
+					<left>584</left>
+					<top>235</top>
+					<width>26</width>
+					<height>1</height>
+					<texture colordiffuse="FF3A3F4A">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>589.5</left>
+					<top>228</top>
+					<width>15</width>
+					<height>15</height>
+					<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>1150</left>
+					<top>235</top>
+					<width>26</width>
+					<height>1</height>
+					<texture colordiffuse="FF3A3F4A">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>1155.5</left>
+					<top>228</top>
+					<width>15</width>
+					<height>15</height>
+					<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="grouplist">
+					<left>44</left>
+					<top>336</top>
+					<width>540</width>
+					<height>380</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="group">
-						<width>540</width>
-						<height>48</height>
-						<visible>true</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>540</width>
-							<height>36</height>
-							<aligny>center</aligny>
-							<font>font20_title</font>
-							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32741][/UPPERCASE]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>40</top>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>true</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31805]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesOvFilmFormatVar]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.video.size))</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31807]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), · , fps]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
 					<control type="group">
 						<width>540</width>
 						<height>38</height>
@@ -456,7 +610,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>2</top>
-							<width>170</width>
+							<width>120</width>
 							<height>62</height>
 							<font>font10</font>
 							<textcolor>FF8C93A1</textcolor>
@@ -469,9 +623,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>170</left>
+							<left>120</left>
 							<top>0</top>
-							<width>370</width>
+							<width>420</width>
 							<height>62</height>
 							<align>right</align>
 							<font>font10</font>
@@ -485,9 +639,9 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>170</left>
+							<left>120</left>
 							<top>0</top>
-							<width>370</width>
+							<width>420</width>
 							<height>62</height>
 							<align>right</align>
 							<font>font10</font>
@@ -598,49 +752,6 @@
 					<control type="group">
 						<width>540</width>
 						<height>38</height>
-						<visible>!String.IsEmpty(VideoPlayer.VideoCodec)</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31806]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesVideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate), · , Mb/s]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
 						<visible>!String.IsEmpty(VideoPlayer.AudioCodec)</visible>
 						<control type="label">
 							<left>0</left>
@@ -728,44 +839,16 @@
 				</control>
 				<control type="grouplist">
 					<left>610</left>
-					<top>156</top>
+					<top>336</top>
 					<width>540</width>
-					<height>542</height>
+					<height>380</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<control type="group">
 						<width>540</width>
-						<height>48</height>
-						<visible>true</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>540</width>
-							<height>36</height>
-							<aligny>center</aligny>
-							<font>font20_title</font>
-							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32743][/UPPERCASE]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>40</top>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
 						<height>38</height>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.video.decoding))</visible>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.decoding)) + String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
@@ -791,49 +874,6 @@
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
 							<label>$VAR[HadesOvDecodingVar]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31650]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesOvDVOutVar]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -1066,92 +1106,6 @@
 					<control type="group">
 						<width>540</width>
 						<height>38</height>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.shown))</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>190</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31671]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>190</left>
-							<top>0</top>
-							<width>350</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown), · , $ADDON[skin.estuary 31673]]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>!String.IsEmpty(VideoPlayer.AudioCodec)</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32771]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesOvAudioOutVar]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
 						<visible>true</visible>
 						<control type="label">
 							<left>0</left>
@@ -1196,83 +1150,12 @@
 				</control>
 				<control type="grouplist">
 					<left>1176</left>
-					<top>156</top>
+					<top>336</top>
 					<width>540</width>
-					<height>542</height>
+					<height>380</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-					<control type="group">
-						<width>540</width>
-						<height>48</height>
-						<visible>true</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>540</width>
-							<height>36</height>
-							<aligny>center</aligny>
-							<font>font20_title</font>
-							<textcolor>FFA9B6CC</textcolor>
-							<label>[UPPERCASE]$ADDON[skin.estuary 32745][/UPPERCASE]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>40</top>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>true</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31665]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesOvSignalVar]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
 					<control type="group">
 						<width>540</width>
 						<height>38</height>
@@ -1302,92 +1185,6 @@
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
 							<label>$VAR[HadesOvEotfVar]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.out.mode))</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>210</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 31824]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>210</left>
-							<top>0</top>
-							<width>330</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font12</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
-							<scroll estuary="false">true</scroll>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<bottom>0</bottom>
-							<width>540</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-					</control>
-					<control type="group">
-						<width>540</width>
-						<height>38</height>
-						<visible>String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Window(Home).Property(hades.out.depthkind))</visible>
-						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>70</width>
-							<height>38</height>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FF8C93A1</textcolor>
-							<label>$ADDON[skin.estuary 32774]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
-						<control type="label">
-							<left>70</left>
-							<top>0</top>
-							<width>470</width>
-							<height>38</height>
-							<align>right</align>
-							<aligny>center</aligny>
-							<font>font10</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesOvLinkVar]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -1666,7 +1463,7 @@
 					<animation effect="slide" start="0,0" end="0,-86" time="0" condition="!!String.IsEmpty(Window(Home).Property(hades.out.adapt))">Conditional</animation>
 					<control type="image">
 						<left>44</left>
-						<top>710</top>
+						<top>728</top>
 						<width>1672</width>
 						<height>1</height>
 						<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
@@ -1674,7 +1471,7 @@
 					</control>
 					<control type="grouplist">
 						<left>44</left>
-						<top>724</top>
+						<top>742</top>
 						<width>960</width>
 						<height>60</height>
 						<orientation>horizontal</orientation>
@@ -1894,7 +1691,7 @@
 					</control>
 					<control type="group">
 						<left>1048</left>
-						<top>737</top>
+						<top>755</top>
 						<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 						<control type="image">
 							<left>0</left>
@@ -1922,7 +1719,7 @@
 					</control>
 					<control type="button" id="5561">
 						<left>1116</left>
-						<top>724</top>
+						<top>742</top>
 						<width>600</width>
 						<height>56</height>
 						<font>font10</font>
