@@ -1047,6 +1047,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // of its scenes, looking further ahead): labels, help and values (Estuary: the core id less 8000)
   if (labelId >= 64850 && labelId <= 64866)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // Hades (2.0): the settings of the sound (System > Audio): labels, help (Estuary: the core id less
+  // 8000)
+  if (labelId >= 65000 && labelId <= 65199)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 

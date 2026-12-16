@@ -75,6 +75,9 @@ struct AudioSettings
   //! it first (audiooutput.hadesplacestart, off by default); passthrough (AC-3, E-AC-3, DTS,
   //! TrueHD) always is (CActiveAE::PlacesStart())
   bool placeStart{false};
+  //! Hades: the silence before the first frame of passthrough on an output just opened goes out as
+  //! pause bursts, not zeros (audiooutput.hadeswakereceiver, off by default; AsBursts())
+  bool wakeReceiver{false};
   //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM
   //! (CActiveAE::DolbyForDisplay()); STREAM_TYPE_NULL, none
   CAEStreamInfo::DataType dolbyForDisplay{CAEStreamInfo::STREAM_TYPE_NULL};

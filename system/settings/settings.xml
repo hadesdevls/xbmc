@@ -6533,6 +6533,21 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: pause bursts, not zeros, before the first frame of passthrough on an output just opened
+             (cores/AudioEngine/Utils/PassthroughPause.h, AsBursts()); read when the engine loads its settings -->
+        <setting id="audiooutput.hadeswakereceiver" type="boolean" label="65000" help="65001">
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="visible">
+              <and>
+                <condition setting="audiooutput.passthrough" operator="is">true</condition>
+                <condition on="property" name="aesettingvisible" setting="audiooutput.config">audiooutput.passthrough</condition>
+              </and>
+            </dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
       </group>
     </category>
     <category id="input" label="14125" help="36374">

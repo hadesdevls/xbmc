@@ -257,6 +257,10 @@ TEST(TestPassthroughPause, PauseBurstsWhileTheSoundIsKept)
       EXPECT_EQ(streaming && packed, AsBursts(streaming, false, packed));
       // held: pause bursts once the stream was packed
       EXPECT_EQ(packed, AsBursts(streaming, true, packed));
+      // the receiver woken at the start: pause bursts also before the first frame, while a
+      // stream streams or is held; the silence of an output that nothing streams to stays zeros
+      EXPECT_EQ(streaming, AsBursts(streaming, false, packed, true));
+      EXPECT_TRUE(AsBursts(streaming, true, packed, true));
     }
 }
 

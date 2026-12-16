@@ -112,6 +112,9 @@ public:
     //! (CActiveAE::PauseWithOutput()): until a stream streams again, the silence that keeps the
     //! device alive goes out as pause bursts
     PLACEWAIT,
+    //! Hades: whether the silence before the first frame packed on an output just opened goes out
+    //! as pause bursts (audiooutput.hadeswakereceiver; PassthroughPause.h, AsBursts())
+    SETWAKERECEIVER,
   };
   enum InSignal
   {
@@ -286,6 +289,9 @@ protected:
   //! Hades: a passthrough stream waits for its new place after a seek (PLACEWAIT): its silence goes
   //! out as pause bursts, as at a pause that kept its packets, until a stream streams again
   bool m_extPlaceWait{false};
+  //! Hades: the silence before the first frame packed on an output just opened goes out as pause
+  //! bursts, not zeros (audiooutput.hadeswakereceiver, off by default; SETWAKERECEIVER)
+  bool m_wakeReceiver{false};
   //! Hades: it resumed: the pause to put before the next packet written (RESUMEGAP)
   std::optional<SinkResumeGap> m_resumeGap;
   //! Hades: of the gap before a resumed stream, what is left to write after the piece being

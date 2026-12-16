@@ -184,9 +184,14 @@ inline std::optional<double> HeldSilenceWaitMs(double deviceMs, double cacheMs, 
 //! the device kept alive (the sink sends zeros while nothing streams), every pause went out as
 //! zeros until the first frame, half a second and more of them (the packets that the sync turns
 //! into pauses while it measures): the receiver lost the stream before its first sound.
-inline bool AsBursts(bool streaming, bool held, bool packedAudio)
+//! With wakeAtStart (audiooutput.hadeswakereceiver, off by default) also before the first frame
+//! packed on an output just opened (a start on a stopped output, or a new format): there Kodi
+//! sends zeros, about 0.2 s of them on a stopped output, and a receiver that takes zeros for the
+//! end of a stream can miss the first moment of the sound; pause bursts of the format tell it
+//! which stream comes, as during a pause.
+inline bool AsBursts(bool streaming, bool held, bool packedAudio, bool wakeAtStart = false)
 {
-  return (streaming || held) && packedAudio;
+  return (streaming || held) && (packedAudio || wakeAtStart);
 }
 } // namespace PTPAUSE
 } // namespace AE
