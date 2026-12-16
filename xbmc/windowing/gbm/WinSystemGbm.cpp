@@ -1612,6 +1612,12 @@ bool CWinSystemGbm::NativeDVHdmi14b() const
   return NativeDVSignal() == DV_DISPLAY::Signal::HDMI14B;
 }
 
+double CWinSystemGbm::DisplayHdrPeak() const
+{
+  const auto info = DisplayInfo();
+  return info ? static_cast<double>(info->DesiredContentMaxLuminance()) : 0.0;
+}
+
 bool CWinSystemGbm::NativeDVLowLatencyOverStandard() const
 {
   // Hades: Low-Latency also to a display that takes Dolby Vision Standard, where it offers Low-Latency

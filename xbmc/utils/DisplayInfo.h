@@ -120,6 +120,9 @@ public:
   ~CDisplayInfo();
 
   bool SupportsHDRStaticMetadataType1() const;
+  //! Hades: the desired content max luminance of its HDR static metadata block, cd/m2 (CTA-861.3);
+  //! 0 where it gives none
+  float DesiredContentMaxLuminance() const;
 
   bool SupportsEOTF(Eotf eotf) const;
 

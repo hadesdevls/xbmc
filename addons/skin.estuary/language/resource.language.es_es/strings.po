@@ -2835,3 +2835,38 @@ msgstr "Low-Latency: negro de la pantalla"
 msgctxt "#32277"
 msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
 msgstr "El negro que la pantalla tiene de verdad, en cd/m², medido en ella: Dolby Vision Low-Latency lleva entonces el negro de la película a él, con la elevación del nivel de negro de ITU-R BT.2390, para que lo que está justo por encima del negro no se hunda en el negro de la pantalla. Las partes más oscuras suben más, las más claras menos, y el pico nada. Medido en una película de prueba con 0,05 cd/m²: sus partes más oscuras salen a 0,06 cd/m², una sombra de 0,27 cd/m² a 0,54, una de 2 cd/m² a 2,5, los tonos medios de 22 cd/m² a 23, y las luces altas no cambian; con 0,0005 cd/m² (un OLED) las partes más oscuras salen a 0,0017 cd/m² y el resto casi como antes. Un valor demasiado alto agrisa los negros. 0 conserva el negro de la película, como antes. Se aplica desde el siguiente vídeo."
+#. Hades: label of setting "videoscreen.hadeshdr10adapt", and the row of the player information (core #40984)
+#: system/settings/settings.xml
+msgctxt "#32280"
+msgid "HDR10 and HDR10+ adapted to the display"
+msgstr "HDR10 y HDR10+ adaptados a la pantalla"
+
+#. Hades: help of setting "videoscreen.hadeshdr10adapt" (core #40985)
+#: system/settings/settings.xml
+msgctxt "#32281"
+msgid "Maps an HDR10 or HDR10+ video to the peak luminance of the display in the player, with the BT.2390 curve guided by its HDR10 metadata and the perceptual gamut mapping, and sends it as HDR10 told that peak: for a projector, or a display that maps less well than the player does. Never: the video as it was mastered, and the display maps it (the default). Always: every HDR10 and HDR10+ video that gives its peak. Automatic: only a video whose MaxCLL (where it gives none, the peak of its mastering display) is above the peak of the display, decided once per video. The peak of the display is the one set for the mapping of Dolby Vision to the display where that is on (with its gamut and its curve), else the one its EDID gives. The dynamic metadata of HDR10+ are not sent with a mapped picture. It costs GPU time: kodi.log gives it every 10 seconds. Applies from the next video."
+msgstr "Mapea en el reproductor un vídeo HDR10 o HDR10+ a la luminancia de pico de la pantalla, con la curva BT.2390 guiada por sus metadatos HDR10 y el mapeo perceptual de la gama, y lo envía como HDR10 con ese pico: para un proyector, o una pantalla que mapea peor que el reproductor. Nunca: el vídeo como se masterizó, y lo mapea la pantalla (por defecto). Siempre: todo vídeo HDR10 y HDR10+ que dé su pico. Automático: solo un vídeo cuyo MaxCLL (si no da ninguno, el pico de su pantalla de masterización) supera el pico de la pantalla, decidido una vez por vídeo. El pico de la pantalla es el fijado para el mapeo de Dolby Vision a la pantalla si está activado (con su gama y su curva), y si no, el que da su EDID. Los metadatos dinámicos de HDR10+ no se envían con una imagen mapeada. Cuesta tiempo de GPU: kodi.log lo da cada 10 segundos. Se aplica desde el siguiente vídeo."
+
+#. Hades: the value of the row "HDR10 and HDR10+ adapted to the display" of the player information: adapted, the video brighter than the display (automatic)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32282"
+msgid "Yes: the video is brighter than the display"
+msgstr "Sí: el vídeo es más brillante que la pantalla"
+
+#. Hades: the value of that row: adapted, as the setting says always
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32283"
+msgid "Yes: always (the setting)"
+msgstr "Sí: siempre (el ajuste)"
+
+#. Hades: the value of that row: automatic, and the video is not brighter than the display
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32284"
+msgid "No: the video is not brighter than the display"
+msgstr "No: el vídeo no es más brillante que la pantalla"
+
+#. Hades: the value of that row: not adapted for another reason (no peak given, a renderer that cannot, a failure)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32285"
+msgid "No (kodi.log says why)"
+msgstr "No (kodi.log dice por qué)"

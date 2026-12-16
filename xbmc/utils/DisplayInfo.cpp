@@ -458,6 +458,11 @@ void CDisplayInfo::LogInfo() const
   }
 }
 
+float CDisplayInfo::DesiredContentMaxLuminance() const
+{
+  return m_hdr_static_metadata ? m_hdr_static_metadata->desired_content_max_luminance : 0.0f;
+}
+
 bool CDisplayInfo::SupportsHDRStaticMetadataType1() const
 {
   if (!m_hdr_static_metadata)

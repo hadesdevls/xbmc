@@ -414,6 +414,8 @@ public:
   //! Hades: the luminance that the HDR10 InfoFrame tells the display, limited (CWinSystemGbm::SetHDR())
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LIMITON = "videoscreen.hadeshdr10limiton";
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LIMIT = "videoscreen.hadeshdr10limit";
+  //! Hades: HDR10 and HDR10+ adapted to the display by the player (HDR10_ADAPT::Mode)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10ADAPT = "videoscreen.hadeshdr10adapt";
   //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB
   //! at 8 bits (the connector property DVBRIDGE_HDR_YCBCR420 of i915 and amdgpu)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR420 = "videoscreen.hadeshdr420";

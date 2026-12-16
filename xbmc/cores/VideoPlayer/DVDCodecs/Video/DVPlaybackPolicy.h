@@ -763,6 +763,10 @@ void ConversionFailed(const char* reason);
 bool WantsPlainMapping(const VideoPicture* picture, int toneMapMethod);
 //! Such pictures could not be mapped (the renderer says so): not tried again in this video.
 void PlainMappingFailed(const char* reason);
+//! Hades: an HDR10 or HDR10+ picture that is not reconstructed is adapted to the display by the
+//! bridge, as the settings say (videoscreen.hadeshdr10adapt; HDR10_ADAPT::Decide(), once per video):
+//! mapped to its peak and sent as HDR10 told that peak (the window system's TakeHdr10AdaptMapping())
+bool WantsHdr10Adapt(const VideoPicture* picture);
 
 //! Hades: the choice of the user for the video that plays (any thread). Set before its video
 //! stream is opened again (the video settings of the player), read when a video stream opens:

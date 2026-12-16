@@ -38,6 +38,7 @@
 #include "DVStepDown.h"
 #include "DVPlusClock.h"
 #include "DVVerify.h"
+#include "HDR10Adapt.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/DVBridgeState.h"
@@ -171,6 +172,14 @@ public:
   //! this video: the output takes no HDR, as it was when the video started, and nothing has failed
   //! (any thread): DVBRIDGE::PlainMappingEligible()
   bool SupportsPlainMapping() const { return m_dvConvertSdr && !m_plainDisabled; }
+  //! Hades: an HDR10 or HDR10+ picture that is not reconstructed is adapted to the display in this
+  //! video (videoscreen.hadeshdr10adapt, HDR10_ADAPT::Decide()): decided with the first picture
+  //! asked of a video, as the settings and the display were then; not after a failure (render
+  //! thread: DVBRIDGE::WantsHdr10Adapt())
+  bool Hdr10AdaptWanted(const VideoPicture& picture);
+  //! Hades: ... and the mapping it is drawn with, taken where the renderer is configured for it, as
+  //! TakeDVConversionMapping() takes the others (render thread)
+  dvbridge_hdr10_mapping TakeHdr10AdaptMapping(const VideoPicture& picture);
   /*!
    * \brief Hades: reconstruct a Dolby Vision picture and draw it in the window, for output as
    *        HDR10 (render thread, with the window as the framebuffer in use)
@@ -444,6 +453,33 @@ private:
   bool m_dvConvertMappingSet = false;
   bool m_dvConvertMappingPlain = false; //!< ... for a picture that is not reconstructed
   std::atomic<bool> m_plainDisabled{false}; //!< see SupportsPlainMapping()
+  //! Hades: HDR10 adapted to the display (Hdr10AdaptWanted()): decided in this video (a new video,
+  //! any thread), what was decided and with what setting (render thread), when a picture was last
+  //! drawn so (for the player information), and what it costs (the line of every 10 s: the pictures
+  //! mapped, kept and not mapped, and the GPU time of each, GL timestamps read back on a later frame
+  //! as for native output, never waited for)
+  std::atomic<bool> m_hdr10AdaptDecided{false};
+  HDR10_ADAPT::Decision m_hdr10Adapt{};
+  HDR10_ADAPT::Mode m_hdr10AdaptMode = HDR10_ADAPT::Mode::OFF;
+  std::chrono::steady_clock::time_point m_hdr10AdaptShown{};
+  struct Hdr10AdaptStats
+  {
+    std::chrono::steady_clock::time_point start{};
+    unsigned int mapped = 0, kept = 0, notMapped = 0, timed = 0;
+    double gpuSumMs = 0, gpuMaxMs = 0;
+  };
+  Hdr10AdaptStats m_hdr10AdaptStats{};
+  struct Hdr10AdaptTimer
+  {
+    GLuint begin = 0, end = 0;
+    bool begun = false, pending = false;
+  };
+  std::array<Hdr10AdaptTimer, 4> m_hdr10AdaptTimers{};
+  unsigned int m_hdr10AdaptTimerIndex = 0;
+  bool m_hdr10AdaptTimersMade = false;
+  void Hdr10AdaptTimerMark(bool begin);
+  void Hdr10AdaptTimerCollect();
+  void Hdr10AdaptStatsLog(bool end);
   //! Hades: Dolby Vision sent as HDR10+ (DVConversionHDR10Plus()): what decides and what samples,
   //! the picture being taken into the decisions, whether it is on in this video (-1: not decided
   //! yet), the time of the last picture measured, frames for the log (render thread); a new video

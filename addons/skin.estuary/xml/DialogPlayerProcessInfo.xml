@@ -344,6 +344,12 @@
 					<param name="value" value="$VAR[HadesOutHdr10PlusCurveVar]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
 				</include>
+				<!-- Hades: HDR10 adapted to the display (videoscreen.hadeshdr10adapt) -->
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32280]"/>
+					<param name="value" value="$VAR[HadesOutAdaptVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.adapt))"/>
+				</include>
 				<include content="HadesInfoHeading">
 					<param name="label" value="HDR"/>
 					<param name="visible" value="!String.IsEqual(VideoPlayer.HdrType,dolbyvision) + String.IsEmpty(Window(Home).Property(hades.out.cll))"/>

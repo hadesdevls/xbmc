@@ -1918,11 +1918,15 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   m_convertInfo = 0;
   if (!m_plainMapped++)
     CLog::Log(LOGINFO,
-              "DVBridge: an {} picture mapped to SDR: {}x{}, its mastering display {} to {} cd/m2, "
+              "DVBridge: an {} picture mapped to {}: {}x{}, its mastering display {} to {} cd/m2, "
               "its light {} (largest) and {} (average) cd/m2 (0: not known), into {}x{} of a {}x{} "
               "output",
-              plain.hlg ? "HLG" : "HDR10", base.width, base.height, plain.min_luma, plain.max_luma,
-              plain.max_cll, plain.max_fall, view.dst_width, view.dst_height, width, height);
+              plain.hlg ? "HLG" : "HDR10",
+              m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR
+                  ? std::string("SDR")
+                  : StringUtils::Format("the display ({:.0f} cd/m2)", m_convertMapping.peak),
+              base.width, base.height, plain.min_luma, plain.max_luma, plain.max_cll,
+              plain.max_fall, view.dst_width, view.dst_height, width, height);
   if (m_failures.Count())
     m_failures.Reset();
   m_convertDrawn = true;
@@ -1973,8 +1977,10 @@ bool CDVBridgeGLES::ConversionPicture(unsigned int& texture,
 void CDVBridgeGLES::LogConversion() const
 {
   if (m_plainMapped || m_plainFailed)
-    CLog::Log(LOGINFO, "DVBridge: {} HDR pictures were mapped to SDR; {} could not be",
-              m_plainMapped, m_plainFailed);
+    CLog::Log(LOGINFO, "DVBridge: {} HDR pictures were mapped to {}; {} could not be",
+              m_plainMapped,
+              m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR ? "SDR" : "the display",
+              m_plainFailed);
   if (m_converted || m_convertFailed)
     CLog::Log(LOGINFO,
               "DVBridge: {} pictures were reconstructed for output {}, {} of them with the "
@@ -2048,6 +2054,60 @@ bool CDVBridgeGLES::ConversionOutputSdr(const VideoPicture& picture, VideoPictur
   output.displayMetadata = {};
   output.hasLightMetadata = false;
   output.lightMetadata = {};
+  return true;
+}
+
+bool CDVBridgeGLES::ConversionOutputAdapted(const VideoPicture& picture,
+                                            VideoPicture& output,
+                                            const dvbridge_hdr10_mapping& mapping)
+{
+  if (!mapping.enabled || mapping.target != DVBRIDGE_HDR10_TARGET_HDR10 || !(mapping.peak > 0))
+    return false;
+  output.SetParams(picture);
+  output.hdr10PlusVsif.reset();
+  const double mdl = picture.hasDisplayMetadata && picture.displayMetadata.has_luminance &&
+                             picture.displayMetadata.max_luminance.den
+                         ? av_q2d(picture.displayMetadata.max_luminance)
+                         : 0.0;
+  const double cll = picture.hasLightMetadata ? picture.lightMetadata.MaxCLL : 0.0;
+  // (the peak the curve maps from, as libplacebo takes it: the mastering display's, else MaxCLL)
+  const double from = mdl > 0 ? mdl : cll;
+  const double peak = mapping.peak;
+  if (from > peak)
+  {
+    output.hasDisplayMetadata = true;
+    output.displayMetadata.has_luminance = 1;
+    output.displayMetadata.max_luminance = av_make_q(static_cast<int>(std::lround(peak)), 1);
+    if (!picture.hasDisplayMetadata || !picture.displayMetadata.has_luminance)
+      output.displayMetadata.min_luminance = av_make_q(0, 1);
+    output.hasLightMetadata = true;
+    output.lightMetadata.MaxCLL =
+        static_cast<unsigned>(cll > 0 && cll < peak ? cll : std::lround(peak));
+    output.lightMetadata.MaxFALL = 0;
+  }
+  float xy[8];
+  if (dvbridge_hdr10_gamut_xy(mapping.gamut, xy))
+  {
+    const auto q = [](float v) { return av_make_q(static_cast<int>(std::lround(v * 50000)), 50000); };
+    output.hasDisplayMetadata = true;
+    output.displayMetadata.has_primaries = 1;
+    for (int i = 0; i < 3; ++i)
+    {
+      output.displayMetadata.display_primaries[i][0] = q(xy[2 * i]);
+      output.displayMetadata.display_primaries[i][1] = q(xy[2 * i + 1]);
+    }
+    output.displayMetadata.white_point[0] = q(xy[6]);
+    output.displayMetadata.white_point[1] = q(xy[7]);
+  }
+  CLog::Log(LOGINFO,
+            "DVBridge: the HDR10 output of a picture adapted to the display: {} (the curve maps "
+            "from {:.0f} cd/m2), the primaries of the gamut it is mapped into, no HDR10+",
+            from > peak ? StringUtils::Format("mastering display {:.0f} cd/m2 and MaxCLL {} told, "
+                                              "MaxFALL not known",
+                                              peak, output.lightMetadata.MaxCLL)
+                        : std::string("its luminance as the video gives it (it is not above the "
+                                      "display's)"),
+            from);
   return true;
 }
 

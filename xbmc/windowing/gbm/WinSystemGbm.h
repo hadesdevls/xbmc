@@ -501,6 +501,9 @@ protected:
   //! Hades: native output is Low-Latency to a display that takes Dolby Vision Standard too, as
   //! videoscreen.hadesdvllalways asks (NativeDVSignal())
   bool NativeDVLowLatencyOverStandard() const;
+  //! Hades: the peak that the display gives in its EDID (its HDR static metadata block), cd/m2; 0
+  //! where it gives none (any thread)
+  double DisplayHdrPeak() const;
   //! Hades: the HDMI 1.4b signalling is turned on in the settings (videoscreen.hadesdvhdmi14b),
   //! read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvHdmi14bOn{-1};

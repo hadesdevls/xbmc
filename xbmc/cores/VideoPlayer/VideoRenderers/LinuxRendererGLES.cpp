@@ -266,6 +266,17 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     dvWindow->TakeDVConversionMapping(picture, true, true);
     CDVBridgeGLES::ConversionOutputSdr(picture, hdr10);
   }
+  // Hades: or an HDR10 or HDR10+ picture adapted to the display (videoscreen.hadeshdr10adapt),
+  // drawn the same way to its peak, on an output that takes HDR10: set up for HDR10 told that peak
+  bool adapt = !convert && !plain && dvWindow && !WantsDVBridge(picture) && WantsHdr10Adapt(picture);
+  if (adapt)
+  {
+    const dvbridge_hdr10_mapping mapping = dvWindow->TakeHdr10AdaptMapping(picture);
+    adapt = CDVBridgeGLES::ConversionOutputAdapted(picture, hdr10, mapping);
+    if (!adapt)
+      DVBRIDGE::PlainMappingFailed("no mapping to the display could be made of it");
+  }
+  plain = plain || adapt;
   const VideoPicture& output = convert || plain ? hdr10 : picture;
 #else
   const VideoPicture& output = picture;
@@ -333,10 +344,14 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
-  // Fail closed: an HDR picture mapped to SDR does not go out with HDR signalling either
-  if (plain && m_passthroughHDR)
+  // Fail closed: an HDR picture mapped to SDR does not go out with HDR signalling either (Hades:
+  // and one adapted to the display does not go out without it)
+  if (plain && m_passthroughHDR != adapt)
   {
-    DVBRIDGE::PlainMappingFailed("the output took HDR signalling for a picture mapped to SDR");
+    DVBRIDGE::PlainMappingFailed(adapt ? "the output did not take HDR10 for a picture adapted to "
+                                         "the display"
+                                       : "the output took HDR signalling for a picture mapped to SDR");
+    adapt = false;
     plain = false;
     if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
       CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
@@ -344,6 +359,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
   m_plainMap = plain;
+  m_plainAdapt = plain && adapt;
   m_plainFailures = 0;
   m_plainFailedSerial = 0;
   m_dvConvert = convert;
@@ -418,7 +434,8 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // by the bridge: the method of the video, the output, or a failure)
   if (!m_dvRequested)
     return WantsDVBridge(picture) || WantsDVConversion(picture) != m_dvConvert ||
-           (!m_dvConvert && WantsPlainMapping(picture) != m_plainMap) ||
+           (!m_dvConvert &&
+            (WantsPlainMapping(picture) || WantsHdr10Adapt(picture)) != m_plainMap) ||
            (m_dvConvert && picture.doviConvertSdr != m_dvConvertSdr) ||
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
   // Hades: and when the first picture comes for which the user chose another output for the
@@ -452,6 +469,13 @@ bool CLinuxRendererGLES::WantsPlainMapping(const VideoPicture& picture) const
   // (not a picture that is reconstructed: WantsDVConversion())
   return DVBRIDGE::WantsPlainMapping(&picture, m_videoSettings.m_ToneMapMethod) &&
          CanConvertDV(picture) && !WantsDVConversion(picture);
+}
+
+bool CLinuxRendererGLES::WantsHdr10Adapt(const VideoPicture& picture) const
+{
+  // (not a picture that is reconstructed, nor one mapped to SDR)
+  return DVBRIDGE::WantsHdr10Adapt(&picture) && CanConvertDV(picture) &&
+         !WantsDVConversion(picture) && !WantsPlainMapping(picture);
 }
 
 bool CLinuxRendererGLES::DVConversionShowsBase(int idx) const
@@ -847,7 +871,8 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
   // as HDR10+), decided before it is drawn.
   {
     std::optional<std::array<uint8_t, 27>> hdr10Plus;
-    if (m_passthroughHDR && index >= 0 && index < NUM_BUFFERS)
+    // (Hades: not with a picture adapted to the display: its HDR10+ describe it as mastered)
+    if (m_passthroughHDR && !m_plainAdapt && index >= 0 && index < NUM_BUFFERS)
       hdr10Plus = m_buffers[index].hdr10PlusVsif;
 #ifdef HAVE_DVBRIDGE
     m_dvPlusQueued = false;
