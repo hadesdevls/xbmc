@@ -1,0 +1,297 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+/*!
+ * \file
+ * \brief Hades: network control of a home-cinema projector (ProjectorControl.h): what to ask of it.
+ *        Nothing here uses Kodi: a host test runs it (tools/regress, kodi-host, stage projector).
+ *
+ * The lens memory by the shape of the picture (constant image height, CLensFollow). The shape is
+ * that of the active picture as Hades already knows it, with no detector of its own: the bar under
+ * the picture that subtitles in the black bars use (SubtitleBars.h: the active area of a Dolby Vision
+ * video, level 5, or else its pictures measured), taken as a bar of the same height above it, on the
+ * shape of the frame as Kodi shows it (its pixel ratio included). A shape is "known" where it comes
+ * from such a bar, or from a frame that is not 16:9 (a 2.39:1 encode without bars); a 16:9 frame
+ * with no bar seen yet is not (a film may open dark, with no edge of its picture to measure).
+ *  - Each shape falls in one of up to three classes, by the user's thresholds: narrower pictures,
+ *    wide pictures from wideFrom, the widest from widestFrom (where a third memory is set). A shape
+ *    must fall BAND under a threshold to leave the class above it: a picture measured at the edge of
+ *    a threshold does not move the lens back and forth.
+ *  - A class other than the current one is taken once every shape of it has lasted: a known shape
+ *    START_SECONDS until the first known shape of a video has been taken (so that the lens is ready as
+ *    the film starts), otherwise the user's holdSeconds (IMAX scenes and the bars of a dark scene do
+ *    not move the lens for less; nor does the frame of a remux whose bars are not measured yet, so that
+ *    the lens moves once at its start, not twice). A shape of the current class ends a wait.
+ *  - The end of a video is taken after STOP_SECONDS without one (the next of a playlist comes in
+ *    between); then, if the user wants it, the memory of narrower pictures (the interface is 16:9).
+ *
+ * The picture mode by the kind of signal (CSignalFollow): 3D where the output is 3D; Dolby Vision
+ * where the output is native Dolby Vision, or a Dolby Vision video sent as HDR10 (a projector without
+ * Dolby Vision: the user may want a mode without the projector's own tone mapping for the picture
+ * that Hades mapped to it); HDR10 (and HDR10+) and HLG by the output; SDR otherwise, the interface
+ * included. A kind is taken once it has lasted SIGNAL_SECONDS (the projector locks onto the new
+ * signal first, and its own choice of mode for it comes before Hades' one), and each kind once: a
+ * mode the user then chooses on the projector stays until the signal changes.
+ */
+
+#include <string>
+
+namespace PROJECTOR
+{
+
+//! The user's settings of the lens memory
+struct LensSettings
+{
+  int narrowMemory = 1;
+  double wideFrom = 2.10;
+  int wideMemory = 2;
+  //! 0: no third memory
+  int widestMemory = 0;
+  double widestFrom = 2.50;
+  double holdSeconds = 10.0;
+  bool backAtStop = true;
+};
+
+constexpr double BAND = 0.03;
+constexpr double START_SECONDS = 2.0;
+constexpr double STOP_SECONDS = 3.0;
+constexpr double SIGNAL_SECONDS = 3.0;
+//! a frame within this of 16:9 says nothing of the shape of its picture
+constexpr double SIXTEEN_NINE_TOLERANCE = 0.05;
+
+//! The class of a shape (0 narrower, 1 wide, 2 widest), current the class now (-1: none)
+inline int ClassOf(double ratio, const LensSettings& s, int current)
+{
+  const bool third = s.widestMemory > 0 && s.widestFrom > s.wideFrom;
+  const auto raw = [&](double r)
+  {
+    return third && r >= s.widestFrom ? 2 : r >= s.wideFrom ? 1 : 0;
+  };
+  int c = raw(ratio);
+  // (down from the current class only BAND under its threshold)
+  if (current >= 0 && c < current && raw(ratio + BAND) >= current)
+    c = current;
+  return c;
+}
+
+inline int MemoryOfClass(int c, const LensSettings& s)
+{
+  return c == 2 ? s.widestMemory : c == 1 ? s.wideMemory : s.narrowMemory;
+}
+
+//! The shape of the picture presented (ProjectorFeed.h)
+struct Shape
+{
+  bool valid = false;
+  //! width to a height of 1
+  double ratio = 0.0;
+  //! from a bar, or from a frame that is not 16:9 (see the top of this file)
+  bool known = false;
+  //! the video it is of (another video: another count)
+  unsigned int video = 0;
+};
+
+//! What the lens should be at
+struct LensWanted
+{
+  //! 0: nothing yet
+  int memory = 0;
+  int shapeClass = -1;
+  double ratio = 0.0;
+  //! why it was taken (a fixed text, for the log)
+  const char* why = nullptr;
+  //! it changed with this call
+  bool changed = false;
+};
+
+constexpr const char* WHY_START = "at the start of a video";
+constexpr const char* WHY_SHAPE = "the shape of the picture changed and lasted";
+constexpr const char* WHY_STOP = "the video ended";
+
+class CLensFollow
+{
+public:
+  LensWanted Update(double now, bool playing, const Shape& shape, const LensSettings& s)
+  {
+    m_now.changed = false;
+    if (!playing)
+    {
+      if (m_playing)
+      {
+        m_playing = false;
+        m_stopSince = now;
+        m_stopTaken = false;
+      }
+      if (!m_stopTaken && now - m_stopSince >= STOP_SECONDS)
+      {
+        m_stopTaken = true;
+        m_knownTaken = false;
+        m_candidate = -1;
+        if (s.backAtStop && (m_now.shapeClass != 0 || m_now.memory != s.narrowMemory))
+          Take(0, s.narrowMemory, 0.0, WHY_STOP);
+      }
+      return m_now;
+    }
+    if (!m_playing)
+    {
+      m_playing = true;
+      m_stopTaken = true;
+    }
+    if (!shape.valid || shape.ratio <= 0.0)
+      return m_now;
+    if (shape.video != m_video)
+    {
+      m_video = shape.video;
+      m_knownTaken = false;
+      m_candidate = -1;
+    }
+    const int c = ClassOf(shape.ratio, s, m_now.shapeClass);
+    if (c == m_now.shapeClass && MemoryOfClass(c, s) == m_now.memory)
+    {
+      m_candidate = -1;
+      if (shape.known)
+        m_knownTaken = true;
+      return m_now;
+    }
+    if (c != m_candidate)
+    {
+      m_candidate = c;
+      m_since = now;
+    }
+    // (a shape only of the frame waits the hold even at the start: the bars of a film that opens with
+    // a bright scene are measured within seconds, and the lens then moves once, not twice)
+    const double hold = shape.known && !m_knownTaken ? START_SECONDS : s.holdSeconds;
+    if (now - m_since >= hold)
+    {
+      Take(c, MemoryOfClass(c, s), shape.ratio, m_knownTaken ? WHY_SHAPE : WHY_START);
+      m_candidate = -1;
+      if (shape.known)
+        m_knownTaken = true;
+    }
+    return m_now;
+  }
+
+  const LensWanted& Now() const { return m_now; }
+  void Reset() { *this = CLensFollow(); }
+
+private:
+  void Take(int c, int memory, double ratio, const char* why)
+  {
+    m_now.shapeClass = c;
+    m_now.memory = memory;
+    m_now.ratio = ratio;
+    m_now.why = why;
+    m_now.changed = true;
+  }
+
+  LensWanted m_now;
+  bool m_playing = false;
+  double m_stopSince = 0.0;
+  bool m_stopTaken = true;
+  bool m_knownTaken = false;
+  unsigned int m_video = 0;
+  int m_candidate = -1;
+  double m_since = 0.0;
+};
+
+//! The kinds of signal that have a picture mode of their own
+enum class Signal
+{
+  NONE,
+  SDR,
+  HDR10,
+  HLG,
+  DOLBY_VISION,
+  THREE_D,
+};
+
+inline const char* SignalName(Signal s)
+{
+  switch (s)
+  {
+    case Signal::SDR:
+      return "SDR";
+    case Signal::HDR10:
+      return "HDR10";
+    case Signal::HLG:
+      return "HLG";
+    case Signal::DOLBY_VISION:
+      return "Dolby Vision";
+    case Signal::THREE_D:
+      return "3D";
+    case Signal::NONE:
+      break;
+  }
+  return "none";
+}
+
+/*!
+ * \brief The kind of a signal: source and output as the player information names them
+ *        (hades.src.hdrtype: dolbyvision, hdr10, hdr10plus, hlg, sdr; hades.out.hdrtype:
+ *        dolbyvision, hdr10, hdr10plus, hlg, sdr, or "" where the driver does not say), stereo the
+ *        output is 3D (not the 2D of a 3D video)
+ */
+inline Signal SignalOf(const std::string& source, const std::string& output, bool stereo)
+{
+  if (stereo)
+    return Signal::THREE_D;
+  if (output == "dolbyvision")
+    return Signal::DOLBY_VISION;
+  if (output == "hdr10" || output == "hdr10plus")
+    return source == "dolbyvision" ? Signal::DOLBY_VISION : Signal::HDR10;
+  if (output == "hlg")
+    return Signal::HLG;
+  if (output == "sdr")
+    return Signal::SDR;
+  return Signal::NONE;
+}
+
+class CSignalFollow
+{
+public:
+  //! the kind whose mode is to be sent now (once for each change), NONE otherwise
+  Signal Update(double now, Signal signal)
+  {
+    if (signal == Signal::NONE)
+      return Signal::NONE;
+    if (signal != m_seen)
+    {
+      m_seen = signal;
+      m_since = now;
+    }
+    if (m_seen != m_taken && now - m_since >= SIGNAL_SECONDS)
+    {
+      m_taken = m_seen;
+      return m_taken;
+    }
+    return Signal::NONE;
+  }
+  Signal Taken() const { return m_taken; }
+  void Reset() { *this = CSignalFollow(); }
+
+private:
+  Signal m_seen = Signal::NONE;
+  Signal m_taken = Signal::NONE;
+  double m_since = 0.0;
+};
+
+/*!
+ * \brief How long to wait before the next try where the projector did not answer, or was off: 5 s,
+ *        then twice as long each time, up to 5 minutes
+ */
+inline double RetryAfter(int failures)
+{
+  double wait = 5.0;
+  for (int i = 1; i < failures && wait < 300.0; i++)
+    wait *= 2.0;
+  return wait > 300.0 ? 300.0 : wait;
+}
+
+} // namespace PROJECTOR
