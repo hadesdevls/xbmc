@@ -1,0 +1,40 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_cn\n"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR 客户端专用操作"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "客户端专用设置"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "当前启用的 PVR 客户端均未提供客户端专用设置。"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "需要输入文字时，将显示 Kodi 虚拟键盘，而不是 tvOS 内置键盘"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "此即时存档只能通过“{0:s}”加载。是否清除该即时存档并继续？"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "清除即时存档"
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "如果 PVR 插件和后端支持，此选项将带您进入 PVR 后端的专用设置。"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "选择对“extras”文件夹中视频额外内容的扫描操作。[CR][启用] 像普通视频一样扫描视频额外内容。[CR][禁用] 将视频额外内容添加到相关视频的资料库中。"
