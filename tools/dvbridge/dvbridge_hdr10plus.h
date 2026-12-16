@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#ifndef DVBRIDGE_HDR10PLUS_H
+#define DVBRIDGE_HDR10PLUS_H
+/* Hades: Dolby Vision metadata made from the HDR10+ metadata of a picture (SMPTE ST 2094-40:2020), for a display
+ * that takes Dolby Vision and not HDR10+. What is made is what an RPU of profile 8.1 says of a picture that is
+ * the HDR10 picture itself: an identity mapping (the picture is not changed), the colour of BT.2020 PQ, the
+ * mastering display as the source range, and a level 1 block with the range of the scene that the HDR10+
+ * statistics describe. Nothing is invented: the level 1 block is a translation of what the studio's HDR10+
+ * metadata measures, and what HDR10+ has no counterpart for is left out (see dvbridge_hdr10plus_level1()).
+ * The rule for the level 1 block from HDR10+ statistics, and the profile 8.1 defaults, follow dovi_tool's
+ * generator (MIT, read as data); the average is made otherwise, measured (see below). */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include <libavutil/dovi_meta.h>
+#include <libavutil/hdr_dynamic_metadata.h>
+#include <libavutil/mastering_display_metadata.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct dvbridge_hdr10plus_l1 {
+    /* the level 1 block, as 12-bit PQ codes: min, max and average, clamped as dovi_tool clamps a
+     * level 1 block that it makes for CM v2.9 (min at most 12, max at least 2081, the average from
+     * 819 to max - 1) */
+    unsigned min_pq, max_pq, avg_pq;
+    /* ... and before that clamp (for the tests): the highest MaxSCL and the estimated average */
+    unsigned max_measured, avg_measured;
+    unsigned knots; /* the points of the distribution that were taken */
+};
+
+/* The level 1 block of a picture from its HDR10+ metadata (the statistics of processing window 0, the whole
+ * picture). ST 2094-10:2021 6.1 defines level 1 on the picture (min and max of minRGB and maxRGB, and the mean of
+ * maxRGB, in PQ); HDR10+ carries, in linear light, MaxSCL (the maximum of each component), AverageMaxRGB (the mean
+ * of maxRGB) and percentiles of maxRGB (ST 2094-40 8.3 to 8.5). They are taken so:
+ *  - max: PQ of the highest MaxSCL. It is never below a pixel of the picture: nothing is clipped by it.
+ *  - min: 0, as dovi_tool makes it: HDR10+ has no minimum.
+ *  - average: the mean over the picture of PQ(maxRGB), from the percentiles: the quantile function goes through
+ *    them, linear in PQ between them, and from the last one to the highest MaxSCL. Between the 95th and the last
+ *    one, where the points are farthest apart (99.98: ST 2094-40 8.5.3 and 8.5.4 have the entry at 99 made at
+ *    99.98 percent), it is shaped as t^k in PQ, with k such that the linear mean of the quantile function is the
+ *    AverageMaxRGB that HDR10+ gives exactly. (dovi_tool takes PQ of AverageMaxRGB, the PQ of the linear mean,
+ *    which is higher than the mean in PQ. Measured on 166 pictures of four test streams, against the level 1 of ST
+ *    2094-10 computed on the pictures themselves: that rule 112 codes too high on average and up to 512; this
+ *    one 11 codes off on average, 9 too low.)
+ * The entries at 5 and 10 percent of ApplicationVersion 1, which are not percentiles (ST 2094-40 8.5.4: 0 and
+ * 0.00255), are left out. false: no level 1 block can be made (no distribution, percentages that do not ascend,
+ * percentiles that go down, values out of range); the picture then has no Dolby Vision metadata of its own. */
+bool dvbridge_hdr10plus_level1(const AVDynamicHDRPlus *metadata, struct dvbridge_hdr10plus_l1 *l1);
+
+/* Whether a picture's HDR10+ metadata are of the scene of the one before, as hdr10plus_tool tells its scenes:
+ * the same luminance parameters (MaxSCL, AverageMaxRGB and the distribution of each window), number of
+ * windows and targeted system display maximum luminance, and, where a curve is carried, the same curve. */
+bool dvbridge_hdr10plus_same_scene(const AVDynamicHDRPlus *a, const AVDynamicHDRPlus *b);
+
+/* The Dolby Vision metadata of the picture (av_free() it; *size its bytes): profile 8.1 over a 10-bit base layer,
+ * identity mapping, BT.2020 PQ as dovi_tool's profile 8.1 has it, the source range of the mastering display (PQ
+ * codes; at most 0.001 cd/m2 is 7, as dovi_tool has it), level 1 and level 6 (the static metadata). CM v2.9: no
+ * trims, no CM v4.0 blocks. NULL without the luminance of the mastering display. */
+AVDOVIMetadata *dvbridge_hdr10plus_metadata(const struct dvbridge_hdr10plus_l1 *l1,
+                                            const AVMasteringDisplayMetadata *mastering,
+                                            const AVContentLightMetadata *light, bool scene_refresh,
+                                            size_t *size);
+
+/* What a decoder keeps of a stream from one picture to the next, to make the metadata of each
+ * (dvbridge_hdr10plus_next()): made once a scene. */
+struct dvbridge_hdr10plus_scene;
+struct dvbridge_hdr10plus_scene *dvbridge_hdr10plus_scene_create(void);
+void dvbridge_hdr10plus_scene_destroy(struct dvbridge_hdr10plus_scene *scene);
+/* A seek, or a new stream: the next picture refreshes the scene, and none gets metadata from before. */
+void dvbridge_hdr10plus_scene_reset(struct dvbridge_hdr10plus_scene *scene);
+/* The metadata of the next picture (NULL: none), owned by scene until the next call (the caller copies them), from
+ * its own HDR10+ metadata and the static metadata of the stream (the luminance of the mastering display is needed):
+ * made when its scene is another than the last one made (with a scene refresh), the same bytes as for the picture
+ * before when it is of that scene (without one). A picture without HDR10+ metadata of its own, or with metadata
+ * from which no level 1 block can be made (dvbridge_hdr10plus_level1()), or without the mastering display, gets the
+ * last metadata made, *repeated: as FFmpeg's HEVC decoder gives the last RPU to a picture without one, so that it
+ * counts as a picture without metadata of its own. NULL when nothing was made yet. */
+const AVDOVIMetadata *dvbridge_hdr10plus_next(struct dvbridge_hdr10plus_scene *scene,
+                                              const AVDynamicHDRPlus *hdr10plus,
+                                              const AVMasteringDisplayMetadata *mastering,
+                                              const AVContentLightMetadata *light, size_t *size,
+                                              bool *repeated);
+
+/* The units of an access unit (a length of length_size bytes before each, or start codes with 0), each to
+ * found(unit, size, context) from its header, until it returns false (dvbridge_rpu_units()): for the probe of a
+ * stream's HDR10+ metadata, which reads its SEI with Kodi's own parser. */
+void dvbridge_hdr10plus_units(const uint8_t *data, size_t size, int length_size,
+                              bool (*found)(const uint8_t *unit, size_t size, void *context), void *context);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
