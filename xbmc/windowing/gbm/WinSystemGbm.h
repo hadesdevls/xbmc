@@ -597,7 +597,7 @@ protected:
   bool m_hdr10TunnelProperty = false;
   std::atomic<bool> m_hdr10TunnelDisabled{false};
   std::string
-      m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA 620)
+      m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA)
   bool m_formatNvidia = false;
   std::string m_formatNoValueTold; //!< the choice that has no value on this driver, told once
   bool m_maxBitsChoice = false;

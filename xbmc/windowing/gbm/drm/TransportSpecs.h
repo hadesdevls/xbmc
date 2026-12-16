@@ -123,10 +123,11 @@ inline std::vector<Spec> TransportSpecs(const Kind& kind)
     // signalling alike: driver 620's own colour format and depth are "auto" with it, so that
     // "max bpc" 8 decides the depth (nvidia-open-kernel-modules-9000), and the driver refuses a
     // state with Dolby Vision where either is another than "auto" (or RGB, 8):
-    // nvidia-open-kernel-modules-9062. What the user chose (the colour format of the settings,
-    // videoscreen.hadescolorformat) or another program left goes back with its end, as a setting
-    // (PartOf()). Kodi does not set NV_CONNECTOR_OUTPUT_BPC itself (its depth goes through "max
-    // bpc").
+    // nvidia-open-kernel-modules-9062 (driver 580 has the colour format only, and refuses the same
+    // where it is another than "auto" or RGB: nvidia-legacy-open-9101). What the user chose (the
+    // colour format of the settings, videoscreen.hadescolorformat) or another program left goes
+    // back with its end, as a setting (PartOf()). Kodi does not set NV_CONNECTOR_OUTPUT_BPC itself
+    // (its depth goes through "max bpc").
     named(CONNECTOR, OUTPUT_FORMAT::PROPERTY_NVIDIA, "auto", false);
     named(CONNECTOR, NVIDIA_OUTPUT_BPC, "auto", false);
     // Hades: BT2020_RGB where the AVI InfoFrame is to say BT.2020 (kind.aviBt2020): NVKMS then sends

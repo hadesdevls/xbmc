@@ -45,9 +45,10 @@ namespace KODI::WINDOWING::GBM
 namespace OUTPUT_FORMAT
 {
 
-//! The property of the connector: the one of Linux 7.3 (amdgpu), or NVIDIA's own of driver 620
-//! (nvidia-drm, HDMI connectors: AUTO, RGB, YCbCr422, YCbCr444; no 4:2:0, which the driver chooses
-//! itself where a mode needs it)
+//! The property of the connector: the one of Linux 7.3 (amdgpu), or NVIDIA's own of driver 620,
+//! which driver 580 has too with the Hades patches (nvidia-legacy-open-9100): nvidia-drm, HDMI
+//! connectors, AUTO, RGB, YCbCr422, YCbCr444; no 4:2:0, which the driver chooses itself where a
+//! mode needs it (and on Maxwell, driver 580, NVKMS refuses YCbCr422)
 constexpr const char* PROPERTY = "color format";
 constexpr const char* PROPERTY_NVIDIA = "NV_CONNECTOR_COLOR_FORMAT";
 
