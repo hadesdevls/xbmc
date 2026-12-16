@@ -146,6 +146,21 @@ TEST(TestPcmPause, TheFirstFrameKeptPlaysWhereThePictureIs)
   EXPECT_EQ(ResumeGapFrames(0.0, 0.0, 0.0, 44100), 0);
 }
 
+TEST(TestPcmPause, OnlyAStreamThatFadedItselfOutPlaysOutAtItsPause)
+{
+  // the music player's stream, faded out (a little off 0, from the steps of the fade)
+  EXPECT_TRUE(PlaysOutAtPause(true, false, false, 0.0f));
+  EXPECT_TRUE(PlaysOutAtPause(true, false, false, 0.0002f));
+  EXPECT_TRUE(PlaysOutAtPause(true, false, false, -0.0002f));
+  // still fading, or not faded out: flushed as before
+  EXPECT_FALSE(PlaysOutAtPause(true, false, true, 0.0f));
+  EXPECT_FALSE(PlaysOutAtPause(true, false, false, 0.01f));
+  EXPECT_FALSE(PlaysOutAtPause(true, false, false, 1.0f));
+  // the video player's (held instead), and sound that is passed through or encoded
+  EXPECT_FALSE(PlaysOutAtPause(true, true, false, 0.0f));
+  EXPECT_FALSE(PlaysOutAtPause(false, false, false, 0.0f));
+}
+
 TEST(TestPcmPause, TheSilenceOfAPauseIsHeldUnderTheSoundThatPlayedOut)
 {
   // 200 ms of sound played out, periods of 50 ms: the silence is held under 150 ms

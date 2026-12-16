@@ -39,8 +39,14 @@
 // and the silence of the pause is held a period under it, so that the gap at the resume is never
 // less than nothing (HeldSilenceWaitMs()).
 // A seek, a flush, a stop and a change of the output let the copies go, as for passthrough. A
-// stream without a clock is paused as before: the music player fades its sound out before it
+// stream without a clock is not held: the music player (PAPlayer) fades its sound out before it
 // pauses and in when it resumes, and the fade that the engine has already mixed would come back.
+// One that faded itself out is not flushed either (PlaysOutAtPause(), CActiveAE::
+// PlaysOutPcmStream()). The flush threw away what the engine had mixed of it and the device had
+// not played, the fade-out with it: the sound stopped at once, and the resume went on from what
+// the stream still had, past all that was never heard. Now what was mixed plays out, the fade and
+// then the silence of the mix, and the resume goes on from the stream: what is lost is what the
+// engine mixed of it at no volume after the fade, less than a period of the output.
 //
 // Nothing of Kodi is included: tested on the host (TestPcmPause.cpp).
 
@@ -210,6 +216,18 @@ inline std::optional<double> HeldSilenceWaitMs(double deviceMs, double heldMs, d
   if (deviceMs + periodMs <= target)
     return std::nullopt;
   return std::max(1.0, deviceMs + periodMs - target);
+}
+
+//! The loudest that a stream may be mixed and still count as faded out: -60 dB (a fade to 0 ends a
+//! little off it, from the steps that the engine adds up, CActiveAE::RunStages())
+constexpr float FADED_OUT_VOLUME = 0.001f;
+
+//! Whether a pause leaves what the engine mixed of a stream to play out, rather than flushing it:
+//! decoded sound (pcm) of a stream without a clock (the music player's; the video player's is held
+//! instead), whose fade has ended (not fading) faded out (volume)
+inline bool PlaysOutAtPause(bool pcm, bool clock, bool fading, float volume)
+{
+  return pcm && !clock && !fading && std::fabs(volume) <= FADED_OUT_VOLUME;
 }
 } // namespace PCMPAUSE
 } // namespace AE
