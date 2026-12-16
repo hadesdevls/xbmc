@@ -3725,6 +3725,19 @@
           </updates>
           <control type="list" format="integer"/>
         </setting>
+        <!-- Hades: the interface, 2D videos and the automatic mode side by side on a display that shows two pictures,
+             AR glasses switched to 3D (CStereoscopicsManager, STEREO_OUTPUT::ShowsTwoPictures()) -->
+        <setting id="videoscreen.hadestwopictures" type="boolean" label="63533" help="63534">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>2</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
         <setting id="videoscreen.hades3doutput" type="integer" label="59979" help="59978">
           <requirement>
             <and>

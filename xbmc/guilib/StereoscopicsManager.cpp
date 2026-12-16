@@ -52,6 +52,8 @@ namespace
 constexpr int GUI_MSG_HADES_STEREO = GUI_MSG_USER + 0x7a3;
 //! side by side with each eye whole chosen in the list of the mode in use (OnSettingChanged())
 constexpr int STEREO_STEP_WHOLE_EYES_CHOSEN = 1;
+//! the display, or the setting of side by side on AR glasses, may have changed (FollowTwoPictures())
+constexpr int STEREO_STEP_TWO_PICTURES = 2;
 } // namespace
 
 struct StereoModeMap
@@ -108,7 +110,8 @@ CStereoscopicsManager::CStereoscopicsManager()
 
   //! @todo Move this to Initialize() to avoid potential problems in ctor
   m_settings->GetSettingsManager()->RegisterCallback(
-      this, {CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE});
+      this, {CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE,
+             CSettings::SETTING_VIDEOSCREEN_HADESTWOPICTURES});
 }
 
 CStereoscopicsManager::~CStereoscopicsManager(void)
@@ -164,6 +167,23 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
   const bool wholeEyesChanged = std::exchange(m_wholeEyesAsked, wholeEyes) != wholeEyes;
   m_wholeEyesShown = CServiceBroker::GetWinSystem()->SetStereoWholeEyes(wholeEyes);
 
+  // Hades: on a display that shows two pictures side by side by itself (AR glasses in 3D), no 3D and
+  // the automatic mode are drawn side by side, each eye whole in its half, so that the interface and
+  // a 2D video are seen whole (STEREO_OUTPUT::OnTwoPictureDisplay()); said when it starts and ends
+  const RenderStereoMode floored = KODI::GUILIB::STEREO_OUTPUT::OnTwoPictureDisplay(
+      applyMode, TwoPicturesFollowed(), mode == RenderStereoMode::AUTO);
+  const bool twoPictures = floored != applyMode;
+  if (twoPictures)
+    m_twoPicturesAsked = mode;
+  if (m_twoPicturesInUse.exchange(twoPictures) != twoPictures)
+    CLog::Log(LOGINFO, "StereoscopicsManager: {}",
+              twoPictures ? "the display shows two pictures side by side (AR glasses in 3D): the "
+                            "interface, 2D videos and the automatic mode are drawn side by side, "
+                            "full width, so that each eye sees them whole (\"Side by side on AR "
+                            "glasses\" is on)"
+                          : "side by side for a display that shows two pictures is no longer in use");
+  applyMode = floored;
+
   // Hades: a display takes frame packing, the layout that keeps every line of both eyes, only
   // with the eyes one above the other. Side by side of the automatic mode (the video's own) is
   // drawn one above the other where the window system says that this gives frame packing. The
@@ -189,7 +209,8 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
       // (before the setting: its change applies the mode, and says it, ApplyStereoMode())
       m_drawnForFramePacking = KODI::GUILIB::STEREO_OUTPUT::DrawnForFramePacking(applyMode, wanted);
       m_automaticInUse = mode == RenderStereoMode::AUTO;
-      if (wanted == RenderStereoMode::SPLIT_VERTICAL && mode != RenderStereoMode::AUTO)
+      if (wanted == RenderStereoMode::SPLIT_VERTICAL && mode != RenderStereoMode::AUTO &&
+          !twoPictures)
         CLog::Log(LOGINFO,
                   "StereoscopicsManager: side by side as chosen (not the automatic mode): it is "
                   "drawn and sent side by side, also where the display takes frame packing");
@@ -234,6 +255,34 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
         CGUIDialogKaiToast::Info,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36501),
         LabelOfOutput(applyMode));
+  }
+}
+
+bool CStereoscopicsManager::TwoPicturesFollowed() const
+{
+  CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->ShowsTwoPictures() &&
+         m_settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESTWOPICTURES);
+}
+
+void CStereoscopicsManager::FollowTwoPictures()
+{
+  const bool twoPictures = TwoPicturesFollowed();
+  // (only from no 3D: a 3D mode in use is left as it is until it ends)
+  if (twoPictures && !m_twoPicturesInUse && GetStereoMode() == RenderStereoMode::OFF)
+  {
+    CLog::Log(LOGINFO, "StereoscopicsManager: the display now shows two pictures side by side (AR "
+                       "glasses switched to 3D): the interface goes side by side, full width");
+    SetStereoMode(RenderStereoMode::OFF);
+  }
+  else if (!twoPictures && m_twoPicturesInUse)
+  {
+    const RenderStereoMode asked = m_twoPicturesAsked;
+    CLog::Log(LOGINFO,
+              "StereoscopicsManager: the display no longer shows two pictures side by side, or "
+              "\"Side by side on AR glasses\" is off: back to {}",
+              asked == RenderStereoMode::AUTO ? "the automatic mode" : "2D");
+    SetStereoMode(asked);
   }
 }
 
@@ -529,6 +578,15 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
 
   const std::string &settingId = setting->GetId();
 
+  // Hades: side by side on AR glasses turned on or off: followed on the GUI thread
+  if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESTWOPICTURES)
+  {
+    if (CGUIComponent* gui = CServiceBroker::GetGUI())
+      gui->GetWindowManager().SendThreadMessage(
+          CGUIMessage(GUI_MSG_HADES_STEREO, 0, 0, STEREO_STEP_TWO_PICTURES));
+    return;
+  }
+
   if (settingId == CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE)
   {
     // Hades: side by side with each eye whole chosen in the list of the mode in use, or by JSON-RPC
@@ -579,7 +637,20 @@ bool CStereoscopicsManager::OnMessage(CGUIMessage &message)
   case GUI_MSG_HADES_STEREO:
     if (message.GetParam1() == STEREO_STEP_WHOLE_EYES_CHOSEN)
       SetStereoModeByUser(RenderStereoMode::SPLIT_VERTICAL_FULL);
+    else if (message.GetParam1() == STEREO_STEP_TWO_PICTURES)
+      FollowTwoPictures();
     return true;
+  // Hades: the resolutions were made again or another one set (a display plugged in, AR glasses
+  // switched to or from 3D): followed on the GUI thread, as this comes under the lock of the
+  // graphics context
+  case GUI_MSG_NOTIFY_ALL:
+    if (message.GetParam1() == GUI_MSG_WINDOW_RESIZE)
+    {
+      if (CGUIComponent* gui = CServiceBroker::GetGUI())
+        gui->GetWindowManager().SendThreadMessage(
+            CGUIMessage(GUI_MSG_HADES_STEREO, 0, 0, STEREO_STEP_TWO_PICTURES));
+    }
+    break;
   }
 
   return false;

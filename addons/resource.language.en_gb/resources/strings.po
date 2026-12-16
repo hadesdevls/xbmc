@@ -22605,6 +22605,18 @@ msgctxt "#63532"
 msgid "How a 3D video goes to your display. Same as movie, the default, lets Hades choose: frame packing where your display takes it (each eye whole, as from a 3D Blu-ray player), else the layout of the video; the display is told, and switches to 3D by itself where it can. Side by side and Over / Under send that layout with its HDMI signal, also where frame packing would be possible: choose one if your display shows it better. Side by side, full width puts each eye whole in a picture twice as wide, with no 3D signal: for AR glasses (3840x1080 or 3840x1200) and displays that take 7680x2160. Hades switches to such a mode where your display has one at the same refresh rate, else it sends side by side. Interlaced is for passive 3D TVs, whose glasses have no batteries: each eye on every other line of the screen, at the TV's own resolution, with no signal, so leave the TV in 2D. The anaglyph modes are for glasses with coloured lenses, on any display. Your choice stays through seeks, a change of track and the next video."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadestwopictures" (System > Display); translated in Estuary (#55534)
+#: system/settings/settings.xml
+msgctxt "#63533"
+msgid "Side by side on AR glasses"
+msgstr ""
+
+#. Hades: description of setting "videoscreen.hadestwopictures" with label #63533; translated in Estuary (#55535)
+#: system/settings/settings.xml
+msgctxt "#63534"
+msgid "AR glasses switched to 3D come back as a display that shows one half of its picture to each eye (a frame of two whole pictures, such as 3840x1200, and no 3D signal). There, Hades shows the menus and 2D videos side by side, full width, so that each eye sees them whole, and plays 3D videos side by side, full width, where the 3D mode is Same as movie. It goes back to 2D when the glasses go back to 2D. A display that also shows ordinary 2D pictures, or that says it takes 3D, is never taken for such glasses. Turn this off to keep the 3D mode as you set it."
+msgstr ""
+
 #. Description of setting with label #346 "Normalize levels on downmix"
 #: settings/DisplaySettings.cpp
 msgctxt "#36533"

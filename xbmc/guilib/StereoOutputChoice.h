@@ -187,13 +187,23 @@ constexpr bool ShowsTwoPictures(std::span<const FrameSize> modes, bool takesSter
  * \brief (Hades) The layout drawn on a display that shows two pictures (ShowsTwoPictures()), where the
  * setting lets the interface follow it (videoscreen.hadestwopictures): no 3D (off) is drawn side by
  * side, so that each eye sees the whole interface, and a 2D video whole, each eye whole in its half;
- * any other mode is drawn as it was asked for (a 3D mode of the user, 2D of one view of a 3D video)
+ * the automatic mode ("Same as movie") draws a 3D video side by side too, the one layout that such a
+ * display shows (each eye is cut from the video by the video's own layout, whatever the layout it is
+ * drawn in). A mode that the user chose is drawn as chosen (another 3D mode, 2D of one view).
  * \param drawn the layout that would be drawn
  * \param twoPictures the display shows two pictures and the setting lets the interface follow it
+ * \param automatic the layout is the one of the automatic mode
  */
-constexpr RenderStereoMode OnTwoPictureDisplay(RenderStereoMode drawn, bool twoPictures)
+constexpr RenderStereoMode OnTwoPictureDisplay(RenderStereoMode drawn,
+                                               bool twoPictures,
+                                               bool automatic)
 {
-  return twoPictures && drawn == RenderStereoMode::OFF ? RenderStereoMode::SPLIT_VERTICAL : drawn;
+  if (!twoPictures)
+    return drawn;
+  if (drawn == RenderStereoMode::OFF ||
+      (automatic && drawn == RenderStereoMode::SPLIT_HORIZONTAL))
+    return RenderStereoMode::SPLIT_VERTICAL;
+  return drawn;
 }
 
 /*!
