@@ -243,7 +243,19 @@ bool CWinSystemGbm::InitWindowSystem()
                 __FUNCTION__);
       CDRMUtils::UseFirstDevice();
       m_DRM.reset();
-      return InitWindowSystem();
+      // nothing that was read of the display of that device is kept: the first device may have
+      // another display, or one whose EDID cannot be read
+      m_info.reset();
+      m_limitedInputPending = false;
+#ifdef HAVE_DVBRIDGE
+      m_displayEdid.clear();
+      m_dvInfo.reset();
+      m_dvDisplaySeen = false;
+      m_dvKernelAmdgpu = false;
+#endif
+      // This function and no override of it: the caller (InitWindowSystemEGL() of the class that
+      // was started) goes on with EGL when this returns, once.
+      return CWinSystemGbm::InitWindowSystem();
     }
 
     m_GBM.reset();
