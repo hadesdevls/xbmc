@@ -10,12 +10,16 @@
 
 #include "BlurayOffsetMetadata.h"
 #include "DVDDemux.h"
+#include "DemuxReadStall.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVLayerMerge.h"
 #include "MatroskaEditions.h"
 #endif
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
+
+#include <atomic>
+#include <chrono>
 #include <map>
 #include <memory>
 #include <optional>
@@ -128,6 +132,14 @@ public:
 #endif
 
   bool Aborted();
+
+  /*!
+   * \brief Hades: around each read of the input by libavformat (dvd_file_read()). The time that a
+   *        read of a local file waits for its drive does not count against m_timeout, which would
+   *        end the video with the data back (DemuxReadStall.h).
+   */
+  void InputReadBegins();
+  void InputReadEnded();
 
   /*!
    * \brief The plane offset metadata an H.264 MVC stream carries in its dependent view,
@@ -250,6 +262,13 @@ protected:
   bool m_loggedOffsetMetadataMissing{false};
 
   XbmcThreads::EndTime<> m_timeout;
+  //! Hades: Abort() was called; Aborted() answers true from then on, whatever sets m_timeout
+  std::atomic<bool> m_abortRequested{false};
+  //! Hades: InputReadBegins() and InputReadEnded()
+  bool m_inputLocalFile{false};
+  CDemuxReadStall m_readStall;
+  std::optional<std::chrono::steady_clock::time_point> m_readStallToldAt;
+  unsigned int m_readStallsUntold{0};
 
   // Due to limitations of ffmpeg, we only can detect a program change
   // with a packet. This struct saves the packet for the next read and
