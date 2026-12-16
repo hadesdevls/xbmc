@@ -12,6 +12,7 @@
 #include "DVDVideoPP.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecs.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
+#include "utils/HDR10PlusVsif.h"
 
 #include <map>
 #include <memory>
@@ -64,6 +65,8 @@ public:
 
 protected:
   CDVDVideoCodec::VCReturn GetBasePicture(VideoPicture* picture);
+  //! Hades: HDR10+ across pictures without metadata of their own
+  KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
 #ifdef HAVE_DVBRIDGE
   std::shared_ptr<dvbridge_fel> m_dvFel;
   std::deque<std::shared_ptr<VideoPicture>> m_dvPending;
