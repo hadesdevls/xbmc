@@ -1599,14 +1599,19 @@ bool CGUIWindowManager::ProcessRenderLoop(bool renderOnly)
   {
     renderGui = m_pCallback->GetRenderGUI();
     m_iNested++;
+    // Hades diagnostics, as in CApplication::Run()
+    const auto start = g_application.BeginPass(true, renderGui);
     if (!renderOnly)
       m_pCallback->Process();
+    const auto processed = std::chrono::steady_clock::now();
     {
       CSingleExit leaveIt(CServiceBroker::GetWinSystem()->GetGfxContext());
       m_pCallback->FrameMove(!renderOnly);
     }
+    const auto moved = std::chrono::steady_clock::now();
     m_pCallback->Render();
     m_iNested--;
+    g_application.EndPass(start, processed, moved, true, renderGui);
   }
   if (g_application.m_bStop || !renderGui)
     return false;
