@@ -49,6 +49,14 @@ struct dvbridge_candidate *dvbridge_prepare(
 struct dvbridge_candidate *dvbridge_prepare_transport(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, bool source);
+/* Hades: the same, and why (may be NULL): when the frame cannot be made (NULL is returned), why, as
+ * a fixed text for the log ("two level 1 blocks", "the level 5 offsets leave no picture"...); else
+ * NULL. */
+#define DVBRIDGE_PREPARE_WHY 1
+struct dvbridge_candidate *dvbridge_prepare_why(
+    const struct dvbridge_context *context, const void *metadata, size_t bytes,
+    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, bool source,
+    const char **why);
 void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
 /* Hades: the candidate made again with the level 5 block taken out to what is drawn over the bars:
  * cover, the edges of the active picture beyond which something is drawn over the picture (1 left,

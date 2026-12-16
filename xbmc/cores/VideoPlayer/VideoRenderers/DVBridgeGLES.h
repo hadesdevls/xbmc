@@ -4,7 +4,9 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
 #include "utils/DVBridgeDiagnosticState.h"
 
+#include <array>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 
 extern "C"
@@ -349,6 +351,9 @@ private:
   //! Hades: what the renderer noticed of the stream (its level 5 offsets read as those of a
   //! master, reserved levels left out, layers of another bit depth than their RPU), once each
   void LogNotes();
+  //! Hades: why the metadata of a frame cannot be sent natively (dvbridge_render_refused()), once
+  //! for each reason in a stream
+  void LogRefusal(const char* why);
   //! The composer of the renderer, as UseComposer() asked (with a renderer that has just been made)
   void UseComposerSetting();
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
@@ -400,6 +405,9 @@ private:
   dvbridge_hdr10_mapping m_lowLatency{};
   bool m_trimsWanted = true; //!< Hades: see SendTrims()
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
+  //! Hades: the reasons of refused metadata logged in this stream (LogRefusal()), up to eight
+  std::array<const char*, 8> m_refusalsLogged{};
+  std::size_t m_refusalsCount = 0;
   unsigned int m_displayManagement = 0; //!< see UseDisplayManagement()
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
