@@ -102,6 +102,7 @@
 	<variable name="HadesDVReasonVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),settings)">$ADDON[skin.estuary 31760]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),choice)">$ADDON[skin.estuary 31761]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),dualhdr)">$ADDON[skin.estuary 32426]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$ADDON[skin.estuary 31654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$ADDON[skin.estuary 31688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$ADDON[skin.estuary 31655]</value>
