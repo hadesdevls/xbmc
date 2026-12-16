@@ -14,12 +14,16 @@
 #define KEPT 32 /* pictures given and not yet taken, at most */
 
 const struct dvbridge_measured_params dvbridge_measured_default_params = {
-    .cut = 0.05f, .motion = 2.5f, .step = 0.7f, .avg_step = 24, .max_step = 16, .min_step = 4,
+    .cut = 0.05f, .motion = 2.5f, .step = 0.7f, .avg_step = 24, .max_step = 16, .min_step = 4, .avg_window = 192,
 };
 
 struct scene {
     double max, min, sum;
     unsigned n;
+    /* the averages of its last pictures (params avg_window), oldest at recent_at once it is full */
+    float recent[DVBRIDGE_MEASURED_AVG_WINDOW_MAX];
+    double recent_sum;
+    unsigned recent_n, recent_at;
 };
 
 struct dvbridge_measured {
@@ -35,6 +39,7 @@ struct dvbridge_measured {
     float last_grid[DVBRIDGE_MEASURED_GRID];
     struct scene scene;
     struct dvbridge_measured_l1 sent;
+    bool late_cut; /* a cut among pictures not taken: the next picture taken refreshes the scene */
     /* the grid differences of the last pictures (not of flashes), for the median that tells motion */
     float changes[12];
     unsigned changes_n, changes_at;
@@ -43,8 +48,11 @@ struct dvbridge_measured {
 struct dvbridge_measured *dvbridge_measured_create(const struct dvbridge_measured_params *params)
 {
     struct dvbridge_measured *m = calloc(1, sizeof(*m));
-    if (m)
+    if (m) {
         m->p = params ? *params : dvbridge_measured_default_params;
+        if (m->p.avg_window > DVBRIDGE_MEASURED_AVG_WINDOW_MAX)
+            m->p.avg_window = DVBRIDGE_MEASURED_AVG_WINDOW_MAX;
+    }
     return m;
 }
 
@@ -219,7 +227,8 @@ static unsigned code(double v)
 /* level 1 of a scene, clamped as dovi_tool clamps a level 1 block for CM v2.9 (as dvbridge_hdr10plus.c) */
 static void codes(const struct scene *s, unsigned out[3])
 {
-    unsigned mn = code(s->min), mx = code(s->max), avg = code(s->n ? s->sum / s->n : 0);
+    const double mean = s->recent_n ? s->recent_sum / s->recent_n : s->n ? s->sum / s->n : 0;
+    unsigned mn = code(s->min), mx = code(s->max), avg = code(mean);
     mn = mn > 12 ? 12 : mn;
     mx = mx < 2081 ? 2081 : mx;
     avg = avg < 819 ? 819 : avg;
@@ -230,7 +239,7 @@ static void codes(const struct scene *s, unsigned out[3])
     out[2] = avg;
 }
 
-static void scene_add(struct scene *s, const struct dvbridge_measured_picture *p)
+static void scene_add(struct scene *s, const struct dvbridge_measured_picture *p, unsigned window)
 {
     if (!p->content)
         return; /* (a black picture: nothing to measure; the scene keeps what it had) */
@@ -240,6 +249,15 @@ static void scene_add(struct scene *s, const struct dvbridge_measured_picture *p
         s->min = p->min;
     s->sum += p->avg;
     ++s->n;
+    if (window) {
+        if (s->recent_n == window) {
+            s->recent_sum -= s->recent[s->recent_at];
+            s->recent[s->recent_at] = p->avg;
+            s->recent_at = (s->recent_at + 1) % window;
+        } else
+            s->recent[s->recent_n++] = p->avg;
+        s->recent_sum += p->avg;
+    }
 }
 
 static float median(const float *v, unsigned n)
@@ -287,7 +305,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     }
     if (cut)
         memset(&m->scene, 0, sizeof(m->scene));
-    scene_add(&m->scene, p);
+    scene_add(&m->scene, p, m->p.avg_window);
     /* what the scene is known to be: so far, and the pictures measured after this one that are of it */
     struct scene known = m->scene;
     const float *before = flash ? m->last_grid : p->grid;
@@ -296,7 +314,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
         if (is_cut(m, before, &m->kept[j], j + 1 < m->count ? &m->kept[j + 1] : NULL,
                    mad(m->kept[j].grid, before), &other))
             break;
-        scene_add(&known, &m->kept[j]);
+        scene_add(&known, &m->kept[j], m->p.avg_window);
         if (!other)
             before = m->kept[j].grid;
     }
@@ -344,17 +362,18 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
 {
     if (!m || !l1)
         return false;
-    /* (pictures given before it and not presented: into the scene as they were) */
+    /* (pictures given before it and not presented, or measured after their presentation: into the scene as they
+     * were; a cut among them is signalled now, on the first picture presented after it) */
     while (m->count && m->kept[0].pts < pts - 1e-6 * fabs(pts) - 1e-9)
-        step(m, 0);
+        m->late_cut = step(m, 0) || m->late_cut;
     bool found = m->count && fabs(m->kept[0].pts - pts) <= 1e-6 * fabs(pts) + 1e-9;
     bool cut = false;
     if (found)
         cut = step(m, 0);
     *l1 = m->sent;
-    l1->refresh = found && cut;
-    if (!found)
-        l1->refresh = false;
+    l1->refresh = m->sent.measured && (cut || m->late_cut);
+    if (m->sent.measured)
+        m->late_cut = false;
     return found && m->sent.measured;
 }
 

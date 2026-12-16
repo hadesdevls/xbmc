@@ -5,8 +5,8 @@
  * metadata of its studio: what is sent is measured by Hades on each picture, in real time, as ST 2094-10:2021 6.1
  * defines level 1 (the reduced pixel set of 2x2 means of R'G'B', over the active area: min of minRGB, mean and max
  * of maxRGB, in PQ), and held per scene as Dolby Vision metadata are: a scene cut that is detected refreshes the
- * scene, and within a scene the level 1 block changes only when the scene so far says otherwise by more than a
- * step. The active area (level 5) is the area of the picture that is ever not black. Nothing else is sent: no
+ * scene, and within a scene the level 1 block changes only when the scene so far (for the average, its last
+ * pictures) says otherwise by more than a step. The active area (level 5) is the area of the picture that is ever not black. Nothing else is sent: no
  * trims (there is no colourist's grade to translate), no level 3 (CCM 001 reserves it).
  *
  * This part decides from the measurements (dvbridge_measure.c makes them on the GPU); it holds no GL. The
@@ -53,10 +53,14 @@ struct dvbridge_measured_picture {
  * motion times the median of the last 12 such differences (a camera or a scene that moves differs much every
  * picture); where the picture after it is measured as well, that one has to be within step of it (a cut is a step:
  * the next picture is of the new scene) and away from the one before by more than cut (else it was one bright
- * picture: a flash, no cut). */
+ * picture: a flash, no cut). The average of a scene is that of its last avg_window pictures (0: of all of them):
+ * within a long shot whose brightness drifts (a fade, a sunrise) the average of the whole shot so far lags behind
+ * the picture, and no cut tells it to start again. */
+#define DVBRIDGE_MEASURED_AVG_WINDOW_MAX 256
 struct dvbridge_measured_params {
     float cut, motion, step;
     unsigned avg_step, max_step, min_step; /* within a scene, the level 1 sent changes by more than these (codes) */
+    unsigned avg_window; /* pictures, at most DVBRIDGE_MEASURED_AVG_WINDOW_MAX; 0: the whole scene */
 };
 
 /* What a picture is sent with */
@@ -81,8 +85,9 @@ bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge
 /* A picture measured, in the order of presentation (one with the time of one given before replaces it) */
 void dvbridge_measured_add(struct dvbridge_measured *m, const struct dvbridge_measured_picture *picture);
 /* The metadata of the picture of pts, which is presented now: pictures before it that were given and not taken
- * (not presented) go into the scene as they were. false: it was not measured; *l1 then holds what was sent
- * last (measured false when nothing was), without a refresh. */
+ * (not presented, or measured too late for their presentation) go into the scene as they were, and a cut among
+ * them refreshes the scene on this picture (a cut found late). false: it was not measured; *l1 then holds what
+ * was sent last (measured false when nothing was), with a refresh only for such a cut. */
 bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbridge_measured_l1 *l1);
 /* The block columns that the next measurements are to be made over: those of the active area known now, all
  * of them before any is known */
