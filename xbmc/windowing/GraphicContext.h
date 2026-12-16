@@ -258,7 +258,10 @@ public:
 protected:
 
   void UpdateCameraPosition(const CPoint &camera, const float &factor);
-  void SetVideoResolutionInternal(RESOLUTION res, bool forceUpdate);
+  //! \param stereoChange (Hades) set again for a change of the way the eyes are drawn (Flip()):
+  //!        where that leaves the output as it is, the window system keeps its mode
+  //!        (CWinSystemBase::SetStereoModeInPlace())
+  void SetVideoResolutionInternal(RESOLUTION res, bool forceUpdate, bool stereoChange = false);
   void ApplyVideoResolution(RESOLUTION res);
   void UpdateInternalStateWithResolution(RESOLUTION res);
   //! \param output what is on the screen (GetResInfo()) rather than what the list says

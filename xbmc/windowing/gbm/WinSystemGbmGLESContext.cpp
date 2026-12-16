@@ -9122,6 +9122,24 @@ int OutputToldFor(const RESOLUTION_INFO& res)
 }
 } // namespace
 
+bool CWinSystemGbmGLESContext::SetStereoModeInPlace(RESOLUTION_INFO& res)
+{
+  // Hades: not while native Dolby Vision has the output, nor while something waits for the next
+  // change of mode (SetFullScreen(): the restoration after a video, a move into another mode, the
+  // output set up with the Dolby Vision signal, the menus in Dolby Vision, a change of mode that
+  // VideoPlayer told of), nor while the output is off after flips that stalled
+  if (m_outputHandover.HoldsOutput() || m_dvEndDeferred || m_dvMovePending || m_dvHandOver ||
+      m_dvStartWaits || m_dvMenus || g_modeChangeOutput != 0 || m_flipOutputOff ||
+      !CWinSystemGbm::SetStereoModeInPlace(res))
+    return false;
+  // As after a change of mode: the conversion of the pictures begins again (the eyes drawn another
+  // way cost the GPU another time: its step-down measures again), and the renderer is set up for
+  // the window
+  EndDVConversion();
+  CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+  return true;
+}
+
 LinkContent CWinSystemGbmGLESContext::LinkContentOfMode(const RESOLUTION_INFO& res)
 {
   // The video that opens, by what its stream says before its decoder is open: its HDR goes out
@@ -13192,6 +13210,15 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
 bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
 {
   return CWinSystemGbm::OutputMoveBlocked() || m_guiCompositing || m_flipOutputOff;
+}
+
+bool CWinSystemGbmGLESContext::SetStereoModeInPlace(RESOLUTION_INFO& res)
+{
+  // (Hades: as with native Dolby Vision, above)
+  if (m_flipOutputOff || !CWinSystemGbm::SetStereoModeInPlace(res))
+    return false;
+  CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+  return true;
 }
 
 bool CWinSystemGbmGLESContext::DestroyWindowSystem()

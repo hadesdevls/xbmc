@@ -410,6 +410,16 @@ public:
   virtual bool SetStereoWholeEyes(bool asked) { return false; }
 
   /*!
+   * \brief Hades: a change of the way the eyes are drawn, for which the resolution is set again
+   *        (CGraphicContext::Flip()), applied where the output stays as it is
+   * \param res what the resolution is set to (its 3D output, where it has one)
+   * \return whether it was applied in place: the output is in what res asks for already, and nothing
+   *         about it needs a change of mode, so the display is not set again and no one is told of
+   *         a change. False: res is set as any other (SetFullScreen())
+   */
+  virtual bool SetStereoModeInPlace(RESOLUTION_INFO& res) { return false; }
+
+  /*!
    * \brief Hades: whether the display says that it takes stereoscopic 3D
    *
    * What it said when Kodi started on it, as with what it says of HDR; where the window system

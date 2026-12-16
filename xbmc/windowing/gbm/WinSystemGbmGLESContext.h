@@ -122,6 +122,9 @@ public:
   CRenderSystemBase* GetRenderSystem() override { return this; }
   bool InitWindowSystem() override;
   bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) override;
+  //! Hades: ... and not where native Dolby Vision output has a change of its own that goes with the
+  //! next change of mode (SetFullScreen())
+  bool SetStereoModeInPlace(RESOLUTION_INFO& res) override;
   void PresentRender(bool rendered, bool videoLayer) override;
   //! Hades: the frame is drawn into the buffer that is free for it, where the frames go into
   //! buffers of Kodi's own (BindOwnBack())

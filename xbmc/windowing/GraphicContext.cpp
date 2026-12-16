@@ -461,7 +461,9 @@ void CGraphicContext::SetVideoResolution(RESOLUTION res, bool forceUpdate, CEven
   }
 }
 
-void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, bool forceUpdate)
+void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res,
+                                                 bool forceUpdate,
+                                                 bool stereoChange)
 {
   RESOLUTION lastRes = m_Resolution;
 
@@ -510,7 +512,14 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, bool forceUpdat
   GetStereoOutputInfo(res, info_org);
 
   bool switched = false;
-  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen)
+  // Hades: a change of the way the eyes are drawn that leaves the output as it is (the eyes go out
+  // split in the mode on the screen, and nothing is told to the display): the window system keeps
+  // its mode, and no one is told of a change of the display that does not happen. Kodi's own state
+  // for the new way of drawing (the size of an eye, the GUI) is set below as for any change.
+  if (stereoChange && res == lastRes && m_bFullScreenRoot &&
+      CServiceBroker::GetWinSystem()->SetStereoModeInPlace(info_org))
+    switched = true;
+  else if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen)
   {
 #if defined (TARGET_DARWIN) || defined (TARGET_WINDOWS)
     bool blankOtherDisplays = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_VIDEOSCREEN_BLANKDISPLAYS);
@@ -1161,7 +1170,13 @@ void CGraphicContext::Flip(bool rendered, bool videoLayer)
   if(m_stereoMode != m_nextStereoMode)
   {
     m_stereoMode = m_nextStereoMode;
-    SetVideoResolution(GetVideoResolution(), true);
+    // Hades: set again for what the new way of drawing needs of the output; in place where that is
+    // nothing (SetVideoResolutionInternal(), stereoChange). Flip() runs on the thread that sets the
+    // resolution.
+    if (CServiceBroker::GetAppMessenger()->IsProcessThread())
+      SetVideoResolutionInternal(GetVideoResolution(), true, true);
+    else
+      SetVideoResolution(GetVideoResolution(), true);
     CServiceBroker::GetGUI()->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_RENDERER_RESET);
   }
 }
