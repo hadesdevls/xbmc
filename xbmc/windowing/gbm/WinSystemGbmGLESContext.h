@@ -478,6 +478,18 @@ private:
   std::future<HOTPLUG_RELINK::ScdcRead> m_relinkRead;
   HOTPLUG_RELINK::Facts m_relinkFacts;
   std::chrono::steady_clock::time_point m_relinkReadAt{};
+  //! Hades: HDR of more than 8 bits that the parameters of nvidia-modeset made (HdrMoreBits.h):
+  //! what went out in the mode of the last depth question (ProbeOutputDepth()), and whether the
+  //! display locked onto it, read from its SCDC a moment after (LookForHdrLock(), from
+  //! PresentRender(), after LookForRelink()); a mode that it did not lock onto steps down a level
+  void HdrMoreBitsWentOut(std::optional<uint64_t> link, unsigned int bpc);
+  void LookForHdrLock();
+  HDR_MORE_BITS::Made m_hdrOnOutput{HDR_MORE_BITS::Made::NOTHING};
+  bool m_hdrLockArmed{false};
+  std::string m_hdrLockKey;
+  HOTPLUG_RELINK::Link m_hdrLockLink{HOTPLUG_RELINK::Link::UNKNOWN};
+  std::chrono::steady_clock::time_point m_hdrLockAt{};
+  std::future<HOTPLUG_RELINK::ScdcRead> m_hdrLockRead;
   //! Hades: the driver of the device in use ("nvidia-drm", "i915", "amdgpu"), read once
   const std::string& DriverName();
 
