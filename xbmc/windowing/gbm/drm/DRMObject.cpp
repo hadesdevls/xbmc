@@ -80,6 +80,21 @@ bool CDRMObject::GetProperties(uint32_t id, uint32_t type)
   return true;
 }
 
+bool CDRMObject::SupportsPropertyBit(std::string_view name, std::string_view bitName) const
+{
+  auto property = std::find_if(m_propsInfo.begin(), m_propsInfo.end(),
+                               [&name](const auto& prop) { return prop->name == name; });
+  if (property == m_propsInfo.end())
+    return false;
+  auto prop = property->get();
+  if (!static_cast<bool>(drm_property_type_is(prop, DRM_MODE_PROP_BITMASK)))
+    return false;
+  for (int j = 0; j < prop->count_enums; j++)
+    if (prop->enums[j].name == bitName)
+      return true;
+  return false;
+}
+
 std::optional<uint64_t> CDRMObject::GetPropertyEnumValue(std::string_view name,
                                                          std::string_view valueName) const
 {

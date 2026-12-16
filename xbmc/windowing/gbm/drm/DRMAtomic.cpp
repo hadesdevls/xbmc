@@ -328,6 +328,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     AddProperty(outputPlane, "SRC_H", m_height << 16);
     AddProperty(outputPlane, "CRTC_X", 0);
     AddProperty(outputPlane, "CRTC_Y", 0);
+    // Hades: upright for the display, as the buffer is (SetReflectY())
+    if (m_reflectSaid && outputPlane->SupportsProperty("rotation"))
+      AddProperty(outputPlane, "rotation", PlaneRotation());
     AddProperty(outputPlane, "CRTC_W", m_mode->hdisplay);
     // Frame packing scans out (vdisplay + vtotal) lines - the kernel doubles the
     // CRTC timing - and the framebuffer is sized to match, so cover all of it.
@@ -474,7 +477,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
 
     // update the old atomic request with the new fb id to avoid tearing
     if (rendered)
+    {
       AddProperty(outputPlane, "FB_ID", fb_id);
+      // Hades: with the rotation of that buffer (SetReflectY())
+      if (m_reflectSaid && outputPlane->SupportsProperty("rotation"))
+        AddProperty(outputPlane, "rotation", PlaneRotation());
+    }
     // Hades: ... and with the fences of the frame: those it names are of its own commit, its
     // in-fence closed since (FenceFallback())
     const bool fenced = rendered && m_inFenceFd != -1;
@@ -950,7 +958,9 @@ bool CDRMAtomic::TestFramebuffer(struct gbm_bo* bo)
       !request.AddProperty(plane, "SRC_H", static_cast<uint64_t>(m_height) << 16) ||
       !request.AddProperty(plane, "CRTC_X", 0) || !request.AddProperty(plane, "CRTC_Y", 0) ||
       !request.AddProperty(plane, "CRTC_W", m_mode->hdisplay) ||
-      !request.AddProperty(plane, "CRTC_H", ScanoutHeight()))
+      !request.AddProperty(plane, "CRTC_H", ScanoutHeight()) ||
+      (m_reflectSaid && plane->SupportsProperty("rotation") &&
+       !request.AddProperty(plane, "rotation", PlaneRotation())))
   {
     CLog::LogF(LOGWARNING, "the test request could not be made");
     return false;
@@ -1032,6 +1042,8 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
     add(move.crtc, "MODE_ID", mode.Get());
     add(move.crtc, "ACTIVE", 1);
     add(move.plane, "FB_ID", fb->fb_id);
+    if (m_reflectSaid && move.plane->SupportsProperty("rotation"))
+      add(move.plane, "rotation", PlaneRotation());
     add(move.plane, "CRTC_ID", move.crtc->GetCrtcId());
     add(move.plane, "SRC_X", 0);
     add(move.plane, "SRC_Y", 0);
@@ -1086,7 +1098,9 @@ bool CDRMAtomic::FlipPageAlone(struct gbm_bo* bo)
       !request.AddProperty(plane, "SRC_H", static_cast<uint64_t>(m_height) << 16) ||
       !request.AddProperty(plane, "CRTC_X", 0) || !request.AddProperty(plane, "CRTC_Y", 0) ||
       !request.AddProperty(plane, "CRTC_W", m_mode->hdisplay) ||
-      !request.AddProperty(plane, "CRTC_H", ScanoutHeight()))
+      !request.AddProperty(plane, "CRTC_H", ScanoutHeight()) ||
+      (m_reflectSaid && plane->SupportsProperty("rotation") &&
+       !request.AddProperty(plane, "rotation", PlaneRotation())))
     return false;
   if (drmModeAtomicCommit(m_fd, request.Get(), 0, nullptr) != 0)
   {

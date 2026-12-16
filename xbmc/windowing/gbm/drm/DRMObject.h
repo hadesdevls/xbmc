@@ -49,6 +49,8 @@ public:
 
   bool SetProperty(std::string_view name, uint64_t value);
   bool SupportsProperty(std::string_view name);
+  //! Hades: whether a bitmask property (such as "rotation") offers the bit of that name
+  bool SupportsPropertyBit(std::string_view name, std::string_view bitName) const;
   std::optional<uint64_t> GetPropertyValue(std::string_view name) const;
   bool CachePropertyValue(uint32_t propertyId, uint64_t value);
   std::optional<bool> IsPropertyImmutable(std::string_view name) const;

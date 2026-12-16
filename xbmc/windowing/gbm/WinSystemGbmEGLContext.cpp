@@ -828,6 +828,17 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
   CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane();
   if (!plane || !m_DRM->GetCrtc())
     return false;
+  // OpenGL draws into a framebuffer object with the bottom row of the picture first, so a frame in
+  // these buffers is upside down for the display: the plane reflects it (CDRMUtils::SetReflectY()).
+  // A plane that cannot never takes them: the video then goes out upright, at 8 bits.
+  if (!CDRMUtils::CanReflectY(plane))
+  {
+    if (m_ownFailedKeys.insert("no-reflect").second)
+      CLog::LogF(LOGINFO, "HDR output: the plane cannot reflect a frame from top to bottom "
+                          "(rotation, reflect-y), which Kodi's own buffers need: video of more "
+                          "than 8 bits goes out at 8 bits");
+    return false;
+  }
 
   std::vector<const outputformat*> candidates;
   for (const auto& format : m_DRM->GetOutputFormats())
@@ -865,6 +876,8 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     std::string failed;
     auto own = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), m_nWidth,
                                    m_nHeight, format->drm, format->modifiers, failed);
+    if (own)
+      m_DRM->SetReflectY(true);
     if (own && !m_DRM->TestFramebuffer(own->FirstBuffer()))
     {
       failed = "the driver refused, in a test, a commit of the plane with one of them";
@@ -872,6 +885,7 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     }
     if (!own)
     {
+      m_DRM->SetReflectY(false);
       m_ownFailedKeys.insert(key);
       CLog::LogF(LOGWARNING,
                  "HDR output: buffers of {} that Kodi allocates itself cannot be used in {}x{} @ "
@@ -897,7 +911,10 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     plane->SetModifier(own->Modifier());
     BindOwnBack();
     if (!OwnScanoutOn())
+    {
+      m_DRM->SetReflectY(false);
       return false;
+    }
     // (as for a half-float window: the next commit allows a modeset, which is an ordinary flip
     // when no mode changes; with the amdgpu quirk, the output is set active)
     if (m_DRM->HasQuirk(KODI::WINDOWING::GBM::QUIRK_NEEDSPRIMARY))
@@ -906,8 +923,9 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
       m_DRM->AllowModeset();
     CLog::LogF(LOGINFO,
                "HDR output: video of more than 8 bits goes out at {} bits through {} buffers of {} "
-               "(modifier {}) that Kodi allocates itself and draws into, {}x{}: {}; checked before "
-               "use (values of more than 8 bits written and read back, and a test commit)",
+               "(modifier {}) that Kodi allocates itself and draws into, {}x{}, reflected from top "
+               "to bottom by the plane: {}; checked before use (values of more than 8 bits written "
+               "and read back, and a test commit with the reflection)",
                own->OutputBits() == 16 ? "more than 10" : "10", COwnScanout::BUFFERS,
                DRMHELPERS::FourCCToString(own->Format()),
                DRMHELPERS::ModifierToString(own->Modifier()), m_nWidth, m_nHeight,
@@ -927,6 +945,8 @@ void CWinSystemGbmEGLContext::OwnScanoutStop(const std::string& why, bool failed
     return;
 #if defined(HAS_GLES)
   m_GBM->GetDevice().GetSurface().SetOwnBuffers(nullptr);
+  // (the next frame, of the window, goes out upright: CDRMUtils::SetReflectY())
+  m_DRM->SetReflectY(false);
   m_ownRetired.push_back(std::move(m_ownScanout));
   m_ownScanout.reset();
   m_ownRetiredFlips = 0;
