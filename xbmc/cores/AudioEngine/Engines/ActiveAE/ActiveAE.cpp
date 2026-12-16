@@ -2925,10 +2925,14 @@ void CActiveAE::LoadSettings()
 
   m_settings.device =
       FollowDisplay(settings->GetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE),
-                    m_settings.device, false);
+                    m_followedDevice, false);
   m_settings.passthroughdevice =
       FollowDisplay(settings->GetString(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE),
-                    m_settings.passthroughdevice, true);
+                    m_followedPassthroughDevice, true);
+  {
+    std::unique_lock lock(m_passthroughInUseLock);
+    m_passthroughInUse = m_settings.passthroughdevice;
+  }
 
   m_settings.config = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CONFIG);
   m_settings.channels = (m_sink.GetDeviceType(m_settings.device) == AE_DEVTYPE_IEC958) ? AE_CH_LAYOUT_2_0 : settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CHANNELS);
@@ -2959,15 +2963,20 @@ void CActiveAE::LoadSettings()
 }
 
 std::string CActiveAE::FollowDisplay(const std::string& device,
-                                     const std::string& inUse,
+                                     std::string& followedBefore,
                                      bool passthrough) const
 {
-  std::string followed = m_sink.FollowDisplay(device, passthrough);
-  if (followed != device && followed != inUse)
+  std::string followed = m_sink.FollowDisplay(device, followedBefore, passthrough);
+  if (followed != device && followed != followedBefore)
     CLog::Log(LOGINFO,
               "ActiveAE - the configured {} output '{}' has no display attached: using '{}', the "
               "only output with one (the setting is not changed)",
               passthrough ? "passthrough" : "audio", device, followed);
+
+  // What a setting follows is kept apart from the device in use, which can also be the configured
+  // output, or what ValidateOutputDevices() took for a device that is not there: neither may be
+  // kept against a change of the setting while no output has a display.
+  followedBefore = followed != device ? followed : std::string();
   return followed;
 }
 
@@ -3132,12 +3141,17 @@ bool CActiveAE::SupportsRaw(AEAudioFormat &format)
   if (format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_DTSHD_MA && !m_settings.dtshdpassthrough)
     return false;
 
-  // (of the passthrough device in use, see FollowDisplay())
-  if (!m_sink.SupportsFormat(
-          m_sink.FollowDisplay(CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
-                                   CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE),
-                               true),
-          format))
+  // (of the passthrough device that the engine took from the settings, see FollowDisplay();
+  // before it has loaded them, of the configured one)
+  std::string device;
+  {
+    std::unique_lock lock(m_passthroughInUseLock);
+    device = m_passthroughInUse;
+  }
+  if (device.empty())
+    device = CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+        CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGHDEVICE);
+  if (!m_sink.SupportsFormat(device, format))
     return false;
 
   return true;
