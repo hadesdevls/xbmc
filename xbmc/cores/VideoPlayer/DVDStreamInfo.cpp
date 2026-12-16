@@ -10,6 +10,7 @@
 
 #include "DVDDemuxers/DVDDemux.h"
 #include "cores/VideoPlayer/Interface/DemuxCrypto.h"
+#include "utils/ProgressiveVideo.h"
 
 #include <cstring>
 
@@ -50,6 +51,8 @@ void CDVDStreamInfo::Clear()
   fpsscale = 0;
   fpsrate  = 0;
   interlaced = false;
+  progressive = false;
+  progressiveReason = {};
   height   = 0;
   width    = 0;
   aspect   = 0.0;
@@ -222,6 +225,8 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
   fpsscale = right.fpsscale;
   fpsrate  = right.fpsrate;
   interlaced = right.interlaced;
+  progressive = right.progressive;
+  progressiveReason = right.progressiveReason;
   height   = right.height;
   width    = right.width;
   aspect   = right.aspect;
@@ -297,6 +302,19 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
     fpsscale  = stream->iFpsScale;
     fpsrate   = stream->iFpsRate;
     interlaced = stream->interlaced;
+    // from the demuxer's extradata even when it is not copied: the value describes the stream
+    if (interlaced)
+    {
+      progressive = false;
+      progressiveReason = "the container marks it as interlaced";
+    }
+    else
+    {
+      const PROGRESSIVE_VIDEO::Result scan = PROGRESSIVE_VIDEO::Check(
+          right.codec, right.extraData.GetData(), right.extraData.GetSize());
+      progressive = scan.progressive;
+      progressiveReason = scan.reason;
+    }
     height    = stream->iHeight;
     width     = stream->iWidth;
     aspect    = stream->fAspect;

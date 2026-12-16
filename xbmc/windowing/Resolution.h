@@ -121,8 +121,11 @@ public:
   //! nativeDV: the stream is for native Dolby Vision output, which needs a transport mode
   //! (3840x2160 at 23.976 to 60 Hz): Kodi's choice keeps its refresh rate and becomes the
   //! transport mode with that refresh rate, if there is one.
+  //! progressive: the decoder never marks a picture of the stream as interlaced
+  //! (CDVDStreamInfo::progressive): without a whitelist, the half refresh rates (25, 29.97 and
+  //! 30 Hz) are allowed for it, so that it plays at its own frame rate.
   static RESOLUTION ChooseBestResolution(float fps, int width, int height, bool is3D,
-                                        bool nativeDV = false);
+                                        bool nativeDV = false, bool progressive = false);
 #ifdef HAVE_DVBRIDGE
   //! A Dolby Vision transport mode: 3840x2160 progressive at 23.976 to 60 Hz, not 3D.
   static bool IsDVTransportResolution(RESOLUTION resolution);
@@ -146,7 +149,8 @@ public:
   static void GetMaxAllowedScreenResolution(unsigned int& width, unsigned int& height);
 
 protected:
-  static void FindResolutionFromWhitelist(float fps, int width, int height, bool is3D, RESOLUTION &resolution);
+  static void FindResolutionFromWhitelist(float fps, int width, int height, bool is3D,
+                                          bool progressive, RESOLUTION& resolution);
   static bool FindResolutionFromOverride(float fps, int width, bool is3D, RESOLUTION &resolution, float& weight, bool fallback);
   static float RefreshWeight(float refresh, float fps);
 };

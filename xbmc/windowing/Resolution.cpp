@@ -70,7 +70,7 @@ float RESOLUTION_INFO::DisplayRatio() const
 }
 
 RESOLUTION CResolutionUtils::ChooseBestResolution(float fps, int width, int height, bool is3D,
-                                                 bool nativeDV)
+                                                 bool nativeDV, bool progressive)
 {
   RESOLUTION res = CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution();
   float weight = 0.0f;
@@ -79,7 +79,8 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps, int width, int heig
   {
     if (!FindResolutionFromOverride(fps, width, is3D, res, weight, true)) //if that fails find it from a fallback
     {
-      FindResolutionFromWhitelist(fps, width, height, is3D, res); //find a refreshrate from whitelist
+      FindResolutionFromWhitelist(fps, width, height, is3D, progressive,
+                                  res); //find a refreshrate from whitelist
     }
   }
 
@@ -181,12 +182,14 @@ RESOLUTION CResolutionUtils::ChooseDVResolutionWithoutAdjustment(bool nativeDV)
 }
 #endif
 
-void CResolutionUtils::FindResolutionFromWhitelist(float fps, int width, int height, bool is3D, RESOLUTION &resolution)
+void CResolutionUtils::FindResolutionFromWhitelist(
+    float fps, int width, int height, bool is3D, bool progressive, RESOLUTION& resolution)
 {
   RESOLUTION_INFO curr = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(resolution);
   CLog::Log(LOGINFO,
-            "[WHITELIST] Searching the whitelist for: width: {}, height: {}, fps: {:0.3f}, 3D: {}",
-            width, height, fps, is3D ? "true" : "false");
+            "[WHITELIST] Searching the whitelist for: width: {}, height: {}, fps: {:0.3f}, 3D: {}, "
+            "progressive: {}",
+            width, height, fps, is3D ? "true" : "false", progressive ? "true" : "false");
 
   std::vector<CVariant> indexList = CServiceBroker::GetSettingsComponent()->GetSettings()->GetList(CSettings::SETTING_VIDEOSCREEN_WHITELIST);
 
@@ -208,8 +211,11 @@ void CResolutionUtils::FindResolutionFromWhitelist(float fps, int width, int hei
         // do not add half refreshrates (25, 29.97 by default) as kodi cannot cope with
         // them on playback start. Especially interlaced content is not properly detected
         // and this causes ugly double switching.
-        // This won't allow 25p / 30p playback on native refreshrate by default
-        if ((info.fRefreshRate > 30) || (MathUtils::FloatEquals(info.fRefreshRate, 24.0f, 0.1f)))
+        // A progressive stream cannot switch again that way: its decoder never marks a picture
+        // as interlaced (CDVDStreamInfo::progressive), so it gets its own frame rate, 25p at
+        // 25 Hz and 30p at 30 Hz rather than twice that.
+        if (progressive || (info.fRefreshRate > 30) ||
+            (MathUtils::FloatEquals(info.fRefreshRate, 24.0f, 0.1f)))
           indexList.push_back(CDisplaySettings::GetInstance().GetStringFromRes(c));
       }
     }

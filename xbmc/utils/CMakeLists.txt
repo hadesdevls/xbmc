@@ -53,6 +53,7 @@ set(SOURCES ActorProtocol.cpp
             Observer.cpp
             POUtils.cpp
             PlayerUtils.cpp
+            ProgressiveVideo.cpp
             RecentlyAddedJob.cpp
             RegExp.cpp
             RingBuffer.cpp
@@ -159,6 +160,7 @@ set(HEADERS ActorProtocol.h
             params_check_macros.h
             POUtils.h
             PlayerUtils.h
+            ProgressiveVideo.h
             ProgressJob.h
             RecentlyAddedJob.h
             RegExp.h

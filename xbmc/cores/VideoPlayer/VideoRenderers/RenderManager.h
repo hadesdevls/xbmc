@@ -80,10 +80,14 @@ public:
   RESOLUTION GetResolution();
   void UpdateResolution();
   void TriggerUpdateResolution(float fps, int width, int height, std::string &stereomode,
-                               bool nativeDV = false);
+                               bool nativeDV = false, bool progressive = false);
   //! A new stream is for native Dolby Vision output: its display mode is a transport mode for
   //! the whole stream (see Configure()).
   void SetNativeDVStream(bool nativeDV) { m_nativeDVRate = nativeDV; }
+  //! A new file starts (VideoPlayer, before its streams open; the next file of a playlist reuses the
+  //! video stream): its first stream or picture sets whether it is progressive again, and its first
+  //! choice of display mode is free again (see UpdateProgressive() and UpdateResolution()).
+  void NewFile();
   void SetViewMode(int iViewMode);
   void PreInit();
   void UnInit();
@@ -106,7 +110,13 @@ public:
 
   int GetSkippedFrames()  { return m_QueueSkip; }
 
-  bool Configure(const VideoPicture& picture, float fps, unsigned int orientation, int buffers = 0);
+  //! progressive: the stream is progressive (CDVDStreamInfo::progressive) and no picture of it
+  //! was marked as interlaced; a change re-chooses the display mode, as a change of fps does
+  bool Configure(const VideoPicture& picture,
+                 float fps,
+                 unsigned int orientation,
+                 int buffers = 0,
+                 bool progressive = false);
   bool AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait);
   void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts);
   void ShowVideo(bool enable);
@@ -181,6 +191,16 @@ protected:
   CCriticalSection m_datalock;
   bool m_bTriggerUpdateResolution = false;
   std::atomic_bool m_nativeDVRate{false};
+  //! the stream may get a half refresh rate (see CResolutionUtils::ChooseBestResolution())
+  std::atomic_bool m_progressive{false};
+  //! m_progressive was set for the current file
+  std::atomic_bool m_progressiveSet{false};
+  //! a display mode was chosen for the current file
+  std::atomic_bool m_fileModeChosen{false};
+  //! Within a file the verdict only goes from progressive to not progressive, never back: a stream
+  //! reopened in the middle of the file (whose extradata arrived late, or whose decoder forgot a
+  //! picture marked interlaced) must not switch the display mode again. Returns whether it changed.
+  bool UpdateProgressive(bool progressive);
   bool m_bRenderGUI = true;
   bool m_renderedDebugOverlay = false;
   bool m_renderDebug = false;

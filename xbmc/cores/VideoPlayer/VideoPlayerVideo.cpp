@@ -934,10 +934,14 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
   int orientation = sorient != 0 ? (sorient + m_hints.orientation) % 360
                                  : m_hints.orientation;
 
+  // A picture marked as interlaced, by any decoder, makes the stream not progressive: the render
+  // manager keeps that for the rest of the file
   if (!m_renderManager.Configure(*pPicture,
                                 static_cast<float>(config_framerate),
                                 orientation,
-                                m_pVideoCodec->GetAllowedReferences()))
+                                m_pVideoCodec->GetAllowedReferences(),
+                                m_hints.progressive && !m_processInfo.GetVideoInterlaced() &&
+                                    !(pPicture->iFlags & DVP_FLAG_INTERLACED)))
   {
     CLog::Log(LOGERROR, "{} - failed to configure renderer", __FUNCTION__);
     return OUTPUT_ABORT;

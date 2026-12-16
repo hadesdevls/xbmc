@@ -23,6 +23,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
+#include "utils/MathUtils.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
@@ -90,7 +91,11 @@ void CRenderManager::SetVideoSettings(const CVideoSettings& settings)
   }
 }
 
-bool CRenderManager::Configure(const VideoPicture& picture, float fps, unsigned int orientation, int buffers)
+bool CRenderManager::Configure(const VideoPicture& picture,
+                               float fps,
+                               unsigned int orientation,
+                               int buffers,
+                               bool progressive)
 {
 
   // check if something has changed
@@ -103,18 +108,21 @@ bool CRenderManager::Configure(const VideoPicture& picture, float fps, unsigned 
     if (m_pRenderer != nullptr && m_picture.IsSameParams(picture) && m_orientation == orientation &&
         m_NumberBuffers == buffers && !m_pRenderer->ConfigChanged(picture))
     {
-      if (m_fps != fps)
+      const bool fpsChanged = m_fps != fps;
+      if (fpsChanged)
       {
         CLog::Log(LOGDEBUG, "CRenderManager::Configure - framerate changed from {:4.2f} to {:4.2f}",
                   m_fps, fps);
         m_fps = fps;
         m_pRenderer->SetFps(fps);
-        m_bTriggerUpdateResolution = true;
         // Clear stale vsync/late-frame state from the old framerate; CheckEnableClockSync() will recalibrate on the next FrameMove on the main thread.
         m_clockSync.Reset();
         m_dvdClock.SetVsyncAdjust(0);
         m_lateframes = -1;
       }
+      // the trigger last, once everything the new choice reads is set
+      if (UpdateProgressive(progressive) || fpsChanged)
+        m_bTriggerUpdateResolution = true;
       return true;
     }
   }
@@ -154,6 +162,7 @@ bool CRenderManager::Configure(const VideoPicture& picture, float fps, unsigned 
       m_nativeDVRate = true;
 #endif
     m_fps = fps;
+    UpdateProgressive(progressive);
     m_orientation = orientation;
     m_NumberBuffers  = buffers;
     m_renderState = STATE_CONFIGURING;
@@ -430,6 +439,9 @@ void CRenderManager::UnInit()
   m_renderState = STATE_UNCONFIGURED;
   m_picture.Reset();
   m_nativeDVRate = false;
+  m_progressive = false;
+  m_progressiveSet = false;
+  m_fileModeChosen = false;
   m_bRenderGUI = false;
 
   m_initEvent.Set();
@@ -630,7 +642,8 @@ RESOLUTION CRenderManager::GetResolution()
   if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) != ADJUST_REFRESHRATE_OFF)
   {
     res = CResolutionUtils::ChooseBestResolution(m_fps, m_picture.iWidth, m_picture.iHeight,
-                                                 !m_picture.stereoMode.empty(), m_nativeDVRate);
+                                                 !m_picture.stereoMode.empty(), m_nativeDVRate,
+                                                 m_progressive);
   }
 
   return res;
@@ -853,8 +866,28 @@ void CRenderManager::UpdateResolution()
       if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) != ADJUST_REFRESHRATE_OFF && m_fps > 0.0f)
       {
         RESOLUTION res = CResolutionUtils::ChooseBestResolution(
-            m_fps, m_picture.iWidth, m_picture.iHeight, !m_picture.stereoMode.empty(), m_nativeDVRate);
-        CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false);
+            m_fps, m_picture.iWidth, m_picture.iHeight, !m_picture.stereoMode.empty(), m_nativeDVRate,
+            m_progressive);
+        // Once a file has its mode, a mode at twice the frame rate stays: Kodi's default choice puts
+        // 25 and 50 fps, 29.97 and 59.94 fps, 30 and 60 fps in the same mode, so a frame rate
+        // corrected during playback (a container rate of 50 for 25p video) switches nothing.
+        auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+        const RESOLUTION current = gfx.GetVideoResolution();
+        if (m_fileModeChosen && res != current)
+        {
+          const RESOLUTION_INFO& now = gfx.GetResInfo(current);
+          const RESOLUTION_INFO& next = gfx.GetResInfo(res);
+          if (now.iScreenWidth == next.iScreenWidth && now.iScreenHeight == next.iScreenHeight &&
+              (now.dwFlags & D3DPRESENTFLAG_MODEMASK) == (next.dwFlags & D3DPRESENTFLAG_MODEMASK) &&
+              MathUtils::FloatEquals(now.fRefreshRate, m_fps * 2, 0.01f))
+          {
+            CLog::Log(LOGDEBUG, "CRenderManager::UpdateResolution - {} kept for {:.3f} fps", now.strMode,
+                      m_fps);
+            res = current;
+          }
+        }
+        gfx.SetVideoResolution(res, false);
+        m_fileModeChosen = true;
         UpdateLatencyTweak();
         if (m_pRenderer)
           m_pRenderer->Update();
@@ -866,18 +899,36 @@ void CRenderManager::UpdateResolution()
 }
 
 void CRenderManager::TriggerUpdateResolution(float fps, int width, int height, std::string &stereomode,
-                                             bool nativeDV)
+                                             bool nativeDV, bool progressive)
 {
   if (width)
   {
     // The stream's intent (native Dolby Vision), as SetNativeDVStream() sets it.
     m_nativeDVRate = nativeDV;
+    UpdateProgressive(progressive);
     m_fps = fps;
     m_picture.iWidth = width;
     m_picture.iHeight = height;
     m_picture.stereoMode = stereomode;
   }
   m_bTriggerUpdateResolution = true;
+}
+
+void CRenderManager::NewFile()
+{
+  m_progressiveSet = false;
+  m_fileModeChosen = false;
+}
+
+bool CRenderManager::UpdateProgressive(bool progressive)
+{
+  const bool next = m_progressiveSet ? (m_progressive && progressive) : progressive;
+  m_progressiveSet = true;
+  if (next == m_progressive)
+    return false;
+  CLog::Log(LOGDEBUG, "CRenderManager - the stream is {} progressive", next ? "now" : "no longer");
+  m_progressive = next;
+  return true;
 }
 
 void CRenderManager::ToggleDebug()
