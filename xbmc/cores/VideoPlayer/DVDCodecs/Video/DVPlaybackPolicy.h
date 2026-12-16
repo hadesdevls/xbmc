@@ -342,6 +342,32 @@ constexpr bool ConversionEligible(ConversionSetting setting,
 }
 
 /*!
+ * \brief Hades: whether a Dolby Vision stream is reconstructed and sent as HDR10 for Dolby Vision
+ *        sent as HDR10+ (videoscreen.hadesdvashdr10plus), besides those that ConversionEligible()
+ *        takes
+ *
+ * hdr10Plus: the setting is on and the display takes HDR10+ (CWinSystemGbmGLESContext::
+ * DVPlusPossible()). Then a stream of profile 8.1 (its base layer the HDR10 version of its film,
+ * BaseLayerIsHdr10(), and no enhancement layer) is reconstructed too, so that the HDR10+ metadata
+ * measured from the picture go out with it (and its scenes are those of its RPU); before, it
+ * played its base layer as HDR10. A stream of profile 7 follows the setting of the enhancement
+ * layer as before (ALSO_ENHANCEMENT); nothing while the conversion is off (NEVER), and never what
+ * is kept from the Dolby Vision renderer anyway.
+ */
+constexpr bool ConversionEligibleForHDR10Plus(bool hdr10Plus,
+                                              ConversionSetting setting,
+                                              int profile,
+                                              int compatibility,
+                                              bool enhancementLayer,
+                                              bool softwareProbe,
+                                              bool interlaced,
+                                              bool stereo)
+{
+  return hdr10Plus && setting != ConversionSetting::NEVER && !softwareProbe && !interlaced &&
+         !stereo && profile == 8 && BaseLayerIsHdr10(profile, compatibility) && !enhancementLayer;
+}
+
+/*!
  * \brief Hades: the base layer of a Dolby Vision stream is known to be a picture by itself: the
  *        record of the stream gives its profile, and it is not one whose base layer is no picture
  *        (BaseLayerIsNoPicture()). A stream whose profile is not known (0) is not taken to be one.
@@ -476,11 +502,15 @@ constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
                                               bool enhancementLayer,
                                               bool softwareProbe,
                                               bool interlaced,
-                                              bool stereo)
+                                              bool stereo,
+                                              bool hdr10Plus = false)
 {
   if (hdr10Output)
     return ConversionEligible(ConversionSettingFor(settings, choice), profile, compatibility,
-                              enhancementLayer, softwareProbe, interlaced, stereo)
+                              enhancementLayer, softwareProbe, interlaced, stereo) ||
+                   ConversionEligibleForHDR10Plus(hdr10Plus, ConversionSettingFor(settings, choice),
+                                                  profile, compatibility, enhancementLayer,
+                                                  softwareProbe, interlaced, stereo)
                ? ConversionTarget::HDR10
                : ConversionTarget::NONE;
   return sdrOutput && SdrConversionEligible(choice, profile, compatibility, reference,
