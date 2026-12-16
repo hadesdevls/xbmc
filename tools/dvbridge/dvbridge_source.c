@@ -412,47 +412,51 @@ static const char PACK[] =
     "    color = vec4(float(c >> 4u), float(y >> 4u), float((y & 15u) | ((c & 15u) << 4u)), 255.0) / 255.0;\n"
     "}\n";
 
-/* 5. The edges drawn over (dvbridge_source_cover()): one point for each pixel of the bars, which lands
- * on the single pixel of the target where something was drawn over that pixel and outside it where
- * nothing was, with the edges that the pixel lies beyond as its colour; blended by their maximum, the
- * target holds the edges of all. The pixels of the bars, in the order of i: the rows above the active
- * picture, the rows below it, and the columns on its left and right in its rows. */
-static const char COVER_VERTEX[] =
+/* 5. The edges drawn over (dvbridge_source_cover()): the raster in blocks of COVER_BLOCK x COVER_BLOCK
+ * pixels, one fragment for each, which reads the pixels of the bars in its block (those outside the
+ * active picture) and writes, as the colour of its texel, the edges that the pixels drawn over (alpha
+ * not 2) among them lie beyond; read back, the texels together give the edges of all. A pixel lies
+ * beyond the left edge where x < x0, the right where x >= x1, the top where y < y0 and the bottom
+ * where y >= y1 (a pixel in a corner lies beyond two). Each pixel of the bars is read once, by the
+ * fragment of its block, and the blocks are read side by side.
+ * Hades: it was one point for each pixel of the bars, which landed on the single pixel of a 1x1 target
+ * where it was drawn over, blended by their maximum. A GPU blends the fragments that land on one pixel
+ * one after the other: under a GUI that covers the bars of a 2.39:1 film (its dimmed background, an
+ * OSD that spans the width), 2.1 million of them, which took about 40 ms of the 41.7 ms of a film
+ * refresh on a Radeon RX 7600 (issue 3), and made the frames that are not presented a frame ahead late:
+ * the GPU time that called for that, and those frames, measured nothing. The edges are the same. */
+#define COVER_BLOCK 16
+#define COVER_COLUMNS ((3840 + COVER_BLOCK - 1) / COVER_BLOCK)
+#define COVER_ROWS ((2160 + COVER_BLOCK - 1) / COVER_BLOCK)
+#define COVER_STRING2(x) #x
+#define COVER_STRING(x) COVER_STRING2(x)
+static const char COVER[] =
     "#version 300 es\n"
     "precision highp float;\n"
     "precision highp int;\n"
     "uniform highp sampler2D drawn;\n"
     "uniform ivec4 active_rect;\n" /* x0, y0, x1, y1 */
-    "flat out vec4 edges;\n"
-    "void main()\n"
-    "{\n"
-    "    int i = gl_VertexID;\n"
-    "    int above = 3840 * active_rect.y, below = 3840 * (2160 - active_rect.w);\n"
-    "    int left = active_rect.x, sides = left + 3840 - active_rect.z;\n"
-    "    ivec2 p;\n"
-    "    if (i < above) {\n"
-    "        p = ivec2(i % 3840, i / 3840);\n"
-    "    } else if (i < above + below) {\n"
-    "        i -= above;\n"
-    "        p = ivec2(i % 3840, active_rect.w + i / 3840);\n"
-    "    } else {\n"
-    "        i -= above + below;\n"
-    "        int s = i % sides;\n"
-    "        p = ivec2(s < left ? s : active_rect.z + s - left, active_rect.y + i / sides);\n"
-    "    }\n"
-    "    edges = vec4(p.x < active_rect.x, p.x >= active_rect.z, p.y < active_rect.y,\n"
-    "                 p.y >= active_rect.w);\n"
-    "    bool covered = texelFetch(drawn, p, 0).a != 2.0;\n"
-    "    gl_Position = covered ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);\n"
-    "    gl_PointSize = 1.0;\n"
-    "}\n";
-static const char COVER_FRAGMENT[] =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "flat in vec4 edges;\n"
     "out vec4 color;\n"
     "void main()\n"
     "{\n"
+    "    ivec2 b0 = ivec2(gl_FragCoord.xy) * " COVER_STRING(COVER_BLOCK) ";\n"
+    "    ivec2 b1 = min(b0 + " COVER_STRING(COVER_BLOCK) ", ivec2(3840, 2160));\n"
+    "    vec4 edges = vec4(0.0);\n"
+    "    for (int y = b0.y; y < b1.y; ++y) {\n"
+    /* a row of the bars: the block's columns; a row of the active picture: those left of it and those
+     * right of it */
+    "        bool bars = y < active_rect.y || y >= active_rect.w;\n"
+    "        int left_end = bars ? b1.x : min(b1.x, active_rect.x);\n"
+    "        int right_start = bars ? b1.x : max(b0.x, active_rect.z);\n"
+    "        for (int x = b0.x; x < left_end; ++x)\n"
+    "            if (texelFetch(drawn, ivec2(x, y), 0).a != 2.0)\n"
+    "                edges = max(edges, vec4(x < active_rect.x, x >= active_rect.z, y < active_rect.y,\n"
+    "                                        y >= active_rect.w));\n"
+    "        for (int x = right_start; x < b1.x; ++x)\n"
+    "            if (texelFetch(drawn, ivec2(x, y), 0).a != 2.0)\n"
+    "                edges = max(edges, vec4(x < active_rect.x, x >= active_rect.z, y < active_rect.y,\n"
+    "                                        y >= active_rect.w));\n"
+    "    }\n"
     "    color = edges;\n"
     "}\n";
 
@@ -474,6 +478,8 @@ struct dvbridge_source_packer {
     GLuint pack, picture, resite, rows, cover, vao, sampler;
     struct texture resited, chroma, edges;
     GLint cover_drawn, cover_active;
+    /* Hades: the texels of the edges that dvbridge_source_cover() reads back */
+    uint8_t cover_read[COVER_COLUMNS * COVER_ROWS * 4];
     /* what the rows of `chroma` are of (dvbridge_source_rows()) */
     bool rows_made;
     int rows_of[8], rows_half;
@@ -566,7 +572,7 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
     p->picture = link(PICTURE);
     p->resite = link(RESITE);
     p->rows = link(ROWS);
-    p->cover = link_with(COVER_VERTEX, COVER_FRAGMENT);
+    p->cover = link(COVER);
     p->cover_drawn = p->cover ? glGetUniformLocation(p->cover, "drawn") : -1;
     p->cover_active = p->cover ? glGetUniformLocation(p->cover, "active_rect") : -1;
     if (!p->pack || !p->picture || !p->resite || !p->rows || !p->cover || p->cover_drawn < 0 ||
@@ -867,33 +873,35 @@ bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
         return true; /* no bars */
     struct dvbridge_gl_state state;
     begin(p, &state);
-    /* (what dvbridge_gl_state does not keep, and this pass changes) */
-    GLint equation[2] = {GL_FUNC_ADD, GL_FUNC_ADD}, alignment = 4;
-    GLfloat clear[4] = {0};
-    glGetIntegerv(GL_BLEND_EQUATION_RGB, &equation[0]);
-    glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &equation[1]);
+    /* (what dvbridge_gl_state does not keep, and the read back takes: tightly packed rows into
+     * client memory, not into a buffer) */
+    GLint alignment = 4, row_length = 0, skip_rows = 0, skip_pixels = 0, pack_buffer = 0;
     glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
-    glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
-    if (!target(&p->edges, GL_RGBA8, 1, 1))
+    glGetIntegerv(GL_PACK_ROW_LENGTH, &row_length);
+    glGetIntegerv(GL_PACK_SKIP_ROWS, &skip_rows);
+    glGetIntegerv(GL_PACK_SKIP_PIXELS, &skip_pixels);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack_buffer);
+    if (!target(&p->edges, GL_RGBA8, COVER_COLUMNS, COVER_ROWS))
         return end(&state, false);
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    /* every texel is written: nothing to clear, nothing blended */
     glUseProgram(p->cover);
     bind(p, 0, layer);
     glUniform1i(p->cover_drawn, 0);
     glUniform4i(p->cover_active, x0, y0, x1, y1);
-    glEnable(GL_BLEND);
-    glBlendEquation(GL_MAX);
-    glBlendFunc(GL_ONE, GL_ONE);
-    glDrawArrays(GL_POINTS, 0, points);
-    glDisable(GL_BLEND);
-    uint8_t rgba[4] = {0};
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
-    for (int i = 0; i < 4; ++i)
-        *edges |= (rgba[i] >= 128 ? 1u : 0u) << i;
-    glBlendEquationSeparate((GLenum)equation[0], (GLenum)equation[1]);
+    glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+    glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+    glReadPixels(0, 0, COVER_COLUMNS, COVER_ROWS, GL_RGBA, GL_UNSIGNED_BYTE, p->cover_read);
+    for (size_t t = 0; t < sizeof(p->cover_read); t += 4)
+        for (int i = 0; i < 4; ++i)
+            *edges |= (p->cover_read[t + i] >= 128 ? 1u : 0u) << i;
     glPixelStorei(GL_PACK_ALIGNMENT, alignment);
-    glClearColor(clear[0], clear[1], clear[2], clear[3]);
+    glPixelStorei(GL_PACK_ROW_LENGTH, row_length);
+    glPixelStorei(GL_PACK_SKIP_ROWS, skip_rows);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, skip_pixels);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack_buffer);
     return end(&state, true);
 }
