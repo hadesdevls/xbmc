@@ -3926,8 +3926,10 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
             g_modeChangeOutput != 0;
   // (what is left of a video on the output, a change of mode held, an output that a flip that did not come
   // turned off; and the composition of the GUI over HDR, which the renderer of an HDR video has on)
+  // (and the output that the Dolby Vision signal set up for a video that has not taken it yet:
+  // CDVStartSignal)
   s.busy = CWinSystemGbm::OutputMoveBlocked() || m_dvEndDeferred || m_dvMovePending || m_dvHandOver ||
-           m_flipOutputOff || m_guiCompositing;
+           m_dvStartWaits || m_flipOutputOff || m_guiCompositing;
   s.looked = DVMenusDisplayLooked();
   s.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              GetOutputBitDepth() == 8 && m_renderableType == EGL_OPENGL_ES3_BIT;
