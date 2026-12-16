@@ -39,6 +39,7 @@ extern "C"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
 
+#include <algorithm>
 #include <chrono>
 #include <mutex>
 #include <cstdlib>
@@ -160,6 +161,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   if (m_dvState.Captured())
   {
     const bool attempted = m_dvFrame && m_dvBridge;
+    const auto presentStart = std::chrono::steady_clock::now();
     bool presented = false;
     // EGL's window framebuffer has a bottom-left GL origin, while transport
     // metadata is indexed from the top-left of the HDMI raster.
@@ -173,6 +175,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         {
           m_dvSignalling = true;
           CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output started");
+          m_dvStats = {};
+          m_dvStats.start = std::chrono::steady_clock::now();
         }
       }
     }
@@ -180,7 +184,28 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_dvBridge->Presented(presented);
     m_dvFrame = false;
     if (attempted)
+    {
+      const auto now = std::chrono::steady_clock::now();
+      const double presentMs =
+          std::chrono::duration<double, std::milli>(now - presentStart).count();
+      m_dvStats.presentSumMs += presentMs;
+      m_dvStats.presentMaxMs = std::max(m_dvStats.presentMaxMs, presentMs);
+      if (presented)
+      {
+        if (m_dvStats.hasLastShown)
+          m_dvStats.gapMaxMs = std::max(
+              m_dvStats.gapMaxMs,
+              std::chrono::duration<double, std::milli>(now - m_dvStats.lastShown).count());
+        m_dvStats.lastShown = now;
+        m_dvStats.hasLastShown = true;
+        m_dvStats.shown++;
+      }
+      else
+        m_dvStats.notShown++;
+      if (m_dvSignalling && now - m_dvStats.start >= std::chrono::seconds(10))
+        LogDVStats("last 10 s");
       DVBridgeFrameShown(presented);
+    }
     return;
   }
 #endif
@@ -625,7 +650,15 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   if (!BeginDVBridge())
     return false;
   const bool overlayFree = m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays;
+  const auto prepareStart = std::chrono::steady_clock::now();
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry, overlayFree);
+  const double prepareMs = std::chrono::duration<double, std::milli>(
+                              std::chrono::steady_clock::now() - prepareStart).count();
+  m_dvStats.prepared++;
+  m_dvStats.prepareSumMs += prepareMs;
+  m_dvStats.prepareMaxMs = std::max(m_dvStats.prepareMaxMs, prepareMs);
+  if (!overlayFree)
+    m_dvStats.withGui++;
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   return m_dvFrame;
 }
@@ -654,6 +687,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   }
   if (m_dvSignalling)
   {
+    LogDVStats("until the end");
     m_dvSignalling = false;
     CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output ended, normal output restored");
   }
@@ -662,6 +696,26 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   SetGuiCompositing(0);
   CLog::Log(LOGDEBUG, "DVBridge: ordinary display state restored");
   return true;
+}
+
+void CWinSystemGbmGLESContext::LogDVStats(const char* period)
+{
+  const unsigned int attempts = m_dvStats.shown + m_dvStats.notShown;
+  CLog::Log(LOGINFO,
+            "DVBridge: {}: {} frames shown, {} not shown, {} composed with GUI elements; "
+            "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
+            "longest gap between shown frames {:.1f} ms",
+            period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
+            m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
+            m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
+            m_dvStats.presentMaxMs, m_dvStats.gapMaxMs);
+  // Keep measuring the gap across the period boundary.
+  const auto lastShown = m_dvStats.lastShown;
+  const bool hasLastShown = m_dvStats.hasLastShown;
+  m_dvStats = {};
+  m_dvStats.start = std::chrono::steady_clock::now();
+  m_dvStats.lastShown = lastShown;
+  m_dvStats.hasLastShown = hasLastShown;
 }
 
 void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown)
