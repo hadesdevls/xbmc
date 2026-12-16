@@ -25365,7 +25365,7 @@ msgstr ""
 #. Hades: Help of the setting "subtitles.hadesbitmaprange"; translated in Estuary (#32304)
 #: system/settings/settings.xml
 msgctxt "#39235"
-msgid "Picture-based subtitles (PGS, the kind on Blu-ray discs) are made for SDR or for HDR video, and a file can carry subtitles taken from another release of the film: SDR subtitles shown as HDR are far too bright, and HDR subtitles shown as SDR look grey. Automatic follows the video, and corrects it when the colours of the subtitles show that they were made for the other kind (kodi.log says when). \"Same as the video\" never corrects it; SDR and HDR fix it for every file. Takes effect from the next video or subtitle track. Disc menus are not changed."
+msgid "Picture-based subtitles (PGS, the kind on Blu-ray discs) are made for SDR or for HDR video, and a file can carry subtitles taken from another release of the film. Automatic follows the video, and in an HDR video draws as SDR the subtitles whose colours are brighter than any made for HDR (SDR subtitles there would be as bright as the display goes); kodi.log says when. In an SDR video it guesses nothing: HDR subtitles in an SDR video look grey, and are set with HDR. \"Same as the video\" never changes anything; SDR and HDR fix it for every file. Takes effect from the next video or subtitle track. Disc menus are not changed."
 msgstr ""
 
 #. Hades: Value of the setting "subtitles.hadesbitmaprange": as Kodi decides, by the video; translated in Estuary (#32305)
