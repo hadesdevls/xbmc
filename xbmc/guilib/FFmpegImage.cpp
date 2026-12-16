@@ -11,6 +11,7 @@
 #include "cores/FFmpeg.h"
 #include "guilib/ImageHdrMetadata.h"
 #include "guilib/Texture.h"
+#include "pictures/HdrGainMapHeif.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -326,7 +327,43 @@ bool CFFmpegImage::LoadImageFromMemory(unsigned char* buffer, unsigned int bufSi
     m_pFrame = ExtractFrame();
   }
 
+  if (m_pFrame && m_sdrRendition)
+    TakeSdrRendition(buffer, bufSize);
+
   return !(m_pFrame == nullptr);
+}
+
+// Hades: an AVIF or a HEIF with a gain map of ISO 21496-1 whose base is of HDR: its SDR rendition (the gain map
+// applied towards SDR, as its author made it) in place of its base, which looks washed out drawn as SDR. Looked for
+// only where FFmpeg read a gain map in the file; where the rendition cannot be made, the base stays.
+void CFFmpegImage::TakeSdrRendition(const unsigned char* buffer, size_t bufSize)
+{
+  namespace GAINMAP = KODI::PICTURES::HDRGAINMAPHEIF;
+  if (!m_fctx || !std::any_of(m_fctx->stream_groups, m_fctx->stream_groups + m_fctx->nb_stream_groups,
+                              [](const AVStreamGroup* group)
+                              { return group->type == AV_STREAM_GROUP_PARAMS_GAIN_MAP; }))
+    return;
+  const char* format = m_strMimeType == "image/avif" ? "avif" : "heic";
+  if (!GAINMAP::Inspect(buffer, bufSize, format).BaseHdr())
+    return;
+  std::string why;
+  GAINMAP::Made made;
+  AVFrame* sdr = GAINMAP::Render(buffer, bufSize, format, 0.0, GAINMAP::Target::SRGB, why, &made);
+  if (!sdr)
+  {
+    CLog::LogF(LOGWARNING, "A picture with a gain map and a base of HDR, drawn from its base: {}", why);
+    return;
+  }
+  av_frame_free(&m_pFrame);
+  m_pFrame = sdr;
+  m_width = sdr->width;
+  m_height = sdr->height;
+  m_originalWidth = m_width;
+  m_originalHeight = m_height;
+  m_hasAlpha = false;
+  m_orientation = static_cast<unsigned int>(made.orientation);
+  CLog::LogF(LOGDEBUG, "The SDR rendition of a picture with a gain map: {}x{}, its base {}, weight {:.2f}",
+             m_width, m_height, made.base, made.weight);
 }
 
 bool CFFmpegImage::Initialize(unsigned char* buffer, size_t bufSize)

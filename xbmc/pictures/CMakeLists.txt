@@ -3,6 +3,7 @@ set(SOURCES GUIDialogPictureInfo.cpp
             GUIWindowPictures.cpp
             GUIWindowSlideShow.cpp
             HdrGainMap.cpp
+            HdrGainMapHeif.cpp
             HdrPicture.cpp
             HdrStill.cpp
             Picture.cpp
@@ -19,7 +20,9 @@ set(HEADERS interfaces/ISlideShowDelegate.h
             GUIViewStatePictures.h
             GUIWindowPictures.h
             GUIWindowSlideShow.h
+            GainMapMath.h
             HdrGainMap.h
+            HdrGainMapHeif.h
             HdrPicture.h
             HdrStill.h
             Picture.h

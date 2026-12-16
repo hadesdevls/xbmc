@@ -81,11 +81,17 @@ public:
   //! and display matrix kept): the stills of HDR photos are made of it (pictures/HdrPicture.cpp)
   const AVFrame* GetDecodedFrame() const { return m_pFrame; }
 
+  //! Hades: an AVIF or a HEIF with a gain map of ISO 21496-1 and a base of HDR is decoded as its SDR rendition (the
+  //! picture its author made for SDR: pictures/HdrGainMapHeif.h), not as its base drawn as SDR; false keeps its base
+  //! (the stills of HDR photos). Set before LoadImageFromMemory().
+  void SetSdrRendition(bool sdrRendition) { m_sdrRendition = sdrRendition; }
+
 private:
   static void FreeIOCtx(AVIOContext** ioctx);
   AVFrame* ExtractFrame();
   AVFrame* ExtractStreamFrame();
   AVFrame* ExtractTileGridFrame();
+  void TakeSdrRendition(const unsigned char* buffer, size_t bufSize);
   bool DecodeFrame(AVFrame* m_pFrame, unsigned int width, unsigned int height, unsigned int pitch, unsigned char * const pixels);
   static int EncodeFFmpegFrame(AVCodecContext *avctx, AVPacket *pkt, int *got_packet, AVFrame *frame);
   static int DecodeFFmpegFrame(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AVPacket *pkt);
@@ -103,6 +109,7 @@ private:
   AVCodecContext* m_codec_ctx = nullptr;
   int m_streamIndex = 0;
   const AVStreamGroup* m_tileGrid = nullptr;
+  bool m_sdrRendition = true;
 
   AVFrame* m_pFrame;
   uint8_t* m_outputBuffer;

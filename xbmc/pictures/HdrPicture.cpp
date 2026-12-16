@@ -12,13 +12,20 @@
 #include "filesystem/File.h"
 #include "guilib/FFmpegImage.h"
 #include "pictures/HdrGainMap.h"
+#include "pictures/HdrGainMapHeif.h"
 #include "settings/DisplaySettings.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/Resolution.h"
 #include "windowing/WinSystem.h"
+#ifdef HAVE_DVBRIDGE
+#include "utils/DisplayInfo.h"
+#include "windowing/gbm/WinSystemGbm.h"
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -50,11 +57,24 @@ constexpr size_t JPEG_PROBE_BYTES = 512 * 1024;
 constexpr size_t SEEN_LIMIT = 4096;
 
 std::mutex g_lock;
-// what the file itself says (for a JPEG: whether it has a gain map, whatever the display)
-std::map<std::string, HDRSTILL::Signal> g_seen;
+// what the file itself says
+struct Seen
+{
+  // a JPEG's answer (whether it has a gain map, whatever the display); an AVIF's or a HEIF's base's
+  HDRSTILL::Signal signal{HDRSTILL::Signal::NONE};
+  // an AVIF's or a HEIF's gain map of ISO 21496-1
+  HDRGAINMAPHEIF::Facts gainMap;
+};
+std::map<std::string, Seen> g_seen;
 int g_next = 0;
 
 constexpr const char* MIME_JPEG = "image/jpeg";
+
+// what FFmpeg is told the file is (it finds the format of both itself)
+const char* FormatOf(const std::string& mime)
+{
+  return mime == "image/avif" ? "avif" : "heic";
+}
 
 std::string MimeOf(const std::string& path)
 {
@@ -75,6 +95,36 @@ bool GainMapShown()
   CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
   return HDRGAINMAP::HasDecoder() && winSystem && winSystem->IsHDRDisplaySettingEnabled() &&
          winSystem->GetDisplayHDRCapabilities().SupportsHDR10();
+}
+
+// HDR10 goes out: the display takes it and HDR is on in the settings (an AVIF or a HEIF with a gain map is then shown
+// in HDR, its rendition made by Hades)
+bool Hdr10Out()
+{
+  CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->IsHDRDisplaySettingEnabled() &&
+         winSystem->GetDisplayHDRCapabilities().SupportsHDR10();
+}
+
+// the headroom of the display for a gain map (log2 of its peak over the SDR white of 203 cd/m2): of the peak set for
+// the mapping of HDR10 to the display where that is on, else of the one its EDID gives; INFINITY where none is known
+// (a base of SDR then takes the whole of its map, as a JPEG does; a base of HDR is shown as it is)
+double DisplayHeadroom()
+{
+  double peak = 0.0;
+#ifdef HAVE_DVBRIDGE
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
+      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
+      settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK))
+    peak = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK);
+  else if (const auto* gbm =
+               dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbm*>(CServiceBroker::GetWinSystem()))
+    if (const auto info = gbm->DeclaredDisplay())
+      peak = static_cast<double>(info->DesiredContentMaxLuminance());
+#endif
+  return GAINMAPMATH::Headroom(peak);
 }
 
 // the segments of a JPEG's head, read in steps until they are all read (or JPEG_PROBE_BYTES)
@@ -218,12 +268,16 @@ HDRSTILL::Signal SignalOfFile(const std::string& path)
   const bool jpeg = mime == MIME_JPEG;
   if (jpeg && !GainMapShown())
     return HDRSTILL::Signal::NONE;
+  // (an AVIF or a HEIF with a gain map: shown as HDR10 goes out now, whatever it did when the file was read)
+  const bool hdr10 = !jpeg && Hdr10Out();
   {
     std::unique_lock lock(g_lock);
     if (const auto it = g_seen.find(path); it != g_seen.end())
-      return it->second;
+      return jpeg ? it->second.signal
+                  : HDRGAINMAPHEIF::SignalFor(it->second.gainMap, hdr10, it->second.signal);
   }
   HDRSTILL::Signal signal = HDRSTILL::Signal::NONE;
+  HDRGAINMAPHEIF::Facts gainMap;
   XFILE::CFile file;
   if (jpeg)
   {
@@ -252,22 +306,40 @@ HDRSTILL::Signal SignalOfFile(const std::string& path)
     }
     head.resize(std::max<ssize_t>(got, 0));
     signal = head.empty() ? HDRSTILL::Signal::NONE : Probe(head, mime);
+    // its gain map, as its head says it; where the head names a 'tmap' item but does not hold its parameters (they
+    // come later in a file larger than the head), as the whole file says it
+    gainMap = HDRGAINMAPHEIF::Inspect(head.data(), head.size(), FormatOf(mime));
+    if (gainMap.tmapItem && !gainMap.gainMap && head.size() == PROBE_BYTES)
+    {
+      std::vector<uint8_t> whole;
+      if (file.LoadFile(path, whole) > 0)
+        gainMap = HDRGAINMAPHEIF::Inspect(whole.data(), whole.size(), FormatOf(mime));
+    }
   }
-  if (signal != HDRSTILL::Signal::NONE)
+  const HDRSTILL::Signal shown = jpeg ? signal : HDRGAINMAPHEIF::SignalFor(gainMap, hdr10, signal);
+  if (shown != HDRSTILL::Signal::NONE)
     CLog::Log(LOGINFO, "HDR picture: {} is a picture of {}{}: shown by the video player",
-              CURL::GetRedacted(path), jpeg ? "SDR with a gain map, in " : "",
-              HDRSTILL::SignalName(signal));
+              CURL::GetRedacted(path),
+              !jpeg && !gainMap.gainMap ? ""
+              : gainMap.BaseHdr()       ? "HDR with a gain map, in "
+                                        : "SDR with a gain map, in ",
+              HDRSTILL::SignalName(shown));
+  else if (gainMap.BaseHdr())
+    CLog::Log(LOGINFO,
+              "HDR picture: {} is a picture of HDR with a gain map: drawn by the slideshow from its SDR "
+              "rendition (HDR10 does not go out)",
+              CURL::GetRedacted(path));
   std::unique_lock lock(g_lock);
   if (g_seen.size() >= SEEN_LIMIT)
     g_seen.clear();
-  g_seen[path] = signal;
-  return signal;
+  g_seen[path] = Seen{signal, gainMap};
+  return shown;
 }
 
 void MarkFailed(const std::string& path)
 {
   std::unique_lock lock(g_lock);
-  g_seen[path] = HDRSTILL::Signal::NONE;
+  g_seen[path] = Seen{};
 }
 
 bool IsStill(const std::string& path)
@@ -287,12 +359,44 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
   }
   const std::string mime = MimeOf(path);
   const bool jpeg = mime == MIME_JPEG;
-  // a JPEG with a gain map: its HDR rendition (HdrGainMap.h); an AVIF or a HEIF: decoded as the slideshow does
+  // a JPEG with a gain map: its HDR rendition (HdrGainMap.h); an AVIF or a HEIF with a gain map of ISO 21496-1: its
+  // rendition for the display's headroom (HdrGainMapHeif.h); any other AVIF or HEIF, and one of a base of HDR that
+  // the display takes as it is: decoded as the slideshow does
   std::unique_ptr<AVFrame, void (*)(AVFrame*)> rendition(nullptr,
                                                          [](AVFrame* f) { av_frame_free(&f); });
   std::optional<CFFmpegImage> image;
   int orientation = 1;
   const AVFrame* frame = nullptr;
+  std::string what;
+  if (!jpeg)
+  {
+    const HDRGAINMAPHEIF::Facts gainMap = HDRGAINMAPHEIF::Inspect(data.data(), data.size(), FormatOf(mime));
+    const double headroom = DisplayHeadroom();
+    const double weight = gainMap.gainMap ? GAINMAPMATH::Weight(gainMap.params, headroom) : 0.0;
+    if (gainMap.gainMap && !(gainMap.BaseHdr() && weight == 0.0))
+    {
+      std::string why;
+      HDRGAINMAPHEIF::Made made;
+      rendition.reset(HDRGAINMAPHEIF::Render(data.data(), data.size(), FormatOf(mime), headroom,
+                                             HDRGAINMAPHEIF::Target::PQ, why, &made));
+      if (rendition)
+      {
+        frame = rendition.get();
+        orientation = made.orientation;
+        what = StringUtils::Format("the gain map's rendition (weight {:.3f}, for a headroom of {:.2f}; its base {}, "
+                                   "applied in {}) in ",
+                                   made.weight, headroom, made.base, made.primaries);
+      }
+      else if (!gainMap.BaseHdr())
+      {
+        CLog::Log(LOGERROR, "HDR picture: {}: no HDR from its gain map: {}", CURL::GetRedacted(path), why);
+        return "";
+      }
+      else
+        CLog::Log(LOGWARNING, "HDR picture: {}: its base of HDR shown, not its gain map's rendition: {}",
+                  CURL::GetRedacted(path), why);
+    }
+  }
   if (jpeg)
   {
     std::string why;
@@ -305,10 +409,13 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
     }
     frame = rendition.get();
     orientation = HDRGAINMAP::ScanJpeg(data.data(), data.size()).orientation;
+    what = "the gain map's rendition in ";
   }
-  else
+  else if (!frame)
   {
     image.emplace(mime);
+    // (its base as it is: of HDR here)
+    image->SetSdrRendition(false);
     if (!image->LoadImageFromMemory(data.data(), static_cast<unsigned int>(data.size()), 0, 0) ||
         !image->GetDecodedFrame())
     {
@@ -359,8 +466,7 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
   CLog::Log(LOGINFO,
             "HDR picture: {}: {}{} {}x{} (orientation {}) made {}x{} at {}/{} frames a second, "
             "shown {} ms, in {} ms",
-            CURL::GetRedacted(path), jpeg ? "the gain map's rendition in " : "",
-            HDRSTILL::SignalName(HDRSTILL::SignalOf(frame)), frame->width, frame->height,
+            CURL::GetRedacted(path), what, HDRSTILL::SignalName(HDRSTILL::SignalOf(frame)), frame->width, frame->height,
             options.orientation, width, height, options.fpsNum, options.fpsDen, holdMs,
             std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
                                                                   start)
