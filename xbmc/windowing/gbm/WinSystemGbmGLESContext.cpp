@@ -3745,8 +3745,8 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   // Hades: a 3D video (KODI::UTILS::STEREO3D): mapped to SDR where the choice for 3D video asks for SDR and none was
   // made for the video itself (as the user's choice of SDR for a video does), and reconstructed where the bridge
   // draws its pictures a view at a time (StereoBridgeTakes(): one whose base layer is no picture by itself, a Dolby
-  // Vision 3D film of profile 20; another only where SDR was asked for). Every other 3D video as before: not
-  // reconstructed. Its two views decoded (MV-HEVC) come side by side, each of the stream's own size.
+  // Vision 3D film of profile 20, in any way of showing 3D; another where the eyes are not mixed, by the rules of 2D).
+  // Its two views decoded (MV-HEVC) come side by side, each of the stream's own size.
   const bool stereo = !stream.stereo_mode.empty() && stream.stereo_mode != "mono";
   bool stereoKept = stereo;
   if (stereo)
