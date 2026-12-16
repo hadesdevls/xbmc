@@ -29028,3 +29028,21 @@ msgstr ""
 msgctxt "#62873"
 msgid "Automatic, keep 2160p"
 msgstr ""
+
+#. Hades: label of setting "videoplayer.hades3dmvcbase"; translated in Estuary (#54955)
+#: system/settings/settings.xml
+msgctxt "#62874"
+msgid "MV-HEVC 3D: the graphics card decodes the first view"
+msgstr ""
+
+#. Hades: help of setting "videoplayer.hades3dmvcbase"; translated in Estuary (#54956)
+#: system/settings/settings.xml
+msgctxt "#62875"
+msgid "An MV-HEVC 3D video (spatial video of an iPhone or a Vision Pro, 3D films made for the Vision Pro) has a picture for each eye, the second made from the first. Without an NVIDIA graphics card, which decodes both, the processor decodes them. With this setting the graphics card (AMD or Intel) decodes the first picture and the processor only the second, about half its work. The pictures are the same: Hades compares the first ones and some now and then with its own, and goes back to the processor at any difference. Where the processor does not keep up (the default): only for a video that the processor alone cannot play in time, instead of playing it in 2D. Always: for every MV-HEVC 3D video, to spare the processor. Off: never. Needs Allow hardware acceleration - VAAPI. Takes effect from the next video."
+msgstr ""
+
+#. Hades: value: the card decodes the first view only where the processor does not keep up of setting "videoplayer.hades3dmvcbase"; translated in Estuary (#54957)
+#: system/settings/settings.xml
+msgctxt "#62876"
+msgid "Where the processor does not keep up"
+msgstr ""

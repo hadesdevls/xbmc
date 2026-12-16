@@ -6630,3 +6630,27 @@ msgstr "Automático, mantener 2160p"
 msgctxt "#54953"
 msgid "ELD only: no heights"
 msgstr "solo ELD: sin alturas"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, value: the base view of a 3D video of two views is decoded by the graphics card, the second view by the processor (through VAAPI)
+msgctxt "#54954"
+msgid "Graphics card + processor"
+msgstr "Tarjeta gráfica + procesador"
+
+#: system/settings/settings.xml
+#. Setting label: the graphics card decodes the base view of MV-HEVC 3D, the processor the second (videoplayer.hades3dmvcbase, #62874)
+msgctxt "#54955"
+msgid "MV-HEVC 3D: the graphics card decodes the first view"
+msgstr "MV-HEVC 3D: la tarjeta gráfica decodifica la primera vista"
+
+#: system/settings/settings.xml
+#. Setting help of #54955
+msgctxt "#54956"
+msgid "An MV-HEVC 3D video (spatial video of an iPhone or a Vision Pro, 3D films made for the Vision Pro) has a picture for each eye, the second made from the first. Without an NVIDIA graphics card, which decodes both, the processor decodes them. With this setting the graphics card (AMD or Intel) decodes the first picture and the processor only the second, about half its work. The pictures are the same: Hades compares the first ones and some now and then with its own, and goes back to the processor at any difference. Where the processor does not keep up (the default): only for a video that the processor alone cannot play in time, instead of playing it in 2D. Always: for every MV-HEVC 3D video, to spare the processor. Off: never. Needs Allow hardware acceleration - VAAPI. Takes effect from the next video."
+msgstr "Un vídeo 3D en MV-HEVC (vídeo espacial de un iPhone o de unas Vision Pro, películas 3D hechas para las Vision Pro) tiene una imagen para cada ojo, la segunda hecha a partir de la primera. Sin una tarjeta gráfica NVIDIA, que decodifica las dos, las decodifica el procesador. Con este ajuste la tarjeta gráfica (AMD o Intel) decodifica la primera imagen y el procesador solo la segunda, más o menos la mitad de su trabajo. Las imágenes son las mismas: Hades compara las primeras y algunas de vez en cuando con las suyas, y vuelve al procesador ante cualquier diferencia. Donde el procesador no llega (lo predeterminado): solo para un vídeo que el procesador solo no puede reproducir a tiempo, en lugar de reproducirlo en 2D. Siempre: para todo vídeo 3D en MV-HEVC, para ahorrar trabajo al procesador. Desactivado: nunca. Necesita Permitir aceleración por hardware - VAAPI. Se aplica a partir del siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Value of #54955: only where the processor alone does not keep up
+msgctxt "#54957"
+msgid "Where the processor does not keep up"
+msgstr "Donde el procesador no llega"

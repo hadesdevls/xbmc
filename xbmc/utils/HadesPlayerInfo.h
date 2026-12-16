@@ -500,6 +500,16 @@ inline std::string FitRate(double hz, double fps)
 // ---- the decoder
 
 /*!
+ * \brief Whether a decoder's name says that the graphics card decodes part of the video and the
+ *        processor the rest: the base view of MV-HEVC by the card's decoder, the second view by
+ *        the processor ("ff-hevc-vaapi+cpu", KODI::MULTIVIEW::HybridBase)
+ */
+inline bool DecoderMixed(const std::string& name)
+{
+  return name.find("+cpu") != std::string::npos;
+}
+
+/*!
  * \brief The interface that a hardware decoder is named after: "VAAPI", "DRM PRIME", "VDPAU", "NVDEC",
  *        or empty (the name says none). The name is what Kodi gives (Player.Process(videodecoder):
  *        "ff-hevc-vaapi", "hevc-drm_prime"...).
