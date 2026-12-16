@@ -17,6 +17,7 @@
 #include "utils/HDR10PlusVsif.h"
 #include "utils/SideData.h"
 
+#include <chrono>
 #include <map>
 #include <memory>
 #include <optional>
@@ -293,6 +294,9 @@ protected:
   //! views copied from the card (DownloadView(), m_viewDownload); FFmpeg no longer offered it
   //! (GetFormat()); it failed for this stream, which outlives Dispose() as m_multiviewFailed does
   bool m_multiviewNvdec = false;
+  //! Hades: the time spent in the decoder of both views that the processor runs since the last
+  //! picture of two views (CMultiviewPacker::Paced())
+  std::chrono::steady_clock::duration m_multiviewBusy{};
   bool m_multiviewNvdecLost = false;
   bool m_multiviewNvdecFailed = false;
   AVFrame* m_viewDownload = nullptr;
