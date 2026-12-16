@@ -151,6 +151,8 @@ public:
   //! as their flips were measured to come sooner (MeasuredLatency.h); taken at the next video or seek
   static constexpr auto SETTING_VIDEOPLAYER_HADESMEASUREDLATENCY =
       "videoplayer.hadesmeasuredlatency";
+  //! Hades: films in the fields of interlaced video are put back together (FieldCadence.h)
+  static constexpr auto SETTING_VIDEOPLAYER_HADESFILMFIELDS = "videoplayer.hadesfilmfields";
   static constexpr auto SETTING_VIDEOPLAYER_CONVERTDOVI = "videoplayer.convertdovi";
   static constexpr auto SETTING_VIDEOPLAYER_ALLOWEDHDRFORMATS = "videoplayer.allowedhdrformats";
   static constexpr auto SETTING_VIDEOPLAYER_DOVIZEROLEVEL5 = "videoplayer.dovizerolevel5";

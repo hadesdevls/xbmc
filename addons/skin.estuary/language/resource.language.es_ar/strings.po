@@ -3495,6 +3495,18 @@ msgid "12 bits"
 msgstr "12 bits"
 
 #: system/settings/settings.xml
+#. Setting label: videoplayer.hadesfilmfields (core #41190)
+msgctxt "#33190"
+msgid "Rebuild films from interlaced video"
+msgstr "Reconstruir las películas del video entrelazado"
+
+#: system/settings/settings.xml
+#. Setting help: videoplayer.hadesfilmfields (core #41191)
+msgctxt "#33191"
+msgid "Many DVDs, and films on television, store a film as interlaced video: each picture of the film is split into its two fields, and on an NTSC disc some fields or frames are repeated to fill 30 frames a second; on a PAL disc the film is often just marked as interlaced. Such video was deinterlaced at 59.94 or 50 Hz, which softens fine detail and makes motion uneven. With this on, before a DVD title or an MPEG-2 file plays, LibreELEC Hades decodes a few seconds of it at its start and at three places further on. Where they all show the same film, the fields of each picture are put back together exactly as they were, the repeated ones are left out, and the film plays at its own rate (23.976, 25 or 29.97 Hz, with 'Adjust display refresh rate'). Video that is really interlaced, a title that mixes film and video, and anything Hades is not sure of play as before, and a frame whose fields do not match (a cut) is deinterlaced on its own. Nothing is rebuilt where 'Deinterlace method' is 'Off' for a video. Applies to the next video. Off: as Kodi plays them."
+msgstr "Muchos DVD, y las películas en televisión, guardan una película como video entrelazado: cada imagen de la película se divide en sus dos campos, y en un disco NTSC se repiten algunos campos o fotogramas para llenar 30 fotogramas por segundo; en un disco PAL la película muchas veces solo se marca como entrelazada. Ese video se desentrelazaba a 59,94 o 50 Hz, lo que suaviza el detalle fino y vuelve irregular el movimiento. Con esto activado, antes de reproducir un título de DVD o un archivo MPEG-2, LibreELEC Hades decodifica unos segundos de su inicio y de tres puntos más adelante. Si todos muestran la misma película, vuelve a juntar los campos de cada imagen exactamente como eran, deja afuera los repetidos y reproduce la película a su propia frecuencia (23,976, 25 o 29,97 Hz, con «Ajustar la tasa de refresco de la pantalla»). El video entrelazado de verdad, un título que mezcla película y video, y todo aquello de lo que Hades no esté seguro se reproducen como antes, y un fotograma cuyos campos no coinciden (un corte) se desentrelaza por separado. No se reconstruye nada si «Método de desentrelazado» está en «Desactivado» para un video. Se aplica desde el siguiente video. Desactivado: como los reproduce Kodi."
+
+#: system/settings/settings.xml
 #. Setting label: videoscreen.hadeshdr10tunnel (core #41400)
 msgctxt "#33000"
 msgid "HDR in 4:2:2 at 12 bits over HDMI 2.0"

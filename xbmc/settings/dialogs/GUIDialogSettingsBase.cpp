@@ -720,6 +720,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the picture in step with its sound (Player > Videos): label, help
   if (labelId == 41030 || labelId == 41031)
     return CGUIUtils::GetHadesString(labelId, 32530 + (labelId - 41030));
+  // films rebuilt from interlaced video (Player > Videos, Processing): label, help
+  if (labelId == 41190 || labelId == 41191)
+    return CGUIUtils::GetHadesString(labelId, 33190 + (labelId - 41190));
   // whole-number multiples of the frame rate in the whitelist (System > Display): label, help
   if (labelId == 39815 || labelId == 39816)
     return CGUIUtils::GetHadesString(labelId, 32245 + (labelId - 39815));
