@@ -12,6 +12,7 @@
 #include "BaseRenderer.h"
 #include "OverlayVisibleSet.h"
 #include "SubtitleBars.h"
+#include "SubtitleKeptPosition.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h"
 #include "cores/VideoPlayer/DVDSubtitles/SubtitlesStyle.h"
 #include "settings/SubtitlesSettings.h"
@@ -279,6 +280,12 @@ namespace OVERLAY {
      */
     void ResetSubtitlePosition();
 
+    //! \brief Hades: whether a move of subtitles is kept (subtitles.hadeskeepposition), in this alignment
+    bool KeepsPosition() const;
+
+    //! \brief Hades: the lowest position that the actions moving subtitles give them (CPlayerController)
+    int KeptPositionBottom(int overscanBottom, int guiHeight) const;
+
     /*!
      * \brief Called when the screen resolution is changed
      */
@@ -410,6 +417,9 @@ namespace OVERLAY {
     // Vertical margin setting the current baseline was computed from, in %
     float m_subtitleVerticalMarginPerc{0.0f};
     bool m_saveSubtitlePosition{false}; // To save subtitle position permanently
+    //! Hades: where the user moved subtitles, kept for the next videos and every display mode where
+    //! subtitles.hadeskeepposition is on (SubtitleKeptPosition.h)
+    KODI::SUBTITLES::KEPT_POSITION::CKeeper m_keptPosition;
     //! Hades: the subtitle position of this renderer is the player's (ResetSubtitlePosition() gives
     //! it to the player, which gives it back). Not for a renderer of its own text, such as the
     //! player's debug information (CDebugRenderer): its position is not the subtitles'.

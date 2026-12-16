@@ -1039,6 +1039,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Subtitles), and what the help of a setting of Hades says of its default (HadesHelp()): the same numbers in Estuary
   if (labelId >= 64551 && labelId <= 64563)
     return CGUIUtils::GetHadesString(labelId, labelId);
+  // Hades (2.0): keeping subtitles where the user moves them (Player > Subtitles): label, help (Estuary: 57900 and up)
+  if (labelId == 64000 || labelId == 64001)
+    return CGUIUtils::GetHadesString(labelId, 57900 + (labelId - 64000));
   if (labelId == 62470 || labelId == 62471)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // Hades: how a 3D video goes out (System > Display > Stereoscopic 3D): label, help and values (Estuary: the core id

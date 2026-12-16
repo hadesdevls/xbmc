@@ -993,6 +993,34 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades (2.0): Kodi forgets where the user moved subtitles at each video, seek and display mode; on, the move
+             is kept for the next videos and every mode, as an offset from where Kodi puts them
+             (xbmc/cores/VideoPlayer/VideoRenderers/SubtitleKeptPosition.h). Only where the actions move subtitles:
+             Manual and Bottom of screen -->
+        <setting id="subtitles.hadeskeepposition" type="boolean" label="64000" help="64001">
+          <level>2</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <or>
+                <condition setting="subtitles.align">0</condition> <!-- Align::MANUAL -->
+                <condition setting="subtitles.align">2</condition> <!-- Align::BOTTOM_OUTSIDE -->
+              </or>
+            </dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+        <!-- Hades (2.0): the move kept by subtitles.hadeskeepposition, in ten-thousandths of the height -->
+        <setting id="subtitles.hadeskeptposition" type="integer">
+          <visible>false</visible>
+          <level>2</level>
+          <default>0</default>
+          <constraints>
+            <minimum>-10000</minimum>
+            <step>1</step>
+            <maximum>10000</maximum>
+          </constraints>
+        </setting>
         <setting id="subtitles.fontname" type="string" label="14089" help="36185">
           <level>1</level>
           <default>DEFAULT</default>

@@ -4201,6 +4201,18 @@ msgctxt "#57866"
 msgid "YCbCr, also through a DisplayPort converter"
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades (2.0): Setting label: subtitles.hadeskeepposition (core #64000)
+msgctxt "#57900"
+msgid "Keep subtitles where you move them"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades (2.0): Setting help: subtitles.hadeskeepposition (core #64001)
+msgctxt "#57901"
+msgid "Subtitles that you move up or down while a video plays (Ctrl+Up and Ctrl+Down on a keyboard, or the actions SubtitleShiftUp and SubtitleShiftDown on a remote) stay where you moved them in the next videos, after a seek and in every display mode, until you move them again. Off (as in Kodi): subtitles go back to where Position on screen puts them at each video, seek and change of display mode. It applies where subtitles can be moved: Position on screen set to Bottom of screen (the default) or Manual. Only the lines at the bottom move, and picture subtitles (Blu-ray PGS) only with Apply position to bitmap subtitles. Where Subtitles in films with black bars places them, they go where it says. Turning this setting on or off forgets where you moved them."
+msgstr ""
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"
