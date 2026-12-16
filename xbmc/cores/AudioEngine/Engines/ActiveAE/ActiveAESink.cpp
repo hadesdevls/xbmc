@@ -1173,6 +1173,17 @@ void CActiveAESink::OpenSink()
   CLog::Log(LOGDEBUG, "  Channel Layout: {}", ((std::string)m_sinkFormat.m_channelLayout));
   CLog::Log(LOGDEBUG, "  Frames        : {}", m_sinkFormat.m_frames);
   CLog::Log(LOGDEBUG, "  Frame Size    : {}", m_sinkFormat.m_frameSize);
+  // Hades: what goes out, also without debugging: how many channels of PCM a display was sent is
+  // what tells why it is silent with a track that Kodi decodes
+  if (m_sinkFormat.m_dataFormat == AE_FMT_RAW)
+    CLog::LogF(LOGINFO, "{} is open for passthrough: {} at {} Hz ('{}')", m_sink->GetName(),
+               CAEUtil::StreamTypeToStr(m_sinkFormat.m_streamInfo.m_type),
+               m_sinkFormat.m_sampleRate, m_deviceFriendlyName);
+  else
+    CLog::LogF(LOGINFO, "{} is open for PCM: {} channels ({}) at {} Hz, {} ('{}')", m_sink->GetName(),
+               m_sinkFormat.m_channelLayout.Count(), (std::string)m_sinkFormat.m_channelLayout,
+               m_sinkFormat.m_sampleRate, CAEUtil::DataFormatToStr(m_sinkFormat.m_dataFormat),
+               m_deviceFriendlyName);
 
   // init sample of silence
   SampleConfig config;
