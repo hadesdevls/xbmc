@@ -1407,8 +1407,9 @@ bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** 
   else if (m_videoSettings.m_Brightness != 50.0f || m_videoSettings.m_Contrast != 50.0f)
     no = "Kodi's brightness or contrast of the video is not at its middle";
   else if (!CanUpscale(picture))
-    no = "this renderer cannot give the bridge the planes of this picture (an 8-bit picture of the "
-         "processor, a 4:2:2 or 4:4:4 one, or a rotated one)";
+    no =
+        "this renderer cannot give the bridge the planes of this picture (a 4:2:2 or 4:4:4 one, an "
+        "8-bit one without OpenGL ES 3, or a rotated one)";
   else
     return !(WantsPlainMapping(picture) || WantsHdr10Adapt(picture));
   if (why)
@@ -1442,8 +1443,12 @@ bool CLinuxRendererGLES::WantsMappedUpscale(const VideoPicture& picture, const c
 bool CLinuxRendererGLES::CanUpscale(const VideoPicture& picture) const
 {
   // the three planes that the renderer uploads for a 10-bit 4:2:0 picture of the processor, as for
-  // Dolby Vision of the processor (DVCpuWhyNot(), without asking that it is Dolby Vision)
-  return picture.videoBuffer && picture.videoBuffer->GetFormat() == AV_PIX_FMT_YUV420P10 &&
+  // Dolby Vision of the processor (DVCpuWhyNot(), without asking that it is Dolby Vision); Hades: or
+  // for an 8-bit one, in GL_R8 textures (CreatePlanarYUVTexture(): libplacebo cannot take GL_LUMINANCE
+  // and GL_ALPHA), which is every 8-bit video where Kodi decodes on the processor: all of it on NVIDIA
+  const AVPixelFormat format =
+      picture.videoBuffer ? picture.videoBuffer->GetFormat() : AV_PIX_FMT_NONE;
+  return (format == AV_PIX_FMT_YUV420P10 || (format == AV_PIX_FMT_YUV420P && m_planarR8)) &&
          picture.iWidth >= 2 && picture.iHeight >= 2 && !(picture.iWidth % 2) &&
          !(picture.iHeight % 2) &&
          DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
@@ -1521,15 +1526,17 @@ void CLinuxRendererGLES::UpscaleColourOf(int idx, dvbridge_plain& plain) const
 
 int CLinuxRendererGLES::RenderUpscaled(int idx)
 {
-  // a 10-bit 4:2:0 picture of the processor: its three planes (DVCpuPlanes() without asking that it
-  // is Dolby Vision)
+  // a 4:2:0 picture of the processor: its three planes (DVCpuPlanes() without asking that it is Dolby
+  // Vision), of 10 bits in GL_R16 textures or of 8 bits in GL_R8 ones (CanUpscale())
   auto* window =
       dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  if (!window || idx < 0 || idx >= NUM_BUFFERS || m_format != AV_PIX_FMT_YUV420P10 ||
+  const bool eight = m_format == AV_PIX_FMT_YUV420P;
+  if (!window || idx < 0 || idx >= NUM_BUFFERS ||
+      (m_format != AV_PIX_FMT_YUV420P10 && !(eight && m_planarR8)) ||
       m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0 || !UploadTexture(idx))
     return -1;
   const CPictureBuffer& buffer = m_buffers[idx];
-  if (buffer.image.bpp != 2)
+  if (buffer.image.bpp != (eight ? 1 : 2))
     return -1;
   CDVBridgeGLES::Layer layer{};
   for (int p = 0; p < 3; ++p)
@@ -1540,7 +1547,7 @@ int CLinuxRendererGLES::RenderUpscaled(int idx)
     layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
                        static_cast<int>(plane.texheight)};
   }
-  layer.layout = DVBRIDGE_YUV420P10;
+  layer.layout = eight ? DVBRIDGE_YUV420P : DVBRIDGE_YUV420P10;
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;

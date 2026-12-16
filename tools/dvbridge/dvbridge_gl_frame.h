@@ -17,6 +17,8 @@
 enum dvbridge_gl_layout {
     DVBRIDGE_NV12, DVBRIDGE_P010, DVBRIDGE_P012, DVBRIDGE_P016,
     DVBRIDGE_YUV420P10, DVBRIDGE_YUV444P10,
+    /* Hades: three 8-bit planes of 4:2:0 in GL_R8 textures (CLinuxRendererGLES, for the upscalers) */
+    DVBRIDGE_YUV420P,
 };
 struct dvbridge_gl_plane {
     unsigned texture;

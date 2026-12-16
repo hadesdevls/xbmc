@@ -43,6 +43,7 @@ bool dvbridge_gl_frame_import(struct dvbridge_gl_frame *out, pl_gpu gpu,
     case DVBRIDGE_P012: depth = 12; storage = 16; shift = 4; break;
     case DVBRIDGE_P016: depth = storage = 16; shift = 0; break;
     case DVBRIDGE_YUV420P10: depth = 10; storage = 16; shift = 0; planar = true; break;
+    case DVBRIDGE_YUV420P: depth = storage = 8; shift = 0; planar = true; break;
     case DVBRIDGE_YUV444P10:
         depth = 10; storage = 16; shift = 0; planar = true; subsampled = false; break;
     default: return false;
