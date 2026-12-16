@@ -1908,3 +1908,15 @@ msgstr "el controlador lo rechazó (registro del kernel)"
 msgctxt "#31896"
 msgid "this output has no 3840x2160 mode at 24–60 Hz"
 msgstr "esta salida no tiene modo 3840x2160 a 24–60 Hz"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Signal of Dolby Vision rebuilt and sent as HDR10: the link carries it at 10 bits or more
+msgctxt "#31897"
+msgid "HDR10 at 10 bits or more"
+msgstr "HDR10 a 10 bits o más"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Signal of Dolby Vision rebuilt and sent as HDR10: the link carries it at 8 bits only in this mode
+msgctxt "#31898"
+msgid "HDR10 at 8 bits (the link carries no more)"
+msgstr "HDR10 a 8 bits (el enlace no lleva más)"

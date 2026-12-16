@@ -74,6 +74,7 @@ extern "C"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
+#include "drm/DVBridgeRefused.h"
 #include "rendering/capture/CaptureService.h"
 
 #include <linux/sync_file.h>
@@ -270,6 +271,8 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // as it used to be, every video that changes the mode set libplacebo up again and linked all
   // of its programs at its first frames.
   EndDVConversion();
+  // Hades: in another mode the link may carry another depth: asked again
+  m_dvConvertDepth = DVDepth::UNKNOWN;
 #endif
   // Hades: what is set is res. Only when res is a 3D output whose window cannot be made (the
   // frame of both eyes, in a buffer that the driver takes for it) is it the resolution without
@@ -557,6 +560,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     if (m_flipOutputOff)
       FlipOutputOn();
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
+#ifdef HAVE_DVBRIDGE
+    // Hades: the depth at which a Dolby Vision picture rebuilt as HDR10 leaves, once one has
+    // gone out (the commit above carried its HDR signalling, or one before it did)
+    if (m_dvConvertDepth == DVDepth::PENDING)
+      ProbeDVConversionDepth();
+#endif
   }
   else
   {
@@ -1203,6 +1212,79 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_dvConvertDisplay = m_renderableType == EGL_OPENGL_ES3_BIT && IsHDRDisplaySettingEnabled() &&
                        GetDisplayHDRCapabilities().SupportsHDR10();
   m_dvConvertDisabled = false;
+  // Hades: the depth of the output is asked again in each video
+  m_dvConvertDepth = DVDepth::UNKNOWN;
+}
+
+void CWinSystemGbmGLESContext::ProbeDVConversionDepth()
+{
+  // Asked once the HDR10 signalling is on the output: the guard acts only then. It is waited for
+  // a few seconds of swaps (the commit that carries it can be refused and made again).
+  constexpr unsigned int WAITS = 240;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  const char* const guard = "DVBRIDGE_HDR10_DEEP_COLOR";
+  if (!connector || !connector->SupportsProperty(guard))
+  {
+    m_dvConvertDepth = DVDepth::UNANSWERED;
+    return;
+  }
+  const auto hdr = connector->ReadPropertyValue("HDR_OUTPUT_METADATA");
+  if (!hdr || !*hdr)
+  {
+    if (++m_dvConvertDepthWaits >= WAITS)
+    {
+      m_dvConvertDepth = DVDepth::UNANSWERED;
+      CLog::Log(LOGINFO, "DVBridge: the depth of Dolby Vision rebuilt as HDR10 is not known: the "
+                         "output has no HDR signalling to ask about");
+    }
+    return;
+  }
+  m_dvConvertDepthWaits = 0;
+  const auto* mode = drm->GetSelectedMode();
+  const std::string where =
+      mode ? StringUtils::Format("{}x{} @ {:.3f} Hz", mode->hdisplay, mode->vdisplay,
+                                 mode->htotal && mode->vtotal
+                                     ? mode->clock * 1000.0 /
+                                           (static_cast<double>(mode->htotal) * mode->vtotal)
+                                     : 0.0)
+           : std::string("this mode");
+  switch (drm->TestConnectorProperty(guard, 1))
+  {
+    case CDRMAtomic::PropertyTest::ACCEPTED:
+      m_dvConvertDepth = DVDepth::DEEP;
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision rebuilt as HDR10 goes out at 10 bits or more in {}", where);
+      break;
+    case CDRMAtomic::PropertyTest::REFUSED:
+    {
+      const auto refused = drm->ReadRefused();
+      if (DVBRIDGE::REFUSED::Has(refused, DVBRIDGE::REFUSED::HDR10_DEPTH))
+      {
+        m_dvConvertDepth = DVDepth::EIGHT;
+        CLog::Log(LOGWARNING,
+                  "DVBridge: Dolby Vision rebuilt as HDR10 goes out at 8 bits in {}: the link to "
+                  "the display carries no more in this mode (the kernel log says why: "
+                  "\"DVBRIDGE refused: hdr10-depth\"); it plays as it would without this question",
+                  where);
+      }
+      else
+      {
+        m_dvConvertDepth = DVDepth::UNANSWERED;
+        CLog::Log(LOGINFO,
+                  "DVBridge: the depth of Dolby Vision rebuilt as HDR10 is not known: the driver "
+                  "did not answer the question{}",
+                  refused.empty() ? std::string()
+                                  : " (it refused it for: " + DVBRIDGE::REFUSED::Join(refused) +
+                                        ")");
+      }
+      break;
+    }
+    case CDRMAtomic::PropertyTest::UNSUPPORTED:
+      m_dvConvertDepth = DVDepth::UNANSWERED;
+      break;
+  }
+  PublishDVInfo(true);
 }
 
 void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
@@ -1216,6 +1298,8 @@ void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
 
 void CWinSystemGbmGLESContext::EndDVConversion()
 {
+  // Hades: asked again for the next picture drawn that way
+  m_dvConvertDepth = DVDepth::UNKNOWN;
   if (!m_dvConvertBridge)
     return;
   m_dvConvertBridge->LogConversion();
@@ -1265,6 +1349,10 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   if (!m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor()))
     return -1;
   m_dvConvertShown = std::chrono::steady_clock::now();
+  // Hades: the depth of the output it goes out through, asked once it has gone out
+  if (DVDepth expected = DVDepth::UNKNOWN;
+      m_dvConvertDepth.compare_exchange_strong(expected, DVDepth::PENDING))
+    m_dvConvertDepthWaits = 0;
   return reconstructed ? 1 : 0;
 }
 
@@ -1850,7 +1938,13 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // Hades: for the overview page of the player information
       {"hades.dv.l1pq", ""}, {"hades.dv.source", ""}, {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
-      {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}};
+      {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""}};
+  // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered
+  if (converted)
+  {
+    const DVDepth depth = m_dvConvertDepth;
+    info["hades.dv.depth"] = depth == DVDepth::DEEP ? "10" : depth == DVDepth::EIGHT ? "8" : "";
+  }
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
   {
     const auto& d = m_dvBridge->GetPresentedDetail();

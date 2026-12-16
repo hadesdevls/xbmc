@@ -929,6 +929,15 @@
 					<width>885</width>
 					<height>44</height>
 					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[31665]:[/COLOR] $VAR[HadesDVDepthVar]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + !String.IsEmpty(Window(Home).Property(hades.dv.depth))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>44</height>
+					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31667]:[/COLOR] $VAR[HadesDVDisplayVar]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
