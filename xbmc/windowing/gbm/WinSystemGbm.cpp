@@ -1641,15 +1641,24 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const bool lowLatency =
       !DVLowLatencyOn() && connector && CDVBridgeState::SupportsLowLatency(*connector);
+  // (the notification says what to do, in one sentence and for the usual time; why, here and on the
+  // Dolby Vision page of the player information)
   CLog::Log(LOGINFO,
-            "DVBridge: the display offers Dolby Vision Low-Latency only (a TV input in its game "
-            "mode, or a display that has no other form); the user is told why, and what to turn "
-            "off where game settings cause it{}",
-            lowLatency ? ", and that Low-Latency can be turned on" : "");
+            "DVBridge: the display offers Dolby Vision Low-Latency only: a TV input in its game "
+            "mode (LG: Quick Frame Transport), a device between the source and the TV that offers "
+            "that form alone, or a display that has no other form. Native output does not use it, "
+            "so the video plays as on a display without Dolby Vision{}. The user is told to turn "
+            "off the game settings of the input{}",
+            lowLatency ? "; Dolby Vision Low-Latency (System > Display) would send it in that form"
+            : DVLowLatencyOn()
+                ? "; Dolby Vision Low-Latency is on, and native output did not send it (the "
+                  "Dolby Vision page of the player information says why)"
+                : "; the driver of this output cannot send Dolby Vision Low-Latency",
+            lowLatency ? ", or to turn Dolby Vision Low-Latency on" : "");
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Warning, "Dolby Vision",
-      lowLatency ? CGUIUtils::GetHadesString(39872, 31922) : CGUIUtils::GetHadesString(39999, 31689),
-      15000);
+      lowLatency ? CGUIUtils::GetHadesString(39872, 31922)
+                 : CGUIUtils::GetHadesString(39999, 31689));
 }
 
 bool CWinSystemGbm::CheckDisplayChange(bool& another)

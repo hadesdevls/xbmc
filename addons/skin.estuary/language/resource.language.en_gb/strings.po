@@ -1240,9 +1240,9 @@ msgid "the TV's Dolby Vision data is not valid"
 msgstr ""
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
-#. Notification: the TV input offers Dolby Vision only in its low-latency form (game settings of the input, or a TV that has no other form)
+#. Notification: the display offers Dolby Vision only in its low-latency form, and native output does not send it; one sentence, the details are in the log
 msgctxt "#31689"
-msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
+msgid "The display takes only Dolby Vision Low-Latency: turn off the game settings of the TV input for native Dolby Vision."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -2266,9 +2266,9 @@ msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode
 msgstr ""
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
-#. Hades: notification for a Dolby Vision video on a TV input that offers Low-Latency only, where the output driver can send it (core #39872)
+#. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the output driver can send it; one sentence, the details are in the log (core #39872)
 msgctxt "#31922"
-msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. Turning on Dolby Vision Low-Latency (Settings > System > Display) sends it in that form. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
+msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
