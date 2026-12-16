@@ -77,6 +77,12 @@ protected:
   unsigned int m_dvLate{0}; //!< base pictures whose enhancement picture was late or missing
   unsigned int m_dvLateInRow{0}; //!< the same, in a row
   bool m_dvSoftware{false}; //!< the base layer is decoded in software: no enhancement layer
+  unsigned int m_dvPaired{0}; //!< base pictures paired with their enhancement picture
+  unsigned int m_dvLayerRpu{0}; //!< of them, those that took the RPU of that picture, another one
+  unsigned int m_dvLayerOwnRpu{0}; //!< of them, those whose enhancement picture had its own RPU
+  unsigned int m_dvLayerNoRpu{0}; //!< ... and those where only the base picture had its own
+  unsigned int m_dvUnpaired{0}; //!< base pictures that went out without their enhancement picture
+  void UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement);
   void ResyncDVEnhancement(const char* reason);
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
