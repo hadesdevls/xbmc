@@ -21,6 +21,7 @@
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
+#include "utils/HadesPlayerInfo.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
 
@@ -55,6 +56,75 @@ extern "C"
 
 // (every extension block of an RPU has its place in a PresentedDetail)
 static_assert(AV_DOVI_MAX_EXT_BLOCKS <= CDVBridgeGLES::PresentedDetail::MAX_BLOCKS);
+static_assert(AV_DOVI_MAX_EXT_BLOCKS <= CDVBridgeGLES::LevelDetail::MAX);
+
+void CDVBridgeGLES::LevelDetail::Read(const AVDOVIMetadata* parsed)
+{
+  *this = {};
+  if (!parsed)
+    return;
+  for (int i = 0; i < parsed->num_ext_blocks; ++i)
+  {
+    const AVDOVIDmData* ext = av_dovi_get_ext(parsed, i);
+    if (count < MAX)
+      levels[count++] = ext->level;
+    switch (ext->level)
+    {
+      case 3:
+        l3 = true;
+        l3Offsets[0] = static_cast<int>(ext->l3.min_pq_offset) - 2048;
+        l3Offsets[1] = static_cast<int>(ext->l3.avg_pq_offset) - 2048;
+        l3Offsets[2] = static_cast<int>(ext->l3.max_pq_offset) - 2048;
+        break;
+      case 4:
+        l4 = true;
+        l4Anchor = ext->l4.anchor_pq;
+        l4Power = ext->l4.anchor_power;
+        break;
+      case 8:
+        if (l8Count < std::size(l8Ids))
+          l8Ids[l8Count++] = ext->l8.target_display_index;
+        break;
+      case 9:
+      {
+        l9 = true;
+        l9Index = ext->l9.source_primary_index;
+        const auto& p = ext->l9.source_display_primaries.prim;
+        const std::string name = KODI::UTILS::PLAYERINFO::PrimariesName(
+            av_q2d(p.r.x), av_q2d(p.r.y), av_q2d(p.g.x), av_q2d(p.g.y), av_q2d(p.b.x),
+            av_q2d(p.b.y));
+        std::snprintf(l9Primaries, sizeof(l9Primaries), "%s", name.c_str());
+        break;
+      }
+      case 10:
+        if (l10Count < std::size(l10Ids))
+        {
+          l10Ids[l10Count] = ext->l10.target_display_index;
+          l10MaxPq[l10Count] = ext->l10.target_max_pq;
+          ++l10Count;
+        }
+        break;
+      case 11:
+        l11 = true;
+        l11Type = ext->l11.content_type;
+        l11White = ext->l11.whitepoint;
+        l11Reference = ext->l11.reference_mode_flag;
+        break;
+      case 254:
+        l254 = true;
+        l254Mode = ext->l254.dm_mode;
+        l254Version = ext->l254.dm_version_index;
+        break;
+      case 255:
+        l255 = true;
+        l255Mode = ext->l255.dm_run_mode;
+        l255Version = ext->l255.dm_run_version;
+        break;
+      default:
+        break;
+    }
+  }
+}
 
 namespace
 {
@@ -815,6 +885,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       }
     }
     m_pendingDetail.cm4 = (m_pendingInfo & CDVPlaybackInfo::CM4) != 0;
+    // Hades: what every one of its blocks says, for the page of the metadata
+    m_pendingDetail.levelDetail.Read(parsed);
     // Hades: the source display of the RPU, and what of its metadata the display is sent, read
     // back from the payload of this frame (the transport carries it; nothing else changes it)
     const AVDOVIColorMetadata* source = av_dovi_get_color(parsed);
@@ -2251,6 +2323,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                       : !layered && layerNotDecoded ? "MELSKIP"
                       : layered || unused          ? "MEL"
                                                    : "BL";
+    // Hades: and what the blocks of its RPU say, for the page of the metadata
+    m_convertLevels.Read(reinterpret_cast<const AVDOVIMetadata*>(metadata.Data()));
     // Hades: or mapped to SDR, for an output that takes no HDR10
     const bool sdr =
         m_convertMapping.enabled && m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR;

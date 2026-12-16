@@ -176,6 +176,41 @@ public:
                       int l5[4],
                       bool& residual);
 
+  //! Hades: what the extension blocks of an RPU say, every level that a stream carries (L1 to L6,
+  //! L8 to L11, L254, L255), for the page of the Dolby Vision metadata of the player information.
+  //! Read from the RPU once for each frame (a loop over its blocks: nothing is formatted here).
+  struct LevelDetail
+  {
+    static constexpr unsigned int MAX = 32; //!< AV_DOVI_MAX_EXT_BLOCKS
+    unsigned int count = 0;
+    uint8_t levels[MAX] = {}; //!< the level of each block, in the order of the RPU
+    bool l3 = false;
+    int l3Offsets[3] = {}; //!< min, avg, max: the codes of the block less 2048
+    bool l4 = false;
+    int l4Anchor = 0; //!< as a 12-bit PQ code
+    int l4Power = 0;
+    unsigned int l8Count = 0;
+    uint8_t l8Ids[8] = {}; //!< target display indices of the trim blocks (L8 is L2 with more)
+    bool l9 = false;
+    int l9Index = 0;
+    char l9Primaries[8] = {}; //!< BT.709, P3-D65, BT.2020 or custom
+    unsigned int l10Count = 0;
+    uint8_t l10Ids[8] = {};
+    uint16_t l10MaxPq[8] = {}; //!< 12-bit PQ codes
+    bool l11 = false;
+    int l11Type = 0;
+    int l11White = 0;
+    int l11Reference = 0;
+    bool l254 = false;
+    int l254Mode = 0;
+    int l254Version = 0;
+    bool l255 = false;
+    int l255Mode = 0;
+    int l255Version = 0;
+    //! Reads the blocks of a validated RPU; nothing where it is null
+    void Read(const AVDOVIMetadata* parsed);
+  };
+
   //! What the last presented Dolby Vision frame carried, for the player information.
   struct PresentedDetail
   {
@@ -231,6 +266,7 @@ public:
     int transport = -1;
     int signalColorSpace = -1; //!< of the RPU: 0 YCbCr, 2 ICtCp (CCM 001 table 6)
     bool ipt = false; //!< Hades: transport 0 in IPT-PQ-c2 (dvbridge_render_ipt())
+    LevelDetail levelDetail; //!< Hades: what all its extension blocks say
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.
@@ -480,6 +516,8 @@ public:
   //! them (PresentedDetail): "FEL", "FELGAP", "MELSKIP" (a MEL layer that was not decoded),
   //! "MEL", "BL"; "" before the first one
   const char* ConversionLayers() const { return m_convertLayers; }
+  //! Hades: what the extension blocks of the RPU of that picture say (the level table of the page)
+  const LevelDetail& ConversionLevels() const { return m_convertLevels; }
   //! Hades: the GL texture of the last picture that was reconstructed whole (the one CopyConversion()
   //! copies), its size, and the place of the picture in it (from its top left): for what measures it
   //! (Dolby Vision sent as HDR10+). false when there is none.
@@ -674,6 +712,7 @@ private:
   unsigned int m_convertedFel = 0; //!< ... with the residual of their enhancement layer
   unsigned int m_convertFailed = 0; //!< ... that could not be
   const char* m_convertLayers = ""; //!< see ConversionLayers()
+  LevelDetail m_convertLevels; //!< see ConversionLevels()
   int m_convertComposed = 0; //!< see ConversionComposed()
   unsigned int m_convertedReshaped = 0; //!< ... of them composed by libplacebo's reshaping
   dvbridge_hdr10_mapping m_convertMapping{}; //!< see SetConversionMapping()
