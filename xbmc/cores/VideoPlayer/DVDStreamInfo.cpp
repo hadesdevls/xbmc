@@ -77,6 +77,7 @@ void CDVDStreamInfo::Clear()
 #ifdef HAVE_DVBRIDGE
   doviELConfig = {};
   doviFromHdr10Plus = false;
+  doviMeasured = false;
 #endif
 
   channels   = 0;
@@ -172,7 +173,7 @@ bool CDVDStreamInfo::Equal(const CDVDStreamInfo& right, int compare)
   if (0 != std::memcmp(&dovi, &right.dovi, sizeof(AVDOVIDecoderConfigurationRecord)))
     return false;
 #ifdef HAVE_DVBRIDGE
-  if (doviFromHdr10Plus != right.doviFromHdr10Plus)
+  if (doviFromHdr10Plus != right.doviFromHdr10Plus || doviMeasured != right.doviMeasured)
     return false;
 #endif
 
@@ -263,6 +264,7 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
 #ifdef HAVE_DVBRIDGE
   doviELConfig = withextradata ? right.doviELConfig : FFmpegExtraData{};
   doviFromHdr10Plus = right.doviFromHdr10Plus;
+  doviMeasured = right.doviMeasured;
 #endif
 
   // AUDIO
@@ -350,6 +352,7 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
 #ifdef HAVE_DVBRIDGE
     doviELConfig = withextradata ? stream->doviELConfig : FFmpegExtraData{};
     doviFromHdr10Plus = stream->doviFromHdr10Plus;
+    doviMeasured = stream->doviMeasured;
 #endif
   }
   else if (right.type == StreamType::SUBTITLE)

@@ -41,6 +41,7 @@ extern "C"
 {
 #include "dvbridge_fel.h"
 #include "dvbridge_hdr10plus.h"
+#include "dvbridge_measured.h"
 #include <libavutil/hwcontext.h>
 #include <libavutil/hwcontext_vaapi.h>
 }
@@ -412,6 +413,14 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // that for native output only: elsewhere it plays as the HDR10+ stream it is, never rebuilt as HDR10
   // (it is HDR10)
   m_dvFromHdr10Plus = hints.doviFromHdr10Plus;
+  // Hades: and one made Dolby Vision measured from the picture (CDVDStreamInfo::doviMeasured), the same
+  m_dvMeasured = hints.doviMeasured;
+  m_dvMeasuredPlaceholder.clear();
+  if (m_dvMeasured)
+  {
+    m_dvConvert = false;
+    m_dvConvertSdr = false;
+  }
   if (m_dvFromHdr10Plus)
   {
     m_dvConvert = false;
@@ -454,6 +463,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are made from its HDR10+ metadata, picture by "
                        "picture{}",
               m_dvNativeOutput ? "" : " (not now: it is not sent natively, and plays as HDR10+)");
+  if (m_dvMeasured)
+    CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are measured from the picture as it plays{}",
+              m_dvNativeOutput ? "" : " (not now: it is not sent natively, and plays as HDR10)");
 #endif
 
   const int doviProfile = hints.dovi.dv_profile;
@@ -845,6 +857,8 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvFromHdr10Plus = false;
   dvbridge_hdr10plus_scene_destroy(m_dvHdr10PlusScene);
   m_dvHdr10PlusScene = nullptr;
+  m_dvMeasured = false;
+  m_dvMeasuredPlaceholder.clear();
 #endif
   m_hdr10PlusGap.Reset(); // Hades
   av_frame_free(&m_pFrame);
@@ -1162,6 +1176,29 @@ void CDVDVideoCodecFFmpeg::MakeHdr10PlusMetadata(VideoPicture* picture)
       picture->hasLightMetadata ? &picture->lightMetadata : nullptr, &size, &repeated);
   if (made && picture->doviMetadata.Assign(reinterpret_cast<const uint8_t*>(made), size))
     picture->doviRpuRepeated = repeated;
+}
+
+// Hades: the metadata of a picture of HDR10 measured as Dolby Vision as it leaves the decoder: profile
+// 8.1 over the picture, the mastering display as the source range, level 1 from the static metadata
+// (dvbridge_measured_placeholder()). The window system makes its level 1, level 5 and scene refresh
+// from what it measures when the picture is presented (VideoPicture::doviMeasured). Without the
+// luminance of the mastering display there are none: the picture goes to the ordinary output.
+void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
+{
+  if (m_dvMeasuredPlaceholder.empty() && picture->hasDisplayMetadata &&
+      picture->displayMetadata.has_luminance)
+  {
+    size_t size = 0;
+    AVDOVIMetadata* made = dvbridge_measured_placeholder(
+        &picture->displayMetadata, picture->hasLightMetadata ? &picture->lightMetadata : nullptr, &size);
+    if (made)
+      m_dvMeasuredPlaceholder.assign(reinterpret_cast<const uint8_t*>(made),
+                                     reinterpret_cast<const uint8_t*>(made) + size);
+    av_free(made);
+  }
+  if (!m_dvMeasuredPlaceholder.empty() &&
+      picture->doviMetadata.Assign(m_dvMeasuredPlaceholder.data(), m_dvMeasuredPlaceholder.size()))
+    picture->doviMeasured = true;
 }
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
@@ -2001,8 +2038,8 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
 
   pVideoPicture->hdrType = m_hints.hdrType;
 #ifdef HAVE_DVBRIDGE
-  // Hades: Dolby Vision made from HDR10+ is that for native output only (Open())
-  if (m_dvFromHdr10Plus && !m_dvNativeOutput)
+  // Hades: Dolby Vision made from HDR10+ or measured is that for native output only (Open())
+  if ((m_dvFromHdr10Plus || m_dvMeasured) && !m_dvNativeOutput)
     pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HDR10;
 #endif
 
@@ -2192,6 +2229,8 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     // Hades: made from the picture's own HDR10+ metadata (FFmpeg makes none of an RPU there is not)
     else if (m_dvFromHdr10Plus)
       MakeHdr10PlusMetadata(pVideoPicture);
+    else if (m_dvMeasured)
+      MakeMeasuredMetadata(pVideoPicture);
 #endif
   }
 

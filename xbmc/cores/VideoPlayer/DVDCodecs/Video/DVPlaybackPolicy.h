@@ -648,6 +648,11 @@ inline bool Hdr10PlusAsDolbyVisionFor(bool settingOn,
 {
   return settingOn && nativeAllowed && nativeOutput && !displaySentHdr10Plus;
 }
+//! Hades: whether an HDR10 stream without HDR10+ or Dolby Vision metadata is sent as native Dolby
+//! Vision, with metadata that Hades measures from the picture as it plays
+//! (videoscreen.hadesdvfromhdr10, dvbridge_measured.h): the setting is on, the user chose no other
+//! output for the video, and the display takes native Dolby Vision in a mode that carries it.
+bool Hdr10AsDolbyVision();
 
 /*!
  * \brief Hades: why the pictures of a Dolby Vision stream that is decoded for native output or for

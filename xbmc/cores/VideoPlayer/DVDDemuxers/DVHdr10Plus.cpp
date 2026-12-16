@@ -118,6 +118,14 @@ const char* CDVHdr10Plus::Why(const AccessUnit& unit,
   return "";
 }
 
+bool CDVHdr10Plus::Measurable(const AccessUnit& unit,
+                              const AVCodecParameters* parameters,
+                              bool containerMastering)
+{
+  return unit.picture && !unit.dolbyVision && unit.t35.empty() && Pq(parameters) &&
+         (containerMastering || unit.mastering);
+}
+
 bool CDVHdr10Plus::Record(const AVCodecParameters* parameters,
                           AVRational rate,
                           AVDOVIDecoderConfigurationRecord& record)

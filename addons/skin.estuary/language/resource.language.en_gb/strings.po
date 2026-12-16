@@ -2399,3 +2399,9 @@ msgstr ""
 msgctxt "#32092"
 msgid "made from the HDR10+ metadata"
 msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the value of the row "RPU" on the Dolby Vision page of the player information: the metadata sent are measured by Hades from the picture of an HDR10 video (the setting "HDR10 as Dolby Vision, measured", #40924)
+msgctxt "#32093"
+msgid "measured by Hades from the picture"
+msgstr ""

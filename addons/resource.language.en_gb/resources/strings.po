@@ -26538,3 +26538,15 @@ msgstr ""
 msgctxt "#40923"
 msgid "For a display that takes Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ metadata, scene by scene: the peak and the average brightness of each scene. The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; the darkest level is taken as black, and the average is worked out from the brightness distribution that HDR10+ gives. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Applies from the next video."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvfromhdr10" (group "Dolby Vision")
+#: system/settings/settings.xml
+msgctxt "#40924"
+msgid "HDR10 as Dolby Vision, measured"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvfromhdr10"
+#: system/settings/settings.xml
+msgctxt "#40925"
+msgid "For a display that takes Dolby Vision. An HDR10 video, which has no dynamic metadata of its own, is sent as Dolby Vision with metadata that Hades measures from the picture as it plays: the peak, the average and the darkest level of each scene, and the black bars. These metadata are not the studio's: the studio made no Dolby Vision metadata for the video, and nothing of a colourist's grade (trims) is added. The picture is the same HDR10 picture. Scene cuts are found from the picture: a few are missed, a few are found where there is none, and some are found a picture late. Dolby Vision and HDR10+ videos are not affected. Applies from the next video."
+msgstr ""

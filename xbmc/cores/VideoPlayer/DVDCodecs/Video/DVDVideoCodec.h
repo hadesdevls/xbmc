@@ -116,6 +116,9 @@ public:
   bool doviLayerNotDecoded = false;
   //! doviMetadata is the previous RPU, repeated by FFmpeg for an access unit that carried none
   bool doviRpuRepeated = false;
+  //! Hades: the picture is of HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): its
+  //! doviMetadata are made when it is presented, from what the window system measures of it
+  bool doviMeasured = false;
   //! the RPU doviMetadata was parsed from, as coded. Empty when doviRpuRepeated, and when no
   //! enhancement layer is decoded: only its pairing reads it
   CDVMetadataBuffer doviRpu;

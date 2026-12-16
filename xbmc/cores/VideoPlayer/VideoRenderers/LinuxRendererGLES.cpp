@@ -501,6 +501,8 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviSerial = serial;
   // (DVD_TIME_BASE units, which are those of doviSourcePts: microseconds)
   buf.doviDuration = picture.iDuration > 0 ? picture.iDuration : 0.0;
+  buf.doviMeasured = picture.doviMeasured;
+  buf.doviMeasureQueued = false;
 #endif
   buf.m_srcPrimaries = picture.color_primaries;
   buf.m_srcColSpace = picture.color_space;

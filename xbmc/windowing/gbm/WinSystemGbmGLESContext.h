@@ -35,6 +35,11 @@
 #include "drm/DVBridgeLink.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
+
+#include <deque>
+// (Hades: HDR10 measured as Dolby Vision, dvbridge_measure.h and dvbridge_measured.h)
+struct dvbridge_measure;
+struct dvbridge_measured;
 #endif
 
 class CGuiCompositeShaderGLES;
@@ -110,11 +115,17 @@ public:
   //!        is kept there (KeepDVBridgeFrame())
   //! \param layerNotDecoded the picture has an enhancement picture that was not decoded, its RPU
   //!        saying that the layer carries no residual (VideoPicture::doviLayerNotDecoded)
+  //! \param measured (Hades) the picture is of HDR10 measured as Dolby Vision
+  //!        (CDVDStreamInfo::doviMeasured): its metadata are made now (DVMeasuredMetadata())
   bool RenderDVBridge(const CDVBridgeGLES::Layer& layer, const AVFrame* enhancement,
-                       const CDVMetadataBuffer& metadata,
+                       CDVMetadataBuffer metadata,
                        dvbridge_geometry geometry,
                        unsigned int serial = 0,
-                       bool layerNotDecoded = false);
+                       bool layerNotDecoded = false,
+                       bool measuredPicture = false);
+  //! Hades: HDR10 measured as Dolby Vision: a picture queued for presentation is measured on the
+  //! GPU ahead of it (render thread; only while native output is on). false: not measured.
+  bool DVMeasurePicture(const CDVBridgeGLES::Layer& layer);
   //! \param tellModeset (Hades) the other subsystems are told of the modeset that leaving the
   //!        transport is (not while the window or the window system goes)
   bool EndDVBridge(bool tellModeset = true);
@@ -308,6 +319,28 @@ private:
   std::string m_gpuSensorsHow; //!< where the values came from, as last written to the log
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
+  //! Hades: HDR10 measured as Dolby Vision (DVMeasurePicture(), DVMeasuredMetadata()): the
+  //! measurement on the GPU and the decisions made of it, the epoch that tells the measurements of
+  //! the stream as it plays now from those made before a jump, the pictures queued for measurement
+  //! since, and for the log
+  struct DVMeasureFree
+  {
+    void operator()(dvbridge_measure* m) const;
+  };
+  struct DVMeasuredFree
+  {
+    void operator()(dvbridge_measured* m) const;
+  };
+  std::unique_ptr<dvbridge_measure, DVMeasureFree> m_dvMeasure;
+  std::unique_ptr<dvbridge_measured, DVMeasuredFree> m_dvMeasured;
+  bool m_dvMeasureFailed = false;
+  std::atomic<bool> m_dvMeasureRestart{false};
+  uint64_t m_dvMeasureEpoch = 0;
+  std::deque<double> m_dvMeasureSubmitted;
+  double m_dvMeasuredPts = DVD_NOPTS_VALUE;
+  unsigned int m_dvMeasureFrames = 0, m_dvMeasureLate = 0, m_dvMeasureCuts = 0;
+  bool DVMeasureReady();
+  void DVMeasuredMetadata(const CDVBridgeGLES::Layer& layer, CDVMetadataBuffer& metadata);
   //! Hades: the bridge that reconstructs for output as HDR10. Apart from the one of native
   //! output, whose state it does not touch.
   std::unique_ptr<CDVBridgeGLES> m_dvConvertBridge;

@@ -68,6 +68,11 @@ public:
   virtual void SetBufferSize(int numBuffers) { }
   virtual void ReleaseBuffer(int idx) { }
   virtual bool NeedBuffer(int idx) { return false; }
+#ifdef HAVE_DVBRIDGE
+  //! Hades: a picture queued for presentation, before it is presented (render thread): HDR10 measured
+  //! as Dolby Vision measures it ahead (CRendererVAAPIGLES)
+  virtual void MeasureAhead(int idx) {}
+#endif
   virtual bool IsGuiLayer() { return true; }
   //! True when video never reaches the framebuffer: a DRM plane, an Android
   //! SurfaceView, the Amlogic video layer. Such a renderer must produce its

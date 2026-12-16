@@ -67,4 +67,12 @@ public:
 
   //! A level 1 block can be made of the HDR10+ metadata of a payload of AccessUnit::t35
   static bool MakesLevel1(const std::vector<uint8_t>& t35);
+
+  //! Hades: HDR10 measured as Dolby Vision (videoscreen.hadesdvfromhdr10): an access unit with a
+  //! picture and nothing of Dolby Vision or HDR10+, of BT.2020 PQ, with the luminance of the mastering
+  //! display known (the source range of the metadata). The probe goes on over the next packets: one
+  //! that has HDR10+ metadata or Dolby Vision gives the stream back as it was.
+  static bool Measurable(const AccessUnit& unit,
+                         const AVCodecParameters* parameters,
+                         bool containerMastering);
 };
