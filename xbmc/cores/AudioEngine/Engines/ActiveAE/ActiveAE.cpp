@@ -3005,12 +3005,14 @@ std::string CActiveAE::FollowDisplay(const std::string& device,
                                      std::string& followedBefore,
                                      bool passthrough) const
 {
-  std::string followed = m_sink.FollowDisplay(device, followedBefore, passthrough);
+  bool missing = false;
+  std::string followed = m_sink.FollowDisplay(device, followedBefore, passthrough, &missing);
   if (followed != device && followed != followedBefore)
     CLog::Log(LOGINFO,
-              "ActiveAE - the configured {} output '{}' has no display attached: using '{}', the "
-              "only output with one (the setting is not changed)",
-              passthrough ? "passthrough" : "audio", device, followed);
+              "ActiveAE - the configured {} output '{}' {}: using '{}', the only output with a "
+              "display (the setting is not changed)",
+              passthrough ? "passthrough" : "audio", device,
+              missing ? "is not there in this start" : "has no display attached", followed);
 
   // What a setting follows is kept apart from the device in use, which can also be the configured
   // output, or what ValidateOutputDevices() took for a device that is not there: neither may be

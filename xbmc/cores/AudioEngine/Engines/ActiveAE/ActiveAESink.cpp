@@ -9,6 +9,7 @@
 #include "ActiveAESink.h"
 
 #include "ActiveAE.h"
+#include "ActiveAEFollowDisplay.h"
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Sinks/AESinkNULL.h"
 #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
@@ -803,25 +804,13 @@ const CAEDeviceInfo* DisplayOutputInstead(const AE::AESinkInfo& sink,
   return DisplayOutputs(sink, passthrough, found) == 1 ? found : nullptr;
 }
 
-// The output that was followed to, when it is another output of the same driver that reports
-// displays and, like every other one, has none right now.
-const CAEDeviceInfo* FollowedOutput(const AE::AESinkInfo& sink,
-                                    const CAEDeviceInfo& configured,
-                                    const std::string& followed,
-                                    bool passthrough)
+// Hades: whether a device that is not there was an HDMI or DisplayPort output, by its name: the
+// ALSA sink names those outputs "hdmi:CARD=...,DEV=..." (CAESinkALSA, from the "hdmi" PCM of each
+// card, HDMI and DisplayPort alike). Other sinks have no such names: their devices that are not
+// there are not followed away from.
+bool NamesDisplayOutput(const AESinkDevice& dev)
 {
-  const AESinkDevice dev = CAESinkFactory::ParseDevice(followed);
-  if (dev.driver != sink.m_sinkName || dev.name.empty() || dev.name == configured.m_deviceName)
-    return nullptr;
-
-  for (const auto& other : sink.m_deviceInfoList)
-  {
-    if (other.m_deviceName == dev.name)
-      return other.m_display == CAEDeviceInfo::Display::ABSENT && IsUsableFor(other, passthrough)
-                 ? &other
-                 : nullptr;
-  }
-  return nullptr;
+  return dev.driver == "ALSA" && dev.name.starts_with("hdmi:");
 }
 } // unnamed namespace
 
@@ -836,10 +825,21 @@ const CAEDeviceInfo* FollowedOutput(const AE::AESinkInfo& sink,
 // sink (two times of 0.65 s in a session of 2026-10-03, when the output returned from HDR to
 // SDR). Only an output that was followed to is kept: the configured output is never left for one
 // without a display.
+//
+// Hades: a configured HDMI or DisplayPort output that is not there at all is followed away from
+// the same way: the output of the integrated graphics of a laptop that was started with its
+// dedicated graphics only (no such device in this start). Kodi validated it to another output of
+// the same card when it started (ValidateOutputDevices(), its analog output there), but every new
+// stream reloads the settings and opened the device that is not there, which left the engine
+// without a sink (a report of 2026-10-17: no sound in a whole session, with the TV on the only
+// HDMI output that had a display). The decision is ActiveAE::INTERNAL::FollowedDisplayOutput().
 std::string CActiveAESink::FollowDisplay(const std::string& device,
                                          const std::string& followed,
-                                         bool passthrough) const
+                                         bool passthrough,
+                                         bool* missing) const
 {
+  if (missing)
+    *missing = false;
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
   if (dev.driver.empty() || dev.name.empty())
     return device;
@@ -849,23 +849,32 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
     if (sink.m_sinkName != dev.driver)
       continue;
 
+    using INTERNAL::FollowCandidate;
+    std::vector<FollowCandidate> outputs;
+    outputs.reserve(sink.m_deviceInfoList.size());
+    bool there = false;
     for (const auto& d : sink.m_deviceInfoList)
     {
-      if (d.m_deviceName != dev.name)
-        continue;
-
-      if (d.m_display != CAEDeviceInfo::Display::ABSENT)
-        return device;
-
-      const CAEDeviceInfo* other = nullptr;
-      const unsigned int displays = DisplayOutputs(sink, passthrough, other);
-      if (displays == 0)
-        other = FollowedOutput(sink, d, followed, passthrough);
-      else if (displays > 1)
-        other = nullptr; // several displays: the choice stays with the user
-
-      return other ? other->ToDeviceString(sink.m_sinkName) : device;
+      FollowCandidate candidate;
+      candidate.name = d.m_deviceName;
+      candidate.display = d.m_display == CAEDeviceInfo::Display::PRESENT
+                              ? FollowCandidate::Display::PRESENT
+                          : d.m_display == CAEDeviceInfo::Display::ABSENT
+                              ? FollowCandidate::Display::ABSENT
+                              : FollowCandidate::Display::UNKNOWN;
+      candidate.usable = IsUsableFor(d, passthrough);
+      outputs.push_back(std::move(candidate));
+      there = there || d.m_deviceName == dev.name;
     }
+
+    // (only an output of the same driver is followed to)
+    const AESinkDevice was = CAESinkFactory::ParseDevice(followed);
+    const int other = INTERNAL::FollowedDisplayOutput(
+        outputs, dev.name, NamesDisplayOutput(dev),
+        was.driver == sink.m_sinkName ? was.name : std::string());
+    if (missing)
+      *missing = !there;
+    return other >= 0 ? sink.m_deviceInfoList[other].ToDeviceString(sink.m_sinkName) : device;
   }
   return device;
 }
