@@ -1658,15 +1658,23 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
       // Hades: read before the guard is let go: the calls that come in count themselves with it held
       // (LockFrameMoveGuard())
       const unsigned int processedExternalCalls = m_ProcessedExternalCalls;
+      // Hades: the refresh rate of the display, read with the graphics context still held
+      const float fps = CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS();
 
       CSingleExit ex(CServiceBroker::GetWinSystem()->GetGfxContext());
       m_frameMoveGuard.unlock();
 
       // Calculate a window size between 2 and 10ms, 4 continuous requests let the window grow by 1ms
-      // When not playing video we allow it to increase to 80ms
+      // When not playing video we allow it to increase to one refresh of the display.
+      // Hades: Kodi allowed 80 ms there. An add-on that calls into the interface without a pause kept
+      // the window at 80 ms on every frame, and the interface drew 12 to 15 frames a second for as
+      // long as it did. One refresh (10 to 80 ms: 16 ms at 60 Hz) gave the interface about 50 frames
+      // a second in the same case, and the add-on half to two thirds of its calls; filling a list
+      // does not depend on it (measured in QEMU at 75 Hz, so 13 ms; point 49 of 1.3).
       unsigned int max_sleep = 10;
       if (!appPlayer->IsPlayingVideo() || appPlayer->IsPausedPlayback())
-        max_sleep = 80;
+        max_sleep =
+            fps > 0.0f ? std::clamp(static_cast<unsigned int>(1000.0f / fps), 10u, 80u) : 80u;
       unsigned int sleepTime =
           std::max(static_cast<unsigned int>(2), std::min(processedExternalCalls >> 2, max_sleep));
       const auto opened = std::chrono::steady_clock::now();
