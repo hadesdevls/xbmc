@@ -12,6 +12,7 @@
 #include "application/ApplicationEnums.h"
 #include "application/ApplicationPlayerCallback.h"
 #include "application/ApplicationSettingsHandling.h"
+#include "application/VideoPasses.h"
 #include "guilib/IMsgTargetCallback.h"
 #include "guilib/IWindowManagerCallback.h"
 #include "messaging/IMessageTarget.h"
@@ -286,10 +287,16 @@ protected:
     unsigned int addonEntries = 0; //!< times FrameMove() let calls of add-ons in
     long long addonMs = 0; //!< the time the interface waited for them there
     long long addonLongestMs = 0;
+    //! Hades: with a video playing, the passes over two refresh periods (VideoPasses.h)
+    CVideoPasses video;
   };
   Fluency m_fluency;
+  //! (Hades: processMs, frameMoveMs, renderMs: how the time of the pass went, -1 when not known)
   void CountPassForFluency(std::chrono::steady_clock::time_point now,
-                           std::chrono::steady_clock::duration took);
+                           std::chrono::steady_clock::duration took,
+                           long long processMs = -1,
+                           long long frameMoveMs = -1,
+                           long long renderMs = -1);
   void ReportFluency(std::chrono::steady_clock::time_point now);
 
   std::unique_ptr<MUSIC_INFO::CMusicInfoScanner> m_musicInfoScanner;

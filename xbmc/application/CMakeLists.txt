@@ -32,6 +32,7 @@ set(HEADERS AppEnvironment.h
             AppParamParser.h
             AppParams.h
             GUIStallWatch.h
-            MouseMotionMerge.h)
+            MouseMotionMerge.h
+            VideoPasses.h)
 
 core_add_library(application)
