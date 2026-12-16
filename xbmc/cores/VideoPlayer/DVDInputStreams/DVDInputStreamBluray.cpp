@@ -71,11 +71,21 @@ constexpr unsigned int MAX_CONSECUTIVE_READ_ERRORS{1000};
     when it is not on a local disk: over HTTP or a share, the small reads of the opening, here and
     there, would each be a request, since Kodi reads the image without its cache (OpenStream()). The
     bytes read are the same. An image on a local disk, or on a share that the system mounts (a local
-    path, read through the system's own cache), is read as before. */
+    path, read through the system's own cache), is read as before.
+    A clip read in order is read ahead in reads of up to 2 MiB, one request each where the image is
+    read without Kodi's stream buffer, which would ask for them in pieces of the file system's chunk
+    (128 KiB over SMB), a request each: OpenStream() leaves it out for such an image. Over a network
+    with a round trip of 10 ms, a UHD disc then plays in real time, where it fell behind. */
 bool ReadImageInChunks(const std::string& image)
 {
   return !URIUtils::IsHD(image);
 }
+
+/*! Hades: the KiB of chunks libbluray keeps (ReadImageInChunks()): a clip read in order is read up
+    to an eighth of them ahead at once, 2 MiB from 16 MiB on, and the chunks four clips read by turns
+    have read ahead fit in half of them */
+constexpr unsigned int IMAGE_CACHE_KIB{16384};
+static_assert(IMAGE_CACHE_KIB <= 65536, "libbluray takes at most 65536 KiB of chunks");
 #endif
 } // namespace
 
@@ -295,11 +305,19 @@ bool CDVDInputStreamBluray::Open()
   {
 #if defined(BD_HAVE_IMAGE_CACHE)
     // Hades: (ReadImageInChunks())
-    if (ReadImageInChunks(m_pstream->GetFileName()) &&
-        bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_IMAGE_CACHE, 4096))
-      CLog::Log(LOGINFO,
-                "CDVDInputStreamBluray::Open - the image is not on a local disk: it is read "
-                "in chunks of 64 KiB, the last 4 MiB of them kept");
+    if (ReadImageInChunks(m_pstream->GetFileName()))
+    {
+      if (bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_IMAGE_CACHE, IMAGE_CACHE_KIB))
+        CLog::Log(LOGINFO,
+                  "CDVDInputStreamBluray::Open - the image is not on a local disk: it is read in "
+                  "chunks of 64 KiB, the last {} MiB of them kept, and up to 2 MiB at once ahead "
+                  "of a clip read in order",
+                  IMAGE_CACHE_KIB / 1024);
+      else
+        // (libbluray refuses it only once the disc is open, or above 65536 KiB)
+        CLog::Log(LOGERROR, "CDVDInputStreamBluray::Open - libbluray keeps no chunks of the image, "
+                            "which is read without Kodi's stream buffer (OpenStream()): slowly");
+    }
 #endif
     if (!bd_open_stream(m_bd, this, read_blocks))
     {
@@ -2946,8 +2964,13 @@ void CDVDInputStreamBluray::SetupPlayerSettings()
 
 bool CDVDInputStreamBluray::OpenStream(CFileItem &item)
 {
-  m_pstream = std::make_unique<CDVDInputStreamFile>(
-      item, XFILE::READ_TRUNCATED | XFILE::READ_BITRATE | XFILE::READ_NO_CACHE);
+  unsigned int flags = XFILE::READ_TRUNCATED | XFILE::READ_BITRATE | XFILE::READ_NO_CACHE;
+#if defined(BD_HAVE_IMAGE_CACHE)
+  // Hades: the reads ahead of libbluray go to the file system whole (ReadImageInChunks())
+  if (ReadImageInChunks(item.GetDynPath()))
+    flags |= XFILE::READ_NO_BUFFER;
+#endif
+  m_pstream = std::make_unique<CDVDInputStreamFile>(item, flags);
   // Hades: for a player, a read of the image that fails with an I/O error is tried again, and
   // Abort() of this stream stops the tries
   if (m_player)
