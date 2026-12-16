@@ -28,6 +28,7 @@ set(HEADERS AdvancedSettings.h
             ResolutionListReplace.h
             GameSettings.h
             HadesProfiles.h
+            HadesProfilesFile.h
             HadesProfilesKodi.h
             ISubSettings.h
             LibExportSettings.h
