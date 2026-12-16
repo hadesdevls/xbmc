@@ -27,6 +27,7 @@
 #include "utils/DolbyVisionRpu.h"
 #include "utils/StringUtils.h"
 #include "utils/XTimeUtils.h"
+#include "utils/HDR10PlusVsif.h"
 #include "utils/log.h"
 
 #include <iterator>
@@ -2129,12 +2130,17 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     }
   }
 
+  pVideoPicture->hdr10PlusVsif.reset();
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
       pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
     sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
     if (sd)
     {
+      // Hades: the HDR10+ InfoFrame of this picture, from its own metadata
+      if (sd->size >= sizeof(AVDynamicHDRPlus))
+        pVideoPicture->hdr10PlusVsif = KODI::UTILS::HDR10PLUS::MakeVsif(
+            *reinterpret_cast<const AVDynamicHDRPlus*>(sd->data));
       if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10)
         pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HDR10PLUS;
       else
