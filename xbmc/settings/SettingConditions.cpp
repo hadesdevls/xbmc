@@ -165,6 +165,15 @@ bool SupportsHDRYCbCr420Choice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsHDRYCbCr420Choice();
 }
 
+// Hades: the setting of the depth of HDR on the link, where the output has the choice
+bool SupportsHDRDepthChoice(const std::string& /*condition*/,
+                            const std::string& /*value*/,
+                            const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsHDRDepthChoice();
+}
+
 bool IsMasterUser(const std::string& /*condition*/,
                   const std::string& /*value*/,
                   const SettingConstPtr& /*setting*/)
@@ -498,6 +507,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("ishdrdisplay", IsHDRDisplay);
   m_complexConditions.try_emplace("supportsfloatoutput", SupportsFloatOutput);
   m_complexConditions.try_emplace("supportshdrycbcr420", SupportsHDRYCbCr420Choice);
+  m_complexConditions.try_emplace("supportshdrdepthchoice", SupportsHDRDepthChoice);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);
   m_complexConditions.try_emplace("hassubtitlesfontextensions", HasSubtitlesFontExtensions);
   m_complexConditions.try_emplace("profilecanwritedatabase", ProfileCanWriteDatabase);

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "HDR10PlusOutput.h"
+#include "HDRDepth.h"
 #include "HDRSignal.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
@@ -220,6 +221,7 @@ public:
   bool IsHDRDisplay() override;
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
+  bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
 
   // holding the returned reference defers video plane teardown until it is released
   std::shared_ptr<CVideoLayerBridge> GetVideoLayerBridge() const { return m_videoLayerBridge; }
@@ -425,6 +427,13 @@ protected:
   //! Hades: the connector has DVBRIDGE_HDR_YCBCR420 (i915 and amdgpu with the Hades patches), and
   //! the setting for it is shown (SupportsHDRYCbCr420Choice()); read when the output is chosen
   std::atomic<bool> m_hdrYCbCr420Choice{false};
+  //! Hades: the connector is driven by nvidia-drm with "max bpc" and NV_OUTPUT_BPC, and the setting
+  //! of the depth of HDR is shown (SupportsHDRDepthChoice()); read when the output is chosen
+  std::atomic<bool> m_hdrDepthChoice{false};
+  //! Hades: "max bpc" is held at 8 for HDR by that setting (HDRDepthFor())
+  bool m_hdrDepthCapped{false};
+  //! Hades: a "max bpc" at 8 that a session before left on the output Kodi takes is put back
+  void TakeHDRDepthLeftover(CDRMConnector& connector);
   XbmcThreads::EndTime<> m_dispResetTimer;
   //! Hades: see LookForWake()
   DRMWAKE::CSleepWatch m_sleepWatch;

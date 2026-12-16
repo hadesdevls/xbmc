@@ -248,6 +248,11 @@ bool CWinSystemGbm::InitWindowSystem()
   CDRMConnector* connector = m_DRM->GetConnector();
   // Hades: the driver of this output takes the choice of HDR in YCbCr 4:2:0 (SetHDR())
   m_hdrYCbCr420Choice = connector && connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420);
+  // Hades: ... and the depth of HDR on the link (SetHDR(), HDRDepthFor())
+  m_hdrDepthChoice = connector && connector->SupportsProperty("NV_OUTPUT_BPC") &&
+                     connector->GetRangePropertyLimits("max bpc");
+  if (connector)
+    TakeHDRDepthLeftover(*connector);
   if (connector)
   {
     std::vector<uint8_t> edid = connector->GetEDID();
@@ -2785,6 +2790,9 @@ void CWinSystemGbm::AdoptOutput()
 
   // As InitWindowSystem() reads the output it starts on
   m_hdrYCbCr420Choice = connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420);
+  m_hdrDepthChoice = connector->SupportsProperty("NV_OUTPUT_BPC") &&
+                     connector->GetRangePropertyLimits("max bpc");
+  TakeHDRDepthLeftover(*connector);
   const std::vector<uint8_t> edid = connector->GetEDID();
   std::shared_ptr<const UTILS::CDisplayInfo> info;
   if (!edid.empty())
@@ -3261,7 +3269,50 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
                           "(HDR_OUTPUT_METADATA was not added to the request): the output keeps "
                           "it, and so does the state of Kodi");
 
+  // Hades: the depth of the link for HDR where the user chose 8 bits (videoscreen.hadeshdrdepth),
+  // in the request that signals it; back to the maximum with the first modeset after it
+  {
+    const auto limits = connector->GetRangePropertyLimits("max bpc");
+    const HDRDepthStep step =
+        HDRDepthFor(m_hdrDepthChoice && limits.has_value(),
+                    settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH), outcome.Sent(),
+                    m_hdrDepthCapped, drm->ModesetPending(), limits ? limits->second : 0);
+    if (step.maxBpc && drm->AddProperty(connector, "max bpc", *step.maxBpc))
+    {
+      if (step.capped && !m_hdrDepthCapped)
+        CLog::Log(LOGINFO, "HDR output: the link is held at 8 bits for HDR, as the setting \"HDR "
+                           "output depth\" asks");
+      else if (!step.capped && m_hdrDepthCapped)
+        CLog::Log(LOGINFO, "HDR output: the link is no longer held at 8 bits (max bpc {})",
+                  *step.maxBpc);
+      m_hdrDepthCapped = step.capped;
+    }
+    else if (!step.maxBpc)
+      m_hdrDepthCapped = step.capped;
+  }
+
   return outcome.Sent();
+}
+
+// Hades: "max bpc" at 8 where the choice of the depth of HDR is (an output of nvidia-drm with
+// NV_OUTPUT_BPC) when Kodi takes the output: what a session before left while it held HDR there
+// (Kodi stopped in the middle of a video). Nothing else in Kodi sets it to 8 outside native Dolby
+// Vision, whose leftovers CDVBridgeState::ClearLeftover() puts back: it is put back to the maximum
+// with the first modeset (HDRDepthFor()), as at the end of HDR.
+void CWinSystemGbm::TakeHDRDepthLeftover(CDRMConnector& connector)
+{
+  m_hdrDepthCapped = false;
+  if (!m_hdrDepthChoice)
+    return;
+  const auto limits = connector.GetRangePropertyLimits("max bpc");
+  const auto value = connector.ReadPropertyValue("max bpc");
+  if (limits && value && *value == 8 && limits->second > 8)
+  {
+    m_hdrDepthCapped = true;
+    CLog::Log(LOGINFO, "HDR output: {} was left at 8 bits (max bpc) by a session before; it is put "
+                       "back to {} with the next change of mode",
+              connector.GetName(), limits->second);
+  }
 }
 
 void CWinSystemGbm::RequeueOutputProperties()
@@ -3282,6 +3333,9 @@ void CWinSystemGbm::RequeueOutputProperties()
   // (Hades: ... and with HDR metadata, what SetHDR() takes away with them)
   if (m_queuedHdrMetadata && *m_queuedHdrMetadata)
     DropEndedStereoInfoFrame();
+  // (Hades: ... and the depth that it holds HDR at, HDRDepthFor())
+  if (m_hdrDepthCapped && m_queuedHdrMetadata && *m_queuedHdrMetadata)
+    drm->AddProperty(connector, "max bpc", 8);
   drm->AllowModeset();
 }
 
