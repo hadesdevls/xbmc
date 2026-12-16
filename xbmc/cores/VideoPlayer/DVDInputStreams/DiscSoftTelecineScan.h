@@ -49,8 +49,9 @@ public:
    * \brief Kodi closes (CApplication::Stop(), before the clients of SMB and NFS, the libraries and
    *        the log go away): every scan stops and none starts; those that run are waited for up to
    *        2 s, and those closing what they read with up to 1 s more. One still in a read of the
-   *        disc that does not come back is left, and parks for good when it does: it touches
-   *        nothing of Kodi from then on (KODI::DISC::StopAllScans()). Where no scan runs, at once.
+   *        disc, or in the close of what it read with, that does not come back is left, and parks
+   *        for good when it does: it touches nothing of Kodi from then on
+   *        (KODI::DISC::StopAllScans()). Where no scan runs, at once.
    */
   static void StopAll();
 
