@@ -2507,8 +2507,27 @@ bool CApplication::PlayMedia(CFileItem& item, const std::string& player, PLAYLIS
 
     //is or could be a playlist
     std::unique_ptr<PLAYLIST::CPlayList> playlist;
-    CCreateAndLoadPlayList getPlaylist(item, playlist);
-    bool cancelled = !CGUIDialogBusy::Wait(&getPlaylist, 100, true);
+    bool cancelled = false;
+    if (CServiceBroker::GetAppMessenger()->IsProcessThread() &&
+        CApplicationPlay::AsksAServer(item.GetPath()))
+    {
+      // Hades: for a server, a cancel (Back) returns at once, instead of waiting with the busy
+      // dialog up and Back doing nothing until the server answers or its client gives up:
+      // CreateAndLoad() makes and loads the playlist on a thread of its own, with a copy of the
+      // item, as CGUIDialogBusy::WaitDetached() does (the same Create() and Load())
+      using LoadResult = PLAYLIST::CPlayListFactory::LoadResult;
+      const LoadResult loaded =
+          PLAYLIST::CPlayListFactory::CreateAndLoad(item, item.GetPath(), playlist);
+      cancelled = loaded == LoadResult::CANCELLED;
+      // as CCreateAndLoadPlayList: a playlist only if it was loaded
+      if (loaded != LoadResult::LOADED)
+        playlist.reset();
+    }
+    else
+    {
+      CCreateAndLoadPlayList getPlaylist(item, playlist);
+      cancelled = !CGUIDialogBusy::Wait(&getPlaylist, 100, true);
+    }
 
     if (dlgCache)
     {
