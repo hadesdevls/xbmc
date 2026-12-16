@@ -2026,6 +2026,73 @@ void CDVDDemuxFFmpeg::ClearPrefetched()
   m_prefetched.clear();
 }
 
+namespace
+{
+const char* VerdictName(KODI::MPEG2::CSoftTelecineDetector::Verdict verdict)
+{
+  return verdict == KODI::MPEG2::CSoftTelecineDetector::Verdict::FILM       ? "film"
+         : verdict == KODI::MPEG2::CSoftTelecineDetector::Verdict::NOT_FILM ? "not film"
+                                                                            : "not told";
+}
+
+// Hades: points of the file further on (KODI::MPEG2::SampleFile()), read with a handle of their own
+// (the input of libavformat is left where it is), headers only, no decoding; not over the internet,
+// where each point costs a request of its own: there the start of the file decides
+KODI::MPEG2::CSoftTelecineDetector::Verdict SampleForSoftTelecine(
+    const std::string& path,
+    bool programStream,
+    KODI::MPEG2::CSoftTelecineDetector::Verdict start,
+    int frameRateCode,
+    int& filmRateCode,
+    std::string& said,
+    const std::function<bool()>& aborted)
+{
+  using namespace KODI::MPEG2;
+  static constexpr auto MAX_TIME = std::chrono::milliseconds(1500);
+  if (URIUtils::IsInternetStream(path))
+    return start;
+  XFILE::CFile file;
+  if (!file.Open(path, XFILE::READ_TRUNCATED | XFILE::READ_NO_CACHE))
+    return start;
+  const int64_t length = file.GetLength();
+  const auto begin = std::chrono::steady_clock::now();
+  const FileSamples samples = SampleFile(
+      length, programStream, frameRateCode, start,
+      [&file](int64_t offset, size_t size, std::vector<uint8_t>& out)
+      {
+        if (file.Seek(offset, SEEK_SET) != offset)
+          return false;
+        const size_t before = out.size();
+        out.resize(before + size);
+        size_t got = 0;
+        while (got < size)
+        {
+          const ssize_t r = file.Read(out.data() + before + got, size - got);
+          if (r <= 0)
+            break;
+          got += static_cast<size_t>(r);
+        }
+        out.resize(before + got);
+        return got > 0;
+      },
+      [begin, &aborted]
+      { return std::chrono::steady_clock::now() - begin > MAX_TIME || aborted(); });
+  file.Close();
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - begin)
+                      .count();
+  const CSoftTelecineDetector::Verdict verdict = MajorityOf(start, samples.verdicts);
+  if (verdict == CSoftTelecineDetector::Verdict::FILM && samples.filmFrameRateCode &&
+      start != CSoftTelecineDetector::Verdict::FILM)
+    filmRateCode = samples.filmFrameRateCode;
+  for (size_t i = 0; i < samples.verdicts.size(); ++i)
+    said += StringUtils::Format("; at {:.0f} %: {}", SAMPLE_POINTS[i] * 100.0,
+                                VerdictName(samples.verdicts[i]));
+  said += StringUtils::Format(" ({} KiB read in {} ms)", samples.bytes / 1024, ms);
+  return verdict;
+}
+} // namespace
+
 // Hades: a film on a DVD or from one is MPEG-2 with soft telecine: pictures coded at 23.976 per
 // second
 // that carry the flags to be shown at 29.97 (repeat_first_field on every second one). Kodi showed
@@ -2097,12 +2164,23 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
   }
   m_timeout.SetInfinite();
   // (only the groups of pictures that are complete: the last one is cut where the reading stopped)
-  const CSoftTelecineDetector::Verdict verdict = detector.GetVerdict();
+  const CSoftTelecineDetector::Verdict start = detector.GetVerdict();
+  int filmRateCode = detector.FilmFrameRateCode();
 
+  // Hades: a file whose start is not what the rest of it is (a logo or an intro in video before
+  // the film, a film that begins a video) is told by what most of it is: points further on are
+  // read, for a sequence that can carry 2:3 pulldown (30000/1001 or 30, not progressive)
+  CSoftTelecineDetector::Verdict verdict = start;
   int rate = 0;
   int scale = 0;
-  if (verdict == CSoftTelecineDetector::Verdict::FILM &&
-      FilmRateOf(detector.FilmFrameRateCode(), rate, scale))
+  std::string points;
+  if (FilmRateOf(detector.FrameRateCode(), rate, scale) && !progressiveSequence)
+    verdict = SampleForSoftTelecine(
+        m_pInput->GetFileName(), strcmp(m_pFormatContext->iformat->name, "mpeg") == 0, start,
+        detector.FrameRateCode(), filmRateCode, points,
+        [this] { return m_abortRequested || (m_cancelCheck && m_cancelCheck()); });
+
+  if (verdict == CSoftTelecineDetector::Verdict::FILM && FilmRateOf(filmRateCode, rate, scale))
   {
     video->iFpsRate = rate;
     video->iFpsScale = scale;
@@ -2110,17 +2188,17 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
     video->softTelecine = true;
     CLog::Log(LOGINFO,
               "CDVDDemuxFFmpeg: stream {} is MPEG-2 video with soft telecine (the pictures of a "
-              "film at {:.3f} that carry the flags to be shown at {:.3f}, as seen in its first {} "
-              "pictures): each is shown once, at the pace of the film",
+              "film at {:.3f} that carry the flags to be shown at {:.3f}; its first {} pictures: "
+              "{}{}): each is shown once, at the pace of the film",
               index, static_cast<double>(rate) / scale, static_cast<double>(rate) * 1.25 / scale,
-              detector.Count());
+              detector.Count(), VerdictName(start), points);
   }
   else
   {
     CLog::Log(LOGDEBUG,
-              "CDVDDemuxFFmpeg: stream {} is MPEG-2 video that does not show soft telecine in its "
-              "first {} pictures: shown as the stream says",
-              index, detector.Count());
+              "CDVDDemuxFFmpeg: stream {} is MPEG-2 video that does not show soft telecine (its "
+              "first {} pictures: {}{}): shown as the stream says",
+              index, detector.Count(), VerdictName(start), points);
   }
 }
 
