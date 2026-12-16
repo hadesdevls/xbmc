@@ -35,6 +35,7 @@ bool CGUIDialogYesNo::OnMessage(CGUIMessage& message)
         if (iControl == CONTROL_NO_BUTTON)
         {
           m_bConfirmed = false;
+          m_bDeclined = true;
           Close();
           return true;
         }
@@ -68,6 +69,7 @@ bool CGUIDialogYesNo::OnBack(int actionID)
 
 void CGUIDialogYesNo::OnInitWindow()
 {
+  m_bDeclined = false;
   if (!m_strChoices[2].empty())
     SET_CONTROL_VISIBLE(CONTROL_CUSTOM_BUTTON);
   else
@@ -155,6 +157,7 @@ void CGUIDialogYesNo::Reset()
   m_bCanceled = false;
   m_bCustom = false;
   m_bAutoClosed = false;
+  m_bDeclined = false;
   m_defaultButtonId = CONTROL_NO_BUTTON;
 }
 

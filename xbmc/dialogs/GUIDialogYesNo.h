@@ -43,6 +43,13 @@ public:
 
   DialogResult GetResult() const;
 
+  /*! \brief Whether the dialog was closed by a press of its "no" button
+   GetResult() gives "no" for every dialog that was not confirmed, cancelled or closed by its
+   third button: also for one that closed itself when its time ran out (IsAutoClosed()), and
+   for one that something else closed. This tells the press from those.
+   */
+  bool IsDeclined() const { return m_bDeclined; }
+
   enum TimeOut
   {
     NO_TIMEOUT = 0
@@ -158,5 +165,6 @@ protected:
 
   bool m_bCanceled;
   bool m_bCustom;
+  bool m_bDeclined{false}; //!< see IsDeclined()
   int m_defaultButtonId;
 };

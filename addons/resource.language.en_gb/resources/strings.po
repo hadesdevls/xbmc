@@ -25339,7 +25339,7 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39980
+#empty strings from id 39950 to 39979
 
 #. Hades: the question #39984 where Kodi does not move by itself when nobody answers (something
 #. plays, or it was started again unasked often enough); {0} is the output; translated in Estuary

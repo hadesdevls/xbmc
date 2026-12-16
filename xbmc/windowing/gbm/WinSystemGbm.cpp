@@ -442,6 +442,9 @@ bool CWinSystemGbm::ResizeWindow(int newWidth, int newHeight, int newLeft, int n
 
 bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays)
 {
+  // (the output is being set up: the outputs are not looked at for a while, see VideoSeen())
+  VideoSeen();
+
   // Notify other subsystems that we will change resolution
   OnLostDevice();
 
