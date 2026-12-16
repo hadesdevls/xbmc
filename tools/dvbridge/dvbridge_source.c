@@ -803,6 +803,56 @@ static const char PICTURE[] =
     "    color = ccm_rgb888(y, c);\n" \
     "}\n"
 
+/* Hades: the codes of a pixel of pass 4 (its luma, and the chroma of its pair) from own, what is drawn
+ * over it, and even, what is drawn over the even pixel of its pair (alpha 2: nothing), in PACK and
+ * PACK_GUI. Where fragment shaders have the quad operations of GL_KHR_shader_subgroup
+ * (DVBRIDGE_SOURCE_QUAD), each pixel converts what is drawn over it once (drawn_over()), and the odd
+ * pixel takes what its even pixel made of it (the two chroma codes, and whether anything is drawn
+ * over it) from the invocation next to it, instead of making the even pixel's picture again (EVEN:
+ * the composite of the GUI, or a fetch of pass 3) and converting it again: a pair drawn over is made
+ * and converted twice, not three or four times (a frame with nothing drawn over it is packed by PACK
+ * as it is written). The swap is outside any branch, so that every invocation of the quad takes part
+ * in it; what comes with it is tagged with the raster position it is of (below 2^24: exact in a
+ * float), and where the invocation next to an odd pixel is not its even pixel, the odd pixel makes
+ * it as before. The same expressions on the same values: the same codes, which a check of the bytes
+ * compares with the form without quads (dvbridge_source_packer_create_plain()). The idea of handing
+ * the pair's value through the quad is that of CroqueMr's composite of the GUI (CB1_GUI_QUAD,
+ * cb1_composite_glsl.h); the form without it is the one PACK and PACK_GUI had. */
+#define PAIR_CODES(EVEN)                                                                          \
+    "#ifdef DVBRIDGE_SOURCE_QUAD\n"                                                               \
+    "    vec3 mine = own.a != 2.0 ? drawn_over(p, own) : vec3(0.0);\n"                            \
+    "    vec4 got = subgroupQuadSwapHorizontal(vec4(mine.yz, own.a, float(p.y * 4096 + p.x)));\n"  \
+    "    uint y = own.a != 2.0 ? code(mine.x) : luma_code(p);\n"                                  \
+    "    vec3 e = mine;\n"                                                                        \
+    "    even = own;\n"                                                                           \
+    "    if (odd) {\n"                                                                            \
+    "        if (got.w == float(p.y * 4096 + ex)) {\n"                                            \
+    "            e = vec3(0.0, got.xy);\n"                                                        \
+    "            even.a = got.z;\n"                                                               \
+    "        } else {\n"                                                                          \
+    "            even = has_layer != 0 && tile_drawn != 0 ? " EVEN " : vec4(0.0, 0.0, 0.0, 2.0);\n" \
+    "            e = even.a != 2.0 ? drawn_over(ivec2(ex, p.y), even) : vec3(0.0);\n"            \
+    "        }\n"                                                                                 \
+    "    }\n"                                                                                     \
+    "    uint c;\n"                                                                               \
+    "    if (even.a != 2.0) {\n"                                                                  \
+    "        c = code(odd ? e.z : e.y);\n"                                                        \
+    "    } else {\n"                                                                              \
+    "        uvec2 cc = pair_chroma(ex, p.y);\n"                                                  \
+    "        c = odd ? cc.y : cc.x;\n"                                                            \
+    "    }\n"                                                                                     \
+    "#else\n"                                                                                     \
+    "    uint y = own.a != 2.0 ? code(drawn_over(p, own).x) : luma_code(p);\n"                   \
+    "    uint c;\n"                                                                               \
+    "    if (even.a != 2.0) {\n"                                                                  \
+    "        vec3 e = drawn_over(ivec2(ex, p.y), even);\n"                                        \
+    "        c = code(odd ? e.z : e.y);\n"                                                        \
+    "    } else {\n"                                                                              \
+    "        uvec2 cc = pair_chroma(ex, p.y);\n"                                                  \
+    "        c = odd ? cc.y : cc.x;\n"                                                            \
+    "    }\n"                                                                                     \
+    "#endif\n"
+
 /* 4. The transport. */
 static const char PACK[] =
     "#version 300 es\n"
@@ -828,17 +878,11 @@ static const char PACK[] =
      * picture; a pair is in the tile of its even pixel) */
     "    if (has_layer != 0 && tile_drawn != 0) {\n"
     "        own = texelFetch(drawn, p, 0);\n"
+    "#ifndef DVBRIDGE_SOURCE_QUAD\n"
     "        even = odd ? texelFetch(drawn, ivec2(ex, p.y), 0) : own;\n"
+    "#endif\n"
     "    }\n"
-    "    uint y = own.a != 2.0 ? code(drawn_over(p, own).x) : luma_code(p);\n"
-    "    uint c;\n"
-    "    if (even.a != 2.0) {\n"
-    "        vec3 e = drawn_over(ivec2(ex, p.y), even);\n"
-    "        c = code(odd ? e.z : e.y);\n"
-    "    } else {\n"
-    "        uvec2 cc = pair_chroma(ex, p.y);\n"
-    "        c = odd ? cc.y : cc.x;\n"
-    "    }\n"
+    PAIR_CODES("texelFetch(drawn, ivec2(ex, p.y), 0)")
     CCM_END;
 
 /* Hades: 4 with Kodi's GUI read in place (dvbridge_source_gui_in_place()). What CompositeGui()
@@ -905,17 +949,11 @@ static const char PACK_GUI[] =
     "    vec4 own = vec4(0.0, 0.0, 0.0, 2.0), even = own;\n"
     "    if (has_layer != 0 && tile_drawn != 0) {\n"
     "        own = composited(p);\n"
+    "#ifndef DVBRIDGE_SOURCE_QUAD\n"
     "        even = odd ? composited(ivec2(ex, p.y)) : own;\n"
+    "#endif\n"
     "    }\n"
-    "    uint y = own.a != 2.0 ? code(drawn_over(p, own).x) : luma_code(p);\n"
-    "    uint c;\n"
-    "    if (even.a != 2.0) {\n"
-    "        vec3 e = drawn_over(ivec2(ex, p.y), even);\n"
-    "        c = code(odd ? e.z : e.y);\n"
-    "    } else {\n"
-    "        uvec2 cc = pair_chroma(ex, p.y);\n"
-    "        c = odd ? cc.y : cc.x;\n"
-    "    }\n"
+    PAIR_CODES("composited(ivec2(ex, p.y))")
     CCM_END;
 
 /* Hades: 4 for the frames whose pixels drawn over pass 8 converted (pairs_made; the other branch is
@@ -1718,6 +1756,14 @@ struct dvbridge_source_packer {
      * the GUI texture, its size and white; inplace_failed: a pack so failed on this GPU (never again). */
     GLuint pack_gui;
     struct common_uniforms gc;
+    /* Hades: PACK made with quad operations (PAIR_CODES), for the frames with something drawn over
+     * them (pack_quad, its uniforms qpc, qu and those of its tiles; 0: not made), and whether it and
+     * PACK_GUI were made so (dvbridge_source_quad()) */
+    GLuint pack_quad;
+    struct common_uniforms qpc;
+    struct pack_uniforms qu;
+    GLint qpc_tiles, qpc_mode, qpc_flip;
+    bool quad_pack, quad_gui;
     struct {
         GLint has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, gui, peak, tiles,
             mode, tflip;
@@ -1936,9 +1982,78 @@ static bool locate(GLuint program, GLint *out, const char *const *names, size_t 
     return true;
 }
 
+/* Hades: a shader whose first line, #version 300 es, is replaced by first; 0 where it does not
+ * compile (not reported: link_quad() is tried before the form as written) */
+static GLuint compile_first(GLenum type, const char *source, const char *first)
+{
+    static const char written[] = "#version 300 es\n";
+    if (strncmp(source, written, sizeof(written) - 1))
+        return 0;
+    const char *parts[2] = {first, source + sizeof(written) - 1};
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 2, parts, NULL);
+    glCompileShader(shader);
+    GLint ok = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        glDeleteShader(shader);
+        return 0;
+    }
+    return shader;
+}
+
+/* Hades: a program of pass 4 made with the quad operations of GL_KHR_shader_subgroup (PAIR_CODES):
+ * both stages as ESSL 3.10, the version that the subgroup extensions need in Mesa (shaders of two ES
+ * versions do not link), as the packer of the converted transport makes its own
+ * (dvbridge_gl_pack.c). 0 where it is not made: the caller makes it as it is written. */
+static GLuint link_quad(const char *vertex, const char *fragment)
+{
+    static const char version[] = "#version 310 es\n";
+    static const char prelude[] = "#version 310 es\n"
+                                  "#extension GL_KHR_shader_subgroup_basic : require\n"
+                                  "#extension GL_KHR_shader_subgroup_quad : require\n"
+                                  "#define DVBRIDGE_SOURCE_QUAD 1\n";
+    GLuint vs = compile_first(GL_VERTEX_SHADER, vertex, version);
+    GLuint fs = vs ? compile_first(GL_FRAGMENT_SHADER, fragment, prelude) : 0;
+    GLuint program = 0;
+    if (vs && fs) {
+        program = glCreateProgram();
+        glAttachShader(program, vs);
+        glAttachShader(program, fs);
+        glLinkProgram(program);
+        GLint linked = 0;
+        glGetProgramiv(program, GL_LINK_STATUS, &linked);
+        if (!linked) {
+            glDeleteProgram(program);
+            program = 0;
+        }
+    }
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    dvbridge_gl_drain_errors();
+    return program;
+}
+
 #define COUNT(a) (sizeof(a) / sizeof(*(a)))
 
+static struct dvbridge_source_packer *create_packer(bool allow_quad);
+
 struct dvbridge_source_packer *dvbridge_source_packer_create(void)
+{
+    return create_packer(true);
+}
+
+struct dvbridge_source_packer *dvbridge_source_packer_create_plain(void)
+{
+    return create_packer(false);
+}
+
+unsigned dvbridge_source_quad(const struct dvbridge_source_packer *p)
+{
+    return p ? (p->quad_pack ? 1u : 0u) | (p->quad_gui ? 2u : 0u) : 0u;
+}
+
+static struct dvbridge_source_packer *create_packer(bool allow_quad)
 {
     struct dvbridge_source_packer *p = calloc(1, sizeof(*p));
     if (!p)
@@ -1976,6 +2091,21 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
     _Static_assert(sizeof(p->s_more) == COUNT(pairs_simple) * sizeof(GLint), "pairs_simple uniforms");
     /* (Hades: passes 3 and 4 over the raster or over its tiles) */
     p->pack = link_with(TILED_VERTEX, PACK);
+    /* (Hades: and PACK with quad operations, for the frames with something drawn over them, where it
+     * is made and has every uniform: PAIR_CODES; a frame with nothing drawn over it is packed by PACK
+     * as it is written, as before) */
+    const bool quad_ops = allow_quad && dvbridge_gl_fragment_quad();
+    p->pack_quad = quad_ops ? link_quad(TILED_VERTEX, PACK) : 0;
+    if (p->pack_quad &&
+        (!locate(p->pack_quad, &p->qpc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
+         !locate(p->pack_quad, &p->qu.drawn, pack, COUNT(pack)) ||
+         (p->qpc_tiles = glGetUniformLocation(p->pack_quad, "drawn_tiles")) < 0 ||
+         (p->qpc_mode = glGetUniformLocation(p->pack_quad, "tiles_mode")) < 0 ||
+         (p->qpc_flip = glGetUniformLocation(p->pack_quad, "tiles_flip")) < 0)) {
+        glDeleteProgram(p->pack_quad);
+        p->pack_quad = 0;
+    }
+    p->quad_pack = p->pack_quad != 0;
     p->picture = link_with(TILED_VERTEX, PICTURE);
     p->resite = link(RESITE);
     p->rows = link(ROWS);
@@ -2160,11 +2290,15 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
             "lms_inverse", "metadata_words", "packet_count", "flip_y", "gui", "gui_peak",
             "drawn_tiles", "tiles_mode", "tiles_flip"};
         _Static_assert(sizeof(p->g) == COUNT(pack_gui) * sizeof(GLint), "pack_gui uniforms");
-        p->pack_gui = link_with(TILED_VERTEX, PACK_GUI);
-        if (p->pack_gui && (!locate(p->pack_gui, &p->gc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
-                            !locate(p->pack_gui, &p->g.has_layer, pack_gui, COUNT(pack_gui)))) {
-            glDeleteProgram(p->pack_gui);
-            p->pack_gui = 0;
+        /* (Hades: with quad operations where they are made, else as it is written: PAIR_CODES) */
+        for (int form = quad_ops ? 0 : 1; form < 2 && !p->pack_gui; ++form) {
+            p->pack_gui = form == 0 ? link_quad(TILED_VERTEX, PACK_GUI) : link_with(TILED_VERTEX, PACK_GUI);
+            if (p->pack_gui && (!locate(p->pack_gui, &p->gc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
+                                !locate(p->pack_gui, &p->g.has_layer, pack_gui, COUNT(pack_gui)))) {
+                glDeleteProgram(p->pack_gui);
+                p->pack_gui = 0;
+            }
+            p->quad_gui = form == 0 && p->pack_gui;
         }
         if (!p->pack_gui)
             fprintf(stderr, "DV source transport: the packing that reads the GUI in place could not "
@@ -2241,6 +2375,7 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     glDeleteVertexArrays(1, &p->vao);
     glDeleteSamplers(1, &p->sampler);
     glDeleteProgram(p->pack);
+    glDeleteProgram(p->pack_quad);
     glDeleteProgram(p->pack_gui);
     glDeleteProgram(p->picture);
     glDeleteProgram(p->resite);
@@ -3486,11 +3621,13 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
         return end(&state, ok);
     }
     p->inplace = false;
-    /* Hades: PACK_PAIRS with the codes of pass 8; PACK, as it was, for every other frame */
-    const struct pack_uniforms *u = pairs ? &p->w : &p->u;
+    /* Hades: PACK_PAIRS with the codes of pass 8; PACK, as it was, for every other frame (Hades: with
+     * quad operations where something is drawn over it and they were made: PAIR_CODES) */
+    const bool quad = !pairs && layer && p->pack_quad;
+    const struct pack_uniforms *u = pairs ? &p->w : quad ? &p->qu : &p->u;
     glViewport(0, 0, 3840, 2160);
-    glUseProgram(pairs ? p->pack_pairs : p->pack);
-    set_common(p, pairs ? &p->wc : &p->pc, params, luma, width, height, x, y, margins);
+    glUseProgram(pairs ? p->pack_pairs : quad ? p->pack_quad : p->pack);
+    set_common(p, pairs ? &p->wc : quad ? &p->qpc : &p->pc, params, luma, width, height, x, y, margins);
     bind(p, 2, layer);
     glUniform1i(u->drawn, 2);
     glUniform1i(u->has_layer, layer != 0);
@@ -3503,9 +3640,9 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
      * tiles drawn, each knowing whether something may be drawn over it. Hades: with the GUI cache,
      * all but those copied from it or packed into it */
     const int how = layer && p->tiles_mode ? (cached ? 6 : 3) : 0;
-    const GLint tiles_mode = pairs ? p->w_more.mode : p->pc_mode;
-    const GLint tiles_flip = pairs ? p->w_more.flip : p->pc_flip;
-    set_tiles(p, pairs ? p->w_more.tiles : p->pc_tiles, tiles_mode, how);
+    const GLint tiles_mode = pairs ? p->w_more.mode : quad ? p->qpc_mode : p->pc_mode;
+    const GLint tiles_flip = pairs ? p->w_more.flip : quad ? p->qpc_flip : p->pc_flip;
+    set_tiles(p, pairs ? p->w_more.tiles : quad ? p->qpc_tiles : p->pc_tiles, tiles_mode, how);
     glUniform1i(tiles_flip, flip_y);
     set_inverse(u->ycc_inverse, u->lms_inverse, u->code_max, params);
     glUniform4uiv(u->words, 128, packets);

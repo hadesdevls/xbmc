@@ -81,7 +81,7 @@ static bool make_objects(GLuint *vao, GLuint *sampler)
 
 /* Hades: whether fragment shaders have the quad operations of GL_KHR_shader_subgroup, asked as
  * dvbridge_render.c asks it for the direct way. */
-static bool fragment_quad(void)
+bool dvbridge_gl_fragment_quad(void)
 {
     GLint extensions = 0;
     bool listed = false;
@@ -149,7 +149,7 @@ static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *
      * where it can (DVBRIDGE_PACK_QUAD), and fetches it otherwise: the same bytes. Where that
      * does not compile or link, the shaders are made as they are written. Either program, and
      * the vertex array and sampler it draws with (make_objects()), or no packer. */
-    p->quad = allow_quad && fragment_quad() && build_program(p, vertex, fragment, true);
+    p->quad = allow_quad && dvbridge_gl_fragment_quad() && build_program(p, vertex, fragment, true);
     if ((!p->quad && !build_program(p, vertex, fragment, false)) ||
         !make_objects(&p->vao, &p->sampler)) {
         dvbridge_gl_packer_destroy(p);
