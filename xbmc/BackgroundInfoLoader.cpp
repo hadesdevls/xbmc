@@ -10,13 +10,20 @@
 
 #include "FileItem.h"
 #include "FileItemList.h"
+#include "ServiceBroker.h"
 #include "URL.h"
 #include "application/Application.h"
+#include "dialogs/GUIDialogBusy.h"
+#include "guilib/GUIComponent.h"
+#include "messaging/ApplicationMessenger.h"
 #include "threads/Thread.h"
 #include "utils/log.h"
 
 #include <algorithm>
+#include <chrono>
 #include <mutex>
+
+using namespace std::chrono_literals;
 
 CBackgroundInfoLoader::CBackgroundInfoLoader() = default;
 
@@ -50,6 +57,7 @@ void CBackgroundInfoLoader::Run()
   }
 
   Reset();
+  m_finished.Set();
 }
 
 void CBackgroundInfoLoader::RunStages()
@@ -203,10 +211,21 @@ void CBackgroundInfoLoader::Load(CFileItemList& items)
 
   m_pVecItems = &items;
   m_bStop = false;
+  m_stopReads = false;
   m_bIsLoading = true;
 
   m_thread = std::make_unique<CThread>(this, "BackgroundLoader");
-  m_thread->Create();
+  m_finished.Reset();
+  try
+  {
+    m_thread->Create();
+  }
+  catch (...)
+  {
+    // there is no Run() that will say it
+    m_finished.Set();
+    throw;
+  }
   m_thread->SetPriority(ThreadPriority::BELOW_NORMAL);
 }
 
@@ -214,6 +233,7 @@ void CBackgroundInfoLoader::StopAsync()
 {
   std::unique_lock lock(m_itemLock);
   m_bStop = true;
+  m_stopReads = true;
   // a loader thread waiting for a held item has to stop as well
   m_itemChanged.notifyAll();
 }
@@ -224,10 +244,46 @@ void CBackgroundInfoLoader::StopThread()
 
   if (m_thread)
   {
+    WaitForLoaderThread();
     m_thread->StopThread();
     m_thread.reset();
   }
   Reset();
+  // no read of the loader is left to stop, and an item may be loaded again, by LoadItem()
+  m_stopReads = false;
+}
+
+void CBackgroundInfoLoader::WaitForLoaderThread()
+{
+  // a loader that stops at its next item, or a read that stops where it is asked to, is not
+  // worth a line
+  const auto start{std::chrono::steady_clock::now()};
+  if (m_finished.Wait(300ms))
+    return;
+
+  std::string waitingFor;
+  {
+    std::unique_lock lock(m_itemLock);
+    waitingFor = m_currentName;
+  }
+  CLog::Log(LOGINFO,
+            "CBackgroundInfoLoader: the loader of the list was asked to stop and is still at {}; "
+            "waiting for it",
+            waitingFor.empty() ? "an item that is not named" : waitingFor);
+
+  // the thread of the interface keeps drawing (and answering) while it waits; the others, and
+  // everything while Kodi closes, just wait
+  const auto messenger{CServiceBroker::GetAppMessenger()};
+  if (messenger && messenger->IsProcessThread() && !g_application.IsStopping() &&
+      CServiceBroker::GetGUI())
+    CGUIDialogBusy::WaitOnEvent(m_finished, 0, false);
+  else
+    m_finished.Wait();
+
+  CLog::Log(LOGINFO, "CBackgroundInfoLoader: the loader of the list stopped after {} ms",
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                                  start)
+                .count());
 }
 
 CBackgroundInfoLoader::ItemState CBackgroundInfoLoader::BeginItem(const CFileItem* item,
@@ -245,6 +301,7 @@ CBackgroundInfoLoader::ItemState CBackgroundInfoLoader::BeginItem(const CFileIte
     return ItemState::HELD;
 
   m_currentItem = item;
+  m_currentName = CURL::GetRedacted(item->GetPath());
   return ItemState::STARTED;
 }
 
@@ -252,6 +309,7 @@ void CBackgroundInfoLoader::EndItem()
 {
   std::unique_lock lock(m_itemLock);
   m_currentItem = nullptr;
+  m_currentName.clear();
   m_itemChanged.notifyAll();
 }
 

@@ -148,3 +148,126 @@ TEST(TestBackgroundInfoLoader, ItemHeldTwiceIsLoadedAfterBothHolds)
   EXPECT_EQ(loader.Calls(),
             (std::vector<std::string>{"cached:b", "lookup:b", "cached:a", "lookup:a"}));
 }
+
+namespace
+{
+//! An item that reads a file: the read ends when the file answers, and, if it looks at the flag as
+//! the demuxer of a probe does, when the loader is asked to stop. A read that was stopped stores
+//! nothing.
+class CReadingLoader : public CBackgroundInfoLoader
+{
+public:
+  explicit CReadingLoader(bool stopsTheRead) : m_stopsTheRead(stopsTheRead) {}
+  ~CReadingLoader() override { StopThread(); }
+
+  bool LoadItemLookup(CFileItem* item) override
+  {
+    if (item->GetPath() != "slow")
+    {
+      ++m_stored;
+      return true;
+    }
+    m_reading.Set();
+    while (!m_answered && !(m_stopsTheRead && m_stopReads))
+      std::this_thread::sleep_for(1ms);
+    if (!m_answered)
+    {
+      m_stopped = true;
+      return false;
+    }
+    ++m_stored;
+    return true;
+  }
+
+  bool Stopping() const { return m_stopReads; }
+
+  CEvent m_reading;
+  std::atomic<bool> m_answered{false};
+  std::atomic<bool> m_stopped{false};
+  std::atomic<int> m_stored{0};
+
+private:
+  const bool m_stopsTheRead;
+};
+
+void AddItemsWithSlow(CFileItemList& items)
+{
+  items.Add(std::make_shared<CFileItem>("a", false));
+  items.Add(std::make_shared<CFileItem>("slow", false));
+  items.Add(std::make_shared<CFileItem>("b", false));
+}
+} // namespace
+
+TEST(TestBackgroundInfoLoader, StopEndsTheReadOfTheItemInProgress)
+{
+  CFileItemList items;
+  AddItemsWithSlow(items);
+  CReadingLoader loader{true};
+  loader.Load(items);
+  ASSERT_TRUE(loader.m_reading.Wait(5s));
+
+  const auto start{std::chrono::steady_clock::now()};
+  loader.StopThread();
+  EXPECT_LT(std::chrono::steady_clock::now() - start, 250ms);
+  EXPECT_TRUE(loader.m_stopped);
+  // the item that was stopped and the one after it stored nothing
+  EXPECT_EQ(loader.m_stored, 1);
+  EXPECT_FALSE(loader.IsLoading());
+}
+
+TEST(TestBackgroundInfoLoader, StopWaitsForAReadThatCannotBeStopped)
+{
+  CFileItemList items;
+  AddItemsWithSlow(items);
+  CReadingLoader loader{false};
+  loader.Load(items);
+  ASSERT_TRUE(loader.m_reading.Wait(5s));
+
+  std::thread drive(
+      [&loader]
+      {
+        std::this_thread::sleep_for(500ms);
+        loader.m_answered = true;
+      });
+  const auto start{std::chrono::steady_clock::now()};
+  loader.StopThread();
+  EXPECT_GE(std::chrono::steady_clock::now() - start, 450ms);
+  drive.join();
+  EXPECT_FALSE(loader.IsLoading());
+}
+
+TEST(TestBackgroundInfoLoader, LoadAfterStopReadsTheItemInFull)
+{
+  CFileItemList items;
+  AddItemsWithSlow(items);
+  CReadingLoader loader{true};
+  loader.Load(items);
+  ASSERT_TRUE(loader.m_reading.Wait(5s));
+  loader.StopThread();
+  ASSERT_TRUE(loader.m_stopped);
+
+  loader.m_stopped = false;
+  loader.m_answered = true;
+  loader.Load(items);
+  ASSERT_TRUE(ConditionPoll::poll([&loader] { return !loader.IsLoading(); }));
+  EXPECT_FALSE(loader.m_stopped);
+  // "a" before, then "a", "slow" and "b"
+  EXPECT_EQ(loader.m_stored, 4);
+}
+
+TEST(TestBackgroundInfoLoader, StopOfReadsEndsWithTheLoader)
+{
+  // an item that is loaded by LoadItem() with no loader thread (there are such callers) must read
+  CReadingLoader loader{true};
+  loader.StopThread();
+  EXPECT_FALSE(loader.Stopping());
+
+  CFileItemList items;
+  AddItemsWithSlow(items);
+  loader.Load(items);
+  ASSERT_TRUE(loader.m_reading.Wait(5s));
+  loader.StopAsync();
+  EXPECT_TRUE(loader.Stopping());
+  loader.StopThread();
+  EXPECT_FALSE(loader.Stopping());
+}
