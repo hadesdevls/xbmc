@@ -139,6 +139,40 @@ inline TransportModes TransportModesOf(const std::vector<ModeTraits>& modes, dou
 }
 
 /*!
+ * \brief Hades: what of the state of native Dolby Vision output keeps it from being had, before
+ *        anything of the display, the output or its mode (the first reasons of
+ *        CWinSystemGbm::SupportsNativeDVOutput())
+ * \param turnedOff turned off in the settings by the user (videoscreen.hadesdvnative)
+ * \param disabled turned off after a failure, until a later video tries it again
+ *        (CWinSystemGbm::DisableNativeDVOutput())
+ * \param edidUnread the display's EDID could not be read when the video started
+ * \param report the question is the one of what is told of the display: the HDR types that the
+ *        system information lists and add-ons read (System.SupportedHDRTypes,
+ *        CWinSystemGbm::GetDisplayHDRCapabilities(), through NativeDVOutputReachable())
+ *
+ * A failure does not count for the report: it is no property of the display or of the settings.
+ * The next video tries native output again (after failures in a row, a later one), and the log and
+ * the Dolby Vision page of the player information say that it was turned off, and why. Counted
+ * there, it took Dolby Vision out of the list after a video that fell back to HDR10, as if the
+ * display had lost it, and an add-on that chooses its streams by the list would have taken an HDR10
+ * one for the very video that tries Dolby Vision again.
+ */
+enum class NativeState
+{
+  NONE, //!< none of these
+  SETTINGS, //!< turned off in the settings ("settings")
+  FAILED, //!< turned off after a failure (the code of the failure)
+  EDID, //!< the EDID was not read ("edid")
+};
+constexpr NativeState NativeStateOf(bool turnedOff, bool disabled, bool edidUnread, bool report)
+{
+  return turnedOff              ? NativeState::SETTINGS
+         : disabled && !report ? NativeState::FAILED
+         : edidUnread          ? NativeState::EDID
+                               : NativeState::NONE;
+}
+
+/*!
  * \brief Hades: why the output mode keeps a video from native output, as a reason code of the
  *        player information ("" where it does not)
  * \param anyMode the question is whether native output can be had in a transport mode at all,
