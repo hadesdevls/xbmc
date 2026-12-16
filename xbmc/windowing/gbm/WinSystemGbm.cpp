@@ -137,6 +137,20 @@ constexpr auto ColorimetryMap = make_map<KODI::UTILS::Colorimetry, std::string_v
     {KODI::UTILS::Colorimetry::ST2113_RGB, "Default"},
     {KODI::UTILS::Colorimetry::ICTCP, "Default"},
 });
+
+// Hades: the output with Kodi's picture, for the CEC adapter of that output (UTILS::CDrivenOutput)
+KODI::UTILS::DrivenOutput DrivenOutputOf(const KODI::WINDOWING::GBM::CDRMUtils* drm,
+                                         KODI::WINDOWING::GBM::CDRMConnector* connector)
+{
+  KODI::UTILS::DrivenOutput output;
+  if (drm && connector && connector->GetConnectorId())
+  {
+    output.node = drm->GetNode();
+    output.connectorId = *connector->GetConnectorId();
+    output.name = connector->GetName();
+  }
+  return output;
+}
 } // namespace
 
 CWinSystemGbm::CWinSystemGbm()
@@ -307,6 +321,8 @@ bool CWinSystemGbm::InitWindowSystem()
     driven.model = EdidDisplayName(edid);
     driven.output = connector->GetName();
     UTILS::CDrivenDisplay::Set(driven);
+    // (Hades: ... and on which output, for the CEC adapter of that output)
+    UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
 
   if (!m_GBM->CreateDevice(m_DRM->GetFileDescriptor()))
@@ -2267,6 +2283,8 @@ bool CWinSystemGbm::AdoptDisplayEdid(const std::vector<uint8_t>& edid,
     driven.model = EdidDisplayName(edid);
     driven.output = connector ? connector->GetName() : std::string();
     UTILS::CDrivenDisplay::Set(driven);
+    // (Hades: ... and on which output, for the CEC adapter of that output)
+    UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
   // Only a change of what native output depends on counts (not, for example, the audio formats of
   // a sound bar behind the TV); it also allows the Low-Latency notification again.
@@ -3933,6 +3951,8 @@ void CWinSystemGbm::AdoptOutput()
     driven.model = EdidDisplayName(edid);
     driven.output = connector->GetName();
     UTILS::CDrivenDisplay::Set(driven);
+    // (Hades: ... and on which output, for the CEC adapter of that output)
+    UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
   // Hades: ... the EDID that its resolutions are made with (SetResolutionAfterMove()): what a look
   // at its modes compares with (RefreshModes())

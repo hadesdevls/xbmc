@@ -34,6 +34,15 @@
 
 #include <mutex>
 
+#include <cstring>
+
+#if defined(TARGET_LINUX)
+#include <fcntl.h>
+#include <linux/cec.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+#endif
+
 #include <libcec/cec.h>
 
 using namespace PERIPHERALS;
@@ -432,6 +441,9 @@ void CPeripheralCecAdapter::Process(void)
 
     if (!m_bStop)
       ProcessStandbyDevices();
+
+    if (!m_bStop)
+      ProcessPictureChange();
 
     if (!m_bStop)
       CThread::Sleep(5ms);
@@ -1451,7 +1463,12 @@ void CPeripheralCecAdapter::SetConfigurationFromLibCEC(const CEC::libcec_configu
 
   // set the devices to wake when starting
   m_configuration.wakeDevices = config.wakeDevices;
-  bChanged |= WriteLogicalAddresses(config.wakeDevices, "wake_devices", "wake_devices_advanced");
+  // (Hades: the settings keep what the user chose where Kodi takes no input of the TV through this
+  // adapter, SetConfigurationFromSettings())
+  CEC::cec_logical_addresses wakeSetting = config.wakeDevices;
+  if (m_picture == CEC_PICTURE::Verdict::OTHER && m_userTvInput.wakeTv)
+    wakeSetting.Set(CECDEVICE_TV);
+  bChanged |= WriteLogicalAddresses(wakeSetting, "wake_devices", "wake_devices_advanced");
 
   // set the devices to power off when stopping
   m_configuration.powerOffDevices = config.powerOffDevices;
@@ -1460,7 +1477,10 @@ void CPeripheralCecAdapter::SetConfigurationFromLibCEC(const CEC::libcec_configu
 
   // set the boolean settings
   m_configuration.bActivateSource = config.bActivateSource;
-  bChanged |= SetSetting("activate_source", m_configuration.bActivateSource == 1, false);
+  bChanged |= SetSetting("activate_source",
+                         m_picture == CEC_PICTURE::Verdict::OTHER ? m_userTvInput.activateSource
+                                                                  : m_configuration.bActivateSource == 1,
+                         false);
 
   m_configuration.iDoubleTapTimeoutMs = config.iDoubleTapTimeoutMs;
   bChanged |= SetSetting("double_tap_timeout_ms", (int)m_configuration.iDoubleTapTimeoutMs, false);
@@ -1562,6 +1582,18 @@ void CPeripheralCecAdapter::SetConfigurationFromSettings(void)
   // read the boolean settings
   m_bUseTVMenuLanguage = GetSettingBool("use_tv_menu_language");
   m_configuration.bActivateSource = GetSettingBool("activate_source") ? 1 : 0;
+
+  // Hades: through an adapter whose output does not carry Kodi's picture (an AV receiver for the
+  // sound only), Kodi takes no input of the TV: it does not make itself the active source, nor wake
+  // the TV, which <Image View On> also switches to it (PeripheralCecPicture.h). The settings keep
+  // what the user chose (SetConfigurationFromLibCEC()).
+  m_userTvInput = {m_configuration.bActivateSource == 1,
+                   m_configuration.wakeDevices.IsSet(CECDEVICE_TV)};
+  m_picture = JudgePicture();
+  const CEC_PICTURE::TvInput tvInput = CEC_PICTURE::ConfiguredTvInput(m_picture, m_userTvInput);
+  m_configuration.bActivateSource = tvInput.activateSource ? 1 : 0;
+  if (!tvInput.wakeTv)
+    m_configuration.wakeDevices.Unset(CECDEVICE_TV);
   m_bPowerOnScreensaver = GetSettingBool("cec_wake_screensaver");
   m_bSendInactiveSource = GetSettingBool("send_inactive_source");
   m_configuration.bAutoWakeAVR = GetSettingBool("power_avr_on_as") ? 1 : 0;
@@ -2001,7 +2033,98 @@ void CPeripheralCecAdapter::ProcessActivateSource(void)
   }
 
   if (bActivate)
-    m_cecAdapter->SetActiveSource();
+  {
+    // Hades: not through an adapter whose output does not carry Kodi's picture (JudgePicture())
+    if (m_picture == CEC_PICTURE::Verdict::OTHER)
+      CLog::Log(LOGINFO,
+                "CEC: Kodi is not made the active source through {}: its output does not carry "
+                "Kodi's picture",
+                m_strComPort);
+    else
+      m_cecAdapter->SetActiveSource();
+  }
+}
+
+CEC_PICTURE::Verdict CPeripheralCecAdapter::JudgePicture(void)
+{
+  using namespace CEC_PICTURE;
+  m_pictureGeneration = KODI::UTILS::CDrivenOutput::Generation();
+  const KODI::UTILS::DrivenOutput picture = KODI::UTILS::CDrivenOutput::Get();
+  std::optional<AdapterConnector> adapter;
+  std::string adapterName;
+  std::string why;
+#if defined(TARGET_LINUX)
+  if (m_strComPort.starts_with("/dev/cec"))
+  {
+    const int fd = open(m_strComPort.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd >= 0)
+    {
+      struct cec_caps caps = {};
+      if (ioctl(fd, CEC_ADAP_G_CAPS, &caps) == 0)
+        adapterName.assign(caps.name, strnlen(caps.name, sizeof(caps.name)));
+      struct cec_connector_info info = {};
+      if (ioctl(fd, CEC_ADAP_G_CONNECTOR_INFO, &info) == 0 && info.type == CEC_CONNECTOR_TYPE_DRM)
+        adapter = AdapterConnector{info.drm.card_no, info.drm.connector_id};
+      else
+        why = "the kernel ties it to no connector of a graphics card";
+      close(fd);
+    }
+    else
+      why = "it could not be opened to ask";
+  }
+  else
+    why = "it is not a CEC adapter of the kernel";
+#else
+  why = "this system does not say which output a CEC adapter is on";
+#endif
+  if (why.empty() && !picture.Known())
+    why = "the output of Kodi's picture is not known yet";
+
+  const Verdict verdict = Decide(adapter, picture);
+  const std::string of =
+      adapter ? StringUtils::Format("connector {} of /dev/dri/card{}{}", adapter->connectorId,
+                                    adapter->card, adapterName.empty() ? "" : " (" + adapterName + ")")
+              : std::string();
+  const std::string pictureText =
+      picture.Known() ? StringUtils::Format("{} (connector {} of {})", picture.name,
+                                            picture.connectorId, picture.node)
+                      : std::string("not known");
+  std::string told;
+  if (verdict == Verdict::OTHER)
+    told = StringUtils::Format(
+        "CEC: the adapter {} is on {}, and Kodi's picture is on {}: through it, Kodi takes no input "
+        "of the TV (no <Active Source>, no <Image View On>, not at its start, at the start of a "
+        "video, or at a routing change to it), whatever \"Switch source to this device on startup\" "
+        "and \"Devices to power on during startup\" say; the remote and the rest are as before",
+        m_strComPort, of, pictureText);
+  else if (verdict == Verdict::PICTURE)
+    told = StringUtils::Format("CEC: the adapter {} is on the output with Kodi's picture ({}): as "
+                               "its settings say",
+                               m_strComPort, pictureText);
+  else
+    told = StringUtils::Format("CEC: whether the adapter {} is on the output with Kodi's picture is "
+                               "not known ({}): as its settings say",
+                               m_strComPort, why);
+  if (told != m_pictureTold)
+  {
+    m_pictureTold = told;
+    CLog::Log(LOGINFO, "{}", told);
+  }
+  return verdict;
+}
+
+void CPeripheralCecAdapter::ProcessPictureChange(void)
+{
+  if (KODI::UTILS::CDrivenOutput::Generation() == m_pictureGeneration)
+    return;
+  const CEC_PICTURE::Verdict before = m_picture;
+  // (judged again by SetConfigurationFromSettings(), only when it changes: the configuration that
+  // libCEC has is made again as for a change of the settings, OnSettingChanged())
+  if (JudgePicture() == before)
+    return;
+  SetConfigurationFromSettings();
+  if (m_queryThread && m_queryThread->IsRunning())
+    m_queryThread->UpdateConfiguration(&m_configuration);
 }
 
 void CPeripheralCecAdapter::StandbyDevices(void)
