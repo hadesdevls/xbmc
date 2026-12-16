@@ -31,6 +31,7 @@ if(ENABLE_DVBRIDGE)
                       OutputHandover.h
                       DVHdmi14b.h
                       LibdrmKms.h
-                      OutputState.h)
+                      OutputState.h
+                      TransportSpecs.h)
 endif()
 core_add_library(windowing_gbm_drm)

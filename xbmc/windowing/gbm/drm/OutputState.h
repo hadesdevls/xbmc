@@ -272,7 +272,8 @@ inline const char* Exclusion(Role role, std::string_view name, const Policy& pol
  *    change of mode (StageOutputFormat(), StageRgbRange(), QueueLinkDepth(), SetHDR()).
  *  - MODE_SETTING: such a setting whose value depends on the mode or on the display (the colour
  *    format that the user chose: amdgpu takes YCbCr 4:2:0 only in the modes that the display lists
- *    for it; the HDR metadata of a video: only an EOTF that the display declares). Besides, it is
+ *    for it; the depth that NVIDIA's NV_CONNECTOR_OUTPUT_BPC forces; the HDR metadata of a video:
+ *    only an EOTF that the display declares). Besides, it is
  *    the first to stay at the transport's value when the commit that gives the output back keeps
  *    being refused while its plan alone is taken: what the driver refuses is then the change of
  *    mode that goes with it, which its tests do not carry.
@@ -297,6 +298,7 @@ inline Part PartOf(Role role, std::string_view name)
   static const Row rows[] = {
       {Role::CONNECTOR, "color format", Part::MODE_SETTING},
       {Role::CONNECTOR, "NV_CONNECTOR_COLOR_FORMAT", Part::MODE_SETTING},
+      {Role::CONNECTOR, "NV_CONNECTOR_OUTPUT_BPC", Part::MODE_SETTING},
       {Role::CONNECTOR, "HDR_OUTPUT_METADATA", Part::MODE_SETTING},
       {Role::CONNECTOR, "max bpc", Part::SETTING},
       {Role::CONNECTOR, "Broadcast RGB", Part::SETTING},
