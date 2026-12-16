@@ -472,7 +472,9 @@ bool dvbridge_render_reused(const struct dvbridge_renderer *renderer);
  *   1: the luma of the enhancement layer between columns from the two nearest samples (8 taps:
  *      25 million fetches fewer);
  *   2: also between rows, and its chroma between columns (39 million);
- *   3: also the composed chroma scaled up bilinearly (106 million, a pass fewer).
+ *   3: also the composed chroma scaled up bilinearly (106 million, a pass fewer); and, with either composer, a
+ *      picture shown smaller than it is decoded and scaled down through textures of half floats (half the bytes
+ *      of its largest passes; dvbridge_render_hdr10()).
  * Measured the same way, on the composer's planes: levels 1 and 2 change nothing where the
  * enhancement layer is flat (pictures 3 and 27), and on picture 51 11.7 % and 34.3 % of the
  * pixels of the active picture, by 12 codes at most; level 3 changes 2.1 % to 47.8 %, up to 331

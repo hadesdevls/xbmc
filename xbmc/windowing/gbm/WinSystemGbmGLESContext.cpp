@@ -10319,7 +10319,8 @@ const char* DVStepWhat(int level, bool ccm)
         return "the enhancement layer is resampled from the two nearest samples";
       default:
         return "the enhancement layer is resampled from the two nearest samples, and the composed "
-               "chroma is scaled up bilinearly";
+               "chroma is scaled up bilinearly; a picture shown smaller than it is is scaled down "
+               "through textures of half floats";
     }
   }
   switch (level)
