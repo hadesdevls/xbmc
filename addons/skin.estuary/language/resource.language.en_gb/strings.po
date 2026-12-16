@@ -1428,7 +1428,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of Monitor (System > Display), in place of Kodi's #40803 (core #39853)
 msgctxt "#31724"
-msgid "The display that Hades shows itself on. Default chooses it as Hades does when it starts: an HDMI display that takes Dolby Vision first, then any HDMI display, then any other, and the computer's own screen last. A display on the same graphics card is used at once, and kept only if you say so. One on another graphics card is used when Hades starts again, which you can have it do there and then."
+msgid "The display that Hades shows itself on. Default chooses it as Hades does when it starts: an HDMI display that takes Dolby Vision first, then any HDMI display, then any other, and the computer's own screen last. A display on the same graphics card is used at once, and kept only if you say so. One on another graphics card is used when Hades starts again, which you can have it do there and then; that start asks whether to keep it."
 msgstr ""
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
@@ -1453,6 +1453,30 @@ msgstr ""
 #. Notification: another monitor was chosen in the settings while the output still finishes a change of its own (the end of a video, a change of mode), and the change is not made (core #39857)
 msgctxt "#31728"
 msgid "The output is still finishing a change. Wait a moment and try again."
+msgstr ""
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Heading of the question, at the start that follows a restart for a monitor of another graphics card, whether to keep it (core #39858)
+msgctxt "#31729"
+msgid "Keep this monitor?"
+msgstr ""
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Text of that question; {0} is the monitor shown now, {1} the one Hades goes back to without a yes (core #39859)
+msgctxt "#31730"
+msgid "Hades shows itself on {0} now. Keep it? Without a yes, it starts again on {1}."
+msgstr ""
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Notification: the start that followed a restart for a monitor could not use it; {0} is that monitor, {1} the one the setting names again (core #39860)
+msgctxt "#31731"
+msgid "Hades could not use {0} when it started: the Monitor setting names {1} again."
+msgstr ""
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Text of that question where, without a yes, Hades chooses the display by itself; {0} is the monitor shown now (core #39861)
+msgctxt "#31732"
+msgid "Hades shows itself on {0} now. Keep it? Without a yes, it starts again and chooses the display by itself."
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml

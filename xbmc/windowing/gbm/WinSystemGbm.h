@@ -435,9 +435,18 @@ private:
   void AdoptOutput();
   //! ... the resolutions of that output, and the one of the settings among them, set
   void SetResolutionAfterMove();
-  //! ... the user is asked whether to start Kodi again now, which shows it on that monitor
+  //! ... the user is asked whether to start Kodi again now, which shows it on that monitor; the
+  //! start that follows asks whether to keep it (CDRMDisplayWatch::ArmMonitorConfirm())
   //! \param text the core and the Estuary ids of the question, which takes the monitor as {0}
-  void AskRestart(const std::string& monitor, uint32_t coreText, uint32_t estuaryText);
+  //! \param previous the value of the setting before the change, \param chosen the one it has now
+  void AskRestart(const std::string& monitor,
+                  uint32_t coreText,
+                  uint32_t estuaryText,
+                  const std::string& previous,
+                  const std::string& chosen);
+  //! ... the value of the Monitor setting as ChangeScreen() was last given it (as the start read it
+  //! before): the value before a change
+  std::string m_monitorSetting;
   //! ... the output that Kodi was on before the move that ChangeScreen() made last, while that
   //! change may still be undone (not kept); nullptr otherwise
   CDRMConnector* m_moveUndo{nullptr};
