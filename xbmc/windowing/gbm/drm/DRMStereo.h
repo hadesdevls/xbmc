@@ -13,7 +13,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace KODI
@@ -397,8 +399,9 @@ inline Choice ChooseAtRate(std::span<const Offer> offers,
   const Offer* best = nullptr;
   for (const Offer& offer : offers)
   {
-    if (otherSize(offer) && sameRate(offer) && area(offer) <= area(own) && enoughLines(offer) &&
-        half(offer).layout != Layout::NONE && (!best || area(offer) > area(*best)))
+    if (otherSize(offer) && sameRate(offer) && area(offer) <= area(own) &&
+        offer.height >= own.height && half(offer).layout != Layout::NONE &&
+        (!best || area(offer) > area(*best)))
       best = &offer;
   }
   if (best)
@@ -424,13 +427,15 @@ inline Choice ChooseAtRate(std::span<const Offer> offers,
  *   3D films at 1080p).
  * - Else the half layout that is drawn, with the timing that Kodi chose or, where another size
  *   may be taken, with the largest timing of that refresh rate, not larger than the one Kodi
- *   chose, that the display takes in that layout. By a mode where the driver has one, else by
- *   the InfoFrame.
+ *   chose and of as many lines, that the display takes in that layout. By a mode where the
+ *   driver has one, else by the InfoFrame. (Hades: a half layout of fewer lines would halve the
+ *   picture of each eye again, both ways: side by side or top and bottom of a 2160p mode goes
+ *   out at 2160p, told to the display where it declares that layout there, else not told.)
  * - Else nothing: the 2D mode, in which the display shows the two halves as they are and is
  *   switched to 3D by hand, as it always was.
  *
- * A timing of another size is never one of fewer lines than a 3D film has (1080), unless the
- * mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
+ * A frame-packed timing of another size is never one of fewer lines than a 3D film has (1080),
+ * unless the mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
  * lines from a picture that is shown at 1080p or 2160p, where sending the two halves as they
  * are takes none. (What the picture itself has is not known here.)
  *
@@ -803,6 +808,42 @@ inline bool TakesStereo(std::span<const Mode> modes, const Edid3D& edid)
            layout == Layout::SIDE_BY_SIDE_HALF;
   });
   return listed || (edid.read && (edid.present || !edid.listed.empty()));
+}
+
+/*!
+ * \brief Hades: the modes that the driver lists with a 3D layout, for kodi.log: "frame packing at
+ *        1920x1080@23.976, 1280x720@60.000; top-and-bottom at ...; side-by-side (half) at ...", or
+ *        empty where it lists none (nvidia-drm, which lists no 3D modes). A layout that is not
+ *        listed at the size of Kodi's mode is not used at it (Choose()): where a display declares
+ *        3D at 1080p only, side by side and top and bottom of a 2160p mode go out untold.
+ */
+inline std::string DeclaredLayouts(std::span<const Mode> modes)
+{
+  std::string text;
+  for (const Layout layout :
+       {Layout::FRAME_PACKING, Layout::TOP_AND_BOTTOM, Layout::SIDE_BY_SIDE_HALF})
+  {
+    std::vector<std::string> sizes;
+    for (const Mode& mode : modes)
+    {
+      if (LayoutOf(mode.flags) != layout)
+        continue;
+      char one[48];
+      std::snprintf(one, sizeof(one), "%ux%u%s@%.3f", static_cast<unsigned int>(mode.hdisplay),
+                    static_cast<unsigned int>(mode.vdisplay),
+                    (mode.flags & FLAG_INTERLACE) ? "i" : "", RefreshRate(mode));
+      if (std::ranges::find(sizes, one) == sizes.end())
+        sizes.emplace_back(one);
+    }
+    if (sizes.empty())
+      continue;
+    text += text.empty() ? "" : "; ";
+    text += LayoutName(layout);
+    text += " at ";
+    for (size_t i = 0; i < sizes.size(); ++i)
+      text += (i ? ", " : "") + sizes[i];
+  }
+  return text;
 }
 
 /*!
