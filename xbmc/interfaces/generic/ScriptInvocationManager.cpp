@@ -11,6 +11,8 @@
 #include "interfaces/generic/ILanguageInvocationHandler.h"
 #include "interfaces/generic/ILanguageInvoker.h"
 #include "interfaces/generic/LanguageInvokerThread.h"
+#include "messaging/ApplicationMessenger.h"
+#include "threads/Event.h"
 #include "threads/SystemClock.h"
 #include "utils/FileUtils.h"
 #include "utils/StringUtils.h"
@@ -410,18 +412,34 @@ int CScriptInvocationManager::ExecuteSync(
     uint32_t timeoutMs /* = 0 */,
     bool waitShutdown /* = false */)
 {
+  // Hades: a thread of a server that stops (CStopScope) does not wait for the script either: the
+  // script may wait for the app thread, which may be the one that waits for the server
+  CEvent* const stop = KODI::MESSAGING::CApplicationMessenger::CStopScope::Current();
+  if (stop && stop->Signaled())
+    return -1;
+
   int scriptId = ExecuteAsync(script, languageInvoker, addon, arguments);
   if (scriptId < 0)
     return -1;
 
   bool timeout = timeoutMs > 0;
+  bool stopped = false;
   while ((!timeout || timeoutMs > 0) && IsRunning(scriptId))
   {
     unsigned int sleepMs = 100U;
     if (timeout && timeoutMs < sleepMs)
       sleepMs = timeoutMs;
 
-    KODI::TIME::Sleep(std::chrono::milliseconds(sleepMs));
+    if (stop)
+    {
+      if (stop->Wait(std::chrono::milliseconds(sleepMs)))
+      {
+        stopped = true;
+        break;
+      }
+    }
+    else
+      KODI::TIME::Sleep(std::chrono::milliseconds(sleepMs));
 
     if (timeout)
       timeoutMs -= sleepMs;
@@ -430,7 +448,7 @@ int CScriptInvocationManager::ExecuteSync(
   if (IsRunning(scriptId))
   {
     Stop(scriptId, waitShutdown);
-    return ETIMEDOUT;
+    return stopped ? ECANCELED : ETIMEDOUT;
   }
 
   return 0;

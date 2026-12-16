@@ -360,6 +360,15 @@ public:
     CStopScope(const CStopScope&) = delete;
     CStopScope& operator=(const CStopScope&) = delete;
 
+    /*!
+     * \brief The stop of the scope of this thread, or nullptr outside one
+     *
+     * For a wait of a thread in a scope that is not a message, but may end only once the app
+     * thread goes on (a script that it runs, CScriptInvocationManager::ExecuteSync()): that wait
+     * ends too once stop is set.
+     */
+    static CEvent* Current();
+
   private:
     CEvent* m_previous;
   };
