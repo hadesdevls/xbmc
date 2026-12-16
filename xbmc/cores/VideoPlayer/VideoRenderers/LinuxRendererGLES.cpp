@@ -8,6 +8,7 @@
 
 #include "LinuxRendererGLES.h"
 
+#include "FieldShader.h"
 #include "RenderFactory.h"
 #include "ServiceBroker.h"
 #include "VideoShaders/VideoFilterShaderGLES.h"
@@ -2010,8 +2011,9 @@ void CLinuxRendererGLES::Lut3dDrawn()
       applied = m_pVideoFilterShader && m_pVideoFilterShader->HasLut3d();
     else
     {
-      const BaseYUV2RGBGLSLShader* shader =
-          m_currentField == FIELD_FULL ? m_pYUVProgShader : m_pYUVBobShader;
+      // (the shader that RenderSinglePass() drew with)
+      const BaseYUV2RGBGLSLShader* shader = KODI::FIELD_SHADER::Drawing<BaseYUV2RGBGLSLShader>(
+          m_currentField != FIELD_FULL, m_pYUVProgShader, m_pYUVBobShader);
       applied = shader && shader->HasLut3d();
     }
   }
@@ -3507,15 +3509,10 @@ void CLinuxRendererGLES::RenderSinglePass(int index, int field)
   glActiveTexture(GL_TEXTURE0);
   VerifyGLState();
 
-  Shaders::GLES::BaseYUV2RGBGLSLShader* pYUVShader;
-  if (field != FIELD_FULL && m_pYUVBobShader)
-  {
-    pYUVShader = m_pYUVBobShader;
-  }
-  else
-  {
-    pYUVShader = m_pYUVProgShader;
-  }
+  // (Hades: the shader that Lut3dDrawn() names)
+  Shaders::GLES::BaseYUV2RGBGLSLShader* pYUVShader =
+      KODI::FIELD_SHADER::Drawing<Shaders::GLES::BaseYUV2RGBGLSLShader>(
+          field != FIELD_FULL, m_pYUVProgShader, m_pYUVBobShader);
 
   pYUVShader->SetBlack(m_videoSettings.m_Brightness * 0.01f - 0.5f);
   pYUVShader->SetContrast(m_videoSettings.m_Contrast * 0.02f);
