@@ -35,6 +35,7 @@ if(TARGET ${APP_NAME_LC}::Bluray)
   list(APPEND SOURCES DVDInputStreamBluray.cpp
                       DVDInputStreamBlurayFile.cpp)
   list(APPEND HEADERS BlurayJoin.h
+                      BlurayMenuState.h
                       BlurayPreroll.h
                       BlurayTitleTime.h
                       DVDInputStreamBluray.h
