@@ -8032,6 +8032,8 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
     else if (dv.valid && dv.targetMaxNits > 0)
       // (a version 1 block gives cd/m2: as a 12-bit PQ level, SMPTE ST 2084)
       peak = NitsToPqLevel(dv.targetMaxNits);
+    // (Hades: what the TV declares, also where a peak is set by hand below: for kodi.log, DVBlackStep.h)
+    const unsigned int declaredPeak = peak;
     // Hades: ... or the peak set by hand, for a TV whose Dolby block declares a wrong one
     // (videoscreen.hadesdvcm40manual)
     if (BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVCM40MANUAL, false))
@@ -8049,7 +8051,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
                 declared ? StringUtils::Format("{:.0f} cd/m2", UTILS::PqLevelToNits(declared))
                          : std::string("none"));
     }
-    m_dvBridge->UseContentMapping(mode, peak);
+    m_dvBridge->UseContentMapping(mode, peak, declaredPeak);
   }
   // Hades: whether its frames reach the display is found for this native output
   m_dvPresentStall.Reset();
