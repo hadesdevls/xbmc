@@ -9,6 +9,7 @@
 #pragma once
 
 #include "DRMCommittedMode.h"
+#include "DRMKeepOutputs.h"
 #include "DRMModesetRetry.h"
 #include "DRMUtils.h"
 #include "DVFrameTest.h"
@@ -18,6 +19,7 @@
 #include <chrono>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -177,7 +179,35 @@ private:
                        bool strict = false);
   void FinishRequest(bool accepted);
   //! \return whether there was an output to turn off: the commit then carries that too
-  bool DisableOtherOutputs(int& flags);
+  //! \param mode (Hades) how an output that the user keeps on is left (KEEP_OUTPUTS::KeepMode):
+  //! the one that TestOutputMove() found, in the commit of a move; none otherwise, and it is then
+  //! asked of the driver first, in a request of its own
+  bool DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::KeepMode> mode = std::nullopt);
+  //! Hades: what turning off the outputs that Kodi does not use asks for (AddOtherOutputsOff())
+  struct OtherOutputsOff
+  {
+    int off{0}; //!< CRTCs that go off
+    bool changes{false}; //!< whether anything is asked at all
+    std::vector<std::string> kept; //!< outputs the user keeps on that stay on
+    std::vector<std::string> keptOff; //!< outputs the user keeps on that go off (KeepMode::OFF)
+  };
+  using AddFunction = std::function<void(CDRMObject*, const char*, uint64_t)>;
+  /*!
+   * \brief Hades: gives add what turns off the outputs that Kodi does not use: every CRTC that is
+   *        on but except, with its planes and the outputs on it but exceptConnector. A CRTC that
+   *        drives an output that the user keeps on (hades-keep-outputs) is left as mode says.
+   * \param leaving the output that Kodi leaves in a move, which is never one kept on (nullptr)
+   */
+  OtherOutputsOff AddOtherOutputsOff(const AddFunction& add,
+                                     const CDRMCrtc* except,
+                                     const CDRMConnector* exceptConnector,
+                                     const CDRMConnector* leaving,
+                                     KEEP_OUTPUTS::KeepMode mode) const;
+  //! Hades: the commit that carried the turning off of those outputs was refused: it is asked for
+  //! again a while later, three times at most for a mode
+  void OtherOutputsOffRefused(int error);
+  //! Hades: says what became of the outputs the user keeps on, when it is not what it said last
+  void LogKeptOutputs(const OtherOutputsOff& done, KEEP_OUTPUTS::KeepMode mode, int refusedError);
   void LogDVFailure(const char* stage, int error);
   //! A transport commit was refused: what the driver said of it is kept for DVRefused()
   void KeepDVRefused();
@@ -216,6 +246,15 @@ private:
   int m_refusedFlags = 0;
   //! When to turn off the outputs Kodi does not use (a second monitor)
   std::optional<std::chrono::steady_clock::time_point> m_otherOutputsOff;
+  //! Hades: how many commits that turned them off were refused since the last mode
+  //! (OtherOutputsOffRefused())
+  int m_otherOutputsTries{0};
+  //! Hades: how the next move leaves the outputs the user keeps on, as TestOutputMove() found that
+  //! the driver takes it
+  std::optional<KEEP_OUTPUTS::KeepMode> m_moveKeepMode;
+  int m_moveKeepError{0}; //!< Hades: what the driver said of the last way it did not take there
+  //! Hades: what LogKeptOutputs() said last
+  std::string m_keptLogged;
 
   class CDRMAtomicRequest
   {

@@ -1,5 +1,6 @@
 /*
  *  Copyright (C) 2026 harment
+ *  Copyright (C) 2026 Hades
  *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
  *
  *  SPDX-License-Identifier: GPL-2.0-or-later
@@ -10,8 +11,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <istream>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace KODI
@@ -100,6 +104,34 @@ public:
     return slash == std::string::npos ? node : node.substr(slash + 1);
   }
 
+  /*!
+   * \brief Hades: the entries that name none of the outputs that were looked at, in the order of
+   *        the file, for the log: a name with a typing error, or of an output that is not there
+   *        ("*" names any output, and is in the list only when no output was looked at)
+   * \param seen the outputs, as (node of the device, name of the output): those of the device
+   *        that Kodi uses and of each other one that drives a display
+   */
+  std::vector<std::string> Unmatched(
+      const std::vector<std::pair<std::string, std::string>>& seen) const
+  {
+    std::vector<std::string> unmatched;
+    if (m_all && seen.empty())
+      unmatched.emplace_back("*");
+    for (const std::string& entry : m_entries)
+    {
+      const bool named = std::ranges::any_of(
+          seen,
+          [&entry](const auto& output)
+          {
+            const std::string name = Lower(output.second);
+            return entry == name || entry == Lower(CardOfNode(output.first)) + "-" + name;
+          });
+      if (!named && std::ranges::find(unmatched, entry) == unmatched.end())
+        unmatched.emplace_back(entry);
+    }
+    return unmatched;
+  }
+
 private:
   static std::string Trim(const std::string& text)
   {
@@ -119,6 +151,59 @@ private:
   bool m_all{false};
   std::vector<std::string> m_entries;
 };
+
+/*!
+ * \brief Hades: how an output of the device that Kodi uses, which the user keeps on, is left by the
+ *        commit that turns the other outputs off (CDRMAtomic::DisableOtherOutputs())
+ *
+ * Read in the drivers (Linux 7.3.1, nvidia-open 615.78.08): amdgpu refuses a CRTC that is on
+ * without its primary plane (amdgpu_dm_crtc_helper_atomic_check(): "Can't enable a CRTC without
+ * enabling the primary plane"), which Kodi knows as QUIRK_NEEDSPRIMARY; i915 and xe (the same
+ * display code) keep a pipe on with no plane, black; nvidia-drm asks nothing of the planes of a
+ * CRTC (nv_drm_crtc_atomic_check()) and gives NVKMS a layer without a surface as disabled. What a
+ * driver takes is asked of it all the same, in a commit that only asks (TEST_ONLY), in the order
+ * of KeepModes().
+ */
+enum class KeepMode
+{
+  DETACHED, //!< on, with its planes detached: black
+  UNTOUCHED, //!< on, as it was: it shows what it showed (the console)
+  OFF, //!< off, as without the file
+};
+
+//! \brief Hades: the ways to ask the driver for, in that order: black, where the driver can keep
+//! a CRTC on with no plane on it (not where it needs a primary plane); then as it was; then off,
+//! as without the file, so that the other outputs never stay on because one is kept
+inline std::vector<KeepMode> KeepModes(bool needsPrimary)
+{
+  if (needsPrimary)
+    return {KeepMode::UNTOUCHED, KeepMode::OFF};
+  return {KeepMode::DETACHED, KeepMode::UNTOUCHED, KeepMode::OFF};
+}
+
+//! \brief Hades: the first of KeepModes() that takes() says the driver takes; none when it takes
+//! none of them
+template<typename Takes>
+std::optional<KeepMode> FirstTaken(bool needsPrimary, Takes&& takes)
+{
+  for (const KeepMode mode : KeepModes(needsPrimary))
+  {
+    if (takes(mode))
+      return mode;
+  }
+  return std::nullopt;
+}
+
+//! \brief Hades: the CRTC that drives an output of another graphics device: the one its atomic
+//! state names (its property CRTC_ID), where the driver tells it, which is what the driver itself
+//! goes by; else the one of its encoder (legacy, and 0 where a driver leaves encoder_id 0);
+//! 0 when it drives none
+inline uint32_t CrtcOfOutput(std::optional<uint64_t> atomicCrtc, uint32_t encoderCrtc)
+{
+  if (atomicCrtc)
+    return static_cast<uint32_t>(*atomicCrtc);
+  return encoderCrtc;
+}
 
 } // namespace KEEP_OUTPUTS
 } // namespace GBM

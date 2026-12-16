@@ -321,6 +321,14 @@ protected:
   //! Hades: whether the user keeps this output on for its sound. \param node the device
   //! ("/dev/dri/card1"), \param connector the name of the output ("DP-1")
   static bool KeepsOutputOn(const std::string& node, const std::string& connector);
+  //! Hades: says, once, which entries of hades-keep-outputs name none of the outputs of this
+  //! device and of those that DisableOtherDevices() looked at, and which outputs of this device
+  //! that it names drive nothing (DisableOtherOutputs() says what became of the others)
+  void ReportKeptOutputs();
+  //! Hades: the outputs of the other devices that DisableOtherDevices() looked at, as (node,
+  //! name), for ReportKeptOutputs()
+  std::vector<std::pair<std::string, std::string>> m_keepSeen;
+  bool m_keepReported{false}; //!< Hades: see ReportKeptOutputs()
 
   int m_fd{-1};
   CDRMConnector* m_connector{nullptr};
