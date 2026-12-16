@@ -455,6 +455,10 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
     return false;
   }
 
+  // Hades: where the driver is told of a half 3D layout by the HDMI vendor InfoFrame
+  // (nvidia-drm), it is given, or taken away, with the commit of this mode
+  PrepareStereoInfoFrame(res);
+
   struct gbm_bo* bo = nullptr;
 
   if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
@@ -476,6 +480,7 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
     FlipPage(true, false, false);
 
   // Hades: where a 3D mode was asked for, or the output was in one, what it is in now
+  CheckStereoInfoFrame();
   CheckStereoOutput();
 
   auto delay =
@@ -530,11 +535,35 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
     return false;
   }
 
-  offers = STEREO::Offers(m_DRM->GetStereoModes());
+  const std::vector<STEREO::Mode> modes = m_DRM->GetStereoModes();
+  offers = STEREO::Offers(modes);
   allowed.framePacking = !m_stereoRefusedFramePacking;
   allowed.halfModes = !m_stereoRefusedHalfModes;
-  allowed.infoFrame = false;
+  allowed.infoFrame = !m_stereoRefusedInfoFrame;
   allowed.otherSize = !CResolutionUtils::HasWhitelist();
+
+  // A driver that takes the HDMI vendor InfoFrame from its user (nvidia-drm) can tell the
+  // display of a half layout in the 2D mode, for the timings that the display's EDID says it
+  // takes in that layout, where the driver lists no mode for it. (Not looked up for the
+  // question of another thread, which is about frame packing.)
+  CDRMConnector* connector = m_DRM->GetConnector();
+  if (drawing && allowed.infoFrame && connector->GetType() == "HDMI-A" &&
+      connector->SupportsProperty("NV_HDMI_VSIF_METADATA"))
+  {
+    const std::vector<uint8_t> raw = connector->GetEDID();
+    const STEREO::Edid3D edid = STEREO::Parse(raw);
+    if (edid.read)
+    {
+      for (STEREO::Offer& offer : offers)
+      {
+        const uint8_t vic = STEREO::VicOf(modes[offer.base]);
+        offer.infoFrameTopAndBottom =
+            offer.topAndBottom < 0 && STEREO::Supports(edid, vic, STEREO::Layout::TOP_AND_BOTTOM);
+        offer.infoFrameSideBySide =
+            offer.sideBySide < 0 && STEREO::Supports(edid, vic, STEREO::Layout::SIDE_BY_SIDE_HALF);
+      }
+    }
+  }
   return true;
 }
 
@@ -560,18 +589,23 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   {
     choice = STEREO::Choose(offers, base, ArrangementOf(mode), allowed);
     if (choice.layout == STEREO::Layout::NONE)
-      reason = allowed.framePacking && allowed.halfModes
+      reason = allowed.framePacking && allowed.halfModes && allowed.infoFrame
                    ? "the display has no 3D mode for it at this refresh rate"
-                   : "the driver did not take the 3D modes that the display has for it";
+                   : "the driver did not take what the display has for it";
     else
       reason = "its modes cannot be read";
   }
 
+  // Told by the vendor InfoFrame in the mode of the resolution itself: the resolution is set
+  // as it is, and the InfoFrame goes with it (PrepareStereoInfoFrame()).
+  if (choice.infoFrame && choice.mode == base)
+    return false;
+
   // what Kodi is told of the mode to set, and of the 2D mode whose timing that one has
   RESOLUTION_INFO chosen;
   RESOLUTION_INFO timing;
-  if (choice.layout == STEREO::Layout::NONE || choice.infoFrame ||
-      !m_DRM->GetModeInfo(choice.mode, chosen) || !m_DRM->GetModeInfo(choice.base, timing))
+  if (choice.layout == STEREO::Layout::NONE || !m_DRM->GetModeInfo(choice.mode, chosen) ||
+      !m_DRM->GetModeInfo(choice.base, timing))
   {
     TellStereoOutput(StringUtils::Format(
         "none for {}: {}. The two halves go out as they are, and the display is switched to 3D "
@@ -617,6 +651,8 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   }
   else
   {
+    // A mode of another size: the 3D mode of a half layout or, where the display is told by
+    // the vendor InfoFrame, the 2D mode that it is told in.
     info = chosen;
     info.strOutput = entry.strOutput;
     gfx.ResetOverscan(info);
@@ -654,17 +690,17 @@ void CWinSystemGbm::TellStereoOutput(const std::string& status)
   CLog::Log(LOGINFO, "3D output: {}", status);
 }
 
-void CWinSystemGbm::RefuseStereoOutput(STEREO::Layout layout, const std::string& why)
+void CWinSystemGbm::RefuseStereoOutput(std::atomic<bool>& refused,
+                                       const char* what,
+                                       const std::string& why)
 {
-  auto& refused = layout == STEREO::Layout::FRAME_PACKING ? m_stereoRefusedFramePacking
-                                                          : m_stereoRefusedHalfModes;
   if (refused.exchange(true))
     return;
 
   CLog::Log(LOGINFO,
             "3D output: {} is not used: {}. What comes next in the choice is taken; it is tried "
             "again when the eyes are next drawn split",
-            STEREO::LayoutName(layout), why);
+            what, why);
   // The resolution is set once more, for what is chosen without it
   CServiceBroker::GetAppMessenger()->PostMsg(
       TMSG_SETVIDEORESOLUTION, static_cast<int>(GetGfxContext().GetVideoResolution()), 1);
@@ -678,9 +714,137 @@ bool CWinSystemGbm::StereoWindowFailed(const RESOLUTION_INFO& res,
   if (layout == STEREO::Layout::NONE)
     return false;
 
-  RefuseStereoOutput(layout, why);
+  RefuseStereoOutput(layout == STEREO::Layout::FRAME_PACKING ? m_stereoRefusedFramePacking
+                                                             : m_stereoRefusedHalfModes,
+                     STEREO::LayoutName(layout), why);
   plain = CDisplaySettings::GetInstance().GetResolutionInfo(GetGfxContext().GetVideoResolution());
   return true;
+}
+
+void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
+{
+  m_stereoInfoFrameQueued = false;
+  const RenderStereoMode drawn = GetGfxContext().GetStereoMode();
+
+  // Nothing here is for a mode that is set while the eyes are not drawn split and the driver
+  // has no InfoFrame from here: every mode that is set without a 3D display.
+  if (!IsSplitStereoMode(drawn) && !m_stereoInfoFrame.IsValid())
+    return;
+
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = m_DRM->GetConnector();
+  if (!drm || !connector)
+    return;
+
+  // Never with a mode that has a 3D layout: the driver tells the display of that mode itself,
+  // and what it is given here would be sent in place of what it tells.
+  STEREO::Layout wanted = STEREO::Layout::NONE;
+  const drmModeModeInfo* mode = m_DRM->GetSelectedMode();
+  if (IsSplitStereoMode(drawn) && mode && STEREO::LayoutOf(mode->flags) == STEREO::Layout::NONE &&
+      !res.strId.empty())
+  {
+    std::vector<STEREO::Offer> offers;
+    STEREO::Allowed allowed;
+    const char* reason = nullptr;
+    if (GetStereoOffers(offers, allowed, reason, true))
+    {
+      const int base = std::atoi(res.strId.c_str());
+      const STEREO::Choice choice = STEREO::Choose(offers, base, ArrangementOf(drawn), allowed);
+      if (choice.infoFrame && choice.mode == base)
+        wanted = choice.layout;
+    }
+  }
+
+  // (the driver has it already, or has none and none is wanted)
+  if (wanted == m_stereoInfoFrameLayout)
+    return;
+
+  if (wanted != STEREO::Layout::NONE)
+  {
+    const STEREO::InfoFramePayload payload = STEREO::HalfLayoutInfoFrame(wanted);
+    CDRMPropertyBlob blob(drm->GetFileDescriptor(), payload.bytes.data(), payload.size);
+    if (payload.size != 0 && blob.IsValid() &&
+        drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", blob.Get()))
+    {
+      m_stereoInfoFramePending = std::move(blob);
+      m_stereoInfoFrameAsked = wanted;
+      m_stereoInfoFrameQueued = true;
+      return;
+    }
+
+    RefuseStereoOutput(m_stereoRefusedInfoFrame, "the HDMI vendor InfoFrame of a half layout",
+                       "it could not be made for the driver");
+    if (!m_stereoInfoFrame.IsValid())
+      return;
+  }
+
+  // None is wanted, and the driver has one from here: it is taken away with this commit
+  if (drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0))
+  {
+    m_stereoInfoFrameAsked = STEREO::Layout::NONE;
+    m_stereoInfoFrameQueued = true;
+  }
+}
+
+void CWinSystemGbm::CheckStereoInfoFrame()
+{
+  if (!m_stereoInfoFrameQueued)
+    return;
+  m_stereoInfoFrameQueued = false;
+
+  // What the driver took: the properties of a commit are kept when it is accepted
+  // (CDRMAtomic::FinishRequest()), and those of the commit before it when it is not.
+  CDRMConnector* connector = m_DRM->GetConnector();
+  const uint64_t has =
+      connector ? connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) : 0;
+
+  if (m_stereoInfoFrameAsked != STEREO::Layout::NONE)
+  {
+    if (m_stereoInfoFramePending.IsValid() && has == m_stereoInfoFramePending.Get())
+    {
+      // (the one that the driver had before, if any, goes with this)
+      m_stereoInfoFrame = std::move(m_stereoInfoFramePending);
+      m_stereoInfoFrameLayout = m_stereoInfoFrameAsked;
+      m_stereoInfoFrameTries = 0;
+      const RESOLUTION_INFO mode = m_DRM->GetCurrentMode();
+      TellStereoOutput(StringUtils::Format(
+          "{} with {}, told by the HDMI vendor InfoFrame in that 2D mode",
+          STEREO::LayoutName(m_stereoInfoFrameLayout), mode.strMode));
+    }
+    else
+    {
+      m_stereoInfoFramePending = CDRMPropertyBlob();
+      RefuseStereoOutput(m_stereoRefusedInfoFrame, "the HDMI vendor InfoFrame of a half layout",
+                         "the driver did not take the commit with it");
+    }
+    return;
+  }
+
+  if (has == 0)
+  {
+    m_stereoInfoFrame = CDRMPropertyBlob();
+    m_stereoInfoFrameLayout = STEREO::Layout::NONE;
+    m_stereoInfoFrameTries = 0;
+    const drmModeModeInfo* mode = m_DRM->GetSelectedMode();
+    if (!mode || STEREO::LayoutOf(mode->flags) == STEREO::Layout::NONE)
+      TellStereoOutput("off: the display is no longer told of a 3D layout");
+    return;
+  }
+
+  // It was to be taken away and the driver still has it: the display would show a 2D picture
+  // as two eyes. The mode is set again, a few times.
+  constexpr int TRIES = 3;
+  if (m_stereoInfoFrameTries < TRIES)
+  {
+    ++m_stereoInfoFrameTries;
+    CLog::Log(LOGWARNING,
+              "3D output: the driver still sends the vendor InfoFrame of a half layout (it did "
+              "not take the commit that takes it away): the mode is set again ({} of {})",
+              m_stereoInfoFrameTries, TRIES);
+    m_DRM->AllowModeset();
+    CServiceBroker::GetAppMessenger()->PostMsg(
+        TMSG_SETVIDEORESOLUTION, static_cast<int>(GetGfxContext().GetVideoResolution()), 1);
+  }
 }
 
 void CWinSystemGbm::CheckStereoOutput()
@@ -692,7 +856,7 @@ void CWinSystemGbm::CheckStereoOutput()
   // Nothing here is for a 2D mode that is set while the output is in no 3D mode, the eyes are
   // not drawn split and nothing was refused: every mode that is set without a 3D display.
   if (asked == STEREO::Layout::NONE && m_stereoLayout == STEREO::Layout::NONE && !split &&
-      !m_stereoRefusedFramePacking && !m_stereoRefusedHalfModes)
+      !m_stereoRefusedFramePacking && !m_stereoRefusedHalfModes && !m_stereoRefusedInfoFrame)
     return;
 
   // The eyes are drawn another way: what was refused may be tried when they are next split
@@ -700,6 +864,7 @@ void CWinSystemGbm::CheckStereoOutput()
   {
     m_stereoRefusedFramePacking = false;
     m_stereoRefusedHalfModes = false;
+    m_stereoRefusedInfoFrame = false;
   }
 
   if (asked == STEREO::Layout::NONE && m_stereoLayout == STEREO::Layout::NONE)
@@ -714,7 +879,10 @@ void CWinSystemGbm::CheckStereoOutput()
 
   if (asked != STEREO::Layout::NONE && shown != asked)
   {
-    RefuseStereoOutput(asked, "the driver did not take its mode (the kernel log may say why)");
+    RefuseStereoOutput(asked == STEREO::Layout::FRAME_PACKING ? m_stereoRefusedFramePacking
+                                                              : m_stereoRefusedHalfModes,
+                       STEREO::LayoutName(asked),
+                       "the driver did not take its mode (the kernel log may say why)");
     return;
   }
 
