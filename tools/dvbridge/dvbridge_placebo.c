@@ -263,3 +263,40 @@ bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
     out->repr.dovi = &out->dovi;
     return true;
 }
+
+bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbridge_level1 *out)
+{
+    if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
+        !dvbridge_dv_readable(metadata, bytes))
+        return false;
+    *out = (struct dvbridge_level1){0};
+    const AVDOVIMetadata *m = metadata;
+    const AVDOVIDmData *l1 = av_dovi_find_level(m, 1);
+    if (!l1)
+        return false;
+    out->l1[0] = l1->l1.min_pq;
+    out->l1[1] = l1->l1.max_pq;
+    out->l1[2] = l1->l1.avg_pq;
+    /* (as libplacebo maps level 1, so that a picture without level 3 is mapped as before) */
+    out->min = l1->l1.min_pq / 4095.0f;
+    out->max = l1->l1.max_pq / 4095.0f;
+    out->avg = l1->l1.avg_pq / 4095.0f;
+    const AVDOVIDmData *l3 = av_dovi_find_level(m, 3);
+    if (!l3)
+        return true;
+    out->level3 = true;
+    out->offset[0] = (int)l3->l3.min_pq_offset - 2048;
+    out->offset[1] = (int)l3->l3.max_pq_offset - 2048;
+    out->offset[2] = (int)l3->l3.avg_pq_offset - 2048;
+    const double mn = l1->l1.min_pq / 4095.0 + out->offset[0] / 2048.0;
+    const double mx = l1->l1.max_pq / 4095.0 + out->offset[1] / 2048.0;
+    const double av = l1->l1.avg_pq / 4095.0 + out->offset[2] / 2048.0;
+    if (!(0 <= mn && mn < av && av < mx && mx <= 1))
+        return true; /* ST 2094-10 6.1.9: the level 1 block alone */
+    out->applied = true;
+    /* (an offset of 0 leaves the value of level 1 as it is, bit for bit) */
+    out->min += out->offset[0] / 2048.0f;
+    out->max += out->offset[1] / 2048.0f;
+    out->avg += out->offset[2] / 2048.0f;
+    return true;
+}

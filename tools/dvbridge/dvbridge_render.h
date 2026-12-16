@@ -51,6 +51,12 @@ struct dvbridge_render_notes {
     unsigned bl_bits, rpu_bl_bits;   /* for bl_depth: of the layer, and of the RPU */
     unsigned el_bits, rpu_el_bits;   /* for el_depth */
     struct dvbridge_reading reading; /* of the frame that brought those of the reading */
+    /* Hades: a picture of this stream was mapped to the display with the level 3 offsets of its metadata
+     * added to their level 1 (level3_added; level3 is that first picture's), or with level 1 alone
+     * because its level 3 offsets broke ST 2094-10 6.1.9 (level3_refused; level3_not_used):
+     * dvbridge_level1_effective() */
+    bool level3_added, level3_refused;
+    struct dvbridge_level1 level3, level3_not_used;
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);

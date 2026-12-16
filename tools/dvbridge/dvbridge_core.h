@@ -138,6 +138,21 @@ struct dvbridge_reading {
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;
 };
+/* Hades: level 1 with the offsets of level 3 added, as SMPTE ST 2094-10:2021 6.1.6 to 6.1.9 define them:
+ * offsets "in the same unit" as the level 1 values (PQ in [0, 1]) "to be added" to them, coded in an RPU
+ * as 2048 + 2048 x the offset (dovi_tool's XML import), and the sums have to keep 0 <= min < avg < max <= 1
+ * (6.1.9). Where they do not, the level 1 block alone is taken: Dolby's tools write a black shot of content
+ * mapping v4.0 as level 1 at the floors of v2.9 with offsets that bring it to 0, 0, 0, which 6.1.9 does not
+ * take, and libplacebo would take a maximum of 0 as no metadata at all (and map from the mastering
+ * display's peak). Only the mapping of a picture to a display reads this (dvbridge_level1_effective());
+ * the metadata sent to a display are the RPU's, untouched. */
+struct dvbridge_level1 {
+    bool level3;         /* the metadata have a level 3 block */
+    bool applied;        /* ... and its offsets are added (the sums keep 6.1.9) */
+    unsigned l1[3];      /* the level 1 block: min, max, avg (codes of 4095) */
+    int offset[3];       /* the level 3 block: the min, max and avg offsets in its codes, less 2048 */
+    float min, max, avg; /* PQ in [0, 1]: level 1 + level 3 where applied, else level 1 */
+};
 bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
                                 struct dvbridge_reading *reading);
 

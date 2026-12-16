@@ -20,6 +20,8 @@ enum {
     NOTE_EL_DEPTH = 8,
     NOTE_PAIRS_MISSED = 16,
     NOTE_CM40_DROPPED = 32,
+    NOTE_LEVEL3 = 64,
+    NOTE_LEVEL3_REFUSED = 128,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -373,7 +375,10 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
 static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport);
 static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                            struct pl_color_space *source, struct pl_color_space *target,
-                           struct pl_color_map_params *params);
+                           struct pl_color_map_params *params,
+                           const struct dvbridge_level1 *level1);
+static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, const void *metadata,
+                                                  size_t bytes, struct dvbridge_level1 *level1);
 static bool fine_gamut_table(const struct dvbridge_renderer *r, bool ll);
 static bool gamut_table_retry(struct dvbridge_renderer *r, bool fine, bool ok);
 static void gamut_table_kept(struct dvbridge_renderer *r, bool ok);
@@ -482,6 +487,8 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->el_depth = r->fresh & NOTE_EL_DEPTH;
     notes->pairs_missed = r->fresh & NOTE_PAIRS_MISSED;
     notes->cm40_dropped = r->fresh & NOTE_CM40_DROPPED;
+    notes->level3_added = r->fresh & NOTE_LEVEL3;
+    notes->level3_refused = r->fresh & NOTE_LEVEL3_REFUSED;
     r->fresh = 0;
     return true;
 }
@@ -1167,7 +1174,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
      * same mapping) and within its peak; the test pattern covers the raster, bars too */
     struct pl_color_map_params ll_color;
     if (r->low_latency) {
-        map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color);
+        struct dvbridge_level1 level1;
+        map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color,
+                       level1_noted(r, metadata, bytes, &level1));
         params.color_map_params = &ll_color;
         mask.low_latency = true;
         mask.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.peak);
@@ -1501,10 +1510,38 @@ static const int *gamut_table_size(struct dvbridge_renderer *r)
     return size;
 }
 
+/* Hades: level 1 with level 3 for the mapping of a picture to a display (dvbridge_level1_effective()),
+ * and the offsets noted for the log, once each in a stream: of the first picture whose offsets are
+ * added, and of the first whose offsets 6.1.9 refuses. NULL where the metadata have no level 1. */
+static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, const void *metadata,
+                                                  size_t bytes, struct dvbridge_level1 *level1)
+{
+    if (!dvbridge_level1_effective(metadata, bytes, level1))
+        return NULL;
+    if (level1->level3 && level1->applied && note(r, NOTE_LEVEL3))
+        r->notes.level3 = *level1;
+    else if (level1->level3 && !level1->applied && note(r, NOTE_LEVEL3_REFUSED))
+        r->notes.level3_not_used = *level1;
+    return level1;
+}
+
 static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                            struct pl_color_space *source, struct pl_color_space *target,
-                           struct pl_color_map_params *params)
+                           struct pl_color_map_params *params,
+                           const struct dvbridge_level1 *level1)
 {
+    /* Hades: the brightest and the average of the scene that libplacebo maps by
+     * (PL_HDR_METADATA_CIE_Y: max_pq_y, avg_pq_y; it does not read the minimum) are those of level 1
+     * with the offsets of level 3 where the metadata have them and ST 2094-10 6.1.9 allows them
+     * (dvbridge_level1_effective()); without level 3 they stay as dvbridge_map_color() set them, so
+     * that such a picture is mapped as before, bit for bit. Measured on the software bridge (RC5): with
+     * the level 3 offsets of the streams at hand (the averages under the floors of content mapping v2.9,
+     * and black shots) BT.2390, spline and SDR give the same bytes; an offset that a colourist sets
+     * moves the mapping as it moves level 1. */
+    if (level1 && level1->applied) {
+        source->hdr.max_pq_y = level1->max;
+        source->hdr.avg_pq_y = level1->avg;
+    }
     if (m->source_known)
         source->hdr.prim = (struct pl_raw_primaries){
             .red = {m->source_xy[0], m->source_xy[1]}, .green = {m->source_xy[2], m->source_xy[3]},
@@ -1760,7 +1797,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const bool peak_hook =
         r->hdr10_mapping.enabled && r->hdr10_mapping.target != DVBRIDGE_HDR10_TARGET_SDR;
     if (r->hdr10_mapping.enabled) {
-        map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping);
+        struct dvbridge_level1 level1;
+        map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping,
+                       level1_noted(r, metadata, bytes, &level1));
         params.color_map_params = &mapping;
     }
     if (peak_hook) {
