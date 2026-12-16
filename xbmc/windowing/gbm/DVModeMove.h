@@ -46,6 +46,10 @@ namespace GBM
  * with waiting), or of an SDR video that opens and that they carry (videoscreen.hadesdvsdrvideo:
  * CDVMenus::CarriesSdr(), sdrOpens). Another video that opens ends their transport with its change.
  *
+ * Hades: never into a mode, and never to a video, for another Dolby Vision signal than the one that the output
+ * carries (otherSignal: Standard, Low-Latency, the HDMI 1.4b signalling). Their settings are read again as each
+ * video starts; such a video ends the transport with its change of mode, and starts its own.
+ *
  * Anything else ends native output as before. A frame that carries the mode and that the driver
  * refuses counts as any refused frame: the ordinary output comes back after them, in the new
  * mode, in one commit with it.
@@ -77,12 +81,17 @@ public:
     bool videoOpens = false;
     //! ... and that video is SDR, which the menus carry with the setting for it (CDVMenus::CarriesSdr())
     bool sdrOpens = false;
+    //! Hades: native output holds the output in another Dolby Vision signal than the one that a video that
+    //! starts now goes out in (the settings of Low-Latency and of the HDMI 1.4b signalling, read again as each
+    //! video starts, or the display): the transport is never moved into a mode for it
+    bool otherSignal = false;
   };
 
   static bool Moves(const State& s)
   {
     return s.captured && s.transportLive && !s.disabled && s.joins && s.transportMode &&
            !s.linkFromScratch &&
+           !s.otherSignal &&
            ((s.rendererNative && !s.endWaits) || (s.endWaits && s.nativeOpens) ||
             // Hades: the menus in Dolby Vision go on into a mode of the menus, or into the mode of a
             // video that opens and goes out natively, or of an SDR video that they carry; not into that
@@ -93,9 +102,13 @@ public:
 
   //! \param waiting the end of the video before waits for a change of mode, or a move keeps the
   //!        output for the next video
+  //! \param otherSignal Hades: the output is held in another Dolby Vision signal than the one that
+  //!        the video goes out in (State::otherSignal): it is not handed over; the video ends it
   static bool HandsOver(bool captured, bool picture, bool rendererNative, bool keepsSurface,
-                        bool waiting)
+                        bool waiting, bool otherSignal)
   {
+    if (otherSignal)
+      return false;
     return captured && picture && rendererNative && keepsSurface && waiting;
   }
 

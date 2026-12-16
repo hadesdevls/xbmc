@@ -7917,6 +7917,15 @@ bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage, const st
   return false;
 }
 
+bool CWinSystemGbmGLESContext::HeldSignalIsNow() const
+{
+  if (!m_outputHandover.HoldsOutput() || m_outputHandover.HeldHdr10Tunnel())
+    return true;
+  const DV_DISPLAY::Signal now = NativeDVSignal();
+  return m_outputHandover.HeldLowLatency() == (now == DV_DISPLAY::Signal::LOW_LATENCY) &&
+         m_outputHandover.HeldHdmi14b() == (now == DV_DISPLAY::Signal::HDMI14B);
+}
+
 bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
 {
   m_dvBeginCode = "";
@@ -7932,9 +7941,25 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
     return DVBridgeBeginRejected("output-mode-depth-or-gles3");
   if (m_outputHandover.HoldsOutput())
   {
-    if (m_dvBridge && m_guiCompositing && m_compositeShader)
-      return true;
-    return DVBridgeBeginRejected("gui-compositing");
+    if (!m_dvBridge || !m_guiCompositing || !m_compositeShader)
+      return DVBridgeBeginRejected("gui-compositing");
+    // Hades: Low-Latency that goes on from the video before or from the menus
+    // (CDVModeMove::HandsOver()): this video's pictures are mapped by its own mapping
+    // (TakeDVLowLatencyMapping(): the gamut of its mastering display, and the settings of
+    // Low-Latency read when it started), not by that of what had the output before it; given to
+    // the bridge once, where it is another one. Fail closed: without one, or with one that the
+    // bridge does not take, its frames are not shown, and native output ends after them.
+    if (!hdr10Tunnel && m_outputHandover.HeldLowLatency() &&
+        !m_dvBridge->LowLatencyMappingIs(m_dvLowLatencyMapping))
+    {
+      if (!m_dvLowLatencyMapping.enabled)
+        return DVBridgeBeginRejected("low-latency-mapping");
+      if (!m_dvBridge->SetLowLatency(&m_dvLowLatencyMapping))
+        return DVBridgeBeginRejected("low-latency-renderer");
+      CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency goes on with the mapping of this "
+                         "video (the line of its mapping above)");
+    }
+    return true;
   }
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm)
@@ -8565,7 +8590,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
       !m_outputHandover.HeldHdmi14b() && !m_outputHandover.HeldHdr10Tunnel() &&
       !NativeDVLowLatency() && !NativeDVHdmi14b() &&
       CDVModeMove::HandsOver(m_outputHandover.HoldsOutput(), true, m_dvRendererNative,
-                             VideoOutputKeepsSurface(picture), true))
+                             VideoOutputKeepsSurface(picture), true, !HeldSignalIsNow()))
   {
     DVMenusHandToVideo();
     return CWinSystemGbmEGLContext::SetVideoOutput(picture);
@@ -8599,7 +8624,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   if (const bool waiting = m_dvEndDeferred || m_dvHandOver || m_dvStartWaits;
       picture && waiting &&
       CDVModeMove::HandsOver(m_outputHandover.HoldsOutput(), true, m_dvRendererNative,
-                             VideoOutputKeepsSurface(picture), waiting))
+                             VideoOutputKeepsSurface(picture), waiting, !HeldSignalIsNow()))
   {
     const bool started = m_dvStartWaits.exchange(false);
     m_dvEndDeferred = false;
@@ -8627,6 +8652,14 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
                 m_dvMovePending ? ", whose mode its next frame carries" : "");
     return CWinSystemGbmEGLContext::SetVideoOutput(picture);
   }
+  // Hades: a video that goes out in another Dolby Vision signal than the one that native output
+  // holds the output in (CDVModeMove::HandsOver()): restored below, and it starts its own
+  if (picture && (m_dvEndDeferred || m_dvHandOver) && m_outputHandover.HoldsOutput() &&
+      !HeldSignalIsNow())
+    CLog::Log(LOGINFO,
+              "DVBridge: the next video goes out in another Dolby Vision signal than native output "
+              "does now (the settings of Low-Latency and of the HDMI 1.4b signalling are read again "
+              "as a video starts): the ordinary output is restored first, and it starts its own");
   // Hades: a renderer that does not take the output set up for its video (CDVStartSignal): it does
   // not draw natively, or it makes another output surface; restored below, before its own output
   if (picture && m_dvStartWaits)
@@ -10003,6 +10036,8 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   state.endWaits = m_dvEndDeferred;
   state.nativeOpens = nativeOpens;
   state.linkFromScratch = m_outputHandover.HeldLinkFromScratch();
+  // Hades: ... and never for a video that goes out in another Dolby Vision signal
+  state.otherSignal = !HeldSignalIsNow();
   // Hades: the menus in Dolby Vision (CDVMenus), and whether a video opens with this change
   state.menus = m_dvMenus;
   state.videoOpens = OutputToldFor(res) != 0;

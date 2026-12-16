@@ -210,6 +210,11 @@ public:
   //! \param guiTransfer ... and the transfer that the GUI is composited for (the picture's: PQ or
   //! HLG; 0: PQ)
   bool BeginDVBridge(bool hdr10Tunnel = false, int guiTransfer = 0);
+  //! Hades: the Dolby Vision signal that native output holds the output in (Standard, Low-Latency,
+  //! the HDMI 1.4b signalling) is the one that a video that starts now goes out in (NativeDVSignal(),
+  //! whose settings are read again as each video starts); true where nothing is held, and for HDR
+  //! over the tunnel, which is none of them
+  bool HeldSignalIsNow() const;
   //! Hades: this picture goes out over the tunnel of HDR (HDR10Tunnel.h): decided from the setting,
   //! the
   //! driver, the display, the picture, the mode and what the ordinary output would send. Any
