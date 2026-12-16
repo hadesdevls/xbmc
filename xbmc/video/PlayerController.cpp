@@ -33,6 +33,7 @@
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "video/PlayerControllerActions.h"
+#include "video/SubtitleShiftStep.h"
 #include "video/VideoStreamSelect.h"
 #include "video/dialogs/GUIDialogAudioSettings.h"
 #include "video/guilib/VideoStreamSelectHelper.h"
@@ -410,12 +411,16 @@ bool CPlayerController::OnAction(const CAction &action)
                                                          settings->GetVerticalMarginPerc());
         }
 
+        // Hades: "step" moves one fixed step, not the distance of a press (SubtitleShiftStep.h)
+        const KODI::VIDEO::SUBTITLE_SHIFT::Options options =
+            KODI::VIDEO::SUBTITLE_SHIFT::Parse(action.GetText());
         vs.m_subtitleVerticalPosition -=
-            static_cast<int>(m_movingSpeed.GetUpdatedDistance(ACTION_SUBTITLE_VSHIFT_UP));
+            options.step
+                ? KODI::VIDEO::SUBTITLE_SHIFT::StepPixels(resInfo.iHeight)
+                : static_cast<int>(m_movingSpeed.GetUpdatedDistance(ACTION_SUBTITLE_VSHIFT_UP));
         if (vs.m_subtitleVerticalPosition < resInfo.Overscan.top)
           vs.m_subtitleVerticalPosition = resInfo.Overscan.top;
-        appPlayer->SetSubtitleVerticalPosition(vs.m_subtitleVerticalPosition,
-                                               action.GetText() == "save");
+        appPlayer->SetSubtitleVerticalPosition(vs.m_subtitleVerticalPosition, options.save);
 
         ShowSlider(action.GetID(), 277, static_cast<float>(vs.m_subtitleVerticalPosition),
                    static_cast<float>(resInfo.Overscan.top), 1.0f, static_cast<float>(maxPos));
@@ -445,12 +450,16 @@ bool CPlayerController::OnAction(const CAction &action)
                                                          settings->GetVerticalMarginPerc());
         }
 
+        // Hades: "step" moves one fixed step, not the distance of a press (SubtitleShiftStep.h)
+        const KODI::VIDEO::SUBTITLE_SHIFT::Options options =
+            KODI::VIDEO::SUBTITLE_SHIFT::Parse(action.GetText());
         vs.m_subtitleVerticalPosition +=
-            static_cast<int>(m_movingSpeed.GetUpdatedDistance(ACTION_SUBTITLE_VSHIFT_DOWN));
+            options.step
+                ? KODI::VIDEO::SUBTITLE_SHIFT::StepPixels(resInfo.iHeight)
+                : static_cast<int>(m_movingSpeed.GetUpdatedDistance(ACTION_SUBTITLE_VSHIFT_DOWN));
         if (vs.m_subtitleVerticalPosition > maxPos)
           vs.m_subtitleVerticalPosition = maxPos;
-        appPlayer->SetSubtitleVerticalPosition(vs.m_subtitleVerticalPosition,
-                                               action.GetText() == "save");
+        appPlayer->SetSubtitleVerticalPosition(vs.m_subtitleVerticalPosition, options.save);
 
         ShowSlider(action.GetID(), 277, static_cast<float>(vs.m_subtitleVerticalPosition),
                    static_cast<float>(resInfo.Overscan.top), 1.0f, static_cast<float>(maxPos));
