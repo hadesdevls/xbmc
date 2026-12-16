@@ -4098,7 +4098,7 @@ msgstr ""
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, legend of the table of levels
 msgctxt "#32802"
-msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them; the others it carries to the TV as they are."
+msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them. Sent: what the TV receives."
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml

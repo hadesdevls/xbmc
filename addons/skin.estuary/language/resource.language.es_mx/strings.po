@@ -3913,8 +3913,8 @@ msgstr "Niveles de metadatos de Dolby Vision"
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, legend of the table of levels
 msgctxt "#32802"
-msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them; the others it carries to the TV as they are."
-msgstr "+ el nivel está, - no está. Que usa: Hades lee sus valores y actúa según ellos; los demás los lleva a la TV tal cual."
+msgid "+ the level is there, - it is not. Used: Hades reads its values and acts on them. Sent: what the TV receives."
+msgstr "+ el nivel está, - no está. Que usa: Hades lee sus valores y actúa según ellos. Enviados: lo que recibe la TV."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
