@@ -9299,10 +9299,7 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
   int periods = 0;
   const bool known =
       !name.empty() && period > 0.0 && CLatencyMemory::Get(LatencyMemory(), name, periods);
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-  const bool on = !advanced || advanced->m_videoMeasuredLatency;
-  const int applied = known && on ? periods : 0;
+  const int applied = known ? CLatencyMemory::Taken(LatencyOn(), LatencyMemory(), name) : 0;
   // (told when it changes: with each video, a mode, a way of presenting, or a seek that takes a
   // new measurement)
   if (!name.empty() && (name != m_latencyAppliedName || applied != m_latencyApplied))
@@ -9311,19 +9308,18 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
     m_latencyApplied = applied;
     const double latency = LagLatencyMs();
     if (applied != 0)
-      CLog::Log(
-          LOGINFO,
-          "Video: frames are chosen {} refresh period{} ({:.1f} ms) {} than Kodi's display "
-          "latency of {:.1f} ms says, at {}: as measured with this GPU, driver and build, so "
-          "that the picture goes out with its sound (<measuredlatency>false</measuredlatency> "
-          "under <video> in advancedsettings.xml leaves Kodi's latency as it is)",
-          std::abs(applied), std::abs(applied) == 1 ? "" : "s", std::abs(applied) * period,
-          applied > 0 ? "later" : "sooner", latency, MeasuredWhere(way));
+      CLog::Log(LOGINFO,
+                "Video: frames are chosen {} refresh period{} ({:.1f} ms) {} than Kodi's display "
+                "latency of {:.1f} ms says, at {}: as measured with this GPU, driver and build, so "
+                "that the picture goes out with its sound (\"Picture in step with its sound\" in "
+                "Settings > Player > Videos turns it off)",
+                std::abs(applied), std::abs(applied) == 1 ? "" : "s", std::abs(applied) * period,
+                applied > 0 ? "later" : "sooner", latency, MeasuredWhere(way));
     else if (known && periods != 0)
       CLog::Log(LOGINFO,
                 "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}, although with "
                 "this GPU, driver and build the frames were measured to be chosen {} refresh "
-                "period{} {}: <measuredlatency> is off in advancedsettings.xml",
+                "period{} {}: \"Picture in step with its sound\" is off",
                 latency, MeasuredWhere(way), std::abs(periods), std::abs(periods) == 1 ? "" : "s",
                 periods > 0 ? "later" : "sooner");
     else
@@ -9385,6 +9381,12 @@ void CWinSystemGbmGLESContext::MeasuredJudge(bool now)
     std::string then;
     if (v.periods == 0)
       then = "Kodi's latency is right";
+    else if (!LatencyOn())
+      then = StringUtils::Format("the frames would be chosen {} refresh period{} {} than it says, "
+                                 "but \"Picture in step with its sound\" is off: kept for this "
+                                 "GPU, driver and build, for when it is on",
+                                 std::abs(v.periods), std::abs(v.periods) == 1 ? "" : "s",
+                                 v.periods > 0 ? "later" : "sooner");
     else if (known && before == v.periods)
       then = StringUtils::Format("the frames are chosen {} refresh period{} {} than it says, as "
                                  "they are",
@@ -9411,8 +9413,25 @@ void CWinSystemGbmGLESContext::MeasuredJudge(bool now)
   }
 }
 
+bool CWinSystemGbmGLESContext::LatencyOn()
+{
+  if (!m_latencyOnRead)
+  {
+    m_latencyOnRead = true;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    m_latencyOn = !settings ||
+                  !settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESMEASUREDLATENCY) ||
+                  settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESMEASUREDLATENCY);
+  }
+  return m_latencyOn;
+}
+
 void CWinSystemGbmGLESContext::VideoLatencyCommit(bool newVideo)
 {
+  // (the setting as it is now, from here on: a change during a video takes effect here)
+  m_latencyOnRead = false;
+  LatencyOn();
   MeasuredJudge(true);
   std::string memory = LatencyMemory();
   for (const auto& [name, periods] : m_latencyPending)

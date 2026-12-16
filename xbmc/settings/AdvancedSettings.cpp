@@ -204,7 +204,6 @@ void CAdvancedSettings::Initialize()
   m_videoDVEarlyMask = true;
   m_videoDualModeRestart = true;
   m_videoHotplugRelink = true;
-  m_videoMeasuredLatency = true;
   m_videoDVDrawnTiles = true;
   m_videoDVGuiCache = true;
   m_videoDVGpuProfile = true;
@@ -740,7 +739,6 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvearlymask", m_videoDVEarlyMask);
     XMLUtils::GetBoolean(pElement, "dualmoderestart", m_videoDualModeRestart);
     XMLUtils::GetBoolean(pElement, "hotplugrelink", m_videoHotplugRelink);
-    XMLUtils::GetBoolean(pElement, "measuredlatency", m_videoMeasuredLatency);
     XMLUtils::GetBoolean(pElement, "dvdrawntiles", m_videoDVDrawnTiles);
     XMLUtils::GetBoolean(pElement, "dvguicache", m_videoDVGuiCache);
     XMLUtils::GetBoolean(pElement, "dvgpuprofile", m_videoDVGpuProfile);

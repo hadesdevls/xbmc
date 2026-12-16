@@ -216,6 +216,14 @@ public:
     return text;
   }
 
+  //! The periods taken for that name: what the text keeps for it while the setting is on, nothing
+  //! while it is off (what is kept stays, for when it is on again)
+  static int Taken(bool on, const std::string& all, const std::string& name)
+  {
+    int periods = 0;
+    return on && Get(all, name, periods) ? periods : 0;
+  }
+
   //! What the text has for that name; false when it has nothing (or nothing well formed)
   static bool Get(const std::string& all, const std::string& name, int& periods)
   {

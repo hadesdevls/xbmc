@@ -704,6 +704,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the question which edition of a Matroska file to play (Player > Videos): label, help
   if (labelId == 39805 || labelId == 39806)
     return CGUIUtils::GetHadesString(labelId, 32286 + (labelId - 39805));
+  // the picture in step with its sound (Player > Videos): label, help
+  if (labelId == 41030 || labelId == 41031)
+    return CGUIUtils::GetHadesString(labelId, 32530 + (labelId - 41030));
   // whole-number multiples of the frame rate in the whitelist (System > Display): label, help
   if (labelId == 39815 || labelId == 39816)
     return CGUIUtils::GetHadesString(labelId, 32245 + (labelId - 39815));
