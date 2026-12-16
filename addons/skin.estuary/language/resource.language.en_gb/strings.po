@@ -5679,6 +5679,18 @@ msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles g
 msgstr ""
 
 #: system/settings/settings.xml
+#. Hades: label of setting "subtitles.hadesinpicture" (core #63830)
+msgctxt "#55830"
+msgid "Subtitles inside the picture"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "subtitles.hadesinpicture" (core #63831)
+msgctxt "#55831"
+msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go inside the picture, just above the black bar under it, picture subtitles (Blu-ray PGS) too. What it is for: with Dolby Vision, a TV that lifts the shadows wherever something is drawn over the picture keeps the black bars black, because nothing is drawn over them. The cost: subtitles cover the bottom of the picture. Hades finds the bar itself, as for Subtitles in the black bars. Subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles, 3D videos and disc menus are left as they are. Not together with Subtitles in the black bars. Off by default."
+msgstr ""
+
+#: system/settings/settings.xml
 #. Hades: label of setting "subtitles.hadesstereodepth" (core #62390)
 msgctxt "#54390"
 msgid "Depth of subtitles and menus over 3D video"

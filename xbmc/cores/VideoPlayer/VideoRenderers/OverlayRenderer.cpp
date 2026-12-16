@@ -26,6 +26,7 @@
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
@@ -633,8 +634,12 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
         continue;
       SGroup& g = groups[i];
       const float gap = SUBTITLES::BARS::GapOf(m_rv.Height());
-      const SUBTITLES::BARS::Place place = BarsPlace(g.rect.Height(), "picture");
-      const float bottom = SUBTITLES::BARS::GroupBottom(place, g.rect.Height(), m_barsTallest, gap);
+      // (Hades: or inside the picture, just above the bar, where it reaches into it: subtitles.hadesinpicture)
+      const SUBTITLES::BARS::Place place =
+          BarsPlace(g.rect.Height(), "picture", static_cast<float>(m_subtitleVerticalMargin));
+      const float bottom =
+          m_barsInPicture ? SUBTITLES::BARS::GroupBottomAbove(place, g.rect.y2)
+                          : SUBTITLES::BARS::GroupBottom(place, g.rect.Height(), m_barsTallest, gap);
       if (bottom >= 0.0f)
       {
         m_barsTallest = std::max(m_barsTallest, g.rect.Height());
@@ -737,23 +742,40 @@ bool CRenderer::BarsApply() const
          (m_stereomode.empty() || m_stereomode == "mono") && m_rv.Height() > 0.0f;
 }
 
-SUBTITLES::BARS::Place CRenderer::BarsPlace(float need, const char* kind) const
+SUBTITLES::BARS::Place CRenderer::BarsPlace(float need, const char* kind, float margin) const
 {
   namespace BARS = SUBTITLES::BARS;
   const BARS::Rect source{m_rs.x1, m_rs.y1, m_rs.x2, m_rs.y2};
   const BARS::Rect dest{m_rd.x1, m_rd.y1, m_rd.x2, m_rd.y2};
   const BARS::Rect view{m_rv.x1, m_rv.y1, m_rv.x2, m_rv.y2};
+  // (Hades: or inside the picture, just above the bar: subtitles.hadesinpicture)
   const BARS::Place place =
-      BARS::PlaceIn(source, dest, view, m_bars, need, BARS::GapOf(m_rv.Height()));
+      m_barsInPicture ? BARS::PlaceAbove(source, dest, view, m_bars, need, margin,
+                                         BARS::GapOf(m_rv.Height()))
+                      : BARS::PlaceIn(source, dest, view, m_bars, need, BARS::GapOf(m_rv.Height()));
   // (a line in kodi.log where what is done changes: the bar, the room, and whether it holds them;
   // compared field by field, nothing made at each frame)
   const long room = std::lround(place.room);
+  const bool placed = place.inBar || place.above;
   if (!m_barsSaid.kind || std::strcmp(m_barsSaid.kind, kind) != 0 ||
       m_barsSaid.rows != m_bars.rows || m_barsSaid.height != m_bars.height ||
-      m_barsSaid.room != room || m_barsSaid.inBar != place.inBar)
+      m_barsSaid.room != room || m_barsSaid.inBar != placed)
   {
-    m_barsSaid = {kind, m_bars.rows, m_bars.height, room, place.inBar};
-    if (m_bars.rows > 0)
+    m_barsSaid = {kind, m_bars.rows, m_bars.height, room, placed};
+    if (m_barsInPicture)
+      CLog::Log(LOGINFO,
+                "Subtitles inside the picture: {}; {} {} go {}",
+                m_bars.rows > 0
+                    ? StringUtils::Format("the bar under the picture is {} of its {} rows ({})",
+                                          m_bars.rows, m_bars.height, m_bars.how ? m_bars.how : "")
+                    : std::string("no bar found inside the picture (yet: a bright scene shows it)"),
+                std::string(kind) == "text" ? "two lines of" : "these lines of", kind,
+                place.above ? StringUtils::Format("just above the bottom of the picture, {:.0f} px "
+                                                  "above the bottom of the screen, so that nothing "
+                                                  "is drawn over the bar",
+                                                  m_rv.y2 - place.blockBottom)
+                            : StringUtils::Format("where they are: {}", place.why ? place.why : ""));
+    else if (m_bars.rows > 0)
       CLog::Log(
           LOGINFO,
           "Subtitles in the bars: the bar under the picture is {} of its {} rows ({}); the room "
@@ -800,8 +822,11 @@ std::optional<double> CRenderer::BarsTextPosition(const CDVDOverlayLibass& overl
   const float frame = m_rv.Height();
   const BARS::TextSize text = BARS::TextOf(static_cast<int>(style.fontSize), style.lineSpacing,
                                            style.fontBorderSize, style.shadowSize, border, frame);
-  const BARS::Place place = BarsPlace(text.twoLines, "text");
-  if (!place.inBar)
+  // (Hades: inside the picture, the vertical margin of the subtitles above the bottom of the picture, as
+  // "Bottom of video" leaves it under a picture without bars: subtitles.hadesinpicture)
+  const float margin = static_cast<float>(style.marginVertical) / 720.0f * frame;
+  const BARS::Place place = BarsPlace(text.twoLines, "text", margin);
+  if (!place.inBar && !place.above)
     return std::nullopt;
   const double bottom = static_cast<double>(place.blockBottom - text.below - m_rv.y1);
   const double sb =

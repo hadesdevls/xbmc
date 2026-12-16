@@ -325,6 +325,7 @@ constexpr std::string_view HADES_RESET[] = {
     "bluray.hadessimulate3d",
     // Player > Subtitles
     "subtitles.hadesinbars",
+    "subtitles.hadesinpicture",
     "subtitles.bitmapzoom",
     "subtitles.bitmapposition",
     "subtitles.hadesbitmapbrightness",

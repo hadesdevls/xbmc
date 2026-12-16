@@ -28213,6 +28213,18 @@ msgctxt "#62451"
 msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go into the black bar under the picture, so that they never cover it. Hades finds the bar itself: from the Dolby Vision data of a video that has it, otherwise by measuring the picture (in a bright scene, a few seconds after the film starts; dark scenes and fades never move the subtitles, and when an IMAX scene fills more of the screen they move back up at once). Two lines must fit in the bar at your subtitle size: at a size of 38 or less they fit the bar of a 2.39:1 film on a 16:9 screen, at 34 or less that of a 2.35:1 one; otherwise subtitles stay where they are. Text subtitles and picture subtitles (Blu-ray PGS) both go there; subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles and 3D videos are left as they are. Off by default."
 msgstr ""
 
+#. Hades: label of setting "subtitles.hadesinpicture"; translated in Estuary (#55830)
+#: system/settings/settings.xml
+msgctxt "#63830"
+msgid "Subtitles inside the picture"
+msgstr ""
+
+#. Hades: help of setting "subtitles.hadesinpicture"; translated in Estuary (#55831)
+#: system/settings/settings.xml
+msgctxt "#63831"
+msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go inside the picture, just above the black bar under it, picture subtitles (Blu-ray PGS) too. What it is for: with Dolby Vision, a TV that lifts the shadows wherever something is drawn over the picture keeps the black bars black, because nothing is drawn over them. The cost: subtitles cover the bottom of the picture. Hades finds the bar itself, as for Subtitles in the black bars. Subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles, 3D videos and disc menus are left as they are. Not together with Subtitles in the black bars. Off by default."
+msgstr ""
+
 #. Hades: label of setting "subtitles.hadesstereodepth"; translated in Estuary (#54390)
 #: system/settings/settings.xml
 msgctxt "#62390"

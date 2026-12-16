@@ -187,6 +187,8 @@ public:
   static constexpr auto SETTING_SUBTITLES_ALIGN = "subtitles.align";
   //! Hades: subtitles in the black bars under the picture (VideoRenderers/SubtitleBars.h)
   static constexpr auto SETTING_SUBTITLES_HADESINBARS = "subtitles.hadesinbars";
+  //! Hades: subtitles inside the picture, just above the bar under it (SubtitleBars.h, PlaceAbove())
+  static constexpr auto SETTING_SUBTITLES_HADESINPICTURE = "subtitles.hadesinpicture";
   static constexpr auto SETTING_SUBTITLES_STEREOSCOPICDEPTH = "subtitles.stereoscopicdepth";
   //! Hades: the depth of subtitles and of the interface over a 3D video that carries none of its
   //! own: measured from the picture (HADES_STEREO_DEPTH_AUTOMATIC) or the setting above alone
