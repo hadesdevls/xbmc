@@ -787,6 +787,7 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
       m_vaapiConfig.maxReferences = CHevcDpb::References(avctx->profile, avctx->level,
                                                          avctx->coded_width, avctx->coded_height);
       m_hevcReduced = m_vaapiConfig.maxReferences < 16;
+      m_hevcReferences = static_cast<int>(m_vaapiConfig.maxReferences);
     }
   }
   else if (avctx->codec_id == AV_CODEC_ID_VP9)
@@ -899,6 +900,13 @@ bool CDecoder::Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt)
       avctx->coded_height != m_vaapiConfig.surfaceHeight ||
       avctx->width != m_vaapiConfig.vidWidth || avctx->height != m_vaapiConfig.vidHeight ||
       av_cmp_q(avctx->sample_aspect_ratio, m_vaapiConfig.aspect) != 0)
+    return false;
+
+  // Hades: a pool sized from the level of the stream (Open()) is kept while the new sequence gives
+  // it the same size, and until a pool so sized ran out of surfaces in this session
+  if (m_hevcReduced && (g_hevcFullPool.load(std::memory_order_relaxed) ||
+                        CHevcDpb::References(avctx->profile, avctx->level, avctx->coded_width,
+                                             avctx->coded_height) != m_hevcReferences))
     return false;
 
   avctx->hw_frames_ctx = av_buffer_ref(m_framesRef.get());
