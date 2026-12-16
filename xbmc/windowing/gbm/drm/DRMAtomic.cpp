@@ -8,6 +8,7 @@
 
 #include "DRMAtomic.h"
 
+#include "DVBridgeRefused.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -30,21 +31,43 @@
 
 using namespace KODI::WINDOWING::GBM;
 
+std::vector<std::string> CDRMAtomic::ReadRefused() const
+{
+  if (!m_connector)
+    return {};
+  const std::string property(DVBRIDGE::REFUSED::PROPERTY);
+  const auto value = m_connector->ReadPropertyValue(property);
+  return value && *value ? m_connector->GetPropertyBitmaskNames(property, *value)
+                         : std::vector<std::string>{};
+}
+
+void CDRMAtomic::KeepDVRefused()
+{
+  auto names = ReadRefused();
+  std::unique_lock lock(m_dvRefusedLock);
+  m_dvRefused = std::move(names);
+}
+
 void CDRMAtomic::LogDVFailure(const char* stage, int error)
 {
   const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now().time_since_epoch()).count();
   if (!m_dvFailures.Record(now))
     return;
+  // Hades: what the driver said of it (DVBRIDGE_REFUSED), where it says
+  const std::string refused = DVBRIDGE::REFUSED::Join(DVRefused());
   CLog::Log(LOGERROR,
             "DVBridge: output rejected stage={} errno={} ({}) failures={} connector={} "
-            "crtc={} mode={}x{} clock_khz={} gui_plane={} video_plane={}; "
-            "enable Kodi debug logging for requested properties; collect kernel.log for link rejection reason",
+            "crtc={} mode={}x{} clock_khz={} gui_plane={} video_plane={}; {}",
             stage, error, strerror(error), m_dvFailures.Count(),
             m_connector ? m_connector->GetId() : 0, m_crtc ? m_crtc->GetId() : 0,
             m_mode ? m_mode->hdisplay : 0, m_mode ? m_mode->vdisplay : 0,
             m_mode ? m_mode->clock : 0, m_gui_plane ? m_gui_plane->GetId() : 0,
-            m_video_plane ? m_video_plane->GetId() : 0);
+            m_video_plane ? m_video_plane->GetId() : 0,
+            refused.empty() ? "enable Kodi debug logging for requested properties; collect "
+                              "kernel.log for link rejection reason"
+                            : "the driver refused it for: " + refused +
+                                  " (the kernel log says what it found)");
   // Only formats a property snapshot on the bounded failure path, never per frame.
   // Kodi's existing debug switch controls whether the snapshot is written, except for
   // the first rejection, which is always logged with its properties.
@@ -196,6 +219,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     if (strict)
     {
       const int error = errno;
+      KeepDVRefused();
       LogDVFailure(flags & DRM_MODE_ATOMIC_NONBLOCK ? "atomic-test-not-waiting" : "atomic-test",
                    error);
       return reject();
@@ -221,8 +245,11 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   {
     const int error = errno;
     if (strict)
+    {
+      KeepDVRefused();
       LogDVFailure(
           flags & DRM_MODE_ATOMIC_NONBLOCK ? "atomic-commit-not-waiting" : "atomic-commit", error);
+    }
     else
     {
       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(error));
@@ -239,6 +266,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
               m_connector ? m_connector->GetId() : 0, m_dvFailures.Count());
     m_dvCommitReported = true;
     m_dvFailures.Reset();
+    // Hades: what the driver said of the refusals before it no longer holds
+    ClearDVRefused();
   }
   FinishRequest(true);
   return true;
