@@ -8,9 +8,11 @@
 
 #include "ScriptInvocationManager.h"
 
+#include "ServiceBroker.h"
 #include "interfaces/generic/ILanguageInvocationHandler.h"
 #include "interfaces/generic/ILanguageInvoker.h"
 #include "interfaces/generic/LanguageInvokerThread.h"
+#include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "threads/Event.h"
 #include "threads/SystemClock.h"
@@ -445,10 +447,19 @@ int CScriptInvocationManager::ExecuteSync(
       timeoutMs -= sleepMs;
   }
 
+  if (stopped && IsRunning(scriptId))
+  {
+    // Hades: and not stopped here either, as stopping a script waits for it to end (a Python
+    // script, up to 5 s), and it may wait for the app thread, which waits for this one
+    CServiceBroker::GetJobManager()->Submit([this, scriptId] { Stop(scriptId, false); },
+                                            CJob::PRIORITY_NORMAL);
+    return ECANCELED;
+  }
+
   if (IsRunning(scriptId))
   {
     Stop(scriptId, waitShutdown);
-    return stopped ? ECANCELED : ETIMEDOUT;
+    return ETIMEDOUT;
   }
 
   return 0;
