@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "BlurayGraphicsRange.h"
 #include "BlurayPreroll.h"
 #include "BlurayStateSerializer.h"
 #include "BlurayTitleTime.h"
@@ -343,6 +344,12 @@ protected:
   //! Hades: whether a plane shows anything: an image with a palette (HDMV) always, an ARGB one
   //! (BD-J) only with a pixel that is not fully transparent
   static bool PlaneShows(const SPlane& plane);
+  //! Hades: (player thread) the range of the disc's graphics (BlurayGraphicsRange.h) from the video
+  //! of the play item being played, else of the playlist's first one; kept as it was without either
+  void UpdateGraphicsRange();
+  //! Hades: (player thread) the range of the disc's graphics is range, as from says; each change is
+  //! told in the log
+  void SetGraphicsRange(KODI::BLURAYGRAPHICS::Range range, const char* from);
 
   IVideoPlayer* m_player = nullptr;
   BLURAY* m_bd = nullptr;
@@ -375,6 +382,11 @@ protected:
   std::atomic<bool> m_menuShows{false};
   //! Hades: the HAVi background plane is shown (no playlist open); read by OverlayFlush()
   std::atomic<bool> m_bgVisible{true};
+  //! Hades: the range the graphics of the disc are made in (BlurayGraphicsRange.h): set on the
+  //! player thread, read by the overlay callbacks (BD-J's on the JVM's graphics thread)
+  std::atomic<KODI::BLURAYGRAPHICS::Range> m_graphicsRange{KODI::BLURAYGRAPHICS::Range::SDR};
+  //! Hades: (player thread) the range was set once since the disc was opened
+  bool m_graphicsRangeSet = false;
   //! Hades: BD-J presentation timing is on for this disc (navigation mode)
   bool m_bdjTiming = false;
   //! Hades: the last held sequence number handed to the player

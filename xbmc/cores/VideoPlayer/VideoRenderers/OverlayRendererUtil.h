@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "OverlayColour.h"
+
 #include <stdint.h>
 #include <stdlib.h>
 #include <vector>
@@ -48,15 +50,15 @@ bool ShouldConvertPQPaletteToSRGB(bool isHDROverlay);
 //! untouched.
 void ConvertPQPaletteToSRGB(std::vector<uint32_t>& palette);
 
+//! Hades: (ConvertPQColourToSRGB() of one colour, ConvertPQPixelsToSRGB() of a picture and
+//! ScaleLight() of one colour are in OverlayColour.h)
+
 //! Hades: the share of its light that a bitmap subtitle is drawn with (the setting
 //! subtitles.hadesbitmapbrightness): 1 for anything that is not a bitmap subtitle (disc menus,
 //! DVD highlights, DVB, text), and 1 at 100 %, which leaves its pixels as they are.
 float BitmapSubtitleLight(const CDVDOverlay& o);
 
-//! Hades: scale the light of a PIXEL_A/R/G/BSHIFT-packed colour, not premultiplied, by factor
-//! (0 to 1): decoded with the sRGB curve, or ST 2084 (PQ) where pq, scaled, and encoded again.
-//! Alpha is untouched.
-uint32_t ScaleLight(uint32_t colour, float factor, bool pq);
+//! Hades: ScaleLight() (OverlayColour.h) of each colour of a palette
 void ScaleLight(std::vector<uint32_t>& palette, float factor, bool pq);
 
 //! paletteOverride, when non-null, is used in place of o.palette - e.g.

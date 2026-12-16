@@ -11,6 +11,7 @@ set(HEADERS BaseRenderer.h
             ColorManager.h
             DebugInfo.h
             OverlayRenderer.h
+            OverlayColour.h
             OverlayWholeScale.h
             OverlayVisibleSet.h
             OverlayRendererUtil.h

@@ -394,90 +394,11 @@ bool ShouldConvertPQPaletteToSRGB(bool isHDROverlay)
   return !destinationIsPQ;
 }
 
-namespace
-{
-constexpr float ST2084_m1 = 2610.0f / (4096.0f * 4.0f);
-constexpr float ST2084_m2 = (2523.0f / 4096.0f) * 128.0f;
-constexpr float ST2084_c1 = 3424.0f / 4096.0f;
-constexpr float ST2084_c2 = (2413.0f / 4096.0f) * 32.0f;
-constexpr float ST2084_c3 = (2392.0f / 4096.0f) * 32.0f;
-
-// PQ code value (0-1) -> linear (1.0 == 10000 nits).
-float DecodePQ(float x)
-{
-  x = std::clamp(x, 0.0f, 1.0f);
-  const float p = std::pow(x, 1.0f / ST2084_m2);
-  const float num = std::max(p - ST2084_c1, 0.0f);
-  const float den = std::max(ST2084_c2 - ST2084_c3 * p, 1e-6f);
-  return std::pow(num / den, 1.0f / ST2084_m1);
-}
-
-float LinearToSrgbComponent(float c)
-{
-  c = std::clamp(c, 0.0f, 1.0f);
-  return (c <= 0.0031308f) ? (12.92f * c) : (1.055f * std::pow(c, 1.0f / 2.4f) - 0.055f);
-}
-} // namespace
-
 void ConvertPQPaletteToSRGB(std::vector<uint32_t>& palette)
 {
-  // Linear BT.2020 -> linear BT.709/sRGB primaries, D65 both ends;
-  // numerically confirmed to map (1,1,1) to (1,1,1).
-  static constexpr float BT2020_TO_709[3][3] = {
-      {1.660491002f, -0.587641139f, -0.072849863f},
-      {-0.124550474f, 1.132899897f, -0.008349423f},
-      {-0.018150763f, -0.100578897f, 1.118729660f},
-  };
-
-  constexpr float whiteScale = 10000.0f / 203.0f; // ITU-R BT.2408 reference white
-
   for (uint32_t& entry : palette)
-  {
-    const int a = (entry >> PIXEL_ASHIFT) & 0xff;
-    const float linearPQ[3] = {
-        DecodePQ(((entry >> PIXEL_RSHIFT) & 0xff) / 255.0f) * whiteScale,
-        DecodePQ(((entry >> PIXEL_GSHIFT) & 0xff) / 255.0f) * whiteScale,
-        DecodePQ(((entry >> PIXEL_BSHIFT) & 0xff) / 255.0f) * whiteScale,
-    };
-
-    float linear709[3];
-    for (int i = 0; i < 3; i++)
-      linear709[i] =
-          std::max(BT2020_TO_709[i][0] * linearPQ[0] + BT2020_TO_709[i][1] * linearPQ[1] +
-                       BT2020_TO_709[i][2] * linearPQ[2],
-                   0.0f);
-
-    // A colour brighter than reference white is scaled down until its
-    // brightest channel is white, so its hue is kept.
-    const float maxChannel = std::max({linear709[0], linear709[1], linear709[2]});
-    if (maxChannel > 1.0f)
-      for (float& c : linear709)
-        c /= maxChannel;
-
-    const int r = static_cast<int>(LinearToSrgbComponent(linear709[0]) * 255.0f + 0.5f);
-    const int g = static_cast<int>(LinearToSrgbComponent(linear709[1]) * 255.0f + 0.5f);
-    const int b = static_cast<int>(LinearToSrgbComponent(linear709[2]) * 255.0f + 0.5f);
-
-    entry = (a << PIXEL_ASHIFT) | (r << PIXEL_RSHIFT) | (g << PIXEL_GSHIFT) | (b << PIXEL_BSHIFT);
-  }
+    entry = ConvertPQColourToSRGB(entry);
 }
-
-namespace
-{
-float SrgbToLinearComponent(float c)
-{
-  c = std::clamp(c, 0.0f, 1.0f);
-  return (c <= 0.04045f) ? (c / 12.92f) : std::pow((c + 0.055f) / 1.055f, 2.4f);
-}
-
-// linear (1.0 == 10000 nits) -> PQ code value (0-1)
-float EncodePQ(float y)
-{
-  y = std::clamp(y, 0.0f, 1.0f);
-  const float p = std::pow(y, ST2084_m1);
-  return std::pow((ST2084_c1 + ST2084_c2 * p) / (1.0f + ST2084_c3 * p), ST2084_m2);
-}
-} // namespace
 
 float BitmapSubtitleLight(const CDVDOverlay& o)
 {
@@ -488,21 +409,6 @@ float BitmapSubtitleLight(const CDVDOverlay& o)
   if (perc >= 100 || perc <= 0)
     return 1.0f;
   return static_cast<float>(perc) / 100.0f;
-}
-
-uint32_t ScaleLight(uint32_t colour, float factor, bool pq)
-{
-  const auto scale = [factor, pq](uint32_t code)
-  {
-    const float c{static_cast<float>(code) / 255.0f};
-    const float light{(pq ? DecodePQ(c) : SrgbToLinearComponent(c)) * factor};
-    const float out{pq ? EncodePQ(light) : LinearToSrgbComponent(light)};
-    return static_cast<uint32_t>(std::clamp(static_cast<int>(out * 255.0f + 0.5f), 0, 255));
-  };
-  return (colour & (0xffu << PIXEL_ASHIFT)) |
-         scale((colour >> PIXEL_RSHIFT) & 0xff) << PIXEL_RSHIFT |
-         scale((colour >> PIXEL_GSHIFT) & 0xff) << PIXEL_GSHIFT |
-         scale((colour >> PIXEL_BSHIFT) & 0xff) << PIXEL_BSHIFT;
 }
 
 void ScaleLight(std::vector<uint32_t>& palette, float factor, bool pq)
