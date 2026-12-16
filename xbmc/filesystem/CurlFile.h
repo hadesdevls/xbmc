@@ -12,6 +12,7 @@
 #include "utils/HttpHeader.h"
 #include "utils/RingBuffer.h"
 
+#include <atomic>
 #include <map>
 #include <string>
 
@@ -112,6 +113,8 @@ namespace XFILE
           unsigned int m_overflowSize; // size of the overflow buffer
           int m_stillRunning; // Is background url fetch still in progress
           bool m_cancelled;
+          //! IOControl::READ_ABORT of the file: FillBuffer() ends its wait for the network when true
+          const std::atomic<bool>* m_readAbort = nullptr;
           int64_t m_fileSize;
           int64_t m_filePos;
           bool m_bFirstLoop;
@@ -191,6 +194,8 @@ namespace XFILE
       bool m_skipshout;
       bool m_postdataset;
       bool m_allowRetry;
+      //! IOControl::READ_ABORT, given to every read state of this file
+      const std::atomic<bool>* m_readAbort = nullptr;
       bool m_verifyPeer = true;
       bool m_failOnError = true;
       curl_slist* m_dnsCacheList = nullptr;

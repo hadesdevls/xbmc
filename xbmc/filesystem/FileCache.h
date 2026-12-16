@@ -96,6 +96,11 @@ public:
     // the events
     friend class ::TestFileCache;
 
+    //! true once the reader has aborted its reads (IOControl::READ_ABORT)
+    bool ReadAborted() const { return m_readAbort && *m_readAbort; }
+    //! m_pCache->WaitForData(), ended early (aborted = true) when the reader aborts its reads
+    int64_t WaitForCacheData(uint32_t minimum, std::chrono::milliseconds timeout, bool& aborted);
+
     std::unique_ptr<CCacheStrategy> m_pCache;
     int m_seekPossible = 0;
     std::unique_ptr<IFileCacheSource> m_source;
@@ -120,6 +125,8 @@ public:
     unsigned int m_flags;
     CCriticalSection m_sync;
     std::chrono::milliseconds m_processWait{100ms};
+    //! IOControl::READ_ABORT of the reader (a player sets it when it closes)
+    const std::atomic<bool>* m_readAbort = nullptr;
   };
 
 }
