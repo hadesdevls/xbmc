@@ -22,7 +22,10 @@ namespace KODI::WINDOWING::GBM
  *
  * Linux 7.3 has a connector property "color format" (drm_connector_attach_color_format_property():
  * AUTO, RGB, YUV 4:4:4, YUV 4:2:2, YUV 4:2:0), which amdgpu attaches to its HDMI and DisplayPort
- * connectors (not MST ones); i915, xe and nvidia-drm do not have it. "max bpc" is the depth the
+ * connectors (not MST ones), and i915 and xe to their HDMI connectors with the Hades patches
+ * (linux-9833: AUTO, RGB, YUV 4:4:4 where the display takes it, and YUV 4:2:0 where the port can
+ * send it; no YUV 4:2:2, which a choice of leaves to the driver, as Stage() does with any value
+ * that a connector does not have); nvidia-drm has a property of its own. "max bpc" is the depth the
  * drivers may use (i915, amdgpu, and nvidia-drm with the Hades patches).
  *
  * "Automatic" is what Hades does without the settings, byte for byte: nothing is added to any
