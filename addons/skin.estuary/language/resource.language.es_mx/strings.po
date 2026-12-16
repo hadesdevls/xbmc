@@ -1240,14 +1240,14 @@ msgstr "Para una tele o un proyector 3D. Mientras Hades dibuja en un modo 3D div
 #: system/settings/settings.xml
 #. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
 msgctxt "#31721"
-msgid "Decode both views of 3D Blu-ray video in MKV files (MVC)"
-msgstr "Decodificar las dos vistas del video de Blu-ray 3D en archivos MKV (MVC)"
+msgid "Decode both views of 3D Blu-ray video (MVC)"
+msgstr "Decodificar las dos vistas del video de Blu-ray 3D (MVC)"
 
 #: system/settings/settings.xml
 #. Setting help of #31721
 msgctxt "#31722"
-msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC). Hades decodes both from a Matroska (MKV) file made of such a disc; a disc, an image of one or a folder of one still plays in 2D. Automatic: both views are decoded, by the processor, where the display says that it takes 3D (it has to be on when Hades starts), and the video is then shown as a stereoscopic one; on any other display the video plays in 2D as before, with hardware decoding. Always: both views on any display, for anaglyph glasses or for a 3D display that does not say what it is. Off: never. Where the second view cannot be decoded the video plays in 2D. Applies from the next video."
-msgstr "Un Blu-ray 3D guarda la imagen de cada ojo como una vista aparte (H.264 MVC). Hades decodifica las dos de un archivo Matroska (MKV) hecho de un disco así; un disco, una imagen de disco o una carpeta de disco se siguen reproduciendo en 2D. Automático: se decodifican las dos vistas, con el procesador, donde la pantalla dice que admite 3D (tiene que estar encendida cuando Hades arranca), y el video se muestra entonces como estereoscópico; en cualquier otra pantalla el video se reproduce en 2D como antes, con decodificación por hardware. Siempre: las dos vistas en cualquier pantalla, para lentes anaglifo o para una pantalla 3D que no lo anuncia. Desactivado: nunca. Donde la segunda vista no se puede decodificar, el video se reproduce en 2D. Se aplica desde el siguiente video."
+msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC). Hades decodes both from a disc, an image of one or a folder of one, and from a Matroska (MKV) file made of such a disc. Automatic: both views are decoded, by the processor, where the display says that it takes 3D (it has to be on when Hades starts), and the video is then shown as a stereoscopic one; on any other display the video plays in 2D as before, with hardware decoding. Always: both views on any display, for anaglyph glasses or for a 3D display that does not say what it is. Off: never. Where the second view cannot be decoded the video plays in 2D. Applies from the next video."
+msgstr "Un Blu-ray 3D guarda la imagen de cada ojo como una vista aparte (H.264 MVC). Hades decodifica las dos de un disco, de una imagen o una carpeta de disco, y de un archivo Matroska (MKV) hecho de un disco así. Automático: se decodifican las dos vistas, con el procesador, donde la pantalla dice que admite 3D (tiene que estar encendida cuando Hades arranca), y el video se muestra entonces como estereoscópico; en cualquier otra pantalla el video se reproduce en 2D como antes, con decodificación por hardware. Siempre: las dos vistas en cualquier pantalla, para lentes anaglifo o para una pantalla 3D que no lo anuncia. Desactivado: nunca. Donde la segunda vista no se puede decodificar, el video se reproduce en 2D. Se aplica desde el siguiente video."
 
 #: addons/skin.estuary/xml/SettingsSystemInfo.xml
 #. Name of the page of the system information that says what this build is (core #39958)
