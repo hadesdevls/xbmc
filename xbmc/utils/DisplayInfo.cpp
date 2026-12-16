@@ -252,6 +252,8 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   m_uhd420Only = ScanUhd420Only(edid);
   // Hades: the HDR10+ block of any application version, 0 too (HDR10PlusVersion())
   m_hdr10PlusVersion = Hdr10PlusBlockVersion(edid);
+  // Hades: and what NVIDIA's driver names 4K modes by (GetHdmiVicSink())
+  m_hdmiVicSink = HdmiVicSinkOf(edid);
 }
 
 CDisplayInfo::~CDisplayInfo() = default;

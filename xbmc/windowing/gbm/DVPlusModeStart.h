@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "utils/EdidHdmiVic.h"
+
 #include <algorithm>
 #include <cstdint>
 #include <string_view>
@@ -39,8 +41,16 @@ namespace GBM
  * change of mode takes far longer at the display); it goes out with it. Where the measurement does
  * not come by then, it goes out with provisional metadata from the level 1 block of its RPU
  * (dvbridge_dvplus_provisional()), until the first measurement replaces them; without a level 1
- * block, as before. Everywhere else (amdgpu, nvidia-drm, i915 at the other modes: HDR10+ starts
- * with a flip there) nothing changes. The log says which of these it was (For(), After()).
+ * block, as before. The log says which of these it was (For(), After()).
+ *
+ * nvidia-drm (NeededForNvidia()) takes HDR10+ with a flip, but where its driver names the mode by
+ * an HDMI VIC and puts the CTA VIC in the AVI InfoFrame with HDR10+ (nvidia-open-kernel-modules-9050,
+ * nvidia-legacy-open-9062: GTX 16 to RTX 40 and driver 580, which say so with the connector property
+ * NV_HDR10PLUS_AVI_CTA_VIC; never RTX 50, whose HDR10+ has a slot of its own), the AVI InfoFrame
+ * would change a few frames after the mode, at the first HDR10+ frame: there the first picture waits
+ * as on i915, so that the AVI InfoFrame goes out with the mode and never changes after it. Everywhere
+ * else (amdgpu, nvidia-drm on RTX 50 or at modes and displays without that change, i915 at the other
+ * modes: HDR10+ starts with a flip there) nothing changes.
  */
 class CDVPlusModeStart
 {
@@ -54,6 +64,22 @@ public:
     return (driver == "i915" || driver == "xe") && height == 2160 &&
            (width == 3840 || width == 4096) && refreshHz > 0 && refreshHz < 30.5;
   }
+
+  //! nvidia-drm: the connector says the driver puts the CTA VIC in the AVI InfoFrame with HDR10+
+  //! (aviCtaVicProperty: NV_HDR10PLUS_AVI_CTA_VIC), and this mode and display are where it does
+  //! (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus(): the rule of NVKMS, from the raw EDID)
+  static bool NeededForNvidia(bool aviCtaVicProperty,
+                              const KODI::UTILS::HdmiVicSink& sink,
+                              int width,
+                              int height,
+                              int rrx1k)
+  {
+    return aviCtaVicProperty &&
+           KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus(sink, width, height, rrx1k);
+  }
+
+  //! the property of nvidia-drm (nvidia-open-kernel-modules-9052, nvidia-legacy-open-9063)
+  static constexpr const char* NVIDIA_PROPERTY = "NV_HDR10PLUS_AVI_CTA_VIC";
 
   //! How long the first picture waits for its own measurement, for a mode of periodNs a refresh
   static int64_t WaitNs(int64_t periodNs)

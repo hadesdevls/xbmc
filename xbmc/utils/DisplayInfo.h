@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "utils/EdidHdmiVic.h"
+
 #include <memory>
 #include <stdint.h>
 #include <string>
@@ -137,6 +139,9 @@ public:
   //! Hades: the display declares HDMI VRR: a VRRmin in its HDMI Forum block (HF-VSDB or HF-SCDB),
   //! the field NVKMS logs for HDMI VRR (nvDpyUpdateHdmiVRRCaps())
   bool SupportsHdmiVrr() const { return m_hdmiVrr; }
+  //! Hades: what decides whether NVIDIA's driver names a 4K mode by an HDMI VIC and puts its CTA VIC in the
+  //! AVI InfoFrame with HDR10+ (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus()), read from the raw EDID
+  const HdmiVicSink& GetHdmiVicSink() const { return m_hdmiVicSink; }
   //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the kernel
   //! backends (amdgpu, and i915/xe since linux-9965: the same one): exactly one Dolby VSVDB in
   //! valid EDID blocks, of version 2 with the Standard interface, or of version 1 in its 12-byte
@@ -248,6 +253,7 @@ private:
   bool m_dolbyVision = false;
   int m_hdr10PlusVersion{-1}; //!< Hades: see HDR10PlusVersion()
   bool m_hdmiVrr = false; //!< Hades: see SupportsHdmiVrr()
+  HdmiVicSink m_hdmiVicSink; //!< Hades: see GetHdmiVicSink()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
   bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
   bool m_rgbQuantizationSelectable = false;
