@@ -503,9 +503,13 @@ bool CDRMUtils::FindPreferredMode()
     if (current_mode->type & DRM_MODE_TYPE_PREFERRED)
     {
       m_mode = current_mode;
-      CLog::LogF(LOGDEBUG, "Found preferred mode: {}x{}{} @ {} Hz", m_mode->hdisplay,
-                 m_mode->vdisplay, m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "",
-                 m_mode->vrefresh);
+      // Hades: told without debug logging too, as the mode of the output where it was on is
+      // (FindCrtc()): the mode Kodi starts in
+      CLog::LogF(LOGINFO, "{} is off: Kodi starts in the mode its display prefers, {}x{}{} @ {} Hz "
+                          "({} kHz)",
+                 m_connector->GetName(), m_mode->hdisplay, m_mode->vdisplay,
+                 m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", m_mode->vrefresh,
+                 m_mode->clock);
       break;
     }
 
@@ -1187,9 +1191,15 @@ bool CDRMUtils::FindCrtc()
     else if (m_orig_crtc->GetModeValid())
     {
       m_mode = m_orig_crtc->GetMode();
-      CLog::LogF(LOGDEBUG, "Original crtc id: {}, mode: {}x{}{} @ {} Hz", m_crtc->GetCrtcId(),
-                 m_mode->hdisplay, m_mode->vdisplay,
-                 m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", m_mode->vrefresh);
+      // Hades: told without debug logging too. Kodi starts in the mode the console (or a Kodi
+      // before) left the output in: a display that shows nothing in that mode shows nothing when
+      // Kodi starts either, which with a TV connected at boot is the first thing to know (issue
+      // #8). The kernel log says how the mode went out (nvidia-modeset: "Hades: head N ...").
+      CLog::LogF(LOGINFO, "{} is on (CRTC {}) in {}x{}{} @ {} Hz ({} kHz), as the console or a Kodi "
+                          "before left it: Kodi starts in that mode",
+                 m_connector->GetName(), m_crtc->GetCrtcId(), m_mode->hdisplay, m_mode->vdisplay,
+                 m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", m_mode->vrefresh,
+                 m_mode->clock);
     }
     return true;
   }
