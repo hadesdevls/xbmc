@@ -1150,7 +1150,14 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
   auto backend = CDVBridgeState::Backend::NONE;
-  if (m_dvDisabled)
+  if (DVTurnedOff())
+  {
+    // Hades: the user's own choice, before anything of the display
+    code = "settings";
+    reason = "turned off in the settings (System > Display); Dolby Vision plays as on a display "
+             "without it";
+  }
+  else if (m_dvDisabled)
   {
     code = "failed";
     reason = "disabled after a failure (see the DVBridge errors above); tried again with a later "
@@ -1244,8 +1251,29 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   return reason == nullptr;
 }
 
+bool CWinSystemGbm::DVTurnedOff() const
+{
+  int off = m_dvTurnedOff;
+  if (off < 0)
+  {
+    // not read yet (no video has started): as the setting says now
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    off = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVNATIVE) &&
+                  !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVNATIVE)
+              ? 1
+              : 0;
+    // (only once the settings are there: before, the default, asked again)
+    if (settings)
+      m_dvTurnedOff = off;
+  }
+  return off > 0;
+}
+
 std::string CWinSystemGbm::NativeDVOutputReason() const
 {
+  if (DVTurnedOff())
+    return "settings";
   if (m_dvDisabled)
     return "failed";
   std::unique_lock lock(m_dvOutputStatusLock);
@@ -1309,6 +1337,15 @@ void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
 
 bool CWinSystemGbm::DVNewVideo()
 {
+  // Hades: native output turned off or on in the settings, from this video on (never during one)
+  {
+    const bool before = m_dvTurnedOff > 0;
+    m_dvTurnedOff = -1;
+    const bool now = DVTurnedOff();
+    if (now != before)
+      CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is {} in the settings",
+                now ? "turned off" : "turned on");
+  }
   // what native output does not depend on may have changed too, which the caller is told
   bool another = false;
   if (!CheckDisplayChange(another))

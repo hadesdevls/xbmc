@@ -1002,7 +1002,34 @@ void CDVBridgeGLES::LogConversion() const
               m_converted, m_convertedFel, m_convertFailed);
 }
 
-bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture, VideoPicture& output)
+void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
+{
+  const bool same =
+      m_convertMappingSet && mapping.enabled == m_convertMapping.enabled &&
+      (!mapping.enabled ||
+       (mapping.peak == m_convertMapping.peak && mapping.gamut == m_convertMapping.gamut &&
+        mapping.curve == m_convertMapping.curve &&
+        mapping.source_known == m_convertMapping.source_known &&
+        (!mapping.source_known ||
+         std::equal(std::begin(mapping.source_xy), std::end(mapping.source_xy),
+                    std::begin(m_convertMapping.source_xy)))));
+  if (same || !m_renderer)
+    return;
+  m_convertMappingSet = true;
+  m_convertMapping = mapping;
+  // (the window gives only a valid one: one that were not would be drawn as mastered)
+  if (!dvbridge_render_hdr10_mapping(m_renderer, &mapping))
+  {
+    m_convertMapping.enabled = false;
+    Fail("hdr10-mapping-not-valid");
+  }
+  // a picture that is asked for again is drawn again, with this mapping
+  m_convertSerial = 0;
+}
+
+bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture,
+                                     VideoPicture& output,
+                                     const dvbridge_hdr10_mapping* mapping)
 {
   output.SetParams(picture);
   output.color_transfer = AVCOL_TRC_SMPTE2084;
@@ -1019,6 +1046,42 @@ bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture, VideoPicture& 
   output.displayMetadata.has_luminance = 0;
   // (a function has the name of the structure too, which hides it in C++)
   struct dvbridge_hdr10_static fixed{};
+  if (mapping && mapping->enabled)
+  {
+    // Hades: mapped to the display: what describes the picture that is sent then
+    if (!picture.doviMetadata.Data() ||
+        !dvbridge_hdr10_static_mapped(&fixed, picture.doviMetadata.Data(),
+                                      picture.doviMetadata.Size(), mapping))
+      return picture.doviMetadata.Data() != nullptr;
+    float xy[8];
+    if (dvbridge_hdr10_gamut_xy(mapping->gamut, xy))
+    {
+      // in the units of the HDR10 metadata (0.00002), as the SEI carries them
+      const auto q = [](float v) { return av_make_q(static_cast<int>(std::lround(v * 50000)), 50000); };
+      output.displayMetadata.has_primaries = 1;
+      for (int i = 0; i < 3; ++i)
+      {
+        output.displayMetadata.display_primaries[i][0] = q(xy[2 * i]);
+        output.displayMetadata.display_primaries[i][1] = q(xy[2 * i + 1]);
+      }
+      output.displayMetadata.white_point[0] = q(xy[6]);
+      output.displayMetadata.white_point[1] = q(xy[7]);
+    }
+    output.hasDisplayMetadata = true;
+    output.displayMetadata.has_luminance = 1;
+    output.displayMetadata.max_luminance = av_make_q(static_cast<int>(fixed.max_luminance), 1);
+    output.displayMetadata.min_luminance = av_make_q(static_cast<int>(fixed.min_luminance), 10000);
+    output.hasLightMetadata = true;
+    output.lightMetadata.MaxCLL = fixed.max_cll;
+    output.lightMetadata.MaxFALL = fixed.max_fall;
+    CLog::Log(LOGINFO,
+              "DVBridge: the HDR10 output of a reconstructed Dolby Vision picture mapped to the "
+              "display: mastering display {} to {} cd/m2 (the black of the source, the peak of "
+              "the display), primaries of the display's gamut, MaxCLL {}, MaxFALL not known",
+              static_cast<double>(fixed.min_luminance) / 10000.0, fixed.max_luminance,
+              fixed.max_cll);
+    return true;
+  }
   if (!picture.doviMetadata.Data() ||
       !dvbridge_hdr10_static(&fixed, picture.doviMetadata.Data(), picture.doviMetadata.Size()))
     return picture.doviMetadata.Data() != nullptr;

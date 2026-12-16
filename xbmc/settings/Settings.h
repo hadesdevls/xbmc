@@ -410,6 +410,18 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10 = "videoscreen.hadesdvashdr10";
   //! ... and also when it has an enhancement layer (profile 7)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10FEL = "videoscreen.hadesdvashdr10fel";
+  //! Hades: native Dolby Vision output at all (off: as on a display without it); from the next
+  //! video
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVNATIVE = "videoscreen.hadesdvnative";
+  //! Hades: Dolby Vision sent as HDR10 is mapped to the display (0: no, as mastered; 1: to the
+  //! peak and gamut below), for displays that map HDR10 poorly (dvbridge_hdr10_mapping)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10MAP = "videoscreen.hadesdvhdr10map";
+  //! ... the peak of the display, in cd/m2
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10PEAK = "videoscreen.hadesdvhdr10peak";
+  //! ... its gamut (0: BT.2020, 1: DCI-P3 with D65 white, 2: BT.709)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT = "videoscreen.hadesdvhdr10gamut";
+  //! ... the curve (0: libplacebo's spline, 1: the BT.2390 EETF)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10CURVE = "videoscreen.hadesdvhdr10curve";
   //! Native Dolby Vision frames are presented a frame ahead where the GPU needs most of a
   //! refresh period for each (see CDVAhead)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVAHEAD = "videoscreen.hadesdvahead";

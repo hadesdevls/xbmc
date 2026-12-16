@@ -232,7 +232,12 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   VideoPicture hdr10;
   bool convert = WantsDVConversion(picture);
   if (convert)
-    m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10);
+  {
+    // Hades: mapped to the display where the settings say so; taken here, for what the output is
+    // told and for how the pictures are drawn until the renderer is configured again
+    const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture);
+    m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
+  }
   const VideoPicture& output = convert ? hdr10 : picture;
 #else
   const VideoPicture& output = picture;

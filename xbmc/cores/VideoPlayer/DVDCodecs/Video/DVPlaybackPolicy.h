@@ -84,7 +84,25 @@ enum class ConversionSetting
   NEEDED, //!< reconstructed and sent as HDR10 when its base layer is no picture by itself
   ALSO_ENHANCEMENT, //!< ... and also when it has an enhancement layer
   NEVER,
+  //! every one, whatever its profile: the picture is mapped to the display (projectors), which
+  //! only a reconstructed picture can be
+  EVERY,
 };
+
+/*!
+ * \brief The setting of the conversion (videoscreen.hadesdvashdr10, videoscreen.hadesdvashdr10fel)
+ *        and of the mapping to the display (videoscreen.hadesdvhdr10map), as one
+ *
+ * The mapping can only be done to a reconstructed picture: while it is on, every Dolby Vision
+ * stream that is reconstructed at all is (EVERY), but nothing is while the conversion is off.
+ */
+constexpr ConversionSetting ConversionSettingOf(bool convert, bool alsoEnhancement, bool mapped)
+{
+  return !convert ? ConversionSetting::NEVER
+         : mapped ? ConversionSetting::EVERY
+         : alsoEnhancement ? ConversionSetting::ALSO_ENHANCEMENT
+                           : ConversionSetting::NEEDED;
+}
 
 /*!
  * \brief Whether the base layer of a Dolby Vision stream is no picture by itself
@@ -120,7 +138,7 @@ constexpr bool ConversionEligible(ConversionSetting setting,
 {
   if (setting == ConversionSetting::NEVER || softwareProbe || interlaced || stereo)
     return false;
-  return BaseLayerIsNoPicture(profile, compatibility) ||
+  return setting == ConversionSetting::EVERY || BaseLayerIsNoPicture(profile, compatibility) ||
          (setting == ConversionSetting::ALSO_ENHANCEMENT && profile == 7 && enhancementLayer);
 }
 

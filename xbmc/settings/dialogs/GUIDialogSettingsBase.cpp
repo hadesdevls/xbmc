@@ -569,6 +569,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31721 + (labelId - 39960));
   if (labelId == 39978 || labelId == 39979)
     return CGUIUtils::GetHadesString(labelId, 31711 + (39979 - labelId));
+  // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values
+  if (labelId >= 39830 && labelId <= 39847)
+    return CGUIUtils::GetHadesString(labelId, 31770 + (labelId - 39830));
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 

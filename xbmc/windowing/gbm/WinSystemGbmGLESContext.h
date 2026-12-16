@@ -127,6 +127,17 @@ public:
   void DisableDVConversion(const char* reason);
   //! A new video starts (VideoPlayer, after DVNewVideo() has looked at the display)
   void DVConversionNewVideo();
+  /*!
+   * \brief Hades: the mapping to the display of the pictures reconstructed for output as HDR10,
+   *        as the settings say now, for a renderer that is configured for them (render thread)
+   *
+   * Taken when the renderer is configured, so that what the output is told of the picture
+   * (CDVBridgeGLES::ConversionOutput()) and how it is drawn (RenderDVConversion()) are the same
+   * until the renderer is configured again. Off where the settings say so or give values that
+   * cannot be used.
+   * \param picture gives the gamut of the mastering display, when its HDR10 metadata has one
+   */
+  dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture);
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
   void DVBridgeFrameShown(bool shown, double pts);
@@ -231,6 +242,10 @@ private:
   std::atomic<bool> m_dvConvertDisplay{false}; //!< see SupportsDVConversion()
   //! when a picture was last drawn that way (render thread), for the player information
   std::chrono::steady_clock::time_point m_dvConvertShown{};
+  //! the mapping to the display of the renderer configured last (TakeDVConversionMapping()),
+  //! and whether one was taken yet; render thread
+  dvbridge_hdr10_mapping m_dvConvertMapping{};
+  bool m_dvConvertMappingSet = false;
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
   std::atomic<bool> m_dvViewKeepsOrdinary{false};
