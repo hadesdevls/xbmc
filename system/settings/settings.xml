@@ -5506,6 +5506,7 @@
             <options>
               <option label="351">0</option> <!-- off -->
               <option label="59875">1</option> <!-- automatic -->
+              <option label="62873">2</option> <!-- automatic, keep 2160p (STEREO::Allowed::fewerLines) -->
             </options>
           </constraints>
           <control type="spinner" format="string" />

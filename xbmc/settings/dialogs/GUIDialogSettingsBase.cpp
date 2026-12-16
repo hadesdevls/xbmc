@@ -604,6 +604,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 51721 + (labelId - 59960));
   if (labelId == 59978 || labelId == 59979)
     return CGUIUtils::GetHadesString(labelId, 51711 + (59979 - labelId));
+  // ... its value "Automatic, keep 2160p"
+  if (labelId == 62873)
+    return CGUIUtils::GetHadesString(62873, 54952);
   // the engine of native Dolby Vision output (System > Display): the group, labels, help, values
   if (labelId >= 59964 && labelId <= 59977)
     return CGUIUtils::GetHadesString(labelId, 51900 + (labelId - 59964));
