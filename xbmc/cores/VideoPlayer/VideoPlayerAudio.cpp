@@ -776,12 +776,17 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
                                           m_streaminfo.codec == AV_CODEC_ID_EAC3,
                                       &check))
     {
+      // (the compression changes in the decoder that plays, with no sound lost; only a decoder
+      // that cannot take it while it decodes is opened again: UpdateDecoderSettings())
       const std::string before = m_pAudioCodec->GetName();
-      const bool switched = SwitchCodecIfNeeded(check);
+      const bool inPlace =
+          check == CodecCheck::DECODER && m_pAudioCodec->UpdateDecoderSettings();
+      const bool switched = !inPlace && SwitchCodecIfNeeded(check);
       CLog::Log(LOGINFO, "CVideoPlayerAudio: an audio setting changed during playback ({}): {}",
                 check == CodecCheck::DECODER ? "of the decoder" : "of passthrough",
-                !switched ? std::string("the stream plays as it did")
-                          : "it applies now: " + before + " -> " + m_pAudioCodec->GetName());
+                inPlace ? "it applies now, in the decoder that plays (" + before + ")"
+                : !switched ? std::string("the stream plays as it did")
+                            : "it applies now: " + before + " -> " + m_pAudioCodec->GetName());
       if (switched)
       {
         audioframe.nb_frames = 0;

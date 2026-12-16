@@ -4288,8 +4288,9 @@
           <control type="toggle" />
         </setting>
         <!-- Hades: the dynamic range compression of decoded AC-3 and E-AC-3, FFmpeg's drc_scale in percent
-             (CDVDAudioCodecFFmpeg::Open()); 100 is FFmpeg's default, which Kodi left in place. Applies at once
-             (CVideoPlayerAudio::OnSettingChanged()); <audio><applydrc> of advancedsettings.xml takes priority -->
+             (CDVDAudioCodecFFmpeg::Open()); 100 is FFmpeg's default, which Kodi left in place. Applies at once,
+             in the decoder that plays (CDVDAudioCodec::UpdateDecoderSettings(); the player learns of the change
+             from AudioSettingsWatch.h); <audio><applydrc> of advancedsettings.xml takes priority -->
         <setting id="audiooutput.hadesdrc" type="integer" label="39762" help="39763">
           <level>2</level>
           <default>100</default>
