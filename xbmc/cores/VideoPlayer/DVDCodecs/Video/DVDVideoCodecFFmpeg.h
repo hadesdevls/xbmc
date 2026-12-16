@@ -48,6 +48,7 @@ public:
   const char* GetName() override { return m_name.c_str(); }; // m_name is never changed after open
   unsigned GetConvergeCount() override;
   unsigned GetAllowedReferences() override;
+  double GetDeclaredFrameRate() override;
   bool GetCodecStats(double &pts, int &droppedFrames, int &skippedPics) override;
   void SetCodecControl(int flags) override;
 

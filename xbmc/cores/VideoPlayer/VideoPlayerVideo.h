@@ -13,6 +13,7 @@
 #include "DVDMessageQueue.h"
 #include "DVDOverlayContainer.h"
 #include "DVDStreamInfo.h"
+#include "DeclaredFrameRate.h"
 #include "IVideoPlayer.h"
 #include "PTSTracker.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
@@ -104,6 +105,7 @@ protected:
 
   void ResetFrameRateCalc();
   void CalcFrameRate();
+  void TakeDeclaredFrameRate(double pts);
   int CalcDropRequirement(double pts);
   void ResetSeekDrop();
 
@@ -144,6 +146,7 @@ protected:
   CDVDStreamInfo m_hints;
   std::unique_ptr<CDVDVideoCodec> m_pVideoCodec;
   CPtsTracker m_ptsTracker;
+  CDeclaredFrameRate m_declaredFrameRate; //!< Hades: see TakeDeclaredFrameRate()
   std::list<DVDMessageListItem> m_packets;
   CDroppingStats m_droppingStats;
   CRenderManager& m_renderManager;

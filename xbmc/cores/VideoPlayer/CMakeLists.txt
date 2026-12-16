@@ -34,6 +34,7 @@ set(HEADERS AudioSinkAE.h
             DVDOverlayContainer.h
             DVDResource.h
             DVDStreamInfo.h
+            DeclaredFrameRate.h
             Edl.h
             Edl/EdlParser.h
             Edl/EdlParserFactory.h
