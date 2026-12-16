@@ -381,8 +381,8 @@ msgid "Channel options"
 msgstr "خيارات القناة"
 
 msgctxt "#31098"
-msgid "Select your Kodi user profile[CR]to login and continue"
-msgstr "حدد ملف تعريف مستخدم ل Kodi الخاص بك [CR] لتسجيل الدخول والمتابعة"
+msgid "Select your user profile[CR]to login and continue"
+msgstr "حدد ملف تعريف مستخدم ل Hades الخاص بك [CR] لتسجيل الدخول والمتابعة"
 
 #. viewtype name
 msgctxt "#31099"
@@ -473,8 +473,8 @@ msgid "Enter add-on browser"
 msgstr "الدخول الى متصفح الإضافات"
 
 msgctxt "#31119"
-msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your Kodi experience."
-msgstr "ليس لديك أي إضافات مثبتة حتى الآن. قم بزيارة متصفح الإضافات لتصفح مجموعتنا وتحسين تجربة Kodi الخاصة بك."
+msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
+msgstr "ليس لديك أي إضافات مثبتة حتى الآن. قم بزيارة متصفح الإضافات لتصفح مجموعتنا وتحسين تجربة Hades الخاصة بك."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

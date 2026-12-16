@@ -160,6 +160,7 @@ set(HEADERS ActorProtocol.h
             params_check_macros.h
             POUtils.h
             PlayerUtils.h
+            ProductName.h
             ProgressiveVideo.h
             ProgressJob.h
             RecentlyAddedJob.h

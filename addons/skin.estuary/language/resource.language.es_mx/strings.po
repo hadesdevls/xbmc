@@ -371,8 +371,8 @@ msgid "Channel options"
 msgstr "Opciones de canal"
 
 msgctxt "#31098"
-msgid "Select your Kodi user profile[CR]to login and continue"
-msgstr "Selecciona tu perfil de usuario de Kodi[CR]para acceder y continuar"
+msgid "Select your user profile[CR]to login and continue"
+msgstr "Selecciona tu perfil de usuario[CR]para acceder y continuar"
 
 #. viewtype name
 msgctxt "#31099"
@@ -462,8 +462,8 @@ msgid "Enter add-on browser"
 msgstr "Ingresar al navegador de complementos"
 
 msgctxt "#31119"
-msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your Kodi experience."
-msgstr "Aún no tienes ningún complemento instalado. Visita el navegador de complementos para navegar por nuestra colección y mejorar tu experiencia con Kodi."
+msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
+msgstr "Aún no tienes ningún complemento instalado. Visita el navegador de complementos para navegar por nuestra colección y mejorar tu experiencia."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."
@@ -1132,8 +1132,8 @@ msgstr "Video de 10 bits a profundidad completa (NVIDIA)"
 #: system/settings/settings.xml
 #. Setting help of #31694
 msgctxt "#31695"
-msgid "NVIDIA graphics cards give Kodi no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
-msgstr "Las tarjetas NVIDIA no dan a Kodi una salida de 10 bits, solo una de 8 bits y otra de 16 bits en coma flotante. Con esta opción, el video HDR10, HLG y cualquier otro de 10 bits sale por la de 16 bits, sin las bandas de los 8 bits. Desactívala si ese video se ve con colores incorrectos o en negro: volverá a salir por la de 8 bits, como antes. Dolby Vision no cambia. Se aplica desde el siguiente video."
+msgid "NVIDIA graphics cards give Hades no 10-bit output, only an 8-bit one and a 16-bit floating-point one. With this on, HDR10, HLG and any other 10-bit video goes out through the 16-bit one, without the banding of 8 bits. Turn it off if such video shows wrong colours or a black screen: it then goes out through the 8-bit one, as before. Dolby Vision is not affected. Applies from the next video."
+msgstr "Las tarjetas NVIDIA no dan a Hades una salida de 10 bits, solo una de 8 bits y otra de 16 bits en coma flotante. Con esta opción, el video HDR10, HLG y cualquier otro de 10 bits sale por la de 16 bits, sin las bandas de los 8 bits. Desactívala si ese video se ve con colores incorrectos o en negro: volverá a salir por la de 8 bits, como antes. Dolby Vision no cambia. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. Setting label: Dolby Vision reconstructed and sent as HDR10 on a display without Dolby Vision
@@ -1180,8 +1180,8 @@ msgstr "Donde la tarjeta gráfica necesita casi todo el tiempo de un fotograma p
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: another monitor was chosen in the settings, which takes effect when Kodi is started again
 msgctxt "#31703"
-msgid "The display changes when Kodi is started again."
-msgstr "La pantalla cambia al volver a iniciar Kodi."
+msgid "The display changes when Hades is started again."
+msgstr "La pantalla cambia al volver a iniciar Hades."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 #. Heading of the question #31705
@@ -1192,8 +1192,8 @@ msgstr "Se ha conectado una pantalla"
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 #. Question: a display was connected that Kodi would rather show itself on; {0} is the output, {1} the seconds after which Kodi moves by itself
 msgctxt "#31705"
-msgid "A display was connected to {0}. With no answer, Kodi restarts in {1} seconds to show itself there."
-msgstr "Se ha conectado una pantalla en {0}. Sin respuesta, Kodi se reinicia en {1} segundos para mostrarse en ella."
+msgid "A display was connected to {0}. With no answer, Hades restarts in {1} seconds to show itself there."
+msgstr "Se ha conectado una pantalla en {0}. Sin respuesta, Hades se reinicia en {1} segundos para mostrarse en ella."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 #. Button of the question #31705 that moves Kodi at once
@@ -1210,14 +1210,14 @@ msgstr "Quedarse aquí"
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: Kodi is on the panel of the machine itself and no TV is seen; {0} is the list of the outputs that have nothing connected
 msgctxt "#31708"
-msgid "No TV or monitor is seen on {0}. Kodi is on the screen of this device, and offers to move when one is connected."
-msgstr "No se ve ninguna tele ni monitor en {0}. Kodi está en la pantalla de este equipo y ofrecerá cambiar cuando se conecte una."
+msgid "No TV or monitor is seen on {0}. Hades is on the screen of this device, and offers to move when one is connected."
+msgstr "No se ve ninguna tele ni monitor en {0}. Hades está en la pantalla de este equipo y ofrecerá cambiar cuando se conecte una."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 #. Question #31705 where Kodi does not move by itself when nobody answers; {0} is the output
 msgctxt "#31709"
-msgid "A display was connected to {0}. To show itself there, Kodi has to restart."
-msgstr "Se ha conectado una pantalla en {0}. Para mostrarse en ella, Kodi tiene que reiniciarse."
+msgid "A display was connected to {0}. To show itself there, Hades has to restart."
+msgstr "Se ha conectado una pantalla en {0}. Para mostrarse en ella, Hades tiene que reiniciarse."
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: a view setting keeps the picture on the ordinary output
@@ -1234,8 +1234,8 @@ msgstr "Poner la pantalla en 3D (HDMI)"
 #: system/settings/settings.xml
 #. Setting help of #31711
 msgctxt "#31712"
-msgid "For a 3D TV or projector. While Kodi draws in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Kodi then draws over/under, also for a side-by-side video); else the half format that is drawn. The refresh rate is the one the video gets anyway: for a film in frame packing, turn on the adjustment of the display's refresh rate to the video, because HDMI has frame packing for 1080p at 24 Hz only. The display has to be on when Kodi starts. Expect one more change of display mode when a 3D video starts and when it stops. Off: the two halves go out as an ordinary 2D picture and the display is switched to 3D by hand. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies the next time the display mode is set."
-msgstr "Para una tele o un proyector 3D. Mientras Kodi dibuja en un modo 3D dividido (uno sobre otro o lado a lado), se le indica a la pantalla por HDMI y esta pasa a 3D sola. Se usa «frame packing», que conserva los dos ojos a resolución completa, donde la pantalla y el controlador gráfico lo tienen (Kodi dibuja entonces uno sobre otro, también con un video lado a lado); si no, el formato de media resolución que se dibuja. La frecuencia de refresco es la que el video tendría igualmente: para una película en «frame packing», active el ajuste de la frecuencia de la pantalla al video, porque HDMI solo tiene «frame packing» para 1080p a 24 Hz. La pantalla tiene que estar encendida cuando Kodi arranca. Habrá un cambio de modo de pantalla más cuando un video 3D empieza y cuando termina. Desactivado: las dos mitades salen como una imagen 2D normal y la pantalla se pone en 3D a mano. Desactívelo si un video 3D se ve negro o roto. Sin una pantalla 3D no cambia nada. Se aplica la próxima vez que se fija el modo de pantalla."
+msgid "For a 3D TV or projector. While Hades draws in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Hades then draws over/under, also for a side-by-side video); else the half format that is drawn. The refresh rate is the one the video gets anyway: for a film in frame packing, turn on the adjustment of the display's refresh rate to the video, because HDMI has frame packing for 1080p at 24 Hz only. The display has to be on when Hades starts. Expect one more change of display mode when a 3D video starts and when it stops. Off: the two halves go out as an ordinary 2D picture and the display is switched to 3D by hand. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies the next time the display mode is set."
+msgstr "Para una tele o un proyector 3D. Mientras Hades dibuja en un modo 3D dividido (uno sobre otro o lado a lado), se le indica a la pantalla por HDMI y esta pasa a 3D sola. Se usa «frame packing», que conserva los dos ojos a resolución completa, donde la pantalla y el controlador gráfico lo tienen (Hades dibuja entonces uno sobre otro, también con un video lado a lado); si no, el formato de media resolución que se dibuja. La frecuencia de refresco es la que el video tendría igualmente: para una película en «frame packing», active el ajuste de la frecuencia de la pantalla al video, porque HDMI solo tiene «frame packing» para 1080p a 24 Hz. La pantalla tiene que estar encendida cuando Hades arranca. Habrá un cambio de modo de pantalla más cuando un video 3D empieza y cuando termina. Desactivado: las dos mitades salen como una imagen 2D normal y la pantalla se pone en 3D a mano. Desactívelo si un video 3D se ve negro o roto. Sin una pantalla 3D no cambia nada. Se aplica la próxima vez que se fija el modo de pantalla."
 
 #: system/settings/settings.xml
 #. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
@@ -1246,5 +1246,17 @@ msgstr "Decodificar las dos vistas del video de Blu-ray 3D en archivos MKV (MVC)
 #: system/settings/settings.xml
 #. Setting help of #31721
 msgctxt "#31722"
-msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC). Kodi decodes both from a Matroska (MKV) file made of such a disc; a disc, an image of one or a folder of one still plays in 2D. Automatic: both views are decoded, by the processor, where the display says that it takes 3D (it has to be on when Kodi starts), and the video is then shown as a stereoscopic one; on any other display the video plays in 2D as before, with hardware decoding. Always: both views on any display, for anaglyph glasses or for a 3D display that does not say what it is. Off: never. Where the second view cannot be decoded the video plays in 2D. Applies from the next video."
-msgstr "Un Blu-ray 3D guarda la imagen de cada ojo como una vista aparte (H.264 MVC). Kodi decodifica las dos de un archivo Matroska (MKV) hecho de un disco así; un disco, una imagen de disco o una carpeta de disco se siguen reproduciendo en 2D. Automático: se decodifican las dos vistas, con el procesador, donde la pantalla dice que admite 3D (tiene que estar encendida cuando Kodi arranca), y el video se muestra entonces como estereoscópico; en cualquier otra pantalla el video se reproduce en 2D como antes, con decodificación por hardware. Siempre: las dos vistas en cualquier pantalla, para lentes anaglifo o para una pantalla 3D que no lo anuncia. Desactivado: nunca. Donde la segunda vista no se puede decodificar, el video se reproduce en 2D. Se aplica desde el siguiente video."
+msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC). Hades decodes both from a Matroska (MKV) file made of such a disc; a disc, an image of one or a folder of one still plays in 2D. Automatic: both views are decoded, by the processor, where the display says that it takes 3D (it has to be on when Hades starts), and the video is then shown as a stereoscopic one; on any other display the video plays in 2D as before, with hardware decoding. Always: both views on any display, for anaglyph glasses or for a 3D display that does not say what it is. Off: never. Where the second view cannot be decoded the video plays in 2D. Applies from the next video."
+msgstr "Un Blu-ray 3D guarda la imagen de cada ojo como una vista aparte (H.264 MVC). Hades decodifica las dos de un archivo Matroska (MKV) hecho de un disco así; un disco, una imagen de disco o una carpeta de disco se siguen reproduciendo en 2D. Automático: se decodifican las dos vistas, con el procesador, donde la pantalla dice que admite 3D (tiene que estar encendida cuando Hades arranca), y el video se muestra entonces como estereoscópico; en cualquier otra pantalla el video se reproduce en 2D como antes, con decodificación por hardware. Siempre: las dos vistas en cualquier pantalla, para lentes anaglifo o para una pantalla 3D que no lo anuncia. Desactivado: nunca. Donde la segunda vista no se puede decodificar, el video se reproduce en 2D. Se aplica desde el siguiente video."
+
+#: addons/skin.estuary/xml/SettingsSystemInfo.xml
+#. Name of the page of the system information that says what this build is (core #39958)
+msgctxt "#31719"
+msgid "About this build"
+msgstr "Acerca de esta compilación"
+
+#: addons/skin.estuary/xml/SettingsSystemInfo.xml
+#. What this build is, and whose product it is not (core #39959)
+msgctxt "#31720"
+msgid "LibreELEC Hades is a modified build of LibreELEC and of the Kodi® media centre. It is not supplied by, endorsed by or a product of the XBMC Foundation, Team Kodi or Team LibreELEC, and they give no support for it: please ask for help where this build is published, not in their forums. Kodi is a registered trademark of the XBMC Foundation.[CR][CR]It is built entirely on their work. To support them: kodi.tv/donate and libreelec.tv"
+msgstr "LibreELEC Hades es una compilación modificada de LibreELEC y del centro multimedia Kodi®. No la suministran ni la avalan la XBMC Foundation, el Team Kodi ni el Team LibreELEC, no es un producto suyo y no le dan soporte: por favor, pide ayuda donde se publica esta compilación, no en los foros de Kodi ni de LibreELEC. Kodi es una marca registrada de la XBMC Foundation.[CR][CR]Está hecha por entero sobre su trabajo. Para apoyarlos: kodi.tv/donate y libreelec.tv"

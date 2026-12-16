@@ -13,6 +13,7 @@
 #include "filesystem/SpecialProtocol.h"
 #include "threads/SharedSection.h"
 #include "utils/POUtils.h"
+#include "utils/ProductName.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
@@ -177,6 +178,19 @@ bool CLocalizeStrings::Load(const std::string& strPathName, const std::string& s
   strings[20209].strTranslated = "inch/s";
   strings[20210].strTranslated = "yard/s";
   strings[20211].strTranslated = "Furlong/Fortnight";
+
+  // Hades: the build shows itself under its own name (utils/ProductName.h). The texts of the core
+  // that name the program are the ones of Kodi, in whatever language was loaded, with the name
+  // exchanged; and where Kodi thanks its users in the name of its makers, a skin gets the text
+  // that says what this build is.
+  for (const uint32_t id : KODI::PRODUCT::TEXTS_THAT_NAME_THE_PROGRAM)
+  {
+    const auto text = strings.find(id);
+    if (text != strings.end())
+      text->second.strTranslated = KODI::PRODUCT::WithOwnName(text->second.strTranslated);
+  }
+  if (const auto about = strings.find(KODI::PRODUCT::TEXT_ABOUT_THIS_BUILD); about != strings.end())
+    strings[KODI::PRODUCT::TEXT_OF_KODIS_MAKERS].strTranslated = about->second.strTranslated;
 
   std::unique_lock<CSharedSection> lock(m_stringsMutex);
   Clear();

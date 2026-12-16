@@ -17,6 +17,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "utils/ExecString.h"
+#include "utils/ProductName.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/URIUtils.h"
@@ -212,7 +213,7 @@ bool CFavouritesURL::Parse(CFavouritesURL::Action action, const std::vector<std:
       m_providerLabel = addon->Name();
   }
   if (m_providerLabel.empty())
-    m_providerLabel = CSysInfo::GetAppName();
+    m_providerLabel = KODI::PRODUCT::NAME;
 
   return true;
 }

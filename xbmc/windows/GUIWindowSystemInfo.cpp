@@ -12,6 +12,7 @@
 #include "ServiceBroker.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIMessage.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/WindowIDs.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "pvr/PVRManager.h"
@@ -20,6 +21,7 @@
 #include "resources/ResourcesComponent.h"
 #include "storage/MediaManager.h"
 #include "utils/CPUInfo.h"
+#include "utils/ProductName.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "windowing/WinSystem.h"
@@ -61,7 +63,8 @@ bool CGUIWindowSystemInfo::OnMessage(CGUIMessage& message)
     case GUI_MSG_WINDOW_INIT:
     {
       CGUIWindow::OnMessage(message);
-      SET_CONTROL_LABEL(52, CSysInfo::GetAppName() + " " + CSysInfo::GetVersion());
+      SET_CONTROL_LABEL(52, std::string(KODI::PRODUCT::NAME) + ", based on Kodi " +
+                                CSysInfo::GetVersion());
       SET_CONTROL_LABEL(53, CSysInfo::GetBuildDate());
       CONTROL_ENABLE_ON_CONDITION(CONTROL_BT_PVR, CServiceBroker::GetPVRManager().IsStarted());
       return true;
@@ -276,7 +279,7 @@ void CGUIWindowSystemInfo::FrameMove()
   }
   else if (m_section == CONTROL_BT_DONATE)
   {
-    SET_CONTROL_LABEL(40, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(12396));
+    SET_CONTROL_LABEL(40, CGUIUtils::GetHadesString(39958, 31719));
   }
   CGUIWindow::FrameMove();
 }

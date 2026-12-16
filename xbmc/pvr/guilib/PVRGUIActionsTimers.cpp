@@ -40,6 +40,7 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
 #include "threads/IRunnable.h"
+#include "utils/ProductName.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/Variant.h"
@@ -902,7 +903,7 @@ void AddEventLogEntry(const std::shared_ptr<const CPVRTimerInfoTag>& timer, int 
   }
   else
   {
-    name = CSysInfo::GetAppName();
+    name = KODI::PRODUCT::NAME;
     icon = "special://xbmc/media/icon256x256.png";
   }
 

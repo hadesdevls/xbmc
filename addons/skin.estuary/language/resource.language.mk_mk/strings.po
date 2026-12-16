@@ -373,7 +373,7 @@ msgid "Channel options"
 msgstr ""
 
 msgctxt "#31098"
-msgid "Select your Kodi user profile[CR]to login and continue"
+msgid "Select your user profile[CR]to login and continue"
 msgstr ""
 
 #. viewtype name
@@ -465,7 +465,7 @@ msgid "Enter add-on browser"
 msgstr ""
 
 msgctxt "#31119"
-msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your Kodi experience."
+msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
 msgstr ""
 
 msgctxt "#31120"
