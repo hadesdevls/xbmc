@@ -172,6 +172,7 @@ public:
   bool SetHDR(const VideoPicture* videoPicture) override;
   bool IsHDRDisplay() override;
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
+  bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
 
   // holding the returned reference defers video plane teardown until it is released
   std::shared_ptr<CVideoLayerBridge> GetVideoLayerBridge() const { return m_videoLayerBridge; }
@@ -318,6 +319,9 @@ protected:
   //! The m_dvDisplayGeneration the Low-Latency notification was shown for, none yet
   std::atomic<unsigned int> m_dvLowLatencyTold{~0u};
 #endif
+  //! Hades: the connector has DVBRIDGE_HDR_YCBCR420 (i915 and amdgpu with the Hades patches), and
+  //! the setting for it is shown (SupportsHDRYCbCr420Choice()); read when the output is chosen
+  std::atomic<bool> m_hdrYCbCr420Choice{false};
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;
   //! Follows the displays that are connected after Kodi has started

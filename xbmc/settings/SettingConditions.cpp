@@ -145,6 +145,15 @@ bool SupportsFloatOutput(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsFloatOutput();
 }
 
+// Hades: the setting of HDR where RGB would be 8 bits, where the driver of the output takes it
+bool SupportsHDRYCbCr420Choice(const std::string& /*condition*/,
+                               const std::string& /*value*/,
+                               const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsHDRYCbCr420Choice();
+}
+
 bool IsMasterUser(const std::string& /*condition*/,
                   const std::string& /*value*/,
                   const SettingConstPtr& /*setting*/)
@@ -477,6 +486,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportsdolbyvision", SupportsDolbyVision);
   m_complexConditions.try_emplace("ishdrdisplay", IsHDRDisplay);
   m_complexConditions.try_emplace("supportsfloatoutput", SupportsFloatOutput);
+  m_complexConditions.try_emplace("supportshdrycbcr420", SupportsHDRYCbCr420Choice);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);
   m_complexConditions.try_emplace("hassubtitlesfontextensions", HasSubtitlesFontExtensions);
   m_complexConditions.try_emplace("profilecanwritedatabase", ProfileCanWriteDatabase);
