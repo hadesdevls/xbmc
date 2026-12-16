@@ -94,6 +94,7 @@ extern "C"
 #include <xf86drmMode.h>
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
+#include "DVLatency.h"
 #include "DVPassTimes.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
@@ -398,11 +399,13 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
   m_lagFrameNs = TakeChosenFrame();
+  // (Hades: ... and when its sound is played)
+  m_lagFrameSoundNs = m_lagFrameNs > 0 ? m_lagChosenSoundNs.load() : 0;
   // Hades: ... and whether it is the first after a seek (VideoSeekShown()): the time of its flip is
   // not taken against the player's clock, which has just started again
   m_passSeekNs = std::exchange(m_seekShownNs, 0);
   if (m_passSeekNs > 0)
-    m_lagFrameNs = 0;
+    m_lagFrameNs = m_lagFrameSoundNs = 0;
   PublishDVInfo(false);
   // Hades: the menus in Dolby Vision (CDVMenus)
   if (m_dvMenus)
@@ -572,15 +575,22 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         // (a frame presented the way that waits comes after the flip of any frame ahead before it
         // was told, or known lost: nothing ahead is left to tell)
         if (presented && !presentedAhead)
-          m_dvLagAheadNs = 0;
+          m_dvLagAheadNs = m_dvAvAheadNs = 0;
         // (not a frame whose commit carried more than the picture, a modeset: it says nothing of
         // the frames after it)
         if (presented && m_lagFrameNs > 0)
         {
           if (presentedAhead)
+          {
             m_dvLagAheadNs = m_lagFrameNs;
+            m_dvAvAheadNs = m_lagFrameSoundNs;
+          }
           else if (plainFrame)
-            m_dvLag.Add(CPresentLag::Way::WAITING, m_lagFrameNs, SteadyNowNs());
+          {
+            const int64_t flippedNs = SteadyNowNs();
+            m_dvLag.Add(CPresentLag::Way::WAITING, m_lagFrameNs, flippedNs);
+            m_dvAv.Add(CPresentLag::Way::WAITING, m_lagFrameSoundNs, flippedNs);
+          }
         }
         if (presented)
         {
@@ -594,6 +604,10 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         {
           m_dvSignalling = true;
           CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output started");
+          // Hades: its frames are chosen as late as their way of presenting puts them on the
+          // screen sooner than the ordinary output does (DVFrameLatencyAdjustmentMs())
+          m_dvAheadLatencyMs = static_cast<float>(
+              DVFrameLatencyAdjustmentMs(true, m_dvAheadShown, DVRefreshPeriodMs()));
           // Hades: ... where the signal was set up with the change of mode (CDVStartSignal): how
           // long after it, and whether its commit changed nothing but the picture
           if (std::exchange(m_dvStartFirstFrame, false))
@@ -932,7 +946,10 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
             int64_t flippedNs = 0;
             if (WaitFence(std::exchange(lagFd, -1), 0, &flippedNs) && flippedNs > 0 &&
                 m_videoLagPendingNs > 0)
+            {
               m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
+              m_videoAv.Add(CPresentLag::Way::ORDINARY, m_videoAvPendingNs, flippedNs);
+            }
             // (Hades: the vblank it came at anchors the grid of the next ones; a time that cannot
             // be read takes the anchor away)
             if (m_dvPlusOn == 1)
@@ -968,13 +985,20 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
     // Hades: the frame of this commit, whose flip comes before the next commit (async), or came
     // with this one, which waited for it (CPresentLag); a line a minute while a video plays
-    m_videoLagPendingNs = 0;
+    m_videoLagPendingNs = m_videoAvPendingNs = 0;
     if (m_lagFrameNs > 0)
     {
       if (async)
+      {
         m_videoLagPendingNs = m_lagFrameNs;
+        m_videoAvPendingNs = m_lagFrameSoundNs;
+      }
       else
-        m_videoLag.Add(CPresentLag::Way::ORDINARY, m_lagFrameNs, SteadyNowNs());
+      {
+        const int64_t flippedNs = SteadyNowNs();
+        m_videoLag.Add(CPresentLag::Way::ORDINARY, m_lagFrameNs, flippedNs);
+        m_videoAv.Add(CPresentLag::Way::ORDINARY, m_lagFrameSoundNs, flippedNs);
+      }
     }
     VideoLagReport();
     // (Hades: a commit that the driver refused went out as the one before it, without the change
@@ -2969,7 +2993,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
   DVAheadForgetFlip();
   m_dvAheadShown = false;
   m_dvAheadLatencyMs = 0.0f;
-  m_dvLagAheadNs = 0; // (Hades: CPresentLag)
+  m_dvLagAheadNs = m_dvAvAheadNs = 0; // (Hades: CPresentLag)
   m_dvAheadModeRead = false;
   m_dvAheadGui = -1;
   m_dvStepRead = false;
@@ -5681,8 +5705,11 @@ void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
   m_dvPresentStall.Flipped();
   // Hades: ... and when, against the player's clock (CPresentLag)
   if (m_dvLagAheadNs > 0 && ns > 0)
+  {
     m_dvLag.Add(CPresentLag::Way::AHEAD, m_dvLagAheadNs, ns);
-  m_dvLagAheadNs = 0;
+    m_dvAv.Add(CPresentLag::Way::AHEAD, m_dvAvAheadNs, ns);
+  }
+  m_dvLagAheadNs = m_dvAvAheadNs = 0;
   // The time between the flips of two frames in a row, as the kernel tells them: what says
   // whether a refresh was missed while frames are presented a frame ahead, where the time that
   // a presentation takes says little.
@@ -5747,7 +5774,10 @@ void CWinSystemGbmGLESContext::DVAheadEnd(bool presented, const DVFlip& flip)
   if (ahead != m_dvAheadShown)
   {
     m_dvAheadShown = ahead;
-    m_dvAheadLatencyMs = ahead ? -static_cast<float>(DVRefreshPeriodMs()) : 0.0f;
+    // (Hades: one period later than Kodi's latency says the way that waits, as the ordinary output
+    // a frame ahead: DVFrameLatencyAdjustmentMs())
+    m_dvAheadLatencyMs =
+        static_cast<float>(DVFrameLatencyAdjustmentMs(true, ahead, DVRefreshPeriodMs()));
     CLog::Log(LOGINFO, "DVBridge: frames are {} presented a frame ahead",
               ahead ? "now" : "no longer");
   }
@@ -5781,10 +5811,12 @@ void CWinSystemGbmGLESContext::VideoLagReport()
   }
   if (now - m_videoLagSince < std::chrono::seconds(60))
     return;
-  CLog::Log(LOGINFO, "Video: in the last {} s, {}",
+  const std::string av = m_videoAv.AvText();
+  CLog::Log(LOGINFO, "Video: in the last {} s, {}{}",
             std::chrono::duration_cast<std::chrono::seconds>(now - m_videoLagSince).count(),
-            m_videoLag.Text(LagLatencyMs()));
+            m_videoLag.Text(LagLatencyMs()), av.empty() ? "" : "; A/V: " + av);
   m_videoLag.Reset();
+  m_videoAv.Reset();
   m_videoLagSince = now;
 }
 
@@ -6186,6 +6218,10 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                                     io.quick, io.quickSumMs / io.quick, io.quickMaxMs);
   }
   // Hades: when the flips came against the player's clock, per way (CPresentLag)
+  // Hades: the A/V offset of each way, a line of its own (CPresentLag::AvText())
+  if (const std::string av = m_dvAv.AvText(); !av.empty())
+    CLog::Log(LOGINFO, "DVBridge: A/V in the {}: {}", period, av);
+  m_dvAv.Reset();
   if (const std::string lag = m_dvLag.Text(LagLatencyMs()); !lag.empty())
     ioctls += "; " + lag;
   // Hades: the transport of the frames shown: in IPT-PQ-c2 (as licensed players send it) or the

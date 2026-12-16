@@ -277,8 +277,11 @@ public:
   }
   //! Hades: the render manager chose a frame for the screen, whose time by the player's clock is
   //! dueNs (steady clock, CPresentLag). Main thread, before the pass that presents it.
-  void VideoFrameChosen(int64_t dueNs)
+  //! Hades: ... and soundNs, when its sound is played (the clock with its adjustment to the
+  //! refreshes, as the audio engine takes it): the A/V offset of the frame (m_dvAv, m_videoAv)
+  void VideoFrameChosen(int64_t dueNs, int64_t soundNs = 0)
   {
+    m_lagChosenSoundNs = soundNs;
     m_lagChosenNs = dueNs;
     m_lagChosenSerial++;
   }
@@ -291,8 +294,11 @@ public:
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
   //! A frame that is presented a frame ahead (see CDVAhead) is on the screen one refresh period
-  //! later than one that is not, drawn at the same moment: the render manager chooses it that
-  //! much earlier, and what is seen and heard stays where it was.
+  //! later than one that is not, drawn at the same moment. Hades: the ordinary output of Kodi
+  //! flips a frame two periods after it was chosen, a frame ahead too, and one presented the way
+  //! that waits one period after: the render manager chooses the latter one period later than its
+  //! latency says (DVFrameLatencyAdjustmentMs()), and what is seen against what is heard is the
+  //! same in all three.
   float GetFrameLatencyAdjustment() override
   {
     return m_dvAheadLatencyMs.load(std::memory_order_relaxed);
@@ -843,6 +849,15 @@ private:
     return m_lagChosenNs.load();
   }
   int64_t m_lagFrameNs = 0; //!< ... of the frame of this pass
+  //! Hades: ... and when its sound is played (VideoFrameChosen()): the A/V offset of each way, the
+  //! same counts against the sound, with the frame ahead and the commit of the ordinary output
+  //! whose flips are to come
+  std::atomic<int64_t> m_lagChosenSoundNs{0};
+  int64_t m_lagFrameSoundNs = 0;
+  CPresentLag m_dvAv;
+  int64_t m_dvAvAheadNs = 0;
+  CPresentLag m_videoAv;
+  int64_t m_videoAvPendingNs = 0;
   //! Hades: when the seek was asked for that the frame chosen last ends (VideoSeekShown()), and
   //! that the frame of this pass ends (0: none), and whether the frame presented a frame ahead whose
   //! flip is to come ended one (DVAheadFlipped())
