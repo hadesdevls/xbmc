@@ -7,8 +7,8 @@
  */
 #ifndef DVBRIDGE_TRIMS_H
 #define DVBRIDGE_TRIMS_H
-/* Hades: the trim pass (level 2) of the metadata of a picture mapped to a display, as it is
-   published.
+/* Hades: the trim pass (level 2, or level 8 of content mapping v4.0) of the metadata of a picture mapped to a
+ * display.
  *
  * Sources, all public: ETSI TS 103 572 V1.2.1 (2020-10) 4.3 (what the 12-bit codes of a level 2
  * block
@@ -26,11 +26,23 @@
  *   trim_saturation_gain   = (SG + 0.5) * 4096     SG = SaturationGain           [-0.5, 0.5] 6.3.2
  *   all of them 2048 (= 1, 0, 1, 0, 0) when absent: no change.
  *
- * What it does to the colour components E of the picture already mapped to the targeted display
- * (SMPTE ST 2094-10 Annex B.3, with y3 = TargetedSystemDisplayMaximumLuminance, the target_max_PQ
- * of the
- * block):
- *   F_i = ( min( max( 0, (E_i / y3) * S + O ), 1 ) ) ^ P * y3                           (8)
+ * What it does, as a licensed decoder's display management does it (measured: its tone table read back while it
+ * mapped test pictures carrying one trim at a time to targets of 100 cd/m2 (SDR), 1000 (HDR10) and 1202 (the
+ * Low-Latency of a television); every slope, offset and power of level 2 tried, 0.8 to 1.4 and -0.05 to +0.10, was
+ * found again from the table to within 1.3 codes of 12-bit PQ at each target, a table of whole codes): the trim acts
+ * on the output of the tone curve in PQ, over the whole range of PQ (0 to 10000 cd/m2 as 0 to 1), with equation (1)
+ * of ST 2094-10 6.2.1 and the meanings of TS 103 572:
+ *   q' = ( min( max( 0, q * S + O ), 1 ) ) ^ P,   q = PQ(E), E in cd/m2                        (1)
+ * so an offset of +0.05 raises black by 205 codes of 12-bit PQ whatever the target. Not in linear light over the
+ * target's peak, as SMPTE ST 2094-10 Annex B.3 equation (8) gives it as an example (informative), and not over the PQ
+ * of the target's peak: either put the decoder's tables tens to hundreds of codes away. The decoder applies the trim
+ * to the intensity of the picture and has a chroma table follow it; this pass applies it to each component of the
+ * display's RGB, which is the same on a grey and is not verified on a colour. Chroma weight and saturation gain
+ * changed none of the decoder's tables at 1000 cd/m2 (an HDR10 output), and its chroma tables, not its tone table,
+ * at 100 cd/m2 (SDR) and at 1202 (Low-Latency; read with blocks for 4000 cd/m2 only), in a way that was not read
+ * further: the pass applies them to an SDR or a Low-Latency output and not to an HDR10 one, as Annex B.3 gives them
+ * (their effect not verified against the decoder), on the components F in linear light over y3, the target_max_PQ of
+ * the block:
  *   G_i = F_i * ( (1 + CW) * F_i / Y ) ^ SG,  Y = the luminance of F from the primaries    (9)
  * (Y = 0.22897 R + 0.69174 G + 0.07929 B for DCI-P3 primaries with a D65 white, ST 2094-10 Annex
  * B.3
@@ -41,7 +53,9 @@
  * and that "operational details about use and selection of metadata sets are not part of this
  * document"), so a pass is used only for the display it was made for: the block whose target_max_PQ
  * is the display's peak in 12-bit PQ, to within one code (what the rounding of a peak in cd/m2 to a
- * code is). With no such block the picture is mapped as it was before, bit for bit. Dolby documents
+ * code is). With no such block the picture is mapped as it was before, bit for bit. (The licensed decoder applied a
+ * single level 2 block in full while it mapped to 1202 cd/m2 whether the block was for 1202 or for 4000 cd/m2; how
+ * it chooses among several blocks was not read, so the pass keeps to the block for the display.) Dolby documents
  * that its own display management and grading tools interpolate trims for targets in between (its
  * UHD Blu-ray authoring guide, and the "Interpolate" function of its grading guide), but does not
  * publish how; no standard defines it. A linear blend of the five codes in PQ, as other builds make
@@ -58,44 +72,35 @@
  * from the target displays that Dolby predefines, of which only those published with their peak are used
  * (dvbridge_trim_l8_preset_nits(): the target displays listed in the Dolby Vision metadata of an open test
  * film under CC BY 4.0, the one measured below: 1, 100 cd/m2; 27, 600; 37 and 38, 2000; 48 and 49, 1000); a block of another
- * index is left out. Its trim_slope, trim_offset, trim_power, trim_chroma_weight and trim_saturation_gain are
- * read as those of level 2 (12-bit codes, 2048 the trim of no change, as FFmpeg and dovi_tool carry them) and
- * drawn by the same equations. No standard defines level 8 (ETSI TS 103 572 codes the trims of level 2, not
- * those of level 8), and what Dolby publishes about it (its colour grading guide; example metadata of its own
- * tools, with a level 2 and a level 8 block for the same target) does not say how its five trims are coded:
- * that they mean what those of level 2 mean is not verified. A licensed decoder that leaves the mapping to the
- * display (one was read) passes the level 8 block on to it unchanged, so it does not tell either. The other
- * values of level 8 (ms_weight, target_mid_contrast, clip_trim and the six saturation and six hue vectors)
- * have no public definition at all and are not applied. A level 2 block for
- * the display goes first: level 2 is what the tools of content mapping v4.0 write for a display management
- * of ST 2094-10's kind (FFmpeg: "usually derived from level 8"), the kind this pass is.
+ * index is left out. No standard defines level 8 (ETSI TS 103 572 codes the trims of level 2, not those of level 8),
+ * and what Dolby publishes about it does not say how its trims are coded; the licensed decoder, measured as above,
+ * reads its slope, offset and power on twice the range of level 2's codes and over the range of the target, from
+ * its black b to its peak T in PQ:
+ *   S = 1 + (trim_slope - 2048) / 2048,  O = (trim_offset - 2048) / 2048,  P = 1 + (trim_power - 2048) / 2048
+ *   u = (q - b) / (T - b),   q' = b + (T - b) * ( max( 0, u * S + O ) ) ^ P                     (1')
+ * (to within 1 code at each of the three targets, T the peak it mapped to; in Low-Latency that was not the
+ * target_max_PQ of the level 10 block, which the pictures gave as 4000 cd/m2). Here b is the black the picture is
+ * mapped to (that of the bridge's mapping: 0) and T the block's target, which is the display's peak to within a
+ * code. Its trim_chroma_weight and trim_saturation_gain are read as those of level 2 and drawn where those are (at
+ * 100 cd/m2 one of the decoder's chroma tables was the same for a level 8 saturation gain as for a level 2 one of
+ * the same code; at 1202 a neutral level 8 block itself changed two words of one, and the two did not agree; the
+ * chroma weight's agreed at neither: not verified). The other values of level 8 (ms_weight, target_mid_contrast,
+ * clip_trim and the six saturation and six hue vectors) have no public definition at all and are not applied. Where
+ * the metadata are of content mapping v4.0 (they carry a level 254 block), the decoder took no level 2 block (one
+ * for the target, with no level 8 block, changed nothing at any of the three targets), and nor does this pass: there
+ * only level 8 gives it. Elsewhere a level 2 block for the display goes first.
  *
  * Off by default (dvbridge_hdr10_mapping_set_trims(): drawn only where the user asks for it,
- * videoscreen.hadesdvtrimpass). The normative text does not say on what signal the trim acts:
- * ST 2094-10 6.2.1 gives equation (1), y = (min(max(0, (x * S) + O), 1))^P, with x "input value",
- * and TS 103 572 only how the codes carry S, O and P. The one place that says it is informative,
- * ST 2094-10 Annex B.3 "Example Transform Using RGB Color Components": "The input pixels are
- * expected to be the RGB linear light output in the mastering display color volume", E_i the
- * component mapped by the curve of its equation (7) "in cd/m2", and "The normalization of the input
- * color components by the TargetedSystemDisplayMaximumLuminance, is necessary for the offset, gain
- * and gamma tone mapping adjustments. The output adjusted color components are then scaled by the
- * same factor, producing linear light output in units of cd/m2". That is what this pass does
- * (dvbridge_trim_apply(), DVBRIDGE_TRIM_GLSL), on the output of the bridge's own curve in place of
- * that of (7). Measured against a studio's own grade for that target (an open test film under
- * CC BY 4.0: the 4000 cd/m2 master, the Dolby Vision metadata of its colourist, CM
- * version 2.9, and the studio's HDR10 version of 1000 cd/m2; six frames of six shots, five with a
- * block for 1000 cd/m2, all near the identity: S 1.002 to 1.038, O -0.0115 to -0.0005, P 0.990 to
- * 1.007), the pass took the pictures away from the grade in place of towards it: Delta E ITP
- * (BT.2124) from 25.3 to 47.2 on average with the BT.2390 curve, from 18.1 to 53.0 where the
- * master is below 100 cd/m2, from 8.5 to 64.2 there with the spline; an offset of -0.0115 is -11.5
- * cd/m2 in linear light, and every component below it is black. Hades: on the curve of ST 2094-10 Annex B.2
- * itself (DVBRIDGE_HDR10_CURVE_ST2094_10, the one these trims are defined on), the same: from 13.3 to 44.1, and
- * from 10.7 to 59.9 where the master is below 100 cd/m2. The same equations on PQ values
- * normalised to the target's PQ stay within 1 of no trim on three of the five frames, 2.2 nearer on
- * one and 8.7 further on another: not that either. How Dolby's display management applies them is
- * not published; until it is known, the pass is drawn only where the user asks for it, and a
- * stream with a block for the display's peak says once that it is not applied (trim_off of
- * dvbridge_render_notes).
+ * videoscreen.hadesdvtrimpass): the curve the trims are drawn on is the bridge's own, not the decoder's (the decoder's
+ * keeps the mid-tones darker, the more so the brighter the scene's average), and a trim made for the one does not
+ * do the same on the other. Measured against the grades that two studios made of their own films for a target (open
+ * test films under CC BY 4.0: their 4000 cd/m2 masters with the Dolby Vision metadata of their colourists, and
+ * their versions for 1000 cd/m2 and for SDR at 100 cd/m2; Delta E ITP, BT.2124, on average over the frames), the
+ * slope, offset and power in PQ took one film's frames for 1000 cd/m2 from 10.73 to 9.91 on the curve of ST 2094-10
+ * Annex B.2 (from 18.70 to 18.18 on BT.2390), and kept the SDR ones within 0.8 of no trim (25.55 to 25.76 and 15.04
+ * to 15.21 on ST 2094-10, 33.94 to 33.17 and 27.18 to 27.94 on BT.2390); the same in linear light over the target
+ * (Annex B.3), as this pass drew them before, took the first to 55.57. A stream with a block for the display's peak
+ * says once that it is not applied (trim_off of dvbridge_render_notes).
  *
  * Header-only, no libplacebo or FFmpeg, so that the host tests include it; the metadata are read in
  * dvbridge_placebo.c (dvbridge_trim_select()), the pass is drawn in dvbridge_render.c.
@@ -118,6 +123,9 @@ struct dvbridge_trim {
     unsigned code[5];     /* slope, offset, power, chroma weight, saturation gain: as in the block */
     float target_nits;    /* y3: the block's target_max_PQ as luminance */
     float gain, offset, power, chroma, saturation; /* S, O, P, CW, SG */
+    /* Hades: the range of PQ (0 to 1) that S, O and P act over: all of it for level 2, (1); from the black of the
+     * mapping (0) to the block's target for level 8, (1') */
+    float range_lo, range_hi;
 };
 
 /* SMPTE ST 2084 */
@@ -157,50 +165,69 @@ static inline double dvbridge_trim_l8_preset_nits(unsigned index)
     }
 }
 
-/* The meaning of the codes of one block (TS 103 572 (4) to (8) turned round). false: a code over 12
-   bits. */
-static inline bool dvbridge_trim_decode(struct dvbridge_trim *t, unsigned target_pq,
+/* The meaning of the codes of one block of level 2 (TS 103 572 (4) to (8) turned round) or 8 (twice the range of
+ * slope, offset and power, over the target's range). false: a code over 12 bits, or (level 8) a power of 0. */
+static inline bool dvbridge_trim_decode(struct dvbridge_trim *t, unsigned level, unsigned target_pq,
                                         const unsigned code[5])
 {
-    if (target_pq > 4095)
+    if (target_pq > 4095 || (level != 2 && level != 8))
         return false;
     for (int i = 0; i < 5; ++i)
         if (code[i] > 4095)
             return false;
+    if (level == 8 && code[2] == 0)
+        return false;
+    t->level = level;
     t->target_pq = target_pq;
     for (int i = 0; i < 5; ++i)
         t->code[i] = code[i];
     t->target_nits = (float)dvbridge_trim_pq_to_nits(target_pq / 4095.0);
-    t->gain = (float)(code[0] / 4096.0 + 0.5);
-    t->offset = (float)(code[1] / 4096.0 - 0.5);
-    t->power = (float)(code[2] / 4096.0 + 0.5);
+    if (level == 8) {
+        t->gain = (float)(1.0 + ((double)code[0] - 2048.0) / 2048.0);
+        t->offset = (float)(((double)code[1] - 2048.0) / 2048.0);
+        t->power = (float)(1.0 + ((double)code[2] - 2048.0) / 2048.0);
+        t->range_lo = 0.0f;
+        t->range_hi = (float)(target_pq / 4095.0);
+    } else {
+        t->gain = (float)(code[0] / 4096.0 + 0.5);
+        t->offset = (float)(code[1] / 4096.0 - 0.5);
+        t->power = (float)(code[2] / 4096.0 + 0.5);
+        t->range_lo = 0.0f;
+        t->range_hi = 1.0f;
+    }
     t->chroma = (float)(code[3] / 4096.0 - 0.5);
     t->saturation = (float)(code[4] / 4096.0 - 0.5);
     t->found = true;
     t->active = false;
     for (int i = 0; i < 5; ++i)
         t->active = t->active || code[i] != DVBRIDGE_TRIM_NEUTRAL;
+    if (level == 8 && !(t->range_hi > t->range_lo))
+        return false;
     return true;
 }
 
-/* The pass on a pixel in linear light, normalised so that 1 is the target's peak (E / y3), in the
-   RGB of
- * the display: equations (8) and (9), with the luminance coefficients yc of its primaries. Double
- * precision: the reference the GLSL of the renderer is tested against. */
-static inline void dvbridge_trim_apply(const struct dvbridge_trim *t, const double yc[3],
+/* The pass on a pixel in linear light, normalised so that 1 is the target's peak (E / y3), in the RGB of the
+ * display: S, O and P on the PQ of each component (E in cd/m2), (1) or (1'), then, where chroma (an SDR or a
+ * Low-Latency output), equation (9) with the luminance coefficients yc of its primaries. Double precision: the
+ * reference the GLSL of the renderer is tested against. */
+static inline void dvbridge_trim_apply(const struct dvbridge_trim *t, const double yc[3], bool chroma,
                                        const double in[3], double out[3])
 {
+    const double y3 = (double)t->target_nits, lo = (double)t->range_lo, w = (double)t->range_hi - lo;
     double f[3];
     for (int i = 0; i < 3; ++i) {
-        double v = in[i] * (double)t->gain + (double)t->offset;
-        v = v < 0 ? 0 : v > 1 ? 1 : v;
-        f[i] = pow(v, (double)t->power);
+        const double q = dvbridge_trim_nits_to_pq(in[i] * y3);
+        double v = (q - lo) / w * (double)t->gain + (double)t->offset;
+        v = v < 0 ? 0 : v > (1.0 - lo) / w ? (1.0 - lo) / w : v;
+        f[i] = dvbridge_trim_pq_to_nits(lo + w * pow(v, (double)t->power)) / y3;
     }
     const double y = yc[0] * f[0] + yc[1] * f[1] + yc[2] * f[2];
     for (int i = 0; i < 3; ++i)
         /* a component or a luminance of 0 stays 0: (0/0)^SG and 0^-SG are not numbers a pixel has
             */
-        out[i] = f[i] > 0 && y > 0 ? f[i] * pow((1.0 + (double)t->chroma) * f[i] / y, (double)t->saturation) : f[i];
+        out[i] = chroma && f[i] > 0 && y > 0
+                     ? f[i] * pow((1.0 + (double)t->chroma) * f[i] / y, (double)t->saturation)
+                     : f[i];
 }
 
 /* The rows of the matrix that takes linear RGB of primaries a (CIE 1931 xy of red, green, blue,
@@ -292,20 +319,16 @@ static inline bool dvbridge_trim_space(const float container_xy[8], const float 
     return true;
 }
 
-/* GLSL of the pass, as a body of a libplacebo custom shader over the signal in color.rgb (encoded:
-   PQ, or
- * for an SDR output the power law of its EOTF). Variables, all dynamic: vec4 dvbridge_trim_a = (S,
- * O, P,
- * 1 / y3 with y3 in cd/m2: PQ only), vec4 dvbridge_trim_b = (CW, SG, the power of an SDR output's
- * EOTF, 0
- * for PQ, 0), vec3 dvbridge_trim_luma, and the rows of the two matrices, vec3 dvbridge_trim_to0..2
- * (the
- * container's linear RGB into the display's) and dvbridge_trim_from0..2 (back). The pixel comes out
- * held
- * within [0, 1] (the peak of the display: what a gain or a saturation gain can push above it is
- * clipped
- * there, as the display clamp that follows does for everything else). */
-#define DVBRIDGE_TRIM_VARIABLES 9
+/* GLSL of the pass, as a body of a libplacebo custom shader over the signal in color.rgb (encoded: PQ, or for an SDR
+ * output the power law of its EOTF). Variables, all dynamic (dvbridge_trim_variables_of()): vec4 dvbridge_trim_a =
+ * (S, O, P, 1 / y3 with y3 in cd/m2), vec4 dvbridge_trim_b = (CW, SG, the power of an SDR output's EOTF or 0 for PQ,
+ * 1 where CW and SG act or else 0), vec2 dvbridge_trim_c = the range of PQ that S, O and P act over (range_lo,
+ * range_hi), vec3 dvbridge_trim_luma, and the rows of the two matrices, vec3 dvbridge_trim_to0..2 (the container's
+ * linear RGB into the display's) and dvbridge_trim_from0..2 (back). CW and SG act on an SDR or a Low-Latency output,
+ * not on an HDR10 one. The pixel comes out held within [0, 1] (the peak of the display: what a gain or a saturation
+ * gain can push above it is clipped there, as the display clamp that follows does for everything else); a component
+ * is taken to PQ within PQ's range, 0 to 10000 cd/m2, as dvbridge_trim_nits_to_pq() takes it. */
+#define DVBRIDGE_TRIM_VARIABLES 10
 #define DVBRIDGE_TRIM_GLSL \
     "{\n" \
     "    const float m1 = 0.1593017578125, m2 = 78.84375, c1 = 0.8359375, c2 = 18.8515625, c3 = 18.6875;\n" \
@@ -319,17 +342,53 @@ static inline bool dvbridge_trim_space(const float container_xy[8], const float 
     "        lin = pow(s, vec3(dvbridge_trim_b.z));\n" \
     "    }\n" \
     "    vec3 e = vec3(dot(dvbridge_trim_to0, lin), dot(dvbridge_trim_to1, lin), dot(dvbridge_trim_to2, lin));\n" \
-    "    vec3 f = pow(clamp(e * dvbridge_trim_a.x + dvbridge_trim_a.y, 0.0, 1.0), vec3(dvbridge_trim_a.z));\n" \
+    "    vec3 y1 = pow(clamp(e * (1.0 / (10000.0 * dvbridge_trim_a.w)), 0.0, 1.0), vec3(m1));\n" \
+    "    vec3 q = pow((c1 + c2 * y1) / (1.0 + c3 * y1), vec3(m2));\n" \
+    "    float lo = dvbridge_trim_c.x, w = dvbridge_trim_c.y - dvbridge_trim_c.x;\n" \
+    "    vec3 u = clamp((q - lo) / w * dvbridge_trim_a.x + dvbridge_trim_a.y, 0.0, (1.0 - lo) / w);\n" \
+    "    q = clamp(lo + w * pow(u, vec3(dvbridge_trim_a.z)), 0.0, 1.0);\n" \
+    "    vec3 p2 = pow(q, vec3(1.0 / m2));\n" \
+    "    vec3 f = pow(max(p2 - c1, 0.0) / (c2 - c3 * p2), vec3(1.0 / m1)) * (10000.0 * dvbridge_trim_a.w);\n" \
     "    float y = dot(dvbridge_trim_luma, f);\n" \
     "    vec3 g = f;\n" \
-    "    if (y > 0.0)\n" \
+    "    if (dvbridge_trim_b.w > 0.0 && y > 0.0)\n" \
     "        g = mix(f, f * pow((1.0 + dvbridge_trim_b.x) * f / y, vec3(dvbridge_trim_b.y)), greaterThan(f, vec3(0.0)));\n" \
     "    lin = clamp(vec3(dot(dvbridge_trim_from0, g), dot(dvbridge_trim_from1, g), dot(dvbridge_trim_from2, g)), 0.0, 1.0);\n" \
     "    if (pq) {\n" \
-    "        vec3 y1 = pow(lin * (1.0 / (10000.0 * dvbridge_trim_a.w)), vec3(m1));\n" \
-    "        color.rgb = pow((c1 + c2 * y1) / (1.0 + c3 * y1), vec3(m2));\n" \
+    "        vec3 y2 = pow(lin * (1.0 / (10000.0 * dvbridge_trim_a.w)), vec3(m1));\n" \
+    "        color.rgb = pow((c1 + c2 * y2) / (1.0 + c3 * y2), vec3(m2));\n" \
     "    } else {\n" \
     "        color.rgb = pow(lin, vec3(1.0 / dvbridge_trim_b.z));\n" \
     "    }\n" \
     "}\n"
+
+/* Hades: the variables of DVBRIDGE_TRIM_GLSL for a block (t), the display's space (s) and the output (sdr_power: the
+ * power of an SDR output's EOTF, 0 for PQ; low_latency: a Low-Latency output), as the renderer gives them to the
+ * shader and the tests to theirs. Chroma weight and saturation gain act on an SDR or a Low-Latency output, not on an
+ * HDR10 one: where the licensed decoder measured above changed its chroma tables for them. */
+struct dvbridge_trim_variables {
+    float a[4], b[4], c[2], luma[3], to[9], from[9]; /* the matrices by rows */
+};
+static inline void dvbridge_trim_variables_of(const struct dvbridge_trim *t, const struct dvbridge_trim_space *s,
+                                              float sdr_power, bool low_latency,
+                                              struct dvbridge_trim_variables *v)
+{
+    v->a[0] = t->gain;
+    v->a[1] = t->offset;
+    v->a[2] = t->power;
+    v->a[3] = 1.0f / t->target_nits;
+    v->b[0] = t->chroma;
+    v->b[1] = t->saturation;
+    v->b[2] = sdr_power;
+    v->b[3] = sdr_power > 0.0f || low_latency ? 1.0f : 0.0f;
+    v->c[0] = t->range_lo;
+    v->c[1] = t->range_hi;
+    for (int i = 0; i < 3; ++i)
+        v->luma[i] = (float)s->luma[i];
+    for (int i = 0; i < 9; ++i) {
+        v->to[i] = (float)s->to_display[i];
+        v->from[i] = (float)s->from_display[i];
+    }
+}
+
 #endif

@@ -49,10 +49,11 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
  * whole shot whose brightest is above the peak (a virtual target between the two) is not asked for
  * (pl_color_map_params::dynamic_target, libplacebo-9943), but where the user trades for it on a plain HDR10
  * picture (dvbridge_hdr10_mapping::brightness). The creative trims of the metadata:
- * level 2 is applied as SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the
- * target that a level 2 block is for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); Hades: where no
- * level 2 block is for the display, the five trims of a level 8 block for it, read as those of level 2 (no
- * standard defines level 8: dvbridge_trims.h says what is known of it and what is applied). */
+ * level 2 is applied with the meanings of ETSI TS 103 572 and equation (1) of SMPTE ST 2094-10, in PQ as a
+ * licensed decoder applies it, for a display of the target that a level 2 block is for
+ * (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); Hades: where no level 2 block is for the display, or the
+ * metadata are of content mapping v4.0, the trims of a level 8 block for it, as the decoder reads them (no
+ * standard defines level 8: dvbridge_trims.h says what was measured and what is applied). */
 enum dvbridge_hdr10_gamut {
     DVBRIDGE_HDR10_GAMUT_BT2020 = 0,
     DVBRIDGE_HDR10_GAMUT_P3_D65 = 1,
@@ -76,7 +77,8 @@ enum dvbridge_hdr10_curve {
      * why). Unlike BT.2390, it does not end flat at the peak: what is brightest in the scene keeps its
      * gradation (a scene of 4000 cd/m2 on a display of 1000: its last 1000 cd/m2 span about 90 cd/m2 instead of
      * 2), and the middle tones of a scene brighter than the display come out darker, as the level 2 trims of
-     * the metadata take them to be (they are defined on this curve, ST 2094-10 B.3). For Dolby Vision only: its
+     * the metadata take them to be (ST 2094-10 B.3 gives them on this curve; a licensed decoder's own curve is
+     * not of its form: dvbridge_trims.h). For Dolby Vision only: its
      * level 1 gives the average of each scene, which an HDR10 picture lacks. */
     DVBRIDGE_HDR10_CURVE_ST2094_10 = 3,
 };
@@ -203,7 +205,7 @@ struct dvbridge_hdr10_mapping {
      * SDR target only, without gamma22. 0 where nothing sets it: BT.1886's 2.4, or 2.2 with gamma22, as before,
      * bit for bit. */
     float gamma;
-    /* Hades: the trim pass (level 2) of a picture's metadata is applied where one is for this
+    /* Hades: the trim pass (level 2 or 8) of a picture's metadata is applied where one is for this
        display's peak
      * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for
      * bit. Off unless the user asks for it: dvbridge_hdr10_mapping_set_trims(). */
@@ -280,9 +282,9 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
     return true;
 }
 /* Hades: the trim pass of a mapping (trims, trims_off) from what the user set: drawn only where it is
- * asked for (asked: videoscreen.hadesdvtrimpass, off by default, because the one published way to
- * apply a trim, the informative example of SMPTE ST 2094-10 Annex B.3 that dvbridge_trims.h
- * follows, took the pictures of a studio away from its own grade: dvbridge_trims.h has the figures)
+ * asked for (asked: videoscreen.hadesdvtrimpass, off by default, because the trims are drawn on the
+ * bridge's own curve, not on that of the licensed decoder they are made for, and a trim made for the one
+ * does not do the same on the other: dvbridge_trims.h has the figures)
  * and the trims are not left out (left_out: videoscreen.hadesdvnotrims); where it is not drawn,
  * why. */
 static inline void dvbridge_hdr10_mapping_set_trims(struct dvbridge_hdr10_mapping *m, bool asked,

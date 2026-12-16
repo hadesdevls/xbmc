@@ -1358,8 +1358,9 @@ void CDVBridgeGLES::LogNotes()
               "level 1 alone (the first picture that has them)",
               l.l1[0], l.l1[1], l.l1[2], l.offset[0], l.offset[1], l.offset[2]);
   }
-  // Hades: the trim pass (level 2, or level 8 where no level 2 block is for the display) of the metadata in the
-  // mapping to the display (dvbridge_trims.h)
+  // Hades: the trim pass (level 2, or level 8 where no level 2 block is for the display or the
+  // metadata are of content mapping v4.0) of the metadata in the mapping to the display
+  // (dvbridge_trims.h)
   if (notes.trim_used || notes.trim_identity || notes.trim_none || notes.trim_off)
   {
     const dvbridge_trim& t = notes.trim;
@@ -1372,15 +1373,18 @@ void CDVBridgeGLES::LogNotes()
                 "DVBridge: the trim pass (level {}) of the block for {:.0f} cd/m2 (target_max_PQ "
                 "{}) is applied to this stream's pictures mapped to the display (its peak {:.0f} "
                 "cd/m2): slope {:.4f}, offset {:+.4f}, power {:.4f}, chroma weight {:+.4f}, "
-                "saturation gain {:+.4f} (codes {} {} {} {} {}; ETSI TS 103 572 4.3, SMPTE ST "
-                "2094-10 Annex B.3{}); the blocks of the stream are for {} cd/m2 (the first picture "
-                "that has them)",
+                "saturation gain {:+.4f} (codes {} {} {} {} {}; {}, in PQ as a licensed "
+                "decoder applies them; chroma weight and saturation gain to an SDR or a "
+                "Low-Latency output only); "
+                "the blocks of the stream are for {} cd/m2 (the first picture that has them)",
                 t.level, static_cast<double>(t.target_nits), t.target_pq,
                 static_cast<double>(notes.trim_peak), static_cast<double>(t.gain),
                 static_cast<double>(t.offset), static_cast<double>(t.power),
                 static_cast<double>(t.chroma), static_cast<double>(t.saturation), t.code[0],
                 t.code[1], t.code[2], t.code[3], t.code[4],
-                t.level == 8 ? "; read as those of level 2, which no public text says they are" : "",
+                t.level == 8 ? "level 8: slope, offset and power on twice the range of level 2's, "
+                               "over the range from black to the target's peak"
+                             : "ETSI TS 103 572 4.3, over the whole range of PQ",
                 targets);
     if (notes.trim_identity)
       CLog::Log(LOGINFO,
@@ -1392,9 +1396,11 @@ void CDVBridgeGLES::LogNotes()
     if (notes.trim_none)
       CLog::Log(LOGINFO,
                 "DVBridge: the metadata of this stream have trim blocks (level 2 or 8) for {} cd/m2 "
-                "and none for the display's peak ({:.0f} cd/m2): its pictures mapped to the display "
-                "go out without trims (SMPTE ST 2094-10 and ETSI TS 103 572 define no way to take a "
-                "trim pass to another display's peak; the first picture that has them)",
+                "and none taken for the display's peak ({:.0f} cd/m2): its pictures mapped to the "
+                "display go out without trims (SMPTE ST 2094-10 and ETSI TS 103 572 define no "
+                "way to take a trim pass to another display's peak, and in metadata of content "
+                "mapping v4.0 only level 8 is taken, as a licensed decoder does; the first "
+                "picture that has them)",
                 targets, static_cast<double>(notes.trim_peak));
     if (notes.trim_off)
       CLog::Log(LOGINFO,
@@ -1409,17 +1415,16 @@ void CDVBridgeGLES::LogNotes()
                 static_cast<double>(t.chroma), static_cast<double>(t.saturation),
                 notes.trim_off_why == DVBRIDGE_TRIMS_OFF_LEFT_OUT
                     ? "the trims are left out (videoscreen.hadesdvnotrims)"
-                    : "the trim pass is off by default (videoscreen.hadesdvtrimpass): the one "
-                      "published way to apply it, the informative example of SMPTE ST 2094-10 "
-                      "Annex B.3, took a studio's pictures away from its own grade "
-                      "(dvbridge_trims.h)",
+                    : "the trim pass is off by default (videoscreen.hadesdvtrimpass): the trims "
+                      "would be drawn on the player's own curve, not on that of the licensed "
+                      "decoder they are made for (dvbridge_trims.h)",
                 targets);
   }
   if (notes.trim_failed)
     CLog::Log(LOGWARNING,
-              "DVBridge: the trim pass (level 2) could not be drawn on this GPU: the pictures of "
-              "the rest of this stream mapped to the display go out without it (no picture was "
-              "lost)");
+              "DVBridge: the trim pass (level 2 or 8) could not be drawn on this GPU: the "
+              "pictures of the rest of this stream mapped to the display go out without it (no "
+              "picture was lost)");
   // Hades: the mapping of a video guided by its HDR10+ metadata (dvbridge_hdr10plus_map.h): how
   if (notes.hdr10plus_curve || notes.hdr10plus_statistics)
   {

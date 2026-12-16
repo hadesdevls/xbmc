@@ -7417,7 +7417,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       mapping.enabled = false;
     }
   }
-  // Hades: the trim pass (level 2) of the metadata where it is for the display's peak
+  // Hades: the trim pass (level 2 or 8) of the metadata where it is for the display's peak
   // (dvbridge_trims.h): only where it is asked for (videoscreen.hadesdvtrimpass, off by default)
   // and the trims are not left out (videoscreen.hadesdvnotrims); where not, why, for the line of
   // the log that says that a block for the peak is not applied
@@ -7488,9 +7488,9 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     {
       if (mapping.trims && !plain)
         CLog::Log(LOGINFO,
-                  "DVBridge: the trim pass (level 2) of the metadata is applied to pictures "
+                  "DVBridge: the trim pass (level 2 or 8) of the metadata is applied to pictures "
                   "mapped to a display of {} cd/m2 where a block of its metadata is for that peak "
-                  "(SMPTE ST 2094-10 Annex B.3, ETSI TS 103 572), as videoscreen.hadesdvtrimpass "
+                  "(in PQ, as a licensed decoder applies it), as videoscreen.hadesdvtrimpass "
                   "asks (off by default); videoscreen.hadesdvnotrims turns it off",
                   mapping.peak);
       if (mapping.expand != DVBRIDGE_EXPAND_OFF && !plain)
@@ -7533,8 +7533,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     mapping.peak = static_cast<float>(dv.version == 2 ? UTILS::PqLevelToNits(dv.targetMaxPq)
                                                       : dv.targetMaxNits);
     mapping.gamut = DVBRIDGE_HDR10_GAMUT_CUSTOM;
-    // Hades: the trim pass (level 2) where a block is for this peak, only where it is asked for
-    // and the trims are not left out (dvbridge_hdr10_mapping_set_trims())
+    // Hades: the trim pass (level 2 or 8) where a block is for this peak, only where it is asked
+    // for and the trims are not left out (dvbridge_hdr10_mapping_set_trims())
     dvbridge_hdr10_mapping_set_trims(
         &mapping, BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
         BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));

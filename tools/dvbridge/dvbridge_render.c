@@ -371,7 +371,7 @@ struct dvbridge_renderer {
 struct trim_pass {
     bool on, called;
     struct dvbridge_trim trim;
-    float a[4], b[4], luma[3], to[9], from[9]; /* the variables of DVBRIDGE_TRIM_GLSL, the matrices by rows */
+    struct dvbridge_trim_variables v; /* the variables of DVBRIDGE_TRIM_GLSL */
 };
 
 struct active_mask {
@@ -694,15 +694,16 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
 /* Hades: the variables of DVBRIDGE_TRIM_GLSL (DVBRIDGE_TRIM_VARIABLES of them) */
 static void trim_variables(struct trim_pass *t, struct pl_shader_var *v)
 {
-    v[0] = (struct pl_shader_var){.var = pl_var_vec4("dvbridge_trim_a"), .data = t->a, .dynamic = true};
-    v[1] = (struct pl_shader_var){.var = pl_var_vec4("dvbridge_trim_b"), .data = t->b, .dynamic = true};
-    v[2] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_luma"), .data = t->luma, .dynamic = true};
-    v[3] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to0"), .data = &t->to[0], .dynamic = true};
-    v[4] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to1"), .data = &t->to[3], .dynamic = true};
-    v[5] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to2"), .data = &t->to[6], .dynamic = true};
-    v[6] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from0"), .data = &t->from[0], .dynamic = true};
-    v[7] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from1"), .data = &t->from[3], .dynamic = true};
-    v[8] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from2"), .data = &t->from[6], .dynamic = true};
+    v[0] = (struct pl_shader_var){.var = pl_var_vec4("dvbridge_trim_a"), .data = t->v.a, .dynamic = true};
+    v[1] = (struct pl_shader_var){.var = pl_var_vec4("dvbridge_trim_b"), .data = t->v.b, .dynamic = true};
+    v[2] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_luma"), .data = t->v.luma, .dynamic = true};
+    v[3] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to0"), .data = &t->v.to[0], .dynamic = true};
+    v[4] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to1"), .data = &t->v.to[3], .dynamic = true};
+    v[5] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_to2"), .data = &t->v.to[6], .dynamic = true};
+    v[6] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from0"), .data = &t->v.from[0], .dynamic = true};
+    v[7] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from1"), .data = &t->v.from[3], .dynamic = true};
+    v[8] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from2"), .data = &t->v.from[6], .dynamic = true};
+    v[9] = (struct pl_shader_var){.var = pl_var_vec2("dvbridge_trim_c"), .data = t->v.c, .dynamic = true};
 }
 
 /* Hades: the test pattern of Low-Latency (dvbridge_render_set_ll_pattern()), in the converted
@@ -2544,7 +2545,7 @@ static struct pl_hook_res trim_hook_run(void *priv, const struct pl_hook_params 
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
         .body = DVBRIDGE_TRIM_GLSL,
         .variables = vars, .num_variables = DVBRIDGE_TRIM_VARIABLES,
-        .description = "DV trim pass (level 2) of the display's target"};
+        .description = "DV trim pass (level 2 or 8) of the display's target"};
     t->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
     return (struct pl_hook_res){.failed = !t->called, .output = PL_HOOK_SIG_NONE};
 }
@@ -3114,19 +3115,9 @@ static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr1
         !dvbridge_hdr10_gamut_xy(sdr ? m->gamut : DVBRIDGE_HDR10_GAMUT_BT2020, container) ||
         !dvbridge_trim_space(container, display, &space))
         return false;
-    t->a[0] = t->trim.gain;
-    t->a[1] = t->trim.offset;
-    t->a[2] = t->trim.power;
-    t->a[3] = 1.0f / t->trim.target_nits;
-    t->b[0] = t->trim.chroma;
-    t->b[1] = t->trim.saturation;
-    t->b[2] = sdr ? (m->gamma != 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f) : 0.0f;
-    for (int i = 0; i < 3; ++i)
-        t->luma[i] = (float)space.luma[i];
-    for (int i = 0; i < 9; ++i) {
-        t->to[i] = (float)space.to_display[i];
-        t->from[i] = (float)space.from_display[i];
-    }
+    /* (chroma weight and saturation gain on an SDR or a Low-Latency output: dvbridge_trim_variables_of()) */
+    dvbridge_trim_variables_of(&t->trim, &space, sdr ? (m->gamma != 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f) : 0.0f,
+                               m == &r->ll_mapping, &t->v);
     t->on = true;
     r->trim_tried = true;
     if (note(r, NOTE_TRIM)) {
