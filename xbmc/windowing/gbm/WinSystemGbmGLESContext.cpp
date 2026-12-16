@@ -2106,6 +2106,10 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
 // the next frame's rendering sets its own state.
 void CWinSystemGbmGLESContext::CompositeGui()
 {
+  // Hades: whether the picture's pass ran in this frame is what the next frame may rely on
+  m_guiVideoLast = m_guiVideoNow;
+  m_guiVideoNow = false;
+
   if (!m_guiFbo.IsValid() || !m_guiFbo.IsBound() || !m_compositeShader)
     return;
 
@@ -5361,6 +5365,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             bool measuredPicture,
                                             unsigned int hdr10Plus)
 {
+  m_guiVideoNow = true; // (Hades: GuiPassReusable())
   m_dvFrame = false;
   m_dvRepeat = false;
   m_dvPrepared = {};
@@ -6188,6 +6193,7 @@ CDVGuiReuse::Facts CWinSystemGbmGLESContext::GuiReuseFacts() const
              RenderStereoMode::OFF;
   f.overlays = m_dvOverlays;
   f.seen = m_guiSeen;
+  f.video = m_guiVideoLast;
   return f;
 }
 
