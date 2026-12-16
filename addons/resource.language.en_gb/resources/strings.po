@@ -27339,7 +27339,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadescolorformat"; translated in Estuary (#32911)
 #: system/settings/settings.xml
 msgctxt "#41311"
-msgid "The colour format that the graphics card sends to the display, where the driver lets Kodi choose it (AMD graphics, and NVIDIA graphics with driver 620 on HDMI, which has no 4:2:0). Automatic is what LibreELEC Hades does without this setting. A format that the driver cannot carry in a mode (for example YCbCr 4:4:4 at 3840x2160 and 60 Hz over HDMI 2.0) goes out as Automatic in that mode, and the log says so. Dolby Vision always goes out as RGB at 8 bits. Applies with the next change of mode, or the next video that signals HDR."
+msgid "The colour format that the graphics card sends to the display, where the driver lets Hades choose it (AMD graphics, and NVIDIA graphics with driver 620 on HDMI, which has no 4:2:0). Automatic is what LibreELEC Hades does without this setting. A format that the driver cannot carry in a mode (for example YCbCr 4:4:4 at 3840x2160 and 60 Hz over HDMI 2.0) goes out as Automatic in that mode, and the log says so. Dolby Vision always goes out as RGB at 8 bits. Applies with the next change of mode, or the next video that signals HDR."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadescolorformat"; translated in Estuary (#32912)
@@ -27381,7 +27381,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesmaxbpc"; translated in Estuary (#32918)
 #: system/settings/settings.xml
 msgctxt "#41318"
-msgid "The most bits per colour component that the link to the display may carry, where Kodi can set it (not on NVIDIA graphics, which have their own setting for HDR). Automatic leaves the choice to the driver. A depth that the driver cannot carry in a mode goes out as Automatic in that mode, and the log says so. Dolby Vision always goes out at 8 bits. Applies with the next change of mode, or the next video that signals HDR."
+msgid "The most bits per colour component that the link to the display may carry, where Hades can set it (not on NVIDIA graphics, which have their own setting for HDR). Automatic leaves the choice to the driver. A depth that the driver cannot carry in a mode goes out as Automatic in that mode, and the log says so. Dolby Vision always goes out at 8 bits. Applies with the next change of mode, or the next video that signals HDR."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesmaxbpc"; translated in Estuary (#32919)
@@ -27417,7 +27417,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr10tunnel"; translated in Estuary (#33001)
 #: system/settings/settings.xml
 msgctxt "#41401"
-msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, inside the RGB 8-bit signal that Dolby Vision uses, with its HDR metadata as always: the colour of what Kodi draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics); anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
+msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, inside the RGB 8-bit signal that Dolby Vision uses, with its HDR metadata as always: the colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics); anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -27429,7 +27429,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "audiooutput.hadesgpuhold"; translated in Estuary (#32951)
 msgctxt "#41851"
-msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Kodi decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Kodi closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
+msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Hades decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Hades closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
 msgstr ""
 
 #: xbmc/platform/posix/filesystem/PosixDirectory.cpp
