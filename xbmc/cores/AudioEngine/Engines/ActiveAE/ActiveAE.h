@@ -220,6 +220,9 @@ public:
   //! much (s) of its own silence before the next packet that it takes (m_sinkPrimes), and the
   //! output starts again when the sink writes (CActiveAESink::CountPriming())
   void SinkStops(double primes);
+  //! Hades: what the sink now puts before its next packet, while the output is still stopped
+  //! (SinkStops())
+  void SinkPrimes(double primes);
   //! Hades: whether the output runs, and when it last started after it stopped (SinkStops())
   bool SinkRunning(std::chrono::steady_clock::time_point& startedAt);
   void AddSamples(int samples, const std::list<CActiveAEStream*>& streams);

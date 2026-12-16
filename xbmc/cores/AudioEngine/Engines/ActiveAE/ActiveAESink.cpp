@@ -888,6 +888,14 @@ void CActiveAESink::CountPriming()
     }
     m_stats->SinkStops(seconds);
   }
+  // A stopped output told that a stream streams (STREAMING in S_TOP_CONFIGURED_IDLE) streams its
+  // silence instead: it writes a period of it when no packet comes first, counted as it writes,
+  // and a packet that comes first goes out with nothing before it. The period counted as it
+  // stopped was then in the delay of every reading until the output started, and none went out:
+  // under load, the readings of a PCM start on a reopened output were short by 50 ms, and its
+  // average by 5 to 20 ms, a start that stayed that far ahead for the whole film.
+  else if (m_state == S_TOP_CONFIGURED_SILENCE)
+    m_stats->SinkPrimes(0.0);
 }
 
 void CActiveAESink::OnExit()
