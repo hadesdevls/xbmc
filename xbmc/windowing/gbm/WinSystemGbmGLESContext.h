@@ -107,7 +107,9 @@ public:
                        dvbridge_geometry geometry,
                        unsigned int serial = 0,
                        bool layerNotDecoded = false);
-  bool EndDVBridge();
+  //! \param tellModeset (Hades) the other subsystems are told of the modeset that leaving the
+  //!        transport is (not while the window or the window system goes)
+  bool EndDVBridge(bool tellModeset = true);
   //! Hades: the end of native Dolby Vision output when its video stops (renderer teardown). Where
   //! Kodi then sets another mode of the size of the window (DVEndWaitsForMode(): with every
   //! backend), the ordinary output waits for that change of mode, DV_END_WAIT at most, with the
