@@ -447,8 +447,9 @@ void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool a
 /* Hades: the content mapping v4.0 setting (dvbridge_set_cm40(): DVBRIDGE_CM40_*), the peak of the display a 12-bit
  * PQ level (0 not known) */
 void dvbridge_render_set_cm40(struct dvbridge_renderer *renderer, int mode, unsigned display_peak_pq);
-/* Hades: the level 5 offsets of video left aside from its next frame on (dvbridge_ignore_l5()) */
-void dvbridge_render_ignore_l5(struct dvbridge_renderer *renderer, unsigned video, const char *why);
+/* Hades: these level 5 offsets of video left aside from its next frame on, or taken again (dvbridge_ignore_l5()) */
+void dvbridge_render_ignore_l5(struct dvbridge_renderer *renderer, unsigned video, const unsigned offsets[4],
+                               const char *why);
 /* Hades: the video of the frames prepared from now on, and the decision kept for it (dvbridge_set_cm40_video()); and
  * the decision of the renderer (dvbridge_get_cm40_decision()) */
 struct dvbridge_cm40_decision;

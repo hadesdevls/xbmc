@@ -122,11 +122,11 @@ public:
   bool PreparedResidual() const { return m_pendingDetail.fel; }
   //! Hades: the bars inside the picture that the level 5 offsets of the frame prepared make (in samples of the
   //! picture: dvbridge_candidate_picture_bars()); false where there is no such frame, it is drawn through a
-  //! view, or its offsets are left aside
-  bool PreparedPictureBars(unsigned int bars[4]) const;
-  //! Hades: the level 5 offsets of the video of the picture (Layer::video) are left aside for the rest of it,
-  //! also by a renderer made again within it (Cm40Video()); why: a fixed text
-  void IgnoreL5(unsigned int picture, const char* why);
+  //! view, or its offsets are left aside; offsets: its level 5 offsets as the RPU gives them
+  bool PreparedPictureBars(unsigned int bars[4], unsigned int offsets[4]) const;
+  //! Hades: these level 5 offsets of the video of the picture (Layer::video) are left aside while they come,
+  //! also by a renderer made again within it (Cm40Video()); why: a fixed text; nullptr: taken again
+  void IgnoreL5(unsigned int picture, const unsigned int offsets[4], const char* why);
   //! Hades: the fidelity step-down level of the frames prepared from now on (see
   //! dvbridge_render_set_step()). 0, the faithful picture, until it is set; Reset() keeps it
   void SetStepLevel(int level) { dvbridge_render_set_step(m_renderer, level); }
@@ -613,6 +613,7 @@ private:
   void KeepCm40Decision();
   //! Hades: the video whose level 5 offsets are left aside, and why (IgnoreL5())
   unsigned int m_l5Video = 0;
+  unsigned int m_l5Offsets[4] = {};
   const char* m_l5Why = nullptr;
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;

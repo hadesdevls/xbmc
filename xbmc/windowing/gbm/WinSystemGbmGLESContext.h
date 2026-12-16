@@ -504,7 +504,6 @@ private:
   //! HDR10 measured as Dolby Vision), and what it finished collected without waiting (m_dvL5InFlight:
   //! nothing is asked of the GPU while none is in flight)
   std::unique_ptr<dvbridge_measure, DVMeasureFree> m_dvL5Measure;
-  std::unique_ptr<dvbridge_measured, DVMeasuredFree> m_dvL5Reduce;
   bool m_dvL5MeasureFailed = false;
   unsigned int m_dvL5InFlight = 0;
   dvbridge_l5check m_dvL5Check{};

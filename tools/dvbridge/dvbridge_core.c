@@ -104,16 +104,19 @@ void dvbridge_set_cm40_video(struct dvbridge_context *context, unsigned video, b
     d->cm40_auto_source = take ? known->source : 0;
 }
 
-void dvbridge_ignore_l5(struct dvbridge_context *context, unsigned video, const char *why)
+void dvbridge_ignore_l5(struct dvbridge_context *context, unsigned video, const unsigned offsets[4],
+                        const char *why)
 {
-    if (context)
-        dvbridge_dv_ignore_l5_of(&context->state, video, why);
+    if (context && offsets)
+        dvbridge_dv_ignore_l5_of(&context->state, video, offsets, why);
 }
 
-bool dvbridge_candidate_picture_bars(const struct dvbridge_candidate *candidate, unsigned bars[4])
+bool dvbridge_candidate_picture_bars(const struct dvbridge_candidate *candidate, unsigned bars[4],
+                                     unsigned offsets[4])
 {
-    if (!candidate || !bars || candidate->state.reading.l5_ignored)
+    if (!candidate || !bars || !offsets || candidate->state.reading.l5_ignored)
         return false;
+    memcpy(offsets, candidate->state.reading.l5, sizeof(candidate->state.reading.l5));
     return dvbridge_dv_picture_bars(&candidate->state, bars);
 }
 
