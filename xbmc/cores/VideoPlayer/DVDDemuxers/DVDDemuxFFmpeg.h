@@ -118,6 +118,11 @@ public:
 
   bool SeekTime(double time, bool backwards = false, double* startpts = NULL) override;
   bool SeekByte(int64_t pos);
+  //! Hades: a seek in time within the bytes [first, end) of the file (end -1: to its end), for a file whose
+  //! times start again (KODI::VIDEOPLAYER::TIMELINE_MAP); the time is the demuxer's, as SeekTime()
+  bool SeekTimeWithin(double time, int64_t first, int64_t end, double* startpts);
+  //! Hades: the position in the file of the last packet read, or -1
+  int64_t LastPacketPosition() const { return m_lastPacketPos; }
   int GetStreamLength() override;
   CDemuxStream* GetStream(int iStreamId) const override;
   std::vector<CDemuxStream*> GetStreams() const override;
@@ -456,6 +461,7 @@ protected:
   int m_displayTime = 0;
   double m_dtsAtDisplayTime;
   bool m_seekToKeyFrame = false;
+  int64_t m_lastPacketPos = -1; //!< Hades: see LastPacketPosition()
   double m_startTime = 0;
 #ifdef HAVE_LIBBLURAY
   // Hades: the timeline of a Blu-ray playlist played directly (ConvertBlurayTimestamps())
