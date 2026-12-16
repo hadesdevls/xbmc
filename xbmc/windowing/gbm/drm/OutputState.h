@@ -557,6 +557,16 @@ public:
     return changes;
   }
 
+  //! The same, with nothing made: add(role, name, value) for each property that the transport sets,
+  //! for the request of each of its frames
+  template<typename Add>
+  void ForEachTransport(Add&& add) const
+  {
+    for (const auto& entry : m_entries)
+      if (entry.transport)
+        add(entry.role, entry.info.name, entry.transportValue);
+  }
+
   //! A value of the transport that changes while it is on (the InfoFrame that names a mode)
   bool SetTransport(Role role,
                     std::string_view name,

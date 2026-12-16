@@ -660,8 +660,19 @@ bool COutputHandover::PutInRequest(CDRMAtomic& drm, bool handBack)
   // sets: it changes in the same commit as the mode (given back, it goes with the rest)
   if (!handBack && m_hdmi14b && m_driver == Driver::NVIDIA_DRM && !NameModeInSignal(drm))
     return false;
+  bool allAdded = true;
+  if (!handBack)
+  {
+    // (with each frame of the transport: nothing is made for it, the request takes the values)
+    m_snapshot.ForEachTransport(
+        [&](OS::Role role, const std::string& name, uint64_t value)
+        {
+          allAdded = drm.AddProperty(objects[static_cast<int>(role)], name.c_str(), value) &&
+                     allAdded;
+        });
+    return allAdded;
+  }
   std::vector<OS::Change> changes;
-  if (handBack)
   {
     OS::CLibdrmKms kms(m_fd);
     auto plan = m_snapshot.PlanRestore(kms);
@@ -694,9 +705,6 @@ bool COutputHandover::PutInRequest(CDRMAtomic& drm, bool handBack)
     }
     changes = std::move(plan.changes);
   }
-  else
-    changes = m_snapshot.Transport();
-  bool allAdded = true;
   for (const auto& change : changes)
     allAdded = drm.AddProperty(objects[static_cast<int>(change.role)], change.name.c_str(),
                                change.value) &&
