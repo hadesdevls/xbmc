@@ -844,6 +844,15 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   m_pCodecContext->coded_width = hints.width;
   m_pCodecContext->bits_per_coded_sample = hints.bitsperpixel;
   m_pCodecContext->bits_per_raw_sample = hints.bitdepth;
+  // Hades: raw video opens with the range and the matrix that its container gives, as
+  // avcodec_parameters_to_context() gives them: the decoder of QuickTime's 'yuv2' signals its full
+  // range (and BT.601 in standard definition) only where the container says nothing
+  // (ffmpeg-9982), and a range from the container is not overridden below by the decoder's
+  if (hints.codec == AV_CODEC_ID_RAWVIDEO)
+  {
+    m_pCodecContext->color_range = hints.colorRange;
+    m_pCodecContext->colorspace = hints.colorSpace;
+  }
 
   // Hades: the decoder of both views is opened with the parameter sets of the second view
   // among those of the base view, where the private data has them in a box of their own
