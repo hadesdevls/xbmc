@@ -599,6 +599,7 @@ protected:
   //! Hades: the position in the file of the packet read last, or -1 (TIMELINE_MAP)
   int64_t LastPacketPosition() const;
   double SeekIntoPart(double targetPlayer, double demuxMs, double start, double partOffset);
+  bool SeekPartBytes(double targetPlayer, double demuxMs, double* start);
   bool CheckSceneSkip(const CCurrentStream& current);
   std::chrono::milliseconds GetEdlTime(const CCurrentStream& current) const;
   std::chrono::milliseconds GetSourceStreamLength() const;
