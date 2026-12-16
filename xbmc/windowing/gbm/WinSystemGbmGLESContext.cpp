@@ -7587,8 +7587,7 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
                         const CDVBridgeGLES::LevelDetail& lv,
                         const std::vector<int>& sent,
                         bool sentKnown,
-                        bool native,
-                        bool converted,
+                        KODI::UTILS::PLAYERINFO::LevelPath path,
                         bool trims)
 {
   using namespace KODI::UTILS::PLAYERINFO;
@@ -7628,7 +7627,7 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
   if (lv.count)
   {
     const std::vector<int> file(lv.levels, lv.levels + lv.count);
-    const auto table = LevelTable(file, sent, sentKnown, native, converted, trims);
+    const auto table = LevelTable(file, sent, sentKnown, path, trims);
     info["hades.dv.lvhead"] = table[0];
     info["hades.dv.lvfile"] = table[1];
     info["hades.dv.lvused"] = table[2];
@@ -7937,10 +7936,15 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       info["hades.dv.l5origin"] = d.sentL5Drawn ? "drawn" : d.l5[0] >= 0 ? "rpu" : "picture";
     }
     // Hades: and what every level of the RPU says, with the table of the levels (the page of the
-    // Dolby Vision metadata of the player information)
+    // Dolby Vision metadata of the player information). Low-Latency (transport 3) is mapped to the
+    // display by Hades, from HLG with nothing to map where an HLG video is sent so (origin 3).
+    using KODI::UTILS::PLAYERINFO::LevelPath;
+    const LevelPath path = d.transport != 3 ? LevelPath::NATIVE
+                           : origin == 3    ? LevelPath::LOW_LATENCY_HLG
+                                            : LevelPath::LOW_LATENCY;
     PublishLevelValues(info, d.levelDetail,
                        std::vector<int>(d.sent, d.sent + (d.sentCount > 0 ? d.sentCount : 0)),
-                       d.sentCount >= 0, true, false, m_dvEngine.trims);
+                       d.sentCount >= 0, path, m_dvEngine.trims);
     // Hades: how the picture was composed, where it was not as CCM 001 composes it
     if (d.composed == DVBRIDGE_COMPOSED_RESHAPING)
       info["hades.dv.composer"] = "reshaping";
@@ -7961,9 +7965,16 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (converted)
   {
     info["hades.dv.layers"] = m_dvConvertBridge->ConversionLayers();
-    // (Hades: the levels of the RPU of the picture rebuilt; what the display is sent is not read)
-    PublishLevelValues(info, m_dvConvertBridge->ConversionLevels(), {}, false, false, true,
-                       m_dvEngine.trims);
+    // (Hades: the levels of the RPU of the picture rebuilt; what the display is sent is not read.
+    // As mastered, or mapped to the display or to SDR with the trim pass of the mapping that the
+    // renderer took: TakeDVConversionMapping())
+    using KODI::UTILS::PLAYERINFO::LevelPath;
+    const bool mapped = m_dvConvertMapping.enabled;
+    PublishLevelValues(info, m_dvConvertBridge->ConversionLevels(), {}, false,
+                       !mapped        ? LevelPath::AS_MASTERED
+                       : convertedSdr ? LevelPath::MAPPED_SDR
+                                      : LevelPath::MAPPED_HDR10,
+                       mapped && m_dvConvertMapping.trims);
   }
   if (native || converted)
   {
