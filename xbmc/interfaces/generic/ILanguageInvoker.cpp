@@ -87,8 +87,8 @@ void ILanguageInvoker::onExecutionFinalized()
 
 void ILanguageInvoker::setState(InvokerState state)
 {
-  if (state <= m_state)
-    return;
-
-  m_state = state;
+  // it only goes forward, whoever else sets it meanwhile
+  InvokerState current = m_state;
+  while (state > current && !m_state.compare_exchange_weak(current, state))
+    ;
 }

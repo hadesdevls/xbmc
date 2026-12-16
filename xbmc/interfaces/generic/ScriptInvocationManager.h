@@ -31,11 +31,11 @@ public:
   void RegisterLanguageInvocationHandler(ILanguageInvocationHandler *invocationHandler, const std::set<std::string> &extensions);
   void UnregisterLanguageInvocationHandler(ILanguageInvocationHandler *invocationHandler);
   bool HasLanguageInvoker(const std::string &script) const;
-  std::shared_ptr<ILanguageInvoker> GetLanguageInvoker(const std::string& script,
-                                                       bool reuseable = true);
-
   /*!
   * \brief Returns addon_handle if last reusable invoker is ready to use.
+  *
+  * The invoker is then kept for the next ExecuteAsync() of the script with that handle, which the
+  * caller must make, and nobody else can take it.
   */
   int GetReusablePluginHandle(const std::string& script);
 
@@ -152,6 +152,32 @@ private:
   using LanguageInvocationHandlerMap = std::map<std::string, ILanguageInvocationHandler*>;
 
   LanguageInvokerThread getInvokerThread(int scriptId) const;
+
+  /*! \brief The invoker for a script: the last one if it waits to run it again and the script
+   reuses it, or a new one. The one that is reused is kept for ExecuteAsync() until it's run.
+   */
+  std::shared_ptr<ILanguageInvoker> GetLanguageInvoker(const std::string& script,
+                                                       int pluginHandle,
+                                                       bool reuseable);
+
+  //! Make a thread the last one, that the next script may reuse. Call with m_critSection held.
+  void SetLastInvokerThread(const std::shared_ptr<CLanguageInvokerThread>& thread,
+                            int pluginHandle);
+
+  //! End the last thread unless it runs its script, or waits for this one. Call with
+  //! m_critSection held.
+  void ReleaseLastInvokerThread(const std::string& script);
+
+  //! Give back a reused invoker that wasn't run
+  void Unreserve(const std::shared_ptr<ILanguageInvoker>& languageInvoker);
+
+  //! A reused invoker between GetLanguageInvoker() and ExecuteAsync()
+  struct ReservedInvoker
+  {
+    std::shared_ptr<CLanguageInvokerThread> thread;
+    int pluginHandle;
+  };
+  std::vector<ReservedInvoker> m_reserved;
 
   //! The ID of a script that isn't done, the first one if it was executed several times, or -1
   int getScriptId(const std::string& scriptPath) const;

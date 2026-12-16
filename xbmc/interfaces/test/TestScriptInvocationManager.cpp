@@ -159,9 +159,15 @@ TEST_F(TestScriptInvocationManager, DoesNotReleaseActiveRunningInvokerOnConcurre
   EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), -1);
   EXPECT_FALSE(invokerA->m_stopCalled);
 
-  auto invokerB = manager.GetLanguageInvoker(m_scriptB);
-  ASSERT_NE(invokerB, nullptr);
+  // Script B is asked for, and run once, while script A runs
+  EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptB), -1);
+  int idB = manager.ExecuteAsync(m_scriptB, nullptr, {}, false /* non-reusable */);
+  ASSERT_GT(idB, -1);
+  ASSERT_EQ(m_handler.m_invokers.size(), 2);
+  auto invokerB = m_handler.m_invokers[1];
   EXPECT_NE(invokerB, invokerA);
+  invokerB->ContinueExecution();
+  ASSERT_TRUE(invokerB->m_executeFinished.Wait(TIMEOUT));
 
   EXPECT_FALSE(invokerA->m_stopCalled);
   EXPECT_EQ(invokerA->GetState(), InvokerStateRunning);
@@ -174,7 +180,11 @@ TEST_F(TestScriptInvocationManager, DoesNotReleaseActiveRunningInvokerOnConcurre
 
   // After completing, script A is still retained in m_lastInvokerThread for reuse
   EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), 100);
-  EXPECT_EQ(manager.GetLanguageInvoker(m_scriptA), invokerA);
+  EXPECT_EQ(manager.ExecuteAsync(m_scriptA, nullptr, {}, true, 100), idA);
+  EXPECT_EQ(m_handler.m_invokers.size(), 2);
+  invokerA->ContinueExecution();
+  ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
+  EXPECT_EQ(invokerA->m_executeCount.load(), 2);
 }
 
 TEST_F(TestScriptInvocationManager, ReusesLanguageInvokerWhenScriptDone)
@@ -197,12 +207,9 @@ TEST_F(TestScriptInvocationManager, ReusesLanguageInvokerWhenScriptDone)
   EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), -1);
 
   // Subsequent call for the same script should reuse the existing invoker
-  auto reusedInvoker = manager.GetLanguageInvoker(m_scriptA);
-  EXPECT_EQ(reusedInvoker, invoker1);
-  EXPECT_EQ(m_handler.m_invokers.size(), 1);
-
-  int id2 = manager.ExecuteAsync(m_scriptA, reusedInvoker, nullptr, {}, true, 42);
+  int id2 = manager.ExecuteAsync(m_scriptA, nullptr, {}, true, 42);
   ASSERT_EQ(id2, id1);
+  EXPECT_EQ(m_handler.m_invokers.size(), 1);
   ASSERT_TRUE(invoker1->m_executeFinished.Wait(TIMEOUT));
   EXPECT_EQ(invoker1->m_executeCount.load(), 2);
 }
@@ -229,11 +236,9 @@ TEST_F(TestScriptInvocationManager, ConcurrentReusablePluginHandleNotShared)
   EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), -1);
 
   // Subsequent execution reuses the handle and restores it upon completion
-  auto reusedInvoker = manager.GetLanguageInvoker(m_scriptA);
-  EXPECT_EQ(reusedInvoker, invoker);
-
-  int id2 = manager.ExecuteAsync(m_scriptA, reusedInvoker, nullptr, {}, true, 10);
+  int id2 = manager.ExecuteAsync(m_scriptA, nullptr, {}, true, 10);
   ASSERT_EQ(id2, id1);
+  EXPECT_EQ(m_handler.m_invokers.size(), 1);
 
   ASSERT_TRUE(invoker->m_executeFinished.Wait(TIMEOUT));
   ASSERT_TRUE(invoker->m_reusableCommitted.Wait(TIMEOUT));
@@ -259,9 +264,10 @@ TEST_F(TestScriptInvocationManager, ReleasesIdleInvokerWhenDifferentScriptReques
 
   // When a different script is requested while script A is done (idle),
   // script A's reusable invoker thread should be released cleanly.
-  auto invokerB = manager.GetLanguageInvoker(m_scriptB);
-  ASSERT_NE(invokerB, nullptr);
-  EXPECT_NE(invokerB, invokerA);
+  int idB = manager.ExecuteAsync(m_scriptB, nullptr, {}, true /* reusable */);
+  ASSERT_GT(idB, -1);
+  ASSERT_EQ(m_handler.m_invokers.size(), 2);
+  EXPECT_NE(m_handler.m_invokers[1], invokerA);
   ASSERT_TRUE(invokerA->m_executionDone.Wait(TIMEOUT));
 }
 
@@ -297,8 +303,11 @@ TEST_F(TestScriptInvocationManager, NonReusableInvocationDoesNotClobberReusableI
   EXPECT_EQ(invokerA->GetState(), InvokerStateScriptDone);
 
   // Script A should still be retained as the reusable invoker
-  auto reusedInvoker = manager.GetLanguageInvoker(m_scriptA);
-  EXPECT_EQ(reusedInvoker, invokerA);
+  EXPECT_EQ(manager.ExecuteAsync(m_scriptA, nullptr, {}, true /* reusable */), idA);
+  EXPECT_EQ(m_handler.m_invokers.size(), 2);
+  invokerA->ContinueExecution();
+  ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
+  EXPECT_EQ(invokerA->m_executeCount.load(), 2);
 }
 
 TEST_F(TestScriptInvocationManager, DisplacedReusableInvokerReleasedOnceScriptDone)
@@ -356,7 +365,11 @@ TEST_F(TestScriptInvocationManager, DisplacedReusableInvokerReleasedOnceScriptDo
 
   // Script B is retained as the active reusable invoker
   EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptB), 20);
-  EXPECT_EQ(manager.GetLanguageInvoker(m_scriptB), invokerB);
+  EXPECT_EQ(manager.ExecuteAsync(m_scriptB, nullptr, {}, true /* reusable */, 20), idB);
+  EXPECT_EQ(m_handler.m_invokers.size(), 2);
+  invokerB->ContinueExecution();
+  ASSERT_TRUE(invokerB->m_executeFinished.Wait(TIMEOUT));
+  EXPECT_EQ(invokerB->m_executeCount.load(), 2);
 }
 
 TEST_F(TestScriptInvocationManager, SameScriptNonReusableInvocationDoesNotClobberReusableInvoker)
@@ -388,5 +401,8 @@ TEST_F(TestScriptInvocationManager, SameScriptNonReusableInvocationDoesNotClobbe
 
   // The cached reusable thread and handle must remain intact for script A
   EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), 42);
-  EXPECT_EQ(manager.GetLanguageInvoker(m_scriptA), invokerA);
+  EXPECT_EQ(manager.ExecuteAsync(m_scriptA, nullptr, {}, true /* reusable */, 42), idA);
+  EXPECT_EQ(m_handler.m_invokers.size(), 2);
+  ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
+  EXPECT_EQ(invokerA->m_executeCount.load(), 2);
 }

@@ -80,6 +80,7 @@ void CScriptInvocationManager::Uninitialize()
   // it is safe to release early, thread must be in m_scripts too
   m_lastInvokerThread = nullptr;
   m_lastPluginHandle = -1;
+  m_reserved.clear();
 
   // make sure all scripts are done
   std::vector<LanguageInvokerThread> tempList;
@@ -196,46 +197,54 @@ int CScriptInvocationManager::GetReusablePluginHandle(const std::string& script)
 
   if (m_lastInvokerThread)
   {
-    if (m_lastInvokerThread->Reuseable(script))
+    // one that was made without a handle gets the one of the script that reuses it
+    if (m_lastPluginHandle < 0 && m_lastInvokerThread->IsIdle())
+      return -1;
+
+    if (m_lastInvokerThread->Reserve(script))
     {
-      int handle = m_lastPluginHandle;
-      m_lastPluginHandle = -1;
+      const int handle{m_lastPluginHandle};
+      m_reserved.push_back({std::exchange(m_lastInvokerThread, nullptr), handle});
       return handle;
     }
-
-    if (!m_lastInvokerThread->IsReserved() &&
-        m_lastInvokerThread->GetState() == InvokerStateScriptDone)
-    {
-      m_lastInvokerThread->Release();
-      m_lastInvokerThread = nullptr;
-      m_lastPluginHandle = -1;
-    }
+    ReleaseLastInvokerThread(script);
   }
   return -1;
 }
 
 std::shared_ptr<ILanguageInvoker> CScriptInvocationManager::GetLanguageInvoker(
-    const std::string& script, bool reuseable /* = true */)
+    const std::string& script, int pluginHandle, bool reuseable)
 {
   std::unique_lock lock(m_critSection);
 
+  // kept for this call by GetReusablePluginHandle()
+  const auto reserved =
+      std::ranges::find_if(m_reserved, [pluginHandle](const ReservedInvoker& r)
+                           { return pluginHandle >= 0 && r.pluginHandle == pluginHandle; });
+  if (reserved != m_reserved.end())
+  {
+    if (reuseable)
+    {
+      reserved->thread->GetInvoker()->Reset();
+      return reserved->thread->GetInvoker();
+    }
+    // the add-on no longer asks for its interpreter to be reused
+    Unreserve(reserved->thread->GetInvoker());
+  }
+
   if (m_lastInvokerThread)
   {
-    if (m_lastInvokerThread->Reuseable(script) && reuseable)
+    // a script that isn't to reuse an interpreter doesn't take it from one that is
+    if (reuseable && m_lastInvokerThread->Reserve(script))
     {
       CLog::Log(LOGDEBUG, "{} - Reusing LanguageInvokerThread {} for script {}", __FUNCTION__,
                 m_lastInvokerThread->GetId(), script);
       m_lastInvokerThread->GetInvoker()->Reset();
-      return m_lastInvokerThread->GetInvoker();
+      auto invoker{m_lastInvokerThread->GetInvoker()};
+      m_reserved.push_back({std::exchange(m_lastInvokerThread, nullptr), pluginHandle});
+      return invoker;
     }
-
-    if (!m_lastInvokerThread->Reuseable(script) && !m_lastInvokerThread->IsReserved() &&
-        m_lastInvokerThread->GetState() == InvokerStateScriptDone)
-    {
-      m_lastInvokerThread->Release();
-      m_lastInvokerThread = nullptr;
-      m_lastPluginHandle = -1;
-    }
+    ReleaseLastInvokerThread(script);
   }
 
   std::string extension = URIUtils::GetExtension(script);
@@ -264,9 +273,52 @@ int CScriptInvocationManager::ExecuteAsync(
     return -1;
   }
 
-  std::unique_lock lock(m_critSection);
-  auto invoker = GetLanguageInvoker(script, reuseable);
+  auto invoker = GetLanguageInvoker(script, pluginHandle, reuseable);
   return ExecuteAsync(script, invoker, addon, arguments, reuseable, pluginHandle);
+}
+
+void CScriptInvocationManager::SetLastInvokerThread(
+    const std::shared_ptr<CLanguageInvokerThread>& thread, int pluginHandle)
+{
+  // not one that is done, or that Uninitialize() has seen
+  if (!m_scripts.contains(thread->GetId()) || m_scripts[thread->GetId()].done)
+  {
+    thread->Release();
+    return;
+  }
+
+  if (m_lastInvokerThread && m_lastInvokerThread != thread)
+    m_lastInvokerThread->Release();
+  m_lastInvokerThread = thread;
+  m_lastPluginHandle = pluginHandle;
+}
+
+void CScriptInvocationManager::ReleaseLastInvokerThread(const std::string& script)
+{
+  // One that runs its script is kept, as that may be asked for again once it's done, and one that
+  // waits for a script that is run without it
+  if (m_lastInvokerThread->IsBusy() || m_lastInvokerThread->WaitsFor(script))
+    return;
+
+  m_lastInvokerThread->Release();
+  m_lastInvokerThread = nullptr;
+}
+
+void CScriptInvocationManager::Unreserve(const std::shared_ptr<ILanguageInvoker>& languageInvoker)
+{
+  std::unique_lock lock(m_critSection);
+  const auto it = std::ranges::find_if(m_reserved, [&languageInvoker](const ReservedInvoker& r)
+                                       { return r.thread->GetInvoker() == languageInvoker; });
+  if (it == m_reserved.end())
+    return;
+
+  const ReservedInvoker reserved{*it};
+  m_reserved.erase(it);
+  reserved.thread->Unreserve();
+  if (m_lastInvokerThread)
+    reserved.thread->Release();
+  else
+    SetLastInvokerThread(reserved.thread, reserved.pluginHandle);
 }
 
 int CScriptInvocationManager::ExecuteAsync(
@@ -278,68 +330,55 @@ int CScriptInvocationManager::ExecuteAsync(
     int pluginHandle /* = -1 */)
 {
   if (script.empty() || languageInvoker == nullptr)
+  {
+    Unreserve(languageInvoker);
     return -1;
+  }
 
   if (!CFileUtils::Exists(script, false))
   {
     CLog::Log(LOGERROR, "{} - Not executing non-existing script {}", __FUNCTION__, script);
+    Unreserve(languageInvoker);
     return -1;
   }
 
   std::unique_lock lock(m_critSection);
 
-  auto selectedInvoker = languageInvoker;
-  if (m_lastInvokerThread && m_lastInvokerThread->GetInvoker() == selectedInvoker &&
-      (!reuseable || m_lastInvokerThread->IsReserved()))
+  // The thread is made the last one once it runs the script, which ends one that was given up
+  // in between, as other scripts may have come meanwhile. One that runs a script once isn't: it
+  // would end the one that waits to run its script again.
+  std::shared_ptr<CLanguageInvokerThread> invokerThread;
+  int handle{pluginHandle};
+  const auto reserved =
+      std::ranges::find_if(m_reserved, [&languageInvoker](const ReservedInvoker& r)
+                           { return r.thread->GetInvoker() == languageInvoker; });
+  const bool reused{reserved != m_reserved.end()};
+  if (reused)
   {
-    selectedInvoker = GetLanguageInvoker(script, false);
-    if (selectedInvoker == nullptr)
-      return -1;
-  }
-
-  if (reuseable && m_lastInvokerThread && m_lastInvokerThread->GetInvoker() == selectedInvoker &&
-      !m_lastInvokerThread->IsReserved())
-  {
+    invokerThread = reserved->thread;
+    if (reserved->pluginHandle >= 0)
+      handle = reserved->pluginHandle;
+    m_reserved.erase(reserved);
     if (addon != nullptr)
-      m_lastInvokerThread->SetAddon(addon);
-
-    m_lastInvokerThread->SetReserved(true);
-    m_lastPluginHandle = pluginHandle;
-
-    // After we leave the lock, m_lastInvokerThread can be released -> copy!
-    auto invokerThread = m_lastInvokerThread;
-    lock.unlock();
-    invokerThread->Execute(script, arguments);
-
-    return invokerThread->GetId();
+      invokerThread->SetAddon(addon);
   }
-
-  auto newThread = std::make_shared<CLanguageInvokerThread>(selectedInvoker, this, reuseable);
-  if (newThread == nullptr)
-    return -1;
-
-  if (addon != nullptr)
-    newThread->SetAddon(addon);
-
-  newThread->SetId(m_nextId++);
-  newThread->SetReserved(true);
-
-  if (reuseable)
+  else
   {
-    if (m_lastInvokerThread && m_lastInvokerThread != newThread)
-      m_lastInvokerThread->Release();
-
-    m_lastInvokerThread = newThread;
-    m_lastPluginHandle = pluginHandle;
+    invokerThread = std::make_shared<CLanguageInvokerThread>(languageInvoker, this, reuseable);
+    if (addon != nullptr)
+      invokerThread->SetAddon(addon);
+    invokerThread->SetId(m_nextId++);
+    m_scripts.insert(std::make_pair(invokerThread->GetId(),
+                                    LanguageInvokerThread{invokerThread, script, false}));
   }
-
-  LanguageInvokerThread thread = {newThread, script, false};
-  m_scripts.insert(std::make_pair(newThread->GetId(), thread));
-  // After we leave the lock, m_lastInvokerThread can be released -> copy!
-  auto invokerThread = newThread;
   lock.unlock();
-  invokerThread->Execute(script, arguments);
 
+  if (!invokerThread->Execute(script, arguments))
+    return -1; // stopped in between
+
+  lock.lock();
+  if (reused || reuseable)
+    SetLastInvokerThread(invokerThread, handle);
   return invokerThread->GetId();
 }
 
@@ -359,7 +398,7 @@ int CScriptInvocationManager::ExecuteSync(
     return -1;
   }
 
-  auto invoker = GetLanguageInvoker(script, false);
+  auto invoker = GetLanguageInvoker(script, -1, false);
   return ExecuteSync(script, invoker, addon, arguments, timeoutMs, waitShutdown);
 }
 
@@ -457,7 +496,8 @@ bool CScriptInvocationManager::IsRunning(int scriptId) const
   if (invokerThread.thread == nullptr)
     return false;
 
-  return !invokerThread.done;
+  // one that waits to run its script again isn't running it
+  return !invokerThread.done && !invokerThread.thread->IsIdle();
 }
 
 bool CScriptInvocationManager::IsRunning(const std::string& scriptPath) const
@@ -479,10 +519,20 @@ void CScriptInvocationManager::OnExecutionDone(int scriptId)
 
 int CScriptInvocationManager::getScriptId(const std::string& scriptPath) const
 {
-  const auto it =
-      std::ranges::find_if(m_scripts, [&scriptPath](const auto& script)
-                           { return !script.second.done && script.second.script == scriptPath; });
-  return it != m_scripts.end() ? it->first : -1;
+  // one that runs it, or one that waits to run it again
+  for (const bool idle : {false, true})
+  {
+    const auto it = std::ranges::find_if(m_scripts,
+                                         [&scriptPath, idle](const auto& script)
+                                         {
+                                           return !script.second.done &&
+                                                  script.second.script == scriptPath &&
+                                                  script.second.thread->IsIdle() == idle;
+                                         });
+    if (it != m_scripts.end())
+      return it->first;
+  }
+  return -1;
 }
 
 CScriptInvocationManager::LanguageInvokerThread CScriptInvocationManager::getInvokerThread(int scriptId) const
