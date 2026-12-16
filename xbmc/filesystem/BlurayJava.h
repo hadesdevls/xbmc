@@ -175,9 +175,9 @@ inline BdjMessageIds BdjMessage(BdjState state)
     case BdjState::NO_JAR:
       return {39869, 32122}; // {0}: the version of libbluray
     case BdjState::RUNTIME_TOO_NEW:
-      return {39884, 32287}; // {0}: the version of Java
+      return {39884, 32297}; // {0}: the version of Java
     case BdjState::START_FAILED:
-      return {39885, 32288}; // {0}: JAVA_HOME
+      return {39885, 32298}; // {0}: JAVA_HOME
     case BdjState::READY:
       break;
   }

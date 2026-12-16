@@ -2640,55 +2640,55 @@ msgstr "No en uso (kodi.log dice por qué)"
 
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #39220)
-msgctxt "#32280"
+msgctxt "#32290"
 msgid "Bitmap subtitle zoom"
 msgstr "Tamaño de los subtítulos de imagen"
 
 #: system/settings/settings.xml
 #. Hades: Help of the setting "subtitles.bitmapzoom" (core #39221)
-msgctxt "#32281"
+msgctxt "#32291"
 msgid "Resize picture-based subtitles such as PGS (Blu-ray) and VobSub. 100% is the authored size."
 msgstr "Cambia el tamaño de los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub. 100 % es el tamaño con que se hicieron."
 
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapposition" (core #39222)
-msgctxt "#32282"
+msgctxt "#32292"
 msgid "Apply position to bitmap subtitles"
 msgstr "Aplicar la posición a los subtítulos de imagen"
 
 #: system/settings/settings.xml
 #. Hades: Help of the setting "subtitles.bitmapposition" (core #39223)
-msgctxt "#32283"
+msgctxt "#32293"
 msgid "Move picture-based subtitles such as PGS (Blu-ray) and VobSub to the position set by \"Position on screen\" and \"Vertical margin\"."
 msgstr "Lleva los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub, a la posición que fijan «Posición en pantalla» y «Margen vertical»."
 
 #: system/settings/settings.xml
 #. Hades: Group of the settings of image based subtitles (core #39224)
-msgctxt "#32284"
+msgctxt "#32294"
 msgid "Image based subtitles"
 msgstr "Subtítulos de imagen"
 
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.hadesbitmapbrightness" (core #39225)
-msgctxt "#32285"
+msgctxt "#32295"
 msgid "Bitmap subtitle brightness"
 msgstr "Brillo de los subtítulos de imagen"
 
 #: system/settings/settings.xml
 #. Hades: Help of the setting "subtitles.hadesbitmapbrightness" (core #39226)
-msgctxt "#32286"
+msgctxt "#32296"
 msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
 msgstr "Atenúa los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub. Se escala su luz misma, igual en una salida SDR, HDR10 o Dolby Vision: 50 % da la mitad de la luz. 100 % los deja exactamente como se hicieron. Los menús de los discos no cambian."
 
 #: xbmc/filesystem/BlurayJava.cpp
 #. Hades: Notification: the Java runtime is Java 24 or later. {0}: its version, e.g. 25.0.4 (core #39884)
-msgctxt "#32287"
+msgctxt "#32297"
 msgid "Blu-ray Java menus cannot run with Java {0}: from Java 24 on, Java has no security manager, and libbluray does not run the Java code of a disc without one. \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Java 8) can run them."
 msgstr "Los menús Java de los Blu-ray no pueden funcionar con Java {0}: desde Java 24, Java no tiene gestor de seguridad, y libbluray no ejecuta el código Java de un disco sin él. «JRE for BD-J menus», del repositorio de complementos de LibreELEC (Java 8), sí puede."
 
 #: xbmc/filesystem/BlurayJava.cpp
 #. Hades: Notification: Java and the jar were found, and the menus did not start. {0}: JAVA_HOME (core #39885)
-msgctxt "#32288"
+msgctxt "#32298"
 msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
 msgstr "Los menús Java de este Blu-ray no han podido arrancar con el Java instalado ({0}). kodi.log dice lo que respondió libbluray."
 
@@ -2835,6 +2835,7 @@ msgstr "Low-Latency: negro de la pantalla"
 msgctxt "#32277"
 msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
 msgstr "El negro que la pantalla tiene de verdad, en cd/m², medido en ella: Dolby Vision Low-Latency lleva entonces el negro de la película a él, con la elevación del nivel de negro de ITU-R BT.2390, para que lo que está justo por encima del negro no se hunda en el negro de la pantalla. Las partes más oscuras suben más, las más claras menos, y el pico nada. Medido en una película de prueba con 0,05 cd/m²: sus partes más oscuras salen a 0,06 cd/m², una sombra de 0,27 cd/m² a 0,54, una de 2 cd/m² a 2,5, los tonos medios de 22 cd/m² a 23, y las luces altas no cambian; con 0,0005 cd/m² (un OLED) las partes más oscuras salen a 0,0017 cd/m² y el resto casi como antes. Un valor demasiado alto agrisa los negros. 0 conserva el negro de la película, como antes. Se aplica desde el siguiente vídeo."
+
 #. Hades: label of setting "videoscreen.hadeshdr10adapt", and the row of the player information (core #40984)
 #: system/settings/settings.xml
 msgctxt "#32280"
@@ -2891,36 +2892,60 @@ msgstr "Dolby Vision hecho de sus metadatos HDR10+"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row on the overview page: the beds and the objects of the Dolby Atmos audio that plays, as its object audio metadata gives them (Player.Process(audio.object.count))
-msgctxt "#32250"
+msgctxt "#32241"
 msgid "Atmos"
 msgstr "Atmos"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Word before the layout of the beds in that row: "bed 7.1.2 + 9 objects"
-msgctxt "#32251"
+msgctxt "#32242"
 msgid "bed"
 msgstr "lecho"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Word after the number of dynamic objects in that row: "bed 7.1.2 + 9 objects"
-msgctxt "#32252"
+msgctxt "#32243"
 msgid "objects"
 msgstr "objetos"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row on the overview page: the dialogue level (dialnorm) that the audio stream says it has, as "-27 dB" (Player.Process(audio.dialnorm))
-msgctxt "#32253"
+msgctxt "#32244"
 msgid "Dialnorm"
 msgstr "Nivel de diálogo"
 
 #: system/settings/settings.xml
 #. Setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (core #39815)
-msgctxt "#32265"
+msgctxt "#32245"
 msgid "Allow whole-number multiples of the frame rate (e.g. 24 fps at 120 Hz)"
 msgstr "Permitir múltiplos enteros de los fotogramas por segundo (p. ej., 24 fps a 120 Hz)"
 
 #: system/settings/settings.xml
-#. Setting help of #32265 (core #39816)
-msgctxt "#32266"
+#. Setting help of #32245 (core #39816)
+msgctxt "#32246"
 msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
 msgstr "Cuando la lista blanca no tiene ningún modo a los fotogramas por segundo exactos de un vídeo, la pantalla se queda en el modo en que está si ese modo está en la lista y su frecuencia es un múltiplo entero de los fotogramas por segundo (23,976 fps a 119,88 Hz, 24 fps a 120 Hz, 25 fps a 100 Hz): cada imagen se muestra el mismo número de veces, sin tirones y sin cambio de modo. Si la lista tiene un modo a los fotogramas por segundo exactos, se sigue usando ese. Solo para vídeo SDR y HDR10 que se sabe progresivo: nunca para Dolby Vision, HDR10+, HLG ni vídeo entrelazado. El HDR10 solo se queda donde el controlador de la gráfica ha dicho que el enlace lleva 10 bits en ese modo (la mayoría de las gráficas Intel y AMD lo contestan antes del vídeo; NVIDIA, cuando ya ha salido HDR10 en ese modo): si no, el modo cambia como sin este ajuste."
+
+#: system/settings/settings.xml
+#. Hades: label of the setting "videoplayer.hadesmkveditions" (core #39805)
+msgctxt "#32286"
+msgid "Ask which edition when a file has several"
+msgstr "Preguntar qué edición cuando un archivo tiene varias"
+
+#: system/settings/settings.xml
+#. Hades: help of the setting "videoplayer.hadesmkveditions" (core #39806)
+msgctxt "#32287"
+msgid "Some Matroska files hold several editions of the film, such as the theatrical cut and the extended cut. When a file has two or more that can be played, ask which one when it starts. An edition that leaves parts of the file out skips them with a jump, as an edit list does. Off, or if the question is closed without a choice, the file plays from start to end, as it is stored."
+msgstr "Algunos archivos Matroska guardan varias ediciones de la película, como el montaje de cines y el montaje extendido. Cuando un archivo tiene dos o más que se pueden reproducir, pregunta cuál al empezar. Una edición que deja fuera partes del archivo se las salta con un salto, como hace una lista de edición. Desactivado, o si la pregunta se cierra sin elegir, el archivo se reproduce de principio a fin, tal como está guardado."
+
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+#. Hades: heading of the question which edition of a Matroska file to play (core #39807)
+msgctxt "#32288"
+msgid "Choose the edition"
+msgstr "Elegir la edición"
+
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+#. Hades: name of an edition of a Matroska file that has none; {0:d} is its number in the file (core #39808)
+msgctxt "#32289"
+msgid "Edition {0:d}"
+msgstr "Edición {0:d}"
