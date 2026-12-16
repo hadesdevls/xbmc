@@ -7376,8 +7376,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       case 2: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT709; break;
       default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
     }
-    // (Hades: Dolby Vision: the automatic curve, the default, is that of SMPTE ST 2094-10 Annex B.2,
-    // which its level 1 guides and its level 2 trims are made for)
+    // (Hades: Dolby Vision: the automatic curve, the default, is libplacebo's spline, measured closest to a
+    // studio's own grade; that of SMPTE ST 2094-10 Annex B.2 where the user chose it)
     mapping.curve = dvbridge_hdr10_curve_of_setting(
         settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE), true);
     // Hades: the black of the display (videoscreen.hadesdvhdr10black; 0: the black of the source kept, as
@@ -7520,13 +7520,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
   {
     mapping.enabled = true;
     const auto now = SettingsNow();
-    // Hades: the curve of SMPTE ST 2094-10 Annex B.2 (videoscreen.hadesdvllcurve: 3, the default), the public
-    // description of the display mapping that the metadata is made for; BT.2390 (1), as before; or libplacebo's
-    // spline (0) (dvbridge_ll_curve_of_setting())
+    // Hades: libplacebo's spline (videoscreen.hadesdvllcurve: 0, the default), measured closest to a studio's own
+    // grade; the curve of SMPTE ST 2094-10 Annex B.2 (3), the public description of the display mapping that the
+    // metadata is made for; or BT.2390 (1), as before (dvbridge_ll_curve_of_setting())
     mapping.curve = dvbridge_ll_curve_of_setting(
         now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE)
             ? now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE)
-            : DVBRIDGE_HDR10_CURVE_SETTING_AUTO);
+            : DVBRIDGE_LL_CURVE_SETTING_DEFAULT);
     mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
     // the display of its Low-Latency input: its peak (a 12-bit PQ level in a version 2 block, cd/m2
     // in a version 1 one) and its primaries; the white is D65, which the block does not give
