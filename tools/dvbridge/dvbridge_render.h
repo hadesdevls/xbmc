@@ -57,6 +57,9 @@ struct dvbridge_render_notes {
     bool l5_master;     /* level 5 offsets read as those of a 3840x2160 master (reading) */
     /* Hades: the level 5 offsets of the video left aside (reading: l5, l5_ignored, margins) */
     bool l5_ignored;
+    /* Hades: frames of this stream go out without a level 5 block: their metadata have none and the
+     * picture fills the raster (reading: l5_none; dvbridge_dv_made_area() in dvbridge_metadata.h) */
+    bool l5_none;
     bool level_skipped; /* extension blocks of reserved levels left out (reading) */
     /* Hades: the content mapping v4.0 part of the metadata cannot be carried in this stream and is
      * left out from here on (reading: cm40_why, cm40_level, cm40_length) */

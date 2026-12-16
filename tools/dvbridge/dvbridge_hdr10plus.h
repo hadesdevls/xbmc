@@ -65,15 +65,17 @@ bool dvbridge_hdr10plus_same_scene(const AVDynamicHDRPlus *a, const AVDynamicHDR
 
 /* The Dolby Vision metadata of the picture (av_free() it; *size its bytes): profile 8.1 over a 10-bit base layer,
  * identity mapping, BT.2020 PQ as dovi_tool's profile 8.1 has it, the source range of the mastering display (PQ
- * codes; at most 0.001 cd/m2 is 7, as dovi_tool has it), level 1 and level 6 (the static metadata). CM v2.9: no
- * trims, no CM v4.0 blocks. NULL without the luminance of the mastering display. */
+ * codes; at most 0.001 cd/m2 is 7, as dovi_tool has it), level 1, level 5 (the whole picture) and level 6 (the static
+ * metadata). CM v2.9: no trims, no CM v4.0 blocks. NULL without the luminance of the mastering display. */
 AVDOVIMetadata *dvbridge_hdr10plus_metadata(const struct dvbridge_hdr10plus_l1 *l1,
                                             const AVMasteringDisplayMetadata *mastering,
                                             const AVContentLightMetadata *light, bool scene_refresh,
                                             size_t *size);
 
-/* The same with a level 1 block given (12-bit PQ codes) and, with area, a level 5 block (the offsets left, right, top,
- * bottom, in pixels of the picture): for HDR10 measured as Dolby Vision (dvbridge_measured.h) */
+/* The same with a level 1 block given (12-bit PQ codes) and a level 5 block of area (the offsets left, right, top,
+ * bottom, in pixels of the picture; NULL: the whole picture, all four 0): for HDR10 measured as Dolby Vision
+ * (dvbridge_measured.h). (Hades: the level 5 block is there without area too: these are Hades' own metadata, and the
+ * serializer makes none for metadata without one where the picture fills the raster, dvbridge_dv_made_area().) */
 AVDOVIMetadata *dvbridge_profile81_metadata(unsigned min_pq, unsigned max_pq, unsigned avg_pq, const unsigned area[4],
                                             const AVMasteringDisplayMetadata *mastering,
                                             const AVContentLightMetadata *light, bool scene_refresh, size_t *size);

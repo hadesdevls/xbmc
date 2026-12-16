@@ -264,6 +264,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     memcpy(reading->as_given, r->as_given, sizeof(reading->as_given));
     memcpy(reading->margins, candidate->state.margins, sizeof(reading->margins));
     reading->l5_ignored = r->l5_ignored;
+    reading->l5_none = r->l5_none;
     reading->skipped = r->skipped;
     reading->skipped_level = r->skipped_level;
     reading->cm40_left_out = r->cm40_left_out;
@@ -291,7 +292,8 @@ int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *le
     if (!pos || pos >= d->size || d->size > sizeof(d->payload))
         return -1;
     /* As dvbridge_dv_metadata() writes each block: its length (32 bits), its level, its data.
-     * Every payload has one level 5 block, from the metadata or made for the raster. */
+     * A payload has one level 5 block, from the metadata or made for the raster (Hades: or none, where
+     * the metadata have none and the picture fills the raster: dvbridge_dv_made_area()). */
     const unsigned count = d->payload[pos++];
     bool area = false;
     for (unsigned i = 0; i < count; ++i) {
@@ -314,5 +316,10 @@ int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *le
             levels[i] = level;
         pos += length;
     }
-    return pos == d->size && area ? (int)count : -1;
+    if (pos != d->size || (!area && !d->reading.l5_none))
+        return -1;
+    if (!area)
+        for (unsigned j = 0; j < 4; ++j)
+            l5[j] = DVBRIDGE_SENT_NO_L5;
+    return (int)count;
 }

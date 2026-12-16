@@ -919,7 +919,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     if (sent >= 0 && sent <= static_cast<int>(PresentedDetail::MAX_BLOCKS))
     {
       m_pendingDetail.sentCount = sent;
-      std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
+      // (Hades: -1 where no level 5 block is sent: dvbridge_dv_made_area())
+      if (area[0] != DVBRIDGE_SENT_NO_L5)
+        std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
+      else
+        std::fill(std::begin(m_pendingDetail.sentL5), std::end(m_pendingDetail.sentL5), -1);
     }
     // Hades: the v4.0 part of the content mapping, left out for an older display management
     dvbridge_reading reading{};
@@ -1111,6 +1115,13 @@ void CDVBridgeGLES::LogNotes()
               "of the picture is blanked as bars",
               r.l5[0], r.l5[1], r.l5[2], r.l5[3], r.l5_ignored ? r.l5_ignored : "", r.margins[0],
               r.margins[1], r.margins[2], r.margins[3]);
+  // Hades: dvbridge_dv_made_area()
+  if (notes.l5_none)
+    CLog::Log(LOGINFO,
+              "DVBridge: the RPUs of this stream have no level 5 block (active area) and the picture "
+              "fills the 3840x2160 raster: the display is sent no level 5 block either, as the RPU "
+              "has none (before, Hades sent one of the whole picture, which some displays take as a "
+              "reason to apply the lift of the level 2 trims that they leave aside without it)");
   if (notes.level_skipped)
     CLog::Log(LOGINFO,
               "DVBridge: extension blocks of a level that CCM 001 reserves are left out of the "
@@ -1783,9 +1794,14 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
                                           PresentedDetail::MAX_BLOCKS, area);
     if (sent >= 0 && sent <= static_cast<int>(PresentedDetail::MAX_BLOCKS))
     {
+      const bool areaSent = area[0] != DVBRIDGE_SENT_NO_L5;
       m_pendingDetail.sentCount = sent;
-      std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
-      m_pendingDetail.sentL5Drawn = dvbridge_active_area(candidate, margins) &&
+      // (Hades: no level 5 block sent, dvbridge_dv_made_area(): nothing of it taken out either)
+      if (areaSent)
+        std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
+      else
+        std::fill(std::begin(m_pendingDetail.sentL5), std::end(m_pendingDetail.sentL5), -1);
+      m_pendingDetail.sentL5Drawn = areaSent && dvbridge_active_area(candidate, margins) &&
                                     !std::equal(std::begin(area), std::end(area),
                                                 std::begin(margins));
     }
