@@ -73,6 +73,7 @@
 #include "filesystem/UPnPDirectory.h"
 #endif
 #include "guilib/TextureManager.h"
+#include "messaging/ApplicationMessenger.h"
 #include "network/Network.h"
 #include "network/NetworkFileItemClassify.h"
 #include "platform/Environment.h"
@@ -355,7 +356,16 @@ std::string CUtil::GetTitleFromPath(const CURL& url, bool bIsFolder /* = false *
   {
     CRSSDirectory dir;
     CFileItemList items;
-    if (dir.GetDirectory(url, items))
+    // Hades: on the thread of the interface, the feed is not downloaded for its title (a download
+    // there is the interface without a frame for as long as its server takes): the title is the one
+    // of the feed as it was listed last, if that is still fresh. A window that shows a feed has just
+    // listed it on a thread of its own, so that is the title it would download; a dialog that needs
+    // the title of a feed not listed yet asks for it on a thread of its own (CGUIDialogMediaSource).
+    const auto messenger = CServiceBroker::GetAppMessenger();
+    const bool listed = messenger && messenger->IsProcessThread()
+                            ? CRSSDirectory::GetCachedDirectory(url, items)
+                            : dir.GetDirectory(url, items);
+    if (listed)
     {
       const std::string& title{items.GetTitle()};
       if (!title.empty())

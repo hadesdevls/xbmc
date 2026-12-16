@@ -56,21 +56,25 @@ using namespace XFILE;
 namespace
 {
 /*!
- * \brief CUtil::GetTitleFromPath() with the interface going on while a UPnP server is looked for
- * (Hades)
+ * \brief CUtil::GetTitleFromPath() with the interface going on while a server is asked for the
+ * title (Hades)
  *
  * The title of a upnp:// path is the name of its server, and a UPnP client that was not running
  * (UPnP off in the settings, as by default) is started and given up to 5 s to find it
- * (CUPnPDirectory::GetFriendlyName()): on the thread of the interface, up to 5 s without a frame
- * when the source dialog opened the browser or took a path. That thread no longer waits for it,
- * and the dialog needs the name at once (to know whether the source was named after its path):
- * for a upnp:// path, on the thread of the interface, the title is made on a thread of its own
- * while the interface waits with the busy dialog (CGUIDialogBusy::WaitDetached()). Back gives what
- * the thread of the interface knows then, as when the server has not been found yet.
+ * (CUPnPDirectory::GetFriendlyName()); the title of an rss:// or rsss:// path is the one its feed
+ * gives, downloaded from its server. On the thread of the interface that was up to 5 s, or as long
+ * as the feed's server took, without a frame when the source dialog opened the browser or took a
+ * path. That thread no longer waits for either, and the dialog needs the title at once (to know
+ * whether the source was named after its path): for those paths, on the thread of the interface,
+ * the title is made on a thread of its own while the interface waits with the busy dialog
+ * (CGUIDialogBusy::WaitDetached()). Back gives what the thread of the interface knows then, as when
+ * the server has not been found or the feed not listed yet.
  */
 std::string GetTitleFromPathKeepingGuiAlive(const std::string& path)
 {
-  if (!CServiceBroker::GetAppMessenger()->IsProcessThread() || !CURL(path).IsProtocol("upnp"))
+  const CURL url{path};
+  if (!CServiceBroker::GetAppMessenger()->IsProcessThread() ||
+      (!url.IsProtocol("upnp") && !url.IsProtocol("rss") && !url.IsProtocol("rsss")))
     return CUtil::GetTitleFromPath(path);
 
   // the work owns all it uses: the wait may be cancelled before it ends
@@ -79,7 +83,7 @@ std::string GetTitleFromPathKeepingGuiAlive(const std::string& path)
                                     { *title = CUtil::GetTitleFromPath(path); }, 100, true))
   {
     CLog::Log(LOGINFO,
-              "CGUIDialogMediaSource: the wait for the name of the server of {} was cancelled",
+              "CGUIDialogMediaSource: the wait for the title of {} from its server was cancelled",
               CURL::GetRedacted(path));
     return CUtil::GetTitleFromPath(path);
   }
