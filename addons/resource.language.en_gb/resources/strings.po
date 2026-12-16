@@ -27950,6 +27950,18 @@ msgctxt "#62144"
 msgid "Where the display has no mode at the video's rate"
 msgstr ""
 
+#. Hades: label of setting "videoplayer.hadesadjustresolution"; translated in Estuary (#54145)
+#: system/settings/settings.xml
+msgctxt "#62145"
+msgid "Adjust display resolution"
+msgstr ""
+
+#. Hades: help of setting "videoplayer.hadesadjustresolution"; translated in Estuary (#54146)
+#: system/settings/settings.xml
+msgctxt "#62146"
+msgid "Plays a video in a mode of the display of its own size, at the refresh rate that \"Adjust display refresh rate\" chooses for it: a film of 1920x1080 goes out at 1920x1080 on a TV whose menus are at 3840x2160, and the TV scales it. Off (the default): the video goes out at the size Kodi chooses, usually that of the menus, and the graphics card scales it; the upscalers of LibreELEC Hades (the Video page of the player information) and Kodi's scaling method only change the picture where the graphics card scales it. Where the display has no mode of the video's size at that refresh rate, the video plays as with this setting off. Native Dolby Vision (sent to a TV that has Dolby Vision) always goes out at 3840x2160: LibreELEC Hades makes its Dolby Vision signal at that size only, so the graphics card enlarges a 1080p Dolby Vision video. With a whitelist (System > Display > Whitelist) the whitelist chooses the modes and their sizes, and this setting does nothing. Where \"Video at its own rate with VRR\" takes a video, it plays in the mode of the menus. Needs \"Adjust display refresh rate\". kodi.log says what was chosen for each video."
+msgstr ""
+
 #. Hades: label of setting "audiooutput.hadespconaudio"; translated in Estuary (#52978)
 #: system/settings/settings.xml
 msgctxt "#62160"

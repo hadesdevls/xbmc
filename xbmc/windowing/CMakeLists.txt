@@ -14,6 +14,7 @@ set(HEADERS ExactRateElsewhere.h
             WinSystem.h
             XBMC_events.h
             VideoModeChange.h
+            VideoSizeMode.h
             VideoSync.h)
 
 core_add_library(windowing)
