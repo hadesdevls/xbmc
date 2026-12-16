@@ -456,6 +456,8 @@ private:
   bool m_dvGuiInPlaceSaid{false};
   //! Hades: ... or why it does not (the composite is not the exact one; said once)
   bool m_dvGuiInPlaceNotExactSaid{false};
+  //! Hades: a frame of this native output could not take the GUI over its picture (said once in it)
+  bool m_dvGuiTargetSaid{false};
   //! The transfer function the composite LUTs were created for (SetGuiCompositing())
   int m_compositeTransfer{0};
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
