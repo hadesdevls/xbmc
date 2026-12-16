@@ -365,6 +365,17 @@ void CWinSystemGbm::UpdateResolutions()
 
   // Ensure that scrubbed calibrations are always saved, otherwise would depend on calibration GUI
   CDisplaySettings::GetInstance().UpdateCalibrations();
+
+  // Hades: whether the display says that it takes stereoscopic 3D: the driver lists a mode of
+  // it with a 3D layout or, for a driver that lists none, its EDID has 3D in the HDMI vendor
+  // block. Kept as it is found here, when Kodi starts on the display.
+  bool stereoDisplay = false;
+  if (CDRMConnector* connector = m_DRM->GetConnector())
+    stereoDisplay =
+        STEREO::TakesStereo(m_DRM->GetStereoModes(), STEREO::Parse(connector->GetEDID()));
+  m_stereoDisplay = stereoDisplay;
+  CLog::Log(LOGINFO, "3D output: the display {} that it takes stereoscopic 3D",
+            stereoDisplay ? "says" : "does not say");
 }
 
 void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)

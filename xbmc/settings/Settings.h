@@ -141,8 +141,9 @@ public:
   static constexpr auto SETTING_VIDEOPLAYER_USESTAGEFRIGHT = "videoplayer.usestagefright";
   static constexpr auto SETTING_VIDEOPLAYER_LIMITGUIUPDATE = "videoplayer.limitguiupdate";
   static constexpr auto SETTING_VIDEOPLAYER_SUPPORTMVC = "videoplayer.supportmvc";
-  //! Hades: both views of a video that codes its two eyes as two views (a 3D Blu-ray, H.264 MVC)
-  //! are decoded, and it is shown as a stereoscopic video (see KODI::MULTIVIEW)
+  //! Hades: whether both views of a video that codes its two eyes as two views (a 3D Blu-ray,
+  //! H.264 MVC) are decoded, and it is shown as a stereoscopic video (0: never, 1: where the
+  //! display says that it takes 3D, 2: always; see KODI::MULTIVIEW)
   static constexpr auto SETTING_VIDEOPLAYER_HADES3DMVC = "videoplayer.hades3dmvc";
   static constexpr auto SETTING_VIDEOPLAYER_CONVERTDOVI = "videoplayer.convertdovi";
   static constexpr auto SETTING_VIDEOPLAYER_ALLOWEDHDRFORMATS = "videoplayer.allowedhdrformats";

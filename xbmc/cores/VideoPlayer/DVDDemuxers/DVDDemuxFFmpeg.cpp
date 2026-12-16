@@ -35,6 +35,7 @@
 #include "utils/URIUtils.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
+#include "windowing/WinSystem.h"
 
 #include <algorithm>
 #include <map>
@@ -2217,8 +2218,11 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           const std::string containerMode = st->stereo_mode;
           KODI::MULTIVIEW::Track track;
           track.h264 = true;
-          track.allowed = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+          const int setting = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
               CSettings::SETTING_VIDEOPLAYER_HADES3DMVC);
+          CWinSystemBase* const winSystem = CServiceBroker::GetWinSystem();
+          track.allowed =
+              KODI::MULTIVIEW::Allowed(setting, winSystem && winSystem->HasStereoDisplay());
           track.decoder = avcodec_find_decoder_by_name(KODI::MULTIVIEW::DECODER_NAME) != nullptr;
           track.extradata = pStream->codecpar->extradata;
           track.extradataSize = pStream->codecpar->extradata_size;
@@ -2240,7 +2244,10 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
                       "CDVDDemuxFFmpeg::AddStream - stream {}: H.264 with a second view (MVC) "
                       "that is not decoded ({}); its base view plays, as before",
                       pStream->index,
-                      !track.allowed   ? "the setting is off"
+                      !track.allowed && setting == KODI::MULTIVIEW::SETTING_AUTOMATIC
+                          ? "the setting is on automatic and the display does not say that it "
+                            "takes 3D"
+                      : !track.allowed ? "the setting is off"
                       : !track.decoder ? "this build has no decoder for it"
                                        : "the container names another layout");
           }

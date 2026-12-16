@@ -314,10 +314,17 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
-        <setting id="videoplayer.hades3dmvc" type="boolean" label="39960" help="39961">
+        <setting id="videoplayer.hades3dmvc" type="integer" label="39960" help="39961">
           <level>2</level>
-          <default>true</default>
-          <control type="toggle" />
+          <default>1</default> <!-- automatic -->
+          <constraints>
+            <options>
+              <option label="351">0</option> <!-- off -->
+              <option label="36058">1</option> <!-- automatic -->
+              <option label="20422">2</option> <!-- always -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
         </setting>
       </group>
       <group id="5" label="14233">

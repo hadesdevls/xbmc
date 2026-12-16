@@ -169,6 +169,7 @@ public:
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
   RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) override;
+  bool HasStereoDisplay() override { return m_stereoDisplay.load(); }
 
 protected:
   void OnLostDevice();
@@ -293,6 +294,8 @@ private:
   int m_stereoLeaveTries{0}; //!< times in a row that a 3D mode stayed when a 2D one was set
   std::string m_stereoStatus; //!< see TellStereoOutput()
   std::atomic<bool> m_stereoArrangementTold{false};
+  //! What the display said of 3D when Kodi started on it (UpdateResolutions())
+  std::atomic<bool> m_stereoDisplay{false};
 
   static void ApplyLimitGuiSize(void* userptr);
 
