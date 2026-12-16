@@ -31,6 +31,7 @@
 #include <vector>
 #ifdef HAVE_DVBRIDGE
 #include "DVAhead.h"
+#include "DVConvertStep.h"
 #include "DVEngineSettings.h"
 #include "DVGuiLevel.h"
 #include "DVGuiReuse.h"
@@ -845,6 +846,34 @@ private:
   std::atomic<bool> m_dvConvertSdr{false}; //!< see SupportsDVConversionToSdr()
   //! when a picture was last drawn that way (render thread), for the player information
   std::chrono::steady_clock::time_point m_dvConvertShown{};
+  //! Hades: the fidelity step-down of the pictures reconstructed that way, where the GPU cannot keep up (the rule of
+  //! native output, CDVConvertStep); render thread. Its picture formats (CDVFrameLoad), the settings as read for the
+  //! video, the new picture of this pass (committed with it), the seeks seen, and its GPU timers, each with the
+  //! picture it times
+  CDVConvertStep m_convStep;
+  CDVFrameLoad m_convLoad;
+  bool m_convStepRead = false;
+  bool m_convStepTold = false;
+  CDVConvertStep::Frame m_convStepDrawn;
+  unsigned int m_convSeeksSeen = 0;
+  struct ConvTimer
+  {
+    GLuint begin = 0, end = 0;
+    bool begun = false, pending = false;
+    CDVConvertStep::Frame frame;
+  };
+  std::array<ConvTimer, 4> m_convTimers{};
+  unsigned int m_convTimerIndex = 0;
+  bool m_convTimersMade = false;
+  //! ... the level of a new picture of this format (the settings read once a video, and what changed told)
+  int ConvStepLevel(uint64_t format, unsigned int ladder);
+  //! ... its GPU time: begun before the bridge draws it, ended after (frame: the picture it was; none: nothing
+  //! reconstructed, not measured), and the times that are back given to CDVConvertStep
+  void ConvTimerMark(bool begin, const CDVConvertStep::Frame& frame = {});
+  void ConvTimerCollect();
+  void ConvTimersFree();
+  //! ... what changed, in kodi.log
+  void ConvStepReport(const CDVStepDown::Step& step, uint64_t format);
   //! the mapping to the display of the renderer configured last (TakeDVConversionMapping()),
   //! and whether one was taken yet; render thread
   dvbridge_hdr10_mapping m_dvConvertMapping{};
