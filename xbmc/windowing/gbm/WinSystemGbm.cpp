@@ -77,7 +77,11 @@
 #include <tuple>
 #include <utility>
 
+#include <linux/sync_file.h>
+#include <poll.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <xf86drm.h>
 
 #ifndef HAVE_HDR_OUTPUT_METADATA
@@ -4299,15 +4303,12 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   Query q;
   q.setting = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO) &&
               settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO);
-  // (with the setting on, the first call has answered; without it, only the call after Kodi's own
-  // choice asks, Automatic())
-  if (q.setting == automatic)
+  // (only after Kodi's own choice, and only with the setting on: Automatic(). Before Kodi's choice
+  // nothing is taken: where the display has a mode at the video's rate, its change of mode wins)
+  if (!automatic || !q.setting)
   {
-    if (!q.setting)
-    {
-      std::unique_lock lock(m_vrrLock);
-      m_vrrWanted = {};
-    }
+    std::unique_lock lock(m_vrrLock);
+    m_vrrWanted = {};
     return false;
   }
   // VRR did not come on in the first second of this video (JudgeVrrStart()): its mode is chosen as
@@ -4332,9 +4333,7 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                 "VRR video: {:.3f} fps {}: VRR did not come on in the first second of this video "
                 "(the line \"VRR video: VRR did not come on\" above says why); the next video "
                 "tries it again",
-                fps,
-                automatic ? "plays in the mode that Kodi chose, which has no mode at its rate"
-                          : "changes the mode as before");
+                fps, "plays in the mode that Kodi chose");
     return false;
   }
   q.fps = fps;
@@ -4375,17 +4374,33 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
     menus = CDisplaySettings::GetInstance().GetCurrentResolution();
   const RESOLUTION_INFO menusInfo = GetGfxContext().GetResInfo(menus);
-  // Hades: without the setting, only where Kodi's choice stays in the mode of the menus and that
-  // mode does not show the video evenly (no mode at its rate: Automatic())
-  if (automatic)
+  // Hades: only where Kodi's choice stays in the mode of the menus, that mode does not show the
+  // video evenly, and the display has no mode at the video's rate at any resolution (Automatic())
+  const std::vector<double> refreshes = DisplayRefreshes();
+  const bool hasMode = DisplayHasModeFor(refreshes, fps);
+  if (!Automatic(q.setting, gui == menus, menusInfo.fRefreshRate, fps, hasMode))
   {
-    if (!Automatic(false, gui == menus, menusInfo.fRefreshRate, fps))
+    bool tellMode = false;
     {
       std::unique_lock lock(m_vrrLock);
       m_vrrWanted = {};
-      return false;
+      const std::string key = StringUtils::Format("mode|{:.3f}", fps);
+      tellMode = hasMode && gui == menus && !WholeMultipleOf(menusInfo.fRefreshRate, fps) &&
+                 key != m_vrrToldKey;
+      if (tellMode)
+        m_vrrToldKey = key;
     }
-    q.setting = true;
+    // (the case of the LG C5 with the menus in a resolution whose modes Kodi does not leave for a
+    // video: a mode at its rate is there, at another resolution)
+    if (tellMode)
+      CLog::Log(
+          LOGINFO,
+          "VRR video: {:.3f} fps plays at the {:.3f} Hz of the menus ({}), as Kodi chose: the "
+          "display has a mode at its rate at another resolution, and that is what it gets, "
+          "never VRR (whether a display applies VRR cannot be known); Kodi's whitelist did not "
+          "take it from the resolution of the menus",
+          fps, menusInfo.fRefreshRate, menusInfo.strMode);
+    return false;
   }
   q.guiRefresh = menusInfo.fRefreshRate;
   q.guiLines = menusInfo.iScreenHeight;
@@ -4405,27 +4420,21 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     tell = key != m_vrrToldKey;
     m_vrrToldKey = key;
   }
-  const std::string by =
-      automatic ? StringUtils::Format(" (on its own: the display has no mode at its rate at the "
-                                      "resolution of the menus, whose {:.3f} Hz is no whole "
-                                      "multiple of it)",
-                                      menusInfo.fRefreshRate)
-                : std::string();
+  const std::string by = StringUtils::Format(
+      " (the display has no mode at its rate or twice it at any resolution, and the {:.3f} Hz of "
+      "the menus is no whole multiple of it)",
+      menusInfo.fRefreshRate);
   if (tell && v.use)
     CLog::Log(
         LOGINFO,
         "VRR video: {:.3f} fps goes at its own rate with VRR in the mode of the menus ({}){}: "
         "each picture {} time(s), at {:.3f} Hz, in the display's VRR range of {} to {} Hz; {}",
         fps, menusInfo.strMode, by, v.multiple, v.rate, q.vrrMin, q.vrrMax, PacingName(v.pacing));
-  else if (tell && automatic)
-    CLog::Log(
-        LOGINFO,
-        "VRR video: {:.3f} fps has no mode at its rate at the resolution of the menus, and "
-        "cannot go at its own rate with VRR either ({}): it plays at {:.3f} Hz, as Kodi chose",
-        fps, v.why ? v.why : "not chosen", menusInfo.fRefreshRate);
   else if (tell)
-    CLog::Log(LOGINFO, "VRR video: {:.3f} fps changes the mode as before: {}", fps,
-              v.why ? v.why : "not chosen");
+    CLog::Log(LOGINFO,
+              "VRR video: {:.3f} fps has no mode at its rate on this display, and cannot go at its "
+              "own rate with VRR either ({}): it plays at {:.3f} Hz, as Kodi chose",
+              fps, v.why ? v.why : "not chosen", menusInfo.fRefreshRate);
   if (tell && v.use && video == WholeMultipleVideo::HDR10PLUS)
     CLog::Log(
         LOGINFO,
@@ -4505,6 +4514,9 @@ void CWinSystemGbm::StartVrrVideo(const VrrWanted& wanted)
   m_vrrAll.Reset();
   m_vrrOffsetRecent.Reset();
   m_vrrOffsetAll.Reset();
+  m_vrrFenceRecent.Reset();
+  m_vrrFenceAll.Reset();
+  VrrFenceReset();
   m_vrrFlips = 0;
   m_vrrLate = 0;
   m_vrrLastAsked = 0;
@@ -4551,6 +4563,8 @@ void CWinSystemGbm::StopVrrVideo(const char* why)
   CLog::Log(LOGINFO, "VRR video: off ({}) after {} flips, {} of them late for their time{}", why,
             m_vrrFlips, m_vrrLate, crtc ? "; VRR_ENABLED 0" : "");
   LogVrrIntervals(m_vrrAll, m_vrrOffsetAll, "the whole video");
+  LogVrrFences(m_vrrFenceAll, "the whole video");
+  VrrFenceReset();
 }
 
 void CWinSystemGbm::LogVrrIntervals(const VRR_VIDEO::CIntervals& intervals,
@@ -4675,6 +4689,8 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
     return;
   }
   ++m_vrrFlips;
+  // (Hades: when the flips reach the screen, by their out-fences: CStartCheck::FenceInterval())
+  VrrVideoFenced(asked);
   // (Hades: VRR_ENABLED as the kernel has it, once the commit that asked for it went out: CStartCheck)
   if (!m_vrrCheckRead)
   {
@@ -4748,12 +4764,91 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
   {
     m_vrrLastLog = now;
     LogVrrIntervals(m_vrrRecent, m_vrrOffsetRecent, "the last 30 seconds");
+    LogVrrFences(m_vrrFenceRecent, "the last 30 seconds");
     m_vrrRecent.Reset();
     m_vrrOffsetRecent.Reset();
+    m_vrrFenceRecent.Reset();
   }
   // Hades: whether VRR came on at all, from the first second (last: it may end the video at its
   // own rate)
   JudgeVrrStart(ClockNs(CLOCK_MONOTONIC));
+}
+
+namespace
+{
+// Hades: the time at which a fence that a commit gave (its out-fence) signalled, by the kernel's
+// monotonic clock, where it has signalled by now; the fence is not waited for
+std::optional<int64_t> FenceSignalledNs(int fd)
+{
+  struct pollfd waited = {fd, POLLIN, 0};
+  if (poll(&waited, 1, 0) <= 0 || (waited.revents & POLLIN) == 0)
+    return std::nullopt;
+  struct sync_fence_info fence = {};
+  struct sync_file_info info = {};
+  info.num_fences = 1;
+  info.sync_fence_info = static_cast<__u64>(reinterpret_cast<uintptr_t>(&fence));
+  if (ioctl(fd, SYNC_IOC_FILE_INFO, &info) != 0 || info.num_fences != 1 || fence.timestamp_ns == 0)
+    return std::nullopt;
+  return static_cast<int64_t>(fence.timestamp_ns);
+}
+} // namespace
+
+void CWinSystemGbm::VrrFenceReset()
+{
+  if (m_vrrFencePending >= 0)
+    close(m_vrrFencePending);
+  m_vrrFencePending = -1;
+  m_vrrFencePendingAsked = 0;
+  m_vrrFenceLastNs = 0;
+  m_vrrFenceLastAsked = 0;
+}
+
+void CWinSystemGbm::VrrVideoFenced(std::optional<int64_t> asked)
+{
+  // The out-fence of the flip before this one, which has come by now (a fence that has not, or that
+  // the kernel gives no time of, breaks the chain of intervals)
+  if (m_vrrFencePending >= 0)
+  {
+    const auto signalled = FenceSignalledNs(m_vrrFencePending);
+    close(m_vrrFencePending);
+    m_vrrFencePending = -1;
+    if (signalled && m_vrrFenceLastNs && m_vrrFencePendingAsked && m_vrrFenceLastAsked)
+    {
+      const int64_t error =
+          (*signalled - m_vrrFenceLastNs) - (m_vrrFencePendingAsked - m_vrrFenceLastAsked);
+      m_vrrCheck.FenceInterval(error);
+      m_vrrFenceRecent.Add(error, 0);
+      m_vrrFenceAll.Add(error, 0);
+    }
+    m_vrrFenceLastNs = signalled.value_or(0);
+    m_vrrFenceLastAsked = signalled ? m_vrrFencePendingAsked : 0;
+  }
+  // ... and a copy of this flip's own, read with the next one (Media VRR asks no time: the slots of
+  // its rate stand for it)
+  const int fd = m_DRM ? m_DRM->OutFenceFd() : -1;
+  if (fd < 0 || !asked)
+    return;
+  m_vrrFencePending = dup(fd);
+  m_vrrFencePendingAsked = *asked ? *asked
+                                  : static_cast<int64_t>(std::llround(
+                                        static_cast<double>(m_vrrFlips) * 1e9 / m_vrrNow.rate));
+}
+
+void CWinSystemGbm::LogVrrFences(const VRR_VIDEO::CIntervals& fences, const char* what) const
+{
+  if (!fences.Count())
+    return;
+  const double p1 = fences.QuantileUs(0.01);
+  const double p99 = fences.QuantileUs(0.99);
+  const double refreshUs = m_vrrNow.modeRefresh > 0.0 ? 1e6 / m_vrrNow.modeRefresh : 0.0;
+  CLog::Log(
+      LOGINFO,
+      "VRR video: {}: the out-fences of the flips (when the kernel saw each one done) against "
+      "the times asked for: {} intervals, error p1 {:.0f} us, median {:.0f} us, p99 {:.0f} "
+      "us, {} over 1 ms (a fixed refresh at the {:.3f} Hz of the mode would put them whole "
+      "refreshes of {:.0f} us apart: {:.0f} % over 1 ms)",
+      what, fences.Count(), p1, fences.QuantileUs(0.5), p99, fences.Over1ms(), m_vrrNow.modeRefresh,
+      refreshUs, 100.0 * m_vrrCheck.FixedFenceOffShare());
 }
 
 void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
@@ -4768,11 +4863,26 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
   const auto readBack = m_vrrCheck.ReadBack();
   const std::string measured =
       m_vrrCheck.DriverKnown()
-          ? StringUtils::Format("the driver: VRR {} on the head (NV_VRR_ACTIVE) after {} flips, {} "
-                                "of them with VRR active; VRR_ENABLED read back {}",
-                                applied == Applied::FOLLOWS ? "active" : "not active", m_vrrFlips,
-                                m_vrrCheck.DriverOn(),
-                                readBack ? std::to_string(*readBack) : std::string("not known"))
+          ? StringUtils::Format(
+                "the driver: VRR {} on the head (NV_VRR_ACTIVE) after {} flips, {} of them with "
+                "VRR active; VRR_ENABLED read back {}; the signal, by the out-fences of the flips: "
+                "{}",
+                m_vrrCheck.DriverOn() >= CStartCheck::DRIVER_FLIPS ? "active" : "not active",
+                m_vrrFlips, m_vrrCheck.DriverOn(),
+                readBack ? std::to_string(*readBack) : std::string("not known"),
+                !m_vrrCheck.FenceTells()
+                    ? StringUtils::Format(
+                          "not told apart here (a fixed refresh at the {:.3f} Hz of the mode would "
+                          "put only {:.1f} % of the intervals off by over 1 ms: its rate is nearly "
+                          "a "
+                          "whole multiple of {:.3f} Hz, and shows the video nearly as evenly)",
+                          m_vrrNow.modeRefresh, 100.0 * m_vrrCheck.FixedFenceOffShare(),
+                          m_vrrNow.rate)
+                    : StringUtils::Format(
+                          "{} intervals, {:.0f} % of them off the times asked for by over 1 ms (a "
+                          "fixed refresh at the {:.3f} Hz of the mode puts {:.0f} % off)",
+                          m_vrrCheck.FenceIntervals(), 100.0 * m_vrrCheck.FenceOffShare(),
+                          m_vrrNow.modeRefresh, 100.0 * m_vrrCheck.FixedFenceOffShare()))
           : StringUtils::Format(
                 "{} intervals measured in its first second: {:.2f} refreshes of the output's own "
                 "between two flips (a fixed refresh at the {:.3f} Hz of the mode makes {:.2f}), "
@@ -4784,11 +4894,13 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
   {
     case Applied::FOLLOWS:
       m_vrrApplied = static_cast<int>(applied);
-      CLog::Log(LOGINFO,
-                "VRR video: VRR is on at the output: its refreshes follow the flips ({}). Whether "
-                "the display shows each picture at the time it comes is its own VRR setting, which "
-                "it does not tell (it declares VRR in its EDID either way)",
-                measured);
+      CLog::Log(
+          LOGINFO,
+          "VRR video: VRR is on at the output: its refreshes follow the flips ({}). Whether "
+          "the display applies it is its own VRR setting, which it does not tell (it declares "
+          "VRR in its EDID either way, and HDMI has no register for it); the refresh rate that "
+          "a display shows in its menus may be that of the mode",
+          measured);
       return;
     case Applied::SAME_RATE:
       m_vrrApplied = static_cast<int>(applied);
@@ -4804,15 +4916,16 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
                     : applied == Applied::DRIVER_OFF
                         ? "the driver says that VRR is not active on the head (its flips go out at "
                           "the fixed refresh of the mode)"
+                    : applied == Applied::OUTPUT_FIXED
+                        ? "the driver says that VRR is active on the head, but the flips reached "
+                          "the screen at the fixed refresh of the mode, by their out-fences"
                     : applied == Applied::UNMEASURED
-                        ? "the driver gives neither the vblanks of the output nor whether VRR is "
-                          "active on it, so it could not be told (not taken as on)"
+                        ? "neither the vblanks of the output nor the out-fences of the flips could "
+                          "be read, so it could not be told (not taken as on)"
                         : "the refreshes of the output stayed at the refresh rate of the mode";
   CLog::Log(LOGINFO,
-            "VRR video: VRR did not come on: {} ({}). The mode changes to the video's rate, as "
-            "without \"Video at its own rate with VRR\" (the next video tries VRR again). With "
-            "NVIDIA, \"HDMI variable refresh rate (VRR)\" and the mode of the menus must have VRR; "
-            "the TV's own VRR setting, which it does not tell, must be on too",
+            "VRR video: VRR did not come on: {} ({}). The video plays in the mode that Kodi chose, "
+            "as without VRR (the next video tries VRR again)",
             why, measured);
   {
     std::unique_lock lock(m_vrrLock);
@@ -4925,23 +5038,22 @@ bool CWinSystemGbm::HdmiVrrAllowedBySetting() const
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  // ("HDMI variable refresh rate (VRR)", or "Video at its own rate with VRR", which needs VRR in
-  // the mode of the menus; off, the default of both, where they cannot be read)
+  // ("HDMI variable refresh rate (VRR)", off by default; and "Video with VRR where the display has
+  // no mode at its rate", on by default, on a display that it takes: AutoVrrDisplay())
   const auto on = [&settings](const char* id)
   { return settings && settings->GetSetting(id) && settings->GetBool(id); };
-  return CHdmiVrrOff::Allowed(on(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR),
-                              on(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO), AutoVrrDisplay());
+  return CHdmiVrrOff::Allowed(on(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR), AutoVrrDisplay());
 }
 
-std::vector<double> CWinSystemGbm::MenusRefreshes(const RESOLUTION_INFO& menus) const
+std::vector<double> CWinSystemGbm::DisplayRefreshes() const
 {
+  // (every mode of the display, progressive and 2D, at any resolution)
   std::vector<double> refreshes;
   auto& displays = CDisplaySettings::GetInstance();
   for (size_t i = RES_DESKTOP; i < displays.ResolutionInfoSize(); ++i)
   {
     const RESOLUTION_INFO info = displays.GetResolutionInfo(i);
-    if (info.iScreenWidth == menus.iScreenWidth && info.iScreenHeight == menus.iScreenHeight &&
-        !(info.dwFlags &
+    if (!(info.dwFlags &
           (D3DPRESENTFLAG_INTERLACED | D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) &&
         info.fRefreshRate > 0.0f)
       refreshes.push_back(info.fRefreshRate);
@@ -4951,18 +5063,19 @@ std::vector<double> CWinSystemGbm::MenusRefreshes(const RESOLUTION_INFO& menus) 
 
 bool CWinSystemGbm::AutoVrrDisplay() const
 {
-  // (Hades: a display that declares VRR and has no mode of the rate of films at the resolution of
-  // the menus: "Video at its own rate" goes on its own there, VRR_VIDEO::AutoForDisplay(); NVKMS takes
-  // the VRR of an HDMI display from its HDMI Forum block)
+  // (Hades: "Video with VRR where the display has no mode at its rate" is on, the display declares
+  // VRR, and it has no mode of the rate of films or twice it: VRR_VIDEO::AutoForDisplay(); NVKMS
+  // takes the VRR of an HDMI display from its HDMI Forum block)
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const bool setting = settings &&
+                       settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO) &&
+                       settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEO);
   const auto info = DisplayInfo();
-  if (!info)
+  if (!setting || !info)
     return false;
   const bool vrr = info->HdmiVrrMin() > 0 || info->FreeSyncMin() > 0;
-  RESOLUTION menus = RES_DESKTOP;
-  if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
-    menus = CDisplaySettings::GetInstance().GetCurrentResolution();
-  return VRR_VIDEO::AutoForDisplay(
-      vrr, MenusRefreshes(CDisplaySettings::GetInstance().GetResolutionInfo(menus)));
+  return VRR_VIDEO::AutoForDisplay(setting, vrr, DisplayRefreshes());
 }
 
 void CWinSystemGbm::StageHdmiVrrOff()
@@ -5034,9 +5147,9 @@ void CWinSystemGbm::HdmiVrrOffCommitted()
               "HDMI VRR: allowed again with this mode set ({} 0): the driver turns it on where the "
               "display declares it, from 50 Hz up{}",
               CHdmiVrrOff::PROPERTY,
-              AutoVrrDisplay() ? " (the display has no mode of 23.976 Hz or a whole multiple of it "
-                                 "at the resolution of the menus: a video of a rate it has no mode "
-                                 "of goes at its own rate with VRR)"
+              AutoVrrDisplay() ? " (the display has no mode of 23.976 Hz or twice it at any "
+                                 "resolution: a video of a rate it has no mode of goes at its own "
+                                 "rate with VRR)"
                                : "");
 }
 

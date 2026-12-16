@@ -86,20 +86,6 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
   float weight = 0.0f;
   g_wholeMultipleKept = RES_INVALID;
 
-  // Hades: the video at its own rate with VRR, in the mode of the menus (windowing/gbm/VrrVideo.h):
-  // with the setting off this says no at once, and Kodi's choice goes on as it was
-  {
-    RESOLUTION gui = res;
-    if (CServiceBroker::GetWinSystem()->TakeVideoAtOwnRate(fps, is3D, nativeDV, progressive, video,
-                                                           gui, false))
-    {
-      CLog::Log(LOGINFO,
-                "Display resolution ADJUST : {} ({}) kept: the video goes at its own rate with VRR",
-                CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(gui).strMode, gui);
-      return gui;
-    }
-  }
-
   if (!FindResolutionFromOverride(fps, width, is3D, res, weight, false)) //find a refreshrate from overrides
   {
     if (!FindResolutionFromOverride(fps, width, is3D, res, weight, true)) //if that fails find it from a fallback
@@ -119,10 +105,11 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
         CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).fRefreshRate, true, res);
 #endif
 
-  // Hades: where Kodi's choice stays in the mode of the menus and that mode has no whole multiple of
-  // the video's rate (a display without a mode at that rate), the video at its own rate with VRR, on
-  // its own (windowing/gbm/VrrVideo.h, Automatic()); fail-closed: where VRR does not come on, the
-  // video plays in Kodi's choice
+  // Hades: only after Kodi's whole choice, and only where it stays in the mode of the menus, that
+  // mode has no whole multiple of the video's rate and the display has no mode at the video's rate
+  // at any resolution, the video at its own rate with VRR (windowing/gbm/VrrVideo.h, Automatic());
+  // fail-closed: where VRR does not come on, the video plays in Kodi's choice. A display with a mode
+  // at the video's rate gets its change of mode, as always
   if (!nativeDV && !is3D)
   {
     RESOLUTION gui = res;

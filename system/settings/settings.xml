@@ -3279,7 +3279,7 @@
             </and>
           </requirement>
           <level>3</level>
-          <default>false</default>
+          <default>true</default>
           <dependencies>
             <dependency type="visible" on="property" name="supportsvrrvideo"/>
           </dependencies>
