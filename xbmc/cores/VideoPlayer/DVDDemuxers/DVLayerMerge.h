@@ -333,7 +333,11 @@ public:
    * the base packet waits for those packets where it is not the difference in use. Where the
    * enhancement packet that it pairs with by the difference in use is no random-access one, the
    * one of its picture may come later (an enhancement layer behind): the base packet waits for
-   * the enhancement packets of up to MAX_OFFSET seconds after it. Two layers
+   * the enhancement packets of up to MAX_OFFSET seconds after it. Where the enhancement layer is
+   * ahead and the offset is not learned yet (its first random-access picture did not tell it, or
+   * it changed), the base packet before the random-access one has already taken the enhancement
+   * packet of its picture: so the enhancement packets that left the queue are kept in short
+   * (SEEN), and the picture and the access units after it are looked for there too. Two layers
    * coded in different orders (the two-track test stream of Hades: the same decoding times, and
    * random-access pictures of the two layers at other access units, one of them presented at the
    * time of one of the other layer) give no run of times, and nothing is learned. The difference
@@ -342,6 +346,9 @@ public:
    */
   static constexpr size_t CONFIRM = 4;
   static constexpr int MAX_OFFSET = 1;
+  //! Hades: the enhancement packets that left the queue last that are kept for that (CONFIRM): a
+  //! second of them at 120 pictures a second, with CONFIRM more
+  static constexpr size_t SEEN = 256;
 
   /*!
    * \brief After how many base packets without any enhancement packet the enhancement layer is
@@ -437,6 +444,7 @@ private:
   bool SamePresentation(int64_t base, int64_t enhancement) const;
   static bool IsRandomAccess(Waiting& waiting, int lengthSize);
   bool LearnOffset(bool end);
+  void Remember(Waiting& enhancement);
 
   Track m_base;
   Track m_enhancement;
@@ -454,6 +462,16 @@ private:
   bool m_layerRpu = false; //!< a packet of the second track had the RPU of a dual-layer stream
   bool m_verifyDone = false; //!< the packets said it (VERIFIED or REFUSED)
   int64_t m_offset = 0; //!< Hades: see CONFIRM
+  //! Hades: an enhancement packet that left the queue (joined or dropped), as LearnOffset() looks
+  //! at it: oldest first, at most SEEN, none from before the last Clear()
+  struct Seen
+  {
+    int64_t time;
+    int64_t slack;
+    int64_t pts;
+    bool random;
+  };
+  std::deque<Seen> m_seen;
   bool m_joinedSinceClear = false; //!< Hades: an access unit was joined since the last Clear()
   Counts m_counts;
 };

@@ -685,6 +685,7 @@ void CDVLayerMerge::Clear()
   m_end = false;
   // (Hades: the offset of the decoding times stays, and is checked again: CONFIRM)
   m_joinedSinceClear = false;
+  m_seen.clear();
 }
 
 void CDVLayerMerge::SetSilent(unsigned int packets)
@@ -824,6 +825,7 @@ bool CDVLayerMerge::PushEnhancement(AVPacket* packet)
   // (the oldest packet has its time: fewer than MAX_QUEUED wait for theirs, see GiveTimes())
   if (m_enhancement.waiting.size() >= MAX_QUEUED)
   {
+    Remember(m_enhancement.waiting.front());
     av_packet_free(&m_enhancement.waiting.front().packet);
     m_enhancement.waiting.pop_front();
     m_counts.dropped++;
@@ -1136,17 +1138,37 @@ bool CDVLayerMerge::LearnOffset(bool end)
   }
   const int64_t most =
       KnownTimeBase(m_timeBase) ? av_rescale(MAX_OFFSET, m_timeBase.den, m_timeBase.num) : 0;
-  // the enhancement packet of a random-access picture presented with it (it may still come: then
-  // this is looked at again while the base packet waits)
+  // The enhancement packets in decoding order: those that left the queue last (m_seen), then the
+  // queue. The one of a random-access picture presented with the base packet: in the queue (it may
+  // still come: then this is looked at again while the base packet waits), or, with the
+  // enhancement layer ahead, taken already by a base packet before this one.
   std::deque<Waiting>& layer = m_enhancement.waiting;
-  auto at = layer.begin();
-  for (; at != layer.end(); ++at)
+  const size_t seen = m_seen.size();
+  const size_t total = seen + layer.size();
+  const auto entry = [this, &layer, seen](size_t n)
   {
-    if (at->time != AV_NOPTS_VALUE && SamePresentation(base.pts, at->pts) &&
-        IsRandomAccess(*at, m_enhancement.lengthSize))
-      break;
+    if (n >= seen)
+      return layer[n - seen];
+    Waiting w;
+    w.time = m_seen[n].time;
+    w.slack = m_seen[n].slack;
+    w.pts = m_seen[n].pts;
+    return w;
+  };
+  size_t first = total;
+  for (size_t i = 0; i < layer.size() && first == total; ++i)
+  {
+    if (layer[i].time != AV_NOPTS_VALUE && SamePresentation(base.pts, layer[i].pts) &&
+        IsRandomAccess(layer[i], m_enhancement.lengthSize))
+      first = seen + i;
   }
-  if (at == layer.end())
+  for (size_t i = seen; i-- > 0 && first == total;)
+  {
+    if (m_seen[i].random && m_seen[i].time != AV_NOPTS_VALUE &&
+        SamePresentation(base.pts, m_seen[i].pts))
+      first = i;
+  }
+  if (first == total)
   {
     // None yet. The enhancement packet that it pairs with now: where that is of a random-access
     // picture too, both layers start a group of pictures at this offset, and there is nothing to
@@ -1170,9 +1192,10 @@ bool CDVLayerMerge::LearnOffset(bool end)
     return false;
   }
 
-  const bool fits = base.time >= 0 ? at->time >= std::numeric_limits<int64_t>::min() + base.time
-                                   : at->time <= std::numeric_limits<int64_t>::max() + base.time;
-  const int64_t offset = fits ? at->time - base.time : 0;
+  const int64_t taken = entry(first).time;
+  const bool fits = base.time >= 0 ? taken >= std::numeric_limits<int64_t>::min() + base.time
+                                   : taken <= std::numeric_limits<int64_t>::max() + base.time;
+  const int64_t offset = fits ? taken - base.time : 0;
   if (!fits || offset == m_offset || most <= 0 || offset > most || offset < -most)
   {
     base.checked = true;
@@ -1181,15 +1204,14 @@ bool CDVLayerMerge::LearnOffset(bool end)
 
   // the CONFIRM access units after the two, pairwise presented at the same time and of the same
   // access unit by that offset
-  const size_t first = static_cast<size_t>(at - layer.begin());
-  const size_t have = std::min(m_base.waiting.size() - 1, layer.size() - 1 - first);
+  const size_t have = std::min(m_base.waiting.size() - 1, total - 1 - first);
   if (have < CONFIRM && !end && m_silent < m_silentAfter && m_base.waiting.size() < MAX_WAITING &&
       layer.size() < MAX_QUEUED)
     return true;
   bool same = have >= CONFIRM;
   for (size_t k = 1; same && k <= CONFIRM; ++k)
-    same = SamePresentation(m_base.waiting[k].pts, layer[first + k].pts) &&
-           SameUnit(m_base.waiting[k], ShiftedBy(layer[first + k], offset));
+    same = SamePresentation(m_base.waiting[k].pts, entry(first + k).pts) &&
+           SameUnit(m_base.waiting[k], ShiftedBy(entry(first + k), offset));
   base.checked = true;
   if (!same)
   {
@@ -1200,6 +1222,18 @@ bool CDVLayerMerge::LearnOffset(bool end)
   m_counts.offset = offset;
   m_counts.offsets++;
   return false;
+}
+
+// Hades: an enhancement packet leaves the queue (joined, or dropped): what LearnOffset() looks at
+// of it is kept (CONFIRM).
+void CDVLayerMerge::Remember(Waiting& enhancement)
+{
+  if (m_fromPresentation)
+    return;
+  m_seen.push_back({enhancement.time, enhancement.slack, enhancement.pts,
+                    IsRandomAccess(enhancement, m_enhancement.lengthSize)});
+  if (m_seen.size() > SEEN)
+    m_seen.pop_front();
 }
 
 bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
@@ -1263,12 +1297,14 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
     // what the enhancement layer has before it belongs to base packets that are gone
     for (auto it = m_enhancement.waiting.begin(); it != match; ++it)
     {
+      Remember(*it);
       av_packet_free(&it->packet);
       m_counts.dropped++;
       if (!m_joinedSinceClear)
         m_counts.droppedFirst++;
     }
     m_joinedSinceClear = true;
+    Remember(*match);
     AVPacket* enhancement = match->packet;
     m_enhancement.waiting.erase(m_enhancement.waiting.begin(), match + 1);
 
