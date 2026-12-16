@@ -342,6 +342,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeswholemultiple",
     "videoscreen.hades3doutput",
     "videoscreen.hades3dcolour",
+    "videoscreen.hadestwopictures",
     // System > Dolby Vision
     "videoscreen.hadesdvnative",
     "videoscreen.hadesdvmenus",
@@ -396,6 +397,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvavibt2020",
     "videoscreen.hadesdvkeeprepeats",
     "videoscreen.hadesdvgamutfine",
+    "videoplayer.hadesbrightnessgraph",
     // System > HDR
     "videoscreen.hadeshdrassdr",
     "videoscreen.hadesdvsdrtarget",
@@ -451,6 +453,7 @@ constexpr std::string_view HADES_RESET[] = {
     "audiooutput.hadeslivepassthrough",
     "audiooutput.hadesgpuhold",
     "audiooutput.hadesdialnorm",
+    "audiooutput.hadesbeyondeld",
     // added by other changes of 1.3: skipped where this build does not have them
     "audiooutput.hadesplacestart",
     "subtitles.hadesspeechsync",
@@ -483,6 +486,9 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "audiooutput.hadesautopassthroughdevice",
     "audiooutput.hadesdevicedisplay",
     "audiooutput.hadespassthroughdisplay",
+    // the output that "multichannel PCM beyond what the display declares" is kept for (the option itself
+    // is reset above)
+    "audiooutput.hadesbeyondeldoutput",
     // actions, which have no value
     "videoscreen.hadesprojectortest",
     "videoscreen.hadesreset",
