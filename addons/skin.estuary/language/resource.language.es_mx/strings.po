@@ -2414,6 +2414,12 @@ msgid "L1 from HDR10+ statistics, no tone curve"
 msgstr "L1 de estadísticas HDR10+, sin su curva"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the value of the row "RPU" on the Dolby Vision page of the player information, in Dolby Vision Low-Latency: the metadata are made from the video's HDR10+ metadata (the setting "Play HDR10+ videos as Dolby Vision", #40922), level 1 from its statistics, and Hades, which maps the picture to the display in Low-Latency, maps this picture by the tone curve of its HDR10+ metadata (SMPTE ST 2094-40), without leaving Dolby Vision. "Its" is the video's
+msgctxt "#33130"
+msgid "L1 from HDR10+, its tone curve applied"
+msgstr "L1 de HDR10+, con su curva de tonos"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, the value of the row "RPU" on the Dolby Vision page of the player information: the metadata sent are measured by Hades from the picture of an HDR10 video (the setting "HDR10 as Dolby Vision, measured", #40924)
 msgctxt "#32093"
 msgid "measured by Hades from the picture"
@@ -2440,8 +2446,8 @@ msgstr "Reproducir videos HDR10+ como Dolby Vision"
 #: system/settings/settings.xml
 #. Setting help: HDR10+ sent as Dolby Vision (core #40923)
 msgctxt "#32097"
-msgid "For a TV that supports Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Off by default. Takes effect from the next video."
-msgstr "Para una tele compatible con Dolby Vision pero no con HDR10+. Un video HDR10+ se envía como Dolby Vision, con metadatos hechos a partir de sus propios datos HDR10+, escena por escena (el brillo máximo y el medio de cada escena). La imagen es la misma imagen HDR10. Lo que no pasa de HDR10+: la curva de tonos y la pantalla de referencia que eligió el estudio, su peso de saturación y sus ventanas. Los videos Dolby Vision, los HDR10 sin HDR10+ y las pantallas que admiten HDR10+ no se ven afectados. Viene desactivado. Se aplica desde el siguiente video."
+msgid "For a TV that supports Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; in Dolby Vision Low-Latency (game mode), where Hades adapts each picture to the TV itself, the studio's tone curve is applied. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Off by default. Takes effect from the next video."
+msgstr "Para una tele compatible con Dolby Vision pero no con HDR10+. Un video HDR10+ se envía como Dolby Vision, con metadatos hechos a partir de sus propios datos HDR10+, escena por escena (el brillo máximo y el medio de cada escena). La imagen es la misma imagen HDR10. Lo que no pasa de HDR10+: la curva de tonos y la pantalla de referencia que eligió el estudio, su peso de saturación y sus ventanas; en Dolby Vision Low-Latency (modo juego), donde Hades adapta cada imagen a la tele, se aplica la curva de tonos del estudio. Los videos Dolby Vision, los HDR10 sin HDR10+ y las pantallas que admiten HDR10+ no se ven afectados. Viene desactivado. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. Setting label: HDR10 sent as Dolby Vision with metadata measured from the picture (core #40924)

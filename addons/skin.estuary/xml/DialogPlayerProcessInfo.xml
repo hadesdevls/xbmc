@@ -1536,6 +1536,15 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="RPU"/>
+						<param name="value" value="$ADDON[skin.estuary 33130]"/>
+						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10pluscurve)"/>
+						<param name="font" value="font10"/>
+						<param name="namewidth" value="60"/>
+						<param name="valuewidth" value="470"/>
+						<param name="height" value="32"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 32093]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measured)"/>
 						<param name="font" value="font10"/>

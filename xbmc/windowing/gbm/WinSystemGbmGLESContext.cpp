@@ -8212,10 +8212,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                            ? 2
                            : 0;
     // (Hades: measured because this output cannot send HDR10: DVBRIDGE::Hdr10AsDolbyVision())
+    // (Hades: made from HDR10+, and in Low-Latency mapped by the tone curve of the picture's HDR10+ metadata)
     if (origin)
       info["hades.dv.origin"] = origin == 3   ? "measuredhlg"
                                 : origin == 2 ? (g_dvHdr10Needed ? "measuredauto" : "measured")
-                                              : "hdr10plus";
+                                : d.hdr10PlusCurve ? "hdr10pluscurve"
+                                                   : "hdr10plus";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));
