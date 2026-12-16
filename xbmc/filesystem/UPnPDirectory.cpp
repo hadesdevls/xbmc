@@ -16,6 +16,7 @@
 #include "FileItemList.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "messaging/ApplicationMessenger.h"
 #include "network/upnp/UPnP.h"
 #include "network/upnp/UPnPInternal.h"
 #include "settings/Settings.h"
@@ -124,7 +125,20 @@ std::string CUPnPDirectory::GetFriendlyName(const CURL& url)
 
     // look for device
     PLT_DeviceDataReference device;
-    if(!FindDeviceWait(CUPnP::GetInstance(), uuid, device))
+    if (CServiceBroker::GetAppMessenger()->IsProcessThread())
+    {
+      // Hades: on the thread of the interface, without FindDeviceWait()'s wait of up to 5 s for a
+      // client that it has just started to find the device: a name is asked for there to be shown
+      // (a title, a label), and that wait was the interface without a frame. A client that was not
+      // running (UPnP off in the settings, as by default, or turned off) is started as before, and
+      // the name is known once the device has answered, the next time it is asked. A dialog that
+      // needs the name at once asks for it on a thread of its own (CGUIDialogMediaSource).
+      CUPnP* upnp = CUPnP::GetInstance();
+      upnp->StartClient();
+      if (NPT_FAILED(upnp->m_MediaBrowser->FindServer(uuid, device)) || device.IsNull())
+        return {};
+    }
+    else if (!FindDeviceWait(CUPnP::GetInstance(), uuid, device))
       return {};
 
     return device->GetFriendlyName().GetChars();

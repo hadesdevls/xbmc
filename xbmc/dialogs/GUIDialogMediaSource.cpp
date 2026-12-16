@@ -16,12 +16,14 @@
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "Util.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "filesystem/Directory.h"
 #include "filesystem/PVRDirectory.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIWindowManager.h"
 #include "input/actions/ActionIDs.h"
+#include "messaging/ApplicationMessenger.h"
 #include "music/windows/GUIWindowMusicBase.h"
 #include "pvr/recordings/PVRRecordingsPath.h"
 #include "resources/LocalizeStrings.h"
@@ -32,7 +34,12 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
+#include "utils/log.h"
 #include "video/windows/GUIWindowVideoBase.h"
+
+#include <atomic>
+#include <memory>
+#include <string>
 
 #if defined(TARGET_ANDROID)
 #include "utils/FileUtils.h"
@@ -45,6 +52,40 @@
 #endif
 
 using namespace XFILE;
+
+namespace
+{
+/*!
+ * \brief CUtil::GetTitleFromPath() with the interface going on while a UPnP server is looked for
+ * (Hades)
+ *
+ * The title of a upnp:// path is the name of its server, and a UPnP client that was not running
+ * (UPnP off in the settings, as by default) is started and given up to 5 s to find it
+ * (CUPnPDirectory::GetFriendlyName()): on the thread of the interface, up to 5 s without a frame
+ * when the source dialog opened the browser or took a path. That thread no longer waits for it,
+ * and the dialog needs the name at once (to know whether the source was named after its path):
+ * for a upnp:// path, on the thread of the interface, the title is made on a thread of its own
+ * while the interface waits with the busy dialog (CGUIDialogBusy::WaitDetached()). Back gives what
+ * the thread of the interface knows then, as when the server has not been found yet.
+ */
+std::string GetTitleFromPathKeepingGuiAlive(const std::string& path)
+{
+  if (!CServiceBroker::GetAppMessenger()->IsProcessThread() || !CURL(path).IsProtocol("upnp"))
+    return CUtil::GetTitleFromPath(path);
+
+  // the work owns all it uses: the wait may be cancelled before it ends
+  const auto title = std::make_shared<std::string>();
+  if (!CGUIDialogBusy::WaitDetached([title, path](const std::atomic<bool>&)
+                                    { *title = CUtil::GetTitleFromPath(path); }, 100, true))
+  {
+    CLog::Log(LOGINFO,
+              "CGUIDialogMediaSource: the wait for the name of the server of {} was cancelled",
+              CURL::GetRedacted(path));
+    return CUtil::GetTitleFromPath(path);
+  }
+  return *title;
+}
+} // namespace
 
 #define CONTROL_HEADING          2
 #define CONTROL_PATH            10
@@ -240,7 +281,7 @@ void CGUIDialogMediaSource::OnPathBrowse(int item)
   bool allowNetworkShares(m_type != "programs");
   std::vector<CMediaSource> extraShares;
 
-  if (m_name != CUtil::GetTitleFromPath(path))
+  if (m_name != GetTitleFromPathKeepingGuiAlive(path))
     m_bNameChanged = true;
   path.clear();
 
@@ -425,7 +466,7 @@ void CGUIDialogMediaSource::OnPathBrowse(int item)
       CURL url(path);
       m_name = url.GetWithoutUserDetails();
       URIUtils::RemoveSlashAtEnd(m_name);
-      m_name = CUtil::GetTitleFromPath(m_name);
+      m_name = GetTitleFromPathKeepingGuiAlive(m_name);
     }
     UpdateButtons();
   }
@@ -436,7 +477,7 @@ void CGUIDialogMediaSource::OnPath(int item)
   if (item < 0 || item >= m_paths->Size()) return;
 
   std::string path(m_paths->Get(item)->GetPath());
-  if (m_name != CUtil::GetTitleFromPath(path))
+  if (m_name != GetTitleFromPathKeepingGuiAlive(path))
     m_bNameChanged = true;
 
   CGUIKeyboardFactory::ShowAndGetInput(
@@ -449,7 +490,7 @@ void CGUIDialogMediaSource::OnPath(int item)
     CURL url(m_paths->Get(item)->GetPath());
     m_name = url.GetWithoutUserDetails();
     URIUtils::RemoveSlashAtEnd(m_name);
-    m_name = CUtil::GetTitleFromPath(m_name);
+    m_name = GetTitleFromPathKeepingGuiAlive(m_name);
   }
   UpdateButtons();
 }
