@@ -395,6 +395,11 @@ void CFileCache::Process()
     {
       m_fileSize = m_source->GetLength();
       seekRequested = m_seekEvent.Wait(0ms);
+      // Hades: StopThread() sets the seek event too, and it may come after the check of m_bStop
+      // above: a cache that is being stopped does not seek its source (over HTTP, a new request
+      // to where the reader last sought, on every close that falls there)
+      if (seekRequested && m_bStop)
+        break; // while (!m_bStop)
     }
     else
     {
