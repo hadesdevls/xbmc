@@ -1460,6 +1460,9 @@ void CActiveAESink::OpenSink()
   // WARNING: this changes format and does not use passthrough
   m_sinkFormat = m_requestedFormat;
 
+  // Hades: the device that the sink is asked to open, as the list of outputs names it (see below)
+  std::string asked = device;
+
   if (m_extReserved)
   {
     CLog::LogF(LOGDEBUG, "device {} is reserved, discarding output", device);
@@ -1483,6 +1486,7 @@ void CActiveAESink::OpenSink()
       dev.name = (other ? *other : first).m_deviceName;
       GetDeviceFriendlyName(dev.name);
       device = dev.driver.empty() ? dev.name : dev.driver + ":" + dev.name;
+      asked = device;
       m_sinkFormat = m_requestedFormat;
       CLog::LogF(LOGDEBUG, "trying to open device {}", device);
       m_sink = CAESinkFactory::Create(device, m_sinkFormat);
@@ -1497,12 +1501,21 @@ void CActiveAESink::OpenSink()
     return;
   }
 
-  m_device = device;
-  // Hades: the friendly name stays that of the output that was opened, found above by its name in
-  // the list of outputs. The sink gives back the device as it opened it (ALSA:
-  // "hdmi:CARD=NVidia,DEV=0,AES0=0x06,AES1=0x82,AES2=0x00,AES3=0x09"; "surround51:CARD=..." for
-  // "@"), which is no name of that list: looked up again by it, every output that ALSA opened was
-  // "Device not found".
+  // Hades: the device that opened, as the list of outputs names it: the one that the sink gives back
+  // where the list has it, otherwise the one it was asked to open. The sink gives back the device as
+  // it opened it (ALSA: "hdmi:CARD=NVidia,DEV=0,AES0=0x06,AES1=0x82,AES2=0x00,AES3=0x09";
+  // "surround51:CARD=..." for "@"), which is no name of that list. Kept as it was given, it was what
+  // the sink opened again after it had closed the output (S_TOP_CONFIGURED_SUSPEND: a pause longer
+  // than the time the output is kept alive), with no CONFIGURE to name the device: ALSA added its
+  // parameters to it again (",AES0=...,AES3=..." twice, three times after the next long pause) and
+  // the friendly name looked up by it was "Device not found". The engine, told this device
+  // (SinkReply), asked whether the device open is still listed by it: with ALSA it never was, and
+  // every change of the number of devices closed and opened the output (HandleDeviceCountChange()).
+  // The friendly name stays that of the output that was opened, found above by its name in the list.
+  {
+    const AESinkDevice opened = CAESinkFactory::ParseDevice(device);
+    m_device = DeviceExist(opened.driver, opened.name) ? device : asked;
+  }
 
   m_sink->SetVolume(m_volume);
 
