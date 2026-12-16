@@ -1254,13 +1254,19 @@ void CDisplaySettings::SettingOptionsStereoscopicModesFiller(
   if (gui)
   {
     const CStereoscopicsManager &stereoscopicsManager = gui->GetStereoscopicsManager();
+    // Hades: the mode in use named as it goes to the display, as the notification names it: "Over /
+    // Under" for a side-by-side video drawn for frame packing looked like a wrong detection (issue
+    // #33)
+    const RenderStereoMode inUse = stereoscopicsManager.GetStereoMode();
 
     for (int i = static_cast<int>(RenderStereoMode::OFF);
          i < static_cast<int>(RenderStereoMode::COUNT); ++i)
     {
       const auto mode = static_cast<RenderStereoMode>(i);
       if (CServiceBroker::GetRenderSystem()->SupportsStereo(mode))
-        list.emplace_back(stereoscopicsManager.GetLabelForStereoMode(mode), i);
+        list.emplace_back(mode == inUse ? stereoscopicsManager.GetLabelOfModeInUse()
+                                        : stereoscopicsManager.GetLabelForStereoMode(mode),
+                          i);
     }
   }
 }

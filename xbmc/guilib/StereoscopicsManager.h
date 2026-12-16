@@ -17,6 +17,7 @@
 #include "rendering/RenderSystemTypes.h"
 #include "settings/lib/ISettingCallback.h"
 
+#include <atomic>
 #include <stdlib.h>
 
 class CAction;
@@ -46,6 +47,9 @@ public:
   RenderStereoMode GetStereoMode(void) const;
   std::string DetectStereoModeByString(const std::string& needle) const;
   std::string GetLabelForStereoMode(const RenderStereoMode mode) const;
+  //! Hades: the name of the mode in use as it goes to the display (LabelOfOutput()): the notification,
+  //! the list of the setting and JSON-RPC name it the same way
+  std::string GetLabelOfModeInUse() const;
 
   void SetStereoMode(const RenderStereoMode mode);
 
@@ -100,12 +104,13 @@ private:
   // Stereoscopic parameters
   RenderStereoMode m_stereoModeSetByUser;
   RenderStereoMode m_lastStereoModeSetByUser;
-  //! Hades: over/under is drawn in place of side by side for frame packing (SetStereoMode())
-  bool m_drawnForFramePacking{false};
+  //! Hades: over/under is drawn in place of side by side for frame packing (SetStereoMode()), for as
+  //! long as that mode is in use (read by JSON-RPC's threads too)
+  std::atomic<bool> m_drawnForFramePacking{false};
   //! Hades: side by side with each eye whole is asked for (SetStereoMode()), and goes out so for the
   //! resolution of the video now (CWinSystem::SetStereoWholeEyes())
   bool m_wholeEyesAsked{false};
-  bool m_wholeEyesShown{false};
+  std::atomic<bool> m_wholeEyesShown{false};
   //! Hades: SetStereoMode() changes the setting of the mode (OnSettingChanged())
   bool m_settingFromHere{false};
 };
