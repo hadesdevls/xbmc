@@ -207,6 +207,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! restored (video/dveos; DVBRIDGE::EndOfStreamFrame()): a comparison for a display. Off, the
     //! default: the output is restored as before, with no such frame
     bool m_videoDVEndOfStream;
+    //! Hades: the change of mode for a video that goes out natively goes out with the Dolby Vision
+    //! signal set up for it, a transport frame of black, before its first picture and before the
+    //! player's clock starts (video/dvstartsignal; CDVStartSignal). On, the default; off to have
+    //! the change wait for the first frame of the video, as before (a comparison)
+    bool m_videoDVStartSignal;
     //! Hades: the composer of ETSI GS CCM 001 maps the chroma by MMR with a table for each of its three
     //! samples (video/dvmmrtable; dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to
     //! measure on a GPU whether it is faster. Off, the default
