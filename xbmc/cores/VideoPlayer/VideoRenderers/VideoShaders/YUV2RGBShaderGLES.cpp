@@ -32,13 +32,15 @@ BaseYUV2RGBGLSLShader::BaseYUV2RGBGLSLShader(EShaderFormat format,
                                              AVColorPrimaries srcPrimaries,
                                              bool toneMap,
                                              ETONEMAPMETHOD toneMapMethod,
-                                             bool dither)
+                                             bool dither,
+                                             const CLut3dGLES* lut3d)
 {
   m_width = 1;
   m_height = 1;
   m_field = 0;
   m_format = format;
   m_dither = dither;
+  m_lut3d = lut3d;
 
   m_black = 0.0f;
   m_contrast = 1.0f;
@@ -157,6 +159,9 @@ void BaseYUV2RGBGLSLShader::OnCompiledAndLinked()
     m_hDitherQuant = glGetUniformLocation(ProgramHandle(), "m_ditherquant");
     m_hDitherSize = glGetUniformLocation(ProgramHandle(), "m_dithersize");
   }
+  // Hades: the 3D LUT of the display, where this shader applies it
+  if (m_lut3d)
+    CLut3dGLES::Locate(ProgramHandle(), m_lut3dHandles);
 
   VerifyGLState();
 }
@@ -261,6 +266,9 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
     glUniform1f(m_hDitherQuant, (1 << m_ditherDepth) - 1.0f);
     glUniform2f(m_hDitherSize, static_cast<float>(m_ditherSize), static_cast<float>(m_ditherSize));
   }
+  // Hades: the 3D LUT of the display: its table and its values
+  if (m_lut3d)
+    m_lut3d->Bind(m_lut3dHandles);
 
   VerifyGLState();
 
@@ -286,10 +294,19 @@ void BaseYUV2RGBGLSLShader::OnDisabled()
     glBindTexture(GL_TEXTURE_2D, 0);
     glActiveTexture(GL_TEXTURE0);
   }
+  if (m_lut3d)
+    CLut3dGLES::Unbind();
 }
 
 void BaseYUV2RGBGLSLShader::Free()
 {
+}
+
+void BaseYUV2RGBGLSLShader::InsertLut3d(const std::string& marker)
+{
+  // (a shader whose files could not be put together has no LUT: HasLut3d() says so, and the renderer)
+  if (m_lut3d && !CLut3dGLES::Insert(*PixelShader(), marker))
+    m_lut3d = nullptr;
 }
 
 bool BaseYUV2RGBGLSLShader::AddChromaDefines(KODI::CHROMA::Filter filter)
@@ -350,8 +367,9 @@ YUV2RGBProgressiveShader::YUV2RGBProgressiveShader(EShaderFormat format,
                                                    bool toneMap,
                                                    ETONEMAPMETHOD toneMapMethod,
                                                    bool dither,
-                                                   KODI::CHROMA::Filter chroma)
-  : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither)
+                                                   KODI::CHROMA::Filter chroma,
+                                                   const CLut3dGLES* lut3d)
+  : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither, lut3d)
 {
   // Hades: the chroma of a 4:2:0 picture (gles_yuv2rgb_chroma.frag; it has none of the places the
   // inserts below look for)
@@ -361,6 +379,8 @@ YUV2RGBProgressiveShader::YUV2RGBProgressiveShader(EShaderFormat format,
     PixelShader()->InsertSource("gles_yuv2rgb_chroma.frag", "void main()");
   PixelShader()->InsertSource("gles_tonemap.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
+  // Hades: the 3D LUT of the display, where it is given one (Lut3dGLES.h), before the dither
+  InsertLut3d("gl_FragColor");
   PixelShader()->InsertSource("gles_dither_body.frag", "gl_FragColor");
 }
 
@@ -374,12 +394,15 @@ YUV2RGBBobShader::YUV2RGBBobShader(EShaderFormat format,
                                    AVColorPrimaries srcPrimaries,
                                    bool toneMap,
                                    ETONEMAPMETHOD toneMapMethod,
-                                   bool dither)
-  : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither)
+                                   bool dither,
+                                   const CLut3dGLES* lut3d)
+  : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither, lut3d)
 {
   PixelShader()->LoadSource("gles_yuv2rgb_bob.frag", m_defines);
   PixelShader()->InsertSource("gles_tonemap.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
+  // Hades: the 3D LUT of the display, where it is given one (Lut3dGLES.h), before the dither
+  InsertLut3d("gl_FragColor");
   PixelShader()->InsertSource("gles_dither_body.frag", "gl_FragColor");
 }
 
@@ -415,8 +438,9 @@ YUV2RGBFilterShader::YUV2RGBFilterShader(EShaderFormat format,
                                          ETONEMAPMETHOD toneMapMethod,
                                          ESCALINGMETHOD method,
                                          bool dither,
-                                         KODI::CHROMA::Filter chroma)
-  : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither)
+                                         KODI::CHROMA::Filter chroma,
+                                         const CLut3dGLES* lut3d)
+  : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither, lut3d)
 {
   m_scaling = method;
   // Hades: the chroma of a 4:2:0 picture, as YUV2RGBProgressiveShader takes it
@@ -427,6 +451,8 @@ YUV2RGBFilterShader::YUV2RGBFilterShader(EShaderFormat format,
     PixelShader()->InsertSource("gles_yuv2rgb_chroma.frag", "void main()");
   PixelShader()->InsertSource("gles_tonemap.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
+  // Hades: the 3D LUT of the display, where it is given one (Lut3dGLES.h), before the dither
+  InsertLut3d("fragColor = rgb");
   PixelShader()->InsertSource("gles_dither_body.frag", "fragColor = rgb");
 }
 

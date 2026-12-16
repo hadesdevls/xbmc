@@ -36,9 +36,11 @@ if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC 
                             "gbm" IN_LIST CORE_PLATFORM_NAME_LC OR
                             "x11" IN_LIST CORE_PLATFORM_NAME_LC OR
                             "wayland" IN_LIST CORE_PLATFORM_NAME_LC))
-  list(APPEND SOURCES VideoFilterShaderGLES.cpp
+  list(APPEND SOURCES Lut3dGLES.cpp
+                      VideoFilterShaderGLES.cpp
                       YUV2RGBShaderGLES.cpp)
-  list(APPEND HEADERS VideoFilterShaderGLES.h
+  list(APPEND HEADERS Lut3dGLES.h
+                      VideoFilterShaderGLES.h
                       YUV2RGBShaderGLES.h)
 endif()
 

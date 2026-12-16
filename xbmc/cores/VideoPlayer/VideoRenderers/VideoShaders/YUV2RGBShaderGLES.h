@@ -10,6 +10,7 @@
 
 #include "../ChromaStepDown.h"
 #include "ConversionMatrix.h"
+#include "Lut3dGLES.h"
 #include "ShaderFormats.h"
 #include "cores/VideoSettings.h"
 #include "guilib/Shader.h"
@@ -32,7 +33,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                           AVColorPrimaries src,
                           bool toneMap,
                           ETONEMAPMETHOD toneMapMethod,
-                          bool dither = false);
+                          bool dither = false,
+                          const CLut3dGLES* lut3d = nullptr);
     ~BaseYUV2RGBGLSLShader() override;
     void SetField(int field) { m_field = field; }
     void SetWidth(int w) { m_width = w; }
@@ -62,6 +64,9 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     //! Hades: how this shader takes the chroma (KODI: Kodi's own way, for any format other than
     //! the 4:2:0 ones, or where it was asked for)
     KODI::CHROMA::Filter ChromaFilter() const { return m_chromaFilter; }
+    //! Hades: this shader applies the 3D LUT of the display it was made with (Lut3dGLES.h): the shader that
+    //! writes the picture to the window
+    bool HasLut3d() const { return m_lut3d != nullptr; }
 
     GLint GetVertexLoc() { return m_hVertex; }
     GLint GetYcoordLoc() { return m_hYcoord; }
@@ -79,6 +84,9 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     //! Hades: the defines of a chroma filter for a 4:2:0 format (none for any other, or for KODI);
     //! true where the shader then takes gles_yuv2rgb_chroma.frag, before main()
     bool AddChromaDefines(KODI::CHROMA::Filter filter);
+    //! Hades: the files of the 3D LUT put into the pixel shader (before main(), and its call before marker),
+    //! where the shader is made with one; before the dither is put in, so that the dither comes after it
+    void InsertLut3d(const std::string& marker);
 
     EShaderFormat m_format;
     int m_width;
@@ -106,6 +114,10 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     KODI::CHROMA::Shift m_chromaShift;
     GLint m_hChromaSize{-1};
     GLint m_hChromaShift{-1};
+
+    //! Hades: the 3D LUT of the display (the renderer's, kept while this shader is), nullptr: none
+    const CLut3dGLES* m_lut3d{nullptr};
+    CLut3dGLES::Handles m_lut3dHandles;
 
     float m_black;
     float m_contrast;
@@ -162,7 +174,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                              bool toneMap,
                              ETONEMAPMETHOD toneMapMethod,
                              bool dither = false,
-                             KODI::CHROMA::Filter chroma = KODI::CHROMA::Filter::KODI);
+                             KODI::CHROMA::Filter chroma = KODI::CHROMA::Filter::KODI,
+                             const CLut3dGLES* lut3d = nullptr);
   };
 
   class YUV2RGBBobShader : public BaseYUV2RGBGLSLShader
@@ -173,7 +186,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                      AVColorPrimaries srcPrimaries,
                      bool toneMap,
                      ETONEMAPMETHOD toneMapMethod,
-                     bool dither = false);
+                     bool dither = false,
+                     const CLut3dGLES* lut3d = nullptr);
     void OnCompiledAndLinked() override;
     bool OnEnabled() override;
 
@@ -192,7 +206,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                         ETONEMAPMETHOD toneMapMethod,
                         ESCALINGMETHOD method,
                         bool dither = false,
-                        KODI::CHROMA::Filter chroma = KODI::CHROMA::Filter::KODI);
+                        KODI::CHROMA::Filter chroma = KODI::CHROMA::Filter::KODI,
+                        const CLut3dGLES* lut3d = nullptr);
     ~YUV2RGBFilterShader() override;
 
   protected:

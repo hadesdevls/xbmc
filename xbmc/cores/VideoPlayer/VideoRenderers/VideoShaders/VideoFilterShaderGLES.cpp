@@ -69,10 +69,13 @@ bool BaseVideoFilterShader::OnEnabled()
   return true;
 }
 
-ConvolutionFilterShader::ConvolutionFilterShader(ESCALINGMETHOD method, bool dither)
+ConvolutionFilterShader::ConvolutionFilterShader(ESCALINGMETHOD method,
+                                                 bool dither,
+                                                 const CLut3dGLES* lut3d)
 {
   m_method = method;
   m_dither = dither;
+  m_lut3d = lut3d;
 
   std::string shadername;
   std::string defines = OutputDefines();
@@ -122,6 +125,10 @@ ConvolutionFilterShader::ConvolutionFilterShader(ESCALINGMETHOD method, bool dit
 
   PixelShader()->LoadSource(shadername, defines);
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
+  // Hades: the 3D LUT of the display, where it is given one (Lut3dGLES.h): this pass writes the picture to the
+  // window; before the dither (a shader whose files could not be put together has none: HasLut3d())
+  if (m_lut3d && !CLut3dGLES::Insert(*PixelShader(), "gl_FragColor"))
+    m_lut3d = nullptr;
   PixelShader()->InsertSource("gles_dither_body.frag", "gl_FragColor");
 }
 
@@ -146,6 +153,9 @@ void ConvolutionFilterShader::OnCompiledAndLinked()
     m_hDitherQuant = glGetUniformLocation(ProgramHandle(), "m_ditherquant");
     m_hDitherSize = glGetUniformLocation(ProgramHandle(), "m_dithersize");
   }
+  // Hades: the 3D LUT of the display, where this shader applies it
+  if (m_lut3d)
+    CLut3dGLES::Locate(ProgramHandle(), m_lut3dHandles);
 
   CConvolutionKernel kernel(m_method, 256);
 
@@ -230,6 +240,9 @@ bool ConvolutionFilterShader::OnEnabled()
     glUniform2f(m_hDitherSize, static_cast<float>(m_ditherSize), static_cast<float>(m_ditherSize));
     VerifyGLState();
   }
+  // Hades: the 3D LUT of the display: its table and its values
+  if (m_lut3d)
+    m_lut3d->Bind(m_lut3dHandles);
 
   return true;
 }
@@ -242,6 +255,8 @@ void ConvolutionFilterShader::OnDisabled()
     glBindTexture(GL_TEXTURE_2D, 0);
     glActiveTexture(GL_TEXTURE0);
   }
+  if (m_lut3d)
+    CLut3dGLES::Unbind();
 }
 
 void ConvolutionFilterShader::Free()
