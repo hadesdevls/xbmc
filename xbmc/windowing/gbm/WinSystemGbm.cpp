@@ -817,7 +817,7 @@ RESOLUTION_IN_PLACE::Facts CWinSystemGbm::ResolutionInPlaceFacts(const RESOLUTIO
                  (mode && STEREO::LayoutOf(mode->flags) != STEREO::Layout::NONE) ||
                  (selected && STEREO::LayoutOf(selected->flags) != STEREO::Layout::NONE) ||
                  gfx.GetStereoMode() != RenderStereoMode::OFF ||
-                 gfx.GetNextStereoMode() != RenderStereoMode::OFF || m_stereoInfoFrame.IsValid() ||
+                 gfx.GetNextStereoMode() != RenderStereoMode::OFF || StereoInfoFrameActsWith(res) ||
                  m_stereoInfoFramePending.IsValid() || m_stereoInfoFrameQueued ||
                  m_stereoLayout != STEREO::Layout::NONE || m_stereoRefusedFramePacking ||
                  m_stereoRefusedHalfModes || m_stereoRefusedInfoFrame;
@@ -1511,9 +1511,8 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
   // of, for a mode with a 3D layout and for one that HDMI has a format number of its own for
   // (2160p at 24 to 30 Hz) where it does not name that format next to a layout from here
   // (STEREO::FormatNamed()).
-  const bool driverTells =
-      !plain ||
-      !STEREO::FormatNamed(mode, connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC));
+  const bool driverTells = STEREO::DriverTells(
+      mode, plain, connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC));
   // (Hades: a 2D mode after one of a 3D layout, which the driver told the display of itself)
   const bool leavesLayoutMode = leaving && plain;
   STEREO::InfoFrameStep step =
@@ -3240,7 +3239,7 @@ CModeChangeHold::Change CWinSystemGbm::ModeChangeOf(const RESOLUTION_INFO& res) 
   // (what PrepareStereoInfoFrame(), CheckStereoInfoFrame() and CheckStereoOutput() have nothing
   // to do for, which come with the commit of a mode)
   change.stereoBusy = IsSplitStereoMode(GetGfxContext().GetStereoMode()) ||
-                      m_stereoInfoFrame.IsValid() || m_stereoLayout != STEREO::Layout::NONE ||
+                      StereoInfoFrameActsWith(res) || m_stereoLayout != STEREO::Layout::NONE ||
                       m_stereoRefusedFramePacking || m_stereoRefusedHalfModes ||
                       m_stereoRefusedInfoFrame;
   change.captured = NativeDVOutputInUse();
@@ -3248,6 +3247,26 @@ CModeChangeHold::Change CWinSystemGbm::ModeChangeOf(const RESOLUTION_INFO& res) 
   change.linkFromScratch = DVLinkFromScratch();
   change.modeFromScratch = ModeFromScratch();
   return change;
+}
+
+bool CWinSystemGbm::StereoInfoFrameActsWith(const RESOLUTION_INFO& res) const
+{
+  if (!m_stereoInfoFrame.IsValid())
+    return false;
+  // (the mode of res by its place in the list of the connector, as PrepareStereoInfoFrame() asks it
+  // of the mode selected for res)
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const std::vector<STEREO::Mode> modes =
+      m_DRM ? m_DRM->GetStereoModes() : std::vector<STEREO::Mode>{};
+  const int index = res.strId.empty() ? -1 : std::atoi(res.strId.c_str());
+  if (!connector || index < 0 || static_cast<size_t>(index) >= modes.size())
+    return true;
+  const STEREO::Mode& mode = modes[index];
+  const bool driverTells =
+      STEREO::DriverTells(mode, STEREO::LayoutOf(mode.flags) == STEREO::Layout::NONE,
+                          connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC));
+  return STEREO::InfoFrameStepWithPlainMode(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds,
+                                            driverTells, m_stereoInfoFrameNoEnd);
 }
 
 bool CWinSystemGbm::DVLinkFromScratch() const
