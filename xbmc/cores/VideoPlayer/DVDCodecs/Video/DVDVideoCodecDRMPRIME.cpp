@@ -514,6 +514,14 @@ bool CDVDVideoCodecDRMPRIME::AddData(const DemuxPacket& packet)
                    : static_cast<int64_t>(packet.pts / DVD_TIME_BASE * AV_TIME_BASE);
   avpkt->side_data = static_cast<AVPacketSideData*>(packet.pSideData);
   avpkt->side_data_elems = packet.iSideDataElems;
+  // Hades: the picture of a packet that is decoded for the pictures after it and not presented (a
+  // Blu-ray picture before the IN time of its play item: DemuxPacket::decodeOnly) is left out by
+  // FFmpeg itself: AV_PKT_FLAG_DISCARD puts AV_FRAME_FLAG_DISCARD on its picture, which
+  // libavcodec/decode.c drops once it is decoded (with threads, and with a hardware decoder,
+  // alike; not with AV_CODEC_FLAG2_SKIP_MANUAL, which this decoder does not set). No layers are
+  // paired here, as CDVDVideoCodecFFmpeg pairs them before it leaves such a picture out.
+  if (packet.decodeOnly)
+    avpkt->flags |= AV_PKT_FLAG_DISCARD;
 
   int ret = avcodec_send_packet(m_pCodecContext, avpkt);
 
