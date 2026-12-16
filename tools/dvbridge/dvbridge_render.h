@@ -370,7 +370,9 @@ enum dvbridge_base_transfer {
     DVBRIDGE_BASE_HLG_TO_PQ = 3,
 };
 /* Hades: the nominal peak luminance of the display that an HLG picture is drawn for when it is sent as Dolby
- * Vision (DVBRIDGE_BASE_HLG_TO_PQ), in cd/m2. 1000 is the nominal peak of the reference HLG display of
+ * Vision (DVBRIDGE_BASE_HLG_TO_PQ), in cd/m2; in Low-Latency, where the player maps the picture to the display,
+ * the peak of the display instead (the picture is then shown as BT.2100 says on that display). 1000 is the
+ * nominal peak of the reference HLG display of
  * Recommendation ITU-R BT.2100 (table 5, "nominal peak luminance of the display 1000 cd/m2"), where the system
  * gamma of the OOTF is 1.2, and the display of Report ITU-R BT.2408 that puts reference white (HLG signal 0.75) at
  * 203 cd/m2: the same white as HDR10 video's graphic white. It is the peak at which the BT.2100 gamma needs no

@@ -27279,5 +27279,23 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshlgasdv"
 #: system/settings/settings.xml
 msgctxt "#41151"
-msgid "For a display that takes Dolby Vision. An HLG video is sent as Dolby Vision instead of as HLG. Hades converts its picture to PQ as ITU-R BT.2100 says an HLG picture is shown on its reference display (1000 cd/m² and a system gamma of 1.2), and measures the peak, the average and the darkest level of each scene from that picture, as \"HDR10 as Dolby Vision, measured\" does. This changes the picture on purpose: the display maps it with its Dolby Vision processing instead of its HLG one, so brightness and contrast will not be those of its HLG mode, and the metadata are not the studio's (an HLG video has none). Use it for an output that cannot send HLG but can carry Dolby Vision, or to see how the display shows an HLG video in Dolby Vision. HDR10, HDR10+ and Dolby Vision videos are not affected, nor is an HLG video where Dolby Vision is not available. Off: HLG plays as HLG. Applies from the next video."
+msgid "For a display that takes Dolby Vision. An HLG video can be sent as Dolby Vision instead of as HLG: Hades converts its picture to PQ as ITU-R BT.2100 says an HLG picture is shown on its reference display (1000 cd/m² and a system gamma of 1.2) and measures the peak, the average and the darkest level of each scene from that picture, as \"HDR10 as Dolby Vision, measured\" does. This changes the picture on purpose: the display maps it with its Dolby Vision processing instead of its HLG one, so brightness and contrast are not those of its HLG mode, and the metadata are not the studio's (an HLG video has none). Automatic (the default): only where this output cannot send HLG at all but can carry Dolby Vision, as some Intel graphics, so that the video keeps its HDR instead of being mapped to SDR; everywhere else HLG plays as HLG. On: wherever the display takes Dolby Vision. Off: HLG always plays as HLG. HDR10, HDR10+ and Dolby Vision videos are not affected. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshlgasdv": automatic
+#: system/settings/settings.xml
+msgctxt "#41152"
+msgid "Automatic: only where HLG cannot be sent"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshlgasdv": on
+#: system/settings/settings.xml
+msgctxt "#41153"
+msgid "On"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshlgasdv": off
+#: system/settings/settings.xml
+msgctxt "#41154"
+msgid "Off"
 msgstr ""

@@ -3039,35 +3039,46 @@ bool DVBRIDGE::Hdr10AsDolbyVision()
 
 bool DVBRIDGE::HlgAsDolbyVision()
 {
-  // (the setting first: the display is not asked about where it says no, which is by default)
-  const bool setting =
-      BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESHLGASDV, false);
-  if (!setting)
+  // (the setting first: the display is not asked about where it says off)
+  const auto settings = SettingsNow();
+  const auto mode = static_cast<HlgMode>(
+      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHLGASDV)
+          ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHLGASDV)
+          : static_cast<int>(HlgMode::AUTO));
+  if (mode == HlgMode::OFF)
     return false;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   if (!window)
     return false;
-  // Hades: not as Dolby Vision Low-Latency (player-led): the picture there is mapped to the display by
-  // Hades, from a PQ picture and its level 1; that mapping of an HLG picture is not written, and is
-  // not tried: HLG plays as HLG
-  if (window->NativeDVLowLatency())
-  {
-    if (window->SupportsNativeDVOutput(true) && !g_dvHlgTold.exchange(true))
-      CLog::Log(LOGINFO,
-                "DVBridge: HLG as Dolby Vision is on (videoscreen.hadeshlgasdv), but the display "
-                "takes Dolby Vision only as Low-Latency (player-led), which is not made for HLG: an "
-                "HLG video plays as HLG");
-    return false;
-  }
-  const bool on =
-      HlgAsDolbyVisionFor(setting, GetOutputChoice(), window->SupportsNativeDVOutput(true));
+  // Hades: where the output cannot send HLG (its connector has no HDR_OUTPUT_METADATA, as i915 has
+  // none for HDMI of display version 9 in Linux 7.3, or the display declares no HLG), as
+  // Hdr10AsDolbyVision() asks it of HDR10. Not with <video><dvfromhdr10whenneeded>false</...>
+  // in advancedsettings.xml (for a comparison), which holds for both.
+  const bool hlgSendable = window->IsHDRDisplay() && window->GetDisplayHDRCapabilities().SupportsHLG();
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const bool allowed =
+      !component || component->GetAdvancedSettings()->m_videoDVFromHdr10WhenNeeded;
+  const bool on = HlgAsDolbyVisionFor(mode, GetOutputChoice(), window->SupportsNativeDVOutput(true),
+                                      hlgSendable, allowed);
   if (on && !g_dvHlgTold.exchange(true))
-    CLog::Log(LOGINFO,
-              "DVBridge: HLG as Dolby Vision is on (videoscreen.hadeshlgasdv) and the display takes "
-              "Dolby Vision: an HLG video goes out as Dolby Vision, its picture converted to PQ as "
-              "the BT.2100 reference display shows HLG (1000 cd/m2, system gamma 1.2) and its "
-              "metadata measured from that picture; this changes the picture on purpose, and with "
-              "the setting off HLG plays as HLG");
+  {
+    if (mode == HlgMode::ON)
+      CLog::Log(LOGINFO,
+                "DVBridge: HLG as Dolby Vision is on (videoscreen.hadeshlgasdv) and the display takes "
+                "Dolby Vision: an HLG video goes out as Dolby Vision, its picture converted to PQ as "
+                "the BT.2100 reference display shows HLG (1000 cd/m2, system gamma 1.2; in "
+                "Low-Latency, a display of its own peak) and its metadata measured from that "
+                "picture; this changes the picture on purpose, and with the setting off HLG plays "
+                "as HLG");
+    else
+      CLog::Log(LOGINFO,
+                "DVBridge: this output cannot send HLG (its connector has no HDR_OUTPUT_METADATA, or "
+                "the display declares no HLG) and the display takes Dolby Vision: an HLG video goes "
+                "out as Dolby Vision, its picture converted to PQ as the BT.2100 reference display "
+                "shows HLG and its metadata measured from that picture (HLG as Dolby Vision, "
+                "automatic, videoscreen.hadeshlgasdv), where Kodi would map it to SDR. Off in the "
+                "setting keeps it as HLG");
+  }
   return on;
 }
 
