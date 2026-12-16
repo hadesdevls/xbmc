@@ -932,20 +932,27 @@ bool ParseStreamNumberTableSS(std::vector<std::byte>& buffer,
       const unsigned int flags{GetByte(buffer, p + 1)};
       p += 2;
 
+      // Hades: the first byte of every entry is the sequence the stream follows when its one
+      // plane is shifted in depth, which is how Kodi draws every subtitle stream, so it is the
+      // stream's own also where the flags announce more after it. (The same two bytes, read
+      // the same way, in tsMuxer's reader and writer of this table.)
+      stream.offsetSequenceId = offsetSequenceId;
+      stream.offsetSequenceRead = true;
+
       // A stereoscopic subtitle stream has a right eye plane of its own, and a stream
       // entry for it follows inline. Skipping an entry whose length is only guessed at
       // would put every stream after it out of step, so stop here rather than mislabel
       // them - the streams read so far keep what they were given.
+      // (Hades: only this play item's table stops. The next one starts where this one's
+      // length says, which is known, so it is read as usual.)
       if (flags != 0)
       {
         CLog::LogFC(LOGDEBUG, LOGBLURAY,
-                    "Stereoscopic stream number table - subtitle stream carries flags {:#04x}, "
-                    "stopping",
-                    flags);
-        return true;
+                    "Stereoscopic stream number table - subtitle stream PID {:#06x} follows "
+                    "offset sequence {} and carries flags {:#04x}, stopping for this play item",
+                    stream.packetIdentifier, offsetSequenceId, flags);
+        break;
       }
-
-      stream.offsetSequenceId = offsetSequenceId;
 
       if (offsetSequenceId != NO_OFFSET_SEQUENCE)
         CLog::LogFC(LOGDEBUG, LOGBLURAY,
