@@ -1203,6 +1203,10 @@ msgctxt "#51710"
 msgid "the view settings (zoom, stretch or shift)"
 msgstr "los ajustes de vista (zoom, estirar o mover)"
 
+msgctxt "#65200"
+msgid "the menus are in a 3D mode that splits the screen between the eyes"
+msgstr "los menús están en un modo 3D que divide la pantalla entre los ojos"
+
 #: system/settings/settings.xml
 #. Setting label: a 3D display is told of the layout of a stereoscopic picture over HDMI
 msgctxt "#51711"

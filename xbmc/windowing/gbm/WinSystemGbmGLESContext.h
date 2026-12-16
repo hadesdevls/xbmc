@@ -186,6 +186,9 @@ public:
   //! setting of the user (zoom, stretch, shift) keeps it on the ordinary output: said in the
   //! player information. Set by the renderer on every pass, cleared first thing when it goes.
   void SetDVBridgeViewKeepsOrdinary(bool keeps) { m_dvViewKeepsOrdinary = keeps; }
+  //! Hades: ... or the window split between the eyes keeps it there
+  //! (KODI::UTILS::STEREO3D::NativeOutputTakes()), as the view settings do above
+  void SetDVBridgeSplitKeepsOrdinary(bool keeps) { m_dvSplitKeepsOrdinary = keeps; }
   //! Restorations of the ordinary output that succeeded only on a later retry, over the output
   //! state of a renderer configured meanwhile: such a renderer is configured again.
   unsigned int DVOutputRestores() const { return m_dvOutputRestores; }
@@ -1371,6 +1374,7 @@ private:
   int m_hdr10TunnelToldWhy = -1;
   int Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mode);
   std::atomic<bool> m_dvViewKeepsOrdinary{false};
+  std::atomic<bool> m_dvSplitKeepsOrdinary{false}; //!< SetDVBridgeSplitKeepsOrdinary()
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
   unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)
   //! Hades: the frame that marks the end of the signal went (or was tried) before the restoration

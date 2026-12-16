@@ -819,6 +819,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),refresh)">$ADDON[skin.estuary 51940]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),rate)">$ADDON[skin.estuary 51685]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),view)">$ADDON[skin.estuary 51710]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),split)">$ADDON[skin.estuary 65200]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sdrbase)">$ADDON[skin.estuary 51874]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hlgbase)">$ADDON[skin.estuary 51875]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converter)">$ADDON[skin.estuary 51890]</value>
