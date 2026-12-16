@@ -8,6 +8,8 @@
 
 #include "PeripheralCecAdapter.h"
 
+#include "PeripheralCecKeys.h"
+
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationEnums.h"
@@ -426,6 +428,12 @@ void CPeripheralCecAdapter::Process(void)
     m_bIsRunning = true;
     m_bActiveSourceBeforeStandby = false;
   }
+  // Hades: the keys are taken from here on (CEC_KEYS)
+  CLog::Log(LOGINFO,
+            "CEC: the connection to the adapter {} is open: the keys of the TV's remote are taken "
+            "from now on; the TV's standby, its menu language and the audio state of an amplifier "
+            "once the TV says it is on",
+            m_strComPort);
 
   CServiceBroker::GetAnnouncementManager()->AddAnnouncer(
       this, ANNOUNCEMENT::System | ANNOUNCEMENT::GUI | ANNOUNCEMENT::Player);
@@ -791,7 +799,9 @@ void CPeripheralCecAdapter::CecCommand(void* cbParam, const cec_command* command
   if (!adapter)
     return;
 
-  if (adapter->m_bIsReady)
+  // Hades: the keys of the remote that come as commands (play, pause, stop) as soon as the
+  // connection is open; the TV's standby and the rest once it said it is on, as before (CEC_KEYS)
+  if (CEC_KEYS::CommandTaken(command->opcode, adapter->IsRunning(), adapter->m_bIsReady))
   {
     switch (command->opcode)
     {
@@ -937,7 +947,8 @@ void CPeripheralCecAdapter::GetNextKey(void)
 {
   std::unique_lock lock(m_critSection);
   m_bHasButton = false;
-  if (m_bIsReady)
+  // Hades: as soon as the connection is open, not once the TV said it is on (CEC_KEYS)
+  if (CEC_KEYS::KeysTaken(m_bIsRunning))
   {
     std::vector<CecButtonPress>::iterator it = m_buttonQueue.begin();
     if (it != m_buttonQueue.end())
@@ -1877,7 +1888,10 @@ bool CPeripheralCecAdapterUpdateThread::SetInitialConfiguration(void)
   m_adapter->m_bIsReady = true;
   const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now() - start);
-  CLog::Log(LOGINFO, "{} - CEC remote keys accepted {} ms after the connection was opened",
+  // (Hades: the keys of the remote were taken from the opening of the connection: CEC_KEYS)
+  CLog::Log(LOGINFO,
+            "{} - CEC: the TV is on, {} ms after the connection was opened: its standby, its menu "
+            "language and the audio state of an amplifier are taken from now on",
             __FUNCTION__, elapsed.count());
 
   /* the names are only shown in the notification, so they are asked for once the keys are
