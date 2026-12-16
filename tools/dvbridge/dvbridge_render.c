@@ -101,6 +101,9 @@ struct dvbridge_renderer {
      * out so; source_why: why it does not while it is asked for. */
     bool source_wanted, source;
     const char *source_why;
+    /* Hades: the last picture prepared is scaled, and goes out in the source transport at level 0 of
+     * the step-down; from level 1 on it goes out converted (dvbridge_render_step_levels()) */
+    bool scaled_source;
     pl_tex planes[2];
     struct dvbridge_source_packer *source_packer;
     struct dvbridge_source_params source_params;
@@ -721,8 +724,19 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
         ; /* (source_why says why) */
     else if (!chroma_shift(source, &sx, &sy))
         r->source_why = "the picture has no chroma plane";
-    else
-        return dvbridge_source_setup(&r->source_params, metadata, bytes, sx, sy, &r->source_why);
+    else {
+        const bool ok =
+            dvbridge_source_setup(&r->source_params, metadata, bytes, sx, sy, &r->source_why);
+        /* Hades: a scaled picture costs more in the source transport than converted, as earlier
+         * builds sent it: that is its step down, from level 1 on */
+        r->scaled_source = ok && scaled(g);
+        if (r->scaled_source && r->step >= 1) {
+            r->source_why = "a picture scaled to the screen goes out converted at fidelity step-down "
+                            "levels 1 to 3";
+            return false;
+        }
+        return ok;
+    }
     return false;
 }
 
@@ -1040,6 +1054,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
      * Low-Latency: the picture is the one mapped to the display) */
     r->geometry = geometry;
     r->source = false;
+    r->scaled_source = false;
     if (!r->low_latency && source_possible(r, source, metadata, bytes, geometry) &&
         source_planes(r, source)) {
         bool composed = false;
@@ -1890,6 +1905,10 @@ unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool
      * reshaping's level 1 still changes the upscaler of the chroma of the base layer, and of the
      * ladder of the composer of the clause only level 3 changes anything, the upscaler of the
      * composed planes */
+    /* Hades: a picture scaled to the screen in the source transport, which level 1 sends converted
+     * (whatever level it is drawn at, so that its ladder stays one) */
+    if (r && r->scaled_source)
+        return residual ? 0xfu : 0xbu;
     if (residual)
         return r && r->source ? 0x7u : 0xfu;
     /* Hades: the source transport scales up no composed plane (its last picture went out so) */
@@ -2019,6 +2038,7 @@ struct kept_state {
     struct dvbridge_render_notes notes;
     bool source;
     const char *source_why;
+    bool scaled_source;
     struct dvbridge_geometry geometry;
     unsigned drawn_gui;
     int drawn_w, drawn_h;
@@ -2048,6 +2068,7 @@ static void keep_state(struct dvbridge_renderer *r, struct kept_state *k)
     k->notes = r->notes;
     k->source = r->source;
     k->source_why = r->source_why;
+    k->scaled_source = r->scaled_source;
     k->geometry = r->geometry;
 }
 
@@ -2088,6 +2109,7 @@ static void give_back_state(struct dvbridge_renderer *r, const struct kept_state
     r->notes = k->notes;
     r->source = k->source;
     r->source_why = k->source_why;
+    r->scaled_source = k->scaled_source;
     r->geometry = k->geometry;
     r->drawn_gui = k->drawn_gui;
     r->drawn_w = k->drawn_w;
