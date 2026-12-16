@@ -5217,8 +5217,10 @@ void CWinSystemGbm::NoteSourceColour(const VideoPicture* picture)
     now.transfer = static_cast<int>(picture->color_transfer);
     if (const AVMasteringDisplayMetadata* mastering = KODI::UTILS::GetMasteringDisplayMetadata(*picture);
         mastering && mastering->has_luminance)
-      now.mastering = StringUtils::Format("{} / {:.4f}", std::lround(av_q2d(mastering->max_luminance)),
-                                          av_q2d(mastering->min_luminance));
+      // (Hades: least / most, as the source display of Dolby Vision is said in the same place of the player
+      // information, and as the mastering display is commonly written)
+      now.mastering = StringUtils::Format("{:.4f} / {}", av_q2d(mastering->min_luminance),
+                                          std::lround(av_q2d(mastering->max_luminance)));
     if (const AVContentLightMetadata* light = KODI::UTILS::GetContentLightMetadata(*picture))
     {
       now.maxCll = static_cast<int>(light->MaxCLL);
