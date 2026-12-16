@@ -7349,10 +7349,16 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
           known ? xy : nullptr);
     else
       mapping = dvbridge_sdr_mapping_for(target, known ? xy : nullptr);
-    // Hades: the BT.2390 curve with libplacebo's knee where the tone mapping method of the video is
-    // that one (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO)
-    if (libplaceboKnee)
-      mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO;
+    // Hades: the curve: the BT.2390 curve with libplacebo's knee where the tone mapping method of the
+    // video is that one (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO), as before; else, of Dolby Vision, that
+    // of videoscreen.hadesdvsdrcurve (automatic by default: BT.2390 with libplacebo's knee or the
+    // report's by the display's white and gamma, as measured); HDR10, HDR10+ and HLG keep theirs
+    // (dvbridge_sdr_curve_of_setting())
+    mapping.curve = dvbridge_sdr_curve_of_setting(
+        settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRCURVE)
+            ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRCURVE)
+            : DVBRIDGE_SDR_CURVE_SETTING_AUTO,
+        &mapping, libplaceboKnee, !plain);
     // Hades: in the container of the SDR output where it is wider than BT.709 (videoscreen.hadessdrhdrgamut, where
     // the display and the driver take it: SdrMappedContainer()): the picture is mapped into it
     // (DVBRIDGE_SDR_CONTAINERS)

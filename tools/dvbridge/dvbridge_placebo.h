@@ -331,6 +331,54 @@ struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_for(int sdr_target, const flo
  * reference's (203, 2.4). The reference's white and gamma give the reference's mapping, bit for bit. */
 #define DVBRIDGE_SDR_MAPPING_CUSTOM 1
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_custom(float white, float gamma, const float *source_xy);
+/* Hades: the values of videoscreen.hadesdvsdrcurve, the curve of Dolby Vision mapped to SDR: 3 automatic (the
+ * default: dvbridge_sdr_auto_curve()), 1 BT.2390 with the report's knee (every display before LibreELEC Hades
+ * 2.0), 2 BT.2390 with libplacebo's knee, 0 libplacebo's spline, 4 SMPTE ST 2094-10 */
+#define DVBRIDGE_SDR_CURVE_SETTING_AUTO 3
+#define DVBRIDGE_SDR_CURVE_SETTING_ST2094 4
+/* Hades: the automatic curve of Dolby Vision mapped to an SDR display of this white (cd/m2) and gamma (taken at
+ * the nearest step of 0.2, as dvbridge_sdr_mapping_custom() takes it): BT.2390 with libplacebo's knee for the
+ * whites that were measured closer with it at that gamma, BT.2390 with the report's knee, as before, for the others.
+ * Measured against the studios' own SDR grades of two open test films seen on such a display (their Dolby Vision
+ * masters mapped by the bridge's renderer, one picture of every shot, Delta E ITP over every pixel), with the rule
+ * that a curve is taken where it is closer on average in each film and no band of brightness of the master is
+ * further by 1 or more. Measured at 48 displays: gamma 1.8 to 2.8, whites from 50 to 500 cd/m2 (to 300 at gamma
+ * 1.8 and 2.0). Between two whites measured at a gamma, the knee only where both were closer with it; below the
+ * dimmest and above the brightest measured, the curve of that one. libplacebo's spline and SMPTE ST 2094-10, measured
+ * on the three named displays, were further from the grades: on average at 203 and 300 cd/m2, in the shadows at
+ * 100. */
+static inline enum dvbridge_hdr10_curve dvbridge_sdr_auto_curve(float white, float gamma)
+{
+    /* the dimmest and the brightest white of libplacebo's knee (none where the first is above the second), for
+     * gamma 1.8, 2.0, 2.2, 2.4, 2.6 and 2.8 */
+    static const float knee_whites[6][2] = {{0.0f, -1.0f},   {150.0f, 175.0f}, {20.0f, 225.0f},
+                                            {20.0f, 350.0f}, {20.0f, 400.0f},  {20.0f, 450.0f}};
+    const float x = (gamma - DVBRIDGE_SDR_GAMMA_MIN) / 0.2f + 0.5f;
+    const int k = !(x >= 1.0f) ? 0 : x >= 5.0f ? 5 : (int)x;
+    return white >= knee_whites[k][0] && white <= knee_whites[k][1] ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
+                                                                    : DVBRIDGE_HDR10_CURVE_BT2390;
+}
+/* Hades: the curve of a picture mapped to SDR (m: of dvbridge_sdr_mapping_for() or _custom(), with its white and
+ * gamma) where the setting videoscreen.hadesdvsdrcurve has value: BT.2390 with libplacebo's knee where the tone
+ * mapping method of the video is that one (libplacebo_knee), as before; else, for Dolby Vision (dolby_vision),
+ * the curve of the setting (DVBRIDGE_SDR_CURVE_SETTING_AUTO, and a value it does not offer:
+ * dvbridge_sdr_auto_curve()); for HDR10, HDR10+ and HLG, the mapping's own curve, as before (not measured
+ * against a grade). */
+static inline enum dvbridge_hdr10_curve dvbridge_sdr_curve_of_setting(int value,
+                                                                      const struct dvbridge_hdr10_mapping *m,
+                                                                      bool libplacebo_knee, bool dolby_vision)
+{
+    if (libplacebo_knee)
+        return DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO;
+    if (!dolby_vision)
+        return m->curve;
+    return value == 1   ? DVBRIDGE_HDR10_CURVE_BT2390
+           : value == 2 ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
+           : value == 0 ? DVBRIDGE_HDR10_CURVE_SPLINE
+           : value == DVBRIDGE_SDR_CURVE_SETTING_ST2094
+               ? DVBRIDGE_HDR10_CURVE_ST2094_10
+               : dvbridge_sdr_auto_curve(m->peak, m->gamma > 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f);
+}
 /* Hades: the libplacebo primaries of the signal of an SDR target: those of its gamut, BT.709 (as before), BT.2020 or
  * DCI-P3 with the white of D65; PL_COLOR_PRIM_UNKNOWN for another gamut, or for a target that is not SDR */
 enum pl_color_primaries dvbridge_sdr_primaries(const struct dvbridge_hdr10_mapping *m);
