@@ -19,7 +19,9 @@
 #include "guilib/GUILabelControl.h"
 #include "guilib/GUIMessage.h"
 #include "guilib/GUITextBox.h"
+#include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
@@ -156,6 +158,14 @@ bool CGUIDialogPlayerProcessInfo::OnMessage(CGUIMessage& message)
   {
     m_refresh.Reset();
     m_moves = false;
+    // Hades: the page it opens on, for the skin's onload (before the base class runs it): the Dolby
+    // Vision page where it was opened as ActivateWindow(playerprocessinfo,dolbyvision), which the
+    // keymaps give a key of their own (holding Y on a game controller, Shift+O on a keyboard); the
+    // overview page otherwise, as always
+    if (CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME))
+      home->SetProperty(
+          "hades.info.open",
+          StringUtils::EqualsNoCase(message.GetStringParam(0), "dolbyvision") ? "dolbyvision" : "");
   }
   else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT && m_refresh.Frames() > 0)
     CLog::Log(LOGDEBUG, "Hades: the player information was processed in {} of the {} frames it was "
