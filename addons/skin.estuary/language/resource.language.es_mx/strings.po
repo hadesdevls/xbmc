@@ -4958,6 +4958,12 @@ msgctxt "#54303"
 msgid "Not on: the mode follows the video"
 msgstr "No activo: el modo sigue al video"
 
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, VRR of a video at its own rate: VRR did not come on, and the mode the video plays in has no whole multiple of its rate (a display without a mode at it); the row of the mode under it says the rate it plays at. One line of the row
+msgctxt "#54306"
+msgid "Not on: no mode at the video's rate"
+msgstr "No activo: sin modo a su frecuencia"
+
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades: notice when the flips do not come back after a change of mode to HDMI FRL and the menus go to a mode over TMDS: {0} the mode that did not come back, {1} the mode of the menus now (core #62300)
 msgctxt "#54305"

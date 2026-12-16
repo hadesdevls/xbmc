@@ -317,6 +317,9 @@ public:
   {
     return static_cast<KODI::WINDOWING::GBM::VRR_VIDEO::Applied>(m_vrrApplied.load());
   }
+  //! Hades: the frame rate of the video whose VRR did not come on (0: none), for the player
+  //! information: whether the mode it plays in has its rate. Any thread.
+  double VrrVideoRefusedFps() const { return m_vrrRefusedFps.load(); }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
@@ -557,6 +560,8 @@ protected:
   //! what became of VRR for the video at its own rate (VRR_VIDEO::Applied), for the player
   //! information; any thread
   std::atomic<int> m_vrrApplied{static_cast<int>(KODI::WINDOWING::GBM::VRR_VIDEO::Applied::NONE)};
+  //! ... and the frame rate of the video whose VRR did not come on (VrrVideoRefusedFps())
+  std::atomic<double> m_vrrRefusedFps{0.0};
   KODI::WINDOWING::GBM::VRR_VIDEO::CStartCheck m_vrrCheck;
   bool m_vrrCheckRead = false; //!< VRR_ENABLED read back after the commit that asked for it
   bool m_vrrCheckDone = false; //!< the first second judged
