@@ -2393,6 +2393,12 @@ void dvbridge_render_add_cm40_default(struct dvbridge_renderer *r, bool add)
         dvbridge_set_cm40_default(r->context, add);
 }
 
+void dvbridge_render_set_cm40(struct dvbridge_renderer *r, int mode, unsigned display_peak_pq)
+{
+    if (r)
+        dvbridge_set_cm40(r->context, mode, display_peak_pq);
+}
+
 void dvbridge_render_set_window(struct dvbridge_renderer *r, pl_tex window)
 {
     if (r)

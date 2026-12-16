@@ -9,6 +9,8 @@ struct dvbridge_context {
     /* Hades: dvbridge_set_display_management(); given to each frame's state when it is prepared
      * (not kept in the state: a commit puts back the state of its frame) */
     bool cm29_only;
+    /* Hades: DVBRIDGE_CM40_V29_ONLY (dvbridge_set_cm40()): the v2.9 part only, whatever the display */
+    bool cm29_forced;
 };
 
 struct dvbridge_candidate {
@@ -65,6 +67,16 @@ void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add)
         context->state.cm40_default = add;
 }
 
+void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned display_peak_pq)
+{
+    if (!context)
+        return;
+    context->state.cm40_default = mode == DVBRIDGE_CM40_ADD;
+    context->state.cm40_auto = mode == DVBRIDGE_CM40_AUTO;
+    context->state.cm40_auto_peak_pq = display_peak_pq;
+    context->cm29_forced = mode == DVBRIDGE_CM40_V29_ONLY;
+}
+
 struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed)
@@ -116,7 +128,7 @@ struct dvbridge_candidate *dvbridge_prepare_why(
     candidate->owner = context;
     candidate->revision = context->revision;
     candidate->state.fel_verified = fel_reconstructed;
-    candidate->state.cm29_only = context->cm29_only;
+    candidate->state.cm29_only = context->cm29_only || context->cm29_forced;
     /* (the serializer refuses more than one level 5 block, and sets the margins from the one
      * there is, or from none: dvbridge_dv_margins()) */
     /* (Hades: and the part of the picture drawn, where the geometry says it) */
@@ -205,6 +217,8 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->cm40_level = candidate->state.cm40_level;
     reading->cm40_length = candidate->state.cm40_length;
     reading->cm40_added = r->cm40_added;
+    reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
+    reading->cm40_auto_source = candidate->state.cm40_auto_source;
     reading->packets = candidate->state.count;
     reading->scene_refresh = candidate->state.size > 1 && candidate->state.payload[1] == 1;
     reading->metadata_id = candidate->state.id;

@@ -2836,3 +2836,57 @@ msgstr ""
 msgctxt "#32288"
 msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvcm40" (core #40960)
+#: system/settings/settings.xml
+msgctxt "#32250"
+msgid "Dolby Vision content mapping v4.0"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvcm40" (core #40961)
+#: system/settings/settings.xml
+msgctxt "#32251"
+msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the content mapping as the video has it (core #40962)
+#: system/settings/settings.xml
+msgctxt "#32252"
+msgid "As in the video"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the default v4.0 part added where there is none (core #40963)
+#: system/settings/settings.xml
+msgctxt "#32253"
+msgid "Add v4.0 where the video has none"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": added where there is none and the master is brighter than the TV, decided once per video (core #40964)
+#: system/settings/settings.xml
+msgctxt "#32254"
+msgid "Automatic, once per video"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the v4.0 part left out (core #40965)
+#: system/settings/settings.xml
+msgctxt "#32255"
+msgid "Version 2.9 only"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the default v4.0 part added, as the setting "Dolby Vision content mapping v4.0" asks (core #40963)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32270"
+msgid "v2.9 + v4.0 added (the setting)"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the default v4.0 part added by the automatic choice of that setting (core #40964)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32271"
+msgid "v2.9 + v4.0 added (automatic: mastered brighter than the TV)"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the v4.0 part left out, as that setting asks (core #40965)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32272"
+msgid "v2.9 (the setting)"
+msgstr ""

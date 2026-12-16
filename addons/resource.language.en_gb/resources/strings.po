@@ -26838,3 +26838,39 @@ msgstr ""
 msgctxt "#40991"
 msgid "Keeps the TV in Dolby Vision while the menus are shown: a Dolby Vision video then starts without the TV changing its picture mode, and goes back to the menus the same way. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV change its mode once more at its start and once more at its end. The menus are sent with fixed metadata, at the white of \"GUI and subtitle brightness in HDR\" (203 cd/m² at 100 %), and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each of their frames. Shown only for a display that takes Dolby Vision, with the menus at 3840x2160. If the TV shows a black or broken picture, turn this off."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvcm40"; translated in Estuary (#32250)
+#: system/settings/settings.xml
+msgctxt "#40960"
+msgid "Dolby Vision content mapping v4.0"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvcm40"; translated in Estuary (#32251)
+#: system/settings/settings.xml
+msgctxt "#40961"
+msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the content mapping as the video has it; translated in Estuary (#32252)
+#: system/settings/settings.xml
+msgctxt "#40962"
+msgid "As in the video"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the default v4.0 part added where there is none; translated in Estuary (#32253)
+#: system/settings/settings.xml
+msgctxt "#40963"
+msgid "Add v4.0 where the video has none"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": added where there is none and the master is brighter than the TV, decided once per video; translated in Estuary (#32254)
+#: system/settings/settings.xml
+msgctxt "#40964"
+msgid "Automatic, once per video"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the v4.0 part left out; translated in Estuary (#32255)
+#: system/settings/settings.xml
+msgctxt "#40965"
+msgid "Version 2.9 only"
+msgstr ""

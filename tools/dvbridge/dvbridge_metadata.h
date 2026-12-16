@@ -115,6 +115,17 @@ struct dvbridge_dv {
      * (cm40_dropped); a frame whose payload has no room for it goes out without it. Kept from one stream
      * to the next (dvbridge_dv_restart()), as no_trims. */
     bool cm40_default;
+    /* Hades: cm40_auto, cm40_default decided once a stream (videoscreen.hadesdvcm40 automatic,
+     * dvbridge_set_cm40()): with the first frame that is made, on where its RPU has no v4.0 part and its
+     * mastering display (source_max_pq) is brighter than the display (cm40_auto_peak_pq, its peak as a
+     * 12-bit PQ level from its Dolby VSVDB; 0 not known: never on). Once a stream, so that the display does
+     * not switch between its two mappings within a film. cm40_auto_decided, cm40_auto_on and
+     * cm40_auto_source say what was decided, on what. The setting is kept from one stream to the next,
+     * the decision is not. */
+    bool cm40_auto;
+    unsigned cm40_auto_peak_pq;
+    bool cm40_auto_decided, cm40_auto_on;
+    unsigned cm40_auto_source;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -323,11 +334,14 @@ static inline uint32_t dvbridge_dv_crc(const uint8_t *p, size_t n)
 static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
 {
     const unsigned id = d->id;
-    const bool no_trims = d->no_trims, cm40_default = d->cm40_default;
+    const bool no_trims = d->no_trims, cm40_default = d->cm40_default, cm40_auto = d->cm40_auto;
+    const unsigned cm40_auto_peak_pq = d->cm40_auto_peak_pq;
     memset(d, 0, sizeof(*d));
     d->id = id;
     d->no_trims = no_trims;
     d->cm40_default = cm40_default;
+    d->cm40_auto = cm40_auto;
+    d->cm40_auto_peak_pq = cm40_auto_peak_pq;
     d->restart = true;
 }
 /* Hades: the extension levels that the serializer knows. ETSI GS CCM 001 V1.1.1 defines 1, 2 and 5
@@ -668,7 +682,14 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         return false; /* (d->refused says why) */
     /* Hades: the default v4.0 part (cm40_default), after the v2.9 part as an RPU has it, converted for
      * the tunnel as the blocks of an RPU are (dvbridge_cm4_wire() of their bytes in the RPU) */
-    if (d->cm40_default && !rpu_v40 && !d->cm29_only && !d->cm40_dropped) {
+    if (d->cm40_auto && !d->cm40_auto_decided) {
+        /* (Hades: once a stream, with its first frame made) */
+        d->cm40_auto_decided = true;
+        d->cm40_auto_source = c->source_max_pq;
+        d->cm40_auto_on = !rpu_v40 && d->cm40_auto_peak_pq && c->source_max_pq > d->cm40_auto_peak_pq;
+    }
+    if ((d->cm40_default || (d->cm40_auto && d->cm40_auto_on)) && !rpu_v40 && !d->cm29_only &&
+        !d->cm40_dropped) {
         static const struct {
             uint8_t level, length, raw[5];
         } defaults[] = {

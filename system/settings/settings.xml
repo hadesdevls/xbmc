@@ -3533,6 +3533,30 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the content mapping v4.0 of native output: as the video has it by default (the master);
+           the others change what the TV does, and are the user's choice -->
+      <setting id="videoscreen.hadesdvcm40" type="integer" label="40960" help="40961">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="40962">0</option> <!-- as in the video -->
+            <option label="40963">1</option> <!-- add v4.0 where the video has none -->
+            <option label="40964">2</option> <!-- automatic, once per video -->
+            <option label="40965">3</option> <!-- version 2.9 only -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
       <setting id="videoscreen.hadesdvashdr10" type="boolean" label="39989" help="39990">
         <requirement>
           <and>
