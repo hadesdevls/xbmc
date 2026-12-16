@@ -380,8 +380,9 @@ constexpr std::string_view HADES_RESET[] = {
     "audiooutput.hadeslivepassthrough",
     "audiooutput.hadesgpuhold",
     "audiooutput.hadesdialnorm",
-    // added by another branch of 1.3: skipped where this build does not have it
+    // added by other changes of 1.3: skipped where this build does not have them
     "audiooutput.hadesplacestart",
+    "subtitles.hadesspeechsync",
 };
 
 // The settings of Hades that the reset keeps, and why.
