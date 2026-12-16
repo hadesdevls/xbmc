@@ -1,0 +1,1796 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: be_by\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Рэжым нізкай затрымкі"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "Вы сапраўды хочаце выдаліць '{0:s}' з бібліятэкі?"
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "Струмень субцітраў"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Перадузмацненне для файлаў з інфармацыяй ReplayGain"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Перадузмацненне для файлаў без інфармацыі ReplayGain"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Уключыць перакадзіраванне Dolby Digital"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "Задайце памер межаў."
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "Задайце колер межаў."
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "Задайце размыццё."
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "Задайце колер ценю."
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "Задайце непразрыстасць ценю."
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "Задайце памер ценю."
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "Любы канал кліента \"{0:s}\""
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "Любы канал любога кліента"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "Нядаўна дададзеныя каналы"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "Кліент"
+
+msgctxt "#857"
+msgid "System"
+msgstr "Сістэма"
+
+msgctxt "#858"
+msgid "User"
+msgstr "Карыстальнік"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [Усе каналы]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "Выдаляць пасля прагляду"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "Вызначце, ці трэба выдаляць запісы пасля прагляду."
+
+msgctxt "#862"
+msgid "No"
+msgstr "Не"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "Пытацца"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "Так"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "Хочаце выдаліць гэты запіс?"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "Запіс выдалены: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "Увядзіце шлях..."
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Аднавіць прайграванне пасля абуджэння"
+
+msgctxt "#10823"
+msgid "Video Filter"
+msgstr "Відэафільтр"
+
+msgctxt "#10824"
+msgid "Stretch Mode"
+msgstr "Расцягнуты рэжым"
+
+msgctxt "#10826"
+msgid "Advanced Settings"
+msgstr "Дадатковыя налады"
+
+msgctxt "#10827"
+msgid "Video Rotation"
+msgstr "Паварот відэа"
+
+msgctxt "#10829"
+msgid "Select Savestate"
+msgstr "Абраць захаванае"
+
+msgctxt "#10830"
+msgid "Select Savestate"
+msgstr "Абраць захаванае"
+
+msgctxt "#10831"
+msgid "Players"
+msgstr "Гульцы"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Працягнуць з"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "Дзякуем!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "Kodi прапануецца вам з любоўю ад Kodi Foundation, некамерцыйнай арганізацыі 501(c)(3). Дзякуем, што карыстаецеся нашай праграмай!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Прымантаваны аптычны дыск"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "Перазагрузіць профіль '{0:s}'?"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Абнавіць увесь змест"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Спыніць абнаўленне"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "Выбар струменя"
+
+msgctxt "#13417"
+msgid "Allow use DXVA Video Super Resolution"
+msgstr "Дазволіць выкарыстанне DXVA Video Super Resolution"
+
+msgctxt "#13418"
+msgid "Use high precision processing"
+msgstr "Выкарыстоўваць апрацоўку высокай дакладнасці"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "Абраць спіс прайгравання"
+
+msgctxt "#13436"
+msgid "Adjust display HDR mode"
+msgstr "Наладзіць рэжым HDR дысплэя"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "Выкарыстоўваць фільтр дэкодэраў"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "Уключыць/выключыць фільтр, які блакуе некаторыя праграмныя дэкодэры Android. Гэты фільтр наладжваецца праз файл [userdata]/decoderfilter.xml."
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "Выкарыстоўваць AVC VAAPI"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "Уключыце гэту опцыю, каб выкарыстоўваць апаратнае паскарэнне для кодэка AVC. Калі яна выключана, замест гэтага будзе выкарыстоўвацца працэсар."
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "Прамежкавы фармат павелічэння HQ"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "Вызначае дакладнасць прамежкавага буфера маштабавання, які выкарыстоўваецца пры рэндэрынгу на GPU. Дакладнасць 16 біт, імаверна, патрабуе больш прадукцыйнасці. Калі абсталяванне не падтрымлівае абраны фармат, Kodi перайдзе да наступнага найлепшага фармату."
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "8 біт на канал"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "10 біт на канал"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "16 біт на канал"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 біты"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 біты"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 біты"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 біт"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 біт"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 біт"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 біт"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "Калі змяненне хуткасці перавышае гэты парог, будзе ўжыты фільтр карэкцыі вышыні тону. Гэта дапамагае пазбегнуць \"пісклявых галасоў\", якія звычайна ўзнікаюць пры паскарэнні відэа"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Максімальная хуткасць плыўнай перамоткі ўперад"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Дзеянне пры ўстаўцы відэадыска"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "Пашыраны"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "Чэргі аўдыё/відэа прайгравальніка"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "Абслугоўванне"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "Ачысціць кэш відарысаў"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "Неадкладна выдаліць з кэшу невыкарыстаныя відарысы - тыя, што не звязаны з элементам медыябібліятэкі і не праглядаліся нядаўна. Kodi робіць гэта паступова ў фонавым рэжыме."
+
+msgctxt "#15315"
+msgid "Save progress to a new save file"
+msgstr "Захаваць прагрэс у новы файл захавання"
+
+msgctxt "#15316"
+msgid "Autosave"
+msgstr "Аўтазахаванне"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Убудаваныя"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - хутка"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - хутка"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "{0:s} немагчыма прайграць."
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "Гэты запіс немагчыма прайграць."
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "Калі ласка, праверце вашу канфігурацыю."
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "Кліенты PVR яшчэ не запушчаны. Пачакайце, пакуль яны запусцяцца."
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "Не ўдалося захаваць таймер."
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "Не ўдалося выдаліць таймер."
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "Памылка сервера PVR."
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "Не ўдалося пачаць запіс."
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "Не ўдалося спыніць запіс."
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "Немагчыма запусціць сканіраванне каналаў."
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Дзеянні, спецыфічныя для кліента PVR"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "Не ўдалося абнавіць таймер."
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Налады, спецыфічныя для кліента"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Ніводзін з актыўных кліентаў PVR не мае налад, спецыфічных для кліента."
+
+msgctxt "#19350"
+msgid "Use channel group order from backend(s)"
+msgstr "Выкарыстоўваць парадак груп каналаў ад сервера(аў)"
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "Catchup / Відэа па запыце"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "Аўтаматычна прайграваць наступную праграму"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "Прайграваць праграмы адсюль"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "Прайграваць толькі гэтую праграму"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "Дубляваць"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "Копія '{0:s}'"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Выдаліць запіс"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Мае некалькі версій"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Мае відэададаткі"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Хочаце стварыць новы профіль у адвольным каталогу?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "Профіль DV"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Рэжым прагледжанага"
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Дадатковы {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Эпізод {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Дадатковы"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "паміж"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Эпізод {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Эпізоды {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Сезон {0:d} Эпізод {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Сезон {0:d} Эпізоды {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Дадатковае"
+
+msgctxt "#22076"
+msgid "Default play action"
+msgstr "Дзеянне прайгравання па змаўчанні"
+
+msgctxt "#22077"
+msgid "Ask if resumable"
+msgstr "Пытацца, калі можна працягнуць"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "Злучэнне з базай даных - калі ласка, пачакайце"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "Не ўдалося ініцыялізаваць базы даных - выхад праз {} с."
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "Дзейсны спіс прайгравання фільма не знойдзены."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "Дзейсны спіс прайгравання эпізода не знойдзены."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Аўтаматычны выбар меню"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Кб/с"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Мб/с"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "выкарыстоўваецца {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "выкарыстоўваецца фільмам"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "выкарыстоўваецца дадаткам"
+
+msgctxt "#29995"
+msgid "{0:s} (Disc {1:s})"
+msgstr "{0:s} (Дыск {1:s})"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Калі трэба будзе ўвесці тэкст, з'явіцца віртуальная клавіятура Kodi замест убудаванай клавіятуры tvOS"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "Уключаць LFE пры змешванні ўніз"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Калі ўключана, гэтая налада дадасць канал LFE ў змешванне, калі няма асобнага выхаднога канала LFE. Мае сэнс толькі для калонак з поўным дыяпазонам."
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "Выключана"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "Гульцы"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "Няма падлучаных кантролераў"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Запускае гульню сінхронна з дысплэем, калі іх частаты блізкія, і перасэмплюе яе гук, каб ён супадаў. Гэта пазбаўляе ад паўторных кадраў і памяншае затрымку ўводу."
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "Уключыць перамотванне назад (калі падтрымліваецца)"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Захаванае можна загрузіць толькі праз \"{0:s}\". Выдаліць захаванае і працягнуць?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Выдаліць захаванае"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Квадратныя пікселі"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Цэлае"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Цэлае (квадратныя пікселі)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Эмулятар \"{0:s}\" не знайшоў {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Эмулятар \"{0:s}\" не знайшоў патрэбныя яму файлы, напрыклад файлы BIOS."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Максімальная змена хуткасці"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Наколькі ўласная частата гульні можа адрознівацца ад частаты дысплэя, каб гульня ўсё роўна працавала сінхронна з ім. Яе хуткасць і гук змяняюцца не больш чым на гэтую велічыню."
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "Захаваць / Загрузіць"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "Уключыць аўтазахаванне (калі падтрымліваецца)"
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Меню дыска"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Выбар дыска"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Няма дыска"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Выняць"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Уставіць"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Працягнуць гульню"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "Цяпер дыск немагчыма выняць."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "Цяпер дыск немагчыма ўставіць."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Абраць дыск"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Дасягненне разблакіравана"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Гульня пройдзена на максімум"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Гульня завершана"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "Разблакіравана дасягненняў: {0:d} з {1:d}"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Увайдзіце ў RetroAchievements у наладах, каб карыстацца гэтай функцыяй."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Гэтая гульня не падтрымлівае RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Дасягненні"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "Завершана: {0:d}%"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Разблакіравана {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Звычайнае"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Нязвычайнае"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Рэдкае"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Вельмі рэдкае"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} ачк."
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Вы ўвайшлі як {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Разблакіроўкі будуць адпраўлены, калі злучэнне аднавіцца."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Чакаючыя разблакіроўкі адпраўлены."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Гэтае захаванае сціснута, і яго немагчыма загрузіць у гэтай версіі Kodi."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Гульня ўсё яшчэ шукаецца..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi не здолеў ініцыялізаваць рэндэрынг {0:s} для гэтай гульні. Гэты дысплэй падтрымлівае {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi не здолеў ініцыялізаваць рэндэрынг {0:s} для гэтай гульні на гэтым дысплэі."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Зарабляйце дасягненні з падвойнымі ачкамі. Перамотванне назад, загрузка захаваных станаў, запаволены рух і чыты недаступныя, пакуль гэта ўключана, а ўключэнне перазапускае гульню."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Рэжым Encore"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Дазволіць паўторна актываваць дасягненні, якія вы ўжо зарабілі."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} недаступна"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Рэжым Hardcore выключаны. Дасягненні будуць зарабляцца ў звычайным рэжыме."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Падмноства завершана"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Загрузка захаваных станаў"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Перамотванне назад"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Кіраўніцтва"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Чыты"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Каталог з чытамі"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Задайце адвольны каталог з чытамі libretro або ўсталюйце чыты ў менеджары дапаўненняў."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Для гэтай гульні чыты не знойдзены"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Пакет чытаў..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Гэтай гульні адпавядае некалькі пакетаў чытаў. Абярыце адзін, каб загрузіць яго чыты."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "Уключаны 1 чыт"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "Уключана чытаў: {0:d}"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "Даступна 0 чытаў"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Табліцы лідараў"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Табліцы лідараў даступныя толькі для чытання, пакуль гэты эмулятар не зацверджаны для рэжыму Hardcore"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Увайдзіце ў RetroAchievements, каб убачыць табліцы лідараў"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "У гэтай гульні няма табліц лідараў"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Найлепшы час"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Найдаўжэйшы час"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Найменшы вынік"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Найбольшы вынік"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "Запісаў: {0:d}"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Ваша месца: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Не ў рэйтынгу"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Загрузка рэйтынгу..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Не ўдалося загрузіць рэйтынг"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Месца"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Вынік"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Учора"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "{0:d} дн. таму"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "{0:d} мес. таму"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "{0:d} г. таму"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Ваш лепшы"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "У мінулым месяцы"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "У мінулым годзе"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Спроба для табліцы лідараў пачалася"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Спроба для табліцы лідараў не ўдалася"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Спроба для табліцы лідараў адпраўлена"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Ваша месца: {0:d} з {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Ваш лепшы вынік па-ранейшаму {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Індыкатар выкліку"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Індыкатар"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Паказваць індыкатар выкліку ў куце экрана, пакуль актыўная спроба дасягнення."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Адскануйце, каб стварыць бясплатны ўліковы запіс RetroAchievements"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Зарабляйце дасягненні, сачыце за сваім прагрэсам і параўноўвайце яго з іншымі гульцамі."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Ніхто яшчэ не даслаў запіс у гэтую табліцу лідараў"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Не ўдалося загрузіць табліцы лідараў"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Стварыць бясплатны ўліковы запіс"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} запіс"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "Запісаў: {0}"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Ваш запіс"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Адпраўлена"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Не адпраўлена"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Вы:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Эмулятар па змаўчанні"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Бягучы"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Рэжым Hardcore"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Запаволены рух"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Пачатак сесіі Hardcore перазапускае гульню. Увесь незахаваны прагрэс будзе страчаны."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Рэжым Hardcore: разблакіравана дасягненняў {0:d} з {1:d}"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Можна прапусціць"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Набор дасягненняў"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Пераможана"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} з {1:d} да перамогі"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Выключана"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Асноўны набор"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Спроба актыўная"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Дзейнічае пры наступнай загрузцы гульні."
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Тайм-аўт двайнога націскання кнопкі пульта (мс) (0 = выключана)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Заўсёды"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Акрамя часу, калі прайграецца медыя"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Адпраўляць каманды гучнасці праз CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Аўтаматычна"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "Выкарыстоўваць сістэмны баланс яркасці HDR/SDR"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Пераключэнне паміж [Абраць], [Прайграць] (прадвызначана), [Паказаць інфармацыю] і [У чаргу].[CR][Абраць] адкрые кантэкстнае меню для выбару элемента, напрыклад, паказу інфармацыі.[CR][Прайграць] прайграе відэа згодна з наладай \"Дзеянне прайгравання па змаўчанні\".[CR][Паказаць інфармацыю] адкрые дыялог з інфармацыяй пра відэа.[CR][У чаргу] дадасць відэа ў спіс прайгравання відэа."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Пераключэнне паміж [Пытацца, калі можна працягнуць] (прадвызначана), [Працягнуць] і [Прайграць ад пачатку].[CR][Пытацца, калі можна працягнуць] спытае, ці прайграваць ад пачатку, ці працягнуць (калі ёсць кропка працягу).[CR][Працягнуць] аўтаматычна працягне прайграванне з апошняй пазіцыі, дзе вы спыніліся. Калі кропка працягу не зададзена, прайграванне аўтаматычна пачнецца спачатку.[CR][Прайграць ад пачатку] аўтаматычна пачне прайграванне спачатку, ігнаруючы існуючыя кропкі працягу."
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "Задайце непразрыстасць фону субцітраў."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Гэтая опцыя перанясе вас да спецыфічных налад вашага сервера PVR, калі іх падтрымліваюць дапаўненне PVR і сервер."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Узровень перадузмацнення для файлаў з закадаванай інфармацыяй ReplayGain."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Узровень перадузмацнення для файлаў без закадаванай інфармацыі ReplayGain."
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "Задайце непразрыстасць субцітраў."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Дазволіць змяняць рэжым HDR дысплэя, каб найлепш адпавядаць медыя. Калі выключана, Kodi пры неабходнасці (і калі абсталяванне падтрымлівае) прымяняе танальнае адлюстраванне, каб прыстасаваць медыя да бягучага рэжыму HDR дысплэя."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Аднаўляе прайграванне апошняга прайграванага файла пасля абуджэння."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Памяншае затрымку апрацоўкі гуку. Паляпшае пачатак прайгравання, зняцце з паўзы і перамотку (гук вяртаецца хутчэй).\nВы можаце выключыць гэту наладу, калі ёсць праблемы з гукам."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Абярыце гэта, калі аўдыёвыхад падтрымлівае шматканальны гук толькі як Dolby Digital 5.1 (AC-3), напрыклад, злучэнне S/PDIF. Калі таксама ўключана наўпроставая перадача E-AC3, для лепшай якасці выкарыстоўваецца Dolby Digital Plus (E-AC3). Калі ваша сістэма падтрымлівае шматканальны гук PCM праз HDMI, пакіньце гэта выключаным."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Сартаваць групы каналаў у парадку, зададзеным серверам(амі). Калі ўключана, групы нельга перасартоўваць у кіраванні групамі"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Уключае аўтаматычнае прайграванне наступнай праграмы пры прайграванні мінулых праграм (catchup) або для каналаў Відэа па запыце (VOD). Памятайце, што catchup і VOD працуюць толькі пры падтрымцы пастаўшчыком канала."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Дзеянне, якое трэба выканаць пры ўстаўцы відэадыска."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Дзеянне, якое трэба выканаць пры ўстаўцы аўдыё-CD."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Адсартаваны"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Парадак паказу струменяў відэафайлаў"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Толькі відэафайлы: парадак паказу ў дыялогах выбару струменяў. [Медыя] парадак струменяў у медыя, [Адсартаваны] адсартаваны па атрыбутах струменяў[CR]"
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Дакладнасць выхаду згладжвання відэа ў бітах. Аўтаматычны рэжым уключае згладжванне, толькі калі яно карысна (неадпаведнасць абмежаванага/поўнага дыяпазону, памяншэнне глыбіні біта, памяншэнне памеру або танальнае адлюстраванне HDR), і выкарыстоўвае глыбіню 8 або 10 біт у залежнасці ад падтрымкі дысплэя. Ніжэйшыя налады даступныя толькі для тэставання."
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "Задайце мінімальную версію пратаколу SMB для ўзгаднення пры ўсталяванні злучэнняў. Прымусовы SMBv2 можа спатрэбіцца, каб прадухіліць выкарыстанне SMBv1 у некаторых сістэмах. Вялікі MTU (памер часткі > 64 КБ) падтрымліваюць толькі SMBv2.1 і SMBv3."
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 і вялікі MTU"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "Памер часткі"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "Памер часткі NFS"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "Памер часткі даных, якая выкарыстоўваецца ў злучэннях NFS"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "Памер часткі SMB"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "Памер часткі даных, якая выкарыстоўваецца ў злучэннях SMB"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "Кэшаванне"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "Гэтая катэгорыя змяшчае налады кэшавання лакальных і сеткавых файлаў і інтэрнэт-струменяў."
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "Рэжым буферызацыі"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "Наладзьце медыязмест для буферызацыі."
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "Памер памяці"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "Памер буфера ў памяці ў мегабайтах. Нуль (0) прымушае буферызаваць на дыск, што не рэкамендуецца для флэш-назапашвальнікаў (eMMC, SD-карты, SSD)."
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "Каэфіцыент чытання"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Вызначае хуткасць запаўнення кэшу праз сярэдні бітрэйт струменя x Каэфіцыент чытання. Чым большы множнік, тым хутчэй запаўняецца кэш. Вялікія множнікі могуць выклікаць скокі нагрузкі на працэсар на некаторых прыладах, перагрузіць злучэнне і пагоршыць прадукцыйнасць.[CR][Адаптыўна] Выкарыстоўвае дынамічна разлічаны Каэфіцыент чытання ў залежнасці ад запаўнення кэшу."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "Памер часткі даных, які выкарыстоўваецца, калі файлавая сістэма або пратакол не навязваюць значэнне, напрыклад, NFS заменіць яго сваім."
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "Без буферызацыі"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Буферызаваць толькі сапраўдныя інтэрнэт-струмені: HTTP, HTTPS і г.д."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Буферызаваць усе інтэрнэт-файлавыя сістэмы, уключаючы: FTP, WebDAV і г.д."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Буферызаваць усе сеткавыя файлавыя сістэмы, уключаючы: SMB, NFS і г.д."
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "Буферызаваць усе файлавыя сістэмы, уключаючы лакальныя файлы"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "Кэшуе ўвесь файл на дыск"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "Адаптыўна"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Мяжа аналагавага рэжыму хуткай перамоткі ўперад, які паказвае кожны кадр. Некаторае абсталяванне можа не справіцца з павышанай нагрузкай на больш высокіх хуткасцях."
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} байт"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} КБ"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} МБ"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} ГБ"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} секунда"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} секунд"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "Час чаргі аўдыё/відэа"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "Працягласць чэргаў аўдыё/відэа ў секундах. Працягласць вызначае аб'ём даных, якія захоўваюцца ў памяці."
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "Максімальны памер чаргі відэа"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "Абмяжоўвае максімальнае выкарыстанне памяці для чаргі відэа. Аб'ём выкарыстанай памяці залежыць ад бітрэйту відэа і даўжыні чаргі. Калі ліміт памяці дасягнуты, час чаргі скарачаецца па меры неабходнасці."
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "Гэтая катэгорыя змяшчае дадатковыя налады прайгравання відэа"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Падрабязны журнал для кампанента [B]Bluray[/B]"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[Уключана] Яркасць інтэрфейсу ў рэжыме HDR адпавядае сістэмнай наладзе. Гэта закранае ўсе экранныя меню, субцітры і графіку, што па паходжанні SDR.[CR][Адключана] Задайце максімальную яркасць уручную."
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "Адключаць ахоўнік экрана пры прайграванні аўдыё"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "Калі прайграецца музыка, ахоўнік экрана ніколі не ўключыцца"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Уключае пашыранае павелічэнне DXVA з выкарыстаннем NVIDIA \"RTX Video Super Resolution\" або \"Intel Video Super Resolution\".[CR]Выкарыстоўваецца, калі крыніца відэа мае разрозненне 2560x1440 або менш і яно ніжэйшае за разрозненне дысплэя.[CR]Даступна толькі на пэўным абсталяванні: NVIDIA RTX і Intel Arc."
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "Уключыце гэту опцыю для найлепшай якасці выявы. Адключэнне памяншае нагрузку на сістэмы з абмежаванымі рэсурсамі."
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Рэжым сумяшчальнасці Dolby Vision"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Калі ўключана, профіль 7 Dolby Vision будзе пераўтвораны ў профіль 8.1, які падтрымліваецца прыладамі часцей. Уключыце, калі ваша прылада падтрымлівае Dolby Vision, але мае праблемы з некаторымі відэа."
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "Дазволеныя фарматы дынамічных метаданых HDR"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Змяняе відэапаток, выдаляючы дынамічныя метаданыя HDR. Абярыце фарматы HDR, якія падтрымліваюць ваша прылада і дысплэй."
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "Міжрадковы інтэрвал"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Наладзьце адлегласць паміж радкамі тэксту. Занадта малое значэнне можа прывесці да перакрыцця блокаў, калі выкарыстоўваецца налада \"Тып фону\"."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Пазначыць субцітры CC толькі для людзей са слабым слыхам"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "Пры ўключэнні субцітры CC будуць пазначаны як для людзей са слабым слыхам; гэта паўплывае на аўтаматычны выбар субцітраў, якія, калі не пазначана іншае, не будуць паказвацца па змаўчанні."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Выкарыстоўваць дэкадавальнік Starfish"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish - гэта апаратны відэадэкадавальнік для webOS ад LG. Выключайце яго для ліквідацыі непаладак або тэсціравання."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: перавызначыць метаданыя ўзроўню 5 на нуль"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Калі ўключана, у файлаў Dolby Vision метаданыя ўзроўню 5 (актыўная вобласць) будуць перавызначаны на нулявыя зрухі. Уключыце, калі ваш дысплэй мае праблемы з няправільна абрэзаным відарысам пры прайграванні Dolby Vision."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Не паказваць субцітры, якія супадаюць з мовай аўдыё"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Не ўключаць субцітры на той жа мове, што і прайграваны гук. Замест іх уключаюцца прымусовыя субцітры на гэтай мове, калі яны ёсць у відэа."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Звесткі пра мову для паказу"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Які аўдыёструмень апісваюць мова, кодэк і колькасць каналаў, паказаныя пры элеменце.[CR][Прайгравальнік][Прадвызначана] Мова, якая звычайна будзе прайгравацца.[CR][Прадвызначана] Мова па змаўчанні для медыя. Калі не зададзена, паказваецца найлепшы аўдыёструмень.[CR][Найлепшы] Найлепшы аўдыёструмень паводле якасці кодэка і колькасці каналаў."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Прайгравальнік"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Прадвызначана"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Найлепшы"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Выкарыстоўваць пашырэнні Dolby Vision"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Выкарыстоўвайце сістэмныя пашырэнні Dolby Vision для правільнага паказу відэа Dolby Vision профіляў 5, 7 (без рэканструкцыі FEL), 8 і 10."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} і {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} і {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} або {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} або {1}"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "Кіраванне версіямі"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "Дадаць як версію да..."
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "Абраць тып"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "Аперацыя не падтрымліваецца"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "Абраны фільм мае некалькі версій, што не дазваляе пераўтварыць яго ў версію іншага фільма. Выдаліце версіі з фільма, паўторна прасканіруйце бібліятэку і пераўтварыце іх паасобку."
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "Версія \"{0:s}\" ужо існуе!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "Знойдзена іншая версія фільма"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Знойдзена іншая версія фільма \"{0:s}\": {1:s}. Хочаце пераўтварыць яе ў дадатковую версію арыгінала?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "версія відэа"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "версіі відэа"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "Версія відэа"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "Версіі відэа"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "Дадаць версію"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "Дадаць дадатак"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "Абранае відэа ўжо з'яўляецца версіяй \"{0:s}\" фільма."
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "Абранае відэа з'яўляецца версіяй \"{0:s}\" фільма \"{1:s}\". Хочаце перанесці версію ў гэты фільм?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "Выдаліць версію відэа"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "Версію фільма па змаўчанні нельга выдаліць. Задайце іншую версію па змаўчанні і паспрабуйце зноў."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Вы ўпэўненыя, што хочаце выдаліць версію \"{0:s}\" з бібліятэкі?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "Вы сапраўды хочаце выдаліць '{0:s}' і ўсе яго версіі з бібліятэкі?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "Кіраванне: {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "Зрабіць прадвызначанай"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "Кіраванне версіямі: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "Кіраванне дадаткамі: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "Абранае відэа ўжо з'яўляецца дадаткам \"{0:s}\" фільма."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "Абранае відэа з'яўляецца дадаткам \"{0:s}\" фільма \"{1:s}\". Хочаце перанесці дадатак у гэты фільм?"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "Агляд бібліятэкі"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "Абярыце фільм, які трэба дадаць як версію"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "У бібліятэцы не знойдзена іншых фільмаў."
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "У бібліятэцы не знойдзена падобных фільмаў."
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "Дадаць яшчэ адну версію з гэтага дыска?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "Версію па змаўчанні фільма з некалькімі версіямі нельга дадаць як дадатак да іншага фільма. Спачатку перанясіце або выдаліце астатнія версіі."
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "Вы збіраецеся пераўтварыць дадатак да фільма ў версію фільма. Вы ўпэўненыя?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "Вы збіраецеся пераўтварыць версію фільма ў дадатак да фільма. Вы ўпэўненыя?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "Фільм, які дадаецца, мае некалькі версій.[CR]Тып версіі па змаўчанні будзе абраны ў наступным дыялогу. Астатнія версіі захаваюць свой бягучы тып.[CR]Хочаце працягнуць?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "Версію па змаўчанні фільма з некалькімі версіямі нельга дадаць да іншага фільма. Спачатку перанясіце або выдаліце астатнія версіі."
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "Выдаліць дадатак да відэа"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "Вы ўпэўненыя, што хочаце выдаліць дадатак \"{0:s}\"?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "Прызначыць спіс прайгравання бягучай версіі фільма?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Знойдзена іншая версія фільма \"{0:s}\" у спісе прайгравання {1:s} з {2:s} - працягласць {3:s}. Хочаце пераўтварыць яе ў дадатковую версію арыгінала?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Скасаваць групаванне версіі відэа"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "Версію фільма па змаўчанні нельга выключыць з групы. Задайце іншую версію па змаўчанні і паспрабуйце зноў."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Вы ўпэўненыя, што хочаце выключыць версію \"{0:s}\" з групы?[CR]Яна стане асобным запісам фільма ў бібліятэцы."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Раз'яднаць"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Гэты спіс прайгравання ўжо належыць іншай версіі гэтага фільма."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "Абраны спіс прайгравання ўжо прызначаны іншаму эпізоду. Прызначыць зноў?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "Абраны спіс прайгравання ўжо прызначаны іншай версіі фільма. Прызначыць зноў?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "Абраны спіс прайгравання агульны для некалькіх эпізодаў. Выкарыстаць яго і для гэтага элемента?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Гэты спіс прайгравання ўсё яшчэ выкарыстоўваецца іншай версіяй фільма, таму яго не ўдалося прызначыць зноў."
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "Не зважаць на розныя версіі відэа пры сканаванні"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Абярыце дзеянне сканера для розных версій відэа.[CR][Адключана] Дадаваць версіі відэа ў бібліятэку як асобныя запісы.[CR][Пытацца] Пытацца, ці дадаваць розныя версіі асобна, ці групаваць з арыгіналам.[CR][Аўтаматычна] Аўтаматычна ствараць і групаваць дадатковыя версіі з арыгіналам."
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "Не зважаць на дадаткі да відэа пры сканаванні"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Абярыце дзеянне сканера для дадаткаў да відэа ў каталогу \"extras\".[CR][Уключана] Скануе дадаткі да відэа як звычайныя відэа.[CR][Адключана] Дадае дадаткі да відэа ў бібліятэку да адпаведнага відэа."
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "Рэсурсы"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "Дадаткі"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "Сінхранізаваць гучнасць з аддаленымі прайгравальнікамі UPnP"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "Калі абрана, гучнасць аддаленага прайгравальніка будзе сінхранізавана з гучнасцю гэтай праграмы.[CR]Увага: агульная гучнасць сістэмы можа адрознівацца ад гучнасці праграмы - яны кіруюцца незалежна.[CR]Гэта можа прывесці да таго, што аддалены прайгравальнік будзе ўсталяваны на 100% гучнасці, калі праграма мае 100% гучнасці, але агульная гучнасць сістэмы меншая."
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "Абраць тып версіі"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "Новы тып..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "Новы тып версіі"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "Абраць назву дадатка"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "Новая назва..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "Новая назва дадатка"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Групаваць розныя версіі відэа"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Рабіць найноўшую версію прадвызначанай"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Робіць апошнюю прасканіраваную версію фільма прадвызначанай версіяй фільма.[CR]Дапамагае распазнаць новыя версіі фільмаў як нядаўна дададзеныя і знайсці іх, калі ўключаны фільтр \"Непрагледжанае\" бібліятэкі."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Атрымліваць афармленне"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Вызначае, ці атрымліваецца афармленне сінхронна падчас скрэйпінгу, ці ў фонавым рэжыме пасля яго.[CR][Падчас скрэйпінгу] Афармленне атрымліваецца сінхронна падчас скрэйпінгу. Гэта значна падаўжае час скрэйпінгу.[CR][Пасля скрэйпінгу][Прадвызначана] Афармленне атрымліваецца ў фонавым рэжыме пасля скрэйпінгу. Мініяцюры акцёраў могуць з'явіцца не адразу."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Падчас скрэйпінгу"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Пасля скрэйпінгу"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Паказваць версіі фільмаў асобна"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Уключыце, каб паказваць асобныя версіі ў выглядзе фільмаў, выключыце, каб групаваць іх"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "Стандартнае выданне"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "Пашыранае выданне"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "Версія без рэйтынгу"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "Версія без цэнзуры"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "Рэмастэрынгавая версія"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "Пракатная версія"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "Рэжысёрская версія"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "Спецыяльнае выданне"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "Абмежаванае выданне"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "Поўнае выданне"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "Фінальная версія"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "Супер-дупер версія"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "Калекцыйнае выданне"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "Найлепшае калекцыйнае выданне"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "Выданне Criterion Collection"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "Фанацкі мантаж"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "Чорна-белае выданне"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "Юбілейнае выданне да 10-годдзя"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "Юбілейнае выданне да 20-годдзя"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "Юбілейнае выданне да 25-годдзя"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "Юбілейнае выданне да 30-годдзя"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "Юбілейнае выданне да 40-годдзя"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "Юбілейнае выданне да 50-годдзя"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "Пацвярджаць выдаленне файлаў"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "Калі ўключана, пры выдаленні файлаў будзе паказвацца дыялог пацвярджэння. Калі выключана, файлы будуць выдаляцца без пацвярджэння карыстальніка."
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "Змена манітора можа патрабаваць перазапуску."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} дБ"
