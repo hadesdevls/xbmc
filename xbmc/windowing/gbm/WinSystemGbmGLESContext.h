@@ -879,6 +879,7 @@ private:
   //! the settings (m_dvEngine), taken for this native output with its first frame presented ...
   CDVAhead::Mode m_dvAheadMode = CDVAhead::Mode::NEEDED;
   bool m_dvAheadModeRead = false; //!< ... in a transport mode (DVAheadWanted())
+  bool m_dvAheadMissesTold = false; //!< ... nvidia-drm's rule told in the log (DVAheadWanted())
   //! The commit of the last frame did not wait for its flip, which is not known to have come
   bool m_dvAheadPending = false;
   bool m_dvAheadLost = false; //!< ... and did not come when it was waited for (told once)

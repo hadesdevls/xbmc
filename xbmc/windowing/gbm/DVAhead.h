@@ -115,7 +115,7 @@ public:
     // end the other)
     const bool byTime = m_needed && SamePeriod(periodMs, m_neededPeriod);
     const bool byMisses = MissesCallForIt(periodMs);
-    if (!byTime && !byMisses && m_average >= (aside ? 1.0 : HEAVY) * periodMs)
+    if (!m_missesOnly && !byTime && !byMisses && m_average >= (aside ? 1.0 : HEAVY) * periodMs)
     {
       m_needed = true;
       m_neededPeriod = periodMs;
@@ -131,6 +131,19 @@ public:
 
   //! The average that Measured() last decided with
   double Average() const { return m_average; }
+
+  /*!
+   * \brief Hades: only measured misses call for frames ahead (PresentedWaiting()), never the GPU
+   *        time of the frames (Measured()), where frames ahead have not been tried on the driver:
+   *        on nvidia-drm, its commits that do not wait, its out-fences and the buffer kept on the
+   *        screen have never run in Hades' tests. An RTX 4080 SUPER at 50 or 60 Hz takes 7 to 18 ms
+   *        of the 16.7 of a refresh for a frame with its enhancement layer, which the half of the
+   *        period takes for frames ahead, while Dolby Vision at 60 Hz works there the way that
+   *        waits (1.0 RC2: 601 frames in 10 s). A GPU whose frames miss their refreshes again and
+   *        again (a GT 1030: 46 to 49 ms of 41.7) still gets them. ALWAYS still asks for them.
+   */
+  void SetMissesOnly(bool missesOnly) { m_missesOnly = missesOnly; }
+  bool MissesOnly() const { return m_missesOnly; }
 
   /*!
    * \brief Hades: a frame presented the way that waits, of the video playing, without GUI elements
@@ -222,7 +235,8 @@ public:
   //! one video to the next: the first frames of the next one then have it too.
   bool Needed(double periodMs) const
   {
-    return (m_needed && SamePeriod(periodMs, m_neededPeriod)) || MissesCallForIt(periodMs);
+    return (!m_missesOnly && m_needed && SamePeriod(periodMs, m_neededPeriod)) ||
+           MissesCallForIt(periodMs);
   }
 
   //! Hades: ... because frames presented the way that waits missed their refreshes
@@ -335,6 +349,7 @@ private:
   double m_sum = 0.0;
   double m_windowPeriod = 0.0;
   double m_average = 0.0;
+  bool m_missesOnly = false; //!< Hades: SetMissesOnly()
   bool m_needed = false;
   double m_neededPeriod = 0.0;
   unsigned int m_failures = 0;
