@@ -1334,6 +1334,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$ADDON[skin.estuary 52717]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),audio_decoded)">$ADDON[skin.estuary 52718]$VAR[HadesAudioWhyVar].</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),unknown_output)">$ADDON[skin.estuary 52719]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),second_view) + String.IsEqual(Window(Home).Property(hades.sum.arg),slow)">$ADDON[skin.estuary 54361]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),second_view) + String.IsEqual(Window(Home).Property(hades.sum.arg),dvipt)">$ADDON[skin.estuary 54362]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_as_sdr)">$ADDON[skin.estuary 52596]</value>
 	</variable>
 	<variable name="HadesSumTodoVar">

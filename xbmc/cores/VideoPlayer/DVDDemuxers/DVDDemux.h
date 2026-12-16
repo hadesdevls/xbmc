@@ -197,11 +197,15 @@ public:
   std::shared_ptr<AVContentLightMetadata> contentLightMetaData;
 
   std::string stereo_mode; // expected stereo mode
-  //! Hades: the two eyes are coded as two views (H.264 MVC), which a decoder of its own gives
-  //! and which go on as one picture, side by side (see KODI::MULTIVIEW); stereo_mode says that
-  //! picture
+  //! Hades: the two eyes are coded as two views (H.264 MVC, MV-HEVC), which a decoder that
+  //! outputs both gives and which go on as one picture, side by side (see KODI::MULTIVIEW);
+  //! stereo_mode says that picture
   bool multiview = false;
   bool multiviewBaseRight = false; //!< ... and the base view is the right eye
+  //! Hades: ... or they are, and only the base view plays because the stream is Dolby Vision whose
+  //! base layer is no picture by itself (KODI::MULTIVIEW::KeptToOneView()), where both would
+  //! otherwise be decoded: the player information says so
+  bool multiviewKeptToOne = false;
   StreamHdrType hdr_type = StreamHdrType::HDR_TYPE_NONE; // type of HDR for this stream (hdr10, etc)
   AVDOVIDecoderConfigurationRecord dovi{};
 #ifdef HAVE_DVBRIDGE

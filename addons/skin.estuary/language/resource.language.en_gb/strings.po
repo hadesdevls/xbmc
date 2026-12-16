@@ -1402,15 +1402,15 @@ msgid "For a 3D TV or projector. While Hades draws in a split 3D mode (over/unde
 msgstr ""
 
 #: system/settings/settings.xml
-#. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
+#. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC; MV-HEVC) are decoded
 msgctxt "#51721"
-msgid "Decode both views of 3D Blu-ray video (MVC)"
+msgid "Decode both views of 3D video (Blu-ray MVC, MV-HEVC)"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Setting help of #51721
 msgctxt "#51722"
-msgid "A 3D Blu-ray stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor. The display must be on when Hades starts. Takes effect from the next video."
+msgid "A 3D Blu-ray, and a 3D video in MV-HEVC (spatial video of an iPhone or a Vision Pro, 3D films made for the Vision Pro), stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor; where it cannot keep up, the video goes back to 2D. A 3D video in Dolby Vision (profile 20) plays one picture, in 2D. The display must be on when Hades starts. Takes effect from the next video."
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -5364,4 +5364,16 @@ msgstr ""
 #. Hades, player information: row 3D of the output page: a mode of a 3D layout that Hades does not draw
 msgctxt "#54360"
 msgid "Another 3D layout"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: a 3D video of two views went back to 2D, the processor did not keep up with both
+msgctxt "#54361"
+msgid "Back to 2D: the processor did not decode both views of this 3D video in time."
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: a 3D video in Dolby Vision profile 20 plays one view, rebuilt
+msgctxt "#54362"
+msgid "Dolby Vision 3D (profile 20): one view is shown in 2D, rebuilt with its metadata."
 msgstr ""

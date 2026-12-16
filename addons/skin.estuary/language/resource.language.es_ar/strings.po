@@ -1208,16 +1208,16 @@ msgid "For a 3D TV or projector. While Hades draws in a split 3D mode (over/unde
 msgstr "Para una tele o proyector 3D. Mientras Hades dibuja en un modo 3D dividido (arriba/abajo o lado a lado), se lo dice a la pantalla por HDMI y esta pasa a 3D por sí sola. El frame packing, que conserva los dos ojos a resolución completa, se usa donde lo tienen la pantalla y el controlador gráfico (Hades dibuja entonces arriba/abajo, también para un video lado a lado); si no, el formato de mitades que se dibuja. Para una película en frame packing, activá «Ajustar la tasa de refresco de la pantalla», porque HDMI tiene frame packing solo para 1080p a 24 Hz. Donde la pantalla no tiene modo 3D a la frecuencia de un video (uno de 30p, por ejemplo), se usa el modo 3D al doble de esa frecuencia y cada imagen se muestra dos veces. La pantalla debe estar encendida cuando arranca Hades. Esperá un cambio más de modo de pantalla al empezar y al terminar un video 3D. Apagado: las dos mitades salen como una imagen 2D normal y pasás la pantalla a 3D a mano. Desactivalo si un video 3D muestra una imagen negra o rota. Sin pantalla 3D no cambia nada. Se aplica la próxima vez que se fije el modo de pantalla."
 
 #: system/settings/settings.xml
-#. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
+#. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC; MV-HEVC) are decoded
 msgctxt "#51721"
-msgid "Decode both views of 3D Blu-ray video (MVC)"
-msgstr "Decodificar las dos vistas del video de Blu-ray 3D (MVC)"
+msgid "Decode both views of 3D video (Blu-ray MVC, MV-HEVC)"
+msgstr "Decodificar las dos vistas del video 3D (MVC de Blu-ray, MV-HEVC)"
 
 #: system/settings/settings.xml
 #. Setting help of #51721
 msgctxt "#51722"
-msgid "A 3D Blu-ray stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor. The display must be on when Hades starts. Takes effect from the next video."
-msgstr "Un Blu-ray 3D guarda una imagen distinta para cada ojo. Automático (lo predeterminado): Hades usa las dos imágenes cuando tu pantalla dice que puede mostrar 3D, y en cualquier otra pantalla reproduce la imagen normal en 2D. Siempre: usa las dos imágenes en cualquier pantalla, para anteojos anaglifo o para una pantalla 3D que no se anuncia. Apagado: siempre en 2D. Las dos imágenes las decodifica el procesador. La pantalla debe estar encendida cuando arranca Hades. Se aplica desde el siguiente video."
+msgid "A 3D Blu-ray, and a 3D video in MV-HEVC (spatial video of an iPhone or a Vision Pro, 3D films made for the Vision Pro), stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor; where it cannot keep up, the video goes back to 2D. A 3D video in Dolby Vision (profile 20) plays one picture, in 2D. The display must be on when Hades starts. Takes effect from the next video."
+msgstr "Un Blu-ray 3D, y un video 3D en MV-HEVC (video espacial de un iPhone o de unas Vision Pro, películas 3D hechas para las Vision Pro), guarda una imagen distinta para cada ojo. Automático (lo predeterminado): Hades usa las dos imágenes cuando tu pantalla dice que puede mostrar 3D, y en cualquier otra pantalla reproduce la imagen normal en 2D. Siempre: usa las dos imágenes en cualquier pantalla, para anteojos anaglifo o para una pantalla 3D que no se anuncia. Apagado: siempre en 2D. Las dos imágenes las decodifica el procesador; si no llega a tiempo, el video vuelve a 2D. Un video 3D en Dolby Vision (perfil 20) se reproduce con una imagen, en 2D. La pantalla debe estar encendida cuando arranca Hades. Se aplica desde el siguiente video."
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Player information, Dolby Vision output: reconstructed and mapped to SDR, for an output that takes no HDR10
@@ -5171,3 +5171,15 @@ msgstr "Lado a lado, sin avisar: poné la pantalla en 3D a mano"
 msgctxt "#54360"
 msgid "Another 3D layout"
 msgstr "Otra disposición 3D"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: a 3D video of two views went back to 2D, the processor did not keep up with both
+msgctxt "#54361"
+msgid "Back to 2D: the processor did not decode both views of this 3D video in time."
+msgstr "Vuelta a 2D: el procesador no decodificaba a tiempo las dos vistas de este video 3D."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence: a 3D video in Dolby Vision profile 20 plays one view, rebuilt
+msgctxt "#54362"
+msgid "Dolby Vision 3D (profile 20): one view is shown in 2D, rebuilt with its metadata."
+msgstr "Dolby Vision 3D (perfil 20): se muestra una vista en 2D, reconstruida con sus metadatos."

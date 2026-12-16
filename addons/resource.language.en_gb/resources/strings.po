@@ -26721,13 +26721,13 @@ msgstr ""
 #. Hades: label of setting "videoplayer.hades3dmvc"; translated in Estuary (#51721)
 #: system/settings/settings.xml
 msgctxt "#59960"
-msgid "Decode both views of 3D Blu-ray video (MVC)"
+msgid "Decode both views of 3D video (Blu-ray MVC, MV-HEVC)"
 msgstr ""
 
 #. Hades: help of setting "videoplayer.hades3dmvc"; translated in Estuary (#51722)
 #: system/settings/settings.xml
 msgctxt "#59961"
-msgid "A 3D Blu-ray stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor. The display must be on when Hades starts. Takes effect from the next video."
+msgid "A 3D Blu-ray, and a 3D video in MV-HEVC (spatial video of an iPhone or a Vision Pro, 3D films made for the Vision Pro), stores a separate picture for each eye. Automatic (the default): Hades uses both pictures when your display says it can show 3D, and plays the normal 2D picture on any other display. Always: use both pictures on any display, for anaglyph glasses or for a 3D display that does not announce itself. Off: always 2D. Decoding both pictures is done by the processor; where it cannot keep up, the video goes back to 2D. A 3D video in Dolby Vision (profile 20) plays one picture, in 2D. The display must be on when Hades starts. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvstepmode"; translated in Estuary (#51747)

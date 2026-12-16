@@ -13,13 +13,26 @@
 #include <cstdint>
 #include <optional>
 
+struct AVCodec;
 struct AVFrame;
+
+namespace KODI::MULTIVIEW
+{
+/*!
+ * rief The decoder that outputs both views of a stream of this codec, where this build of
+ *        FFmpeg has one: h264_mvc for H.264 (DECODER_NAME), FFmpeg's own HEVC decoder where it
+ *        takes the option that asks for the views (HEVC_DECODER_NAME, DECODER_VIEWS_OPTION: FFmpeg
+ *        7.1 and later); nothing for any other codec
+ * \param codecId an AVCodecID
+ */
+const AVCodec* DecoderOfTwoViews(int codecId);
+} // namespace KODI::MULTIVIEW
 
 /*!
  * \brief Makes one picture of the two views of an access unit
  *
- * The decoder of a stream that codes its two eyes as two views (H.264 MVC) gives each view as
- * a picture of its own. Kodi shows a stereoscopic video from one picture that holds both eyes,
+ * The decoder of a stream that codes its two eyes as two views (H.264 MVC, MV-HEVC) gives each
+ * view as a picture of its own. Kodi shows a stereoscopic video from one picture that holds both eyes,
  * so the two pictures of an access unit are put side by side here, at their full size, the left
  * eye on the left, and that picture goes on as the picture of the decoder.
  *
@@ -30,7 +43,12 @@ struct AVFrame;
 class CMultiviewPacker
 {
 public:
-  explicit CMultiviewPacker(KODI::MULTIVIEW::BaseEye baseEye);
+  /*!
+   * \param baseEye the eye of the base view, as the container says it
+   * \param eyeFromPictures a picture of the base view may say its own eye, which is believed
+   *        first (MV-HEVC: KODI::MULTIVIEW::EyeOfBaseView())
+   */
+  explicit CMultiviewPacker(KODI::MULTIVIEW::BaseEye baseEye, bool eyeFromPictures = false);
   ~CMultiviewPacker();
 
   CMultiviewPacker(const CMultiviewPacker&) = delete;
@@ -68,6 +86,14 @@ public:
   //! The second view cannot be had for this stream, for a reason that is not one of the pictures
   void Fail(const char* reason);
 
+  /*!
+   * rief A picture went out: how the playback kept up with it (KODI::MULTIVIEW::Paced()). Where
+   *        the processor is taken not to keep up, the second view is given up (GivenUp(), Slow())
+   */
+  void Paced(bool late, bool judged);
+  //! Whether the second view was given up because the processor did not keep up
+  bool Slow() const { return m_slow; }
+
   //! Whether the stream should go back to the decoder of every other stream, for its base view
   bool GivenUp() const;
   //! ... and why, in words for the log
@@ -84,6 +110,12 @@ private:
   Result Out(AVFrame* frame, bool packed, bool paired);
 
   const KODI::MULTIVIEW::BaseEye m_baseEye;
+  const bool m_eyeFromPictures;
+  //! the eye that a picture said its base view is, once said in the log where the container says
+  //! the other one
+  bool m_eyeTold{false};
+  KODI::MULTIVIEW::Pace m_pace;
+  bool m_slow{false};
   AVFrame* m_waiting{nullptr}; //!< the picture that waits for the other view of its access unit
   std::optional<KODI::MULTIVIEW::View> m_waitingView; //!< ... and what it is, when one waits
   AVFrame* m_packed{nullptr}; //!< where a picture of two views is made

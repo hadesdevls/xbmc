@@ -25,6 +25,7 @@
 #include "commons/Exception.h"
 #include "cores/FFmpeg.h"
 #include "cores/MenuType.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/MultiviewPacker.h"
 #include "cores/VideoPlayer/MultiviewChoice.h"
 #ifdef HAVE_LIBBLURAY
 #include "DVDInputStreams/DVDInputStreamBlurayFile.h"
@@ -70,6 +71,7 @@ extern "C"
 #include <libavutil/dovi_meta.h>
 #include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
+#include <libavutil/stereo3d.h>
 }
 
 #ifdef HAVE_DVBRIDGE
@@ -3958,15 +3960,21 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           st->stereo_mode = stereoMode;
 
         // Hades: a track whose two eyes are coded as two views (H.264 MVC, as a Matroska file
-        // made of a 3D Blu-ray has it) is announced as what its decoder gives, one picture with
-        // both eyes side by side, and marked for that decoder. Only when the private data of the
-        // codec says that there is a second view, the setting allows it, this build has that
-        // decoder and the container names no layout within the picture
+        // made of a 3D Blu-ray has it; MV-HEVC, as MP4 files of spatial video and 3D films for the
+        // Vision Pro have it) is announced as what its decoder gives, one picture with both eyes
+        // side by side, and marked for that decoder. Only when the private data of the codec says
+        // that there is a second view (and for HEVC carries what decodes it), the setting allows
+        // it, this build has that decoder and the container names no layout within the picture
         // (KODI::MULTIVIEW::TwoViews): any other track is the stream it always was.
-        if (pStream->codecpar->codec_id == AV_CODEC_ID_H264 &&
-            pStream->codecpar->extradata_size > 0 &&
-            KODI::MULTIVIEW::HasMvcConfiguration(pStream->codecpar->extradata,
-                                                 pStream->codecpar->extradata_size))
+        const bool h264Views = pStream->codecpar->codec_id == AV_CODEC_ID_H264 &&
+                               pStream->codecpar->extradata_size > 0 &&
+                               KODI::MULTIVIEW::HasMvcConfiguration(
+                                   pStream->codecpar->extradata, pStream->codecpar->extradata_size);
+        const bool hevcViews = pStream->codecpar->codec_id == AV_CODEC_ID_HEVC &&
+                               pStream->codecpar->extradata_size > 0 &&
+                               KODI::MULTIVIEW::MvHevcDeclared(pStream->codecpar->extradata,
+                                                               pStream->codecpar->extradata_size);
+        if (h264Views || hevcViews)
         {
           const std::string containerMode = st->stereo_mode;
           // (where the file declares the second view, as FFmpeg says it: Hades' ffmpeg-9953 reads
@@ -3982,45 +3990,82 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
                   ? "its stream only (a subset sequence parameter set; nothing in its codec data or "
                     "the file)"
                   : declared->value;
+          const char* const kind =
+              h264Views ? "H.264 with a second view (MVC)" : "HEVC with a second view (MV-HEVC)";
           KODI::MULTIVIEW::Track track;
-          track.h264 = true;
+          track.h264 = h264Views;
+          track.hevc = hevcViews;
           const int setting = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
               CSettings::SETTING_VIDEOPLAYER_HADES3DMVC);
           CWinSystemBase* const winSystem = CServiceBroker::GetWinSystem();
           track.allowed =
               KODI::MULTIVIEW::Allowed(setting, winSystem && winSystem->HasStereoDisplay());
-          track.decoder = avcodec_find_decoder_by_name(KODI::MULTIVIEW::DECODER_NAME) != nullptr;
+          track.decoder =
+              KODI::MULTIVIEW::DecoderOfTwoViews(pStream->codecpar->codec_id) != nullptr;
           track.extradata = pStream->codecpar->extradata;
           track.extradataSize = pStream->codecpar->extradata_size;
           track.stereoMode = containerMode;
+          // (HEVC: what the container says of the eyes, as FFmpeg gives it, and its Dolby Vision)
+          if (const AVPacketSideData* stereo = av_packet_side_data_get(
+                  pStream->codecpar->coded_side_data, pStream->codecpar->nb_coded_side_data,
+                  AV_PKT_DATA_STEREO3D);
+              stereo && stereo->size >= sizeof(AVStereo3D))
+          {
+            const auto* s = reinterpret_cast<const AVStereo3D*>(stereo->data);
+            track.inverted = (s->flags & AV_STEREO3D_FLAG_INVERT) != 0;
+            if (s->type == AV_STEREO3D_UNSPEC || s->type == AV_STEREO3D_FRAMESEQUENCE)
+              track.layout = s->view == AV_STEREO3D_VIEW_LEFT || s->view == AV_STEREO3D_VIEW_RIGHT
+                                 ? KODI::MULTIVIEW::ContainerLayout::ONE_EYE
+                                 : KODI::MULTIVIEW::ContainerLayout::TWO_VIEWS;
+            else
+              track.layout = KODI::MULTIVIEW::ContainerLayout::OTHER;
+          }
+          track.dvProfile = st->dovi.dv_profile;
+          track.dvCompatibility = st->dovi.dv_bl_signal_compatibility_id;
+          const bool setsThere =
+              h264Views || KODI::MULTIVIEW::MvHevcSecondLayer(pStream->codecpar->extradata,
+                                                              pStream->codecpar->extradata_size);
+          const bool keptToOne =
+              hevcViews && KODI::MULTIVIEW::KeptToOneView(track.dvProfile, track.dvCompatibility);
           if (const auto baseEye = KODI::MULTIVIEW::TwoViews(track))
           {
             st->multiview = true;
             st->multiviewBaseRight = *baseEye == KODI::MULTIVIEW::BaseEye::RIGHT;
             st->stereo_mode = KODI::MULTIVIEW::PACKED_STEREO_MODE;
-            ConfigureOffsetMetadata(pStream, st);
+            // (the depth of subtitles of a 3D Blu-ray: H.264 only)
+            if (h264Views)
+              ConfigureOffsetMetadata(pStream, st);
             CLog::Log(LOGINFO,
-                      "CDVDDemuxFFmpeg::AddStream - stream {}: H.264 with a second view (MVC), "
-                      "declared by {}; both views are to be decoded, the base view as the {} eye "
-                      "(the container says \"{}\")",
-                      pStream->index, declaredBy, st->multiviewBaseRight ? "right" : "left",
-                      containerMode);
+                      "CDVDDemuxFFmpeg::AddStream - stream {}: {}{}; both views are to be decoded, "
+                      "the base view as the {} eye (the container says \"{}\"{})",
+                      pStream->index, kind, h264Views ? ", declared by " + declaredBy : "",
+                      st->multiviewBaseRight ? "right" : "left", containerMode,
+                      track.layout == KODI::MULTIVIEW::ContainerLayout::TWO_VIEWS
+                          ? (track.inverted ? ", eyes reversed" : ", both eyes")
+                          : "");
           }
           else
           {
+            // (Hades: a Dolby Vision 3D video kept to one view says so to the player information)
+            st->multiviewKeptToOne = keptToOne && track.allowed && track.decoder && setsThere;
             CLog::Log(LOGINFO,
-                      "CDVDDemuxFFmpeg::AddStream - stream {}: H.264 with a second view (MVC), "
-                      "declared by {}, that is not decoded ({}); its base view plays, as before",
-                      pStream->index, declaredBy,
+                      "CDVDDemuxFFmpeg::AddStream - stream {}: {}{} that is not decoded ({}); its "
+                      "base view plays, as before",
+                      pStream->index, kind, h264Views ? ", declared by " + declaredBy + "," : "",
                       !track.allowed && setting == KODI::MULTIVIEW::SETTING_AUTOMATIC
                           ? "the setting is on automatic and the display does not say that it "
                             "takes 3D"
                       : !track.allowed ? "the setting is off"
                       : !track.decoder ? "this build has no decoder for it"
-                                       : "the container names another layout");
+                      : !setsThere
+                          ? "the private data of the track does not carry the parameter sets of "
+                            "the second view"
+                      : keptToOne
+                          ? "Dolby Vision profile 20 whose base layer is in IPT-PQ-c2: one view is "
+                            "rebuilt with its Dolby Vision metadata, in 2D"
+                          : "the container names another layout, or one eye only");
           }
         }
-
 
         if (m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD))
         {

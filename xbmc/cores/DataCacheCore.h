@@ -40,6 +40,12 @@ public:
   std::string GetVideoPixelFormat();
   void SetVideoStereoMode(std::string mode);
   std::string GetVideoStereoMode();
+  //! Hades: why the second view of a 3D video of two views (KODI::MULTIVIEW) is not shown, for the
+  //! player information: "slow" (the processor did not decode both in time, and the video went
+  //! back to its base view), "dvipt" (Dolby Vision whose base layer is no picture by itself: one
+  //! view is rebuilt), or empty
+  void SetVideoSecondView(std::string why);
+  std::string GetVideoSecondView();
   void SetVideoDimensions(int width, int height);
   int GetVideoWidth();
   int GetVideoHeight();
@@ -267,6 +273,7 @@ protected:
     std::string deintMethod;
     std::string pixFormat;
     std::string stereoMode;
+    std::string secondView; //!< Hades: SetVideoSecondView()
     int width;
     int height;
     float fps;

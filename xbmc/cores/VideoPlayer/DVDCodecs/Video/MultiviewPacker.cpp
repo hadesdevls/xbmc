@@ -14,14 +14,31 @@
 
 extern "C"
 {
+#include <libavcodec/avcodec.h>
 #include <libavutil/avutil.h>
 #include <libavutil/dict.h>
 #include <libavutil/frame.h>
 #include <libavutil/imgutils.h>
+#include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
+#include <libavutil/stereo3d.h>
 }
 
 using namespace KODI::MULTIVIEW;
+
+const AVCodec* KODI::MULTIVIEW::DecoderOfTwoViews(int codecId)
+{
+  if (codecId == AV_CODEC_ID_H264)
+    return avcodec_find_decoder_by_name(DECODER_NAME);
+  if (codecId != AV_CODEC_ID_HEVC)
+    return nullptr;
+  const AVCodec* decoder = avcodec_find_decoder_by_name(HEVC_DECODER_NAME);
+  if (!decoder || !decoder->priv_class ||
+      !av_opt_find(const_cast<void*>(static_cast<const void*>(&decoder->priv_class)),
+                   DECODER_VIEWS_OPTION, nullptr, 0, AV_OPT_SEARCH_FAKE_OBJ))
+    return nullptr;
+  return decoder;
+}
 
 namespace
 {
@@ -44,10 +61,26 @@ View Describe(const AVFrame* frame)
   view.format = frame->format;
   return view;
 }
+
+//! What a picture says of its own eye: the 3D reference displays information of MV-HEVC, which
+//! FFmpeg's HEVC decoder gives as AVStereo3D of the type AV_STEREO3D_FRAMESEQUENCE
+PictureEye EyeOf(const AVFrame* frame)
+{
+  const AVFrameSideData* side = av_frame_get_side_data(frame, AV_FRAME_DATA_STEREO3D);
+  if (!side || side->size < sizeof(AVStereo3D))
+    return PictureEye::UNSAID;
+  const auto* stereo = reinterpret_cast<const AVStereo3D*>(side->data);
+  if (stereo->type != AV_STEREO3D_FRAMESEQUENCE)
+    return PictureEye::UNSAID;
+  return stereo->view == AV_STEREO3D_VIEW_LEFT    ? PictureEye::LEFT
+         : stereo->view == AV_STEREO3D_VIEW_RIGHT ? PictureEye::RIGHT
+                                                  : PictureEye::UNSAID;
+}
 } // namespace
 
-CMultiviewPacker::CMultiviewPacker(BaseEye baseEye)
+CMultiviewPacker::CMultiviewPacker(BaseEye baseEye, bool eyeFromPictures)
   : m_baseEye(baseEye),
+    m_eyeFromPictures(eyeFromPictures),
     m_waiting(av_frame_alloc()),
     m_packed(av_frame_alloc())
 {
@@ -95,10 +128,24 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
   if (base->pts != AV_NOPTS_VALUE)
     m_packed->best_effort_timestamp = base->pts;
 
+  // the eye of the base view: what the picture says of it first, where it may say it
+  BaseEye eye = m_baseEye;
+  if (m_eyeFromPictures)
+  {
+    eye = EyeOfBaseView(m_baseEye, EyeOf(base));
+    if (eye != m_baseEye && !m_eyeTold)
+    {
+      m_eyeTold = true;
+      CLog::Log(LOGINFO,
+                "CMultiviewPacker: the stream says that its base view is the {} eye, where the "
+                "container says {}: the stream is believed",
+                BaseOnLeft(eye) ? "left" : "right", BaseOnLeft(m_baseEye) ? "left" : "right");
+    }
+  }
+
   // a base view that goes out alone is what both eyes see
   const AVFrame* second = other ? other : base;
-  const AVFrame* halves[2] = {BaseOnLeft(m_baseEye) ? base : second,
-                              BaseOnLeft(m_baseEye) ? second : base};
+  const AVFrame* halves[2] = {BaseOnLeft(eye) ? base : second, BaseOnLeft(eye) ? second : base};
   for (int half = 0; half < 2; ++half)
   {
     uint8_t* data[4] = {};
@@ -127,6 +174,8 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
 
   m_packed->sample_aspect_ratio = AVRational{size->sarNum, size->sarDen};
   av_frame_remove_side_data(m_packed, AV_FRAME_DATA_VIEW_ID);
+  // (what the base view said of its own eye is no word on the picture of the two)
+  av_frame_remove_side_data(m_packed, AV_FRAME_DATA_STEREO3D);
   // The picture says what it is. The stream was announced the same way, but what a picture
   // says of itself is believed first.
   if (av_dict_set(&m_packed->metadata, "stereo_mode", PACKED_STEREO_MODE, 0) < 0)
@@ -231,6 +280,17 @@ void CMultiviewPacker::Reset()
   av_frame_unref(m_packed);
   m_refused = 0;
   m_withoutPicture = 0;
+  // (the pace is judged anew after a seek, from its grace on)
+  m_pace = {};
+}
+
+void CMultiviewPacker::Paced(bool late, bool judged)
+{
+  if (m_slow || !KODI::MULTIVIEW::Paced(m_pace, late, judged))
+    return;
+  m_slow = true;
+  Fail("the processor does not decode both views in time: the playback fell behind in two "
+       "windows of four seconds in a row");
 }
 
 void CMultiviewPacker::Sent(bool refused)

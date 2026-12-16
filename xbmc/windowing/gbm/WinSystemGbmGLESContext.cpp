@@ -12507,6 +12507,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                                           ADJUST_REFRESHRATE_OFF;
     }
     input.audioWhy = info["hades.audio.why"];
+    input.secondView = CServiceBroker::GetDataCacheCore().GetVideoSecondView();
     const Summary summary = Decide(input);
     info["hades.sum.state"] = SeverityName(summary.state);
     info["hades.sum.code"] = summary.code;

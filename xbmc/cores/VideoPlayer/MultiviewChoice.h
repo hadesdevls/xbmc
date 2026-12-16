@@ -24,28 +24,37 @@ namespace MULTIVIEW
 {
 
 /*!
- * \brief What is decided about a video whose two eyes are coded as two views (H.264 MVC)
+ * \brief What is decided about a video whose two eyes are coded as two views (H.264 MVC, and
+ *        MV-HEVC)
  *
  * A 3D Blu-ray, and a Matroska file made of one, code the left and the right eye as two views
  * of one H.264 stream: a base view that any decoder plays, and a second view that is predicted
- * from it. A decoder that knows both gives each view as a picture of its own, the two of an
- * access unit with the same presentation time. Kodi shows a stereoscopic video from one picture
- * that holds both eyes, so the two are put side by side at their full size, the left eye on the
- * left.
+ * from it. An MV-HEVC stream (Apple's spatial video, the 3D films made for the Vision Pro, of
+ * them those in Dolby Vision profile 20) does the same in HEVC: the second view is a second
+ * layer of the stream. A decoder that knows both gives each view as a picture of its own, the
+ * two of an access unit with the same presentation time. Kodi shows a stereoscopic video from
+ * one picture that holds both eyes, so the two are put side by side at their full size, the
+ * left eye on the left.
  *
  * Here is what that takes to decide, and nothing else: whether a track is such a stream, which
  * eye its base view is, which two pictures are the two views of one access unit, and what to do
- * when one of them does not come. The rule everywhere is that a doubt ends in the base view
- * alone, shown to both eyes, and never in two pictures that do not belong together.
+ * when one of them does not come, or when the processor cannot decode both in time. The rule
+ * everywhere is that a doubt ends in the base view alone, shown to both eyes, and never in two
+ * pictures that do not belong together.
  *
  * Nothing of FFmpeg or of Kodi is used, so that it can be tested by itself.
  */
 
-//! The name of the decoder that outputs both views. The H.264 decoder that every other stream
-//! uses is another one and is never asked for a second view.
+//! The name of the decoder that outputs both views of H.264 MVC. The H.264 decoder that every
+//! other stream uses is another one and is never asked for a second view.
 inline constexpr const char* DECODER_NAME = "h264_mvc";
 
-//! The option of that decoder that names the views to output, and its value for all of them
+//! The name of FFmpeg's own HEVC decoder, which every HEVC stream that the processor decodes
+//! goes to: from FFmpeg 7.1 on it outputs the second view of MV-HEVC too, where its option
+//! view_ids asks for it (two layers at most), and never without (the base view alone)
+inline constexpr const char* HEVC_DECODER_NAME = "hevc";
+
+//! The option of those decoders that names the views to output, and its value for all of them
 inline constexpr const char* DECODER_VIEWS_OPTION = "view_ids";
 inline constexpr const char* DECODER_ALL_VIEWS = "-1";
 
@@ -407,6 +416,458 @@ inline std::optional<BaseEye> BaseEyeOfContainer(std::string_view stereoMode)
   return std::nullopt;
 }
 
+/*!
+ * \name MV-HEVC: the second view is a second layer of the stream
+ * @{
+ */
+
+namespace DETAIL
+{
+inline constexpr int HEVC_NAL_VPS = 32;
+inline constexpr int HEVC_NAL_SPS = 33;
+inline constexpr int HEVC_NAL_PPS = 34;
+//! scalability_mask_flag[1], multiview, of the 16 flags as they are read (the first one highest)
+inline constexpr uint32_t HEVC_SCALABILITY_MULTIVIEW = 1u << 14;
+
+/*!
+ * \brief The bits of a NAL unit as its syntax has them: without the bytes that the stream
+ *        inserts so that no start code stands inside a unit (emulation_prevention_three_byte)
+ *
+ * Reading past the end gives zeros and is remembered: a field that was not all there makes the
+ * whole reading worth nothing (Ok()).
+ */
+class Rbsp
+{
+public:
+  //! \param skip bytes of the unit not read (its header)
+  Rbsp(const uint8_t* nal, size_t size, size_t skip)
+  {
+    m_data.reserve(size);
+    unsigned int zeros = 0;
+    for (size_t i = skip; i < size; ++i)
+    {
+      if (zeros >= 2 && nal[i] == 3)
+      {
+        zeros = 0;
+        continue;
+      }
+      m_data.push_back(nal[i]);
+      zeros = nal[i] == 0 ? zeros + 1 : 0;
+    }
+  }
+
+  uint32_t Bits(unsigned int count)
+  {
+    uint32_t value = 0;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+      uint32_t bit = 0;
+      if (m_bit / 8 < m_data.size())
+        bit = (m_data[m_bit / 8] >> (7 - m_bit % 8)) & 1;
+      else
+        m_overrun = true;
+      ++m_bit;
+      value = value << 1 | bit;
+    }
+    return value;
+  }
+  bool Bit() { return Bits(1) != 0; }
+  void Skip(size_t count)
+  {
+    m_bit += count;
+    if (m_bit > 8 * m_data.size())
+      m_overrun = true;
+  }
+  //! An Exp-Golomb code (ue(v)) of up to 31 leading zeros; a longer one is no reading
+  uint32_t Ue()
+  {
+    unsigned int zeros = 0;
+    while (!Bit())
+    {
+      if (++zeros > 31 || m_overrun)
+      {
+        m_overrun = true;
+        return 0;
+      }
+    }
+    return static_cast<uint32_t>((uint64_t{1} << zeros) - 1 + Bits(zeros));
+  }
+  void Align() { m_bit = (m_bit + 7) / 8 * 8; }
+  bool Ok() const { return !m_overrun; }
+
+private:
+  std::vector<uint8_t> m_data;
+  size_t m_bit{0};
+  bool m_overrun{false};
+};
+
+//! profile_tier_level() (ITU-T H.265 7.3.3), skipped
+inline void SkipProfileTierLevel(Rbsp& bits, bool profilePresent, unsigned int maxSubLayersMinus1)
+{
+  // general_profile_space to general_inbld_flag: 88 bits whatever the profile says
+  if (profilePresent)
+    bits.Skip(88);
+  bits.Skip(8); // general_level_idc
+  bool profile[8] = {};
+  bool level[8] = {};
+  for (unsigned int i = 0; i < maxSubLayersMinus1; ++i)
+  {
+    profile[i] = bits.Bit();
+    level[i] = bits.Bit();
+  }
+  if (maxSubLayersMinus1 > 0)
+    bits.Skip(2 * (8 - maxSubLayersMinus1)); // reserved_zero_2bits
+  for (unsigned int i = 0; i < maxSubLayersMinus1; ++i)
+  {
+    if (profile[i])
+      bits.Skip(88);
+    if (level[i])
+      bits.Skip(8);
+  }
+}
+
+//! sub_layer_hrd_parameters() (E.2.3), skipped
+inline void SkipSubLayerHrd(Rbsp& bits, unsigned int cpbCount, bool subPicture)
+{
+  for (unsigned int i = 0; i < cpbCount; ++i)
+  {
+    bits.Ue(); // bit_rate_value_minus1
+    bits.Ue(); // cpb_size_value_minus1
+    if (subPicture)
+    {
+      bits.Ue(); // cpb_size_du_value_minus1
+      bits.Ue(); // bit_rate_du_value_minus1
+    }
+    bits.Skip(1); // cbr_flag
+  }
+}
+
+//! hrd_parameters() (E.2.2), skipped; false where a count is beyond what it may be
+inline bool SkipHrd(Rbsp& bits, bool commonInfPresent, unsigned int maxSubLayersMinus1)
+{
+  bool nal = false;
+  bool vcl = false;
+  bool subPicture = false;
+  if (commonInfPresent)
+  {
+    nal = bits.Bit();
+    vcl = bits.Bit();
+    if (nal || vcl)
+    {
+      subPicture = bits.Bit();
+      if (subPicture)
+        bits.Skip(8 + 5 + 1 + 5);
+      bits.Skip(4 + 4); // bit_rate_scale, cpb_size_scale
+      if (subPicture)
+        bits.Skip(4); // cpb_size_du_scale
+      bits.Skip(5 + 5 + 5);
+    }
+  }
+  for (unsigned int i = 0; i <= maxSubLayersMinus1; ++i)
+  {
+    const bool fixedGeneral = bits.Bit();
+    const bool fixedWithinCvs = fixedGeneral ? true : bits.Bit();
+    bool lowDelay = false;
+    if (fixedWithinCvs)
+      bits.Ue(); // elemental_duration_in_tc_minus1
+    else
+      lowDelay = bits.Bit();
+    unsigned int cpbCount = 1;
+    if (!lowDelay)
+    {
+      const uint32_t minus1 = bits.Ue();
+      if (minus1 > 31)
+        return false;
+      cpbCount = minus1 + 1;
+    }
+    if (nal)
+      SkipSubLayerHrd(bits, cpbCount, subPicture);
+    if (vcl)
+      SkipSubLayerHrd(bits, cpbCount, subPicture);
+  }
+  return bits.Ok();
+}
+
+/*!
+ * \brief The layer of the second view, where a video parameter set declares a stream of two
+ *        views that FFmpeg's HEVC decoder decodes
+ * \param nal the set, with its header of two bytes
+ * \return the nuh_layer_id of the second view; nothing where the set declares anything else
+ *
+ * What that decoder takes (libavcodec/hevc/ps.c, decode_vps_ext()): a base layer in the stream
+ * (vps_base_layer_internal_flag and vps_base_layer_available_flag), two layers and no more
+ * (vps_max_layers_minus1 equal to 1), at most two layer sets, and an extension of the set whose
+ * only scalability is multiview. A set that declares one layer is one of a 2D stream; one of
+ * three views or more, of another scalability (spatial, SNR, depth) or of an auxiliary layer (an
+ * alpha channel, which x265 also marks as multiview) is not a stereoscopic pair that the decoder
+ * gives: that stream stays the 2D stream it always was. The fields are read as ITU-T H.265 7.3.2.1
+ * and F.7.3.2.1.1 lay them out, up to the layer of the second view
+ * (layer_id_in_nuh[1], or 1 where the set does not say it).
+ */
+inline std::optional<int> SecondViewLayerOfVps(const uint8_t* nal, size_t size)
+{
+  if (!nal || size < 6)
+    return std::nullopt;
+  Rbsp bits(nal, size, 2);
+  bits.Skip(4); // vps_video_parameter_set_id
+  const bool baseInternal = bits.Bit();
+  const bool baseAvailable = bits.Bit();
+  const uint32_t maxLayersMinus1 = bits.Bits(6);
+  const uint32_t maxSubLayersMinus1 = bits.Bits(3);
+  bits.Skip(1); // vps_temporal_id_nesting_flag
+  if (!baseInternal || !baseAvailable || maxLayersMinus1 != 1 || maxSubLayersMinus1 > 6 ||
+      bits.Bits(16) != 0xffff)
+    return std::nullopt;
+
+  SkipProfileTierLevel(bits, true, maxSubLayersMinus1);
+  const bool orderingPresent = bits.Bit();
+  for (uint32_t i = orderingPresent ? 0 : maxSubLayersMinus1; i <= maxSubLayersMinus1; ++i)
+  {
+    bits.Ue(); // vps_max_dec_pic_buffering_minus1
+    bits.Ue(); // vps_max_num_reorder_pics
+    bits.Ue(); // vps_max_latency_increase_plus1
+  }
+  const uint32_t maxLayerId = bits.Bits(6);
+  const uint32_t layerSetsMinus1 = bits.Ue();
+  if (layerSetsMinus1 > 1)
+    return std::nullopt;
+  bits.Skip(static_cast<size_t>(layerSetsMinus1) * (maxLayerId + 1)); // layer_id_included_flag
+  if (bits.Bit()) // vps_timing_info_present_flag
+  {
+    bits.Skip(32 + 32); // vps_num_units_in_tick, vps_time_scale
+    if (bits.Bit()) // vps_poc_proportional_to_timing_flag
+      bits.Ue();
+    const uint32_t hrdCount = bits.Ue();
+    if (hrdCount > layerSetsMinus1 + 1)
+      return std::nullopt;
+    for (uint32_t i = 0; i < hrdCount; ++i)
+    {
+      bits.Ue(); // hrd_layer_set_idx
+      const bool common = i == 0 ? true : bits.Bit();
+      if (!SkipHrd(bits, common, maxSubLayersMinus1))
+        return std::nullopt;
+    }
+  }
+  if (!bits.Bit()) // vps_extension_flag: a set of one layer
+    return std::nullopt;
+  bits.Align(); // vps_extension_alignment_bit_equal_to_one
+
+  // vps_extension()
+  SkipProfileTierLevel(bits, false, maxSubLayersMinus1);
+  const bool splitting = bits.Bit();
+  if (bits.Bits(16) != HEVC_SCALABILITY_MULTIVIEW)
+    return std::nullopt;
+  unsigned int dimensionLength = 5;
+  if (!splitting)
+    dimensionLength = bits.Bits(3) + 1; // dimension_id_len_minus1[0]
+  int layer = 1;
+  if (bits.Bit()) // vps_nuh_layer_id_present_flag
+    layer = static_cast<int>(bits.Bits(6)); // layer_id_in_nuh[1]
+  if (!splitting)
+    bits.Skip(dimensionLength); // dimension_id[1][0]
+  if (!bits.Ok() || layer <= 0 || layer > 62)
+    return std::nullopt;
+  return layer;
+}
+
+//! The type and the layer of a NAL unit of HEVC, from its header of two bytes
+struct HevcNal
+{
+  int type{-1};
+  int layer{-1};
+};
+
+inline HevcNal HevcNalHeader(const uint8_t* nal, size_t size)
+{
+  if (!nal || size < 2 || (nal[0] & 0x80))
+    return {};
+  return {(nal[0] >> 1) & 0x3f, ((nal[0] & 1) << 5) | (nal[1] >> 3)};
+}
+
+/*!
+ * \brief Calls \p each with every NAL unit of the private data of an HEVC track: a record of
+ *        the form of 'hvcC' (ISO/IEC 14496-15 8.3.3), with the arrays that FFmpeg appends to it
+ *        from 'lhvC', or units behind start codes (MPEG-TS, an elementary stream)
+ * \return false where the data ends before what it announces
+ */
+template<typename Each>
+bool ForEachHevcNal(const uint8_t* data, size_t size, Each each)
+{
+  if (!data || size < 4)
+    return false;
+  if (data[0] == 1)
+  {
+    if (size < 23)
+      return false;
+    size_t pos = 23;
+    for (unsigned int array = data[22]; array; --array)
+    {
+      if (size - pos < 3)
+        return false;
+      size_t count = Be16(data + pos + 1);
+      pos += 3;
+      for (; count; --count)
+      {
+        if (size - pos < 2)
+          return false;
+        const size_t length = Be16(data + pos);
+        pos += 2;
+        if (size - pos < length)
+          return false;
+        each(data + pos, length);
+        pos += length;
+      }
+    }
+    return true;
+  }
+  // start codes of three bytes (one of four is one of three behind a zero)
+  size_t start = 0;
+  bool open = false;
+  for (size_t i = 0; i + 3 <= size; ++i)
+  {
+    if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 1)
+      continue;
+    if (open)
+    {
+      size_t end = i;
+      while (end > start && data[end - 1] == 0)
+        --end;
+      each(data + start, end - start);
+    }
+    start = i + 3;
+    open = true;
+    i += 2;
+  }
+  if (!open)
+    return false;
+  each(data + start, size - start);
+  return true;
+}
+} // namespace DETAIL
+
+/*!
+ * \brief The layer of the second view of an HEVC track, where its private data declares one that
+ *        FFmpeg's HEVC decoder decodes and carries the parameter sets that decode it
+ *
+ * A stream of two views says so in its video parameter set (DETAIL::SecondViewLayerOfVps()). The
+ * second view is decoded with a sequence and a picture parameter set of its own layer: an MP4 or
+ * MOV file has them in its box 'lhvC', which FFmpeg appends to the record of the base view, and a
+ * track of another container in its private data or nowhere. They are not looked for in the
+ * stream: a file that has them nowhere else than there (a Matroska file made by a muxer that
+ * keeps the base layer's sets only, which FFmpeg's and mkvmerge do) would switch a 3D display to
+ * 3D and back once its first packets were decoded, or never show its second view. Such a track
+ * stays the 2D stream it always was, and the log says why (MvHevcDeclared()).
+ */
+inline std::optional<int> MvHevcSecondLayer(const uint8_t* data, size_t size)
+{
+  std::optional<int> layer;
+  bool sps[64] = {};
+  bool pps[64] = {};
+  const bool whole = DETAIL::ForEachHevcNal(
+      data, size,
+      [&](const uint8_t* nal, size_t length)
+      {
+        const DETAIL::HevcNal header = DETAIL::HevcNalHeader(nal, length);
+        if (header.type == DETAIL::HEVC_NAL_VPS && header.layer == 0 && !layer)
+          layer = DETAIL::SecondViewLayerOfVps(nal, length);
+        else if (header.type == DETAIL::HEVC_NAL_SPS && header.layer >= 0)
+          sps[header.layer] = true;
+        else if (header.type == DETAIL::HEVC_NAL_PPS && header.layer >= 0)
+          pps[header.layer] = true;
+      });
+  if (!whole || !layer || !sps[*layer] || !pps[*layer])
+    return std::nullopt;
+  return layer;
+}
+
+/*!
+ * \brief Whether the private data of an HEVC track declares a second view, with or without the
+ *        parameter sets that decode it (for the log: MvHevcSecondLayer() decides)
+ */
+inline bool MvHevcDeclared(const uint8_t* data, size_t size)
+{
+  bool declared = false;
+  DETAIL::ForEachHevcNal(data, size,
+                         [&](const uint8_t* nal, size_t length)
+                         {
+                           const DETAIL::HevcNal header = DETAIL::HevcNalHeader(nal, length);
+                           if (header.type == DETAIL::HEVC_NAL_VPS && header.layer == 0 &&
+                               DETAIL::SecondViewLayerOfVps(nal, length))
+                             declared = true;
+                         });
+  return declared;
+}
+
+//! What the container says of the layout of an HEVC track, as FFmpeg gives it (AVStereo3D: from
+//! the boxes 'vexu', 'eyes' and 'stri' of MP4 and MOV, from StereoMode of Matroska)
+enum class ContainerLayout
+{
+  NONE, //!< nothing (no AVStereo3D)
+  //! both eyes, not within the picture (AV_STEREO3D_UNSPEC with both eyes, as 'stri' says it, or
+  //! AV_STEREO3D_FRAMESEQUENCE, as Matroska's "both eyes in one block")
+  TWO_VIEWS,
+  ONE_EYE, //!< ... one eye only ('stri' with the left or the right eye alone)
+  OTHER, //!< a layout within the picture (side by side, top and bottom...), or 2D
+};
+
+/*!
+ * \brief The eye of the base view of an HEVC track of two views, by what its container says
+ * \param inverted the container says that the eyes are the other way round
+ *        (AV_STEREO3D_FLAG_INVERT: eye_views_reversed of 'stri', or Matroska's "right eye first")
+ * \param stereoMode what Kodi read of the track's StereoMode, in the words of Matroska, where
+ *        there was no AVStereo3D
+ *
+ * The base view is the left eye (Apple's HEVC Stereo Video Profile: the hero eye aside, the
+ * first view of the stream is the left one) unless the container says that the eyes are the
+ * other way round. A container that says that the track is one eye, or names a layout within the
+ * picture, contradicts two views: the track stays the 2D stream it always was. The stream itself
+ * may say which eye each view is, in its 3D reference displays information
+ * (EyeOfBaseView(): that is believed first).
+ */
+inline std::optional<BaseEye> BaseEyeOfHevcContainer(ContainerLayout layout,
+                                                     bool inverted,
+                                                     std::string_view stereoMode)
+{
+  switch (layout)
+  {
+    case ContainerLayout::NONE:
+      return BaseEyeOfContainer(stereoMode);
+    case ContainerLayout::TWO_VIEWS:
+      return inverted ? BaseEye::RIGHT : BaseEye::LEFT;
+    case ContainerLayout::ONE_EYE:
+    case ContainerLayout::OTHER:
+      break;
+  }
+  return std::nullopt;
+}
+
+//! What a picture of the base view says of its own eye (the 3D reference displays information
+//! SEI of MV-HEVC, which FFmpeg gives as AVStereo3D of the type AV_STEREO3D_FRAMESEQUENCE with
+//! the view of the picture)
+enum class PictureEye
+{
+  UNSAID,
+  LEFT,
+  RIGHT,
+};
+
+/*!
+ * \brief The eye of the base view of a picture: what the stream says of it, else what the
+ *        container says
+ *
+ * The stream is believed first: its 3D reference displays information names the left and the
+ * right view by their view ids (ITU-T H.265 G.14.3.1), written by the encoder that made the
+ * views, where a container's word may come from a later step that knew less.
+ */
+constexpr BaseEye EyeOfBaseView(BaseEye container, PictureEye stream)
+{
+  return stream == PictureEye::LEFT    ? BaseEye::LEFT
+         : stream == PictureEye::RIGHT ? BaseEye::RIGHT
+                                       : container;
+}
+
+//! @}
+
 //! The values of the setting for the two views (videoplayer.hades3dmvc): never,
 inline constexpr int SETTING_OFF = 0;
 //! ... where the display says that it takes stereoscopic 3D,
@@ -430,15 +891,41 @@ constexpr bool Allowed(int setting, bool stereoDisplay)
   return setting == SETTING_ALWAYS || (setting == SETTING_AUTOMATIC && stereoDisplay);
 }
 
+/*!
+ * \brief Whether a Dolby Vision stream of two views is kept to one view: its base layer is in
+ *        IPT-PQ-c2 (profile 20 with base layer signal compatibility 0, which Dolby defines as
+ *        profile 5 does: "None, Dolby Vision proprietary 10 bit", IPT-PQ-C2 of SMPTE ST 2128)
+ *
+ * Such a picture is no picture by itself: shown as it is, its colours are wrong (green and
+ * purple). Only the Dolby Vision bridge rebuilds it, one picture at a time and not a picture of
+ * two eyes, and no display takes Dolby Vision in 3D over HDMI. So its base view plays alone, in
+ * 2D, rebuilt with its metadata (DVBRIDGE::BaseLayerIsNoPicture()). A profile 20 stream whose
+ * base layer is HLG (compatibility 4) is a picture by itself, and goes as any other stream of two
+ * views.
+ */
+constexpr bool KeptToOneView(int dvProfile, int dvCompatibility)
+{
+  return dvProfile == 20 && dvCompatibility == 0;
+}
+
 //! What is known of a track when its stream is made
 struct Track
 {
   bool h264{false};
+  bool hevc{false};
   bool allowed{false}; //!< the setting has both views of such a stream decoded (Allowed())
   bool decoder{false}; //!< this build has the decoder that outputs both views
   const uint8_t* extradata{nullptr}; //!< the private data of the codec
   size_t extradataSize{0};
   std::string_view stereoMode; //!< what the container says of the layout, in the words of Matroska
+  //! HEVC: what the container says of the layout as FFmpeg gives it, and whether it says that the
+  //! eyes are the other way round (BaseEyeOfHevcContainer())
+  ContainerLayout layout{ContainerLayout::NONE};
+  bool inverted{false};
+  //! HEVC: the Dolby Vision configuration of the track (dv_profile, dv_bl_signal_compatibility_id;
+  //! 0 without): KeptToOneView()
+  int dvProfile{0};
+  int dvCompatibility{0};
 };
 
 /*!
@@ -448,11 +935,22 @@ struct Track
  */
 inline std::optional<BaseEye> TwoViews(const Track& track)
 {
-  if (!track.h264 || !track.allowed || !track.decoder)
+  if (!track.allowed || !track.decoder)
     return std::nullopt;
-  if (!HasMvcConfiguration(track.extradata, track.extradataSize))
-    return std::nullopt;
-  return BaseEyeOfContainer(track.stereoMode);
+  if (track.h264)
+  {
+    if (!HasMvcConfiguration(track.extradata, track.extradataSize))
+      return std::nullopt;
+    return BaseEyeOfContainer(track.stereoMode);
+  }
+  if (track.hevc)
+  {
+    if (KeptToOneView(track.dvProfile, track.dvCompatibility) ||
+        !MvHevcSecondLayer(track.extradata, track.extradataSize))
+      return std::nullopt;
+    return BaseEyeOfHevcContainer(track.layout, track.inverted, track.stereoMode);
+  }
+  return std::nullopt;
 }
 
 //! @}
@@ -801,6 +1299,65 @@ inline bool GiveUp(uint64_t paired,
   return (paired == 0 &&
           (alone >= ALONE_UNTIL_GIVEN_UP || unnamedInARow >= UNNAMED_UNTIL_GIVEN_UP)) ||
          refusedInARow >= REFUSED_UNTIL_GIVEN_UP || unshownInARow >= UNSHOWN_UNTIL_GIVEN_UP;
+}
+
+//! Pictures that go out after a start or a seek before the pace is judged (two seconds of film:
+//! the player fills its queue and the display mode may change)
+inline constexpr unsigned int PACE_GRACE = 48;
+//! The pictures over which the pace is judged (four seconds of film)
+inline constexpr unsigned int PACE_WINDOW = 96;
+//! Of them, those that went out while the player was behind, at which a window is a slow one
+//! (one picture in eight)
+inline constexpr unsigned int PACE_LATE_IN_WINDOW = 12;
+//! Slow windows in a row after which the processor is taken not to keep up (eight seconds)
+inline constexpr unsigned int PACE_SLOW_WINDOWS = 2;
+
+//! How the pictures of two views keep up with the playback (Paced())
+struct Pace
+{
+  unsigned int seen{0}; //!< pictures since the start or the last seek, up to PACE_GRACE
+  unsigned int inWindow{0};
+  unsigned int lateInWindow{0};
+  unsigned int slowWindows{0}; //!< slow windows in a row
+};
+
+/*!
+ * \brief A picture went out of the decoder of both views; whether the processor is now taken
+ *        not to keep up, so that the stream goes back to its base view alone, in 2D
+ * \param late the player was behind when the picture went out: it asked the decoder to drop
+ *        pictures to catch up (DVD_CODEC_CTRL_DROP_ANY), which this decoder never does (a view
+ *        would be dropped without the other: CDVDVideoCodecFFmpeg::SetCodecControl()), so the
+ *        player drops them after they are decoded
+ * \param judged the picture counts: the player plays at the normal speed and is not dropping
+ *        what comes before the target of a seek
+ *
+ * Decoding two views takes the processor twice the work of one, without the hardware decoder,
+ * and a 3840x2160 view twice more again. Where that is more than the processor does in time, the
+ * player falls behind and drops pictures, again and again: a 3D picture that judders and jumps.
+ * After a start or a seek the first PACE_GRACE pictures are not judged. Then, when in two windows
+ * in a row of PACE_WINDOW pictures one in eight or more went out while the player was behind,
+ * the stream is given up for its base view, which the hardware decodes where it can (the
+ * reason is said in the log and in the player information). A slow moment does not end the 3D:
+ * one window of it is forgotten by the next that keeps up.
+ */
+inline bool Paced(Pace& pace, bool late, bool judged)
+{
+  if (!judged)
+    return false;
+  if (pace.seen < PACE_GRACE)
+  {
+    ++pace.seen;
+    return false;
+  }
+  ++pace.inWindow;
+  if (late)
+    ++pace.lateInWindow;
+  if (pace.inWindow < PACE_WINDOW)
+    return false;
+  pace.slowWindows = pace.lateInWindow >= PACE_LATE_IN_WINDOW ? pace.slowWindows + 1 : 0;
+  pace.inWindow = 0;
+  pace.lateInWindow = 0;
+  return pace.slowWindows >= PACE_SLOW_WINDOWS;
 }
 
 //! @}

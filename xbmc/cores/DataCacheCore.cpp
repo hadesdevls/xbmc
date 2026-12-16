@@ -145,6 +145,20 @@ std::string CDataCacheCore::GetVideoStereoMode()
   return m_playerVideoInfo.stereoMode;
 }
 
+void CDataCacheCore::SetVideoSecondView(std::string why)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  m_playerVideoInfo.secondView = std::move(why);
+}
+
+std::string CDataCacheCore::GetVideoSecondView()
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  return m_playerVideoInfo.secondView;
+}
+
 void CDataCacheCore::SetVideoDimensions(int width, int height)
 {
   std::unique_lock lock(m_videoPlayerSection);
