@@ -1,7 +1,8 @@
 set(SOURCES RenderSystem.cpp)
 
 set(HEADERS RenderSystem.h
-            RenderSystemTypes.h)
+            RenderSystemTypes.h
+            StereoViews.h)
 
 if(TARGET ${APP_NAME_LC}::OpenGl OR TARGET ${APP_NAME_LC}::OpenGLES)
   list(APPEND SOURCES GLExtensions.cpp

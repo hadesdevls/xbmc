@@ -27,6 +27,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
                       OwnScanout.h
                       StereoGap.h
+                      WholeBuffer.h
                       HdrMoreBits.h
                       DVEngineSettings.h
                       DVPathChoice.h)

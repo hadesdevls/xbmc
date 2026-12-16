@@ -122,6 +122,10 @@ public:
   bool BeginGuiComposite(bool guiWillRender) override;
   void EndGuiComposite() override;
   void CompositeGui() override;
+#ifdef HAVE_DVBRIDGE
+  // (Hades: not while native Dolby Vision has the output)
+  bool VideoLayerInEachEye() const override { return !m_outputHandover.HoldsOutput(); }
+#endif
   // (Hades: the composite into SDR of BT.2020 is none of HDR: IsGuiComposite(), IsSdrWide())
   bool IsHdrComposite() const override { return m_guiCompositing && !m_compositeSdrWide; }
   bool IsGuiComposite() const override { return m_guiCompositing; }
@@ -571,6 +575,9 @@ private:
   //! drawn on, made black before the frame is swapped (StereoGap.h); said once for each layout
   void ClearStereoGap();
   std::array<int, 6> m_stereoGapTold{};
+  //! Hades: the GUI composited over the video of a 3D output was told in kodi.log (CompositeGui());
+  //! told again after the composite is set up again
+  bool m_compositeEyesTold{false};
   //! Hades: low latency presentation (CWinSystemBase::SetLowLatencyPresentation()) as last said
   bool m_lowLatencySaid{false};
   bool m_flipOutputOff{false};

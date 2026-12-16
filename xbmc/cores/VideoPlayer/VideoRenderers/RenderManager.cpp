@@ -443,8 +443,9 @@ void CRenderManager::StereoDepthFrame()
   facts.fixedPixels = settings->GetInt(CSettings::SETTING_SUBTITLES_STEREOSCOPICDEPTH);
   facts.mode = gfx.GetStereoMode();
   facts.stereoVideo = !m_picture.stereoMode.empty() && m_picture.stereoMode != "mono";
-  // the video of a renderer that composites the interface over it (HDR) is drawn once, under the
-  // interface, not in each eye's pass: there is no eye of it to copy
+  // the video of a renderer that composites the interface over it (HDR) is drawn after the
+  // interface's passes (RenderEx(), for each eye: CApplication::Render()), under the interface,
+  // where no eye of it is copied
   facts.drawnInGuiPass = m_pRenderer->IsGuiLayer();
   facts.fullscreen = gfx.IsFullScreenVideo();
   facts.discDepth = m_playerPort->SubtitleDepthFromDisc();
