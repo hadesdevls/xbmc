@@ -30,6 +30,9 @@
 #include "addons/ExtsMimeSupportList.h"
 #include "addons/VFSEntry.h"
 #include "addons/addoninfo/AddonInfo.h"
+#include "application/ApplicationPlay.h"
+#include "dialogs/GUIDialogBusy.h"
+#include "messaging/ApplicationMessenger.h"
 #include "music/MusicDatabase.h"
 #include "music/MusicFileItemClassify.h"
 #if defined(TARGET_ANDROID)
@@ -41,6 +44,11 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
+
+#include <atomic>
+#include <chrono>
+#include <memory>
+#include <utility>
 
 using namespace ADDON;
 using namespace KODI;
@@ -91,6 +99,59 @@ bool HasChaptersInMusicDb(const CURL& url)
 CFileDirectoryFactory::CFileDirectoryFactory(void) = default;
 
 CFileDirectoryFactory::~CFileDirectoryFactory(void) = default;
+
+bool CFileDirectoryFactory::CreateKeepingGuiAlive(CFileItem& item,
+                                                  const std::string& mask,
+                                                  bool& isFileFolder)
+{
+  isFileFolder = false;
+  const std::string path{item.GetPath()};
+  if (!CApplicationPlay::AsksAServer(path) || !CServiceBroker::GetAppMessenger()->IsProcessThread())
+  {
+    const std::unique_ptr<IFileDirectory> dir{Create(item.GetURL(), &item, mask)};
+    isFileFolder = dir != nullptr;
+    return true;
+  }
+
+  // the work owns all it uses: the wait may be cancelled before it ends
+  struct Made
+  {
+    Made(const CFileItem& toMake, std::string toMask) : item(toMake), mask(std::move(toMask)) {}
+    CFileItem item;
+    const std::string mask;
+    bool isFileFolder{false};
+  };
+  const auto made = std::make_shared<Made>(item, mask);
+  const auto start = std::chrono::steady_clock::now();
+  const bool ended = CGUIDialogBusy::WaitDetached(
+      [made](const std::atomic<bool>&)
+      {
+        const std::unique_ptr<IFileDirectory> dir{
+            Create(made->item.GetURL(), &made->item, made->mask)};
+        made->isFileFolder = dir != nullptr;
+      },
+      100, true);
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count();
+  if (!ended)
+  {
+    CLog::Log(LOGINFO,
+              "CFileDirectoryFactory: {} is not opened: the wait for its server was cancelled "
+              "after {} ms",
+              CURL::GetRedacted(path), ms);
+    return false;
+  }
+  // the work has ended and let go of it: the item as Create() left it, as if made here
+  item = std::move(made->item);
+  isFileFolder = made->isFileFolder;
+  if (ms >= 100)
+    CLog::Log(LOGINFO,
+              "CFileDirectoryFactory: the server of {} said what is in it in {} ms, the interface "
+              "going on meanwhile",
+              CURL::GetRedacted(path), ms);
+  return true;
+}
 
 // return NULL + set pItem->IsFolder() to remove it completely from list.
 IFileDirectory* CFileDirectoryFactory::Create(const CURL& url, CFileItem* pItem, const std::string& strMask)

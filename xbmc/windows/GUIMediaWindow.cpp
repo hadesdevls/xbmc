@@ -1103,13 +1103,22 @@ bool CGUIMediaWindow::OnClick(int iItem, const std::string &player)
 
   if (!pItem->IsFolder() && pItem->IsFileFolder(FileFolderType::MASK_ONCLICK))
   {
-    XFILE::IFileDirectory *pFileDirectory = nullptr;
-    pFileDirectory = XFILE::CFileDirectoryFactory::Create(pItem->GetURL(), pItem.get(), "");
-    if(pFileDirectory)
+    // (Hades: the interface goes on while a server is asked; Back cancels the click)
+    bool isFileFolder{false};
+    if (!XFILE::CFileDirectoryFactory::CreateKeepingGuiAlive(*pItem, "", isFileFolder))
+      return true;
+    if (isFileFolder)
       pItem->SetFolder(true);
     else if (pItem->IsFolder())
       pItem->SetFolder(false);
-    delete pFileDirectory;
+    // the list may have changed while the server was asked (a refresh, another window): the click
+    // goes on only for the item it was for, still at its place
+    if (m_vecItems->Get(iItem) != pItem)
+    {
+      CLog::Log(LOGINFO, "CGUIMediaWindow::OnClick - {} is no longer in the list: not opened",
+                CURL::GetRedacted(pItem->GetPath()));
+      return true;
+    }
   }
 
   if (pItem->IsScript())
