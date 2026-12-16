@@ -517,6 +517,15 @@ protected:
 
   void HandleMessages();
   void HandlePlaySpeed();
+  /*!
+   * \brief Hades: called by the input on this thread while a read of a packet waits for a source
+   *        that stopped sending (IOControl::READ_WAIT), with how long it has waited: when the
+   *        players have run dry, the player buffers (the clock stops) as HandlePlaySpeed() would,
+   *        and says so on screen
+   */
+  void OnInputWait(std::chrono::milliseconds waited);
+  //! Hades: after the read of a packet: the end of such a wait, in the log
+  void InputWaitEnded();
   bool IsInMenuInternal() const;
   void SynchronizeDemuxer();
   bool IsNearStreamEnd(std::chrono::milliseconds time) const;
@@ -788,6 +797,17 @@ protected:
   XbmcThreads::EndTime<> m_syncTimer;
 
   std::optional<std::chrono::steady_clock::time_point> m_syncStartPtsWait;
+
+  //! Hades: OnInputWait(), given to the input around the reads of packets (ReadPacket())
+  const std::function<void(std::chrono::milliseconds)> m_inputWaitFn{
+      [this](std::chrono::milliseconds waited) { OnInputWait(waited); }};
+  struct InputWaitState
+  {
+    bool active{false}; // a read waits, or waited, for its source
+    bool paused{false}; // and the player stopped its clock for it
+    std::chrono::milliseconds waited{0};
+    std::optional<std::chrono::milliseconds> toldAt; // the notification, last at this wait
+  } m_inputWait;
 
   CEdl m_Edl;
   bool m_SkipCommercials;
