@@ -187,6 +187,10 @@ public:
   //! again for 2 and 3, and the blocks of the display that are there are not read. Kodi probes the
   //! output once more when a video starts (CWinSystemGbm::CheckDisplayChange()).
   unsigned int BaseBlockCopy() const { return m_baseBlockCopy; }
+  //! Hades: the blocks that the EDID counts and that are not in it (EdidMissingBlocks()): it was
+  //! cut where it was read, and what a block that is missing holds (a Dolby Vision block among
+  //! them) is not known; 0 for an EDID that is whole
+  unsigned int EdidMissingBlocks() const { return m_edidMissingBlocks; }
   //! Hades: the shape of the EDID, for the log where Dolby Vision is not taken from it: its size,
   //! its blocks and how each was read, the HDMI Forum EEODB, where the Dolby OUI is in its bytes
   //! and the Dolby VSVDBs (EdidShapeOf())
@@ -291,14 +295,22 @@ private:
   bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
   bool m_rgbQuantizationSelectable = false;
   unsigned int m_baseBlockCopy = 0; //!< Hades: see BaseBlockCopy()
+  unsigned int m_edidMissingBlocks = 0; //!< Hades: see EdidMissingBlocks()
   std::string m_edidShape; //!< Hades: see EdidShape()
 };
 
 //! Hades: the shape of an EDID (CDisplayInfo::EdidShape()), one line: its bytes and blocks, the
-//! extension count of the base block, the HDMI Forum EEODB, the tag and the validity of each block
-//! (up to 16 of them), every place of the Dolby OUI (46 d0 00) in its bytes (up to 8) and the bytes
-//! of each Dolby VSVDB (up to 4)
+//! extension count of the base block, the HDMI Forum EEODB, the blocks that it counts and that are
+//! not there, the tag and the validity of each block (up to 16 of them), every place of the Dolby
+//! OUI (46 d0 00) in its bytes (up to 8), the bytes of each Dolby VSVDB (up to 4) with what its
+//! version and interface say, and the OUI of each other vendor-specific video data block (up to 4)
 std::string EdidShapeOf(const std::vector<uint8_t>& edid);
+//! Hades: the blocks that an EDID counts and that are not in it: its HDMI Forum EEODB where it has
+//! one, as DRM reads it (drm_edid.c: the first data block of block 1, a CTA block of revision 3 or
+//! later), else the extension count of its base block, against the whole blocks that were read. A
+//! driver that cuts the EDID at the extension count of the base block leaves out the blocks that
+//! only the EEODB counts. 0 for an EDID that is whole, or that is not one.
+unsigned int EdidMissingBlocks(const std::vector<uint8_t>& edid);
 //! Hades: the first extension block of the EDID that is byte for byte its block 0; 0 for none
 unsigned int EdidBaseBlockCopy(const std::vector<uint8_t>& edid);
 
