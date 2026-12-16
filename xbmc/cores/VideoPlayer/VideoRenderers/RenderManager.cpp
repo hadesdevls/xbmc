@@ -719,7 +719,13 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
   {
 #ifdef HAVE_DVBRIDGE
     if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    {
       window->SetDVBridgeOverlays(m_renderDebug || m_overlays.HasVisibleOverlay(m_presentsource));
+      // Hades: the GUI pass was left out (CWinSystemGbmGLESContext::GuiPassReusable()): it is the one
+      // that updates the renderer's areas (a change of view mode, of the window), so it is done here
+      if (!gui && window->GuiPassSkipped())
+        m_pRenderer->Update();
+    }
 #endif
 #ifdef HAVE_DVBRIDGE
     // Hades: the pictures queued after the one presented now, measured ahead where they are HDR10

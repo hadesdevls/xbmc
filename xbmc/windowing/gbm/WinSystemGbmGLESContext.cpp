@@ -1975,6 +1975,13 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   }
 
   m_guiWillRender = guiWillRender;
+  m_guiReusing = false;
+#ifdef HAVE_DVBRIDGE
+  // Hades: what the GUI pass of a frame left out leaves to the frames that follow it is known only
+  // for native Dolby Vision output, whose frames are all seen by RenderDVBridge()
+  if (!m_dvState.Captured())
+    m_guiSeen = false;
+#endif
 
   int width = m_nWidth;
   int height = m_nHeight;
@@ -2014,9 +2021,33 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     m_guiFboHeight = height;
     m_guiFboAttachDepth = attachDepth;
     m_guiFboClean = false; // fresh FBO is undefined, force a clear
+    m_guiSeen = false;
+    if (!guiWillRender)
+    {
+      // Hades: made after the pass was left out (a change of size between the decision and here): it
+      // holds nothing, and the next frame draws the GUI (never what the memory of the GPU had)
+      if (m_guiFbo.BeginRender())
+      {
+        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        m_guiFbo.EndRender();
+        m_guiFboClean = true;
+      }
+      CServiceBroker::GetGUI()->GetWindowManager().MarkDirty();
+    }
     CLog::Log(LOGDEBUG, "CWinSystemGbmGLESContext: created GUI FBO {}x{}", width, height);
   }
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: ... which, where nothing is dirty, is what the FBO of the frame before holds
+  if (!guiWillRender)
+  {
+    m_guiReusing = GuiPassReusable();
+    if (m_guiReusing)
+      m_dvGuiReuse.Skipped();
+  }
+  DVGuiReuseTell();
+#endif
   // When GUI render is being skipped, leave the FBO bind/clear out: nothing
   // will draw into it this frame. The FBO's prior sRGB GUI content is
   // implicitly preserved across the skipped frame as a side effect.
@@ -2087,6 +2118,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
   {
     const bool guiEmpty = (GetGUIElementCount() == 0);
     m_guiFboClean = guiEmpty;
+    m_guiSeen = true; // (Hades: the FBO holds what this frame drew, and says if it is empty)
     if (guiEmpty)
       return;
   }
@@ -5354,11 +5386,15 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const auto captures = CServiceBroker::GetCaptureService();
   const bool captured = captures && (!captures->TakeActive(CaptureContent::COMPOSITE).empty() ||
                                      !captures->TakeActive(CaptureContent::VIDEO).empty());
-  const bool overlayFree =
-      m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays && !captured;
+  // Hades: a frame whose GUI pass was left out has the GUI of the frame before (m_guiFboClean says
+  // if it was empty: it is set where the frame was composited, from the count of its elements)
+  const bool guiEmpty = m_guiWillRender ? GetGUIElementCount() == 0 : (m_guiReusing && m_guiFboClean);
+  const bool overlayFree = (m_guiWillRender || m_guiReusing) && guiEmpty && !m_dvOverlays && !captured;
   // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
   // pixels drawn over can be converted above level 0 (CDVGuiLevel)
-  const bool guiElements = m_guiWillRender && GetGUIElementCount() > 0;
+  const bool guiElements = m_guiWillRender ? GetGUIElementCount() > 0 : (m_guiReusing && !m_guiFboClean);
+  if (!overlayFree)
+    m_dvGuiReuse.Frame(CDVGuiReuse::Classify(captured, guiElements), m_guiReusing);
   const bool guiFrame = guiElements && !captured;
   // What earlier sessions found with this GPU, driver and build, before the first frame; and the
   // automatic choices begin this output as its settings say (before the times of its frames are
@@ -6136,6 +6172,42 @@ constexpr int64_t DV_MENUS_SETTLE_MS = 3000;
 // how long after a wake from a suspend the menus wait
 constexpr auto DV_MENUS_AFTER_WAKE = std::chrono::seconds(5);
 } // namespace
+
+CDVGuiReuse::Facts CWinSystemGbmGLESContext::GuiReuseFacts() const
+{
+  CDVGuiReuse::Facts f;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  f.setting = !advanced || advanced->m_videoDVGuiReuse;
+  f.native = m_dvState.Captured();
+  f.compositing = m_guiCompositing && m_compositeShader != nullptr;
+  f.fboReady = m_guiFbo.IsValid() && m_guiFboWidth == m_nWidth && m_guiFboHeight == m_nHeight;
+  f.menus = m_dvMenus || DVMenusSetting();
+  f.partial = DVMenusPartialRedraws();
+  f.stereo = const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode() !=
+             RenderStereoMode::OFF;
+  f.overlays = m_dvOverlays;
+  f.seen = m_guiSeen;
+  return f;
+}
+
+bool CWinSystemGbmGLESContext::GuiPassReusable() const
+{
+  return CDVGuiReuse::Check(GuiReuseFacts()) == CDVGuiReuse::Why::NONE;
+}
+
+void CWinSystemGbmGLESContext::DVGuiReuseTell()
+{
+  // once a frame, where native output is captured: what is told is a change of the reason
+  if (!m_dvState.Captured())
+  {
+    m_dvGuiReuse.Restart();
+    return;
+  }
+  const std::string text = m_dvGuiReuse.Declined(CDVGuiReuse::Check(GuiReuseFacts()));
+  if (!text.empty())
+    CLog::Log(LOGINFO, "{}", text);
+}
 
 CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
 {
@@ -8531,6 +8603,10 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
     ioctls += StringUtils::Format("; {} frames with GUI elements composited by the packer, from "
                                   "the GUI texture (video/dvguiinplace)",
                                   m_dvStats.guiInPlace);
+  // Hades: which frames had something over the picture, and why (CDVGuiReuse)
+  ioctls += m_dvGuiReuse.Line(CServiceBroker::GetGUI()
+                                  ? CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog()
+                                  : -1);
   m_dvLag.Reset();
   // Hades: the GPU time of each pass, where advancedsettings.xml asks for it (dvpasstimes)
   std::vector<dvbridge_pass_time> passes;

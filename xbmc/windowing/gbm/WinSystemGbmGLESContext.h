@@ -31,6 +31,7 @@
 #include "DVEngineSettings.h"
 #include "PresentLag.h"
 #include "DVGuiLevel.h"
+#include "DVGuiReuse.h"
 #include "DVGuiStep.h"
 #include "DVHdr10PlusFill.h"
 #include "DVMenus.h"
@@ -110,6 +111,8 @@ public:
   void EndGuiComposite() override;
   void CompositeGui() override;
   bool IsHdrComposite() const override { return m_guiCompositing; }
+  bool GuiPassReusable() const override;
+  bool GuiPassSkipped() const override { return m_guiReusing; }
 #ifdef HAVE_DVBRIDGE
   static bool DVBridgeRequested(const VideoPicture* picture);
   //! Whether the configured video renderer draws its pictures natively; set before its output
@@ -444,6 +447,14 @@ private:
   bool m_guiFboClean{false};
   // Whether the GUI render pass will run this frame; set by BeginGuiComposite.
   bool m_guiWillRender{true};
+  //! Hades: the GUI pass of this frame is left out and its GUI is the FBO of the frame before
+  //! (CDVGuiReuse; the content of m_guiFboClean is that of the last frame drawn)
+  bool m_guiReusing{false};
+  //! Hades: a frame whose GUI was drawn was composited since the FBO was made (CDVGuiReuse::Facts)
+  bool m_guiSeen{false};
+  CDVGuiReuse m_dvGuiReuse;
+  CDVGuiReuse::Facts GuiReuseFacts() const;
+  void DVGuiReuseTell();
 
   std::unique_ptr<CGuiCompositeShaderGLES> m_compositeShader;
   int m_guiColorTransfer{0};

@@ -1692,7 +1692,10 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
     // Dirty-driven skip: on paths with a persistent framebuffer (D2P plane or
     // HDR GUI compositing FBO), skip Render when no controls dirtied themselves
     // this frame. The persistence keeps the previous OSD on screen for free.
-    if (!m_skipGuiRender && appPlayer->IsRenderingVideoLayer() &&
+    // Hades: ... and with native Dolby Vision output, whose GUI goes over the picture from its FBO
+    // (CWinSystemGbmGLESContext::GuiPassReusable())
+    if (!m_skipGuiRender &&
+        (appPlayer->IsRenderingVideoLayer() || CServiceBroker::GetWinSystem()->GuiPassReusable()) &&
         !CServiceBroker::GetGUI()->GetWindowManager().HasDirtyRegions())
       m_skipGuiRender = true;
     CServiceBroker::GetGUI()->GetWindowManager().FrameMove();

@@ -382,7 +382,9 @@ void CGUIWindowFullScreen::Process(unsigned int currentTime, CDirtyRegionList &d
   // Single-plane: MarkDirtyRegion every frame so the render pass keeps
   // running and draws the next video frame. D2P video plane updates
   // independently.
-  if (!appPlayer->IsRenderingVideoLayer())
+  // Hades: nor with native Dolby Vision output, which draws the picture in RenderEx() whatever the
+  // GUI pass does (WinSystem::GuiPassReusable())
+  if (!appPlayer->IsRenderingVideoLayer() && !CServiceBroker::GetWinSystem()->GuiPassReusable())
     MarkDirtyRegion();
 
   m_controlStats->Reset();
