@@ -613,10 +613,17 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, uns
  * close to a half, under what is drawn over only). top: the highest level the last picture
  * prepared can be drawn at (0 where it is not one of those, or nothing above 0 was made); drawn:
  * the level the last frame packed was drawn at (0 for a frame not packed in the source transport,
- * or not packed); release: the targets of levels 1 and 2 freed; targets: their texture names. */
+ * or not packed); release: the targets of levels 1 and 2 freed; targets: their texture names.
+ * Hades: a picture that the source transport carries in YCbCr at its own size without the residual
+ * of an enhancement layer drawn (not in the IPT tunnel) has level 1 only: a frame with GUI elements
+ * that is composed at it goes out converted (its top 1, its drawn 1; frames drawn directly as
+ * before); gui_converts: the last picture prepared is one of those. See gui_converts() in
+ * dvbridge_render.c for what it saves and changes. */
 #define DVBRIDGE_RENDER_GUI_LEVELS 1
+#define DVBRIDGE_RENDER_GUI_CONVERTS 1
 void dvbridge_render_gui_level(struct dvbridge_renderer *renderer, int level);
 int dvbridge_render_gui_top(const struct dvbridge_renderer *renderer);
+bool dvbridge_render_gui_converts(const struct dvbridge_renderer *renderer);
 int dvbridge_render_gui_drawn(const struct dvbridge_renderer *renderer);
 void dvbridge_render_gui_release(struct dvbridge_renderer *renderer);
 void dvbridge_render_gui_targets(const struct dvbridge_renderer *renderer, unsigned names[2]);
