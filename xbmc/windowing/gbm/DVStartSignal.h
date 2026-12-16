@@ -184,9 +184,25 @@ public:
   {
     m_pending = true;
     m_sentMs = nowMs;
+    m_back = false;
+    m_backMs = 0;
   }
   bool Pending() const { return m_pending; }
   int64_t SentMs() const { return m_sentMs; }
+  //! Hades: VideoPlayer and the audio engine were told at nowMs that the display is back
+  //! (SendDisplayReset(), after the delay that the user set for a change of the refresh rate,
+  //! videoscreen.delayrefreshchange): the time the video has to take the output counts from here.
+  //! Until then VideoPlayer does nothing (the idea of counting the time from there, not from the
+  //! commit, is from CroqueMr's build, where his own start had the same fault)
+  void DisplayBack(int64_t nowMs)
+  {
+    if (!m_pending || m_back)
+      return;
+    m_back = true;
+    m_backMs = nowMs;
+  }
+  bool Back() const { return m_back; }
+  int64_t BackMs() const { return m_backMs; }
 
   enum class Wait
   {
@@ -195,14 +211,20 @@ public:
     STOPPED, //!< the player stopped first: the ordinary output comes back
     DEADLINE, //!< WAIT_MS passed: the ordinary output comes back
   };
-  //! While it waits, each pass of the window system: playing, the player plays (or opens) a file
+  //! While it waits, each pass of the window system: playing, the player plays (or opens) a file.
+  //! Hades: WAIT_MS from the display coming back (DisplayBack()); before that, WAIT_MS more than the
+  //! longest delay the user can set (DISPLAY_WAIT_MS), in case the display is never said to be back.
+  //! Any renderer that is configured for the video takes the output or refuses it
+  //! (CWinSystemGbmGLESContext::SetVideoOutput()), so DEADLINE means that none was in that time:
+  //! the video was still opening (a slow server), which says nothing of the signal (the caller
+  //! ends the wait as neither taken nor refused, Ended())
   Wait Waiting(int64_t nowMs, bool playing) const
   {
     if (!m_pending)
       return Wait::NONE;
     if (!playing)
       return Wait::STOPPED;
-    if (nowMs - m_sentMs >= WAIT_MS)
+    if (m_back ? nowMs - m_backMs >= WAIT_MS : nowMs - m_sentMs >= WAIT_MS + DISPLAY_WAIT_MS)
       return Wait::DEADLINE;
     return Wait::WAITING;
   }
@@ -236,12 +258,17 @@ public:
   //! well under a second after the change of mode (0.53 s in the test of 2026-10-28, from a server
   //! on the Internet); the player that stops ends it at once
   static constexpr int64_t WAIT_MS = 10000;
+  //! Hades: the longest delay after a change of the refresh rate that the user can set
+  //! (videoscreen.delayrefreshchange: 20 s), and a margin
+  static constexpr int64_t DISPLAY_WAIT_MS = 25000;
   //! Videos in a row that did not take it
   static constexpr unsigned int NOT_TAKEN_LIMIT = 2;
 
 private:
   bool m_pending = false;
   int64_t m_sentMs = 0;
+  bool m_back = false;
+  int64_t m_backMs = 0;
   unsigned int m_notTaken = 0;
   bool m_refused = false;
 };
