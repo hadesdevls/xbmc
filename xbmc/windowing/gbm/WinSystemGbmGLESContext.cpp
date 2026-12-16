@@ -529,6 +529,18 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   m_passSeekNs = std::exchange(m_seekShownNs, 0);
   if (m_passSeekNs > 0)
     m_lagFrameNs = m_lagFrameSoundNs = 0;
+  // Hades: a video has ended and none has begun: what it made for the conversion of its pictures
+  // (Dolby Vision sent as HDR10 or HDR10+, HDR10 adapted or mapped to the display: libplacebo's
+  // objects and their tables of colour, the measurements of HDR10+, the timers) and the profile of
+  // the GPU that it asked for are given back now, not with the next video or the next window. They
+  // are made again, where a video needs them, with its first picture.
+  if (m_dvConvertRelease.exchange(false) && !m_videoOutputUp && m_dvConvertBridge)
+  {
+    CLog::Log(LOGINFO,
+              "DVBridge: the video has ended: what it made for the conversion of its pictures "
+              "and the profile of the GPU are given back");
+    EndDVConversion();
+  }
   PublishDVInfo(false);
   // Hades: the menus in Dolby Vision (CDVMenus)
   if (m_dvMenus)
@@ -4818,6 +4830,9 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // for the change of mode that follows (CModeChangeHold, STOP)
   if (!picture)
     HoldEndOfVideo();
+  // Hades: ... and nothing that the conversion of its pictures made stays engaged for the menus
+  // (PresentRender()); a video that begins takes that back
+  m_dvConvertRelease = !picture;
   // Hades: the menus in Dolby Vision (CDVMenus): a video whose renderer draws natively, in the surface of the
   // menus, in the Standard mode that they go out in, takes the output over from them: nothing is restored, and
   // the TV keeps its picture mode

@@ -730,6 +730,10 @@ private:
   //! Hades: the output of a video is set up: SetVideoOutput() with a picture, and none without one
   //! since (CDVStartSignal)
   bool m_videoOutputUp = false;
+  //! Hades: the output of a video went (its renderer ended) and what it made for the conversion of
+  //! pictures (libplacebo and its tables, the measurements of HDR10+, the profile of the GPU) is
+  //! given back on the render thread, unless another video has begun by then
+  std::atomic<bool> m_dvConvertRelease{false};
   /*!
    * Hades: Dolby Vision for the menus (videoscreen.hadesdvmenus, off by default; CDVMenus): while no video
    * plays, each frame that Kodi draws of its GUI goes out in the transport of native output, made PQ at the
