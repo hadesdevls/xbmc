@@ -398,10 +398,18 @@ static bool map_layers(struct dvbridge_renderer *r, struct dvbridge_color *mappe
     return true;
 }
 
-/* Hades: the upscalers of a step-down level (dvbridge_render_set_step()). Bilinear, not libplacebo's
- * bicubic: measured, bicubic is further from the faithful picture. The chroma of the base layer is
- * scaled up with plane_upscaler, and the planes of the enhancement layer would take that one too:
- * until their own level comes they get the faithful one of their own (libplacebo-9920). */
+/* Hades: the filters of a step-down level (dvbridge_render_set_step()), of both composers: libplacebo
+ * takes those of the one that composes the picture (the composer of ETSI GS CCM 001 composes by the
+ * reshaping a picture that the clause does not cover).
+ * The reshaping: the upscalers of the planes, bilinear, not libplacebo's bicubic (measured, bicubic
+ * is further from the faithful picture). The chroma of the base layer is scaled up with
+ * plane_upscaler, and the planes of the enhancement layer would take that one too: until their own
+ * level comes they get the faithful one of their own (libplacebo-9920).
+ * The composer of the clause, which resamples the enhancement layer with the integer filters of
+ * annex B.3 and not with those upscalers (libplacebo-9940): level 1, the luma of that layer between
+ * columns from two samples; 2, also between rows, and its chroma between columns; 3, also the
+ * composed planes scaled up bilinearly, in place of plane_upscaler, which the reshaping's level 1
+ * sets and which they would take otherwise. */
 static void step_down(struct pl_render_params *params, int level)
 {
     if (level < 1)
@@ -411,6 +419,10 @@ static void step_down(struct pl_render_params *params, int level)
     params->plane_upscaler = &pl_filter_bilinear;
     params->el_chroma_upscaler = level >= 2 ? &pl_filter_bilinear : faithful;
     params->el_luma_upscaler = level >= 3 ? &pl_filter_bilinear : faithful;
+    params->dovi_ccm_el_linear = PL_DOVI_CCM_EL_LUMA_COLUMNS;
+    if (level >= 2)
+        params->dovi_ccm_el_linear |= PL_DOVI_CCM_EL_LUMA_ROWS | PL_DOVI_CCM_EL_CHROMA_COLUMNS;
+    params->dovi_ccm_plane_upscaler = level >= 3 ? &pl_filter_bilinear : faithful;
 }
 
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
@@ -910,10 +922,18 @@ int dvbridge_render_step(const struct dvbridge_renderer *r)
 
 unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool residual)
 {
-    /* every renderer of this bridge resamples the planes of an enhancement layer with the
-     * upscalers of step_down() */
-    (void) r;
-    return residual ? 0xfu : 0x3u;
+    /* with the residual, each level changes another filter of step_down(); without it, the
+     * reshaping's level 1 still changes the upscaler of the chroma of the base layer, and of the
+     * ladder of the composer of the clause only level 3 changes anything, the upscaler of the
+     * composed planes */
+    if (residual)
+        return 0xfu;
+    return r && !r->legacy_composer ? 0x9u : 0x3u;
+}
+
+bool dvbridge_render_ccm_composer(const struct dvbridge_renderer *r)
+{
+    return r && !r->legacy_composer;
 }
 
 void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *r, bool use)

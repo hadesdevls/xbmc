@@ -1846,9 +1846,23 @@ double PQToNits(int code)
   return 10000.0 * std::pow(std::max(e - c1, 0.0) / (c2 - c3 * e), 1.0 / m1);
 }
 
-// Hades: what a fidelity step-down level changes (dvbridge_render_set_step())
-const char* DVStepWhat(int level)
+// Hades: what a fidelity step-down level changes (dvbridge_render_set_step()), with the composer of
+// ETSI GS CCM 001 (ccm) or libplacebo's reshaping
+const char* DVStepWhat(int level, bool ccm)
 {
+  if (ccm && level > 0)
+  {
+    switch (level)
+    {
+      case 1:
+        return "the luma of the enhancement layer is resampled between columns from two samples";
+      case 2:
+        return "the enhancement layer is resampled from the two nearest samples";
+      default:
+        return "the enhancement layer is resampled from the two nearest samples, and the composed "
+               "chroma is scaled up bilinearly";
+    }
+  }
   switch (level)
   {
     case 0:
@@ -2128,7 +2142,7 @@ int CWinSystemGbmGLESContext::DVStepLevel(bool layered, uint64_t format, unsigne
       CLog::Log(LOGINFO,
                 "DVBridge: the fidelity step-down of native Dolby Vision frames is forced to "
                 "level {} by advancedsettings.xml (dvstepdown): {}",
-                m_dvStepForced, DVStepWhat(m_dvStepForced));
+                m_dvStepForced, DVStepWhat(m_dvStepForced, m_dvBridge && m_dvBridge->CCMComposer()));
     }
     else if (m_dvStepForced < 0 && !m_dvStepAuto && !m_dvStepOffLogged)
     {
@@ -2238,7 +2252,8 @@ void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
   CLog::Log(LOGINFO,
             "DVBridge: frames {} are drawn at fidelity step-down level {} from now on ({}), not {}: "
             "{}; {}",
-            which, step.to, DVStepWhat(step.to), step.from, why, known);
+            which, step.to, DVStepWhat(step.to, m_dvBridge && m_dvBridge->CCMComposer()), step.from,
+            why, known);
   // the frames of that load are other work for the choice of the way of drawing them
   m_dvPath[layered].Changed(format);
   DVStepRemember();

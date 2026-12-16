@@ -75,6 +75,9 @@ public:
   {
     return dvbridge_render_step_levels(m_renderer, residual);
   }
+  //! Hades: the renderer composes the picture as ETSI GS CCM 001 does (its step-down levels are
+  //! those of that composer: see dvbridge_render_set_step())
+  bool CCMComposer() const { return dvbridge_render_ccm_composer(m_renderer); }
   /*!
    * \brief What the work of preparing a frame depends on, from its metadata, before it is prepared
    * \param enhancement the frame comes with a picture of its enhancement layer
