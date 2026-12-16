@@ -70,10 +70,14 @@ bool CDRMConnector::CheckConnector()
     retryCnt--;
     KODI::TIME::Sleep(1s);
 
-    m_connector.reset(drmModeGetConnector(m_fd, m_connector->connector_id));
+    // Hades: read again as Refresh() reads it: what was read before is kept (Adopt()), since what
+    // points into it may still read it (the selected mode of CDRMUtils is one of its modes), and a
+    // read that fails leaves the connector as it was. It used to be freed here, and m_connector left
+    // empty by a read that failed (the next IsConnected() read through no pointer).
+    Refresh();
   }
 
-  return m_connector->connection == DRM_MODE_CONNECTED;
+  return IsConnected();
 }
 
 bool CDRMConnector::Refresh()
