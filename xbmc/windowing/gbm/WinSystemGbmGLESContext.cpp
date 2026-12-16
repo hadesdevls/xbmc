@@ -351,6 +351,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     const bool attempted = m_dvFrame && m_dvBridge;
     const auto presentStart = std::chrono::steady_clock::now();
     bool presented = false;
+    bool presentedAhead = false; //!< Hades: ... and its commit did not wait for its flip
     // Hades: the commit of this frame changes nothing but the picture (CDVPresentStall): the
     // output carries the transport already, and Kodi has asked for nothing else since
     bool plainFrame = false;
@@ -467,6 +468,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         plainFrame = m_dvState.TransportLive() && atomic && !atomic->HasPendingRequest();
         AnnounceHeldModeChange(true);
         presented = FlipDVBridgePage(m_dvState, false, &flip);
+        presentedAhead = presented && flip.ahead;
         HeldModeChangeCommitted(presented, true);
         DVAheadEnd(presented, flip);
         if (presented && !m_dvSignalling)
@@ -533,7 +535,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         m_dvStats.late++;
       // Hades: a frame that was taken and whose flip did not come; the output ends when they do
       // not reach the display (the ordinary output, restored, is told from here on)
-      if (presented && DVPresentStalled(plainFrame, presentMs))
+      if (presented && DVPresentStalled(plainFrame, presentMs, presentedAhead))
       {
         SendDisplayReset();
         return;
@@ -3252,6 +3254,8 @@ bool CWinSystemGbmGLESContext::DVAheadFence()
 
 void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
 {
+  // Hades: that frame reached the display in time (CDVPresentStall)
+  m_dvPresentStall.Flipped();
   // The time between the flips of two frames in a row, as the kernel tells them: what says
   // whether a refresh was missed while frames are presented a frame ahead, where the time that
   // a presentation takes says little.
@@ -3304,6 +3308,7 @@ void CWinSystemGbmGLESContext::DVAheadEnd(bool presented, const DVFlip& flip)
       {
         surface.ReleaseRetiredBuffer();
         m_dvAheadPending = false;
+        m_dvPresentStall.Flipped(); // (Hades: it came in time)
       }
       ahead = false;
       DVAheadFailed("the output has no third buffer", true);
@@ -3647,10 +3652,10 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   m_dvStats.hasLastShown = hasLastShown;
 }
 
-bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs)
+bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs, bool ahead)
 {
   const unsigned int stalls = m_dvPresentStall.Stalls();
-  const auto verdict = m_dvPresentStall.Presented(plain, presentMs);
+  const auto verdict = m_dvPresentStall.Presented(plain, presentMs, ahead);
   if (verdict == CDVPresentStall::Verdict::NONE)
     return false;
   if (verdict == CDVPresentStall::Verdict::STALLED)

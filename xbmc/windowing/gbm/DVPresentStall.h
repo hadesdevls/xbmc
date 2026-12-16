@@ -32,6 +32,13 @@ namespace GBM
  * STALL_MS stalled; two in a row, or one that took longer than GIVE_UP_MS (the 10 s of the
  * kernel's helpers), end the native output. A frame in time between them starts again.
  *
+ * Hades: a frame presented a frame ahead (CDVAhead) is no frame in time: its commit returns
+ * before its flip, at once, also when the display engine is dead. It counts neither way: that its
+ * flip came is told when its out-fence signals (Flipped()), and that it did not by the frame after
+ * it, which then waits for it in vain and is presented the way that waits. Taken as in time, a
+ * frame ahead between two stalls started the count again, and with nvidia-drm native output ended
+ * after some 15 s of a dead display instead of 6.
+ *
  * This class only decides.
  */
 class CDVPresentStall
@@ -46,10 +53,11 @@ public:
 
   //! What a frame whose commit was taken that took this long (the presentation, ms) means.
   //! plain: the commit changed nothing but the picture (the output was carrying the transport,
-  //! and Kodi had asked for nothing else since the frame before).
-  Verdict Presented(bool plain, double ms)
+  //! and Kodi had asked for nothing else since the frame before). ahead: the commit did not wait
+  //! for the flip of the frame (see the class).
+  Verdict Presented(bool plain, double ms, bool ahead = false)
   {
-    if (!plain)
+    if (!plain || ahead)
       return Verdict::NONE;
     if (!(ms >= STALL_MS))
     {
@@ -64,6 +72,10 @@ public:
     }
     return Verdict::STALLED;
   }
+
+  //! The flip of a frame presented a frame ahead came while it was waited for: that frame was in
+  //! time (the kernel signals the out-fence of a commit with its flip)
+  void Flipped() { m_stalls = 0; }
 
   //! Frames that stalled in a row, until the one that gave up
   unsigned int Stalls() const { return m_stalls; }
