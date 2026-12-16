@@ -399,6 +399,7 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
     {
       // concatenate the main and dependent frames
       m_fsize += fsizeMain;
+      JoinMoreDependents(data, size, fsizeMain);
       return true;
     }
 
@@ -477,6 +478,7 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
       {
         // concatenate the main and dependent frames
         m_fsize += fsizeMain;
+        JoinMoreDependents(data, size, fsizeMain);
         return true;
       }
     }
@@ -494,6 +496,51 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
     CLog::Log(LOGINFO, "CAEStreamParser::TrySyncAC3 - E-AC3 stream detected ({} channels, {}Hz)",
               m_info.m_channels, m_info.m_sampleRate);
     return true;
+  }
+}
+
+void CAEStreamParser::JoinMoreDependents(const uint8_t* data,
+                                         unsigned int size,
+                                         unsigned int mainSize)
+{
+  // Hades: a frame of E-AC-3 can have up to eight dependent frames, each a substream of its own
+  // (ETSI TS 102 366 annex E: a stream of more than 7.1 channels has two or more). Only the first
+  // was joined: the next one went on as a frame of its own, and each of them as a burst of its own.
+  // The ones that follow it are joined too: of E-AC-3, dependent, each of a substream after the one
+  // before, of the sample rate and the blocks of the first. Where the data has no header after it,
+  // the frame goes on as before, and so does one of a single dependent frame: nothing more is
+  // waited for. Only the rest of a frame whose header is there is waited for, as for any frame.
+  const uint8_t* first = data + mainSize;
+  unsigned int substream = (first[2] >> 3) & 0x7;
+  unsigned int more = 0;
+  while (m_fsize <= size && size - m_fsize >= 8)
+  {
+    const uint8_t* next = data + m_fsize;
+    const unsigned int bsid = next[5] >> 3;
+    const unsigned int nextSubstream = (next[2] >> 3) & 0x7;
+    if (next[0] != 0x0b || next[1] != 0x77 || bsid <= 10 || bsid > 16 || (next[2] >> 6) != 1 ||
+        nextSubstream <= substream || (next[4] & 0xf0) != (first[4] & 0xf0))
+      break;
+    const unsigned int bytes = ((((next[2] & 0x7) << 8) | next[3]) + 1) << 1;
+    if (m_fsize + bytes > sizeof(m_buffer))
+      break;
+    if (m_fsize + bytes > size)
+    {
+      m_needBytes = m_fsize + bytes;
+      m_fsize = 0;
+      return;
+    }
+    m_fsize += bytes;
+    substream = nextSubstream;
+    ++more;
+  }
+  if (more && !m_moreDependentsTold)
+  {
+    m_moreDependentsTold = true;
+    CLog::Log(LOGINFO,
+              "CAEStreamParser::TrySyncAC3 - E-AC3 frames with {} dependent frames: each frame "
+              "goes on with all of them",
+              more + 1);
   }
 }
 
