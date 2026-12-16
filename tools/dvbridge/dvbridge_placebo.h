@@ -93,9 +93,17 @@ enum dvbridge_sdr_target {
     DVBRIDGE_SDR_TARGET_REFERENCE = 0,
     DVBRIDGE_SDR_TARGET_BRIGHT_ROOM = 1,
     DVBRIDGE_SDR_TARGET_PROJECTOR = 2,
+    /* Hades: a display of the white and the gamma that the user sets (dvbridge_sdr_mapping_custom()) */
+    DVBRIDGE_SDR_TARGET_CUSTOM = 3,
 };
 #define DVBRIDGE_SDR_WHITE_BRIGHT_ROOM 300.0f
 #define DVBRIDGE_SDR_WHITE_PROJECTOR 100.0f
+/* Hades: the white of a custom SDR target, cd/m2, and its gammas: the pure powers that libplacebo has as the
+ * EOTF of an SDR signal (PL_COLOR_TRC_GAMMA18 to _GAMMA28), 2.4 being BT.1886's of the reference */
+#define DVBRIDGE_SDR_WHITE_MIN 20.0f
+#define DVBRIDGE_SDR_WHITE_MAX 500.0f
+#define DVBRIDGE_SDR_GAMMA_MIN 1.8f
+#define DVBRIDGE_SDR_GAMMA_MAX 2.8f
 struct dvbridge_hdr10_mapping {
     bool enabled;
     float peak;                      /* of the display, cd/m2 (for SDR, its white) */
@@ -121,6 +129,11 @@ struct dvbridge_hdr10_mapping {
        (dvbridge_sdr_mapping_for()).
      * Of an SDR target only. false where nothing sets it: as before, bit for bit. */
     bool gamma22;
+    /* Hades: an SDR target with the pure power of this gamma as its EOTF (DVBRIDGE_SDR_GAMMA_MIN to _MAX in steps
+     * of 0.2; 2.4 is BT.1886's, as the reference has it), for a custom one (dvbridge_sdr_mapping_custom()). Of an
+     * SDR target only, without gamma22. 0 where nothing sets it: BT.1886's 2.4, or 2.2 with gamma22, as before,
+     * bit for bit. */
+    float gamma;
     /* Hades: the trim pass (level 2) of a picture's metadata is applied where one is for this
        display's peak
      * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for
@@ -146,7 +159,7 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
         return true;
     if (a->peak != b->peak || a->gamut != b->gamut || a->curve != b->curve ||
         a->target != b->target || a->source_known != b->source_known || a->black != b->black ||
-        a->gamma22 != b->gamma22 || a->trims != b->trims)
+        a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims)
         return false;
     for (int i = 0; i < 8; ++i)
         if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||
@@ -157,8 +170,17 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
 /* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
  * BT.2390 curve. source_xy as for any mapping (NULL: not known). */
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy);
-/* ... for the display that dvbridge_sdr_target says (an unknown value is REFERENCE) */
+/* ... for the display that dvbridge_sdr_target says (an unknown value is REFERENCE; Hades: CUSTOM is
+ * REFERENCE here, its values are dvbridge_sdr_mapping_custom()'s) */
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_for(int sdr_target, const float *source_xy);
+/* Hades: ... for a display of this white (cd/m2) and gamma, held within DVBRIDGE_SDR_WHITE_MIN to _MAX and
+ * DVBRIDGE_SDR_GAMMA_MIN to _MAX, the gamma at the nearest step of 0.2; a value that is no number is the
+ * reference's (203, 2.4). The reference's white and gamma give the reference's mapping, bit for bit. */
+#define DVBRIDGE_SDR_MAPPING_CUSTOM 1
+struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_custom(float white, float gamma, const float *source_xy);
+/* Hades: the libplacebo transfer of an SDR target's gamma (dvbridge_hdr10_mapping::gamma): BT.1886 for 2.4
+ * (and for 0), the pure power of libplacebo for the others; PL_COLOR_TRC_UNKNOWN for a gamma it has none of */
+enum pl_color_transfer dvbridge_sdr_transfer(const struct dvbridge_hdr10_mapping *m);
 /* The primaries and white (CIE 1931 xy: red, green, blue, white) of a display gamut (Hades: not
  * of DVBRIDGE_HDR10_GAMUT_CUSTOM, which has none of its own: false). */
 /* Hades: the gamut that a mapping of DVBRIDGE_HDR10_GAMUT_CUSTOM maps to: its target_xy, with a primary that

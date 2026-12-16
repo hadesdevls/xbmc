@@ -2046,7 +2046,7 @@ static void display_mapping(const struct dvbridge_hdr10_mapping *m, const int *s
     const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
     *target = (struct pl_color_space){
         .primaries = sdr ? PL_COLOR_PRIM_BT_709 : PL_COLOR_PRIM_BT_2020,
-        .transfer = sdr ? (m->gamma22 ? PL_COLOR_TRC_GAMMA22 : PL_COLOR_TRC_BT_1886) : PL_COLOR_TRC_PQ,
+        .transfer = sdr ? dvbridge_sdr_transfer(m) : PL_COLOR_TRC_PQ,
         .hdr = {.min_luma = PL_COLOR_HDR_BLACK, .max_luma = m->peak,
                 .prim = {.red = {xy[0], xy[1]}, .green = {xy[2], xy[3]}, .blue = {xy[4], xy[5]},
                          .white = {xy[6], xy[7]}}},
@@ -2329,7 +2329,7 @@ static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr1
     t->a[3] = 1.0f / t->trim.target_nits;
     t->b[0] = t->trim.chroma;
     t->b[1] = t->trim.saturation;
-    t->b[2] = sdr ? (m->gamma22 ? 2.2f : 2.4f) : 0.0f;
+    t->b[2] = sdr ? (m->gamma != 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f) : 0.0f;
     for (int i = 0; i < 3; ++i)
         t->luma[i] = (float)space.luma[i];
     for (int i = 0; i < 9; ++i) {

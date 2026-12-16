@@ -3360,13 +3360,13 @@ msgstr ""
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvsdrtarget" (core #41130)
 msgctxt "#32610"
-msgid "Dolby Vision to SDR: the display it is made for"
+msgid "HDR to SDR: the display it is made for"
 msgstr ""
 
 #: system/settings/settings.xml
 #. help of setting "videoscreen.hadesdvsdrtarget" (core #41131)
 msgctxt "#32611"
-msgid "On a display that takes no HDR, a Dolby Vision video is converted to ordinary SDR, and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
+msgid "On a display that takes no HDR, an HDR video is converted to ordinary SDR (Dolby Vision always; HDR10, HDR10+ and HLG with the tone mapping method \"Reference (BT.2390)\", the default), and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Custom: the white and the gamma that you set below. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -3385,6 +3385,36 @@ msgstr ""
 #. value of setting "videoscreen.hadesdvsdrtarget": projector (core #41134)
 msgctxt "#32614"
 msgid "Projector"
+msgstr ""
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadesdvsdrtarget": custom (core #41135)
+msgctxt "#32615"
+msgid "Custom"
+msgstr ""
+
+#: system/settings/settings.xml
+#. label of setting "videoscreen.hadesdvsdrwhite" (core #41136)
+msgctxt "#32616"
+msgid "Custom: white of the display"
+msgstr ""
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvsdrwhite" (core #41137)
+msgctxt "#32617"
+msgid "For \"Custom\": the white that your display shows in SDR, in nits (cd/m²), as measured or as its maker states it: about 100 for a projector or a display in a dark room, 200 to 300 for a TV in a lit room. The brighter the white, the lower the codes the picture is sent with, so that it keeps the brightness it was made for; the dimmer, the higher, and what is brighter than this white is compressed. 203 with gamma 2.4 is Reference, the same picture. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. label of setting "videoscreen.hadesdvsdrgamma" (core #41138)
+msgctxt "#32618"
+msgid "Custom: gamma of the display"
+msgstr ""
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvsdrgamma" (core #41139)
+msgctxt "#32619"
+msgid "For \"Custom\": the gamma of your display in SDR, from 1.8 to 2.8: 2.4 for a reference display in a dark room (BT.1886), 2.2 for most TVs and monitors in a lit room. Set the one your display has: a lower value than your display's makes the mid-tones darker, a higher one lighter. 2.4 with white 203 is Reference, the same picture. Applies from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
