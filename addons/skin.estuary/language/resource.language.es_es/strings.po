@@ -2687,3 +2687,15 @@ msgstr "Atenúa los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub
 msgctxt "#32288"
 msgid "The Java menus of this Blu-ray could not start in the BD-J service. kodi.log says what libbluray reported."
 msgstr "Los menús Java de este Blu-ray no han podido arrancar en el servicio BD-J. kodi.log dice lo que respondió libbluray."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "bluray.hadesbdlive" (core #39886)
+msgctxt "#32289"
+msgid "BD-Live: Internet for disc menus"
+msgstr "BD-Live: Internet para los menús del disco"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "bluray.hadesbdlive" (core #39887)
+msgctxt "#32290"
+msgid "Lets the Java menus of a Blu-ray reach the Internet, as BD-Live discs do for trailers, extras or updates. Only addresses of the Internet over IPv4: never this system, your home network, other local addresses or IPv6, and names are resolved by Kodi. The menus run apart from Kodi in either case. Off: the disc has no network at all. kodi.log lists each connection allowed or refused."
+msgstr "Deja que los menús Java de un Blu-ray lleguen a Internet, como hacen los discos BD-Live para tráileres, extras o actualizaciones. Solo direcciones de Internet por IPv4: nunca este sistema, tu red de casa, otras direcciones locales ni IPv6, y los nombres los resuelve Kodi. Los menús se ejecutan aparte de Kodi en cualquier caso. Apagado: el disco no tiene ninguna red. kodi.log dice cada conexión permitida o rechazada."

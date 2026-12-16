@@ -526,6 +526,11 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+        <setting id="bluray.hadesbdlive" type="boolean" label="39886" help="39887">
+          <level>2</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="3" label="620">
         <setting id="audiocds.autoaction" type="integer" label="14097" help="36441">
