@@ -26,13 +26,14 @@ namespace KODI::VIDEOPLAYER
  * apart from the first, as long as the time of the stream stays near it; if it does not (the
  * stream jumps, or it does not run at the pace of the film) the times start again from the
  * time of the stream. The pictures are the ones that were decoded; only when each is shown is
- * made even.
+ * made even. A film at 24 in a sequence at 30 (KODI::MPEG2::FilmRateOf()) has its pictures 1/24 s
+ * apart (SetDuration()).
  */
 class CFilmTimer
 {
 public:
   static constexpr double DURATION =
-      1000000.0 * 1001.0 / 24000.0; //!< of a film picture, in DVD_TIME_BASE units
+      1000000.0 * 1001.0 / 24000.0; //!< of a film picture, in DVD_TIME_BASE units (24000/1001)
   //! of a picture of the stream as it is coded, 1001/30000 s: the pulldown codes four pictures of
   //! the film as five of the stream, in fields
   static constexpr double CODED_DURATION = DURATION * 4.0 / 5.0;
@@ -40,6 +41,17 @@ public:
       25000.0; //!< how far the time of the stream may be from the pace
 
   void Reset() { m_anchored = false; }
+
+  //! \brief The duration of a picture of the film (DURATION, or 1/24 s for a film at 24); one that
+  //!        is no duration of a film between 20 and 30 pictures a second gives DURATION
+  void SetDuration(double duration)
+  {
+    m_duration = duration >= 1000000.0 / 30.0 && duration <= 1000000.0 / 20.0 ? duration : DURATION;
+    m_anchored = false;
+  }
+  //! \brief ... of a picture of the film, and of one of the stream as it is coded (four fifths)
+  double Duration() const { return m_duration; }
+  double CodedDuration() const { return m_duration * 4.0 / 5.0; }
 
   /*!
    * \brief The time of the next film picture
@@ -50,7 +62,7 @@ public:
   double Next(double pts, bool hasTimestamp)
   {
     if (m_anchored && hasTimestamp &&
-        std::fabs(pts - (m_anchor + static_cast<double>(m_count) * DURATION)) > TOLERANCE)
+        std::fabs(pts - (m_anchor + static_cast<double>(m_count) * m_duration)) > TOLERANCE)
       m_anchored = false;
     if (!m_anchored)
     {
@@ -58,10 +70,11 @@ public:
       m_count = 0;
       m_anchored = true;
     }
-    return m_anchor + static_cast<double>(m_count++) * DURATION;
+    return m_anchor + static_cast<double>(m_count++) * m_duration;
   }
 
 private:
+  double m_duration = DURATION;
   bool m_anchored = false;
   double m_anchor = 0.0;
   int64_t m_count = 0;
@@ -75,11 +88,12 @@ private:
  * picture that is not interlaced) takes the next of the times of the film (CFilmTimer) and lasts a
  * picture of the film. Every other picture is timed as Kodi times a picture with repeated fields
  * (RepeatedFieldTiming()), from the duration of a picture of the stream: \p frameDuration, which
- * in such a film is a coded picture (CFilmTimer::CODED_DURATION), not the 1001/24000 s of the film
- * that the stream says. With the film's, the video in a film (its interlaced pictures, at 29.97)
- * and every picture at a speed other than normal lasted a quarter more each, and those of them
- * without a time of their own (a disc gives one to some pictures only) came later and later until
- * the next picture with a time went back. After such a picture the times of the film start again
+ * in such a film is a coded picture (CFilmTimer::CodedDuration(), 1001/30000 s), not the
+ * 1001/24000 s of the film that the stream says. With the film's, the video in a film (its
+ * interlaced pictures, at 29.97) and every picture at a speed other than normal lasted a quarter
+ * more each, and those of them without a time of their own (a disc gives one to some pictures
+ * only) came later and later until the next picture with a time went back. After such a picture
+ * the times of the film start again
  * from the picture that resumes it: without a time of its own, it took the n-th time after the
  * last stretch of film, seconds before the video that came between.
  * \param asFilm set to whether the picture took a time of the film (the running guess of the time
@@ -96,9 +110,9 @@ inline PictureTime PictureTimeOf(CFilmTimer& timer,
 {
   asFilm = film && atFilmPace;
   if (asFilm)
-    return {timer.Next(pts, hasTimestamp), CFilmTimer::DURATION};
+    return {timer.Next(pts, hasTimestamp), timer.Duration()};
   timer.Reset();
-  return RepeatedFieldTiming(pts, film ? CFilmTimer::CODED_DURATION : frameDuration, repeatPicture);
+  return RepeatedFieldTiming(pts, film ? timer.CodedDuration() : frameDuration, repeatPicture);
 }
 
 /*!

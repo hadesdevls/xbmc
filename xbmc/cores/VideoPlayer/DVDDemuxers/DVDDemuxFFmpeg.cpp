@@ -2062,6 +2062,11 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
     return;
 
   CSoftTelecineDetector detector;
+  // (the rate that the container says, for pictures before the first sequence header of the stream)
+  const AVRational containerRate = m_pFormatContext->streams[index]->codecpar->framerate;
+  detector.SetFrameRateCode(containerRate.num == 30000 && containerRate.den == 1001 ? 4
+                            : containerRate.num == 30 && containerRate.den == 1     ? 5
+                                                                                    : 0);
   bool progressiveSequence = false;
   std::vector<PictureFlags> pictures;
   size_t bytes = 0;
@@ -2094,17 +2099,21 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
   // (only the groups of pictures that are complete: the last one is cut where the reading stopped)
   const CSoftTelecineDetector::Verdict verdict = detector.GetVerdict();
 
-  if (verdict == CSoftTelecineDetector::Verdict::FILM)
+  int rate = 0;
+  int scale = 0;
+  if (verdict == CSoftTelecineDetector::Verdict::FILM &&
+      FilmRateOf(detector.FilmFrameRateCode(), rate, scale))
   {
-    video->iFpsRate = 24000;
-    video->iFpsScale = 1001;
+    video->iFpsRate = rate;
+    video->iFpsScale = scale;
     video->interlaced = false;
     video->softTelecine = true;
     CLog::Log(LOGINFO,
               "CDVDDemuxFFmpeg: stream {} is MPEG-2 video with soft telecine (the pictures of a "
-              "film at 23.976 that carry the flags to be shown at 29.97, as seen in its first {} "
+              "film at {:.3f} that carry the flags to be shown at {:.3f}, as seen in its first {} "
               "pictures): each is shown once, at the pace of the film",
-              index, detector.Count());
+              index, static_cast<double>(rate) / scale, static_cast<double>(rate) * 1.25 / scale,
+              detector.Count());
   }
   else
   {
