@@ -48,6 +48,7 @@ set(HEADERS AudioSinkAE.h
             IVideoPlayer.h
             LivePassthrough.h
             MatroskaEditionChoice.h
+            MatroskaHttpRange.h
             MultiviewChoice.h
             MultiviewDisc.h
             PTSTracker.h
