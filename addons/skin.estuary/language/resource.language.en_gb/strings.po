@@ -1160,3 +1160,21 @@ msgstr ""
 msgctxt "#31675"
 msgid "L1 changes"
 msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Bitrate of the audio and video actually read, updated during playback
+msgctxt "#31676"
+msgid "Live bitrate"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. How full the queue of demuxed video packets waiting for the decoder is
+msgctxt "#31677"
+msgid "Video buffer"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. How full the queue of demuxed audio packets waiting for the decoder is
+msgctxt "#31678"
+msgid "Audio buffer"
+msgstr ""

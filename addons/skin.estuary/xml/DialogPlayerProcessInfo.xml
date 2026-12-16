@@ -285,10 +285,10 @@
 				<control type="label">
 					<width>885</width>
 					<height>50</height>
-					<label>$INFO[Player.CacheLevel,[COLOR button_focus]$LOCALIZE[31598]:[/COLOR] ,%]</label>
+					<label>$INFO[Player.CacheLevel,[COLOR button_focus]$LOCALIZE[31598]:[/COLOR] ,%  ]$INFO[Player.Process(videoqueuelevel),[COLOR button_focus]$LOCALIZE[31677]:[/COLOR] ,%]$INFO[Player.Process(audioqueuelevel),  [COLOR button_focus]$LOCALIZE[31678]:[/COLOR] ,%]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
-					<visible>!String.IsEmpty(Player.CacheLevel)</visible>
+					<visible>!String.IsEmpty(Player.CacheLevel) | !String.IsEmpty(Player.Process(videoqueuelevel))</visible>
 				</control>
 			</control>
 			<control type="grouplist">
@@ -321,6 +321,15 @@
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>!String.IsEmpty(Player.Process(audiobitspersample))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[31676]:[/COLOR] $INFO[Player.Process(videolivebitrate),$LOCALIZE[291] ]$INFO[Player.Process(audiolivebitrate),  $LOCALIZE[292] ]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Player.Process(videolivebitrate))</visible>
 				</control>
 			</control>
 			<control type="grouplist">
