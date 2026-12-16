@@ -256,13 +256,13 @@ bool CDVDDemuxFFmpeg::Aborted()
 
 void CDVDDemuxFFmpeg::InputReadBegins()
 {
-  if (m_inputLocalFile)
+  if (m_inputReadsWait)
     m_readStall.Begin(m_timeout);
 }
 
 void CDVDDemuxFFmpeg::InputReadEnded()
 {
-  if (!m_inputLocalFile)
+  if (!m_inputReadsWait)
     return;
 
   const std::chrono::milliseconds waited = m_readStall.End(m_timeout, m_abortRequested);
@@ -277,10 +277,11 @@ void CDVDDemuxFFmpeg::InputReadEnded()
     return;
   }
   CLog::Log(LOGINFO,
-            "CDVDDemuxFFmpeg: a read of {} waited {} ms for its drive; that wait does not count "
+            "CDVDDemuxFFmpeg: a read of {} waited {} ms for its {}; that wait does not count "
             "against the time the demuxer has for a packet, whose end would be taken for an abort "
             "and end the video ({} more such reads since the last line)",
-            CURL::GetRedacted(m_pInput->GetFileName()), waited.count(), m_readStallsUntold);
+            CURL::GetRedacted(m_pInput->GetFileName()), waited.count(),
+            m_inputLocalFile ? "drive" : "source", m_readStallsUntold);
   m_readStallToldAt = now;
   m_readStallsUntold = 0;
 }
@@ -329,6 +330,11 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
                                                  m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY) ||
                                                      m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD),
                                                  URIUtils::IsHD(strFile));
+  // and a file on a network path, whose read can wait for its source (DemuxReadStall.h)
+  m_inputReadsWait = CDemuxReadStall::InputReadsWait(
+      m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE),
+      m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY) || m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD),
+      URIUtils::IsHD(strFile));
   m_readStallToldAt.reset();
   m_readStallsUntold = 0;
 
