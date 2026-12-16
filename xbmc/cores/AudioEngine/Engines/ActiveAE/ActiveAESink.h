@@ -211,6 +211,9 @@ protected:
   void SetStreaming(bool streaming);
   //! Hades: the pause that goes before the first packet after a resume (m_resumeGap)
   void OutputResumeGap();
+  //! Hades: tells the engine, as the state changes, when the output stops and what the sink puts
+  //! before the next packet that it takes (CEngineStats::SinkStops())
+  void CountPriming();
   //! Hades: while a pause keeps the sound, how long the silence that keeps the device alive waits
   //! before its next frame (PassthroughPause.h, HeldSilenceWaitMs()); nullopt: now
   std::optional<std::chrono::milliseconds> HeldSilenceWait();
@@ -225,6 +228,8 @@ protected:
   CEvent m_outMsgEvent;
   CEvent *m_inMsgEvent;
   int m_state;
+  //! Hades: the state that CountPriming() last saw
+  int m_primingState{-1};
   bool m_bStateMachineSelfTrigger;
   std::chrono::milliseconds m_extTimeout;
   std::chrono::minutes m_silenceTimeOut{std::chrono::minutes::zero()};
