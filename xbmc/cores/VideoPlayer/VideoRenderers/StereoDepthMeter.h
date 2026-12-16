@@ -56,6 +56,9 @@ public:
     RenderStereoMode mode{};
     bool stereoVideo{false}; //!< the video is a 3D video
     bool drawnInGuiPass{true}; //!< its renderer draws it in the pass of the interface, per eye
+    //! Hades: ... or after the interface's passes, under the interface composited over it, in the view of each eye
+    //! (HDR10 and HLG: CWinSystem::VideoLayerInEachEye(), CApplication::Render()), where AfterVideo() is called too
+    bool drawnInEachEye{false};
     bool fullscreen{false};
     bool discDepth{false}; //!< its subtitles follow the plane offsets of a disc
     std::optional<int> discOffset; //!< ... of this frame, in the video's pixels

@@ -31,7 +31,10 @@ namespace STEREODEPTH
  *
  * The copy is of the 8 bits of each channel: what is matched is the light of the picture, not
  * its colour, and only within the picture, so the transfer the framebuffer holds (SDR, PQ) does
- * not matter.
+ * not matter. Hades: measured so: the pictures of known depth of the host test, drawn in PQ (their SDR white at
+ * 203 cd/m2, as ITU-R BT.2408 places it) and in HLG into a framebuffer of 10 bits as Kodi's HDR output has it,
+ * give the depths of their SDR copies, at full light and at a quarter of it (tools/regress/kodi-host, stage stereo:
+ * hdrdepth_gl).
  */
 class CStereoDepthCapture
 {
