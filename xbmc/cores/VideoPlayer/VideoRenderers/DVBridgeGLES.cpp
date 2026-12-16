@@ -2,7 +2,9 @@
 #include "DVBridgeGLES.h"
 
 #include <algorithm>
+#include <atomic>
 #include <iterator>
+#include <string_view>
 #include "DVBridgeShaders.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "utils/log.h"
@@ -18,6 +20,47 @@ extern "C"
 #include <GLES3/gl3.h>
 #include <limits>
 
+namespace
+{
+// A line of shader source, which libplacebo logs line by line ("[ 12] ...") after a shader that
+// failed to compile.
+bool IsShaderSourceLine(std::string_view text)
+{
+  if (text.size() < 4 || text.front() != '[')
+    return false;
+  const size_t close = text.find("] ");
+  if (close == std::string_view::npos || close < 2 || text[close - 1] < '0' || text[close - 1] > '9')
+    return false;
+  return std::all_of(text.begin() + 1, text.begin() + close,
+                     [](char c) { return c == ' ' || (c >= '0' && c <= '9'); });
+}
+
+// libplacebo says why a GPU object or a render failed, where Kodi's own log only says that the
+// render was rejected. Bounded for each renderer (priv is its counter): the first 64 messages,
+// then one in 1000, since a failing frame repeats the same messages. The source of a shader that
+// failed goes to the debug log and is not counted. Nothing may unwind through libplacebo's C code.
+void LogPlacebo(void* priv, pl_log_level level, const char* msg)
+{
+  try
+  {
+    const std::string_view text = std::string_view(msg ? msg : "").substr(0, 512);
+    if (IsShaderSourceLine(text))
+    {
+      CLog::Log(LOGDEBUG, "DVBridge libplacebo: {}", text);
+      return;
+    }
+    const unsigned int n = ++*static_cast<std::atomic<unsigned int>*>(priv);
+    if (n > 64 && n % 1000 != 0)
+      return;
+    CLog::Log(level <= PL_LOG_ERR ? LOGERROR : LOGWARNING, "DVBridge libplacebo: {}{}", text,
+              n == 64 ? " (further messages: one in 1000)" : "");
+  }
+  catch (...)
+  {
+  }
+}
+} // namespace
+
 CDVBridgeGLES::~CDVBridgeGLES()
 {
   CDVPlaybackInfo::presented.store(0);
@@ -27,6 +70,7 @@ CDVBridgeGLES::~CDVBridgeGLES()
   if (m_gl)
     pl_tex_destroy(m_gl->gpu, &m_scanout);
   pl_opengl_destroy(&m_gl);
+  pl_log_destroy(&m_log);
 }
 
 bool CDVBridgeGLES::Fail(const char* stage)
@@ -49,14 +93,22 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   params.allow_software = allowSoftware;
   if (params.egl_context == EGL_NO_CONTEXT)
     return Fail("egl-context");
-  m_gl = pl_opengl_create(nullptr, &params);
+  if (!m_log)
+  {
+    pl_log_params logging{};
+    logging.log_cb = LogPlacebo;
+    logging.log_priv = &m_logMessages;
+    logging.log_level = PL_LOG_WARN;
+    m_log = pl_log_create(PL_API_VER, &logging);
+  }
+  m_gl = pl_opengl_create(m_log, &params);
   if (!m_gl)
     return Fail("libplacebo-opengl");
   // GUI alpha blending takes place in the 32F PQ target, before transport packing.
   if (!pl_opengl_has_ext(m_gl, "GL_EXT_float_blend") ||
       !pl_opengl_has_ext(m_gl, "GL_OES_texture_float_linear"))
     return Fail("float-blend-or-float-linear-capability");
-  m_renderer = dvbridge_renderer_create(m_gl->gpu);
+  m_renderer = dvbridge_renderer_create(m_gl->gpu, m_log);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;

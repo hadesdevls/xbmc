@@ -4,6 +4,8 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
 #include "utils/DVBridgeDiagnosticState.h"
 
+#include <atomic>
+
 extern "C"
 {
 #include "dvbridge_gl_frame.h"
@@ -65,6 +67,8 @@ private:
   DVBRIDGE::DiagnosticFailures m_failures;
   bool m_reportedFrame{false};
   // All methods, including destruction, require the owning GL context/thread.
+  pl_log m_log = nullptr; //!< libplacebo's warnings and errors, into Kodi's log
+  std::atomic<unsigned int> m_logMessages{0}; //!< libplacebo messages of this renderer
   pl_opengl m_gl = nullptr;
   dvbridge_renderer* m_renderer = nullptr;
   dvbridge_gl_packer* m_packer = nullptr;

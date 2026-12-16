@@ -83,7 +83,7 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
     return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
 }
 
-struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu)
+struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log)
 {
     if (!gpu)
         return NULL;
@@ -102,7 +102,7 @@ struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu)
         r->fragment_quad = size >= 4 && size <= 128 && !(size & (size-1)) &&
                            (stages & GL_FRAGMENT_SHADER_BIT) && (features & 0x81) == 0x81;
     }
-    r->renderer = pl_renderer_create(NULL, gpu);
+    r->renderer = pl_renderer_create(log, gpu);
     r->context = dvbridge_create();
     pl_fmt fmt = pl_find_fmt(gpu, PL_FMT_FLOAT, 4, 32, 32,
                              PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
