@@ -325,6 +325,11 @@ public:
     return Then::NOTHING;
   }
   Step Pending() const { return m_step; }
+  //! Hades: the mode of a held change goes out alone with the next commit (MODE_ALONE), and the
+  //! output of the video after it (OUTPUT_AFTER queues it again). What the output of the video
+  //! carried (its HDR signalling) is still to go out meanwhile: the refused commit did not carry
+  //! it, and that is no refusal of it.
+  bool Alone() const { return m_alone; }
 
 private:
   Step m_step = Step::NONE;
