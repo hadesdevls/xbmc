@@ -239,6 +239,10 @@ public:
   void DisablePlainMapping(const char* reason);
   //! A new video starts (VideoPlayer, after DVNewVideo() has looked at the display)
   void DVConversionNewVideo();
+  //! Hades: the user chose another output for the video that plays (DVBRIDGE::SetOutputChoice(),
+  //! any thread): whether a picture rebuilt for output as HDR10 goes out as HDR10 or as HDR10+ is
+  //! decided again, with the next one (DVConversionHDR10Plus())
+  void DVConversionChoiceChanged() { m_dvPlusRestart = true; }
   /*!
    * \brief Hades: Dolby Vision sent as HDR10+ (videoscreen.hadesdvashdr10plus, dvbridge_dvplus.h):
    *        the HDR10+ InfoFrame that goes out with the frame of a picture rebuilt for output as
@@ -247,9 +251,11 @@ public:
    * The samples of each picture are taken on the GPU once it is drawn (RenderDVConversion()) and
    * read back without waiting; the metadata of a frame are those of the pictures of its scene
    * measured by then, the scenes being those of the stream's Dolby Vision metadata. Nothing where
-   * none is sent: the setting is off, the display does not declare HDR10+ or its driver cannot
-   * send it, the picture is mapped to the display, the picture has no time, or nothing of the
-   * video is measured yet; the frame then goes out as HDR10.
+   * none is sent: the setting is off (Hades: and the user did not choose "Dolby Vision as HDR10+"
+   * for the video), the user chose "Dolby Vision as HDR10" for it, the display does not declare
+   * HDR10+ or its driver cannot send it, the picture is mapped to the display (all of it:
+   * DVBRIDGE::RebuiltHdr10PlusOf()), the picture has no time, or nothing of the video is measured
+   * yet; the frame then goes out as HDR10.
    * \param pts the time of the picture (VideoPicture::doviPts)
    * \param metadata its Dolby Vision metadata, which give its scene
    */

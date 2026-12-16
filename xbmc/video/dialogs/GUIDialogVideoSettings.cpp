@@ -596,7 +596,8 @@ void CGUIDialogVideoSettings::AddDVOutput(const std::shared_ptr<CSettingGroup>& 
   // Only for a Dolby Vision video whose video stream can be opened again
   if (!group || !DVOutputCanBeChosen())
     return;
-  m_dvOutput = static_cast<int>(DVBRIDGE::GetOutputChoice());
+  // (Hades: as the list shows it: DVBRIDGE::ListedOutputChoice())
+  m_dvOutput = static_cast<int>(DVBRIDGE::ListedOutputChoice());
   AddList(group, SETTING_VIDEO_HADES_DV_OUTPUT, 39820, SettingLevel::Basic, m_dvOutput,
           DVOutputFiller, 39820);
 }
@@ -646,7 +647,12 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::HDR10PLUS))
     list.emplace_back(CGUIUtils::GetHadesString(40998, 32424),
                       static_cast<int>(OutputChoice::HDR10PLUS));
-  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::HDR10))
+  // Hades: from 1.0 RC7 "Dolby Vision as HDR10" is plain HDR10 (REBUILT_HDR10), whatever "Send it
+  // as HDR10+ where the display takes it" says, so that it can be compared with "Dolby Vision as
+  // HDR10+" below. The choice of that name kept for a file before (HDR10, which follows that
+  // setting) is not in the list: it is shown as the value that gives what it gives
+  // (ListedOutputChoice()).
+  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::REBUILT_HDR10))
   {
     // ... and the mapping to the display, where it is set
     std::string label = CGUIUtils::GetHadesString(39823, 31765);
@@ -657,8 +663,13 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
         settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK))
       label = StringUtils::Format(CGUIUtils::GetHadesString(39824, 31766),
                                   settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK));
-    list.emplace_back(label, static_cast<int>(OutputChoice::HDR10));
+    list.emplace_back(label, static_cast<int>(OutputChoice::REBUILT_HDR10));
   }
+  // Hades: ... and as HDR10+, with dynamic metadata measured from the rebuilt picture, whatever
+  // that setting says: where the display takes HDR10+ and the picture is not mapped to it
+  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::REBUILT_HDR10PLUS))
+    list.emplace_back(CGUIUtils::GetHadesString(39829, 32427),
+                      static_cast<int>(OutputChoice::REBUILT_HDR10PLUS));
   // Hades: native, measured from the HDR10 base layer in place of the stream's own metadata (only
   // where the base layer is HDR10, and native output can be had)
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::MEASURED))
@@ -675,7 +686,7 @@ std::string CGUIDialogVideoSettings::DVOutputChoiceName()
   const auto list = DVOutputChoices();
   if (list.size() < 2)
     return {};
-  const int current = static_cast<int>(DVBRIDGE::GetOutputChoice());
+  const int current = static_cast<int>(DVBRIDGE::ListedOutputChoice());
   for (const auto& option : list)
   {
     if (option.value == current)
@@ -694,7 +705,7 @@ void CGUIDialogVideoSettings::SelectDVOutput()
                      : nullptr;
   if (!dialog)
     return;
-  const int current = static_cast<int>(DVBRIDGE::GetOutputChoice());
+  const int current = static_cast<int>(DVBRIDGE::ListedOutputChoice());
   dialog->Reset();
   dialog->SetHeading(CVariant{CGUIUtils::GetHadesString(39820, 31762)});
   int selected = -1;
@@ -730,20 +741,20 @@ bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
   using DVBRIDGE::OutputChoice;
   auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
-  const OutputChoice choice = value == static_cast<int>(OutputChoice::HDR10) ? OutputChoice::HDR10
-                              : value == static_cast<int>(OutputChoice::KODI)
-                                  ? OutputChoice::KODI
-                              : value == static_cast<int>(OutputChoice::MEASURED)
-                                  ? OutputChoice::MEASURED
-                              : value == static_cast<int>(OutputChoice::DOLBY_VISION)
-                                  ? OutputChoice::DOLBY_VISION
-                              : value == static_cast<int>(OutputChoice::HDR10PLUS)
-                                  ? OutputChoice::HDR10PLUS
-                                  : OutputChoice::AUTOMATIC;
+  const OutputChoice choice =
+      value == static_cast<int>(OutputChoice::HDR10)               ? OutputChoice::HDR10
+      : value == static_cast<int>(OutputChoice::KODI)              ? OutputChoice::KODI
+      : value == static_cast<int>(OutputChoice::MEASURED)          ? OutputChoice::MEASURED
+      : value == static_cast<int>(OutputChoice::DOLBY_VISION)      ? OutputChoice::DOLBY_VISION
+      : value == static_cast<int>(OutputChoice::HDR10PLUS)         ? OutputChoice::HDR10PLUS
+      : value == static_cast<int>(OutputChoice::REBUILT_HDR10)     ? OutputChoice::REBUILT_HDR10
+      : value == static_cast<int>(OutputChoice::REBUILT_HDR10PLUS) ? OutputChoice::REBUILT_HDR10PLUS
+                                                                   : OutputChoice::AUTOMATIC;
   const int stream = appPlayer ? appPlayer->GetVideoStream() : -1;
   // Fail closed: what cannot be had now (the display does not take HDR10, the conversion failed
   // in this video, a base layer that is no picture by itself as Kodi plays it, or no video stream
-  // to open again) is not tried; the video goes on as it was, and the list shows that again
+  // to open again; Hades: for HDR10+, a display that does not take it, or a picture mapped to it)
+  // is not tried; the video goes on as it was, and the list shows that again
   if (!DVBRIDGE::OutputChoiceAvailable(choice) || stream < 0 ||
       static_cast<int>(choice) != value)
   {
