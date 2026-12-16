@@ -64,7 +64,8 @@ protected:
   int RenderPlainMapping(int idx) override;
   bool CanConvertDV(const VideoPicture& picture) const override;
   //! Where the picture goes in the 3840x2160 transport raster; false when it cannot be drawn
-  //! natively (zoom, stretch, a shift out of the raster). Render thread.
+  //! natively (Hades: nothing of it on the raster; zoom, stretching and shifts are drawn with the
+  //! part of the picture shown, DVBRIDGE::ViewGeometry()). Render thread.
   bool DVGeometry(dvbridge_geometry& geometry) const;
   //! Also publishes whether the geometry allows native output, for the player thread.
   void ManageRenderArea() override;
