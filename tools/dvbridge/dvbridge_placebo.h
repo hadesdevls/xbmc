@@ -97,8 +97,15 @@ static inline enum dvbridge_hdr10_curve dvbridge_hdr10_curve_of_setting(int valu
  * primaries and the BT.1886 EOTF of a reference display (black at zero, a pure 2.4 power), its
  * white at the peak, in the gamut BT.709. That is what the picture of a stream whose base layer is
  * no picture by itself (profile 5) needs there: without it, nothing but that base layer, in the
- * wrong colours. */
+ * wrong colours.
+ * Hades: or, for a display that takes SDR in a wider gamut (a projector or a TV that the output tells BT.2020 or
+ * DCI-P3 in its colorimetry), an SDR signal of BT.2020 or of DCI-P3 (D65) primaries: the gamut of the mapping is
+ * then that container (dvbridge_hdr10_mapping::gamut, DVBRIDGE_SDR_CONTAINERS), the picture is mapped into it
+ * directly, by the same perceptual gamut mapping and curve, and nothing of the source that the container holds is
+ * clipped to BT.709 on the way. */
 #define DVBRIDGE_SDR_MAPPING 1
+/* Hades: this bridge maps SDR into the containers BT.2020 and DCI-P3 (D65) as well as BT.709 */
+#define DVBRIDGE_SDR_CONTAINERS 1
 enum dvbridge_hdr10_target {
     DVBRIDGE_HDR10_TARGET_HDR10 = 0,
     DVBRIDGE_HDR10_TARGET_SDR = 1,
@@ -136,7 +143,9 @@ enum dvbridge_sdr_target {
 struct dvbridge_hdr10_mapping {
     bool enabled;
     float peak;                      /* of the display, cd/m2 (for SDR, its white) */
-    enum dvbridge_hdr10_gamut gamut; /* of the display, inside the BT.2020 signal (SDR: BT.709) */
+    /* of the display, inside the BT.2020 signal (SDR: the container of the signal, BT.709, BT.2020 or DCI-P3
+     * (D65), whose whole gamut the display is taken to show: dvbridge_sdr_primaries()) */
+    enum dvbridge_hdr10_gamut gamut;
     enum dvbridge_hdr10_curve curve;
     /* The gamut of the mastering display, when its metadata gives it (the HDR10 metadata of the
      * stream): where the colours of the picture can be at all. CIE 1931 xy of red, green, blue
@@ -183,8 +192,8 @@ enum {
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
 /* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
- * one in the gamut BT.709 only; Hades: one of DVBRIDGE_HDR10_GAMUT_CUSTOM to HDR10 only, with a
- * target_xy that is a gamut inside BT.2020). */
+ * one in the gamut BT.709 only; Hades: or in the container BT.2020 or DCI-P3 (D65); one of
+ * DVBRIDGE_HDR10_GAMUT_CUSTOM to HDR10 only, with a target_xy that is a gamut inside BT.2020). */
 bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m);
 /* Hades: two mappings that draw the same picture: every value that dvbridge_render_hdr10_mapping()
  * and dvbridge_render_set_low_latency() take of one, the primaries of the source where they are
@@ -234,6 +243,9 @@ struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_for(int sdr_target, const flo
  * reference's (203, 2.4). The reference's white and gamma give the reference's mapping, bit for bit. */
 #define DVBRIDGE_SDR_MAPPING_CUSTOM 1
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_custom(float white, float gamma, const float *source_xy);
+/* Hades: the libplacebo primaries of the signal of an SDR target: those of its gamut, BT.709 (as before), BT.2020 or
+ * DCI-P3 with the white of D65; PL_COLOR_PRIM_UNKNOWN for another gamut, or for a target that is not SDR */
+enum pl_color_primaries dvbridge_sdr_primaries(const struct dvbridge_hdr10_mapping *m);
 /* Hades: the libplacebo transfer of an SDR target's gamma (dvbridge_hdr10_mapping::gamma): BT.1886 for 2.4
  * (and for 0), the pure power of libplacebo for the others; PL_COLOR_TRC_UNKNOWN for a gamma it has none of */
 enum pl_color_transfer dvbridge_sdr_transfer(const struct dvbridge_hdr10_mapping *m);

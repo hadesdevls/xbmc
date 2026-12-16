@@ -364,9 +364,10 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     if (m->gamma != 0.0f && (m->target != DVBRIDGE_HDR10_TARGET_SDR || m->gamma22 ||
                              dvbridge_sdr_transfer(m) == PL_COLOR_TRC_UNKNOWN))
         return false;
-    /* Hades: an SDR output is BT.709 (Kodi signals no other gamut there) */
+    /* Hades: an SDR output is BT.709, or a container that Kodi tells the display: BT.2020 or DCI-P3 (D65)
+     * (dvbridge_sdr_primaries()) */
     if (m->target != DVBRIDGE_HDR10_TARGET_HDR10 &&
-        (m->target != DVBRIDGE_HDR10_TARGET_SDR || m->gamut != DVBRIDGE_HDR10_GAMUT_BT709))
+        (m->target != DVBRIDGE_HDR10_TARGET_SDR || dvbridge_sdr_primaries(m) == PL_COLOR_PRIM_UNKNOWN))
         return false;
     if (m->source_known) {
         for (int i = 0; i < 8; ++i)
@@ -384,6 +385,18 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy)
 {
     return dvbridge_sdr_mapping_for(DVBRIDGE_SDR_TARGET_REFERENCE, source_xy);
+}
+
+enum pl_color_primaries dvbridge_sdr_primaries(const struct dvbridge_hdr10_mapping *m)
+{
+    if (!m || m->target != DVBRIDGE_HDR10_TARGET_SDR)
+        return PL_COLOR_PRIM_UNKNOWN;
+    switch (m->gamut) {
+    case DVBRIDGE_HDR10_GAMUT_BT709: return PL_COLOR_PRIM_BT_709;
+    case DVBRIDGE_HDR10_GAMUT_BT2020: return PL_COLOR_PRIM_BT_2020;
+    case DVBRIDGE_HDR10_GAMUT_P3_D65: return PL_COLOR_PRIM_DISPLAY_P3;
+    default: return PL_COLOR_PRIM_UNKNOWN;
+    }
 }
 
 enum pl_color_transfer dvbridge_sdr_transfer(const struct dvbridge_hdr10_mapping *m)
