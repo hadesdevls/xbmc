@@ -45,6 +45,8 @@ constexpr int AIUPSCALE = 4; //!< AiUpscale Fast 2x Photo
 constexpr int AIUPSCALE_LINEART = 5; //!< AiUpscale Fast 2x LineArt
 //! ArtCNN C4F16, made for animation: a value of videoplayer.hadesupscaleranime alone
 constexpr int ARTCNN = 6;
+//! ACNet f8b8, made for animation: a value of videoplayer.hadesupscaleranime alone (2.0)
+constexpr int ACNET = 7;
 
 //! A picture at least this wide or tall is "1080p and above": a 1920x800 scope film is 1080p, as is a
 //! 1440x1080 one (with some room for a few lines cropped by the encoder)
@@ -195,8 +197,8 @@ inline int ChangedForVideo(const Settings& before,
 //! Whether the shaders of the upscaler run for a picture of that size drawn at that size: their own
 //! conditions (the //!WHEN lines of their files, which libplacebo evaluates), in width and in height.
 //! RAVU: the luma less than 0.707106 of the output (drawn more than 1.414 times its size); FSRCNNX:
-//! the output more than 1.3 times the luma; AiUpscale: more than 1.4 times; ArtCNN: more than 1.3 times. Where
-//! they would not run, the picture keeps Kodi's way.
+//! the output more than 1.3 times the luma; AiUpscale: more than 1.4 times; ArtCNN: more than 1.3 times; ACNet: more
+//! than 1.2 times. Where they would not run, the picture keeps Kodi's way.
 inline bool ShadersRun(int method, float width, float height, float dstWidth, float dstHeight)
 {
   if (!(width > 0 && height > 0 && dstWidth > 0 && dstHeight > 0))
@@ -212,6 +214,8 @@ inline bool ShadersRun(int method, float width, float height, float dstWidth, fl
     case AIUPSCALE:
     case AIUPSCALE_LINEART:
       return dstWidth / width > 1.4f && dstHeight / height > 1.4f;
+    case ACNET:
+      return dstWidth / width > 1.2f && dstHeight / height > 1.2f;
     default:
       return false;
   }
@@ -220,7 +224,8 @@ inline bool ShadersRun(int method, float width, float height, float dstWidth, fl
 //! Why a picture is not drawn with the upscaler at that size (for the log)
 constexpr const char* NOT_LARGE_ENOUGH =
     "the picture is not drawn large enough for the upscaler's shaders to run (more than 1.41 times "
-    "its size in width and height for RAVU, 1.3 times for FSRCNNX and ArtCNN, 1.4 times for AiUpscale)";
+    "its size in width and height for RAVU, 1.3 times for FSRCNNX and ArtCNN, 1.4 times for AiUpscale, 1.2 times "
+    "for ACNet)";
 
 namespace DETAIL
 {

@@ -20,6 +20,7 @@ static const char *const FILES_FSRCNNX16[] = {"FSRCNNX_x2_16-0-4-1.glsl", NULL};
 static const char *const FILES_AIUPSCALE[] = {"AiUpscale_Fast_2x_Photo.glsl", NULL};
 static const char *const FILES_AIUPSCALE_LINEART[] = {"AiUpscale_Fast_2x_LineArt.glsl", NULL};
 static const char *const FILES_ARTCNN[] = {"ArtCNN_C4F16.glsl", NULL};
+static const char *const FILES_ACNET[] = {"acnet_f8b8.glsl", NULL};
 static const char *const FILES_NONE[] = {NULL};
 
 /* the largest of the files is 397 kB: anything over 2 MB is not one of them */
@@ -35,6 +36,7 @@ const char *dvbridge_upscale_name(int method)
     case DVBRIDGE_UPSCALE_AIUPSCALE: return "AiUpscale Fast 2x (Photo)";
     case DVBRIDGE_UPSCALE_AIUPSCALE_LINEART: return "AiUpscale Fast 2x (LineArt)";
     case DVBRIDGE_UPSCALE_ARTCNN: return "ArtCNN C4F16";
+    case DVBRIDGE_UPSCALE_ACNET: return "ACNet f8b8";
     default: return NULL;
     }
 }
@@ -48,6 +50,7 @@ const char *const *dvbridge_upscale_files(int method)
     case DVBRIDGE_UPSCALE_AIUPSCALE: return FILES_AIUPSCALE;
     case DVBRIDGE_UPSCALE_AIUPSCALE_LINEART: return FILES_AIUPSCALE_LINEART;
     case DVBRIDGE_UPSCALE_ARTCNN: return FILES_ARTCNN;
+    case DVBRIDGE_UPSCALE_ACNET: return FILES_ACNET;
     default: return FILES_NONE;
     }
 }

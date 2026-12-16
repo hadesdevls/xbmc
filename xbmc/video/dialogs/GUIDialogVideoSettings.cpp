@@ -926,7 +926,7 @@ bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from)
 }
 
 // The values of a setting of the upscaler, in the order of Player > Videos ("same as the other
-// two" for animation and for videos above 30 frames per second, ArtCNN only for animation), and their
+// two" for animation and for videos above 30 frames per second, ArtCNN and ACNet only for animation), and their
 // names, the strings of those settings
 std::vector<int> UpscalerValues(KODI::UPSCALER::From from)
 {
@@ -938,7 +938,10 @@ std::vector<int> UpscalerValues(KODI::UPSCALER::From from)
        {U::OFF, U::RAVU, U::FSRCNNX8, U::FSRCNNX16, U::AIUPSCALE, U::AIUPSCALE_LINEART})
     values.push_back(value);
   if (from == U::From::ANIME)
+  {
     values.push_back(U::ARTCNN);
+    values.push_back(U::ACNET);
+  }
   return values;
 }
 
@@ -963,6 +966,8 @@ std::string UpscalerValueName(int value)
       return CGUIUtils::GetHadesString(62083, 54083);
     case U::ARTCNN:
       return CGUIUtils::GetHadesString(60000, 60000);
+    case U::ACNET:
+      return CGUIUtils::GetHadesString(63964, 57884);
     default:
       return std::to_string(value);
   }
