@@ -1287,20 +1287,6 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="96"/>
 					</include>
-					<!-- Hades: the 3D LUT of the display (videoscreen.hadeslut3d), where one is chosen for what this video goes out as: the name of its file where it is applied, or why it is not (DisplayLut.h, read by the window system; the file in kodi.log) -->
-					<include content="HadesPanelRowWide">
-						<param name="name" value="$ADDON[skin.estuary 54813]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.video.lut)]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.lut))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="530"/>
-						<param name="namewidth" value="90"/>
-						<param name="valuewidth" value="440"/>
-						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-1"/>
-						<param name="ruletop" value="-2"/>
-						<param name="valuemax" value="32"/>
-					</include>
 				</control>
 				<control type="grouplist">
 					<left>1186</left>
@@ -1336,6 +1322,21 @@
 						<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none)"/>
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
+					</include>
+					<!-- Hades: in the column of the decoding, the processing of the picture (here and not under the video output, whose
+					     column with the content type would reach the button of the upscaler: skin_check): the 3D LUT of the display (videoscreen.hadeslut3d), where one is chosen for what this video goes out as: the name of its file where it is applied, or why it is not (DisplayLut.h, read by the window system; the file in kodi.log) -->
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 54813]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.lut)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.lut))"/>
+						<param name="font" value="font10"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="90"/>
+						<param name="valuewidth" value="440"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="32"/>
 					</include>
 					<control type="group">
 						<width>530</width>
