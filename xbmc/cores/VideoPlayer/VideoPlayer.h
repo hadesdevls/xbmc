@@ -804,6 +804,9 @@ protected:
   std::shared_ptr<KODI::VIDEO::BLURAY::COffsetMetadataStore> m_offsetMetadata;
   //! Hades: the cuts of the Matroska edition chosen before playback (MatroskaEditionChoice)
   std::vector<EDL::Edit> m_editionCuts;
+  //! Hades: those of them that CEdl::AddEdit() took into the edit list (one that overlaps an edit
+  //! of an edit decision list file, or is identical to it, is refused)
+  std::vector<EDL::Edit> m_editionCutsInList;
   //! Hades: the edition that plays, as the player state saved with resume points and bookmarks
   //! (MKV_EDITIONS::StateTag()); empty where no edition plays (nothing is saved then, as in Kodi)
   std::string m_editionStateTag;

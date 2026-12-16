@@ -1043,20 +1043,18 @@ std::optional<std::chrono::milliseconds> CVideoPlayer::EditionSavedPosition(
   if (!ffmpeg)
     return std::nullopt;
   // the edits of the edit decision list files, there when it was saved: their cuts, and the other
-  // edits, which refused an edition's cut that fell in them (MKV_EDITIONS::EditAccepted())
+  // edits, which refused an edition's cut that fell in them (MKV_EDITIONS::EditAccepted()). The
+  // list less the cuts of this edition that it took (a cut of a file identical to one of the
+  // edition is the file's: MKV_EDITIONS::EditsOfFiles())
+  std::vector<MKV_EDITIONS::ListEdit> list;
+  for (const EDL::Edit& edit : m_Edl.GetRawEditList())
+    list.push_back({edit.start.count(), edit.end.count(), edit.action == EDL::Action::CUT});
+  std::vector<MKV_EDITIONS::Cut> inList;
+  for (const EDL::Edit& edit : m_editionCutsInList)
+    inList.push_back({edit.start.count(), edit.end.count()});
   std::vector<MKV_EDITIONS::Cut> otherCuts;
   std::vector<MKV_EDITIONS::Cut> otherEdits;
-  for (const EDL::Edit& edit : m_Edl.GetRawEditList())
-  {
-    const bool ofEdition =
-        edit.action == EDL::Action::CUT &&
-        std::ranges::any_of(m_editionCuts, [&edit](const EDL::Edit& e)
-                            { return e.start == edit.start && e.end == edit.end; });
-    if (ofEdition)
-      continue;
-    (edit.action == EDL::Action::CUT ? otherCuts : otherEdits)
-        .push_back({edit.start.count(), edit.end.count()});
-  }
+  MKV_EDITIONS::EditsOfFiles(list, inList, otherCuts, otherEdits);
   const auto fileTime =
       MKV_EDITIONS::FileTimeOfSaved(ffmpeg->GetMatroskaEditions(), *tag, otherCuts, saved.count(),
                                     m_pDemuxer->GetStreamLength(), otherEdits);
@@ -1113,6 +1111,7 @@ bool CVideoPlayer::OpenDemuxStream()
   // Hades: the edition of a Matroska file chosen before playback, checked against this demuxer;
   // an ordered one plays as the file with the parts it leaves out cut (added to the edit list below)
   m_editionCuts.clear();
+  m_editionCutsInList.clear();
   m_editionStateTag.clear();
   m_editionFile = false;
   m_seekStateTag.reset();
@@ -5391,9 +5390,10 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     if (m_CurrentVideo.hint.fpsscale > 0.0f)
       fFramesPerSecond = static_cast<float>(m_CurrentVideo.hint.fpsrate) / static_cast<float>(m_CurrentVideo.hint.fpsscale);
     m_Edl.ReadEditDecisionLists(m_item, fFramesPerSecond, GetSourceStreamLength());
+    m_editionCutsInList.clear();
     if (!m_editionCuts.empty())
     {
-      const size_t added = m_Edl.AddCuts(m_editionCuts);
+      const size_t added = m_Edl.AddCuts(m_editionCuts, &m_editionCutsInList);
       CLog::Log(added == m_editionCuts.size() ? LOGINFO : LOGWARNING,
                 "MKV editions: {} of {} cut(s) of the edition in the edit list", added,
                 m_editionCuts.size());
