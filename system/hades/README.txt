@@ -4,11 +4,11 @@ Estuary's files and run the script again.
 
 The images are Estuary's artwork, copied unchanged:
 
-  DefaultIconInfo.png       addons/skin.estuary/media/DefaultIconInfo.png
-  DefaultIconWarning.png    addons/skin.estuary/media/DefaultIconWarning.png
-  buttons-button-fo.png     addons/skin.estuary/media/buttons/button-fo.png
-  colors-white.png          addons/skin.estuary/media/colors/white.png
-  icons-menumarks-tick.png  addons/skin.estuary/media/icons/menumarks/tick.png
+  DefaultIconInfo.png         addons/skin.estuary/media/DefaultIconInfo.png
+  DefaultIconWarning.png      addons/skin.estuary/media/DefaultIconWarning.png
+  buttons-roundbutton-fo.png  addons/skin.estuary/media/buttons/roundbutton-fo.png
+  colors-white.png            addons/skin.estuary/media/colors/white.png
+  icons-menumarks-tick.png    addons/skin.estuary/media/icons/menumarks/tick.png
 
 Estuary by phil65 (Team Kodi). Estuary Artwork is licensed under the Creative Commons Attribution-ShareAlike 4.0
 licence (https://creativecommons.org/licenses/by-sa/4.0/), and so are these copies.
