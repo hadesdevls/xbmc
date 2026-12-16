@@ -37,12 +37,18 @@ constexpr bool RpuRepeated(bool hevc, bool codedRpu)
   return hevc && !codedRpu;
 }
 
+// Hades: the size of a frame of the transport of native Dolby Vision, and of its mode: the window,
+// the buffers that go out, the picture that a capture reads and the viewport of what is drawn
+// over it are this size (one place for what was written in seven)
+constexpr int TRANSPORT_WIDTH = 3840;
+constexpr int TRANSPORT_HEIGHT = 2160;
+
 // Native Dolby Vision Standard output is sent as 3840x2160 progressive at a CTA rate from 23.976
 // to 60 Hz (VICs 93 to 97 and their 1000/1001 variants): Dolby Vision Standard over HDMI goes up
 // to 60 Hz, and the kernel backends accept only these timings.
 inline bool IsTransportMode(int width, int height, double refresh, bool interlaced)
 {
-  if (width != 3840 || height != 2160 || interlaced)
+  if (width != TRANSPORT_WIDTH || height != TRANSPORT_HEIGHT || interlaced)
     return false;
   for (const double rate :
        {24000.0 / 1001, 24.0, 25.0, 30000.0 / 1001, 30.0, 50.0, 60000.0 / 1001, 60.0})
@@ -60,7 +66,8 @@ inline bool IsTransportMode(int width, int height, double refresh, bool interlac
  */
 inline bool RefreshRateKeepsOrdinary(bool refreshFixed, double modeRate, bool interlacedOr3D)
 {
-  return refreshFixed && !interlacedOr3D && !IsTransportMode(3840, 2160, modeRate, false);
+  return refreshFixed && !interlacedOr3D &&
+         !IsTransportMode(TRANSPORT_WIDTH, TRANSPORT_HEIGHT, modeRate, false);
 }
 
 //! Hades: a mode of an output, as the rule of native output looks at it

@@ -1865,7 +1865,8 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   {
     const auto mode = drm->GetSelectedMode();
     const auto format = gbm_bo_get_format(bo);
-    valid = gbm_bo_get_width(bo) == 3840 && gbm_bo_get_height(bo) == 2160 &&
+    valid = gbm_bo_get_width(bo) == DVBRIDGE::TRANSPORT_WIDTH &&
+            gbm_bo_get_height(bo) == DVBRIDGE::TRANSPORT_HEIGHT &&
             (format == DRM_FORMAT_XRGB8888 || format == DRM_FORMAT_ARGB8888) && mode &&
             IsDVTransportMode(*mode);
   }

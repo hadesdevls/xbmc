@@ -1232,7 +1232,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
     previousScissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, target);
-    glViewport(0, 0, 3840, 2160);
+    glViewport(0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
     // Hades: the GUI goes over the bars too: they are cleared again before the next picture
     m_dvBridge->PQTextureDrawn();
   }
@@ -2203,7 +2203,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   m_dvBeginCode = "";
   if (NativeDVOutputDisabled())
     return DVBridgeBeginRejected("disabled-after-a-failure");
-  if (m_nWidth != 3840 || m_nHeight != 2160 || GetOutputBitDepth() != 8 ||
+  if (m_nWidth != DVBRIDGE::TRANSPORT_WIDTH || m_nHeight != DVBRIDGE::TRANSPORT_HEIGHT ||
+      GetOutputBitDepth() != 8 ||
       m_renderableType != EGL_OPENGL_ES3_BIT)
     return DVBridgeBeginRejected("output-mode-depth-or-gles3");
   if (m_dvState.Captured())
@@ -2395,8 +2396,8 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
   // Hades: the capture reads the whole picture (it may have been made where the GUI reaches only)
   if (!m_dvBridge->CompletePicture())
     return 0;
-  width = 3840;
-  height = 2160;
+  width = DVBRIDGE::TRANSPORT_WIDTH;
+  height = DVBRIDGE::TRANSPORT_HEIGHT;
   return m_dvBridge->GetPQFramebuffer();
 }
 
@@ -2834,7 +2835,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   m_dvBridge->PQTextureDrawn();
   // (Hades: and they are drawn over the picture: see PresentRender())
   m_dvDrawnOver = true;
-  glViewport(0, 0, 3840, 2160);
+  glViewport(0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
   glDisable(GL_SCISSOR_TEST);
   // The PQ texture stores the logical top at row zero (see CompositeGui()): flip the clip-space
   // Y of the current projection, leaving the screen coordinates of the overlays unchanged.
