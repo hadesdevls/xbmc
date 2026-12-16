@@ -27,6 +27,7 @@ set(HEADERS AEResampleFactory.h
             Engines/ActiveAE/ActiveAEFollowDisplay.h
             Engines/ActiveAE/ActiveAEKeptOutputs.h
             Engines/ActiveAE/ActiveAEFilter.h
+            Engines/ActiveAE/ActiveAEFlushRequest.h
             Engines/ActiveAE/ActiveAESink.h
             Engines/ActiveAE/ActiveAESinkSound.h
             Engines/ActiveAE/ActiveAESound.h

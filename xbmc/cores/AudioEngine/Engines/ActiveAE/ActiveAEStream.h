@@ -10,6 +10,7 @@
 
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
+#include "cores/AudioEngine/Engines/ActiveAE/ActiveAEFlushRequest.h"
 #include "cores/AudioEngine/Interfaces/AEStream.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AELimiter.h"
@@ -196,6 +197,7 @@ protected:
   void ResetFreeBuffers();
   void InitRemapper();
   void RemapBuffer();
+  bool FlushNow();
   double CalcResampleRatio(double error);
   std::chrono::milliseconds GetErrorInterval();
 
@@ -256,6 +258,8 @@ protected:
   int m_streamFreeBuffers;
   bool m_streamIsBuffering;
   bool m_streamIsFlushed;
+  bool m_flushPending{false}; //!< Hades: a flush that the engine did not get to (FlushNow())
+  CFlushRequest m_flushRequest; //!< Hades: the flush asked of the engine
   IAEStream *m_streamSlave;
   CCriticalSection m_streamLock;
   CCriticalSection m_statsLock;
@@ -275,6 +279,8 @@ protected:
   CEvent m_inMsgEvent;
   bool m_drain;
   bool m_paused;
+  //! Hades: the last pause (true) or resume asked while the engine drained to reconfigure
+  std::optional<bool> m_pauseKept;
   bool m_started;
   CAELimiter m_limiter;
   float m_volume;

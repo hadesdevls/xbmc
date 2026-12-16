@@ -278,6 +278,10 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
     pts = extData->pts;
   }
 
+  // (Hades: a flush that the engine did not get to)
+  if (m_flushPending && !FlushNow())
+    return 0;
+
   m_streamIsFlushed = false;
 
   while(copied < frames)
@@ -433,6 +437,10 @@ void CActiveAEStream::Drain(bool wait)
   Message *msg;
   CActiveAEStream *stream = this;
 
+  // (Hades: a flush that the engine did not get to: what it takes is not played)
+  if (m_flushPending)
+    FlushNow();
+
   m_streamDraining = true;
   m_streamDrained = false;
 
@@ -505,13 +513,24 @@ void CActiveAEStream::Flush()
 {
   if (!m_streamIsFlushed)
   {
-    m_currentBuffer = NULL;
-    m_leftoverBytes = 0;
-    m_activeAE->FlushStream(this);
-    // The engine resets the ratio on a flush, so a request for the old one has to get through
-    m_streamResampleRatio = 1.0;
-    m_streamIsFlushed = true;
+    m_flushPending = false;
+    m_streamIsFlushed = FlushNow();
   }
+}
+
+bool CActiveAEStream::FlushNow()
+{
+  // Hades: see CFlushRequest
+  const bool again = m_flushPending;
+  m_flushPending = !m_activeAE->FlushStream(this, again);
+  if (m_flushPending)
+    return false;
+
+  m_currentBuffer = NULL;
+  m_leftoverBytes = 0;
+  // The engine resets the ratio on a flush, so a request for the old one has to get through
+  m_streamResampleRatio = 1.0;
+  return true;
 }
 
 float CActiveAEStream::GetAmplification()
