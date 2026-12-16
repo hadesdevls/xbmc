@@ -65,6 +65,7 @@ set(HEADERS AEResampleFactory.h
             Utils/GpuClockHold.h
             Utils/PackerMAT.h
             Utils/PassthroughPause.h
+            Utils/TrueHDTimes.h
             Utils/TrueHDSyncScale.h)
 
 if(TARGET ${APP_NAME_LC}::Alsa)
