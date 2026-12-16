@@ -170,6 +170,24 @@ constexpr bool SameTiming(const Mode& a, const Mode& b)
 }
 
 /*!
+ * \brief Whether the mode that an output is in is a mode that was set
+ * \param set the mode that was set
+ * \param output the mode that the kernel says the output is in
+ *
+ * By what the kernel gives back of a mode as it was given, and tells the modes of a display
+ * apart: the clock, the size and the totals, and what the flags say of interlacing, of double
+ * scan and of the 3D layout. (The flags of the picture's aspect ratio are told to a program
+ * only if it asked for them.)
+ */
+constexpr bool IsOutputMode(const Mode& set, const Mode& output)
+{
+  constexpr uint32_t FLAGS = FLAG_INTERLACE | FLAG_DBLSCAN | FLAG_3D_MASK;
+  return set.clock == output.clock && set.hdisplay == output.hdisplay &&
+         set.htotal == output.htotal && set.vdisplay == output.vdisplay &&
+         set.vtotal == output.vtotal && (set.flags & FLAGS) == (output.flags & FLAGS);
+}
+
+/*!
  * \brief What the display offers for one of its 2D modes
  */
 struct Offer
