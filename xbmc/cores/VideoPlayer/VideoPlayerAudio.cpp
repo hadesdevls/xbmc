@@ -20,6 +20,7 @@
 #include "utils/MathUtils.h"
 #include "utils/log.h"
 
+#include <atomic>
 #include <mutex>
 
 #ifdef TARGET_RASPBERRY_PI
@@ -94,6 +95,22 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
   m_disconAdjustTimeMs = processInfo.GetMaxPassthroughOffSyncDuration();
 }
 
+namespace
+{
+// Hades: LIVEAUDIO::SyncToDisplayKeepsPassthrough() for the audio stream that plays
+std::atomic<bool> g_syncToDisplayKeepsPassthrough{false};
+} // namespace
+
+void LIVEAUDIO::SetSyncToDisplayKeepsPassthrough(bool keeps)
+{
+  g_syncToDisplayKeepsPassthrough = keeps;
+}
+
+bool LIVEAUDIO::SyncToDisplayKeepsPassthroughNow()
+{
+  return g_syncToDisplayKeepsPassthrough;
+}
+
 CVideoPlayerAudio::~CVideoPlayerAudio()
 {
   StopThread();
@@ -118,6 +135,17 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
 
   CAEStreamInfo::DataType streamType =
       m_audioSink.GetPassthroughStreamType(hints.codec, hints.samplerate, hints.profile);
+  // Hades: say so when "Sync playback to display" is what keeps this audio from passing through
+  // (as Kodi does it; the player information says it too)
+  const bool syncKeeps = LIVEAUDIO::SyncToDisplayKeepsPassthrough(
+      syncToDisplay, streamType != CAEStreamInfo::STREAM_TYPE_NULL);
+  LIVEAUDIO::SetSyncToDisplayKeepsPassthrough(syncKeeps);
+  if (syncKeeps)
+    CLog::Log(LOGINFO,
+              "CVideoPlayerAudio: this audio is decoded to PCM, not passed through: \"Sync playback "
+              "to display\" is on (Settings > Player > Videos), and with it Kodi adjusts the speed "
+              "of the sound to the display's clock, which it cannot do with sound that is passed "
+              "through. Turn it off to pass this audio through");
   std::unique_ptr<CDVDAudioCodec> codec = CDVDFactoryCodec::CreateAudioCodec(
       hints, m_processInfo, allowpassthrough, m_processInfo.AllowDTSHDDecode(), streamType);
   if(!codec)
@@ -730,7 +758,12 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
       m_messageParent.Put(std::make_shared<CDVDMsgType<SStartMsg>>(CDVDMsg::PLAYER_STARTED, msg));
 
       m_streaminfo.channels = audioframe.format.m_channelLayout.Count();
-      m_processInfo.SetAudioChannels(audioframe.format.m_channelLayout);
+      // Hades: passed through, the sink's layout is that of the IEC 61937 carrier ("RAW"): the
+      // player information's "Layout" gives the stream's own, as its demuxer says it
+      if (audioframe.format.m_dataFormat == AE_FMT_RAW && m_streaminfo.channellayout)
+        m_processInfo.SetAudioChannels(CAEUtil::GetAEChannelLayout(m_streaminfo.channellayout));
+      else
+        m_processInfo.SetAudioChannels(audioframe.format.m_channelLayout);
       m_processInfo.SetAudioSampleRate(audioframe.format.m_sampleRate);
       m_processInfo.SetAudioBitsPerSample(audioframe.bits_per_sample);
       m_processInfo.SetAudioDecoderName(m_pAudioCodec->GetName());

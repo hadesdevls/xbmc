@@ -973,6 +973,9 @@
 	</variable>
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$LOCALIZE[31822]</value>
+		<!-- (Hades: decoded because "Sync playback to display" is on, hades.audio.why: as in Kodi, sound
+		     that is passed through cannot follow the display's clock) -->
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),syncdisplay)">$LOCALIZE[31821] ($LOCALIZE[13510]: $LOCALIZE[305])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$LOCALIZE[31821]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$VAR[HadesAudioBitstreamHowVar, (,)]</value>
 		<value>$LOCALIZE[31853]</value>

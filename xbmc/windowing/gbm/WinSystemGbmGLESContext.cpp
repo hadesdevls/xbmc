@@ -109,6 +109,7 @@ extern "C"
 #include "DVEndOfStream.h"
 #include "DVLatency.h"
 #include "DVPassTimes.h"
+#include "cores/VideoPlayer/LivePassthrough.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputMemory.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
@@ -7929,6 +7930,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.primaries", ""}, {"hades.out.cll", ""},       {"hades.audio.path", ""},
       {"hades.audio.format", ""},  {"hades.audio.channels", ""}, {"hades.audio.rate", ""},
       {"hades.audio.bits", ""},    {"hades.audio.srcrate", ""}, {"hades.audio.srcbits", ""},
+      {"hades.audio.why", ""},
       {"hades.audio.bitrate", ""}, {"hades.video.size", ""},    {"hades.video.bitrate", ""},
       {"hades.sys.cpu", ""},       {"hades.sys.memory", ""},    {"hades.sys.gpu", ""},
       {"hades.sys.gputemp", ""},   {"hades.sys.gpuread", ""},
@@ -8139,6 +8141,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
         else
         {
           info["hades.audio.path"] = "pcm";
+          // (Hades: "Sync playback to display" keeps it from passing through: as Kodi does it)
+          if (LIVEAUDIO::SyncToDisplayKeepsPassthroughNow())
+            info["hades.audio.why"] = "syncdisplay";
           info["hades.audio.bits"] =
               sink.m_dataFormat == AE_FMT_FLOAT || sink.m_dataFormat == AE_FMT_DOUBLE ||
                       sink.m_dataFormat == AE_FMT_FLOATP || sink.m_dataFormat == AE_FMT_DOUBLEP
