@@ -28,6 +28,7 @@
 
 #include <cassert>
 #include <mutex>
+#include <utility>
 
 using KODI::UTILS::COLOR::Color;
 
@@ -448,8 +449,14 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, bool forceUpdat
   int origScreenHeight = m_iScreenHeight;
   float origFPSOverride = m_fFPSOverride;
 
+  // Hades: the 3D output of this resolution, where the eyes are drawn split and the window
+  // system has one for it. Asked before the sizes are worked out, which are those of an eye
+  // in that output; it is then the mode that is set.
+  const std::optional<StereoOutput> origStereoOutput = UpdateStereoOutput(res);
+
   UpdateInternalStateWithResolution(res);
   RESOLUTION_INFO info_org  = CDisplaySettings::GetInstance().GetResolutionInfo(res);
+  GetStereoOutputInfo(res, info_org);
 
   bool switched = false;
   if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen)
@@ -486,6 +493,8 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, bool forceUpdat
     m_iScreenWidth = origScreenWidth;
     m_iScreenHeight = origScreenHeight;
     m_fFPSOverride = origFPSOverride;
+    if (origStereoOutput)
+      RestoreStereoOutput(*origStereoOutput);
     if (IsValidResolution(lastRes))
     {
       m_Resolution = lastRes;
@@ -539,7 +548,7 @@ void CGraphicContext::ApplyVideoResolution(RESOLUTION res)
 
 void CGraphicContext::UpdateInternalStateWithResolution(RESOLUTION res)
 {
-  RESOLUTION_INFO info_mod = GetResInfo(res);
+  RESOLUTION_INFO info_mod = ResInfo(res, true);
 
   m_iScreenWidth = info_mod.iWidth;
   m_iScreenHeight = info_mod.iHeight;
@@ -616,7 +625,18 @@ void CGraphicContext::ApplyStateBlock()
 
 const RESOLUTION_INFO CGraphicContext::GetResInfo(RESOLUTION res) const
 {
+  return ResInfo(res, false);
+}
+
+const RESOLUTION_INFO CGraphicContext::ResInfo(RESOLUTION res, bool output) const
+{
   RESOLUTION_INFO info = CDisplaySettings::GetInstance().GetResolutionInfo(res);
+
+  // Hades: what is on the screen while the resolution has a 3D output is the frame of that
+  // output, of which the statements below make the part of one eye, as they do of any mode
+  // that has its layout in its flags
+  if (output)
+    GetStereoOutputInfo(res, info);
 
   if (m_stereoMode == RenderStereoMode::SPLIT_HORIZONTAL)
   {
@@ -655,6 +675,11 @@ const RESOLUTION_INFO CGraphicContext::GetResInfo(RESOLUTION res) const
 
 void CGraphicContext::SetResInfo(RESOLUTION res, const RESOLUTION_INFO& info)
 {
+  // Hades: what is calibrated while the resolution is shown through a 3D output of another
+  // frame (GetResInfo() tells of that frame) is not a calibration of the resolution
+  if (HasForeignStereoOutput(res))
+    return;
+
   RESOLUTION_INFO& curr = CDisplaySettings::GetInstance().GetResolutionInfo(res);
   curr.Overscan   = info.Overscan;
   curr.iSubtitles = info.iSubtitles;
@@ -679,7 +704,72 @@ void CGraphicContext::SetResInfo(RESOLUTION res, const RESOLUTION_INFO& info)
 
 const RESOLUTION_INFO CGraphicContext::GetResInfo() const
 {
-  return GetResInfo(m_Resolution);
+  return ResInfo(m_Resolution, true);
+}
+
+std::optional<CGraphicContext::StereoOutput> CGraphicContext::UpdateStereoOutput(RESOLUTION res)
+{
+  // Only while the eyes are drawn split. Not while another way of drawing waits for the next
+  // frame (Flip()), for which the resolution is set once more: a display that is about to
+  // leave 3D is not given one more 3D mode first.
+  const bool wanted = (m_stereoMode == RenderStereoMode::SPLIT_HORIZONTAL ||
+                       m_stereoMode == RenderStereoMode::SPLIT_VERTICAL) &&
+                      m_nextStereoMode == m_stereoMode && res >= RES_DESKTOP;
+  if (!wanted && !m_stereoOutputSet)
+    return std::nullopt;
+
+  StereoOutput output;
+  if (wanted &&
+      CServiceBroker::GetWinSystem()->GetStereoOutputMode(res, m_stereoMode, output.info))
+  {
+    const RESOLUTION_INFO& entry = CDisplaySettings::GetInstance().GetResolutionInfo(res);
+    output.res = res;
+    output.mode = m_stereoMode;
+    output.foreign =
+        output.info.iWidth != entry.iWidth || output.info.iHeight != entry.iHeight ||
+        output.info.iBlanking != entry.iBlanking ||
+        ((output.info.dwFlags ^ entry.dwFlags) & D3DPRESENTFLAG_MODEMASK) != 0;
+  }
+
+  StereoOutput before;
+  {
+    std::unique_lock lock(m_stereoOutputLock);
+    before = std::exchange(m_stereoOutput, output);
+  }
+  m_stereoOutputSet = output.res != RES_INVALID;
+  return before;
+}
+
+void CGraphicContext::RestoreStereoOutput(const StereoOutput& output)
+{
+  {
+    std::unique_lock lock(m_stereoOutputLock);
+    m_stereoOutput = output;
+  }
+  m_stereoOutputSet = output.res != RES_INVALID;
+}
+
+bool CGraphicContext::GetStereoOutputInfo(RESOLUTION res, RESOLUTION_INFO& info) const
+{
+  if (!m_stereoOutputSet)
+    return false;
+
+  std::unique_lock lock(m_stereoOutputLock);
+  if (m_stereoOutput.res == RES_INVALID || m_stereoOutput.res != res ||
+      m_stereoOutput.mode != m_stereoMode)
+    return false;
+
+  info = m_stereoOutput.info;
+  return true;
+}
+
+bool CGraphicContext::HasForeignStereoOutput(RESOLUTION res) const
+{
+  if (!m_stereoOutputSet)
+    return false;
+
+  std::unique_lock lock(m_stereoOutputLock);
+  return m_stereoOutput.res != RES_INVALID && m_stereoOutput.res == res && m_stereoOutput.foreign;
 }
 
 void CGraphicContext::GetGUIScaling(const RESOLUTION_INFO &res, float &scaleX, float &scaleY, TransformMatrix *matrix /* = NULL */)
