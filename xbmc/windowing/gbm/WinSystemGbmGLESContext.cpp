@@ -342,6 +342,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 
   NotifyLimitedInput();
   PublishPlayerInfo();
+  // Hades: the system slept since the last frame, and the output has not been looked at for it: set
+  // again before this frame is committed, if the kernel left it off (CSleepWatch)
+  LookForWake();
 
 #ifdef HAVE_DVBRIDGE
   PublishDVInfo(false);

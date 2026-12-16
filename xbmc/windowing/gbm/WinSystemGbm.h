@@ -17,6 +17,7 @@
 #endif
 #include "drm/DRMObject.h"
 #include "drm/DRMUtils.h"
+#include "drm/DRMWake.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/lib/ISettingCallback.h"
 #include "threads/CriticalSection.h"
@@ -75,6 +76,9 @@ public:
   //! Hades: after a wake from suspend, the mode is set again with the next frame where the
   //! kernel has the output off while Kodi had it on (DRMWake.h); the log says which case
   void OnSystemWake() override;
+  //! Hades: ... and the same as soon as a frame is presented after the system slept, by its clocks
+  //! (DRMWAKE::CSleepWatch), when OnSystemWake() has not come before it
+  void LookForWake();
 
   void FlipPage(bool rendered, bool videoLayer, bool async);
   //! Tells the user that the TV input is in its HDMI 1.4 compatibility mode
@@ -414,6 +418,8 @@ protected:
   //! the setting for it is shown (SupportsHDRYCbCr420Choice()); read when the output is chosen
   std::atomic<bool> m_hdrYCbCr420Choice{false};
   XbmcThreads::EndTime<> m_dispResetTimer;
+  //! Hades: see LookForWake()
+  DRMWAKE::CSleepWatch m_sleepWatch;
   std::unique_ptr<CLibInputHandler> m_libinput;
   //! Follows the displays that are connected after Kodi has started
   std::unique_ptr<CDRMDisplayWatch> m_displayWatch;
