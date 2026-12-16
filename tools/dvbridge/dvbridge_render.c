@@ -2607,6 +2607,12 @@ void dvbridge_render_set_cm40(struct dvbridge_renderer *r, int mode, unsigned di
         dvbridge_set_cm40(r->context, mode, display_peak_pq);
 }
 
+void dvbridge_render_ignore_l5(struct dvbridge_renderer *r, unsigned video, const char *why)
+{
+    if (r)
+        dvbridge_ignore_l5(r->context, video, why);
+}
+
 void dvbridge_render_set_cm40_video(struct dvbridge_renderer *r, unsigned video, bool menus,
                                     const struct dvbridge_cm40_decision *known)
 {

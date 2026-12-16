@@ -101,6 +101,13 @@ struct dvbridge_cm40_decision {
     bool decided, on, revoked;
     unsigned source, video;
 };
+/* Hades: the level 5 offsets of video (dvbridge_cm40_video_of()) are left aside from its next frame on, for the rest
+ * of it (dvbridge_dv_ignore_l5_of() in dvbridge_metadata.h); why: a fixed text, for the log */
+void dvbridge_ignore_l5(struct dvbridge_context *context, unsigned video, const char *why);
+/* Hades: the bars inside the picture that the level 5 offsets of the candidate's frame made (left, right, top,
+ * bottom, in samples of the picture: dvbridge_dv_picture_bars()); false where it was drawn through a view, or where
+ * its offsets were left aside. All 0: no bars inside the picture. */
+bool dvbridge_candidate_picture_bars(const struct dvbridge_candidate *candidate, unsigned bars[4]);
 /* Hades: the frames prepared from now on are of video (a number that changes with each video) and, with menus, of
  * the menus (which make no decision of an automatic choice and take none back). Where video is not the one of the
  * context's decision, the context takes known (the decision of that video kept by the caller, as when a renderer
