@@ -131,8 +131,9 @@ constexpr Decision Decide(Mode mode, const Picture& picture, const Display& disp
   // (the peak the curve maps from, as libplacebo takes it and as CDVBridgeGLES::
   // ConversionOutputAdapted() tells it: the mastering display's, else MaxCLL; at or under the
   // display's, the picture and what the display is told would be those of the video, for the GPU
-  // time of drawing it: the second independent review of 1.0 RC6, O-A1. libplacebo clamps it at
-  // 10000, which changes no verdict here: the video's peak is at most 10000 and above the display's.)
+  // time of drawing it, as the second independent review of 1.0 RC6 found. libplacebo clamps
+  // it at 10000, which changes no verdict here: the video's peak is at most 10000 and above the
+  // display's.)
   else if (mode == Mode::AUTOMATIC && !((picture.mdl > 0 ? picture.mdl : picture.maxCll) > display.peak))
     d.verdict = Verdict::NOTHING_TO_MAP;
   else
@@ -154,7 +155,7 @@ constexpr Decision Decide(Mode mode, const Picture& picture, const Display& disp
  * generation): there is no data beside it to be read half written. The word holds what the readers use:
  * the verdict, the mode, whether the video's peak is its MaxCLL, the video's peak in cd/m2 (rounded: it
  * is shown so) and the display's as a float (the mapping takes it as one). (Hades: until the second
- * independent review of 1.0 RC6, R-A1, the decision was marked decided before it was written, and read
+ * independent review of 1.0 RC6, the decision was marked decided before it was written, and read
  * with no synchronisation.)
  */
 class CState
