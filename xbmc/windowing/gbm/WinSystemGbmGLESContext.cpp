@@ -8471,7 +8471,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (published != value)
     {
       // (Hades: a value of the page that changes while it is open is lit for a moment)
-      if (m_playerInfoShown && InfoFlashKey(key))
+      if (m_playerInfoPage && InfoFlashKey(key))
         m_infoFlash.Observe(key, published, value, now);
       home->SetProperty(key, value);
       published = value;
@@ -10479,11 +10479,24 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     return;
   auto& windows = gui->GetWindowManager();
   // (Hades: or its own dialog, for a skin without these pages: CGUIDialogHadesPlayerInfo)
-  const bool shown = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
-                     windows.IsWindowVisible(WINDOW_DIALOG_HADES_PLAYER_INFO);
+  const bool page = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
+                    windows.IsWindowVisible(WINDOW_DIALOG_HADES_PLAYER_INFO);
+  const auto now = std::chrono::steady_clock::now();
+  // Hades: ... or "Check this setup" of the LibreELEC settings plays one of its clips and reads
+  // what the page would say of it: it sets a property of the Home window for that time, looked at
+  // twice a second at most (CPolledFlag). It gets the values, not the readings of the GPU, and
+  // nothing is lit for it (PublishingFor()).
+  const bool checking = m_checkRunning.Get(now, [&windows] {
+    const CGUIWindow* window = windows.GetWindow(WINDOW_HOME);
+    return window &&
+           window->GetProperty(KODI::UTILS::PLAYERINFO::CHECK_RUNNING_PROPERTY).asString() == "1";
+  });
+  const KODI::UTILS::PLAYERINFO::Publishing publishing =
+      KODI::UTILS::PLAYERINFO::PublishingFor(page, checking);
+  const bool shown = publishing.values;
+  m_playerInfoPage = page;
   if (!shown && !m_playerInfoShown)
     return;
-  const auto now = std::chrono::steady_clock::now();
   if (shown && m_playerInfoShown && now - m_playerInfoTime < std::chrono::milliseconds(500))
     return;
   m_playerInfoShown = shown;
@@ -10558,7 +10571,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.video.api", ""}};
   double modeHz = 0.0; // the refresh rate of the mode that is set
   // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
-  if (!shown && m_gpuSensors)
+  if (!publishing.gpuReadings && m_gpuSensors)
     m_gpuSensors->Release();
   if (shown)
   {
@@ -10833,7 +10846,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     // one; a value that the driver does not give stays empty. The temperature in the unit of the
     // region, as System.CPUTemperature has it.
     struct stat node{};
-    if (fd >= 0 && fstat(fd, &node) == 0 && S_ISCHR(node.st_mode))
+    if (publishing.gpuReadings && fd >= 0 && fstat(fd, &node) == 0 && S_ISCHR(node.st_mode))
     {
       if (!m_gpuSensors)
         m_gpuSensors = std::make_unique<GPUSENSORS::CSampler>(GPUSENSORS::CSampler::Options{});
@@ -10981,7 +10994,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     auto& published = m_playerInfoPublished[key];
     if (published != value)
     {
-      if (shown && InfoFlashKey(key))
+      if (publishing.flash && InfoFlashKey(key))
         m_infoFlash.Observe(key, published, value, now);
       home->SetProperty(key, value);
       published = value;
@@ -10992,7 +11005,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     if (key.compare(0, 6, "hades.") == 0)
       home->SetProperty("hades.f." + key.substr(6), lit ? "1" : "");
   };
-  if (shown)
+  if (publishing.flash)
     m_infoFlash.Update(now, flash);
   else
     m_infoFlash.Clear(flash);

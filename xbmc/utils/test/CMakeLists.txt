@@ -41,6 +41,7 @@ set(SOURCES TestAlarmClock.cpp
             TestMp4ChplReader.cpp
             TestPOUtils.cpp
             TestPlaybackMode.cpp
+            TestPlayerInfoPublishing.cpp
             TestRegExp.cpp
             TestRingBuffer.cpp
             TestRssReader.cpp
