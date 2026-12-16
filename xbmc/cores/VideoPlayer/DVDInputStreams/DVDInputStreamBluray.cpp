@@ -852,6 +852,16 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
         case BD_EVENT_PLAYITEM:
           if(m_hold != HOLD_DATA)
           {
+            // Hades: the next play item of the playlist is played as any other change here: the
+            // player closes its streams and opens them again, also where the playlist joins the
+            // two seamlessly (a pause in picture and sound at the join), said for the logs
+            if (m_event.event == BD_EVENT_PLAYITEM && m_titleInfo &&
+                m_event.param == m_playItem + 1 && m_event.param < m_titleInfo->clip_count)
+              CLog::Log(LOGINFO,
+                        "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} of "
+                        "playlist {}: in navigation mode the player reopens its streams for it",
+                        m_event.param, m_titleInfo->clips[m_event.param].clip_id, m_event.param - 1,
+                        m_playlist);
             m_hold = HOLD_HELD;
             return result;
           }
