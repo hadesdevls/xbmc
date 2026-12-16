@@ -296,6 +296,13 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
  * (videoscreen.hadesdvblacklift, issue #37). What the GUI cache keeps is kept for one lift. */
 #define DVBRIDGE_SOURCE_BLACK_LIFT 1
 void dvbridge_source_black_lift(struct dvbridge_source_packer *packer, unsigned lift);
+/* Hades: more brightness in the pixels of dvbridge_source_pack() from the next call on (videoscreen.hadesdvbrighter,
+ * a choice that is not the most faithful): codes, the curve of the scene as luma codes of the picture's representation
+ * (dvbridge_brighter_code() of dvbridge_gl_pack.h: the knee, the scene's brightest and the code it goes to), on the
+ * luma of every pixel before the black is lifted and the metadata bit is put into its chroma; NULL or t <= s, the
+ * default: none. What the GUI cache keeps is kept for one curve. */
+#define DVBRIDGE_SOURCE_BRIGHTER 1
+void dvbridge_source_brighter(struct dvbridge_source_packer *packer, const unsigned codes[3]);
 /* Hades: the last dvbridge_source_pack() was of a picture whose decoding is not affine, with
  * something drawn over it, and its pixels drawn over were not converted by the pass of their own
  * (it could not be made on this GPU, or not drawn): the transport converted them as before. */

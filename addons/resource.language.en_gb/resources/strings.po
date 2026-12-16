@@ -27282,6 +27282,18 @@ msgctxt "#60431"
 msgid "With 'Dolby Vision for the menus' on, an SDR video (not 3D, not in BT.2020 colours) plays in Dolby Vision as well, as the menus do: the TV does not switch its picture mode when the video starts or ends, and the brightness does not change when you open the menus over it. The video is converted as the menus are, its white at the white of 'GUI and subtitle brightness in HDR', so it looks as bright as the menus; the TV shows it in its Dolby Vision picture mode, which may look different from its SDR one. The upscalers of Player > Videos and the 3D LUT of the display are not used for such a video, and the change of refresh rate that Kodi makes for it stays as it is. Where the mode that Kodi chooses for the video cannot carry Dolby Vision, the video plays in SDR, as before. Off: an SDR video plays in SDR, as before. Expert setting, off by default."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadesdvbrighter"; the same number in Estuary
+#: system/settings/settings.xml
+msgctxt "#60433"
+msgid "Brighter than mastered, standard Dolby Vision (not the most faithful)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvbrighter"; the same number in Estuary
+#: system/settings/settings.xml
+msgctxt "#60434"
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): a scene whose brightest part is below your TV's peak is taken up towards that peak in the picture that is sent, and the metadata tell your TV the scene's new brightest part, so that it shows the scene as it is sent. The same curve as 'Brighter than mastered': a scene whose brightest part is under 100 cd/m2, such as a night or a dark room, is left as it is; brighter scenes are taken up more and more, and from 400 cd/m2 all the way to the peak. Highlights: only the tones from halfway between the scene's average and its brightest part. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole scene brighter. While a scene is taken up, the trims that the colourist made for other displays are not sent, as they were made for the scene as mastered (the player information says so). It needs your TV's peak: the one that its Dolby Vision block declares, or the one you set by hand for the content mapping v4.0. A scene is never taken above the peak of the display it was mastered on. Black, the darkest tones and scenes brighter than your TV are sent as without it; what is drawn over a video, such as the player's controls, is taken up with it. For Low-Latency, use 'Brighter than mastered'. Off, the default: as mastered. Takes effect from the next video."
+msgstr ""
+
 #. Hades: text of the question that follows turning on "videoscreen.hadesdvmenus"; translated in Estuary (#52196). {0}: seconds
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 msgctxt "#60992"

@@ -8172,7 +8172,7 @@
 					<control type="group">
 						<width>530</width>
 						<height>30</height>
-						<visible>String.IsEqual(Window(Home).Property(hades.dv.trims),out)</visible>
+						<visible>String.IsEqual(Window(Home).Property(hades.dv.trims),out) + String.IsEmpty(Window(Home).Property(hades.dv.brighter))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
@@ -8198,6 +8198,49 @@
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
 							<label>$ADDON[skin.estuary 52091]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>30</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.brighter))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>300</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$ADDON[skin.estuary 60436]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>300</left>
+							<top>0</top>
+							<width>230</width>
+							<height>30</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.dv.brighter),, nits]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>

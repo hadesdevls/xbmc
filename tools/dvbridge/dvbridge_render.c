@@ -126,6 +126,9 @@ struct reuse_key {
     uintptr_t upscaler;
     /* Hades: the black lifted (dvbridge_render_set_black_lift()) */
     unsigned black_lift;
+    /* Hades: more brightness and the display's peak that its curve is made with (dvbridge_render_set_brighter()) */
+    int brighter;
+    unsigned display_peak;
 };
 
 /* Hades: what a picture of dvbridge_render_hdr10() or dvbridge_render_plain() was drawn from, as a texture of hdr10
@@ -196,6 +199,10 @@ struct dvbridge_renderer {
     bool tunnel, tunnel_frame;
     /* Hades: the black lifted in the pixels of standard output (dvbridge_render_set_black_lift()) */
     unsigned black_lift;
+    /* Hades: more brightness (dvbridge_render_set_brighter()) and the display's peak (dvbridge_render_set_cm40()), the
+     * serializer's, kept here for the reuse key */
+    int brighter;
+    unsigned display_peak;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
     /* Hades: why the metadata of the last render could not be mapped or sent (dvbridge_render_refused()) */
@@ -404,8 +411,10 @@ struct active_mask {
     bool called, failed;
     const uint32_t *packets;
     uint32_t count, flip;
-    /* Hades: packed: the black lifted (dvbridge_render_set_black_lift(); 0: not) */
+    /* Hades: packed: the black lifted (dvbridge_render_set_black_lift(); 0: not), and the curve of more brightness
+     * as luma codes (brighter_codes(); 0 0 0: none) */
     uint32_t lift;
+    unsigned bright[3];
     bool early_mask, early_called;
     /* Hades: Low-Latency (mask_low_latency()): the display's peak in PQ, and the test pattern; and the display's
      * black as a share of that peak in PQ (0: none, the black of the source kept) */
@@ -446,7 +455,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
     mask->early_called = true;
 
     /* The shader's variables, in this order; only the first when not packed. */
-    const struct pl_shader_var vars[5] = {
+    const struct pl_shader_var vars[6] = {
         /* The active picture on the raster: x0, y0, x1, y1. */
         { .var = pl_var_vec4("early_area"), .data = mask->rect, .dynamic = true },
         /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
@@ -467,6 +476,12 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
         { .var = pl_var_uint("dv_flip"), .data = &mask->flip, .dynamic = true },
         /* Hades: the black lifted, in luma codes (0: not). */
         { .var = pl_var_uint("dv_lift"), .data = &mask->lift, .dynamic = true },
+        /* Hades: more brightness, its curve in luma codes (0 0 0: none); the bars are black, which it leaves. */
+        {
+            .var = {.name = "dv_bright", .type = PL_VAR_UINT, .dim_v = 3, .dim_m = 1, .dim_a = 1},
+            .data = mask->bright,
+            .dynamic = true,
+        },
     };
 
     static const char body_packed[] =
@@ -537,7 +552,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
         .input = PL_SHADER_SIG_COLOR,
         .output = PL_SHADER_SIG_COLOR,
         .variables = vars,
-        .num_variables = packed ? 5 : 1,
+        .num_variables = packed ? 6 : 1,
     };
 
     mask->failed = pl_shader_is_compute(p->sh) || !pl_shader_custom(p->sh, &shader);
@@ -581,7 +596,7 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
      * bars (bars_written_in_this_shader() makes sure of that), not uploaded a
      * second time: then only the active area is declared.
      */
-    const struct pl_shader_var vars[5] = {
+    const struct pl_shader_var vars[6] = {
         /* The active picture on the raster: x0, y0, x1, y1. */
         { .var = pl_var_vec4("active_area"), .data = mask->rect, .dynamic = true },
         /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
@@ -602,6 +617,12 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         { .var = pl_var_uint("dv_flip"), .data = &mask->flip, .dynamic = true },
         /* Hades: the black lifted, in luma codes (0: not). */
         { .var = pl_var_uint("dv_lift"), .data = &mask->lift, .dynamic = true },
+        /* Hades: more brightness, its curve in luma codes (0 0 0: none). */
+        {
+            .var = {.name = "dv_bright", .type = PL_VAR_UINT, .dim_v = 3, .dim_m = 1, .dim_a = 1},
+            .data = mask->bright,
+            .dynamic = true,
+        },
     };
 
     static const char body[] =
@@ -630,6 +651,22 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         "    float pk_y = dot(pk_rgb, vec3(.2627, .6780, .0593));\n"
         /* Step 3: the luma code, BT.2100 narrow range at 12 bits: Round(3504 Y + 256). */
         "    uint pk_luma = uint(floor(256.0 + 3504.0 * pk_y + .5));\n"
+        /*
+         * Hades: before step 3a, more brightness (dv_bright, none by default),
+         * before the black is lifted and before the metadata bit: the codes of
+         * dvbridge_brighter_code() (dvbridge_gl_pack.h), as pack_gles300.frag
+         * makes them.
+         */
+        "    if (dv_bright.z > dv_bright.y && dv_bright.y > dv_bright.x && pk_luma > dv_bright.x) {\n"
+        "        if (pk_luma >= dv_bright.y) {\n"
+        "            pk_luma = max(pk_luma, dv_bright.z);\n"
+        "        } else {\n"
+        "            uint pk_d = dv_bright.y - dv_bright.x;\n"
+        "            uint pk_u = pk_luma - dv_bright.x;\n"
+        "            uint pk_q = 16u * pk_u * (dv_bright.z - dv_bright.y) / pk_d;\n"
+        "            pk_luma += (pk_q * pk_u + 8u * pk_d) / (16u * pk_d);\n"
+        "        }\n"
+        "    }\n"
         /*
          * Hades: step 3a, the black lifted (dv_lift, 0 by default), before the
          * metadata bit: the codes of dvbridge_black_lift_code() (dvbridge_gl_pack.h)
@@ -705,7 +742,7 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         .input = PL_SHADER_SIG_COLOR,
         .output = PL_SHADER_SIG_COLOR,
         .variables = vars,
-        .num_variables = mask->early_mask ? 1 : 5,
+        .num_variables = mask->early_mask ? 1 : 6,
     };
 
     mask->failed = mask->failed ||
@@ -1550,6 +1587,20 @@ static const struct dvbridge_source_params *transport_params(const struct dvbrid
 }
 
 /* Hades: the transport of the composed planes (and of the picture drawn over, layer) into a framebuffer */
+/* Hades: more brightness (dvbridge_render_set_brighter()): the curve of the frame prepared (dvbridge_brighter_curve(),
+ * 12-bit PQ) as luma codes of a transport whose code of black is black and that has scale codes from black to PQ 1
+ * (dvbridge_brighter_code_of()); 0 0 0, none, where the frame is not taken up, and in Low-Latency, whose picture is
+ * mapped to the display */
+static void brighter_codes(const struct dvbridge_renderer *r, unsigned black, double scale, unsigned codes[3])
+{
+    unsigned pq[3];
+    codes[0] = codes[1] = codes[2] = 0u;
+    if (r->low_latency || !dvbridge_brighter_curve(r->pending, pq))
+        return;
+    for (int i = 0; i < 3; ++i)
+        codes[i] = dvbridge_brighter_code_of(pq[i], black, scale);
+}
+
 static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned framebuffer, bool flip)
 {
     unsigned count = 0, margins[4];
@@ -1562,6 +1613,16 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
         timer_begin(r, TIMER_PACK_SOURCE);
     /* Hades: the black lifted (dvbridge_render_set_black_lift()), in standard output only */
     dvbridge_source_black_lift(r->source_packer, r->low_latency ? 0u : r->black_lift);
+    /* Hades: more brightness (dvbridge_render_set_brighter()), as codes of the representation it is packed in */
+    {
+        const struct dvbridge_source_params *tp = transport_params(r);
+        unsigned bright[3] = {0u, 0u, 0u};
+        if (tp && tp->ycc_forward[0] > 0.0f) {
+            const unsigned black = tp->black[0] > 0 ? (unsigned)tp->black[0] : 0u;
+            brighter_codes(r, black, 4096.0 / (double)tp->ycc_forward[0], bright);
+        }
+        dvbridge_source_brighter(r->source_packer, bright);
+    }
     const bool packed = luma && dvbridge_source_pack(r->source_packer, transport_params(r), luma,
                                                      r->pack_w, r->pack_h, r->geometry.x,
                                                      r->geometry.y, layer, margins, framebuffer,
@@ -1673,6 +1734,8 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->early = early;
     k->step = r->step;
     k->black_lift = r->black_lift;
+    k->brighter = r->brighter;
+    k->display_peak = r->display_peak;
     k->base_transfer = r->base_transfer;
     k->gui_level = r->gui_level;
     k->gamut_asked = r->gamut_asked;
@@ -2277,6 +2340,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     mask.packets = dvbridge_packets(r->pending, &mask.count);
     /* Hades: the black lifted, in the transport of standard output only */
     mask.lift = packed && !r->low_latency ? r->black_lift : 0u;
+    /* Hades: more brightness, in the transport of standard output only (ITU-R BT.2100 narrow range: black 256, 3504
+     * codes to PQ 1) */
+    if (packed)
+        brighter_codes(r, 256u, 3504.0, mask.bright);
     /* Hades: Low-Latency: mapped to the display (as dvbridge_render_hdr10() maps a picture with the
      * same mapping) and within its peak; the test pattern covers the raster, bars too */
     struct pl_color_map_params ll_color;
@@ -4476,6 +4543,9 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
         dvbridge_render_set_upscaler(ref, main->upscaler);
     ref->upscale_failed = main->upscale_failed;
     ref->upscale_uncomposed = main->upscale_uncomposed;
+    /* (Hades: and more brightness, whose curve comes with main's metadata, for the reuse key) */
+    ref->brighter = main->brighter;
+    ref->display_peak = main->display_peak;
     dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);
@@ -4821,6 +4891,23 @@ void dvbridge_render_set_black_lift(struct dvbridge_renderer *r, int lift)
         r->black_lift = lift < 0 ? 0u : lift > DVBRIDGE_BLACK_LIFT_MAX ? DVBRIDGE_BLACK_LIFT_MAX : (unsigned)lift;
 }
 
+/* Hades: more brightness as the serializer is told it: in standard output only. A picture of Low-Latency is mapped
+ * to the display and sends no metadata: nothing of it is taken up (brighter_codes()), and so neither its level 1
+ * block nor its trims are made otherwise, nor is a scene said to be taken up (dvbridge_candidate_reading()). */
+static void brighter_to_serializer(struct dvbridge_renderer *r)
+{
+    dvbridge_set_brighter(r->context, r->low_latency ? DVBRIDGE_BRIGHTER_OFF : r->brighter);
+}
+
+void dvbridge_render_set_brighter(struct dvbridge_renderer *r, int mode)
+{
+    if (!r)
+        return;
+    r->brighter = mode == DVBRIDGE_BRIGHTER_HIGHLIGHTS || mode == DVBRIDGE_BRIGHTER_MIDTONES ? mode
+                                                                                         : DVBRIDGE_BRIGHTER_OFF;
+    brighter_to_serializer(r);
+}
+
 void dvbridge_render_set_form(struct dvbridge_renderer *r, int l5, unsigned form)
 {
     if (r)
@@ -4841,8 +4928,11 @@ void dvbridge_render_refresh_all(struct dvbridge_renderer *r, bool all)
 
 void dvbridge_render_set_cm40(struct dvbridge_renderer *r, int mode, unsigned display_peak_pq)
 {
-    if (r)
-        dvbridge_set_cm40(r->context, mode, display_peak_pq);
+    if (!r)
+        return;
+    dvbridge_set_cm40(r->context, mode, display_peak_pq);
+    /* (Hades: the peak that the curve of more brightness is made with, for the reuse key) */
+    r->display_peak = display_peak_pq;
 }
 
 void dvbridge_render_ignore_l5(struct dvbridge_renderer *r, unsigned video, const unsigned offsets[4],
@@ -5167,6 +5257,13 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
         timer_begin(r, TIMER_PACK_CONVERTED);
         /* Hades: the black lifted (dvbridge_render_set_black_lift()), in standard output only */
         dvbridge_gl_packer_black_lift(packer, r->low_latency ? 0u : r->black_lift);
+        /* Hades: more brightness (dvbridge_render_set_brighter()): the converted transport is in ITU-R BT.2100 narrow
+         * range */
+        {
+            unsigned bright[3];
+            brighter_codes(r, 256u, 3504.0, bright);
+            dvbridge_gl_packer_brighter(packer, bright);
+        }
         const bool packed = dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
         timer_end(r, TIMER_PACK_CONVERTED);
         /* Hades: a frame sent converted at level 1 of the conversion under the GUI */
@@ -5230,6 +5327,8 @@ bool dvbridge_render_set_low_latency(struct dvbridge_renderer *r,
                                     dvbridge_hdr10_mapping_valid(mapping));
     r->low_latency = mapping && valid;
     r->ll_mapping = r->low_latency ? *mapping : (struct dvbridge_hdr10_mapping){0};
+    /* Hades: more brightness, in standard output only */
+    brighter_to_serializer(r);
     /* Hades: its gamut mapping table, made ahead while nothing waits for it */
     if (r->low_latency)
         gamut_ahead_start(r, &r->ll_mapping);

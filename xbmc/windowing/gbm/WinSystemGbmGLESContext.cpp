@@ -8473,6 +8473,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
   read.blackStep = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKSTEP);
   read.blackLift = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT);
+  read.brighter = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER);
   read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
   CDVEngineSettings::Advanced fromFile;
   if (advanced)
@@ -8503,6 +8504,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
                                 m_dvEngine.l254Zero, m_dvEngine.l3Neutral);
     m_dvBridge->SetBlackStep(m_dvEngine.blackStep);
     m_dvBridge->SetBlackLift(m_dvEngine.blackLift);
+    m_dvBridge->SetBrighter(m_dvEngine.brighter);
   }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))
@@ -11532,7 +11534,8 @@ bool InfoFlashKey(const std::string& key)
       "hades.dv.l",      "hades.dv.source", "hades.dv.blocks", "hades.dv.sent",
       "hades.dv.notsent", "hades.dv.cm",     "hades.dv.layers", "hades.dv.state",
       "hades.dv.reason", "hades.dv.transport", "hades.dv.signal", "hades.dv.display",
-      "hades.out.",      "hades.audio.",    "hades.video.",    "hades.src."};
+      "hades.out.",      "hades.audio.",    "hades.video.",    "hades.src.",
+      "hades.dv.brighter"};
   if (key == "hades.dv.l1changes" || key == "hades.audio.bitrate" || key == "hades.video.bitrate" ||
       key == "hades.video.avgbitrate" || key == "hades.audio.srcrate" ||
       key == "hades.audio.srcbits")
@@ -11693,6 +11696,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.composeout", ""},
       {"hades.dv.composemaps", ""},
       {"hades.dv.trims", ""},
+      {"hades.dv.brighter", ""},
       {"hades.dv.origin", ""},
       {"hades.dv.hdr10plus", ""},
       // Hades: the video stream, for the labels named as in the CoreELEC builds
@@ -11819,9 +11823,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     const auto rpu = CountLevels(d.levels, d.levelCount);
     info["hades.dv.blocks"] = DescribeLevels(rpu);
     // Hades: the RPU has trims that the display is not sent, as the settings say
-    // (videoscreen.hadesdvnotrims)
-    if (!m_dvEngine.trims && (rpu.count(2) || rpu.count(8)))
+    // (videoscreen.hadesdvnotrims; or brighter than mastered took the scene up, videoscreen.hadesdvbrighter)
+    if ((!m_dvEngine.trims || d.brighter[0] >= 0) && (rpu.count(2) || rpu.count(8)))
       info["hades.dv.trims"] = "out";
+    // Hades: brighter than mastered took the scene up (videoscreen.hadesdvbrighter): its brightest as mastered and
+    // the level 1 maximum sent in its place
+    if (d.brighter[0] >= 0)
+      info["hades.dv.brighter"] =
+          StringUtils::Format("{:.0f} / {:.0f}", PQToNits(d.brighter[0]), PQToNits(d.brighter[1]));
     if (d.sentCount >= 0)
     {
       const auto sent = CountLevels(d.sent, static_cast<unsigned int>(d.sentCount));

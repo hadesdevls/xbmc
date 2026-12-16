@@ -94,6 +94,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadesdvl3neutral", DV_NATIVE, 1, 54427, "level 3 added"},
       {"videoscreen.hadesdvblackstep", DV_NATIVE, ANY_VALUE, 55834, "black adjusted"},
       {"videoscreen.hadesdvblacklift", DV_NATIVE, ANY_VALUE, 64206, "black lifted"},
+      {"videoscreen.hadesdvbrighter", DV_NATIVE, ANY_VALUE, 60435, "brighter in standard Dolby Vision"},
       // how it is sent
       {"videoscreen.hadesdvtransport", DV_NATIVE, 0, 54428, "sent in IPT"},
       {"videoscreen.hadesdvtransport", DV_NATIVE, 1, 54429, "converted to BT.2020"},
