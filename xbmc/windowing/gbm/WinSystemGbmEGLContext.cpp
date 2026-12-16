@@ -623,6 +623,13 @@ FloatRefusal CWinSystemGbmEGLContext::RefusalAboutBuffer()
 bool CWinSystemGbmEGLContext::CreateOutputSurface(uint32_t format, struct gbm_bo*& bo)
 {
   bo = nullptr;
+  // Hades: EGL destroys every buffer of the window with its surface, also the one that the screen
+  // shows: its framebuffer is closed, not removed, so that the plane keeps showing it until the
+  // first frame of the new surface is committed, in the same mode (before, the kernel turned the
+  // plane off at once, and the screen was black until then; on amdgpu the CRTC went off).
+  // (CreateNewWindow() does not need it: a modeset follows there.)
+  if (m_GBM->GetDevice().HasSurface())
+    m_GBM->GetDevice().GetSurface().ForEachWindowBuffer(KeepOnScreenWhenGone);
   m_eglContext.DestroySurface();
 
   std::vector<uint64_t> fallbackModifiers = {DRM_FORMAT_MOD_LINEAR};
@@ -833,6 +840,8 @@ bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
     // surface destroy (primary-plane invariant). Force a full modeset on
     // the next commit to re-enable the CRTC. No-op on drivers without the
     // quirk (Intel, RPi, etc.) so they keep the fast-flip path.
+    // (Hades: CreateOutputSurface() closes that FB instead of removing it, so the CRTC is not turned
+    // off where the kernel has DRM_IOCTL_MODE_CLOSEFB; this is left as it was.)
     // To and from a half-float buffer the next commit allows a modeset too: whether nvidia-drm
     // needs one for it is not known, and a commit that allows a modeset and changes no mode is an
     // ordinary flip. That one leaves the output on or off as it is.

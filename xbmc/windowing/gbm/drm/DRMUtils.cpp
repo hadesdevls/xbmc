@@ -109,15 +109,16 @@ STEREO::Mode StereoModeOf(const drmModeModeInfo& mode)
 void DrmFbDestroyCallback(gbm_bo* bo, void* data)
 {
   drm_fb* fb = static_cast<drm_fb*>(data);
+  const int drm_fd = gbm_device_get_fd(gbm_bo_get_device(bo));
 
-  if (fb->opaque_fb_id > 0)
-    drmModeRmFB(gbm_device_get_fd(gbm_bo_get_device(bo)), fb->opaque_fb_id);
+  // Hades: closed, not removed, where the screen may still show it (ReleaseFramebuffer())
+  ReleaseFramebuffer(drm_fd, fb->opaque_fb_id, fb->keepOnScreen);
 
   if (fb->fb_id > 0)
   {
-    CLog::LogF(LOGDEBUG, "Removing framebuffer: {}", fb->fb_id);
-    int drm_fd = gbm_device_get_fd(gbm_bo_get_device(bo));
-    drmModeRmFB(drm_fd, fb->fb_id);
+    CLog::LogF(LOGDEBUG, "{} framebuffer: {}", fb->keepOnScreen ? "Closing" : "Removing",
+               fb->fb_id);
+    ReleaseFramebuffer(drm_fd, fb->fb_id, fb->keepOnScreen);
   }
 
   delete fb;
