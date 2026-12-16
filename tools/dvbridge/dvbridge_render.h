@@ -82,6 +82,11 @@ const struct dvbridge_candidate *dvbridge_render_candidate(const struct dvbridge
 bool dvbridge_render_commit(struct dvbridge_renderer *renderer);
 /* Hades: the last prepared picture is FEL drawn without its residual (no enhancement picture). */
 bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *renderer);
+/* Hades: the last prepared picture was drawn with the residual of its enhancement layer: the
+ * layer was paired with it and the mapping of its metadata reconstructs residuals. What the
+ * caller would otherwise map the metadata once more to know, as the render mapped it. */
+#define DVBRIDGE_RENDER_RESIDUAL_DRAWN 1
+bool dvbridge_render_residual_drawn(const struct dvbridge_renderer *renderer);
 /* Hades: what the packed render, or the other one, does with the area outside the active
  * picture. 0: written with the rest (the last render had none, was scaled or was of the other
  * kind, or it is turned off). 1: written before the reconstruction in the last render. 2: no

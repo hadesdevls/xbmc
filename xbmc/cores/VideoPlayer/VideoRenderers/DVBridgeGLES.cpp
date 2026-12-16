@@ -336,11 +336,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     const auto* parsed = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
     // An enhancement surface can also belong to MEL. Report FEL only when
     // the same mapping used by the renderer actually reconstructs residuals.
+    // (Hades: as the render mapped it, which is what mapping the metadata once more as paired
+    // with its layer told: a FEL picture whose layer was not paired with it was drawn without
+    // its residual, which that counted as omitted.)
     const bool omitted = dvbridge_render_residual_omitted(m_renderer);
-    dvbridge_color color{};
-    const bool fel = enhancement && !omitted &&
-                     dvbridge_map_color(&color, metadata.Data(), metadata.Size(), true, nullptr) &&
-                     color.dovi.nlq_active;
+    const bool fel = enhancement && dvbridge_render_residual_drawn(m_renderer);
     m_pendingInfo = CDVPlaybackInfo::HDMI | (fel ? CDVPlaybackInfo::FEL : 0u);
     m_pendingDetail = {};
     m_pendingDetail.valid = true;
@@ -681,10 +681,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     // FEL only when the mapping that the renderer used reconstructs residuals, as for native
     // output
     const bool omitted = dvbridge_render_residual_omitted(m_renderer);
-    dvbridge_color color{};
-    const bool fel = layered && !omitted &&
-                     dvbridge_map_color(&color, metadata.Data(), metadata.Size(), true, nullptr) &&
-                     color.dovi.nlq_active;
+    const bool fel = layered && dvbridge_render_residual_drawn(m_renderer);
     m_convertView = view;
     m_convertWidth = width;
     m_convertHeight = height;
