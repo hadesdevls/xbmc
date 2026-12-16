@@ -142,6 +142,11 @@ public:
   //! missing (CDVHdr10PlusFill): what it is (dvbridge_hdr10plus_next_of(): DVBRIDGE_HDR10PLUS_*);
   //! 0 for any other. One that is not of its own statistics is measured (doviMeasured).
   unsigned int doviHdr10Plus = 0;
+  //! Hades: the picture was decoded by the processor (it is in system memory, not a VAAPI surface),
+  //! of single-layer Dolby Vision with its own RPU, in 10-bit 4:2:0 as the decoder gave it
+  //! (DVBRIDGE::CpuPicturesEligible()): the bridge takes it from the planes that Kodi's own renderer
+  //! uploads (CLinuxRendererGLES::CanRenderDVBridge())
+  bool doviFromCpu = false;
   //! the RPU doviMetadata was parsed from, as coded. Empty when doviRpuRepeated, and when no
   //! enhancement layer is decoded: only its pairing reads it
   CDVMetadataBuffer doviRpu;

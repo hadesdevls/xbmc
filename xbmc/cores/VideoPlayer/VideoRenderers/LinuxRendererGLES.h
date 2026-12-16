@@ -29,6 +29,13 @@ extern "C" {
 #include <libavutil/pixdesc.h>
 }
 
+#ifdef HAVE_DVBRIDGE
+#include "utils/DVBridgeDiagnosticState.h"
+
+struct dvbridge_geometry;
+struct dvbridge_gl_plane;
+#endif
+
 class CRenderSystemGLES;
 
 class CTexture;
@@ -137,10 +144,29 @@ protected:
   virtual bool RenderHook(int idx) { return false; }
 #ifdef HAVE_DVBRIDGE
   // Failure is terminal for this frame: never silently use the ordinary shader.
-  virtual bool RenderDVBridge(int idx) { return false; }
+  virtual bool RenderDVBridge(int idx);
   //! Whether this renderer can draw the picture natively now: its surface, orientation and
-  //! geometry. The base renderer (pictures in system memory) cannot.
-  virtual bool CanRenderDVBridge(const VideoPicture& picture) const { return false; }
+  //! geometry. (Hades: the base renderer, pictures in system memory, can draw one that the
+  //! processor decoded of single-layer Dolby Vision, VideoPicture::doviFromCpu, from the planes that
+  //! it uploads: DVCpuPicture().)
+  virtual bool CanRenderDVBridge(const VideoPicture& picture) const;
+  //! Where the picture goes in the 3840x2160 transport raster; false when it cannot be drawn
+  //! natively (Hades: nothing of it on the raster; zoom, stretching and shifts are drawn with the
+  //! part of the picture shown, DVBRIDGE::ViewGeometry()). Render thread.
+  bool DVGeometry(dvbridge_geometry& geometry) const;
+  //! Also publishes whether the geometry allows native output, for the player thread.
+  void ManageRenderArea() override;
+  std::atomic<bool> m_dvGeometryUsable{false};
+  //! Hades: why a picture that the processor decoded of single-layer Dolby Vision cannot go to the
+  //! bridge from the planes of this renderer (nullptr: it can; "" it is no such picture)
+  const char* DVCpuWhyNot(const VideoPicture& picture) const;
+  bool DVCpuPicture(const VideoPicture& picture) const { return !DVCpuWhyNot(picture); }
+  //! Hades: the three planes of the picture in buffer idx as the bridge imports them
+  //! (DVBRIDGE_YUV420P10), uploaded first where they are not; false where it is no such picture
+  bool DVCpuPlanes(int idx, dvbridge_gl_plane planes[3]);
+  //! Hades: a picture of the processor that the bridge could not prepare (rate-limited log)
+  bool DVCpuRejected(const char* stage);
+  DVBRIDGE::DiagnosticFailures m_dvCpuRejected;
   //! The picture asks for native output and this renderer can draw it natively.
   bool WantsDVBridge(const VideoPicture& picture) const;
   //! Native output starts or ends with this picture: the renderer is configured again.
@@ -155,10 +181,11 @@ protected:
    * \return 1: this picture; 0: it could not be reconstructed, and the one before it is shown
    *         in its place; -1: nothing was drawn
    */
-  virtual int RenderDVConversion(int idx) { return -1; }
-  //! Whether this renderer can draw the picture that way: its surface and orientation. The
-  //! base renderer (pictures in system memory) cannot.
-  virtual bool CanConvertDV(const VideoPicture& picture) const { return false; }
+  virtual int RenderDVConversion(int idx);
+  //! Whether this renderer can draw the picture that way: its surface and orientation. (Hades:
+  //! the base renderer, one that the processor decoded of single-layer Dolby Vision:
+  //! DVCpuPicture().)
+  virtual bool CanConvertDV(const VideoPicture& picture) const;
   //! The picture is not drawn natively, is one that is reconstructed and sent as HDR10, and
   //! this renderer can draw it so.
   bool WantsDVConversion(const VideoPicture& picture) const;
@@ -191,7 +218,7 @@ protected:
    * \brief Hades: draw a picture that is not reconstructed (HDR10, HLG) mapped to SDR by the bridge
    * \return as RenderDVConversion(): 1 this picture, 0 the one before it, -1 nothing
    */
-  virtual int RenderPlainMapping(int idx) { return -1; }
+  virtual int RenderPlainMapping(int idx);
   //! The picture is one that the bridge maps to SDR where the method of the video is that of a
   //! reference display (DVBRIDGE::WantsPlainMapping()), and this renderer can draw it so
   bool WantsPlainMapping(const VideoPicture& picture) const;
@@ -306,6 +333,8 @@ protected:
     bool doviMeasureQueued = false;
     //! Hades: what the picture is, of HDR10+ sent as Dolby Vision (VideoPicture::doviHdr10Plus)
     unsigned int doviHdr10Plus = 0;
+    //! Hades: VideoPicture::doviFromCpu
+    bool doviFromCpu = false;
 #endif
   };
 

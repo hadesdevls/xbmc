@@ -2630,7 +2630,7 @@ bool DVBRIDGE::BaseLayerRefusedNow()
   return g_dvBaseRefused;
 }
 
-void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
+void DVBRIDGE::DecoderTook(bool hardware, bool cpuPictures, const CDVDStreamInfo& stream)
 {
   // What decides whether VAAPI decodes a stream (VAAPI.cpp): the hardware decoder "vaapi" is there
   // (the GPU has VAAPI), "Allow hardware acceleration - VAAPI" is on (CDecoder::Create()), and so
@@ -2649,9 +2649,29 @@ void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
   const auto codecSetting = settings && codec ? settings->GetSetting(codec) : nullptr;
   const bool codecOn = !codecSetting || (settings->GetBool(codec) && codecSetting->IsVisible());
   const DecoderShortfall shortfall = DecoderShortfallOf(hardware, there, vaapiOn, codecOn);
-  g_dvDecoderShortfall = static_cast<int>(shortfall);
+  // Hades: single-layer Dolby Vision that the processor decodes goes to the bridge all the same,
+  // from the planes that Kodi's own renderer uploads (DVBRIDGE::CpuPicturesEligible()): no shortfall
+  g_dvDecoderShortfall = static_cast<int>(cpuPictures ? DecoderShortfall::NONE : shortfall);
   if (shortfall == DecoderShortfall::NONE)
     return;
+  if (cpuPictures)
+  {
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: this Dolby Vision stream (profile {}, single-layer) is decoded by the "
+        "processor ({}): its pictures go to native Dolby Vision output and to its "
+        "reconstruction from the planes that Kodi uploads for its own renderer, the same "
+        "codes as a VAAPI surface. A processor that cannot keep up drops pictures, as with "
+        "any video that it decodes",
+        stream.dovi.dv_profile,
+        shortfall == DecoderShortfall::VAAPI_OFF
+            ? "\"Allow hardware acceleration - VAAPI\" is off in the settings, Player > Videos"
+        : shortfall == DecoderShortfall::CODEC_OFF
+            ? StringUtils::Format("VAAPI is off for its codec in the settings ({})", codec)
+        : there ? "VAAPI could not decode it"
+                : "there is no VAAPI for this graphics card");
+    return;
+  }
   CLog::Log(LOGWARNING,
             "DVBridge: this Dolby Vision stream is decoded by the processor ({}): native Dolby "
             "Vision output, and its reconstruction for output as HDR10 or mapped to SDR, need its "

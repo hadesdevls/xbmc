@@ -38,6 +38,29 @@ constexpr bool RpuRepeated(bool hevc, bool codedRpu)
   return hevc && !codedRpu;
 }
 
+/*!
+ * \brief Hades: whether the pictures of a Dolby Vision stream that the processor decodes (VAAPI
+ *        does not: a graphics card without hardware decoding of the codec, such as AV1 on RTX 20
+ *        and GTX 16, AMD Renoir and Cezanne or Intel before Tiger Lake, or VAAPI turned off) go to
+ *        the Dolby Vision bridge, for native output and for the reconstruction as HDR10 or SDR
+ *
+ * They go from the planes that Kodi's own renderer uploads (CLinuxRendererGLES): 10-bit 4:2:0 in
+ * three 16-bit textures as the decoder gave them, which the bridge imports as DVBRIDGE_YUV420P10.
+ * The composer of ETSI GS CCM 001 reads every sample as the integer code it holds (texelFetch,
+ * rounded): the same codes as from the P010 surface of VAAPI, so the same reconstruction (measured
+ * with the software bridge: the same bytes on every way). Single-layer Dolby Vision only:
+ * profiles 5 and 8 (HEVC) and 10 (AV1), without an enhancement layer. A stream of profile 7 has
+ * one, which needs VAAPI and is not decoded with a base layer that the processor decodes: it
+ * plays as before. And only with the stream's own RPU: HDR10 measured as Dolby Vision and HDR10+
+ * sent as it are measured on VAAPI surfaces.
+ * \param profile, enhancementLayer the stream's Dolby Vision configuration (dv_profile,
+ *        el_present_flag); \param ownMetadata its RPU is its own
+ */
+constexpr bool CpuPicturesEligible(int profile, bool enhancementLayer, bool ownMetadata)
+{
+  return ownMetadata && !enhancementLayer && (profile == 5 || profile == 8 || profile == 10);
+}
+
 // Hades: the size of a frame of the transport of native Dolby Vision, and of its mode: the window,
 // the buffers that go out, the picture that a capture reads and the viewport of what is drawn
 // over it are this size (one place for what was written in seven)
@@ -1201,7 +1224,9 @@ constexpr bool Hdr10PlusFillFor(bool setting, bool measurementUnavailable)
  *
  * Both need them: what the bridge imports are the VAAPI surfaces of the base layer and of the
  * enhancement layer. The pictures of a stream that VAAPI does not decode are drawn by Kodi's
- * ordinary renderer, as Kodi plays them (and the enhancement layer is not decoded). Kodi's DRM
+ * ordinary renderer, as Kodi plays them (and the enhancement layer is not decoded). (Hades: but for
+ * single-layer Dolby Vision, CpuPicturesEligible(), which that renderer gives to the bridge from
+ * the planes it uploads: no shortfall then.) Kodi's DRM
  * PRIME decoder does not come into it: the decoder factory gives such a stream to
  * CDVDVideoCodecFFmpeg, which uses VAAPI, whatever "Allow using DRM PRIME decoder" says.
  */
@@ -1239,7 +1264,9 @@ constexpr const char* DecoderShortfallCode(DecoderShortfall shortfall)
 //! The decoder of a stream that is decoded for native output or for output as HDR10 gave its first
 //! picture, from VAAPI or not (VideoPlayer, each time the stream opens): in the log when not, and
 //! for the player information until the next video
-void DecoderTook(bool hardware, const CDVDStreamInfo& stream);
+//! (Hades: cpuPictures, the pictures that the processor decodes go to the bridge all the same:
+//! VideoPicture::doviFromCpu)
+void DecoderTook(bool hardware, bool cpuPictures, const CDVDStreamInfo& stream);
 DecoderShortfall DecoderShortfallNow();
 //! Hades: the decoder of the video that plays refused a picture for its base layer
 //! (VideoPicture::doviBaseRefused, BaseLayerComposable()): for the player information until the

@@ -453,6 +453,11 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
       m_dvHdr10PlusScene = dvbridge_hdr10plus_scene_create();
   }
   dvbridge_hdr10plus_scene_reset(m_dvHdr10PlusScene);
+  // Hades: single-layer Dolby Vision with its own RPU, decoded for native output or for the
+  // reconstruction: where the processor decodes it, its pictures go to the bridge all the same
+  m_dvCpuPictures = (m_dvNativeOutput || m_dvConvert) &&
+                    DVBRIDGE::CpuPicturesEligible(hints.dovi.dv_profile, hints.dovi.el_present_flag,
+                                                  !m_dvMeasured && !m_dvFromHdr10Plus);
   m_dvDecoderTold = false;
   m_dvBaseTold = false;
   m_dvDisplayMetadata.reset();
@@ -940,6 +945,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvLate = 0;
   m_dvLateInRow = 0;
   m_dvSoftware = false;
+  m_dvCpuPictures = false;
   m_dvRpuBack = DV_RPU_BACK;
   m_dvRpuReturns = 0;
   m_dvNativeOutput = false;
@@ -1469,7 +1475,7 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   if (!m_dvDecoderTold)
   {
     m_dvDecoderTold = true;
-    DVBRIDGE::DecoderTook(m_pHardware != nullptr, m_hints);
+    DVBRIDGE::DecoderTook(m_pHardware != nullptr, picture->doviFromCpu, m_hints);
   }
   // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
   // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
@@ -2174,6 +2180,13 @@ bool CDVDVideoCodecFFmpeg::SetPictureParams(VideoPicture* pVideoPicture)
   if (!GetPictureCommon(pVideoPicture))
     return false;
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: a picture that the processor decoded, of single-layer Dolby Vision (m_dvCpuPictures), in
+  // 10-bit 4:2:0 as it came from the decoder: the bridge takes it from the renderer's planes. (One
+  // that a filter made, or of another format, is not: it plays as Kodi plays it.)
+  pVideoPicture->doviFromCpu = m_dvCpuPictures && m_pFrame->format == AV_PIX_FMT_YUV420P10 &&
+                               pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+#endif
   pVideoPicture->iFlags |= m_pFrame->data[0] ? 0 : DVP_FLAG_DROPPED;
 
   if (pVideoPicture->videoBuffer)
@@ -2523,6 +2536,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->doviRpuRepeated = false;
   pVideoPicture->doviHdr10Plus = 0;
+  pVideoPicture->doviFromCpu = false;
   pVideoPicture->doviRpu.Reset();
 #else
   pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
