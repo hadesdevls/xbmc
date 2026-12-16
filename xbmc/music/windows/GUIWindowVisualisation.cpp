@@ -172,8 +172,9 @@ bool CGUIWindowVisualisation::OnMessage(CGUIMessage& message)
       CGUIInfoManager& infoMgr = CServiceBroker::GetGUI()->GetInfoManager();
       infoMgr.GetInfoProviders().GetPlayerInfoProvider().SetShowInfo(true);  // always show the info initially.
       CGUIWindow::OnMessage(message);
-      if (infoMgr.GetCurrentSongTag())
-        m_tag = *infoMgr.GetCurrentSongTag();
+      std::shared_ptr<const CFileItem> playingItem;
+      if (const CMusicInfoTag* tag = infoMgr.GetCurrentSongTag(playingItem))
+        m_tag = *tag;
 
       if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_MYMUSIC_SONGTHUMBINVIS))
       { // always on
@@ -218,7 +219,8 @@ void CGUIWindowVisualisation::FrameMove()
   CGUIInfoManager& infoMgr = CServiceBroker::GetGUI()->GetInfoManager();
 
   // check for a tag change
-  const CMusicInfoTag* tag = infoMgr.GetCurrentSongTag();
+  std::shared_ptr<const CFileItem> playingItem;
+  const CMusicInfoTag* tag = infoMgr.GetCurrentSongTag(playingItem);
   if (tag && *tag != m_tag)
   { // need to fade in then out again
     m_tag = *tag;

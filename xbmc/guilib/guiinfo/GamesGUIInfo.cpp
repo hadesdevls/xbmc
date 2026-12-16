@@ -55,13 +55,13 @@ namespace
  *   - The item can be updated at runtime via TMSG_UPDATE_PLAYER_ITEM, which
  *     updates the application's item silently and GUIInfoManager directly
  */
-const CGameInfoTag* GetGUIGameTag()
+const CGameInfoTag* GetGUIGameTag(std::shared_ptr<const CFileItem>& playingItem)
 {
   // Use const access because infotags can accidentally be created
   // when querying a tag that isn't set, which can completely break
   // all downstream is-video/audio/game checks
   if (const auto* gui = CServiceBroker::GetGUIConst(); gui != nullptr)
-    return gui->GetInfoManager().GetCurrentGameTag();
+    return gui->GetInfoManager().GetCurrentGameTag(playingItem);
 
   return nullptr;
 }
@@ -206,7 +206,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_TITLE:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = tag->GetTitle();
         return true;
@@ -215,7 +216,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_PLATFORM:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = tag->GetPlatform();
         return true;
@@ -224,7 +226,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_GENRES:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = StringUtils::Join(tag->GetGenres(), ", ");
         return true;
@@ -233,7 +236,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_PUBLISHER:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = tag->GetPublisher();
         return true;
@@ -242,7 +246,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_DEVELOPER:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = tag->GetDeveloper();
         return true;
@@ -251,7 +256,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_OVERVIEW:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = tag->GetOverview();
         return true;
@@ -260,7 +266,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_GAME_CLIENT:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         value = tag->GetGameClient();
         return true;
@@ -269,7 +276,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_GAME_CLIENT_NAME:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         ADDON::AddonPtr addon;
         if (CServiceBroker::GetAddonMgr().GetAddon(tag->GetGameClient(), addon,
@@ -284,7 +292,8 @@ bool CGamesGUIInfo::GetLabel(std::string& value,
     }
     case RETROPLAYER_GAME_CLIENT_PLATFORMS:
     {
-      if (const auto* tag = GetGUIGameTag(); tag != nullptr)
+      if (std::shared_ptr<const CFileItem> playingItem;
+          const auto* tag = GetGUIGameTag(playingItem))
       {
         ADDON::AddonPtr addon;
         if (CServiceBroker::GetAddonMgr().GetAddon(tag->GetGameClient(), addon,

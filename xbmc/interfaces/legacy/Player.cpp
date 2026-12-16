@@ -396,7 +396,9 @@ namespace XBMCAddon
       if (!getAppPlayer()->IsPlayingVideo())
         throw PlayerException("Kodi is not playing any videofile");
 
-      const CVideoInfoTag* movie = CServiceBroker::GetGUI()->GetInfoManager().GetCurrentMovieTag();
+      std::shared_ptr<const CFileItem> playingItem;
+      const CVideoInfoTag* movie =
+          CServiceBroker::GetGUI()->GetInfoManager().GetCurrentMovieTag(playingItem);
       if (movie)
         return new InfoTagVideo(movie);
 
@@ -409,7 +411,9 @@ namespace XBMCAddon
       if (getAppPlayer()->IsPlayingVideo() || !getAppPlayer()->IsPlayingAudio())
         throw PlayerException("Kodi is not playing any music file");
 
-      const MUSIC_INFO::CMusicInfoTag* tag = CServiceBroker::GetGUI()->GetInfoManager().GetCurrentSongTag();
+      std::shared_ptr<const CFileItem> playingItem;
+      const MUSIC_INFO::CMusicInfoTag* tag =
+          CServiceBroker::GetGUI()->GetInfoManager().GetCurrentSongTag(playingItem);
       if (tag)
         return new InfoTagMusic(tag);
 
@@ -432,8 +436,9 @@ namespace XBMCAddon
       if (!getAppPlayer()->IsPlayingGame())
         throw PlayerException("Kodi is not playing any game file");
 
+      std::shared_ptr<const CFileItem> playingItem;
       const KODI::GAME::CGameInfoTag* game =
-          CServiceBroker::GetGUI()->GetInfoManager().GetCurrentGameTag();
+          CServiceBroker::GetGUI()->GetInfoManager().GetCurrentGameTag(playingItem);
       if (game)
         return new InfoTagGame(game);
 
