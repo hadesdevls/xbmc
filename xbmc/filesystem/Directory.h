@@ -52,6 +52,11 @@ public:
   static bool Create(const CURL& url);
   static bool Exists(const CURL& url, bool bUseCache = true);
   static bool Remove(const CURL& url);
+  /*!
+   * \brief Hades: a listing of url now would wait for another thread: the client of its share is
+   * busy (for SMB, a read holds the lock of the whole client for as long as the server takes)
+   */
+  static bool WouldWait(const CURL& url);
   static bool RemoveRecursive(const CURL& url);
 
   static bool GetDirectory(const std::string& strPath

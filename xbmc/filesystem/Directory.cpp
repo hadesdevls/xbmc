@@ -30,6 +30,10 @@
 #include "utils/log.h"
 #include "video/VideoFileItemClassify.h"
 
+#if defined(HAS_FILESYSTEM_SMB) && !defined(TARGET_WINDOWS)
+#include "platform/posix/filesystem/SMBFile.h"
+#endif
+
 using namespace KODI;
 using namespace XFILE;
 using namespace std::chrono_literals;
@@ -480,4 +484,13 @@ void CDirectory::FilterFileDirectories(CFileItemList &items, const std::string &
       }
     }
   }
+}
+
+bool CDirectory::WouldWait(const CURL& url)
+{
+#if defined(HAS_FILESYSTEM_SMB) && !defined(TARGET_WINDOWS)
+  if (url.IsProtocol("smb"))
+    return smb.IsBusy();
+#endif
+  return false;
 }
