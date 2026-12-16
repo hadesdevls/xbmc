@@ -7664,8 +7664,19 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
       m_hdr10PlusNextBlob = (m_hdr10PlusNextBlob + 1) % m_hdr10PlusBlobs.size();
       if (!blob.IsValid() || !drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, blob.Get()))
       {
-        CLog::Log(LOGWARNING, "HDR10+: the metadata of a frame could not be queued: it goes out "
-                              "as HDR10");
+        // The kernel keeps the value of the last commit: the metadata queued before would go out
+        // with this frame. They are taken away, as for a frame without metadata (Step::CLEAR), and
+        // the next frame sends its own.
+        const bool before =
+            m_hdr10Plus.Active() ||
+            connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY).value_or(0) != 0;
+        const bool cleared = before && drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0);
+        if (cleared)
+          m_hdr10Plus.Queued(0, std::nullopt);
+        CLog::Log(LOGWARNING, "HDR10+: the metadata of a frame could not be queued: {}",
+                  !before || cleared ? "it goes out as HDR10"
+                                     : "nor could those of the frame before be taken away, which "
+                                       "go out with it");
         break;
       }
       m_hdr10Plus.Queued(blob.Get(), payload);
