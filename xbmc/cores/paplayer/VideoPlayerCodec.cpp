@@ -9,7 +9,6 @@
 #include "VideoPlayerCodec.h"
 
 #include "ServiceBroker.h"
-#include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
@@ -19,6 +18,8 @@
 #include "cores/VideoPlayer/DVDInputStreams/DVDInputStreamFile.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "music/tags/TagLoaderTagLib.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -221,11 +222,9 @@ bool VideoPlayerCodec::InitFormatFromStream(CDemuxStreamAudio* stream, bool allo
   m_channels = 0;
   m_bitsPerSample = 0;
   m_bitsPerCodedSample = 0;
-  m_planes = 0;
 
-  // The probe loop calls ReadPCM()
-  m_pResampler.reset();
-  m_needConvert = false;
+  // The probe loop calls ReadPCM() (Hades: which only decodes while the converter is closed)
+  m_converter.Close();
 
   // The probe has to consume whatever it reads, so a skip left over from an earlier seek must not
   // eat those packets. The caller seeks after us, which sets it again.
@@ -312,62 +311,28 @@ bool VideoPlayerCodec::InitFormatFromStream(CDemuxStreamAudio* stream, bool allo
 
   m_CodecName = m_pDemuxer->GetStreamCodecName(demuxerId, m_nAudioStream);
 
-  m_planes = AE_IS_PLANAR(m_srcFormat.m_dataFormat) ? m_channels : 1;
-
   if (NeedConvert(m_srcFormat.m_dataFormat))
   {
-    m_needConvert = true;
-    // Some codecs (notably TrueHD over slow sources like NFS) do not populate
-    // m_frameSize within the 10-packet sanity loop above even when channels
-    // and sample rate are already known. For PCM-decoded data the frame size
-    // is determined by bits-per-sample and channel count - both already known
-    // at this point - so compute it as a fallback instead of failing silently.
-    if (m_srcFormat.m_frameSize == 0)
-    {
-      // The fallback only handles interleaved formats: the downstream divisor
-      // in ReadPCM (m_frameSize / m_channels) assumes interleaved layout, and
-      // for planar the per-plane sample width is too small to safely divide by
-      // m_channels (e.g. 8-bit planar stereo would integer-divide to 0).
-      // Bail out for planar - preserves pre-existing behavior for that path.
-      if (AE_IS_PLANAR(m_srcFormat.m_dataFormat))
-        return false;
-      const unsigned int bytesPerSample = CAEUtil::DataFormatToBits(m_srcFormat.m_dataFormat) >> 3;
-      // Also bail if bits-per-sample is <8: a zero frame size would propagate
-      // to ReadPCM and divide-by-zero on m_frameSize.
-      if (bytesPerSample == 0)
-        return false;
-      m_srcFormat.m_frameSize = bytesPerSample * m_channels;
-    }
-
-    m_pResampler = ActiveAE::CAEResampleFactory::Create();
-
-    SampleConfig dstConfig, srcConfig;
-    dstConfig.channel_layout = CAEUtil::GetAVChannelLayout(m_srcFormat.m_channelLayout);
-    dstConfig.channels = m_channels;
-    dstConfig.sample_rate = m_srcFormat.m_sampleRate;
-    dstConfig.fmt = CAEUtil::GetAVSampleFormat(AE_FMT_FLOAT);
-    dstConfig.bits_per_sample = CAEUtil::DataFormatToUsedBits(AE_FMT_FLOAT);
-    dstConfig.dither_bits = CAEUtil::DataFormatToDitherBits(AE_FMT_FLOAT);
-
-    srcConfig.channel_layout = CAEUtil::GetAVChannelLayout(m_srcFormat.m_channelLayout);
-    srcConfig.channels = m_channels;
-    srcConfig.sample_rate = m_srcFormat.m_sampleRate;
-    srcConfig.fmt = CAEUtil::GetAVSampleFormat(m_srcFormat.m_dataFormat);
-    srcConfig.bits_per_sample = CAEUtil::DataFormatToUsedBits(m_srcFormat.m_dataFormat);
-    srcConfig.dither_bits = CAEUtil::DataFormatToDitherBits(m_srcFormat.m_dataFormat);
-
-    // Hades: one that does not open fails the stream, as a format that cannot be read does:
-    // ReadPCM() would hand on what its buffer held before
-    if (!m_pResampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, NULL,
-                            AE_QUALITY_UNKNOWN, false, 0.0f))
-    {
-      CLog::Log(LOGERROR, "{}: the resampler to float did not open", __FUNCTION__);
-      m_pResampler.reset();
-      return false;
-    }
-
     m_format.m_dataFormat = AE_FMT_FLOAT;
     m_bitsPerSample = CAEUtil::DataFormatToBits(m_format.m_dataFormat);
+  }
+
+  // Hades: every frame is converted by its own format (PcmFrameConverter.h). A stream whose frames
+  // cannot be converted, or that gave none with a format of samples, fails here, as a format that
+  // cannot be read does.
+  if (m_srcFormat.m_dataFormat != AE_FMT_RAW)
+  {
+    const bool normalize = !CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+        CSettings::SETTING_AUDIOOUTPUT_MAINTAINORIGINALVOLUME);
+    if (!m_converter.Open(m_format, normalize) || !m_converter.Accepts(m_srcFormat))
+    {
+      CLog::Log(LOGERROR, "{}: audio stream uniqueId={} has no samples that can be read",
+                __FUNCTION__, uniqueId);
+      m_converter.Close();
+      m_format = {};
+      m_bitsPerSample = 0;
+      return false;
+    }
   }
 
   // Drop partial frame so ReadPCM() starts on a frame boundary
@@ -392,7 +357,7 @@ void VideoPlayerCodec::DeInit()
 
   m_pAudioCodec.reset();
 
-  m_pResampler.reset();
+  m_converter.Close();
 
   // cleanup format information
   m_TotalTime = 0;
@@ -415,6 +380,7 @@ bool VideoPlayerCodec::Seek(int64_t iSeekTime)
 
   bool ret = m_pDemuxer->SeekTime((int)iSeekTime, seekback);
   m_pAudioCodec->Reset();
+  m_converter.Reset();
 
   m_nDecodedLen = 0;
 
@@ -454,97 +420,59 @@ bool VideoPlayerCodec::PacketIsBeforeSeek(const DemuxPacket& packet)
 
 int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
 {
-  if (m_nDecodedLen > 0)
+  if (m_nDecodedLen == 0)
   {
-    size_t nLen = (size < m_nDecodedLen) ? size : m_nDecodedLen;
-    *actualsize = nLen;
-    if (m_needConvert)
-    {
-      int samples = *actualsize / (m_bitsPerSample>>3);
-      int frames = samples / m_channels;
-      m_pResampler->Resample(&pBuffer, frames, m_audioFrame.data, frames, 1.0);
-      for (int i=0; i<m_planes; i++)
-      {
-        m_audioFrame.data[i] += frames*m_srcFormat.m_frameSize/m_planes;
-      }
-    }
-    else
-    {
-      memcpy(pBuffer, m_audioFrame.data[0], *actualsize);
-      m_audioFrame.data[0] += (*actualsize);
-    }
-    m_nDecodedLen -= nLen;
-    return READ_SUCCESS;
-  }
-
-  m_nDecodedLen = 0;
-  m_pAudioCodec->GetData(m_audioFrame);
-  int bytes = m_audioFrame.nb_frames * m_audioFrame.framesize;
-
-  if (!bytes)
-  {
-    DemuxPacket* pPacket = nullptr;
-    do
-    {
-      if (pPacket)
-        CDVDDemuxUtils::FreeDemuxPacket(pPacket);
-      pPacket = m_pDemuxer->Read();
-    } while (pPacket && pPacket->iStreamId != m_nAudioStream);
-
-    if (!pPacket)
-    {
-      return READ_EOF;
-    }
-
-    m_skipDecodedOutput = PacketIsBeforeSeek(*pPacket);
-
-    pPacket->pts = DVD_NOPTS_VALUE;
-    pPacket->dts = DVD_NOPTS_VALUE;
-
-    int ret = m_pAudioCodec->AddData(*pPacket);
-    CDVDDemuxUtils::FreeDemuxPacket(pPacket);
-    if (ret < 0)
-    {
-      return READ_ERROR;
-    }
-
     m_pAudioCodec->GetData(m_audioFrame);
-    bytes = m_audioFrame.nb_frames * m_audioFrame.framesize;
+
+    if (!m_audioFrame.nb_frames)
+    {
+      DemuxPacket* pPacket = nullptr;
+      do
+      {
+        if (pPacket)
+          CDVDDemuxUtils::FreeDemuxPacket(pPacket);
+        pPacket = m_pDemuxer->Read();
+      } while (pPacket && pPacket->iStreamId != m_nAudioStream);
+
+      if (!pPacket)
+      {
+        return READ_EOF;
+      }
+
+      m_skipDecodedOutput = PacketIsBeforeSeek(*pPacket);
+
+      pPacket->pts = DVD_NOPTS_VALUE;
+      pPacket->dts = DVD_NOPTS_VALUE;
+
+      int ret = m_pAudioCodec->AddData(*pPacket);
+      CDVDDemuxUtils::FreeDemuxPacket(pPacket);
+      if (ret < 0)
+      {
+        return READ_ERROR;
+      }
+
+      m_pAudioCodec->GetData(m_audioFrame);
+    }
+
+    if (m_audioFrame.nb_frames && m_skipDecodedOutput)
+    {
+      // Audio from before the seek is decoded rather than skipped, so that a codec carrying state
+      // from one frame to the next has it, and dropped here instead. A codec that needs more than
+      // one packet to produce anything relies on returning without data, so do the same.
+      m_audioFrame = {};
+      *actualsize = 0;
+      return READ_SUCCESS;
+    }
+
+    // Hades: the whole frame, by its own format, as samples of m_format
+    m_converter.Convert(m_audioFrame, m_decoded, m_nDecodedLen);
   }
 
-  if (bytes && m_skipDecodedOutput)
-  {
-    // Audio from before the seek is decoded rather than skipped, so that a codec carrying state
-    // from one frame to the next has it, and dropped here instead. A codec that needs more than
-    // one packet to produce anything relies on returning without data, so do the same.
-    m_audioFrame = {};
-    *actualsize = 0;
-    return READ_SUCCESS;
-  }
-
-  m_nDecodedLen = bytes;
-  // scale decoded bytes to destination format
-  if (m_needConvert)
-    m_nDecodedLen *= (m_bitsPerSample>>3) / (m_srcFormat.m_frameSize / m_channels);
-
-  *actualsize = (m_nDecodedLen <= size) ? m_nDecodedLen : size;
+  *actualsize = std::min(size, m_nDecodedLen);
   if (*actualsize > 0)
   {
-    if (m_needConvert)
-    {
-      int samples = *actualsize / (m_bitsPerSample>>3);
-      int frames = samples / m_channels;
-      m_pResampler->Resample(&pBuffer, frames, m_audioFrame.data, frames, 1.0);
-      for (int i=0; i<m_planes; i++)
-      {
-        m_audioFrame.data[i] += frames*m_srcFormat.m_frameSize/m_planes;
-      }
-    }
-    else
-    {
-      memcpy(pBuffer, m_audioFrame.data[0], *actualsize);
-      m_audioFrame.data[0] += *actualsize;
-    }
+    memcpy(pBuffer, m_decoded, *actualsize);
+    m_decoded += *actualsize;
     m_nDecodedLen -= *actualsize;
   }
 
