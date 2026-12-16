@@ -461,6 +461,16 @@ void CDVBridgeGLES::LogNotes()
               "metadata sent to the display, which ignores them ({} in a frame, the first of level "
               "{})",
               r.skipped, r.skipped_level);
+  if (notes.bl_depth)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the base layer is decoded to {} bits and its RPU is for {}: such frames are "
+              "not reconstructed (they would be, from samples of another scale)",
+              notes.bl_bits, notes.rpu_bl_bits);
+  if (notes.el_depth)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the enhancement layer is decoded to {} bits and its RPU is for {}: its "
+              "residual is omitted (as when the layer is missing), not added at another scale",
+              notes.el_bits, notes.rpu_el_bits);
 }
 
 unsigned int CDVBridgeGLES::GetPQTexture() const

@@ -152,7 +152,7 @@ private:
   bool Fail(const char* stage);
   void LogEarlyMask(bool packed);
   //! Hades: what the renderer noticed of the stream (its level 5 offsets read as those of a
-  //! master, reserved levels left out), once each
+  //! master, reserved levels left out, layers of another bit depth than their RPU), once each
   void LogNotes();
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
