@@ -636,9 +636,27 @@ inline std::string BedLayout(const std::string& bed)
  * \param bed the bed of an object-based stream (7.1.2), or empty; one that is no layout of
  *        speakers (BedLayout(): an LFE alone) says nothing, and the channels do
  * \param channels the channels of the stream, where it has no bed
+ * \param decoded (Hades) the sound is decoded to PCM here, not passed through to the receiver
+ *
+ * Dolby Atmos is a bed or core of channels and objects that the receiver renders to its speakers,
+ * its heights included: passed through, the badge says so ("DD+ Atmos 5.1 + objects": E-AC-3 with
+ * Atmos names no bed, and its 5.1 are the channels of its core). Decoded here, FFmpeg decodes the
+ * core alone, without the objects, and the badge says that too ("DD+ 5.1, no Atmos"), so that a
+ * receiver of heights that shows none is explained.
  */
-inline std::string AudioBadge(const std::string& codec, const std::string& bed, int channels)
+inline std::string AudioBadge(const std::string& codec,
+                              const std::string& bed,
+                              int channels,
+                              bool decoded = false)
 {
+  // (Hades) Atmos decoded here: the channels of the core, without its objects
+  const bool atmos = codec == "truehd_atmos" || codec == "eac3_ddp_atmos";
+  if (atmos && decoded)
+  {
+    const std::string core = codec == "truehd_atmos" ? "TrueHD" : "DD+";
+    const std::string layout = ChannelsName(channels);
+    return (layout.empty() ? core : core + " " + layout) + ", no Atmos";
+  }
   static const std::map<std::string, std::string> names{
       {"truehd_atmos", "TrueHD Atmos"}, {"truehd", "Dolby TrueHD"},
       {"eac3_ddp_atmos", "DD+ Atmos"},  {"eac3", "Dolby Digital+"},
@@ -666,7 +684,8 @@ inline std::string AudioBadge(const std::string& codec, const std::string& bed, 
   }
   const std::string bedLayout = BedLayout(bed);
   const std::string layout = !bedLayout.empty() ? bedLayout : ChannelsName(channels);
-  return layout.empty() ? name : name + " " + layout;
+  const std::string badge = layout.empty() ? name : name + " " + layout;
+  return atmos ? badge + " + objects" : badge;
 }
 
 // ---- the speakers

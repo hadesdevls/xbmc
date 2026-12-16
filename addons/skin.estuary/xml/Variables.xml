@@ -801,6 +801,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),settings)">$ADDON[skin.estuary 51760]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),choice)">$ADDON[skin.estuary 51761]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),dualhdr)">$ADDON[skin.estuary 52426]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),stereo)">$ADDON[skin.estuary 54927]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$ADDON[skin.estuary 51654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$ADDON[skin.estuary 51688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$ADDON[skin.estuary 51655]</value>

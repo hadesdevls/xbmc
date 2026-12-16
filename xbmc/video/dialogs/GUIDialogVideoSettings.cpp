@@ -688,8 +688,12 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
     return list;
   }
   // As the settings say: native output where the display takes it, which is then what it gives
-  list.emplace_back(DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(59821, 51763)
-                                                      : CGUIUtils::GetHadesString(59822, 51764),
+  // (Hades: never for a 3D video, which native output does not carry: its label says so where the
+  // display takes native output, so that the page does not name what does not go out)
+  const bool native3D = DVBRIDGE::NativeOutputAvailable() && DVBRIDGE::StreamIs3D();
+  list.emplace_back(native3D                            ? CGUIUtils::GetHadesString(62868, 54926)
+                    : DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(59821, 51763)
+                                                        : CGUIUtils::GetHadesString(59822, 51764),
                     static_cast<int>(OutputChoice::AUTOMATIC));
   // Hades: a video with both Dolby Vision and HDR10+ metadata of its own, on a display that takes both:
   // its own Dolby Vision, or its own HDR10+ (videoscreen.hadesdualhdr says which by default)

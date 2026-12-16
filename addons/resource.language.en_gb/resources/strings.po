@@ -28902,3 +28902,9 @@ msgstr ""
 msgctxt "#62604"
 msgid "SDR in BT.709"
 msgstr ""
+
+#. Hades: value of "Output of this video" (the player information, the video settings of the player) as the settings say, for a 3D Dolby Vision video on a display that takes native Dolby Vision: native output is never had in 3D; translated in Estuary (#54926)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#62868"
+msgid "As the settings say (no native Dolby Vision in 3D)"
+msgstr ""

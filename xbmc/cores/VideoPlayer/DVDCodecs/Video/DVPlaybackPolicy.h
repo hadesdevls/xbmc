@@ -428,10 +428,13 @@ inline std::string StreamKeptOutReason(StreamKeptOut why,
              "interlaced, and the bridge takes progressive pictures only. It plays as Kodi plays "
              "it, from its base layer";
     case StreamKeptOut::STEREO:
-      return "Dolby Vision is not used for this video, natively or reconstructed: it is 3D (" +
-             stereoMode +
-             "), and the bridge takes the pictures of one view only. It plays as Kodi plays it, "
-             "from its base layer";
+      // (Hades: native output carries one picture, never two views; the reconstruction takes each
+      // view as a picture of its own where it is had, CWinSystemBase::RebuildsDolbyVisionIn3D(),
+      // and the line "3D video (...): goes out as ..." says what went out)
+      return "native Dolby Vision output is not used for this video: it is 3D (" + stereoMode +
+             "), and native output carries one picture of one view. Where Dolby Vision is rebuilt "
+             "in 3D, each view is rebuilt and goes out as HDR10 or SDR (the line \"3D video\" "
+             "says which); elsewhere it plays as Kodi plays it, from its base layer";
     case StreamKeptOut::RASTER:
       return "native Dolby Vision output is not used for this video: its picture is " +
              std::to_string(width) + "x" + std::to_string(height) +
@@ -1718,6 +1721,16 @@ bool OutputChoiceAvailable(OutputChoice choice);
 //! Native output can be had for the video that plays, in a mode that carries it (what AUTOMATIC
 //! then gives): for the player's video settings
 bool NativeOutputAvailable();
+//! Hades: the video stream of the video that plays is 3D (a stereo mode that is not "mono", as
+//! VideoStreamOpened() was given it): native output is never had for it, whatever the display takes
+bool StreamIs3D();
+//! Hades: whether a choice of the output of a video is one of native Dolby Vision, which a 3D
+//! video never has (OutputChoiceAvailable()): its own Dolby Vision over its HDR10+, measured, or
+//! made from HDR10+ or HLG
+constexpr bool NativeChoice(OutputChoice choice)
+{
+  return choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::MEASURED;
+}
 //! Hades: whether an HDR10+ stream is sent as native Dolby Vision, with metadata made from its HDR10+
 //! metadata (videoscreen.hadesdvfromhdr10plus): the setting is on, the user chose no other output
 //! for the video, the display takes native Dolby Vision in a mode that carries it, and it is not sent

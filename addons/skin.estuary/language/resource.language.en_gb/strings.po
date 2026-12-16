@@ -6571,3 +6571,15 @@ msgstr ""
 msgctxt "#54609"
 msgid "3D choice not possible"
 msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: value of "Output of this video" as the settings say, for a 3D Dolby Vision video on a display that takes native Dolby Vision (core #62868)
+msgctxt "#54926"
+msgid "As the settings say (no native Dolby Vision in 3D)"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: reason why native Dolby Vision did not go out: the video is 3D, which native output never carries; each view is rebuilt
+msgctxt "#54927"
+msgid "Dolby Vision is not sent in 3D: each view is rebuilt"
+msgstr ""
