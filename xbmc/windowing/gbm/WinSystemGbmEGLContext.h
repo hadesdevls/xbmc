@@ -90,6 +90,9 @@ protected:
   //! a half-float one, the 8-bit output is put back
   //! \param rendered a buffer was flipped in this pass
   void CheckFloatOutput(bool rendered);
+  //! \brief Hades: what the refusal that CheckFloatOutput() was told of was about: asked of the
+  //! driver with an 8-bit buffer of the output in place of the frame's (RefusedForBuffer())
+  FloatRefusal RefusalAboutBuffer();
 
   EGLint m_renderableType{0};
   bool m_highBitDepthReported{false};

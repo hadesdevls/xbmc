@@ -55,6 +55,7 @@ public:
   bool TestFramebuffer(struct gbm_bo* bo) override;
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
+  FloatRefusal RefusedForBuffer(struct gbm_bo* bo) override;
   void AllowModeset() override { m_need_modeset = true; }
   //! Hades: the next commit would carry more than a framebuffer: properties added since the last
   //! one, or a modeset that is pending
@@ -122,6 +123,14 @@ private:
   bool m_flipRefused = false;
   bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
   bool m_lastCommitRefused = false; //!< Hades: see LastCommitRefused()
+  //! Hades: a copy of the last request whose test was refused and told (TakeFlipRefused()), and
+  //! the flags of its commit, for RefusedForBuffer()
+  struct AtomicReqFree
+  {
+    void operator()(drmModeAtomicReqPtr p) const { drmModeAtomicFree(p); }
+  };
+  std::unique_ptr<drmModeAtomicReq, AtomicReqFree> m_refusedTest;
+  int m_refusedFlags = 0;
   //! When to turn off the outputs Kodi does not use (a second monitor)
   std::optional<std::chrono::steady_clock::time_point> m_otherOutputsOff;
 
