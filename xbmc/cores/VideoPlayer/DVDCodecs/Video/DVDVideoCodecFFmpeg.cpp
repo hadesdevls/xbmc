@@ -399,6 +399,22 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   m_dvConvert = DVBRIDGE::ConversionEligible(hints);
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
+  // Hades: what the stream says it is, in the log without debugging, with the metadata of its
+  // first picture (DVBridge) what tells a stream whose picture comes out wrong from one that
+  // plays right
+  if (hints.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    CLog::Log(LOGINFO,
+              "DV: the stream says that it is Dolby Vision profile {} level {}, base layer "
+              "compatibility {} (RPU: {}, enhancement layer: {}, base layer: {}); {}",
+              static_cast<unsigned int>(hints.dovi.dv_profile),
+              static_cast<unsigned int>(hints.dovi.dv_level),
+              static_cast<unsigned int>(hints.dovi.dv_bl_signal_compatibility_id),
+              hints.dovi.rpu_present_flag ? "yes" : "no",
+              hints.dovi.el_present_flag ? "yes" : "no",
+              hints.dovi.bl_present_flag ? "yes" : "no",
+              m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
+              : m_dvConvert    ? "decoded for output as HDR10"
+                               : "decoded for the ordinary output");
 #endif
 
   const int doviProfile = hints.dovi.dv_profile;
