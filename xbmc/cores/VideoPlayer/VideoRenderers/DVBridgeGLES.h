@@ -166,6 +166,10 @@ private:
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
   void TakeStaleGLErrors(const char* before);
+  //! Hades: the GPU programs of earlier sessions for libplacebo (see dvbridge_cache.h), given to
+  //! m_gl; and what was made since, written for the next ones
+  void UseShaderCache();
+  static void SaveShaderCache();
   //! Hades: the enhancement surfaces imported so far, kept (see dvbridge_dmabuf.h); and how
   //! many imports reused one and made one, when that was last logged
   dvbridge_dmabuf_cache* m_layerCache = nullptr;
