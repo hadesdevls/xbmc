@@ -251,6 +251,40 @@ inline Identity IdentityOf(const std::vector<uint8_t>& blob)
 }
 
 /*!
+ * \brief A converter that the kernel takes is behind the connector: DVBRIDGE_DV_CONVERTER says
+ *        unlisted, listed or taken as verified
+ *
+ * Through a converter the kernel sends Dolby Vision in its Standard form only. It refuses
+ * Low-Latency, the HDMI 1.4b signalling and HDR over the tunnel through every converter, as none
+ * of them was seen through one (drm_dvbridge_pcon_refused_why(), linux-9830), but HDR over the
+ * tunnel through the LSPCON of the board, which carries the tunnel in its level shifter mode as an
+ * HDMI port does (linux-9835). Kodi does not ask for what the kernel refuses there: a display of
+ * Low-Latency only, or one that asks for the HDMI 1.4b signalling, is told why (the reason
+ * "signalconverter"), one that takes Standard too gets Standard, and HDR goes out as it does
+ * without the tunnel.
+ */
+inline bool Behind(const std::optional<uint64_t>& verdict)
+{
+  return verdict && *verdict >= static_cast<uint64_t>(Verdict::UNLISTED) &&
+         *verdict <= static_cast<uint64_t>(Verdict::FORCED);
+}
+
+/*!
+ * \brief HDR over the tunnel can be asked for through the connector: no converter is behind it
+ *        (Behind()), or the converter is the LSPCON of the board
+ * \param readIdentity reads DVBRIDGE_DV_CONVERTER_ID (IdentityOf()), only where a converter is
+ *        behind the connector
+ */
+template<typename ReadIdentity>
+bool HdrTunnelThrough(const std::optional<uint64_t>& verdict, ReadIdentity readIdentity)
+{
+  if (!Behind(verdict))
+    return true;
+  const Identity id = readIdentity();
+  return id.valid && id.where == 3;
+}
+
+/*!
  * \brief Who the converter is, in words, for kodi.log and hades.tv.converter: its device
  *        identification as the DPCD has it (the printable characters, up to the first zero), the
  *        maker's OUI, its revisions and where it is; empty where the identity is not valid

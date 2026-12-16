@@ -810,6 +810,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),nodv)">$ADDON[skin.estuary 61170]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edidpart)">$ADDON[skin.estuary 61171]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lloff)">$ADDON[skin.estuary 51926]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),signalconverter)">$ADDON[skin.estuary 57860]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lldriver)">$ADDON[skin.estuary 51927]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lltarget)">$ADDON[skin.estuary 61173]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hdmi14bdriver)">$ADDON[skin.estuary 51932]</value>

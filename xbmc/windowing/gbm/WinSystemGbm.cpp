@@ -2162,6 +2162,22 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
              "driver: a Dolby Vision display could not read its metadata, and Dolby Vision plays "
              "converted to HDR10. A new check after a change of the system decides again";
   }
+  else if ((lowLatency || hdmi14b) &&
+           DV_CONVERTER::Behind(COutputHandover::ConverterVerdict(*connector)))
+  {
+    // Hades: Low-Latency and the HDMI 1.4b signalling never go through a display converter: the
+    // kernel refuses them there (DV_CONVERTER::Behind())
+    code = "signalconverter";
+    reason = lowLatency
+                 ? "the display offers Dolby Vision Low-Latency only (a TV input in its game mode, "
+                   "for one), and it is behind a DisplayPort to HDMI converter, through which the "
+                   "kernel sends only the Standard form of Dolby Vision; an HDMI output of the "
+                   "graphics card, or the TV input out of its game mode, takes Dolby Vision"
+                 : "the display asks for the older Dolby Vision signalling, the HDMI 1.4b vendor "
+                   "InfoFrame, and it is behind a DisplayPort to HDMI converter, through which the "
+                   "kernel sends only the Standard form of Dolby Vision; an HDMI output of the "
+                   "graphics card takes it";
+  }
   else if (lowLatency && !COutputHandover::SupportsLowLatency(*connector))
   {
     // Hades: a kernel or NVIDIA module without Low-Latency over the tunnel
@@ -2794,6 +2810,23 @@ bool CWinSystemGbm::NativeDVLowLatencyOverStandard() const
   const DV_DISPLAY::LowLatencyWay way = DV_DISPLAY::LowLatencyWayOf(
       true, info->GetDolbyVideoBlock().valid && info->GetDolbyVideoBlock().lowLatency,
       DVLowLatencyOn(), DVLowLatencyAlways(), [this] { return DVLowLatencyTargetUsable(); });
+  // Hades: ... and where the output can send Low-Latency: not through a display converter, nor
+  // where its driver has no Low-Latency (COutputHandover::SupportsLowLatency()). The display takes
+  // Standard, which goes out then, as where its target cannot be used.
+  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (way == DV_DISPLAY::LowLatencyWay::LOW_LATENCY && connector &&
+      !COutputHandover::SupportsLowLatency(*connector))
+  {
+    if (!m_dvLlFellBackTold.exchange(true))
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision Low-Latency is asked also where the display takes Standard "
+                "(videoscreen.hadesdvllalways), but this output cannot send it ({}): this video "
+                "goes out as Dolby Vision Standard, which the display takes",
+                DV_CONVERTER::Behind(COutputHandover::ConverterVerdict(*connector))
+                    ? "a DisplayPort to HDMI converter is behind it"
+                    : "its driver has no Low-Latency");
+    return false;
+  }
   if (way != DV_DISPLAY::LowLatencyWay::STANDARD)
     return way == DV_DISPLAY::LowLatencyWay::LOW_LATENCY;
   if (!m_dvLlFellBackTold.exchange(true))
