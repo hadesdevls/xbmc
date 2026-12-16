@@ -399,6 +399,27 @@ public:
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
   RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) override;
+  /*!
+   * \brief Hades: whether the display is told SDR while an SDR picture goes out in BT.2020
+   *        (KODI::UTILS::SDRWIDE)
+   *
+   * An SDR picture that goes out in BT.2020 after an HDR10 one keeps the colorimetry of the
+   * output. Where the HDR signalling then only stops (HDR_OUTPUT_METADATA taken away: i915 and
+   * amdgpu send no InfoFrame of HDR any more), a display that keeps the gamut may stay in PQ: an
+   * LG G5 did (CroqueMr's build, commit dd2c267ccd). Here the display is told SDR as CTA-861 has
+   * it, by an HDR InfoFrame whose EOTF is that of SDR (0) and whose metadata of type 1 is
+   * otherwise zero, for as long as the SDR picture goes out in BT.2020, where the display declares
+   * that EOTF and those metadata; it goes with the end of that picture. Not with nvidia-drm, whose
+   * NVKMS tells the display SDR itself at the end of HDR (nvkms-hdmi.c), nor where the settings
+   * have no HDR display, nor while an HDR picture has the property.
+   * \param on an SDR picture goes out in BT.2020 now; false: it goes out no more
+   */
+  void SetSdrSignal(bool on);
+  //! Hades: the HDR_OUTPUT_METADATA queued is the one that says SDR (SetSdrSignal())
+  bool SdrSignalQueued() const
+  {
+    return m_sdrSignalId != 0 && m_queuedHdrMetadata.value_or(0) == m_sdrSignalId;
+  }
   bool HasStereoDisplay() override { return m_stereoDisplay.load(); }
   //! Hades: the 3D output as it is, for the player information (STEREO::ShownOf()): the layout of
   //! the mode that the output was last seen in, the InfoFrame that the driver has from Kodi, and how
@@ -1235,6 +1256,11 @@ private:
   void NoteOutputHdrMetadata(const VideoPicture* picture, bool sent);
   mutable std::mutex m_outputHdrLock;
   std::optional<OutputHdrMetadata> m_outputHdr;
+  //! Hades: the id of the HDR_OUTPUT_METADATA that says SDR (SetSdrSignal()) while it may be
+  //! queued or kept by the kernel; 0 once something else has the property for good (SettleHDR())
+  uint64_t m_sdrSignalId{0};
+  //! ... and why it was not sent, told once until it is
+  std::string m_sdrSignalTold;
   //! Hades: ... and the end of the HDR signalling, followed until the kernel has it, and asked for
   //! again where the driver refused it (CHDRSignal::EndRetry, AskHDREndAgain())
   CHDRSignal::EndRetry m_hdrEndRetry;

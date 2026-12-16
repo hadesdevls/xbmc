@@ -2406,6 +2406,8 @@ std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
   {
     if (m_guiCompositing && m_compositeSdrWide)
       SetGuiCompositing(0);
+    // (Hades: and the display is no longer told SDR by an HDR InfoFrame: SetSdrSignal())
+    SetSdrSignal(false);
     return {};
   }
 
@@ -2437,6 +2439,9 @@ std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
     told.iWidth = picture->iWidth;
     told.iHeight = picture->iHeight;
     SetColorimetry(&told);
+    // ... and SDR, where an HDR10 picture before it may have left the display in PQ at the same
+    // gamut (SetSdrSignal())
+    SetSdrSignal(true);
   }
   if (f.test)
     CLog::Log(LOGWARNING,
