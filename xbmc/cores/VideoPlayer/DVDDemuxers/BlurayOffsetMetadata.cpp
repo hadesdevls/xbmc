@@ -231,7 +231,7 @@ void COffsetMetadataStore::NoteFrame(double pts)
     newest.startPts = pts;
 }
 
-int COffsetMetadataStore::GetOffset(double pts, unsigned int sequence) const
+std::optional<int> COffsetMetadataStore::GetOffset(double pts, unsigned int sequence) const
 {
   std::unique_lock lock(m_section);
 
@@ -240,10 +240,16 @@ int COffsetMetadataStore::GetOffset(double pts, unsigned int sequence) const
   {
     const long frame{std::lround((pts - entry.startPts) / entry.frameDuration)};
     if (frame >= 0 && frame < static_cast<long>(entry.metadata.frames))
+    {
+      // (Hades: the block that describes the frame decides, also when it does not carry the
+      // sequence; an older block for the same time is not asked)
+      if (sequence >= entry.metadata.sequences)
+        return std::nullopt;
       return entry.metadata.Offset(sequence, static_cast<unsigned int>(frame));
+    }
   }
 
-  return 0;
+  return std::nullopt;
 }
 
 void COffsetMetadataStore::Flush()
