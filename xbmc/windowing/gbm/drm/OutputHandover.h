@@ -59,6 +59,15 @@ public:
   static DV_CONVERTER::Offer ConverterOffer(CDRMConnector& connector);
   //! DVBRIDGE_DV_CONVERTER of a DisplayPort connector that has it (nothing otherwise)
   static std::optional<uint64_t> ConverterVerdict(CDRMConnector& connector);
+  //! Hades: DVBRIDGE_DV_CONVERTER_ID of a DisplayPort connector that has it, as the kernel has it
+  //! now (not valid otherwise)
+  static DV_CONVERTER::Identity ConverterIdentity(CDRMConnector& connector);
+  //! Hades: what the user found of the converter behind the output with this display (its test,
+  //! DV_CONVERTER::Tested), as the window system last read it: ConverterOffer() follows it
+  static void SetConverterTested(DV_CONVERTER::Tested tested);
+  //! Hades: the test of a converter has the output: ConverterOffer() takes any converter that the
+  //! kernel takes (as On) until it ends
+  static void SetConverterTrial(bool trial);
   //! Hades: what DV_DUAL_MODE::Decide() says of this connector: a DisplayPort connector of the
   //! kernel's tunnel behind a passive dual-mode adaptor (read from the kernel after each look at
   //! the display)
