@@ -28,6 +28,32 @@ using namespace KODI::WINDOWING::GBM;
 
 namespace
 {
+// DRMStereo.h has the values of drm_mode.h without including it
+static_assert(STEREO::FLAG_INTERLACE == DRM_MODE_FLAG_INTERLACE);
+static_assert(STEREO::FLAG_DBLSCAN == DRM_MODE_FLAG_DBLSCAN);
+static_assert(STEREO::FLAG_3D_MASK == DRM_MODE_FLAG_3D_MASK);
+static_assert(STEREO::FLAG_3D_FRAME_PACKING == DRM_MODE_FLAG_3D_FRAME_PACKING);
+static_assert(STEREO::FLAG_3D_TOP_AND_BOTTOM == DRM_MODE_FLAG_3D_TOP_AND_BOTTOM);
+static_assert(STEREO::FLAG_3D_SIDE_BY_SIDE_HALF == DRM_MODE_FLAG_3D_SIDE_BY_SIDE_HALF);
+
+STEREO::Mode StereoModeOf(const drmModeModeInfo& mode)
+{
+  STEREO::Mode timing;
+  timing.clock = mode.clock;
+  timing.hdisplay = mode.hdisplay;
+  timing.hsyncStart = mode.hsync_start;
+  timing.hsyncEnd = mode.hsync_end;
+  timing.htotal = mode.htotal;
+  timing.hskew = mode.hskew;
+  timing.vdisplay = mode.vdisplay;
+  timing.vsyncStart = mode.vsync_start;
+  timing.vsyncEnd = mode.vsync_end;
+  timing.vtotal = mode.vtotal;
+  timing.vscan = mode.vscan;
+  timing.flags = mode.flags;
+  return timing;
+}
+
 void DrmFbDestroyCallback(gbm_bo* bo, void* data)
 {
   drm_fb* fb = static_cast<drm_fb*>(data);
@@ -1217,8 +1243,8 @@ RESOLUTION_INFO CDRMUtils::GetResolutionInfo(drmModeModeInfoPtr mode)
 
   // Frame packing scans out both eyes plus an active-space gap, i.e.
   // (vdisplay + vtotal) lines. The kernel doubles the CRTC timing to match.
-  if ((mode->flags & DRM_MODE_FLAG_3D_MASK) == DRM_MODE_FLAG_3D_FRAME_PACKING)
-    res.iScreenHeight = mode->vdisplay + mode->vtotal;
+  if (mode->flags & DRM_MODE_FLAG_3D_MASK)
+    res.iScreenHeight = STEREO::ScanoutHeight(StereoModeOf(*mode));
 
   res.iWidth = res.iScreenWidth;
   res.iHeight = res.iScreenHeight;
@@ -1279,33 +1305,42 @@ RESOLUTION_INFO CDRMUtils::GetResolutionInfo(drmModeModeInfoPtr mode)
   res.fPixelRatio = 1.0f;
   res.bFullScreen = true;
 
-  res.dwFlags = mode->flags & DRM_MODE_FLAG_INTERLACE ? D3DPRESENTFLAG_INTERLACED
-                                                      : D3DPRESENTFLAG_PROGRESSIVE;
-
-  // The 3D layout is a masked enum, not independent bits (TOP_AND_BOTTOM is
-  // 7<<14 and shares bit 14 with FRAME_PACKING 1<<14), so match the whole field.
-  switch (mode->flags & DRM_MODE_FLAG_3D_MASK)
+  if (mode->flags & DRM_MODE_FLAG_3D_MASK)
   {
-    case DRM_MODE_FLAG_3D_TOP_AND_BOTTOM:
-      // Half layout: each eye is sent at half height and displayed full height,
-      // so its pixels are twice as tall. CGraphicContext trusts the stored ratio
-      // for a natively flagged 3D mode, so it has to be set here.
-      res.dwFlags |= D3DPRESENTFLAG_MODE3DTB;
-      res.fPixelRatio = 0.5f;
-      break;
-    case DRM_MODE_FLAG_3D_SIDE_BY_SIDE_HALF:
-      res.dwFlags |= D3DPRESENTFLAG_MODE3DSBS;
-      res.fPixelRatio = 2.0f;
-      break;
-    case DRM_MODE_FLAG_3D_FRAME_PACKING:
-      // Two full-size eyes stacked with an active-space gap: a top-and-bottom
-      // layout whose right eye sits at iHeight + iBlanking (StereoCorrection).
-      res.dwFlags |= D3DPRESENTFLAG_MODE3DTB;
-      res.iBlanking = mode->vtotal - mode->vdisplay;
-      break;
-    default:
-      break;
+    // No mode of the list is one of these (GetModes()): this is the mode that is set for
+    // what is drawn stereoscopically (GetModeInfo()).
+    res.dwFlags = mode->flags & DRM_MODE_FLAG_INTERLACE ? D3DPRESENTFLAG_INTERLACED
+                                                        : D3DPRESENTFLAG_PROGRESSIVE;
+
+    // The 3D layout is a masked enum, not independent bits (TOP_AND_BOTTOM is
+    // 7<<14 and shares bit 14 with FRAME_PACKING 1<<14), so match the whole field.
+    switch (STEREO::LayoutOf(mode->flags))
+    {
+      case STEREO::Layout::TOP_AND_BOTTOM:
+        // Half layout: each eye is sent at half height and displayed full height,
+        // so its pixels are twice as tall. CGraphicContext trusts the stored ratio
+        // for a natively flagged 3D mode, so it has to be set here.
+        res.dwFlags |= D3DPRESENTFLAG_MODE3DTB;
+        res.fPixelRatio = 0.5f;
+        break;
+      case STEREO::Layout::SIDE_BY_SIDE_HALF:
+        res.dwFlags |= D3DPRESENTFLAG_MODE3DSBS;
+        res.fPixelRatio = 2.0f;
+        break;
+      case STEREO::Layout::FRAME_PACKING:
+        // Two full-size eyes stacked with an active-space gap: a top-and-bottom
+        // layout whose right eye sits at iHeight + iBlanking (StereoCorrection).
+        res.dwFlags |= D3DPRESENTFLAG_MODE3DTB;
+        res.iBlanking = STEREO::ActiveSpace(StereoModeOf(*mode));
+        break;
+      default:
+        break;
+    }
   }
+  else if (mode->flags & DRM_MODE_FLAG_INTERLACE)
+    res.dwFlags = D3DPRESENTFLAG_INTERLACED;
+  else
+    res.dwFlags = D3DPRESENTFLAG_PROGRESSIVE;
 
   res.strMode =
       StringUtils::Format("{}x{}{} @ {:.6f} Hz", res.iScreenWidth, res.iScreenHeight,
@@ -1327,11 +1362,13 @@ std::vector<RESOLUTION_INFO> CDRMUtils::GetModes()
   {
     drmModeModeInfoPtr mode = m_connector->GetModeForIndex(i);
 
-    // Interlaced frame packing cannot be driven from a progressive framebuffer;
-    // hide it so it is never picked for 3D playback. strId stays the connector
-    // mode index (SetMode() looks the mode up by it), so skip without renumbering.
-    if ((mode->flags & DRM_MODE_FLAG_3D_MASK) == DRM_MODE_FLAG_3D_FRAME_PACKING &&
-        (mode->flags & DRM_MODE_FLAG_INTERLACE))
+    // A mode with a 3D layout is the timing of a mode of this list sent another way: it is
+    // not one to choose for the GUI or for a video by its size and its refresh rate, and
+    // the display shows what it is given in it as two eyes. Such a mode is set only for
+    // what Kodi draws stereoscopically (CWinSystemGbm::GetStereoOutputMode()). strId stays
+    // the connector mode index (SetMode() looks the mode up by it), so skip without
+    // renumbering.
+    if (mode->flags & DRM_MODE_FLAG_3D_MASK)
       continue;
 
     RESOLUTION_INFO res = GetResolutionInfo(mode);
@@ -1340,6 +1377,33 @@ std::vector<RESOLUTION_INFO> CDRMUtils::GetModes()
   }
 
   return resolutions;
+}
+
+std::vector<STEREO::Mode> CDRMUtils::GetStereoModes() const
+{
+  std::vector<STEREO::Mode> modes;
+  if (!m_connector)
+    return modes;
+
+  modes.reserve(m_connector->GetModesCount());
+  for (int i = 0; i < m_connector->GetModesCount(); i++)
+    modes.push_back(StereoModeOf(*m_connector->GetModeForIndex(i)));
+  return modes;
+}
+
+bool CDRMUtils::GetModeInfo(int index, RESOLUTION_INFO& info)
+{
+  if (!m_connector || index < 0 || index >= m_connector->GetModesCount())
+    return false;
+
+  info = GetResolutionInfo(m_connector->GetModeForIndex(index));
+  info.strId = std::to_string(index);
+  return true;
+}
+
+uint32_t CDRMUtils::ScanoutHeight() const
+{
+  return static_cast<uint32_t>(STEREO::ScanoutHeight(StereoModeOf(*m_mode)));
 }
 
 bool CDRMUtils::WouldUseAnotherOutput(const std::string& asked)

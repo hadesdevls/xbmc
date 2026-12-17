@@ -13,6 +13,7 @@
 #include "DRMEncoder.h"
 #include "DRMOutputChoice.h"
 #include "DRMPlane.h"
+#include "DRMStereo.h"
 #include "windowing/Resolution.h"
 #include "windowing/gbm/GBMUtils.h"
 
@@ -139,8 +140,18 @@ public:
   static bool OtherDevicesPending() { return m_otherDevicesPending.load(); }
 
   virtual RESOLUTION_INFO GetCurrentMode();
+  //! \brief The modes that Kodi chooses from. Not those with a 3D layout: they are the same
+  //! timings sent another way, and are set only for what is drawn stereoscopically
+  //! (GetStereoModes(), GetModeInfo()).
   virtual std::vector<RESOLUTION_INFO> GetModes();
   virtual bool SetMode(const RESOLUTION_INFO& res);
+  //! \brief Every mode of the output with its 3D layout, in the order of the connector: the
+  //! index of a mode is the strId of its RESOLUTION_INFO. Empty without an output.
+  std::vector<STEREO::Mode> GetStereoModes() const;
+  //! \brief What Kodi is told of the mode at an index of the connector, also of one that
+  //! GetModes() leaves out
+  //! \return whether there is such a mode
+  bool GetModeInfo(int index, RESOLUTION_INFO& info);
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
   int TakeOutFenceFd()
@@ -155,6 +166,9 @@ protected:
   bool OpenDrm(bool needConnector, bool atomic = false);
   drm_fb* DrmFbGetFromBo(struct gbm_bo* bo);
   uint32_t DrmOpaqueFbGetFromBo(struct gbm_bo* bo);
+  //! \brief The lines that the selected mode scans out: its own or, frame packed, those of
+  //! both eyes and of the gap between them (STEREO::ScanoutHeight())
+  uint32_t ScanoutHeight() const;
   const std::vector<std::unique_ptr<CDRMConnector>>& GetConnectors() const
   {
     return m_connectors;
