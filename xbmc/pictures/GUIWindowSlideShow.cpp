@@ -63,8 +63,8 @@ namespace
 // Hades: how long a photo of HDR stays when the slideshow does not run (until the next is asked for)
 constexpr int64_t HDR_PICTURE_BROWSING_MS = 8 * 3600 * 1000;
 
-// Hades: a slide that the video player shows: a video, or a photo of HDR (an AVIF or a HEIF of PQ or HLG,
-// pictures/HdrPicture.h), which goes out as HDR video does
+// Hades: a slide that the video player shows: a video, or a photo of HDR (an AVIF or a HEIF of PQ or HLG, or a JPEG
+// with a gain map where HDR10 goes out: pictures/HdrPicture.h), which goes out as HDR video does
 bool IsVideoSlide(const CFileItem& item)
 {
   return IsVideo(item) || (!item.IsFolder() && PICTURES::HDRPICTURE::SignalOfFile(item.GetPath()) !=
