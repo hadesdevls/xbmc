@@ -19,5 +19,13 @@ public:
   virtual ~IEventScannerCallback(void) = default;
 
   virtual void ProcessEvents(void) = 0;
+
+  /*!
+   * \brief Whether ProcessEvents() has anything to poll now
+   *
+   * Hades: while it has nothing (no joystick of an add-on, no CEC adapter), the event scanner does
+   * not poll 60 times a second for nothing, but waits until a device is registered.
+   */
+  virtual bool HasEventSources(void) = 0;
 };
 } // namespace PERIPHERALS

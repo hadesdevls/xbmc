@@ -36,6 +36,8 @@ public:
 
   // Implementation of CPeripheralBus
   void ProcessEvents() override;
+  //! Hades: a CEC adapter is registered (its keys are taken in ProcessEvents())
+  bool HasEventSources() const override { return GetNumberOfPeripherals() > 0; }
   bool PerformDeviceScan(PeripheralScanResults& results) override;
 
 private:
