@@ -141,9 +141,6 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$ADDON[skin.estuary 32003] ($ADDON[skin.estuary 31912])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$ADDON[skin.estuary 32003]</value>
 	</variable>
-	<!-- Hades: Dolby Vision for the menus (hades.dv.menus): this video took the output from the menus in
-	     Dolby Vision (dv), they were in it and this video goes out in its own format (own), or they were not
-	     (sdr); nothing while the setting is off -->
 	<variable name="HadesInfoDVMenusVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$ADDON[skin.estuary 32193]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$ADDON[skin.estuary 32194]</value>
