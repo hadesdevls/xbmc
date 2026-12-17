@@ -10,11 +10,12 @@
 
 #include "DRMOutputChoice.h"
 #include "threads/CriticalSection.h"
-#include "threads/Event.h"
 #include "threads/Thread.h"
 
 #include <atomic>
-#include <optional>
+#include <chrono>
+#include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -35,20 +36,28 @@ namespace GBM
  * This listens for the hot-plug events of the graphics devices (udev) and, after one, looks at
  * the outputs of all of them the way the start does. When a display has appeared that the start
  * would have chosen over the output in use (DRMOutputChoice.h: only a display that was not there
- * before, and only one that ranks higher), the user is asked, with a dialog that closes by
- * itself, and Kodi is started again, which is how it takes another output. Where Kodi shows
- * itself on no output there is nobody to ask, and it is started again at once.
+ * before, and only one that ranks higher), the user is asked, and Kodi is started again, which
+ * is how it takes another output. A question that nobody answers moves Kodi too, when nothing
+ * plays: the screen the question is on may be one that nobody sees (a laptop with its lid
+ * closed). Where Kodi shows itself on no output there is nobody to ask.
  *
  * It also tells, once, when Kodi is on the panel of the machine itself because nothing is seen
  * on any output for a TV: the first thing to know when the TV stays dark.
  *
- * Nothing is looked at while a video plays (an output that is asked reads its display again,
- * which its driver may hold a frame up for), nor where no other output could rank above the
- * one in use (a TV that takes Dolby Vision, or the output named in the settings).
+ * What is kept out of the way:
+ * - nothing is looked at while a video plays or is being opened, nor for a while after one
+ *   (an output that is asked reads its display again, which its driver may hold a frame up
+ *   for; the end of Dolby Vision sets the output up again), nor before the displays that Kodi
+ *   does not use have been turned off (CDRMUtils::OtherDevicesPending());
+ * - nothing is looked at, and nothing is asked of Kodi, where no other output could rank above
+ *   the one in use (a TV that takes Dolby Vision, or the output named in the settings);
+ * - Kodi is started again without anyone having said so twice at most in a run of the system,
+ *   and once for an output: a display that comes and goes cannot keep Kodi starting.
  *
- * What only the thread that draws may ask of Kodi (whether the interface is up, whether a
- * video plays, what the settings name) is asked of it: this sets a flag, and the thread that
- * draws answers with its next frame (CWinSystemGbm::FollowDisplays()).
+ * This thread asks nothing of Kodi itself. What it needs to know of it, and what is shown to
+ * the user, is done by the application thread, which is posted a call and is never waited for
+ * (a thread that waits for a dialog cannot be stopped until the dialog closes, and Kodi can be
+ * told to stop from within one): the result is looked for now and then.
  */
 class CDRMDisplayWatch : private CThread
 {
@@ -56,63 +65,42 @@ public:
   /*!
    * \param inUse the output that Kodi shows itself on; one without a name when it shows itself
    * on none
+   * \param node the node of the device of that output
    * \param asked the output that the settings name
    * \param atStart the outputs of every graphics device as they were when the output was
    * chosen; empty when that is not known (they are looked at then)
    */
-  CDRMDisplayWatch(DRMOutput inUse,
-                   std::string asked,
-                   std::vector<std::vector<DRMOutput>> atStart);
+  CDRMDisplayWatch(DRMOutput inUse, std::string node, std::string asked, DRMLook atStart);
   ~CDRMDisplayWatch() override;
 
-  //! \name For the thread that draws, with every frame
-  //!@{
-  //! Whether there is something to tell the user (TakeNotice())
-  bool NoticeDue() const { return m_noticeDue.load(std::memory_order_relaxed); }
-  //! The outputs for a TV that have nothing connected, Kodi being on the panel of the machine:
-  //! given once
-  std::vector<std::string> TakeNotice();
-  //! Whether an answer is waited for (Tell())
-  bool Asking() const { return m_asking.load(std::memory_order_relaxed); }
-  void Tell(bool interfaceUp, bool playingVideo, const std::string& asked);
-  //!@}
+  //! The settings name another output now (from any thread)
+  void SetAsked(const std::string& asked);
+  //! A video is being set up, or has just ended (from the thread that draws)
+  void VideoSeen() { m_videoSeen.store(Now(), std::memory_order_relaxed); }
 
 private:
-  struct Answer
-  {
-    bool interfaceUp{false};
-    bool playingVideo{false};
-    std::string asked;
-  };
-
   void Process() override;
-  //! Waits for the next frame to answer; nothing when none is drawn in a while
-  std::optional<Answer> Ask();
-  //! Whether an output other than the one in use could rank above it
-  bool CanDoBetter(const std::string& asked) const;
-  void NoticeNoDisplay();
-  enum class Asked
-  {
-    MOVE, //!< Kodi is to be started again to show itself on that output
-    STAY,
-    NOT_SHOWN, //!< the question could not be put
-  };
-  struct Question;
-  //! Has the user asked whether Kodi is to move to that output: a question that is left
-  //! unanswered for a while answers itself, to move
-  Asked AskToMove(const DRMOutput& output);
+  void Watch();
+  static int64_t Now();
+  std::string Asked() const;
+  //! Has the application thread do something, and looks for what it gave
+  //! \param toStart how long it may take to get to it: after that it is not done any more
+  //! \return what the work returned (0 or more), or -1 when it was not done
+  int CallApp(std::function<int()> work, std::chrono::seconds toStart);
+  //! The outputs for a TV with nothing connected, where Kodi is on the panel of the machine
+  //! itself for it; none otherwise
+  std::vector<std::string> NoDisplayNotice() const;
+  //! \return whether Kodi is being started again
+  bool Offer(const DRMOutput& output);
 
-  const DRMOutput m_inUse;
-  const std::string m_asked;
-  std::vector<std::vector<DRMOutput>> m_seen;
+  DRMOutput m_inUse;
+  const std::string m_node;
+  DRMLook m_seen;
   std::vector<std::string> m_declined;
 
-  CCriticalSection m_section; //!< m_notice and m_answer
-  std::vector<std::string> m_notice;
-  std::atomic<bool> m_noticeDue{false};
-  Answer m_answer;
-  std::atomic<bool> m_asking{false};
-  CEvent m_answered;
+  mutable CCriticalSection m_section; //!< m_asked
+  std::string m_asked;
+  std::atomic<int64_t> m_videoSeen;
 };
 
 } // namespace GBM

@@ -223,7 +223,6 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     return;
 
   NotifyLimitedInput();
-  FollowDisplays();
 
 #ifdef HAVE_DVBRIDGE
   PublishDVInfo(false);
