@@ -2214,6 +2214,18 @@ msgctxt "#31922"
 msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
 msgstr "La pantalla solo admite Dolby Vision Low-Latency: actívalo en Sistema > Pantalla o desactiva los ajustes de juego de la entrada de la TV."
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesdvhdmi14b" (core #39878)
+msgctxt "#31923"
+msgid "Dolby Vision with the older signalling (HDMI 1.4b)"
+msgstr "Dolby Vision con la señalización antigua (HDMI 1.4b)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesdvhdmi14b" (core #39879)
+msgctxt "#31924"
+msgid "Sends Dolby Vision, in place of HDR10, to this TV with the older HDMI 1.4b signalling that TVs of 2016 (LG OLED among them) and some later ones ask for. Whether the TV takes it cannot be checked from here: if the picture comes out with wrong colours, turn this off. Shown only for a display that asks for that signalling. Applies from the next video."
+msgstr "Envía Dolby Vision, en lugar de HDR10, a esta TV con la señalización antigua de HDMI 1.4b que piden las TV de 2016 (entre ellas las LG OLED) y algunas posteriores. Desde aquí no se puede comprobar si la TV la acepta: si la imagen sale con los colores mal, desactiva esto. Solo aparece en una pantalla que pide esa señalización. Se aplica desde el siguiente video."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. How the signal is sent, on the Dolby Vision page of the player information: Dolby Vision Low-Latency, the picture mapped to the display by LibreELEC Hades
 msgctxt "#31925"
@@ -2243,6 +2255,12 @@ msgstr "al controlador le falta algo para DV (ver registro)"
 msgctxt "#31931"
 msgid "this output has no 3840x2160 mode at this rate"
 msgstr "esta salida no tiene 3840x2160 a esta frecuencia"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the display asks for the older signalling of Dolby Vision (HDMI 1.4b), it is turned on in the settings, and the kernel or module of the output cannot send it
+msgctxt "#31932"
+msgid "the driver cannot send the HDMI 1.4b signalling"
+msgstr "el controlador no admite DV con HDMI 1.4b"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the refresh rate is not adjusted to the video and stays at one that native output does not go to

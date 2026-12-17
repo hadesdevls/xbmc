@@ -99,6 +99,10 @@ public:
   //! \brief Hades: the depth of the link for HDR10 and HLG can be held at 8 bits on this output
   //! (nvidia-drm: "max bpc", with NV_OUTPUT_BPC to say what it then is): the setting for it is shown.
   virtual bool SupportsHDRDepthChoice() const { return false; }
+  //! \brief Hades: the display asks for the older Dolby Vision signalling, the HDMI 1.4b vendor
+  //! InfoFrame, which native output sends only where the user turns it on: the setting for it is
+  //! shown.
+  virtual bool SupportsDVHdmi14bChoice() const { return false; }
   /*!
    * \brief Whether the picture that is presented is somewhere else than in the window framebuffer
    *

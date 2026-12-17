@@ -1338,9 +1338,11 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   auto backend = CDVBridgeState::Backend::NONE;
   // (Hades: the code of the failure, where the driver said why it refused)
   std::string failedCode;
-  // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on
+  // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on; or the
+  // HDMI 1.4b signalling, where the display asks for it and it is turned on
   const DV_DISPLAY::Signal signal = NativeDVSignal();
   const bool lowLatency = signal == DV_DISPLAY::Signal::LOW_LATENCY;
+  const bool hdmi14b = signal == DV_DISPLAY::Signal::HDMI14B;
   if (DVTurnedOff())
   {
     // Hades: the user's own choice, before anything of the display
@@ -1404,6 +1406,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     reason = "the output driver cannot send Dolby Vision Low-Latency (it has no "
              "DVBRIDGE_DV_LOW_LATENCY_LAB or NV_HDMI_DV_LOW_LATENCY)";
   }
+  else if (hdmi14b && !CDVBridgeState::SupportsHdmi14b(*connector))
+  {
+    // Hades: a kernel or NVIDIA module without the HDMI 1.4b signalling of the tunnel (fail closed:
+    // no other signal instead)
+    code = "hdmi14bdriver";
+    reason = "the display asks for the older Dolby Vision signalling, the HDMI 1.4b vendor "
+             "InfoFrame, which is turned on in the settings, and the output driver cannot send it "
+             "(it has no DVBRIDGE_DV_HDMI14B_LAB or NV_HDMI_DV_HDMI14B)";
+  }
   // (Hades: i915/xe take the Dolby Vision blocks of the rule of SupportsStandardDolbyVision() since
   // linux-9965, as amdgpu does: no more "driveredid" here for them. The code still comes from
   // the driver when it refuses for its EDID: DVBRIDGE::REFUSED::Code().)
@@ -1425,8 +1436,10 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     // Also when the mode is another one for this reason (no 3840x2160 mode is chosen above 30 Hz
     // for such a display), and before a video when the refresh rate is not adjusted to it.
     code = "rate";
-    reason = "the display takes Dolby Vision at 2160p up to 30 Hz only (its version 1 block does "
-             "not advertise 2160p60)";
+    reason = hdmi14b ? "the display takes Dolby Vision at 2160p up to 30 Hz only (its Dolby Vision "
+                       "block does not advertise 2160p60)"
+                     : "the display takes Dolby Vision at 2160p up to 30 Hz only (its version 1 "
+                       "block does not advertise 2160p60)";
   }
   // Hades: what the mode stands in the way of (DVBRIDGE::ModeReason()). An output that offers no
   // mode that carries native output says so also before a video (anyMode): native output cannot be
@@ -1471,7 +1484,11 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
                         : "") +
                    (lowLatency ? ", as Dolby Vision Low-Latency (the display offers no other), the "
                                  "picture mapped to the display by LibreELEC Hades"
-                               : "");
+                               : "") +
+                   (hdmi14b ? ", with the older signalling that the display asks for, the HDMI "
+                              "1.4b vendor InfoFrame (\"Dolby Vision with the older signalling "
+                              "(HDMI 1.4b)\", System > Display, is on)"
+                            : "");
   {
     std::unique_lock lock(m_dvOutputStatusLock);
     m_dvOutputReason = code;
@@ -1537,15 +1554,39 @@ bool CWinSystemGbm::DVLowLatencyOn() const
   return on > 0;
 }
 
+bool CWinSystemGbm::DVHdmi14bOn() const
+{
+  int on = m_dvHdmi14bOn;
+  if (on < 0)
+  {
+    // not read yet (no video has started): as the setting says now (off where it is not there)
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    on = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDMI14B) &&
+                 settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVHDMI14B)
+             ? 1
+             : 0;
+    if (settings)
+      m_dvHdmi14bOn = on;
+  }
+  return on > 0;
+}
+
 bool CWinSystemGbm::NativeDVLowLatency() const
 {
   return NativeDVSignal() == DV_DISPLAY::Signal::LOW_LATENCY;
 }
 
+bool CWinSystemGbm::NativeDVHdmi14b() const
+{
+  return NativeDVSignal() == DV_DISPLAY::Signal::HDMI14B;
+}
+
 DV_DISPLAY::Signal CWinSystemGbm::NativeDVSignal() const
 {
-  // (the setting is read only where the display makes it matter)
-  return DV_DISPLAY::SignalOf(DVDisplayInfo().get(), [this] { return DVLowLatencyOn(); });
+  // (the settings are read only where the display makes them matter)
+  return DV_DISPLAY::SignalOf(
+      DVDisplayInfo().get(), [this] { return DVLowLatencyOn(); }, [this] { return DVHdmi14bOn(); });
 }
 
 KODI::UTILS::DolbyVideoBlock CWinSystemGbm::DVDolbyVideoBlock() const
@@ -1660,6 +1701,18 @@ bool CWinSystemGbm::DVNewVideo()
     if (now != before)
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency is {} in the settings",
                 now ? "turned on" : "turned off");
+  }
+  // Hades: and the HDMI 1.4b signalling
+  {
+    const bool before = m_dvHdmi14bOn > 0;
+    m_dvHdmi14bOn = -1;
+    const bool now = DVHdmi14bOn();
+    if (now != before)
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision with the older signalling (HDMI 1.4b) is {} in the "
+                "settings{}",
+                now ? "turned on" : "turned off",
+                now ? " (it is sent only to a display that asks for it)" : "");
   }
   // what native output does not depend on may have changed too, which the caller is told
   bool another = false;
@@ -1830,8 +1883,9 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
               m_stereoDisplay ? "says" : "does not say");
   // Only a change of what native output depends on counts (not, for example, the audio formats of
   // a sound bar behind the TV); it also allows the Low-Latency notification again.
-  const bool dvChanged =
-      DV_DISPLAY::Capabilities(info.get()) != DV_DISPLAY::Capabilities(changed.get());
+  const bool hdmi14bOn = DVHdmi14bOn();
+  const bool dvChanged = DV_DISPLAY::Capabilities(info.get(), hdmi14bOn) !=
+                         DV_DISPLAY::Capabilities(changed.get(), hdmi14bOn);
   if (dvChanged)
     m_dvDisplayGeneration++;
   if (changed->SupportsDolbyVision())
@@ -3865,6 +3919,15 @@ std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DVDisplayInfo() 
 {
   std::unique_lock lock(m_infoLock);
   return m_dvInfo;
+}
+
+bool CWinSystemGbm::SupportsDVHdmi14bChoice() const
+{
+#ifdef HAVE_DVBRIDGE
+  return DV_DISPLAY::OffersHdmi14b(DVDisplayInfo().get());
+#else
+  return false;
+#endif
 }
 
 bool CWinSystemGbm::IsHDRDisplay()
