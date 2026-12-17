@@ -191,9 +191,17 @@ protected:
   CDVLayerMerge m_dvMerge;
   //! the packet that was read last had the time of its enhancement access unit checked
   bool m_dvLayerChecked{false};
+  //! the pair is one by what the container says, or by what its packets said (Layers::verified)
+  bool m_dvVerified{true};
   void FindDVLayers();
   void KeepDVLayers();
   void ReportDVLayers();
+  //! what the packets of an unverified pair said: the base stream becomes Dolby Vision, or the
+  //! two tracks go on as two streams
+  void CheckDVLayers();
+  //! the stream is Dolby Vision from here on: VideoPlayer opens its codec again
+  void PromoteDolbyVision(CDemuxStream* stream, const AVDOVIDecoderConfigurationRecord& record,
+                          const AVCodecParameters* enhancement);
 #endif
 
   struct AVCodecParametersDeleter

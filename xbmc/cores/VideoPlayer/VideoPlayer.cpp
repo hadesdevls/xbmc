@@ -2050,6 +2050,15 @@ void CVideoPlayer::CheckStreamChanges(CCurrentStream& current, CDemuxStream* str
 
     if (current.hint != CDVDStreamInfo(*stream, true))
     {
+#ifdef HAVE_DVBRIDGE
+      // A video stream that became Dolby Vision while it plays (its RPUs, or the packets of its two
+      // tracks, said so: CDVDDemuxFFmpeg): its output is chosen as for a new file when it is
+      // opened again (OpenVideoStream()).
+      if (current.type == StreamType::VIDEO && current.stream == static_cast<void*>(stream) &&
+          current.hint.hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION &&
+          CDVDStreamInfo(*stream, true).hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+        m_dvNewFile = true;
+#endif
       m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX);
       m_SelectionStreams.Update(m_pInputStream, m_pDemuxer.get());
       UpdateContent();
