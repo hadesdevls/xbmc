@@ -103,6 +103,8 @@ namespace OVERLAY {
     bool m_isHDROverlay{false};
     // Picture of subtitle text (PGS, VobSub), as opposed to e.g. menu graphics
     bool m_isBitmapSubtitle{false};
+    //! Hades: what a Blu-ray disc draws itself (menus, BD-J): CDVDOverlay::IsDiscMenu()
+    bool m_isDiscMenu{false};
     unsigned int m_subtitleStream{0};
     SContentInset m_contentInset;
 
@@ -258,8 +260,11 @@ namespace OVERLAY {
      * presented, in the video's own pixels, so that is scaled the same way the overlay is;
      * the subtitles.stereoscopicdepth setting answers for everything else. Either way it
      * is signed by the eye being drawn.
+     *
+     * \param o the overlay being placed. (Hades) The disc's answer is for its subtitle plane;
+     *          a menu the disc draws is placed by the setting (see the definition).
      */
-    float SubtitleDepth() const;
+    float SubtitleDepth(const COverlay& o) const;
     std::shared_ptr<COverlay> Convert(SElement& e);
     // Build a COverlay (cached or freshly created) from the libass output
     // already produced by PrepareOverlays. Does not call ass_render_frame.

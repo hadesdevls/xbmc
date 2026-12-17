@@ -406,14 +406,20 @@ void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
     state.y += lowerHalf ? before.y2 - after.y2 : before.y1 - after.y1;
   }
 
-  state.x += SubtitleDepth();
+  state.x += SubtitleDepth(*o);
 }
 
-float CRenderer::SubtitleDepth() const
+float CRenderer::SubtitleDepth(const COverlay& o) const
 {
   // The setting is what places a subtitle the title says nothing about - an external file,
   // a 2D disc, a stream that carries no depth of its own.
-  if (!m_subtitlePlaneOffset)
+  //
+  // Hades: and a disc's menu (its interactive graphics, or what BD-J draws), which the setting
+  // placed before the disc's depth was read. The offset sequence a disc gives its interactive
+  // graphics is a sequence of their own, named by a part of the playlist's stereoscopic table
+  // whose layout is not public (neither libbluray nor tsMuxer reads it), so it is not read; the
+  // one of the subtitles is not lent to them.
+  if (!m_subtitlePlaneOffset || o.m_isDiscMenu)
     return static_cast<float>(GetStereoscopicDepth());
 
   if (*m_subtitlePlaneOffset == 0 || m_rs.Width() <= 0.0f)
@@ -903,6 +909,8 @@ std::shared_ptr<COverlay> CRenderer::Convert(SElement& e)
   {
     CDVDOverlayImage& ovImage = static_cast<CDVDOverlayImage&>(o);
     r = COverlay::Create(ovImage, m_rs);
+    if (r)
+      r->m_isDiscMenu = o.IsDiscMenu();
     if (r && o.IsBitmapSubtitle())
     {
       r->m_isBitmapSubtitle = true;
