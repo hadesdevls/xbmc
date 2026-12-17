@@ -249,6 +249,9 @@ COutputHandover::Driver COutputHandover::DriverOf(CDRMConnector& connector)
 
 bool COutputHandover::SupportsLowLatency(CDRMConnector& connector)
 {
+  // Hades: never through a display converter: the kernel refuses it there (DV_CONVERTER::Behind())
+  if (DV_CONVERTER::Behind(ConverterVerdict(connector)))
+    return false;
   switch (DriverOf(connector))
   {
     case Driver::KMS_PROPERTIES:
@@ -262,12 +265,19 @@ bool COutputHandover::SupportsLowLatency(CDRMConnector& connector)
 
 bool COutputHandover::SupportsHdr10Tunnel(CDRMConnector& connector)
 {
+  // Hades: ... and through a display converter only where it is the LSPCON of the board
+  // (DV_CONVERTER::HdrTunnelThrough())
   return DriverOf(connector) == Driver::KMS_PROPERTIES &&
-         connector.SupportsProperty(KERNEL_HDR_TUNNEL);
+         connector.SupportsProperty(KERNEL_HDR_TUNNEL) &&
+         DV_CONVERTER::HdrTunnelThrough(ConverterVerdict(connector),
+                                        [&connector] { return ConverterIdentity(connector); });
 }
 
 bool COutputHandover::SupportsHdmi14b(CDRMConnector& connector)
 {
+  // Hades: never through a display converter: the kernel refuses it there (DV_CONVERTER::Behind())
+  if (DV_CONVERTER::Behind(ConverterVerdict(connector)))
+    return false;
   switch (DriverOf(connector))
   {
     case Driver::KMS_PROPERTIES:
