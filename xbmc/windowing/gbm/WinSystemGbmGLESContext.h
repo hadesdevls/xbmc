@@ -506,10 +506,15 @@ private:
   //! drawn so (for the player information), and what it costs (the line of every 10 s: the pictures
   //! mapped, kept and not mapped, and the GPU time of each, GL timestamps read back on a later frame
   //! as for native output, never waited for)
-  std::atomic<bool> m_hdr10AdaptDecided{false};
-  HDR10_ADAPT::Decision m_hdr10Adapt{};
-  HDR10_ADAPT::Mode m_hdr10AdaptMode = HDR10_ADAPT::Mode::OFF;
-  std::chrono::steady_clock::time_point m_hdr10AdaptShown{};
+  //! (Hades: the decision, decided once a video and read from any thread: HDR10_ADAPT::CState; when
+  //! a picture was last drawn so, steady ns, read by the player information; and the video the line
+  //! of every 10 s is of, render thread)
+  HDR10_ADAPT::CState m_hdr10Adapt;
+  std::atomic<int64_t> m_hdr10AdaptShownNs{0};
+  uint32_t m_hdr10AdaptStatsVideo = UINT32_MAX;
+  //! The decision of a picture, made in local (HDR10_ADAPT::Decide()), and what it is told with
+  HDR10_ADAPT::CState::Snapshot Hdr10AdaptDecide(const VideoPicture& picture, bool& peakSet);
+  void Hdr10AdaptTell(const HDR10_ADAPT::CState::Snapshot& s, bool peakSet, bool hdr10Plus) const;
   struct Hdr10AdaptStats
   {
     std::chrono::steady_clock::time_point start{};
