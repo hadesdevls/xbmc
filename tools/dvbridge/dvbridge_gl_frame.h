@@ -23,6 +23,7 @@ struct dvbridge_gl_frame {
  * of libplacebo. Without it the planes were taken as centred between the luma samples, which is
  * not where an HEVC stream has them: half a luma pixel off horizontally, and also vertically for
  * the "top left" of UHD Blu-ray. */
+#define DVBRIDGE_GL_FRAME_CHROMA 1
 bool dvbridge_gl_frame_import(struct dvbridge_gl_frame *out, pl_gpu gpu,
                              enum dvbridge_gl_layout layout, int width, int height,
                              const struct dvbridge_gl_plane planes[3],
