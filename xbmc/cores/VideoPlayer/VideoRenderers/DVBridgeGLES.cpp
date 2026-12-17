@@ -697,6 +697,13 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
               dvbridge_gl_packer_quad(m_packer)
                   ? "one fetch a pixel (the even pixel of a pair taken from its quad)"
                   : "two fetches a pixel (the form with quad operations is not made here)");
+  // Hades: ... and whether it can composite the GUI as it packs, for Low-Latency (SetDrawnOver()):
+  // only in the form with quad operations
+  if (m_packer && !dvbridge_gl_packer_gui(m_packer))
+    CLog::Log(LOGINFO, "DVBridge: Low-Latency: the GUI is composited over the picture first, as "
+                       "before: the packing that composites it as it packs is made only where "
+                       "fragment shaders have quad operations, and was not made on this GPU "
+                       "(video/dvguiinplace)");
   if (!m_renderer || !m_packer)
     return Fail("renderer-or-packer-initialization");
   return m_renderer && m_packer;
@@ -1309,6 +1316,10 @@ void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture,
 {
   dvbridge_render_set_drawn_key(m_renderer, guiTexture ? composite : 0);
   dvbridge_render_set_drawn(m_renderer, guiTexture, width, height);
+  // Hades: with Low-Latency the GUI is composited by the packer of the converted transport, only
+  // where it has the program for it (made, and no pack with it failed: dvbridge_gl_packer_gui())
+  if (m_lowLatencyOn && !dvbridge_gl_packer_gui(m_packer))
+    inPlacePeak = 0.0f;
   dvbridge_render_set_gui_in_place(m_renderer, guiTexture ? inPlacePeak : 0.0f, inPlaceGamma);
 }
 
@@ -1761,10 +1772,18 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
   if (m_direct)
     return m_packed = framebuffer == 0 && width == 3840 && height == 2160 && flipY;
   // Hades: in the transport of the frame (dvbridge_render_pack())
+  const bool lowLatencyGui = m_lowLatencyOn && dvbridge_render_gui_in_place(m_renderer);
   m_packed = dvbridge_render_pack(m_renderer, m_packer, framebuffer, width, height, flipY,
                                   cover == Cover::MEASURE ? DVBRIDGE_COVER_MEASURE
                                   : cover == Cover::BARS  ? DVBRIDGE_COVER_BARS
                                                           : DVBRIDGE_COVER_NONE);
+  // Hades: a pack that composites the GUI that failed (Low-Latency): this frame is not shown, and
+  // the packer never packs so again (SetDrawnOver())
+  if (!m_packed && lowLatencyGui && !dvbridge_gl_packer_gui(m_packer) &&
+      !std::exchange(m_lowLatencyGuiFailedSaid, true))
+    CLog::Log(LOGWARNING, "DVBridge: the packing that composites the GUI as it packs (Low-Latency) "
+                          "failed on this GPU: that frame was not shown, and the GUI is composited "
+                          "over the picture first from the next frame on");
   if (!m_packed)
     return Fail("transport-packing");
   // Hades: the check of the GUI cache (dvguicachecheck): what the frames that took it copied, and

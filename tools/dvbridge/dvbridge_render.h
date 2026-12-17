@@ -717,8 +717,15 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
  * picture whole and gives the composite back: false after that); its level 5 block is then made with
  * every edge that has bars (DVBRIDGE_COVER_MEASURE cannot measure it). can: the packer has the program,
  * and no frame packed so failed. Hades: gamma, the tone curve of that composite (the exponent of a pure
- * power, or 0 for the sRGB EOTF of IEC 61966-2-1); another value is not composited in place. */
+ * power, or 0 for the sRGB EOTF of IEC 61966-2-1); another value is not composited in place.
+ * Hades: with Low-Latency the same call asks dvbridge_render_pack() to composite the GUI as it
+ * packs the converted transport (dvbridge_gl_pack_no_metadata_gui(): the caller asks only where
+ * the packer it gives that call has the program, dvbridge_gl_packer_gui()); the picture is drawn
+ * whole as always, and dvbridge_render_gui_in_place() says so for that frame.
+ * dvbridge_render_complete() gives the composite back to the caller. A pack so that fails is not
+ * packed (the packer never packs so again). */
 #define DVBRIDGE_RENDER_GUI_IN_PLACE 1
+#define DVBRIDGE_RENDER_GUI_IN_PLACE_LL 1
 void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak, float gamma);
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *renderer);
@@ -748,7 +755,8 @@ bool dvbridge_render_gui_cache_tiles(struct dvbridge_renderer *renderer, unsigne
  * cache [1], read back (waits for the GPU) */
 bool dvbridge_render_gui_cache_read(struct dvbridge_renderer *renderer, unsigned counts[2]);
 /* Hades: the picture of the last dvbridge_render_rgb() whole, if it was made in tiles; false where
- * that could not be done (the picture is then whole only in those tiles) */
+ * that could not be done (the picture is then whole only in those tiles). Hades: and a GUI that the
+ * packer was to composite (dvbridge_render_set_gui_in_place()) is left to the caller again. */
 bool dvbridge_render_complete(struct dvbridge_renderer *renderer);
 /* Whether dvbridge_render_packed() may draw a picture of this geometry: full raster, or, with the
  * source transport, a picture drawn at its own size anywhere (Hades: or one that it scales,
