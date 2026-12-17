@@ -65,6 +65,10 @@ constexpr std::chrono::milliseconds RAW_SILENCE_WAIT_MAX{500};
 // 6.2 s (NVIDIA, leaving native Dolby Vision for a mode on FRL).
 constexpr std::chrono::milliseconds DISPLAY_LOST_RETRY{10000};
 
+// Hades: the mark of the device change event that a wake-up for the events kept sends
+// (CActiveAE::DeviceChangeWakeUp()); the others carry no data
+constexpr uint8_t DEVICE_CHANGE_WAKE_UP = 1;
+
 // Hades: whether the samples of a GUI sound, as it was converted, are those of a packet: the same
 // sample format, number of channels and of planes (CActiveAE::MixSounds())
 bool SoundFitsPacket(const CSoundPacket* sound, const CSoundPacket& packet)
@@ -387,6 +391,8 @@ void CActiveAE::Dispose()
     m_isWinSysReg = false;
   }
 
+  // (Hades: no wake-up of the device change events kept comes after this)
+  m_extDeviceChangeTimer.Stop(true);
   m_bStop = true;
   m_outMsgEvent.Set();
   StopThread();
@@ -836,24 +842,29 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           return;
         case CActiveAEControlProtocol::DEVICECHANGE:
         {
-          time_t now;
-          time(&now);
+          // Hades: Kodi's bound of three listings of the outputs within a second, with an event
+          // over it kept and acted on once when the bound allows, not dropped for good
+          // (CDeviceChangePace); the wake-up for that comes back here, marked
+          const auto changeStart = std::chrono::steady_clock::now();
+          const bool wakeUp = msg->data && msg->data[0] == DEVICE_CHANGE_WAKE_UP;
+          switch (m_extDeviceChangePace.Event(changeStart, wakeUp))
+          {
+            case INTERNAL::CDeviceChangePace::Action::NOTHING:
+            case INTERNAL::CDeviceChangePace::Action::KEEP:
+              return;
+            case INTERNAL::CDeviceChangePace::Action::KEEP_FIRST:
+              if (KeepDeviceChangeForLater(changeStart))
+                return;
+              break;
+            case INTERNAL::CDeviceChangePace::Action::ACT:
+              break;
+          }
           // Hades: told without debug logging, with how long the output was closed (a cut in the
           // sound of whatever plays)
-          const auto changeStart = std::chrono::steady_clock::now();
-          CLog::Log(LOGINFO, "CActiveAE - device change event: the output is closed, the outputs "
-                             "are listed again and it is opened again");
-          while (!m_extLastDeviceChange.empty() && (now - m_extLastDeviceChange.front() > 0))
-          {
-            m_extLastDeviceChange.pop();
-          }
-          if (m_extLastDeviceChange.size() > 2)
-          {
-            CLog::Log(LOGWARNING, "CActiveAE - received {} device change events within one second",
-                      m_extLastDeviceChange.size());
-            return;
-          }
-          m_extLastDeviceChange.push(now);
+          CLog::Log(LOGINFO,
+                    "CActiveAE - device change event{}: the output is closed, the outputs are "
+                    "listed again and it is opened again",
+                    wakeUp ? " (for the events kept over the bound of a second)" : "");
           UnconfigureSink();
           m_controlPort.PurgeOut(CActiveAEControlProtocol::DEVICECHANGE);
           m_sink.EnumerateSinkList(true, "");
@@ -4934,6 +4945,34 @@ void CActiveAE::KeepConfiguration(unsigned int millis)
 void CActiveAE::DeviceChange()
 {
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE);
+}
+
+void CActiveAE::DeviceChangeWakeUp()
+{
+  // (on the thread of the timer: a message, as DeviceChange() sends)
+  m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE, &DEVICE_CHANGE_WAKE_UP,
+                               sizeof(DEVICE_CHANGE_WAKE_UP));
+}
+
+bool CActiveAE::KeepDeviceChangeForLater(std::chrono::steady_clock::time_point now)
+{
+  const auto wait =
+      INTERNAL::CDeviceChangePace::Wait(m_extDeviceChangePace.Due().value_or(now), now);
+  // (one wake-up at a time: one set before, for events that a listing covered since, goes)
+  m_extDeviceChangeTimer.Stop(true);
+  if (!m_extDeviceChangeTimer.Start(wait))
+  {
+    CLog::Log(LOGERROR, "CActiveAE - a device change event over the bound of a second: no "
+                        "wake-up could be set for it, so it is acted on now");
+    m_extDeviceChangePace.Covered();
+    return false;
+  }
+  CLog::Log(LOGINFO,
+            "CActiveAE - a device change event after {} listings of the outputs within a "
+            "second: kept, and the outputs are listed again in {} ms, once for every event "
+            "until then",
+            INTERNAL::CDeviceChangePace::MOST, wait.count());
+  return true;
 }
 
 void CActiveAE::DefaultDeviceChange()

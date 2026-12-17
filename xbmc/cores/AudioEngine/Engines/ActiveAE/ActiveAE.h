@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "ActiveAEDeviceChangePace.h"
 #include "ActiveAESink.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 #include "cores/AudioEngine/Interfaces/AESound.h"
@@ -16,6 +17,7 @@
 #include "guilib/DispResource.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
+#include "threads/Timer.h"
 
 #include <atomic>
 #include <list>
@@ -398,6 +400,12 @@ protected:
   //! Hades: whether the encoder of this format opens for 5.1 at 48 kHz (once for each format)
   bool EncoderOpens(CAEStreamInfo::DataType type);
   void HandleDeviceCountChange(const std::string& driver, bool defaultDeviceChanged);
+  //! Hades: a device change event over the bound of a second is kept: a wake-up for the time
+  //! when the outputs are listed again for it (CDeviceChangePace); false where none could be set
+  //! (it is acted on now then)
+  bool KeepDeviceChangeForLater(std::chrono::steady_clock::time_point now);
+  //! Hades: the wake-up of the device change events kept: a device change event of its own
+  void DeviceChangeWakeUp();
   bool NeedReconfigureBuffers();
   bool NeedReconfigureSink();
   void ApplySettingsToFormat(AEAudioFormat& format,
@@ -512,7 +520,10 @@ protected:
   XbmcThreads::EndTime<> m_extDrainTimer;
   std::chrono::milliseconds m_extKeepConfig;
   bool m_extDeferData;
-  std::queue<time_t> m_extLastDeviceChange;
+  //! Hades: the device change events acted on within the last second, and those kept to act on
+  //! once when the bound allows (ActiveAEDeviceChangePace.h), with the wake-up for them
+  INTERNAL::CDeviceChangePace m_extDeviceChangePace;
+  CTimer m_extDeviceChangeTimer{[this] { DeviceChangeWakeUp(); }};
   bool m_extSuspended = false;
   bool m_isWinSysReg = false;
 
