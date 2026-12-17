@@ -155,24 +155,41 @@ std::string CDRMConnector::GetName()
 
 std::vector<uint8_t> CDRMConnector::GetEDID() const
 {
-
-  uint64_t blob_id = GetPropertyValue("EDID").value_or(0);
-
-  if (blob_id == 0)
+  // Hades: the EDID property as the connector has it now, not the value read with the connector:
+  // a driver puts a new blob there at each probe of a connector (drm_edid_connector_update()
+  // replaces the blob), and DRM gives the id of a blob let go to the next blob it makes
+  // (idr_alloc(), the lowest free id), so an id kept from before can name the EDID of another
+  // display (with three displays on an NVIDIA card, each connector was told the display of
+  // another). The id is read again after its blob, and the blob is taken only when the id held.
+  // Where the property cannot be read now, the value read with the connector, as before.
+  for (int attempt = 0; attempt < 3; ++attempt)
   {
-    CLog::LogF(LOGDEBUG, "failed to find EDID property for connector: {}",
-               m_connector->connector_id);
-    return {};
+    const std::optional<uint64_t> now = ReadPropertyValue("EDID");
+    const uint64_t blob_id = now ? *now : GetPropertyValue("EDID").value_or(0);
+
+    if (blob_id == 0)
+    {
+      CLog::LogF(LOGDEBUG, "failed to find EDID property for connector: {}",
+                 m_connector->connector_id);
+      return {};
+    }
+
+    drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, blob_id);
+    if (!blob)
+    {
+      if (now)
+        continue; // (let go in between: the property has another blob now)
+      return {};
+    }
+
+    auto data = static_cast<uint8_t*>(blob->data);
+    auto edid = std::vector<uint8_t>(data, data + blob->length);
+
+    drmModeFreePropertyBlob(blob);
+
+    if (now && ReadPropertyValue("EDID") != now)
+      continue; // (replaced while it was read: the id may have named another blob by then)
+    return edid;
   }
-
-  drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, blob_id);
-  if (!blob)
-    return {};
-
-  auto data = static_cast<uint8_t*>(blob->data);
-  auto edid = std::vector<uint8_t>(data, data + blob->length);
-
-  drmModeFreePropertyBlob(blob);
-
-  return edid;
+  return {};
 }
