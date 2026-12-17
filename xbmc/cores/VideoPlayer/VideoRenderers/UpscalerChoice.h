@@ -37,6 +37,8 @@ constexpr int FSRCNNX8 = 2;
 constexpr int FSRCNNX16 = 3;
 constexpr int AIUPSCALE = 4; //!< AiUpscale Fast 2x Photo
 constexpr int AIUPSCALE_LINEART = 5; //!< AiUpscale Fast 2x LineArt
+//! ArtCNN C4F16, made for animation: a value of videoplayer.hadesupscaleranime alone
+constexpr int ARTCNN = 6;
 
 //! A picture at least this wide or tall is "1080p and above": a 1920x800 scope film is 1080p, as is a
 //! 1440x1080 one (with some room for a few lines cropped by the encoder)
@@ -96,8 +98,8 @@ inline int Choose(const Settings& s, int width, int height, bool animation, From
 //! Whether the shaders of the upscaler run for a picture of that size drawn at that size: their own
 //! conditions (the //!WHEN lines of their files, which libplacebo evaluates), in width and in height.
 //! RAVU: the luma less than 0.707106 of the output (drawn more than 1.414 times its size); FSRCNNX:
-//! the output more than 1.3 times the luma; AiUpscale: more than 1.4 times. Where they would not run, the
-//! picture keeps Kodi's way.
+//! the output more than 1.3 times the luma; AiUpscale: more than 1.4 times; ArtCNN: more than 1.3 times. Where
+//! they would not run, the picture keeps Kodi's way.
 inline bool ShadersRun(int method, float width, float height, float dstWidth, float dstHeight)
 {
   if (!(width > 0 && height > 0 && dstWidth > 0 && dstHeight > 0))
@@ -108,6 +110,7 @@ inline bool ShadersRun(int method, float width, float height, float dstWidth, fl
       return width / dstWidth < 0.707106f && height / dstHeight < 0.707106f;
     case FSRCNNX8:
     case FSRCNNX16:
+    case ARTCNN:
       return dstWidth / width > 1.3f && dstHeight / height > 1.3f;
     case AIUPSCALE:
     case AIUPSCALE_LINEART:
@@ -120,7 +123,7 @@ inline bool ShadersRun(int method, float width, float height, float dstWidth, fl
 //! Why a picture is not drawn with the upscaler at that size (for the log)
 constexpr const char* NOT_LARGE_ENOUGH =
     "the picture is not drawn large enough for the upscaler's shaders to run (more than 1.41 times "
-    "its size in width and height for RAVU, 1.3 times for FSRCNNX, 1.4 times for AiUpscale)";
+    "its size in width and height for RAVU, 1.3 times for FSRCNNX and ArtCNN, 1.4 times for AiUpscale)";
 
 namespace DETAIL
 {
