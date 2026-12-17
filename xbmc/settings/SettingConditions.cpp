@@ -16,6 +16,7 @@
 #include "addons/addoninfo/AddonType.h"
 #include "application/AppParams.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAESettings.h"
+#include "cores/AudioEngine/Utils/GpuClockHold.h"
 #if defined(HAS_WEB_SERVER)
 #include "network/WebServer.h"
 #endif
@@ -244,6 +245,15 @@ bool SupportsHDRMoreBits(const std::string& /*condition*/,
 {
   const auto* winSystem = CServiceBroker::GetWinSystem();
   return winSystem && winSystem->SupportsHDRMoreBits();
+}
+
+// Hades: an NVIDIA graphics card that the driver "nvidia" runs, for "Keep the graphics card at full
+// speed while HD audio plays through" (GpuClockHold.h)
+bool SupportsGpuClockHold(const std::string& /*condition*/,
+                          const std::string& /*value*/,
+                          const SettingConstPtr& /*setting*/)
+{
+  return AE::GPUHOLD::NvidiaGpuPresent(std::string());
 }
 
 bool IsMasterUser(const std::string& /*condition*/,
@@ -581,6 +591,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportshdrycbcr420", SupportsHDRYCbCr420Choice);
   m_complexConditions.try_emplace("supportshdrdepthchoice", SupportsHDRDepthChoice);
   m_complexConditions.try_emplace("supportshdrmorebits", SupportsHDRMoreBits);
+  m_complexConditions.try_emplace("supportsgpuclockhold", SupportsGpuClockHold);
   m_complexConditions.try_emplace("supportsdvhdmi14b", SupportsDVHdmi14bChoice);
   m_complexConditions.try_emplace("supportsdvconverter", SupportsDVConverterChoice);
   m_complexConditions.try_emplace("supportsoutputformat", SupportsOutputFormatChoice);

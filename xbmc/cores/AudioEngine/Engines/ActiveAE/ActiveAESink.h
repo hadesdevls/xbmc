@@ -14,6 +14,7 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Interfaces/AESink.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
+#include "cores/AudioEngine/Utils/GpuClockHold.h"
 #include "threads/Event.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -207,6 +208,14 @@ protected:
       std::make_shared<const SinkInfoList>()};
   std::shared_ptr<const SinkInfoList> SinkInfo() const;
   std::unique_ptr<IAESink> m_sink;
+  //! Hades: the clocks of an NVIDIA card held while HD audio plays through it (GpuClockHold.h);
+  //! made when the setting is first on, on the thread of the sink
+  std::unique_ptr<AE::GPUHOLD::CAsyncHold> m_gpuHold;
+  //! OpenSink() is closing the sink to open it again: the clocks stay as they are meanwhile
+  bool m_reopening{false};
+  //! Hades: asks for the clocks held, or let go, for the stream that the sink just opened
+  void UpdateGpuHold(bool passthrough);
+  void ReleaseGpuHold();
   AEAudioFormat m_sinkFormat, m_requestedFormat;
   CEngineStats *m_stats;
   float m_volume;
