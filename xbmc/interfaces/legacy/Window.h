@@ -15,6 +15,7 @@
 
 #include <limits.h>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 namespace XBMCAddon
@@ -189,7 +190,7 @@ namespace XBMCAddon
       bool isDisposed = false;
 
       void doAddControl(Control* pControl, CCriticalSection* gcontext, bool wait);
-      void doRemoveControl(Control* pControl, CCriticalSection* gcontext, bool wait);
+      void doRemoveControl(Control* pControl, bool wait);
 
     protected:
 #ifndef SWIG
@@ -237,11 +238,8 @@ namespace XBMCAddon
        */
       void popActiveWindowId();
 
-      /**
-       * This is a helper method since getting a control by it's id is a common
-       * function.
-       */
-      Control* GetControlById(int iControlId, CCriticalSection* gc);
+      //! Wrap the given control, or the focused one if no ID was given.
+      Control* GetControlById(std::optional<int> requestedId);
 
       SWIGHIDDENVIRTUAL void PulseActionEvent();
       SWIGHIDDENVIRTUAL bool WaitForActionEvent(unsigned int milliseconds);
