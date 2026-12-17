@@ -202,6 +202,7 @@ void CAdvancedSettings::Initialize()
   m_videoAudioDelayStep = 0.025f;
   m_videoUseTimeSeeking = true;
   m_videoDVEarlyMask = true;
+  m_videoDVCCMComposer = true;
   m_videoDVAheadAlways = false;
   m_videoDVStepDown = -1;
   m_videoDVKeepRepeats = true;
@@ -710,6 +711,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
 
     XMLUtils::GetBoolean(pElement, "usetimeseeking", m_videoUseTimeSeeking);
     XMLUtils::GetBoolean(pElement, "dvearlymask", m_videoDVEarlyMask);
+    XMLUtils::GetBoolean(pElement, "dvccmcomposer", m_videoDVCCMComposer);
     XMLUtils::GetBoolean(pElement, "dvaheadalways", m_videoDVAheadAlways);
     XMLUtils::GetInt(pElement, "dvstepdown", m_videoDVStepDown, 0, 3);
     XMLUtils::GetBoolean(pElement, "dvkeeprepeats", m_videoDVKeepRepeats);

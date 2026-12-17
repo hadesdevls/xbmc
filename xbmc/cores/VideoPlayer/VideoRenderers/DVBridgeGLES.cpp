@@ -451,6 +451,7 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
     CLog::Log(LOGINFO, "DVBridge: the area outside the active picture is written after the "
                        "reconstruction, as advancedsettings.xml asks (dvearlymask)");
   }
+  UseComposerSetting();
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -836,6 +837,18 @@ unsigned int CDVBridgeGLES::GetPQFramebuffer()
   return valid ? m_framebuffer : 0;
 }
 
+// Hades: the composer of the Dolby Vision picture, ETSI GS CCM 001 unless advancedsettings.xml asks
+// for libplacebo's own reshaping: <video><dvccmcomposer>false</dvccmcomposer></video>
+void CDVBridgeGLES::UseComposerSetting()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  if (!m_renderer || !settings || settings->GetAdvancedSettings()->m_videoDVCCMComposer)
+    return;
+  dvbridge_render_use_ccm_composer(m_renderer, false);
+  CLog::Log(LOGINFO, "DVBridge: the picture is composed by libplacebo's reshaping, not as ETSI GS "
+                     "CCM 001 composes it, as advancedsettings.xml asks (dvccmcomposer)");
+}
+
 bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
 {
   if (m_gl)
@@ -865,6 +878,7 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   UseShaderCache();
   m_conversion = true;
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
+  UseComposerSetting();
   m_copier = dvbridge_gl_copier_create();
   CLog::Log(LOGDEBUG, "DVBridge: GL initialized for output as HDR10 renderer={} copier={}",
             m_renderer != nullptr, m_copier != nullptr);

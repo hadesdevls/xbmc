@@ -51,6 +51,9 @@ struct dvbridge_renderer {
     /* Hades: what was noted of this stream (NOTE_*): reported (noted) and not yet taken (fresh) */
     unsigned noted, fresh;
     struct dvbridge_render_notes notes;
+    /* Hades: the picture is composed by libplacebo's own reshaping, not as ETSI GS CCM 001 composes it
+     * (dvbridge_render_use_ccm_composer()) */
+    bool legacy_composer;
 };
 
 struct active_mask {
@@ -485,6 +488,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     // Own exact PQ-zero borders below. Do not translate an sRGB clear color
     // through the output transfer function or clear a full-raster frame twice.
     params.border = PL_CLEAR_SKIP;
+    params.dovi_ccm = !r->legacy_composer;
     step_down(&params, r->step);
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins))
@@ -538,9 +542,12 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         r->clean_place[3] = geometry.height;
     }
     r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
-    /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. */
+    /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
+     * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
+     * reshaping, as with it turned off, and said so in the log. */
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
-    r->ready = r->ready && !errors.errors && !errors.num_disabled_hooks;
+    r->ready = r->ready && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) &&
+               !errors.num_disabled_hooks;
     r->early_mask = mask.early_mask;
     if (!packed && (whole || !r->ready))
         r->rgb_clean = false;
@@ -788,6 +795,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.frame_mixer = NULL;
     params.skip_caching_single_frame = true;
     params.border = PL_CLEAR_SKIP;
+    params.dovi_ccm = !r->legacy_composer;
     step_down(&params, r->step);
     bool clamped = false;
     const struct pl_hook hook = {
@@ -815,7 +823,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
               (r->hdr10_mapping.enabled ? to_display.called : clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
-    r->hdr10_whole = ok && !errors.errors && !errors.num_disabled_hooks;
+    r->hdr10_whole = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) &&
+                     !errors.num_disabled_hooks;
     return r->hdr10_whole;
 }
 
@@ -905,4 +914,10 @@ unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool
      * upscalers of step_down() */
     (void) r;
     return residual ? 0xfu : 0x3u;
+}
+
+void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        r->legacy_composer = !use;
 }
