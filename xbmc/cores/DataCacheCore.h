@@ -13,6 +13,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -80,6 +81,19 @@ public:
   int GetAudioQueueLevel();
   void SetAudioQueueDataLevel(int level);
   int GetAudioQueueDataLevel();
+
+  //! Hades: what the audio stream says of its presentation, as far as it is known
+  //! (cores/AudioEngine/Utils/AudioPresentation.h, read by CVideoPlayerAudio)
+  struct SAudioPresentation
+  {
+    bool objects = false; //!< its object audio metadata is known (Dolby Atmos)
+    int bedChannels = 0; //!< ... the channels of its beds
+    std::string bedName; //!< ... and their layout ("7.1.2", "LFE"; empty without a bed)
+    int dynamicObjects = 0; //!< ... and its dynamic objects
+    std::optional<int> dialnorm; //!< its dialogue level, dB
+  };
+  void SetAudioPresentation(SAudioPresentation presentation);
+  SAudioPresentation GetAudioPresentation();
 
   // player subtitle info
   void SetSubtitleDecoderName(std::string name);
@@ -255,6 +269,7 @@ protected:
     int liveBitRate;
     int queueLevel;
     int queueDataLevel;
+    SAudioPresentation presentation;
   } m_playerAudioInfo;
 
   CCriticalSection m_subtitlePlayerSection;

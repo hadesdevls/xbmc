@@ -51,6 +51,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEStreamData.h
             Utils/AEStreamInfo.h
             Utils/AEUtil.h
+            Utils/AudioPresentation.h
             Utils/PackerMAT.h)
 
 if(TARGET ${APP_NAME_LC}::Alsa)

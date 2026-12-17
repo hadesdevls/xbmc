@@ -321,6 +321,20 @@ std::string CDataCacheCore::GetSubtitleDecoderName()
   return m_playerSubtitleInfo.m_decoderName;
 }
 
+void CDataCacheCore::SetAudioPresentation(SAudioPresentation presentation)
+{
+  std::unique_lock lock(m_audioPlayerSection);
+
+  m_playerAudioInfo.presentation = std::move(presentation);
+}
+
+CDataCacheCore::SAudioPresentation CDataCacheCore::GetAudioPresentation()
+{
+  std::unique_lock lock(m_audioPlayerSection);
+
+  return m_playerAudioInfo.presentation;
+}
+
 void CDataCacheCore::SetAudioLiveBitRate(int bitRate)
 {
   std::unique_lock lock(m_audioPlayerSection);

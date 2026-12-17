@@ -14,6 +14,7 @@
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -48,6 +49,44 @@ constexpr auto NO_SINK_SETTLE = 1500ms;
 constexpr double DROP_AHEAD = DVD_MSEC_TO_TIME(100);
 constexpr double DROP_FAR = DVD_MSEC_TO_TIME(10000);
 } // unnamed namespace
+
+namespace
+{
+// Hades: the codecs whose packets say something of their presentation (AudioPresentation.h)
+KODI::AE::PRESENTATION::Codec PresentationCodec(AVCodecID codec)
+{
+  using KODI::AE::PRESENTATION::Codec;
+  switch (codec)
+  {
+    case AV_CODEC_ID_AC3:
+      return Codec::AC3;
+    case AV_CODEC_ID_EAC3:
+      return Codec::EAC3;
+    case AV_CODEC_ID_TRUEHD:
+      return Codec::TRUEHD;
+    case AV_CODEC_ID_DTS:
+      return Codec::DTS;
+    default:
+      return Codec::NONE;
+  }
+}
+
+// ... and what is known of it, for the player information (Player.Process(audio.object.count) and
+// the others)
+void PublishPresentation(const KODI::AE::PRESENTATION::Facts& facts)
+{
+  CDataCacheCore::SAudioPresentation presentation;
+  if (facts.objects)
+  {
+    presentation.objects = true;
+    presentation.bedChannels = facts.objects->bed.Channels();
+    presentation.bedName = facts.objects->bed.Name();
+    presentation.dynamicObjects = facts.objects->dynamic;
+  }
+  presentation.dialnorm = facts.dialnorm;
+  CServiceBroker::GetDataCacheCore().SetAudioPresentation(std::move(presentation));
+}
+} // namespace
 
 class CDVDMsgAudioCodecChange : public CDVDMsg
 {
@@ -184,6 +223,8 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
 
   /* store our stream hints */
   m_streaminfo = hints;
+  m_presentation.Reset(PresentationCodec(hints.codec));
+  PublishPresentation(m_presentation.Get());
 
   /* update codec information from what codec gave out, if any */
   int channelsFromCodec   = m_pAudioCodec->GetFormat().m_channelLayout.Count();
@@ -275,6 +316,8 @@ void CVideoPlayerAudio::CloseStream(bool bWaitForBuffers)
     m_pAudioCodec->Dispose();
     m_pAudioCodec.reset();
   }
+  m_presentation.Reset(KODI::AE::PRESENTATION::Codec::NONE);
+  PublishPresentation(m_presentation.Get());
 }
 
 void CVideoPlayerAudio::OnStartup()
@@ -527,6 +570,8 @@ void CVideoPlayerAudio::Process()
       }
 
       m_audioStats.AddSampleBytes(pPacket->iSize);
+      if (m_presentation.Feed(pPacket->pData, pPacket->iSize > 0 ? pPacket->iSize : 0))
+        PublishPresentation(m_presentation.Get());
       UpdatePlayerInfo();
 
       if (ProcessDecoderOutput(audioframe))

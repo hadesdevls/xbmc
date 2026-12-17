@@ -1359,11 +1359,38 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_l1_max_nits `Player.Process(video.dovi.l1.max.nits)`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Player.Process(audio.object.count)`</b>,
+///                  \anchor Player_Process_audio_object_count
+///                  _string_,
+///     @return The dynamic objects of the Dolby Atmos stream that plays (TrueHD or E-AC-3 JOC)\,
+///     as its object audio metadata gives them; empty while that is not known\, and for any other
+///     stream. `Player.Process(audio.bed.channels)` is the number of channels of its beds (the LFE
+///     of a stream of objects and LFE counts as one; empty without a bed)\, and
+///     `Player.Process(audiobedlayout)` their layout (`7.1.2`\, `5.1`\, `LFE`). Read from the
+///     packets of the stream\, whether it passes through or is decoded. DTS:X has none of these:
+///     its objects are not in any public specification. Named as in the CoreELEC builds that have
+///     them (avdvplus)\, but for audiobedlayout.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_audio_object_count `Player.Process(audio.object.count)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(audio.dialnorm)`</b>,
+///                  \anchor Player_Process_audio_dialnorm
+///                  _string_,
+///     @return The dialogue level (dialnorm) that the audio stream that plays says it has\, as
+///     `-27 dB`: AC-3\, E-AC-3 and DTS (its core\, or its Rev2 auxiliary data). Empty while it is
+///     not known\, when the stream says none\, and for TrueHD (what its codes mean is not public).
+///     Hades never changes it: it is what a decoder that follows it applies. Named as in the
+///     CoreELEC builds that have it (avdvplus).
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_audio_dialnorm `Player.Process(audio.dialnorm)`\endlink
+///     <p>
+///   }
 /// \table_end
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 25> player_process = {{
+constexpr std::array<InfoMap, 29> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1390,6 +1417,10 @@ constexpr std::array<InfoMap, 25> player_process = {{
     {"videodvreason",       PLAYER_PROCESS_VIDEO_DV_REASON},
     {"videodvlayers",       PLAYER_PROCESS_VIDEO_DV_LAYERS},
     {"videodvoutputchoice", PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE},
+    {"audio.bed.channels",  PLAYER_PROCESS_AUDIO_BED_CHANNELS},
+    {"audio.object.count",  PLAYER_PROCESS_AUDIO_OBJECT_COUNT},
+    {"audio.dialnorm",      PLAYER_PROCESS_AUDIO_DIALNORM},
+    {"audiobedlayout",      PLAYER_PROCESS_AUDIO_BED_LAYOUT},
 }};
 // clang-format on
 
