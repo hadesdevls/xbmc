@@ -34,7 +34,11 @@ namespace GBM
  *
  * Kodi asks for it (Reason()):
  *  - in every mode set it makes while "HDMI variable refresh rate (VRR)" (System > Display,
- *    videoscreen.hadeshdmivrr) is off. On, the default, leaves it to the driver, as before;
+ *    videoscreen.hadeshdmivrr) is off, the default: Kodi has no use for VRR in the menus or for a
+ *    video at the fixed refresh of its mode, and some TVs go to their game mode while it is on.
+ *    On leaves it to the driver, as LibreELEC does, and so does "Video at its own rate with VRR"
+ *    (videoscreen.hadesvrrvideo) while it is on, which needs VRR in the mode of the menus: one
+ *    switch for it (Allowed());
  *  - in the mode set of an HDR10+ video (Wanted()): on Turing and Ampere the SOR of a head has one
  *    slot for an InfoFrame of a client next to the HDR one, the generic InfoFrame slot, where HDR10+
  *    goes (nvidia-open-kernel-modules-9020), and the EMP of HDMI VRR takes it. Ada sends HDR10+ in a
@@ -67,10 +71,21 @@ public:
   };
 
   /*!
+   * \brief Whether the mode sets that Kodi makes leave HDMI VRR to the driver: "HDMI variable
+   *        refresh rate (VRR)" is on, or "Video at its own rate with VRR" is (it needs VRR in the
+   *        mode of the menus, VrrVideo.h). Both are off by default.
+   */
+  static constexpr bool Allowed(bool hdmiVrrSetting, bool vrrVideoSetting)
+  {
+    return hdmiVrrSetting || vrrVideoSetting;
+  }
+
+  /*!
    * \brief Why the mode set of a commit asks for HDMI VRR off: the setting first (off, it holds for
-   *        every mode set that Kodi makes), then HDR10+ (Wanted() of that commit). With the setting
-   *        on, the default, the answer is the one Kodi gave before the setting: HDR10+ or nothing.
-   * \param settingAllowsVrr videoscreen.hadeshdmivrr (true where it cannot be read)
+   *        every mode set that Kodi makes), then HDR10+ (Wanted() of that commit). With the settings
+   *        allowing it, the answer is the one Kodi gave before the setting: HDR10+ or nothing.
+   * \param settingAllowsVrr Allowed() of the two settings (false, their default, where they
+   *        cannot be read)
    * \param hdr10PlusWanted Wanted() for this commit
    */
   static constexpr Why Reason(bool settingAllowsVrr, bool hdr10PlusWanted)
