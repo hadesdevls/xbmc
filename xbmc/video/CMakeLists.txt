@@ -32,6 +32,7 @@ set(HEADERS Bookmark.h
             PlayedVideoHdr.h
             PlayerController.h
             PlayerControllerActions.h
+            SubtitleShiftStep.h
             SetInfoTag.h
             Teletext.h
             TeletextDefines.h
