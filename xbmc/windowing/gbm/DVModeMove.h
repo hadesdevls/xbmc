@@ -43,7 +43,8 @@ namespace GBM
  *
  * Hades: the menus in Dolby Vision (CDVMenus) move the same way, into a mode of the menus or into the mode
  * of a video that opens and goes out natively, which then takes the output over from them (HandsOver(),
- * with waiting). A video that opens and does not go out natively ends their transport with its change.
+ * with waiting), or of an SDR video that opens and that they carry (videoscreen.hadesdvsdrvideo:
+ * CDVMenus::CarriesSdr(), sdrOpens). Another video that opens ends their transport with its change.
  *
  * Anything else ends native output as before. A frame that carries the mode and that the driver
  * refuses counts as any refused frame: the ordinary output comes back after them, in the new
@@ -74,6 +75,8 @@ public:
     bool menus = false;
     //! ... VideoPlayer told of this change for a video that opens (whatever its output)
     bool videoOpens = false;
+    //! ... and that video is SDR, which the menus carry with the setting for it (CDVMenus::CarriesSdr())
+    bool sdrOpens = false;
   };
 
   static bool Moves(const State& s)
@@ -82,8 +85,10 @@ public:
            !s.linkFromScratch &&
            ((s.rendererNative && !s.endWaits) || (s.endWaits && s.nativeOpens) ||
             // Hades: the menus in Dolby Vision go on into a mode of the menus, or into the mode of a
-            // video that opens and goes out natively; not into that of another video
-            (s.menus && !s.rendererNative && !s.endWaits && (s.nativeOpens || !s.videoOpens)));
+            // video that opens and goes out natively, or of an SDR video that they carry; not into that
+            // of another video
+            (s.menus && !s.rendererNative && !s.endWaits &&
+             (s.nativeOpens || s.sdrOpens || !s.videoOpens)));
   }
 
   //! \param waiting the end of the video before waits for a change of mode, or a move keeps the
