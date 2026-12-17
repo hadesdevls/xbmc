@@ -33,10 +33,10 @@ public:
    * \brief Get a string of Hades: its English core string, or its translation in Estuary
    * \param coreId The core string (English)
    * \param estuaryId The Estuary string that carries the translations (31000-31999)
-   * \return The Estuary string when Estuary is the skin and has it, the core string otherwise
+   * \return The Estuary string when Estuary has it, in every skin; the core string otherwise
    *
-   * Hades cannot add to Kodi's core translations (language add-ons downloaded from Kodi's
-   * repository), so they live in Estuary; another skin may give that number another meaning.
+   * The translations of the strings of Hades live in Estuary, which is loaded in every skin
+   * under its own id (another skin may give that number another meaning: it is never read).
    */
   static std::string GetHadesString(uint32_t coreId, uint32_t estuaryId);
 };

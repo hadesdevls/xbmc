@@ -32,18 +32,10 @@ std::string CGUIUtils::GetLocalizedString(uint32_t id)
 
 std::string CGUIUtils::GetHadesString(uint32_t coreId, uint32_t estuaryId)
 {
-  auto gui = CServiceBroker::GetGUI();
-  if (gui)
-  {
-    auto skin = gui->GetSkinInfo();
-    if (skin && skin->ID() == "skin.estuary")
-    {
-      std::string text =
-          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().GetAddonString(skin->ID(),
-                                                                                    estuaryId);
-      if (!text.empty())
-        return text;
-    }
-  }
-  return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(coreId);
+  // Estuary's strings are loaded under its own id whichever skin is in use
+  // (CApplicationSkinHandling::LoadSkin()), so its translation is read by that id: another skin's
+  // number never stands for it
+  const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+  std::string text = strings.GetAddonString("skin.estuary", estuaryId);
+  return text.empty() ? strings.Get(coreId) : text;
 }
