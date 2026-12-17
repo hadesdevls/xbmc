@@ -1780,6 +1780,12 @@ void dvbridge_render_use_source_transport(struct dvbridge_renderer *r, bool use)
         r->source_wanted = use;
 }
 
+void dvbridge_render_send_trims(struct dvbridge_renderer *r, bool send)
+{
+    if (r)
+        dvbridge_set_trims(r->context, send);
+}
+
 void dvbridge_render_set_window(struct dvbridge_renderer *r, pl_tex window)
 {
     if (r)
