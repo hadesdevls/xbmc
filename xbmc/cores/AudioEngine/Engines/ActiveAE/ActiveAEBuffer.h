@@ -37,7 +37,9 @@ public:
   int planes;                            // 1 for non planar formats, #channels for planar
   int nb_samples;                        // number of frames used
   int max_nb_samples;                    // max number of frames this packet can hold
-  int pause_burst_ms;
+  //! a pause of passthrough, ms (Hades: as long as it is: a frame of DTS is 10.667 ms, and a
+  //! pause in whole ms put each muted frame 0.667 ms early)
+  double pause_burst_ms;
 };
 
 class CActiveAEBufferPool;

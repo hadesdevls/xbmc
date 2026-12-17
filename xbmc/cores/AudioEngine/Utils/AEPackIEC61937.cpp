@@ -10,7 +10,9 @@
 
 #include "utils/log.h"
 
+#include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <string.h>
 
@@ -251,15 +253,26 @@ int CAEPackIEC61937::PackDTS(uint8_t *data, unsigned int size, uint8_t *dest, bo
   return frameSize;
 }
 
-int CAEPackIEC61937::PackPause(uint8_t *dest, unsigned int millis, unsigned int framesize, unsigned int samplerate, unsigned int rep_period, unsigned int encodedRate)
+int CAEPackIEC61937::PackPause(uint8_t* dest,
+                               double millis,
+                               unsigned int framesize,
+                               unsigned int samplerate,
+                               unsigned int rep_period,
+                               unsigned int encodedRate)
 {
   int periodInBytes = rep_period * framesize;
-  double periodInTime = (double)rep_period / samplerate * 1000;
-  int periodsNeeded = millis / periodInTime;
-  int maxPeriods = MAX_IEC61937_PACKET / periodInBytes;
-  if (periodsNeeded > maxPeriods)
-    periodsNeeded = maxPeriods;
-  uint16_t gap = encodedRate * millis / 1000;
+  // Hades: as long as the pause asked, to the frame of the output: as many pause bursts as fit,
+  // and the frames left over (less than one burst) zeros, which IEC 61937 allows between bursts.
+  // In whole bursts of whole ms, a pause for a frame of DTS (10.667 ms) was 10 ms long, and one
+  // of 32 ms at 192 kHz could be a burst short, the division of the two falling under 1536.
+  const int maxFrames = MAX_IEC61937_PACKET / periodInBytes * static_cast<int>(rep_period);
+  const int frames =
+      std::clamp(static_cast<int>(std::lround(millis * samplerate / 1000)), 0, maxFrames);
+  const int periodsNeeded = frames / static_cast<int>(rep_period);
+  uint16_t gap = static_cast<uint16_t>(std::lround(encodedRate * millis / 1000));
+  memset(dest, 0, frames * framesize);
+  if (periodsNeeded == 0)
+    return frames * framesize;
 
   struct IEC61937Packet *packet = (struct IEC61937Packet*)dest;
   packet->m_preamble1 = IEC61937_PREAMBLE1;
@@ -276,5 +289,5 @@ int CAEPackIEC61937::PackPause(uint8_t *dest, unsigned int millis, unsigned int 
   uint16_t *gapPtr = reinterpret_cast<uint16_t*>(packet->m_data);
   *gapPtr = gap;
 
-  return periodsNeeded * periodInBytes;
+  return frames * framesize;
 }

@@ -158,6 +158,7 @@ TEST(TestPassthroughPause, WhatAPacketGivenBackIsKeptAs)
   EXPECT_EQ(Kept::PAUSE, Classify(true, false, 0, 20)); // muted while the sync was measured
   EXPECT_EQ(Kept::NOTHING, Classify(true, false, 0, 0)); // left out for the sync
   EXPECT_EQ(Kept::PAUSE, Classify(false, true, 0, 13));
+  EXPECT_EQ(Kept::PAUSE, Classify(true, false, 0, 0.667)); // less than a millisecond
   EXPECT_EQ(Kept::NOTHING, Classify(false, true, 0, 0));
   EXPECT_EQ(Kept::UNKNOWN, Classify(false, false, 61440, 0));
 }
@@ -174,21 +175,23 @@ TEST(TestPassthroughPause, TheGapBeforeTheSoundComesBack)
 
 TEST(TestPassthroughPause, TheGapGoesInPiecesOfAFrame)
 {
-  for (const double total : {0.0, 0.4, 0.6, 1.0, 7.3, 19.5, 20.0, 47.0, 212.49})
+  const double frame = 1000.0 / 48000; // a frame of the output
+  for (const double total : {0.0, 0.01, 0.4, 0.6, 1.0, 7.3, 10.6667, 19.5, 20.0, 47.0, 212.49})
   {
     double left = total;
-    int sum = 0;
+    double sum = 0;
     int pieces = 0;
-    for (int piece = GapPiece(left, 20); piece > 0; piece = GapPiece(left, 20))
+    for (double piece = GapPiece(left, 20.0, frame); piece > 0; piece = GapPiece(left, 20.0, frame))
     {
-      EXPECT_LE(piece, 20);
+      EXPECT_LE(piece, 20.0);
       sum += piece;
       left -= piece;
       ASSERT_LT(++pieces, 100);
     }
-    EXPECT_EQ(static_cast<int>(std::floor(total + 0.5)), sum) << total;
+    // all of it, to half a frame of the output
+    EXPECT_NEAR(total, sum, frame / 2) << total;
   }
-  EXPECT_EQ(0, GapPiece(50.0, 0));
+  EXPECT_EQ(0.0, GapPiece(50.0, 0.0, frame));
 }
 
 TEST(TestPassthroughPause, TheSilenceOfAPauseStaysUnderTheSoundThatWasThere)
