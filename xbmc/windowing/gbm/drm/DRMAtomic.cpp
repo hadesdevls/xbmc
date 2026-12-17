@@ -176,7 +176,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // (Hades: not before the audio engine has said which audio outputs it uses, whose graphics
     // outputs stay on: DecideSoundOutputs())
     if (WaitsForSoundOutputs())
-      m_otherOutputsOff = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+      m_otherOutputsOff = std::chrono::steady_clock::now() + SOUND_RECHECK;
     else
     {
       // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
@@ -493,6 +493,22 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // (Hades: the outputs that it turned off stay on: asked for again later)
     if (othersOff)
       OtherOutputsOffRefused(refused);
+    // Hades: a change of mode refused while the outputs that Kodi does not use are still lit for the
+    // notice on them (noticeTime above): they may hold what the mode needs of the display engine (a
+    // head, its bandwidth: 2560x1440 at 360 Hz takes two heads of an RTX 40, with DSC), and until
+    // they go off the output keeps the mode the console left, in which the interface drawn for the
+    // new one is cut (1024x768 where the display gave no EDID as the PC started). They go off with
+    // the next commit (CommitDue()), with the mode, not when the notice ends.
+    else if ((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) && m_otherOutputsOff &&
+             *m_otherOutputsOff > std::chrono::steady_clock::now())
+    {
+      m_otherOutputsOff = std::chrono::steady_clock::now();
+      CLog::LogF(LOGINFO,
+                 "the driver refused a change of mode of {} while the outputs that Kodi does not "
+                 "use are on for the notice on them: they are turned off with the next commit, "
+                 "not when the notice ends, as they may hold what the mode needs",
+                 m_connector ? m_connector->GetName() : "the output");
+    }
     // (Hades: ... and those that it lit again stay off: BringBack())
     if (!m_bringingBack.empty())
       CLog::LogF(LOGWARNING,
@@ -1365,6 +1381,12 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
   m_bufferTaken = !rendered || accepted;
   if (modeset)
     SettleModeset(accepted, now);
+}
+
+bool CDRMAtomic::CommitDue() const
+{
+  const auto now = std::chrono::steady_clock::now();
+  return (m_active && m_modesetRetry.Due(now)) || (m_otherOutputsOff && now >= *m_otherOutputsOff);
 }
 
 void CDRMAtomic::SettleModeset(bool accepted, CModesetRetry::Clock::time_point now)
