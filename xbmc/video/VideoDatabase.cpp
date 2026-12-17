@@ -74,6 +74,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ranges>
 #include <set>
 #include <string>
@@ -690,13 +691,24 @@ int CVideoDatabase::AddOrUpdateFile(const std::string& fileAndPath,
   std::string sql;
   try
   {
-    const CDateTime finalDateAdded{GetDateAdded(fileAndPath, fileInfo.m_dateAdded)};
+    // Hades: the date of the file, which can ask its server (a stat: a request to a share or a web
+    // server), only for a row that is written: not for a file and a path already in the database,
+    // as at every save of the state of a file played before
+    std::optional<CDateTime> dateAdded;
+    const auto finalDateAdded = [&]() -> const CDateTime&
+    {
+      if (!dateAdded)
+        dateAdded = GetDateAdded(fileAndPath, fileInfo.m_dateAdded);
+      return *dateAdded;
+    };
 
     std::string strFileName;
     std::string strPath;
     SplitPath(fileAndPath, strPath, strFileName);
 
-    const int idPath{AddPath(strPath, parentPath, finalDateAdded)};
+    int idPath{GetArchiveOrAliasPathId(strPath)};
+    if (idPath < 0)
+      idPath = AddPath(strPath, parentPath, finalDateAdded());
     if (idPath < 0)
       return -1;
 
@@ -726,7 +738,7 @@ int CVideoDatabase::AddOrUpdateFile(const std::string& fileAndPath,
                              ", "
                              "dateAdded = '%s' "
                              "WHERE idFile = %i",
-                         finalDateAdded.GetAsDBDateTime().c_str(), idFile);
+                         finalDateAdded().GetAsDBDateTime().c_str(), idFile);
 
         m_pDS->exec(sql);
       }
@@ -740,7 +752,7 @@ int CVideoDatabase::AddOrUpdateFile(const std::string& fileAndPath,
         "INSERT INTO files (idFile, idPath, strFileName, playCount, lastPlayed, dateAdded) "
         "VALUES(NULL, %i, '%s', " +
             playCount + ", " + lastPlayed + ", '%s')",
-        idPath, strFileName.c_str(), finalDateAdded.GetAsDBDateTime().c_str());
+        idPath, strFileName.c_str(), finalDateAdded().GetAsDBDateTime().c_str());
 
     m_pDS->exec(sql);
 
