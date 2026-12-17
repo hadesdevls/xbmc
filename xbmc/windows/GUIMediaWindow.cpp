@@ -888,12 +888,18 @@ bool CGUIMediaWindow::Update(const std::string &strDirectory, bool updateFilterP
   if (CanContainFilter(pathNoFilter) && CURL(pathNoFilter).HasOption("filter"))
     pathNoFilter = RemoveParameterFromPath(pathNoFilter, "filter");
 
+  m_listingCancelled = false;
   if (!GetDirectory(pathNoFilter, *m_vecItems))
   {
     CLog::Log(LOGERROR, "CGUIMediaWindow::GetDirectory({}) failed", CURL(path).GetRedacted());
 
     if (URIUtils::PathEquals(path, GetRootPath()))
       return false; // Nothing to fallback to
+
+    // Hades: a listing cancelled (Back) asks nothing more of its server: the folder shown stays
+    if (m_listingCancelled && !URIUtils::PathEquals(path, previousPath) &&
+        !(previousPath.empty() && m_vecItems->IsEmpty()))
+      return false;
 
     // Try to return to the previous directory, if not the same
     // else fallback to root
@@ -1188,7 +1194,7 @@ bool CGUIMediaWindow::OnClick(int iItem, const std::string &player)
     CUpdateGuard ug(m_vecItemsUpdating);
 
     CFileItem directory(*pItem);
-    if (!Update(directory.GetPath()))
+    if (!Update(directory.GetPath()) && !m_listingCancelled)
       ShowShareErrorMessage(&directory);
 
     return true;
@@ -1326,6 +1332,8 @@ bool CGUIMediaWindow::GoParentFolder()
   //m_history.DumpPathHistory();
 
   const std::string currentPath = m_vecItems->GetPath();
+  const CDirectoryHistory historyBefore{m_history};
+  const std::string filterPathBefore{m_strFilterPath};
   std::string parentPath = m_history.GetParentPath();
   // Check if a) the current folder is on the stack more than once, (parent is
   // often same as current), OR
@@ -1361,7 +1369,15 @@ bool CGUIMediaWindow::GoParentFolder()
   m_history.RemoveParentPath();
 
   if (!Update(parentPath, false))
+  {
+    // Hades: cancelled (Back): the folder shown stays, and so does the way back from it
+    if (m_listingCancelled)
+    {
+      m_history = historyBefore;
+      m_strFilterPath = filterPathBefore;
+    }
     return false;
+  }
 
   // No items to show so go another level up
   if (!m_vecItems->GetPath().empty() && (m_filter.IsEmpty() ? m_vecItems->Size() : m_unfilteredItems->Size()) <= 0)
@@ -2294,6 +2310,7 @@ bool CGUIMediaWindow::GetDirectoryItems(CURL &url, CFileItemList &items, bool us
     if (listed == ListingResult::CANCELLED)
     {
       // cancelled
+      m_listingCancelled = true;
       ret = false;
     }
     else if (listed == ListingResult::FAILED)

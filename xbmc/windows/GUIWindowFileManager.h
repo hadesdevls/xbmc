@@ -88,6 +88,8 @@ protected:
   int m_errorHeading, m_errorLine;
 private:
   std::atomic_bool m_updating = {false};
+  // the last listing was cancelled (Back): nothing more is asked of its server
+  bool m_listingCancelled{false};
   class CUpdateGuard
   {
   public:
