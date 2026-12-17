@@ -521,6 +521,9 @@ protected:
   //! played (PcmPause.h); false when it does not apply, and nothing was done: the engine is flushed
   //! as before
   bool HoldPcmStream(CActiveAEStream* stream);
+  //! Hades: whether a PCM stream of the music player, which faded itself out, is left to play out
+  //! what the engine mixed of it at its pause, rather than flushed (PcmPause.h)
+  bool PlaysOutPcmStream(const CActiveAEStream* stream) const;
   //! Hades: resumes a stream paused by HoldPcmStream() (from ResumeRawStream())
   bool ResumePcmStream(CActiveAEStream* stream);
   //! Hades: the sink gives back what the device had not played and what it had not written
