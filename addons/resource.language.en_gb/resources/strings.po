@@ -29462,3 +29462,15 @@ msgstr ""
 msgctxt "#64103"
 msgid "How the brightest parts are squeezed to fit your display. Automatic: for Dolby Vision, the curve of SMPTE ST 2094-10, which its metadata is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker; for HDR10, HDR10+ and HLG, BT.2390. BT.2390: the curve of the ITU-R report, for every video (Dolby Vision too, as before LibreELEC Hades 2.0): everything up to its knee, a little below the display's peak, stays as mastered, and only what is brighter is compressed. BT.2390, libplacebo's knee: the same curve with its knee much lower, as libplacebo sets it by default: the middle tones come out a little darker and the highlights keep more of their detail. Spline: libplacebo's own default curve, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvblacklift" (issue #37); translated in Estuary (#64204)
+#: system/settings/settings.xml
+msgctxt "#64104"
+msgid "Lift the black (Dolby Vision, not the most faithful)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvblacklift"; translated in Estuary (#64205)
+#: system/settings/settings.xml
+msgctxt "#64105"
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by this many steps of its 12-bit signal at black and below it, by less and less above black, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars are raised too. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns), then lower the TV's brightness until black is black again. 0, the default: the picture as the video has it. Takes effect from the next video."
+msgstr ""

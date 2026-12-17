@@ -470,6 +470,10 @@ public:
   //! Hades: the black adjustment of standard (TV-led) output, in codes of the trim offset
   //! (videoscreen.hadesdvblackstep, dvbridge_render_set_black_step()); 0 by default
   void SetBlackStep(int step);
+  //! Hades: the black lifted in the pixels of standard (TV-led) output, in luma codes of 12 bits at
+  //! black, a choice that is not the most faithful (videoscreen.hadesdvblacklift,
+  //! dvbridge_render_set_black_lift()); 0 by default, the picture's codes
+  void SetBlackLift(int codes);
   //! The prepared frame goes out in the source transport
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -806,6 +810,7 @@ private:
   dvbridge_hdr10_mapping m_lowLatency{};
   bool m_trimsWanted = true; //!< Hades: see SendTrims()
   int m_blackStep = 0; //!< Hades: see SetBlackStep()
+  int m_blackLift = 0; //!< Hades: see SetBlackLift()
   int m_l5Form = 0; //!< Hades: see SetMetadataForm()
   unsigned int m_formWanted = 0;
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged

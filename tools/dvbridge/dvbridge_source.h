@@ -261,6 +261,13 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
                           int height, int x, int y, unsigned layer, const unsigned margins[4],
                           unsigned framebuffer, const uint32_t packets[512], unsigned count,
                           bool flip_y);
+/* Hades: the black lifted by dvbridge_source_pack() from the next call on (0 to DVBRIDGE_BLACK_LIFT_MAX;
+ * 0, the default: the codes of the composer), at the code of black of the picture's representation
+ * (black[0] of its parameters): dvbridge_black_lift_code() of dvbridge_gl_pack.h, on the luma of every
+ * pixel, the metadata bit put into its chroma after it. A choice that is not the most faithful
+ * (videoscreen.hadesdvblacklift, issue #37). What the GUI cache keeps is kept for one lift. */
+#define DVBRIDGE_SOURCE_BLACK_LIFT 1
+void dvbridge_source_black_lift(struct dvbridge_source_packer *packer, unsigned lift);
 /* Hades: the last dvbridge_source_pack() was of a picture whose decoding is not affine, with
  * something drawn over it, and its pixels drawn over were not converted by the pass of their own
  * (it could not be made on this GPU, or not drawn): the transport converted them as before. */
@@ -301,7 +308,8 @@ bool dvbridge_source_cover(struct dvbridge_source_packer *packer, unsigned layer
  * copied from there: passes 3, 8 and 4 are not drawn in it, until a texel that it may read
  * changes, or what the codes of those pixels are made with does: the metadata's representation
  * (dvbridge_source_params), the level of the conversion under the GUI of a picture whose decoding
- * is not affine, the size of the GUI texture, or the key of its composite. The tiles of the first
+ * is not affine, the size of the GUI texture, the key of its composite, or (Hades) the black lifted
+ * (dvbridge_source_black_lift()). The tiles of the first
  * row of the raster (that hold the metadata) are never kept. The same bytes as packing them again,
  * for any picture under them. Off until asked for (use), and only where the caller gives the key
  * of its composite (dvbridge_source_drawn_key()); without the programs it needs, off. */

@@ -23,10 +23,10 @@ void dvbridge_gl_drain_errors(void)
 }
 
 /* Hades: a program of the packer and the locations of its uniforms (gui, gui_peak, gui_gamma: the
- * program with Kodi's GUI composited, DVBRIDGE_PACK_GUI; -1 in the other one) */
+ * program with Kodi's GUI composited, DVBRIDGE_PACK_GUI; -1 in the other one; Hades: black_lift) */
 struct pack_program {
     GLuint program;
-    GLint input, words, count, flip, gui, peak, gamma;
+    GLint input, words, count, flip, gui, peak, gamma, lift;
 };
 
 struct dvbridge_gl_packer {
@@ -38,6 +38,8 @@ struct dvbridge_gl_packer {
      * used again) */
     struct pack_program gui;
     bool gui_failed;
+    /* Hades: the black lifted by dvbridge_gl_pack() (dvbridge_gl_packer_black_lift()) */
+    unsigned lift;
 };
 
 /* first: lines in place of the first line of the source, its #version. quiet: a shader that does
@@ -156,7 +158,8 @@ static bool build_program(struct pack_program *p, const char *vertex, const char
     p->gui = gui ? glGetUniformLocation(p->program, "gui") : -1;
     p->peak = gui ? glGetUniformLocation(p->program, "gui_peak") : -1;
     p->gamma = gui ? glGetUniformLocation(p->program, "gui_gamma") : -1;
-    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0 ||
+    p->lift = glGetUniformLocation(p->program, "black_lift");
+    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0 || p->lift < 0 ||
         (gui && (p->gui < 0 || p->peak < 0 || p->gamma < 0))) {
         glDeleteProgram(p->program);
         p->program = 0;
@@ -642,7 +645,8 @@ restore:
 
 static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer, int width,
                  int height, const uint32_t packets[512], unsigned count, bool flip,
-                 const struct pack_program *program, unsigned gui, float peak, float gamma);
+                 const struct pack_program *program, unsigned gui, float peak, float gamma,
+                 unsigned lift);
 
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer,
                      int width, int height, const uint32_t packets[512], unsigned count, bool flip)
@@ -651,7 +655,13 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned f
     if (!p || !texture || !packets || !count || count > 16 || width != 3840 || height != 2160)
         return false;
     return pack(p, texture, framebuffer, width, height, packets, count, flip, &p->main, 0, 0.0f,
-                0.0f);
+                0.0f, p->lift);
+}
+
+void dvbridge_gl_packer_black_lift(struct dvbridge_gl_packer *p, unsigned lift)
+{
+    if (p)
+        p->lift = lift < DVBRIDGE_BLACK_LIFT_MAX ? lift : DVBRIDGE_BLACK_LIFT_MAX;
 }
 
 bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *p, unsigned texture,
@@ -660,7 +670,7 @@ bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *p, unsigned texture
     static const uint32_t none[512];
     if (!p || !texture || width != 3840 || height != 2160)
         return false;
-    return pack(p, texture, framebuffer, width, height, none, 0, flip, &p->main, 0, 0.0f, 0.0f);
+    return pack(p, texture, framebuffer, width, height, none, 0, flip, &p->main, 0, 0.0f, 0.0f, 0u);
 }
 
 bool dvbridge_gl_pack_gui_curve(float peak, float gamma)
@@ -680,7 +690,7 @@ bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *p, unsigned tex
         !dvbridge_gl_pack_gui_curve(peak, gamma))
         return false;
     const bool ok = pack(p, texture, framebuffer, width, height, none, 0, flip, &p->gui, gui, peak,
-                         gamma);
+                         gamma, 0u);
     /* (a GPU that cannot draw it once is not asked again: the GUI is composited over the picture
      * first, as before, from the next frame on) */
     if (!ok) {
@@ -693,10 +703,11 @@ bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *p, unsigned tex
 
 /* Hades: program: the main one, or the one that composites Kodi's GUI from its texture gui (unit
  * 1, with the texture's own filter, as Kodi's composite samples it: no sampler object), its white
- * peak and its tone curve gamma */
+ * peak and its tone curve gamma; lift: the black lifted (dvbridge_gl_packer_black_lift(), 0: not) */
 static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer, int width,
                  int height, const uint32_t packets[512], unsigned count, bool flip,
-                 const struct pack_program *program, unsigned gui, float peak, float gamma)
+                 const struct pack_program *program, unsigned gui, float peak, float gamma,
+                 unsigned lift)
 {
     /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that the
      * checks below see only what the pack raised. */
@@ -736,6 +747,7 @@ static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned frameb
     glUniform4uiv(program->words, 128, packets);
     glUniform1ui(program->count, count);
     glUniform1ui(program->flip, flip);
+    glUniform1ui(program->lift, lift);
     if (program->gui >= 0) {
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, gui);
@@ -759,7 +771,8 @@ static const char EOS_FRAGMENT[] =
     /* EOS: a frame of black that carries HDR DM metadata transmission packets */
     /* (ETSI GS CCM 001 V1.1.1, clause 6.4), sent as 12-bit YCbCr 4:2:2 through an */
     /* RGB888 framebuffer. The functions and the end of main() are the same text as */
-    /* CCM_HELPERS and CCM_END of dvbridge_source.c. */
+    /* CCM_HELPERS and CCM_END of dvbridge_source.c (Hades: but for the black lifted, */
+    /* ccm_lift(): the black of the end of a video is black). */
     "precision highp float;\n"
     "precision highp int;\n"
     "uniform uvec4 metadata_words[128];\n" /* packet P is words P*32 .. P*32+31; word w is metadata_words[w / 4][w % 4] */
