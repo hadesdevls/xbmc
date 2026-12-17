@@ -597,6 +597,8 @@ void CCurlFile::Close()
 
   m_url.clear();
   m_origUrl.clear();
+  m_origFingerprint.clear();
+  m_fingerprint.clear();
   m_referer.clear();
   m_cookie.clear();
 
@@ -868,10 +870,11 @@ bool CCurlFile::CredentialsGoToUrl()
   return false;
 }
 
-void CCurlFile::TakeCredentialsFor(const std::string& url)
+void CCurlFile::TakeCredentialsFor(const std::string& url, const std::string& fingerprint)
 {
-  // (kept for this very address: another address of its server may have others)
-  const auto kept = CHttpSourceMemory::FindCredentials(url);
+  // (kept for this very address, and for the credentials it was asked with before: another
+  // address of its server, or a request with other credentials, may have others)
+  const auto kept = CHttpSourceMemory::FindCredentials(url, fingerprint);
   if (!kept.has_value())
     return;
   const CURL from(*kept);
@@ -896,6 +899,7 @@ void CCurlFile::TakeCredentialsFor(const std::string& url)
       m_optionHeaders.Set(m_requestheaders, name.front() == '!' ? name.substr(1) : name, value);
   }
   m_credentialsOrigin = CREDENTIALS::OriginOf(CURL(url));
+  m_fingerprint = fingerprint;
 }
 
 bool CCurlFile::TakeKnownRedirect(const CURL& url)
@@ -903,7 +907,8 @@ bool CCurlFile::TakeKnownRedirect(const CURL& url)
   if (m_knownRedirectOff || !(url.IsProtocol("http") || url.IsProtocol("https")) ||
       !url.IsDiscImage())
     return false;
-  const auto known = CHttpSourceMemory::FindRecentRedirect(m_url, KNOWN_REDIRECT_AGE);
+  const auto known =
+      CHttpSourceMemory::FindRecentRedirect(m_url, KNOWN_REDIRECT_AGE, m_fingerprint);
   if (!known.has_value())
     return false;
   CLog::Log(LOGINFO,
@@ -974,6 +979,20 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
   }
   m_verifyPeer = true;
   m_cipherlist.clear();
+
+  // Hades: the credentials this address is asked with, as a fingerprint (CHttpSourceMemory: what is
+  // learned of an address asked with credentials is taken again by a request with the same only):
+  // those of the address, and those the user of this file set on it (a header, a cookie; those of
+  // the options of the address before were undone above)
+  std::string credentials{CREDENTIALS::CredentialsOf(url2)};
+  for (const auto& [name, value] : m_requestheaders)
+  {
+    if (CREDENTIALS::IsCredential(name))
+      credentials += CREDENTIALS::Credential("set " + name, value);
+  }
+  if (!m_cookie.empty())
+    credentials += CREDENTIALS::Credential("set cookie", m_cookie);
+  m_fingerprint = CHttpSourceMemory::Fingerprint(credentials);
 
   std::string strProtocol = url2.GetTranslatedProtocol();
   url2.SetProtocol(strProtocol);
@@ -1332,6 +1351,7 @@ bool CCurlFile::Open(const CURL& url)
   // Hades: the address asked, before any redirect, and where it came from (CHttpSourceMemory)
   std::string asked{m_url};
   m_origUrl = shortcut ? original : "";
+  m_origFingerprint = m_fingerprint;
 
   std::string redactPath = CURL::GetRedacted(m_url);
   CLog::Log(LOGDEBUG, "CurlFile::{} - <{}>", __FUNCTION__, redactPath);
@@ -1380,7 +1400,7 @@ bool CCurlFile::Open(const CURL& url)
   // again, once, and sends to a new one
   if (RefusesTheAddress(m_httpresponse) && (url2.IsProtocol("http") || url2.IsProtocol("https")))
   {
-    if (const auto from = CHttpSourceMemory::FindByTarget(asked); from.has_value())
+    if (const auto from = CHttpSourceMemory::FindByTarget(asked, m_fingerprint); from.has_value())
     {
       CLog::Log(LOGINFO,
                 "CCurlFile::Open - {} refused the address (HTTP {}), which a redirect of {} sent "
@@ -1391,7 +1411,8 @@ bool CCurlFile::Open(const CURL& url)
       m_state->Disconnect();
       m_url = from->origin;
       m_origUrl = from->origin;
-      TakeCredentialsFor(m_url);
+      m_origFingerprint = from->fingerprint;
+      TakeCredentialsFor(m_url, from->fingerprint);
       SetCommonOptions(m_state,
                        m_failOnError && !CServiceBroker::GetLogging().CanLogComponent(LOGCURL));
       SetRequestHeaders(m_state);
@@ -1487,11 +1508,15 @@ bool CCurlFile::Open(const CURL& url)
                 redactEfpath);
       // Hades: kept, for a refusal of the address it sent to (Seek()), and for the other files
       if (m_origUrl.empty())
+      {
         m_origUrl = m_url;
+        m_origFingerprint = m_fingerprint;
+      }
       // (not where TakeKnownRedirect() took the address: what was learned of the address itself
       // stays as it was learned, and as old)
       if (!shortcut)
-        CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
+        CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType(),
+                                            m_fingerprint);
     }
     m_url = efurl;
   }
@@ -1512,8 +1537,11 @@ bool CCurlFile::Open(const CURL& url)
   // Hades: an address that is itself where a redirect of another file sent to
   if (m_origUrl.empty())
   {
-    if (const auto from = CHttpSourceMemory::FindByTarget(m_url); from.has_value())
+    if (const auto from = CHttpSourceMemory::FindByTarget(m_url, m_fingerprint); from.has_value())
+    {
       m_origUrl = from->origin;
+      m_origFingerprint = from->fingerprint;
+    }
   }
 
   return true;
@@ -1580,10 +1608,14 @@ long CCurlFile::AfterRefusal(long response, int64_t position, int64_t knownSize)
   if (RefusesTheAddress(response))
   {
     std::string origin{m_origUrl};
+    std::string fingerprint{m_origFingerprint};
     if (origin.empty())
     {
-      if (const auto from = CHttpSourceMemory::FindByTarget(m_url); from.has_value())
+      if (const auto from = CHttpSourceMemory::FindByTarget(m_url, m_fingerprint); from.has_value())
+      {
         origin = from->origin;
+        fingerprint = from->fingerprint;
+      }
     }
     if (!origin.empty() && CHttpSourceMemory::Key(origin) != CHttpSourceMemory::Key(m_url))
     {
@@ -1595,13 +1627,15 @@ long CCurlFile::AfterRefusal(long response, int64_t position, int64_t knownSize)
       askedOrigin = true;
       m_url = origin;
       m_origUrl = origin;
-      TakeCredentialsFor(m_url);
+      m_origFingerprint = fingerprint;
+      TakeCredentialsFor(m_url, fingerprint);
       response = Reconnect(position, knownSize);
       if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL); !efurl.empty())
         m_url = efurl;
       if (response >= 200 && response < 300)
       {
-        CHttpSourceMemory::RememberRedirect(origin, m_url, m_state->m_httpheader.GetMimeType());
+        CHttpSourceMemory::RememberRedirect(origin, m_url, m_state->m_httpheader.GetMimeType(),
+                                            m_fingerprint);
         CLog::Log(LOGINFO,
                   "CCurlFile::Seek - {} sent to a new address, {}: the file goes on "
                   "from byte {}",
@@ -2140,9 +2174,11 @@ int CCurlFile::Stat(const CURL& url, struct __stat64* buffer)
     if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL); !efurl.empty())
     {
       if (CHttpSourceMemory::Key(efurl) != CHttpSourceMemory::Key(m_url))
-        CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
+        CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType(),
+                                            m_fingerprint);
       else
-        CHttpSourceMemory::RememberDirect(m_url, m_state->m_httpheader.GetMimeType());
+        CHttpSourceMemory::RememberDirect(m_url, m_state->m_httpheader.GetMimeType(),
+                                          m_fingerprint);
     }
   }
 
@@ -2227,7 +2263,7 @@ bool CCurlFile::ProbeTarget(const CURL& url,
     mimeType = m_state->m_httpheader.GetMimeType();
     fileName = FileNameOfDisposition(m_state->m_httpheader.GetValue("content-disposition"));
     if (CHttpSourceMemory::Key(target) != CHttpSourceMemory::Key(asked))
-      CHttpSourceMemory::RememberRedirect(asked, target, mimeType);
+      CHttpSourceMemory::RememberRedirect(asked, target, mimeType, m_fingerprint);
   }
   g_curlInterface.easy_release(&m_state->m_easyHandle, NULL);
   return ok;
@@ -2613,12 +2649,18 @@ bool CCurlFile::GetHttpHeader(const CURL &url, CHttpHeader &headers)
 
 bool CCurlFile::GetMimeType(const CURL &url, std::string &content, const std::string &useragent)
 {
+  // Apply any stored credentials (passwords.xml). CFile::Stat() does this for its callers,
+  // but this helper drives CCurlFile directly, so without it an authenticated http/dav
+  // source is queried anonymously, gets a 401 and mime type detection always fails.
+  const CURL authUrl = URIUtils::AddCredentials(url);
+
   // Hades: an address whose type a request gave a moment ago is not asked again: opening an
   // internet stream asks it once to choose a player and once more when the player opens it, each
-  // a request the open waits for (CHttpSourceMemory)
+  // a request the open waits for (CHttpSourceMemory; with the same credentials)
   if (url.IsProtocol("http") || url.IsProtocol("https"))
   {
-    if (const auto known = CHttpSourceMemory::FindByOrigin(url.Get(), MIME_TYPE_KEPT);
+    if (const auto known = CHttpSourceMemory::FindByOrigin(url.Get(), MIME_TYPE_KEPT,
+                                                           CREDENTIALS::FingerprintOf(authUrl));
         known.has_value() && !known->mimeType.empty())
     {
       content = known->mimeType;
@@ -2631,11 +2673,6 @@ bool CCurlFile::GetMimeType(const CURL &url, std::string &content, const std::st
   CCurlFile file;
   if (!useragent.empty())
     file.SetUserAgent(useragent);
-
-  // Apply any stored credentials (passwords.xml). CFile::Stat() does this for its callers,
-  // but this helper drives CCurlFile directly, so without it an authenticated http/dav
-  // source is queried anonymously, gets a 401 and mime type detection always fails.
-  const CURL authUrl = URIUtils::AddCredentials(url);
 
   struct __stat64 buffer;
   std::string redactUrl = url.GetRedacted();
