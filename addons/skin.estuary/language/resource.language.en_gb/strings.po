@@ -7160,3 +7160,54 @@ msgctxt "#55725"
 msgid "Average light"
 msgstr ""
 
+
+# Hades: the test patterns (the core strings 63800-63809)
+#: system/settings/settings.xml
+msgctxt "#55800"
+msgid "Test patterns"
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55801"
+msgid "Show test patterns"
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55802"
+msgid "Calibration patterns made by LibreELEC Hades, played as a video through the same path as your videos: PLUGE, black and white clipping, a grey ramp, grey windows from black to white, window sizes, and the primary and secondary colours. Choose SDR (BT.709), HDR10 (PQ, BT.2020) or Dolby Vision. Each pattern stays on the screen until you change it: Up and Down (or the next and previous chapter buttons) move between patterns, and the chapter list shows them all with their codes. Every sample is coded without loss, so the player decodes exactly the codes in each pattern's name. Press Stop to leave."
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55803"
+msgid "SDR (BT.709)"
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55804"
+msgid "1920x1080, 8 bits: grey from 0 to 100 % in steps of 5 %, colours at 75 and 100 %."
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55805"
+msgid "HDR10 (PQ, BT.2020)"
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55806"
+msgid "3840x2160, 10 bits, mastered for 1000 cd/m²: grey from 0 to 1000 cd/m², colours of P3 and BT.2020."
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55807"
+msgid "Dolby Vision (profile 8.1)"
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55808"
+msgid "The HDR10 patterns, each with its own Dolby Vision metadata. For a display with Dolby Vision."
+msgstr ""
+
+#: system/settings/settings.xml
+msgctxt "#55809"
+msgid "The test patterns are not in this system."
+msgstr ""
