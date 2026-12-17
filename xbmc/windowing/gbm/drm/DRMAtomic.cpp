@@ -11,6 +11,7 @@
 #include "DRMRequestQueue.h"
 #include "DVBridgeRefused.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
+#include "windowing/gbm/HdmiVrrOff.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -309,16 +310,28 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     m_dvFrameIoctls.untested++;
   // Hades: an HDR10+ InfoFrame that the driver refuses takes nothing else of the request with it:
   // the request is tested again without it (CHDR10PlusOutput::Without())
+  // (and HDMI VRR left off for it, CHdmiVrrOff: both go, so that the request is what it would be
+  // without them)
   if (ret < 0 && !strict && m_connector)
   {
     const int error = errno;
     const auto without =
         CHDR10PlusOutput::Without(m_req->Value(m_connector, CHDR10PlusOutput::PROPERTY));
+    const auto withoutVrrOff =
+        CHdmiVrrOff::Without(m_req->Value(m_connector, CHdmiVrrOff::PROPERTY));
+    bool again = false;
     if (without && m_req->AddProperty(m_connector, CHDR10PlusOutput::PROPERTY, *without))
     {
       m_hdr10PlusTestError = error;
-      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without {}",
-                 strerror(error), CHDR10PlusOutput::PROPERTY);
+      again = true;
+    }
+    if (withoutVrrOff && m_req->AddProperty(m_connector, CHdmiVrrOff::PROPERTY, *withoutVrrOff))
+      again = true;
+    if (again)
+    {
+      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without {}{}",
+                 strerror(error), without ? CHDR10PlusOutput::PROPERTY : "",
+                 withoutVrrOff ? (without ? " and HDMI VRR off" : "HDMI VRR off") : "");
       ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
     }
   }
