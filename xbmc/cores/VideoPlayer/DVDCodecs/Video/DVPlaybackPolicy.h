@@ -1680,6 +1680,11 @@ bool Stereo3DAsSdrOf(const CDVDStreamInfo& stream);
 bool WantsConversion(const VideoPicture* picture, int toneMapMethod);
 //! Such pictures could not be shown (the renderer says so): not tried again in this video.
 void ConversionFailed(const char* reason);
+//! Hades: the output did not take HDR10 for a picture rebuilt for it: rebuilt for SDR from there on
+//! where that can be (CWinSystemGbmGLESContext::RefuseDVConversionHdr10()), else as ConversionFailed()
+void ConversionHdr10Refused(const char* reason);
+//! Hades: ... it happened in this video (the decoder decides its stream's target again)
+bool ConversionHdr10WasRefused();
 //! Hades: what the renderer says when it gives the bridge's pictures of a video up
 //! (ConversionFailed(), PlainMappingFailed()) where the last one it could not draw was a field:
 //! Kodi then deinterlaces in the renderer and draws each field alone (RENDER_FLAG_TOP, _BOT), and

@@ -538,8 +538,13 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // as Kodi plays it, through the output of its own picture.
   if (convert && m_passthroughHDR == sdr)
   {
-    DVBRIDGE::ConversionFailed(sdr ? "the output took HDR signalling for a picture mapped to SDR"
-                                   : "the output did not take HDR10");
+    // (Hades: a picture rebuilt for HDR10 that the output did not take is rebuilt for SDR from the
+    // next pictures on, where that can be: a base layer that is no picture by itself would else be
+    // drawn by Kodi's shaders in false colours for the rest of the video)
+    if (sdr)
+      DVBRIDGE::ConversionFailed("the output took HDR signalling for a picture mapped to SDR");
+    else
+      DVBRIDGE::ConversionHdr10Refused("the output did not take HDR10");
     convert = false;
     if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
       CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");

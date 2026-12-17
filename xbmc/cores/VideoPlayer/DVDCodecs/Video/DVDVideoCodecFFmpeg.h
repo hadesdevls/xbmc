@@ -155,6 +155,8 @@ protected:
   //! Hades: the stream is reconstructed and sent as HDR10 where it is not sent natively
   bool m_dvConvert{false};
   //! Hades: ... and mapped to SDR, the output taking no HDR10 (VideoPicture::doviConvertSdr)
+  //! Hades: the output's refusal of HDR10 for this stream was taken (GetPicture())
+  bool m_dvHdr10RefusedSeen = false;
   bool m_dvConvertSdr{false};
   //! Hades: the user chose another output than native for the video (VideoPicture::doviNoNative)
   bool m_dvNoNative{false};
