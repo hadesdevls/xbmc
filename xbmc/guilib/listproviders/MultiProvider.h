@@ -38,9 +38,11 @@ public:
   bool OnContextMenu(const std::shared_ptr<CGUIListItem>& item) override;
 
 protected:
+  IListProvider* GetProvider(const std::shared_ptr<CGUIListItem>& item) const;
+
   using item_key_type = size_t;
   static size_t GetItemKey(std::shared_ptr<CGUIListItem> const& item);
   std::vector<std::unique_ptr<IListProvider>> m_providers;
   std::map<item_key_type, IListProvider*> m_itemMap;
-  CCriticalSection m_section; // protects m_itemMap
+  mutable CCriticalSection m_section; // protects m_itemMap, and nothing else is done with it
 };

@@ -45,7 +45,9 @@
 #include "video/guilib/VideoPlayActionProcessor.h"
 #include "video/guilib/VideoSelectActionProcessor.h"
 
+#include <algorithm>
 #include <atomic>
+#include <iterator>
 #include <memory>
 #include <mutex>
 #include <utility>
@@ -370,8 +372,7 @@ private:
 } // unnamed namespace
 
 CDirectoryProvider::CDirectoryProvider(const TiXmlElement* element, int parentID)
-  : IListProvider(parentID),
-    m_nextJobTimer(this)
+  : IListProvider(parentID)
 {
   assert(element);
   if (!element->NoChildren())
@@ -401,9 +402,14 @@ CDirectoryProvider::CDirectoryProvider(const TiXmlElement* element, int parentID
 }
 
 CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other)
+  : CDirectoryProvider(other, std::unique_lock(other.m_section))
+{
+}
+
+CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other,
+                                       const std::unique_lock<CCriticalSection>&)
   : IListProvider(other),
     m_updateState(UpdateState::INVALIDATED),
-    m_nextJobTimer(this),
     m_url(other.m_url),
     m_target(other.m_target),
     m_sortMethod(other.m_sortMethod),
@@ -411,6 +417,7 @@ CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other)
     m_limit(other.m_limit),
     m_browse(other.m_browse),
     m_currentUrl(other.m_currentUrl),
+    m_currentTargetLabel(other.m_currentTargetLabel),
     m_currentTarget(other.m_currentTarget),
     m_currentSort(other.m_currentSort),
     m_currentLimit(other.m_currentLimit),
@@ -420,7 +427,13 @@ CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other)
 
 CDirectoryProvider::~CDirectoryProvider()
 {
+  // After this a callback of a job that is still running finds that it's not for us, and neither
+  // the timer nor an event can be calling us
   Reset();
+
+  // Nothing is destroyed until that callback has returned
+  if (const auto jobManager{CServiceBroker::GetJobManager()})
+    jobManager->RemoveCallback(this);
 }
 
 std::unique_ptr<IListProvider> CDirectoryProvider::Clone()
@@ -430,15 +443,13 @@ std::unique_ptr<IListProvider> CDirectoryProvider::Clone()
 
 void CDirectoryProvider::StartDirectoryJob()
 {
-  std::unique_lock lock(m_section);
   m_jobPending = false;
   m_lastJobStartedAt = std::chrono::system_clock::now();
-  m_nextJobTimer.Stop();
 
   CLog::Log(LOGDEBUG, "CDirectoryProvider[{}]: refreshing...", m_currentUrl);
   m_jobID = CServiceBroker::GetJobManager()->AddJob(
-      new CDirectoryJob(m_currentUrl, m_target.GetLabel(GetParentId(), false), m_currentSort,
-                        m_currentLimit, m_currentBrowse, GetParentId()),
+      new CDirectoryJob(m_currentUrl, m_currentTargetLabel, m_currentSort, m_currentLimit,
+                        m_currentBrowse, GetParentId()),
       this);
 }
 
@@ -453,9 +464,25 @@ bool CDirectoryProvider::Update(bool forceRefresh)
   fireJob |= UpdateSort();
   fireJob |= UpdateLimit();
   fireJob |= UpdateBrowse();
-  fireJob &= !m_currentUrl.empty();
+  UpdateTarget();
+
+  // destroyed without the lock
+  std::vector<CGUIStaticItemPtr> oldItems;
+  std::vector<CGUIStaticItemPtr> conditionalItems;
 
   std::unique_lock lock(m_section);
+  fireJob &= !m_currentUrl.empty();
+
+  if (m_hasNewItems)
+  {
+    oldItems = std::exchange(m_items, std::move(m_newItems));
+    m_newItems.clear();
+    m_hasNewItems = false;
+    m_conditionalItems.clear();
+    std::ranges::copy_if(m_items, std::back_inserter(m_conditionalItems),
+                         [](const auto& item) { return item->HasVisibleCondition(); });
+  }
+
   if (m_updateState == UpdateState::INVALIDATED)
     fireJob = true;
   else if (m_updateState == UpdateState::DONE)
@@ -490,7 +517,10 @@ bool CDirectoryProvider::Update(bool forceRefresh)
 
   if (!changed)
   {
-    for (const auto& i : m_items)
+    conditionalItems = m_conditionalItems;
+    lock.unlock();
+
+    for (const auto& i : conditionalItems)
       changed |= i->UpdateVisibility(GetParentId());
   }
   return changed; //! @todo Also returned changed if properties are changed (if so, need to update scroll to letter).
@@ -498,26 +528,37 @@ bool CDirectoryProvider::Update(bool forceRefresh)
 
 void CDirectoryProvider::Fetch(std::vector<std::shared_ptr<CGUIListItem>>& items)
 {
-  std::unique_lock lock(m_section);
-  items.clear();
-  for (const auto& i : m_items)
+  std::vector<std::shared_ptr<CGUIListItem>> fetched;
   {
-    if (i->IsVisible())
-      items.push_back(i);
+    std::unique_lock lock(m_section);
+    for (const auto& i : m_items)
+    {
+      if (i->IsVisible())
+        fetched.push_back(i);
+    }
   }
+  // what the caller had is destroyed without the lock
+  items.swap(fetched);
 }
 
 void CDirectoryProvider::Reset()
 {
+  // destroyed without the lock
+  std::unique_ptr<CTimer> timer;
+  std::vector<CGUIStaticItemPtr> items;
+  std::vector<CGUIStaticItemPtr> conditionalItems;
+  std::vector<CGUIStaticItemPtr> newItems;
+  unsigned int jobID;
   {
     std::unique_lock lock(m_section);
-    if (m_jobID)
-      CServiceBroker::GetJobManager()->CancelJob(m_jobID);
-    m_jobID = 0;
+    jobID = std::exchange(m_jobID, 0);
     m_jobPending = false;
     m_lastJobStartedAt = {};
-    m_nextJobTimer.Stop();
-    m_items.clear();
+    timer.swap(m_nextJobTimer);
+    items.swap(m_items);
+    conditionalItems.swap(m_conditionalItems);
+    newItems.swap(m_newItems);
+    m_hasNewItems = false;
     m_currentTarget.clear();
     m_currentUrl.clear();
     m_itemTypes.clear();
@@ -528,22 +569,32 @@ void CDirectoryProvider::Reset()
     m_updateState = UpdateState::OK;
   }
 
-  {
-    std::unique_lock subscriptionLock(m_subscriptionSection);
-    m_subscriber.reset();
-  }
+  if (jobID)
+    CServiceBroker::GetJobManager()->CancelJob(jobID, this);
+
+  // destroyed without the lock
+  std::unique_ptr<CSubscriber> subscriber;
+  std::unique_lock subscriptionLock(m_subscriptionSection);
+  subscriber.swap(m_subscriber);
 }
 
 void CDirectoryProvider::FreeResources(bool immediately)
 {
-  std::unique_lock lock(m_section);
-  for (const auto& item : m_items)
+  std::vector<CGUIStaticItemPtr> items;
+  {
+    std::unique_lock lock(m_section);
+    items = m_items;
+  }
+  for (const auto& item : items)
     item->FreeMemory(immediately);
 }
 
 void CDirectoryProvider::OnJobComplete(unsigned int jobID, bool success, CJob* job)
 {
-  std::unique_lock lock(m_section);
+  // destroyed without the lock
+  std::unique_ptr<CTimer> timer;
+  std::vector<CGUIStaticItemPtr> items;
+
   if (success)
   {
     if (job->GetPendingCallbackCount() > 1)
@@ -551,15 +602,25 @@ void CDirectoryProvider::OnJobComplete(unsigned int jobID, bool success, CJob* j
       // Deep copy items since other callbacks will also receive this job's results,
       // and each container needs independent visibility state and layout
       const auto& sourceItems = static_cast<CDirectoryJob*>(job)->GetItems();
-      m_items.clear();
-      m_items.reserve(sourceItems.size());
+      items.reserve(sourceItems.size());
       for (const auto& item : sourceItems)
-        m_items.emplace_back(std::make_shared<CGUIStaticItem>(*item));
+        items.emplace_back(std::make_shared<CGUIStaticItem>(*item));
     }
     else
     {
-      m_items = static_cast<CDirectoryJob*>(job)->GetItems();
+      items = static_cast<CDirectoryJob*>(job)->GetItems();
     }
+  }
+
+  std::unique_lock lock(m_section);
+  if (jobID != m_jobID)
+    return; // reset meanwhile
+
+  if (success)
+  {
+    // Those that this replaces, if any, were never given to a container
+    items.swap(m_newItems);
+    m_hasNewItems = true;
 
     m_currentTarget = static_cast<CDirectoryJob*>(job)->GetTarget();
     static_cast<CDirectoryJob*>(job)->GetItemTypes(m_itemTypes);
@@ -585,8 +646,9 @@ void CDirectoryProvider::OnJobComplete(unsigned int jobID, bool success, CJob* j
     else
     {
       // Finished job ended before job schedule timeslice was over. Start a new update job delayed.
-      m_nextJobTimer.Start(
-          std::chrono::duration_cast<std::chrono::milliseconds>(nextJobAllowedAt - now));
+      // The timer that started the finished job, if any, may still be about to end.
+      timer = std::exchange(m_nextJobTimer, std::make_unique<CTimer>([this] { OnTimeout(); }));
+      m_nextJobTimer->Start(std::chrono::ceil<std::chrono::milliseconds>(nextJobAllowedAt - now));
     }
   }
 }
@@ -632,9 +694,11 @@ std::string CDirectoryProvider::GetTarget(const CFileItem& item) const
 {
   std::string target = item.GetProperty("node.target").asString();
 
-  std::unique_lock lock(m_section);
   if (target.empty())
+  {
+    std::unique_lock lock(m_section);
     target = m_currentTarget;
+  }
   if (target.empty())
     target = m_target.GetLabel(GetParentId(), false);
 
@@ -748,25 +812,35 @@ bool CDirectoryProvider::IsUpdating() const
 
 bool CDirectoryProvider::UpdateURL()
 {
-  std::string value;
+  const std::string value{m_url.GetLabel(GetParentId(), false)};
   {
     std::unique_lock lock(m_section);
-    value = m_url.GetLabel(GetParentId(), false);
     if (value == m_currentUrl)
       return false;
 
     m_currentUrl = value;
   }
 
+  // the one before is destroyed without the lock
+  std::unique_ptr<CSubscriber> subscriber{GetSubscriber(value, *this)};
   std::unique_lock subscriptionLock(m_subscriptionSection);
-  m_subscriber = GetSubscriber(value, *this);
+  subscriber.swap(m_subscriber);
   return true;
+}
+
+void CDirectoryProvider::UpdateTarget()
+{
+  const std::string value{m_target.GetLabel(GetParentId(), false)};
+
+  std::unique_lock lock(m_section);
+  m_currentTargetLabel = value;
 }
 
 bool CDirectoryProvider::UpdateLimit()
 {
+  const unsigned int value = m_limit.GetIntValue(GetParentId());
+
   std::unique_lock lock(m_section);
-  unsigned int value = m_limit.GetIntValue(GetParentId());
   if (value == m_currentLimit)
     return false;
 
@@ -776,8 +850,9 @@ bool CDirectoryProvider::UpdateLimit()
 
 bool CDirectoryProvider::UpdateBrowse()
 {
-  std::unique_lock lock(m_section);
   const std::string stringValue{m_browse.GetLabel(GetParentId(), false)};
+
+  std::unique_lock lock(m_section);
   BrowseMode value{m_currentBrowse};
   if (StringUtils::EqualsNoCase(stringValue, "always"))
     value = BrowseMode::ALWAYS;
@@ -795,12 +870,13 @@ bool CDirectoryProvider::UpdateBrowse()
 
 bool CDirectoryProvider::UpdateSort()
 {
-  std::unique_lock lock(m_section);
-  SortBy sortMethod(SortUtils::SortMethodFromString(m_sortMethod.GetLabel(GetParentId(), false)));
+  const SortBy sortMethod(
+      SortUtils::SortMethodFromString(m_sortMethod.GetLabel(GetParentId(), false)));
   SortOrder sortOrder(SortUtils::SortOrderFromString(m_sortOrder.GetLabel(GetParentId(), false)));
   if (sortOrder == SortOrder::NONE)
     sortOrder = SortOrder::ASCENDING;
 
+  std::unique_lock lock(m_section);
   if (sortMethod == m_currentSort.sortBy && sortOrder == m_currentSort.sortOrder)
     return false;
 

@@ -72,6 +72,10 @@ public:
    */
   bool IsVisible() const;
 
+  /*! \brief whether this item has a visible condition
+   */
+  bool HasVisibleCondition() const { return m_visCondition != nullptr; }
+
   /*! \brief set a visible condition for this item.
    \param condition the condition to use.
    \param context the context for the condition (typically a window id).

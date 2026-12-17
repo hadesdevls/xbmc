@@ -47,21 +47,21 @@ bool CMultiProvider::Update(bool forceRefresh)
 
 void CMultiProvider::Fetch(std::vector<std::shared_ptr<CGUIListItem>>& items)
 {
-  std::unique_lock lock(m_section);
+  std::map<item_key_type, IListProvider*> itemMap;
   std::vector<std::shared_ptr<CGUIListItem>> subItems;
   items.clear();
-  m_itemMap.clear();
   for (auto const& provider : m_providers)
   {
     provider->Fetch(subItems);
     for (const auto& item : subItems)
     {
-      auto key = GetItemKey(item);
-      m_itemMap[key] = provider.get();
+      itemMap[GetItemKey(item)] = provider.get();
       items.push_back(item);
     }
-    subItems.clear();
   }
+
+  std::unique_lock lock(m_section);
+  m_itemMap.swap(itemMap);
 }
 
 bool CMultiProvider::IsUpdating() const
@@ -91,35 +91,28 @@ void CMultiProvider::FreeResources(bool immediately)
 
 bool CMultiProvider::OnClick(const std::shared_ptr<CGUIListItem>& item)
 {
-  std::unique_lock lock(m_section);
-  auto key = GetItemKey(item);
-  auto it = m_itemMap.find(key);
-  if (it != m_itemMap.end())
-    return it->second->OnClick(item);
-  else
-    return false;
+  IListProvider* provider{GetProvider(item)};
+  return provider && provider->OnClick(item);
 }
 
 bool CMultiProvider::OnInfo(const std::shared_ptr<CGUIListItem>& item)
 {
-  std::unique_lock lock(m_section);
-  auto key = GetItemKey(item);
-  auto it = m_itemMap.find(key);
-  if (it != m_itemMap.end())
-    return it->second->OnInfo(item);
-  else
-    return false;
+  IListProvider* provider{GetProvider(item)};
+  return provider && provider->OnInfo(item);
 }
 
 bool CMultiProvider::OnContextMenu(const std::shared_ptr<CGUIListItem>& item)
 {
+  IListProvider* provider{GetProvider(item)};
+  return provider && provider->OnContextMenu(item);
+}
+
+IListProvider* CMultiProvider::GetProvider(const std::shared_ptr<CGUIListItem>& item) const
+{
+  // Only to find it: what it does with the item may take any other lock
   std::unique_lock lock(m_section);
-  auto key = GetItemKey(item);
-  auto it = m_itemMap.find(key);
-  if (it != m_itemMap.end())
-    return it->second->OnContextMenu(item);
-  else
-    return false;
+  const auto it = m_itemMap.find(GetItemKey(item));
+  return it != m_itemMap.end() ? it->second : nullptr;
 }
 
 CMultiProvider::item_key_type CMultiProvider::GetItemKey(std::shared_ptr<CGUIListItem> const& item)
