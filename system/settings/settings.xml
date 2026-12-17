@@ -4923,7 +4923,7 @@
         <constraints>
           <allowempty>true</allowempty>
           <writable>false</writable>
-          <masking>.cube|.3dl|.3dlut</masking>
+          <masking>.cube|.3dl|.3dlut|.cal</masking>
         </constraints>
         <control type="button" format="file">
           <heading>62803</heading>
@@ -4944,7 +4944,7 @@
         <constraints>
           <allowempty>true</allowempty>
           <writable>false</writable>
-          <masking>.cube|.3dl|.3dlut</masking>
+          <masking>.cube|.3dl|.3dlut|.cal</masking>
         </constraints>
         <control type="button" format="file">
           <heading>62805</heading>
