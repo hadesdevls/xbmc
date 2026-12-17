@@ -1254,7 +1254,7 @@ void CDVBridgeGLES::LogNotes()
                 "in the first picture; its average of maxRGB {:.0f} cd/m2) instead of from the "
                 "peak of the mastering display; no tone curve of its own is used (the first "
                 "picture that has them)",
-                to, m_convertMapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
+                to, dvbridge_hdr10_curve_name(m_convertMapping.curve),
                 brightest, static_cast<double>(h.scene_avg));
   }
   if (notes.hdr10plus_ll_failed)

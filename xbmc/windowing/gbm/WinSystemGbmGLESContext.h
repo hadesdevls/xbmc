@@ -366,9 +366,12 @@ public:
    *        mapping to an HDR10 display say
    */
   //! \param plain Hades: for a picture that is not reconstructed (RenderPlainMapping()), with sdr
+  //! \param libplaceboKnee Hades: to SDR, with the BT.2390 curve of libplacebo's knee (the tone
+  //!        mapping method of the video is VS_TONEMAPMETHOD_BT2390_LIBPLACEBO)
   dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture,
                                                 bool sdr = false,
-                                                bool plain = false);
+                                                bool plain = false,
+                                                bool libplaceboKnee = false);
   /*!
    * \brief Hades: the mapping of Dolby Vision Low-Latency to the display (NativeDVLowLatency()), taken
    * when a renderer that draws natively is configured: the BT.2390 curve guided by each scene's level 1

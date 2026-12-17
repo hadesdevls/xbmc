@@ -1246,7 +1246,7 @@ enum class ConversionTarget
  * One whose base layer is no picture by itself (BaseLayerIsNoPicture(): profile 5): played as
  * Kodi plays it, its colours are wrong (green and purple), and the reconstruction is the only
  * picture there is. And, where the tone mapping method of the video is that of a reference
- * display (VS_TONEMAPMETHOD_BT2390), one whose base layer is the HDR10 version of the film
+ * display (IsReferenceToneMapMethod()), one whose base layer is the HDR10 version of the film
  * (BaseLayerIsHdr10(): profile 7, with a full or a minimal enhancement layer, and 8.1): that
  * method maps the base layer with the static metadata of the stream, which is another grade than
  * the reconstruction and its metadata of each picture. Mapped the same way, the reconstruction is
@@ -1343,7 +1343,7 @@ constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
  *        reconstructed profile 5 one is, where the output takes no HDR
  *
  * Where the tone mapping method of the video is that of a reference display
- * (VS_TONEMAPMETHOD_BT2390): the BT.2390 curve guided by the stream's HDR10 metadata, the
+ * (IsReferenceToneMapMethod()): the BT.2390 curve guided by the stream's HDR10 metadata, the
  * perceptual gamut mapping into BT.709, HDR reference white at the display's white
  * (dvbridge_sdr_mapping()). Kodi's own methods stay as they were. Only a picture whose colour the
  * bridge takes: BT.2020 primaries, the matrix of BT.2020 for non-constant luminance, and HLG, or PQ

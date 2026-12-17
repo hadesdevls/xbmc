@@ -200,6 +200,11 @@ protected:
   std::atomic<bool> m_dvConvert{false};
   //! Hades: ... mapped to SDR, the output taking no HDR10 (VideoPicture::doviConvertSdr)
   std::atomic<bool> m_dvConvertSdr{false};
+  //! Hades: the tone mapping method of the video asks for the BT.2390 curve with libplacebo's
+  //! knee (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO) for a mapping to SDR; and what the renderer was
+  //! configured with (a mapping to SDR is taken again when that changes)
+  bool LibplaceboKneeWanted() const;
+  bool m_dvLibplaceboKnee = false;
   //! Hades: the frame that is drawn now goes out with HDR10+ metadata made of its rebuilt picture
   //! (Dolby Vision sent as HDR10+, RenderUpdate())
   bool m_dvPlusQueued = false;

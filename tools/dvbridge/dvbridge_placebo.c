@@ -152,7 +152,8 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     } else if (!dvbridge_hdr10_gamut_xy(m->gamut, xy)) {
         return false;
     }
-    if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390)
+    if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390 &&
+        m->curve != DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO)
         return false;
     /* Hades: a black of the display, of an HDR10 target only, at most DVBRIDGE_HDR10_BLACK_MAX (and so
      * far below the lowest peak); an SDR target keeps the black of BT.1886 */
