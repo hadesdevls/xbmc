@@ -154,6 +154,11 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
   applyMode = CServiceBroker::GetWinSystem()->GetStereoOutputArrangement(
       applyMode, mode == RenderStereoMode::AUTO);
 
+  // Hades: the mode in use asked for again (a stream change, the same mode chosen) is named for what
+  // asks for it now (LabelOfOutput(), STEREO_OUTPUT::EntryOfModeInUse())
+  if (applyMode == currentMode)
+    m_drawnForFramePacking = KODI::GUILIB::STEREO_OUTPUT::DrawnForFramePacking(applyMode, wanted);
+
   if (applyMode != currentMode && applyMode >= RenderStereoMode::OFF)
   {
     if (CServiceBroker::GetRenderSystem()->SupportsStereo(applyMode))
@@ -262,6 +267,11 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
   if (mode == RenderStereoMode::OFF)
     mode = GetStereoModeOfPlayingVideo();
 
+  // Hades: over/under drawn for frame packing is the automatic mode's: "Same as movie" is the entry
+  // preselected, named with the output, and kept when the list is closed without a choice (issue #33)
+  const RenderStereoMode entryInUse =
+      KODI::GUILIB::STEREO_OUTPUT::EntryOfModeInUse(mode, m_drawnForFramePacking);
+
   CGUIDialogSelect* pDlgSelect = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
   pDlgSelect->Reset();
 
@@ -281,7 +291,7 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
       const std::string label = GetLabelForStereoMode(static_cast<RenderStereoMode>(i));
       pDlgSelect->Add(label);
       // (Hades: side by side with each eye whole, where it was asked for, is the one selected)
-      if (mode == selectableMode &&
+      if (entryInUse == selectableMode &&
           !(selectableMode == RenderStereoMode::SPLIT_VERTICAL && m_wholeEyesAsked))
         pDlgSelect->SetSelected(label);
     }
@@ -294,7 +304,7 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
       selectableModes.push_back(RenderStereoMode::SPLIT_VERTICAL_FULL);
       const std::string label = GetLabelForStereoMode(RenderStereoMode::SPLIT_VERTICAL_FULL);
       pDlgSelect->Add(label);
-      if (mode == RenderStereoMode::SPLIT_VERTICAL && m_wholeEyesAsked)
+      if (entryInUse == RenderStereoMode::SPLIT_VERTICAL && m_wholeEyesAsked)
         pDlgSelect->SetSelected(label);
     }
 
@@ -302,7 +312,14 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
     if (i == static_cast<int>(RenderStereoMode::OFF))
     {
       selectableModes.push_back(RenderStereoMode::AUTO);
-      pDlgSelect->Add(GetLabelForStereoMode(RenderStereoMode::AUTO));
+      std::string label = GetLabelForStereoMode(RenderStereoMode::AUTO);
+      if (entryInUse == RenderStereoMode::AUTO)
+      {
+        label += " (" + LabelOfOutput(mode) + ")";
+        pDlgSelect->SetSelected(pDlgSelect->Add(label));
+      }
+      else
+        pDlgSelect->Add(label);
     }
   }
 
@@ -312,7 +329,7 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
   if (iItem > -1 && pDlgSelect->IsConfirmed())
     mode = selectableModes[iItem];
   else
-    mode = GetStereoMode();
+    mode = entryInUse == RenderStereoMode::AUTO ? RenderStereoMode::AUTO : GetStereoMode();
 
   return mode;
 }
@@ -475,13 +492,15 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
       m_wholeEyesAsked = false;
       m_wholeEyesShown = CServiceBroker::GetWinSystem()->SetStereoWholeEyes(false);
     }
+    // Hades: over/under drawn for frame packing is named so, by every reader, for as long as the mode
+    // that SetStereoMode() set is in use; a change of the setting from anywhere else is the mode it
+    // is
+    m_drawnForFramePacking =
+        KODI::GUILIB::STEREO_OUTPUT::KeptForFramePacking(m_drawnForFramePacking, m_settingFromHere);
     RenderStereoMode mode = GetStereoMode();
     CLog::Log(LOGDEBUG, "StereoscopicsManager: stereo mode setting changed to {}",
               ConvertGuiStereoModeToString(mode));
     ApplyStereoMode(mode);
-    // Hades: said once, for the mode that SetStereoMode() set; a change of the setting from
-    // anywhere else is said as the mode it is
-    m_drawnForFramePacking = false;
   }
 }
 
@@ -621,6 +640,11 @@ void CStereoscopicsManager::ApplyStereoMode(const RenderStereoMode mode, bool no
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36501),
           LabelOfOutput(mode));
   }
+}
+
+std::string CStereoscopicsManager::GetLabelOfModeInUse() const
+{
+  return LabelOfOutput(GetStereoMode());
 }
 
 std::string CStereoscopicsManager::LabelOfOutput(RenderStereoMode mode) const
