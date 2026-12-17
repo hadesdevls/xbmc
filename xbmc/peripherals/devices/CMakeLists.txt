@@ -25,6 +25,7 @@ set(HEADERS Peripheral.h
 if(TARGET ${APP_NAME_LC}::CEC)
   list(APPEND SOURCES PeripheralCecAdapter.cpp)
   list(APPEND HEADERS PeripheralCecAdapter.h
+                      PeripheralCecKeys.h
                       PeripheralCecPicture.h)
 endif()
 
