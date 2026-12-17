@@ -19,6 +19,7 @@
 #include "messaging/ApplicationMessenger.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
+#include "utils/log.h"
 
 #include <cmath>
 #include <string.h>
@@ -105,6 +106,8 @@ JSONRPC_STATUS CApplicationOperations::SetMute(const std::string &method, ITrans
 
 JSONRPC_STATUS CApplicationOperations::Quit(const std::string &method, ITransportLayer *transport, IClient *client, const CVariant &parameterObject, CVariant &result)
 {
+  // Hades: who asked for it
+  CLog::Log(LOGINFO, "Power: quit Kodi, asked over JSON-RPC (Application.Quit)");
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_QUIT);
   return ACK;
 }

@@ -13,6 +13,7 @@
 #include "messaging/ApplicationMessenger.h"
 #include "powermanagement/PowerManager.h"
 #include "utils/Variant.h"
+#include "utils/log.h"
 
 using namespace JSONRPC;
 
@@ -44,6 +45,8 @@ JSONRPC_STATUS CSystemOperations::Shutdown(const std::string &method, ITransport
 {
   if (CServiceBroker::GetPowerManager().CanPowerdown())
   {
+    // Hades: who asked for it
+    CLog::Log(LOGINFO, "Power: power off, asked over JSON-RPC (System.Shutdown)");
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_POWERDOWN);
     return ACK;
   }
@@ -55,6 +58,8 @@ JSONRPC_STATUS CSystemOperations::Suspend(const std::string &method, ITransportL
 {
   if (CServiceBroker::GetPowerManager().CanSuspend())
   {
+    // Hades: who asked for it
+    CLog::Log(LOGINFO, "Power: suspend, asked over JSON-RPC (System.Suspend)");
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SUSPEND);
     return ACK;
   }
@@ -66,6 +71,8 @@ JSONRPC_STATUS CSystemOperations::Hibernate(const std::string &method, ITranspor
 {
   if (CServiceBroker::GetPowerManager().CanHibernate())
   {
+    // Hades: who asked for it
+    CLog::Log(LOGINFO, "Power: hibernate, asked over JSON-RPC (System.Hibernate)");
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_HIBERNATE);
     return ACK;
   }
@@ -77,6 +84,8 @@ JSONRPC_STATUS CSystemOperations::Reboot(const std::string &method, ITransportLa
 {
   if (CServiceBroker::GetPowerManager().CanReboot())
   {
+    // Hades: who asked for it
+    CLog::Log(LOGINFO, "Power: reboot, asked over JSON-RPC (System.Reboot)");
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
     return ACK;
   }
