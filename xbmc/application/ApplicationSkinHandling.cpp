@@ -161,6 +161,20 @@ bool CApplicationSkinHandling::LoadSkin(const std::string& skinID)
   const std::string langPath = URIUtils::AddFileToFolder(skin->Path(), "language/");
   CServiceBroker::GetResourcesComponent().GetLocalizeStrings().LoadAddonStrings(
       langPath, settings->GetString(CSettings::SETTING_LOCALE_LANGUAGE), skin->ID());
+  // Hades: the player information of Hades says its words with Estuary's strings in every skin
+  // ($ADDON[skin.estuary n] in system/hades, for a skin without its pages). The strings of an
+  // add-on are loaded from its resources/language/ (CLangInfo::SetLanguage()), and those of a skin
+  // from its language/ only while it is the skin: with another skin, Estuary's are loaded here too
+  // (again with each language, which reloads the skin).
+  if (skin->ID() != "skin.estuary")
+  {
+    ADDON::AddonPtr estuary;
+    if (CServiceBroker::GetAddonMgr().GetAddon("skin.estuary", estuary, ADDON::AddonType::SKIN,
+                                               ADDON::OnlyEnabled::CHOICE_NO))
+      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().LoadAddonStrings(
+          URIUtils::AddFileToFolder(estuary->Path(), "language/"),
+          settings->GetString(CSettings::SETTING_LOCALE_LANGUAGE), "skin.estuary");
+  }
   skin->LoadTimers();
 
   const auto start = std::chrono::steady_clock::now();
