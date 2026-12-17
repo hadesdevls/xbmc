@@ -528,6 +528,9 @@ bool COutputHandover::TakeOver(
   kind.aviBt2020 = m_aviBt2020 && standard &&
                    (driver == Driver::NVIDIA_DRM || connector->SupportsProperty(KERNEL_AVI_BT2020));
   m_aviBt2020Taken = kind.aviBt2020;
+  // Hades: the content type of the AVI InfoFrame (SetContentType()), where the connector has it
+  kind.contentType =
+      m_contentType && connector->SupportsProperty("content type") ? m_contentType : nullptr;
   if (m_aviBt2020)
     CLog::Log(LOGINFO, "DVBridge: the AVI InfoFrame of the tunnel {}",
               kind.aviBt2020 ? (driver == Driver::NVIDIA_DRM
