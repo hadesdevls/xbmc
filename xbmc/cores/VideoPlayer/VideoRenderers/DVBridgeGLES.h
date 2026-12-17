@@ -48,6 +48,10 @@ public:
   bool Direct() const { return m_prepared && m_direct; }
   //! The prepared frame was drawn with the residual of its enhancement layer
   bool PreparedResidual() const { return m_pendingDetail.fel; }
+  //! Hades: the fidelity step-down level of the frames prepared from now on (see
+  //! dvbridge_render_set_step()). 0, the faithful picture, until it is set; Reset() keeps it
+  void SetStepLevel(int level) { dvbridge_render_set_step(m_renderer, level); }
+  int StepLevel() const { return dvbridge_render_step(m_renderer); }
   /*!
    * \brief What the work of preparing a frame depends on, from its metadata, before it is prepared
    * \param enhancement the frame comes with a picture of its enhancement layer

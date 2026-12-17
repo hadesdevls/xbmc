@@ -27,6 +27,7 @@ struct dvbridge_renderer {
      * once it has failed with it and not without it in two frames in a row. */
     bool early_mask, early_off, early_unusable[2];
     unsigned char early_failures[2];
+    int step; /* Hades: dvbridge_render_set_step() */
 };
 
 struct active_mask {
@@ -283,6 +284,21 @@ static void restore_gl_state(const struct saved_gl_state *s)
     }
 }
 
+/* Hades: the upscalers of a step-down level (dvbridge_render_set_step()). Bilinear, not libplacebo's
+ * bicubic: measured, bicubic is further from the faithful picture. The chroma of the base layer is
+ * scaled up with plane_upscaler, and the planes of the enhancement layer would take that one too:
+ * until their own level comes they get the faithful one of their own (libplacebo-9920). */
+static void step_down(struct pl_render_params *params, int level)
+{
+    if (level < 1)
+        return;
+    const struct pl_filter_config *faithful =
+        params->plane_upscaler ? params->plane_upscaler : params->upscaler;
+    params->plane_upscaler = &pl_filter_bilinear;
+    params->el_chroma_upscaler = level >= 2 ? &pl_filter_bilinear : faithful;
+    params->el_luma_upscaler = level >= 3 ? &pl_filter_bilinear : faithful;
+}
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip,
@@ -346,6 +362,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     // Own exact PQ-zero borders below. Do not translate an sRGB clear color
     // through the output transfer function or clear a full-raster frame twice.
     params.border = PL_CLEAR_SKIP;
+    step_down(&params, r->step);
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins))
         return false;
@@ -555,6 +572,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.frame_mixer = NULL;
     params.skip_caching_single_frame = true;
     params.border = PL_CLEAR_SKIP;
+    step_down(&params, r->step);
     bool clamped = false;
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
@@ -631,4 +649,15 @@ void dvbridge_render_allow_early_mask(struct dvbridge_renderer *r, bool allow)
 {
     if (r)
         r->early_off = !allow;
+}
+
+void dvbridge_render_set_step(struct dvbridge_renderer *r, int level)
+{
+    if (r)
+        r->step = level < 0 ? 0 : level >= DVBRIDGE_STEP_LEVELS ? DVBRIDGE_STEP_LEVELS - 1 : level;
+}
+
+int dvbridge_render_step(const struct dvbridge_renderer *r)
+{
+    return r ? r->step : 0;
 }
