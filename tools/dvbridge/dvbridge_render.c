@@ -90,6 +90,8 @@ struct dvbridge_renderer {
     /* Hades: the base layer is SDR, in BT.1886 (dvbridge_render_set_base_sdr()); the last render of
      * such a picture was not composed so (base_sdr_refused) */
     bool base_sdr, base_sdr_refused;
+    /* Hades: how the last render composed its picture (dvbridge_render_composed()) */
+    int composed;
     /* Hades: the transport state that the candidates are prepared from: that of another renderer
      * during dvbridge_render_reference(), else NULL (this renderer's own context) */
     const struct dvbridge_context *serializer;
@@ -924,6 +926,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     bool ok = pl_render_image(r->renderer, &image, &frame, &params) && *composed;
     /* Hades: a base layer in BT.1886 is composed as clause 5.5 says or not at all */
     r->base_sdr_refused = r->base_sdr && !*composed;
+    r->composed = ok ? DVBRIDGE_COMPOSED_CCM : DVBRIDGE_COMPOSED_NONE;
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !errors.errors && !errors.num_disabled_hooks;
     const unsigned composed_luma = ok ? pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL) : 0;
@@ -1173,6 +1176,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     time_render(r, &params);
     r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
     r->base_sdr_refused = r->base_sdr && !ccm_composed;
+    r->composed = !r->ready      ? DVBRIDGE_COMPOSED_NONE
+                  : ccm_composed ? DVBRIDGE_COMPOSED_CCM
+                                 : DVBRIDGE_COMPOSED_RESHAPING;
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
@@ -1750,6 +1756,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
     r->base_sdr_refused = r->base_sdr && !plain && !ccm_composed;
+    r->composed = !ok || plain   ? DVBRIDGE_COMPOSED_NONE
+                  : ccm_composed ? DVBRIDGE_COMPOSED_CCM
+                                 : DVBRIDGE_COMPOSED_RESHAPING;
     if (ok) {
         r->hdr10_shown = into;
         r->hdr10_whole = true;
@@ -1899,6 +1908,11 @@ void dvbridge_render_set_base_sdr(struct dvbridge_renderer *r, bool sdr)
 {
     if (r)
         r->base_sdr = sdr;
+}
+
+int dvbridge_render_composed(const struct dvbridge_renderer *r)
+{
+    return r ? r->composed : DVBRIDGE_COMPOSED_NONE;
 }
 
 bool dvbridge_render_base_sdr_refused(const struct dvbridge_renderer *r)

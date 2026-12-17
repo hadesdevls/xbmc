@@ -265,6 +265,16 @@ bool dvbridge_render_ccm_composer(const struct dvbridge_renderer *renderer);
  * reshaping, as before, to compare on hardware. A picture outside the clause's scope is composed
  * by libplacebo's reshaping either way (libplacebo logs why). */
 void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *renderer, bool use);
+/* Hades: how the picture of the last render was composed, which is not always what was asked for
+ * (dvbridge_render_use_ccm_composer()): DVBRIDGE_COMPOSED_CCM as the composer of ETSI GS CCM 001
+ * composes it; DVBRIDGE_COMPOSED_RESHAPING by libplacebo's own reshaping, which the setting asks for,
+ * or where the composer does not cover the picture (MMR on the luma, a layer of another size...:
+ * libplacebo logs why) or failed on the GPU; DVBRIDGE_COMPOSED_NONE before a render, after one that
+ * failed, and for a picture that is no Dolby Vision one (dvbridge_render_plain()). */
+#define DVBRIDGE_COMPOSED_NONE 0
+#define DVBRIDGE_COMPOSED_CCM 1
+#define DVBRIDGE_COMPOSED_RESHAPING 2
+int dvbridge_render_composed(const struct dvbridge_renderer *renderer);
 /* Hades: the base layer of the pictures that follow is SDR, in Recommendation ITU-R BT.1886 (a Dolby
  * Vision configuration with base layer signal compatibility 2: profile 8.2). ETSI GS CCM 001 then
  * composes its samples at 14 bits and converts them to SMPTE ST 2084 (clause 5.5), which libplacebo

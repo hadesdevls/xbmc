@@ -149,6 +149,8 @@ public:
     bool layerNotDecoded = false; //!< Hades: that layer was not decoded: no residual (MEL)
     bool fel = false; //!< the enhancement layer reconstructs residuals (NLQ active)
     bool felWithoutLayer = false; //!< FEL drawn without its residual (layer resynchronizing)
+    //! Hades: how the picture was composed (dvbridge_render_composed(): DVBRIDGE_COMPOSED_*)
+    int composed = 0;
     bool cm4 = false; //!< content mapping v4.0 levels are present
     //! Hades: the v4.0 part of its content mapping was left out for a display of display
     //! management 2 or 3: that version (0: nothing was left out)
@@ -358,6 +360,8 @@ public:
   //! copies), its size, and the place of the picture in it (from its top left): for what measures it
   //! (Dolby Vision sent as HDR10+). false when there is none.
   bool ConversionPicture(unsigned int& texture, int& width, int& height, dvbridge_view& place) const;
+  //! Hades: how the last picture that was reconstructed was composed (DVBRIDGE_COMPOSED_*)
+  int ConversionComposed() const { return m_convertComposed; }
   /*!
    * \brief What an HDR10 output is told of such a picture
    * \param[out] output the picture as it is sent: PQ, BT.2020, 10 bits; the luminance of the
@@ -472,6 +476,8 @@ private:
   unsigned int m_convertedFel = 0; //!< ... with the residual of their enhancement layer
   unsigned int m_convertFailed = 0; //!< ... that could not be
   const char* m_convertLayers = ""; //!< see ConversionLayers()
+  int m_convertComposed = 0; //!< see ConversionComposed()
+  unsigned int m_convertedReshaped = 0; //!< ... of them composed by libplacebo's reshaping
   dvbridge_hdr10_mapping m_convertMapping{}; //!< see SetConversionMapping()
   bool m_convertMappingSet = false;
   //! Hades: the pictures are kept as 10-bit codes (SetConversionTarget()); -1 before it is told
