@@ -17,9 +17,10 @@ public:
   enum class Backend
   {
     NONE,
-    //! i915/xe with the dvbridge kernel patches: DVBRIDGE_DV_STANDARD_LAB. The kernel builds
-    //! the Dolby VSIF and rejects any scanout that is not bit exact.
-    INTEL,
+    //! A kernel driver with the dvbridge connector property DVBRIDGE_DV_STANDARD_LAB (i915/xe
+    //! with CroqueMr's fork patches, amdgpu with the Hades patch): the kernel builds the Dolby
+    //! VSIF and the AVI InfoFrame and rejects any scanout that is not bit exact.
+    KERNEL,
     //! nvidia-drm 615.71.09 or later with the "max bpc" property, on HDMI: user space supplies
     //! the Dolby VSIF through NV_HDMI_VSIF_METADATA, and the scanout is kept bit exact by
     //! neutral colour settings, 8 bpc and no dithering.
