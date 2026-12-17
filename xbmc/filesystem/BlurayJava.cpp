@@ -20,6 +20,7 @@
 #include "utils/log.h"
 
 #include <cstdlib>
+#include <fstream>
 
 #include <libbluray/bluray.h>
 
@@ -48,6 +49,24 @@ BdjFacts GatherBdjFacts(bool libjvmDetected, bool bdjHandled)
     facts.javaHome = home;
   if (const char* path = std::getenv("LD_LIBRARY_PATH"))
     facts.libraryPath = path;
+  // which Java that is: the "release" file every JDK and JRE since 8 has in its folder
+  if (!facts.javaHome.empty())
+  {
+    std::ifstream release(std::string(WithoutEndSlashes(facts.javaHome)) + "/release");
+    std::string line;
+    while (std::getline(release, line))
+    {
+      constexpr std::string_view key = "JAVA_VERSION=";
+      if (line.compare(0, key.size(), key) != 0)
+        continue;
+      std::string value = line.substr(key.size());
+      StringUtils::Trim(value);
+      StringUtils::Trim(value, "\"");
+      if (value.size() < 32)
+        facts.javaVersion = value;
+      break;
+    }
+  }
 
   ADDON::AddonPtr addon;
   if (CServiceBroker::GetAddonMgr().GetAddon(std::string(JRE_ADDON_ID), addon,
@@ -85,6 +104,12 @@ std::string BdjUserText(const BdjReport& report)
                                                        : report.facts.javaHome);
   else if (report.state == BdjState::NO_JAR)
     StringUtils::Replace(text, "{0}", report.version);
+  else if (report.state == BdjState::RUNTIME_TOO_NEW)
+    StringUtils::Replace(text, "{0}", report.facts.javaVersion);
+  else if (report.state == BdjState::START_FAILED)
+    StringUtils::Replace(text, "{0}",
+                         report.facts.javaHome.empty() ? std::string("JAVA_HOME")
+                                                       : report.facts.javaHome);
   return text;
 }
 
@@ -97,6 +122,15 @@ void NotifyBdj(const BdjReport& report)
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Warning,
       CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(29803), text, 12000);
+}
+
+void ReportBdjError(const BdjReport& opened, std::string_view where)
+{
+  BdjReport report = opened;
+  if (report.state == BdjState::READY)
+    report.state = BdjState::START_FAILED;
+  CLog::Log(LOGWARNING, "{} - {}", where, DescribeBdj(report.state, report.facts, report.version));
+  NotifyBdj(report);
 }
 
 } // namespace BLURAYJAVA
