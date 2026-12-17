@@ -130,6 +130,8 @@ public:
     //! the cache thread, when the source failed with nothing left in the cache: true when it is
     //! reopened (after a pause), false when the cache gives up on it (m_sourceFailed, or its end)
     bool ReopenStalledSource(ssize_t iRead);
+    //! Hades: the room ahead of the reader of the cache in use, after a Reset() of it
+    void FollowForwardSize();
 
     std::unique_ptr<CCacheStrategy> m_pCache;
     int m_seekPossible = 0;
@@ -148,7 +150,8 @@ public:
     uint32_t m_writeRateActual = 0;
     uint32_t m_writeRateLowSpeed = 0;
     int64_t m_forwardCacheSize = 0;
-    int64_t m_maxForward = 0;
+    //! (Hades: atomic: the cache thread follows the room ahead of the zones, IoControl() reads it)
+    std::atomic<int64_t> m_maxForward{0};
     bool m_bFilling = false;
     int m_sourceReopens = 0; // consecutive reopens of a source that stopped before the end
     std::atomic<int64_t> m_fileSize;
