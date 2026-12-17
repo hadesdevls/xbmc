@@ -153,6 +153,7 @@
 #include "utils/TimeUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
+#include "utils/ModeChangeTime.h"
 #include "utils/log.h"
 #include "video/PlayerController.h"
 #include "video/VideoLibraryQueue.h"
@@ -1855,6 +1856,8 @@ void CApplication::EndPass(std::chrono::steady_clock::time_point start,
   m_passMark = now;
   if (m_stallWatch)
     m_stallWatch->Mark();
+  // Hades: the commits that changed the display mode during this pass (CModeChangeTime)
+  const long long modeChangeMs = CModeChangeTime::TakeMs();
   if (m_passDepth > 0)
     m_passDepth--;
 
@@ -1876,10 +1879,15 @@ void CApplication::EndPass(std::chrono::steady_clock::time_point start,
     return;
 
   CLog::Log(LOGINFO,
-            "GUI: a pass of the {} loop took {} ms (process {}, frame move {}, render {}); window "
+            "GUI: a pass of the {} loop took {} ms (process {}, frame move {}, render {}{}); window "
             "{}; {} more since the last report",
             nested ? "nested" : "main", PassMs(now - start), PassMs(processed - start),
-            PassMs(moved - processed), PassMs(now - moved), PassWindows(), m_passesUnreported);
+            PassMs(moved - processed), PassMs(now - moved),
+            modeChangeMs > 0 ? StringUtils::Format("; a change of the display mode took {} ms of it, "
+                                                   "in the kernel and the display",
+                                                   modeChangeMs)
+                             : std::string(),
+            PassWindows(), m_passesUnreported);
   m_passesUnreported = 0;
 }
 
