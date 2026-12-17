@@ -234,9 +234,12 @@ public:
   //!        draws its frame at every refresh, also while it is paused, and a picture that is
   //!        asked for again at the same place is not reconstructed again
   //! \return false when it could not be. The picture before it is still there when nothing of
-  //!         this one was drawn (its metadata does not hold, a layer cannot be imported); when
-  //!         the draw itself failed there is no whole picture, and CopyConversion() fails
-  //!         until one is drawn. Such a picture is tried again when it is asked for again.
+  //!         this one was drawn (its metadata does not hold, a layer cannot be imported) and,
+  //!         Hades, also when the draw itself failed halfway: the engine draws into a second
+  //!         picture while it keeps the last whole one (dvbridge_render_hdr10_last()). Only where
+  //!         the GPU does not give that second picture is there none after such a failure, and
+  //!         CopyConversion() fails until one is drawn. Such a picture is tried again when it is
+  //!         asked for again.
   bool PrepareConversion(const Layer& base,
                          const AVFrame* enhancement,
                          const CDVMetadataBuffer& metadata,

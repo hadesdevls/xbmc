@@ -1244,8 +1244,9 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
 
 bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer, int width, int height, bool limited)
 {
-  // The picture just reconstructed, or the one before it when nothing of this one was drawn: the
-  // texture still holds that one, at its place. None when the draw of this one failed.
+  // The picture just reconstructed, or the one before it when this one was not: the engine keeps
+  // the last whole one, at its place (Hades: also when the draw of this one failed halfway; none
+  // only where the GPU did not give the engine a second picture to draw into).
   const pl_tex picture = m_renderer ? dvbridge_render_hdr10_last(m_renderer) : nullptr;
   if (!picture || !m_copier || width != m_convertWidth || height != m_convertHeight)
     return false;
