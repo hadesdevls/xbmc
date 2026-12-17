@@ -184,6 +184,7 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
     return false;
   m_saved = std::move(saved);
   m_owner = &drm;
+  m_backend = backend;
   for (const auto& property : m_saved)
     CLog::Log(LOGDEBUG, "DVBridge: capture object={} property={} original={} transport={}",
               property.object->GetId(), property.name, property.original, property.transport);

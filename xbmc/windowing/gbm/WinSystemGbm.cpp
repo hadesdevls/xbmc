@@ -752,13 +752,52 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
             (format == DRM_FORMAT_XRGB8888 || format == DRM_FORMAT_ARGB8888) && mode &&
             IsDVTransportMode(*mode);
   }
-  if (valid)
-    valid = state.Stage(*drm, restore);
-  // Entering and leaving the transport change the output (depth, dither, InfoFrames) and need a
-  // modeset; the transport frames in between change only the framebuffer. A modeset still
-  // pending in Kodi (m_need_modeset) is allowed by FlipPageTransactional() itself.
-  const bool modeset = restore || !state.TransportLive();
-  const bool accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset);
+  bool accepted = false;
+  bool inPlace = true;
+  // nvidia-drm: leaving the transport raises the depth from 8 bpc to the driver's choice on the
+  // same mode, which NVKMS applies to the running head, and moves the HDMI link from an
+  // unscrambled to a scrambled TMDS rate at 2160p24 to 30. Once (RTX 4080, LG C5) the TV lost
+  // the signal right after that and never got it back, while Kodi went on normally. Commit the
+  // original properties with the head off, then turn it on again: NVKMS brings the head and
+  // the link up from scratch, as when the display is switched on. Not while the display is
+  // meant to be off (DPMS): the in-place restore keeps it off, and turning it on later is a full
+  // modeset anyway. The kernel backends already get a full modeset when their tunnel property
+  // changes.
+  if (valid && restore && drm->IsActive() &&
+      state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA)
+  {
+    drm->SetActive(false);
+    const bool off = drm->FlipPageTransactional(state.Stage(*drm, true) ? bo : nullptr, true);
+    drm->SetActive(true);
+    if (off)
+    {
+      // If turning it on is refused, the head stays off with the original properties until the
+      // retry of EndDVBridge() (once a second) repeats this: the in-place restore would be the
+      // same commit.
+      inPlace = false;
+      accepted = drm->FlipPageTransactional(state.Stage(*drm, true) ? bo : nullptr, true);
+      if (accepted)
+        CLog::Log(LOGINFO, "DVBridge: output turned off and on again to leave native Dolby "
+                           "Vision");
+      else
+        CLog::Log(state.TakeRestartNotice() ? LOGWARNING : LOGDEBUG,
+                  "DVBridge: turning the output on again after native Dolby Vision was refused");
+    }
+    else
+      CLog::Log(state.TakeRestartNotice() ? LOGWARNING : LOGDEBUG,
+                "DVBridge: turning the output off to leave native Dolby Vision was refused; "
+                "restoring the output in place");
+  }
+  if (!accepted && inPlace)
+  {
+    if (valid)
+      valid = state.Stage(*drm, restore);
+    // Entering and leaving the transport change the output (depth, dither, InfoFrames) and need a
+    // modeset; the transport frames in between change only the framebuffer. A modeset still
+    // pending in Kodi (m_need_modeset) is allowed by FlipPageTransactional() itself.
+    const bool modeset = restore || !state.TransportLive();
+    accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset);
+  }
   surface.CompleteTransactionalBuffer(accepted);
   if (accepted && restore)
   {
