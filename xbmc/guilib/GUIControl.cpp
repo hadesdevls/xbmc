@@ -24,6 +24,10 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 
+#include <mutex>
+#include <set>
+#include <utility>
+
 using namespace KODI;
 using namespace GUILIB;
 
@@ -366,10 +370,27 @@ bool CGUIControl::OnMessage(CGUIMessage& message)
       // if control is disabled then move 2 the next control
       if ( !CanFocus() )
       {
-        CLog::Log(LOGERROR,
-                  "Control {} in window {} has been asked to focus, "
-                  "but it can't",
-                  GetID(), GetParentID());
+        // Hades: Kodi leaves the focus where it was. A list without items yet (a folder that is
+        // still being read, a window of an add-on that fills it next) cannot take it until it has
+        // some, and it is given the focus then: that is information. A control that is hidden or
+        // disabled was asked for by a skin or an add-on that should not have: a warning. Told once
+        // for each control of a window; again only in the debug log.
+        static std::mutex toldMutex;
+        static std::set<std::pair<int, int>> told;
+        bool first;
+        {
+          std::lock_guard lock(toldMutex);
+          first = told.emplace(GetParentID(), GetID()).second;
+        }
+        const bool emptyList = IsContainer() && (IsVisible() || m_allowHiddenFocus) && !IsDisabled();
+        const char* why = emptyList          ? "a list without items yet"
+                          : IsDisabled()     ? "it is disabled"
+                          : !IsVisible()     ? "it is hidden"
+                                             : "it takes no focus";
+        CLog::Log(!first ? LOGDEBUG : emptyList ? LOGINFO : LOGWARNING,
+                  "Control {} in window {} has been asked to focus, but it can't ({}): the focus "
+                  "stays where it was{}",
+                  GetID(), GetParentID(), why, first ? " (told once for this control)" : "");
         return false;
       }
       SetFocus(true);
