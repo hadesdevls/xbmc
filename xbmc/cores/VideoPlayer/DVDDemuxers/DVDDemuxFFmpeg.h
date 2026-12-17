@@ -295,6 +295,8 @@ protected:
 
   //! \brief av_read_frame(), with the two tracks of a Dolby Vision stream joined
   int ReadFrame(AVPacket* packet);
+  //! Hades: says that the source of the file stopped delivering data (ReadInternal())
+  void LogReadTimeout() const;
 #ifdef HAVE_DVBRIDGE
   // Dolby Vision in two video tracks (see CDVLayerMerge): the streams of the two layers, or -1
   int m_dvBaseIndex = -1;
