@@ -1172,8 +1172,11 @@ void CActiveAESink::OpenSink()
   }
 
   m_device = device;
-  const AESinkDevice openedDevice = CAESinkFactory::ParseDevice(m_device);
-  GetDeviceFriendlyName(openedDevice.name);
+  // Hades: the friendly name stays that of the output that was opened, found above by its name in
+  // the list of outputs. The sink gives back the device as it opened it (ALSA:
+  // "hdmi:CARD=NVidia,DEV=0,AES0=0x06,AES1=0x82,AES2=0x00,AES3=0x09"; "surround51:CARD=..." for
+  // "@"), which is no name of that list: looked up again by it, every output that ALSA opened was
+  // "Device not found".
 
   m_sink->SetVolume(m_volume);
 
@@ -1204,11 +1207,14 @@ void CActiveAESink::OpenSink()
   CLog::Log(LOGDEBUG, "  Frames        : {}", m_sinkFormat.m_frames);
   CLog::Log(LOGDEBUG, "  Frame Size    : {}", m_sinkFormat.m_frameSize);
   // Hades: what goes out, also without debugging: how many channels of PCM a display was sent is
-  // what tells why it is silent with a track that Kodi decodes
-  if (m_sinkFormat.m_dataFormat == AE_FMT_RAW)
-    CLog::LogF(LOGINFO, "{} is open for passthrough: {} at {} Hz ('{}')", m_sink->GetName(),
-               CAEUtil::StreamTypeToStr(m_sinkFormat.m_streamInfo.m_type),
-               m_sinkFormat.m_sampleRate, m_deviceFriendlyName);
+  // what tells why it is silent with a track that Kodi decodes. Passthrough is told by the format
+  // that was asked for: the sink packs it as PCM (ALSA: S16, the IEC 61937 frames in 2 or 8
+  // channels), so the format it opened is no longer AE_FMT_RAW.
+  if (passthrough)
+    CLog::LogF(LOGINFO, "{} is open for passthrough: {}, in {} channels at {} Hz ('{}')",
+               m_sink->GetName(), CAEUtil::StreamTypeToStr(m_requestedFormat.m_streamInfo.m_type),
+               m_sinkFormat.m_channelLayout.Count(), m_sinkFormat.m_sampleRate,
+               m_deviceFriendlyName);
   else
     CLog::LogF(LOGINFO, "{} is open for PCM: {} channels ({}) at {} Hz, {} ('{}')", m_sink->GetName(),
                m_sinkFormat.m_channelLayout.Count(), (std::string)m_sinkFormat.m_channelLayout,
