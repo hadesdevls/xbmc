@@ -815,9 +815,14 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           msg->Reply(CActiveAEControlProtocol::ACC);
           return;
         case CActiveAEControlProtocol::DEVICECHANGE:
+        {
           time_t now;
           time(&now);
-          CLog::Log(LOGDEBUG,"CActiveAE - device change event");
+          // Hades: told without debug logging, with how long the output was closed (a cut in the
+          // sound of whatever plays)
+          const auto changeStart = std::chrono::steady_clock::now();
+          CLog::Log(LOGINFO, "CActiveAE - device change event: the output is closed, the outputs "
+                             "are listed again and it is opened again");
           while (!m_extLastDeviceChange.empty() && (now - m_extLastDeviceChange.front() > 0))
           {
             m_extLastDeviceChange.pop();
@@ -837,6 +842,11 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           m_extErrorRetries = 0;
           m_extError = false;
           Configure();
+          CLog::Log(LOGINFO, "CActiveAE - device change event: the output was {} after {} ms",
+                    m_extError ? "not opened again" : "opened again",
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - changeStart)
+                        .count());
           if (!m_extError)
           {
             m_state = AE_TOP_CONFIGURED_PLAY;
@@ -848,6 +858,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             m_extTimeout = 500ms;
           }
           return;
+        }
         case CActiveAEControlProtocol::DEVICECOUNTCHANGE:
           HandleDeviceCountChange(reinterpret_cast<const char*>(msg->data), false);
           return;
@@ -2788,6 +2799,21 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     stream->m_lastSyncError = error;
     CLog::Log(LOGDEBUG, "ActiveAE::SyncStream - average error {:f} above threshold of {:f}", error,
               threshold);
+    // Hades: a passthrough stream can only be put back in sync by pauses (silence) or by leaving
+    // packets out: each one cuts out the sound, which is told without debug logging
+    if (m_mode == MODE_RAW)
+    {
+      stream->m_rawAdjusting = true;
+      stream->m_rawAdjustSince = std::chrono::steady_clock::now();
+      stream->m_rawPauseMs = 0;
+      stream->m_rawDropped = 0;
+      CLog::Log(LOGINFO,
+                "ActiveAE::SyncStream - the passthrough stream ({}) is {:.0f} ms {} the video, "
+                "more than the {:.0f} ms allowed: it is put back with {}, each a cut in the sound",
+                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error),
+                error > 0 ? "ahead of" : "behind", threshold,
+                error > 0 ? "pauses" : "packets left out");
+    }
   }
   else if (newerror && stream->m_syncState == CAESyncInfo::AESyncState::SYNC_MUTE)
   {
@@ -2860,6 +2886,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 
           stream->m_syncError.Correction(-ret->pkt->pause_burst_ms);
           error -= ret->pkt->pause_burst_ms;
+          stream->m_rawPauseMs += ret->pkt->pause_burst_ms; // (Hades)
         }
         else
         {
@@ -2898,6 +2925,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
           stream->m_syncError.Correction(stream->m_format.m_streamInfo.GetDuration());
           error += stream->m_format.m_streamInfo.GetDuration();
           buf->pkt->nb_samples = 0;
+          stream->m_rawDropped++; // (Hades)
         }
       }
       else
@@ -2916,6 +2944,18 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 
     if (fabs(error) < 30)
     {
+      // Hades: what the correction of a passthrough stream took
+      if (stream->m_rawAdjusting)
+      {
+        stream->m_rawAdjusting = false;
+        CLog::Log(LOGINFO,
+                  "ActiveAE::SyncStream - the passthrough stream is in sync with the video again "
+                  "after {} ms: {:.0f} ms of pauses, {} packets left out",
+                  std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - stream->m_rawAdjustSince)
+                      .count(),
+                  stream->m_rawPauseMs, stream->m_rawDropped);
+      }
       if (stream->m_lastSyncError > threshold * 2)
       {
         stream->m_syncState = CAESyncInfo::AESyncState::SYNC_MUTE;

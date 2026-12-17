@@ -258,6 +258,12 @@ protected:
   CAESyncInfo::AESyncState m_syncState;
   // Whether late audio was left to the player's clock and no error was averaged since
   bool m_lateStartHandedOver{false};
+  //! Hades: a correction of the sync of a passthrough stream that is under way: since when, the
+  //! pauses it put in and the packets it left out (CActiveAE::SyncStream(); each a cut in the sound)
+  bool m_rawAdjusting{false};
+  std::chrono::steady_clock::time_point m_rawAdjustSince{};
+  double m_rawPauseMs{0};
+  unsigned int m_rawDropped{0};
 };
 }
 
