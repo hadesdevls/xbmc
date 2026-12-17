@@ -19,8 +19,48 @@ static bool full(struct dvbridge_lut_range r)
     return r.lo == 0.0f && r.hi == 255.0f;
 }
 
+void dvbridge_lut_atlas_slice(const struct dvbridge_lut_atlas *atlas, int b, int *x0, int *y0)
+{
+    /* slice b at column b % cols and row b / cols of slices */
+    *x0 = (b % atlas->cols) * atlas->size;
+    *y0 = (b / atlas->cols) * atlas->size;
+}
+
+const float *dvbridge_lut_atlas_slice_data(const struct dvbridge_lut *lut, int b)
+{
+    /* the file's values, red fastest, then green, then blue (dvbridge_lut.h) */
+    return lut->data + (size_t)b * (size_t)lut->size * (size_t)lut->size * 3;
+}
+
 bool dvbridge_lut_atlas_make(const struct dvbridge_lut *lut, int max_texture_size, struct dvbridge_lut_atlas *atlas,
                              char *why, size_t why_size)
+{
+    if (!dvbridge_lut_atlas_layout(lut, max_texture_size, atlas, why, why_size))
+        return false;
+    const int n = atlas->size, width = atlas->width, height = atlas->height;
+    float *rgb = calloc((size_t)width * (size_t)height * 3, sizeof(float));
+    if (!rgb) {
+        if (why)
+            snprintf(why, why_size, "no memory for its table of %d points a side (%zu MB)", n,
+                     ((size_t)width * (size_t)height * 3 * sizeof(float)) >> 20);
+        memset(atlas, 0, sizeof(*atlas));
+        return false;
+    }
+    /* in each slice, red along x and green along y */
+    for (int b = 0; b < n; ++b) {
+        int x0, y0;
+        dvbridge_lut_atlas_slice(atlas, b, &x0, &y0);
+        const float *slice = dvbridge_lut_atlas_slice_data(lut, b);
+        for (int g = 0; g < n; ++g)
+            memcpy(rgb + (((size_t)(y0 + g) * (size_t)width) + (size_t)x0) * 3, slice + (size_t)g * (size_t)n * 3,
+                   (size_t)n * 3 * sizeof(float));
+    }
+    atlas->rgb = rgb;
+    return true;
+}
+
+bool dvbridge_lut_atlas_layout(const struct dvbridge_lut *lut, int max_texture_size, struct dvbridge_lut_atlas *atlas,
+                               char *why, size_t why_size)
 {
     if (why && why_size)
         why[0] = '\0';
@@ -45,29 +85,12 @@ bool dvbridge_lut_atlas_make(const struct dvbridge_lut *lut, int max_texture_siz
                                     "%d a side", n, width, height, max_texture_size);
         return false;
     }
-    float *rgb = calloc((size_t)width * (size_t)height * 3, sizeof(float));
-    if (!rgb) {
-        if (why)
-            snprintf(why, why_size, "no memory for its table of %d points a side (%zu MB)", n,
-                     ((size_t)width * (size_t)height * 3 * sizeof(float)) >> 20);
-        return false;
-    }
-    /* slice b at column b % cols and row b / cols of slices; in it, red along x and green along y (the file's values,
-     * red fastest: dvbridge_lut.h) */
-    for (int b = 0; b < n; ++b) {
-        const int x0 = (b % cols) * n, y0 = (b / cols) * n;
-        for (int g = 0; g < n; ++g) {
-            const float *from = lut->data + (((size_t)b * (size_t)n + (size_t)g) * (size_t)n) * 3;
-            float *to = rgb + (((size_t)(y0 + g) * (size_t)width) + (size_t)x0) * 3;
-            memcpy(to, from, (size_t)n * 3 * sizeof(float));
-        }
-    }
     atlas->size = n;
     atlas->cols = cols;
     atlas->rows = rows;
     atlas->width = width;
     atlas->height = height;
-    atlas->rgb = rgb;
+    atlas->rgb = NULL;
     atlas->grid[0] = (float)(n - 1);
     atlas->grid[1] = (float)cols;
     atlas->grid[2] = (float)(1.0 / width);

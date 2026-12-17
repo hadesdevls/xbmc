@@ -50,4 +50,19 @@ bool dvbridge_lut_atlas_make(const struct dvbridge_lut *lut, int max_texture_siz
                              char *why, size_t why_size);
 void dvbridge_lut_atlas_free(struct dvbridge_lut_atlas *atlas);
 
+/*
+ * Hades: the same without the copy of the table (rgb is NULL): its size, its place in a texture and the values of the
+ * shader, for a caller that puts the slices of blue into the texture itself, each straight from the LUT
+ * (dvbridge_lut_atlas_slice(), dvbridge_lut_atlas_slice_data()): Kodi's renderer, a part in each frame, so that a large
+ * table is neither copied nor put on the GPU in one frame. The texels are the same as those of
+ * dvbridge_lut_atlas_make().
+ */
+bool dvbridge_lut_atlas_layout(const struct dvbridge_lut *lut, int max_texture_size, struct dvbridge_lut_atlas *atlas,
+                               char *why, size_t why_size);
+/* Where slice b of blue begins in the texture (its N x N texels: red along x, green along y) */
+void dvbridge_lut_atlas_slice(const struct dvbridge_lut_atlas *atlas, int b, int *x0, int *y0);
+/* ... and its N x N texels of 3 floats in the LUT, the rows of green one after the other, as glTexSubImage2D() takes
+ * them */
+const float *dvbridge_lut_atlas_slice_data(const struct dvbridge_lut *lut, int b);
+
 #endif

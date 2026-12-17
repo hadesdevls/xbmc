@@ -350,6 +350,19 @@ protected:
   //! refused by this GPU
   bool m_lut3dTaken = false;
   bool m_lut3dRefused = false;
+  //! the table put on the GPU a part in each frame (Lut3dTake()): its layout (dvbridge_lut_atlas_layout(): points a
+  //! side, slices a row, texels), the next slice of blue, the frames and the time it took so far; pending: not all of it
+  //! is there yet (the picture goes without it)
+  int m_lut3dSize = 0;
+  int m_lut3dCols = 0;
+  int m_lut3dWidth = 0;
+  int m_lut3dHeight = 0;
+  int m_lut3dPart = 0;
+  unsigned int m_lut3dFrames = 0;
+  double m_lut3dMs = 0;
+  bool m_lut3dPending = false;
+  //! at most this much of the table a frame
+  static constexpr size_t LUT_PART_BYTES = size_t{16} << 20;
 #endif
   // Hades: the chroma of the 4:2:0 pictures that this renderer draws itself (ChromaStepDown.h,
   // gles_yuv2rgb_chroma.frag): where the video places its samples, with Lanczos 3, a level down
