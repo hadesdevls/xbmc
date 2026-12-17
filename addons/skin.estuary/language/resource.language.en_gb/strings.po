@@ -7379,3 +7379,10 @@ msgstr ""
 msgctxt "#64211"
 msgid "brighter than mastered"
 msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do: an HDR video on the HDMI port of Intel graphics of display version 9 (HD and UHD 6xx),
+#. which has no HDR property without that setting (the label of #52970, in System > HDR)
+msgctxt "#64550"
+msgid "Turn on \"HDR over HDMI on this Intel graphics\" in System > HDR (Expert level); it takes effect from the next start."
+msgstr ""
