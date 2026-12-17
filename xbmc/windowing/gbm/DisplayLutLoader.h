@@ -32,10 +32,11 @@ namespace KODI::WINDOWING::GBM::DISPLAY_LUT
  * made: only the table is kept), and the render thread asks for the table of a kind (Want()) without ever waiting:
  * LOADING while it is read (the picture is drawn without it, and the player information says so), READY with the table
  * (or with none and why, where the file could not be read) once it is. The memory is bounded: one table of each kind,
- * and one file being read at a time. Asking for another file or range of a kind lets go of the table of before at once,
- * before the new one is read; a read whose file is no longer asked for (another file, or the setting turned off:
- * Clear()) is let go of when it ends, and the next one asked is read after it. The loader's thread runs only while there
- * is something to read; the destructor waits for a read in progress to end (the files are bounded: DVBRIDGE_LUT_MAX_BYTES).
+ * and one file being read at a time. Asking for another file or range of a kind lets go of the table of before at once
+ * (on the render thread, without the loader's lock), before the new one is asked for and read; a read whose file is no
+ * longer asked for (another file, or the setting turned off: Clear()) is let go of when it ends, and the next one asked
+ * is read after it. The loader's thread runs only while there is something to read; the destructor waits for a read in
+ * progress to end (the files are bounded: DVBRIDGE_LUT_MAX_BYTES).
  *
  * Table is the converted table (dvbridge_lut); only the render thread calls Want() and Clear(). Pure logic: a host test
  * runs it with loads of its own (tools/regress of LibreELEC, kodi-host: display_lut_loader_test.cpp).
@@ -80,36 +81,41 @@ public:
   Got Want(int kind, const std::string& path, int range)
   {
     Got got;
-    Ptr gone;
+    std::unique_lock lock(m_lock);
+    if (kind < 0 || kind >= static_cast<int>(m_slots.size()))
     {
-      std::unique_lock lock(m_lock);
-      if (kind < 0 || kind >= static_cast<int>(m_slots.size()))
-      {
-        got.state = State::READY;
-        got.why = "no such kind of LUT";
-        return got;
-      }
-      Slot& s = m_slots[kind];
-      if (!s.asked || s.path != path || s.range != range)
-      {
-        // another file of the kind: the table of before goes now (below, without the lock), before the new one is read
-        gone = std::move(s.table);
-        s = Slot();
-        s.asked = true;
-        s.path = path;
-        s.range = range;
-      }
-      if (s.done)
-      {
-        got.state = State::READY;
-        got.table = s.table;
-        got.why = s.why;
-        got.ms = s.ms;
-        got.fresh = !std::exchange(s.told, true);
-        return got;
-      }
-      StartLocked();
+      got.state = State::READY;
+      got.why = "no such kind of LUT";
+      return got;
     }
+    Slot& s = m_slots[kind];
+    if (!s.asked || s.path != path || s.range != range)
+    {
+      // another file of the kind: the table of before goes first, without the lock and while the slot asks for
+      // nothing, and only then is the new file asked for. So the loader's thread, whether it starts now or ends a read
+      // of the other kind meanwhile, never reads the new file while that table is alive.
+      Ptr gone = std::move(s.table);
+      s = Slot();
+      if (gone)
+      {
+        lock.unlock();
+        gone.reset();
+        lock.lock();
+      }
+      s.asked = true;
+      s.path = path;
+      s.range = range;
+    }
+    if (s.done)
+    {
+      got.state = State::READY;
+      got.table = s.table;
+      got.why = s.why;
+      got.ms = s.ms;
+      got.fresh = !std::exchange(s.told, true);
+      return got;
+    }
+    StartLocked();
     return got;
   }
 
