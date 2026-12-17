@@ -833,12 +833,17 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
     }
   }
 
-  if (wanted != STEREO::Layout::NONE)
-  {
-    // (the driver has it already)
-    if (wanted == m_stereoInfoFrameLayout)
-      return;
+  // What is done about it with this commit (STEREO::NextInfoFrameStep(), which has the rules).
+  // The driver sends a vendor InfoFrame of its own, which one from here would be sent in place
+  // of, for a mode with a 3D layout and for one that HDMI has a format number of its own for
+  // (2160p at 24 to 30 Hz).
+  const bool driverTells = !plain || STEREO::HasHdmiVic(mode);
+  STEREO::InfoFrameStep step =
+      STEREO::NextInfoFrameStep(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds, wanted,
+                                driverTells, m_stereoInfoFrameNoEnd);
 
+  if (step == STEREO::InfoFrameStep::GIVE_LAYOUT)
+  {
     const STEREO::InfoFramePayload payload = STEREO::HalfLayoutInfoFrame(wanted);
     CDRMPropertyBlob blob(drm->GetFileDescriptor(), payload.bytes.data(), payload.size);
     if (payload.size != 0 && blob.IsValid() &&
@@ -853,29 +858,12 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
 
     RefuseStereoOutput(m_stereoRefusedInfoFrame, "the HDMI vendor InfoFrame of a half layout",
                        "it could not be made for the driver");
+    // (what the driver has from here, if anything, as where no layout is wanted)
+    step = STEREO::NextInfoFrameStep(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds,
+                                     STEREO::Layout::NONE, driverTells, m_stereoInfoFrameNoEnd);
   }
 
-  // None is wanted (or the one that is wanted could not be made)
-  if (!m_stereoInfoFrame.IsValid())
-    return;
-
-  // The driver has one from here.
-  //
-  // If it is the one of a half layout, that layout ends with this commit. The display is told
-  // so, by an InfoFrame that says "no 3D", and not left to notice that the InfoFrame of the
-  // layout stopped coming, which some displays do not (STEREO::NoLayoutInfoFrame()). That one
-  // then stays with the driver in the modes that are set later, until a layout is told again,
-  // native Dolby Vision output takes the property, or Kodi ends.
-  //
-  // But not in a mode for which the driver sends a vendor InfoFrame of its own, which ours
-  // would be sent in place of: a mode with a 3D layout, and one that HDMI has a format number
-  // of its own for (2160p at 24 to 30 Hz). With such a mode ours is taken away, whichever it
-  // is, and the driver's own tells the display.
-  const bool driverTells = !plain || STEREO::HasHdmiVic(mode);
-  if (m_stereoInfoFrameEnds && !driverTells)
-    return;
-
-  if (!m_stereoInfoFrameEnds && !driverTells && !m_stereoInfoFrameNoEnd)
+  if (step == STEREO::InfoFrameStep::GIVE_NO_LAYOUT)
   {
     const STEREO::InfoFramePayload payload = STEREO::NoLayoutInfoFrame();
     CDRMPropertyBlob blob(drm->GetFileDescriptor(), payload.bytes.data(), payload.size);
@@ -887,9 +875,12 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
       m_stereoInfoFrameQueued = true;
       return;
     }
+    // (it could not be made: the one of the layout is taken away)
+    step = STEREO::InfoFrameStep::TAKE_AWAY;
   }
 
-  if (drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0))
+  if (step == STEREO::InfoFrameStep::TAKE_AWAY &&
+      drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0))
   {
     m_stereoInfoFramePending = CDRMPropertyBlob();
     m_stereoInfoFrameAsked = STEREO::Layout::NONE;
