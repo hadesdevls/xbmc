@@ -103,6 +103,14 @@ constexpr const char* WITHOUT_LAYER_AT_START =
 } // namespace
 #endif
 
+namespace
+{
+// Hades: the mark that the packet of a picture that is decoded and not presented
+// (DemuxPacket::decodeOnly) gives its opaque, which the decoder hands on to the picture
+// (AV_CODEC_FLAG_COPY_OPAQUE): the top bit, beside the count of doviSourceEpoch
+constexpr uintptr_t DECODE_ONLY_MARK = uintptr_t{1} << (sizeof(uintptr_t) * 8 - 1);
+} // namespace
+
 enum DecoderState
 {
   STATE_NONE,
@@ -1154,7 +1162,8 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
   avpkt->side_data = static_cast<AVPacketSideData*>(packet.pSideData);
   avpkt->side_data_elems = packet.iSideDataElems;
 
-  const bool sendAgain = SendPacket(avpkt, {packet.dts, packet.m_ptsOffset, packet.recoveryPoint});
+  const bool sendAgain =
+      SendPacket(avpkt, {packet.dts, packet.m_ptsOffset, packet.recoveryPoint, packet.decodeOnly});
 
   //! @todo: properly handle avpkt side_data. this works around our improper use of the side_data
   // as we pass pointers to ffmpeg allocated memory for the side_data. we should really be allocating
@@ -1202,6 +1211,15 @@ bool CDVDVideoCodecFFmpeg::SendPacket(AVPacket* avpkt, const CDrainRestart::Info
                                                                DVD_TIME_BASE * AV_TIME_BASE));
   }
 #endif
+  // Hades: the picture of a packet that is decoded and not presented (DemuxPacket::decodeOnly)
+  // takes a mark through the decoder to its picture (AV_CODEC_FLAG_COPY_OPAQUE), beside the count
+  // of doviSourceEpoch; GetPictureCommon() reads it and GetPicture() leaves the picture out
+  {
+    uintptr_t opaque = reinterpret_cast<uintptr_t>(avpkt->opaque) & ~DECODE_ONLY_MARK;
+    if (info.decodeOnly)
+      opaque |= DECODE_ONLY_MARK;
+    avpkt->opaque = reinterpret_cast<void*>(opaque);
+  }
   // FFmpeg doesn't export the AV1 RPU, so keep it for the frame with the same pts
   if (m_exportDoviRpu && m_hints.codec == AV_CODEC_ID_AV1 && avpkt->pts != AV_NOPTS_VALUE)
   {
@@ -1604,9 +1622,20 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
 #endif
     if (result == VC_EOF)
       m_drainRestart.Ended();
-    if (result != VC_PICTURE || pVideoPicture->pts == DVD_NOPTS_VALUE ||
-        !m_drainRestart.Drop(pVideoPicture->pts))
+    if (result != VC_PICTURE)
       break;
+    const bool wentOut =
+        pVideoPicture->pts != DVD_NOPTS_VALUE && m_drainRestart.Drop(pVideoPicture->pts);
+    // Hades: and a picture that is decoded for the ones after it and not presented (a Blu-ray
+    // picture before the IN time of its play item: DemuxPacket::decodeOnly) is left out too
+    if (!wentOut && !pVideoPicture->decodeOnly)
+      break;
+    if (!wentOut && (++m_decodeOnlyLeftOut <= 3 || m_decodeOnlyLeftOut % 100 == 0))
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg: the picture at {:.3f} s was decoded for the pictures after "
+                "it and is not presented: it is before the IN time of its Blu-ray play item ({} so "
+                "far)",
+                pVideoPicture->pts / DVD_TIME_BASE, m_decodeOnlyLeftOut);
 #ifdef HAVE_DVBRIDGE
     // (the counts of the enhancement layer are of the pictures that go out)
     if (m_dvFel && !pVideoPicture->doviLayerNotDecoded)
@@ -2604,7 +2633,8 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
                                      ? m_pFrame->pts
                                      : m_pFrame->best_effort_timestamp;
   pVideoPicture->doviSourceTimed = m_pFrame->pts != AV_NOPTS_VALUE;
-  pVideoPicture->doviSourceEpoch = reinterpret_cast<uintptr_t>(m_pFrame->opaque);
+  pVideoPicture->doviSourceEpoch =
+      reinterpret_cast<uintptr_t>(m_pFrame->opaque) & ~DECODE_ONLY_MARK;
   pVideoPicture->doviVideo = m_dvVideo;
   pVideoPicture->doviConvert = m_dvConvert;
   pVideoPicture->doviBaseIsPicture = DVBRIDGE::BaseLayerIsKnownPicture(
@@ -2623,6 +2653,9 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
 #else
   pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
 #endif
+  // Hades: a picture of a packet that is decoded and not presented (SendPacket())
+  pVideoPicture->decodeOnly =
+      (reinterpret_cast<uintptr_t>(m_pFrame->opaque) & DECODE_ONLY_MARK) != 0;
   pVideoPicture->doviRpuNal.reset();
   if (m_exportDoviRpu)
   {
