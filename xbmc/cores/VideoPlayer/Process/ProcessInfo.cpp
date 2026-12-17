@@ -79,6 +79,8 @@ void CProcessInfo::ResetVideoCodecInfo()
   m_videoQueueDataLevel = 0;
   m_videoIsInterlaced = false;
   m_videoDVELType.clear();
+  m_videoHdr10Plus = false;
+  m_videoTransfer = -1;
   m_deintMethods.clear();
   m_deintMethods.push_back(EINTERLACEMETHOD::VS_INTERLACEMETHOD_NONE);
   m_deintMethodDefault = EINTERLACEMETHOD::VS_INTERLACEMETHOD_NONE;
@@ -276,6 +278,31 @@ std::string CProcessInfo::GetVideoDVELType() const
 {
   std::unique_lock lock(m_videoCodecSection);
   return m_videoDVELType;
+}
+
+void CProcessInfo::NoteVideoHdr10Plus()
+{
+  std::unique_lock lock(m_videoCodecSection);
+  m_videoHdr10Plus = true;
+}
+
+bool CProcessInfo::GetVideoHdr10Plus() const
+{
+  std::unique_lock lock(m_videoCodecSection);
+  return m_videoHdr10Plus;
+}
+
+void CProcessInfo::NoteVideoTransfer(int transfer)
+{
+  std::unique_lock lock(m_videoCodecSection);
+  if (m_videoTransfer < 0)
+    m_videoTransfer = transfer;
+}
+
+int CProcessInfo::GetVideoTransfer() const
+{
+  std::unique_lock lock(m_videoCodecSection);
+  return m_videoTransfer;
 }
 
 void CProcessInfo::SetVideoDAR(float dar)

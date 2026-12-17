@@ -337,6 +337,10 @@ public:
    *         but not started; 0 with a libbluray without the query. Player thread only.
    */
   int GetBdjWaitState(bool drain);
+
+  //! Hades: the playlist being played (above MAX_PLAYLIST_ID while there is none). Read on the
+  //! thread of the player, which handles the events of the disc.
+  uint32_t GetPlaylist() const { return m_playlist; }
   //! Hades: PG or IG menu graphics are up (the background plane alone does not count)
   bool HasOverlayGraphics() const { return m_hasOverlay; }
   /*!

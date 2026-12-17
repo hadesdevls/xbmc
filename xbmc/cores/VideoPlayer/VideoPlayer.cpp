@@ -63,6 +63,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
 #include "utils/FontUtils.h"
+#include "utils/LibraryHdr.h"
 #include "utils/StreamDetails.h"
 #include "utils/StreamUtils.h"
 #include "utils/StringUtils.h"
@@ -70,6 +71,7 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 #include "video/Bookmark.h"
+#include "video/PlayedVideoHdr.h"
 #include "video/VideoInfoTag.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/VideoModeChange.h"
@@ -3589,6 +3591,19 @@ void CVideoPlayer::OnExit()
       break;
   }
 
+  // Hades: what this playback found of the HDR of its video, for the details that the library
+  // keeps of the item: where the video is the one of the item. Not of a DVD (no HDR), nor of a
+  // Blu-ray playlist other than the one kept for the item (a menu that played last)
+  bool videoOfItem = updateState != CDVDInputStream::UpdateState::NOT_PLAYED &&
+                     !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD);
+#if defined(HAVE_LIBBLURAY)
+  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
+    videoOfItem = videoOfItem && fileItem.GetProperty("bluray_playlist").asInteger(-1) ==
+                                     static_cast<int64_t>(bluray->GetPlaylist());
+#endif
+  if (videoOfItem)
+    AttachPlayedVideo(fileItem);
+
   CloseStream(m_CurrentAudio, !m_bAbortRequest);
   CloseStream(m_CurrentVideo, !m_bAbortRequest);
   CloseStream(m_CurrentTeletext,!m_bAbortRequest);
@@ -3678,6 +3693,11 @@ void CVideoPlayer::HandleMessages()
       IPlayerCallback *cb = &m_callback;
       CFileItem fileItem(m_item);
       UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
+      // Hades: what this playback found of the HDR of its video, for the library (as in
+      // OnExit(); the playlist of a disc is not resolved here, so not of a disc)
+      if (m_pInputStream && !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD) &&
+          !m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY))
+        AttachPlayedVideo(fileItem);
       CVideoSettings vs = m_processInfo->GetVideoSettings();
       m_outboundEvents->Submit([=]() {
         cb->StoreVideoSettings(fileItem, vs);
@@ -7689,6 +7709,23 @@ void CVideoPlayer::OnResetDisplay()
   m_clock.Pause(false);
   m_displayLost = false;
   m_VideoPlayerAudio->SendMessage(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_DISPLAY_RESET), 1);
+}
+
+void CVideoPlayer::AttachPlayedVideo(CFileItem& item) const
+{
+  VideoStreamInfo info;
+  GetVideoStreamInfo(CURRENT_STREAM, info);
+  if (!info.valid)
+    return;
+  KODI::UTILS::LIBRARYHDR::Played played;
+  played.codec = info.codecName;
+  played.width = info.width;
+  played.height = info.height;
+  played.hdr = KODI::UTILS::LIBRARYHDR::OfPlayback(
+      CStreamDetails::HdrTypeToString(info.hdrType), info.hdrDetail,
+      info.hdrTypeAlt == StreamHdrType::HDR_TYPE_HLG, m_processInfo->GetVideoHdr10Plus(),
+      m_processInfo->GetVideoTransfer());
+  KODI::VIDEO::PLAYEDHDR::Attach(item, played);
 }
 
 void CVideoPlayer::UpdateFileItemStreamDetails(CFileItem& item, UpdateStreamDetails update)
