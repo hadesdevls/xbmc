@@ -1756,7 +1756,12 @@ void CGUIMediaWindow::OnInitWindow()
   // those scripts may open windows and we can't open a window
   // while opening this one.
   // for plugin sources delay call to Refresh
-  if (!URIUtils::IsPlugin(m_vecItems->GetPath()))
+  // Hades: and for a share whose client another thread holds (a video that plays from it and waits
+  // for the server, for example): the fetch here, on the thread of the interface, would stop the
+  // interface until that thread lets go, up to the client's timeout and more. The delayed Refresh
+  // lists in a job, with the busy dialog over a working interface.
+  if (!URIUtils::IsPlugin(m_vecItems->GetPath()) &&
+      !XFILE::CDirectory::WouldWait(CURL(m_vecItems->GetPath())))
   {
     Refresh();
   }

@@ -19,6 +19,7 @@
 #include "powermanagement/PowerState.h"
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <cerrno>
 #include <cstdint>
 #include <string>
@@ -46,6 +47,8 @@ public:
   void SetActivityTime();
   void AddActiveConnection();
   void AddIdleConnection();
+  //! Hades: another thread holds the lock (a read, a listing...), so a call now would wait for it
+  bool IsBusy();
   std::string URLEncode(const std::string &value);
   std::string URLEncode(const CURL &url);
 
@@ -54,8 +57,10 @@ public:
 
 private:
   SMBCCTX *m_context;
-  int m_OpenConnections;
-  unsigned int m_IdleTimeout;
+  // Hades: atomic, so that counting a file or a folder does not wait for the lock (see
+  // AddActiveConnection())
+  std::atomic<int> m_OpenConnections{0};
+  std::atomic<unsigned int> m_IdleTimeout{0};
   static bool IsFirstInit;
 };
 
