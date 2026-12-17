@@ -14,6 +14,7 @@ extern "C"
 #include "dvbridge_placebo.h"
 #include "dvbridge_render.h"
 #include "dvbridge_dmabuf.h"
+#include "dvbridge_verify.h"
 }
 
 struct VideoPicture;
@@ -63,6 +64,13 @@ public:
   bool Composable() const { return m_prepared && !m_direct; }
   //! The prepared frame was drawn directly into the output
   bool Direct() const { return m_prepared && m_direct; }
+  //! Hades: a frame of this geometry that is allowed to be drawn directly will be tried so
+  //! (Prepare()): what a check of it before it is drawn takes it to be drawn as
+  bool TriesDirect(const dvbridge_geometry& geometry) const
+  {
+    return m_directUsable && m_scanout && !geometry.x && !geometry.y && geometry.width == 3840 &&
+           geometry.height == 2160;
+  }
   //! The prepared frame was drawn with the residual of its enhancement layer
   bool PreparedResidual() const { return m_pendingDetail.fel; }
   //! Hades: the fidelity step-down level of the frames prepared from now on (see
@@ -135,6 +143,37 @@ public:
   //! area outside the place of the video is cleared again before the next picture; it is not
   //! otherwise (dvbridge_render_texture_drawn()).
   void PQTextureDrawn();
+
+  // Hades: the check of the bytes of native output (<video><dvverify>, dvbridge_verify.h)
+  //! What the check needs is made (about 200 MB of GPU memory); false when it cannot be
+  bool VerifyBegin();
+  //! ... and given back
+  void VerifyEnd();
+  bool Verifying() const { return m_verifier != nullptr; }
+  /*!
+   * \brief The reference of a frame: its picture drawn once more by a renderer of its own with
+   *        every optimisation that must not change its bytes off (dvbridge_render_reference()), the
+   *        way the frame was drawn, at its fidelity step-down level, from the transport state that
+   *        it is drawn from. The enhancement picture is imported anew (not with the images kept of
+   *        its surface), and also where its metadata reconstructs no residual with it (the frame
+   *        leaves it out: the same bytes, it says).
+   * \param direct drawn the way that writes the transport directly
+   * \return false when it could not be drawn (nothing to compare)
+   */
+  bool VerifyDraw(const Layer& base,
+                  const AVFrame* enhancement,
+                  const CDVMetadataBuffer& metadata,
+                  dvbridge_geometry geometry,
+                  bool direct);
+  //! The reference drew the residual of an enhancement layer
+  bool VerifyResidual() const;
+  //! The transport in the window, as it goes out, copied
+  bool VerifyKeep();
+  //! The last reference against the last copy, compared on the GPU (dvbridge_verify_compare())
+  bool VerifyCompare(unsigned int tag);
+  //! dvbridge_verify_take()
+  int VerifyTake(dvbridge_verify_result& result, unsigned int timeoutMs);
+  unsigned int VerifyWaiting() const { return dvbridge_verify_waiting(m_verifier); }
 
   /*!
    * \brief Hades: the GPU programs of the ways the frames of this stream can be drawn, made ready
@@ -217,6 +256,8 @@ private:
   static void SaveShaderCache();
   //! Hades: the cache that UseShaderCache() gave m_gl (nullptr: none)
   pl_cache m_shaderCache = nullptr;
+  //! Hades: see VerifyBegin()
+  dvbridge_verifier* m_verifier = nullptr;
   //! Hades: the enhancement surfaces imported so far, kept (see dvbridge_dmabuf.h); and how
   //! many imports reused one and made one, when that was last logged
   dvbridge_dmabuf_cache* m_layerCache = nullptr;
