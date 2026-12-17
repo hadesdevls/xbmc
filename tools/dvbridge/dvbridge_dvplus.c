@@ -13,8 +13,10 @@ const uint8_t dvbridge_dvplus_percentages[DVBRIDGE_DVPLUS_PLACES] = {1, 5, 10, 2
 static const double QUANTILES[DVBRIDGE_DVPLUS_PLACES] = {0.01, 0, 0, 0.25, 0.50, 0.75, 0.90, 0.95, 0.9998};
 
 /* (measured, dvbridge_dvplus.h: of the steps tried, 32 in PQ with no step in codes moved what is sent least for what
- * it costs against the ideal) */
-const struct dvbridge_dvplus_params dvbridge_dvplus_default_params = {.hysteresis = 0, .pq_step = 32, .lost = 48};
+ * it costs against the ideal; and 24 measured pictures between two changes within a scene, unless a value moves by more
+ * than 64 in PQ, two fifths fewer changes for the same error) */
+const struct dvbridge_dvplus_params dvbridge_dvplus_default_params = {
+    .hysteresis = 0, .pq_step = 32, .lost = 48, .interval = 24, .big_step = 64};
 
 #define RING 64
 
@@ -28,6 +30,7 @@ struct dvbridge_dvplus {
     uint64_t count;
     double sum;
     unsigned pictures;
+    unsigned since_change; /* measured pictures of the scene since what is sent last changed */
     /* the picture presented last */
     bool presented;
     double last_pts;
@@ -268,6 +271,7 @@ bool dvbridge_dvplus_present(struct dvbridge_dvplus *m, double pts, const struct
         m->count = 0;
         m->sum = 0;
         m->pictures = 0;
+        m->since_change = 0;
         memset(m->hist, 0, sizeof(m->hist));
         ++m->counts.scenes;
     }
@@ -355,12 +359,17 @@ bool dvbridge_dvplus_measured(struct dvbridge_dvplus *m, const struct dvbridge_d
     ++m->counts.measured;
     struct dvbridge_dvplus_stats made;
     dvbridge_dvplus_stats_of(m->hist, DVBRIDGE_DVPLUS_BINS, m->count, m->sum, &made);
+    ++m->since_change;
     if (m->pictures == 1 || !m->have) {
         /* the scene's own, from its first picture measured */
         m->sent = made;
         m->have = true;
-    } else if (moves(&made, &m->sent, m->params.hysteresis, m->params.pq_step)) {
+        m->since_change = 0;
+    } else if (moves(&made, &m->sent, m->params.hysteresis, m->params.pq_step) &&
+               (m->since_change >= m->params.interval ||
+                (m->params.big_step && moves(&made, &m->sent, m->params.hysteresis, m->params.big_step)))) {
         m->sent = made;
+        m->since_change = 0;
         ++m->counts.changes;
     }
     return true;
