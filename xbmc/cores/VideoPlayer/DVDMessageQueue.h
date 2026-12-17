@@ -76,6 +76,9 @@ public:
   int GetDataSize() const { return m_iDataSize; }
   double GetTimeSize() const;
   unsigned GetPacketCount(CDVDMsg::Message type);
+  bool HasPendingSeek() const;
+  //! Only request a subtitle refresh if the user has no seek pending.
+  void PutSubtitleRefresh(const std::shared_ptr<CDVDMsgPlayerSeek>& seek);
   //! Hades: no message is queued (of any priority)
   bool IsEmpty() const;
   bool ReceivedAbortRequest() { return m_bAbortRequest; }

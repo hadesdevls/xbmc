@@ -6188,23 +6188,16 @@ void CVideoPlayer::ReopenSubtitleStream(const SelectionStream& stream)
   CloseStream(m_CurrentSubtitle, false);
   const bool opened{OpenStream(m_CurrentSubtitle, stream.demuxerId, stream.id, stream.source)};
 
-  // Hades: what the stream needs now, from its packets as they were read (CSubtitleTrackMemory):
-  // the demuxer is not taken back, nothing is asked of the source again. A seek already queued
-  // gives it anyway.
-  if (opened && STREAM_SOURCE_MASK(stream.source) == STREAM_SOURCE_DEMUX &&
-      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK) == 0 &&
-      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK_CHAPTER) == 0 && GiveBackSubtitles())
+  // A bookmark's saved edition belongs to its seek. Its state may
+  // already have left the queue by the time the subtitle track opens.
+  if (!opened || STREAM_SOURCE_MASK(stream.source) != STREAM_SOURCE_DEMUX || m_seekStateTag ||
+      m_messenger.HasPendingSeek())
     return;
 
-  // For embedded subtitles the demuxer is ahead of playback (AV buffers
-  // are full), so the subtitle packets for the current playback time have
-  // already been read and discarded. Read them again, without interrupting
-  // playback if possible, otherwise seek back to the current time like
-  // audio stream switching does.
-  // A seek already queued re-reads them as well and must not be overridden.
-  if (opened && STREAM_SOURCE_MASK(stream.source) == STREAM_SOURCE_DEMUX &&
-      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK) == 0 &&
-      m_messenger.GetPacketCount(CDVDMsg::PLAYER_SEEK_CHAPTER) == 0 && !RereadSubtitleData())
+  // Prefer the packets already read, then a demuxer-only reread.
+  // Neither operation holds the queue lock. A user seek during either
+  // one also supplies the new track with its packets.
+  if (!GiveBackSubtitles() && !m_messenger.HasPendingSeek() && !RereadSubtitleData())
   {
     CDVDMsgPlayerSeek::CMode mode;
     mode.time = static_cast<double>(GetUpdatedTime());
@@ -6212,7 +6205,7 @@ void CVideoPlayer::ReopenSubtitleStream(const SelectionStream& stream)
     mode.accurate = true;
     mode.trickplay = true;
     mode.sync = true;
-    m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
+    m_messenger.PutSubtitleRefresh(std::make_shared<CDVDMsgPlayerSeek>(mode));
   }
 }
 
