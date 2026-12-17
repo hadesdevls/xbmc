@@ -19,6 +19,7 @@
 #include "HdrMoreBits.h"
 #include "LinkDepth.h"
 #include "OutputFormat.h"
+#include "ResolutionInPlace.h"
 #include "RgbRange.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
@@ -93,6 +94,8 @@ public:
 
   bool ResizeWindow(int newWidth, int newHeight, int newLeft, int newTop) override;
   bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) override;
+  //! Hades: where the facts of RESOLUTION_IN_PLACE::InPlace() say so
+  bool SetResolutionInPlace(RESOLUTION_INFO& res) override;
   //! Hades: after a wake from suspend, the mode is set again with the next frame where the
   //! kernel has the output off while Kodi had it on (DRMWake.h); the log says which case
   void OnSystemWake() override;
@@ -822,6 +825,14 @@ protected:
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
+  //! \brief Hades: what decides whether a change to res leaves the output as it is
+  //! (SetResolutionInPlace()), as far as this window system knows; the GLES context adds what it
+  //! knows (AddResolutionInPlaceFacts())
+  RESOLUTION_IN_PLACE::Facts ResolutionInPlaceFacts(const RESOLUTION_INFO& res);
+  virtual void AddResolutionInPlaceFacts(const RESOLUTION_INFO& /*res*/,
+                                         RESOLUTION_IN_PLACE::Facts& /*facts*/)
+  {
+  }
   //! \brief Hades: the output carries more than Kodi's interface now (a video's plane, HDR
   //! signalling, a change of mode that waits, native Dolby Vision or what is left of it): Kodi does
   //! not move to another output under it (ChangeScreen())
