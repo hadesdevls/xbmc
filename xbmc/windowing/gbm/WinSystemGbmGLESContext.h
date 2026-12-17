@@ -280,6 +280,12 @@ public:
     m_lagChosenNs = dueNs;
     m_lagChosenSerial++;
   }
+  //! Hades: the frame that the render manager chose last is the first after a seek asked for at
+  //! askedNs (steady clock, CSeekTrace): the statistics of native output leave out what the seek
+  //! left before it (the gap, a late presentation, the time between flips) and the time of its flip
+  //! against the player's clock, which has just started again. Main thread, before the pass that
+  //! presents it.
+  void VideoSeekShown(int64_t askedNs) { m_seekShownNs = askedNs > 0 ? askedNs : 1; }
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
   //! A frame that is presented a frame ahead (see CDVAhead) is on the screen one refresh period
@@ -577,6 +583,10 @@ private:
     double presentSumMs = 0;
     double presentMaxMs = 0;
     double gapMaxMs = 0;
+    //! Hades: the first frames after a seek (VideoSeekShown()), and the longest time from asking for
+    //! the seek to its frame: left out of gapMaxMs, late, and the times between flips
+    unsigned int seeks = 0;
+    double seekMaxMs = 0;
     bool hasLastShown = false;
     std::chrono::steady_clock::time_point start;
     std::chrono::steady_clock::time_point lastShown;
@@ -747,6 +757,12 @@ private:
     return m_lagChosenNs.load();
   }
   int64_t m_lagFrameNs = 0; //!< ... of the frame of this pass
+  //! Hades: when the seek was asked for that the frame chosen last ends (VideoSeekShown()), and
+  //! that the frame of this pass ends (0: none), and whether the frame presented a frame ahead whose
+  //! flip is to come ended one (DVAheadFlipped())
+  int64_t m_seekShownNs = 0;
+  int64_t m_passSeekNs = 0;
+  bool m_dvAheadFlipSeek = false;
   CPresentLag m_dvLag; //!< ... of native output, for the line of every 10 s
   int64_t m_dvLagAheadNs = 0; //!< ... of the frame presented a frame ahead whose flip is to come
   CPresentLag m_videoLag; //!< ... of the ordinary output while a video plays, a line a minute
