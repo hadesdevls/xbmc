@@ -329,6 +329,9 @@ private:
   //! commit of a frame, after 1 s and then less often (up to once a minute), until the driver
   //! takes it
   void FlipOutputOn();
+  //! Hades: ... and one that a change of mode from scratch could not turn on again
+  //! (CWinSystemGbm::FlipModeFromScratch())
+  void OutputLeftOff() override;
   bool m_flipOutputOff{false};
   std::chrono::steady_clock::time_point m_flipOutputTry{};
   std::chrono::steady_clock::duration m_flipOutputWait{};

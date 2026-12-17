@@ -426,6 +426,17 @@ protected:
   //! Hades: native Dolby Vision brings the link of the connector in use up from scratch
   //! (NVIDIA_DUAL_MODE::LinkFromScratch(), as the kernel has the connector now)
   bool DVLinkFromScratch() const;
+  //! Hades: a change of mode to res goes out with the head turned off and on on this connector
+  //! (NVIDIA_DUAL_MODE::ModeChangeRestarts(), as the kernel has the connector now)
+  bool ModeChangeRestarts(const RESOLUTION_INFO& res) const;
+  //! Hades: ... video/dualmoderestart, and the connector is one where it would
+  bool ModeFromScratch() const;
+  //! Hades: the change of mode that SetFullScreen() selected, committed with the head turned off
+  //! and then on again (ModeChangeRestarts())
+  void FlipModeFromScratch(const RESOLUTION_INFO& res);
+  //! Hades: the output could not be turned on again after it was turned off for a change of mode:
+  //! asked to again with later frames (the GLES context, as after a flip that did not come)
+  virtual void OutputLeftOff() {}
   //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
   //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
   //! setting, a failed read), so that what it offers again is seen.
