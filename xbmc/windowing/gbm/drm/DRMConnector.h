@@ -37,6 +37,8 @@ public:
   drmModeModeInfoPtr GetModeForIndex(int index) const { return &m_connector->modes[index]; }
 
   bool IsConnected() { return m_connector->connection == DRM_MODE_CONNECTED; }
+  //! Waits for a display that is not connected, 7 s at most, reading the connector again once a
+  //! second as Refresh() does (Hades: what was read before is kept); whether one is connected
   bool CheckConnector();
 
   std::vector<uint8_t> GetEDID() const;
