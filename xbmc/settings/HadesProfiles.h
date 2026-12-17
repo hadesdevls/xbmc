@@ -43,7 +43,7 @@ namespace KODI::SETTINGS::PROFILES
 constexpr std::string_view VERSION = "v1";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 13; // (every one of Settings(), once)
+constexpr size_t MAX_SETTINGS = 15; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 16384;
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
@@ -56,7 +56,8 @@ constexpr int NO_PROFILE = -2;
  *
  * Content mapping v4.0, the studio's trims (sent, and applied where Hades maps the picture: to SDR and,
  * 2.0, to an HDR display), the black lifted and "Brighter than mastered" of Dolby Vision (2.0: also of
- * standard Dolby Vision, which the TV maps); the curves of Low-Latency, of Dolby Vision as HDR10 (also
+ * standard Dolby Vision, which the TV maps), with (2.0) where the curve that takes a scene up starts
+ * and how much of its rise it gives; the curves of Low-Latency, of Dolby Vision as HDR10 (also
  * of HDR10 adapted to the display) and (2.0) of Dolby Vision as SDR; and the three trades of HDR10
  * adapted to the display, none of them the most faithful. What carries the picture is not of a profile
  * (the transport of HDR, its depth, the menus and SDR videos in Dolby Vision): it changes how a video
@@ -68,7 +69,8 @@ inline const std::vector<std::string>& Settings()
       "videoscreen.hadesdvcm40",           "videoscreen.hadesdvnotrims",
       "videoscreen.hadesdvtrimpass",       "videoscreen.hadesdvtrimpasshdr",
       "videoscreen.hadesdvblacklift",      "videoscreen.hadesdvbrighter",
-      "videoscreen.hadesdvexpand",         "videoscreen.hadesdvllcurve",
+      "videoscreen.hadesdvexpand",         "videoscreen.hadesdvbrighterstart",
+      "videoscreen.hadesdvbrighteramount", "videoscreen.hadesdvllcurve",
       "videoscreen.hadesdvhdr10curve",     "videoscreen.hadesdvsdrcurve",
       "videoscreen.hadeshdr10brightness",  "videoscreen.hadeshdr10highlights",
       "videoscreen.hadeshdr10specks",
