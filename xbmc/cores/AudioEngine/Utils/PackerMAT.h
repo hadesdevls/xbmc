@@ -15,6 +15,7 @@
 
 #include <deque>
 #include <stdint.h>
+#include <utility>
 #include <vector>
 
 enum class Type
@@ -29,8 +30,27 @@ public:
   CPackerMAT();
   ~CPackerMAT() = default;
 
-  bool PackTrueHD(const uint8_t* data, int size);
-  std::vector<uint8_t> GetOutputFrame();
+  /*!
+   * \brief Hades: where a MAT frame is in the stream: the first unit that starts in it
+   */
+  struct SFrameStart
+  {
+    int64_t unit{-1}; //!< the number it came with, or -1: no unit starts in the frame
+    uint32_t offset{0}; //!< where it starts
+  };
+
+  //! Where the first unit of a stream starts: after the burst header and the MAT start code
+  static constexpr uint32_t FIRST_OFFSET = 28;
+  //! What a unit takes on average, with its padding and the MAT codes
+  static constexpr uint32_t UNIT_BYTES = 2560;
+
+  /*!
+   * \param unit Hades: a number for the unit (SFrameStart)
+   */
+  bool PackTrueHD(const uint8_t* data, int size, int64_t unit = -1);
+  std::vector<uint8_t> GetOutputFrame(SFrameStart* start = nullptr);
+  //! \brief Hades: the next unit starts a stream, and nothing is kept of the one before
+  void Reset();
 
 private:
   struct MATState
@@ -77,5 +97,6 @@ private:
 
   uint32_t m_bufferCount{0};
   std::vector<uint8_t> m_buffer;
-  std::deque<std::vector<uint8_t>> m_outputQueue;
+  SFrameStart m_bufferStart;
+  std::deque<std::pair<std::vector<uint8_t>, SFrameStart>> m_outputQueue;
 };

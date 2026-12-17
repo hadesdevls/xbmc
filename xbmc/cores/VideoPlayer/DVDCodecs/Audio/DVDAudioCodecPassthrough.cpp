@@ -99,6 +99,9 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
   m_backlogSize = 0;
   m_currentPts = DVD_NOPTS_VALUE;
   m_nextPts = DVD_NOPTS_VALUE;
+  m_trueHDTimes.Reset();
+  m_trueHDParsed = 0;
+  m_trueHDPts = DVD_NOPTS_VALUE;
   return true;
 }
 
@@ -126,6 +129,7 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     m_dataSize = m_bufferSize;
     unsigned int consumed = m_parser.AddData(m_backlogBuffer, m_backlogSize, &m_buffer, &m_dataSize);
     m_bufferSize = std::max(m_bufferSize, m_dataSize);
+    m_trueHDParsed += consumed;
     if (consumed != m_backlogSize)
     {
       memmove(m_backlogBuffer, m_backlogBuffer+consumed, m_backlogSize-consumed);
@@ -135,6 +139,11 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
 
   unsigned char *pData(const_cast<uint8_t*>(packet.pData));
   int iSize(packet.iSize);
+
+  if (pData && iSize > 0 && !m_trueHDBuffer.empty())
+    m_trueHDTimes.AddPacket(iSize, packet.pts != DVD_NOPTS_VALUE
+                                       ? std::optional<double>(packet.pts / DVD_TIME_BASE)
+                                       : std::nullopt);
 
   if (pData)
   {
@@ -164,6 +173,7 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     m_dataSize = m_bufferSize;
     int used = m_parser.AddData(pData, iSize, &m_buffer, &m_dataSize);
     m_bufferSize = std::max(m_bufferSize, m_dataSize);
+    m_trueHDParsed += used;
 
     if (used != iSize)
     {
@@ -213,16 +223,29 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
         m_packerMAT = std::make_unique<CPackerMAT>();
     }
 
+    // Hades: the unit starts here in the bytes that came since the last reset
+    const double unitSeconds = AE::CTrueHDTimes::UnitSeconds(m_parser.GetSampleRate());
+    const double frameSeconds = 24 * unitSeconds;
+    const int64_t unit = m_trueHDTimes.AddUnit(
+        m_trueHDParsed - m_parser.GetBufferSize() - m_dataSize, m_dataSize, unitSeconds);
+
     if (m_deviceIsRAW) // RAW
     {
+      if (m_trueHDoffset == 0)
+        m_trueHDFirstUnit = unit;
       m_dataSize = PackTrueHD();
+      if (m_dataSize)
+        SetTrueHDPts(m_trueHDFirstUnit, 0.0, frameSeconds);
     }
     else // IEC
     {
-      if (m_packerMAT->PackTrueHD(m_buffer, m_dataSize))
+      if (m_packerMAT->PackTrueHD(m_buffer, m_dataSize, unit))
       {
-        m_trueHDBuffer = m_packerMAT->GetOutputFrame();
+        CPackerMAT::SFrameStart start;
+        m_trueHDBuffer = m_packerMAT->GetOutputFrame(&start);
         m_dataSize = TRUEHD_BUF_SIZE;
+        const double before = static_cast<double>(start.offset) - CPackerMAT::FIRST_OFFSET;
+        SetTrueHDPts(start.unit, before / CPackerMAT::UNIT_BYTES * unitSeconds, frameSeconds);
       }
       else
         m_dataSize = 0;
@@ -283,6 +306,21 @@ void CDVDAudioCodecPassthrough::DialnormSummary()
   PublishDialnormSent(std::nullopt);
 }
 
+void CDVDAudioCodecPassthrough::SetTrueHDPts(int64_t unit,
+                                             double secondsBefore,
+                                             double frameSeconds)
+{
+  // Hades: It had the time of the first packet that came after the one before it: at the start and
+  // after a seek, that of units that were skipped, up to two major syncs earlier, and otherwise
+  // that of the unit before its first one. See CTrueHDTimes.
+  if (const auto time = m_trueHDTimes.TimeOf(unit))
+    m_trueHDPts = (*time - secondsBefore) * DVD_TIME_BASE;
+  else if (unit < 0 && m_trueHDPts != DVD_NOPTS_VALUE)
+    m_trueHDPts += frameSeconds * DVD_TIME_BASE; // (only padding)
+  else
+    m_trueHDPts = DVD_NOPTS_VALUE;
+}
+
 unsigned int CDVDAudioCodecPassthrough::PackTrueHD()
 {
   unsigned int dataSize{0};
@@ -319,7 +357,8 @@ void CDVDAudioCodecPassthrough::GetData(DVDAudioFrame &frame)
   frame.planes = 1;
   frame.bits_per_sample = 8;
   frame.duration = DVD_MSEC_TO_TIME(frame.format.m_streamInfo.GetDuration());
-  frame.pts = m_currentPts;
+  frame.pts = frame.format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD ? m_trueHDPts
+                                                                                    : m_currentPts;
   m_currentPts = DVD_NOPTS_VALUE;
 }
 
@@ -347,6 +386,14 @@ void CDVDAudioCodecPassthrough::Reset()
   m_currentPts = DVD_NOPTS_VALUE;
   m_nextPts = DVD_NOPTS_VALUE;
   m_parser.Reset();
+
+  // Hades: nor the MAT frame that was being filled, which came out after a seek with the sound
+  // from before it and with the time of what comes after it
+  m_trueHDTimes.Reset();
+  m_trueHDParsed = 0;
+  m_trueHDPts = DVD_NOPTS_VALUE;
+  if (m_packerMAT)
+    m_packerMAT->Reset();
 }
 
 int CDVDAudioCodecPassthrough::GetBufferSize()
