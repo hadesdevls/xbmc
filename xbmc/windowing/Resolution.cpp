@@ -167,7 +167,10 @@ RESOLUTION CResolutionUtils::ChooseDVResolutionWithoutAdjustment(bool nativeDV)
   // The GUI mode, as CGraphicContext::SetFullScreenVideo() restores it when playback stops. Kodi
   // stays in the full-screen video window between the items of a playlist, so a 3840x2160 mode
   // chosen for an earlier native stream in place of the GUI mode would stay; nothing else
-  // changes the mode without the adjustment, and only that change is undone.
+  // changes the mode without the adjustment, and that change is undone. (The rule cannot tell
+  // whose mode it is: a 3840x2160 mode at the rate of the GUI mode that the adjustment chose,
+  // before the user turned it off during playback or with the "on start" setting that does
+  // not go back at a stop, goes back to the GUI mode as well.)
   RESOLUTION gui = RES_DESKTOP;
   if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
     gui = CDisplaySettings::GetInstance().GetCurrentResolution();
