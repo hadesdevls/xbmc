@@ -1981,11 +1981,13 @@ int dvbridge_fel_take(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
     }
     for (unsigned i = 0; i < f->num_frames;) {
         AVFrame *candidate = f->frames[i];
-        if (candidate->pts > pts && candidate->pts - pts > slack) {
+        /* Hades: (the distance of two times as same_time() takes it: a difference of times of a
+         * stream is no int64_t where they are far apart) */
+        if (candidate->pts > pts && !same_time(candidate->pts, pts, slack)) {
             ++i;
             continue;
         }
-        const bool pair = !ambiguous && (candidate->pts >= pts || pts - candidate->pts <= slack);
+        const bool pair = !ambiguous && (candidate->pts >= pts || same_time(candidate->pts, pts, slack));
         /* Hades: (its RPU comes with its enhancement picture: own_metadata()) */
         const int own = pair ? own_find(f, pts, slack) : -1;
         if (own >= 0 && own_rpu_pending(f, candidate, own))
