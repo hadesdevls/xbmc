@@ -187,6 +187,15 @@
 						<onclick>Dialog.Close(VideoOSD)</onclick>
 						<onclick>ActivateWindow(playerprocessinfo)</onclick>
 					</control>
+					<!-- Hades: "Dolby Vision output (this video)", where there is more than one to choose from -->
+					<control type="radiobutton" id="70050">
+						<include content="OSDButton">
+							<param name="texture" value="osd/fullscreen/buttons/dvoutput.png"/>
+						</include>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>PlayerControl(HadesDVOutput)</onclick>
+						<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
+					</control>
 					<control type="radiobutton" id="70044">
 						<include content="OSDButton">
 							<param name="texture" value="osd/fullscreen/buttons/bookmarks.png"/>
