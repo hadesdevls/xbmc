@@ -16,6 +16,7 @@
 #include "RenderQueueOrder.h"
 #include "SceneAhead.h"
 #include "ServiceBroker.h"
+#include "VideoInGuiPass.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -1050,11 +1051,28 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     }
   }
 
-  if (!gui && m_pRenderer->IsGuiLayer())
+  // Hades: the video is drawn in the GUI pass, under the GUI, also where the GUI of this frame is
+  // not composited over it (KODI::RENDERING::VideoInGuiPass())
+  const bool guiLayer = m_pRenderer->IsGuiLayer();
+  const bool inGuiPass = KODI::RENDERING::VideoInGuiPass(
+      guiLayer, m_pRenderer->UnderGuiComposite(),
+      CServiceBroker::GetWinSystem()->GuiPassUncomposited());
+  if (gui && (inGuiPass && !guiLayer) != m_guiPassFallback)
+  {
+    m_guiPassFallback = inGuiPass && !guiLayer;
+    if (m_guiPassFallback)
+      CLog::Log(LOGWARNING,
+                "CRenderManager: the GUI is not composited over the video in this frame: the video "
+                "is drawn under the GUI, whose colours are not converted for the output, until the "
+                "GUI is composited again");
+    else
+      CLog::Log(LOGINFO, "CRenderManager: the GUI is composited over the video again");
+  }
+  if (!gui && inGuiPass)
     return;
 
   bool presented = false;
-  if (!gui || m_pRenderer->IsGuiLayer())
+  if (!gui || inGuiPass)
   {
 #ifdef HAVE_DVBRIDGE
     if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
@@ -1159,7 +1177,9 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
                              m_Queue[m_presentsource].pts);
   }
 
-  if (presented && !gui)
+  // (Hades: right after the video, wherever it was drawn: in the GUI pass where its GUI is not
+  // composited, VideoInGuiPass())
+  if (presented && !guiLayer)
   {
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
@@ -1215,7 +1235,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
 
   if (gui)
   {
-    if (!m_pRenderer->IsGuiLayer())
+    if (!inGuiPass)
       m_pRenderer->Update();
 
     CRect src, dst, view;

@@ -301,6 +301,9 @@ protected:
   bool UpdateWholeMultipleVideo(const VideoPicture& picture);
   bool m_bRenderGUI = true;
   bool m_renderedDebugOverlay = false;
+  //! Hades: the video of the last GUI pass was drawn in it because its GUI was not composited
+  //! (KODI::RENDERING::VideoInGuiPass()): what the log said last
+  bool m_guiPassFallback = false;
   bool m_renderDebug = false;
   bool m_renderDebugVideo = false;
   XbmcThreads::EndTime<> m_debugTimer;
