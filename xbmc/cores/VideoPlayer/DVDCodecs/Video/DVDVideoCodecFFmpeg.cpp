@@ -14,6 +14,7 @@
 #ifdef HAVE_LIBPOSTPROC
 #include "DVDVideoPPFFmpeg.h"
 #endif
+#include "MultiviewPacker.h"
 #include "ServiceBroker.h"
 #include "cores/FFmpeg.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
@@ -408,6 +409,27 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 
   const AVCodec* pCodec = nullptr;
 
+  // Hades: a stream marked as two views (H.264 MVC, see KODI::MULTIVIEW) is given to the decoder
+  // that outputs both of them, which is not the decoder of every other H.264 stream and is asked
+  // for by name. It is never used for another stream, nor for this one once it could not be had
+  // or was given up: the stream is then opened below as it always was, for its base view.
+  m_multiview.reset();
+  const int stateBefore = m_decoderState;
+  bool multiview = hints.multiview && hints.codec == AV_CODEC_ID_H264 && !m_multiviewFailed;
+  if (multiview)
+  {
+    pCodec = avcodec_find_decoder_by_name(KODI::MULTIVIEW::DECODER_NAME);
+    if (!pCodec)
+    {
+      multiview = false;
+      m_multiviewFailed = true;
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg::Open() the decoder of both views ({}) is not in this "
+                "build: the base view of this stream plays, as before",
+                KODI::MULTIVIEW::DECODER_NAME);
+    }
+  }
+
   m_iOrientation = hints.orientation;
 
   m_formats.clear();
@@ -454,7 +476,15 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 #endif
 
   // setup threading model
-  if (!(hints.codecOptions & CODEC_FORCE_SOFTWARE))
+  if (multiview)
+  {
+    // no hardware decoder gives the second view: both are decoded by the processor, with threads
+    int num_threads = CServiceBroker::GetCPUInfo()->GetCPUCount() * 3 / 2;
+    num_threads = std::max(1, std::min(num_threads, 16));
+    m_pCodecContext->thread_count = num_threads;
+    m_decoderState = STATE_SW_MULTI;
+  }
+  else if (!(hints.codecOptions & CODEC_FORCE_SOFTWARE))
   {
     if (m_decoderState == STATE_NONE)
     {
@@ -504,12 +534,32 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     av_opt_set(m_pCodecContext, it->m_name.c_str(), it->m_value.c_str(), 0);
   }
 
+  if (multiview)
+  {
+    m_multiview = std::make_shared<CMultiviewPacker>(hints.multiviewBaseRight
+                                                         ? KODI::MULTIVIEW::BaseEye::RIGHT
+                                                         : KODI::MULTIVIEW::BaseEye::LEFT);
+    if (!m_multiview->IsValid())
+      return OpenWithoutMultiview(hints, options, stateBefore, "there is no memory for it");
+    if (av_opt_set(m_pCodecContext, KODI::MULTIVIEW::DECODER_VIEWS_OPTION,
+                   KODI::MULTIVIEW::DECODER_ALL_VIEWS, AV_OPT_SEARCH_CHILDREN) < 0)
+      return OpenWithoutMultiview(hints, options, stateBefore,
+                                  "it does not take the option that asks for all views");
+  }
+
   if (avcodec_open2(m_pCodecContext, pCodec, nullptr) < 0)
   {
+    if (multiview)
+      return OpenWithoutMultiview(hints, options, stateBefore, "it could not be opened");
     CLog::Log(LOGDEBUG,"CDVDVideoCodecFFmpeg::Open() Unable to open codec");
     avcodec_free_context(&m_pCodecContext);
     return false;
   }
+  if (multiview)
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecFFmpeg::Open() both views of this stream are decoded ({}, by the "
+              "processor) and go on as one picture, side by side; the base view is the {} eye",
+              KODI::MULTIVIEW::DECODER_NAME, hints.multiviewBaseRight ? "right" : "left");
 
   m_pFrame = av_frame_alloc();
   if (!m_pFrame)
@@ -571,8 +621,76 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   return true;
 }
 
+bool CDVDVideoCodecFFmpeg::OpenWithoutMultiview(CDVDStreamInfo& hints,
+                                                CDVDCodecOptions& options,
+                                                int decoderState,
+                                                const char* reason)
+{
+  CLog::Log(LOGINFO,
+            "CDVDVideoCodecFFmpeg::Open() the decoder of both views ({}) is not used for this "
+            "stream ({}): its base view plays, as before",
+            KODI::MULTIVIEW::DECODER_NAME, reason);
+  avcodec_free_context(&m_pCodecContext);
+  m_multiview.reset();
+  m_multiviewFailed = true;
+  // as it was before that decoder was tried: the stream is opened as it would have been
+  m_decoderState = decoderState;
+  return Open(hints, options);
+}
+
+int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
+{
+  // The decoder gives the two views of an access unit one after the other, as two pictures.
+  // They are taken until they make one picture, so that a packet gives a picture as it does
+  // with any other stream. At the end of the stream a base view that still waits for its
+  // second view goes out alone.
+  for (;;)
+  {
+    CMultiviewPacker::Result made = CMultiviewPacker::Result::NONE;
+    if (result == 0)
+      made = m_multiview->Add(m_pDecodedFrame, m_pCodecContext);
+    else if (result == AVERROR_EOF)
+      made = m_multiview->Flush(m_pDecodedFrame);
+    else
+      return result;
+
+    if (made == CMultiviewPacker::Result::PICTURE)
+      return 0;
+    if (result == AVERROR_EOF)
+      return result;
+    // no picture could be made: the second view is given up, by the caller
+    if (made == CMultiviewPacker::Result::FAILED)
+      return AVERROR(EAGAIN);
+    result = avcodec_receive_frame(m_pCodecContext, m_pDecodedFrame);
+  }
+}
+
+CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
+{
+  CLog::Log(LOGINFO,
+            "CDVDVideoCodecFFmpeg: the decoder of both views is given up for this stream ({}): "
+            "its base view plays, as before",
+            m_multiview->Reason());
+  av_frame_unref(m_pDecodedFrame);
+  m_multiviewFailed = true;
+  // The stream is opened again as at first: with the decoder of every other stream, and with
+  // hardware decoding where there is. The player sends the packets since the last key frame
+  // again (VC_REOPEN).
+  m_decoderState = STATE_NONE;
+  return VC_REOPEN;
+}
+
 void CDVDVideoCodecFFmpeg::Dispose()
 {
+  if (m_multiview)
+  {
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecFFmpeg: of this stream of two views, {} pictures went out with both "
+              "views and {} with the base view alone; {} second views came without their base "
+              "view and were not shown",
+              m_multiview->Paired(), m_multiview->Alone(), m_multiview->Unshown());
+    m_multiview.reset();
+  }
 #ifdef HAVE_DVBRIDGE
   // The pictures that went out without their enhancement picture kept the metadata carried with
   // their base picture, which in such a stream is the one of a neighbouring picture.
@@ -819,6 +937,10 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
     }
   }
 
+  // Hades: the decoder of both views is given up when it takes nothing of the stream
+  if (m_multiview && !sendAgain)
+    m_multiview->Sent(ret != 0);
+
 #ifdef HAVE_DVBRIDGE
   // Submit the enhancement layer once for each base packet the decoder took, also when it
   // reported an error for it (it may still output a picture, which then waits for its
@@ -965,10 +1087,15 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPi
   VCReturn result = GetPairedPicture(pVideoPicture);
   if (result == VC_PICTURE)
     CheckNativeDVPicture(pVideoPicture);
-  return result;
 #else
-  return GetBasePicture(pVideoPicture);
+  VCReturn result = GetBasePicture(pVideoPicture);
 #endif
+  // Hades: a stream that was announced as one picture of two views, and whose base view alone
+  // is decoded (the decoder of both views could not be had, or was given up): its pictures say
+  // that they are no such picture, so that nothing takes a half of them for an eye.
+  if (result == VC_PICTURE && m_multiviewFailed && m_hints.multiview)
+    pVideoPicture->stereoMode = KODI::MULTIVIEW::BASE_ONLY_STEREO_MODE;
+  return result;
 }
 
 #ifdef HAVE_DVBRIDGE
@@ -1184,6 +1311,16 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
 
   int ret = avcodec_receive_frame(m_pCodecContext, m_pDecodedFrame);
 
+  // Hades: the two views of an access unit come as two pictures and go on as one. A stream
+  // that this cannot be done for goes back to the decoder of every other stream (not at its
+  // end, where nothing is left to decode another way).
+  if (m_multiview)
+  {
+    ret = ReceiveMultiviewFrame(ret);
+    if (ret != AVERROR_EOF && m_multiview->GivenUp())
+      return LeaveMultiview();
+  }
+
   if (m_decoderState == STATE_HW_FAILED && !m_pHardware)
     return VC_REOPEN;
 
@@ -1339,6 +1476,17 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
 
     bool need_scale = std::ranges::find(m_formats, m_pCodecContext->pix_fmt) == m_formats.end();
 
+    // Hades: a filter graph is set up from what the decoder context says, and the picture of
+    // two views is twice as wide as that. A stream whose pictures need one (deinterlacing,
+    // rotation, a pixel format that the renderer does not take) gives its second view up, and
+    // its base view goes through the graph as before.
+    if (m_multiview && (need_scale || !m_filters_next.empty()))
+    {
+      m_multiview->Fail("its pictures need a filter: deinterlacing, rotation or another pixel "
+                        "format");
+      return LeaveMultiview();
+    }
+
     bool need_reopen = false;
     if (m_filters != m_filters_next)
       need_reopen = true;
@@ -1438,6 +1586,8 @@ void CDVDVideoCodecFFmpeg::Reset()
   m_iLastKeyframe = m_pCodecContext->has_b_frames;
   avcodec_flush_buffers(m_pCodecContext);
   av_frame_unref(m_pFrame);
+  if (m_multiview)
+    m_multiview->Reset();
 
   if (m_pHardware)
     m_pHardware->Reset();
