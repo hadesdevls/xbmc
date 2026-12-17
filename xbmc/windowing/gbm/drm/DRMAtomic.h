@@ -66,6 +66,19 @@ public:
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
   FloatRefusal RefusedForBuffer(struct gbm_bo* bo) override;
+  /*!
+   * \brief Hades: a property of the user's choice (the colour format, the depth of the link): added to
+   *        the request, and where the driver refuses the request, tested again with \p instead
+   *        for it (a mode that the driver cannot carry in that format must not stop the change of
+   *        mode of a video). Cleared with each request: asked again with the next one.
+   */
+  bool AddSoftProperty(CDRMObject* object, const char* name, uint64_t value, uint64_t instead);
+  //! Hades: the soft properties whose refusal made a test pass, with the values asked for, since
+  //! the last time this was asked: (property, value)
+  std::vector<std::pair<std::string, uint64_t>> TakeSoftRefused()
+  {
+    return std::exchange(m_softRefused, {});
+  }
   void AllowModeset() override
   {
     m_need_modeset = true;
@@ -274,6 +287,15 @@ private:
   DVFrameIoctls m_dvFrameIoctls;
   bool m_active = true;
   bool m_propertyFailure = false;
+  struct SoftProperty
+  {
+    CDRMObject* object;
+    std::string name;
+    uint64_t value;
+    uint64_t instead;
+  };
+  std::vector<SoftProperty> m_soft; //!< Hades: AddSoftProperty(), of the request being made
+  std::vector<std::pair<std::string, uint64_t>> m_softRefused; //!< Hades: TakeSoftRefused()
   //! See TakeFlipRefused(). Kept until it is asked: a commit that is accepted afterwards does
   //! not undo it (a change of mode that was refused is followed by flips in the old mode).
   bool m_flipRefused = false;

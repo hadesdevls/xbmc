@@ -260,6 +260,8 @@ public:
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
+  bool SupportsOutputFormatChoice() const override { return m_outputFormatChoice; }
+  bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
   //! this resolution, on this display, with the settings as they are now (WholeMultiple.h): for
@@ -375,6 +377,23 @@ protected:
   //! Hades: HDMI VRR left off in the mode set of an HDR10+ video (CHdmiVrrOff): asked for by
   //! SetHDR10Plus() for the commit of the mode of the video, staged in each commit with a mode set
   //! (StageHdmiVrrOff()), and what came of it said after the commit (HdmiVrrOffCommitted())
+  //! Hades: the colour format and the depth of the link that the user chose (OutputFormat.h): the
+  //! output has "color format" / Kodi sets "max bpc" by the choice; staged in each commit with a mode
+  //! set (StageOutputFormat(), QueueLinkDepth()), and what came of it said after the commit
+  //! (OutputFormatCommitted()). The keys name a mode and a value: a choice that the driver refused for
+  //! a mode is not asked again for it.
+  bool m_outputFormatChoice = false;
+  bool m_maxBitsChoice = false;
+  std::optional<uint64_t> m_formatStaged;
+  std::string m_formatStagedKey;
+  std::string m_formatRefusedKey;
+  std::string m_formatToldKey;
+  std::string m_bitsStagedKey;
+  std::string m_bitsRefusedKey;
+  void ReadOutputFormat(CDRMConnector& connector);
+  void StageOutputFormat();
+  void OutputFormatCommitted();
+  std::string OutputModeKey() const;
   bool m_hdmiVrrOffWanted = false;
   std::optional<uint64_t> m_hdmiVrrOffStaged;
   void StageHdmiVrrOff();

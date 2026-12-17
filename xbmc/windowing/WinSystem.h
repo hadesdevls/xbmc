@@ -99,6 +99,12 @@ public:
   //! \brief Hades: the depth of the link for HDR10 and HLG can be held at 8 bits on this output
   //! (nvidia-drm: "max bpc", with NV_OUTPUT_BPC to say what it then is): the setting for it is shown.
   virtual bool SupportsHDRDepthChoice() const { return false; }
+  //! \brief Hades: the output has the connector property "color format" (amdgpu, Linux 7.3): the
+  //! setting of the colour format is shown.
+  virtual bool SupportsOutputFormatChoice() const { return false; }
+  //! \brief Hades: Kodi can set the depth of the link ("max bpc") on this output by the user's
+  //! choice (not nvidia-drm, which has its own setting for HDR): the setting for it is shown.
+  virtual bool SupportsMaxBitsChoice() const { return false; }
   //! Hades: HDR at more than 8 bits where the graphics send RGB at 8 bits at most can be chosen
   virtual bool SupportsHDRMoreBits() const { return false; }
   //! \brief Hades: the display asks for the older Dolby Vision signalling, the HDMI 1.4b vendor
