@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "רק לגרפיקת AMD דרך מתאם DisplayPort ל-HDMI פסיבי (DP++). כבוי (ברירת המחדל): סרטון של יותר מ-8 סיביות לצבע יוצא ב-8 סיביות, עם הדיתרינג של מנהל ההתקן, כמו התפריטים וסרטוני 8 סיביות: צבע עמוק דרך מתאמים כאלה השאיר כמה תצוגות בלי תמונה. פועל: הוא יוצא בצבע העמוק ביותר שהתצוגה והמתאם מצהירים עליו. HDR אינו משתנה. כשל\"עומק סיביות מרבי\" יש ערך, הערך הזה מכריע. חל עם שינוי המצב הבא או הסרטון הבא."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "סוכן משתמש מינימלי"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "כבוי (ברירת המחדל): בקשה שאינה קובעת סוכן משתמש משלה מוסרת לשרת, כמו תמיד, את Kodi ואת גרסתו, את הפלטפורמה, את שם המערכת וגרסתה ואת הגרסה המדויקת של בנייה זו. פועל: רק Kodi, גרסתו והפלטפורמה, כדי שהשרתים ילמדו פחות על מערכת זו. הרחבות שמבקשות מ-Kodi את סוכן המשתמש שלו מקבלות את אותו הדבר; אלה ששולחות סוכן משלהן שומרות עליו. אם שרת מפסיק לענות, כבה אפשרות זו. שינוי חל מהבקשה הבאה."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

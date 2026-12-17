@@ -22611,6 +22611,18 @@ msgctxt "#63153"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr ""
 
+#. Hades: label of setting "network.hadesminimaluseragent"; translated in Estuary (#57804)
+#: system/settings/settings.xml
+msgctxt "#63154"
+msgid "Minimal user agent"
+msgstr ""
+
+#. Hades: help of setting "network.hadesminimaluseragent"; translated in Estuary (#57805)
+#: system/settings/settings.xml
+msgctxt "#63155"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr ""
+
 #. Hades: the stereoscopic 3D mode "side by side with each eye whole", in a mode twice as wide (StereoscopicsManager.cpp); translated in Estuary (#55530)
 #: xbmc/guilib/StereoscopicsManager.cpp
 msgctxt "#63530"

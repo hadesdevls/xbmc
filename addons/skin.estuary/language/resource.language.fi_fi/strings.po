@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Vain AMD-grafiikalle passiivisen DisplayPort–HDMI-sovittimen (DP++) kautta. Pois (oletus): video, jossa on yli 8 bittiä väriä kohden, lähtee 8 bitillä ajurin ditteröinnillä, kuten valikot ja 8-bittiset videot: deep colour tällaisten sovittimien kautta jätti joitakin näyttöjä ilman kuvaa. Päällä: se lähtee syvimmällä värillä, jonka näyttö ja sovitin ilmoittavat. HDR ei muutu. Kun ”Suurin bittisyvyys” on asetettu arvoon, se arvo ratkaisee. Tulee voimaan seuraavan tilanvaihdon tai seuraavan videon yhteydessä."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Minimaalinen käyttäjäagentti"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Pois (oletus): pyyntö, joka ei aseta omaa käyttäjäagenttiaan, kertoo palvelimelle kuten aina Kodin ja sen version, alustan, järjestelmän nimen ja version sekä tämän koontiversion tarkan version. Päällä: vain Kodin, sen version ja alustan, jotta palvelimet saavat tietää vähemmän tästä järjestelmästä. Lisäosat, jotka kysyvät Kodilta sen käyttäjäagenttia, saavat saman; omansa lähettävät pitävät omansa. Jos palvelin lakkaa vastaamasta, kytke tämä asetus pois. Muutos tulee voimaan seuraavasta pyynnöstä alkaen."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

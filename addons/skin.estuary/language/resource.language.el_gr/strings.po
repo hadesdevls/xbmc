@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Μόνο για γραφικά AMD μέσω παθητικού προσαρμογέα DisplayPort σε HDMI (DP++). Ανενεργό (η προεπιλογή): ένα βίντεο με περισσότερα από 8 bit ανά χρώμα βγαίνει στα 8 bit, με το dithering του προγράμματος οδήγησης, όπως τα μενού και τα βίντεο 8 bit: το deep colour μέσω τέτοιων προσαρμογέων άφηνε ορισμένες οθόνες χωρίς εικόνα. Ενεργό: βγαίνει στο βαθύτερο χρώμα που δηλώνουν η οθόνη και ο προσαρμογέας. Το HDR δεν αλλάζει. Όπου το «Μέγιστο βάθος bit» έχει τιμή, αποφασίζει αυτή η τιμή. Ισχύει με την επόμενη αλλαγή λειτουργίας ή το επόμενο βίντεο."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Ελάχιστος User-Agent"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Ανενεργό (η προεπιλογή): ένα αίτημα που δεν ορίζει δικό του User-Agent λέει στον διακομιστή, όπως πάντα, το Kodi και την έκδοσή του, την πλατφόρμα, το όνομα και την έκδοση του συστήματος και την ακριβή έκδοση αυτής της κατασκευής. Ενεργό: μόνο το Kodi, την έκδοσή του και την πλατφόρμα, ώστε οι διακομιστές να μαθαίνουν λιγότερα για αυτό το σύστημα. Τα πρόσθετα που ζητούν από το Kodi το User-Agent του παίρνουν το ίδιο· όσα στέλνουν το δικό τους το κρατούν. Αν ένας διακομιστής σταματήσει να απαντά, απενεργοποιήστε την επιλογή. Μια αλλαγή ισχύει από το επόμενο αίτημα."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

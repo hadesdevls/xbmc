@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Hanya untuk grafik AMD melalui penyesuai DisplayPort ke HDMI pasif (DP++). Mati (lalai): video lebih daripada 8 bit setiap warna keluar pada 8 bit, dengan dithering pemacu, seperti menu dan video 8 bit: warna dalam melalui penyesuai sebegini menyebabkan sesetengah paparan tiada gambar. Hidup: ia keluar pada warna terdalam yang diisytiharkan paparan dan penyesuai. HDR tidak berubah. Jika \"Kedalaman bit maksimum\" mempunyai nilai, nilai itu yang menentukan. Berkuat kuasa pada perubahan mod seterusnya atau video seterusnya."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Ejen pengguna minimum"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Mati (lalai): permintaan yang tidak menetapkan ejen penggunanya sendiri memberitahu pelayan, seperti biasa, Kodi dan versinya, platform, nama dan versi sistem, serta versi tepat binaan ini. Hidup: hanya Kodi, versinya dan platform, supaya pelayan mengetahui lebih sedikit tentang sistem ini. Tambahan yang meminta ejen pengguna Kodi mendapat perkara yang sama; yang menghantar ejen sendiri mengekalkannya. Jika pelayan berhenti menjawab, matikan pilihan ini. Perubahan dikenakan mulai permintaan seterusnya."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

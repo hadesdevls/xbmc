@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "ပါဆစ် DisplayPort မှ HDMI အဒက်တာ (DP++) မှတစ်ဆင့် AMD ဂရပ်ဖစ်အတွက်သာ။ ပိတ်ထား (မူလ): အရောင်တစ်ခုလျှင် 8 bits ထက်ပိုသော ဗီဒီယိုသည် မီနူးများနှင့် 8-bit ဗီဒီယိုများကဲ့သို့ ဒရိုင်ဘာ၏ ဒစ်သာရင် ဖြင့် 8 bits တွင် ထွက်သည်: ထိုကဲ့သို့ အဒက်တာ များမှတစ်ဆင့် deep colour သည် ဖန်သားပြင်အချို့ကို ပုံမပါစေခဲ့သည်။ ဖွင့်ထား: ဖန်သားပြင်နှင့် အဒက်တာ ကြေညာသော အနက်ရှိုင်းဆုံးအရောင်ဖြင့်ထွက်သည်။ HDR မပြောင်းပါ။ \"အများဆုံး bit အနက်\" တွင်တန်ဖိုးရှိလျှင် ထိုတန်ဖိုးက ဆုံးဖြတ်သည်။ နောက်မုဒ်ပြောင်းသည့်အခါ သို့မဟုတ် နောက်ဗီဒီယိုတွင် သက်ရောက်သည်။"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "အနည်းဆုံး User-Agent"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "ပိတ်ထား (မူလ): ကိုယ်ပိုင် User-Agent မသတ်မှတ်သော တောင်းဆိုမှုသည် အမြဲလိုပင် ဆာဗာကို Kodi နှင့် ၎င်း၏ဗားရှင်း၊ ပလက်ဖောင်း၊ စနစ်၏အမည်နှင့်ဗားရှင်း၊ ဤ build ၏ တိကျသောဗားရှင်းတို့ကို ပြောပြသည်။ ဖွင့်ထား: Kodi၊ ၎င်း၏ဗားရှင်းနှင့် ပလက်ဖောင်းသာ ပြောပြသဖြင့် ဆာဗာများသည် ဤစနစ်အကြောင်း နည်းနည်းသာ သိရသည်။ Kodi ထံမှ ၎င်း၏ User-Agent ကို တောင်းသော add-on များသည်လည်း အလားတူကိုရသည်၊ ကိုယ်ပိုင်ကို ပို့သော add-on များက ၎င်းကို ဆက်သုံးသည်။ ဆာဗာတစ်ခု မဖြေတော့လျှင် ဤရွေးချယ်မှုကို ပိတ်ပါ။ ပြောင်းလဲမှုသည် နောက်တောင်းဆိုမှုမှစ၍ သက်ရောက်သည်။"
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "പാസീവ് DisplayPort-ൽ നിന്ന് HDMI-ലേക്കുള്ള അഡാപ്റ്റർ (DP++) വഴിയുള്ള AMD ഗ്രാഫിക്സിന് മാത്രം. ഓഫ് (സ്ഥിരം): ഒരു നിറത്തിന് 8 ബിറ്റിലധികമുള്ള വീഡിയോ, മെനുകളും 8-ബിറ്റ് വീഡിയോകളും ചെയ്യുന്നതുപോലെ, ഡ്രൈവറിന്റെ ഡിതറിങ്ങോടെ 8 ബിറ്റിൽ പോകുന്നു: അത്തരം അഡാപ്റ്ററുകൾ വഴിയുള്ള ഡീപ് കളർ ചില ഡിസ്പ്ലേകളെ ചിത്രമില്ലാതെ വിട്ടു. ഓൺ: ഡിസ്പ്ലേയും അഡാപ്റ്ററും പ്രഖ്യാപിക്കുന്ന ഏറ്റവും ആഴമേറിയ നിറത്തിൽ പോകുന്നു. HDR മാറുന്നില്ല. \"പരമാവധി ബിറ്റ് ആഴം\"-ന് ഒരു മൂല്യം ഉള്ളിടത്ത് ആ മൂല്യം തീരുമാനിക്കുന്നു. അടുത്ത മോഡ് മാറ്റത്തോടെയോ അടുത്ത വീഡിയോയോടെയോ ബാധകമാകുന്നു."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "ഏറ്റവും കുറഞ്ഞ യൂസർ ഏജന്റ്"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "ഓഫ് (സ്ഥിരം): സ്വന്തമായി യൂസർ ഏജന്റ് നിശ്ചയിക്കാത്ത ഒരു അഭ്യർത്ഥന, എപ്പോഴത്തെയും പോലെ, Kodi-യും അതിന്റെ പതിപ്പും, പ്ലാറ്റ്‌ഫോമും, സിസ്റ്റത്തിന്റെ പേരും പതിപ്പും, ഈ ബിൽഡിന്റെ കൃത്യമായ പതിപ്പും സെർവറിനെ അറിയിക്കുന്നു. ഓൺ: Kodi, അതിന്റെ പതിപ്പ്, പ്ലാറ്റ്‌ഫോം എന്നിവ മാത്രം, അങ്ങനെ സെർവറുകൾ ഈ സിസ്റ്റത്തെക്കുറിച്ച് കുറച്ചേ അറിയൂ. Kodi-യോട് അതിന്റെ യൂസർ ഏജന്റ് ചോദിക്കുന്ന ആഡ്-ഓണുകൾക്കും ഇതുതന്നെ ലഭിക്കും; സ്വന്തമായത് അയയ്ക്കുന്നവ അത് നിലനിർത്തും. ഒരു സെർവർ മറുപടി നൽകുന്നത് നിർത്തിയാൽ, ഈ ഓപ്ഷൻ ഓഫ് ചെയ്യുക. മാറ്റം അടുത്ത അഭ്യർത്ഥന മുതൽ ബാധകമാകുന്നു."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

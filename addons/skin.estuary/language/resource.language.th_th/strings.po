@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "เฉพาะกราฟิก AMD ผ่านอะแดปเตอร์ DisplayPort เป็น HDMI แบบพาสซีฟ (DP++) ปิด (ค่าเริ่มต้น): วิดีโอที่มากกว่า 8 บิตต่อสีจะออกที่ 8 บิตพร้อมดิเธอริงของไดรเวอร์ เหมือนเมนูและวิดีโอ 8 บิต: ดีพคัลเลอร์ผ่านอะแดปเตอร์เช่นนี้ทำให้จอบางรุ่นไม่มีภาพ เปิด: ออกที่ความลึกสีสูงสุดที่จอและอะแดปเตอร์แจ้ง HDR ไม่เปลี่ยน เมื่อ \"ความลึกบิตสูงสุด\" มีค่า ค่านั้นเป็นตัวกำหนด มีผลเมื่อเปลี่ยนโหมดหรือวิดีโอถัดไป"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "User-Agent แบบย่อ"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "ปิด (ค่าเริ่มต้น): คำขอที่ไม่ได้กำหนด User-Agent ของตัวเองจะบอกเซิร์ฟเวอร์เหมือนที่เคยเป็นมา ทั้ง Kodi และเวอร์ชัน แพลตฟอร์ม ชื่อและเวอร์ชันของระบบ และเวอร์ชันที่แน่นอนของบิลด์นี้ เปิด: บอกเพียง Kodi เวอร์ชัน และแพลตฟอร์ม เพื่อให้เซิร์ฟเวอร์รู้เกี่ยวกับระบบนี้น้อยลง ส่วนเสริมที่ขอ User-Agent จาก Kodi จะได้แบบเดียวกัน ส่วนที่ส่งของตัวเองจะยังใช้ของตัวเอง หากเซิร์ฟเวอร์หยุดตอบ ให้ปิดตัวเลือกนี้ การเปลี่ยนแปลงมีผลตั้งแต่คำขอถัดไป"
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

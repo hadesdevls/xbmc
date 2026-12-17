@@ -7171,6 +7171,11 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <setting id="network.hadesminimaluseragent" type="boolean" label="63154" help="63155">
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       </group>
     </category>
     <category id="powermanagement" label="14095" help="36387">

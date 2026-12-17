@@ -182,6 +182,8 @@ private:
   static WindowsVersion m_WinVer;
   int m_iSystemTimeTotalUp; // Uptime in minutes!
   void Reset();
+  //! Hades: the user agent as Kodi has always given it (GetUserAgent(): it, or its minimal form)
+  static std::string GetFullUserAgent();
 };
 
 extern CSysInfo g_sysinfo;

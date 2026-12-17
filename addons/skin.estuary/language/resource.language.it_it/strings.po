@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Solo per schede grafiche AMD tramite un adattatore passivo da DisplayPort a HDMI (DP++). Disattivato (predefinito): un video a più di 8 bit per colore esce a 8 bit, con il dithering del driver, come i menu e i video a 8 bit: il deep colour tramite tali adattatori lasciava alcuni display senza immagine. Attivo: esce al colore più profondo che il display e l'adattatore dichiarano. L'HDR non cambia. Dove \"Profondità di bit massima\" ha un valore, decide quel valore. Si applica con il prossimo cambio di modalità o il prossimo video."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "User agent minimo"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Disattivato (predefinito): una richiesta che non imposta un proprio user agent comunica al server, come sempre, Kodi e la sua versione, la piattaforma, il nome e la versione del sistema e la versione esatta di questa build. Attivo: solo Kodi, la sua versione e la piattaforma, così che i server sappiano meno di questo sistema. Gli add-on che chiedono a Kodi il suo user agent ricevono lo stesso; quelli che inviano il proprio lo mantengono. Se un server smette di rispondere, disattiva questa opzione. Una modifica si applica dalla richiesta successiva."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

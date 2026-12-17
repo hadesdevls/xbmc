@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Faqat passiv DisplayPort dan HDMI ga adapter (DP++) orqali AMD grafikasi uchun. O'chiq (andoza): rangiga 8 bitdan ortiq video 8 bitda, drayver dithering i bilan chiqadi, menyular va 8 bitli videolar kabi: bunday adapterlar orqali deep colour ba'zi ekranlarni tasvirsiz qoldirgan. Yoqilgan: ekran va adapter e'lon qilgan eng chuqur rangda chiqadi. HDR o'zgarmaydi. \"Maksimal bit chuqurligi\" qiymatga ega bo'lgan joyda shu qiymat hal qiladi. Keyingi rejim o'zgarishi yoki keyingi videoda qo'llaniladi."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Minimal foydalanuvchi agenti"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "O'chiq (andoza): o'z foydalanuvchi agentini belgilamaydigan so'rov serverga har doimgidek Kodi va uning versiyasini, platformani, tizim nomi va versiyasini hamda ushbu yig'maning aniq versiyasini aytadi. Yoqilgan: faqat Kodi, uning versiyasi va platforma, toki serverlar bu tizim haqida kamroq bilsin. Kodi'dan uning foydalanuvchi agentini so'raydigan add-on lar xuddi shuni oladi; o'zinikini yuboradiganlar uni saqlab qoladi. Server javob berishni to'xtatsa, bu parametrni o'chiring. O'zgarish keyingi so'rovdan qo'llaniladi."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"
