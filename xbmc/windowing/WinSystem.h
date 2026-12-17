@@ -90,6 +90,10 @@ public:
   //! \brief Video of more than 8 bits can go out through an output of floating-point components
   //! here: the setting for it is shown.
   virtual bool SupportsFloatOutput() const { return false; }
+  //! \brief Hades: the driver of the output takes the choice of HDR in YCbCr 4:2:0 at 10 bits
+  //! where RGB would be 8 bits (the connector property DVBRIDGE_HDR_YCBCR420): the setting for it
+  //! is shown.
+  virtual bool SupportsHDRYCbCr420Choice() const { return false; }
   /*!
    * \brief Whether the picture that is presented is somewhere else than in the window framebuffer
    *
