@@ -300,6 +300,11 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.src.cll),none)">$ADDON[skin.estuary 31834]</value>
 		<value>$INFO[Window(Home).Property(hades.src.cll)]</value>
 	</variable>
+	<variable name="HadesStripGpuVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), · ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$INFO[Window(Home).Property(hades.sys.gputemp)]</value>
+		<value>$ADDON[skin.estuary 31853]</value>
+	</variable>
 	<variable name="HadesSubtitleCodecVar">
 		<value condition="Window.IsActive(fullscreenvideo)">$MAP[HadesCodecMap, VideoPlayer.SubtitleCodec]</value>
 	</variable>
@@ -546,6 +551,7 @@
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
+		<param name="scroll">false</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -571,6 +577,7 @@
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF2F5</textcolor>
 					<label>$PARAM[value]</label>
+					<scroll>$PARAM[scroll]</scroll>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -592,6 +599,7 @@
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="flash" />
+		<param name="scroll">false</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -617,6 +625,7 @@
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF2F5</textcolor>
 					<label>$PARAM[value]</label>
+					<scroll>$PARAM[scroll]</scroll>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
 				<control type="label">
@@ -629,6 +638,7 @@
 					<font>$PARAM[font]</font>
 					<textcolor>FF5FC6E2</textcolor>
 					<label>$PARAM[value]</label>
+					<scroll>$PARAM[scroll]</scroll>
 					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
 				<control type="image">
@@ -648,10 +658,12 @@
 		<param name="font">font10</param>
 		<param name="width">530</param>
 		<param name="flash" />
+		<param name="height">90</param>
+		<param name="valueheight">58</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
-				<height>90</height>
+				<height>$PARAM[height]</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
@@ -667,7 +679,7 @@
 					<left>0</left>
 					<top>30</top>
 					<width>$PARAM[width]</width>
-					<height>58</height>
+					<height>$PARAM[valueheight]</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF2F5</textcolor>
@@ -679,7 +691,7 @@
 					<left>0</left>
 					<top>30</top>
 					<width>$PARAM[width]</width>
-					<height>58</height>
+					<height>$PARAM[valueheight]</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FF5FC6E2</textcolor>
