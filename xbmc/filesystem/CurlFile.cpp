@@ -881,9 +881,12 @@ void CCurlFile::TakeCredentialsFor(const std::string& url)
     if (!CREDENTIALS::IsCredential(name))
       continue;
     if (StringUtils::EqualsNoCase(name, "cookie"))
+    {
       SetCookie(value);
+      m_cookieOfOptions = true;
+    }
     else
-      SetRequestHeader(name.front() == '!' ? name.substr(1) : name, value);
+      m_optionHeaders.Set(m_requestheaders, name.front() == '!' ? name.substr(1) : name, value);
   }
   m_credentialsOrigin = CREDENTIALS::OriginOf(CURL(url));
 }
@@ -952,6 +955,19 @@ void CCurlFile::SetCorrectHeaders(CReadState* state)
 
 void CCurlFile::ParseAndCorrectUrl(CURL &url2)
 {
+  // Hades: what the options of the address given before set is that address's (a file asks for
+  // many where its user keeps it: CCurlHttpClient, the scrapers): its headers (COptionHeaders), its
+  // cookie, its ciphers and its choice not to verify the certificate of its server are undone, so
+  // that a request for this address goes with its own options only
+  m_optionHeaders.Undo(m_requestheaders);
+  if (m_cookieOfOptions)
+  {
+    m_cookie.clear();
+    m_cookieOfOptions = false;
+  }
+  m_verifyPeer = true;
+  m_cipherlist.clear();
+
   std::string strProtocol = url2.GetTranslatedProtocol();
   url2.SetProtocol(strProtocol);
 
@@ -1107,7 +1123,10 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
         else if (name == "user-agent")
           SetUserAgent(value);
         else if (name == "cookie")
+        {
           SetCookie(value);
+          m_cookieOfOptions = true;
+        }
         else if (name == "acceptencoding" || name == "encoding")
           SetAcceptEncoding(value);
         else if (name == "noshout" && value == "true")
@@ -1131,7 +1150,7 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
         }
         else if (name == "active-remote")// needed for DACP!
         {
-          SetRequestHeader(it.first, value);
+          m_optionHeaders.Set(m_requestheaders, it.first, value);
         }
         else if (name == "customrequest")
         {
@@ -1144,22 +1163,16 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
         }
         else
         {
-          if (!name.empty() && name[0] == '!')
-          {
-            SetRequestHeader(it.first.substr(1), value);
+          // Hades: a header of this address only (COptionHeaders)
+          const std::string header =
+              !name.empty() && name[0] == '!' ? it.first.substr(1) : it.first;
+          m_optionHeaders.Set(m_requestheaders, header, value);
+          if (header != it.first || name == "authorization")
             CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: ***********'",
-                        url2.GetRedacted(), it.first.substr(1));
-          }
+                        url2.GetRedacted(), header);
           else
-          {
-            SetRequestHeader(it.first, value);
-            if (name == "authorization")
-              CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: ***********'",
-                          url2.GetRedacted(), it.first);
-            else
-              CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: {}'",
-                          url2.GetRedacted(), it.first, value);
-          }
+            CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: {}'",
+                        url2.GetRedacted(), header, value);
         }
       }
     }
@@ -2531,16 +2544,20 @@ void CCurlFile::CReadState::SetReadBuffer(const void* lpBuf, int64_t uiBufSize)
 void CCurlFile::ClearRequestHeaders()
 {
   m_requestheaders.clear();
+  m_optionHeaders.Clear();
 }
 
 void CCurlFile::SetRequestHeader(const std::string& header, const std::string& value)
 {
   m_requestheaders[header] = value;
+  // Hades: the user's own header, for every address (COptionHeaders)
+  m_optionHeaders.Forget(header);
 }
 
 void CCurlFile::SetRequestHeader(const std::string& header, long value)
 {
   m_requestheaders[header] = std::to_string(value);
+  m_optionHeaders.Forget(header);
 }
 
 std::string CCurlFile::GetRedirectURL()
