@@ -813,6 +813,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),nomode)">$LOCALIZE[31896]</value>
 		<value>$LOCALIZE[31659]</value>
 	</variable>
+	<variable name="HadesDVDepthVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.depth),10)">$LOCALIZE[31897]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.depth),8)">$LOCALIZE[31898]</value>
+	</variable>
 	<variable name="HadesDVLayersVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FEL)">BL + EL (FEL)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FELGAP)">BL (FEL: $LOCALIZE[31680])</value>

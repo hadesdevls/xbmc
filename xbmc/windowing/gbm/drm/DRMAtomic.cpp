@@ -48,6 +48,20 @@ void CDRMAtomic::KeepDVRefused()
   m_dvRefused = std::move(names);
 }
 
+CDRMAtomic::PropertyTest CDRMAtomic::TestConnectorProperty(const char* name, uint64_t value)
+{
+  if (!m_connector || !m_connector->SupportsProperty(name))
+    return PropertyTest::UNSUPPORTED;
+  CDRMAtomicRequest request;
+  if (!request.AddProperty(m_connector, name, value))
+    return PropertyTest::UNSUPPORTED;
+  return drmModeAtomicCommit(m_fd, request.Get(),
+                             DRM_MODE_ATOMIC_TEST_ONLY | DRM_MODE_ATOMIC_ALLOW_MODESET,
+                             nullptr) == 0
+             ? PropertyTest::ACCEPTED
+             : PropertyTest::REFUSED;
+}
+
 void CDRMAtomic::LogDVFailure(const char* stage, int error)
 {
   const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
