@@ -166,6 +166,16 @@ public:
   bool IsStereoscopicDisc() const;
 
   /*!
+   * \brief Hades: whether the second view of a 3D disc is wanted here, as it was decided when
+   *        this disc was opened (KODI::MULTIVIEW::DiscWanted())
+   *
+   * One answer for what the disc was told of the player, for whether its playlists are read
+   * for their second view and for its demuxer: where it is false, all three are as they
+   * always were.
+   */
+  bool IsSecondViewWanted() const { return m_secondViewWanted; }
+
+  /*!
    * \brief Get the clip holding the MVC dependent view for the current play item.
    * \param clip filled with the dependent view clip number
    * \param codec filled with the clip codec id, which gives the file extension
@@ -319,6 +329,9 @@ protected:
     /*! Whether the disc declares 3D content, from its application info. Known as soon as
         the disc is opened, unlike the playlist. */
     bool m_stereoscopicDisc{false};
+
+    /*! Hades: whether the second view of a 3D disc is wanted (see IsSecondViewWanted()). */
+    bool m_secondViewWanted{false};
 
     /*! Index of the current play item, tracked so the matching stereoscopic sub-play item
         can be found. */
