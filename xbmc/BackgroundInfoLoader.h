@@ -11,9 +11,12 @@
 #include "IProgressCallback.h"
 #include "threads/Condition.h"
 #include "threads/CriticalSection.h"
+#include "threads/Event.h"
 #include "threads/IRunnable.h"
 
+#include <atomic>
 #include <memory>
+#include <string>
 #include <vector>
 
 class CFileItem; typedef std::shared_ptr<CFileItem> CFileItemPtr;
@@ -42,8 +45,17 @@ public:
   virtual bool LoadItemCached(CFileItem* pItem) { return false; }
   virtual bool LoadItemLookup(CFileItem* pItem) { return false; }
 
-  void StopThread(); // will actually stop the loader thread.
-  void StopAsync();  // will ask loader to stop as soon as possible, but not block
+  /*!
+   \brief Stops the loader thread and waits for it to end.
+   \note Hades: what a loader reads for an item that is slow (a video file, for its stream details)
+   is asked to stop as well, with m_stopReads (see LoadItemLookup() of CVideoThumbLoader), so that
+   the wait lasts as long as a read in progress that cannot be interrupted, if there is one. After
+   a moment the wait is written to the log with the item it is for, and the thread of the
+   interface that waits keeps drawing, with the busy dialog (as it does for a directory that
+   is slow to read).
+   */
+  void StopThread();
+  void StopAsync(); // will ask loader to stop as soon as possible, but not block
 
   /*!
    \brief Keeps the loader thread away from an item for as long as it lives, so that another thread
@@ -77,7 +89,16 @@ protected:
   CCriticalSection m_lock;
 
   volatile bool m_bIsLoading{false};
-  volatile bool m_bStop{true};
+  //! Hades: atomic, as StopAsync() sets it from one thread while the loader thread reads it
+  std::atomic<bool> m_bStop{true};
+  /*!
+   \brief Hades: set by StopAsync(), cleared by Load() and by StopThread() once the thread has
+   ended. The reads that an item does of a file, from the loader thread, stop where they are when it
+   is set (it is the stop of CDVDFileInfo::GetFileStreamDetails()). Not m_bStop, which is true
+   as well while there is no loader at all, and an item that is loaded by LoadItem() without one
+   has to read.
+   */
+  std::atomic<bool> m_stopReads{false};
   std::unique_ptr<CThread> m_thread{};
 
   IBackgroundLoaderObserver* m_pObserver{nullptr};
@@ -104,10 +125,16 @@ private:
   ItemState ProcessItem(Stage stage, CFileItem* item, bool waitWhileHeld);
   ItemState BeginItem(const CFileItem* item, bool waitWhileHeld);
   void EndItem();
+  //! Hades: the wait of StopThread() for the loader thread to end
+  void WaitForLoaderThread();
+
+  //! Set when Run() has ended (set too while there is no loader thread to wait for)
+  CEvent m_finished{true, true};
 
   CCriticalSection m_itemLock;
   XbmcThreads::ConditionVariable m_itemChanged;
   const CFileItem* m_currentItem{nullptr}; //!< item the loader thread is working on
+  std::string m_currentName; //!< Hades: its path, redacted, for the log (guarded by m_itemLock)
   std::vector<const CFileItem*> m_heldItems; //!< items the loader thread has to leave alone
 };
 
