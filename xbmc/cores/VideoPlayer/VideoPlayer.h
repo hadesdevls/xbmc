@@ -536,6 +536,19 @@ protected:
 
   bool OpenInputStream();
   bool OpenDemuxStream();
+  /*!
+   * \brief Hades: a Blu-ray's BD-J title waits for playback: nothing to demux yet.
+   * \return 0 no, 1 a screen with no playlist, 2 a playlist selected, not started
+   */
+  int DiscWaitState(bool drain);
+  /*!
+   * \brief Hades: present a BD-J screen with no playlist (busy dialog gone, fullscreen video
+   *        window, keys to the disc) once it has stayed so with menu graphics up for a while,
+   *        so that a normal start drawing a logo first is not announced early.
+   */
+  void CheckMenuOnlyStart(bool noPlaylist);
+  //! Hades: playback has started (fullscreen video window, OnAVStarted)
+  void SignalStreamsReady();
   void CloseDemuxer();
   void OpenDefaultStreams(bool reset = true);
   void UpdateHasVideoAudio();
@@ -753,6 +766,12 @@ protected:
   bool m_updateStreamDetails{false};
 
   std::atomic<bool> m_displayLost;
+
+  /*! Hades: playback started on a BD-J screen with no stream behind it (a screen with no
+      playlist); HasVideo() says so, so that the fullscreen video window owns the screen and
+      the remote. Read from the GUI thread. */
+  std::atomic<bool> m_discMenuOnly{false};
+  std::chrono::steady_clock::time_point m_menuOnlyCandidateSince{};
 
   double m_messageQueueTimeSize{0.0};
 
