@@ -156,6 +156,11 @@ protected:
    does not put its old value back over it (m_replacements).
    */
   std::unique_lock<CCriticalSection> LockForWrite();
+  /*! \brief Takes m_writeSection. While another thread holds it, the wait is the one that the
+   manager is given (CSettingsManager::SetWriterWait()): that thread's callbacks may be waiting
+   for this one.
+   */
+  std::unique_lock<CCriticalSection> LockWriter();
 
   ISettingCallback *m_callback = nullptr;
   bool m_enabled = true;
@@ -167,7 +172,8 @@ protected:
   bool m_changed = false;
   mutable CSharedSection m_critical;
   //! Held by a writer from before its value is stored until its callbacks finish, so writers apply
-  //! one at a time while readers take only m_critical. Taken before m_critical.
+  //! one at a time while readers take only m_critical. Taken before m_critical, and only through
+  //! LockForWrite() or LockWriter().
   mutable CCriticalSection m_writeSection;
   //! Values stored by a load or an unload of the manager without m_writeSection (LockForWrite()).
   //! Guarded by m_critical.

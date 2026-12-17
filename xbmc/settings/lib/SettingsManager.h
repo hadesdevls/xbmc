@@ -23,6 +23,7 @@
 #include "utils/logtypes.h"
 
 #include <atomic>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -200,6 +201,29 @@ public:
    (CSetting::LockForWrite()).
    */
   bool IsLoadingOnCurrentThread() const { return m_loadingThread == std::this_thread::get_id(); }
+
+  /*!
+   \brief How a thread waits for the writer lock of a setting (CSetting::LockWriter()) that
+   another thread holds.
+
+   A change holds the setting's writer lock until its callbacks have run, and a callback may wait
+   for another thread: a change of the display made on another thread waits for Kodi's main
+   thread. If that thread writes the same setting meanwhile, a plain wait for the lock never ends.
+
+   The function is called on the thread that has to wait, with tryLock, which takes the lock if
+   it is free. It returns at once to wait plainly, or once tryLock has returned true, after doing
+   meanwhile what the thread that holds the lock may be waiting for.
+   */
+  using WriterWait = std::function<void(const std::function<bool()>& tryLock)>;
+  /*!
+   \brief Sets the wait of WriterWait. Called before the manager is used by other threads.
+   */
+  void SetWriterWait(WriterWait wait) { m_writerWait = std::move(wait); }
+  /*!
+   \brief Takes the deferred writer lock of a setting of this manager, which another thread
+   holds, with the wait of SetWriterWait() if there is one.
+   */
+  void WaitForWriter(std::unique_lock<CCriticalSection>& lock) const;
 
   /*!
    \brief Adds the given section, its categories, groups and settings.
@@ -664,7 +688,10 @@ private:
    m_settingsCritical held: the settings are looked up or listed with it, and written after it is
    released. Settings definitions read by Initialize() are the exception: they are written before
    the manager is used by other threads. Load() and Unload() do not take the writer locks at all
-   (m_loadingThread): a callback under way may be waiting for their thread. */
+   (m_loadingThread): a callback under way may be waiting for their thread. Any other wait for a
+   writer lock is m_writerWait's. */
+
+  WriterWait m_writerWait;
 
   // Taken by Load(), Unload(), Clear(), SetDefaults() and SetLoaded(), so that they run one at a
   // time while the values are written without the other locks of the manager

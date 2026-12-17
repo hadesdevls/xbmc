@@ -362,6 +362,14 @@ void CSettingsManager::SetInitialized()
     ResolveSettingDependencies(setting);
 }
 
+void CSettingsManager::WaitForWriter(std::unique_lock<CCriticalSection>& lock) const
+{
+  if (m_writerWait)
+    m_writerWait([&lock] { return lock.try_lock(); });
+  if (!lock.owns_lock())
+    lock.lock();
+}
+
 void CSettingsManager::SetLoaded()
 {
   std::unique_lock loading(m_loadCritical);
