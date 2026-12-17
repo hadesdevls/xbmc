@@ -4259,6 +4259,11 @@ bool CActiveAE::CompareFormat(const AEAudioFormat& lhs, const AEAudioFormat& rhs
   else if (lhs.m_dataFormat == AE_FMT_RAW && rhs.m_dataFormat == AE_FMT_RAW &&
            lhs.m_streamInfo.m_type != rhs.m_streamInfo.m_type)
     return false;
+  // Hades: and the DTS repetition period, which the sink packs a burst with (see
+  // CAudioSinkAE::IsValidFormat())
+  else if (lhs.m_dataFormat == AE_FMT_RAW && rhs.m_dataFormat == AE_FMT_RAW &&
+           lhs.m_streamInfo.m_dtsPeriod != rhs.m_streamInfo.m_dtsPeriod)
+    return false;
   else
     return true;
 }
