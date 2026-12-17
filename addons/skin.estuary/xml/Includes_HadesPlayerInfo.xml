@@ -250,6 +250,27 @@
 		</definition>
 	</include>
 	<!-- A line across a column, for a note -->
+	<!-- (Hades: a cell of the table of the metadata levels, in a column of its own: DialogPlayerProcessInfo.xml) -->
+	<include name="HadesLevelCell">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="color">FFEEF2F5</param>
+		<param name="label"></param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>78</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>Mono26</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="HadesPanelNote">
 		<param name="label"></param>
 		<param name="visible">true</param>
