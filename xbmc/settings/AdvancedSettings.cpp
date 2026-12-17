@@ -17,12 +17,14 @@
 #include "profiles/ProfileManager.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/FileCacheDefaults.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingsManager.h"
 #include "utils/FileUtils.h"
 #include "utils/LangCodeExpander.h"
+#include "utils/MemUtils.h"
 #include "utils/Set.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
@@ -96,11 +98,63 @@ void CAdvancedSettings::OnSettingsLoaded()
   }
   CServiceBroker::GetLogging().SetLogLevel(m_logLevel);
 
+  // Hades: the <cache> of advancedsettings.xml, which Kodi no longer reads (FileCacheDefaults.h)
+  ApplyFileCacheDefaults();
+
   {
     std::lock_guard lock{m_listCritSection};
     for (const auto& [handle, callback] : m_settingsLoadedCallbacks)
       callback();
   }
+}
+
+void CAdvancedSettings::ApplyFileCacheDefaults() const
+{
+  if (!m_cacheMemorySize && !m_cacheBufferMode && !m_cacheReadFactor && !m_cacheChunkSize)
+    return;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings)
+    return;
+  KODI::MEMORY::MemoryStatus memory{};
+  KODI::MEMORY::GetMemoryStatus(&memory);
+  const auto at = [](const std::optional<std::string>& text) { return text ? text->c_str() : nullptr; };
+  const KODI::SETTINGS::FILECACHE::FromAdvanced taken = KODI::SETTINGS::FILECACHE::TakeAdvanced(
+      at(m_cacheMemorySize), at(m_cacheBufferMode), at(m_cacheReadFactor), at(m_cacheChunkSize),
+      memory.totalPhys);
+  // each as the default of its setting: it holds unless the setting was set to something else in the settings
+  const auto take = [&settings](const char* id, const char* name, const std::optional<std::string>& text,
+                                const std::optional<int>& value)
+  {
+    if (!text)
+      return;
+    const auto setting = std::static_pointer_cast<CSettingInt>(settings->GetSetting(id));
+    if (!value || !setting)
+    {
+      CLog::Log(LOGWARNING,
+                "advancedsettings.xml: <cache><{}>{}</{}> is not a value of {} (Settings > Services > "
+                "Caching): left out",
+                name, *text, name, id);
+      return;
+    }
+    const bool set = setting->GetValue() != setting->GetDefault();
+    setting->SetDefault(*value);
+    if (set)
+      CLog::Log(LOGINFO,
+                "advancedsettings.xml: <cache><{}> is taken as the default of {} ({}), but the value set in "
+                "Settings > Services > Caching ({}) is used",
+                name, id, *value, setting->GetValue());
+    else
+      CLog::Log(LOGINFO, "advancedsettings.xml: <cache><{}> {} is taken as {} = {}", name, *text, id, *value);
+  };
+  take(CSettings::SETTING_FILECACHE_MEMORYSIZE, "memorysize", m_cacheMemorySize, taken.memorySize);
+  if (taken.memoryBounded)
+    CLog::Log(LOGWARNING,
+              "advancedsettings.xml: <cache><memorysize> is more than a quarter of the RAM ({} MiB): {} MB is taken",
+              memory.totalPhys / (1024 * 1024), *taken.memorySize);
+  take(CSettings::SETTING_FILECACHE_BUFFERMODE, "buffermode", m_cacheBufferMode, taken.bufferMode);
+  take(CSettings::SETTING_FILECACHE_READFACTOR, "readfactor", m_cacheReadFactor, taken.readFactor);
+  take(CSettings::SETTING_FILECACHE_CHUNKSIZE, "chunksize", m_cacheChunkSize, taken.chunkSize);
 }
 
 void CAdvancedSettings::OnSettingsUnloaded()
@@ -219,6 +273,10 @@ void CAdvancedSettings::Initialize()
   m_videoHdrOwnBuffers = true;
   m_videoHdrOwnBuffersAlways = false;
   m_videoDVStepDown = -1;
+  m_cacheMemorySize.reset();
+  m_cacheBufferMode.reset();
+  m_cacheReadFactor.reset();
+  m_cacheChunkSize.reset();
   m_videoChromaStep = -1;
   m_videoDVKeepRepeats = true;
   m_videoDVKeepByCommit = false;
@@ -1028,6 +1086,23 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetFloat(pElement, "panamount", m_slideshowPanAmount, 0.0f, 20.0f);
     XMLUtils::GetFloat(pElement, "zoomamount", m_slideshowZoomAmount, 0.0f, 20.0f);
     XMLUtils::GetFloat(pElement, "blackbarcompensation", m_slideshowBlackBarCompensation, 0.0f, 50.0f);
+  }
+
+  // Hades: the <cache> of Kodi up to 20 (bytes, a factor), kept as text for ApplyFileCacheDefaults(): the settings are
+  // set up after this file is read
+  pElement = pRootElement->FirstChildElement("cache");
+  if (pElement)
+  {
+    const auto text = [pElement](const char* name, std::optional<std::string>& into)
+    {
+      const TiXmlElement* child = pElement->FirstChildElement(name);
+      if (child && child->FirstChild())
+        into = child->FirstChild()->ValueStr();
+    };
+    text("memorysize", m_cacheMemorySize);
+    text("buffermode", m_cacheBufferMode);
+    text("readfactor", m_cacheReadFactor);
+    text("chunksize", m_cacheChunkSize);
   }
 
   pElement = pRootElement->FirstChildElement("network");
