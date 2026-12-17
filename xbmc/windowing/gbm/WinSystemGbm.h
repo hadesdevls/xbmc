@@ -538,9 +538,9 @@ protected:
   bool m_hdmiVrrChoice = false;
   //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
   bool HdmiVrrAllowedBySetting() const;
-  //! Hades: the refresh rates of the modes at the resolution of the menus, progressive and 2D
-  std::vector<double> MenusRefreshes(const RESOLUTION_INFO& menus) const;
-  //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use and the resolution of the menus
+  //! Hades: the refresh rates of all the modes of the display, progressive and 2D
+  std::vector<double> DisplayRefreshes() const;
+  //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use
   bool AutoVrrDisplay() const;
   //! Hades: "Video at its own rate with VRR" (VrrVideo.h). What TakeVideoAtOwnRate() decided (any
   //! thread, under m_vrrLock), and the presentation on the thread of the window (PaceVrrVideo(),
@@ -583,6 +583,17 @@ protected:
   //! the time of the vblank of each flip against the time asked for it (not with Media VRR)
   KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrOffsetRecent;
   KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrOffsetAll;
+  //! Hades: the out-fences of the paced flips (VrrVideoFenced()): the intervals between them against
+  //! those asked for; the fence of the last flip, read with the next one (a copy of the commit's
+  //! out-fence, -1: none), the time asked for it, and the time and the asked time of the one before
+  KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrFenceRecent;
+  KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals m_vrrFenceAll;
+  int m_vrrFencePending = -1;
+  int64_t m_vrrFencePendingAsked = 0;
+  int64_t m_vrrFenceLastNs = 0;
+  int64_t m_vrrFenceLastAsked = 0;
+  void VrrVideoFenced(std::optional<int64_t> asked);
+  void VrrFenceReset();
   uint64_t m_vrrFlips = 0;
   uint64_t m_vrrLate = 0;
   int64_t m_vrrLastAsked = 0; //!< the time asked of the last flip measured (0: none yet)
@@ -604,6 +615,9 @@ protected:
   void LogVrrIntervals(const KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals& intervals,
                        const KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals& offsets,
                        const char* what) const;
+  //! Hades: the out-fences of the paced flips against the times asked, for kodi.log
+  void LogVrrFences(const KODI::WINDOWING::GBM::VRR_VIDEO::CIntervals& fences,
+                    const char* what) const;
   //! NV_VRR_MEDIA in the mode sets that Kodi makes, by the setting (Media VRR of Blackwell)
   void StageVrrMediaMode();
   void StageHdmiVrrOff();
