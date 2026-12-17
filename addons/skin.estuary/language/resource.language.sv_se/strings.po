@@ -3760,14 +3760,14 @@ msgstr "Vissa moderkort har en DisplayPort-till-HDMI-omvandlare mellan grafikpor
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automatiskt (moderkort där det setts fungera)"
+msgid "Automatic (converters seen working)"
+msgstr "Automatiskt (omvandlare där det setts fungera)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "På (prova på vilket moderkort som helst)"
+msgid "On (try any converter)"
+msgstr "På (prova vilken omvandlare som helst)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

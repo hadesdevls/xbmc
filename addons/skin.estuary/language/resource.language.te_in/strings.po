@@ -3772,14 +3772,14 @@ msgstr "కొన్ని బోర్డ్‌లకు గ్రాఫిక�
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "ఆటోమేటిక్ (పనిచేయడం చూసిన బోర్డ్‌లు)"
+msgid "Automatic (converters seen working)"
+msgstr "ఆటోమేటిక్ (పనిచేయడం చూసిన కన్వర్టర్లు)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "ఆన్ (ఏ బోర్డ్‌లోనైనా ప్రయత్నించండి)"
+msgid "On (try any converter)"
+msgstr "ఆన్ (ఏ కన్వర్టర్‌నైనా ప్రయత్నించండి)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

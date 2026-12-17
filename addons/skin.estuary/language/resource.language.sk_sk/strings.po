@@ -3760,14 +3760,14 @@ msgstr "Niektoré dosky majú medzi grafickým portom a konektorom HDMI prevodn�
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automaticky (dosky, kde sa overilo, že funguje)"
+msgid "Automatic (converters seen working)"
+msgstr "Automaticky (prevodníky, pri ktorých sa overilo, že fungujú)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Zapnuté (vyskúšať na ľubovoľnej doske)"
+msgid "On (try any converter)"
+msgstr "Zapnuté (vyskúšať ľubovoľný prevodník)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

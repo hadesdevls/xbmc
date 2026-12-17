@@ -3772,14 +3772,14 @@ msgstr "சில போர்டுகளில் கிராபிக்ஸ�
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "தானியங்கி (வேலை செய்வது காணப்பட்ட போர்டுகளில்)"
+msgid "Automatic (converters seen working)"
+msgstr "தானியங்கி (வேலை செய்வது காணப்பட்ட மாற்றிகளில்)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "இயக்கம் (எந்த போர்டிலும் முயற்சிக்க)"
+msgid "On (try any converter)"
+msgstr "இயக்கம் (எந்த மாற்றியிலும் முயற்சிக்க)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

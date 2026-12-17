@@ -3760,14 +3760,14 @@ msgstr "Деякі плати мають конвертер DisplayPort у HDMI 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Автоматично (плати, де бачили, що працює)"
+msgid "Automatic (converters seen working)"
+msgstr "Автоматично (конвертери, які бачили працюючими)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Увімк. (на будь-якій платі)"
+msgid "On (try any converter)"
+msgstr "Увімк. (спробувати будь-який конвертер)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

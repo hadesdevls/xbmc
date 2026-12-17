@@ -3760,14 +3760,14 @@ msgstr "Kai kuriose plokštėse tarp vaizdo plokštės prievado ir HDMI lizdo yr
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automatinis (plokštės, kuriose matyta, kad veikia)"
+msgid "Automatic (converters seen working)"
+msgstr "Automatinis (keitikliai, kuriuose matyta, kad veikia)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Įjungta (bet kuri plokštė)"
+msgid "On (try any converter)"
+msgstr "Įjungta (išbandyti bet kurį keitiklį)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

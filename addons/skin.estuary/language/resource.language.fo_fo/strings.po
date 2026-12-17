@@ -3772,14 +3772,14 @@ msgstr "Summi móðurkort hava ein DisplayPort-til-HDMI-umskifara millum grafikk
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Sjálvvirkandi (móðurkort, har tað varð sæð at virka)"
+msgid "Automatic (converters seen working)"
+msgstr "Sjálvvirkandi (umskifarar, har tað varð sæð at virka)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Tendrað (royn á hvørjum móðurkorti)"
+msgid "On (try any converter)"
+msgstr "Tendrað (royn hvønn umskifara sum helst)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

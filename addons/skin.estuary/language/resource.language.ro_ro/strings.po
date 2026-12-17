@@ -3760,14 +3760,14 @@ msgstr "Unele plăci de bază au un convertor DisplayPort-HDMI între portul gra
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automat (plăci unde s-a văzut că funcționează)"
+msgid "Automatic (converters seen working)"
+msgstr "Automat (convertoare la care s-a văzut că funcționează)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Pornit (încercați pe orice placă)"
+msgid "On (try any converter)"
+msgstr "Pornit (încercați orice convertor)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

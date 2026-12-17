@@ -3760,14 +3760,14 @@ msgstr "Egyes alaplapokon van egy DisplayPort–HDMI átalakító a grafikus por
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automatikus (azokon az alaplapokon, ahol működni látták)"
+msgid "Automatic (converters seen working)"
+msgstr "Automatikus (azok az átalakítók, amelyeken működni látták)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Be (próbáld ki bármelyik alaplapon)"
+msgid "On (try any converter)"
+msgstr "Be (próbáld ki bármelyik átalakítóval)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)
