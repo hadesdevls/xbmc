@@ -4445,6 +4445,10 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     q.hdr10PlusWithVrr = connector->GetPropertyValue(HDR10PLUS_WITH_VRR) == 1u;
   }
   q.hdmiVrrAllowed = HdmiVrrAllowedBySetting();
+#ifdef HAVE_DVBRIDGE
+  // (a Dolby Vision video that does not go out natively may go out as HLG)
+  q.dvMayBeHlg = DVBRIDGE::StreamOutputMayBeHlg();
+#endif
   if (const auto info = DisplayInfo())
   {
     // (amdgpu takes the VRR of an HDMI display from AMD's FreeSync block alone, NVKMS from the HDMI
@@ -4534,6 +4538,12 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
               "VRR video: {:.3f} fps cannot go at its own rate with VRR (\"Always\": {}): the mode "
               "is chosen as without VRR",
               fps, v.why ? v.why : "not chosen");
+  if (tell && v.use && video == WholeMultipleVideo::DOLBY_VISION)
+    CLog::Log(LOGINFO,
+              "VRR video: the video is Dolby Vision that does not go out natively here: it goes "
+              "out as HDR10, HDR10+ or SDR, which the driver sends next to the VRR packet ({} 1); "
+              "native Dolby Vision would change the mode as always",
+              HDR10PLUS_WITH_VRR);
   if (tell && v.use && video == WholeMultipleVideo::HDR10PLUS)
     CLog::Log(
         LOGINFO,
