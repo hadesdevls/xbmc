@@ -27279,7 +27279,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvdce"; translated in Estuary (#52973)
 #: system/settings/settings.xml
 msgctxt "#61093"
-msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. It has been tried on one card only, an RX 550 with an LG G3, and the TV showed its Dolby Vision logo over a black picture. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Submit Log) checks what the card sends. Takes effect from the next start: Hades asks whether to restart now."
+msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. It has been tried on one card only, an RX 550 with an LG G3, and the TV showed its Dolby Vision logo over a black picture. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Check this setup) checks what the card sends. Takes effect from the next start: Hades asks whether to restart now."
 msgstr ""
 
 #. Hades: question after a kernel option of the boot menus was changed; translated in Estuary (#52974)
@@ -27333,7 +27333,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. heading of the group of the HDR colour depth settings (System > Display)
 msgctxt "#61105"
-msgid "HDR colour depth and format (advanced)"
+msgid "HDR colour depth and format"
 msgstr ""
 
 #: system/settings/settings.xml
@@ -27351,7 +27351,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdrassdr"; translated in Estuary (#52591)
 #: system/settings/settings.xml
 msgctxt "#61111"
-msgid "For a display whose HDR picture you like less than its SDR one: a TV that shows HLG badly, or a projector. The videos chosen here are sent as ordinary SDR instead of HDR, converted as for a display without HDR: with the tone mapping \"Reference (BT.2390)\" (the default), for the display chosen in \"HDR to SDR: the display it is made for\". The display stays in its SDR picture mode, as for the menus. Never (the default): HDR videos go out as HDR. HLG videos: only HLG, which TV broadcasts use. HLG, HDR10 and HDR10+ videos: all three. Dolby Vision videos are not affected, nor videos that a setting sends as Dolby Vision. To see a Dolby Vision video as SDR instead, choose \"As SDR (without HDR)\" for it while it plays: \"Output of this video\" in the player information (the O key of a keyboard, Info on a remote, then OK on that button), or \"Dolby Vision output (this video)\" in the video settings of the player. Greyed out while \"Adjust display HDR mode\" (Player > Videos) is off: every HDR video then goes out as SDR already. Applies from the next video."
+msgid "For a display whose HDR picture you like less than its SDR one: a TV that shows HLG badly, or a projector. The videos chosen here are sent as ordinary SDR instead of HDR, converted as for a display without HDR: with the tone mapping \"Reference (BT.2390)\" (the default), for the display chosen in \"HDR to SDR: the display it is made for\". The display stays in its SDR picture mode, as for the menus. Never (the default): HDR videos go out as HDR. HLG videos: only HLG, which TV broadcasts use. HLG, HDR10 and HDR10+ videos: all three. Dolby Vision videos are not affected, nor videos that a setting sends as Dolby Vision. To see a Dolby Vision video as SDR instead, choose \"As SDR (without HDR)\" for it while it plays: \"Output of this video\" in the player information (the O key of a keyboard, Info on a remote, then OK on that button), or \"Dolby Vision output (this video)\" in the video settings of the player. Greyed out while \"Adjust display HDR mode\", above, is off: HDR10, HDR10+ and HLG videos then go out as SDR already. Applies from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadeshdrassdr": never; translated in Estuary (#52592)
@@ -28211,4 +28211,22 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#62471"
 msgid "When an HDR video is converted to SDR (Dolby Vision, HDR10, HDR10+ or HLG, on a display without HDR or with \"Play HDR videos as SDR\"), the SDR picture goes out in the ordinary colours of BT.709 (the default), as every SDR picture. Some projectors and TVs take SDR in a wider gamut, and then show more of the colours of the video: choose BT.2020 or DCI-P3 if your display is set to take SDR in it. The video is mapped into that gamut, the display is told so, and the menus and subtitles are converted to match. Only on a display whose EDID says it takes that gamut, and where the graphics driver can tell it (not every driver offers DCI-P3); elsewhere, and in 3D, it goes out in BT.709, and kodi.log says why. The white and the gamma are those of \"HDR to SDR: the display it is made for\". Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: heading of the group of the settings that make Dolby Vision of other videos (System > Display); translated in Estuary (#54500)
+msgctxt "#62500"
+msgid "Other videos as Dolby Vision"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: heading of the group of the settings of the player information (Player > Videos); translated in Estuary (#54501)
+msgctxt "#62501"
+msgid "Player information"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of Kodi's setting "winsystem.ishdrdisplay" (Adjust display HDR mode, System > Display, in place of Kodi's #36299): what Off does in Hades; translated in Estuary (#54502)
+msgctxt "#62502"
+msgid "Lets the display switch to its HDR mode for HDR videos. On (the default): HDR10, HDR10+ and HLG videos go out as HDR, and the display shows them in its HDR mode. Off: the display stays in SDR, and those videos are converted to SDR, as for a display without HDR (see \"HDR to SDR: the display it is made for\"). Dolby Vision videos, and the videos that a setting sends as Dolby Vision, still go out as Dolby Vision while \"Native Dolby Vision output\" is on: to have them as SDR too, turn that off as well, or, for one video, choose \"As SDR (without HDR)\" for it while it plays, in \"Output of this video\" of the player information (the O key of a keyboard, Info on a remote, then OK on that button). To send only HLG videos as SDR, leave this on and use \"Play HDR videos as SDR\", below. Applies from the next video."
 msgstr ""

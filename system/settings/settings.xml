@@ -75,16 +75,6 @@
           </dependencies>
           <control type="toggle" />
         </setting>
-        <setting id="winsystem.ishdrdisplay" type="boolean" label="13436" help="36299">
-          <dependencies>
-            <dependency type="visible">
-              <condition on="property" name="ishdrdisplay" />
-            </dependency>
-          </dependencies>
-          <level>2</level>
-          <default>true</default>
-          <control type="toggle" />
-        </setting>
         <setting id="videoplayer.usedisplayasclock" type="boolean" label="13510" help="36166">
           <level>1</level>
           <default>false</default>
@@ -148,6 +138,34 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+      </group>
+      <!-- Hades: the player information: the notice of the playback mode and Kodi's own panel (from
+           System > Display) -->
+      <group id="6" label="62501">
+      <setting id="videoscreen.hadesplaybackmode" type="boolean" label="61101" help="61102">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: Kodi's own player information in place of the pages of Hades
+           (CGUIDialogPlayerProcessInfo::AllocResources()) -->
+      <setting id="videoscreen.hadeskodiplayerinfo" type="boolean" label="62200" help="62201">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       </group>
       <group id="3" label="14231">
         <setting id="videoplayer.rendermethod" type="integer" label="13415" help="36153">
@@ -1032,30 +1050,6 @@
           </dependencies>
           <control type="list" format="string" />
         </setting>
-        <!-- Hades: the depth of subtitles and of the interface over a 3D video that carries none of
-             its own: measured from the picture (Automatic), or the setting below alone (Fixed);
-             KODI::STEREODEPTH::CStereoDepthMeter -->
-        <setting id="subtitles.hadesstereodepth" type="integer" label="62390" help="62391">
-          <level>3</level>
-          <default>0</default>
-          <constraints>
-            <options>
-              <option label="59875">0</option>
-              <option label="62392">1</option>
-            </options>
-          </constraints>
-          <control type="list" format="string" />
-        </setting>
-        <setting id="subtitles.stereoscopicdepth" type="integer" label="36545" help="36546">
-          <level>2</level>
-          <default>0</default>
-          <constraints>
-            <minimum>0</minimum>
-            <step>1</step>
-            <maximum>10</maximum>
-          </constraints>
-          <control type="spinner" format="integer" delayed="true"/>
-        </setting>
         <setting id="subtitles.charset" type="string" label="735" help="36189">
           <level>1</level>
           <default>DEFAULT</default>
@@ -1124,6 +1118,34 @@
             </options>
           </constraints>
           <control type="list" format="string" />
+        </setting>
+      </group>
+      <!-- Hades: the depth of subtitles over a 3D video, text and image alike (from the group of the
+           text styles) -->
+      <group id="5" label="14232">
+        <!-- Hades: the depth of subtitles and of the interface over a 3D video that carries none of
+             its own: measured from the picture (Automatic), or the setting below alone (Fixed);
+             KODI::STEREODEPTH::CStereoDepthMeter -->
+        <setting id="subtitles.hadesstereodepth" type="integer" label="62390" help="62391">
+          <level>3</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="59875">0</option>
+              <option label="62392">1</option>
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
+        <setting id="subtitles.stereoscopicdepth" type="integer" label="36545" help="36546">
+          <level>2</level>
+          <default>0</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>10</maximum>
+          </constraints>
+          <control type="spinner" format="integer" delayed="true"/>
         </setting>
       </group>
       <group id="3" label="39187">
@@ -3396,20 +3418,6 @@
           </dependencies>
           <control type="spinner" format="string" />
         </setting>
-        <!-- Hades: SDR videos of BT.2020 primaries sent in BT.2020 as they are, the GUI and the
-             subtitles converted over them, where the display declares BT.2020 (KODI::UTILS::SDRWIDE):
-             off by default, they are converted to BT.709 as Kodi does -->
-        <setting id="videoscreen.hadessdrbt2020" type="boolean" label="62120" help="62121">
-          <requirement>
-            <and>
-              <condition>HAVE_GBM</condition>
-              <condition>HAS_GLES</condition>
-            </and>
-          </requirement>
-          <level>2</level>
-          <default>false</default>
-          <control type="toggle" />
-        </setting>
         <setting id="videoscreen.cmsenabled" type="boolean" label="36560" help="36561">
           <requirement>
             <or>
@@ -3585,7 +3593,188 @@
           <control type="spinner" format="integer" />
         </setting>
       </group>
+      <group id="3" label="14126">
+        <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">
+          <level>3</level>
+          <default></default>
+          <constraints>
+            <options>modes</options>
+            <delimiter>,</delimiter>
+            <minimumitems>0</minimumitems>
+          </constraints>
+          <control type="list" format="string">
+            <multiselect>true</multiselect>
+          </control>
+        </setting>
+        <setting id="videoscreen.whitelistpulldown" type="boolean" parent="videoscreen.whitelist" label="14127" help="36444">
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+        <setting id="videoscreen.whitelistdoublerefreshrate" type="boolean" parent="videoscreen.whitelist" label="14128" help="36445">
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+        <!-- Hades: a refresh rate that is a whole-number multiple of the frame rate keeps the mode the
+             display is in, for SDR and HDR10 (xbmc/windowing/WholeMultiple.h) -->
+        <setting id="videoscreen.hadeswholemultiple" type="boolean" parent="videoscreen.whitelist" label="59815" help="59816">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+      </group>
       <group id="2" label="39191">
+        <!-- Hades: Kodi's own setting, from Player > Videos: here, above "Play HDR videos as SDR",
+           which it governs; its help is Hades' (#62502), which says what Off does here -->
+        <setting id="winsystem.ishdrdisplay" type="boolean" label="13436" help="62502">
+          <dependencies>
+            <dependency type="visible">
+              <condition on="property" name="ishdrdisplay" />
+            </dependency>
+          </dependencies>
+          <level>2</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+      <!-- Hades: HDR videos sent as SDR to a display that takes HDR, by choice (a TV whose HLG mode is worse than
+           its SDR one, a projector): never by default; greyed out while Kodi's HDR output is off, which sends
+           every one as SDR -->
+      <setting id="videoscreen.hadeshdrassdr" parent="winsystem.ishdrdisplay" type="integer" label="61110" help="61111">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="enable" setting="winsystem.ishdrdisplay">true</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="61112">0</option> <!-- never: HDR as HDR -->
+            <option label="61113">1</option> <!-- HLG videos -->
+            <option label="61114">2</option> <!-- HLG, HDR10 and HDR10+ videos -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      <!-- Hades: the display that HDR mapped to SDR is made for (Dolby Vision rebuilt, and HDR10, HDR10+ and HLG
+           mapped by the bridge): the white it shows and its gamma -->
+      <setting id="videoscreen.hadesdvsdrtarget" type="integer" label="61130" help="61131">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="61132">0</option> <!-- reference: 203 cd/m2, gamma 2.4 -->
+            <option label="61133">1</option> <!-- bright room: 300 cd/m2, gamma 2.2 -->
+            <option label="61134">2</option> <!-- projector: 100 cd/m2, gamma 2.4 -->
+            <option label="61135">3</option> <!-- custom: the white and the gamma below -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      <!-- Hades: the white and the gamma of a custom SDR display (videoscreen.hadesdvsdrtarget 3); 203 and 2.4 are
+           the reference, the same picture -->
+      <setting id="videoscreen.hadesdvsdrwhite" type="integer" parent="videoscreen.hadesdvsdrtarget" label="61136" help="61137">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvsdrtarget" operator="is">3</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>203</default>
+        <constraints>
+          <minimum>20</minimum>
+          <step>1</step>
+          <maximum>500</maximum>
+        </constraints>
+        <control type="spinner" format="string">
+          <formatlabel>59838</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesdvsdrgamma" type="number" parent="videoscreen.hadesdvsdrtarget" label="61138" help="61139">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvsdrtarget" operator="is">3</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>2.4</default>
+        <constraints>
+          <minimum>1.8</minimum>
+          <step>0.2</step>
+          <maximum>2.8</maximum>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      <!-- Hades: the gamut of the SDR output of HDR mapped to SDR (Dolby Vision rebuilt, HDR10, HDR10+ and HLG, by the
+           bridge or by Kodi's own tone mapping): BT.709 by default, as every SDR picture; BT.2020 or DCI-P3 (D65) for a
+           display that takes SDR in it and says so in its EDID (KODI::UTILS::SDRWIDE) -->
+      <setting id="videoscreen.hadessdrhdrgamut" type="integer" label="62470" help="62471">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="59843">0</option> <!-- BT.709 -->
+            <option label="59841">1</option> <!-- BT.2020 -->
+            <option label="59842">2</option> <!-- DCI-P3 (D65) -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+        <!-- Hades: SDR videos of BT.2020 primaries sent in BT.2020 as they are, the GUI and the
+             subtitles converted over them, where the display declares BT.2020 (KODI::UTILS::SDRWIDE):
+             off by default, they are converted to BT.709 as Kodi does -->
+        <setting id="videoscreen.hadessdrbt2020" type="boolean" label="62120" help="62121">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>2</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       <setting id="videoscreen.usesystemsdrpeakluminance" type="boolean" label="36096" help="39190">
         <level>2</level>
         <default>true</default>
@@ -3661,30 +3850,6 @@
           </options>
         </constraints>
         <control type="spinner" format="string" />
-      </setting>
-      <setting id="videoscreen.hadesplaybackmode" type="boolean" label="61101" help="61102">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>2</level>
-        <default>false</default>
-        <control type="toggle" />
-      </setting>
-      <!-- Hades: Kodi's own player information in place of the pages of Hades
-           (CGUIDialogPlayerProcessInfo::AllocResources()) -->
-      <setting id="videoscreen.hadeskodiplayerinfo" type="boolean" label="62200" help="62201">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>2</level>
-        <default>false</default>
-        <control type="toggle" />
       </setting>
       <!-- Hades: taken over by videoscreen.hadesdvaheadmode; kept, hidden, as earlier builds read it -->
       <setting id="videoscreen.hadesdvahead" type="boolean">
@@ -3787,65 +3952,6 @@
           <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
           <dependency type="visible" on="property" name="supportsdvmenus"/>
         </dependencies>
-        <control type="toggle" />
-      </setting>
-      <!-- Hades: shown only where the display asks for the HDMI 1.4b signalling -->
-      <setting id="videoscreen.hadesdvhdmi14b" type="boolean" label="59878" help="59879">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>2</level>
-        <default>false</default>
-        <dependencies>
-          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
-          <dependency type="visible" on="property" name="supportsdvhdmi14b"/>
-        </dependencies>
-        <control type="toggle" />
-      </setting>
-      <!-- Hades: shown only where the output is a DisplayPort connector with a DisplayPort to HDMI
-           converter behind it that the driver takes, on the board or in an adapter or USB-C hub
-           (the kernel's DVBRIDGE_DV_CONVERTER is not "none") -->
-      <setting id="videoscreen.hadesdvconverter" type="integer" label="61300" help="61301">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>0</default> <!-- automatic: only boards where it was seen working -->
-        <constraints>
-          <options>
-            <option label="61302">0</option> <!-- automatic -->
-            <option label="61303">1</option> <!-- on -->
-            <option label="61304">2</option> <!-- off -->
-          </options>
-        </constraints>
-        <dependencies>
-          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
-          <dependency type="visible" on="property" name="supportsdvconverter"/>
-        </dependencies>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: the Dolby Vision tunnel on the display cores of AMD Polaris and Vega
-           (amdgpu.dvbridge_dce), a kernel option that the boot menus keep
-           (windowing/gbm/BootOptions.h): shown where the connector names it; its value is the one of
-           the boot menus, from the next start -->
-      <setting id="videoscreen.hadesdvdce" type="boolean" label="61092" help="61093">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="offersdvdce"/>
-        </dependencies>
-        <level>3</level>
-        <default>false</default>
         <control type="toggle" />
       </setting>
       <setting id="videoscreen.hadesdvlowlatency" type="boolean" label="59870" help="59871">
@@ -4006,6 +4112,168 @@
           <format>{:.4f} cd/m²</format>
         </control>
       </setting>
+      <!-- Hades: shown only where the display asks for the HDMI 1.4b signalling -->
+      <setting id="videoscreen.hadesdvhdmi14b" type="boolean" label="59878" help="59879">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+          <dependency type="visible" on="property" name="supportsdvhdmi14b"/>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: shown only where the output is a DisplayPort connector with a DisplayPort to HDMI
+           converter behind it that the driver takes, on the board or in an adapter or USB-C hub
+           (the kernel's DVBRIDGE_DV_CONVERTER is not "none") -->
+      <setting id="videoscreen.hadesdvconverter" type="integer" label="61300" help="61301">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default> <!-- automatic: only boards where it was seen working -->
+        <constraints>
+          <options>
+            <option label="61302">0</option> <!-- automatic -->
+            <option label="61303">1</option> <!-- on -->
+            <option label="61304">2</option> <!-- off -->
+          </options>
+        </constraints>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+          <dependency type="visible" on="property" name="supportsdvconverter"/>
+        </dependencies>
+        <control type="spinner" format="string" />
+      </setting>
+      <!-- Hades: the Dolby Vision tunnel on the display cores of AMD Polaris and Vega
+           (amdgpu.dvbridge_dce), a kernel option that the boot menus keep
+           (windowing/gbm/BootOptions.h): shown where the connector names it; its value is the one of
+           the boot menus, from the next start -->
+      <setting id="videoscreen.hadesdvdce" type="boolean" label="61092" help="61093">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="offersdvdce"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: the trims of the metadata are sent to a display on native output, unless this is on; on, they are
+           also kept out of the trim pass of the player where it maps Dolby Vision to the display itself (HDR10 adapted
+           to it, SDR, Low-Latency): available whichever of them runs, so with no dependency on the native output -->
+      <setting id="videoscreen.hadesdvnotrims" type="boolean" label="60920" help="60921">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: the trim pass (level 2) of the player where it maps Dolby Vision to the display itself (HDR10 adapted to
+           it, SDR, Low-Latency): off by default, because the only published way to apply it (the informative example of
+           SMPTE ST 2094-10 Annex B.3) takes the picture away from a studio's own grade (tools/dvbridge/dvbridge_trims.h);
+           nothing where the trims are left out (videoscreen.hadesdvnotrims). Native output is not changed by it -->
+      <setting id="videoscreen.hadesdvtrimpass" type="boolean" label="61461" help="61462">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnotrims" operator="is">false</dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: the content mapping v4.0 of native output: as the video has it by default (the master);
+           the others change what the TV does, and are the user's choice -->
+      <setting id="videoscreen.hadesdvcm40" type="integer" label="60960" help="60961">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportsdv"/>
+          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="60962">0</option> <!-- as in the video -->
+            <option label="60963">1</option> <!-- add v4.0 where the video has none -->
+            <option label="60964">2</option> <!-- automatic, once per video: mastered brighter than the TV -->
+            <option label="60978">4</option> <!-- automatic 2, once per video: no trims in the video -->
+            <option label="60965">3</option> <!-- version 2.9 only -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      <!-- Hades: the peak that the automatic choices of the content mapping v4.0 are decided against,
+           where the TV's Dolby block declares a wrong one -->
+      <setting id="videoscreen.hadesdvcm40manual" type="boolean" parent="videoscreen.hadesdvcm40" label="61120" help="61121">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadesdvcm40peak" type="integer" parent="videoscreen.hadesdvcm40manual" label="61122" help="61123">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>1000</default>
+        <constraints>
+          <minimum>40</minimum>
+          <step>10</step>
+          <maximum>4000</maximum>
+        </constraints>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvcm40manual" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="spinner" format="string">
+          <formatlabel>59838</formatlabel>
+        </control>
+      </setting>
+      </group>
+      <!-- Hades: what is made Dolby Vision from other videos, for a display that takes it -->
+      <group id="10" label="62500">
       <setting id="videoscreen.hadesdvfromhdr10plus" type="boolean" label="60922" help="60923">
         <requirement>
           <and>
@@ -4081,169 +4349,6 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      <!-- Hades: the trims of the metadata are sent to a display on native output, unless this is on; on, they are
-           also kept out of the trim pass of the player where it maps Dolby Vision to the display itself (HDR10 adapted
-           to it, SDR, Low-Latency): available whichever of them runs, so with no dependency on the native output -->
-      <setting id="videoscreen.hadesdvnotrims" type="boolean" label="60920" help="60921">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>false</default>
-        <control type="toggle" />
-      </setting>
-      <!-- Hades: the trim pass (level 2) of the player where it maps Dolby Vision to the display itself (HDR10 adapted to
-           it, SDR, Low-Latency): off by default, because the only published way to apply it (the informative example of
-           SMPTE ST 2094-10 Annex B.3) takes the picture away from a studio's own grade (tools/dvbridge/dvbridge_trims.h);
-           nothing where the trims are left out (videoscreen.hadesdvnotrims). Native output is not changed by it -->
-      <setting id="videoscreen.hadesdvtrimpass" type="boolean" label="61461" help="61462">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>false</default>
-        <dependencies>
-          <dependency type="enable" setting="videoscreen.hadesdvnotrims" operator="is">false</dependency>
-        </dependencies>
-        <control type="toggle" />
-      </setting>
-      <!-- Hades: the content mapping v4.0 of native output: as the video has it by default (the master);
-           the others change what the TV does, and are the user's choice -->
-      <setting id="videoscreen.hadesdvcm40" type="integer" label="60960" help="60961">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="supportsdv"/>
-          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
-        </dependencies>
-        <level>3</level>
-        <default>0</default>
-        <constraints>
-          <options>
-            <option label="60962">0</option> <!-- as in the video -->
-            <option label="60963">1</option> <!-- add v4.0 where the video has none -->
-            <option label="60964">2</option> <!-- automatic, once per video: mastered brighter than the TV -->
-            <option label="60978">4</option> <!-- automatic 2, once per video: no trims in the video -->
-            <option label="60965">3</option> <!-- version 2.9 only -->
-          </options>
-        </constraints>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: the display that HDR mapped to SDR is made for (Dolby Vision rebuilt, and HDR10, HDR10+ and HLG
-           mapped by the bridge): the white it shows and its gamma -->
-      <setting id="videoscreen.hadesdvsdrtarget" type="integer" label="61130" help="61131">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>2</level>
-        <default>0</default>
-        <constraints>
-          <options>
-            <option label="61132">0</option> <!-- reference: 203 cd/m2, gamma 2.4 -->
-            <option label="61133">1</option> <!-- bright room: 300 cd/m2, gamma 2.2 -->
-            <option label="61134">2</option> <!-- projector: 100 cd/m2, gamma 2.4 -->
-            <option label="61135">3</option> <!-- custom: the white and the gamma below -->
-          </options>
-        </constraints>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: the white and the gamma of a custom SDR display (videoscreen.hadesdvsdrtarget 3); 203 and 2.4 are
-           the reference, the same picture -->
-      <setting id="videoscreen.hadesdvsdrwhite" type="integer" parent="videoscreen.hadesdvsdrtarget" label="61136" help="61137">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="enable" setting="videoscreen.hadesdvsdrtarget" operator="is">3</dependency>
-        </dependencies>
-        <level>3</level>
-        <default>203</default>
-        <constraints>
-          <minimum>20</minimum>
-          <step>1</step>
-          <maximum>500</maximum>
-        </constraints>
-        <control type="spinner" format="string">
-          <formatlabel>59838</formatlabel>
-        </control>
-      </setting>
-      <setting id="videoscreen.hadesdvsdrgamma" type="number" parent="videoscreen.hadesdvsdrtarget" label="61138" help="61139">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="enable" setting="videoscreen.hadesdvsdrtarget" operator="is">3</dependency>
-        </dependencies>
-        <level>3</level>
-        <default>2.4</default>
-        <constraints>
-          <minimum>1.8</minimum>
-          <step>0.2</step>
-          <maximum>2.8</maximum>
-        </constraints>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: the peak that the automatic choices of the content mapping v4.0 are decided against,
-           where the TV's Dolby block declares a wrong one -->
-      <setting id="videoscreen.hadesdvcm40manual" type="boolean" parent="videoscreen.hadesdvcm40" label="61120" help="61121">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>false</default>
-        <dependencies>
-          <dependency type="enable" setting="videoscreen.hadesdvnative">true</dependency>
-        </dependencies>
-        <control type="toggle" />
-      </setting>
-      <setting id="videoscreen.hadesdvcm40peak" type="integer" parent="videoscreen.hadesdvcm40manual" label="61122" help="61123">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>1000</default>
-        <constraints>
-          <minimum>40</minimum>
-          <step>10</step>
-          <maximum>4000</maximum>
-        </constraints>
-        <dependencies>
-          <dependency type="enable">
-            <and>
-              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
-              <condition setting="videoscreen.hadesdvcm40manual" operator="is">true</condition>
-            </and>
-          </dependency>
-        </dependencies>
-        <control type="spinner" format="string">
-          <formatlabel>59838</formatlabel>
-        </control>
-      </setting>
       </group>
       <group id="8" label="61106">
       <setting id="videoscreen.hadesdvashdr10" type="boolean" label="59989" help="59990">
@@ -4302,127 +4407,6 @@
         <level>3</level>
         <default>false</default>
         <control type="toggle" />
-      </setting>
-      <!-- Hades: HDR10 mapped by its own scene, measured (dvbridge_scene_map.h): where Hades maps an HDR10
-           video itself (to SDR, or adapted to the display), by the brightest and the average of each scene
-           instead of the static metadata of the film; off by default -->
-      <setting id="videoscreen.hadeshdr10scenes" type="boolean" label="62074" help="62075">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>false</default>
-        <control type="toggle" />
-      </setting>
-      <!-- Hades: HDR10 and HDR10+ adapted to the display by the player (a projector): off by default,
-           the display maps the video as it was mastered -->
-      <setting id="videoscreen.hadeshdr10adapt" type="integer" label="60984" help="60985">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
-        </dependencies>
-        <level>3</level>
-        <default>0</default>
-        <constraints>
-          <options>
-            <option label="20420">0</option> <!-- never -->
-            <option label="20422">1</option> <!-- always -->
-            <option label="59875">2</option> <!-- automatic: the video brighter than the display -->
-          </options>
-        </constraints>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: the gamut of the SDR output of HDR mapped to SDR (Dolby Vision rebuilt, HDR10, HDR10+ and HLG, by the
-           bridge or by Kodi's own tone mapping): BT.709 by default, as every SDR picture; BT.2020 or DCI-P3 (D65) for a
-           display that takes SDR in it and says so in its EDID (KODI::UTILS::SDRWIDE) -->
-      <setting id="videoscreen.hadessdrhdrgamut" type="integer" label="62470" help="62471">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <level>3</level>
-        <default>0</default>
-        <constraints>
-          <options>
-            <option label="59843">0</option> <!-- BT.709 -->
-            <option label="59841">1</option> <!-- BT.2020 -->
-            <option label="59842">2</option> <!-- DCI-P3 (D65) -->
-          </options>
-        </constraints>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: HDR videos sent as SDR to a display that takes HDR, by choice (a TV whose HLG mode is worse than
-           its SDR one, a projector): never by default; greyed out while Kodi's HDR output is off, which sends
-           every one as SDR -->
-      <setting id="videoscreen.hadeshdrassdr" type="integer" label="61110" help="61111">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
-          <dependency type="enable" setting="winsystem.ishdrdisplay">true</dependency>
-        </dependencies>
-        <level>3</level>
-        <default>0</default>
-        <constraints>
-          <options>
-            <option label="61112">0</option> <!-- never: HDR as HDR -->
-            <option label="61113">1</option> <!-- HLG videos -->
-            <option label="61114">2</option> <!-- HLG, HDR10 and HDR10+ videos -->
-          </options>
-        </constraints>
-        <control type="spinner" format="string" />
-      </setting>
-      <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
-           with smaller values): off by default; the picture is not changed -->
-      <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="60974" help="60975">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
-        </dependencies>
-        <level>3</level>
-        <default>false</default>
-        <control type="toggle" />
-      </setting>
-      <setting id="videoscreen.hadeshdr10limit" type="integer" parent="videoscreen.hadeshdr10limiton" label="60976" help="60977">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="ishdrdisplay"/>
-          <dependency type="enable" setting="videoscreen.hadeshdr10limiton" operator="is">true</dependency>
-        </dependencies>
-        <level>3</level>
-        <default>1000</default>
-        <constraints>
-          <minimum>100</minimum>
-          <step>10</step>
-          <maximum>4000</maximum>
-        </constraints>
-        <control type="spinner" format="string">
-          <formatlabel>59838</formatlabel>
-        </control>
       </setting>
       <setting id="videoscreen.hadesdvhdr10map" type="integer" label="59832" help="59833">
         <requirement>
@@ -4532,9 +4516,9 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      </group>
-      <group id="9" label="61105">
-      <setting id="videoscreen.hadesfloatoutput" type="boolean" label="59993" help="59994">
+      <!-- Hades: HDR10 and HDR10+ adapted to the display by the player (a projector): off by default,
+           the display maps the video as it was mastered -->
+      <setting id="videoscreen.hadeshdr10adapt" type="integer" label="60984" help="60985">
         <requirement>
           <and>
             <condition>HAVE_GBM</condition>
@@ -4542,53 +4526,36 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportsfloatoutput"/>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
         </dependencies>
         <level>3</level>
-        <default>true</default>
-        <control type="toggle" />
-      </setting>
-      <setting id="videoscreen.hadeshdrdepth" type="integer" label="59873" help="59874">
-        <requirement>
-          <and>
-            <condition>HAVE_GBM</condition>
-            <condition>HAS_GLES</condition>
-          </and>
-        </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="supportshdrdepthchoice"/>
-        </dependencies>
-        <level>3</level>
-        <default>0</default> <!-- automatic: as many bits as the display and the mode take -->
+        <default>0</default>
         <constraints>
           <options>
-            <option label="59875">0</option> <!-- automatic -->
-            <option label="59876">8</option> <!-- 8 bits -->
+            <option label="20420">0</option> <!-- never -->
+            <option label="20422">1</option> <!-- always -->
+            <option label="59875">2</option> <!-- automatic: the video brighter than the display -->
           </options>
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics where the driver would send it over HDMI in
-           RGB at 8 bits (HdrMoreBits.h): YCbCr 4:2:2 at the clock of RGB at 8 bits, on by default (seen
-           at 10 bits on a GeForce GTX 1060 with an LG OLED65C8, issue 17), where the display locks onto
-           it: a mode that it does not lock onto goes back to RGB at 8 bits for the session -->
-      <setting id="videoscreen.hadeshdrmorebits" type="boolean" label="61011" help="61012">
+      <!-- Hades: HDR10 mapped by its own scene, measured (dvbridge_scene_map.h): where Hades maps an HDR10
+           video itself (to SDR, or adapted to the display), by the brightest and the average of each scene
+           instead of the static metadata of the film; off by default -->
+      <setting id="videoscreen.hadeshdr10scenes" type="boolean" label="62074" help="62075">
         <requirement>
           <and>
             <condition>HAVE_GBM</condition>
             <condition>HAS_GLES</condition>
           </and>
         </requirement>
-        <dependencies>
-          <dependency type="visible" on="property" name="supportshdrmorebits"/>
-        </dependencies>
         <level>3</level>
-        <default>true</default>
+        <default>false</default>
         <control type="toggle" />
       </setting>
-      <!-- Hades: ... and RGB at 12 bits first where it fits, on GeForce GTX 16 and RTX 20 (driver 620):
-           the link at 1.5 times the clock, which some displays that declare it do not show -->
-      <setting id="videoscreen.hadeshdrdeepcolour" type="boolean" parent="videoscreen.hadeshdrmorebits" label="61013" help="61014">
+      <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
+           with smaller values): off by default; the picture is not changed -->
+      <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="60974" help="60975">
         <requirement>
           <and>
             <condition>HAVE_GBM</condition>
@@ -4596,11 +4563,51 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportshdrdeepcolour"/>
-          <dependency type="enable" setting="videoscreen.hadeshdrmorebits">true</dependency>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
         </dependencies>
         <level>3</level>
         <default>false</default>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadeshdr10limit" type="integer" parent="videoscreen.hadeshdr10limiton" label="60976" help="60977">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+          <dependency type="enable" setting="videoscreen.hadeshdr10limiton" operator="is">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>1000</default>
+        <constraints>
+          <minimum>100</minimum>
+          <step>10</step>
+          <maximum>4000</maximum>
+        </constraints>
+        <control type="spinner" format="string">
+          <formatlabel>59838</formatlabel>
+        </control>
+      </setting>
+      </group>
+      <group id="9" label="61105">
+      <!-- Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits (HDR10Tunnel.h), where the display takes it and
+           the ordinary output would send 4:2:0 or RGB at 8 bits: on, because it is measured to carry the
+           picture exactly; off is the ordinary output, as before -->
+      <setting id="videoscreen.hadeshdr10tunnel" type="boolean" label="61400" help="61401">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdr10tunnel"/>
+        </dependencies>
+        <level>2</level>
+        <default>true</default>
         <control type="toggle" />
       </setting>
       <setting id="videoscreen.hadeshdr420" type="integer" label="59848" help="59849">
@@ -4671,10 +4678,7 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
-      <!-- Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits (HDR10Tunnel.h), where the display takes it and
-           the ordinary output would send 4:2:0 or RGB at 8 bits: on, because it is measured to carry the
-           picture exactly; off is the ordinary output, as before -->
-      <setting id="videoscreen.hadeshdr10tunnel" type="boolean" label="61400" help="61401">
+      <setting id="videoscreen.hadesfloatoutput" type="boolean" label="59993" help="59994">
         <requirement>
           <and>
             <condition>HAVE_GBM</condition>
@@ -4682,10 +4686,65 @@
           </and>
         </requirement>
         <dependencies>
-          <dependency type="visible" on="property" name="supportshdr10tunnel"/>
+          <dependency type="visible" on="property" name="supportsfloatoutput"/>
         </dependencies>
-        <level>2</level>
+        <level>3</level>
         <default>true</default>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadeshdrdepth" type="integer" label="59873" help="59874">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdrdepthchoice"/>
+        </dependencies>
+        <level>3</level>
+        <default>0</default> <!-- automatic: as many bits as the display and the mode take -->
+        <constraints>
+          <options>
+            <option label="59875">0</option> <!-- automatic -->
+            <option label="59876">8</option> <!-- 8 bits -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
+      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics where the driver would send it over HDMI in
+           RGB at 8 bits (HdrMoreBits.h): YCbCr 4:2:2 at the clock of RGB at 8 bits, on by default (seen
+           at 10 bits on a GeForce GTX 1060 with an LG OLED65C8, issue 17), where the display locks onto
+           it: a mode that it does not lock onto goes back to RGB at 8 bits for the session -->
+      <setting id="videoscreen.hadeshdrmorebits" type="boolean" label="61011" help="61012">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdrmorebits"/>
+        </dependencies>
+        <level>3</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: ... and RGB at 12 bits first where it fits, on GeForce GTX 16 and RTX 20 (driver 620):
+           the link at 1.5 times the clock, which some displays that declare it do not show -->
+      <setting id="videoscreen.hadeshdrdeepcolour" type="boolean" parent="videoscreen.hadeshdrmorebits" label="61013" help="61014">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdrdeepcolour"/>
+          <dependency type="enable" setting="videoscreen.hadeshdrmorebits">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
         <control type="toggle" />
       </setting>
       <!-- Hades: HDR over the HDMI port of Intel graphics of display version 9 (i915.hdmi_hdr_gmp),
@@ -4896,52 +4955,6 @@
           </requirement>
           <level>3</level>
           <default>false</default>
-          <control type="toggle" />
-        </setting>
-      </group>
-      <group id="3" label="14126">
-        <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">
-          <level>3</level>
-          <default></default>
-          <constraints>
-            <options>modes</options>
-            <delimiter>,</delimiter>
-            <minimumitems>0</minimumitems>
-          </constraints>
-          <control type="list" format="string">
-            <multiselect>true</multiselect>
-          </control>
-        </setting>
-        <setting id="videoscreen.whitelistpulldown" type="boolean" parent="videoscreen.whitelist" label="14127" help="36444">
-          <level>3</level>
-          <default>false</default>
-          <dependencies>
-            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
-          </dependencies>
-          <control type="toggle" />
-        </setting>
-        <setting id="videoscreen.whitelistdoublerefreshrate" type="boolean" parent="videoscreen.whitelist" label="14128" help="36445">
-          <level>3</level>
-          <default>false</default>
-          <dependencies>
-            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
-          </dependencies>
-          <control type="toggle" />
-        </setting>
-        <!-- Hades: a refresh rate that is a whole-number multiple of the frame rate keeps the mode the
-             display is in, for SDR and HDR10 (xbmc/windowing/WholeMultiple.h) -->
-        <setting id="videoscreen.hadeswholemultiple" type="boolean" parent="videoscreen.whitelist" label="59815" help="59816">
-          <requirement>
-            <and>
-              <condition>HAVE_GBM</condition>
-              <condition>HAS_GLES</condition>
-            </and>
-          </requirement>
-          <level>3</level>
-          <default>false</default>
-          <dependencies>
-            <dependency type="enable" setting="videoscreen.whitelist" operator="!is"></dependency>
-          </dependencies>
           <control type="toggle" />
         </setting>
       </group>
@@ -5356,25 +5369,6 @@
           </dependencies>
           <control type="toggle" />
         </setting>
-        <!-- Hades: the sound of a display behind a DisplayPort to HDMI converter whose display data
-             declare stereo only (i915.pcon_hd_audio), a kernel option that the boot menus keep
-             (windowing/gbm/BootOptions.h): shown where the connector names it, which it does only
-             where a converter is behind the port; its value is the one of the boot menus, from the
-             next start -->
-        <setting id="audiooutput.hadespconaudio" type="boolean" label="62160" help="62161">
-          <requirement>
-            <and>
-              <condition>HAVE_GBM</condition>
-              <condition>HAS_GLES</condition>
-            </and>
-          </requirement>
-          <dependencies>
-            <dependency type="visible" on="property" name="offerspconaudio"/>
-          </dependencies>
-          <level>3</level>
-          <default>false</default>
-          <control type="toggle" />
-        </setting>
         <setting id="audiooutput.eac3passthrough" type="boolean" label="448" help="37016">
           <level>1</level>
           <default>true</default>
@@ -5448,6 +5442,25 @@
               </and>
             </dependency>
           </dependencies>
+          <control type="toggle" />
+        </setting>
+        <!-- Hades: the sound of a display behind a DisplayPort to HDMI converter whose display data
+             declare stereo only (i915.pcon_hd_audio), a kernel option that the boot menus keep
+             (windowing/gbm/BootOptions.h): shown where the connector names it, which it does only
+             where a converter is behind the port; its value is the one of the boot menus, from the
+             next start -->
+        <setting id="audiooutput.hadespconaudio" type="boolean" label="62160" help="62161">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <dependencies>
+            <dependency type="visible" on="property" name="offerspconaudio"/>
+          </dependencies>
+          <level>3</level>
+          <default>false</default>
           <control type="toggle" />
         </setting>
         <!-- Hades: passthrough for realtime (live) streams; read when a stream opens -->
