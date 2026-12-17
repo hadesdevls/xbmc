@@ -37,6 +37,10 @@
 #include "utils/log.h"
 #include "video/VideoLibraryQueue.h"
 
+#if defined(HAS_DBUS)
+#include "platform/linux/DBusUtil.h"
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <errno.h>
@@ -49,9 +53,11 @@
 #include <string.h>
 #include <utility>
 
+#include <dirent.h>
 #include <fcntl.h>
 #include <libudev.h>
 #include <poll.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 using namespace KODI::WINDOWING::GBM;
@@ -90,6 +96,12 @@ constexpr unsigned int LOOK_TRIES = 6;
 // move while Kodi runs counts as one: the same rules decide when it is made.)
 constexpr std::size_t UNASKED_MOVES = 2;
 constexpr const char* MOVES_FILE = "/run/hades-display-moves";
+// Hades: what Kodi, started on the panel of the machine for a display that went, knows of that
+// display (DRMGoneNote), for its way back: in memory too, for one run of the system
+constexpr const char* GONE_FILE = "/run/hades-display-gone";
+// Hades: how often what keeps Kodi from the panel, while the display of its output is away, is
+// asked again
+constexpr int64_t GONE_RETRY_MS = 2000;
 // How many outputs the notice names
 constexpr std::size_t NOTICE_NAMES = 4;
 
@@ -133,6 +145,17 @@ enum : int
   OFFER_LATER, //!< nothing came of it: it is made again, when the display is still there then
   OFFER_MOVED, //!< Kodi is being started again
   OFFER_MOVED_LIVE, //!< (Hades) Kodi moved to it while it runs, and goes on
+};
+
+// Hades: what came of a start of Kodi on the panel of the machine for a display that went
+// (MoveToPanel())
+enum : int
+{
+  GONE_LATER, //!< not now: something plays, a dialog waits, Kodi's display sleeps...
+  GONE_MOVED, //!< Kodi is being started again
+  GONE_SPENT, //!< Kodi was started again unasked often enough already: it stays
+  GONE_UNWRITTEN, //!< what tells the display could not be noted down: Kodi stays
+  GONE_STOPPING,
 };
 
 // Something for the application thread to do. It is posted and never waited for: the result is
@@ -216,8 +239,9 @@ int StateNow()
   return state;
 }
 
-// Whether Kodi may be started again for this output without anyone having said so
-bool CanMoveUnasked(const std::string& output)
+// The outputs that Kodi was started again or moved for without anyone having said so, in this run
+// of the system
+std::vector<std::string> MovesMade()
 {
   std::vector<std::string> made;
   std::ifstream file(MOVES_FILE);
@@ -227,7 +251,13 @@ bool CanMoveUnasked(const std::string& output)
     if (!line.empty())
       made.emplace_back(line);
   }
+  return made;
+}
 
+// Whether Kodi may be started again for this output without anyone having said so
+bool CanMoveUnasked(const std::string& output)
+{
+  const std::vector<std::string> made = MovesMade();
   return made.size() < UNASKED_MOVES && std::ranges::find(made, output) == made.end();
 }
 
@@ -446,6 +476,63 @@ int RestartUnasked(const std::string& qualified)
   return ANSWER_MOVED_UNASKED;
 }
 
+// Hades: Kodi is started again, which takes the panel of the machine, for a display that has
+// stayed away (CDRMDisplayWatch::GoneToPanel()): never under something that plays, a dialog or a
+// display that sleeps, and only where its way back is left too. What tells the display is noted
+// down first: without it, its way back would be a question.
+int MoveToPanel(const DRMGoneNote& note)
+{
+  const int state = StateNow();
+  if (state & STATE_STOPPING)
+    return GONE_STOPPING;
+  if (!(state & STATE_UP) ||
+      (state & (STATE_PLAYING | STATE_VIDEO | STATE_MODAL | STATE_BUSY | STATE_DARK)))
+    return GONE_LATER;
+  if (!RoomToPanelAndBack(MovesMade(), UNASKED_MOVES, note.panel, note.gone))
+    return GONE_SPENT;
+
+  bool written = false;
+  {
+    std::ofstream file(GONE_FILE, std::ios::trunc);
+    file << GoneNoteText(note);
+    file.flush();
+    written = file.good();
+  }
+  if (!written)
+  {
+    unlink(GONE_FILE);
+    return GONE_UNWRITTEN;
+  }
+  if (!SpendUnaskedMove(note.panel))
+  {
+    unlink(GONE_FILE);
+    return GONE_SPENT;
+  }
+
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
+  return GONE_MOVED;
+}
+
+// Hades: Kodi goes back to the display that it was started on the panel for, which is there again
+// (ReturnsUnasked()): without a question, in the count of the moves that nobody asked for, and not
+// under something that plays or a dialog
+int ReturnUnasked(const std::string& output,
+                  const std::string& qualified,
+                  DRMTake take,
+                  const CDRMDisplayWatch::LiveMover& mover)
+{
+  const int state = StateNow();
+  if (state & STATE_STOPPING)
+    return ANSWER_STOPPING;
+  if (!(state & STATE_UP) || (state & (STATE_PLAYING | STATE_VIDEO | STATE_MODAL | STATE_BUSY)))
+    return ANSWER_NOT_PUT;
+  if (!SpendUnaskedMove(qualified))
+    return ANSWER_SPENT;
+
+  return TakeDisplay(output, qualified, take, mover, false) ? ANSWER_MOVED_LIVE_UNASKED
+                                                            : ANSWER_MOVED_UNASKED;
+}
+
 std::string Connected(const DRMLook& look)
 {
   std::string names;
@@ -458,6 +545,55 @@ std::string Connected(const DRMLook& look)
     }
   }
   return names.empty() ? "none" : names;
+}
+
+// Hades: the lid of the machine, as ACPI tells it, else as logind does (which knows a lid that is
+// a switch of an input device too). \param[out] how where it was read, for the log
+DRMLid ReadLid(std::string& how)
+{
+  bool open = false;
+  bool closed = false;
+  if (DIR* dir = opendir("/proc/acpi/button/lid"))
+  {
+    while (const dirent* entry = readdir(dir))
+    {
+      if (entry->d_name[0] == '.')
+        continue;
+      std::ifstream file(std::string("/proc/acpi/button/lid/") + entry->d_name + "/state");
+      const std::string text((std::istreambuf_iterator<char>(file)),
+                             std::istreambuf_iterator<char>());
+      const DRMLid lid = LidOfAcpiState(text);
+      open = open || lid == DRMLid::OPEN;
+      closed = closed || lid == DRMLid::CLOSED;
+    }
+    closedir(dir);
+  }
+  if (open || closed)
+  {
+    how = "as ACPI tells it";
+    return open ? DRMLid::OPEN : DRMLid::CLOSED;
+  }
+#if defined(HAS_DBUS)
+  const CVariant lidClosed =
+      CDBusUtil::GetVariant("org.freedesktop.login1", "/org/freedesktop/login1",
+                            "org.freedesktop.login1.Manager", "LidClosed");
+  if (lidClosed.isBoolean())
+  {
+    how = "as logind tells it";
+    return lidClosed.asBoolean() ? DRMLid::CLOSED : DRMLid::OPEN;
+  }
+#endif
+  how = "nothing tells it: it counts as open";
+  return DRMLid::UNKNOWN;
+}
+
+// Hades: whether the system knows an output as a USB-C port (the link that the kernel makes where
+// the port is described to it): told in the log, never asked for
+bool OnTypeCPort(const std::string& node, const std::string& output)
+{
+  const std::string card = node.substr(node.find_last_of('/') + 1);
+  struct stat info;
+  return stat(("/sys/class/drm/" + card + "-" + output + "/typec_connector").c_str(), &info) == 0;
 }
 
 // ---- Hades: a monitor that the next start takes, to be kept or not (DRMMonitorConfirm.h)
@@ -1034,6 +1170,47 @@ int CDRMDisplayWatch::Offer(const DRMOutput& output, DRMTake take, const char* w
     }
   }
 
+  // Hades: the display that Kodi was started on the panel of the machine for is back on its output
+  // (GoneToPanel()): Kodi goes back to it without a question, in the count of the moves that nobody
+  // asked for. Where that count is spent, the user is asked, as for another display.
+  if (ReturnsUnasked(m_goneNote, m_inUse, output))
+  {
+    if (!again)
+      CLog::LogF(LOGINFO,
+                 "the display of {} is there again, the one that Kodi was started on {} for: Kodi "
+                 "goes back to it without asking, once nothing plays ({})",
+                 name, m_inUse.name, how);
+    const LiveMover mover = m_moveLive;
+    const int answer = CallApp(
+        [plain, name, take, mover] { return ReturnUnasked(plain, name, take, mover); }, 30s);
+    if (m_bStop)
+      return settled(OFFER_SETTLED);
+
+    switch (answer)
+    {
+      case ANSWER_MOVED_LIVE_UNASKED:
+        CLog::LogF(LOGINFO, "Kodi shows itself on {} again, without a restart", name);
+        ForgetGoneNote("Kodi is back on it");
+        return settled(OFFER_MOVED_LIVE);
+      case ANSWER_MOVED_UNASKED:
+        CLog::LogF(LOGINFO, "Kodi is started again to show itself on {} again", name);
+        ForgetGoneNote("Kodi is back on it");
+        return settled(OFFER_MOVED);
+      case ANSWER_STOPPING:
+        return settled(OFFER_SETTLED);
+      case ANSWER_SPENT:
+        CLog::LogF(LOGINFO,
+                   "Kodi was moved or started again unasked {} times since the system started, or "
+                   "once for {}: it does not go back by itself, the user is asked",
+                   UNASKED_MOVES, name);
+        ForgetGoneNote("the moves that nobody asked for are spent");
+        break;
+      default:
+        // (something plays, a dialog waits, or the application thread did not get to it)
+        return OFFER_LATER;
+    }
+  }
+
   if (!again)
     CLog::LogF(LOGINFO,
                "a display was connected to {}, which Kodi would use rather than {}: the user is "
@@ -1117,6 +1294,200 @@ int CDRMDisplayWatch::Offer(const DRMOutput& output, DRMTake take, const char* w
   }
 }
 
+void CDRMDisplayWatch::RememberInUseDisplay(const DRMLook& look)
+{
+  for (std::size_t i = 0; i < look.nodes.size() && i < look.outputs.size() && i < look.read.size();
+       ++i)
+  {
+    if (look.nodes[i] != m_node || !look.read[i])
+      continue;
+    for (const DRMOutput& output : look.outputs[i])
+    {
+      if (output.name == m_inUse.name && output.connected && !output.edid.empty())
+        m_inUseEdid = output.edid;
+    }
+  }
+}
+
+void CDRMDisplayWatch::TakeGoneNote()
+{
+  std::ifstream file(GONE_FILE);
+  if (!file.is_open())
+    return;
+  const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  file.close();
+
+  m_goneNote = ParseGoneNote(text);
+  if (!m_goneNote.panel.empty() && !m_inUse.name.empty() &&
+      m_goneNote.panel == QualifiedOutputName(m_inUse))
+  {
+    CLog::LogF(LOGINFO,
+               "Kodi is on {} because the display of {} went: it goes back to that display by "
+               "itself when the same display is there again, and asks for another one",
+               m_goneNote.panel, m_goneNote.gone);
+    return;
+  }
+  ForgetGoneNote("Kodi is not on the panel that it was started on for it");
+}
+
+void CDRMDisplayWatch::ForgetGoneNote(const char* why)
+{
+  if (!m_goneNote.gone.empty())
+    CLog::LogF(LOGINFO, "Kodi does not go back to {} by itself any more: {}", m_goneNote.gone, why);
+  m_goneNote = {};
+  if (unlink(GONE_FILE) != 0 && errno != ENOENT)
+    CLog::LogF(LOGWARNING, "{} could not be removed: {}", GONE_FILE, strerror(errno));
+}
+
+bool CDRMDisplayWatch::GoneToPanel()
+{
+  const int64_t goneAt = m_goneAt.load(std::memory_order_acquire);
+  if (goneAt != m_goneFor)
+  {
+    // (it went again, or it is back: what was decided for the time before is of no use)
+    m_goneFor = goneAt;
+    m_goneSettled = false;
+    m_goneQuietFrom = goneAt;
+    m_goneCheckAt = goneAt + GONE_PANEL_MS;
+    m_goneWaitTold.clear();
+    if (goneAt != 0)
+      CLog::LogF(LOGINFO,
+                 "the display of {} has gone ({}): where it stays away {} s with nothing played and "
+                 "the lid of the machine open, Kodi shows itself on the panel of the machine",
+                 m_inUse.name,
+                 OnTypeCPort(m_node, m_inUse.name)
+                     ? "the system knows its connector as a USB-C port"
+                     : "the system does not say whether its connector is a USB-C port",
+                 GONE_PANEL_MS / 1000);
+  }
+  if (goneAt == 0 || m_goneSettled || Now() < m_goneCheckAt)
+    return false;
+
+  DRMGoneFacts facts;
+  facts.driver = DriverOfDevice(m_inUse.device);
+  facts.type = m_inUse.type;
+  facts.knownDisplay = !m_inUseEdid.empty();
+
+  // What Kodi does (on the application thread)
+  const int state = CallApp([] { return StateNow(); }, 5s);
+  if (m_bStop)
+    return false;
+  const int64_t now = Now();
+  m_goneCheckAt = now + GONE_RETRY_MS;
+  if (state < 0)
+    return false;
+  if (state & STATE_STOPPING)
+  {
+    m_goneSettled = true;
+    return false;
+  }
+  facts.playing = (state & (STATE_PLAYING | STATE_VIDEO)) != 0;
+  facts.asleep = (state & STATE_DARK) != 0;
+  facts.busy = !(state & STATE_UP) || (state & (STATE_MODAL | STATE_BUSY)) != 0;
+  // (the time away counts from the end of what played, and from the waking of the display)
+  if (facts.playing || facts.asleep)
+    m_goneQuietFrom = now;
+  m_goneQuietFrom = std::max(m_goneQuietFrom, m_videoSeen.load(std::memory_order_relaxed));
+  facts.quietMs = now - m_goneQuietFrom;
+  // (the lid is read only where nothing else keeps Kodi from the panel now)
+  std::string lidHow = "not read";
+  if (!facts.playing && !facts.asleep && !facts.busy && facts.quietMs >= GONE_PANEL_MS)
+    facts.lid = ReadLid(lidHow);
+
+  const char* why = nullptr;
+  DRMGoneStep step = WhenInUseGone(facts, why);
+  DRMOutput inUse = m_inUse;
+  DRMOutput panel;
+  if (step == DRMGoneStep::LOOK)
+  {
+    const DRMLook look = CDRMUtils::LookAtOutputs();
+    const int connected = ConnectedInLook(look, m_node, m_inUse.name);
+    if (connected < 0)
+    {
+      why = "the outputs of the graphics device in use could not be looked at";
+      step = DRMGoneStep::WAIT;
+    }
+    else
+    {
+      // (named as the look names them)
+      inUse = LabelInUse(look, m_node, m_inUse);
+      panel = PanelOfDevice(look, m_node);
+      facts.looked = true;
+      facts.gone = connected == 0;
+      facts.panel = !panel.name.empty();
+      facts.budget = facts.panel && RoomToPanelAndBack(MovesMade(), UNASKED_MOVES,
+                                                        QualifiedOutputName(panel),
+                                                        QualifiedOutputName(inUse));
+      step = WhenInUseGone(facts, why);
+    }
+  }
+
+  switch (step)
+  {
+    case DRMGoneStep::WAIT:
+    case DRMGoneStep::LOOK:
+      if (why && m_goneWaitTold != why)
+      {
+        m_goneWaitTold = why;
+        CLog::LogF(LOGINFO,
+                   "the display of {} has been away {} s: Kodi is not shown on the panel of the "
+                   "machine now: {}",
+                   m_inUse.name, (now - m_goneFor) / 1000, why);
+      }
+      // (asked again when its time can have come; a display that is there again, whose output
+      // the window system has not turned on yet, is not probed every moment)
+      m_goneCheckAt = facts.looked && !facts.gone
+                          ? now + GONE_PANEL_MS
+                          : std::max(now + GONE_RETRY_MS, m_goneQuietFrom + GONE_PANEL_MS);
+      return false;
+    case DRMGoneStep::STAY:
+      m_goneSettled = true;
+      CLog::LogF(LOGINFO, "the display of {} has gone: Kodi stays on it, off, until it is back: {}",
+                 m_inUse.name, why ? why : "no reason was given");
+      return false;
+    case DRMGoneStep::PANEL:
+      break;
+  }
+
+  const DRMGoneNote note{QualifiedOutputName(panel), QualifiedOutputName(inUse), m_inUseEdid};
+  const int result = CallApp([note] { return MoveToPanel(note); }, 5s);
+  if (m_bStop)
+    return false;
+
+  switch (result)
+  {
+    case GONE_MOVED:
+      CLog::LogF(LOGINFO,
+                 "the display of {} has been away {} s with nothing played, and the lid of the "
+                 "machine is {} ({}): Kodi is started again, which shows it on {}, the panel of the "
+                 "machine; it goes back by itself when the same display is there again",
+                 m_inUse.name, (now - m_goneFor) / 1000,
+                 facts.lid == DRMLid::OPEN ? "open" : "not known", lidHow, panel.name);
+      return true;
+    case GONE_SPENT:
+      m_goneSettled = true;
+      CLog::LogF(LOGINFO,
+                 "the display of {} has gone: Kodi stays on it, off, until it is back: it was "
+                 "started again or moved unasked already in this run of the system",
+                 m_inUse.name);
+      return false;
+    case GONE_UNWRITTEN:
+      m_goneSettled = true;
+      CLog::LogF(LOGWARNING,
+                 "{} could not be written, without which the way back to the display of {} would "
+                 "be a question: Kodi stays on it, off, until it is back",
+                 GONE_FILE, m_inUse.name);
+      return false;
+    case GONE_STOPPING:
+      m_goneSettled = true;
+      return false;
+    default:
+      // (something came in the way since, or the application thread did not get to it: asked
+      // again)
+      return false;
+  }
+}
+
 void CDRMDisplayWatch::Process()
 {
   try
@@ -1164,10 +1535,16 @@ void CDRMDisplayWatch::Watch()
   }
 
   std::vector<std::string> notice;
+  // Hades: what tells the display in use from another one
+  m_inUseEdid = m_inUse.edid;
   if (known)
   {
     m_inUse = LabelInUse(m_seen, m_node, m_inUse);
     notice = NoDisplayNotice();
+    // Hades: ... as the look found it, and what is known of a display that Kodi was started on
+    // the panel for
+    RememberInUseDisplay(m_seen);
+    TakeGoneNote();
   }
 
   const int fd = udev_monitor_get_fd(monitor);
@@ -1257,8 +1634,17 @@ void CDRMDisplayWatch::Watch()
         forgetOffer();
         notice.clear();
         CLog::LogF(LOGINFO, "Kodi shows itself on {} now", QualifiedOutputName(m_inUse));
+        // Hades: ... whose display is the one to tell from another now; what was known of a
+        // display that Kodi was started on the panel for is of no use any more
+        m_inUseEdid = m_inUse.edid;
+        m_goneAt.store(0, std::memory_order_release);
+        ForgetGoneNote("Kodi moved to another output");
       }
     }
+
+    // Hades: the display of the output in use has stayed away: Kodi on the panel of the machine
+    if (GoneToPanel())
+      break;
 
     // What there is to tell, once the interface is there to tell it
     if (!notice.empty() && now >= noticeNext)
@@ -1385,6 +1771,8 @@ void CDRMDisplayWatch::Watch()
       m_seen = std::move(found);
       m_inUse = LabelInUse(m_seen, m_node, m_inUse);
       notice = NoDisplayNotice();
+      RememberInUseDisplay(m_seen);
+      TakeGoneNote();
       continue;
     }
 
@@ -1404,6 +1792,7 @@ void CDRMDisplayWatch::Watch()
     }
     DRMLook before = std::move(m_seen);
     m_seen = std::move(found);
+    RememberInUseDisplay(m_seen);
 
     if (better.name.empty())
     {
