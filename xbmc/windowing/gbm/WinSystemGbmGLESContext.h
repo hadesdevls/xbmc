@@ -19,6 +19,7 @@
 #include <map>
 #include <memory>
 #ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -72,7 +73,8 @@ public:
                        dvbridge_geometry geometry);
   bool EndDVBridge();
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
-  void DVBridgeFrameShown(bool shown);
+  //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
+  void DVBridgeFrameShown(bool shown, double pts);
   //! The renderer was flushed (seek, stream change); counted in the DV statistics. Main thread.
   void DVBridgeFlushed()
   {
@@ -112,6 +114,7 @@ private:
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   CDVBridgeState m_dvState;
   bool m_dvFrame = false;
+  double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
   bool m_dvOverlays = true;
   GLint m_dvOverlayFramebuffer = 0;
   GLint m_dvOverlayViewport[4]{};
@@ -121,6 +124,7 @@ private:
   bool DVBridgeBeginRejected(const char* stage);
   DVBRIDGE::DiagnosticFailures m_dvBeginFailures;
   unsigned int m_dvFailedFrames = 0;
+  double m_dvLastFailedPts = DVD_NOPTS_VALUE;
   std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
   //! Presentation statistics of native Dolby Vision output, logged every 10 s and at the end.
   struct DVStats

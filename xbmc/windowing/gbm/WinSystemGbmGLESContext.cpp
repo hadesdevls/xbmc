@@ -223,7 +223,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         m_dvStats.notShown++;
       if (m_dvSignalling && now - m_dvStats.start >= std::chrono::seconds(10))
         LogDVStats("last 10 s");
-      DVBridgeFrameShown(presented);
+      DVBridgeFrameShown(presented, m_dvFramePts);
     }
     return;
   }
@@ -666,6 +666,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             dvbridge_geometry geometry)
 {
   m_dvFrame = false;
+  m_dvFramePts = layer.pts;
   if (!BeginDVBridge())
     return false;
   const bool overlayFree = m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays;
@@ -961,7 +962,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   m_dvStats.hasLastShown = hasLastShown;
 }
 
-void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown)
+void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
 {
   // Give up only on a sustained failure: 24 frames in a row that could not be shown, over at
   // least two seconds, so that a short hiccup (start, seek) never disables native output.
@@ -970,8 +971,14 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown)
   if (shown)
   {
     m_dvFailedFrames = 0;
+    m_dvLastFailedPts = DVD_NOPTS_VALUE;
     return;
   }
+  // The same picture drawn again (paused, or kept by a flush that saves the buffers since
+  // Kodi 22) counts once: only distinct frames that cannot be shown mean a broken output.
+  if (pts != DVD_NOPTS_VALUE && pts == m_dvLastFailedPts)
+    return;
+  m_dvLastFailedPts = pts;
   const auto now = std::chrono::steady_clock::now();
   if (m_dvFailedFrames++ == 0)
     m_dvFirstFailedFrame = now;
