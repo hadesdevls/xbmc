@@ -224,6 +224,11 @@ public:
   //! \param drawn Hades: the rectangle that bounds what was drawn (x1, y1, x2, y2 in screen
   //!        coordinates), none: nothing (CRenderer::RenderHDROverlays())
   void EndDVBridgeHDROverlays(const std::optional<std::array<float, 4>>& drawn);
+  //! Hades: the subtitles of the frame presented, for the level 5 block of native Dolby Vision: the
+  //! rectangle that bounds them (x1, y1, x2, y2 in screen coordinates; none: no subtitle drawn), and
+  //! which subtitles are on (0: none), so that a bar that they keep coming over stays in the area
+  //! sent (issue #40, CDVBridgeGLES::SetSubtitles())
+  void SetDVBridgeSubtitles(const std::optional<std::array<float, 4>>& drawn, unsigned int stream);
   //! \param serial tells the picture from every other one (CPictureBuffer::doviSerial, never 0;
   //!        0: not known): a picture that is on the screen and would be drawn again the same way
   //!        is kept there (KeepDVBridgeFrame())
