@@ -307,6 +307,23 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
     const bool trusted = 2 * over <= d->gaps_seen;
     return earlier || (trusted && long_gap);
 }
+/* Hades: the level 5 block made for the raster, where the metadata have none: the place of the
+ * picture (dvbridge_dv_margins() of no offsets), each edge drawn over beyond (taken) sent as 0 */
+static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, unsigned count_pos)
+{
+    unsigned v[4];
+    if (!dvbridge_dv_margins(d, 0, 0, 0, 0, v))
+        return false; /* (d->refused says why) */
+    memcpy(d->margins, v, sizeof(d->margins));
+    for (int j = 0; j < 4; j++)
+        if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
+    DV_REFUSE(d->size + 13 <= DVBRIDGE_DV_MAX_PAYLOAD,
+              "the content mapping v2.9 part alone is over 512 bytes");
+    dvbridge_dv_u32(d, 8); d->payload[d->size++] = 5;
+    for (int j = 0; j < 4; j++) dvbridge_dv_u16(d, v[j]);
+    d->payload[count_pos]++;
+    return true;
+}
 /* Called with metadata from the exact pl_frame being rendered, not the
  * decoder's newest frame. Repeated PTS keeps a stable payload while paused.
  * A discontinuity forces scene refresh; no stale RPU across a seek.
@@ -444,6 +461,15 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     for (int i = 0; i < m->num_ext_blocks; i++) {
         const AVDOVIDmData *e = ordered[i];
         unsigned v[7] = {0}, n = 0;
+        /* Hades: the level 5 block made for the raster, where the metadata have none, goes where an
+         * RPU's own goes: at the end of the v2.9 part, before the first block of the v4.0 part. (It
+         * went after the v4.0 part, an order that no RPU has.) */
+        if (!area && order[i] >= 256) {
+            DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
+            if (!dvbridge_dv_made_area(d, taken, count_pos))
+                return false; /* (d->refused says why) */
+            area++;
+        }
         if (!dvbridge_dv_level_known(e->level)) {
             if (!d->reading.skipped++)
                 d->reading.skipped_level = e->level;
@@ -503,7 +529,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             const int size = kept ? dvbridge_cm4_wire(e->level, e->dvbridge_original_bytes,
                                                       e->dvbridge_original_length, wire) : -1;
             /* (the level 5 block made for the raster, where the metadata have none, comes after
-             * this part: its room is kept, so that the v4.0 part never takes it) */
+             * level 4: its room is kept. Before the v4.0 part it is made already.) */
             const unsigned room = DVBRIDGE_DV_MAX_PAYLOAD - (area ? 0 : 13);
             const unsigned blocks = AV_DOVI_MAX_EXT_BLOCKS - (area ? 0 : 1);
             const char *why =
@@ -553,19 +579,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         d->payload[count_pos]++;
     }
     DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
-    if (!area) {
-        unsigned v[4];
-        if (!dvbridge_dv_margins(d,0,0,0,0,v))
-            return false; /* (d->refused says why) */
-        memcpy(d->margins, v, sizeof(d->margins));
-        for (int j = 0; j < 4; j++)
-            if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
-        DV_REFUSE(d->size+13 <= DVBRIDGE_DV_MAX_PAYLOAD,
-                  "the content mapping v2.9 part alone is over 512 bytes");
-        dvbridge_dv_u32(d,8);d->payload[d->size++]=5;
-        for (int j=0;j<4;j++) dvbridge_dv_u16(d,v[j]);
-        d->payload[count_pos]++;
-    }
+    if (!area && !dvbridge_dv_made_area(d, taken, count_pos))
+        return false; /* (d->refused says why) */
     DV_REFUSE(d->size<=DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos]<=AV_DOVI_MAX_EXT_BLOCKS,
               "a payload over 512 bytes, or of more than 32 blocks");
     if (d->frames && (d->previous_size != d->size || memcmp(d->previous, d->payload, d->size))) {
