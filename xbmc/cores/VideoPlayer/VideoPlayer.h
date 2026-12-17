@@ -817,7 +817,7 @@ protected:
   bool m_timelineSeeded{false};
   //! Hades: the jumps that playback put in m_timeline are not in the demuxer's length (DemuxStreamLength())
   bool m_timelineFoundApart{true};
-  void SeedTimeline();
+  void SeedTimeline(bool seeking = false);
 
   CDVDMessageQueue m_messenger;
   std::unique_ptr<CJobQueue> m_outboundEvents;
