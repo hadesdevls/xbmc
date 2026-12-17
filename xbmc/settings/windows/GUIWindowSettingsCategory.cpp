@@ -11,6 +11,7 @@
 #include "GUIPassword.h"
 #include "GUIUserMessages.h"
 #include "ServiceBroker.h"
+#include "SettingsWindowResize.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "input/actions/Action.h"
@@ -111,25 +112,47 @@ bool CGUIWindowSettingsCategory::OnMessage(CGUIMessage &message)
       {
         const RESOLUTION videoResolution =
             CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution();
-        if (IsActive() && CDisplaySettings::GetInstance().GetCurrentResolution() != videoResolution)
+        // Hades: while the player is active, the mode is the one it chose for its video (its
+        // frame rate, Dolby Vision): saved here it would become the resolution of the interface,
+        // which the player goes back to when the video stops (the settings window open over a
+        // video whose mode changes, the next one of a list: a case CroqueMr found). A resolution
+        // the user chose is saved by its own setting (CDisplaySettings::OnSettingChanged()). Also
+        // while the player opens a file, before it has a video: VideoPlayer waits for that mode,
+        // and saving it asked the user to keep it inside the change, which held the player, for
+        // good when its busy dialog came above the question (CSettingsWindowResize).
+        const bool active = IsActive();
+        const bool differs =
+            active && CDisplaySettings::GetInstance().GetCurrentResolution() != videoResolution;
+        const auto appPlayer =
+            differs ? CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>()
+                    : nullptr;
+        switch (CSettingsWindowResize::Of(active, differs, appPlayer && appPlayer->IsPlaying()))
         {
-          // Hades: while a video plays, the mode is the one the player chose for it (its frame
-          // rate, Dolby Vision): saved here it would become the resolution of the interface, which
-          // the player goes back to when the video stops. The settings window open over a video
-          // whose mode changes (the next one of a list) must not do that; a resolution the user
-          // chose is saved by its own setting (CDisplaySettings::OnSettingChanged()). After a case
-          // CroqueMr found.
-          const auto appPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
-          if (appPlayer && appPlayer->IsPlayingVideo())
-            CLog::Log(LOGINFO,
-                      "Settings: the display went to {} while a video plays; that is the video's "
-                      "mode, and the resolution of the interface stays {}",
-                      CDisplaySettings::GetInstance().GetResolutionInfo(videoResolution).strMode,
-                      CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
-                          CSettings::SETTING_VIDEOSCREEN_SCREENMODE));
-          else
+          case CSettingsWindowResize::Step::NOTHING:
+            break;
+          case CSettingsWindowResize::Step::KEEP:
+            if (appPlayer->HasVideo())
+              CLog::Log(LOGINFO,
+                        "Settings: the display went to {} while a video plays; that is the video's "
+                        "mode, and the resolution of the interface stays {}",
+                        CDisplaySettings::GetInstance().GetResolutionInfo(videoResolution).strMode,
+                        CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+                            CSettings::SETTING_VIDEOSCREEN_SCREENMODE));
+            else
+              CLog::Log(
+                  LOGINFO,
+                  "Settings: the display went to {} while the player is active, before it "
+                  "has a video (the mode VideoPlayer asks for the video it opens); the "
+                  "resolution of the interface stays {}, and nobody is asked to keep that mode",
+                  CDisplaySettings::GetInstance().GetResolutionInfo(videoResolution).strMode,
+                  CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+                      CSettings::SETTING_VIDEOSCREEN_SCREENMODE));
+            CreateSettings();
+            break;
+          case CSettingsWindowResize::Step::SAVE:
             CDisplaySettings::GetInstance().SetCurrentResolution(videoResolution, true);
-          CreateSettings();
+            CreateSettings();
+            break;
         }
       }
       break;
