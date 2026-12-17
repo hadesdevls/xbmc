@@ -478,6 +478,11 @@ private:
   bool m_dvAheadPending = false;
   bool m_dvAheadLost = false; //!< ... and did not come when it was waited for (told once)
   bool m_dvAheadShown = false; //!< the last frame was presented a frame ahead
+  //! Hades: what the last frame timed while the video played had over it (1: GUI elements, 0:
+  //! nothing, -1: none timed yet in this native output), and the seeks counted until then
+  //! (m_dvStepSeeks): for CDVAhead::Changed() and Seeked()
+  int m_dvAheadGui = -1;
+  unsigned int m_dvAheadSeeksSeen = 0;
   std::atomic<float> m_dvAheadLatencyMs{0.0f}; //!< see GetFrameLatencyAdjustment()
   //! When the frame before the last one was flipped, by the kernel's clock (0: not known)
   int64_t m_dvAheadLastFlipNs = 0;
