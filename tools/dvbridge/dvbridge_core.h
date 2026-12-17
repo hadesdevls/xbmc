@@ -173,6 +173,9 @@ struct dvbridge_reading {
     unsigned l5[4];       /* left, right, top, bottom offsets of the level 5 block (0: none) */
     unsigned as_given[4]; /* ... as offsets of the picture, in the raster; 0 when they do not fit */
     unsigned margins[4];  /* the margins taken */
+    /* Hades: the level 5 offsets were left aside for the video, and why (dvbridge_dv_l5() in dvbridge_metadata.h);
+     * NULL when they were not */
+    const char *l5_ignored;
     /* Extension blocks of reserved levels, left out (a display ignores them): how many, and the
      * level of the first one */
     unsigned skipped, skipped_level;
