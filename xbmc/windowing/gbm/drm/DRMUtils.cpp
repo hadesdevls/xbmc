@@ -1433,7 +1433,7 @@ STEREO::Layout CDRMUtils::GetModeLayout(const RESOLUTION_INFO& res) const
   return STEREO::LayoutOf(m_connector->GetModeForIndex(index)->flags);
 }
 
-bool CDRMUtils::GetOutputModeFlags(uint32_t& flags) const
+bool CDRMUtils::GetOutputMode(STEREO::Mode& mode) const
 {
   if (m_fd < 0 || !m_crtc)
     return false;
@@ -1443,9 +1443,14 @@ bool CDRMUtils::GetOutputModeFlags(uint32_t& flags) const
     return false;
 
   const bool valid = crtc->mode_valid != 0;
-  flags = crtc->mode.flags;
+  mode = StereoModeOf(crtc->mode);
   drmModeFreeCrtc(crtc);
   return valid;
+}
+
+STEREO::Mode CDRMUtils::GetSelectedStereoMode() const
+{
+  return m_mode ? StereoModeOf(*m_mode) : STEREO::Mode{};
 }
 
 bool CDRMUtils::FramePackedByOffsets() const
