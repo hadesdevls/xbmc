@@ -380,6 +380,33 @@ public:
   virtual std::vector<std::string> GetConnectedOutputs() { return {}; }
 
   /*!
+   * \brief Hades: an output as the Monitor setting offers it
+   */
+  struct OutputOption
+  {
+    std::string value; //!< what the setting keeps: a name of GetConnectedOutputs()
+    std::string label; //!< what is shown for it
+  };
+
+  /*!
+   * \brief Hades: the outputs of GetConnectedOutputs(), in its order, each with what the Monitor
+   *        setting shows it by; by default its name
+   */
+  virtual std::vector<OutputOption> GetConnectedOutputOptions()
+  {
+    std::vector<OutputOption> options;
+    for (const std::string& output : GetConnectedOutputs())
+      options.push_back({output, output});
+    return options;
+  }
+
+  /*!
+   * \brief Hades: what the Monitor setting shows for the output that it names when that output
+   *        is not among GetConnectedOutputs(); by default its name
+   */
+  virtual std::string GetMissingOutputLabel(const std::string& output) { return output; }
+
+  /*!
     * \brief Returns the number of physical monitors/outputs.
     *
     * Every backend's GetConnectedOutputs() includes OUTPUT_NAME_DEFAULT as

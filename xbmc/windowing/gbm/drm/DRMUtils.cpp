@@ -101,6 +101,10 @@ DRMOutput Describe(CDRMConnector& connector,
   output.connected = connector.IsConnected();
   output.usable = output.connected && connector.GetEncoderId() > 0;
   output.nonDesktop = connector.GetPropertyValue("non-desktop").value_or(0) != 0;
+  // Hades: the name of its display, which the settings show it by (read without the rest of
+  // the EDID, and without a word in the log)
+  if (output.connected)
+    output.model = EdidDisplayName(connector.GetEDID());
   // (only where it can make a difference)
   if (display && (later ? output.connected : output.usable) && output.type == "HDMI-A" &&
       !output.nonDesktop)
@@ -1627,13 +1631,14 @@ DRMLook CDRMUtils::LookAtOutputs()
   return look;
 }
 
-std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()
+std::vector<DRMOutputOption> CDRMUtils::GetOfferedOutputs()
 {
   // The connected outputs of this device, as they always were offered, and after them those of
   // the other graphics devices, as they were when this one was chosen (no device is opened for
   // this: it is asked whenever the settings are shown, also while a video plays). One of those
   // is used from the next start of Kodi on. Where two devices have a connected output of the
-  // same name, each is offered with its device.
+  // same name, each is offered with its device. Hades: each is shown by the name of its display
+  // (OfferedOutputs()); what is kept when one is chosen is its name, as before.
   std::vector<std::vector<DRMOutput>> devices(1);
   const std::string device = m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName;
   for (const auto& connector : m_connectors)
@@ -1641,5 +1646,13 @@ std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()
 
   devices.insert(devices.end(), m_otherOutputs.begin(), m_otherOutputs.end());
 
-  return OfferedOutputNames(devices);
+  return OfferedOutputs(devices);
+}
+
+std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()
+{
+  std::vector<std::string> names;
+  for (const DRMOutputOption& option : GetOfferedOutputs())
+    names.emplace_back(option.value);
+  return names;
 }
