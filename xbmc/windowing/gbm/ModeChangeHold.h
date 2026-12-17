@@ -206,6 +206,63 @@ private:
   End m_ended = End::NONE;
 };
 
+/*!
+ * \brief When the other subsystems are told of a change of mode that was held (CModeChangeHold,
+ *        START): around the commit that makes it, not when it was chosen
+ *
+ * A change of mode tells the display resources (VideoPlayer, the audio engine, the video clock,
+ * the decoders) that the display is lost before its commit, and that it is back once that commit
+ * is made (OnLostDevice(), then OnResetDisplay() after the delay that the user set). A change that
+ * is held is chosen at once and committed later: told when it was chosen, the display was back for
+ * them before it changed at all, and the change itself came unannounced (the audio engine, waiting
+ * for the display in its error state, tried its sink before the change and again with the device
+ * changes of the change). Told now before the first commit that carries it, of any kind (the first
+ * frame of native output, or a commit of the ordinary output after the deadline): the display is
+ * back after it. When that commit is a frame of native output that the driver refused, the mode
+ * did not change: the commit that does change it later is not another frame of native output (a
+ * frame is attempted every refresh, and is not told again) but the restoration of the ordinary
+ * output, or a commit of it, which is told then.
+ *
+ * Only decides; the window system tells, and arms the reset, when Before() says so.
+ */
+class CHeldModeAnnouncement
+{
+public:
+  enum class Step
+  {
+    NONE, //!< nothing to tell
+    BEFORE_NEXT, //!< before the next commit, of any kind
+    BEFORE_ORDINARY, //!< before the next commit that is not a frame of native output
+    TOLD, //!< told for the commit that is being made
+  };
+
+  //! A change of mode was held: it is told with its commit
+  void Held() { m_step = Step::BEFORE_NEXT; }
+  //! Another change of mode is made, which tells of itself: this one is not told
+  void Dropped() { m_step = Step::NONE; }
+  //! A commit is about to be made (transport: a frame of native Dolby Vision output); true when
+  //! the other subsystems are to be told now that the display is lost (and back after it)
+  bool Before(bool transport)
+  {
+    if (m_step == Step::BEFORE_NEXT || (m_step == Step::BEFORE_ORDINARY && !transport))
+    {
+      m_step = Step::TOLD;
+      return true;
+    }
+    return false;
+  }
+  //! ... it was made: accepted, or refused by the driver (only a frame of native output can be)
+  void After(bool accepted, bool transport)
+  {
+    if (m_step == Step::TOLD)
+      m_step = !accepted && transport ? Step::BEFORE_ORDINARY : Step::NONE;
+  }
+  Step Pending() const { return m_step; }
+
+private:
+  Step m_step = Step::NONE;
+};
+
 } // namespace GBM
 } // namespace WINDOWING
 } // namespace KODI
