@@ -2739,6 +2739,12 @@ bool CActiveAE::RunStages()
   // TrueHD is very jumpy, meaning the frames don't come in equidistantly. They are only smoothed
   // at the end when the IEC packing happens. Therefore adjust earlier.
   const bool isTrueHDPassthrough{IsTrueHDPassthrough()};
+  // Hades: but not while the sync of a stream is measured. Every packet that goes to the sink then
+  // is turned into a pause (SyncStream(), SYNC_MUTE): past the water level, a start or a seek of
+  // TrueHD turned into pauses all that the player had cached (300 to 400 ms), where the water level
+  // lets out 20 ms at a start in the low latency mode, 200 ms without it. The measure is the same:
+  // the delay that it takes away counts every packet in the sink.
+  const bool trueHDBypass{isTrueHDPassthrough && !IsSyncMeasuring()};
 
   if (m_settings.lowLatencyMode)
   {
@@ -2752,7 +2758,7 @@ bool CActiveAE::RunStages()
   // The buffer level "GetWaterLevel()" always tries to follow m_targetBufferLevel because when it
   // is lower, audio samples are added, and when it is higher, audio samples stop being added
   // and the level goes down.
-  if ((m_stats.GetWaterLevel() < m_targetBufferLevel || isTrueHDPassthrough) &&
+  if ((m_stats.GetWaterLevel() < m_targetBufferLevel || trueHDBypass) &&
       (m_mode != MODE_TRANSCODE || (m_encoderBuffers && !m_encoderBuffers->m_freeSamples.empty())))
   {
     // calculate sync error
@@ -3187,6 +3193,18 @@ bool CActiveAE::IsTrueHDPassthrough() const
          m_sinkFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD;
 }
 
+bool CActiveAE::IsSyncMeasuring() const
+{
+  // (a stream without a clock is never synced: SyncStream() leaves it as it is)
+  return std::any_of(m_streams.begin(), m_streams.end(),
+                     [](const CActiveAEStream* stream)
+                     {
+                       return !stream->m_paused && stream->m_pClock &&
+                              (stream->m_syncState == CAESyncInfo::AESyncState::SYNC_START ||
+                               stream->m_syncState == CAESyncInfo::AESyncState::SYNC_MUTE);
+                     });
+}
+
 CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 {
   CSampleBuffer *ret = NULL;
@@ -3202,6 +3220,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     stream->m_processingBuffers->SetRR(1.0, m_settings.atempoThreshold);
     stream->m_resampleIntegral = 0;
     stream->m_lateStartHandedOver = false;
+    stream->m_rawMuted = 0; // (Hades)
     CLog::Log(LOGDEBUG,"ActiveAE - start sync of audio stream");
   }
 
@@ -3301,6 +3320,14 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
   }
   else if (newerror && stream->m_syncState == CAESyncInfo::AESyncState::SYNC_MUTE)
   {
+    // Hades: what the measure of a passthrough stream took of its sound (RunStages() holds TrueHD
+    // to the water level meanwhile)
+    if (m_mode == MODE_RAW)
+      CLog::Log(LOGINFO,
+                "ActiveAE::SyncStream - the sync of the passthrough stream ({}) is measured: {} of "
+                "its packets ({:.0f} ms of its sound) went out as pauses meanwhile",
+                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), stream->m_rawMuted,
+                stream->m_rawMuted * stream->m_format.m_streamInfo.GetDuration());
     if (clockFollowsAudio && error < 0 && -error <= MAX_LATE_START_MS)
     {
       stream->m_syncState = CAESyncInfo::AESyncState::SYNC_INSYNC;
@@ -3351,6 +3378,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     {
       buf->pkt->nb_samples = 0;
       buf->pkt->pause_burst_ms = stream->m_processingBuffers->m_inputFormat.m_streamInfo.GetDuration();
+      stream->m_rawMuted++; // (Hades)
     }
     else
     {
@@ -3500,6 +3528,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       {
         stream->m_syncState = CAESyncInfo::AESyncState::SYNC_MUTE;
         stream->m_syncError.Flush(100ms);
+        stream->m_rawMuted = 0; // (Hades)
         CLog::Log(LOGDEBUG, "ActiveAE::SyncStream - average error {:f}, last average error: {:f}",
                   error, stream->m_lastSyncError);
         stream->m_lastSyncError = error;
