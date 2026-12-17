@@ -1,0 +1,356 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: et_ee\n"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Sisseehitatud"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR-kliendi tegevused"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Kliendi seaded"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Ükski aktiivne PVR klient ei paku kliendipõhiseid seadeid."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Teksti sisestamisel kuvatakse tvOS-i sisseehitatud klaviatuuri asemel Kodi virtuaalklaviatuur"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Käivita mäng ekraaniga samas taktis, kui nende sagedused on lähedased, ja kohanda heli diskreetimissagedus vastavaks. See väldib korduvkaadreid ja vähendab sisendviivitust."
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Salvestusseisu saab laadida ainult emulaatoriga „{0:s}”. Kas kustutada salvestusseis ja jätkata?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Kustuta salvestusseis"
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Suurim kiiruse muutus"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Kui palju võib mängu enda sagedus ekraani sagedusest erineda, et mängu saaks ikka ekraaniga samas taktis käivitada. Mängu kiirus ja heli muutuvad kuni selle võrra."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "See salvestusseis on pakitud ja seda Kodi versiooni ei saa seda laadida."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Mängu otsitakse veel..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi ei saanud selle mängu jaoks {0:s} renderdust lähtestada. See ekraan toetab {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi ei saanud selle mängu jaoks {0:s} renderdust sellel ekraanil lähtestada."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Teeni kahekordseid punkte väärt saavutusi. Selle sisselülitamise ajal pole kerimine tagasi, salvestusseisude laadimine, aegluubis esitus ega petukoodid saadaval ning sisselülitamine taaskäivitab mängu."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Encore-režiim"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Luba juba teenitud saavutusi uuesti käivitada."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} pole saadaval"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Hardcore-režiim lülitati välja. Saavutusi teenitakse tavarežiimis."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Alamkomplekt lõpetatud"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Salvestusseisude laadimine"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Petukoodid"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Petukoodide kaust"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Määra kohandatud kaust libretro petukoodidega või paigalda petukoodid lisamoodulite haldurist."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Sellele mängule ei leitud petukoode"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Petukoodide pakett..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Selle mänguga sobib mitu petukoodide paketti. Vali üks, et selle petukoodid laadida."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 petukood lubatud"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} petukoodi lubatud"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 petukoodi saadaval"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Edetabelite nägemiseks logi sisse RetroAchievementsi"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Sellel mängul pole edetabeleid"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Kiireim aeg"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Pikim aeg"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Madalaim tulemus"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Kõrgeim tulemus"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} kirjet"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Sinu koht: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Kohta pole"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Edetabeli seisu laadimine..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Edetabeli seisu ei õnnestunud laadida"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Koht"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Tulemus"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Eile"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "{0:d} päeva tagasi"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "{0:d} kuud tagasi"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "{0:d} aastat tagasi"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Sinu parim"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Eelmine kuu"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Eelmine aasta"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Edetabeli katse algas"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Edetabeli katse nurjus"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Edetabeli katse esitatud"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Sinu koht: {0:d} / {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Sinu parim on endiselt {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Väljakutse indikaator"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Indikaator"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Kuva ekraani nurgas väljakutse indikaatorit, kui saavutuse katse on aktiivne."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Skanni, et luua tasuta RetroAchievements-konto"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Teeni saavutusi, jälgi oma edusamme ja võrdle end teiste mängijatega."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Sellesse edetabelisse pole veel keegi tulemust esitanud"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Edetabeleid ei õnnestunud laadida"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Loo tasuta konto"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} kirje"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} kirjet"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Sinu kirje"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Esitatud"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Esitamata"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Sina:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Vaikeemulaator"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Praegune"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Hardcore-režiim"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Aegluubis esitus"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Hardcore-seansi alustamine taaskäivitab mängu. Salvestamata edusammud lähevad kaotsi."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Hardcore-režiim: {0:d} / {1:d} saavutust avatud"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Võib vahele jääda"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Saavutuste komplekt"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Läbitud"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} / {1:d} läbimiseks"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Välja lülitatud"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Põhikomplekt"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Katse käib"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Rakendub järgmisel korral, kui mängu laadid."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "See suvand viib sind PVR-taustasüsteemi eriseadete juurde, kui PVR-lisamoodul ja taustasüsteem neid toetavad."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Kas tühistada versiooni „{0:s}” rühmitus?[CR]See muudetakse meediakogu filmikirjeks."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Tühista rühmitus"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Vali skanneri tegevus kausta „extras” videolisamaterjalide jaoks.[CR][Lubatud] Skanni videolisamaterjale nagu tavalisi videoid.[CR][Keelatud] Lisa videolisamaterjalid meediakogusse seotud video juurde."
