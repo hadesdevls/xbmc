@@ -201,6 +201,24 @@ bool SupportsDVConverterChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsDVConverterChoice();
 }
 
+// Hades: the settings of the kernel options of the boot menus, where the connector of the output
+// names them (HADES_BOOT_OPTION: windowing/gbm/drm/BootOption.h)
+bool OffersBootOptionHdrGmp(const std::string& /*condition*/,
+                            const std::string& /*value*/,
+                            const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->OffersBootOption("videoscreen.hadeshdrgmp");
+}
+
+bool OffersBootOptionDVDce(const std::string& /*condition*/,
+                           const std::string& /*value*/,
+                           const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->OffersBootOption("videoscreen.hadesdvdce");
+}
+
 // Hades: the setting of the HDMI 1.4b Dolby Vision signalling, where the display asks for it
 bool SupportsDVHdmi14bChoice(const std::string& /*condition*/,
                              const std::string& /*value*/,
@@ -605,6 +623,8 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportsgpuclockhold", SupportsGpuClockHold);
   m_complexConditions.try_emplace("supportsdvhdmi14b", SupportsDVHdmi14bChoice);
   m_complexConditions.try_emplace("supportsdvconverter", SupportsDVConverterChoice);
+  m_complexConditions.try_emplace("offershdrgmp", OffersBootOptionHdrGmp);
+  m_complexConditions.try_emplace("offersdvdce", OffersBootOptionDVDce);
   m_complexConditions.try_emplace("supportsoutputformat", SupportsOutputFormatChoice);
   m_complexConditions.try_emplace("supportshdr10tunnel", SupportsHdr10TunnelChoice);
   m_complexConditions.try_emplace("supportsmaxbits", SupportsMaxBitsChoice);

@@ -3746,6 +3746,54 @@ msgctxt "#32951"
 msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Hades decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Hades closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrgmp" (core #41090)
+msgctxt "#32970"
+msgid "HDR over HDMI on this Intel graphics"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrgmp" (core #41091)
+msgctxt "#32971"
+msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. Nobody has tried this on a TV yet: if HDR videos then look washed out or pale, the TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesdvdce" (core #41092)
+msgctxt "#32972"
+msgid "Dolby Vision on this Radeon (experimental)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesdvdce" (core #41093)
+msgctxt "#32973"
+msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. It has been tried on one card only, an RX 550 with an LG G3, and the TV showed its Dolby Vision logo over a black picture. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Submit Log) checks what the card sends. Takes effect from the next start: Hades asks whether to restart now."
+msgstr ""
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: question after a kernel option of the boot menus was changed (core #41094)
+msgctxt "#32974"
+msgid "This takes effect from the next start. Restart now?"
+msgstr ""
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: message: a kernel option of the boot menus could not be changed (core #41095)
+msgctxt "#32975"
+msgid "The boot menu could not be changed: it is as it was."
+msgstr ""
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: message: a kernel option of the boot menus could not be changed for certain (core #41096)
+msgctxt "#32976"
+msgid "The boot menu could not be changed for certain. Look at this setting again after the next start."
+msgstr ""
+
+#: xbmc/windowing/gbm/BootOptions.cpp
+#. Hades: message: the boot partition is being written by something else (core #41097)
+msgctxt "#32977"
+msgid "Something else is writing to the boot partition right now. Try again in a moment."
+msgstr ""
+
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #: system/settings/settings.xml
 #. Video settings of the player, a value of the tone mapping method (the bridge's mapping with the BT.2390 curve of libplacebo's default knee), and a value of #31784; the core string #41460

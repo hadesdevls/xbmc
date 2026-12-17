@@ -9,7 +9,8 @@ set(SOURCES DRMAtomic.cpp
             DRMUtils.cpp
             OffScreenModeSetting.cpp)
 
-set(HEADERS DRMAtomic.h
+set(HEADERS BootOption.h
+            DRMAtomic.h
             DRMConnector.h
             DRMCrtc.h
             DRMDisplayWatch.h

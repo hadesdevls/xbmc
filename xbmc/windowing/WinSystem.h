@@ -25,6 +25,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 inline constexpr const char* OUTPUT_NAME_DEFAULT = "Default";
@@ -120,6 +121,10 @@ public:
   //! \brief Hades: the output is a DisplayPort connector that can carry Dolby Vision through the
   //! converter of its board (DVBRIDGE_DV_CONVERTER): the setting for it is shown.
   virtual bool SupportsDVConverterChoice() const { return false; }
+  //! \brief Hades: the connector of the output names, in HADES_BOOT_OPTION, the kernel option
+  //! of the boot menus that the setting \p setting changes (windowing/gbm/drm/BootOption.h): the
+  //! setting is shown.
+  virtual bool OffersBootOption(std::string_view setting) const { return false; }
   //! \brief Hades: the display takes Dolby Vision Standard and the GUI is at 3840x2160: the setting of
   //! Dolby Vision for the menus is shown.
   virtual bool SupportsDVMenusChoice() const { return false; }
