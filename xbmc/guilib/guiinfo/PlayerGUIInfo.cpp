@@ -12,6 +12,7 @@
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "utils/SideData.h"
 #include "Util.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -518,6 +519,13 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     // second while something is drawn); empty where it publishes nothing, as on another platform
     case PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE:
       value = PlayingVideo() ? HadesProperty("hades.out.hdrtype") : "";
+      return true;
+    // Hades: the original Dolby Vision and HDR payloads of the picture on screen, as one JSON object
+    // (utils/SideData.h). Reading it is what makes the player collect them: nothing is collected
+    // per picture before. Built here from the snapshot of the last picture shown, holding nothing
+    // of the player or the renderer.
+    case PLAYER_PROCESS_VIDEO_SIDEDATA:
+      value = PlayingVideo() ? KODI::UTILS::SIDEDATA::CSideData::Get().Label() : "";
       return true;
     case PLAYER_PROCESS_VIDEO_OUTPUT_EOTF:
       value = PlayingVideo() ? HadesProperty("hades.out.eotf") : "";

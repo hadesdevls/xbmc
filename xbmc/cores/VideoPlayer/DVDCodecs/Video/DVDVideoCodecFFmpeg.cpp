@@ -531,6 +531,8 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     m_exportDoviRpu = false;
 #endif
   m_av1DoviRpus.clear();
+  m_av1SideRpus.clear();
+  m_sideDataLast.reset();
 
   const AVCodec* pCodec = nullptr;
 
@@ -1198,6 +1200,20 @@ bool CDVDVideoCodecFFmpeg::SendPacket(AVPacket* avpkt, const CDrainRestart::Info
       m_av1DoviRpus[avpkt->pts] = std::move(rpu);
       if (m_av1DoviRpus.size() > 64)
         m_av1DoviRpus.erase(m_av1DoviRpus.begin());
+    }
+  }
+
+  // Hades: the Dolby Vision RPU of an AV1 temporal unit for Player.Process(video.sidedata): only
+  // while that is read, and only a walk over the OBUs of the packet
+  if (m_hints.codec == AV_CODEC_ID_AV1 && avpkt->pts != AV_NOPTS_VALUE && m_hints.dovi.dv_profile &&
+      KODI::UTILS::SIDEDATA::CSideData::Get().Wanted())
+  {
+    auto t35 = KODI::UTILS::SIDEDATA::Av1DoviT35(avpkt->data, avpkt->size);
+    if (!t35.empty())
+    {
+      m_av1SideRpus[avpkt->pts] = std::move(t35);
+      if (m_av1SideRpus.size() > 64)
+        m_av1SideRpus.erase(m_av1SideRpus.begin());
     }
   }
 
@@ -2272,6 +2288,8 @@ void CDVDVideoCodecFFmpeg::Reset()
     m_pHardware->Reset();
 
   m_av1DoviRpus.clear();
+  m_av1SideRpus.clear();
+  m_sideDataLast.reset();
 
   m_filters = "";
   FilterClose();
@@ -2307,6 +2325,59 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::HandleHwFatal()
             __FUNCTION__, m_hwFailedCount);
   m_decoderState = STATE_NONE;
   return VC_REOPEN;
+}
+
+std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> CDVDVideoCodecFFmpeg::BuildSideData(
+    const VideoPicture& picture)
+{
+  using namespace KODI::UTILS::SIDEDATA;
+  auto snapshot = std::make_shared<Snapshot>();
+  if (m_hints.dovi.dv_profile)
+    snapshot->doviConfig = SerializeDoviConfig(m_hints.dovi);
+  // a Dolby Vision stream whose enhancement layer rides in the same track, or in a second one
+  if (m_hints.dovi.el_present_flag)
+    snapshot->structure = m_hints.doviELConfig ? "dt-dl" : "st-dl";
+  if (m_hints.codec == AV_CODEC_ID_AV1)
+  {
+    const auto it = m_av1SideRpus.find(m_pFrame->pts);
+    if (it != m_av1SideRpus.end())
+    {
+      snapshot->doviRpu = it->second;
+      m_av1SideRpus.erase(m_av1SideRpus.begin(), std::next(it));
+    }
+  }
+  else if (const AVFrameSideData* rpu = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+           rpu && rpu->size > 0)
+    snapshot->doviRpu = HevcRpuNal(rpu->data, rpu->size);
+  if (const AVFrameSideData* plus = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
+      plus && plus->size >= sizeof(AVDynamicHDRPlus))
+  {
+    // (FFmpeg writes the payload from the application mode on: the T.35 header goes in front)
+    uint8_t* payload = nullptr;
+    size_t size = 0;
+    if (av_dynamic_hdr_plus_to_t35(reinterpret_cast<const AVDynamicHDRPlus*>(plus->data), &payload,
+                                   &size) >= 0 &&
+        payload)
+    {
+      snapshot->hdr10Plus = {0xb5, 0x00, 0x3c, 0x00, 0x01, 0x04};
+      snapshot->hdr10Plus.insert(snapshot->hdr10Plus.end(), payload, payload + size);
+    }
+    av_freep(&payload);
+  }
+  if (picture.hasDisplayMetadata)
+    snapshot->mdcv = SerializeMastering(picture.displayMetadata);
+  if (picture.hasLightMetadata)
+    snapshot->cll = SerializeContentLight(picture.lightMetadata);
+#ifdef HAVE_DVBRIDGE
+  // what Hades makes of the stream before the display sees it: a Dolby Vision video rebuilt as
+  // HDR10 or SDR, or Dolby Vision made of HDR10+ or of the picture
+  if (m_dvConvert || m_dvFromHdr10Plus || m_dvMeasured)
+    snapshot->flags = {"converted"};
+#endif
+  if (m_sideDataLast)
+    snapshot->Inherit(*m_sideDataLast);
+  m_sideDataLast = snapshot;
+  return snapshot;
 }
 
 bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
@@ -2643,6 +2714,11 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->hdr10PlusVsif = m_hdr10PlusGap.Picture(hdr10Plus, hdr10PlusRefused);
   if (!m_hdr10PlusGap.Message().empty())
     CLog::Log(LOGINFO, "HDR10+: {}", m_hdr10PlusGap.Message());
+
+  // Hades: Player.Process(video.sidedata), only while something reads it
+  pVideoPicture->sideData.reset();
+  if (KODI::UTILS::SIDEDATA::CSideData::Get().Wanted())
+    pVideoPicture->sideData = BuildSideData(*pVideoPicture);
 
   if (pVideoPicture->iRepeatPicture)
     pVideoPicture->dts = DVD_NOPTS_VALUE;

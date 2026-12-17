@@ -1259,6 +1259,29 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videooutputeotf `Player.Process(videooutputeotf)`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Player.Process(video.sidedata)`</b>,
+///                  \anchor Player_Process_video_sidedata
+///                  _string_,
+///     @return The original Dolby Vision and HDR payloads of the picture on screen as one JSON
+///     object\, empty when the stream carries none; the same label and format as the CoreELEC
+///     builds (Team CoreELEC). Each present payload is a key with its bytes base64 encoded:
+///     `dovi.config` (the 24 byte dvcC/dvvC record)\, `dovi.rpu` (HEVC: the escaped NAL unit 62
+///     including its two header bytes; AV1: the ITU-T T.35 payload from the country code)\,
+///     `hdr10plus` (the ST 2094-40 ITU-T T.35 payload from the country code\, as FFmpeg
+///     serializes it)\, `mdcv` and `cll` (the mastering display colour volume and content light
+///     level SEI payloads). A picture without a payload holds the last carried one. `flags` is a
+///     JSON array naming what Hades changed before the display sees the stream: `converted` (a
+///     Dolby Vision video rebuilt as HDR10 or SDR\, or Dolby Vision made of HDR10+ or of the
+///     picture). `structure` is `st-dl` when the enhancement layer rides in the same track and
+///     `dt-dl` when a second track carries it\, absent for single layer streams. Meant for add-ons
+///     that parse the payloads\, not for direct display. Nothing is collected for it until
+///     something reads it: the first read starts the collection (the label is empty for the first
+///     pictures)\, and it stops ten seconds after the last read. The player is not slowed down by
+///     it while nobody reads it.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_sidedata `Player.Process(video.sidedata)`\endlink
+///     <p>
+///   }
 ///   \table_row3{   <b>`Player.Process(videodvoutput)`</b>,
 ///                  \anchor Player_Process_videodvoutput
 ///                  _string_,
@@ -1425,7 +1448,7 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 33> player_process = {{
+constexpr std::array<InfoMap, 34> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1449,6 +1472,7 @@ constexpr std::array<InfoMap, 33> player_process = {{
     // Hades
     {"videooutputhdrtype",  PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE},
     {"videooutputeotf",     PLAYER_PROCESS_VIDEO_OUTPUT_EOTF},
+    {"video.sidedata",      PLAYER_PROCESS_VIDEO_SIDEDATA},
     {"videodvoutput",       PLAYER_PROCESS_VIDEO_DV_OUTPUT},
     {"videodvreason",       PLAYER_PROCESS_VIDEO_DV_REASON},
     {"videodvlayers",       PLAYER_PROCESS_VIDEO_DV_LAYERS},

@@ -827,6 +827,7 @@ constexpr uint32_t PLAYER_PROCESS_VIDEO_DV_REASON = PLAYER_PROCESS_START + 22;
 constexpr uint32_t PLAYER_PROCESS_VIDEO_DV_LAYERS = PLAYER_PROCESS_START + 23;
 constexpr uint32_t PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE = PLAYER_PROCESS_START + 24;
 constexpr uint32_t PLAYER_PROCESS_VIDEO_OUTPUT_EOTF = PLAYER_PROCESS_START + 25;
+constexpr uint32_t PLAYER_PROCESS_VIDEO_SIDEDATA = PLAYER_PROCESS_START + 26;
 // Hades: the labels named as in the CoreELEC builds, for skins made for them: one for each
 // KODI::GUILIB::GUIINFO::COREELEC::Label, FIRST + its value (guilib/guiinfo/CoreELECLabels.h)
 constexpr uint32_t PLAYER_PROCESS_COREELEC_FIRST = PLAYER_PROCESS_START + 60;
