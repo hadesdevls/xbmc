@@ -46,6 +46,10 @@ highp vec3 KodiLut3d(highp vec3 signal)
   highp vec3 c = clamp(full, 0.0, 1.0);
   highp vec3 beyond = m_lut3dSignal.x < 1.0 ? full - c : vec3(0.0);
   c = c * m_lut3dIn.x + m_lut3dIn.y;
+#ifdef KODI_LUT3D_CURVE
+  // ... its 1D LUT, where it has one (gles_lut3d_curve.frag)
+  c = KodiLut3dCurve(c);
+#endif
   // ... to the grid: uniform, or Nuke's shaper (N - 2 steps up to the knee, one after it)
   highp vec3 p;
   if (m_lut3dShaper.x > 0.0)
