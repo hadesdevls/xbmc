@@ -425,6 +425,45 @@ static void step_down(struct pl_render_params *params, int level)
     params->dovi_ccm_plane_upscaler = level >= 3 ? &pl_filter_bilinear : faithful;
 }
 
+/* Hades: the chroma of an enhancement layer on the chroma grid of the base layer. ETSI GS CCM 001
+ * composes the two layers sample by sample at the resolution and in the chroma format of the base
+ * layer: each plane of the enhancement layer is resampled onto the base layer's plane of the same
+ * kind (annex B, the reference: co-sited horizontally, centred vertically, the layer siting that
+ * libplacebo gives the luma of a smaller layer), so a chroma sample of the layer adds to the base
+ * layer's chroma sample at that place, wherever the base layer's chroma is. The layer's own chroma
+ * location does not enter. libplacebo samples the layer's planes from the layer's luma grid
+ * (sample_el()), and places them by the offset of each plane: this is the offset of its chroma
+ * planes that puts them there. Both layers 4:2:0, the layer 1 or 2 times smaller; anything else is
+ * left as it was imported. */
+static void align_layer_chroma(const struct pl_frame *image, struct pl_frame *el)
+{
+    pl_tex bl_ref = image->planes[0].texture, el_ref = el->planes[0].texture;
+    const struct pl_plane *bl_chroma = NULL;
+    for (int i = 1; i < image->num_planes; ++i) {
+        pl_tex t = image->planes[i].texture;
+        if (2 * t->params.w == bl_ref->params.w && 2 * t->params.h == bl_ref->params.h)
+            bl_chroma = &image->planes[i];
+    }
+    const float kx = (float) bl_ref->params.w / el_ref->params.w;
+    const float ky = (float) bl_ref->params.h / el_ref->params.h;
+    if (!bl_chroma || (kx != 1 && kx != 2) || (ky != 1 && ky != 2))
+        return;
+    /* where sample_el() puts the layer's luma: half a sample of the base layer to the left of a
+     * centred one horizontally when the layer is smaller, centred vertically */
+    const float layer_x = kx > 1 ? -0.5f : 0.0f;
+    for (int i = 1; i < el->num_planes; ++i) {
+        struct pl_plane *plane = &el->planes[i];
+        pl_tex t = plane->texture;
+        if (2 * t->params.w != el_ref->params.w || 2 * t->params.h != el_ref->params.h)
+            continue;
+        /* chroma sample m of the layer lands on the base layer's chroma sample kx * m
+         * horizontally and between ky * q and ky * q + ky - 1 vertically; solved for the offset
+         * that sample_el() turns into that place */
+        plane->shift_x = (1.0f + bl_chroma->shift_x - kx - layer_x) / kx;
+        plane->shift_y = bl_chroma->shift_y / ky;
+    }
+}
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip,
@@ -475,7 +514,12 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         if (fresh)
             r->notes.reading = reading;
     }
-    struct pl_frame image = *source;
+    struct pl_frame image = *source, layer;
+    if (el) {
+        layer = *el;
+        align_layer_chroma(source, &layer);
+        image.enhancement_layer = &layer;
+    }
     mapped.repr.bits = source->repr.bits;
     mapped.repr.alpha = source->repr.alpha;
     image.repr = mapped.repr;
@@ -782,7 +826,12 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
                 .format = fmt, .sampleable = true, .renderable = true)))
             return false;
     }
-    struct pl_frame image = *source;
+    struct pl_frame image = *source, layer;
+    if (el) {
+        layer = *el;
+        align_layer_chroma(source, &layer);
+        image.enhancement_layer = &layer;
+    }
     mapped.repr.bits = source->repr.bits;
     mapped.repr.alpha = source->repr.alpha;
     image.repr = mapped.repr;
