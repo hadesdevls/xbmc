@@ -868,8 +868,33 @@ int PLAYLIST::CPlayListPlayer::GetMessageMask()
   return TMSG_MASK_PLAYLISTPLAYER;
 }
 
+void PLAYLIST::CPlayListPlayer::DiscardPayload(KODI::MESSAGING::ThreadMessage& msg)
+{
+  // (a request given up as its server stops, or a message left in the queue as Kodi stops)
+  switch (msg.dwMessage)
+  {
+    case TMSG_PLAYLISTPLAYER_ADD:
+    case TMSG_PLAYLISTPLAYER_INSERT:
+      delete static_cast<CFileItemList*>(msg.lpVoid);
+      break;
+    case TMSG_PLAYLISTPLAYER_SWAP:
+      delete static_cast<std::vector<int>*>(msg.lpVoid);
+      break;
+    case TMSG_MEDIA_PLAY:
+      // as OnApplicationMessage() tells them apart
+      if (msg.param2 == 0)
+        delete static_cast<CFileItem*>(msg.lpVoid);
+      else
+        delete static_cast<CFileItemList*>(msg.lpVoid);
+      break;
+    default:
+      break;
+  }
+}
+
 void PLAYLIST::CPlayListPlayer::OnApplicationMessage(KODI::MESSAGING::ThreadMessage* pMsg)
 {
+  // (Hades: a payload freed here is freed by DiscardPayload() too)
   auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
 
@@ -993,7 +1018,9 @@ void PLAYLIST::CPlayListPlayer::OnApplicationMessage(KODI::MESSAGING::ThreadMess
     // play file
     if (pMsg->lpVoid)
     {
-      CFileItemList *list = static_cast<CFileItemList*>(pMsg->lpVoid);
+      // Hades: freed on every way out (a plugin that does not resolve and a locked source return
+      // early)
+      const std::unique_ptr<CFileItemList> list{static_cast<CFileItemList*>(pMsg->lpVoid)};
 
       if (list->Size() > 0)
       {
@@ -1053,8 +1080,6 @@ void PLAYLIST::CPlayListPlayer::OnApplicationMessage(KODI::MESSAGING::ThreadMess
           Play(pMsg->param1, pMsg->strParam);
         }
       }
-
-      delete list;
     }
     else if (Id{pMsg->param1} == Id::TYPE_MUSIC || Id{pMsg->param1} == Id::TYPE_VIDEO)
     {

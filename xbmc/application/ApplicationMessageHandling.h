@@ -28,6 +28,8 @@ public:
   ~CApplicationMessageHandling();
 
   void OnApplicationMessage(KODI::MESSAGING::ThreadMessage* pMsg);
+  //! Hades: frees what OnApplicationMessage() frees of a message that is never processed
+  static void DiscardPayload(KODI::MESSAGING::ThreadMessage& msg);
   bool OnMessage(const CGUIMessage& message);
 
 private:

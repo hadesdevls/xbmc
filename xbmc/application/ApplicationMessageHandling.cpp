@@ -189,8 +189,27 @@ void CApplicationMessageHandling::ScheduleSkinReloadAfterPlayback()
     ScheduleSkinReload();
 }
 
+void CApplicationMessageHandling::DiscardPayload(MESSAGING::ThreadMessage& msg)
+{
+  // (a request given up as its server stops, or a message left in the queue as Kodi stops)
+  switch (msg.dwMessage)
+  {
+    case TMSG_EVENT:
+      delete static_cast<XBMC_Event*>(msg.lpVoid);
+      break;
+    case TMSG_UPDATE_PLAYER_ITEM:
+    case TMSG_PROCESS_DELETE_AFTER_WATCH:
+    case TMSG_APPLICATION_PLAY_MEDIA:
+      delete static_cast<CFileItem*>(msg.lpVoid);
+      break;
+    default:
+      break;
+  }
+}
+
 void CApplicationMessageHandling::OnApplicationMessage(MESSAGING::ThreadMessage* pMsg)
 {
+  // (Hades: a payload freed here is freed by DiscardPayload() too)
   uint32_t msg = pMsg->dwMessage;
   if (msg == TMSG_SYSTEM_POWERDOWN)
   {

@@ -333,8 +333,10 @@ bool CApplication::Create()
 
   // here we register all global classes for the CApplicationMessenger,
   // after that we can send messages to the corresponding modules
-  appMessenger->RegisterReceiver(this);
-  appMessenger->RegisterReceiver(&CServiceBroker::GetPlaylistPlayer());
+  // (Hades: with what frees the payload of a message that is never processed)
+  appMessenger->RegisterReceiver(this, CApplicationMessageHandling::DiscardPayload);
+  appMessenger->RegisterReceiver(&CServiceBroker::GetPlaylistPlayer(),
+                                 PLAYLIST::CPlayListPlayer::DiscardPayload);
   appMessenger->SetGUIThread(CThread::GetCurrentThreadId());
   appMessenger->SetProcessThread(CThread::GetCurrentThreadId());
 
