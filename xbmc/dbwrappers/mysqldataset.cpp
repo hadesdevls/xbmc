@@ -768,6 +768,13 @@ bool MysqlDatabase::exists()
 // ---------------------------------------------
 std::string MysqlDatabase::vprepare(std::string_view format, va_list args)
 {
+  // Escaping a string needs the character set of a connection
+  if (!conn)
+  {
+    CLog::LogF(LOGERROR, "No connection to the database {}: the query is not built", db);
+    return {};
+  }
+
   std::string strFormat{format};
   //  Transform the %s printf format specifier to the Sqlite specific %q for sql-safe escape of
   //  quotes in format parameters. mysql_vmprintf() is derived from sqlite3.c and understands it

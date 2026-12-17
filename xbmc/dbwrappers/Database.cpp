@@ -635,6 +635,17 @@ CDatabase::ConnectionState CDatabase::Connect(const std::string& dbName,
   m_pDS2.reset(m_pDB->CreateDataset());
 
   const int state{m_pDB->connect(create)};
+  if (state != DB_CONNECTION_OK)
+  {
+    // Not connected: nothing of this connection is kept. The methods of the databases check
+    // m_pDB and m_pDS before they build a query, and a MySQL database that did not connect has
+    // no handle to build it with (for example when the name of its server cannot be resolved yet,
+    // right after a resume).
+    m_pDS2.reset();
+    m_pDS.reset();
+    m_pDB->disconnect();
+    m_pDB.reset();
+  }
   switch (state)
   {
     using enum ConnectionState;
