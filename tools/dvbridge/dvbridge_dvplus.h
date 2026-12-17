@@ -20,17 +20,19 @@
  *
  * Measured, without waiting: the picture of a frame is sampled on the GPU after it is drawn (dvbridge_dvplus_gl.h) and
  * read back when the GPU has finished it, a frame or more later; the metadata of a frame are decided before it is
- * drawn, from what was measured of the pictures of its scene before it. So the first picture of a scene goes out with
- * the metadata of the scene before it (they describe nothing of the new scene yet: nothing is made up for it), and
- * from the first picture of the scene that is measured on, with those of its own scene: the statistics of all of its
- * pictures measured so far, pooled (every sample of every picture counts once, as a scene's statistics are those of
- * all of its pixels). Within a scene they change only when a value that the HDR10+ InfoFrame carries (in units of 16
- * cd/m2) would change and the value itself has moved by more than params.pq_step in PQ: the display's mapping is not
- * moved by every picture, nor by a value that wavers at the edge of a code. Measured on Cosmos Laundromat (17 520
- * pictures, the 100 scenes of its Dolby Vision metadata) against the ideal (each scene's statistics with all of its
- * pictures known, from every pixel, in float64): 2.9 codes off on average over the eight values, 51 changes within
- * a scene per 1000 pictures; a picture measured on its own (no scenes, the picture waiting for the GPU, as the fork
- * of CroqueMr does) 4.7 codes and 539 changes.
+ * drawn, from what was measured of the pictures of its scene before it: the statistics of all of its pictures measured
+ * so far, pooled (every sample of every picture counts once, as a scene's statistics are those of all of its pixels).
+ * The first picture of a scene, of which nothing is measured yet, waits for its own measurement where that comes before
+ * the next vblank (dvbridge_dvplus_wait_budget(), dvbridge_dvplus_present_again()); where it does not, it goes out with
+ * the metadata of the scene before (nothing is made up for it: an estimate from its level 1 block was measured worse).
+ * Within a scene they change only when a value that the HDR10+ InfoFrame carries (in units of 16 cd/m2) would change
+ * and the value itself has moved by more than params.pq_step in PQ, and then only params.interval measured pictures
+ * after the last change, unless a value moves by more than params.big_step: the display's mapping is not moved by every
+ * picture, nor by a value that wavers at the edge of a code. Measured on Cosmos Laundromat (17 520 pictures, the 100
+ * scenes of its Dolby Vision metadata) against the ideal (each scene's statistics with all of its pictures known, from
+ * every pixel, in float64): 2.9 codes off on average over the eight values, the first pictures of scenes 6.2 (14.8 with
+ * the scene before, 31.9 from level 1), 31 changes within a scene per 1000 pictures; a picture measured on its own (no
+ * scenes, the picture waiting for the GPU, as the fork of CroqueMr does) 4.7 codes and 539 changes.
  *
  * This part decides; it holds no GL, so that a test runs it on the host. */
 #include <stdbool.h>
@@ -126,6 +128,10 @@ bool dvbridge_dvplus_present(struct dvbridge_dvplus *m, double pts, const struct
 /* What was measured of a picture presented before (by its pts): into its scene, where that is the scene of now (a
  * picture of a scene that has ended adds nothing). false: it was not taken. */
 bool dvbridge_dvplus_measured(struct dvbridge_dvplus *m, const struct dvbridge_dvplus_picture *picture);
+/* The picture presented last (pts), once its own measurement was taken after it was presented (the first picture of
+ * a scene that waited for it): what goes out with it from now on, made again from what is measured now, also when it is
+ * shown again. false: nothing (it is not the picture presented last, or nothing is to be sent). */
+bool dvbridge_dvplus_present_again(struct dvbridge_dvplus *m, double pts, struct dvbridge_dvplus_stats *stats);
 /* What goes out with the next picture of the scene of now, as it stands (false: nothing): for the log, and for a
  * test that takes a picture's own measurement before it is presented */
 bool dvbridge_dvplus_sent(const struct dvbridge_dvplus *m, struct dvbridge_dvplus_stats *stats);
@@ -147,6 +153,16 @@ void dvbridge_dvplus_stats_of(const uint64_t *hist, unsigned bins, uint64_t coun
 unsigned dvbridge_dvplus_vsif_code(unsigned value);
 /* cd/m2 of a PQ value (SMPTE ST 2084) */
 double dvbridge_dvplus_nits(double pq);
+
+/* How long the first picture of a scene may wait for its own measurement (ns; 0 or less: not at all): until margin
+ * before the next vblank, the one after now of those of period from the last one (last_vblank, both on the clock of
+ * now). Its commit is then made by that vblank, as without waiting, where the GPU has finished the frame in time: the
+ * flip of a frame waits for its GPU work anyway (its in-fence), and what waiting adds is the time from the end of that
+ * work to the commit (the samples read, the statistics, the InfoFrame), which margin covers. The vblank the frame flips
+ * at may be a later one (its flip waits for the one of the frame before): then this is less than it could wait,
+ * never more. Nothing without a vblank of the last second or a period. */
+int64_t dvbridge_dvplus_wait_budget(int64_t now, int64_t last_vblank, int64_t period, int64_t margin);
+#define DVBRIDGE_DVPLUS_WAIT_MARGIN 4000000 /* ns */
 
 /* What the module counted, for the log: pictures presented with metadata, without, scenes started, changes of the
  * metadata within a scene, measurements taken and dropped (of a scene that had ended, or not presented) */
