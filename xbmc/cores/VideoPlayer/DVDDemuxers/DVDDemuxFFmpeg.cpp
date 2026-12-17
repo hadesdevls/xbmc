@@ -1400,10 +1400,12 @@ void CDVDDemuxFFmpeg::FindDVLayers()
   if (!layers.verified)
   {
     CLog::Log(LOGINFO,
-              "CDVDDemuxFFmpeg: two HEVC tracks of Matroska that nothing groups, stream {} of "
-              "the size of a Dolby Vision enhancement layer for stream {} ({}): a Dolby Vision "
-              "pair only if the first packets of stream {} have an RPU and the ones of stream {} "
-              "none",
+              "CDVDDemuxFFmpeg: two HEVC tracks of {} that nothing groups, stream {} of the size "
+              "of a Dolby Vision enhancement layer for stream {} ({}): a Dolby Vision pair only "
+              "if the first packets of stream {} have an RPU and the ones of stream {} none",
+              layers.container == Container::TRANSPORT_STREAM
+                  ? "a transport stream at the stream numbers of a disc (0x1011, 0x1015)"
+                  : "Matroska",
               enhancement, base,
               layers.described ? "a Dolby Vision record on the second one only"
                                : "no Dolby Vision record",
