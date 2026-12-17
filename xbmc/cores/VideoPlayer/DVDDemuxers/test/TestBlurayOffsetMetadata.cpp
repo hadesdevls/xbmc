@@ -245,6 +245,25 @@ TEST(TestBlurayOffsetMetadata, StoreIgnoresAFrameFarBeforeTheNewestBlock)
   EXPECT_FALSE(store.GetOffset(20000.0, 0));
 }
 
+TEST(TestBlurayOffsetMetadata, StoreTellsTheSequencesItCarries)
+{
+  // Hades: a stream that follows a sequence the title carries is placed by the title; one that
+  // follows a sequence no block carries is not (CVideoPlayer::SubtitleDepthFromDisc())
+  OffsetMetadata metadata;
+  ASSERT_TRUE(Parse(AccessUnit({0x40}, 2, 1, {3, 5}), metadata));
+
+  COffsetMetadataStore store;
+  EXPECT_FALSE(store.Carries(0));
+  store.Add(0.0, FRAME, std::move(metadata));
+  EXPECT_TRUE(store.Carries(0));
+  EXPECT_TRUE(store.Carries(1));
+  EXPECT_FALSE(store.Carries(2));
+  EXPECT_FALSE(store.Carries(31));
+
+  store.Flush();
+  EXPECT_FALSE(store.Carries(0));
+}
+
 TEST(TestBlurayOffsetMetadata, StoreForgetsWhatItIsToldTo)
 {
   OffsetMetadata metadata;
