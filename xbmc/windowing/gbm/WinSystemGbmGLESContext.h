@@ -55,6 +55,11 @@
 // (Hades: level 5 offsets that say bars where the picture has content)
 #include "dvbridge_l5check.h"
 #include "dvbridge_tiles.h"
+
+extern "C"
+{
+#include "dvbridge_guimask.h"
+}
 // (Hades: HDR10 measured as Dolby Vision, dvbridge_measure.h and dvbridge_measured.h)
 struct dvbridge_measure;
 struct dvbridge_measured;
@@ -471,8 +476,17 @@ private:
   unsigned m_tilesGen{0};
   bool m_tilesPending{false};
   bool m_tilesUse{false};
+  //! ... the mask of the packer's pass 7 (native Dolby Vision output), or of the GUI texture itself
+  //! (the HDR10/HLG composite: dvbridge_guimask.h), which only the path it was made for may use
+  bool m_tilesNative{true};
   std::vector<dvbridge_tile_rect> m_tilesRects;
   void DVTilesUpdate(bool wanted);
+  struct dvbridge_guimask* m_guiMask{nullptr};
+  bool m_hdrMaskPending{false};
+  std::vector<uint8_t> m_hdrTiles;
+  //! Hades: the HDR composite: the mask of the GUI texture, once for each content of it that stays
+  //! for a frame (HdrTilesUpdate(): asked for at the first frame whose GUI pass was left out)
+  void HdrTilesUpdate();
   std::chrono::steady_clock::time_point m_guiHdrLogAt{};
   CDVGuiReuse m_dvGuiReuse;
   CDVGuiReuse::Facts GuiReuseFacts() const;
