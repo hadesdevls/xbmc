@@ -6945,3 +6945,34 @@ msgstr "Para subtítulos de un archivo"
 msgctxt "#55612"
 msgid "In step with the speech"
 msgstr "Ya coinciden con el habla"
+
+#. Hades: label of setting "videoplayer.hadesbrightnessgraph" (core #63720)
+msgctxt "#55720"
+msgid "Brightness graph of the film"
+msgstr "Gráfico del brillo de la película"
+
+#. Hades: help of setting "videoplayer.hadesbrightnessgraph" (core #63721)
+msgctxt "#55721"
+msgid "Draws the light of a whole Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. Only for a film on a disk of this device: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. Films from the network or from streaming add-ons are not read."
+msgstr "Dibuja la luz de una película Dolby Vision entera en la página Dolby Vision de la información del reproductor (tecla O): el fotograma más brillante y la luz media de cada momento, con los metadatos de cada fotograma. Solo para una película en un disco de este equipo: se lee una vez en segundo plano, con la prioridad más baja y sin pasar de una velocidad límite, y el resultado se guarda para la próxima vez. Las películas de la red o de complementos de streaming no se leen."
+
+#. Hades: the heading of the brightness graph on the Dolby Vision page of the player information
+msgctxt "#55722"
+msgid "Brightness of the film"
+msgstr "Brillo de la película"
+
+#. Hades: the graph is still being measured (followed by the share done, in %)
+msgctxt "#55723"
+msgid "Measuring"
+msgstr "Midiendo"
+
+#. Hades: the brightest frame of the whole film (followed by its light in nits)
+msgctxt "#55724"
+msgid "Brightest frame"
+msgstr "Fotograma más brillante"
+
+#. Hades: the average light of the whole film (followed by it in nits)
+msgctxt "#55725"
+msgid "Average light"
+msgstr "Luz media"
+

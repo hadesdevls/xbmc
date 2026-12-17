@@ -7129,3 +7129,34 @@ msgstr ""
 msgctxt "#55612"
 msgid "In step with the speech"
 msgstr ""
+
+#. Hades: label of setting "videoplayer.hadesbrightnessgraph" (core #63720)
+msgctxt "#55720"
+msgid "Brightness graph of the film"
+msgstr ""
+
+#. Hades: help of setting "videoplayer.hadesbrightnessgraph" (core #63721)
+msgctxt "#55721"
+msgid "Draws the light of a whole Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. Only for a film on a disk of this device: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. Films from the network or from streaming add-ons are not read."
+msgstr ""
+
+#. Hades: the heading of the brightness graph on the Dolby Vision page of the player information
+msgctxt "#55722"
+msgid "Brightness of the film"
+msgstr ""
+
+#. Hades: the graph is still being measured (followed by the share done, in %)
+msgctxt "#55723"
+msgid "Measuring"
+msgstr ""
+
+#. Hades: the brightest frame of the whole film (followed by its light in nits)
+msgctxt "#55724"
+msgid "Brightest frame"
+msgstr ""
+
+#. Hades: the average light of the whole film (followed by it in nits)
+msgctxt "#55725"
+msgid "Average light"
+msgstr ""
+
