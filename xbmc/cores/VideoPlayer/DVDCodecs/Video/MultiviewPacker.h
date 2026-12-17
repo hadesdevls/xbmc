@@ -13,7 +13,6 @@
 #include <cstdint>
 #include <optional>
 
-struct AVCodecContext;
 struct AVFrame;
 
 /*!
@@ -51,9 +50,8 @@ public:
    * \brief Takes a picture that the decoder gave
    * \param frame the picture. It is taken; when a picture goes out, it holds that one, and else
    *        nothing
-   * \param decoder the decoder, asked once which of its views is the base view
    */
-  Result Add(AVFrame* frame, AVCodecContext* decoder);
+  Result Add(AVFrame* frame);
 
   /*!
    * \brief The decoder has no more pictures: a base view that still waits goes out alone
