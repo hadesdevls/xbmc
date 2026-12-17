@@ -319,14 +319,15 @@ AVDOVIMetadata *dvbridge_profile81_metadata(unsigned min_pq, unsigned max_pq, un
     e->l1.min_pq = min_pq;
     e->l1.max_pq = max_pq;
     e->l1.avg_pq = avg_pq;
-    if (area) {
-        e = av_dovi_get_ext(m, m->num_ext_blocks++);
-        e->level = 5;
-        e->l5.left_offset = area[0];
-        e->l5.right_offset = area[1];
-        e->l5.top_offset = area[2];
-        e->l5.bottom_offset = area[3];
-    }
+    /* Hades: a level 5 block always, of the area given or of the whole picture: these metadata are Hades' own, and the
+     * serializer makes no block for metadata without one where the picture fills the raster (dvbridge_dv_made_area()).
+     * What goes to the display is what went before, when the serializer made the block of the whole picture. */
+    e = av_dovi_get_ext(m, m->num_ext_blocks++);
+    e->level = 5;
+    e->l5.left_offset = area ? area[0] : 0;
+    e->l5.right_offset = area ? area[1] : 0;
+    e->l5.top_offset = area ? area[2] : 0;
+    e->l5.bottom_offset = area ? area[3] : 0;
     e = av_dovi_get_ext(m, m->num_ext_blocks++);
     e->level = 6;
     e->l6.max_luminance = (uint16_t)floor(max_nits + 0.5);

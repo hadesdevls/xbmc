@@ -8376,6 +8376,13 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // the active area that the display is sent: from the RPU's L5, or made from the place of
       // the picture when the RPU has none
       info["hades.dv.l5origin"] = d.sentL5Drawn ? "drawn" : d.l5[0] >= 0 ? "rpu" : "picture";
+      // Hades: ... or none, where the RPU has none and the picture fills the raster
+      // (dvbridge_dv_made_area()): the row "L5 sent" says "none"
+      if (d.sentL5[0] < 0)
+      {
+        info["hades.dv.l5sent"] = EstuaryWord(31838, "none");
+        info["hades.dv.l5origin"] = "rpu";
+      }
     }
     // Hades: and what every level of the RPU says, with the table of the levels (the page of the
     // Dolby Vision metadata of the player information). Low-Latency (transport 3) is mapped to the

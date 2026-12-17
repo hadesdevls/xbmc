@@ -170,7 +170,11 @@ bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned m
  * read back from the payload that the display is sent, for the player information: their levels
  * in the order in which they are sent (the first max of them), and the four values of its level 5
  * block, the active area as left, right, top and bottom offsets on the 3840x2160 raster. Returns
- * how many blocks there are, or -1 when the payload does not read back as it is written. */
+ * how many blocks there are, or -1 when the payload does not read back as it is written.
+ * Hades: a payload has at most one level 5 block: none where the metadata have none and the
+ * picture fills the raster (dvbridge_dv_made_area() in dvbridge_metadata.h); its four values are
+ * then DVBRIDGE_SENT_NO_L5. */
+#define DVBRIDGE_SENT_NO_L5 0xFFFFFFFFu
 int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *levels,
                          unsigned max, unsigned l5[4]);
 
@@ -186,6 +190,9 @@ struct dvbridge_reading {
     /* Hades: the level 5 offsets were left aside for the video, and why (dvbridge_dv_l5() in dvbridge_metadata.h);
      * NULL when they were not */
     const char *l5_ignored;
+    /* Hades: the metadata have no level 5 block and the picture fills the raster: the display is sent none
+     * (dvbridge_dv_made_area() in dvbridge_metadata.h) */
+    bool l5_none;
     /* Extension blocks of reserved levels, left out (a display ignores them): how many, and the
      * level of the first one */
     unsigned skipped, skipped_level;
