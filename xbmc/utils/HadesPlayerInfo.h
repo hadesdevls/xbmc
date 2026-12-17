@@ -418,9 +418,24 @@ inline std::string ChannelsName(int channels)
 }
 
 /*!
+ * \brief The bed of an object-based stream where it is a layout of speakers ("7.1.2", "5.1"), or
+ *        empty where it is not: a program of dynamic objects has no bed but its LFE, which the
+ *        audio presentation names "LFE" (KODI::AE::PRESENTATION::Bed::Name()), as most streams
+ *        of Dolby Atmos have it
+ */
+inline std::string BedLayout(const std::string& bed)
+{
+  int main = 0, lfe = 0;
+  if (std::sscanf(bed.c_str(), "%d.%d", &main, &lfe) < 2 || main <= 0)
+    return "";
+  return bed;
+}
+
+/*!
  * \brief "TrueHD Atmos 7.1.2", "DTS-HD MA 5.1", "Dolby Digital+ 5.1"
  * \param codec the codec of the stream as VideoPlayer.AudioCodec has it (truehd_atmos, ...)
- * \param bed the layout of the bed of an object-based stream (7.1.2), or empty
+ * \param bed the bed of an object-based stream (7.1.2), or empty; one that is no layout of
+ *        speakers (BedLayout(): an LFE alone) says nothing, and the channels do
  * \param channels the channels of the stream, where it has no bed
  */
 inline std::string AudioBadge(const std::string& codec, const std::string& bed, int channels)
@@ -450,7 +465,8 @@ inline std::string AudioBadge(const std::string& codec, const std::string& bed, 
     for (auto& c : name)
       c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
   }
-  const std::string layout = !bed.empty() ? bed : ChannelsName(channels);
+  const std::string bedLayout = BedLayout(bed);
+  const std::string layout = !bedLayout.empty() ? bedLayout : ChannelsName(channels);
   return layout.empty() ? name : name + " " + layout;
 }
 
