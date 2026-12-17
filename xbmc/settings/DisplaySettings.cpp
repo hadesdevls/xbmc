@@ -348,6 +348,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvlowlatency",
     "videoscreen.hadesdvllalways",
     "videoscreen.hadesdvllblackedid",
+    "videoscreen.hadesdvllcurve",
     "videoscreen.hadesdvllmanual",
     "videoscreen.hadesdvllpeak",
     "videoscreen.hadesdvllgamut",

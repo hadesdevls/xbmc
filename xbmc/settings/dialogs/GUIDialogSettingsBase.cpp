@@ -920,6 +920,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // id less 8000)
   if (labelId >= 63720 && labelId <= 63721)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // Hades: Dolby Vision mapped to the display by the player (System > Dolby Vision, System > Display): labels, help
+  // and values (Estuary: the core id and 100)
+  if (labelId >= 64100 && labelId <= 64199)
+    return CGUIUtils::GetHadesString(labelId, labelId + 100);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 

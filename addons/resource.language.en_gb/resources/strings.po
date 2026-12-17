@@ -29438,3 +29438,27 @@ msgstr ""
 msgctxt "#63847"
 msgid "sent as frame packing if the display takes it"
 msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllcurve" (its label is #59844); translated in Estuary (#64200)
+#: system/settings/settings.xml
+msgctxt "#64100"
+msgid "How Low-Latency Dolby Vision is fitted to your display's brightness. SMPTE ST 2094-10: the curve that the metadata of Dolby Vision is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker. BT.2390: the curve used before LibreELEC Hades 2.0: everything below a point close to the display's peak stays as mastered, and what is brighter is flattened towards the peak."
+msgstr ""
+
+#. Hades: value of settings "videoscreen.hadesdvllcurve" and "videoscreen.hadesdvhdr10curve"; translated in Estuary (#64201)
+#: system/settings/settings.xml
+msgctxt "#64101"
+msgid "SMPTE ST 2094-10"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10curve": SMPTE ST 2094-10 for Dolby Vision, BT.2390 for the others; translated in Estuary (#64202)
+#: system/settings/settings.xml
+msgctxt "#64102"
+msgid "Automatic"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#64203)
+#: system/settings/settings.xml
+msgctxt "#64103"
+msgid "How the brightest parts are squeezed to fit your display. Automatic: for Dolby Vision, the curve of SMPTE ST 2094-10, which its metadata is published for: the brightest parts of a scene keep their detail, and the middle tones of a scene much brighter than the display come out a little darker; for HDR10, HDR10+ and HLG, BT.2390. BT.2390: the curve of the ITU-R report, for every video (Dolby Vision too, as before LibreELEC Hades 2.0): everything up to its knee, a little below the display's peak, stays as mastered, and only what is brighter is compressed. BT.2390, libplacebo's knee: the same curve with its knee much lower, as libplacebo sets it by default: the middle tones come out a little darker and the highlights keep more of their detail. Spline: libplacebo's own default curve, which also darkens the middle tones and the shadows of a shot a little to keep its contrast, more the brighter the shot is than the display."
+msgstr ""

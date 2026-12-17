@@ -353,7 +353,7 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
         return false;
     }
     if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390 &&
-        m->curve != DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO)
+        m->curve != DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO && m->curve != DVBRIDGE_HDR10_CURVE_ST2094_10)
         return false;
     /* Hades: a black of the display, of an HDR10 target only, at most DVBRIDGE_HDR10_BLACK_MAX (and so
      * far below the lowest peak); an SDR target keeps the black of BT.1886 */
@@ -693,7 +693,26 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
         m->curve == DVBRIDGE_HDR10_CURVE_BT2390 ||
                 m->curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
             ? &pl_tone_map_bt2390
-            : &pl_tone_map_spline;
+        : m->curve == DVBRIDGE_HDR10_CURVE_ST2094_10 ? &pl_tone_map_st2094_10
+                                                     : &pl_tone_map_spline;
+    /* Hades: SMPTE ST 2094-10 Annex B.2 (DVBRIDGE_HDR10_CURVE_ST2094_10): libplacebo's pl_tone_map_st2094_10 is
+     * the curve of equations (2), (5) and (6), through the scene's minimum (here the black of the source, as for
+     * every curve: libplacebo does not read the minimum of level 1), its average (the level 1 average, with the
+     * offset of level 3: max_pq_y and avg_pq_y above) and its maximum, to the display's black, an adaptation point
+     * and the display's peak. The standard's example of the adaptation point (equation 4: the geometric mean of
+     * the scene's average and of the display's black and peak) is no curve where the display's black is 0, as
+     * here and in 40 of 177 Dolby Vision blocks of displays (the point is then 0, and so is every output), and
+     * with a black of 0.005 cd/m2 it put the average of six frames of an open test film (a 4000 cd/m2 master
+     * under CC BY 4.0, whose studio also delivers a grade for 1000 cd/m2) at 0.27 to 0.69 of the luminance that grade gives it;
+     * with the point that libplacebo picks (st2094_pick_knee(): the average moved towards its place in the
+     * display's range, in PQ, by knee_adaptation, 0.3 by default) the curve came within 7 to 140 12-bit PQ codes
+     * of that grade's tone curve (the median of its maxRGB for each level of the master's), where BT.2390 was
+     * 52 to 238 codes from it, and over the whole pictures it came twice as close to the grade (a mean delta E
+     * ITP of 13.3 for 25.3, about that of libplacebo's spline). The curve is monotonic wherever c3 is not
+     * negative (B.2), and c3 never was over scenes of 101 to 10000 cd/m2, displays of 40 to 4000 and averages
+     * from 0.01 cd/m2 to the scene's peak. A scene
+     * that the display can show (its level 1 maximum at or below the peak) is left as it is by this curve
+     * (pl_tone_map_params_noop(): it does not expand). */
     /* Hades: the BT.2390 curve with the knee of the EETF of ITU-R BT.2390, KS = 1.5 maxLum - 0.5
      * (DVBRIDGE_BT2390_KNEE_OFFSET): up to that knee the picture goes out as mastered, and only what is above it
      * is compressed. With libplacebo's default offset of 1.0 (KS = 2 maxLum - 1) the roll-off began far lower:
