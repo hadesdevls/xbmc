@@ -44,6 +44,7 @@ set(HEADERS AudioSinkAE.h
             PtsOffsetHistory.h
             TimelineMap.h
             DrainProgress.h
+            FileBitRate.h
             Edl.h
             EofPresentation.h
             Edl/EdlParser.h
