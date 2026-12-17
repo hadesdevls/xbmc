@@ -3908,6 +3908,24 @@ msgctxt "#57862"
 msgid "NVIDIA graphics do not tell the TV how the picture is scanned, and a TV whose overscan is automatic may then cut off the edges and enlarge the rest. On: every picture is sent as underscanned, as Intel and AMD graphics send it, so that the TV shows it whole. With Dolby Vision this is always done. Off by default: if you set Kodi's overscan for a TV that cuts the edges, you would see a black border. With this on, the screen goes black for a moment when Kodi starts and when you change it."
 msgstr "Las gráficas NVIDIA no le dicen a la tele cómo va barrida la imagen, y una tele con el sobrebarrido en automático puede entonces cortar los bordes y agrandar el resto. Activado: toda imagen sale marcada como sin sobrebarrido, como la mandan las gráficas Intel y AMD, para que la tele la muestre entera. Con Dolby Vision se hace siempre. Desactivado por omisión: si ajustaste el sobrebarrido de Kodi para una tele que corta los bordes, verías un borde negro. Con esto activado, la pantalla se pone en negro un momento al iniciar Kodi y al cambiarlo."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadeshdr10menus", and title of the question to keep it; the core string #63922
+msgctxt "#57863"
+msgid "HDR10 for the menus"
+msgstr "HDR10 para los menús"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadeshdr10menus"; the core string #63923
+msgctxt "#57864"
+msgid "Keeps the TV in HDR10 while the menus are on screen, so that an HDR10 or HDR10+ video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HLG, 3D, Dolby Vision that the TV receives as Dolby Vision, or HDR10 that you chose to play as SDR) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its HDR picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. If 'Dolby Vision for the menus' is on too, the menus go out in Dolby Vision wherever they can, and in HDR10 only where they cannot. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself. Shown for a display that takes HDR, and for any display at the Expert level. Off by default."
+msgstr "Mantiene la tele en HDR10 mientras se ven los menús, de modo que un video HDR10 o HDR10+ empieza, y vuelve a los menús, sin que la tele cambie su modo de imagen. Cualquier otro video (SDR, HLG, 3D, Dolby Vision que la tele recibe como Dolby Vision, o HDR10 que elegiste reproducir como SDR) hace que la tele cambie una vez más al empezar y otra al terminar. Los menús se envían con un brillo fijo (el blanco de 'Brillo de la interfaz y los subtítulos en HDR') y la tele los muestra en su modo de imagen HDR, que puede verse distinto del SDR. Mientras cambian los menús, el chip gráfico convierte cada fotograma. Si 'Dolby Vision para los menús' también está activado, los menús salen en Dolby Vision donde pueden, y en HDR10 solo donde no. Al activarlo, una pregunta te pide confirmar que la imagen se ve bien; si no respondes Sí en 15 segundos vuelve a desactivado por sí solo. Se muestra para una pantalla con HDR, y para cualquier pantalla en el nivel Experto. Viene desactivado."
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, the question to keep "HDR10 for the menus" ({0}: the seconds left); the core string #63924
+msgctxt "#57865"
+msgid "HDR10 for the menus is on. If the picture is right, choose Yes to keep it. Otherwise it goes back to Off by itself in {0} seconds."
+msgstr "HDR10 para los menús está activado. Si la imagen se ve bien, elige Sí para mantenerlo. Si no, vuelve a desactivado por sí solo en {0} segundos."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

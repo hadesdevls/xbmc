@@ -977,6 +977,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // "underscanned" in the AVI InfoFrame of every picture (NVIDIA): label, help
   if (labelId == 63920 || labelId == 63921)
     return CGUIUtils::GetHadesString(labelId, 57861 + (labelId - 63920));
+  // HDR10 for the menus: label, help
+  if (labelId == 63922 || labelId == 63923)
+    return CGUIUtils::GetHadesString(labelId, 57863 + (labelId - 63922));
   // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values
   if (labelId >= 59830 && labelId <= 59847)
     return CGUIUtils::GetHadesString(labelId, 51770 + (labelId - 59830));
