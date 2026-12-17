@@ -14404,6 +14404,12 @@ void CWinSystemGbmGLESContext::ConvTimerCollect()
   // (a disjoint period makes the results in flight useless: CGpuDisjoint)
   const bool disjoint = GpuDisjointLost(m_convDisjoint);
   const double periodMs = DVRefreshPeriodMs();
+  // An unavailable result may arrive after the driver has cleared its
+  // disjoint flag. Keep that information with each affected query.
+  if (disjoint)
+    for (auto& timer : m_convTimers)
+      if (timer.pending)
+        timer.invalid = true;
   for (size_t n = 0; n < m_convTimers.size(); ++n)
   {
     auto& timer = m_convTimers[(m_convTimerIndex + n) % m_convTimers.size()];
@@ -14414,10 +14420,15 @@ void CWinSystemGbmGLESContext::ConvTimerCollect()
     if (!available)
       break;
     timer.pending = false;
+    if (timer.invalid)
+    {
+      timer.invalid = false;
+      continue;
+    }
     GLuint64 start = 0, finish = 0;
     m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
     m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
-    if (disjoint || finish <= start)
+    if (finish <= start)
       continue;
     ConvStepReport(
         m_convStep.Timed(timer.frame, static_cast<double>(finish - start) / 1e6, periodMs),
@@ -14811,6 +14822,12 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
   if (GpuDisjointLost(m_dvPassesDisjoint) && m_dvBridge)
     m_dvBridge->PassTimesLost();
   // In the order of the frames: the timer that the next frame takes is that of the oldest one.
+  // An unavailable result may arrive after the driver has cleared its
+  // disjoint flag. Keep that information with each affected query.
+  if (disjoint)
+    for (auto& timer : m_dvGpuTimers)
+      if (timer.pending)
+        timer.invalid = true;
   for (size_t n = 0; n < m_dvGpuTimers.size(); ++n)
   {
     auto& timer = m_dvGpuTimers[(m_dvGpuTimerIndex + n) % m_dvGpuTimers.size()];
@@ -14821,11 +14838,17 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     if (!available)
       break; // ... and the ones after it are of later frames
     timer.pending = false;
+    if (timer.invalid)
+    {
+      timer.invalid = false;
+      DVPathUntimed(timer.path, timer.layered, timer.load);
+      continue;
+    }
     GLuint64 start = 0;
     GLuint64 finish = 0;
     m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
     m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
-    if (disjoint || finish <= start)
+    if (finish <= start)
     {
       DVPathUntimed(timer.path, timer.layered, timer.load);
       continue;

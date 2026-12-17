@@ -1135,6 +1135,7 @@ private:
   {
     GLuint begin = 0, end = 0;
     bool begun = false, pending = false;
+    bool invalid = false;
     CDVConvertStep::Frame frame;
   };
   std::array<ConvTimer, 4> m_convTimers{};
@@ -1843,6 +1844,7 @@ private:
     GLuint end = 0;
     bool begun = false;
     bool pending = false;
+    bool invalid = false;
     //! the frame had no GUI elements, and its picture did not stand still: its time is one
     //! that the choice of the way takes
     bool measured = false;

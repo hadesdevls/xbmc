@@ -481,6 +481,7 @@ protected:
     GLuint end{0};
     bool begun{false};
     bool pending{false};
+    bool invalid{false};
   };
   std::array<ChromaTimer, 4> m_chromaTimers{};
   unsigned int m_chromaTimerIndex{0};
