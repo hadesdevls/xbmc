@@ -109,6 +109,13 @@ public:
   bool CaptureVideoOwnSize(KODI::RENDERING::CAPTURE::CaptureResult& result,
                            std::string& how) override;
 
+  // Hades: the gamut of its SDR picture, where it is drawn into a wide one (SdrWideConfigure()): an
+  // SDR video of BT.2020 in BT.2020, an HDR one mapped to SDR in the container asked for
+  int SdrGamutOut() const override
+  {
+    return m_passthroughHDR || !m_sdrWide ? 0 : m_sdrWideMapped ? m_sdrContainer : 1;
+  }
+
 protected:
   // Returns 0 if scaling is below hqscalers threshold.
   // Otherwise returns the scale factor: < 1.0 = downscale, > 1.0 = upscale.

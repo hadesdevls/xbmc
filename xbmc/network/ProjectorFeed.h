@@ -40,6 +40,14 @@ void FeedPicture(double frameRatio, int height, int barRows, const char* barHow,
 //! The signal (the window system, twice a second): hades.src.hdrtype, hades.out.hdrtype, 3D output
 void FeedSignal(const std::string& source, const std::string& output, bool stereo);
 
+//! Hades: the control wants the gamut of the SDR picture (while it is on): set by the control, read
+//! by the render thread
+void SetGamutWanted(bool wanted);
+bool GamutWanted();
+//! Hades: the gamut of the SDR picture the video's renderer sends (render thread, at each picture
+//! presented, with GamutWanted()): CBaseRenderer::SdrGamutOut(), 0 BT.709, 1 BT.2020, 2 DCI-P3
+void FeedGamut(int gamut);
+
 //! where the shape comes from
 enum class HowKind
 {
@@ -55,9 +63,12 @@ struct Fed
   std::string how;
   HowKind howKind = HowKind::FRAME;
   Signal signal = Signal::NONE;
-  //! seconds since the picture and the signal were last told (a large value: never)
+  //! Hades: the gamut of the SDR picture (FeedGamut())
+  int gamut = 0;
+  //! seconds since the picture, the signal and the gamut were last told (a large value: never)
   double pictureAge = 1e9;
   double signalAge = 1e9;
+  double gamutAge = 1e9;
 };
 Fed Read();
 

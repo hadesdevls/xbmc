@@ -998,6 +998,10 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
         PROJECTOR::FeedPicture(m_pRenderer->GetAspectRatio(), std::max(bar.height, 1), bar.rows,
                                bar.how, m_pRenderer->BarsMeasured());
       }
+      // Hades: and the gamut its SDR goes out in, for the picture mode of a projector (SDR in BT.2020
+      // or DCI-P3 has one of its own where the user set it: network/ProjectorFeed.h)
+      if (PROJECTOR::GamutWanted())
+        PROJECTOR::FeedGamut(m_pRenderer->SdrGamutOut());
     }
     SPresent& m = m_Queue[m_presentsource];
 

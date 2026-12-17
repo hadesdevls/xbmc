@@ -117,13 +117,20 @@ const char* ModeSetting(Signal signal)
       return CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORMODEDV;
     case Signal::THREE_D:
       return CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORMODE3D;
+    case Signal::MENUS:
+      return CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORMODEMENUS;
+    case Signal::SDR_BT2020:
+      return CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORMODESDR2020;
+    case Signal::SDR_P3:
+      return CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORMODESDRP3;
     case Signal::NONE:
       break;
   }
   return nullptr;
 }
-constexpr Signal KINDS[] = {Signal::SDR, Signal::HDR10, Signal::HLG, Signal::DOLBY_VISION,
-                            Signal::THREE_D};
+constexpr Signal KINDS[] = {Signal::SDR,          Signal::HDR10,   Signal::HLG,
+                            Signal::DOLBY_VISION, Signal::THREE_D, Signal::MENUS,
+                            Signal::SDR_BT2020,   Signal::SDR_P3};
 
 std::shared_ptr<CSettings> SettingsNow()
 {
@@ -174,6 +181,7 @@ CProjectorControl::~CProjectorControl()
   m_wake.Set();
   StopThread(true);
   SetBarsWanted(false);
+  SetGamutWanted(false);
   std::lock_guard lock(g_statusLock);
   g_status = {};
 }
@@ -295,6 +303,7 @@ void CProjectorControl::Tick()
   m_config = config;
   m_configRead = true;
   SetBarsWanted(config.brand != Brand::NONE && config.lens);
+  SetGamutWanted(config.brand != Brand::NONE);
 
   const unsigned int testAsked = m_testAsked.exchange(0);
   const Address address = ReadAddress(config.address);
@@ -354,7 +363,14 @@ void CProjectorControl::Tick()
                   fed.how);
     }
   }
-  const Signal taken = m_signal.Update(now, fed.signalAge < 2.0 ? fed.signal : Signal::NONE);
+  // (Hades: the menus and SDR in a wide gamut are kinds of their own where the user gave them a mode;
+  // a gamut not told in the last 2 s is BT.709's)
+  const Signal kind = KindOf(fed.signalAge < 2.0 ? fed.signal : Signal::NONE, playing,
+                             fed.gamutAge < 2.0 ? fed.gamut : 0,
+                             config.modes[static_cast<int>(Signal::MENUS)] != AS_SDR_VIDEO,
+                             config.modes[static_cast<int>(Signal::SDR_BT2020)] != AS_SDR_VIDEO,
+                             config.modes[static_cast<int>(Signal::SDR_P3)] != AS_SDR_VIDEO);
+  const Signal taken = m_signal.Update(now, kind);
   if (taken != Signal::NONE)
   {
     m_modeSignal = taken;
@@ -779,19 +795,37 @@ void CProjectorControl::OnSettingAction(const std::shared_ptr<const CSetting>& s
   KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{Text(62750)}, CVariant{text});
 }
 
-void CProjectorControl::ModesFiller(const std::shared_ptr<const CSetting>& setting,
-                                    IntegerSettingOptions& list,
-                                    int& current)
+namespace
 {
+void Modes(IntegerSettingOptions& list, int& current, bool asSdr)
+{
+  // (Hades: the menus and SDR in a wide gamut: "As for SDR video" first, their default)
+  if (asSdr)
+    list.emplace_back(Text(62745), AS_SDR_VIDEO);
   list.emplace_back(Text(62738), -1);
-  bool found = current == -1;
+  bool found = current == -1 || (asSdr && current == AS_SDR_VIDEO);
   for (const auto& mode : ModesOf(BrandSet()))
   {
     list.emplace_back(mode.name, mode.code);
     found = found || mode.code == current;
   }
   if (!found)
-    current = -1;
+    current = asSdr ? AS_SDR_VIDEO : -1;
+}
+} // namespace
+
+void CProjectorControl::ModesFiller(const std::shared_ptr<const CSetting>& setting,
+                                    IntegerSettingOptions& list,
+                                    int& current)
+{
+  Modes(list, current, false);
+}
+
+void CProjectorControl::ModesOrSdrFiller(const std::shared_ptr<const CSetting>& setting,
+                                         IntegerSettingOptions& list,
+                                         int& current)
+{
+  Modes(list, current, true);
 }
 
 namespace

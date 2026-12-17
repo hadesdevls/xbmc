@@ -4888,6 +4888,20 @@
         <default>true</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the menus (no video plays) and SDR in BT.2020 or DCI-P3 have a picture mode of their own
+           where the user sets one; by default the mode of SDR video, as before (ProjectorPolicy.h, KindOf()) -->
+      <setting id="videoscreen.hadesprojectormodemenus" type="integer" label="62741" help="62742">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible" setting="videoscreen.hadesprojector" operator="!is">0</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>-2</default>
+        <constraints>
+          <options>hadesprojectormodesorsdr</options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
       <setting id="videoscreen.hadesprojectormodesdr" type="integer" label="62730" help="62735">
         <requirement>HAVE_GBM</requirement>
         <dependencies>
@@ -4897,6 +4911,30 @@
         <default>-1</default>
         <constraints>
           <options>hadesprojectormodes</options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
+      <setting id="videoscreen.hadesprojectormodesdr2020" type="integer" label="62743" help="62744">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible" setting="videoscreen.hadesprojector" operator="!is">0</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>-2</default>
+        <constraints>
+          <options>hadesprojectormodesorsdr</options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
+      <setting id="videoscreen.hadesprojectormodesdrp3" type="integer" label="62746" help="62747">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible" setting="videoscreen.hadesprojector" operator="!is">0</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>-2</default>
+        <constraints>
+          <options>hadesprojectormodesorsdr</options>
         </constraints>
         <control type="list" format="string" />
       </setting>

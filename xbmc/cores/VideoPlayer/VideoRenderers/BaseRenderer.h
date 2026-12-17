@@ -166,6 +166,14 @@ public:
       m_subtitleBars.L5(height, bottom);
   }
 
+  /*!
+   * \brief Hades: the gamut of the SDR picture this renderer sends (render thread), for the picture
+   *        mode of a projector (network/ProjectorFeed.h): 0 BT.709 (or HDR, or none of its own), 1
+   *        BT.2020 (an SDR video of BT.2020, or HDR mapped to SDR in it), 2 DCI-P3 with the white of
+   *        D65 (HDR mapped to SDR in it); KODI::UTILS::SDRWIDE::Container
+   */
+  virtual int SdrGamutOut() const { return 0; }
+
   // Gets debug info from render buffer
   virtual DEBUG_INFO_VIDEO GetDebugInfo(int idx) { return {}; }
 
