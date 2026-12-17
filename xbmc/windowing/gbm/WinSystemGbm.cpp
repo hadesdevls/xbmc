@@ -15,6 +15,7 @@
 #include "cores/VideoPlayer/VideoReferenceClock.h"
 #include "drm/DRMAtomic.h"
 #ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeState.h"
 #endif
 #include "drm/DRMLegacy.h"
@@ -399,6 +400,18 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
 }
 
 #ifdef HAVE_DVBRIDGE
+namespace
+{
+bool IsDVTransportMode(const drmModeModeInfo& mode)
+{
+  const double rate =
+      mode.htotal && mode.vtotal ? mode.clock * 1000.0 / mode.htotal / mode.vtotal : 0.0;
+  return DVBRIDGE::IsTransportMode(
+      mode.hdisplay, mode.vdisplay, rate,
+      (mode.flags & (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN)) != 0);
+}
+} // namespace
+
 bool CWinSystemGbm::SupportsNativeDVOutput() const
 {
   const char* reason = nullptr;
@@ -438,11 +451,10 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
     code = "range";
     reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
   }
-  else if (!mode || mode->hdisplay != 3840 || mode->vdisplay != 2160 ||
-           (mode->flags & DRM_MODE_FLAG_INTERLACE))
+  else if (!mode || !IsDVTransportMode(*mode))
   {
     code = "mode";
-    reason = "the output mode is not 3840x2160 progressive";
+    reason = "the output mode is not 3840x2160 progressive at 23.976 to 60 Hz";
   }
 
   // Log the verdict once per change, for diagnosing why Dolby Vision is (not) used.
@@ -502,18 +514,8 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
     const auto mode = drm->GetSelectedMode();
     const auto format = gbm_bo_get_format(bo);
     valid = gbm_bo_get_width(bo) == 3840 && gbm_bo_get_height(bo) == 2160 &&
-            (format == DRM_FORMAT_XRGB8888 || format == DRM_FORMAT_ARGB8888) &&
-            mode && mode->hdisplay == 3840 && mode->vdisplay == 2160 &&
-            !(mode->flags & (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN));
-    if (valid)
-    {
-      const double rate = mode->htotal && mode->vtotal
-                              ? mode->clock * 1000.0 / mode->htotal / mode->vtotal : 0.0;
-      valid = false;
-      for (double supported : {24000.0 / 1001, 24.0, 25.0, 30000.0 / 1001,
-                               30.0, 50.0, 60000.0 / 1001, 60.0})
-        valid |= std::abs(rate - supported) < 0.012;
-    }
+            (format == DRM_FORMAT_XRGB8888 || format == DRM_FORMAT_ARGB8888) && mode &&
+            IsDVTransportMode(*mode);
   }
   if (valid)
     valid = state.Stage(*drm, restore);
