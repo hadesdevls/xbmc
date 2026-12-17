@@ -186,8 +186,11 @@ struct dvbridge_dv {
      * level 3 with no offsets, level 9 DCI-P3 D65, level 11 cinema with a D65 white point and no
      * reference mode, level 254 of CM v4.0.2; no level 8, no level 10). An expert switch for a test on a
      * display of display management 4 (advancedsettings.xml, video/dvcm40default), off by default: it is
-     * no conversion of the v2.9 trims (level 8 has no public definition to convert them to), dovi_tool
-     * itself calls it unsafe, and what a display does with it is only seen on the display. Not for a
+     * no conversion of the v2.9 trims (what the trims of level 8 mean is in none of the public texts searched: ETSI
+     * TS 103 572 V1.2.1 codes those of level 2 only, ETSI GS CCM 001 V1.1.1 reserves level 8 (its table 7),
+     * dovi_tool and FFmpeg parse its fields without saying what they mean, and libplacebo reads level 1 only;
+     * dvbridge_trims.h has what was measured of a licensed decoder), dovi_tool itself calls it unsafe, and what a
+     * display does with it is only seen on the display. Not for a
      * display of display management 2 or 3 (cm29_only), nor where the v4.0 part is left out
      * (cm40_dropped); a frame whose payload has no room for it goes out without it. Kept from one stream
      * to the next (dvbridge_dv_restart()), as no_trims. */
@@ -265,7 +268,9 @@ struct dvbridge_dv {
      *    are reserved there, and a display ignores them wherever they are.
      *  - l254_zero: the dm_version_index of a level 254 block (its second byte) sent as 0. The RPUs and dovi_tool's
      *    default of content mapping v4.0.2 (level254.rs, cmv402_default(): dm_mode 0, dm_version_index 2) have 2; the
-     *    licensed core sent 0 in place of 2. What a display reads in it has no public definition.
+     *    licensed core sent 0 in place of 2. What a display reads in it is in none of the public texts searched: ETSI
+     *    GS CCM 001 V1.1.1 reserves level 254 (its table 7); dovi_tool (level254.rs), FFmpeg (AVDOVIDmLevel254, a
+     *    "DMv2 info block") and MediaInfo (the DMVersion of Dolby's XML metadata) carry the number, not its meaning.
      *  - l3_neutral: a level 3 block of no offsets (2048, 2048, 2048: SMPTE ST 2094-10 offsets of 0) added to the
      *    metadata of an RPU without a content mapping v4.0 part, for a display that reads that part (not cm29_only),
      *    as the licensed core added one to each film of content mapping v2.9 (four of four) for a display of display
@@ -286,7 +291,11 @@ struct dvbridge_dv {
      * the frame has no level 1 block, where its payload has no room left, or in the frame whose level 8 block is left
      * out after the place of a level 2 block (its v4.0 part found not to be carried: the frames after it get one);
      * reading.black_l2_none says which. A level 8
-     * block is never made: its targets are those of level 10 and of the display's own list, which are not public.
+     * block is never made: it names its target by an index, described by a level 10 block of the same metadata or by
+     * the list of target displays that Dolby predefines, and which of them a display takes as its own is in none of the
+     * public texts searched (ETSI GS CCM 001 V1.1.1 reserves levels 8 and 10, its table 7; SMPTE ST 2094-1 leaves the
+     * selection of metadata sets out, as dvbridge_trims.h quotes); Dolby's list is published only in part, some
+     * indices with their peak (dvbridge_trim_l8_preset_nits()).
      * The pixels are not changed. 0: the metadata as before, byte for byte. Kept through dvbridge_dv_restart(): the
      * user's. */
     int black_step;
