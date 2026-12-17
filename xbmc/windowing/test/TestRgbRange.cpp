@@ -33,12 +33,16 @@ struct Output
   CRgbRange::Connector connector{AUTOMATIC, FULL, LIMITED, AUTOMATIC};
   CRgbRange::Requests requests;
   std::optional<bool> settingBefore; //!< m_rgbRangeSetting
+  int applied = -1; //!< m_rgbRangeApplied
   std::vector<uint64_t> refused; //!< the driver refuses a commit that sets one of these
   bool videoPlays = false;
   int modeSets = 0; //!< the mode sets that Kodi made of its own for the property
 
   //! UseLimitedColor()
-  bool KodiCompresses(bool setting) const { return CRgbRange::KodiCompresses(setting, connector); }
+  bool KodiCompresses(bool setting) const
+  {
+    return CRgbRange::KodiCompresses(applied < 0 ? setting : applied > 0, connector);
+  }
 
   //! FlipPage() of one frame
   void Flip(bool setting)
@@ -49,6 +53,8 @@ struct Output
       settingBefore = setting;
       requests.NewSetting();
     }
+    if (CRgbRange::Settled(setting, connector, requests))
+      applied = setting ? 1 : 0;
     const CRgbRange::Step step =
         CRgbRange::Stage(setting, connector, requests, false, false, false, videoPlays);
     // the commit
@@ -65,6 +71,8 @@ struct Output
     // RgbRangeCommitted()
     const auto outcome = CRgbRange::AfterCommit(step.value, connector.kernel, refusedNow);
     CRgbRange::Count(outcome, step.value, connector, requests);
+    if (CRgbRange::Settled(setting, connector, requests))
+      applied = setting ? 1 : 0;
   }
 
   void Frames(bool setting, int count)
@@ -194,6 +202,71 @@ TEST(TestRgbRange, SettingOffTakesKodisLimitedBack)
   ASSERT_EQ(out.connector.kernel, LIMITED);
   out.Frames(false, 2);
   EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_FALSE(out.KodiCompresses(false));
+}
+
+// While a change of the setting waits for the end of the video, who compresses stays as the kernel
+// has it: the menus over the video were compressed twice until it ended (i915, "Automatic")
+TEST(TestRgbRange, ASettingTurnedOnDuringAVideoWaitsWithWhoCompresses)
+{
+  Output out;
+  out.Frames(false, 2);
+  out.videoPlays = true;
+  out.Frames(true, 5);
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_EQ(out.modeSets, 0);
+  EXPECT_FALSE(out.KodiCompresses(true));
+  EXPECT_EQ(out.Compressions(true), 1);
+  // the video ends: "Limited 16:235" with a mode set, and Kodi draws full range
+  out.videoPlays = false;
+  out.Frames(true, 2);
+  EXPECT_EQ(out.connector.kernel, LIMITED);
+  EXPECT_EQ(out.modeSets, 1);
+  EXPECT_FALSE(out.KodiCompresses(true));
+  EXPECT_EQ(out.Compressions(true), 1);
+}
+
+TEST(TestRgbRange, ASettingTurnedOffDuringAVideoWaitsWithWhoCompresses)
+{
+  Output out;
+  out.Frames(true, 2);
+  ASSERT_EQ(out.connector.kernel, LIMITED);
+  out.videoPlays = true;
+  out.Frames(false, 5);
+  EXPECT_EQ(out.connector.kernel, LIMITED);
+  EXPECT_FALSE(out.KodiCompresses(false));
+  out.videoPlays = false;
+  out.Frames(false, 2);
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_FALSE(out.KodiCompresses(false));
+}
+
+TEST(TestRgbRange, KodisFullTakenBackAfterAVideoKeepsKodiCompressingUntilThen)
+{
+  Output out;
+  out.refused = {LIMITED};
+  out.Frames(true, 10);
+  ASSERT_EQ(out.connector.kernel, FULL);
+  out.videoPlays = true;
+  out.Frames(false, 5);
+  // the driver sends Kodi's picture as it is: Kodi goes on compressing it until "Automatic"
+  EXPECT_EQ(out.connector.kernel, FULL);
+  EXPECT_TRUE(out.KodiCompresses(false));
+  out.videoPlays = false;
+  out.Frames(false, 2);
+  EXPECT_EQ(out.connector.kernel, AUTOMATIC);
+  EXPECT_FALSE(out.KodiCompresses(false));
+}
+
+TEST(TestRgbRange, WithoutThePropertyKodiFollowsTheSettingAtOnce)
+{
+  Output out;
+  out.connector = {};
+  out.Frames(false, 2);
+  out.videoPlays = true;
+  out.Flip(true);
+  EXPECT_TRUE(out.KodiCompresses(true));
+  out.Flip(false);
   EXPECT_FALSE(out.KodiCompresses(false));
 }
 
