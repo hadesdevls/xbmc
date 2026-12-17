@@ -6435,10 +6435,38 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
       m_processInfo->IsTempoAllowed(static_cast<float>(m_playSpeed) / DVD_PLAYSPEED_NORMAL))
   {
     // make sure players are properly flushed, should put them in stalled state
-    auto msg = std::make_shared<CDVDMsgGeneralSynchronize>(1s, SYNCSOURCE_AUDIO | SYNCSOURCE_VIDEO);
-    m_VideoPlayerAudio->SendMessage(msg, 1);
-    m_VideoPlayerVideo->SendMessage(msg, 1);
-    msg->Wait(m_bStop, 0);
+    // Hades: only the stream players whose stream is open take part. One whose stream is not open
+    // has no queue (Put() refuses the message: MSGQ_NOT_INITIALIZED) and no thread to answer, and
+    // this waited the whole second of the message for it (measured on the host with this code:
+    // 1000 ms, against 5 ms with the open one alone): at each seek of a file with no audio or no
+    // video, and at each flush while a disc changes playlists. Found by CroqueMr (CB1).
+    unsigned int sources = 0;
+    if (m_VideoPlayerAudio->IsInited())
+      sources |= SYNCSOURCE_AUDIO;
+    if (m_VideoPlayerVideo->IsInited())
+      sources |= SYNCSOURCE_VIDEO;
+    if (sources != 0)
+    {
+      auto msg = std::make_shared<CDVDMsgGeneralSynchronize>(1s, sources);
+      if (sources & SYNCSOURCE_AUDIO)
+        m_VideoPlayerAudio->SendMessage(msg, 1);
+      if (sources & SYNCSOURCE_VIDEO)
+        m_VideoPlayerVideo->SendMessage(msg, 1);
+      msg->Wait(m_bStop, 0);
+    }
+    // (in the log when the players left out change)
+    const unsigned int notOpen = ~sources & (SYNCSOURCE_AUDIO | SYNCSOURCE_VIDEO);
+    if (notOpen != m_flushNotOpenTold)
+    {
+      m_flushNotOpenTold = notOpen;
+      if (notOpen != 0)
+        CLog::Log(LOGINFO,
+                  "VideoPlayer: a flush of the buffers does not wait for the {} player, whose "
+                  "stream is not open (it waited 1 s for it before)",
+                  notOpen == SYNCSOURCE_AUDIO   ? "audio"
+                  : notOpen == SYNCSOURCE_VIDEO ? "video"
+                                                : "audio and the video");
+    }
 
     // purge any pending PLAYER_STARTED messages
     m_messenger.Flush(CDVDMsg::PLAYER_STARTED);
