@@ -25,6 +25,7 @@ set(SOURCES AddonsDirectory.cpp
             FTPDirectory.cpp
             FTPParse.cpp
             HTTPDirectory.cpp
+            HttpSourceMemory.cpp
             IDirectory.cpp
             IFile.cpp
             ImageFile.cpp
@@ -92,6 +93,7 @@ set(HEADERS AddonsDirectory.h
             FileFactory.h
             HttpClientFactory.h
             HTTPDirectory.h
+            HttpSourceMemory.h
             IDirectory.h
             IFile.h
             IHttpClient.h
