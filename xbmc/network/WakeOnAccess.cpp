@@ -35,6 +35,7 @@
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
+#include <atomic>
 #include <limits.h>
 #include <mutex>
 
@@ -375,11 +376,8 @@ public:
       m_jobId = CServiceBroker::GetJobManager()->AddJob(job, this);
     }
   }
-  ~PingResponseWaiter() override { CServiceBroker::GetJobManager()->CancelJob(m_jobId); }
-  bool SuccessWaiting () const override
-  {
-    return m_jobId ? m_hostOnline : Ping(m_server);
-  }
+  ~PingResponseWaiter() override { CServiceBroker::GetJobManager()->RemoveCallback(this); }
+  bool SuccessWaiting() const override { return m_jobId ? m_hostOnline.load() : Ping(m_server); }
 
   void OnJobComplete(unsigned int jobID, bool success, CJob *job) override
   {
@@ -426,12 +424,13 @@ private:
       }
 
     private:
-      const CWakeOnAccess::WakeUpEntry& m_server;
+      // a copy, as a ping in progress ends after the wait was given up
+      const CWakeOnAccess::WakeUpEntry m_server;
   };
 
   const CWakeOnAccess::WakeUpEntry& m_server;
   unsigned int m_jobId = 0;
-  bool m_hostOnline = false;
+  std::atomic<bool> m_hostOnline{false};
 };
 
 //
