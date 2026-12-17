@@ -10,6 +10,7 @@
 
 #include "DRMRequestQueue.h"
 #include "DVBridgeRefused.h"
+#include "windowing/gbm/HDR10PlusOutput.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -234,6 +235,19 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   }
 
   auto ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
+  // Hades: an HDR10+ InfoFrame that the driver refuses takes nothing else of the request with it:
+  // the request is tested again without it (CHDR10PlusOutput::Without())
+  if (ret < 0 && !strict && m_connector)
+  {
+    const auto without =
+        CHDR10PlusOutput::Without(m_req->Value(m_connector, CHDR10PlusOutput::PROPERTY));
+    if (without && m_req->AddProperty(m_connector, CHDR10PlusOutput::PROPERTY, *without))
+    {
+      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without {}",
+                 strerror(errno), CHDR10PlusOutput::PROPERTY);
+      ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
+    }
+  }
   if (ret < 0)
   {
     if (strict)
@@ -679,6 +693,19 @@ std::vector<CDRMObject*> CDRMAtomic::CDRMAtomicRequest::Naming(const char* name)
       objects.push_back(object);
   }
   return objects;
+}
+
+std::optional<uint64_t> CDRMAtomic::CDRMAtomicRequest::Value(CDRMObject* object,
+                                                            const char* name) const
+{
+  const uint32_t propertyId = object ? object->GetPropertyId(name) : 0;
+  const auto properties = m_atomicRequestItems.find(object);
+  if (propertyId == 0 || properties == m_atomicRequestItems.end())
+    return std::nullopt;
+  const auto value = properties->second.find(propertyId);
+  if (value == properties->second.end())
+    return std::nullopt;
+  return value->second;
 }
 
 void CDRMAtomic::CDRMAtomicRequest::CacheProperties()
