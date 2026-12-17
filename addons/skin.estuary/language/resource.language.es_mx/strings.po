@@ -1315,6 +1315,120 @@ msgctxt "#31748"
 msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture is rebuilt a little less precisely: some of its planes are scaled up with a simpler filter, one step at a time and only as far as the video needs to play smoothly. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16. Graphics that keep up always show the exact picture. What is found is kept for this graphics card and this build. Off: always the exact picture, even if the video stutters. Applies from the next video."
 msgstr "Donde la tarjeta gráfica no llega a preparar una imagen Dolby Vision nativa en el tiempo de un fotograma, ni dibujándola de la forma más rápida ni con un fotograma por adelantado (una integrada con video de UHD Blu-ray y su capa de mejora), la imagen se reconstruye con algo menos de precisión: algunos de sus planos se amplían con un filtro más sencillo, un paso cada vez y solo lo que el video necesita para ir fluido. En imágenes de prueba, la mayoría de los píxeles que cambian lo hacen en el paso más pequeño de una imagen de 12 bits, ninguno en más de 16. Las gráficas que llegan muestran siempre la imagen exacta. Lo que se encuentra se recuerda para esta tarjeta gráfica y esta compilación. Desactivado: siempre la imagen exacta, aunque el video vaya a tirones. Se aplica desde el siguiente video."
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: native output is turned off in the settings (videoscreen.hadesdvnative)
+msgctxt "#31760"
+msgid "turned off in the settings"
+msgstr "desactivado en los ajustes"
+
+#: system/settings/settings.xml
+#. Setting label: native Dolby Vision output at all (core #39830)
+msgctxt "#31770"
+msgid "Native Dolby Vision output"
+msgstr "Salida Dolby Vision nativa"
+
+#: system/settings/settings.xml
+#. Setting help of #31770 (core #39831)
+msgctxt "#31771"
+msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. Applies from the next video."
+msgstr "Envía Dolby Vision como tal a una pantalla que lo admite (Dolby Vision Standard por HDMI). Desactivado: los videos Dolby Vision se reproducen como en una pantalla sin él: reconstruidos y enviados como HDR10 donde «Dolby Vision como HDR10 cuando hace falta» lo indica y, si no, con su imagen HDR10, como los reproduce Kodi; la página Dolby Vision de la información del reproductor dice que está desactivado. Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
+#. Setting label: Dolby Vision sent as HDR10 is mapped to the display (projectors) (core #39832)
+msgctxt "#31772"
+msgid "Dolby Vision as HDR10: map to the display"
+msgstr "Dolby Vision como HDR10: ajustar a la pantalla"
+
+#: system/settings/settings.xml
+#. Setting help of #31772 (core #39833)
+msgctxt "#31773"
+msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
+msgstr "Para proyectores y pantallas HDR10 que adaptan mal el HDR10. Desactivado: la imagen se envía tal como se masterizó y la pantalla la adapta, como antes. A esta pantalla: la imagen reconstruida con sus datos Dolby Vision se adapta aquí al pico y a los colores de la pantalla indicados abajo, plano a plano con los datos de brillo de cada plano (nivel 1 de Dolby Vision), con el mapeo de tonos y de gama de libplacebo, y a la pantalla se le indica que la imagen ya le cabe. Mientras «Dolby Vision como HDR10 cuando hace falta» está activado, todo video Dolby Vision que no se envía de forma nativa se envía así, sea del tipo que sea. Desactiva el mapeo de tonos dinámico propio de la pantalla para HDR10. Los ajustes creativos de Dolby Vision (niveles 2 y 8) no se aplican. Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
+#. Value of #31772: off, the picture as it was mastered (core #39834)
+msgctxt "#31774"
+msgid "Off (as mastered)"
+msgstr "Desactivado (como se masterizó)"
+
+#: system/settings/settings.xml
+#. Value of #31772: mapped to the display below (core #39835)
+msgctxt "#31775"
+msgid "To this display"
+msgstr "A esta pantalla"
+
+#: system/settings/settings.xml
+#. Setting label: the peak brightness of the display that Dolby Vision as HDR10 is mapped to (core #39836)
+msgctxt "#31776"
+msgid "Peak brightness of the display"
+msgstr "Pico de brillo de la pantalla"
+
+#: system/settings/settings.xml
+#. Setting help of #31776 (core #39837)
+msgctxt "#31777"
+msgid "The brightest white the display shows in its HDR mode, in cd/m² (nits), as measured or as its specification gives it: about 50 to 300 for a projector, 400 to 4000 for a TV. Nothing brighter is sent."
+msgstr "El blanco más brillante que muestra la pantalla en su modo HDR, en cd/m² (nits), medido o según sus especificaciones: de unos 50 a 300 para un proyector, de 400 a 4000 para una tele. No se envía nada más brillante."
+
+#: system/settings/settings.xml
+#. Format of the value of #31776 (core #39838)
+msgctxt "#31778"
+msgid "{0:d} cd/m²"
+msgstr "{0:d} cd/m²"
+
+#: system/settings/settings.xml
+#. Setting label: the colour gamut of the display that Dolby Vision as HDR10 is mapped to (core #39839)
+msgctxt "#31779"
+msgid "Colour gamut of the display"
+msgstr "Gama de colores de la pantalla"
+
+#: system/settings/settings.xml
+#. Setting help of #31779 (core #39840)
+msgctxt "#31780"
+msgid "The colours the display can show. Colours of the picture outside them are brought inside gently (perceptual gamut mapping) instead of being clipped. DCI-P3 (D65) suits most HDR projectors and TVs."
+msgstr "Los colores que la pantalla puede mostrar. Los colores de la imagen que quedan fuera se llevan dentro con suavidad (mapeo de gama perceptual) en lugar de recortarse. DCI-P3 (D65) conviene a la mayoría de los proyectores y teles HDR."
+
+#: system/settings/settings.xml
+#. Value of #31779 (core #39841)
+msgctxt "#31781"
+msgid "BT.2020"
+msgstr "BT.2020"
+
+#: system/settings/settings.xml
+#. Value of #31779 (core #39842)
+msgctxt "#31782"
+msgid "DCI-P3 (D65)"
+msgstr "DCI-P3 (D65)"
+
+#: system/settings/settings.xml
+#. Value of #31779 (core #39843)
+msgctxt "#31783"
+msgid "BT.709"
+msgstr "BT.709"
+
+#: system/settings/settings.xml
+#. Setting label: the tone mapping curve of Dolby Vision as HDR10 mapped to the display (core #39844)
+msgctxt "#31784"
+msgid "Tone mapping curve"
+msgstr "Curva de mapeo de tonos"
+
+#: system/settings/settings.xml
+#. Setting help of #31784 (core #39845)
+msgctxt "#31785"
+msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
+msgstr "BT.2390: la curva de la ITU-R BT.2390, que deja casi como se masterizó lo que queda muy por debajo del pico de la pantalla y solo comprime la parte más brillante. Spline: la curva propia de libplacebo por defecto, que además oscurece los tonos medios de un plano para conservar su contraste, más cuanto más brillante es el plano respecto de la pantalla. Con las dos, un plano más brillante de lo que la pantalla puede mostrar se oscurece un poco en conjunto, para dejar sitio a sus luces altas."
+
+#: system/settings/settings.xml
+#. Value of #31784 (core #39846)
+msgctxt "#31786"
+msgid "Spline (libplacebo)"
+msgstr "Spline (libplacebo)"
+
+#: system/settings/settings.xml
+#. Value of #31784 (core #39847)
+msgctxt "#31787"
+msgid "BT.2390 (ITU-R)"
+msgstr "BT.2390 (ITU-R)"
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Name of the overview page of the player information
 msgctxt "#31800"

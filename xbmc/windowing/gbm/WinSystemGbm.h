@@ -126,8 +126,8 @@ public:
   //! fallback. Not while the display's information may be old (EDID not read, display gone).
   void DVStreamWithoutNativeOutput();
   //! Short code of the reason why native Dolby Vision output is unavailable, from the last
-  //! SupportsNativeDVOutput() verdict: failed, edid, invalid, legacy, display, output, range, rate
-  //! or mode; empty if available.
+  //! SupportsNativeDVOutput() verdict: settings (turned off by the user), failed, edid, invalid,
+  //! legacy, display, output, range, rate or mode; empty if available.
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
   //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
@@ -254,6 +254,10 @@ protected:
   std::atomic<bool> m_dvEdidUnread{false};
   std::mutex m_dvRetryLock; //!< held for every change of the retry state, m_dvDisabled included
   std::atomic<bool> m_dvDisabled{false};
+  //! Hades: native output is turned off in the settings (videoscreen.hadesdvnative), as read
+  //! when the last video started (DVNewVideo()), or when first asked: -1 not read yet
+  mutable std::atomic<int> m_dvTurnedOff{-1};
+  bool DVTurnedOff() const;
   unsigned int m_dvRetryWait{0}; //!< videos still to start before native output is tried again
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
   std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)

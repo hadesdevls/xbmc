@@ -11,6 +11,7 @@ extern "C"
 {
 #include "dvbridge_gl_frame.h"
 #include "dvbridge_gl_pack.h"
+#include "dvbridge_placebo.h"
 #include "dvbridge_render.h"
 #include "dvbridge_dmabuf.h"
 }
@@ -148,6 +149,9 @@ public:
   bool CopyConversion(unsigned int framebuffer, int width, int height, bool limited);
   //! What was reconstructed with this bridge, for the log
   void LogConversion() const;
+  //! The mapping to the display of the pictures that follow (dvbridge_render_hdr10_mapping()),
+  //! after InitializeConversion(). A picture that was drawn with another one is drawn again.
+  void SetConversionMapping(const dvbridge_hdr10_mapping& mapping);
   //! The layers of the last picture that was reconstructed, as the player information names
   //! them (PresentedDetail): "FEL", "FELGAP", "MEL", "BL"; "" before the first one
   const char* ConversionLayers() const { return m_convertLayers; }
@@ -158,9 +162,14 @@ public:
    *             describe the picture that is sent, and none where that metadata gives none
    *             (those of the stream describe its base layer); the primaries of the stream, if
    *             it has them
+   * \param mapping Hades: where the picture is mapped to the display, what describes the picture
+   *        then (dvbridge_hdr10_static_mapped()): the display's peak as the mastering maximum and
+   *        MaxCLL, the black of the source, MaxFALL not known, the display's gamut as primaries
    * \return whether the picture had Dolby Vision metadata to take those from
    */
-  static bool ConversionOutput(const VideoPicture& picture, VideoPicture& output);
+  static bool ConversionOutput(const VideoPicture& picture,
+                               VideoPicture& output,
+                               const dvbridge_hdr10_mapping* mapping = nullptr);
 
 private:
   bool Fail(const char* stage);
@@ -220,5 +229,7 @@ private:
   unsigned int m_convertedFel = 0; //!< ... with the residual of their enhancement layer
   unsigned int m_convertFailed = 0; //!< ... that could not be
   const char* m_convertLayers = ""; //!< see ConversionLayers()
+  dvbridge_hdr10_mapping m_convertMapping{}; //!< see SetConversionMapping()
+  bool m_convertMappingSet = false;
   unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
 };
