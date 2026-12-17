@@ -2417,6 +2417,11 @@ void CVideoPlayer::HandlePlaySpeed()
             m_clock.SetSpeedAdjust(adjust);
           }
         }
+        // Hades: a slow-down set while the audio was decoded does not outlive a switch to
+        // passthrough, which cannot follow it (the clock would drift from the audio until a
+        // correction of 100 ms made it jump)
+        else if (m_CurrentAudio.id >= 0 && m_clock.GetSpeedAdjust() != 0)
+          m_clock.SetSpeedAdjust(0);
       }
     }
   }
