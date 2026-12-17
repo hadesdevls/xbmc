@@ -3285,6 +3285,9 @@ bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
   const CKeptGLState kept;
   dvbridge_render_set_upscaler(m_renderer, nullptr);
   dvbridge_upscale_free(&m_upscaler);
+  // The cached picture was drawn with the old shaders. Redraw it even when the new
+  // choice is Off or its shaders cannot be loaded, including while paused.
+  m_convertSerial = 0;
   if (method == DVBRIDGE_UPSCALE_OFF)
     return true;
   const std::string folder =
@@ -3299,8 +3302,6 @@ bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
   dvbridge_render_set_upscaler(m_renderer, &m_upscaler);
   CLog::Log(LOGINFO, "DVBridge: upscaler {} loaded from {} ({} shader file(s))",
             dvbridge_upscale_name(method), folder, m_upscaler.num_hooks);
-  // a picture that is asked for again is drawn again, with it
-  m_convertSerial = 0;
   return true;
 }
 
