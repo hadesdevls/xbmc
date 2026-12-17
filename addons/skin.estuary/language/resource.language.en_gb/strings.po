@@ -3203,6 +3203,106 @@ msgctxt "#52531"
 msgid "On (the default): Hades measures when each frame really reaches the screen and shows it with its sound. Without this, as Kodi does, the picture leaves this computer one screen refresh before its sound (42 ms at 24 Hz, 17 ms at 60 Hz). Which frames are seen, and for how long each, does not change: each one only starts at the right refresh. In each display mode it is measured the first time while the video plays, and used from the next video or skip on; turning this on or off also takes effect from the next video or skip. It works where the refresh rate is a whole multiple of the frame rate, as when Hades changes the refresh rate for a film. If you had set \"Audio offset\" to make up for this, set it back to 0."
 msgstr ""
 
+#. group label (picture profiles) (core #60570)
+msgctxt "#52570"
+msgid "Picture profiles"
+msgstr ""
+
+#. setting label "videoscreen.hadesprofiles" (core #60571)
+msgctxt "#52571"
+msgid "Use picture profiles"
+msgstr ""
+
+#. setting help "videoscreen.hadesprofiles" (core #60572)
+msgctxt "#52572"
+msgid "Picture profiles give some settings of the picture another value for some videos only: for example another tone mapping curve, or \"Brighter than mastered\", only for films mastered above 1000 cd/m², or only on your projector. Each profile says which videos it is for (their format, the peak of the display they were mastered on, and the display they play on) and which settings it changes. One profile at most applies to a video: the first in the list whose conditions it meets, decided when the video starts. kodi.log says which, and what it changed; the player information names it after the settings that change the picture from the film. Some of these settings are not the most faithful: a profile changes them only for its own videos. There are no profiles to begin with. Off by default: every video uses the settings as they are, and the profiles are kept."
+msgstr ""
+
+#. setting label "videoscreen.hadesprofilesedit" (core #60573)
+msgctxt "#52573"
+msgid "Edit the picture profiles"
+msgstr ""
+
+#. setting help "videoscreen.hadesprofilesedit" (core #60574)
+msgctxt "#52574"
+msgid "Add, change, reorder or remove the profiles. Each one has a name, the videos it is for and the settings it changes, each to one of the values that the setting itself offers. Changes apply from the next video."
+msgstr ""
+
+#. picture profiles: the editor (core #60575)
+msgctxt "#52575"
+msgid "Add a profile"
+msgstr ""
+
+#. picture profiles: the player information (core #60576)
+msgctxt "#52576"
+msgid "Picture profile"
+msgstr ""
+
+#. picture profiles: the editor (core #60577)
+msgctxt "#52577"
+msgid "Name: {0}"
+msgstr ""
+
+#. picture profiles: the editor (core #60578)
+msgctxt "#52578"
+msgid "Videos: {0}"
+msgstr ""
+
+#. picture profiles: the editor (core #60579)
+msgctxt "#52579"
+msgid "Mastering peak: {0}"
+msgstr ""
+
+#. picture profiles: the editor (core #60580)
+msgctxt "#52580"
+msgid "Display: {0}"
+msgstr ""
+
+#. picture profiles: the editor (core #60581)
+msgctxt "#52581"
+msgid "Name of the profile"
+msgstr ""
+
+#. picture profiles: the editor (core #60582)
+msgctxt "#52582"
+msgid "Move up"
+msgstr ""
+
+#. picture profiles: the editor (core #60583)
+msgctxt "#52583"
+msgid "Remove this profile"
+msgstr ""
+
+#. picture profiles: the editor (core #60584)
+msgctxt "#52584"
+msgid "Add a setting"
+msgstr ""
+
+#. picture profiles: the editor (core #60585)
+msgctxt "#52585"
+msgid "Remove this setting"
+msgstr ""
+
+#. picture profiles: the editor (core #60586)
+msgctxt "#52586"
+msgid "Any HDR video"
+msgstr ""
+
+#. picture profiles: the editor (core #60587)
+msgctxt "#52587"
+msgid "Dolby Vision"
+msgstr ""
+
+#. picture profiles: the editor (core #60588)
+msgctxt "#52588"
+msgid "Dolby Vision profile 5"
+msgstr ""
+
+#. picture profiles: the editor (core #60589)
+msgctxt "#52589"
+msgid "Dolby Vision profile 7"
+msgstr ""
+
 #: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
 #. Hades: heading of the question which edition of a Matroska file to play (core #59807)
 msgctxt "#52288"
@@ -3671,6 +3771,176 @@ msgstr ""
 #. value of setting "videoscreen.hadeshlgasdv": off (core #61154)
 msgctxt "#52635"
 msgid "Off"
+msgstr ""
+
+#. picture profiles: the editor (core #60636)
+msgctxt "#52636"
+msgid "Dolby Vision profile 8"
+msgstr ""
+
+#. picture profiles: the editor (core #60637)
+msgctxt "#52637"
+msgid "HDR10"
+msgstr ""
+
+#. picture profiles: the editor (core #60638)
+msgctxt "#52638"
+msgid "HDR10+"
+msgstr ""
+
+#. picture profiles: the editor (core #60639)
+msgctxt "#52639"
+msgid "HLG"
+msgstr ""
+
+#. picture profiles: the editor (core #60640)
+msgctxt "#52640"
+msgid "Any peak (also not known)"
+msgstr ""
+
+#. picture profiles: the editor (core #60641)
+msgctxt "#52641"
+msgid "Up to a peak…"
+msgstr ""
+
+#. picture profiles: the editor (core #60642)
+msgctxt "#52642"
+msgid "More than a peak…"
+msgstr ""
+
+#. picture profiles: the editor (core #60643)
+msgctxt "#52643"
+msgid "Between two peaks…"
+msgstr ""
+
+#. picture profiles: the editor (core #60644)
+msgctxt "#52644"
+msgid "up to {0} cd/m²"
+msgstr ""
+
+#. picture profiles: the editor (core #60645)
+msgctxt "#52645"
+msgid "more than {0} cd/m²"
+msgstr ""
+
+#. picture profiles: the editor (core #60646)
+msgctxt "#52646"
+msgid "more than {0} and up to {1} cd/m²"
+msgstr ""
+
+#. picture profiles: the editor (core #60647)
+msgctxt "#52647"
+msgid "Peak in cd/m² (from 1 to 10000)"
+msgstr ""
+
+#. picture profiles: the editor (core #60648)
+msgctxt "#52648"
+msgid "Any display"
+msgstr ""
+
+#. picture profiles: the editor (core #60649)
+msgctxt "#52649"
+msgid "This display ({0})"
+msgstr ""
+
+#. picture profiles: the editor (name: videos, peak, display, settings) (core #60650)
+msgctxt "#52650"
+msgid "{0}: {1}, {2}, {3}, {4}"
+msgstr ""
+
+#. picture profiles: the editor (core #60651)
+msgctxt "#52651"
+msgid "{0} settings"
+msgstr ""
+
+#. picture profiles: the editor (core #60652)
+msgctxt "#52652"
+msgid "1 setting"
+msgstr ""
+
+#. picture profiles: the editor (core #60653)
+msgctxt "#52653"
+msgid "That value cannot be used here."
+msgstr ""
+
+#. picture profiles: the editor (core #60654)
+msgctxt "#52654"
+msgid "There can be at most {0} profiles."
+msgstr ""
+
+#. picture profiles: the editor (core #60655)
+msgctxt "#52655"
+msgid "A profile can change at most {0} settings."
+msgstr ""
+
+#. picture profiles: the editor (core #60656)
+msgctxt "#52656"
+msgid "Remove the profile \"{0}\"?"
+msgstr ""
+
+#. picture profiles: the editor (the name of a new one) (core #60657)
+msgctxt "#52657"
+msgid "Profile {0}"
+msgstr ""
+
+#. picture profiles: the editor (core #60658)
+msgctxt "#52658"
+msgid "Change the value"
+msgstr ""
+
+#. picture profiles: the editor (core #60659)
+msgctxt "#52659"
+msgid "A profile changes at least one setting: to remove this one, remove the profile."
+msgstr ""
+
+#. picture profiles: the editor (core #60660)
+msgctxt "#52660"
+msgid "The profiles saved could not be read, so they are not used. Saving a profile here replaces them."
+msgstr ""
+
+#. picture profiles: the question of the button of the player information (core #60661)
+msgctxt "#52661"
+msgid "The picture profile \"{0}\" changes some of these settings for this video. To play it with the settings alone, turn off \"Use picture profiles\" (System > Dolby Vision)."
+msgstr ""
+
+#. picture profiles: the editor (core #60662)
+msgctxt "#52662"
+msgid "Lower peak in cd/m² (from 0 to 9999)"
+msgstr ""
+
+#. picture profiles: the editor (core #60663)
+msgctxt "#52663"
+msgid "Upper peak in cd/m² (above the lower, up to 10000)"
+msgstr ""
+
+#. picture profiles: the editor (core #60664)
+msgctxt "#52664"
+msgid "Tone mapping curve (Low-Latency)"
+msgstr ""
+
+#. picture profiles: the editor (core #60665)
+msgctxt "#52665"
+msgid "Tone mapping curve (Dolby Vision as HDR10, HDR10 adapted)"
+msgstr ""
+
+#. picture profiles: the editor (core #60666)
+msgctxt "#52666"
+msgid "Peak in cd/m² (from 1 to 9999)"
+msgstr ""
+
+#. picture profiles: the editor (core #60674)
+msgctxt "#52674"
+msgid "Videos"
+msgstr ""
+
+#. picture profiles: the editor (core #60675)
+msgctxt "#52675"
+msgid "Mastering peak"
+msgstr ""
+
+#. picture profiles: the editor (core #60676)
+msgctxt "#52676"
+msgid "Display"
 msgstr ""
 
 #: system/settings/settings.xml
