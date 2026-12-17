@@ -60,6 +60,11 @@ enum dvbridge_hdr10_curve {
     DVBRIDGE_HDR10_CURVE_SPLINE = 0, /* libplacebo's default tone mapping */
     DVBRIDGE_HDR10_CURVE_BT2390 = 1, /* the EETF of ITU-R BT.2390 */
 };
+/* Hades: the knee of the BT.2390 curve, where the EETF of ITU-R BT.2390 puts it: KS = 1.5 maxLum - 0.5 (Report
+ * ITU-R BT.2408-9 (03/2026) Annex 5, step 2, the text that BT.2390-12 now refers to for display mapping). It is the
+ * knee offset of libplacebo's pl_tone_map_bt2390, whose KS is (1 + offset) maxLum - offset; libplacebo's own
+ * default offset is 1.0 (KS = 2 maxLum - 1), which its header says differs from the spec. */
+#define DVBRIDGE_BT2390_KNEE_OFFSET 0.5f
 #define DVBRIDGE_HDR10_PEAK_MIN 10.0f
 #define DVBRIDGE_HDR10_PEAK_MAX 10000.0f
 /* Hades: the signal the mapped picture is written in. HDR10 (the default, 0): PQ in BT.2020, for a
