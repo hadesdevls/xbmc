@@ -58,28 +58,23 @@ using namespace KODI::MESSAGING;
 using namespace KODI::UTILS::GUILIB;
 using namespace PVR;
 
-class CDirectoryProvider::CSubscriber : public ANNOUNCEMENT::IAnnouncer
+namespace
+{
+// The manager can still be calling Announce when a skin drops a list. Keep the
+// registered object alive, with a stable vtable, until RemoveAnnouncer returns.
+class CDirectoryAnnouncer final : public ANNOUNCEMENT::IAnnouncer
 {
 public:
-  explicit CSubscriber(ISubscriberCallback& invalidate) : m_callback(invalidate)
-  {
-    CServiceBroker::GetAnnouncementManager()->AddAnnouncer(
-        this, ANNOUNCEMENT::VideoLibrary | ANNOUNCEMENT::AudioLibrary | ANNOUNCEMENT::Player |
-                  ANNOUNCEMENT::GUI);
-  }
-  ~CSubscriber() override { CServiceBroker::GetAnnouncementManager()->RemoveAnnouncer(this); }
+  using Topic = ISubscriberCallback::Topic;
 
-  virtual bool IsReadyToUse() const { return true; }
+  explicit CDirectoryAnnouncer(ISubscriberCallback& callback) : m_callback(callback) {}
 
-protected:
   bool OnEventPublished(Topic topic = Topic::UNSPECIFIED)
   {
     return m_callback.OnEventPublished(topic);
   }
 
 private:
-  CSubscriber() = delete;
-
   // IAnnouncer implementation
   void Announce(ANNOUNCEMENT::AnnouncementFlag flag,
                 const std::string& sender,
@@ -111,8 +106,33 @@ private:
     }
   }
 
-  CCriticalSection m_critSection;
   ISubscriberCallback& m_callback;
+};
+} // namespace
+
+class CDirectoryProvider::CSubscriber
+{
+public:
+  explicit CSubscriber(ISubscriberCallback& invalidate) : m_announcer(invalidate)
+  {
+    CServiceBroker::GetAnnouncementManager()->AddAnnouncer(
+        &m_announcer, ANNOUNCEMENT::VideoLibrary | ANNOUNCEMENT::AudioLibrary |
+                          ANNOUNCEMENT::Player | ANNOUNCEMENT::GUI);
+  }
+  CSubscriber(const CSubscriber&) = delete;
+  CSubscriber& operator=(const CSubscriber&) = delete;
+  virtual ~CSubscriber()
+  {
+    CServiceBroker::GetAnnouncementManager()->RemoveAnnouncer(&m_announcer);
+  }
+
+  virtual bool IsReadyToUse() const { return true; }
+
+protected:
+  void OnEventPublished() { m_announcer.OnEventPublished(); }
+
+private:
+  CDirectoryAnnouncer m_announcer;
 };
 
 namespace
