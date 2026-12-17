@@ -145,9 +145,13 @@ bool CRenderManager::Configure(const VideoPicture& picture, float fps, unsigned 
   {
     std::unique_lock lock(m_statelock);
     m_picture.SetParams(picture);
-    m_nativeDVRate = false;
 #ifdef HAVE_DVBRIDGE
-    m_nativeDVRate = DVBRIDGE::WantsNativeOutput(&picture);
+    // A native stream keeps its display mode for the whole stream: pictures that lose their Dolby
+    // Vision metadata (the ordinary output, until it comes back) must not switch the mode during
+    // playback. VideoPlayer sets it when the stream opens and UnInit() clears it; a picture with
+    // metadata only adds to it.
+    if (DVBRIDGE::WantsNativeOutputMode(&picture))
+      m_nativeDVRate = true;
 #endif
     m_fps = fps;
     m_orientation = orientation;
@@ -866,8 +870,7 @@ void CRenderManager::TriggerUpdateResolution(float fps, int width, int height, s
 {
   if (width)
   {
-    // Carry the stream's intent until the first decoded picture replaces it.
-    // Otherwise startup briefly reverts DV 25 Hz to vanilla 50 Hz, then back.
+    // The stream's intent (native Dolby Vision), as SetNativeDVStream() sets it.
     m_nativeDVRate = nativeDV;
     m_fps = fps;
     m_picture.iWidth = width;

@@ -73,7 +73,7 @@ std::unique_ptr<CDVDVideoCodec> CDVDFactoryCodec::CreateVideoCodec(CDVDStreamInf
 
   // DVBridge carries metadata and paired hardware surfaces through the VAAPI adapter.
 #ifdef HAVE_DVBRIDGE
-  if (DVBRIDGE::WantsNativeOutput(hint))
+  if (DVBRIDGE::WantsNativeOutputMode(hint))
   {
     pCodec = std::make_unique<CDVDVideoCodecFFmpeg>(processInfo);
     return pCodec->Open(hint, options) ? std::move(pCodec) : nullptr;

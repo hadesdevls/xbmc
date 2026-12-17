@@ -81,6 +81,9 @@ public:
   void UpdateResolution();
   void TriggerUpdateResolution(float fps, int width, int height, std::string &stereomode,
                                bool nativeDV = false);
+  //! A new stream is for native Dolby Vision output: its display mode is a transport mode for
+  //! the whole stream (see Configure()).
+  void SetNativeDVStream(bool nativeDV) { m_nativeDVRate = nativeDV; }
   void SetViewMode(int iViewMode);
   void PreInit();
   void UnInit();

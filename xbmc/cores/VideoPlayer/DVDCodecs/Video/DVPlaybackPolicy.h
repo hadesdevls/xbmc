@@ -30,6 +30,11 @@ inline bool IsTransportMode(int width, int height, double refresh, bool interlac
   return false;
 }
 
+//! Native output now, in the current output mode (the renderer's question).
 bool WantsNativeOutput(const CDVDStreamInfo& stream);
 bool WantsNativeOutput(const VideoPicture* picture);
+//! Native output in a transport mode, whatever the current mode: the stream and the decoder set
+//! up for it (dual-layer decoding, mode selection) before the output switches to that mode.
+bool WantsNativeOutputMode(const CDVDStreamInfo& stream);
+bool WantsNativeOutputMode(const VideoPicture* picture);
 } // namespace DVBRIDGE
