@@ -109,8 +109,11 @@ extern "C"
 #include "DVEndOfStream.h"
 #include "DVLatency.h"
 #include "DVPassTimes.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVOutputMemory.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
+#include "filesystem/File.h"
+#include "utils/Digest.h"
 #include "drm/DVBridgeRefused.h"
 #include "guilib/guiinfo/CoreELECLabels.h"
 #include "settings/DisplaySettings.h"
@@ -2126,12 +2129,80 @@ bool DVBRIDGE::DisplayTakesRate(double refresh)
   return !window || window->NativeDVTakesRate(refresh);
 }
 
+namespace
+{
+// Hades: the outputs chosen for files (DVOutputMemory.h), read once; the key of the file that
+// plays (DVBRIDGE::FileOpened()); whether the choice of the video that plays was kept for it and
+// still waits for its video stream to say whether it holds (DVBRIDGE::VideoStreamOpened())
+constexpr const char* DV_OUTPUT_MEMORY = "special://profile/hades-dv-output.txt";
+std::mutex g_dvMemoryLock;
+DVBRIDGE::CDVOutputMemory g_dvMemory;
+bool g_dvMemoryRead = false;
+std::string g_dvFileKey;
+std::atomic<bool> g_dvChoiceKept{false};
+// Hades: the demuxer found HDR10+ metadata in the video stream that plays (DVBRIDGE::Hdr10PlusFound())
+std::atomic<bool> g_dvStreamHdr10Plus{false};
+// ... and it is coded with the PQ transfer or its HDR type is HDR10 or HDR10+ (VideoStreamOpened())
+std::atomic<bool> g_dvStreamPq{false};
+
+void ReadDVMemory()
+{
+  if (g_dvMemoryRead)
+    return;
+  g_dvMemoryRead = true;
+  XFILE::CFile file;
+  std::vector<uint8_t> data;
+  // (a file of LIMIT lines is 67 kB; anything much larger is not this file)
+  if (!XFILE::CFile::Exists(DV_OUTPUT_MEMORY, false) || file.LoadFile(DV_OUTPUT_MEMORY, data) < 0 ||
+      data.size() > 1024 * 1024)
+    return;
+  g_dvMemory.Parse(std::string(data.begin(), data.end()));
+}
+
+void WriteDVMemory()
+{
+  const std::string text = g_dvMemory.Text();
+  const std::string temporary = std::string(DV_OUTPUT_MEMORY) + ".new";
+  XFILE::CFile file;
+  if (!file.OpenForWrite(temporary, true) ||
+      file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
+  {
+    CLog::Log(LOGWARNING, "DVBridge: the outputs chosen for files could not be written ({})",
+              DV_OUTPUT_MEMORY);
+    return;
+  }
+  file.Close();
+  if (!XFILE::CFile::Rename(temporary, DV_OUTPUT_MEMORY))
+    CLog::Log(LOGWARNING, "DVBridge: the outputs chosen for files could not be written ({})",
+              DV_OUTPUT_MEMORY);
+}
+
+const char* DVChoiceName(DVBRIDGE::OutputChoice choice)
+{
+  using DVBRIDGE::OutputChoice;
+  return choice == OutputChoice::HDR10    ? "Dolby Vision as HDR10"
+         : choice == OutputChoice::KODI   ? "no Dolby Vision (as Kodi plays it)"
+         : choice == OutputChoice::MEASURED
+             ? "Dolby Vision measured from the HDR10 picture (in place of its own metadata, if any)"
+         : choice == OutputChoice::DOLBY_VISION ? "Dolby Vision made from its HDR10+ metadata"
+                                                : "as the settings say";
+}
+} // namespace
+
 void DVBRIDGE::NewVideo()
 {
-  // what the user chose for the video before is not for this one
+  // what the user chose for the video before is not for this one (Hades: a choice kept for the
+  // file that opens is taken again by FileOpened())
   if (GetOutputChoice() != OutputChoice::AUTOMATIC)
     CLog::Log(LOGINFO, "DVBridge: a new video: its output is chosen as the settings say again");
   g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
+  g_dvChoiceKept = false;
+  g_dvStreamHdr10Plus = false;
+  g_dvStreamPq = false;
+  {
+    std::unique_lock lock(g_dvMemoryLock);
+    g_dvFileKey.clear();
+  }
   g_dvStreamProfile = 0;
   g_dvStreamCompatibility = 0;
   g_dvStreamOrigin = 0;
@@ -2151,24 +2222,71 @@ void DVBRIDGE::NewVideo()
 
 void DVBRIDGE::SetOutputChoice(OutputChoice choice)
 {
+  // (the user chose: what was kept for the file is replaced, KeepOutputChoice())
+  g_dvChoiceKept = false;
   const int before = g_dvOutputChoice.exchange(static_cast<int>(choice));
   if (before != static_cast<int>(choice))
-    CLog::Log(LOGINFO,
-              "DVBridge: the user chose for this video: {}; its video stream is opened again",
-              choice == OutputChoice::HDR10      ? "Dolby Vision as HDR10"
-              : choice == OutputChoice::KODI     ? "no Dolby Vision (as Kodi plays it)"
-              : choice == OutputChoice::MEASURED ? "Dolby Vision measured from the HDR10 picture, "
-                                                   "in place of its own metadata"
-                                                 : "as the settings say");
+    CLog::Log(LOGINFO, "DVBridge: the user chose for this video: {}", DVChoiceName(choice));
 }
 
 DVBRIDGE::OutputChoice DVBRIDGE::GetOutputChoice()
 {
   const int choice = g_dvOutputChoice;
-  return choice == static_cast<int>(OutputChoice::HDR10)      ? OutputChoice::HDR10
-         : choice == static_cast<int>(OutputChoice::KODI)     ? OutputChoice::KODI
-         : choice == static_cast<int>(OutputChoice::MEASURED) ? OutputChoice::MEASURED
-                                                              : OutputChoice::AUTOMATIC;
+  return choice == static_cast<int>(OutputChoice::HDR10)          ? OutputChoice::HDR10
+         : choice == static_cast<int>(OutputChoice::KODI)         ? OutputChoice::KODI
+         : choice == static_cast<int>(OutputChoice::MEASURED)     ? OutputChoice::MEASURED
+         : choice == static_cast<int>(OutputChoice::DOLBY_VISION) ? OutputChoice::DOLBY_VISION
+                                                                  : OutputChoice::AUTOMATIC;
+}
+
+void DVBRIDGE::FileOpened(const std::string& path)
+{
+  if (path.empty())
+    return;
+  const std::string key =
+      KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, path);
+  int kept = -1;
+  {
+    std::unique_lock lock(g_dvMemoryLock);
+    g_dvFileKey = key;
+    ReadDVMemory();
+    kept = g_dvMemory.Find(key);
+  }
+  if (kept <= 0)
+    return;
+  g_dvOutputChoice = kept;
+  g_dvChoiceKept = true;
+  CLog::Log(LOGINFO,
+            "DVBridge: the output chosen for this file before is chosen again: {} (kept in {}; it "
+            "is checked when its video stream opens)",
+            DVChoiceName(GetOutputChoice()), DV_OUTPUT_MEMORY);
+}
+
+void DVBRIDGE::KeepOutputChoice()
+{
+  const int choice = static_cast<int>(GetOutputChoice());
+  std::unique_lock lock(g_dvMemoryLock);
+  if (g_dvFileKey.empty())
+    return;
+  ReadDVMemory();
+  if (!g_dvMemory.Keep(g_dvFileKey, choice))
+    return;
+  WriteDVMemory();
+  CLog::Log(LOGINFO, "DVBridge: {} for this file from now on ({} files kept)",
+            choice == 0 ? "the output is chosen as the settings say"
+                        : StringUtils::Format("the output chosen is kept: {}",
+                                              DVChoiceName(GetOutputChoice())),
+            g_dvMemory.Size());
+}
+
+DVBRIDGE::ChoiceSource DVBRIDGE::ChoiceSourceNow()
+{
+  return ChoiceSourceOf(g_dvStreamProfile, g_dvStreamOrigin, g_dvStreamPq, g_dvStreamHdr10Plus);
+}
+
+void DVBRIDGE::Hdr10PlusFound()
+{
+  g_dvStreamHdr10Plus = true;
 }
 
 void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
@@ -2176,6 +2294,30 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
   g_dvStreamOrigin = stream.doviMeasured ? 2 : stream.doviFromHdr10Plus ? 1 : 0;
+  g_dvStreamPq = stream.hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
+                 stream.hdrType == StreamHdrType::HDR_TYPE_HDR10PLUS ||
+                 stream.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084;
+  // Hades: a choice kept for the file holds only where it is offered for what its video stream is
+  // (KeptChoiceHolds()), and where it can be had now (the display takes HDR10, native output can be
+  // had); else the video plays as the settings say, as any other
+  if (g_dvChoiceKept.exchange(false))
+  {
+    const OutputChoice kept = GetOutputChoice();
+    const ChoiceSource source = ChoiceSourceNow();
+    const bool ownDV = source == ChoiceSource::DOLBY_VISION;
+    if (!KeptChoiceHolds(kept, source, g_dvStreamProfile, g_dvStreamCompatibility) ||
+        (ownDV && !OutputChoiceAvailable(kept)) ||
+        (!ownDV && kept != OutputChoice::KODI && !NativeOutputAvailable()))
+    {
+      g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
+      CLog::Log(LOGINFO,
+                "DVBridge: the output chosen for this file before ({}) is not for this video "
+                "stream now: it plays as the settings say",
+                DVChoiceName(kept));
+    }
+    else
+      g_dvChoiceKept = !ownDV; // (HDR10 or HDR10+: checked again when it is made Dolby Vision)
+  }
   std::unique_lock lock(g_dvStreamLabelsLock);
   g_dvStreamHdr = LabelsStreamHdr(stream.hdrType);
   const AVDOVIDecoderConfigurationRecord& record = stream.dovi;
@@ -2244,9 +2386,17 @@ DVBRIDGE::DecoderShortfall DVBRIDGE::DecoderShortfallNow()
 
 bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
 {
-  // (not as Kodi plays it where that has the wrong colours: OutputChoiceOffered())
-  if (!OutputChoiceOffered(choice, g_dvStreamProfile, g_dvStreamCompatibility))
+  // (not as Kodi plays it where that has the wrong colours: OutputChoiceOffered(); Hades: and what
+  // is offered for an HDR10 or HDR10+ video, ChoiceOffered())
+  const ChoiceSource source = ChoiceSourceNow();
+  if (!ChoiceOffered(choice, source, g_dvStreamProfile, g_dvStreamCompatibility))
     return false;
+  // Hades: for an HDR10 or HDR10+ video, Dolby Vision (measured, or made from its HDR10+
+  // metadata) where native output can be had; as Kodi plays it, always
+  if (source == ChoiceSource::HDR10 || source == ChoiceSource::HDR10PLUS)
+    return choice != OutputChoice::MEASURED && choice != OutputChoice::DOLBY_VISION
+               ? true
+               : NativeOutputAvailable();
   // Hades: measured in place of the stream's own metadata: where its Dolby Vision is its own (not
   // made from HDR10+ nor measured already), and native output can be had (what it is sent with)
   if (choice == OutputChoice::MEASURED)
@@ -2363,17 +2513,23 @@ bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMetho
 
 bool DVBRIDGE::Hdr10AsDolbyVision()
 {
-  if (!NativeAllowed(GetOutputChoice()))
+  // Hades: or the user chose it for the video (MEASURED), whatever the setting says; never with
+  // another choice than that or AUTOMATIC (Hdr10AsDolbyVisionFor())
+  const OutputChoice choice = GetOutputChoice();
+  const bool setting =
+      BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10, false);
+  if (choice != OutputChoice::AUTOMATIC && choice != OutputChoice::MEASURED)
     return false;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   if (!window)
     return false;
-  if (BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10, false))
+  if (Hdr10AsDolbyVisionFor(setting, choice, true))
   {
     g_dvHdr10Needed = false;
     return window->SupportsNativeDVOutput(true);
   }
-  // Hades: where this output cannot send HDR10 at all (its connector has no HDR_OUTPUT_METADATA, as
+  // Hades: with the setting off and no choice made for the video (AUTOMATIC), where this output
+  // cannot send HDR10 at all (its connector has no HDR_OUTPUT_METADATA, as
   // i915 has none for HDMI of display version 9 in Linux 7.3, intel_hdmi.c) and the display takes
   // Dolby Vision, an HDR10 video goes out as Dolby Vision measured from its picture, as "Dolby Vision
   // as HDR10 when needed" does the other way: without it Kodi maps it to SDR. Not where the display
@@ -2396,14 +2552,19 @@ bool DVBRIDGE::Hdr10AsDolbyVision()
 
 bool DVBRIDGE::Hdr10PlusAsDolbyVision()
 {
-  // (the setting and the choice of the video first: the display is not asked about where they say no)
-  if (!BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS, false) ||
-      !NativeAllowed(GetOutputChoice()))
+  // (the setting and the choice of the video first: the display is not asked about where they say
+  // no. Hades: the user's choice for the video, DOLBY_VISION, stands for the setting, also where the
+  // display takes HDR10+; any choice but that and AUTOMATIC keeps the stream as it is)
+  const OutputChoice choice = GetOutputChoice();
+  const bool chosen = choice == OutputChoice::DOLBY_VISION;
+  if (!chosen && (choice != OutputChoice::AUTOMATIC ||
+                  !BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS,
+                               false)))
     return false;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   return window && Hdr10PlusAsDolbyVisionFor(
                        true, true, window->SupportsNativeDVOutput(true),
-                       window->GetDisplayHDRCapabilities().SupportsHDR10Plus());
+                       !chosen && window->GetDisplayHDRCapabilities().SupportsHDR10Plus());
 }
 
 bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)

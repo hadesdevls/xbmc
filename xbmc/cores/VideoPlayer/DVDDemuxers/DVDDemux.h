@@ -390,6 +390,18 @@ public:
 
   virtual bool IsStreaming() const { return false; }
 
+#ifdef HAVE_DVBRIDGE
+  /*!
+   * \brief Hades: the user chose another output for the video that plays (DVBRIDGE::OutputChoice):
+   *        a stream that the demuxer made Dolby Vision, from its HDR10 picture or its HDR10+
+   *        metadata, is given back where the choice now says no, and one that it did not make so
+   *        is looked at again where the choice now says yes. VideoPlayer then opens the video
+   *        stream again and seeks back to where it was. Nothing here for a demuxer that makes no
+   *        stream Dolby Vision.
+   */
+  virtual void DVOutputChoiceChanged() {}
+#endif
+
   /*
   * return the id of the demuxer
   */

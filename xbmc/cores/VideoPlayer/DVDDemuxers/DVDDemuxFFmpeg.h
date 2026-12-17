@@ -121,6 +121,10 @@ public:
 
   bool IsStreaming() const override;
 
+#ifdef HAVE_DVBRIDGE
+  void DVOutputChoiceChanged() override;
+#endif
+
   bool Aborted();
 
   /*!
@@ -248,6 +252,10 @@ protected:
   //! one that is otherwise HDR10+ to be sent as Dolby Vision (CDVHdr10Plus::WithoutStatistics())
   std::map<int, unsigned int> m_dvWithoutStatistics;
   void UnmakeMeasured(CDemuxStream* stream, int streamIdx, const char* why);
+  //! Hades: ... and a stream whose HDR10+ metadata were sent as Dolby Vision, given back as it was
+  //! when the user chose that it is not (DVOutputChoiceChanged()); the HDR type it had before
+  void UnmakeFromHdr10Plus(CDemuxStream* stream, int streamIdx, const char* why);
+  std::map<int, StreamHdrType> m_dvHdrBefore;
   void ProbeHdr10Plus(CDemuxStream* stream,
                       int streamIdx,
                       const uint8_t* data,

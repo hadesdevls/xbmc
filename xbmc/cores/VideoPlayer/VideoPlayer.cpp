@@ -1516,6 +1516,9 @@ void CVideoPlayer::Prepare()
   // end of a file the player's thread ends, and the next item of a playlist is opened as a
   // first file)
   DVBRIDGE::NewVideo();
+  // Hades: and the output chosen for this file before, if any, is chosen again (the video settings
+  // of the player; it is checked when its video stream opens)
+  DVBRIDGE::FileOpened(m_item.GetPath().empty() ? m_item.GetDynPath() : m_item.GetPath());
   m_dvNewFile = true;
 #endif
   CFFmpegLog::SetLogLevel(1);
@@ -3653,8 +3656,29 @@ void CVideoPlayer::HandleMessages()
             m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
           }
         }
-        else if (!st.IsCurrent(m_CurrentVideo))
+        else if (!st.IsCurrent(m_CurrentVideo)
+#ifdef HAVE_DVBRIDGE
+                 // Hades: or the same stream, where the user chose another output for the video
+                 // (the video settings of the player, PlayerControl(HadesDVOutput)): what its
+                 // output is is decided where it opens (here, the decoder factory, the decoder),
+                 // so it is opened again at the time it is at, as another video stream would be
+                 || DVChoiceChanged()
+#endif
+        )
         {
+#ifdef HAVE_DVBRIDGE
+          if (st.IsCurrent(m_CurrentVideo))
+          {
+            CLog::Log(LOGINFO,
+                      "DVBridge: the output chosen for this video is taken: its video stream is "
+                      "opened again, and playback goes back to {} ms",
+                      static_cast<int64_t>(GetUpdatedTime()));
+            // (a stream that the demuxer makes Dolby Vision from HDR10 or HDR10+ follows the
+            // choice: CDVDDemuxFFmpeg::DVOutputChoiceChanged())
+            if (m_pDemuxer)
+              m_pDemuxer->DVOutputChoiceChanged();
+          }
+#endif
           CloseStream(m_CurrentVideo, false);
           OpenStream(m_CurrentVideo, st.demuxerId, st.id, st.source);
           CDVDMsgPlayerSeek::CMode mode;
@@ -4996,6 +5020,10 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
 
     if (!player->OpenStream(hint))
       return false;
+#ifdef HAVE_DVBRIDGE
+    // (the decoder factory and the decoder took the choice as it is now)
+    m_dvChoiceOpened = static_cast<int>(DVBRIDGE::GetOutputChoice());
+#endif
 
     player->SendMessage(std::make_shared<CDVDMsgBool>(CDVDMsg::GENERAL_PAUSE, m_displayLost), 1);
 
@@ -5038,6 +5066,13 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
 
   return true;
 }
+
+#ifdef HAVE_DVBRIDGE
+bool CVideoPlayer::DVChoiceChanged() const
+{
+  return m_CurrentVideo.id >= 0 && m_dvChoiceOpened != static_cast<int>(DVBRIDGE::GetOutputChoice());
+}
+#endif
 
 bool CVideoPlayer::IsBlurayInput() const
 {
