@@ -112,6 +112,7 @@ extern "C"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "drm/DVBridgeRefused.h"
+#include "guilib/guiinfo/CoreELECLabels.h"
 #include "settings/DisplaySettings.h"
 #include "rendering/capture/CaptureService.h"
 #include "settings/lib/Setting.h"
@@ -2044,6 +2045,33 @@ std::atomic<int> g_dvStreamOrigin{0};
 std::atomic<bool> g_dvHdr10Needed{false};
 // Hades: a picture of it was refused for its base layer (DVBRIDGE::BaseLayerRefused())
 std::atomic<bool> g_dvBaseRefused{false};
+// Hades: ... and, for the labels named as in the CoreELEC builds (guilib/guiinfo/CoreELECLabels.h,
+// the properties hades.src.*), what the stream is as the demuxer says it and its Dolby Vision
+// configuration record (DVBRIDGE::VideoStreamOpened())
+std::mutex g_dvStreamLabelsLock;
+KODI::GUILIB::GUIINFO::COREELEC::StreamHdr g_dvStreamHdr{
+    KODI::GUILIB::GUIINFO::COREELEC::StreamHdr::NOT_KNOWN};
+KODI::GUILIB::GUIINFO::COREELEC::StreamDV g_dvStreamRecord;
+
+KODI::GUILIB::GUIINFO::COREELEC::StreamHdr LabelsStreamHdr(StreamHdrType type)
+{
+  using KODI::GUILIB::GUIINFO::COREELEC::StreamHdr;
+  switch (type)
+  {
+    case StreamHdrType::HDR_TYPE_NONE:
+      return StreamHdr::NONE;
+    case StreamHdrType::HDR_TYPE_HDR10:
+      return StreamHdr::HDR10;
+    case StreamHdrType::HDR_TYPE_HDR10PLUS:
+      return StreamHdr::HDR10PLUS;
+    case StreamHdrType::HDR_TYPE_DOLBYVISION:
+      return StreamHdr::DOLBYVISION;
+    case StreamHdrType::HDR_TYPE_HLG:
+      return StreamHdr::HLG;
+    default:
+      return StreamHdr::NOT_KNOWN;
+  }
+}
 
 bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 {
@@ -2107,6 +2135,11 @@ void DVBRIDGE::NewVideo()
   g_dvStreamProfile = 0;
   g_dvStreamCompatibility = 0;
   g_dvStreamOrigin = 0;
+  {
+    std::unique_lock lock(g_dvStreamLabelsLock);
+    g_dvStreamHdr = KODI::GUILIB::GUIINFO::COREELEC::StreamHdr::NOT_KNOWN;
+    g_dvStreamRecord = {};
+  }
   g_dvDecoderShortfall = static_cast<int>(DecoderShortfall::NONE);
   g_dvBaseRefused = false;
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
@@ -2143,6 +2176,17 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
   g_dvStreamOrigin = stream.doviMeasured ? 2 : stream.doviFromHdr10Plus ? 1 : 0;
+  std::unique_lock lock(g_dvStreamLabelsLock);
+  g_dvStreamHdr = LabelsStreamHdr(stream.hdrType);
+  const AVDOVIDecoderConfigurationRecord& record = stream.dovi;
+  g_dvStreamRecord = {record.dv_profile,
+                      record.dv_level,
+                      record.dv_bl_signal_compatibility_id,
+                      record.dv_version_major,
+                      record.dv_version_minor,
+                      record.rpu_present_flag != 0,
+                      record.el_present_flag != 0,
+                      record.bl_present_flag != 0};
 }
 
 void DVBRIDGE::BaseLayerRefused()
@@ -5857,10 +5901,23 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.vsif", ""},
       {"hades.dv.composer", ""},
       {"hades.dv.trims", ""}, {"hades.dv.origin", ""}, {"hades.dv.hdr10plus", ""},
+      // Hades: the video stream, for the labels named as in the CoreELEC builds
+      // (Player.Process(video.dovi.profile)... guilib/guiinfo/CoreELECLabels.h)
+      {"hades.src.hdrtype", ""}, {"hades.src.dv", ""},
       // Hades: what the display is sent, for skins (Player.Process(videooutputhdrtype)): native
       // Dolby Vision, or the EOTF of the HDR metadata that Kodi gives the output (SetHDR()), with
       // HDR10+ where its metadata go with it; Kodi's own word for it, not read back from the driver
       {"hades.out.hdrtype", OutputHDRType(native, converted && !convertedSdr && m_dvPlusSending)}};
+  // Hades: what the video stream is (COREELEC::StreamHdrName()), and its Dolby Vision configuration
+  // record where that is its own, not made by Hades of its HDR10+ metadata or measured from its
+  // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened
+  {
+    std::unique_lock lock(g_dvStreamLabelsLock);
+    info["hades.src.hdrtype"] = KODI::GUILIB::GUIINFO::COREELEC::StreamHdrName(
+        g_dvStreamHdr, g_dvStreamOrigin, HDR10PlusInVideo());
+    if (info["hades.src.hdrtype"] == "dolbyvision" && g_dvStreamRecord.profile != 0)
+      info["hades.src.dv"] = KODI::GUILIB::GUIINFO::COREELEC::FormatStreamDV(g_dvStreamRecord);
+  }
   // Hades: a picture rebuilt as HDR10 goes out with HDR10+ metadata measured from it
   // (DVConversionHDR10Plus())
   if (converted && !convertedSdr && m_dvPlusSending)
@@ -5933,7 +5990,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       info["hades.dv.l6"] = StringUtils::Format("{} / {}", d.l6[0], d.l6[1]);
     // Hades: the same L1 as the 12-bit PQ codes of the RPU; the source display of the RPU (min /
     // max nits); the targets of its L2 trims; its blocks and, as the display is sent them, the
-    // blocks of the metadata of the frame
+    // blocks of the metadata of the frame. (Hades: the labels named as in the CoreELEC builds read
+    // hades.dv.l1pq as it is written here, "min / avg / max": COREELEC::Value())
     if (d.l1[0] >= 0)
       info["hades.dv.l1pq"] = StringUtils::Format("{} / {} / {}", d.l1[0], d.l1[1], d.l1[2]);
     if (d.source[0] >= 0)

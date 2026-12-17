@@ -17,6 +17,7 @@
 #include "cores/DataCacheCore.h"
 #include "filesystem/File.h"
 #include "games/tags/GameInfoTag.h"
+#include "guilib/guiinfo/CoreELECLabels.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
@@ -1277,6 +1278,85 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     empty otherwise. `PlayerControl(HadesDVOutput)` lets the user choose another.
 ///     <p><hr>
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videodvoutputchoice `Player.Process(videodvoutputchoice)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.hdr.type)`</b>,
+///                  \anchor Player_Process_video_hdr_type
+///                  _string_,
+///     @return What the video stream that plays is: `SDR`\, `HDR10`\, `HDR10+`\, `Dolby Vision` or
+///     `HLG HDR`; empty while it is not known. HDR10+ while the frames drawn pass on HDR10+
+///     metadata of their own (the demuxer says HDR10 of such a stream); a stream that Hades sends
+///     as Dolby Vision made of its HDR10+ metadata or measured from its picture is `HDR10+` or
+///     `HDR10`. This and the labels below are named as in the CoreELEC builds that have them (avdvplus\, and the cpm
+///     builds it comes from)\, so that skins made for CoreELEC show them; they describe the stream
+///     (how it goes out: `Player.Process(videodvoutput)`\, `videooutputhdrtype`).
+///     `Player.Process(video.source.hdr.type)` is the same: Hades never rewrites the Dolby Vision
+///     of a stream\, and so are the other `video.source.` labels.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_hdr_type `Player.Process(video.hdr.type)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.dovi.profile)`</b>,
+///                  \anchor Player_Process_video_dovi_profile
+///                  _string_,
+///     @return The Dolby Vision profile of the video stream that plays (`5`\, `7`\, `8`...)\, as its
+///     configuration record says (the container's\, or the one that Hades makes of its RPU); `0`
+///     for a stream without Dolby Vision of its own; empty where it is not known. Also
+///     `video.source.dovi.profile`.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_profile `Player.Process(video.dovi.profile)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.dovi.level)`</b>,
+///                  \anchor Player_Process_video_dovi_level
+///                  _string_,
+///     @return The Dolby Vision level of that record; `0` without Dolby Vision; empty where it is not
+///     known. `Player.Process(video.dovi.version.major)` and `video.dovi.version.minor`: its version.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_level `Player.Process(video.dovi.level)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.dovi.bl.signal.compatibility)`</b>,
+///                  \anchor Player_Process_video_dovi_bl_signal_compatibility
+///                  _string_,
+///     @return The compatibility of the base layer in that record (`1` HDR10\, `2` SDR\, `4` HLG\,
+///     `6` Blu-ray HDR10\, `0` none\, as in profile 5); `0` without Dolby Vision; empty where it is
+///     not known. Also `video.source.dovi.bl.signal.compatibility`.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_bl_signal_compatibility `Player.Process(video.dovi.bl.signal.compatibility)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.dovi.has.config)`</b>,
+///                  \anchor Player_Process_video_dovi_has_config
+///                  _string_,
+///     @return `1` where Hades has the Dolby Vision configuration record of the stream\, `0`
+///     otherwise. `Player.Process(video.dovi.rpu.present)`\, `video.dovi.el.present` (also
+///     `video.source.dovi.el.present`) and `video.dovi.bl.present`: the flags of that record\, `1`
+///     or `0`; `0` without Dolby Vision; empty where the record is not known.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_has_config `Player.Process(video.dovi.has.config)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.dovi.el.type)`</b>,
+///                  \anchor Player_Process_video_dovi_el_type
+///                  _string_,
+///     @return The enhancement layer of the Dolby Vision stream: `full` (FEL)\, `minimum` (MEL) or
+///     `none`; `none` also without Dolby Vision. FEL or MEL is known where the layer is drawn
+///     (native output\, or rebuilt as HDR10): elsewhere\, for a stream with an enhancement layer\,
+///     it is empty. Also `video.source.dovi.el.type`.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_el_type `Player.Process(video.dovi.el.type)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(video.dovi.l1.max.nits)`</b>,
+///                  \anchor Player_Process_video_dovi_l1_max_nits
+///                  _string_,
+///     @return The L1 maximum of the RPU of the picture that went out last\, in cd/m2;
+///     `video.dovi.l1.avg.nits` its average and `video.dovi.l1.min.nits` its minimum (to four
+///     decimals); `video.dovi.l1.max.pq`\, `video.dovi.l1.avg.pq` and `video.dovi.l1.min.pq` the
+///     same as 12-bit PQ codes. Known in native Dolby Vision output; empty otherwise.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_video_dovi_l1_max_nits `Player.Process(video.dovi.l1.max.nits)`\endlink
 ///     <p>
 ///   }
 /// \table_end
@@ -11323,6 +11403,9 @@ int CGUIInfoManager::TranslateSingleString(const std::string& strCondition, bool
           if (StringUtils::EqualsNoCase(prop.param(), player_proces.str))
             return player_proces.val;
         }
+        // Hades: the labels named as in the CoreELEC builds (guilib/guiinfo/CoreELECLabels.h)
+        if (const auto label = KODI::GUILIB::GUIINFO::COREELEC::FromName(prop.param()))
+          return PLAYER_PROCESS_COREELEC_FIRST + static_cast<uint32_t>(*label);
       }
       if (prop.num_params() == 1)
       {
