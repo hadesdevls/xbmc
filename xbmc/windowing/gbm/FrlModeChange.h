@@ -20,10 +20,10 @@
  * Hades: the change of mode from a TMDS mode to one over HDMI FRL on nvidia-drm, and what is done
  * when the display engine does not come back from it.
  *
- * The RTX 4080 SUPER of the Hades tests hangs, about once in ten, at the change of mode from the TMDS
+ * An RTX 4080 SUPER hangs, about once in ten, at the change of mode from the TMDS
  * mode of a video (3840x2160 at 23.976 Hz, 297 MHz) back to the 3840x2160 at 120 Hz of the menus,
- * over FRL at 4 lanes of 8 Gb/s: 3 of 31 on 2026-11-12 (driver 620.70.06, 1.0), 1 of 7 on 2026-11-18
- * (1.1). The kernel log of the last one (nvidia-open-kernel-modules-9072) says that the link trained
+ * over FRL at 4 lanes of 8 Gb/s: 3 of 31 with 1.0 (driver 620.70.06), 1 of 7 with the first builds of
+ * 1.1. The kernel log of the last one (nvidia-open-kernel-modules-9072) says that the link trained
  * at the first try in 180 ms, that the display says over SCDC that its four lanes are locked, and
  * that the raster of the head stands at line 0 one second and three seconds after the update went
  * out: the head does not start. Training the link again inside FRL flush mode did not bring it
