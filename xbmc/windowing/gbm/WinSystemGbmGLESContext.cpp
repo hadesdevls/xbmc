@@ -8605,7 +8605,7 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
                         bool trims)
 {
   using namespace KODI::UTILS::PLAYERINFO;
-  const std::string dot = " \xc2\xb7 "; // ·
+  const std::string sep = ", ";
   if (lv.l3)
     info["hades.dv.l3"] = StringUtils::Format("{:+d} / {:+d} / {:+d}", lv.l3Offsets[0],
                                               lv.l3Offsets[1], lv.l3Offsets[2]);
@@ -8613,13 +8613,13 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
     info["hades.dv.l4"] = StringUtils::Format("{:.0f} / {}", PQToNits(lv.l4Anchor), lv.l4Power);
   std::string text;
   for (unsigned int i = 0; i < lv.l8Count; ++i)
-    text += (i ? dot : std::string()) + std::to_string(lv.l8Ids[i]);
+    text += (i ? sep : std::string()) + std::to_string(lv.l8Ids[i]);
   info["hades.dv.l8"] = text;
   if (lv.l9)
     info["hades.dv.l9"] = lv.l9Primaries;
   text.clear();
   for (unsigned int i = 0; i < lv.l10Count; ++i)
-    text += (i ? dot : std::string()) +
+    text += (i ? sep : std::string()) +
             StringUtils::Format("{}: {:.0f}", lv.l10Ids[i], PQToNits(lv.l10MaxPq[i]));
   info["hades.dv.l10"] = text;
   if (lv.l11)
@@ -8950,7 +8950,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     std::string targets;
     const int trims = std::min(d.l2Trims, static_cast<int>(CDVBridgeGLES::PresentedDetail::MAX_BLOCKS));
     for (int i = 0; i < trims; ++i)
-      targets += StringUtils::Format("{}{:.0f}", i ? " \xc2\xb7 " : "", PQToNits(d.l2Targets[i])); // ·
+      targets += StringUtils::Format("{}{:.0f}", i ? ", " : "", PQToNits(d.l2Targets[i]));
     info["hades.dv.l2targets"] = targets;
     const auto rpu = CountLevels(d.levels, d.levelCount);
     info["hades.dv.blocks"] = DescribeLevels(rpu);

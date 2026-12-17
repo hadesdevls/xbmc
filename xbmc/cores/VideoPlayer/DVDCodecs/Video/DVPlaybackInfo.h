@@ -18,13 +18,13 @@ struct CDVPlaybackInfo
     {
       if ((output & FEL) && source.find("FEL") == std::string::npos)
         source += " FEL";
-      return source + ((output & SDR) ? " · SDR" : " · HDR10");
+      return source + ((output & SDR) ? ", SDR" : ", HDR10");
     }
     if (!(output & HDMI))
       return source;
     if ((output & FEL) && source.find("FEL") == std::string::npos)
       source += " FEL";
-    source += (output & CM4) ? " · CM4" : " · CM2.9";
-    return source + " · HDMI DV";
+    source += (output & CM4) ? ", CM4" : ", CM2.9";
+    return source + ", HDMI DV";
   }
 };
