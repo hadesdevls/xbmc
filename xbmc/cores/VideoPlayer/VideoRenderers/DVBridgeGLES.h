@@ -563,6 +563,9 @@ private:
   //! Hades: the check of the GUI cache (advancedsettings.xml dvguicachecheck): frames, tiles copied,
   //! tiles packed into it and tiles copied that were not the bytes packed again, since the last line
   bool m_guiCacheCheck = false;
+  //! Hades: Initialize() said that the rows of 4:2:2 chroma are made by the compute pass
+  //! (dvcomputerows); LogNotes() says once if it fails afterwards
+  bool m_computeRowsSaid = false;
   unsigned m_guiCacheFrames = 0;
   unsigned long long m_guiCacheTiles[3] = {0, 0, 0};
   bool m_guiCacheDiffered = false;
