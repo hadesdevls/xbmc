@@ -2171,6 +2171,10 @@ bool CApplication::Stop(int exitCode)
     // cancel any jobs from the jobmanager
     CServiceBroker::GetJobManager()->CancelJobs();
 
+    // Hades: the readings of a Matroska file's editions that were left running (cancelled, or past
+    // their deadline) stop before the network services and the SMB client below go away
+    MKV_EDITIONS::StopReadings();
+
     CServiceBroker::GetAppMessenger()->Cleanup();
 
     m_ServiceManager->GetNetwork().NetworkMessage(CNetworkBase::SERVICES_DOWN, 0);
