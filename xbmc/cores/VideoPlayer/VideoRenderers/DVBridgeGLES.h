@@ -81,6 +81,8 @@ public:
   bool PrepareGraphics(int whitePercent, bool newScene);
   //! ... what those metadata say (for the log)
   static bool GraphicsRange(int whitePercent, dvbridge_graphics_range& range);
+  //! Hades: enhancement, the enhancement layer of the picture; with layerWithoutResidual it is left
+  //! aside (its RPU says that it carries no residual) and only told of in the log (ReportLayers())
   bool PrepareHardware(const Layer& base, const AVFrame* enhancement,
                        const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false,
                        bool layerWithoutResidual = false, bool layerNotDecoded = false);
@@ -525,6 +527,17 @@ private:
   DVBRIDGE::DiagnosticFailures m_failures;
   unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some
   bool m_reportedFrame{false};
+  //! Hades: the layers of the video and the RPU of its first picture drawn, in the log once a video,
+  //! whichever bridge draws it (DVBridgeLayers.h). layer: the enhancement layer as imported, or nullptr;
+  //! layerFrame: that layer as decoded (also one set aside, or one that could not be imported), or
+  //! nullptr; layerMapping: its dma-buf mapping (dvbridge_dmabuf::mapping), or nullptr
+  static void ReportLayers(const Layer& base,
+                           const Layer* layer,
+                           const AVFrame* layerFrame,
+                           const AVFrame* layerMapping,
+                           bool layerNotDecoded,
+                           bool layerSetAside,
+                           const CDVMetadataBuffer& metadata);
   // All methods, including destruction, require the owning GL context/thread.
   pl_log m_log = nullptr; //!< libplacebo's warnings and errors, into Kodi's log
   std::atomic<unsigned int> m_logMessages{0}; //!< libplacebo messages of this renderer
