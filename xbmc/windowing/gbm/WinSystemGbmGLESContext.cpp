@@ -2661,11 +2661,6 @@ bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
   // (Hades: not a picture bigger than the raster that the output carries, decided here, before the
   // display enters Dolby Vision: DVBRIDGE::SourceFitsRaster())
   const bool fits = DVBRIDGE::SourceFitsRaster(stream.width, stream.height);
-  if (!fits && stream.dovi.dv_profile != 0 && !anyMode)
-    CLog::Log(LOGINFO,
-              "DVBridge: native Dolby Vision output is not used for this video: its picture is "
-              "{}x{}, and the output carries at most 3840x2160. It plays as Kodi plays it",
-              stream.width, stream.height);
   const bool eligible =
       chosen && NativeDVEligible(stream.dovi.dv_profile != 0, software, stream.interlaced,
                                  !stream.stereo_mode.empty(), anyMode, fits);
@@ -2690,11 +2685,6 @@ bool PictureEligible(const VideoPicture* picture, bool anyMode)
                                                      static_cast<int>(picture->iHeight)));
 }
 } // namespace
-
-bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
-{
-  return StreamEligible(stream, false);
-}
 
 bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
 {
@@ -5150,8 +5140,20 @@ void DVBRIDGE::VideoOpened()
     window->DVVideoOpened();
 }
 
-void DVBRIDGE::DolbyVisionWithoutNativeOutput()
+void DVBRIDGE::DolbyVisionWithoutNativeOutput(const CDVDStreamInfo& stream)
 {
+  // Hades: what in the stream itself keeps the bridge from it, once a video; and then the user is
+  // not told to change the display, which would not bring Dolby Vision to this video
+  const StreamKeptOut kept = StreamKeptOutOf(
+      stream.dovi.dv_profile != 0, (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+      stream.interlaced, !stream.stereo_mode.empty(),
+      SourceFitsRaster(stream.width, stream.height));
+  if (kept != StreamKeptOut::NONE)
+  {
+    CLog::Log(LOGINFO, "DVBridge: {}",
+              StreamKeptOutReason(kept, stream.width, stream.height, stream.stereo_mode));
+    return;
+  }
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
     window->DVStreamWithoutNativeOutput();
 }

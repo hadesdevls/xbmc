@@ -340,7 +340,6 @@ inline bool TransportRateNeeds2160p60(double refresh)
 bool DisplayTakesRate(double refresh);
 
 //! Native output now, in the current output mode (the renderer's question).
-bool WantsNativeOutput(const CDVDStreamInfo& stream);
 bool WantsNativeOutput(const VideoPicture* picture);
 //! Native output in a transport mode, whatever the current mode: the stream and the decoder set
 //! up for it (dual-layer decoding, mode selection) before the output switches to that mode.
@@ -377,10 +376,71 @@ unsigned int VideoNumber();
 //! The video opened (its input and demuxer): after a failure, it counts towards trying native
 //! output again.
 void VideoOpened();
-//! A Dolby Vision video opened without native output (VideoPlayer, once per file): when the display
-//! offers Dolby Vision Low-Latency only (a TV input in its game mode, or a display that has no
-//! other form), the user is told why, once for that state of the display.
-void DolbyVisionWithoutNativeOutput();
+//! Hades: what in a Dolby Vision video stream itself keeps the bridge from it, whatever the
+//! display and the settings say (StreamKeptOutOf())
+enum class StreamKeptOut
+{
+  NONE,
+  INTERLACED, //!< interlaced: neither native output nor the reconstruction takes it
+  STEREO, //!< 3D, two views: neither native output nor the reconstruction takes it
+  RASTER, //!< larger than native output takes in (SourceFitsRaster())
+};
+
+/*!
+ * \brief Hades: what in a Dolby Vision video stream, as it opens, keeps it from the bridge
+ *        whatever the display and the settings say: the conditions of Eligible() and
+ *        ConversionEligible() that are the stream's own
+ * \param dolbyVision the stream is Dolby Vision (its configuration record has a profile)
+ * \param softwareProbe a probe decoded in software (thumbnails, details): nothing is said of it
+ *
+ * Said once a video (DolbyVisionWithoutNativeOutput()): an interlaced or 3D Dolby Vision video
+ * played from its base layer without a word in the log, and the line for a picture larger than
+ * native output takes in was in a function that nothing called.
+ */
+constexpr StreamKeptOut StreamKeptOutOf(
+    bool dolbyVision, bool softwareProbe, bool interlaced, bool stereo, bool fitsRaster)
+{
+  if (!dolbyVision || softwareProbe)
+    return StreamKeptOut::NONE;
+  return interlaced    ? StreamKeptOut::INTERLACED
+         : stereo      ? StreamKeptOut::STEREO
+         : !fitsRaster ? StreamKeptOut::RASTER
+                       : StreamKeptOut::NONE;
+}
+
+//! Hades: the line of the log for what StreamKeptOutOf() found ("" for NONE)
+inline std::string StreamKeptOutReason(StreamKeptOut why,
+                                       int width,
+                                       int height,
+                                       const std::string& stereoMode)
+{
+  switch (why)
+  {
+    case StreamKeptOut::INTERLACED:
+      return "Dolby Vision is not used for this video, natively or reconstructed: it is "
+             "interlaced, and the bridge takes progressive pictures only. It plays as Kodi plays "
+             "it, from its base layer";
+    case StreamKeptOut::STEREO:
+      return "Dolby Vision is not used for this video, natively or reconstructed: it is 3D (" +
+             stereoMode +
+             "), and the bridge takes the pictures of one view only. It plays as Kodi plays it, "
+             "from its base layer";
+    case StreamKeptOut::RASTER:
+      return "native Dolby Vision output is not used for this video: its picture is " +
+             std::to_string(width) + "x" + std::to_string(height) +
+             ", and native output takes pictures up to " + std::to_string(SOURCE_MAX_WIDTH) + "x" +
+             std::to_string(SOURCE_MAX_HEIGHT) +
+             " (scaled to the 3840x2160 of the transport). It plays as Kodi plays it";
+    default:
+      return "";
+  }
+}
+
+//! A Dolby Vision video opened without native output (VideoPlayer, once per file): what in the
+//! stream itself keeps the bridge from it is said in the log (StreamKeptOutOf()); else, when the
+//! display offers Dolby Vision Low-Latency only (a TV input in its game mode, or a display that has
+//! no other form), the user is told why, once for that state of the display.
+void DolbyVisionWithoutNativeOutput(const CDVDStreamInfo& stream);
 
 //! Hades: what the settings say of a Dolby Vision stream that is not sent natively
 enum class ConversionSetting
@@ -1448,6 +1508,17 @@ bool ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod);
 bool WantsConversion(const VideoPicture* picture, int toneMapMethod);
 //! Such pictures could not be shown (the renderer says so): not tried again in this video.
 void ConversionFailed(const char* reason);
+//! Hades: what the renderer says when it gives the bridge's pictures of a video up
+//! (ConversionFailed(), PlainMappingFailed()) where the last one it could not draw was a field:
+//! Kodi then deinterlaces in the renderer and draws each field alone (RENDER_FLAG_TOP, _BOT), and
+//! the bridge draws whole frames only; else what it says of itself (the line said "could not be
+//! reconstructed" for those too)
+constexpr const char* RendererFailureReason(bool field, const char* otherwise)
+{
+  return field ? "its pictures are drawn as fields (deinterlaced by the renderer), and the bridge "
+                 "draws whole frames only"
+               : otherwise;
+}
 //! Hades: the renderer's question for a picture that is not reconstructed (PlainMappingEligible()),
 //! by the tone mapping method of its video (ETONEMAPMETHOD) and the output as it is now
 bool WantsPlainMapping(const VideoPicture* picture, int toneMapMethod);
