@@ -1407,6 +1407,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvCpuPictures = false;
   m_dvRpuBack = DV_RPU_BACK;
   m_dvRpuReturns = 0;
+  m_dvBackAfterReset = false;
   m_dvNativeOutput = false;
   m_dvConvert = false;
   m_dvConvertSdr = false;
@@ -2052,15 +2053,18 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   else
   {
     m_dvMissingRpu = 0;
-    if (m_dvOrdinary && ++m_dvPresentRpu == m_dvRpuBack)
+    const unsigned int back =
+        DVBRIDGE::RpuBackNeeded(m_dvRpuBack, DV_RPU_BACK, m_dvBackAfterReset);
+    if (m_dvOrdinary && ++m_dvPresentRpu == back)
     {
       CLog::Log(LOGINFO, "DV: Dolby Vision metadata is back ({} consecutive pictures); {} again",
-                m_dvRpuBack,
+                back,
                 m_dvNativeOutput ? "native output"
                 : m_dvConvertSdr ? "reconstructed and mapped to SDR"
                                  : "reconstructed for HDR10");
       ++m_dvRpuReturns;
       m_dvOrdinary = false;
+      m_dvBackAfterReset = false;
     }
   }
   if (!m_dvOrdinary)
@@ -2833,6 +2837,9 @@ void CDVDVideoCodecFFmpeg::Reset()
   m_dvLayerEnded = false;
   m_dvMissingRpu = 0;
   m_dvPresentRpu = 0;
+  // (Hades: a stream on the ordinary output since its metadata went missing returns with the
+  // pictures of a first return: DVBRIDGE::RpuBackNeeded())
+  m_dvBackAfterReset = m_dvOrdinary;
   m_dvLateInRow = 0;
   // (Hades: the first picture after it refreshes the scene, and none gets metadata from before)
   dvbridge_hdr10plus_scene_reset(m_dvHdr10PlusScene);

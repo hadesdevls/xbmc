@@ -107,6 +107,8 @@ protected:
   unsigned int m_dvPresentRpu{0}; //!< consecutive DV pictures with their RPU, while ordinary
   unsigned int m_dvRpuBack{48}; //!< pictures with their RPU needed to return to native output
   unsigned int m_dvRpuReturns{0}; //!< returns to native output after the RPU was missing
+  //! Hades: no return since a reset that found the stream ordinary (DVBRIDGE::RpuBackNeeded())
+  bool m_dvBackAfterReset{false};
   unsigned int m_dvLate{0}; //!< base pictures whose enhancement picture was late or missing
   unsigned int m_dvLateInRow{0}; //!< the same, in a row
   //! what the player had taken off the times of the last packet, when one has come since the

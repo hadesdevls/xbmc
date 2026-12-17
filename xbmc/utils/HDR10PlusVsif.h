@@ -261,6 +261,9 @@ inline Payload WithGraphicsOverlay(Payload p, bool overlay)
  * pictures in a row with metadata, twice as many each time it leaves again, up to BACK_MAX, so
  * that metadata that keeps coming and going does not switch the output back and forth. A stream
  * whose first pictures have none (fewer than MISSING_MAX) starts HDR10+ with the first that has.
+ * After a flush (a seek), the first return asks for BACK pictures at most, as a first return of
+ * the stream does: the stretch whose metadata came and went is another part of the video. The
+ * count before the flush goes on from there, should it leave again.
  *
  * A stream may lack it: an AV1 one may not (HDR10+ AV1 Metadata Handling Specification v1.0.1,
  * 2.2.2: one HDR10+ metadata OBU for each shown frame), and FFmpeg's HEVC decoder gives the
@@ -308,6 +311,7 @@ public:
     m_present = 0;
     m_last.reset();
     m_lastStale = false;
+    m_backAfterFlush = m_absent;
   }
 
   //! A new stream
@@ -343,11 +347,14 @@ private:
     m_missing = 0;
     if (m_absent)
     {
-      if (++m_present < m_back)
+      // (Hades: the first return after a flush, as a first return of the stream)
+      const unsigned int back = m_backAfterFlush ? std::min(m_back, BACK) : m_back;
+      if (++m_present < back)
         return std::nullopt;
       m_absent = false;
+      m_backAfterFlush = false;
       ++m_returns;
-      m_message = std::to_string(m_back) + " pictures in a row with HDR10+ metadata: HDR10+";
+      m_message = std::to_string(back) + " pictures in a row with HDR10+ metadata: HDR10+";
     }
     m_last = own;
     m_lastStale = false;
@@ -362,6 +369,8 @@ private:
   unsigned int m_back = BACK;
   unsigned int m_returns = 0;
   bool m_absent = false;
+  //! Hades: HDR10+ was left when a flush came, and has not come back since
+  bool m_backAfterFlush = false;
   bool m_refusedTold = false; //!< Hades: a refusal of MakeVsif() was told in this stream
   std::string m_message;
 };

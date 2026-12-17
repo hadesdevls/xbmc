@@ -73,6 +73,24 @@ constexpr bool RpuRepeated(bool hevc, bool codedRpu)
 }
 
 /*!
+ * \brief Hades: the pictures in a row with their own Dolby Vision metadata after which a stream that
+ *        went to the ordinary output because its metadata went missing returns to native output
+ *        (or to the reconstruction)
+ * \param back the count of the stream: first, twice as many each time it left again
+ * \param first the count of a first return
+ * \param afterReset no return since a reset (a seek) that found the stream on the ordinary output
+ *
+ * After a seek the first return asks for no more than a first return of the stream does: the stretch
+ * whose metadata came and went is another part of the video, and the doubled count (up to a minute
+ * of film) took the metadata of the part played now away. A stream whose metadata go on coming and
+ * going after the seek leaves again with its count of before, doubled, as in continuous playback.
+ */
+constexpr unsigned int RpuBackNeeded(unsigned int back, unsigned int first, bool afterReset)
+{
+  return afterReset && first < back ? first : back;
+}
+
+/*!
  * \brief Hades: whether FFmpeg read the RPU that came with a picture as coded
  *        (AV_FRAME_DATA_DOVI_RPU_BUFFER: the RPU of an HEVC access unit, after its NAL header)
  *
