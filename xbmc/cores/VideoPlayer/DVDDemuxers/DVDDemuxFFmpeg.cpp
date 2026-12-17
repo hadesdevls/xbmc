@@ -130,6 +130,22 @@ bool AttachmentIsFont(const AVDictionaryEntry* dict)
   }
   return false;
 }
+
+// Hades: the codecs whose rate BlurayVc1Rate.h looks at
+KODI::BLURAYVC1::Codec FieldRateCodecOf(AVCodecID codec)
+{
+  switch (codec)
+  {
+    case AV_CODEC_ID_VC1:
+      return KODI::BLURAYVC1::Codec::VC1;
+    case AV_CODEC_ID_H264:
+      return KODI::BLURAYVC1::Codec::H264;
+    case AV_CODEC_ID_MPEG2VIDEO:
+      return KODI::BLURAYVC1::Codec::MPEG2;
+    default:
+      return KODI::BLURAYVC1::Codec::OTHER;
+  }
+}
 } // namespace
 
 std::string CDemuxStreamAudioFFmpeg::GetStreamName()
@@ -4356,10 +4372,11 @@ void CDVDDemuxFFmpeg::RestoreProbedStreamParameters()
         cur->color_space = probed->color_space;
       if (cur->chroma_location == AVCHROMA_LOC_UNSPECIFIED)
         cur->chroma_location = probed->chroma_location;
-      // Hades: the rate that the sequence header of a VC-1 stream declares: only the analysis fills
-      // it in, and AddStream() needs it to tell FFmpeg's field rate from the stream's own
-      // (BlurayVc1Rate.h)
-      if (cur->codec_id == AV_CODEC_ID_VC1 && (cur->framerate.num == 0 || cur->framerate.den == 0))
+      // Hades: the rate that the header of a VC-1, H.264 or MPEG-2 stream declares: only the
+      // analysis fills it in, and AddStream() needs it to tell FFmpeg's field rate from the stream's
+      // own (BlurayVc1Rate.h)
+      if (KODI::BLURAYVC1::DeclaredRateKept(FieldRateCodecOf(cur->codec_id)) &&
+          (cur->framerate.num == 0 || cur->framerate.den == 0))
         cur->framerate = probed->framerate;
 
       if (st->r_frame_rate.num == 0 || st->r_frame_rate.den == 0)
@@ -4495,27 +4512,38 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
         // Hades: a VC-1 stream whose rate FFmpeg gives as its field rate, because its analysis stopped
         // before the third picture or, in a file opened again, its codec context has not read the
         // header yet (BlurayVc1Rate.h): the rate its sequence header declares, where the disc's
-        // playlist declares it too, or, in a file of MPEG-TS (a .m2ts of a disc, a .ts), by itself
-        if (pStream->codecpar->codec_id == AV_CODEC_ID_VC1)
+        // playlist declares it too, or, in a file of MPEG-TS (a .m2ts of a disc, a .ts), by itself;
+        // and the same for an interlaced H.264 or MPEG-2 stream of a file of MPEG-TS, whose field
+        // rate VideoPlayer would double for the mode (100 Hz for 1080i25)
+        const KODI::BLURAYVC1::Codec fieldRateCodec = FieldRateCodecOf(pStream->codecpar->codec_id);
+        bool disc = false;
+#ifdef HAVE_LIBBLURAY
+        disc = m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY);
+#endif
+        const bool transportStream = KODI::BLURAYVC1::IsTransportStream(
+            m_pFormatContext->iformat ? m_pFormatContext->iformat->name : nullptr);
+        const AVFieldOrder fieldOrder = pStream->codecpar->field_order;
+        if (KODI::BLURAYVC1::Looked(fieldRateCodec, disc, transportStream,
+                                    fieldOrder == AV_FIELD_TT || fieldOrder == AV_FIELD_BB ||
+                                        fieldOrder == AV_FIELD_TB || fieldOrder == AV_FIELD_BT))
         {
           const AVRational declared = pStream->codecpar->framerate;
           KODI::BLURAYVC1::Rate stated;
           const char* by = nullptr;
-          bool disc = false;
 #ifdef HAVE_LIBBLURAY
-          if (m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY))
+          if (disc)
           {
-            disc = true;
             const auto bluray = std::static_pointer_cast<CDVDInputStreamBluray>(m_pInput);
             if (bluray->GetVideoStreamRate(pStream->id, stated.num, stated.den))
               by = "its sequence header and the disc's playlist declare";
           }
 #endif
-          if (!disc && KODI::BLURAYVC1::IsTransportStream(
-                           m_pFormatContext->iformat ? m_pFormatContext->iformat->name : nullptr))
+          if (!disc && transportStream)
           {
             stated = {declared.num, declared.den};
-            by = "its sequence header declares";
+            by = fieldRateCodec == KODI::BLURAYVC1::Codec::H264
+                     ? "its sequence parameter set declares"
+                     : "its sequence header declares";
           }
           if (by && KODI::BLURAYVC1::IsFieldRate(
                         {frameRate.num, frameRate.den},
@@ -4524,9 +4552,13 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           {
             CLog::Log(
                 LOGINFO,
-                "CDVDDemuxFFmpeg::AddStream - stream {}: VC-1 at {}/{} from FFmpeg, twice the "
+                "CDVDDemuxFFmpeg::AddStream - stream {}: {} at {}/{} from FFmpeg, twice the "
                 "{}/{} that {} ({}): {}/{} is taken",
-                pStream->index, frameRate.num, frameRate.den, stated.num, stated.den, by,
+                pStream->index,
+                fieldRateCodec == KODI::BLURAYVC1::Codec::VC1    ? "VC-1"
+                : fieldRateCodec == KODI::BLURAYVC1::Codec::H264 ? "H.264"
+                                                                 : "MPEG-2",
+                frameRate.num, frameRate.den, stated.num, stated.den, by,
                 pStream->avg_frame_rate.num > 0 && pStream->avg_frame_rate.den > 0
                     ? "FFmpeg has not read the header again since the file was opened again"
                     : "FFmpeg's analysis ended before it had the average rate",
