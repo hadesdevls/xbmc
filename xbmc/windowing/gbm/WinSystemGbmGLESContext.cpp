@@ -351,7 +351,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // of mode turned it off and on again (CModeChangeHold::DVRestoreInNewWindow()).
   bool restoreInNewWindow = false;
   if ((m_dvEndDeferred || m_dvMovePending || m_dvStartWaits || m_dvMenus) &&
-      DVModeChangeJoins(m_dvState, res))
+      DVModeChangeJoins(m_outputHandover, res))
   {
     // Hades: the frame that marks the end of the signal (video/dveos, off by default) goes first,
     // as the last frame of the transport, in the mode on the output: once the mode of res is
@@ -365,7 +365,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
     OnLostDevice();
     m_displayLostSent = true;
     before = m_DRM->GetSelectedMode();
-    restoreInNewWindow = DVRestoreInNewWindow(m_dvState, res);
+    restoreInNewWindow = DVRestoreInNewWindow(m_outputHandover, res);
     if (restoreInNewWindow)
     {
       // (the flip of the last transport frame, before the window of its buffers goes)
@@ -555,7 +555,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     SendDisplayReset();
     return;
   }
-  if (m_dvState.Captured() && m_dvRepeat)
+  if (m_outputHandover.HoldsOutput() && m_dvRepeat)
   {
     // Hades: the picture on the screen is the one this frame would draw (RenderDVBridge())
     m_dvRepeat = false;
@@ -564,7 +564,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     return;
   }
   m_dvRepeat = false;
-  if (m_dvState.Captured())
+  if (m_outputHandover.HoldsOutput())
   {
     m_videoLagPendingNs = 0; // (Hades: the ordinary output has no commit whose flip is to come)
     const bool attempted = m_dvFrame && m_dvBridge;
@@ -698,14 +698,14 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         flip.fenced = fenced;
         flip.ahead = ahead;
         const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-        plainFrame = m_dvState.TransportLive() && atomic && !atomic->HasPendingRequest();
+        plainFrame = m_outputHandover.TransportOn() && atomic && !atomic->HasPendingRequest();
         // Hades: the frame that sets up the transport is a full modeset with every backend: told
         // as a change of mode (CHeldModeAnnouncement::Modeset()). It is not presented a frame
         // ahead (DVAheadWanted() waits for the transport).
-        if (!m_dvState.TransportLive())
+        if (!m_outputHandover.TransportOn())
           m_modeAnnounce.Modeset();
         AnnounceHeldModeChange(true);
-        presented = FlipDVBridgePage(m_dvState, false, &flip);
+        presented = FlipDVBridgePage(m_outputHandover, false, &flip);
         presentedAhead = presented && flip.ahead;
         // Hades: a frame ahead that is the first after a seek: the time between its flip and the
         // one before it is the seek's (DVAheadFlipped())
@@ -744,7 +744,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         if (presented && !m_dvSignalling)
         {
           m_dvSignalling = true;
-          if (m_dvState.CapturedHdr10Tunnel())
+          if (m_outputHandover.HeldHdr10Tunnel())
             CLog::Log(
                 LOGINFO,
                 "DVBridge: HDR over the tunnel started: the picture goes out as YCbCr 4:2:2 at 12 "
@@ -768,7 +768,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
                       plainFrame ? "of the picture alone" : "that carried more than the picture");
           // Hades: with the older signalling, what goes out, and what to turn off where the TV
           // does not take it (nothing here can tell)
-          if (m_dvState.CapturedHdmi14b())
+          if (m_outputHandover.HeldHdmi14b())
             TellHdmi14bStart();
           m_dvStats = {};
           m_dvStats.start = std::chrono::steady_clock::now();
@@ -1184,7 +1184,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       ResetOutputDepth();
     }
     if ((eotf == KODI::UTILS::Eotf::PQ || eotf == KODI::UTILS::Eotf::HLG) &&
-        !m_dvState.Captured() && !m_dvSignalling)
+        !m_outputHandover.HoldsOutput() && !m_dvSignalling)
     {
       if (DVDepth expected = DVDepth::UNKNOWN;
           m_outDepth.compare_exchange_strong(expected, DVDepth::PENDING))
@@ -1192,7 +1192,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       if (m_outDepth == DVDepth::PENDING)
         ProbeOutputDepth();
     }
-    else if (eotf == KODI::UTILS::Eotf::TRADITIONAL_SDR && !m_dvState.Captured() &&
+    else if (eotf == KODI::UTILS::Eotf::TRADITIONAL_SDR && !m_outputHandover.HoldsOutput() &&
              !m_dvSignalling)
       ProbeHdr10DepthAhead();
 #endif
@@ -1685,7 +1685,7 @@ void CWinSystemGbmGLESContext::RelinkOutputFacts(HOTPLUG_RELINK::Facts& facts, i
                                            .count()
                                      : -1;
 #ifdef HAVE_DVBRIDGE
-  facts.nativeDV = m_dvState.Captured() && !m_dvMenus;
+  facts.nativeDV = m_outputHandover.HoldsOutput() && !m_dvMenus;
 #endif
 }
 
@@ -1899,9 +1899,9 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
       m_compositeShaderLimited = UseLimitedColor();
       if (m_compositeShaderLimited
 #ifdef HAVE_DVBRIDGE
-          && !m_dvState.Captured()
+          && !m_outputHandover.HoldsOutput()
 #endif
-          )
+      )
       {
         defines += "#define KODI_LIMITED_RANGE 1\n";
         m_compositeLimited = true;
@@ -2068,7 +2068,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   }
   DVGuiReuseTell();
   // Hades: the HDR composite (not native output) is told in a line of its own
-  if (!m_dvState.Captured())
+  if (!m_outputHandover.HoldsOutput())
   {
     m_dvGuiReuse.HdrFrame(m_guiReusing);
     const auto now = std::chrono::steady_clock::now();
@@ -2180,7 +2180,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
   GLint previousFramebuffer = 0;
   GLint previousViewport[4]{};
   GLboolean previousScissor = GL_FALSE;
-  const bool dvComposite = m_dvState.Captured();
+  const bool dvComposite = m_outputHandover.HoldsOutput();
   if (dvComposite)
   {
     // Hades: a frame of the menus in Dolby Vision: the black picture that the GUI is drawn into
@@ -4781,7 +4781,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
 {
   m_dvBeginCode = "";
   // Hades: the output captured is of the other kind than this video's: put back first
-  if (m_dvState.Captured() && m_dvState.CapturedHdr10Tunnel() != hdr10Tunnel && !EndDVBridge())
+  if (m_outputHandover.HoldsOutput() && m_outputHandover.HeldHdr10Tunnel() != hdr10Tunnel &&
+      !EndDVBridge())
     return DVBridgeBeginRejected("the-output-of-the-other-kind-could-not-be-put-back");
   if (hdr10Tunnel ? Hdr10TunnelDisabled() : NativeDVOutputDisabled())
     return DVBridgeBeginRejected("disabled-after-a-failure");
@@ -4789,7 +4790,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
       GetOutputBitDepth() != 8 ||
       m_renderableType != EGL_OPENGL_ES3_BIT)
     return DVBridgeBeginRejected("output-mode-depth-or-gles3");
-  if (m_dvState.Captured())
+  if (m_outputHandover.HoldsOutput())
   {
     if (m_dvBridge && m_guiCompositing && m_compositeShader)
       return true;
@@ -4819,13 +4820,13 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
   // Hades: ... or the HDMI 1.4b signalling, where the display asks for it and it is turned on
   // (fail closed where the driver cannot send it: the capture says so)
   const bool hdmi14b = !hdr10Tunnel && NativeDVHdmi14b();
-  if (!m_dvState.Captured() &&
-      !m_dvState.Capture(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b, hdr10Tunnel))
+  if (!m_outputHandover.HoldsOutput() &&
+      !m_outputHandover.TakeOver(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b, hdr10Tunnel))
   {
     // Hades: what the output lacks, in the log, and a reason of its own on the Dolby Vision page of
     // the player information (DVBeginRejectedCode())
     m_dvBeginCode = "capture";
-    return DVBridgeBeginRejected("output-state-capture", m_dvState.CaptureFailure());
+    return DVBridgeBeginRejected("output-state-capture", m_outputHandover.TakeOverFailure());
   }
   // Hades: the end of the HDR signalling of the video before still waits (CModeChangeHold, STOP):
   // what the capture kept to put back is what the screen has, not what Kodi has asked for since,
@@ -4850,7 +4851,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
 
 bool CWinSystemGbmGLESContext::Hdr10TunnelOwnsOutput() const
 {
-  return m_dvState.CapturedHdr10Tunnel();
+  return m_outputHandover.HeldHdr10Tunnel();
 }
 
 // Hades: what the ordinary output sends of HDR10 in a mode, asked once for each mode with a
@@ -4920,7 +4921,7 @@ int CWinSystemGbmGLESContext::Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mod
   // captured: the answer is that of the ordinary configuration. Not asked then: the verdict stays
   // "not
   // known" and is asked again with the next picture.)
-  if (!connector || !drm->SelectedModeOnOutput() || m_dvState.Captured() ||
+  if (!connector || !drm->SelectedModeOnOutput() || m_outputHandover.HoldsOutput() ||
       !connector->SupportsProperty(guard) ||
       !connector->SupportsProperty(DVBRIDGE::LINK::PROPERTY) ||
       !connector->SupportsProperty("HDR_OUTPUT_METADATA") ||
@@ -5020,8 +5021,9 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
   const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
   if (connector)
   {
-    in.kernelBackend = CDVBridgeState::GetBackend(*connector) == CDVBridgeState::Backend::KERNEL;
-    in.hasProperty = CDVBridgeState::SupportsHdr10Tunnel(*connector);
+    in.kernelBackend =
+        COutputHandover::DriverOf(*connector) == COutputHandover::Driver::KMS_PROPERTIES;
+    in.hasProperty = COutputHandover::SupportsHdr10Tunnel(*connector);
     in.hdmiTmds = connector->GetType().rfind("HDMI", 0) == 0;
   }
   const bool pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
@@ -5326,7 +5328,7 @@ void CWinSystemGbmGLESContext::DVLearnBegin()
 bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
 {
   CLog::Log(LOGDEBUG, "DVBridge: output transition picture={} dv_requested={} state_captured={}",
-            picture != nullptr, DVBridgeRequested(picture), m_dvState.Captured());
+            picture != nullptr, DVBridgeRequested(picture), m_outputHandover.HoldsOutput());
   // Hades: whether the output of a video is set up (CDVStartSignal)
   m_videoOutputUp = picture != nullptr;
   // Hades: the output of a video goes (its renderer ends): the end of its HDR signalling may wait
@@ -5339,9 +5341,10 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // Hades: the menus in Dolby Vision (CDVMenus): a video whose renderer draws natively, in the surface of the
   // menus, in the Standard mode that they go out in, takes the output over from them: nothing is restored, and
   // the TV keeps its picture mode
-  if (picture && m_dvMenus && !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b() &&
-      !m_dvState.CapturedHdr10Tunnel() && !NativeDVLowLatency() && !NativeDVHdmi14b() &&
-      CDVModeMove::HandsOver(m_dvState.Captured(), true, m_dvRendererNative,
+  if (picture && m_dvMenus && !m_outputHandover.HeldLowLatency() &&
+      !m_outputHandover.HeldHdmi14b() && !m_outputHandover.HeldHdr10Tunnel() &&
+      !NativeDVLowLatency() && !NativeDVHdmi14b() &&
+      CDVModeMove::HandsOver(m_outputHandover.HoldsOutput(), true, m_dvRendererNative,
                              VideoOutputKeepsSurface(picture), true))
   {
     DVMenusHandToVideo();
@@ -5354,7 +5357,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // (Hades: or the output set up with the Dolby Vision signal for this video, CDVStartSignal)
   if (const bool waiting = m_dvEndDeferred || m_dvHandOver || m_dvStartWaits;
       picture && waiting &&
-      CDVModeMove::HandsOver(m_dvState.Captured(), true, m_dvRendererNative,
+      CDVModeMove::HandsOver(m_outputHandover.HoldsOutput(), true, m_dvRendererNative,
                              VideoOutputKeepsSurface(picture), waiting))
   {
     const bool started = m_dvStartWaits.exchange(false);
@@ -5399,7 +5402,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // its surface: see EndDVBridgeAfterVideo().)
   // (Hades: nor when the output went back to the menus in Dolby Vision at the end of the video:
   // DVMenusAfterVideo())
-  if (m_dvState.Captured() &&
+  if (m_outputHandover.HoldsOutput() &&
       !((m_dvEndDeferred || m_dvMenus) && !picture && VideoOutputKeepsSurface(picture)) &&
       !EndDVBridge())
     return false;
@@ -5410,7 +5413,7 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
 {
   // Only a frame that was composed has its picture there: one drawn directly exists as the
   // transport only. RenderDVBridge() composes the frame that a capture waits for.
-  if (!m_dvState.Captured() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
+  if (!m_outputHandover.HoldsOutput() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
     return 0;
   // Hades: the capture reads the whole picture (it may have been made where the GUI reaches only)
   if (!m_dvBridge->CompletePicture())
@@ -5578,7 +5581,8 @@ void CWinSystemGbmGLESContext::DVL5Measured(const dvbridge_measured_raw* raw, ui
 
 bool CWinSystemGbmGLESContext::DVMeasurePicture(const CDVBridgeGLES::Layer& layer)
 {
-  if (!m_dvBridge || !m_dvState.Captured() || layer.layout != DVBRIDGE_P010 || !DVMeasureReady())
+  if (!m_dvBridge || !m_outputHandover.HoldsOutput() || layer.layout != DVBRIDGE_P010 ||
+      !DVMeasureReady())
     return false;
   if (std::find(m_dvMeasureSubmitted.begin(), m_dvMeasureSubmitted.end(), layer.pts) !=
       m_dvMeasureSubmitted.end())
@@ -6205,7 +6209,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   // instead: after the video and before CompositeGui(), the same order as the ordinary HDR
   // path, so the OSD still covers them. The palette is already PQ (the destination counts as
   // PQ while the GUI is composited), as is the picture.
-  if (!m_dvState.Captured() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
+  if (!m_outputHandover.HoldsOutput() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Composable())
     return false;
   // Hades: the subtitles may go anywhere over the picture, which may have been made where the GUI
   // reaches only (RenderDVBridge(), SetDrawnOver()): made whole first
@@ -6247,9 +6251,9 @@ void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays()
 bool CWinSystemGbmGLESContext::EndDVBridgeAfterVideo()
 {
   // Hades: the output goes back to the menus in Dolby Vision, where they go on (CDVMenus::AfterVideo())
-  if (m_dvState.Captured() && DVMenusAfterVideo())
+  if (m_outputHandover.HoldsOutput() && DVMenusAfterVideo())
     return true;
-  if (m_dvState.Captured() && DVEndWaitsForMode(m_dvState))
+  if (m_outputHandover.HoldsOutput() && DVEndWaitsForMode(m_outputHandover))
   {
     m_dvEndDeferredUntil = std::chrono::steady_clock::now() + DV_END_WAIT;
     m_dvEndDeferred = true;
@@ -6368,9 +6372,9 @@ bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
   change.videoOutput = m_videoOutputUp;
   change.profile = g_dvStreamProfile;
   change.compatibility = g_dvStreamCompatibility;
-  change.busy = m_modeHold.Holding() != CModeChangeHold::Kind::NONE || m_dvState.Captured() ||
-                m_dvEndDeferred || m_dvMovePending || m_dvHandOver || m_dvStartWaits ||
-                m_guiCompositing;
+  change.busy = m_modeHold.Holding() != CModeChangeHold::Kind::NONE ||
+                m_outputHandover.HoldsOutput() || m_dvEndDeferred || m_dvMovePending ||
+                m_dvHandOver || m_dvStartWaits || m_guiCompositing;
   change.windowFits = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH &&
                       m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT && GetOutputBitDepth() == 8 &&
                       m_renderableType == EGL_OPENGL_ES3_BIT;
@@ -6435,7 +6439,7 @@ bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
     // Told as the change of mode that it makes: lost now, back once the delay that the user set has
     // passed after it (SendDisplayReset()), as every other change of the refresh rate is
     AnnounceHeldModeChange(true);
-    presented = FlipDVBridgePage(m_dvState, false);
+    presented = FlipDVBridgePage(m_outputHandover, false);
     HeldModeChangeCommitted(presented, true);
     failed = "its commit was refused";
   }
@@ -6478,8 +6482,8 @@ void CWinSystemGbmGLESContext::DVStartRelease()
 {
   // Nothing of native output was committed: the capture is let go as it was made, and the GUI is
   // not composed for it any more
-  if (m_dvState.Captured())
-    m_dvState.Restored();
+  if (m_outputHandover.HoldsOutput())
+    m_outputHandover.LetGo();
   SetGuiCompositing(0);
   // The window may hold the frame that was drawn: the GUI is drawn over all of it again
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -6505,15 +6509,15 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
                   asked.iScreenHeight == res.iScreenHeight && asked.dwFlags == res.dwFlags;
   }
   CDVModeMove::State state;
-  state.captured = m_dvState.Captured();
-  state.transportLive = m_dvState.TransportLive();
+  state.captured = m_outputHandover.HoldsOutput();
+  state.transportLive = m_outputHandover.TransportOn();
   state.disabled = NativeDVOutputDisabled();
-  state.joins = state.captured && DVModeChangeJoins(m_dvState, res);
+  state.joins = state.captured && DVModeChangeJoins(m_outputHandover, res);
   state.transportMode = state.joins && DVTransportModeOf(res);
   state.rendererNative = m_dvRendererNative;
   state.endWaits = m_dvEndDeferred;
   state.nativeOpens = nativeOpens;
-  state.linkFromScratch = m_dvState.CapturedLinkFromScratch();
+  state.linkFromScratch = m_outputHandover.HeldLinkFromScratch();
   // Hades: the menus in Dolby Vision (CDVMenus), and whether a video opens with this change
   state.menus = m_dvMenus;
   state.videoOpens = OutputToldFor(res) != 0;
@@ -6562,7 +6566,7 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
 void CWinSystemGbmGLESContext::HoldEndOfVideo()
 {
   // (native Dolby Vision that ends waits its own way: EndDVBridgeAfterVideo())
-  if (m_dvState.Captured() || m_modeHold.Holding() != CModeChangeHold::Kind::NONE)
+  if (m_outputHandover.HoldsOutput() || m_modeHold.Holding() != CModeChangeHold::Kind::NONE)
     return;
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   auto* connector = drm ? drm->GetConnector() : nullptr;
@@ -6606,7 +6610,7 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   // change of mode, and its window goes before its window system, whose end restores too late.
   // (Hades: not where SetFullScreen() makes it after the new window, with the change of mode:
   // RestoreDVInNewWindow())
-  if (m_dvState.Captured() && !m_dvRestoreInNewWindow)
+  if (m_outputHandover.HoldsOutput() && !m_dvRestoreInNewWindow)
     EndDVBridge(false);
   // Hades: nothing waits for a window that goes (the next commit is of another one)
   if (m_modeHold.Cancel())
@@ -6770,7 +6774,7 @@ CDVGuiReuse::Facts CWinSystemGbmGLESContext::GuiReuseFacts() const
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   f.setting = !advanced || advanced->m_videoDVGuiReuse;
-  f.native = m_dvState.Captured();
+  f.native = m_outputHandover.HoldsOutput();
   f.compositing = m_guiCompositing && m_compositeShader != nullptr;
   f.fboReady = m_guiFbo.IsValid() && m_guiFboWidth == m_nWidth && m_guiFboHeight == m_nHeight;
   f.menus = m_dvMenus || DVMenusSetting();
@@ -6792,7 +6796,7 @@ void CWinSystemGbmGLESContext::DVGuiReuseTell()
 {
   // once a frame, where the GUI is composited: what is told is a change of the reason
   const std::string text =
-      m_dvGuiReuse.Declined(CDVGuiReuse::Check(GuiReuseFacts()), m_dvState.Captured());
+      m_dvGuiReuse.Declined(CDVGuiReuse::Check(GuiReuseFacts()), m_outputHandover.HoldsOutput());
   if (!text.empty())
     CLog::Log(LOGINFO, "{}", text);
 }
@@ -7067,7 +7071,7 @@ bool CWinSystemGbmGLESContext::DVMenusBegin()
   if (!BeginDVBridge())
   {
     // (a capture made before what failed after it is given back)
-    if (m_dvState.Captured())
+    if (m_outputHandover.HoldsOutput())
       EndDVBridge();
     return false;
   }
@@ -7189,13 +7193,13 @@ void CWinSystemGbmGLESContext::PresentDVMenus(bool rendered)
       glFinish();
       DVFlip flip;
       const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-      plainFrame = m_dvState.TransportLive() && atomic && !atomic->HasPendingRequest();
+      plainFrame = m_outputHandover.TransportOn() && atomic && !atomic->HasPendingRequest();
       // the frame that sets up the transport is a full modeset, told as a change of mode; a change of mode
       // that was held (a move into another mode, CDVModeMove) is told with the commit that makes it
-      if (!m_dvState.TransportLive())
+      if (!m_outputHandover.TransportOn())
         m_modeAnnounce.Modeset();
       AnnounceHeldModeChange(true);
-      presented = FlipDVBridgePage(m_dvState, false, &flip);
+      presented = FlipDVBridgePage(m_outputHandover, false, &flip);
       if (presented)
         m_dvMovePending = false;
       HeldModeChangeCommitted(presented, true);
@@ -7235,9 +7239,9 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
   a.nativeOff = s.nativeOff;
   a.asleep = s.asleep;
   a.regions = s.regions;
-  a.standard = !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b() &&
-               !m_dvState.CapturedHdr10Tunnel();
-  a.live = m_dvState.TransportLive() && m_dvSignalling;
+  a.standard = !m_outputHandover.HeldLowLatency() && !m_outputHandover.HeldHdmi14b() &&
+               !m_outputHandover.HeldHdr10Tunnel();
+  a.live = m_outputHandover.TransportOn() && m_dvSignalling;
   a.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              m_renderableType == EGL_OPENGL_ES3_BIT && !s.stereo;
   // the mode that Kodi goes back to, where it sets one (else the mode of the video stays, which carries the
@@ -7315,8 +7319,8 @@ bool CWinSystemGbmGLESContext::DVEndOfStreamWanted() const
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   return DVBRIDGE::EndOfStreamFrame(
-      advanced && advanced->m_videoDVEndOfStream, m_dvState.TransportLive(),
-      (m_dvBridge && m_dvBridge->LowLatency()) || m_dvState.CapturedHdr10Tunnel(),
+      advanced && advanced->m_videoDVEndOfStream, m_outputHandover.TransportOn(),
+      (m_dvBridge && m_dvBridge->LowLatency()) || m_outputHandover.HeldHdr10Tunnel(),
       m_dvEndOfStreamSent);
 }
 
@@ -7336,7 +7340,7 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
     // a transport frame like the others, in a commit that waits for its flip; the restoration
     // follows it
     glFinish();
-    shown = SwapOutputBuffers() && FlipDVBridgePage(m_dvState, false);
+    shown = SwapOutputBuffers() && FlipDVBridgePage(m_outputHandover, false);
     if (!shown)
       why = "its commit was refused";
   }
@@ -7387,7 +7391,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
   // Never reset Kodi's ordinary HDR GUI compositor unless we owned DV output.
-  if (!m_dvState.Captured())
+  if (!m_outputHandover.HoldsOutput())
   {
     m_dvRestoreRequeue = false;
     return true;
@@ -7395,7 +7399,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
   // (the output is put back, which turns it off and on with some drivers: the outputs are not
   // looked at for a while, also when this has to be tried again)
   VideoSeen();
-  if (m_dvState.Captured())
+  if (m_outputHandover.HoldsOutput())
   {
     // The flip of the last frame, when its commit did not wait for it: the restoration goes in
     // after it. The drivers that use the helpers of the kernel would wait for it themselves;
@@ -7417,12 +7421,12 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
     // Hades: leaving the transport is a full modeset with every backend: told as a change of mode
     // (CHeldModeAnnouncement::Modeset()), unless the change of mode that it goes with tells of
     // itself, it is made again after a refusal, or the window goes
-    if (tellModeset && m_dvState.TransportLive() && !withMode && !m_dvRestoreFailures)
+    if (tellModeset && m_outputHandover.TransportOn() && !withMode && !m_dvRestoreFailures)
       m_modeAnnounce.Modeset();
     // Hades: a mode that native output moved into, and that no frame of it carried (CDVModeMove),
     // goes with this restoration, in one commit
-    const bool restored = SwapOutputBuffers() &&
-                          FlipDVBridgePage(m_dvState, true, nullptr, withMode || m_dvMovePending);
+    const bool restored = SwapOutputBuffers() && FlipDVBridgePage(m_outputHandover, true, nullptr,
+                                                                  withMode || m_dvMovePending);
     if (!restored)
     {
       // Retried once a second while the display refuses it (switched off): logged sparingly.
@@ -7609,14 +7613,14 @@ bool InfoFlashKey(const std::string& key)
 void CWinSystemGbmGLESContext::TellHdmi14bStart() const
 {
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
-  const unsigned int vic = mode ? CDVBridgeState::Hdmi14bVic(*mode) : 0;
+  const unsigned int vic = mode ? COutputHandover::Hdmi14bVic(*mode) : 0;
   CLog::Log(LOGINFO,
             "DVBridge: native Dolby Vision goes out with the older signalling, the HDMI 1.4b "
             "vendor InfoFrame ({}, {}), because \"Dolby Vision with the older signalling (HDMI "
             "1.4b)\" is on (System > Display) and the display asks for it. Whether the TV takes it "
             "cannot be checked from here: if the TV shows wrong colours, turn that setting off",
             vic ? StringUtils::Format("HDMI_VIC {}", vic) : std::string("no HDMI_VIC in this mode"),
-            m_dvState.CapturedBackend() == CDVBridgeState::Backend::NVIDIA
+            m_outputHandover.HeldDriver() == COutputHandover::Driver::NVIDIA_DRM
                 ? "given to nvidia-drm"
                 : "made by the kernel");
 }
@@ -7899,7 +7903,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                                 : d.signalColorSpace == 2 ? "ictcp"
                                                           : "ycbcr";
     // Hades: the older signalling, the HDMI 1.4b vendor InfoFrame, in place of the Dolby one
-    if (m_dvState.CapturedHdmi14b())
+    if (m_outputHandover.HeldHdmi14b())
       info["hades.dv.vsif"] = "hdmi14b";
   }
   if (converted)
@@ -8603,7 +8607,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
       m_dvAheadSeeksSeen = seeks;
       m_dvAheadGui = gui;
       // Hades: HDR over the tunnel: does it keep up (CHdr10TunnelGuard)
-      if (m_dvState.CapturedHdr10Tunnel())
+      if (m_outputHandover.HeldHdr10Tunnel())
         Hdr10TunnelGuardFrame(ms, false);
       const auto change = m_dvAhead.Measured(ms, period);
       if (change != CDVAhead::Change::NONE && m_dvAheadModeRead &&
@@ -8722,7 +8726,7 @@ bool CWinSystemGbmGLESContext::DVAheadWanted()
   // And not while the output is meant to be off: the kernel refuses a commit that asks to be
   // told of its flip on an output that is off and stays off.
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  if (!m_eglFence || !drm || !drm->IsActive() || !m_dvState.TransportLive())
+  if (!m_eglFence || !drm || !drm->IsActive() || !m_outputHandover.TransportOn())
     return false;
   // (as the settings were read when native output started: videoscreen.hadesdvaheadmode, and
   // <dvaheadalways>, which makes "when needed" "always")
@@ -8988,12 +8992,11 @@ bool CWinSystemGbmGLESContext::DVKeepsPicture(const DVPicture& frame) const
   { return DVBRIDGE::SameGeometry(a, b); };
   // (Hades: and only while something can pace it: CDVRepeatKeep)
   return m_dvKeepRepeats && m_dvKeep.Way(m_dvAheadShown) != CDVRepeatKeep::Pace::NONE &&
-         frame.valid && frame.serial != 0 && frame.clean && m_dvShown.valid &&
-         m_dvShown.clean && m_dvShown.serial == frame.serial &&
-         m_dvShown.layered == frame.layered && m_dvShown.allowPacked == frame.allowPacked &&
-         m_dvShown.step == frame.step && same(m_dvShown.geometry, frame.geometry) &&
-         m_dvSignalling && !m_dvEndDeferred &&
-         m_dvState.TransportLive() && drm && drm->IsActive() && !drm->HasPendingRequest();
+         frame.valid && frame.serial != 0 && frame.clean && m_dvShown.valid && m_dvShown.clean &&
+         m_dvShown.serial == frame.serial && m_dvShown.layered == frame.layered &&
+         m_dvShown.allowPacked == frame.allowPacked && m_dvShown.step == frame.step &&
+         same(m_dvShown.geometry, frame.geometry) && m_dvSignalling && !m_dvEndDeferred &&
+         m_outputHandover.TransportOn() && drm && drm->IsActive() && !drm->HasPendingRequest();
 }
 
 void CWinSystemGbmGLESContext::DVRepeatDrawn(const DVPicture& frame)
@@ -9057,7 +9060,7 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
   int vblankError = 0;
   if (byCommit)
   {
-    if (paced && !FlipDVBridgeAgain(m_dvState))
+    if (paced && !FlipDVBridgeAgain(m_outputHandover))
     {
       paced = false;
       why = CDVRepeatKeep::Reason::COMMIT;
@@ -9436,7 +9439,7 @@ bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs, bo
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
   DisableNativeDVOutput("its frames did not reach the display: their flips did not come");
-  if (m_dvState.Captured())
+  if (m_outputHandover.HoldsOutput())
     EndDVBridge();
   return true;
 }
@@ -9475,7 +9478,7 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
   if (pts != DVD_NOPTS_VALUE && pts == m_dvLastFailedPts)
     return;
   m_dvLastFailedPts = pts;
-  if (m_dvState.CapturedHdr10Tunnel())
+  if (m_outputHandover.HeldHdr10Tunnel())
     Hdr10TunnelGuardFrame(0.0, true);
   const auto now = std::chrono::steady_clock::now();
   if (m_dvFailedFrames++ == 0)
@@ -9508,7 +9511,7 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
                                 "ETSI GS CCM 001 clause 5.5 says (the libplacebo lines above say why)",
                         code);
   // Restore the ordinary output now; the renderer is reconfigured with the next picture.
-  if (m_dvState.Captured())
+  if (m_outputHandover.HoldsOutput())
     EndDVBridge();
 }
 

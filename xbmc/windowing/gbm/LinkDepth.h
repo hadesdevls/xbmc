@@ -31,7 +31,7 @@ namespace KODI::WINDOWING::GBM
  * video of 10 bits in a half-float or 10-bit buffer, SDR_DEEP) keeps the drivers' choice, so that
  * no code of it is lost. HDR keeps the drivers' choice, or 8 bits where the user chose that
  * ("HDR output depth", videoscreen.hadeshdrdepth, nvidia-drm only). Native Dolby Vision sets 8
- * bits for its transport itself (CDVBridgeState) and puts back what it found.
+ * bits for its transport itself (COutputHandover) and puts back what it found.
  *
  * Not amdgpu: its display core dithers an 8-bit stream by default (DITHER_OPTION_SPATIAL8) and
  * not a 12-bit one (resource_build_bit_depth_reduction_params()), so the GUI at 2160p24 goes out
