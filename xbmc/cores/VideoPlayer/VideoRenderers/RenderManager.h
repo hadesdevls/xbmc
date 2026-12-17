@@ -231,6 +231,9 @@ protected:
 
   //! Video-only tap: serve VIDEO capture requests from the just-presented frame.
   void ServiceVideoCaptures();
+  //! Hades: the frame of the video alone at its own size (CaptureSpec::videoOwnSize,
+  //! VideoFrameCapture.h) from the picture just presented, into result: its pixels, or why none
+  void ServiceVideoFrame(KODI::RENDERING::CAPTURE::CaptureResult& result);
 
   //! Hades: the depth of the subtitles and of the interface over a 3D video for the frame about
   //! to be drawn (CStereoDepthMeter), once a frame
