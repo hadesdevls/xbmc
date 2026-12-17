@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "application/Application.h"
+#include "application/FrameMoveGuardLock.h"
 #include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "guilib/GUIComponent.h"
@@ -118,7 +119,16 @@ bool CScriptRunner::WaitOnScriptResult(int scriptId,
   // keep the render loop alive
   if (CServiceBroker::GetAppMessenger()->IsProcessThread())
   {
-    if (!m_scriptDone.Wait(20ms))
+    // Hades: the script may need the interface before it ends (a window's label, a control): the
+    // application's thread lets the other threads in while it waits, as it does once the busy dialog
+    // waits (CGUIDialogBusy::WaitOnEvent()). Held, the guard kept the script out for the 20 ms, and
+    // a script that read the interface first could not end within them.
+    bool done;
+    {
+      const CFrameMoveGuardExit letOthersIn;
+      done = m_scriptDone.Wait(20ms);
+    }
+    if (!done)
     {
       // observe the script until it's finished while showing the busy dialog
       CRunningScriptObserver scriptObs(scriptId, m_scriptDone);
