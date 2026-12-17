@@ -185,6 +185,9 @@ public:
   virtual bool SupportsHDRMoreBits() const { return false; }
   //! Hades: ... and RGB at 12 bits first, where the driver has it (NVIDIA driver 620)
   virtual bool SupportsHDRDeepColour() const { return false; }
+  //! Hades: "underscanned" in the AVI InfoFrame of every picture can be asked of the driver
+  //! (nvidia-modeset.hades_avi_underscan)
+  virtual bool SupportsAviUnderscan() const { return false; }
   //! \brief Hades: the display asks for the older Dolby Vision signalling, the HDMI 1.4b vendor
   //! InfoFrame, which native output sends only where the user turns it on: the setting for it is
   //! shown.

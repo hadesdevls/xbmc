@@ -8,6 +8,7 @@
 
 #include "WinSystemGbmGLESContext.h"
 
+#include "AviUnderscan.h"
 #include "DVPeak.h"
 #include "DeepRgb.h"
 #include "GPUPowerProfile.h"
@@ -616,6 +617,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   LookForHdrLock();
   // Hades: ... and onto deep colour above 340 MHz on i915 or xe (DeepColourLock.h)
   LookForDeepLock();
+  // Hades: ... and underscanned in the AVI InfoFrame of every picture, as the setting says
+  // (AviUnderscan.h)
+  LookForAviUnderscan();
 
 #ifdef HAVE_DVBRIDGE
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
@@ -2868,6 +2872,103 @@ void CWinSystemGbmGLESContext::LookForHdrLock()
   {
     CLog::Log(LOGERROR, "HDR output: the output could not be turned on again: it is asked to "
                         "again, after 1 s and then less often");
+    drm->AllowModeset();
+    OutputLeftOff();
+  }
+}
+
+// Hades: underscanned in the AVI InfoFrame of every picture, as videoscreen.hadesaviunderscan says
+// (AviUnderscan.h): nvidia-modeset.hades_avi_underscan written LOOK_AFTER_MS after the first frame
+// of Kodi's start (the module starts with it off at each boot) and after the first frame after each
+// change of the setting. It counts from the next mode set of the head: where the output is on,
+// drives an HDMI display and no Dolby Vision goes out, the output is turned off and on so that it
+// goes out now, as LookForHdrLock() does; Dolby Vision says underscanned either way.
+void CWinSystemGbmGLESContext::LookForAviUnderscan()
+{
+  if (!m_aviUnderscanLook.load())
+    return;
+  const auto now = std::chrono::steady_clock::now();
+  if (!m_aviUnderscanSince)
+  {
+    m_aviUnderscanSince = now;
+    return;
+  }
+  if (now - *m_aviUnderscanSince < std::chrono::milliseconds(AVI_UNDERSCAN::LOOK_AFTER_MS))
+    return;
+  m_aviUnderscanSince.reset();
+  m_aviUnderscanLook = false;
+  const std::optional<bool> parameter = AVI_UNDERSCAN::Read();
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!parameter || !settings)
+    return; // (no such parameter: not NVIDIA's driver with the modules of Hades)
+  const bool wanted = settings->GetBool(AVI_UNDERSCAN::SETTING);
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  const auto active = [&drm]
+  { return drm->GetCrtc() && drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0; };
+  const bool outputOn = connector && drm->IsActive() && active();
+  const bool hdmi =
+      connector && NVIDIA_DUAL_MODE::DrivenAsHdmi(
+                       connector->GetType(),
+                       connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY)
+                           ? connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
+                           : std::nullopt);
+  bool dolbyVision = false;
+#ifdef HAVE_DVBRIDGE
+  dolbyVision = m_outputHandover.HoldsOutput() || m_dvMenus;
+#endif
+  const char* with = wanted ? "with every picture" : "with Dolby Vision only";
+  const AVI_UNDERSCAN::Act act =
+      AVI_UNDERSCAN::Decide(parameter, wanted, outputOn, hdmi, dolbyVision);
+  if (act == AVI_UNDERSCAN::Act::NOTHING)
+  {
+    CLog::Log(LOGINFO,
+              "Output: the AVI InfoFrame says underscanned {} (videoscreen.hadesaviunderscan, "
+              "{})",
+              with, AVI_UNDERSCAN::PARAMETER);
+    return;
+  }
+  if (!AVI_UNDERSCAN::Write(wanted))
+  {
+    CLog::Log(LOGWARNING, "Output: {} could not be set to {}: the AVI InfoFrame stays as it was",
+              AVI_UNDERSCAN::PARAMETER, wanted ? "Y" : "N");
+    return;
+  }
+  if (act == AVI_UNDERSCAN::Act::WRITE)
+  {
+    CLog::Log(LOGINFO,
+              "Output: the AVI InfoFrame says underscanned {} (videoscreen.hadesaviunderscan): {} set "
+              "to {}; {}",
+              with, AVI_UNDERSCAN::PARAMETER, wanted ? "Y" : "N",
+              !outputOn ? "it goes out when the output is on again"
+              : !hdmi   ? "the output drives no HDMI display now"
+                        : "Dolby Vision says underscanned either way, and its end sends it");
+    return;
+  }
+  // Act::WRITE_AND_SET_AGAIN, as LookForHdrLock() does: the display's answer to it is taken as an
+  // echo of it
+  CLog::Log(LOGINFO,
+            "Output: the AVI InfoFrame says underscanned {} (videoscreen.hadesaviunderscan): {} set "
+            "to {}, and the output is turned off and on so that the driver sends it now",
+            with, AVI_UNDERSCAN::PARAMETER, wanted ? "Y" : "N");
+  m_relinkDone = true;
+  m_relinkAt = now;
+  Hide();
+  const bool off = !drm->LastCommitRefused() && !active();
+  Show(true);
+  // (what goes out now is looked at again)
+  ResetOutputDepth();
+  if (!off)
+  {
+    CLog::Log(LOGWARNING, "Output: turning the output off was refused: the AVI InfoFrame goes out "
+                          "with the next change of mode");
+    return;
+  }
+  if (!active())
+  {
+    CLog::Log(LOGERROR, "Output: the output could not be turned on again: it is asked to again, "
+                        "after 1 s and then less often");
     drm->AllowModeset();
     OutputLeftOff();
   }

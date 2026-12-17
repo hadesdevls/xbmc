@@ -8,6 +8,7 @@
 
 #include "WinSystemGbm.h"
 
+#include "AviUnderscan.h" // (Hades)
 #include "HdrMoreBits.h" // (Hades)
 
 #include "GBMDPMSSupport.h"
@@ -180,10 +181,12 @@ CWinSystemGbm::CWinSystemGbm()
 
   // registered for the lifetime of the object: applying the setting cycles the window system,
   // which would otherwise unregister the callback that is doing the applying
-  // Hades: and the 3D LUTs of the display in use (DisplayLut.h)
+  // Hades: and the 3D LUTs of the display in use (DisplayLut.h), and underscanned in the AVI
+  // InfoFrame of every picture (AviUnderscan.h)
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(
       this, {SETTING_VIDEOSCREEN_LIMITGUISIZE, CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR,
-             CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR});
+             CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR,
+             AVI_UNDERSCAN::SETTING});
 }
 
 CWinSystemGbm::~CWinSystemGbm()
@@ -569,6 +572,13 @@ const char* CWinSystemGbm::StereoAdaptorReason() const
 
 void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
 {
+  // Hades: underscanned in the AVI InfoFrame of every picture, as the setting now says: written to
+  // nvidia-modeset and sent from a frame a moment later (CWinSystemGbmGLESContext::LookForAviUnderscan())
+  if (setting && setting->GetId() == AVI_UNDERSCAN::SETTING)
+  {
+    m_aviUnderscanLook = true;
+    return;
+  }
   // Hades: a 3D LUT chosen in the settings is that of the display in use (DisplayLut.h); not while the settings are
   // set to the LUTs of another display (ShowDisplayLuts())
   if (setting && (setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR ||
@@ -8328,6 +8338,11 @@ bool CWinSystemGbm::SupportsHDRMoreBits() const
 bool CWinSystemGbm::SupportsHDRDeepColour() const
 {
   return HDR_MORE_BITS::DeepColourSupported();
+}
+
+bool CWinSystemGbm::SupportsAviUnderscan() const
+{
+  return AVI_UNDERSCAN::Supported();
 }
 
 void CWinSystemGbm::ApplyHdrMoreBits()
