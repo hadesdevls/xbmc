@@ -56,6 +56,23 @@ constexpr float PROBE_FLOATS[4][3] = {{0.0009765625f, 0.5009765625f, 0.250244140
                                       {0.75048828125f, 0.99951171875f, 0.0009765625f},
                                       {0.25024414062f, 0.0009765625f, 0.99951171875f},
                                       {0.5009765625f, 0.75048828125f, 0.5009765625f}};
+// 8-bit codes, distinct per component, for the buffers of 8 bits of a frame-packed mode: each one
+// comes back as it was written, or the buffer is not one that Kodi can draw into and read
+constexpr unsigned int PROBE_BYTES[4][3] = {
+    {1, 2, 3}, {128, 129, 254}, {254, 1, 128}, {3, 254, 129}};
+
+// The clear colour of a probe pixel, in the depth of the buffer
+void ProbeColour(int pixel, int bits)
+{
+  if (bits == 16)
+    glClearColor(PROBE_FLOATS[pixel][0], PROBE_FLOATS[pixel][1], PROBE_FLOATS[pixel][2], 1.0f);
+  else if (bits == 8)
+    glClearColor(PROBE_BYTES[pixel][0] / 255.0f, PROBE_BYTES[pixel][1] / 255.0f,
+                 PROBE_BYTES[pixel][2] / 255.0f, 1.0f);
+  else
+    glClearColor(PROBE_CODES[pixel][0] / 1023.0f, PROBE_CODES[pixel][1] / 1023.0f,
+                 PROBE_CODES[pixel][2] / 1023.0f, 1.0f);
+}
 
 float HalfToFloat(uint16_t half)
 {
@@ -79,6 +96,12 @@ int COwnScanout::Bits(uint32_t format)
 {
   switch (format)
   {
+    // (Hades: the buffers of a frame-packed mode of nvidia-drm, of the format of the window)
+    case DRM_FORMAT_ARGB8888:
+    case DRM_FORMAT_XRGB8888:
+    case DRM_FORMAT_ABGR8888:
+    case DRM_FORMAT_XBGR8888:
+      return 8;
     case DRM_FORMAT_ABGR2101010:
     case DRM_FORMAT_XBGR2101010:
     case DRM_FORMAT_ARGB2101010:
@@ -226,13 +249,10 @@ void COwnScanout::FlipBlit(unsigned int source, unsigned int target, int width, 
     glEnable(GL_SCISSOR_TEST);
 }
 
-bool COwnScanout::FlipProbe(unsigned int frame,
-                            unsigned int target,
-                            int width,
-                            int height,
-                            bool floating,
-                            std::string& failed)
+bool COwnScanout::FlipProbe(
+    unsigned int frame, unsigned int target, int width, int height, int bits, std::string& failed)
 {
+  const bool floating = bits == 16;
   GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
   GLfloat clear[4]{};
   GLboolean mask[4]{};
@@ -263,11 +283,7 @@ bool COwnScanout::FlipProbe(unsigned int frame,
   for (int pixel = 0; pixel < 4; ++pixel)
   {
     glScissor(pixel, 0, 1, 1);
-    if (floating)
-      glClearColor(PROBE_FLOATS[pixel][0], PROBE_FLOATS[pixel][1], PROBE_FLOATS[pixel][2], 1.0f);
-    else
-      glClearColor(PROBE_CODES[pixel][0] / 1023.0f, PROBE_CODES[pixel][1] / 1023.0f,
-                   PROBE_CODES[pixel][2] / 1023.0f, 1.0f);
+    ProbeColour(pixel, bits);
     glClear(GL_COLOR_BUFFER_BIT);
   }
   glDisable(GL_SCISSOR_TEST);
@@ -322,6 +338,22 @@ bool COwnScanout::FlipProbe(unsigned int frame,
           expected[c] = pass == 0 ? static_cast<double>(PROBE_FLOATS[pixel][c]) : 0.0;
         }
       }
+      else if (bits == 8)
+      {
+        uint8_t bytes[4]{};
+        glReadPixels(pixel, row, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
+        if (glGetError() != GL_NO_ERROR)
+        {
+          failed = "the buffer cannot be read back as 8-bit values";
+          same = false;
+          break;
+        }
+        for (int c = 0; c < 3; ++c)
+        {
+          value[c] = static_cast<double>(bytes[c]);
+          expected[c] = pass == 0 ? PROBE_BYTES[pixel][c] : 0.0;
+        }
+      }
       else
       {
         GLuint packed = 0;
@@ -369,8 +401,9 @@ bool COwnScanout::FlipProbe(unsigned int frame,
   return same;
 }
 
-bool COwnScanout::Probe(unsigned int framebuffer, bool floating, std::string& failed)
+bool COwnScanout::Probe(unsigned int framebuffer, int bits, std::string& failed)
 {
+  const bool floating = bits == 16;
   GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
   GLfloat clear[4]{};
   GLboolean mask[4]{};
@@ -397,11 +430,7 @@ bool COwnScanout::Probe(unsigned int framebuffer, bool floating, std::string& fa
   for (int pixel = 0; pixel < 4; ++pixel)
   {
     glScissor(pixel, 0, 1, 1);
-    if (floating)
-      glClearColor(PROBE_FLOATS[pixel][0], PROBE_FLOATS[pixel][1], PROBE_FLOATS[pixel][2], 1.0f);
-    else
-      glClearColor(PROBE_CODES[pixel][0] / 1023.0f, PROBE_CODES[pixel][1] / 1023.0f,
-                   PROBE_CODES[pixel][2] / 1023.0f, 1.0f);
+    ProbeColour(pixel, bits);
     glClear(GL_COLOR_BUFFER_BIT);
   }
 
@@ -439,6 +468,29 @@ bool COwnScanout::Probe(unsigned int framebuffer, bool floating, std::string& fa
                    "pixel %d component %d; %d bits of red)",
                    static_cast<double>(values[pixel * 4 + c]),
                    static_cast<double>(PROBE_FLOATS[pixel][c]), pixel, c, redBits);
+          failed = text;
+          same = false;
+          break;
+        }
+  }
+  else if (bits == 8)
+  {
+    uint8_t bytes[16]{};
+    glReadPixels(0, 0, 4, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
+    if (glGetError() != GL_NO_ERROR)
+    {
+      failed = "the buffer cannot be read back";
+      same = false;
+    }
+    for (int pixel = 0; same && pixel < 4; ++pixel)
+      for (int c = 0; c < 3; ++c)
+        if (bytes[pixel * 4 + c] != PROBE_BYTES[pixel][c])
+        {
+          snprintf(text, sizeof(text),
+                   "an 8-bit value did not come back as it was written (%u for %u, pixel %d "
+                   "component %d; %d bits of red)",
+                   static_cast<unsigned int>(bytes[pixel * 4 + c]), PROBE_BYTES[pixel][c], pixel, c,
+                   redBits);
           failed = text;
           same = false;
           break;
@@ -509,13 +561,15 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
                                                  uint32_t format,
                                                  const std::vector<uint64_t>& modifiers,
                                                  bool flipOnGpu,
+                                                 bool linear,
                                                  std::string& failed)
 {
   if (!Supported(format))
   {
-    failed = "the format " + FourCC(format) + " is not one of 10 bits or of half floats";
+    failed = "the format " + FourCC(format) + " is not one of 8 or 10 bits or of half floats";
     return nullptr;
   }
+  const int bits = Bits(format);
   std::shared_ptr<COwnScanout> own(new COwnScanout());
   own->m_display = display;
   own->m_width = width;
@@ -532,9 +586,12 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
                                                 static_cast<unsigned int>(modifiers.size()),
                                                 GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
 #endif
+    // (Hades: buffers whose lines have to lie one after another, a frame-packed mode of
+    // nvidia-drm, say so where they are made without modifiers)
     if (!buffer.bo)
       buffer.bo = gbm_bo_create(device, width, height, format,
-                                GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+                                GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING |
+                                    (linear ? static_cast<uint32_t>(GBM_BO_USE_LINEAR) : 0u));
     if (!buffer.bo)
     {
       failed = "GBM could not allocate a " + std::to_string(width) + "x" + std::to_string(height) +
@@ -586,14 +643,13 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
       return nullptr;
     if (!MakeTarget(buffer.image, buffer.renderbuffer, buffer.framebuffer, failed))
       return nullptr;
-    if (!Probe(buffer.framebuffer, IsFloat(format), failed))
+    if (!Probe(buffer.framebuffer, bits, failed))
       return nullptr;
   }
 
   if (flipOnGpu)
   {
-    // Where the frame is drawn, upright, in the format of the buffers (RGB10_A2 or RGBA16F)
-    const bool floating = IsFloat(format);
+    // Where the frame is drawn, upright, in the format of the buffers (RGBA8, RGB10_A2 or RGBA16F)
     GLint previousFramebuffer = 0, previousRenderbuffer = 0;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
     glGetIntegerv(GL_RENDERBUFFER_BINDING, &previousRenderbuffer);
@@ -603,7 +659,9 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     GLuint rb = 0, fb = 0;
     glGenRenderbuffers(1, &rb);
     glBindRenderbuffer(GL_RENDERBUFFER, rb);
-    glRenderbufferStorage(GL_RENDERBUFFER, floating ? GL_RGBA16F : GL_RGB10_A2, width, height);
+    glRenderbufferStorage(GL_RENDERBUFFER,
+                          bits == 16 ? GL_RGBA16F : (bits == 8 ? GL_RGBA8 : GL_RGB10_A2), width,
+                          height);
     const GLenum storageError = glGetError();
     glGenFramebuffers(1, &fb);
     glBindFramebuffer(GL_FRAMEBUFFER, fb);
@@ -625,9 +683,9 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     }
     own->m_frameRenderbuffer = rb;
     own->m_frameFramebuffer = fb;
-    if (!Probe(fb, floating, failed))
+    if (!Probe(fb, bits, failed))
       return nullptr;
-    if (!FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, floating, failed))
+    if (!FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, bits, failed))
       return nullptr;
   }
   return own;
