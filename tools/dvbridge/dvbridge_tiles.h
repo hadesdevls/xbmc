@@ -24,16 +24,10 @@
  * Rectangles of tiles are disjoint, so no fragment is drawn twice (it would blend twice). */
 #ifndef DVBRIDGE_TILES_H
 #define DVBRIDGE_TILES_H
+#include <stdbool.h>
 #include <stdint.h>
 
 #define DVBRIDGE_TILE_RECTS_MAX 24
-/* the tiles of the raster of the source transport: DVBRIDGE_SOURCE_TILE x DVBRIDGE_SOURCE_TILE
-   pixels, in
- * DVBRIDGE_SOURCE_TILE_COLUMNS columns and DVBRIDGE_SOURCE_TILE_ROWS rows (dvbridge_source.c checks
- * them) */
-#define DVBRIDGE_SOURCE_TILE 16
-#define DVBRIDGE_SOURCE_TILE_COLUMNS 240
-#define DVBRIDGE_SOURCE_TILE_ROWS 135
 /* the tiles of the raster of the source transport: DVBRIDGE_SOURCE_TILE x DVBRIDGE_SOURCE_TILE
    pixels, in
  * DVBRIDGE_SOURCE_TILE_COLUMNS columns and DVBRIDGE_SOURCE_TILE_ROWS rows (dvbridge_source.c checks
@@ -106,5 +100,35 @@ static inline int dvbridge_tiles_merge(const uint8_t *mask, unsigned cols, unsig
             open[k] = still[k];
     }
     return (int)count;
+}
+
+/* The scissor rectangle of a rectangle of tiles of tile x tile pixels (x, y, width, height in the
+ * pixels of the target, as glScissor() takes them), within box where the quad is drawn under a
+ * scissor rectangle of its own (Kodi's render system keeps the scissor test on, with the box of
+ * what it draws: CRenderSystemGLES::SetScissors()); box NULL: the scissor test is off. The whole
+ * quad under box draws the fragments inside box; the quad under each rectangle within box draws
+ * those of the rectangles inside box, the same where the quad draws anything (see the top).
+ * false: nothing of the rectangle is within box (not drawn). */
+static inline bool dvbridge_tiles_scissor(const struct dvbridge_tile_rect *r, unsigned tile,
+                                          const int box[4], int out[4])
+{
+    long long x0 = (long long)r->x * tile, y0 = (long long)r->y * tile;
+    long long x1 = x0 + (long long)r->w * tile, y1 = y0 + (long long)r->h * tile;
+    if (box) {
+        const long long bx0 = box[0], by0 = box[1];
+        const long long bx1 = bx0 + box[2], by1 = by0 + box[3];
+        x0 = x0 > bx0 ? x0 : bx0;
+        y0 = y0 > by0 ? y0 : by0;
+        x1 = x1 < bx1 ? x1 : bx1;
+        y1 = y1 < by1 ? y1 : by1;
+    }
+    if (x1 <= x0 || y1 <= y0 || x0 < -2147483647LL || y0 < -2147483647LL ||
+        x1 - x0 > 2147483647LL || y1 - y0 > 2147483647LL)
+        return false;
+    out[0] = (int)x0;
+    out[1] = (int)y0;
+    out[2] = (int)(x1 - x0);
+    out[3] = (int)(y1 - y0);
+    return true;
 }
 #endif
