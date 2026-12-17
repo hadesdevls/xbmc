@@ -920,6 +920,10 @@ protected:
   bool m_updateStreamDetails{false};
 
   std::atomic<bool> m_displayLost;
+  //! Hades: held while the state of the display is changed and told to the stream players
+  //! (OnLostDisplay(), OnResetDisplay()), and while a stream player that opens is told it
+  //! (OpenAudioStream(), OpenVideoStream()): each player gets the pause of the last change last
+  CCriticalSection m_displayLostSection;
 
   /*! Hades: playback started on a BD-J screen with no stream behind it (a screen with no
       playlist); HasVideo() says so, so that the fullscreen video window owns the screen and
