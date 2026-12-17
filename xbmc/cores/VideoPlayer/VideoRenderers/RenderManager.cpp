@@ -10,6 +10,7 @@
 
 /* to use the same as player */
 #include "../VideoPlayer/DVDClock.h"
+#include "FileModeChoice.h"
 #include "RenderFactory.h"
 #include "RenderFlags.h"
 #include "ServiceBroker.h"
@@ -120,8 +121,10 @@ bool CRenderManager::Configure(const VideoPicture& picture,
         m_dvdClock.SetVsyncAdjust(0);
         m_lateframes = -1;
       }
-      // the trigger last, once everything the new choice reads is set
-      if (UpdateProgressive(progressive) || fpsChanged)
+      // the trigger last, once everything the new choice reads is set (Hades: also for the first
+      // picture of a file opened over another whose stream goes out natively: ModeChosenAgain())
+      if (VIDEOPLAYER::ModeChosenAgain(fpsChanged, UpdateProgressive(progressive),
+                                       m_fileModeChosen, m_nativeDVIntent))
         m_bTriggerUpdateResolution = true;
       return true;
     }
@@ -924,6 +927,8 @@ void CRenderManager::UpdateResolution()
         const int intent = m_nativeDVIntent;
         if (intent < 0)
           return;
+        // (Hades: the mode of this file is chosen, as with the adjustment: ModeChosenAgain())
+        m_fileModeChosen = true;
         auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
         const RESOLUTION res = CResolutionUtils::ChooseDVResolutionWithoutAdjustment(intent > 0);
         if (res != gfx.GetVideoResolution())
