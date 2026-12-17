@@ -11,6 +11,7 @@
 #include "ContentType.h"
 #include "DVPlusModeStart.h"
 #include "DeepColourLock.h"
+#include "DispResourceList.h"
 #include "ForeignOutputState.h"
 #include "HDR10PlusOutput.h"
 #include "HDROutputRead.h"
@@ -839,10 +840,12 @@ protected:
   std::unique_ptr<CGBMUtils> m_GBM;
   std::shared_ptr<CVideoLayerBridge> m_videoLayerBridge;
 
-  CCriticalSection m_resourceSection;
-  std::vector<IDispResource*> m_resources;
-
-  bool m_dispReset = false;
+  //! the display is lost: a change of mode is on, and the resources were told of it (Hades: read
+  //! from the thread of the reference clock too, as it registers)
+  std::atomic<bool> m_dispReset{false};
+  //! Hades: the resources of the display, told of a loss and of its end in pairs, also one that
+  //! registers during a loss (CDispResourceList)
+  CDispResourceList m_dispResources{m_dispReset};
   //! Hades: SetFullScreen() has told the other subsystems of this change of mode already
   bool m_displayLostSent = false;
   //! Hades: the restoration ends a wait after a video (see the GLES context): FlipDVBridgePage()
