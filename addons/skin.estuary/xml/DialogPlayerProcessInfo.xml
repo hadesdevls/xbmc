@@ -261,8 +261,8 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[32765]"/>
-						<param name="value" value="$INFO[Player.Process(videodecoder)]$VAR[VideoHWDecoder, (,)]"/>
-						<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))"/>
+						<param name="value" value="$VAR[HadesOvDecodingVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.decoding))"/>
 						<param name="width" value="540"/>
 						<param name="namewidth" value="210"/>
 						<param name="valuewidth" value="330"/>
@@ -1164,7 +1164,7 @@
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
-
+					
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32807]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l10)]"/>
