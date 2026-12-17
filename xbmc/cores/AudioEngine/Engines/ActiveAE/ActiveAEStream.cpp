@@ -200,8 +200,17 @@ void CActiveAEStream::RemapBuffer()
       CLog::Log(LOGERROR, "CActiveAEStream::{} - error remapping", __FUNCTION__);
     }
 
+    // Hades: a remapping that failed leaves the buffer as the decoder gave it, as a remapper that
+    // does not open does (InitRemapper())
+    if (samples < 0)
+      return;
+
     // swap sound packets (Hades: under the lock that CEngineStats::UpdateStream() reads them with)
     std::unique_lock lock(m_statsLock);
+    // Hades: the packet that goes on in place of the buffer's own holds what was remapped into it.
+    // Its count was still that of the last buffer it came from: none for the first buffer of the
+    // stream, which the engine then dropped, and a full one for a last buffer that is part full.
+    m_remapBuffer->nb_samples = samples;
     std::swap(m_currentBuffer->pkt, m_remapBuffer);
   }
 }
