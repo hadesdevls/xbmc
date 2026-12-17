@@ -15,6 +15,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "filesystem/File.h"
+#include "rendering/OutputFramebuffer.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/Stereo3DVideo.h"
@@ -134,7 +135,10 @@ void CWinSystemGbmGLESContext::InterleaveStereoRows()
   if (!m_stereoRows)
     m_stereoRows = std::make_unique<CStereoRowInterleave>();
   std::string why;
-  const bool done = m_stereoRows->Apply(0, m_width, m_height, why);
+  // (the framebuffer that the frame was drawn into: Kodi's own buffers where it allocates them,
+  // COwnScanout, not the window of EGL, which then never goes out)
+  const bool done =
+      m_stereoRows->Apply(KODI::RENDERING::OutputFramebuffer(), m_width, m_height, why);
   // (said once each way, and for each size)
   const std::string told =
       done ? "interleaved " + std::to_string(m_width) + "x" + std::to_string(m_height) : why;
