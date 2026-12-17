@@ -75,6 +75,9 @@ struct dvbridge_source_params {
     int vtaps[2], vfirst[2], vweights[2][DVBRIDGE_SOURCE_TAPS];
     /* the horizontal one, for chroma that is not on the even luma column (htaps 0: it is) */
     int htaps, hfirst, hweights[DVBRIDGE_SOURCE_TAPS];
+    /* Hades: the shift of the chroma planes that the filters were made for (luma samples, as given
+     * to dvbridge_source_setup()), which dvbridge_source_scale() places its chroma by */
+    float shift_x, shift_y;
 };
 
 /* For a picture with this metadata (an AVDOVIMetadata the caller has checked, as for the renderer)
@@ -87,6 +90,57 @@ bool dvbridge_source_setup(struct dvbridge_source_params *out, const void *metad
 /* The filter at a phase in [0, 1) of a chroma sample: the sample at j + phase is
  * sum weights[i] * c[j + first + i] / 2^14, i < *taps (for tests) */
 void dvbridge_source_filter(double phase, int weights[DVBRIDGE_SOURCE_TAPS], int *first, int *taps);
+/* Hades: the same with a Lanczos window of a lobes (2 a taps, a at most DVBRIDGE_SOURCE_TAPS / 2) */
+void dvbridge_source_filter_a(double phase, int a, int weights[DVBRIDGE_SOURCE_TAPS], int *first,
+                              int *taps);
+
+/* Hades: a picture drawn at another size than its own (an HD stream on the 3840x2160 raster), or a
+ * part of it drawn (the view of dvbridge_geometry: zoom, a shift out of the raster, stretching), is
+ * scaled in the representation of the composer's planes, as a certified source device scales the
+ * composer's output picture: clause 6.2.2 has the DM header describe the picture that is sent (its
+ * YCCtoRGB, signal_color_space), and nothing in clause 6 ties that picture to the composer's size
+ * (clause 4, note 1, and annex B resample only the layers before composing). The converted
+ * transport decodes the picture to BT.2020 R'G'B', scales that, and sends it as BT.2020 YCbCr: three
+ * resamplings of the chroma, the colours outside BT.2020 lost (an IPT picture of profile 5 has
+ * them), and the decoding of profile 5 off its reference by up to 39 codes of 4095.
+ * Here the luma is scaled by Lanczos 3 (the filter of libplacebo's main scaler, which the converted
+ * transport scales its picture with), the 4:2:0 chroma straight to the 4:2:2 of the raster by
+ * Lanczos 3 as well, separably (columns, then rows), from the composer's integer codes with integer
+ * weights (each position's sum 2^14) and 2 fractional bits between the passes, the planes' edges
+ * repeated: every GPU gets the same bytes. Only scaling up or not at all on each axis (a filter that
+ * scales down would have to be widened); the converted transport draws the rest.
+ * The filters by measurement (Mesa's software OpenGL ES): 1920x1080 renditions of 4K base layers
+ * (each plane brought to half its size by Lanczos 3 widened, as an encoder makes the HD rendition
+ * of a master, with the same RPU), drawn on the raster and compared with the composed 4K master,
+ * Delta E ITP of what a display decodes from each transport. Mean, the converted transport against
+ * this one: a profile 5 chart 1.312 against 1.170, two natural profile 5 pictures 0.349 against
+ * 0.266 and 0.382 against 0.312, three of a profile 7 stream without its layer (YCbCr) 0.199
+ * against 0.150, 0.667 against 0.661 and 0.699 against 0.691; the median lower in all six; the 99th
+ * percentile from 1.5 % above (the chart's edges) to 0.7 % below. The same with renditions made by
+ * FFmpeg's bicubic (four pictures): lower means and medians, the chart's 99th percentile 2.8 %
+ * above. Lanczos 6 for the chroma (the transport's filter where the picture is not scaled, chosen
+ * against the band-limited interpolation) came out further from the master in all of them, and in
+ * two YCbCr pictures further than the converted transport; Lanczos 2 nearer in the mean, but the
+ * chart's 99th percentile 4.5 % above the converted transport's. */
+#define DVBRIDGE_SOURCE_LUMA_LANCZOS 3
+#define DVBRIDGE_SOURCE_SCALE_CHROMA_LANCZOS 3
+/* ints for each position of a scaled axis: first, taps, 12 weights, 2 unused (four RGBA32I texels) */
+#define DVBRIDGE_SOURCE_ENTRY 16
+
+/* The table of an axis: n positions. Output sample o is at luma position
+ * u = start + (stride * o + 0.5) * step - 0.5 of the picture (start: the edge of the part shown,
+ * step: the picture's luma samples per sample of the raster; stride 2 for the chroma of the pairs
+ * of 4:2:2, whose chroma is that of their even pixel), and read at t = (u - centre) / sub of the
+ * plane (luma: centre 0, sub 1; 4:2:0 chroma: centre 0.5 + its shift, sub 2), with Lanczos a, its
+ * samples from table[o * DVBRIDGE_SOURCE_ENTRY] (clamped to the plane by the reader). False where a
+ * position is not finite. */
+bool dvbridge_source_axis(int *table, int n, double start, double step, int stride, double centre,
+                          int sub, int a);
+/* Whether the source transport scales the part view (x0, y0, x1, y1 of the picture, in luma
+ * samples; NULL: the whole picture) of a source_width x source_height picture to width x height:
+ * not scaling down on either axis, within 3840x2160. *why: why not. */
+bool dvbridge_source_scale_covers(int source_width, int source_height, const float view[4],
+                                  int width, int height, const char **why);
 
 struct dvbridge_source_packer;
 struct dvbridge_source_packer *dvbridge_source_packer_create(void);
@@ -104,6 +158,18 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *packer);
 bool dvbridge_source_rows(struct dvbridge_source_packer *packer,
                           const struct dvbridge_source_params *params, unsigned chroma, int width,
                           int height, int x, int y, const unsigned margins[4], bool all);
+/* Hades: the same for a picture that is scaled (see DVBRIDGE_SOURCE_LUMA_LANCZOS): the composed planes
+ * of a source_width x source_height picture, its part view (NULL: all of it) drawn at width x height
+ * at x, y. Makes the luma of that size in a texture of the packer (*scaled_luma: the luma that the
+ * calls below then take, with width and height as the picture's size) and the rows of 4:2:2 chroma
+ * at that size, every row and column. False where dvbridge_source_scale_covers() does not cover it. */
+/* Hades: whether the passes of a scaled picture were made on this GPU */
+bool dvbridge_source_can_scale(const struct dvbridge_source_packer *packer);
+bool dvbridge_source_scale(struct dvbridge_source_packer *packer,
+                           const struct dvbridge_source_params *params, unsigned luma,
+                           unsigned chroma, int source_width, int source_height,
+                           const float view[4], int width, int height, int x, int y,
+                           const unsigned margins[4], unsigned *scaled_luma);
 
 /* The picture that Kodi draws over, into a 3840x2160 RGBA32F framebuffer: the transport decoded
  * with the chain of its DM header, PQ BT.2020 RGB within [0, 1] (the chroma of an odd pixel halfway
