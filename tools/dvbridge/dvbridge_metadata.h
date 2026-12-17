@@ -21,6 +21,9 @@ struct dvbridge_dv {
     int source_w, source_h, dest_x, dest_y, dest_w, dest_h;
     bool fel_verified;
     unsigned compatibility_omissions;
+    /* Hades: where the payload holds the count of its extension blocks, which follow it (0: no
+     * payload yet). Read back by dvbridge_sent_blocks(), for the player information. */
+    unsigned blocks_at;
 };
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Presentation times reach the serializer in AV_TIME_BASE units (microseconds), as Kodi passes
@@ -129,6 +132,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     dvbridge_dv_u16(d, 42);
     unsigned count_pos = d->size++;
     d->payload[count_pos] = 0;
+    d->blocks_at = count_pos;
     unsigned l1 = 0, area = 0, targets[AV_DOVI_MAX_EXT_BLOCKS], ntargets = 0;
     const AVDOVIDmData *ordered[AV_DOVI_MAX_EXT_BLOCKS];
     unsigned order[AV_DOVI_MAX_EXT_BLOCKS];
