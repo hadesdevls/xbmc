@@ -52,6 +52,12 @@ constexpr int DEFAULT_GUI_WIDTH = 1920;
 // Fixed transparent space of the subtitle bar (on top + below) for touch screen
 // must match with the space of the skin bar image
 constexpr int CONTROL_SUBTITLES_SPACE = 80;
+
+auto VideoPlayerForCalibration()
+{
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  return player && player->IsPlayingVideo() ? player : nullptr;
+}
 } // unnamed namespace
 
 CGUIWindowSettingsScreenCalibration::CGUIWindowSettingsScreenCalibration(void)
@@ -106,8 +112,14 @@ bool CGUIWindowSettingsScreenCalibration::OnAction(const CAction& action)
     break;
 
     case ACTION_CHANGE_RESOLUTION:
-      // choose the next resolution in our list
       {
+        // Playback can start or end with the window still open.
+        if (VideoPlayerForCalibration())
+          return true;
+        if (m_Res.size() < 2)
+          UpdateResolutions(false);
+        if (m_Res.size() < 2)
+          return true;
         m_iCurRes = (m_iCurRes + 1) % m_Res.size();
         CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(m_Res[m_iCurRes], false);
         ResetControls();
@@ -161,9 +173,11 @@ bool CGUIWindowSettingsScreenCalibration::OnMessage(CGUIMessage& message)
       CDisplaySettings::GetInstance().UpdateCalibrations();
       CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
       CServiceBroker::GetWinSystem()->GetGfxContext().SetCalibrating(false);
-      // reset our screen resolution to what it was initially
-      CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(
-          CDisplaySettings::GetInstance().GetCurrentResolution(), false);
+      // The configured desktop mode may differ from the playing film.
+      // Only restore it when playback no longer owns the display.
+      if (!VideoPlayerForCalibration())
+        CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(
+            CDisplaySettings::GetInstance().GetCurrentResolution(), false);
       CServiceBroker::GetGUI()->GetWindowManager().SendMessage(
           GUI_MSG_NOTIFY_ALL, WINDOW_SCREEN_CALIBRATION, 0, GUI_MSG_WINDOW_RESIZE);
     }
@@ -185,36 +199,10 @@ bool CGUIWindowSettingsScreenCalibration::OnMessage(CGUIMessage& message)
         }
       }
 
-      // Get the allowable resolutions that we can calibrate...
-      m_Res.clear();
-
-      auto& components = CServiceBroker::GetAppComponents();
-      const auto appPlayer = components.GetComponent<CApplicationPlayer>();
-      bool isPlayingVideo{appPlayer->IsPlayingVideo()};
-      if (isPlayingVideo)
-      { // don't allow resolution switching if we are playing a video
-
-        appPlayer->TriggerUpdateResolution();
-
-        m_iCurRes = 0;
-        m_Res.push_back(CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution());
-        SET_CONTROL_VISIBLE(CONTROL_VIDEO);
-      }
-      else
-      {
-        SET_CONTROL_HIDDEN(CONTROL_VIDEO);
-        CServiceBroker::GetWinSystem()->GetGfxContext().GetAllowedResolutions(m_Res);
-        // find our starting resolution
-        m_iCurRes = FindCurrentResolution();
-      }
+      UpdateResolutions(true);
 
       // Setup the first control
       m_iControl = CONTROL_TOP_LEFT;
-
-      m_isSubtitleBarEnabled =
-          !(CServiceBroker::GetSettingsComponent()->GetSubtitlesSettings()->GetAlignment() !=
-                SUBTITLES::Align::MANUAL &&
-            isPlayingVideo);
 
       ResetControls();
       return true;
@@ -231,9 +219,7 @@ bool CGUIWindowSettingsScreenCalibration::OnMessage(CGUIMessage& message)
       if (message.GetParam1() == GUI_MSG_WINDOW_RESIZE &&
           message.GetSenderId() != WINDOW_SCREEN_CALIBRATION && IsActive())
       {
-        m_Res.clear();
-        CServiceBroker::GetWinSystem()->GetGfxContext().GetAllowedResolutions(m_Res);
-        m_iCurRes = FindCurrentResolution();
+        UpdateResolutions(false);
         ResetControls();
       }
     }
@@ -249,6 +235,33 @@ bool CGUIWindowSettingsScreenCalibration::OnMessage(CGUIMessage& message)
       break;
   }
   return CGUIWindow::OnMessage(message);
+}
+
+void CGUIWindowSettingsScreenCalibration::UpdateResolutions(bool opening)
+{
+  auto& context = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const auto player = VideoPlayerForCalibration();
+  // A resize can itself be the result of the initial mode update.
+  if (opening && player)
+    player->TriggerUpdateResolution();
+
+  m_isSubtitleBarEnabled =
+      !player || CServiceBroker::GetSettingsComponent()->GetSubtitlesSettings()->GetAlignment() ==
+                     SUBTITLES::Align::MANUAL;
+  m_Res.clear();
+  if (player)
+  {
+    m_Res.push_back(context.GetVideoResolution());
+    m_iCurRes = 0;
+    SET_CONTROL_VISIBLE(CONTROL_VIDEO);
+    return;
+  }
+
+  SET_CONTROL_HIDDEN(CONTROL_VIDEO);
+  context.GetAllowedResolutions(m_Res);
+  if (m_Res.empty())
+    m_Res.push_back(context.GetVideoResolution());
+  m_iCurRes = FindCurrentResolution();
 }
 
 unsigned int CGUIWindowSettingsScreenCalibration::FindCurrentResolution()
