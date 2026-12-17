@@ -24,6 +24,7 @@
 #include "DVAhead.h"
 #include "DVEngineSettings.h"
 #include "DVPathChoice.h"
+#include "DVPresentStall.h"
 #include "DVStepDown.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
@@ -292,6 +293,11 @@ private:
   bool m_dvWorked = false; //!< DVOutputWorked() reported for this native output
   double m_dvLastFailedPts = DVD_NOPTS_VALUE;
   std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
+  //! Hades: whether the frames that the kernel takes reach the display (their flips come)
+  CDVPresentStall m_dvPresentStall;
+  //! ... told of a frame whose commit was taken (plain: it changed nothing but the picture); true
+  //! when native output was ended for it
+  bool DVPresentStalled(bool plain, double presentMs);
   //! Presentation statistics of native Dolby Vision output, logged every 10 s and at the end.
   struct DVStats
   {
