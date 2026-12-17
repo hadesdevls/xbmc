@@ -5556,7 +5556,7 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
               "turned off only if they are not");
   }
   m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view);
-  DVGpuTimerTag(false, false, false, false, false, 0, true, false, 0, false, 0, false, false);
+  DVGpuTimerTag(false, false, false, false, false, 0, true, false, 0, false, 0, false, false, false);
   if (!m_dvFrame)
   {
     m_dvShown = {};
@@ -6592,8 +6592,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // for its own, CDVStepDown::Measured())
     const unsigned int ladder = m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(load));
     // Hades: a frame with GUI elements whose picture the bridge can draw above level 0 (as it was
-    // drawn: profile 5 in the source transport), while the video plays, is one that the decision
-    // of the level of the conversion under the GUI takes (CDVGuiLevel)
+    // drawn: profile 5 in the source transport; or a picture in YCbCr without an enhancement
+    // residual, whose level 1 sends such frames converted), while the video plays, is one that the
+    // decision of the level of the conversion under the GUI takes (CDVGuiLevel)
     const int guiTop = m_dvBridge->GuiTop();
     const bool guiMeasured = guiFrame && !still && guiTop > 0;
     // Hades: ... and one whose ladder, as it was drawn, has a level below that of the frames without
@@ -6604,7 +6605,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     if (guiFrame && still)
       m_dvGuiStep.Interrupted();
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load, !still,
-                  comparing, ladder, guiMeasured, guiTop, !guiElements && !still, guiStepMeasured);
+                  comparing, ladder, guiMeasured, guiTop, m_dvBridge->GuiConverts(),
+                  !guiElements && !still, guiStepMeasured);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
@@ -8659,7 +8661,8 @@ void CWinSystemGbmGLESContext::DVGpuTimerPaced(CDVStepDown::Pace pace)
 
 void CWinSystemGbmGLESContext::DVGuiLevelReport(const CDVGuiLevel::Step& step,
                                                 uint64_t format,
-                                                int level)
+                                                int level,
+                                                bool converts)
 {
   using Change = CDVGuiLevel::Change;
   if (step.change == Change::NONE)
@@ -8680,6 +8683,37 @@ void CWinSystemGbmGLESContext::DVGuiLevelReport(const CDVGuiLevel::Step& step,
                      step.to == 0 && !m_dvGuiLevel.Above();
   if (freed && m_dvBridge)
     m_dvBridge->ReleaseGui();
+  // Hades: a picture in YCbCr without an enhancement residual (HDR10 and HDR10+ sent as Dolby
+  // Vision, profile 8, profile 7 without its layer drawn): its only level sends the frames with GUI
+  // elements converted to BT.2020 instead of in the source transport (the frames without them stay
+  // in the source transport)
+  if (converts)
+  {
+    if (step.change == Change::NO_GAIN)
+      CLog::Log(LOGINFO,
+                "DVBridge: frames with GUI elements over a picture without an enhancement residual: "
+                "sent converted they took {:.1f} ms of {:.1f} ms, not less than in the source "
+                "transport ({:.1f} ms): it saves nothing, and they go out in the source transport "
+                "again ({}; {})",
+                step.averageMs, step.periodMs, step.estimateMs, which, window);
+    else if (step.change == Change::UP)
+      // (a warning: from here those frames are not the source transport's bytes)
+      CLog::Log(LOGWARNING,
+                "DVBridge: frames with GUI elements over a picture without an enhancement residual: "
+                "{:.1f} ms of {:.1f} ms in the source transport, they go out converted to BT.2020 "
+                "from now on (the luma the same but in a few pixels, the chroma rows between the "
+                "sited ones interpolated by another filter); the frames without GUI elements are as "
+                "before ({}; {})",
+                step.averageMs, step.periodMs, which, window);
+    else
+      CLog::Log(LOGINFO,
+                "DVBridge: frames with GUI elements over a picture without an enhancement residual: "
+                "{:.1f} ms of {:.1f} ms in the source transport (by what they take converted now, "
+                "{:.1f} ms), which fits with room to spare: they go out in the source transport "
+                "again ({}; {})",
+                step.estimateMs, step.periodMs, step.averageMs, which, window);
+    return;
+  }
   if (step.change == Change::NO_GAIN)
     CLog::Log(
         LOGINFO,
@@ -8895,6 +8929,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
                                              unsigned int ladder,
                                              bool gui,
                                              int top,
+                                             bool converts,
                                              bool guiFree,
                                              bool guiStep)
 {
@@ -8905,6 +8940,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
     timer.base = m_dvStepBase;
     timer.guiStep = guiStep;
     timer.top = top;
+    timer.converts = converts;
     timer.drawn = 0; // (told once it is packed)
     timer.paced = false; // (... and once it is presented)
     timer.guiFree = guiFree;
@@ -9130,7 +9166,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
         DVGuiLevelReport(m_dvGuiLevel.Measured(timer.load, timer.base, timer.drawn, timer.top, ms,
                                                DVRefreshPeriodMs(),
                                                timer.paced ? timer.pace : DVStepPace()),
-                         timer.load, timer.base);
+                         timer.load, timer.base, timer.converts);
       else if (timer.guiFree)
         m_dvGuiLevel.Plain();
       // Hades: ... and the step-down level of the frames with GUI elements (CDVGuiStep), of the

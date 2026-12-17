@@ -151,6 +151,9 @@ public:
   //! ... the highest the prepared frame can be drawn at (0: it is not one of those), the one the
   //! last frame packed was drawn at, and the targets of levels 1 and 2 freed
   int GuiTop() const { return dvbridge_render_gui_top(m_renderer); }
+  //! Hades: ... the prepared frame's level 1 is that of a picture in YCbCr without an enhancement
+  //! residual: a frame with GUI elements sent converted (not in the source transport)
+  bool GuiConverts() const { return dvbridge_render_gui_converts(m_renderer); }
   int GuiDrawn() const { return dvbridge_render_gui_drawn(m_renderer); }
   void ReleaseGui() { dvbridge_render_gui_release(m_renderer); }
   //! Hades: the renderer composes the picture as ETSI GS CCM 001 does (its step-down levels are
