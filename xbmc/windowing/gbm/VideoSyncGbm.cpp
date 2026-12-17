@@ -19,6 +19,7 @@
 
 #include <assert.h>
 #include <chrono>
+#include <cmath>
 #include <optional>
 #include <stdint.h>
 #include <stdlib.h>
@@ -114,9 +115,25 @@ void CVideoSyncGbm::Run(CEvent& stopEvent)
   }
   CLog::Log(LOGDEBUG, "CVideoSyncGbm::{}: started {}", __FUNCTION__, m_fd);
 
+  // Hades: a video at its own rate with VRR whose flips Kodi times (VrrVideo.h): the clock follows
+  // their times, not the vblanks, which the display may add by itself
+  auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(m_winSystem);
+  int64_t slotFirst = 0;
+  double slotPeriod = 0.0;
+  if (gbm && gbm->VrrClockSlots(slotFirst, slotPeriod))
+  {
+    RunVrrSlots(stopEvent, slotFirst, slotPeriod);
+    return;
+  }
+  // ... and a change of it, or of the rate of a video at its own rate, makes the clock start again
+  const float ownRate = m_winSystem->VideoRefreshOverride();
+
   std::optional<std::chrono::steady_clock::time_point> failingSince;
   while (!stopEvent.Signaled() && !m_abort)
   {
+    if (gbm && (gbm->VrrClockSlots(slotFirst, slotPeriod) ||
+                m_winSystem->VideoRefreshOverride() != ownRate))
+      break;
     uint64_t sequence = 0, ns = 0;
     usleep(1000);
     int s = drmCrtcGetSequence(m_fd, m_crtcId, &sequence, &ns);
@@ -155,6 +172,48 @@ void CVideoSyncGbm::Run(CEvent& stopEvent)
 
     m_refClock->UpdateClock(sequence - m_sequence, MonotonicToHostCounter(ns));
     m_sequence = sequence;
+  }
+}
+
+void CVideoSyncGbm::RunVrrSlots(CEvent& stopEvent, int64_t first, double period)
+{
+  auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(m_winSystem);
+  CLog::Log(LOGINFO, "CVideoSyncGbm::{}: the clock follows the times of the flips ({:.3f} Hz)",
+            __FUNCTION__, 1e9 / period);
+  const auto now = []
+  {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return static_cast<int64_t>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
+  };
+  const int64_t start = now();
+  uint64_t n = start > first ? static_cast<uint64_t>((start - first) / period) + 1 : 0;
+  while (!stopEvent.Signaled() && !m_abort)
+  {
+    int64_t f = 0;
+    double p = 0.0;
+    if (!gbm || !gbm->VrrClockSlots(f, p) || f != first || p != period)
+      break;
+    const int64_t slot =
+        first + static_cast<int64_t>(std::llround(static_cast<double>(n) * period));
+    // (in steps of at most 50 ms, so that a stop is seen)
+    const int64_t wait = slot - now();
+    if (wait > 50000000)
+    {
+      stopEvent.Wait(std::chrono::milliseconds(50));
+      continue;
+    }
+    if (wait > 0)
+    {
+      struct timespec ts;
+      ts.tv_sec = slot / 1000000000LL;
+      ts.tv_nsec = slot % 1000000000LL;
+      while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, nullptr) == EINTR)
+      {
+      }
+    }
+    m_refClock->UpdateClock(1, MonotonicToHostCounter(static_cast<uint64_t>(slot)));
+    ++n;
   }
 }
 

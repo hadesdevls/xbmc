@@ -113,6 +113,26 @@ public:
   //! \brief Hades: the connector has NV_HDMI_VRR_OFF (nvidia-drm): Kodi can leave HDMI VRR off in
   //! the mode sets it makes, by the user's choice: the setting for it is shown.
   virtual bool SupportsHdmiVrrChoice() const { return false; }
+  //! \brief Hades: "Video at its own rate with VRR" (windowing/gbm/VrrVideo.h): the output offers
+  //! VRR (vrr_capable is 1): the setting for it is shown.
+  virtual bool SupportsVrrVideoChoice() const { return false; }
+  //! \brief Hades: whether a video goes at its own rate with VRR in the mode of the menus, which
+  //! gui is then set to: Kodi's choice of a mode ends there (CResolutionUtils::ChooseBestResolution()).
+  //! Any thread.
+  virtual bool TakeVideoAtOwnRate(float fps,
+                                  bool is3D,
+                                  bool nativeDV,
+                                  bool progressive,
+                                  KODI::WINDOWING::WholeMultipleVideo video,
+                                  RESOLUTION& gui)
+  {
+    return false;
+  }
+  //! \brief Hades: ... and its end (CGraphicContext::SetFullScreenVideo())
+  virtual void EndVideoAtOwnRate() {}
+  //! \brief Hades: the refresh rate of a video at its own rate while it goes out, 0 otherwise
+  //! (CGraphicContext::GetFPS()). Any thread.
+  virtual float VideoRefreshOverride() const { return 0.0f; }
   //! Hades: HDR at more than 8 bits where the graphics send RGB at 8 bits at most can be chosen
   virtual bool SupportsHDRMoreBits() const { return false; }
   //! Hades: ... and RGB at 12 bits first, where the driver has it (NVIDIA driver 620)
