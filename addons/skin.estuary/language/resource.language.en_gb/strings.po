@@ -2860,6 +2860,24 @@ msgid "Brighter (scene / sent)"
 msgstr ""
 
 #: system/settings/settings.xml
+#. Setting label (core #60437)
+msgctxt "#60437"
+msgid "SDR videos expanded to HDR (not the most faithful)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #60437 (core #60438)
+msgctxt "#60438"
+msgid "For experts, and not the most faithful: it changes the picture. With 'SDR videos in Dolby Vision too' on, an SDR video that plays in Dolby Vision with the menus is expanded towards HDR: its brighter tones are taken up towards your TV's peak, on the same curve as 'Brighter than mastered', and the metadata tell your TV the video's new brightest level, so that it shows the video as it is sent. The video's white is the white of 'GUI and subtitle brightness in HDR': at 100 cd/m2 or below nothing is taken up, and from 400 cd/m2 the white goes all the way to the peak. Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. It needs your TV's peak: the one that its Dolby Vision block declares, or the one you set by hand for the content mapping v4.0. Off, the default: the video as SDR, at the white of the menus. Takes effect from the next video."
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Value of the row of Dolby Vision for the menus: an SDR video that goes out in Dolby Vision with them, expanded to HDR (SDR videos expanded to HDR)
+msgctxt "#60439"
+msgid "Yes: SDR to HDR (not the most faithful)"
+msgstr ""
+
+#: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #59220)
 msgctxt "#52290"
 msgid "Bitmap subtitle zoom"

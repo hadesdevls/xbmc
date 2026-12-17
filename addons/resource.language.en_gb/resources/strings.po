@@ -27294,6 +27294,18 @@ msgctxt "#60434"
 msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): a scene whose brightest part is below your TV's peak is taken up towards that peak in the picture that is sent, and the metadata tell your TV the scene's new brightest part, so that it shows the scene as it is sent. The same curve as 'Brighter than mastered': a scene whose brightest part is under 100 cd/m2, such as a night or a dark room, is left as it is; brighter scenes are taken up more and more, and from 400 cd/m2 all the way to the peak. Highlights: only the tones from halfway between the scene's average and its brightest part. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole scene brighter. While a scene is taken up, the trims that the colourist made for other displays are not sent, as they were made for the scene as mastered (the player information says so). It needs your TV's peak: the one that its Dolby Vision block declares, or the one you set by hand for the content mapping v4.0. A scene is never taken above the peak of the display it was mastered on. Black, the darkest tones and scenes brighter than your TV are sent as without it; what is drawn over a video, such as the player's controls, is taken up with it. For Low-Latency, use 'Brighter than mastered'. Off, the default: as mastered. Takes effect from the next video."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadesdvsdrexpand"; the same number in Estuary
+#: system/settings/settings.xml
+msgctxt "#60437"
+msgid "SDR videos expanded to HDR (not the most faithful)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvsdrexpand"; the same number in Estuary
+#: system/settings/settings.xml
+msgctxt "#60438"
+msgid "For experts, and not the most faithful: it changes the picture. With 'SDR videos in Dolby Vision too' on, an SDR video that plays in Dolby Vision with the menus is expanded towards HDR: its brighter tones are taken up towards your TV's peak, on the same curve as 'Brighter than mastered', and the metadata tell your TV the video's new brightest level, so that it shows the video as it is sent. The video's white is the white of 'GUI and subtitle brightness in HDR': at 100 cd/m2 or below nothing is taken up, and from 400 cd/m2 the white goes all the way to the peak. Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. It needs your TV's peak: the one that its Dolby Vision block declares, or the one you set by hand for the content mapping v4.0. Off, the default: the video as SDR, at the white of the menus. Takes effect from the next video."
+msgstr ""
+
 #. Hades: text of the question that follows turning on "videoscreen.hadesdvmenus"; translated in Estuary (#52196). {0}: seconds
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 msgctxt "#60992"

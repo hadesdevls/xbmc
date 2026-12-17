@@ -2675,6 +2675,24 @@ msgid "Brighter (scene / sent)"
 msgstr "Más brillo (escena / envío)"
 
 #: system/settings/settings.xml
+#. Setting label (core #60437)
+msgctxt "#60437"
+msgid "SDR videos expanded to HDR (not the most faithful)"
+msgstr "Vídeos SDR ampliados a HDR (no es lo más fiel)"
+
+#: system/settings/settings.xml
+#. Setting help of #60437 (core #60438)
+msgctxt "#60438"
+msgid "For experts, and not the most faithful: it changes the picture. With 'SDR videos in Dolby Vision too' on, an SDR video that plays in Dolby Vision with the menus is expanded towards HDR: its brighter tones are taken up towards your TV's peak, on the same curve as 'Brighter than mastered', and the metadata tell your TV the video's new brightest level, so that it shows the video as it is sent. The video's white is the white of 'GUI and subtitle brightness in HDR': at 100 cd/m2 or below nothing is taken up, and from 400 cd/m2 the white goes all the way to the peak. Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. It needs your TV's peak: the one that its Dolby Vision block declares, or the one you set by hand for the content mapping v4.0. Off, the default: the video as SDR, at the white of the menus. Takes effect from the next video."
+msgstr "Para expertos, y no es lo más fiel: cambia la imagen. Con 'Vídeos SDR también en Dolby Vision' activado, un vídeo SDR que se reproduce en Dolby Vision con los menús se amplía hacia HDR: sus tonos más claros se suben hacia el pico de tu tele, con la misma curva que 'Más brillante que el máster', y los metadatos le dicen a tu tele el nuevo nivel más brillante del vídeo, para que lo muestre tal como se envía. El blanco del vídeo es el de 'Brillo de la interfaz y los subtítulos en HDR': con 100 cd/m2 o menos no se sube nada, y desde 400 cd/m2 el blanco llega hasta el pico. Altas luces: solo los tonos más brillantes. Altas luces y tonos medios: todos los tonos desde 10 cd/m2, lo que hace más brillante todo el vídeo. Los menús, los controles del reproductor y los subtítulos que se dibujan sobre el vídeo no se suben. Necesita el pico de tu tele: el que declara su bloque Dolby Vision, o el que pongas a mano para el mapeo de contenido v4.0. Desactivado, el valor por defecto: el vídeo en SDR, con el blanco de los menús. Se aplica a partir del siguiente vídeo."
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Value of the row of Dolby Vision for the menus: an SDR video that goes out in Dolby Vision with them, expanded to HDR (SDR videos expanded to HDR)
+msgctxt "#60439"
+msgid "Yes: SDR to HDR (not the most faithful)"
+msgstr "Sí: vídeo SDR ampliado a HDR (no es lo más fiel)"
+
+#: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #59220)
 msgctxt "#52290"
 msgid "Bitmap subtitle zoom"
