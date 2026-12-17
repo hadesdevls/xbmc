@@ -212,6 +212,10 @@ void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
 #define DVBRIDGE_DV_SUBTITLES_GONE 1024u
 #endif
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover);
+/* Hades: the subtitles were turned off or changed (DVBRIDGE_DV_SUBTITLES_GONE): the committed state lets
+ * go of every bar held for them at once, whether the frame that says so is shown (committed) or not, so
+ * that a frame dropped after its pack does not leave the bar held for 30 s. */
+void dvbridge_subtitles_gone(struct dvbridge_context *context);
 /* Hades: the edges (1 left, 2 right, 4 top, 8 bottom) that the candidate holds in the area sent for
  * subtitles that keep coming over their bars; why (may be NULL): why one was last let go (a fixed
  * text), NULL where none was */
