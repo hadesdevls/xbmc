@@ -8,6 +8,7 @@
 
 #include "WinSystemGbmGLESContext.h"
 
+#include "GPUPowerProfile.h"
 #include "GPUSensors.h"
 #include "LangInfo.h"
 #include "OptionalsReg.h"
@@ -255,6 +256,27 @@ bool CWinSystemGbmGLESContext::InitWindowSystem()
 #if defined(HAVE_LINUX_DMA_HEAP)
   CDMAHeapBufferObject::Register();
 #endif
+
+  // Hades: amdgpu's power profile while the Dolby Vision bridge draws with the GPU that Kodi draws
+  // with (GPUPOWER): what an earlier Kodi left set and did not undo is undone now
+  if (struct stat node{};
+      m_DRM && fstat(m_DRM->GetFileDescriptor(), &node) == 0 && S_ISCHR(node.st_mode))
+  {
+    GPUPOWER::CGPUPowerProfile::Config config;
+    config.wanted = [] {
+      GPUPOWER::Wanted wanted;
+      if (const auto component = CServiceBroker::GetSettingsComponent())
+      {
+        wanted.profile = component->GetAdvancedSettings()->m_videoDVGpuProfile;
+        wanted.forceHigh = component->GetAdvancedSettings()->m_videoDVGpuForceHigh;
+      }
+      return wanted;
+    };
+    config.log = [](bool warning, const std::string& line) {
+      CLog::Log(warning ? LOGWARNING : LOGINFO, "{}", line);
+    };
+    m_gpuPower = std::make_unique<GPUPOWER::CGPUPowerProfile>(std::move(config), node.st_rdev);
+  }
 
   return true;
 }
@@ -2408,6 +2430,9 @@ void CWinSystemGbmGLESContext::EndDVConversion()
     return;
   m_dvConvertBridge->LogConversion();
   m_dvConvertBridge.reset();
+  // Hades: (GPUPOWER, as at the end of native output)
+  if (m_gpuPower)
+    m_gpuPower->VideoEnded();
   m_dvConvertShown = {};
   PublishDVInfo(true);
 }
@@ -2944,6 +2969,13 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     return -1;
   }
   m_dvConvertShown = std::chrono::steady_clock::now();
+  // Hades: a picture that the bridge drew, not one shown again (the same serial: the pause, each
+  // refresh), for the power profile of the GPU (GPUPOWER)
+  if (reconstructed && m_gpuPower && (serial == 0 || serial != m_gpuPowerSerial))
+  {
+    m_gpuPowerSerial = serial;
+    m_gpuPower->Drawn(GPUPOWER::Drawing::CONVERSION);
+  }
   // Hades: Dolby Vision sent as HDR10+: this picture measured, once (DVConversionHDR10Plus())
   if (reconstructed)
     DVPlusMeasure(layer, metadata);
@@ -3013,6 +3045,12 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   }
   if (!copied)
     return -1;
+  // Hades: as for a reconstructed picture (RenderDVConversion())
+  if (mapped && m_gpuPower && (serial == 0 || serial != m_gpuPowerSerial))
+  {
+    m_gpuPowerSerial = serial;
+    m_gpuPower->Drawn(GPUPOWER::Drawing::MAPPING);
+  }
   return mapped ? 1 : 0;
 }
 
@@ -3424,6 +3462,9 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
                          "Dolby Vision");
   }
   PublishDVInfo(true);
+  // Hades: the frames of the bridge ended with the video (GPUPOWER: not 3 s after the last one)
+  if (m_gpuPower)
+    m_gpuPower->VideoEnded();
   // Hades: the warm-up is made again with the first frame of the next native output
   m_dvWarmed = false;
   m_dvExtraWork = false;
@@ -4194,6 +4235,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool pathMeasured = measured && !sourceWay;
   if (overlayFree && still)
     m_dvStats.still++;
+  // Hades: a frame that the bridge drew, not a picture that stands still, for the power profile of
+  // the GPU (GPUPOWER)
+  if (m_dvFrame && !still && m_gpuPower)
+    m_gpuPower->Drawn(GPUPOWER::Drawing::NATIVE);
   // A frame that is not of the load it was asked for with, or that was not drawn, counts for
   // the comparison of that load: it does not wait for frames that do not come.
   if (pathMeasured && foreseen != 0 && load != foreseen)
@@ -6877,7 +6922,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
             "presentations, {} FEL presentations without it (enhancement layer resynchronizing); "
-            "{} pictures that were on the screen drawn again{}{}{}",
+            "{} pictures that were on the screen drawn again{}{}{}{}",
             period, m_dvStats.shown, m_dvStats.kept, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
@@ -6897,7 +6942,9 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                 ? StringUtils::Format("; {} of the pictures kept were committed again",
                                       m_dvStats.keptByCommit)
                 : std::string(),
-            ioctls, CDVPassTimes::Line(passes));
+            ioctls, CDVPassTimes::Line(passes),
+            // Hades: the GPU's clock in this span, and its power profile (GPUPOWER)
+            m_gpuPower ? m_gpuPower->TakeClockText() : std::string());
   m_dvLastWindow.valid = true;
   m_dvLastWindow.passes = CDVPassTimes::Compact(passes);
   m_dvLastWindow.shown = m_dvStats.shown;
