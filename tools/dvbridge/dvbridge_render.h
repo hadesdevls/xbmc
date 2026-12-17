@@ -417,6 +417,16 @@ void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bo
  * went out so. */
 void dvbridge_render_use_ipt(struct dvbridge_renderer *renderer, bool use);
 bool dvbridge_render_ipt(const struct dvbridge_renderer *renderer);
+/* Hades: the rows of 4:2:2 chroma of the source transport made by a compute shader with a shared tile
+ * of the rows of 4:2:0 (dvbridge_source_compute_rows(): the same bytes, fewer texture fetches). Off
+ * until asked for, and in the reference of a check of the bytes (dvbridge_render_reference(): its own
+ * packer, which is never asked), so that a check compares it with pass 2. usable: made on this GPU
+ * and not failed; computed: the rows of the last picture prepared in the source transport were made
+ * so. */
+#define DVBRIDGE_RENDER_COMPUTE_ROWS 1
+void dvbridge_render_use_compute_rows(struct dvbridge_renderer *renderer, bool use);
+bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *renderer);
+bool dvbridge_render_rows_computed(const struct dvbridge_renderer *renderer);
 /* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
  * default */
 void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);

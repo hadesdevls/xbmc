@@ -220,6 +220,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVEndOfStream = false;
   m_videoDVStartSignal = true;
   m_videoDVMmrTable = false;
+  m_videoDVComputeRows = true;
   m_videoDVCm40Default = false;
   m_videoDVFromHdr10WhenNeeded = true;
   m_videoDVMeasuredNoAvgFloor = false;
@@ -749,6 +750,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dveos", m_videoDVEndOfStream);
     XMLUtils::GetBoolean(pElement, "dvstartsignal", m_videoDVStartSignal);
     XMLUtils::GetBoolean(pElement, "dvmmrtable", m_videoDVMmrTable);
+    XMLUtils::GetBoolean(pElement, "dvcomputerows", m_videoDVComputeRows);
     XMLUtils::GetBoolean(pElement, "dvcm40default", m_videoDVCm40Default);
     XMLUtils::GetBoolean(pElement, "dvfromhdr10whenneeded", m_videoDVFromHdr10WhenNeeded);
     XMLUtils::GetBoolean(pElement, "dvmeasurednoavgfloor", m_videoDVMeasuredNoAvgFloor);

@@ -525,6 +525,24 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
       CLog::Log(LOGINFO, "DVBridge: the GUI cache is checked, as advancedsettings.xml asks "
                          "(dvguicachecheck): the tiles copied are packed again and compared");
   }
+  // Hades: the rows of 4:2:2 chroma of the source transport by a compute shader that reads the rows
+  // of 4:2:0 of a tile once, where the GL makes it (OpenGL ES 3.1; the same bytes, fewer texture
+  // fetches, the technique of YBLOD's pack). advancedsettings.xml can turn it off, to measure what it
+  // saves (the GPU time of "DV rows" with dvpasstimes): <video><dvcomputerows>false</dvcomputerows></video>
+  {
+    const auto settings = CServiceBroker::GetSettingsComponent();
+    const bool computeRows = !settings || settings->GetAdvancedSettings()->m_videoDVComputeRows;
+    dvbridge_render_use_compute_rows(m_renderer, computeRows);
+    if (!computeRows)
+      CLog::Log(LOGINFO, "DVBridge: the rows of 4:2:2 chroma are made by the fragment pass, as "
+                         "advancedsettings.xml asks (dvcomputerows)");
+    else if (!dvbridge_render_compute_rows_usable(m_renderer))
+      CLog::Log(LOGINFO, "DVBridge: the rows of 4:2:2 chroma are made by the fragment pass: the "
+                         "compute pass could not be made on this GPU (it takes OpenGL ES 3.1)");
+    else
+      CLog::Log(LOGINFO, "DVBridge: the rows of 4:2:2 chroma are made by a compute pass that "
+                         "fetches each row of 4:2:0 once for 8 of them (the same bytes; dvcomputerows)");
+  }
   UseComposerSetting();
   UseGamutSetting();
   UseMmrTableSetting();
