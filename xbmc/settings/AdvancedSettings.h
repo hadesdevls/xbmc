@@ -269,9 +269,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! the change wait for the first frame of the video, as before (a comparison)
     bool m_videoDVStartSignal;
     //! Hades: the composer of ETSI GS CCM 001 maps the chroma by MMR with a table for each of its three
-    //! samples (video/dvmmrtable; dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to
-    //! measure on a GPU whether it is faster. Off, the default
+    //! samples (video/dvmmrtable; dvbridge_render_use_mmr_table()): the same pictures, bit for bit.
+    //! Where advancedsettings.xml does not say (m_videoDVMmrTableAsked false), the GPU decides
+    //! (DVMmrTableChoice.h: on where its compiler makes the table's program the lighter one)
     bool m_videoDVMmrTable;
+    bool m_videoDVMmrTableAsked;
     //! Hades: the rows of 4:2:2 chroma of the source transport made by a compute shader that reads each
     //! row of 4:2:0 once for a tile of 8 of them (video/dvcomputerows; dvbridge_render_use_compute_rows():
     //! the same bytes, fewer texture fetches; OpenGL ES 3.1). Off to measure what it saves. It also

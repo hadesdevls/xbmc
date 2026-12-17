@@ -292,6 +292,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVEndOfStream = false;
   m_videoDVStartSignal = true;
   m_videoDVMmrTable = false;
+  m_videoDVMmrTableAsked = false;
   m_videoDVComputeRows = true;
   m_videoDVCm40Default = false;
   m_videoDVSceneRefreshAll = false;
@@ -832,7 +833,8 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvpasstimes", m_videoDVPassTimes);
     XMLUtils::GetBoolean(pElement, "dveos", m_videoDVEndOfStream);
     XMLUtils::GetBoolean(pElement, "dvstartsignal", m_videoDVStartSignal);
-    XMLUtils::GetBoolean(pElement, "dvmmrtable", m_videoDVMmrTable);
+    if (XMLUtils::GetBoolean(pElement, "dvmmrtable", m_videoDVMmrTable))
+      m_videoDVMmrTableAsked = true;
     XMLUtils::GetBoolean(pElement, "dvcomputerows", m_videoDVComputeRows);
     XMLUtils::GetBoolean(pElement, "dvcm40default", m_videoDVCm40Default);
     XMLUtils::GetBoolean(pElement, "dvscenerefreshall", m_videoDVSceneRefreshAll);
