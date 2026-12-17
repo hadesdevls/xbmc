@@ -35,68 +35,82 @@ InvokerState CLanguageInvokerThread::GetState() const
   return m_invoker->GetState();
 }
 
-void CLanguageInvokerThread::SetReserved(bool reserved)
-{
-  bool shouldWake = false;
-  {
-    std::unique_lock<std::mutex> lck(m_mutex);
-    m_reserved = reserved;
-    if (!m_reserved && m_releasePending)
-    {
-      m_releasePending = false;
-      m_released = true;
-      m_bStop = true;
-      shouldWake = true;
-    }
-  }
-  if (shouldWake)
-    m_condition.notify_one();
-}
-
 void CLanguageInvokerThread::Release()
 {
   {
-    std::unique_lock<std::mutex> lck(m_mutex);
-    if (m_reserved)
-    {
-      m_releasePending = true;
-      return;
-    }
-    m_released = true;
+    // with the lock, so that the thread can't miss it between its check and its wait
+    std::unique_lock lock(m_mutex);
     m_bStop = true;
   }
   m_condition.notify_one();
 }
 
+bool CLanguageInvokerThread::Reserve(const std::string& script)
+{
+  std::unique_lock lock(m_mutex);
+  if (!waitsFor(script))
+    return false;
+
+  m_reserved = true;
+  return true;
+}
+
+bool CLanguageInvokerThread::WaitsFor(const std::string& script) const
+{
+  std::unique_lock lock(m_mutex);
+  return waitsFor(script);
+}
+
+bool CLanguageInvokerThread::waitsFor(const std::string& script) const
+{
+  return !m_bStop && m_reusable && m_idle && !m_reserved && m_script == script;
+}
+
+bool CLanguageInvokerThread::IsBusy() const
+{
+  std::unique_lock lock(m_mutex);
+  return m_started && !m_idle && !m_reserved && !m_bStop && m_reusable;
+}
+
+void CLanguageInvokerThread::Unreserve()
+{
+  std::unique_lock lock(m_mutex);
+  m_reserved = false;
+}
+
+bool CLanguageInvokerThread::IsIdle() const
+{
+  std::unique_lock lock(m_mutex);
+  return m_idle && !m_reserved;
+}
+
 bool CLanguageInvokerThread::execute(const std::string &script, const std::vector<std::string> &arguments)
 {
   if (m_invoker == NULL || script.empty())
-  {
-    SetReserved(false);
     return false;
-  }
 
-  if (CThread::IsRunning())
+  std::unique_lock lock(m_mutex);
+  if (m_started)
   {
-    {
-      std::unique_lock<std::mutex> lck(m_mutex);
-      m_script = script;
-      m_args = arguments;
-      m_restart = true;
-    }
+    // only a thread that waits, and was taken for it, runs a script again
+    if (!m_reserved || m_bStop)
+      return false;
+
+    m_reserved = false;
+    m_idle = false;
+    m_script = script;
+    m_args = arguments;
+    m_restart = true;
+    lock.unlock();
     m_condition.notify_one();
-  }
-  else
-  {
-    {
-      std::unique_lock<std::mutex> lck(m_mutex);
-      m_script = script;
-      m_args = arguments;
-    }
-    Create();
+    return true;
   }
 
-  //Todo wait until running
+  m_started = true;
+  m_script = script;
+  m_args = arguments;
+  lock.unlock();
+  Create();
 
   return true;
 }
@@ -113,13 +127,7 @@ bool CLanguageInvokerThread::stop(bool wait)
   if (!CThread::IsRunning())
     return false;
 
-  {
-    std::unique_lock<std::mutex> lck(m_mutex);
-    m_releasePending = false;
-    m_released = true;
-    m_bStop = true;
-  }
-  m_condition.notify_one();
+  Release();
 
   bool result = true;
   if (m_invoker->GetState() < InvokerStateExecutionDone)
@@ -148,40 +156,30 @@ void CLanguageInvokerThread::Process()
   if (m_invoker == NULL)
     return;
 
+  std::unique_lock lock(m_mutex);
   while (true)
   {
-    std::string script;
-    std::vector<std::string> args;
-    {
-      std::unique_lock<std::mutex> lck(m_mutex);
-      if (m_bStop || m_released)
-        break;
+    m_restart = false;
+    const std::string script{m_script};
+    const std::vector<std::string> arguments{m_args};
 
-      script = m_script;
-      args = m_args;
-    }
+    // without the lock, so that what it guards can be asked while the script runs
+    lock.unlock();
+    m_invoker->Execute(script, arguments);
+    lock.lock();
 
-    m_invoker->Execute(script, args);
-
-    std::unique_lock<std::mutex> lck(m_mutex);
     if (m_invoker->GetState() != InvokerStateScriptDone)
       m_reusable = false;
 
-    m_reserved = false;
-    if (m_releasePending && !m_restart)
-    {
-      m_releasePending = false;
-      m_released = true;
-      m_bStop = true;
-    }
-
-    m_condition.wait(lck, [this] { return m_bStop || m_released || m_restart || !m_reusable; });
-
-    if (m_bStop || m_released || !m_reusable || !m_restart)
+    if (!m_reusable || m_bStop)
       break;
 
-    m_restart = false;
+    m_idle = true;
+    m_condition.wait(lock, [this] { return m_bStop || m_restart; });
+    if (!m_restart)
+      break;
   }
+  m_idle = false;
 }
 
 void CLanguageInvokerThread::OnExit()
