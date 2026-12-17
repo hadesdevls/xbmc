@@ -8,11 +8,14 @@
 
 #include "PosixDirectory.h"
 
+#include "DirEntry.h"
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "URL.h"
+#include "guilib/GUIUtils.h"
 #include "utils/AliasShortcutUtils.h"
 #include "utils/CharsetConverter.h"
+#include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
@@ -51,8 +54,14 @@ bool CPosixDirectory::GetDirectory(const CURL& url, CFileItemList& items)
 
   std::vector<std::shared_ptr<CFileItem>> fileItems;
   struct dirent* entry;
-  while ((entry = readdir(dir)) != NULL)
+  int readError = 0;
+  while (true)
   {
+    // Hades: a readdir() that fails ends the listing like the end of the directory does; only
+    // errno tells them apart
+    readError = ReadNextDirEntry(dir, entry);
+    if (!entry)
+      break;
     const std::string& name = entry->d_name;
 
     if (std::ranges::find(exclusions, name) == exclusions.end())
@@ -98,9 +107,23 @@ bool CPosixDirectory::GetDirectory(const CURL& url, CFileItemList& items)
         item->SetProperty("file:hidden", true);
     }
   }
-  items.AddItems(std::move(fileItems));
-
   closedir(dir);
+
+  if (readError != 0)
+  {
+    // Hades: what was read is not shown: a folder that lacks files without saying so is worse than
+    // one that says it could not be read (the kernel gives EIO for a damaged index of NTFS)
+    const std::string reason = strerror(readError);
+    CLog::Log(LOGERROR,
+              "CPosixDirectory::{} - reading the folder {} failed after {} entries: {} ({}); "
+              "the list is not shown because it would be incomplete",
+              __FUNCTION__, url.GetRedacted(), fileItems.size(), reason, readError);
+    if (m_flags & DIR_FLAG_ALLOW_PROMPT)
+      SetErrorDialog(257, StringUtils::Format(CGUIUtils::GetHadesString(41800, 33800), reason));
+    return false;
+  }
+
+  items.AddItems(std::move(fileItems));
   return true;
 }
 
@@ -152,8 +175,20 @@ bool CPosixDirectory::RemoveRecursive(const CURL& url)
 
   bool success(true);
   struct dirent* entry;
-  while ((entry = readdir(dir)) != NULL)
+  while (true)
   {
+    const int readError = ReadNextDirEntry(dir, entry);
+    if (!entry)
+    {
+      // Hades: a folder that could not be read to its end is not removed
+      if (readError != 0)
+      {
+        CLog::Log(LOGERROR, "CPosixDirectory::{} - reading the folder {} failed: {} ({})",
+                  __FUNCTION__, CURL::GetRedacted(root), strerror(readError), readError);
+        success = false;
+      }
+      break;
+    }
     if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
       continue;
 
