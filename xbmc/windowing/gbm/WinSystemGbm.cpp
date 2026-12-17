@@ -7922,17 +7922,18 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 
       // Hades: ... and, where the driver takes it (i915 and amdgpu with the Hades patches), the
       // choice of the user for HDR where RGB would be 8 bits: YCbCr 4:2:0 at 10 bits ("deep",
-      // the driver's default) or RGB at 8 ("never"). It acts only with HDR metadata, and the
-      // driver keeps it with the connector's state: it is set with each video, as the setting
-      // is then.
+      // the driver's default), also through a DisplayPort to HDMI converter ("converter"), or
+      // RGB at 8 ("never"). It acts only with HDR metadata, and the driver keeps it with the
+      // connector's state: it is set with each video, as the setting is then.
       if (connector.SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
       {
         // (a colour format that the user chose is theirs: the rule of the driver steps aside)
-        const bool rgb = settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1 ||
-                         (gbm.m_outputFormatChoice &&
-                          settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT) != 0);
-        if (const auto value = connector.GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420,
-                                                              rgb ? "never" : "deep"))
+        const bool chosen = gbm.m_outputFormatChoice &&
+                            settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT) != 0;
+        const char* const name = DVBRIDGE::LINK::Hdr420Value(
+            settings.GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420), chosen,
+            connector.GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, "converter").has_value());
+        if (const auto value = connector.GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, name))
           drm.AddProperty(&connector, DVBRIDGE::LINK::HDR_YCBCR420, *value);
       }
     }

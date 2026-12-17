@@ -5698,6 +5698,7 @@
           <options>
             <option label="59850">0</option> <!-- YCbCr at 10 bits or more (4:2:2 or 4:2:0) -->
             <option label="59851">1</option> <!-- 8-bit RGB -->
+            <option label="63925">2</option> <!-- as 0, also through a DisplayPort to HDMI converter -->
           </options>
         </constraints>
         <control type="spinner" format="string" />

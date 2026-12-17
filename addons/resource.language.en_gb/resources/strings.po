@@ -26438,7 +26438,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeshdr420"; translated in Estuary (#51981)
 #: system/settings/settings.xml
 msgctxt "#59849"
-msgid "At 4K above 30 Hz, HDMI 2.0 links (and HDMI 2.1 ones that the graphics card drives without full speed) carry only RGB at 8 bits, so HDR10 and HLG lose two bits. This sends HDR in a format that carries 10 bits or more (YCbCr): on AMD graphics in 4:2:2 at 12 bits where the card and the TV both take it, otherwise in 4:2:0 where the TV takes that. The video is 4:2:0 already, so nothing of it is lost; only menus and subtitles drawn over it have less colour detail. Dolby Vision is not affected. Takes effect from the next video."
+msgid "At 4K above 30 Hz, HDMI 2.0 links (and HDMI 2.1 ones that the graphics card drives without full speed) carry only RGB at 8 bits, so HDR10 and HLG lose two bits. This sends HDR in a format that carries 10 bits or more (YCbCr): on AMD graphics in 4:2:2 at 12 bits where the card and the TV both take it, otherwise in 4:2:0 where the TV takes that. The video is 4:2:0 already, so nothing of it is lost; only menus and subtitles drawn over it have less colour detail. Through an active DisplayPort to HDMI converter, only 'YCbCr, also through a DisplayPort converter' does it, where the converter takes 4:2:0: the graphics card cannot see what the converter makes of it, so look at the next HDR video, and if its colours are wrong, choose another value. Dolby Vision is not affected. Takes effect from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadeshdr420"; translated in Estuary (#51982)
@@ -30289,6 +30289,12 @@ msgstr ""
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 msgctxt "#63924"
 msgid "HDR10 for the menus is on. If the picture is right, choose Yes to keep it. Otherwise it goes back to Off by itself in {0} seconds."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeshdr420": YCbCr where RGB would be 8 bits, also through a DisplayPort to HDMI converter; translated in Estuary (#57866)
+#: system/settings/settings.xml
+msgctxt "#63925"
+msgid "YCbCr, also through a DisplayPort converter"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvllcurve" (its label is #59844); translated in Estuary (#64200)
