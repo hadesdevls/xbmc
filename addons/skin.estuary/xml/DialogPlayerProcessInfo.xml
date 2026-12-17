@@ -3193,6 +3193,30 @@
 						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="71"/>
 					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 54523]"/>
+						<param name="value" value="$VAR[HadesTvAudioVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$ADDON[skin.estuary 54520]"/>
+						<param name="value" value="$VAR[HadesTvPathVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr)) + !String.IsEmpty(Window(Home).Property(hades.tv.path))"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
+						<param name="valuemax" value="71"/>
+					</include>
 					<include content="HadesPanelNote">
 						<param name="label" value="$ADDON[skin.estuary 61923]"/>
 						<param name="visible" value="String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
