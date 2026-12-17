@@ -889,8 +889,21 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   // display of a half layout in the 2D mode, for the timings that the display's EDID says it
   // takes in that layout, where the driver lists no mode for it. (Not looked up for the
   // question of another thread, which is about frame packing.)
+  // (Hades: an HDMI connector, or a dual-mode DisplayPort one that the card drives as HDMI now,
+  // NVIDIA_DUAL_MODE::DrivenAsHdmi(): nvidia-drm takes the vendor InfoFrame there too)
   CDRMConnector* connector = m_DRM->GetConnector();
-  if (drawing && allowed.infoFrame && edid.read && connector->GetType() == "HDMI-A" &&
+  std::optional<uint64_t> dualModeTmds;
+  if (drawing && connector->GetType() == "DP" &&
+      connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY))
+  {
+    // (from the kernel, which writes it when it looks at the display: once after each such look,
+    // CDetectedProperty, as the handover reads it)
+    static CDetectedProperty kept;
+    dualModeTmds = kept.Get(connector->GetId(), [connector]
+                            { return connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY); });
+  }
+  if (drawing && allowed.infoFrame && edid.read &&
+      NVIDIA_DUAL_MODE::DrivenAsHdmi(connector->GetType(), dualModeTmds) &&
       connector->SupportsProperty("NV_HDMI_VSIF_METADATA"))
   {
     for (STEREO::Offer& offer : offers)
@@ -1550,10 +1563,17 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     // Hades: ... or the driver offers the tunnel through it (DVBRIDGE_DV_CONVERTER), and the
     // policy says why it does not: the setting is off, or the board is not on the list
     const auto offer = COutputHandover::ConverterOffer(*connector);
+    // Hades: ... or (amdgpu) no passive dual-mode adaptor that says it is an HDMI one is behind it
+    const auto dual = COutputHandover::DualModeOffer(*connector);
     if (offer.applies)
     {
       code = offer.code;
       reason = offer.reason;
+    }
+    else if (dual.applies)
+    {
+      code = dual.code;
+      reason = dual.reason;
     }
     else
     {
@@ -1653,6 +1673,11 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   if (anyMode)
     return reason == nullptr;
 
+  // Hades: what the status says of a passive dual-mode adaptor that native output goes through
+  const std::string_view dualModeWay =
+      backend == COutputHandover::Driver::KMS_PROPERTIES
+          ? DV_DUAL_MODE::Way(COutputHandover::DualModeVerdict(*connector))
+          : std::string_view();
   // Log the verdict once per change, for diagnosing why Dolby Vision is (not) used.
   const std::string status =
       reason ? std::string("unavailable: ") + reason
@@ -1664,6 +1689,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                         ? DV_CONVERTER::Way(DV_CONVERTER::UseOf(DVConverterUse()),
                                             COutputHandover::ConverterVerdict(*connector))
                         : std::string()) +
+                   // Hades: ... through a passive dual-mode adaptor (DV_DUAL_MODE::Way())
+                   std::string(dualModeWay) +
                    // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
                    (backend == COutputHandover::Driver::NVIDIA_DRM && connector->GetType() == "DP"
                         ? ", on a dual-mode DisplayPort connector that the graphics card drives "
