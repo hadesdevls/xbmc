@@ -2457,3 +2457,27 @@ msgstr "Envolvente como Dolby cuando la pantalla solo admite PCM estéreo"
 msgctxt "#32113"
 msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus, its passthrough is off or the output does not take its rate (192 kHz), and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off, or where neither can be sent: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
 msgstr "Cuando la pantalla declara PCM de solo 2 canales, y Dolby Digital Plus o Dolby Digital de más, una pista multicanal que decodifica Kodi (DTS donde la pantalla no lo admite, o cualquier pista con su paso directo desactivado) se codifica a Dolby Digital Plus 5.1, o a Dolby Digital 5.1 donde la pantalla no declara Dolby Digital Plus, su paso directo está desactivado o la salida no admite su frecuencia (192 kHz), y pasa directo: el sonido sigue siendo envolvente. La codificación tiene pérdida (768 kb/s; 640 kb/s en Dolby Digital), y el 7.1 se mezcla a 5.1. Desactivado, o donde no se puede enviar ninguno de los dos: se mezcla a PCM estéreo. Necesita el paso directo y el paso directo de Dolby Digital activados."
+
+#: system/settings/settings.xml
+#. Setting label: the depth of the link for HDR10 and HLG on NVIDIA (core #39873)
+msgctxt "#32114"
+msgid "HDR output depth (NVIDIA)"
+msgstr "Profundidad de la salida HDR (NVIDIA)"
+
+#: system/settings/settings.xml
+#. Setting help: the depth of the link for HDR10 and HLG on NVIDIA (core #39874)
+msgctxt "#32115"
+msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Automatic: as many as the TV and the mode take, 10 or 12. 8 bits: never more than 8. Some TVs with an 8-bit panel show less banding with 8 bits at their input than with 10 or 12. The picture is drawn as before, and the graphics card brings it down to 8 bits as it does where the link takes no more. SDR and native Dolby Vision are not affected. Applies from the next video."
+msgstr "Cuántos bits por color envía la tarjeta gráfica para HDR10 y HLG. Automático: tantos como aceptan la TV y el modo, 10 o 12. 8 bits: nunca más de 8. Algunas TV con panel de 8 bits muestran menos bandas con 8 bits en su entrada que con 10 o 12. La imagen se dibuja como antes, y la tarjeta gráfica la reduce a 8 bits, como hace donde el enlace no lleva más. SDR y Dolby Vision nativo no se ven afectados. Se aplica desde el video siguiente."
+
+#: system/settings/settings.xml
+#. Setting value: the depth of HDR is the driver's choice, the default (core #39875)
+msgctxt "#32116"
+msgid "Automatic"
+msgstr "Automático"
+
+#: system/settings/settings.xml
+#. Setting value: the depth of HDR is never more than 8 bits (core #39876)
+msgctxt "#32117"
+msgid "8 bits"
+msgstr "8 bits"
