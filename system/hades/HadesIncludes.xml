@@ -40,6 +40,8 @@
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$ADDON[skin.estuary 31822]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),syncdisplay)">$ADDON[skin.estuary 31821] ($LOCALIZE[13510]: $LOCALIZE[305])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),passthroughoff)">$ADDON[skin.estuary 31821] ($ADDON[skin.estuary 32727])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),codecoff)">$ADDON[skin.estuary 31821] ($ADDON[skin.estuary 32728])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 31821]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$VAR[HadesAudioBitstreamHowVar, (,)]</value>
 		<value>$ADDON[skin.estuary 31853]</value>
@@ -51,6 +53,8 @@
 	</variable>
 	<variable name="HadesAudioWhyVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$ADDON[skin.estuary 32726]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),passthroughoff)">$ADDON[skin.estuary 32727]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),codecoff)">$ADDON[skin.estuary 32728]</value>
 	</variable>
 	<variable name="HadesDVAheadVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),yes)">$LOCALIZE[107]</value>
@@ -310,6 +314,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$ADDON[skin.estuary 32733]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$ADDON[skin.estuary 32734]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$ADDON[skin.estuary 32735]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),passthrough)">$ADDON[skin.estuary 32738]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$ADDON[skin.estuary 32739]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$ADDON[skin.estuary 32736]</value>
 	</variable>
 	<variable name="HadesSysGpuVar">
@@ -491,8 +497,8 @@
 		<param name="visible">true</param>
 		<param name="font">font12</param>
 		<param name="width">530</param>
-		<param name="namewidth">200</param>
-		<param name="valuewidth">330</param>
+		<param name="namewidth">250</param>
+		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<definition>
 			<control type="group">
@@ -536,8 +542,8 @@
 		<param name="visible">true</param>
 		<param name="font">font12</param>
 		<param name="width">530</param>
-		<param name="namewidth">200</param>
-		<param name="valuewidth">330</param>
+		<param name="namewidth">250</param>
+		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="flash" />
 		<definition>
@@ -578,6 +584,48 @@
 					<textcolor>FF5FC6E2</textcolor>
 					<label>$PARAM[value]</label>
 					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesPanelRowText">
+		<param name="name" />
+		<param name="value" />
+		<param name="visible">true</param>
+		<param name="font">font10</param>
+		<param name="width">530</param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>90</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FF8C99A5</textcolor>
+					<label>$PARAM[name]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>30</top>
+					<width>$PARAM[width]</width>
+					<height>58</height>
+					<align>right</align>
+					<font>$PARAM[font]</font>
+					<textcolor>FFEEF2F5</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">
 					<left>0</left>
