@@ -115,7 +115,7 @@ void CRendererShaders::GetWeight(std::map<RenderMethod, int>& weights, const Vid
 
 #if defined(TARGET_WINDOWS_STORE)
   // Dolby Vision is only reshaped by the renderer effect on this path
-  if (picture.doviRpu && IsDolbyVisionEffectFormat(av_pixel_format))
+  if (picture.doviRpuNal && IsDolbyVisionEffectFormat(av_pixel_format))
   {
     static const bool effectAvailable = CDolbyVisionEffect::IsAvailable();
     if (effectAvailable)
@@ -164,13 +164,13 @@ bool CRendererShaders::Configure(const VideoPicture& picture, float fps, unsigne
     m_dvFrameIdx = UINT64_MAX;
     m_dvUpload.Release();
     m_dolbyVisionEffect =
-        picture.doviRpu && IsDolbyVisionEffectFormat(picture.videoBuffer->GetFormat());
+        picture.doviRpuNal && IsDolbyVisionEffectFormat(picture.videoBuffer->GetFormat());
     if (m_dolbyVisionEffect)
     {
       // opened before the first ProcessHDR(), which only switches to Dolby Vision output for a
       // working effect
       m_dvEffect = OpenEffect(IntendToRenderAsHDR(picture), m_fps,
-                              GetStreamInfo(*picture.doviRpu, picture.color_space,
+                              GetStreamInfo(*picture.doviRpuNal, picture.color_space,
                                             picture.color_transfer, picture.color_range == 1,
                                             picture.hasDisplayMetadata, picture.displayMetadata));
       m_dvEffectDolbyVisionOutput = m_DolbyVisionOutput;
