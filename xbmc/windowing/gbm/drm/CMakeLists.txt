@@ -24,6 +24,7 @@ set(HEADERS BootOption.h
             DRMStereo.h
             DRMUtils.h
             DetectedProperty.h
+            LinkStatus.h
             OffScreenModeSetting.h)
 
 if(ENABLE_DVBRIDGE)
