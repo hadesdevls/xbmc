@@ -107,6 +107,9 @@ private:
   //! Hades: over/under is drawn in place of side by side for frame packing (SetStereoMode()), for as
   //! long as that mode is in use (read by JSON-RPC's threads too)
   std::atomic<bool> m_drawnForFramePacking{false};
+  //! Hades: the mode in use is the one that the automatic mode set ("Same as movie"), and nothing
+  //! set the setting since (STEREO_OUTPUT::EntryOfModeInUse())
+  std::atomic<bool> m_automaticInUse{false};
   //! Hades: side by side with each eye whole is asked for (SetStereoMode()), and goes out so for the
   //! resolution of the video now (CWinSystem::SetStereoWholeEyes())
   bool m_wholeEyesAsked{false};

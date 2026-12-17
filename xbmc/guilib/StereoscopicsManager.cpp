@@ -125,7 +125,17 @@ void CStereoscopicsManager::SetStereoModeByUser(const RenderStereoMode mode)
     m_lastStereoModeSetByUser = m_stereoModeSetByUser;
 
   m_stereoModeSetByUser = mode;
+  // Hades: a 3D mode that the user chooses tries again what the driver refused (frame packing above
+  // all, issue #33; STEREO_OUTPUT::ChoiceRetriesRefused()). Where the way of drawing changes with it,
+  // the resolution is set again for it; where it does not, it is set again here.
+  const RenderStereoMode before = GetStereoMode();
+  const bool retried = KODI::GUILIB::STEREO_OUTPUT::ChoiceRetriesRefused(mode) &&
+                       CServiceBroker::GetWinSystem()->RetryRefusedStereoOutput();
   SetStereoMode(mode);
+  if (retried && GetStereoMode() == before)
+    CServiceBroker::GetAppMessenger()->PostMsg(
+        TMSG_SETVIDEORESOLUTION,
+        static_cast<int>(CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution()), 1);
 }
 
 void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
@@ -157,7 +167,10 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
   // Hades: the mode in use asked for again (a stream change, the same mode chosen) is named for what
   // asks for it now (LabelOfOutput(), STEREO_OUTPUT::EntryOfModeInUse())
   if (applyMode == currentMode)
+  {
     m_drawnForFramePacking = KODI::GUILIB::STEREO_OUTPUT::DrawnForFramePacking(applyMode, wanted);
+    m_automaticInUse = mode == RenderStereoMode::AUTO; // (STEREO_OUTPUT::EntryOfModeInUse())
+  }
 
   if (applyMode != currentMode && applyMode >= RenderStereoMode::OFF)
   {
@@ -165,6 +178,7 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
     {
       // (before the setting: its change applies the mode, and says it, ApplyStereoMode())
       m_drawnForFramePacking = KODI::GUILIB::STEREO_OUTPUT::DrawnForFramePacking(applyMode, wanted);
+      m_automaticInUse = mode == RenderStereoMode::AUTO;
       if (wanted == RenderStereoMode::SPLIT_VERTICAL && mode != RenderStereoMode::AUTO)
         CLog::Log(LOGINFO,
                   "StereoscopicsManager: side by side as chosen (not the automatic mode): it is "
@@ -270,7 +284,7 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
   // Hades: over/under drawn for frame packing is the automatic mode's: "Same as movie" is the entry
   // preselected, named with the output, and kept when the list is closed without a choice (issue #33)
   const RenderStereoMode entryInUse =
-      KODI::GUILIB::STEREO_OUTPUT::EntryOfModeInUse(mode, m_drawnForFramePacking);
+      KODI::GUILIB::STEREO_OUTPUT::EntryOfModeInUse(mode, m_drawnForFramePacking, m_automaticInUse);
 
   CGUIDialogSelect* pDlgSelect = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
   pDlgSelect->Reset();
@@ -315,7 +329,13 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
       std::string label = GetLabelForStereoMode(RenderStereoMode::AUTO);
       if (entryInUse == RenderStereoMode::AUTO)
       {
-        label += " (" + LabelOfOutput(mode) + ")";
+        // (Hades: ... and where the driver refused frame packing, that it did, and that this entry
+        // tries it again: CWinSystem::RetryRefusedStereoOutput())
+        label += " (" + LabelOfOutput(mode) +
+                 (CServiceBroker::GetWinSystem()->StereoFramePackingRefused()
+                      ? "; " + CGUIUtils::GetHadesString(62991, 54991)
+                      : std::string()) +
+                 ")";
         pDlgSelect->SetSelected(pDlgSelect->Add(label));
       }
       else
@@ -497,6 +517,9 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
     // is
     m_drawnForFramePacking =
         KODI::GUILIB::STEREO_OUTPUT::KeptForFramePacking(m_drawnForFramePacking, m_settingFromHere);
+    // (Hades: ... and so is the mode that the automatic mode set)
+    if (!m_settingFromHere)
+      m_automaticInUse = false;
     RenderStereoMode mode = GetStereoMode();
     CLog::Log(LOGDEBUG, "StereoscopicsManager: stereo mode setting changed to {}",
               ConvertGuiStereoModeToString(mode));

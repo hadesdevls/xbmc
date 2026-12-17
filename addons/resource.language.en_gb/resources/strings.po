@@ -22581,6 +22581,12 @@ msgctxt "#62990"
 msgid "Frame packing"
 msgstr ""
 
+#. Hades: in the list of 3D modes, after "Same as movie (<mode>", where the graphics driver refused frame packing for this video; picking the entry tries it again (StereoscopicsManager.cpp); translated in Estuary (#54991)
+#: xbmc/guilib/StereoscopicsManager.cpp
+msgctxt "#62991"
+msgid "frame packing refused by the driver, tried again when chosen"
+msgstr ""
+
 #. Hades: the stereoscopic 3D mode "side by side with each eye whole", in a mode twice as wide (StereoscopicsManager.cpp); translated in Estuary (#55530)
 #: xbmc/guilib/StereoscopicsManager.cpp
 msgctxt "#63530"
