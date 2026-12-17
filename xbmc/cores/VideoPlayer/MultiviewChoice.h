@@ -1637,6 +1637,18 @@ inline bool Paced(Pace& pace, bool late, bool judged)
 }
 
 /*!
+ * \brief Hades: the frame threads of the decoder of both views that the processor runs, at most
+ *
+ * FFmpeg's HEVC decoder of two layers starts the next access unit only when the base layer of the
+ * one before is decoded (hevcdec.c: ff_thread_finish_setup() at the first slice of the last
+ * layer), so that more threads add little and cost memory and synchronisation. Measured with
+ * FFmpeg 9.1 on a Ryzen 9 7950X3D, two views of 3840x2160 at 23.976: 8 threads 46.2 and 32.7
+ * pictures of two views a second (streams of 87 and 160 Mbit/s), 16 threads 42.7 and 31.6, 24
+ * threads 40.3 and 30.2. (Kodi gives any other software decoder 16 at most.)
+ */
+inline constexpr int MULTIVIEW_THREADS = 8;
+
+/*!
  * \brief Hades: the stream whose two views the processor did not decode in time (Worked(),
  *        Paced()), kept while the same file plays
  *
