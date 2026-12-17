@@ -246,7 +246,11 @@ public:
 protected:
   void UpdateMenuLanguage(void);
   void UpdateTvVolumeTarget(void);
-  std::string UpdateAudioSystemStatus(void);
+  /*!
+   * @brief Settle which device handles volume and mute, asking the amp only what that needs.
+   * @return True when a CEC capable amp is on the bus, whether or not it handles the volume.
+   */
+  bool UpdateAudioSystemStatus(void);
   bool WaitReady(void);
   bool SetInitialConfiguration(void);
   void Process(void) override;
