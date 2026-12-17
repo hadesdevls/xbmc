@@ -62,6 +62,7 @@ set(HEADERS Addon.h
             ImageResource.h
             LanguageResource.h
             SkinResource.h
+            PackageCacheMark.h
             PluginSource.h
             Repository.h
             RepositoryUpdater.h
