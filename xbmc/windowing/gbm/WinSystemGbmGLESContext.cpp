@@ -161,6 +161,14 @@ bool WaitFence(int fd, int timeoutMs, int64_t* signalledNs = nullptr)
   close(fd);
   return signalled;
 }
+
+// Hades: now by the steady clock (CLOCK_MONOTONIC on Linux, the kernel's clock of the flips), in ns
+int64_t SteadyNowNs()
+{
+  return std::chrono::duration_cast<std::chrono::nanoseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
 #endif
 } // namespace
 
@@ -347,6 +355,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   LookForWake();
 
 #ifdef HAVE_DVBRIDGE
+  // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
+  m_lagFrameNs = TakeChosenFrame();
   PublishDVInfo(false);
   if (m_dvState.Captured() && m_dvRepeat)
   {
@@ -359,6 +369,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   m_dvRepeat = false;
   if (m_dvState.Captured())
   {
+    m_videoLagPendingNs = 0; // (Hades: the ordinary output has no commit whose flip is to come)
     const bool attempted = m_dvFrame && m_dvBridge;
     const auto presentStart = std::chrono::steady_clock::now();
     bool presented = false;
@@ -499,6 +510,21 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         AnnounceHeldModeChange(true);
         presented = FlipDVBridgePage(m_dvState, false, &flip);
         presentedAhead = presented && flip.ahead;
+        // Hades: when its flip came against the player's clock (CPresentLag): a commit that waits
+        // returned with it; a frame ahead is told with its flip (DVAheadFlipped())
+        // (a frame presented the way that waits comes after the flip of any frame ahead before it
+        // was told, or known lost: nothing ahead is left to tell)
+        if (presented && !presentedAhead)
+          m_dvLagAheadNs = 0;
+        // (not a frame whose commit carried more than the picture, a modeset: it says nothing of
+        // the frames after it)
+        if (presented && m_lagFrameNs > 0)
+        {
+          if (presentedAhead)
+            m_dvLagAheadNs = m_lagFrameNs;
+          else if (plainFrame)
+            m_dvLag.Add(CPresentLag::Way::WAITING, m_lagFrameNs, SteadyNowNs());
+        }
         if (presented)
         {
           // (Hades: a mode that native output moved into went out with it: CDVModeMove)
@@ -729,6 +755,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #endif
     // A frame committed without waiting reaches the screen a vblank later
     bool async = !videoLayer && m_eglFence && !m_lowLatencyPresentation;
+    int lagFd = -1; // (Hades: the out-fence of the frame before, to read when it flipped)
     if (rendered)
     {
 #if defined(EGL_ANDROID_native_fence_sync) && defined(EGL_KHR_fence_sync)
@@ -737,6 +764,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         int fd = m_DRM->TakeOutFenceFd();
         if (fd != -1)
         {
+#ifdef HAVE_DVBRIDGE
+          // Hades: (EGL takes this fence; a copy of it says when that flip came, CPresentLag)
+          if (m_videoLagPendingNs > 0)
+            lagFd = dup(fd);
+#endif
           m_eglFence->CreateKMSFence(fd);
           m_eglFence->WaitSyncGPU();
         }
@@ -761,19 +793,41 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         // frame goes to its own commit, after that: a commit that FlipStalled() makes would
         // take it (and close it).
         if (m_eglFence->WaitSyncCPU(FLIP_STALL_WAIT))
+        {
           FlipCame();
+#ifdef HAVE_DVBRIDGE
+          // Hades: when the flip of the frame before came, against the player's clock (it has
+          // come: the copy of its fence is read at once, and closed)
+          if (int64_t flippedNs = 0;
+              lagFd >= 0 && WaitFence(std::exchange(lagFd, -1), 0, &flippedNs) && flippedNs > 0)
+            m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
+#endif
+        }
         else if (FlipStalled())
           async = false;
         m_DRM->SetInFenceFd(fd);
       }
 #endif
     }
+    if (lagFd >= 0)
+      close(lagFd);
 
     // Hades: an output that FlipStalled() turned off and could not turn on again
     if (m_flipOutputOff)
       FlipOutputOn();
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
 #ifdef HAVE_DVBRIDGE
+    // Hades: the frame of this commit, whose flip comes before the next commit (async), or came
+    // with this one, which waited for it (CPresentLag); a line a minute while a video plays
+    m_videoLagPendingNs = 0;
+    if (m_lagFrameNs > 0)
+    {
+      if (async)
+        m_videoLagPendingNs = m_lagFrameNs;
+      else
+        m_videoLag.Add(CPresentLag::Way::ORDINARY, m_lagFrameNs, SteadyNowNs());
+    }
+    VideoLagReport();
     // (Hades: a commit that the driver refused went out as the one before it, without the change
     // of mode that it may carry)
     {
@@ -3065,6 +3119,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
   DVAheadForgetFlip();
   m_dvAheadShown = false;
   m_dvAheadLatencyMs = 0.0f;
+  m_dvLagAheadNs = 0; // (Hades: CPresentLag)
   m_dvAheadModeRead = false;
   m_dvAheadGui = -1;
   m_dvStepRead = false;
@@ -4043,6 +4098,10 @@ void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
 {
   // Hades: that frame reached the display in time (CDVPresentStall)
   m_dvPresentStall.Flipped();
+  // Hades: ... and when, against the player's clock (CPresentLag)
+  if (m_dvLagAheadNs > 0 && ns > 0)
+    m_dvLag.Add(CPresentLag::Way::AHEAD, m_dvLagAheadNs, ns);
+  m_dvLagAheadNs = 0;
   // The time between the flips of two frames in a row, as the kernel tells them: what says
   // whether a refresh was missed while frames are presented a frame ahead, where the time that
   // a presentation takes says little.
@@ -4120,6 +4179,29 @@ void CWinSystemGbmGLESContext::DVAheadFailed(const char* what, bool forGood)
             !last     ? ""
             : forGood ? ", and so are all frames until Kodi is started again"
                       : ", and so are the frames after it in this video");
+}
+
+double CWinSystemGbmGLESContext::LagLatencyMs()
+{
+  return static_cast<double>(GetGfxContext().GetDisplayLatency()) -
+         static_cast<double>(GetFrameLatencyAdjustment());
+}
+
+void CWinSystemGbmGLESContext::VideoLagReport()
+{
+  const auto now = std::chrono::steady_clock::now();
+  if (m_videoLag.Count(CPresentLag::Way::ORDINARY) == 0)
+  {
+    m_videoLagSince = now;
+    return;
+  }
+  if (now - m_videoLagSince < std::chrono::seconds(60))
+    return;
+  CLog::Log(LOGINFO, "Video: in the last {} s, {}",
+            std::chrono::duration_cast<std::chrono::seconds>(now - m_videoLagSince).count(),
+            m_videoLag.Text(LagLatencyMs()));
+  m_videoLag.Reset();
+  m_videoLagSince = now;
 }
 
 void CWinSystemGbmGLESContext::DVAheadWaited(bool late, double periodMs)
@@ -4518,6 +4600,10 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                                     "the longest {:.2f} ms)",
                                     io.quick, io.quickSumMs / io.quick, io.quickMaxMs);
   }
+  // Hades: when the flips came against the player's clock, per way (CPresentLag)
+  if (const std::string lag = m_dvLag.Text(LagLatencyMs()); !lag.empty())
+    ioctls += "; " + lag;
+  m_dvLag.Reset();
   CLog::Log(LOGINFO,
             "DVBridge: {}: {} frames shown ({} of them keeping the picture on the screen, which "
             "was not drawn again), {} not shown, {} composed with GUI elements; "
