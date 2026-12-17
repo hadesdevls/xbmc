@@ -13,6 +13,7 @@
 #include "DetectedProperty.h"
 #include "LibdrmKms.h"
 #include "NvidiaDualMode.h"
+#include "TransportSpecs.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
 #include "windowing/gbm/HdmiVrrOff.h"
 #include "windowing/gbm/OutputFormat.h"
@@ -37,15 +38,16 @@ namespace
 {
 std::atomic<int> g_converterUse{0};
 
-// ---- what the drivers call things ----
+// ---- what the drivers call things (TransportSpecs.h) ----
 
-constexpr const char* KERNEL_DV = "DVBRIDGE_DV_STANDARD_LAB";
-constexpr const char* KERNEL_LOW_LATENCY = "DVBRIDGE_DV_LOW_LATENCY_LAB";
-constexpr const char* KERNEL_HDMI14B = "DVBRIDGE_DV_HDMI14B_LAB";
-constexpr const char* KERNEL_HDR_TUNNEL = "DVBRIDGE_HDR10_TUNNEL_LAB";
-constexpr const char* NVIDIA_VSIF = "NV_HDMI_VSIF_METADATA";
-constexpr const char* NVIDIA_LOW_LATENCY = "NV_HDMI_DV_LOW_LATENCY";
-constexpr const char* NVIDIA_HDMI14B = "NV_HDMI_DV_HDMI14B";
+using OS::TRANSPORT::KERNEL_DV;
+using OS::TRANSPORT::KERNEL_HDMI14B;
+using OS::TRANSPORT::KERNEL_HDR_TUNNEL;
+using OS::TRANSPORT::KERNEL_LOW_LATENCY;
+using OS::TRANSPORT::NVIDIA_HDMI14B;
+using OS::TRANSPORT::NVIDIA_LOW_LATENCY;
+using OS::TRANSPORT::NVIDIA_VSIF;
+static_assert(OS::TRANSPORT::ROTATE_0 == DRM_MODE_ROTATE_0);
 
 //! The signals that say the transport is on, per kind of driver
 constexpr const char* KERNEL_SIGNALS[] = {KERNEL_DV, KERNEL_LOW_LATENCY, KERNEL_HDMI14B,
@@ -62,9 +64,6 @@ constexpr uint8_t DOLBY_VSIF[27] = {0x46, 0xD0, 0x00, 0x02};
 // ... and with the low-latency bit as well, for Dolby Vision Low-Latency; nvidia-drm takes it only
 // with NV_HDMI_DV_LOW_LATENCY, and NVKMS then sends the AVI InfoFrame of YCbCr 4:2:2 with it
 constexpr uint8_t DOLBY_VSIF_LOW_LATENCY[27] = {0x46, 0xD0, 0x00, 0x03};
-
-// 1.0 in the S31.32 fixed point of NV_PLANE_DEGAMMA_MULTIPLIER and NV_CRTC_REGAMMA_DIVISOR.
-constexpr uint64_t NVIDIA_ONE = uint64_t{1} << 32;
 
 std::string& StatePath()
 {
@@ -449,82 +448,17 @@ bool COutputHandover::TakeOver(
     }
   }
 
-  // What the transport sets: the properties of the output that must be as they are in it so that
-  // what is scanned out reaches the display bit for bit. A property that is not there is no
-  // transport where it is not required.
-  std::vector<OS::Spec> specs;
-  const auto number = [&specs](OS::Role role, const char* name, uint64_t value, bool required)
-  { specs.push_back({role, name, OS::Spec::How::NUMBER, value, {}, required}); };
-  const auto named = [&specs](OS::Role role, const char* name, const char* value, bool required)
-  { specs.push_back({role, name, OS::Spec::How::ENUM_NAME, 0, value, required}); };
+  // What the transport sets (TransportSpecs.h)
+  OS::TRANSPORT::Kind kind;
+  kind.nvidia = driver == Driver::NVIDIA_DRM;
+  kind.lowLatency = lowLatency;
+  kind.hdmi14b = hdmi14b;
+  kind.hdr10Tunnel = hdr10Tunnel;
+  kind.signal = signal;
+  const std::vector<OS::Spec> specs = OS::TRANSPORT::TransportSpecs(kind);
   constexpr auto CONNECTOR = OS::Role::CONNECTOR;
   constexpr auto CRTC = OS::Role::CRTC;
   constexpr auto PLANE = OS::Role::PLANE;
-
-  if (driver == Driver::KMS_PROPERTIES)
-  {
-    number(CONNECTOR, KERNEL_DV, 1, true);
-    if (lowLatency)
-      number(CONNECTOR, KERNEL_LOW_LATENCY, 1, true);
-    if (hdmi14b)
-      number(CONNECTOR, KERNEL_HDMI14B, 1, true);
-    // HDR over the tunnel: the kernel requires the HDR metadata that Kodi sets for the stream, and
-    // sends no Dolby VSIF. Otherwise HDR_OUTPUT_METADATA goes to 0, and may not be there: i915
-    // offers the tunnel from display version 9 on and attaches it to an HDMI connector from
-    // version 10 on, and the kernel refuses the tunnel with HDR metadata in the connector state;
-    // without the property there can be none to keep.
-    if (hdr10Tunnel)
-      number(CONNECTOR, KERNEL_HDR_TUNNEL, 1, true);
-    else
-      number(CONNECTOR, "HDR_OUTPUT_METADATA", 0, false);
-    number(CONNECTOR, "max bpc", 8, true);
-    named(CONNECTOR, "Broadcast RGB", "Full", true);
-    named(CONNECTOR, "Colorspace", "Default", true);
-    // The tunnel is RGB (amdgpu refuses another colour format than AUTO or RGB): AUTO with it; what
-    // the user chose, or another program left, goes back with its end
-    named(CONNECTOR, OUTPUT_FORMAT::PROPERTY, "AUTO", false);
-  }
-  else
-  {
-    // Broadcast RGB is not touched on nvidia-drm: RGB output is full range by default, and with
-    // the Dolby VSIF in the state the kernel keeps the head in full range whatever it says
-    // (nvidia-open-kernel-modules-9056)
-    specs.push_back({CONNECTOR, NVIDIA_VSIF, OS::Spec::How::BLOB, signal, {}, true});
-    if (lowLatency)
-      number(CONNECTOR, NVIDIA_LOW_LATENCY, 1, true);
-    if (hdmi14b)
-      number(CONNECTOR, NVIDIA_HDMI14B, 1, true);
-    // HDMI VRR is left off while the transport is on, where nvidia-drm has the property (Turing and
-    // Ampere: CHdmiVrrOff)
-    number(CONNECTOR, CHdmiVrrOff::PROPERTY, 1, false);
-    number(CONNECTOR, "HDR_OUTPUT_METADATA", 0, true);
-    number(CONNECTOR, "max bpc", 8, true);
-    named(CONNECTOR, "dithering mode", "off", true);
-    // The tunnel is RGB: the colour format of NVIDIA (driver 620) is "auto" with it
-    named(CONNECTOR, OUTPUT_FORMAT::PROPERTY_NVIDIA, "auto", false);
-    named(CONNECTOR, "Colorspace", "Default", true);
-    named(CRTC, "NV_CRTC_REGAMMA_TF", "Default", false);
-    number(CRTC, "NV_CRTC_REGAMMA_LUT", 0, false);
-    number(CRTC, "NV_CRTC_REGAMMA_DIVISOR", NVIDIA_ONE, false);
-    number(CRTC, "NV_CRTC_COLOR_PASSTHROUGH", 0, false);
-    named(PLANE, "NV_INPUT_COLORSPACE", "None", false);
-    for (const char* blob : {"NV_HDR_STATIC_METADATA", "NV_PLANE_LMS_CTM",
-                             "NV_PLANE_LMS_TO_ITP_CTM", "NV_PLANE_ITP_TO_LMS_CTM",
-                             "NV_PLANE_BLEND_CTM", "NV_PLANE_DEGAMMA_LUT", "NV_PLANE_TMO_LUT"})
-      number(PLANE, blob, 0, false);
-    named(PLANE, "NV_PLANE_DEGAMMA_TF", "Default", false);
-    number(PLANE, "NV_PLANE_DEGAMMA_MULTIPLIER", NVIDIA_ONE, false);
-    number(PLANE, "NV_PLANE_COLOR_PASSTHROUGH", 0, false);
-  }
-  // Neutral colour processing and an opaque, unrotated plane, for either driver
-  number(CRTC, "CTM", 0, false);
-  number(CRTC, "GAMMA_LUT", 0, false);
-  number(CRTC, "DEGAMMA_LUT", 0, false);
-  number(CRTC, "VRR_ENABLED", 0, false);
-  number(PLANE, "rotation", DRM_MODE_ROTATE_0, false);
-  number(PLANE, "alpha", 65535, false);
-  number(PLANE, "COLOR_PIPELINE", 0, false);
-  named(PLANE, "pixel blend mode", "None", false);
 
   std::vector<OS::ObjectInfo> objects;
   const std::pair<OS::Role, uint32_t> ids[] = {
