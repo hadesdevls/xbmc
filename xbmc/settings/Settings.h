@@ -641,6 +641,14 @@ public:
       "videoscreen.hadesprojectorlenshold";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSSTOP =
       "videoscreen.hadesprojectorlensstop";
+  //! Hades: the anamorphic mode of a JVC for each class of shape (-1: left as it is; 0 off, 1 to 4
+  //! A to D)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICNARROW =
+      "videoscreen.hadesprojectoranamorphicnarrow";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICWIDE =
+      "videoscreen.hadesprojectoranamorphicwide";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICWIDEST =
+      "videoscreen.hadesprojectoranamorphicwidest";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODESDR =
       "videoscreen.hadesprojectormodesdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODEHDR10 =

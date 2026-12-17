@@ -589,6 +589,8 @@ void CSettings::InitializeOptionFillers()
                                                      PROJECTOR::CProjectorControl::MemoriesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
       "hadesprojectormemoriesornone", PROJECTOR::CProjectorControl::MemoriesOrNoneFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller(
+      "hadesprojectoranamorphic", PROJECTOR::CProjectorControl::AnamorphicFiller);
 }
 
 void CSettings::UninitializeOptionFillers()
@@ -648,6 +650,7 @@ void CSettings::UninitializeOptionFillers()
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormodes");
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormemories");
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormemoriesornone");
+  GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectoranamorphic");
 }
 
 void CSettings::InitializeConditions()

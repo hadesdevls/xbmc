@@ -831,7 +831,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // Hades: the control of a projector over the network (System > Display): the heading of its group,
   // labels, help, values and messages (network/ProjectorControl.h; Estuary: the core id less 8000)
-  if (labelId >= 62700 && labelId <= 62769)
+  if (labelId >= 62700 && labelId <= 62779)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
