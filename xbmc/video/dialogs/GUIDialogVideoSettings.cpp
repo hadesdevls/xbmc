@@ -16,6 +16,7 @@
 #include "dialogs/GUIDialogYesNo.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "messaging/helpers/DialogOKHelper.h"
 #include "profiles/ProfileManager.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -1124,17 +1125,29 @@ void CGUIDialogVideoSettings::RestorePictureDefaults()
         break;
       }
   }
+  // (Hades: the picture profile of the video, where one applies, goes on setting what it sets, which the
+  // button does not put back: settings/HadesProfilesKodi.h)
+  const std::string profile = home->GetProperty("hades.pic.profile").asString();
+  const std::string profileNote =
+      profile.empty() ? std::string()
+                      : StringUtils::Format(CGUIUtils::GetHadesString(60661, 52661), profile);
   if (changed.empty())
   {
     CLog::Log(LOGINFO,
               "Picture settings: a restore was asked for, and no setting named is away from "
-              "its default now");
+              "its default now{}",
+              profile.empty() ? "" : "; the picture profile of the video sets the rest");
+    if (!profile.empty())
+      KODI::MESSAGING::HELPERS::ShowOKDialogText(
+          CVariant{CGUIUtils::GetHadesString(62420, 54446)}, CVariant{profileNote});
     return;
   }
   std::string list;
   for (const auto& [id, english] : PIC::Words(changed))
     list += "[CR]- " + word(id, english);
-  const std::string text = StringUtils::Format(CGUIUtils::GetHadesString(62421, 54447), list);
+  std::string text = StringUtils::Format(CGUIUtils::GetHadesString(62421, 54447), list);
+  if (!profileNote.empty())
+    text += "[CR][CR]" + profileNote;
   CLog::Log(LOGINFO,
             "Picture settings: a restore of {} setting(s) was asked for from the player "
             "information",
