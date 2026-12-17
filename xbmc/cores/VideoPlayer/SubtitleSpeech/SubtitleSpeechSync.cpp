@@ -142,6 +142,8 @@ CSubtitleSpeechSync::~CSubtitleSpeechSync()
 
 void CSubtitleSpeechSync::Stop()
 {
+  // (the subtitle settings of the player do not start the thread again meanwhile)
+  std::unique_lock threadLock(m_threadLock);
   m_listening = false;
   StopThread(false);
   m_wake.Set();
@@ -151,12 +153,13 @@ void CSubtitleSpeechSync::Stop()
     m_queue.clear();
     m_queueBytes = 0;
     m_libass.reset();
+    m_listening = false; // also if turned on for this video while the thread stopped
   }
   if (m_applied && m_track)
     Restore();
   m_track.reset();
   m_decoder.reset();
-  // the next video starts from nothing, and on (as the setting says)
+  // the next video starts from nothing, and as the setting says
   m_timeline.clear();
   m_cues.clear();
   m_policy.Reset();
@@ -164,8 +167,8 @@ void CSubtitleSpeechSync::Stop()
   m_told = false;
   m_heard = 0;
   m_heardAtLastMatch = 0;
-  m_onForVideo = true;
   std::unique_lock lock(m_lock);
+  m_videoChoice.reset();
   m_status = SyncStatus();
   m_shown = Alignment();
   m_newAudio = false;
@@ -220,20 +223,28 @@ void CSubtitleSpeechSync::SetSubtitles(const std::shared_ptr<CDVDSubtitlesLibass
 {
   const bool settingOn = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
       CSettings::SETTING_SUBTITLES_HADESSPEECHSYNC);
+  bool on = false;
+  bool chosen = false;
   {
     std::unique_lock lock(m_lock);
     m_libass = libass;
     m_name = name;
     m_newSubtitles = true;
     m_settingOn = settingOn;
+    chosen = m_videoChoice.has_value();
+    on = m_videoChoice.value_or(settingOn);
     m_status = SyncStatus();
-    m_status.state = !settingOn || !m_onForVideo ? SyncState::OFF
-                     : libass                    ? SyncState::LISTENING
-                                                 : SyncState::NOT_FROM_FILE;
+    m_status.state = !on      ? SyncState::OFF
+                     : libass ? SyncState::LISTENING
+                              : SyncState::NOT_FROM_FILE;
+    m_listening = libass && on;
   }
-  m_listening = libass && settingOn && m_onForVideo;
-  if (libass && !settingOn)
-    CLog::Log(LOGINFO, "CSubtitleSpeechSync: off (setting \"{}\")",
+  if (libass && !on && chosen)
+    CLog::Log(LOGINFO, "CSubtitleSpeechSync: off for this video");
+  else if (libass && !on)
+    CLog::Log(LOGINFO,
+              "CSubtitleSpeechSync: off (setting \"{}\"; it can be turned on for this video in "
+              "the subtitle settings of the player)",
               CSettings::SETTING_SUBTITLES_HADESSPEECHSYNC);
   else if (!libass && !name.empty())
     CLog::Log(LOGINFO, "CSubtitleSpeechSync: \"{}\" is not a text file: not matched", name);
@@ -244,22 +255,39 @@ void CSubtitleSpeechSync::SetSubtitles(const std::shared_ptr<CDVDSubtitlesLibass
 
 void CSubtitleSpeechSync::SetOnForVideo(bool on)
 {
-  m_onForVideo = on;
+  bool listening = false;
+  bool settingOn = false;
   {
     std::unique_lock lock(m_lock);
-    m_listening = on && m_libass && m_settingOn;
-    m_newSubtitles = true; // the thread puts the lines back, or matches them again
-    m_status.state = !on ? SyncState::OFF : m_libass ? SyncState::LISTENING : m_status.state;
+    m_videoChoice = on;
+    settingOn = m_settingOn;
+    listening = on && m_libass;
+    m_listening = listening;
+    m_newSubtitles = true; // the thread puts the lines back, or matches them (again)
+    if (!on)
+      m_status.state = SyncState::OFF;
+    else if (m_status.state == SyncState::OFF)
+      m_status.state = m_libass ? SyncState::LISTENING : SyncState::NOT_FROM_FILE;
   }
-  CLog::Log(LOGINFO, "CSubtitleSpeechSync: {} for this video", on ? "on" : "off");
+  CLog::Log(LOGINFO, "CSubtitleSpeechSync: {} for this video (the setting is {}){}",
+            on ? "on" : "off", settingOn ? "on" : "off",
+            listening ? ": the speech is listened to from now" : "");
   m_wake.Set();
-  if (m_listening)
+  if (listening)
     StartIfNeeded();
+}
+
+bool CSubtitleSpeechSync::IsOnForVideo() const
+{
+  std::unique_lock lock(m_lock);
+  return m_videoChoice.value_or(m_settingOn);
 }
 
 void CSubtitleSpeechSync::StartIfNeeded()
 {
-  if (!IsRunning())
+  // started once, and never after Stop() (which turns m_listening off)
+  std::unique_lock threadLock(m_threadLock);
+  if (m_listening && !IsRunning())
   {
     Create();
     SetPriority(ThreadPriority::LOWEST);
@@ -497,6 +525,11 @@ void CSubtitleSpeechSync::Restore()
     times.emplace_back(std::llround(c.startMs), std::llround(c.endMs - c.startMs));
   m_track->SetEventTimes(times);
   m_applied = false;
+  {
+    // (a match taken while it was turned off does not stay on the status line)
+    std::unique_lock lock(m_lock);
+    m_status.state = SyncState::OFF;
+  }
   CLog::Log(LOGINFO, "CSubtitleSpeechSync: the lines are back at the times of the file");
 }
 
@@ -530,7 +563,8 @@ void CSubtitleSpeechSync::Apply(const Alignment& a, bool tell)
   }
   {
     std::unique_lock lock(m_lock);
-    m_status = status;
+    if (m_status.state != SyncState::OFF)
+      m_status = status;
     m_shown = a;
   }
   std::string parts;
@@ -565,7 +599,8 @@ void CSubtitleSpeechSync::MatchIfDue()
     if (!had)
     {
       std::unique_lock lock(m_lock);
-      m_status.state = SyncState::LISTENING;
+      if (m_status.state != SyncState::OFF)
+        m_status.state = SyncState::LISTENING;
       m_status.heardSeconds = static_cast<int>(m_heard * FRAME_MS / 1000);
     }
     return;
@@ -619,7 +654,7 @@ void CSubtitleSpeechSync::Process()
 
     if (newSubtitles)
     {
-      const bool on = m_onForVideo && m_settingOn;
+      const bool on = IsOnForVideo();
       if (libass != m_track)
       {
         // other subtitles: those before are no longer shown
@@ -670,6 +705,16 @@ void CSubtitleSpeechSync::Process()
 #endif
     }
 
+    {
+      // a sound track that cannot be decoded here says so, also when the subtitles are chosen or
+      // it is turned on for this video after that track was tried
+      std::unique_lock lock(m_lock);
+      if (m_status.state == SyncState::LISTENING && !m_decoder)
+        m_status.state = SyncState::NO_SOUND;
+      else if (m_status.state == SyncState::NO_SOUND && m_decoder)
+        m_status.state = SyncState::LISTENING;
+    }
+
     if (!m_listening || !m_decoder)
       continue;
     for (const Packet& p : packets)
@@ -688,7 +733,7 @@ void CSubtitleSpeechSync::Process()
       if (m_status.state == SyncState::LISTENING)
         m_status.heardSeconds = static_cast<int>(m_heard * FRAME_MS / 1000);
     }
-    if (m_onForVideo && m_settingOn)
+    if (IsOnForVideo())
       MatchIfDue();
   }
   const double cpuS = static_cast<double>(ThreadCpuNs() - m_cpuStartNs) / 1e9;

@@ -4609,6 +4609,8 @@ void CVideoPlayer::HandleMessages()
       itemLock.unlock();
       m_seekPending->Clear(); // (Hades)
       DropSeekLeftOut("another file is played"); // (Hades)
+      // Hades: the speech sync of subtitles: on or off for that video ends with it
+      m_speechSync->Stop();
 
       m_processInfo->SetPlayTimes(0,0,0,0);
 
