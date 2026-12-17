@@ -78,6 +78,7 @@ set(SOURCES DDSImage.cpp
 set(HEADERS AspectRatio.h
             DDSImage.h
             DirtyRegion.h
+            DirtyRegionAging.h
             DirtyRegionSolvers.h
             DirtyRegionTracker.h
             DispResource.h

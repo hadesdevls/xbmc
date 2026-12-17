@@ -9,6 +9,7 @@
 #include "GUIWindowManager.h"
 
 #include "ClosingWatch.h"
+#include "DirtyRegionAging.h"
 #include "GUIAudioManager.h"
 #include "GUIDialog.h"
 #include "GUIInfoManager.h"
@@ -1509,9 +1510,15 @@ bool CGUIWindowManager::Render()
     bufferAge = 20;
   // the buffer age counts presented frames and varies between frames, so keep the regions
   // independently of it and only age them when a frame was presented
-  if (m_presentedFrame)
-    m_tracker.CleanMarkedRegions((visualizeDirtyRegions ? bufferAge : MAX_BUFFER_AGE) + 1);
-  m_presentedFrame = false;
+  // (Hades: once a frame, also in a 3D output, where this is called for each eye: the right eye draws
+  // from the regions the left eye drew from, DirtyRegionAging.h)
+  if (KODI::GUILIB::DIRTY_REGION_AGING::StartsFrame(
+          CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView()))
+  {
+    if (m_presentedFrame)
+      m_tracker.CleanMarkedRegions((visualizeDirtyRegions ? bufferAge : MAX_BUFFER_AGE) + 1);
+    m_presentedFrame = false;
+  }
 
   // one frame more than needed, as some platforms report a fixed buffer age
   CDirtyRegionList dirtyRegions = m_tracker.GetDirtyRegions(bufferAge + 1);
