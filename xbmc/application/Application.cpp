@@ -39,6 +39,7 @@
 #include "addons/gui/GUIDialogAddonSettings.h"
 #include "application/AppInboundProtocol.h"
 #include "application/AppParams.h"
+#include "application/GUIStallWatch.h"
 #include "application/ApplicationActionListeners.h"
 #include "application/ApplicationMessageHandling.h"
 #include "application/ApplicationPlay.h"
@@ -1729,6 +1730,8 @@ std::chrono::steady_clock::time_point CApplication::BeginPass(bool nested, bool 
     ReportFrameGap(now, now - m_passMark, "before a pass of a nested loop");
   m_passDepth++;
   m_passMark = now;
+  if (m_stallWatch)
+    m_stallWatch->Mark();
   return now;
 }
 
@@ -1741,6 +1744,8 @@ void CApplication::EndPass(std::chrono::steady_clock::time_point start,
   const auto now = std::chrono::steady_clock::now();
   const auto mark = m_passMark;
   m_passMark = now;
+  if (m_stallWatch)
+    m_stallWatch->Mark();
   if (m_passDepth > 0)
     m_passDepth--;
 
@@ -1783,6 +1788,9 @@ int CApplication::Run()
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_PLAYLISTPLAYER_PLAY, -1);
   }
 
+  m_stallWatch = std::make_unique<CGUIStallWatch>();
+  m_stallWatch->Start();
+
   // Run the app
   while (!m_bStop)
   {
@@ -1813,6 +1821,7 @@ int CApplication::Run()
     EndPass(lastFrameTime, processed, moved, false, renderGUI && !m_bStop);
   }
 
+  m_stallWatch->Stop();
   Cleanup();
 
   CLog::Log(LOGINFO, "Exiting the application...");
@@ -1943,6 +1952,10 @@ bool CApplication::Cleanup()
 
 bool CApplication::Stop(int exitCode)
 {
+  // stopping takes seconds by design (the add-ons are waited for) and makes no pass
+  if (m_stallWatch)
+    m_stallWatch->Stop();
+
 #if defined(TARGET_ANDROID)
   // Note: On Android, the app must be stopped asynchronously, once Android has
   // signalled that the app shall be destroyed. See android_main() implementation.
