@@ -197,19 +197,23 @@ struct SAC3Fields
   size_t dialnorm = 0; //!< bit position
   size_t dialnorm2 = 0; //!< bit position; 0: none (not 1+1)
   bool extensionTypeA = false; //!< E-AC-3: flag_ec3_extension_type_a (joint object coding)
+  //! E-AC-3: the first frame of a set of six blocks (a frame of six; convsync, blkid)
+  bool setStart = false;
   bool parsed = false; //!< the header read to its end
 };
 
 //! The bit stream information of an E-AC-3 syncframe from the bit after dialnorm(2) and its
 //! compression fields, to the additional bit stream information, as FFmpeg's ac3_parser.c reads it
-//! (A/52 Annex E, E.1.2.2): whether it says extension type A
+//! (A/52 Annex E, E.1.2.2): whether it says extension type A, and whether the frame is the first of
+//! a set of six blocks (setStart, if given)
 inline bool ReadEAC3ExtensionTypeA(CBits& bits,
                                    unsigned int strmtyp,
                                    unsigned int acmod,
                                    bool lfeon,
                                    unsigned int numblks,
                                    bool reducedRate,
-                                   bool* typeA)
+                                   bool* typeA,
+                                   bool* setStart = nullptr)
 {
   *typeA = false;
   const int programs = acmod ? 1 : 2;
@@ -271,10 +275,20 @@ inline bool ReadEAC3ExtensionTypeA(CBits& bits,
     if (!reducedRate)
       bits.Skip(1); // sourcefscod
   }
+  // Hades: the first frame of a set of six blocks, where a converter to AC-3 begins a frame: a frame
+  // of six blocks; else convsync, or blkid in a stream converted from AC-3 (E.1.3.1.18, E.1.3.1.19)
+  bool first = numblks == 6;
   if (strmtyp == 0 && numblks != 6)
-    bits.Skip(1); // convsync
-  if (strmtyp == 2 && (numblks == 6 || bits.Flag()))
-    bits.Skip(6); // frmsizecod
+    first = bits.Flag(); // convsync
+  if (strmtyp == 2)
+  {
+    if (numblks != 6)
+      first = bits.Flag(); // blkid
+    if (first)
+      bits.Skip(6); // frmsizecod
+  }
+  if (setStart)
+    *setStart = first;
   if (bits.Flag()) // addbsie
   {
     bits.Skip(6 + 7); // addbsil, the first 7 bits of the first byte
@@ -341,9 +355,17 @@ inline SAC3Fields ReadAC3Fields(const uint8_t* data, size_t size)
     if (bits.Flag())
       bits.Skip(8);
   }
-  f.parsed =
-      ReadEAC3ExtensionTypeA(bits, strmtyp, acmod, lfeon, numblks, reducedRate, &f.extensionTypeA);
+  f.parsed = ReadEAC3ExtensionTypeA(bits, strmtyp, acmod, lfeon, numblks, reducedRate,
+                                    &f.extensionTypeA, &f.setStart);
   return f;
+}
+
+//! Hades: whether an E-AC-3 syncframe (with its dependent ones after it) may begin a burst of six
+//! blocks: the first frame of a set of six blocks (CEAC3Burst); a frame not read (its CRC fails) may
+inline bool EAC3BeginsSet(const uint8_t* data, size_t size)
+{
+  const SAC3Fields f = ReadAC3Fields(data, size);
+  return !f.eac3 || !f.parsed || f.setStart;
 }
 
 //! The fields of a DTS core frame at data that this needs

@@ -28,6 +28,12 @@ namespace AE
  * What is joined is never sent incomplete: a burst that a Reset() or a change in the number of
  * blocks of the stream leaves unfinished is not sent, and neither is one that would not fit in a
  * burst.
+ *
+ * The encoder groups the frames in sets of six blocks, and marks the first of each (convsync; blkid
+ * in a stream converted from AC-3): a converter to AC-3 begins a frame there. After a start, a seek
+ * or a change of the stream, the first burst begins with the first frame of a set, so that each
+ * burst is a set as the encoder made it. The frames before it are not sent: fewer than a burst, as a
+ * set is that long. Where the stream marks no set, the burst begins after as many, as before.
  */
 class CEAC3Burst
 {
@@ -41,7 +47,17 @@ public:
     PART, //!< kept, for a burst that is not complete
     BURST, //!< a burst is complete: Data(), Size() and Time() until the next Add() or Reset()
     TOO_LARGE, //!< the burst would not fit, and nothing of it is sent
+    BEFORE_SET, //!< before the first frame of a set of six blocks, after a start: not sent
   };
+
+  /*!
+   * \brief Whether Add() asks if the next frame, in a stream of \p perBurst frames a burst, is the
+   *        first of a set of six blocks: after a start, a seek or a change of the stream
+   */
+  bool SeeksSet(unsigned int perBurst) const
+  {
+    return perBurst > 1 && (perBurst != m_perBurst || (m_frames == 0 && m_seekLeft > 0));
+  }
 
   /*!
    * \param frame the frame, with its dependent ones
@@ -49,20 +65,33 @@ public:
    * \param perBurst how many of them a burst carries (CAEStreamInfo::m_repeat)
    * \param time its time, if it has one
    * \param frameTime what it lasts, in the unit of \p time
+   * \param beginsSet whether it is the first frame of a set of six blocks (asked while SeeksSet())
    */
   Result Add(const uint8_t* frame,
              unsigned int size,
              unsigned int perBurst,
              std::optional<double> time,
-             double frameTime)
+             double frameTime,
+             bool beginsSet = true)
   {
     if (perBurst != m_perBurst)
     {
       Reset();
       m_perBurst = perBurst;
+      m_seekLeft = perBurst > 1 ? perBurst - 1 : 0;
     }
     if (perBurst <= 1)
       return Result::FRAME;
+
+    if (m_frames == 0 && m_seekLeft > 0)
+    {
+      if (!beginsSet)
+      {
+        --m_seekLeft;
+        return Result::BEFORE_SET;
+      }
+      m_seekLeft = 0;
+    }
 
     if (m_frames == 0)
     {
@@ -88,6 +117,7 @@ public:
   {
     m_frames = 0;
     m_perBurst = 0;
+    m_seekLeft = 0;
     m_data.clear();
     m_time.reset();
     m_tooLarge = false;
@@ -102,6 +132,7 @@ private:
   std::vector<uint8_t> m_data;
   unsigned int m_frames{0};
   unsigned int m_perBurst{0};
+  unsigned int m_seekLeft{0}; //!< frames that may still go before the first of a set
   std::optional<double> m_time;
   bool m_tooLarge{false};
 };
