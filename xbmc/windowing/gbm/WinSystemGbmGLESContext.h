@@ -433,6 +433,8 @@ private:
     uint64_t load = 0; //!< see CDVFrameLoad
     bool playing = false; //!< its picture did not stand still, with or without GUI elements
     int step = 0; //!< the fidelity step-down level it was drawn at (see DVStepLevel())
+    //! Hades: ... and the levels that changed anything for it, once it was drawn (DVStepFrame)
+    unsigned int ladder = 0;
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
@@ -557,6 +559,9 @@ private:
     bool layered = false;
     uint64_t format = 0; //!< its load, as it turned out to be
     int level = 0;
+    //! Hades: the step-down levels that changed anything for it, once it was drawn (the
+    //! transport it went out in): what it counts for (CDVStepDown::Presented())
+    unsigned int ladder = 0;
     bool measured = false; //!< without GUI elements, its picture not standing still
   };
   DVStepFrame m_dvStepFrame; //!< the frame prepared this pass
@@ -633,7 +638,8 @@ private:
                      bool layered,
                      uint64_t load,
                      bool playing,
-                     bool comparing);
+                     bool comparing,
+                     unsigned int ladder);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
   void DVPathUntimed(bool measured, bool layered, uint64_t load);
   //! Log what a measurement decided for the frames of a load, if anything
