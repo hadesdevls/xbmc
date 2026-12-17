@@ -540,6 +540,10 @@ public:
   static constexpr auto SETTING_AUDIOOUTPUT_HADESDIALNORM = "audiooutput.hadesdialnorm";
   // Hades: the dynamic range compression of decoded AC-3 and E-AC-3, in percent (FFmpeg's drc_scale)
   static constexpr auto SETTING_AUDIOOUTPUT_HADESDRC = "audiooutput.hadesdrc";
+  // Hades: the centre level of a downmix, in dB in steps of 0.5, and whether it takes the track's
+  // (cores/AudioEngine/Utils/DownmixLevels.h)
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESCENTRELEVEL = "audiooutput.hadescentrelevel";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESDOWNMIXLEVELS = "audiooutput.hadesdownmixlevels";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESPCMLIMIT = "audiooutput.hadespcmlimit";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY =
       "audiooutput.hadessurroundtodolby";
