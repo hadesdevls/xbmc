@@ -24,7 +24,9 @@
  * This thread watches the time of the last pass. After five seconds without one, and once more
  * after fifteen, it writes to the log what the thread of the interface waits in (the system call
  * and, where it has one, the file or socket) and the return addresses on its stack, as
- * file+address, with the names of the functions that the files export.
+ * file+address, with the names of the functions that the files export. Each report also
+ * lists all threads, groups waits on the same futex, and shows the available stacks of
+ * waiting threads with Kodi's exported names. Running threads are never interrupted.
  *
  * The watched thread is only looked at, and nothing is asked of the dynamic loader while it is:
  * - the kernel says where the thread waits (/proc/self/task/<tid>/syscall);
