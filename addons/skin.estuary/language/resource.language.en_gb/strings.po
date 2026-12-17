@@ -2187,6 +2187,12 @@ msgid "the SDR base layer (BT.1886) could not be composed as ETSI GS CCM 001 say
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the base layer of the stream is in HLG (profile 8.4), and the RPU of its pictures does not declare its HDR picture in PQ (SMPTE ST 2084), which is the only one over an HLG base layer that the bridge composes (kodi.log says what it declares); the video plays as Kodi plays HLG, from its base layer
+msgctxt "#31875"
+msgid "the HLG base layer cannot be composed: its RPU declares no PQ picture"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
 msgctxt "#31890"
 msgid "the TV is on a DisplayPort output or converter"

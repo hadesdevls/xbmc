@@ -281,8 +281,8 @@ protected:
     //! that cannot be reconstructed (DVConversionShowsBase(), DVBRIDGE::ConversionRepeats())
     uintptr_t doviEpoch = 0;
     bool doviBaseIsPicture{false};
-    //! Hades: VideoPicture::doviBaseSdr, for the bridge (CDVBridgeGLES::Layer::baseSdr)
-    bool doviBaseSdr{false};
+    //! Hades: VideoPicture::doviBaseTransfer, for the bridge (CDVBridgeGLES::Layer::baseTransfer)
+    int doviBaseTransfer{0};
 #endif
     double doviPts = DVD_NOPTS_VALUE;
     //! Hades: tells the picture in this buffer from every other one, also from one of the same
