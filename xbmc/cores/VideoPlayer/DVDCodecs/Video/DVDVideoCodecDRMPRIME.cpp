@@ -241,14 +241,20 @@ static const AVCodec* FindDecoder(CDVDStreamInfo& hints)
   return nullptr;
 }
 
-enum AVPixelFormat CDVDVideoCodecDRMPRIME::GetFormat(struct AVCodecContext*,
+enum AVPixelFormat CDVDVideoCodecDRMPRIME::GetFormat(struct AVCodecContext* avctx,
                                                      const enum AVPixelFormat* fmt)
 {
   for (int n = 0; fmt[n] != AV_PIX_FMT_NONE; n++)
   {
     if (IsSupportedHwFormat(fmt[n]) || IsSupportedSwFormat(fmt[n]))
+    {
+      static_cast<CDVDVideoCodecDRMPRIME*>(avctx->opaque)->m_handBack.Format(true);
       return fmt[n];
+    }
   }
+
+  // Hades: the stream goes to the next decoder (see CDRMPRIMEHandBack)
+  static_cast<CDVDVideoCodecDRMPRIME*>(avctx->opaque)->m_handBack.Format(false);
 
   std::vector<std::string> formats;
   for (int n = 0; fmt[n] != AV_PIX_FMT_NONE; n++)
@@ -325,6 +331,9 @@ bool CDVDVideoCodecDRMPRIME::Open(CDVDStreamInfo& hints, CDVDCodecOptions& optio
   if (hints.multiview)
     return false;
 
+  m_handBack.Open();
+  m_handBackTold = false;
+
   const AVCodec* pCodec = FindDecoder(hints);
   if (!pCodec)
   {
@@ -335,9 +344,10 @@ bool CDVDVideoCodecDRMPRIME::Open(CDVDStreamInfo& hints, CDVDCodecOptions& optio
 
 #ifdef HAVE_DVBRIDGE
   // Hades: decoded in software (no decoder decodes this stream to DRM PRIME in hardware), only
-  // 8-bit pictures can be had: a stream of more bits would never give one (see
-  // DVBRIDGE::PrimeSoftwareTakes()). It is left to the next decoder, which decodes it as with this
-  // one off.
+  // 8-bit pictures can be had: a stream whose hints say more bits, or a profile of more, would
+  // never give one (see DVBRIDGE::PrimeSoftwareTakes()). It is left to the next decoder, which
+  // decodes it as with this one off. Hints that say 8 bits wrongly are caught by the format that
+  // the decoder offers (m_handBack).
   const bool deepProfile =
       (hints.codec == AV_CODEC_ID_HEVC && hints.profile == AV_PROFILE_HEVC_MAIN_10) ||
       (hints.codec == AV_CODEC_ID_H264 && (hints.profile == AV_PROFILE_H264_HIGH_10 ||
@@ -480,6 +490,10 @@ bool CDVDVideoCodecDRMPRIME::AddData(const DemuxPacket& packet)
   if (!packet.pData)
     return true;
 
+  // Hades: a stream handed back leaves every packet with VideoPlayer, for the next decoder
+  if (m_handBack.HandBack())
+    return false;
+
   AVPacket* avpkt = av_packet_alloc();
   if (!avpkt)
   {
@@ -507,6 +521,10 @@ bool CDVDVideoCodecDRMPRIME::AddData(const DemuxPacket& packet)
   av_buffer_unref(&avpkt->buf);
   av_free(avpkt);
 
+  // (refused for that, or taken by a decoder that is going away: the next one has it)
+  if (m_handBack.HandBack())
+    return false;
+
   if (ret == AVERROR(EAGAIN))
     return false;
   else if (ret)
@@ -519,6 +537,7 @@ bool CDVDVideoCodecDRMPRIME::AddData(const DemuxPacket& packet)
       return false;
   }
 
+  m_handBack.Took();
   return true;
 }
 
@@ -548,6 +567,7 @@ void CDVDVideoCodecDRMPRIME::Reset()
 
   CLog::Log(LOGDEBUG, "CDVDVideoCodecDRMPRIME::{} - flush buffers", __FUNCTION__);
   avcodec_flush_buffers(m_pCodecContext);
+  m_handBack.Flushed();
 }
 
 void CDVDVideoCodecDRMPRIME::Drain()
@@ -689,8 +709,24 @@ void CDVDVideoCodecDRMPRIME::SetPictureParams(VideoPicture* pVideoPicture)
   pVideoPicture->dts = DVD_NOPTS_VALUE;
 }
 
+CDVDVideoCodec::VCReturn CDVDVideoCodecDRMPRIME::HandBack()
+{
+  if (!m_handBackTold)
+  {
+    m_handBackTold = true;
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecDRMPRIME::{} - the decoder offers no picture format that this decoder "
+              "takes: the stream goes to the next decoder",
+              __FUNCTION__);
+  }
+  return VC_HANDBACK;
+}
+
 CDVDVideoCodec::VCReturn CDVDVideoCodecDRMPRIME::GetPicture(VideoPicture* pVideoPicture)
 {
+  if (m_handBack.HandBack())
+    return HandBack();
+
   if (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN)
     Drain();
 
@@ -713,7 +749,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecDRMPRIME::GetPicture(VideoPicture* pVideo
     av_strerror(ret, err, AV_ERROR_MAX_STRING_SIZE);
     CLog::Log(LOGERROR, "CDVDVideoCodecDRMPRIME::{} - receive frame failed: {} ({})", __FUNCTION__,
               err, ret);
-    return VC_ERROR;
+    return m_handBack.HandBack() ? HandBack() : VC_ERROR;
   }
 
   const auto pixelFormat = static_cast<AVPixelFormat>(m_pFrame->format);

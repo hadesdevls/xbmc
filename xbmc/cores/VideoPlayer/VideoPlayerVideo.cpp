@@ -626,6 +626,10 @@ void CVideoPlayerVideo::Process()
               m_packets.size() * frametime > DVD_SEC_TO_TIME(10))
             m_packets.pop_front();
         }
+        // Hades: a decoder that has nothing kept for it any more (CDVDVideoCodecDRMPRIME, once it
+        // has taken a picture format) leaves nothing to keep
+        else if (!m_packets.empty())
+          m_packets.clear();
 
         m_videoStats.AddSampleBytes(pPacket->iSize);
         UpdatePlayerInfo();
@@ -641,6 +645,33 @@ void CVideoPlayerVideo::Process()
         onlyPrioMsgs = true;
       }
     }
+  }
+}
+
+// Hades: the decoder cannot decode the stream (CDVDVideoCodecDRMPRIME, offered no picture format
+// that it takes): the packets kept for it go again, ahead of the one it left (put back), to a
+// decoder that is not one of the platform's. Once: only those hand a stream back.
+void CVideoPlayerVideo::HandBack()
+{
+  CLog::Log(LOGINFO,
+            "CVideoPlayerVideo - the video decoder {} cannot decode this stream: it goes, with "
+            "the {} packet(s) kept for it, to a decoder that is not the platform's",
+            m_pVideoCodec->GetName(), m_packets.size());
+  while (!m_packets.empty())
+  {
+    auto msg = std::static_pointer_cast<CDVDMsgDemuxerPacket>(m_packets.front().message);
+    m_packets.pop_front();
+    SendMessage(msg, 10);
+  }
+
+  CDVDStreamInfo hint(m_hints);
+  hint.codecOptions |= CODEC_HANDED_BACK;
+  m_pVideoCodec.reset();
+  OpenStream(hint, nullptr);
+  if (m_picture.videoBuffer)
+  {
+    m_picture.videoBuffer->Release();
+    m_picture.videoBuffer = nullptr;
   }
 }
 
@@ -691,6 +722,12 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
     m_pVideoCodec->Reopen();
     m_packets.clear();
     m_renderManager.DiscardBuffer();
+    return false;
+  }
+
+  if (decoderState == CDVDVideoCodec::VC_HANDBACK)
+  {
+    HandBack();
     return false;
   }
 
