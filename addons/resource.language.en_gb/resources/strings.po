@@ -27706,3 +27706,21 @@ msgstr ""
 msgctxt "#41800"
 msgid "The list of this folder could not be read to its end ({}). Some of its files may be missing, so nothing is shown. This usually means that the disk or its file system is damaged: check the disk."
 msgstr ""
+
+#. Hades: value of "Dolby Vision output (this video)" (#39820) and "HDR output (this video)" (#41942): the video goes out as SDR, without HDR signalling, on a display that takes HDR; translated in Estuary (#33940)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#41940"
+msgid "As SDR (without HDR)"
+msgstr ""
+
+#. Hades: value of "Dolby Vision output (this video)" (#39820) for an HLG video: sent as Dolby Vision, converted to PQ and measured, whatever the setting "HLG as Dolby Vision" says; translated in Estuary (#33941)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#41941"
+msgid "HLG as Dolby Vision"
+msgstr ""
+
+#. Hades: name of the list of the output of the video that plays (and help of its button in the video OSD) for an HDR video that does not play as Dolby Vision: HDR10, HDR10+ or HLG (#39820 for one that does); translated in Estuary (#33942)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#41942"
+msgid "HDR output (this video)"
+msgstr ""

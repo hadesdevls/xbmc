@@ -156,6 +156,8 @@ protected:
   bool m_dvConvertSdr{false};
   //! Hades: the user chose another output than native for the video (VideoPicture::doviNoNative)
   bool m_dvNoNative{false};
+  //! Hades: the user chose to send the video as SDR (VideoPicture::hdrAsSdrChosen)
+  bool m_hdrAsSdrChosen{false};
   //! Hades: whether the pictures of this stream come from VAAPI was told (DVBRIDGE::DecoderTook())
   bool m_dvDecoderTold{false};
   //! Hades: a base layer in HLG (profile 8.4): whether its picture's RPU declares its HDR picture in
