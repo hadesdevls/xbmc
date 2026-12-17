@@ -38,6 +38,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
+#include "utils/DolbyVisionLibrary.h"
 #include "utils/StreamDetails.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -631,6 +632,35 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
         else
           value = tag->m_streamDetails.GetVideoHdrDetail();
         return true;
+      case LISTITEM_VIDEO_DV_PROFILE:
+      {
+        // Hades: the names of p3i's CoreELEC ("7.6 FEL"), from the HDR detail of the Dolby
+        // Vision stream (the first, or the second, as LISTITEM_VIDEO_HDR_DETAIL takes it)
+        const CStreamDetails& d = tag->m_streamDetails;
+        if (d.GetVideoHdrType() == "dolbyvision")
+          value = KODI::UTILS::DOLBYVISION::ProfileName(d.GetVideoHdrDetail());
+        else if (d.GetStreamCount(CStreamDetail::VIDEO) > 1 && d.GetVideoHdrType(2) == "dolbyvision")
+          value = KODI::UTILS::DOLBYVISION::ProfileName(d.GetVideoHdrDetail(2));
+        else
+          value.clear();
+        return true;
+      }
+      case LISTITEM_VIDEO_HDR_TYPE_ALT:
+      {
+        // Hades: the other HDR type of the Dolby Vision stream: kept in memory by a scan
+        // (m_strHdrTypeAlt), and in the library as the HDR type of its second, virtual, video stream
+        const CStreamDetails& d = tag->m_streamDetails;
+        const auto other = [](const std::string& type)
+        { return type == "hdr10plus" || type == "hlg" ? type : std::string(); };
+        value.clear();
+        if (d.GetVideoHdrType() == "dolbyvision")
+        {
+          value = other(d.GetVideoHdrType(0, true));
+          if (value.empty() && d.GetStreamCount(CStreamDetail::VIDEO) > 1)
+            value = other(d.GetVideoHdrType(2));
+        }
+        return true;
+      }
       default:
         break;
     }
