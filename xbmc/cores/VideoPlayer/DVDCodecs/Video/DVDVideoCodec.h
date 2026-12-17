@@ -15,12 +15,14 @@
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
 
 extern "C" {
+#include <array>
 #include <libavcodec/avcodec.h>
 #include <libavutil/mastering_display_metadata.h>
 }
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -123,6 +125,9 @@ public:
   AVMasteringDisplayMetadata displayMetadata;
   bool hasLightMetadata = false;
   AVContentLightMetadata lightMetadata;
+  //! Hades: the payload of the HDR10+ vendor-specific InfoFrame of this picture, from its own
+  //! HDR10+ metadata (KODI::UTILS::HDR10PLUS::MakeVsif()); nothing without
+  std::optional<std::array<uint8_t, 27>> hdr10PlusVsif;
 
   AVPixelFormat pixelFormat; //< source pixel format
 
