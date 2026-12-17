@@ -86,6 +86,12 @@ public:
   void DVVideoOpened();
   //! Native output has worked for a minute: after a later failure, the next video tries it again.
   void DVOutputWorked();
+  //! A Dolby Vision video opened without native output (VideoPlayer): when the display offers Dolby
+  //! Vision Low-Latency only (a TV input in its game mode, which native output does not use), a
+  //! notification tells the user how to get native output, once for each state of the display
+  //! (again after what native output depends on changes, or after a restart), instead of a silent
+  //! fallback. Not while the display's information may be old (EDID not read, display gone).
+  void DVStreamWithoutNativeOutput();
   //! Short code of the reason why native Dolby Vision output is unavailable, from the last
   //! SupportsNativeDVOutput() verdict: failed, edid, invalid, legacy, display, output, range, rate
   //! or mode; empty if available.
@@ -172,6 +178,10 @@ protected:
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
   std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)
   std::atomic<bool> m_displayGone{false};
+  //! Counts the changes of what native output depends on in the display information (m_dvInfo)
+  std::atomic<unsigned int> m_dvDisplayGeneration{0};
+  //! The m_dvDisplayGeneration the Low-Latency notification was shown for, none yet
+  std::atomic<unsigned int> m_dvLowLatencyTold{~0u};
   //! The kernel Dolby Vision backend is amdgpu's, which takes the displays of the rule of
   //! CDisplayInfo::SupportsStandardDolbyVision(); the i915/xe one takes 12-byte version 2 blocks
   //! only, in an EDID without an extension override.

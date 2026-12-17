@@ -53,4 +53,8 @@ void NewVideo();
 //! The video opened (its input and demuxer): after a failure, it counts towards trying native
 //! output again.
 void VideoOpened();
+//! A Dolby Vision video opened without native output (VideoPlayer, once per file): when the display
+//! offers Dolby Vision Low-Latency only (a TV input in its game mode), the user is told how to get
+//! native output, once for that state of the display.
+void DolbyVisionWithoutNativeOutput();
 } // namespace DVBRIDGE

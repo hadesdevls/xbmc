@@ -687,6 +687,12 @@ void DVBRIDGE::VideoOpened()
     window->DVVideoOpened();
 }
 
+void DVBRIDGE::DolbyVisionWithoutNativeOutput()
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DVStreamWithoutNativeOutput();
+}
+
 bool CWinSystemGbmGLESContext::DVBridgeRequested(const VideoPicture* picture)
 {
   return DVBRIDGE::WantsNativeOutput(picture);
