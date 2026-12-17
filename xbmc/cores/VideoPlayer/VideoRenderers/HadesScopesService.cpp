@@ -9,6 +9,7 @@
 #include "HadesScopesService.h"
 
 #include "BaseRenderer.h"
+#include "HadesScopesBars.h"
 #include "HadesScopesGL.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
@@ -596,7 +597,16 @@ void TapOutput(CBaseRenderer& renderer)
   c.output = OutputSignal(*ws, c.limitNits);
   c.displayMaps = ws->HasCaptureFramebuffer();
   const int density = std::min(s.cadence.Density(), MaxDensityFor(x1 - x0));
-  const Params params = ParamsOf(c.output, density, RowsFor(density, x1 - x0, y1 - y0), c.limitNits);
+  Params params = ParamsOf(c.output, density, RowsFor(density, x1 - x0, y1 - y0), c.limitNits);
+  // The marks belong to this pass, even if the picture changes before the counters come back.
+  c.y1 = static_cast<float>(y0);
+  c.y2 = static_cast<float>(y1);
+  if (renderer.BarsMeasured() && renderer.GetOrientation() == 0 &&
+      gfx.GetStereoView() == RenderStereoView::OFF)
+  {
+    ClipPicture(params, c.y1, c.y2, {source.x1, source.y1, source.x2, source.y2},
+                {dest.x1, dest.y1, dest.x2, dest.y2}, renderer.SubtitleBarsTop(), renderer.SubtitleBars());
+  }
   const bool displayMaps = c.displayMaps;
   const bool measured = s.engine->MeasureOutput(
       [&](OutputSource& out)
@@ -635,9 +645,7 @@ void TapOutput(CBaseRenderer& renderer)
   c.compareSignal = s.compareSignal;
   c.compareSceneKept = s.compareSceneKept;
   c.x1 = static_cast<float>(x0);
-  c.y1 = static_cast<float>(y0);
   c.x2 = static_cast<float>(x1);
-  c.y2 = static_cast<float>(y1);
   c.intervalMs = static_cast<int>(s.cadence.Interval() / 1000);
   c.density = density;
 #ifdef HAVE_DVBRIDGE

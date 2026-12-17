@@ -86,7 +86,7 @@ if(ENABLE_DVBRIDGE)
   list(APPEND HEADERS DVBridgeGLES.h DVBridgeLayers.h DVBlackStep.h DVMmrTableChoice.h UpscalerChoice.h)
   # Hades: the video analyser (HadesScopesService.h), OpenGL ES 3.1 compute on the same platform
   list(APPEND SOURCES HadesScopesGL.cpp HadesScopesService.cpp)
-  list(APPEND HEADERS HadesScopes.h HadesScopesGL.h HadesScopesInput.h HadesScopesService.h)
+  list(APPEND HEADERS HadesScopes.h HadesScopesBars.h HadesScopesGL.h HadesScopesInput.h HadesScopesService.h)
 endif()
 
 core_add_library(videorenderers)

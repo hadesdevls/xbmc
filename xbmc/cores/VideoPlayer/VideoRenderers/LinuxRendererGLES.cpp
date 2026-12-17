@@ -769,8 +769,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 
 void CLinuxRendererGLES::SubtitleBarsTick(int index)
 {
-  // Hades: subtitles in the black bars (SubtitleBars.h). The setting is looked at once a second; with
-  // it off nothing is measured, and what was measured is let go. The luma plane of the picture about
+  // Hades: subtitles in the black bars (SubtitleBars.h). Check the subtitle and projector settings
+  // once a second. With no user of the bars, release them. The luma plane of the picture about
   // to be drawn (one sample a texel: not packed 4:2:2) is measured twice a second at most and read
   // back at a later frame (SubtitleBarsGLES.h); a measurement read back goes to the bar of the video.
   const auto now = std::chrono::steady_clock::now();
@@ -789,17 +789,21 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     const bool on = inBars || inPicture;
     m_subtitleBarsOn = on;
     m_subtitlesInPicture = inPicture;
-    // (Hades: the bars are measured for the lens memory of a projector too, network/ProjectorFeed.h;
-    // the subtitles go into them only with their setting)
-    const bool measured = on || PROJECTOR::BarsWanted();
-    if (measured != m_barsMeasured)
-    {
-      m_barsMeasured = measured;
-      m_subtitleBars.Reset();
-      m_subtitleBarsTop.Reset();
-      if (!measured)
-        m_barsMeasure.Release();
-    }
+    m_barsForPlayback = on || PROJECTOR::BarsWanted();
+  }
+  // The analyzer shares the measurement, never the subtitle setting. Drop its request
+  // on the next picture without waiting for the settings poll or interrupting other users.
+  bool measured = m_barsForPlayback;
+#ifdef HAVE_DVBRIDGE
+  measured = measured || HADES_SCOPES::IsActive();
+#endif
+  if (measured != m_barsMeasured)
+  {
+    m_barsMeasured = measured;
+    m_subtitleBars.Reset();
+    m_subtitleBarsTop.Reset();
+    if (!measured)
+      m_barsMeasure.Release();
   }
   if (!m_barsMeasured || m_textureTarget != GL_TEXTURE_2D || index < 0 || index >= NUM_BUFFERS)
     return;

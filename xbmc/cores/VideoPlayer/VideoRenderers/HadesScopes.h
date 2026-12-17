@@ -64,6 +64,7 @@ enum Word : uint32_t
   W_CIE_TOTAL = 4, //!< samples that went to the chart
   W_HIGH_TOTAL = 5, //!< samples at the limit of the highlights
   W_LOW_TOTAL = 6, //!< samples at black
+  W_CLIP_TOTAL = 7, //!< samples between the bars, for the two percentages only
   HEADER_WORDS = 16
 };
 constexpr uint32_t OFF_HIST_Y = HEADER_WORDS; //!< histogram of the luminance, CODES words
@@ -416,6 +417,7 @@ struct Params
   float chartMin = 0.0f; //!< the least luminance (units of the table) that goes to the chart
   int highCode = 1023; //!< a sample whose brightest channel is at this code or above is at the limit
   int lowCode = 0; //!< ... and one at this code or below is black
+  int clipFirst = 0, clipEnd = 1; //!< rows in the clipping test, first inclusive, end exclusive
   int black = 0; //!< the codes of black and white: the luminance is coded between them
   int white = 1023;
 };
@@ -433,6 +435,7 @@ inline Params ParamsOf(const Signal& s, int density, int height, double limitNit
   p.density = std::clamp(density, 1, MAX_DENSITY);
   p.width = WAVE_COLUMNS * p.density;
   p.height = std::max(height, 1);
+  p.clipEnd = p.height;
   p.table = TableOf(s);
   p.weights = LuminanceWeights(s.primaries);
   const Mat3 m = RgbToXyz(s.primaries);
@@ -457,7 +460,7 @@ inline bool ToChart(int x, int y)
 }
 inline int ClipRowOf(const Params& p, int y)
 {
-  return y * CLIP_ROWS / p.height;
+  return (y - p.clipFirst) * CLIP_ROWS / (p.clipEnd - p.clipFirst);
 }
 
 /*!
@@ -499,6 +502,9 @@ inline void AccumulateSample(uint32_t* acc, const Params& p, int x, int y, int r
       acc[W_CIE_TOTAL]++;
     }
   }
+  if (y < p.clipFirst || y >= p.clipEnd)
+    return;
+  acc[W_CLIP_TOTAL]++;
   const int cell = ClipRowOf(p, y) * CLIP_COLUMNS + (column >> 1);
   if (mc >= p.highCode)
   {
@@ -574,8 +580,11 @@ inline Stats StatsOf(const uint32_t* acc, const Signal& s)
   st.averageNits = sumNits / st.samples;
   st.averageIre = sumIre / st.samples;
   st.peak999Nits = NitsOfCode(s, std::max(code999, 0));
-  st.highPercent = 100.0 * acc[W_HIGH_TOTAL] / st.samples;
-  st.lowPercent = 100.0 * acc[W_LOW_TOTAL] / st.samples;
+  if (const auto tested = acc[W_CLIP_TOTAL])
+  {
+    st.highPercent = 100.0 * acc[W_HIGH_TOTAL] / tested;
+    st.lowPercent = 100.0 * acc[W_LOW_TOTAL] / tested;
+  }
   return st;
 }
 
@@ -1162,7 +1171,7 @@ inline bool DrawClipMarks(Image& img, const uint32_t* acc, const Params& p)
 {
   img.Reset(CLIP_COLUMNS, CLIP_ROWS, 0);
   std::array<int, CLIP_ROWS> rows{};
-  for (int y = 0; y < p.height; ++y)
+  for (int y = p.clipFirst; y < p.clipEnd; ++y)
     rows[ClipRowOf(p, y)]++;
   bool any = false;
   for (int r = 0; r < CLIP_ROWS; ++r)

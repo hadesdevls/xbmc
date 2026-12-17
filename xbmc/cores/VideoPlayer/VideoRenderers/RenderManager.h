@@ -416,9 +416,8 @@ protected:
   //! Hades: the zoom to the active area of the pictures as they are added (m_presentlock), and what
   //! a picture is zoomed to (AddVideoPicture())
   ACTIVEAREA::CAreaHysteresis m_activeArea;
-  ACTIVEAREA::Decision ActiveAreaOf(const VideoPicture& picture);
-  //! Hades: the bar under the active area of a picture, for subtitles in the black bars
-  void L5BarsOf(const VideoPicture& picture, int& height, int& bottom, int& top) const;
+  //! One reading for zoom, subtitles, projector lens memory and the video analyzer.
+  void ReadActiveArea(const VideoPicture& picture, SPresent& slot);
   //! Hades: the bar of the picture presented to the subtitles (render thread)
   void SubtitleBarsToOverlays();
   //! Hades: the frames added so far, and the seeks whose first frame is to come (m_presentlock)

@@ -1700,81 +1700,58 @@ void CRenderManager::SetSubtitleVerticalPosition(int value, bool save)
   m_overlays.SetSubtitleVerticalPosition(value, save);
 }
 
-ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
+void CRenderManager::ReadActiveArea(const VideoPicture& picture, SPresent& slot)
 {
+  slot.zoom = {};
+  slot.l5Height = slot.l5Bottom = slot.l5Top = 0;
 #ifdef HAVE_DVBRIDGE
-  // Hades: the zoom to the active area of a Dolby Vision video (ActiveAreaZoom.h): nothing is read
-  // or changed with the setting off
+  // Take one settings snapshot for this picture. Zoom and bar placement must agree on
+  // the interpretation of its level 5 offsets, even if a measurement changes meanwhile.
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!settings || !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM))
-  {
+  const bool zoom = settings && settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM);
+  if (!zoom)
     m_activeArea.Reset();
-    return {};
-  }
+
+  // Only original Dolby Vision metadata describes the film's own bars. The blocks made
+  // from HDR10 and HDR10+ describe the picture's placement or a measurement instead.
+  const bool original = !picture.doviMeasured && !picture.doviFromHdr10Plus && picture.doviMetadata.Data();
+  const bool bars = original &&
+                    (PROJECTOR::BarsWanted() || HADES_SCOPES::IsActive() ||
+                     (settings &&
+                      KODI::SUBTITLES::BARS::ModeOf(settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS)) !=
+                          KODI::SUBTITLES::BARS::Mode::POSITION));
+  if (!zoom && !bars)
+    return;
+
   ACTIVEAREA::Picture p;
   p.width = static_cast<int>(picture.iWidth);
   p.height = static_cast<int>(picture.iHeight);
   p.timed = picture.pts != DVD_NOPTS_VALUE;
   p.seconds = p.timed ? picture.pts / DVD_TIME_BASE : 0.0;
-  // the metadata of the video's own, not those that Hades makes of HDR10 or HDR10+ (their level 5
-  // block is the picture's place, or what was measured of it)
-  if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
+  if (!original)
     p.noArea = ACTIVEAREA::OFF_NO_METADATA;
   else
   {
     int area[4] = {};
     unsigned int offsets[4] = {};
     bool cut = false;
-    // (read as the serializer reads them: as offsets of the picture where the measurement of native
-    // output found its pictures so, dvbridge_l5check.h)
     p.noArea = dvbridge_l5_area(picture.doviMetadata.Data(), picture.doviMetadata.Size(), p.width,
                                 p.height, CDVBridgeGLES::L5OfPicture(picture.doviVideo), area, &cut,
                                 offsets);
     p.sceneCut = cut;
     p.area = {area[0], area[1], area[2], area[3]};
-    // (offsets that the measurement of native output found picture across, dvbridge_l5check.h: what
-    // they call bars is picture, and is not left out)
     if (!p.noArea && CDVBridgeGLES::L5LeftAside(picture.doviVideo, offsets))
       p.noArea = ACTIVEAREA::OFF_MEASURED;
+    if (bars && !p.noArea && area[3] > area[1])
+    {
+      slot.l5Height = p.height;
+      slot.l5Bottom = p.height - area[3];
+      slot.l5Top = area[1];
+    }
   }
-  return m_activeArea.Next(p);
-#else
-  return {};
-#endif
-}
-
-void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bottom, int& top) const
-{
-  height = bottom = top = 0;
-#ifdef HAVE_DVBRIDGE
-  // Hades: subtitles in the black bars (SubtitleBars.h): the bar under the active area of a Dolby
-  // Vision picture of the video's own (not the level 5 block that Hades makes of HDR10 or HDR10+),
-  // read as the serializer reads it (dvbridge_l5_area()); offsets that the measurement of native
-  // output found picture across are no bar (dvbridge_l5check.h). Nothing is read with the setting off.
-  // (Hades: or for the lens memory of a projector, network/ProjectorFeed.h)
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
-  if (!PROJECTOR::BarsWanted() &&
-      (!settings ||
-       KODI::SUBTITLES::BARS::ModeOf(settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS)) ==
-           KODI::SUBTITLES::BARS::Mode::POSITION))
-    return;
-  if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
-    return;
-  const int w = static_cast<int>(picture.iWidth);
-  const int h = static_cast<int>(picture.iHeight);
-  int area[4] = {};
-  unsigned int offsets[4] = {};
-  bool cut = false;
-  const char* none =
-      dvbridge_l5_area(picture.doviMetadata.Data(), picture.doviMetadata.Size(), w, h,
-                       CDVBridgeGLES::L5OfPicture(picture.doviVideo), area, &cut, offsets);
-  if (none || CDVBridgeGLES::L5LeftAside(picture.doviVideo, offsets) || area[3] <= area[1])
-    return;
-  height = h;
-  bottom = h - area[3];
-  top = area[1]; // (Hades: the rows above the active area, SubtitleBars.h)
+  if (zoom)
+    slot.zoom = m_activeArea.Next(p);
 #endif
 }
 
@@ -1858,8 +1835,7 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.pts = picture.pts;
   m.serial = ++m_addSerial; // (Hades: CSeekTrace)
   m.sideData = picture.sideData;
-  m.zoom = ActiveAreaOf(picture); // (Hades: ActiveAreaZoom.h)
-  L5BarsOf(picture, m.l5Height, m.l5Bottom, m.l5Top); // (Hades: SubtitleBars.h)
+  ReadActiveArea(picture, m);
   // (Hades: overlays picked for another picture are not this one's: OverlaySelection.h)
   if (m.overlays.valid && m.overlays.pts != picture.pts)
     m.overlays = {};

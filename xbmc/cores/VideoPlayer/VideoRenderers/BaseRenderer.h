@@ -171,7 +171,7 @@ public:
   //! Hades: ... and they go inside the picture, just above the bar (subtitles.hadesinpicture), not into it
   bool SubtitlesInPicture() const { return m_subtitlesInPicture; }
   //! Hades: ... and the bars are measured: for subtitles in the black bars, or for the lens memory
-  //! of a projector (network/ProjectorFeed.h)
+  //! of a projector (network/ProjectorFeed.h), or while the video analyzer is open
   bool BarsMeasured() const { return m_barsMeasured; }
   const KODI::SUBTITLES::BARS::Bar& SubtitleBars() const { return m_subtitleBars.Now(); }
   //! Hades: ... and the bar above the picture (its rows at the top), for subtitles inside the picture
