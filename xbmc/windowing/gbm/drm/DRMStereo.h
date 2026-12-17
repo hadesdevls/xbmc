@@ -1277,6 +1277,49 @@ constexpr Arrangement ArrangementToChoose(bool topAndBottom, bool forFramePackin
   return Arrangement::SIDE_BY_SIDE;
 }
 
+/*!
+ * \brief Hades: what decides whether a change of the way the eyes are drawn leaves the output as it
+ *        is (CWinSystemGbm::SetStereoModeInPlace())
+ *
+ * Kodi sets the resolution again, forced, whenever the way the eyes are drawn changes
+ * (CGraphicContext::Flip()), so that the window system can give the display the 3D output of the
+ * new way: a mode of a 3D layout (frame packing, the half layouts of i915/xe and amdgpu), the HDMI
+ * vendor InfoFrame of a half layout in a 2D mode (nvidia-drm), a 2D mode of the display's own size
+ * (interlaced) or one twice as wide (side by side, each eye whole), and the way back from them.
+ * Where the output has none of that to do (the eyes go out split in the mode on the screen, as on
+ * a display with no 3D mode for them, which shows the two halves as they come), the same mode was
+ * set again all the same: every subsystem was told that the display was lost (the audio engine
+ * closed its HDMI output and listed its outputs again, the player paused its clock) and the mode
+ * was committed again, at the start and at the end of every 3D video that goes out as two halves.
+ * At the start of one (issue #33), that second change of mode came while the audio engine still
+ * listed its outputs after the first one, and a picture was skipped, 287 ms late.
+ *
+ * In place only where every fact says that the change of mode would leave the output as it is;
+ * anything else, and anything not known, sets the resolution as before.
+ */
+struct InPlaceFacts
+{
+  bool atomic{false}; //!< atomic modesetting, which knows the mode on the output, and it is on
+  bool sameWindow{false}; //!< res has the size of the window
+  bool modeOfRes{false}; //!< res names a mode of the connector
+  bool sameMode{false}; //!< ... with the timing of the selected mode
+  bool selectedCommitted{false}; //!< the selected mode is on the output, no modeset pending
+  bool layoutMode{false}; //!< the selected mode, or that of res, has a 3D layout
+  bool layoutShown{false}; //!< the output was last seen in a mode of a 3D layout
+  bool infoFrameHeld{false}; //!< the driver has a vendor InfoFrame from Kodi, or one is pending
+  bool infoFrameWanted{false}; //!< res, drawn the new way, takes the InfoFrame of a half layout
+  bool lostSent{false}; //!< a change of mode has told of itself already
+  bool held{false}; //!< a change of mode is held, or its announcement waits
+  bool outputBusy{false}; //!< native Dolby Vision output has the output
+};
+
+constexpr bool InPlace(const InPlaceFacts& f)
+{
+  return f.atomic && f.sameWindow && f.modeOfRes && f.sameMode && f.selectedCommitted &&
+         !f.layoutMode && !f.layoutShown && !f.infoFrameHeld && !f.infoFrameWanted && !f.lostSent &&
+         !f.held && !f.outputBusy;
+}
+
 } // namespace STEREO
 } // namespace GBM
 } // namespace WINDOWING

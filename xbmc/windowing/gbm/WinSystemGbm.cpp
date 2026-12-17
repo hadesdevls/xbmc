@@ -1346,6 +1346,28 @@ bool CWinSystemGbm::StereoWindowFailed(const RESOLUTION_INFO& res,
   return true;
 }
 
+STEREO::Layout CWinSystemGbm::InfoFrameLayoutFor(const RESOLUTION_INFO& res,
+                                                 RenderStereoMode drawn,
+                                                 bool split,
+                                                 bool plain) const
+{
+  // (Hades: never side by side in a frame twice as wide, each eye whole: a 2D mode, which no half
+  // layout tells, STEREO_OUTPUT::WholeEyesFrame())
+  if (!split || !plain || res.strId.empty() ||
+      (drawn == RenderStereoMode::SPLIT_VERTICAL &&
+       KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(res.iScreenWidth, res.iScreenHeight)))
+    return STEREO::Layout::NONE;
+
+  std::vector<STEREO::Offer> offers;
+  STEREO::Allowed allowed;
+  const char* reason = nullptr;
+  if (!GetStereoOffers(offers, allowed, reason, true))
+    return STEREO::Layout::NONE;
+  const int base = std::atoi(res.strId.c_str());
+  const STEREO::Choice choice = STEREO::Choose(offers, base, ArrangementToChoose(drawn), allowed);
+  return choice.infoFrame && choice.mode == base ? choice.layout : STEREO::Layout::NONE;
+}
+
 void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
 {
   m_stereoInfoFrameQueued = false;
@@ -1404,24 +1426,7 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
                          "Kodi's own 3D one, is taken away with the mode of a 3D layout: the "
                          "driver tells the display of that layout itself");
   }
-  STEREO::Layout wanted = STEREO::Layout::NONE;
-  // (Hades: never side by side in a frame twice as wide, each eye whole: a 2D mode, which no half
-  // layout tells, STEREO_OUTPUT::WholeEyesFrame())
-  if (split && plain && !res.strId.empty() &&
-      !(drawn == RenderStereoMode::SPLIT_VERTICAL &&
-        KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(res.iScreenWidth, res.iScreenHeight)))
-  {
-    std::vector<STEREO::Offer> offers;
-    STEREO::Allowed allowed;
-    const char* reason = nullptr;
-    if (GetStereoOffers(offers, allowed, reason, true))
-    {
-      const int base = std::atoi(res.strId.c_str());
-      const STEREO::Choice choice = STEREO::Choose(offers, base, ArrangementToChoose(drawn), allowed);
-      if (choice.infoFrame && choice.mode == base)
-        wanted = choice.layout;
-    }
-  }
+  const STEREO::Layout wanted = InfoFrameLayoutFor(res, drawn, split, plain);
 
   // What is done about it with this commit (STEREO::NextInfoFrameStep(), which has the rules).
   // The driver sends a vendor InfoFrame of its own, which one from here would be sent in place
@@ -1692,6 +1697,60 @@ void CWinSystemGbm::CheckStereoOutput()
     status += StringUtils::Format(" (a frame of {}x{}, {} lines between the eyes)", mode->hdisplay,
                                   mode->vdisplay + mode->vtotal, mode->vtotal - mode->vdisplay);
   TellStereoOutput(status);
+}
+
+bool CWinSystemGbm::SetStereoModeInPlace(RESOLUTION_INFO& res)
+{
+  // Hades: what SetFullScreen() would do about the output for res, asked of what Kodi knows of it:
+  // where any of it has something to do (another mode or window, a 3D layout, the HDMI vendor
+  // InfoFrame, a change of mode that waits), the resolution is set as any other (STEREO::InPlace())
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const drmModeModeInfo* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  const int index = res.strId.empty() ? -1 : std::atoi(res.strId.c_str());
+  const drmModeModeInfo* mode = connector && index >= 0 && index < connector->GetModesCount()
+                                    ? connector->GetModeForIndex(index)
+                                    : nullptr;
+  auto& gfx = GetGfxContext();
+  const RenderStereoMode drawn = gfx.GetStereoMode();
+  const bool split = IsSplitStereoMode(drawn) && gfx.GetNextStereoMode() == drawn;
+
+  STEREO::InPlaceFacts facts;
+  facts.atomic = drm && drm->IsActive();
+  facts.sameWindow = res.iWidth == m_nWidth && res.iHeight == m_nHeight;
+  facts.modeOfRes = mode != nullptr;
+  facts.sameMode =
+      mode && selected && CCommittedMode<drmModeModeInfo>::SameTiming(*mode, *selected);
+  facts.selectedCommitted = drm && drm->IsSelectedModeCommitted();
+  facts.layoutMode = (selected && STEREO::LayoutOf(selected->flags) != STEREO::Layout::NONE) ||
+                     (mode && STEREO::LayoutOf(mode->flags) != STEREO::Layout::NONE);
+  facts.layoutShown = m_stereoLayout != STEREO::Layout::NONE;
+  facts.infoFrameHeld =
+      m_stereoInfoFrame.IsValid() || m_stereoInfoFramePending.IsValid() || m_stereoInfoFrameQueued;
+  facts.infoFrameWanted =
+      InfoFrameLayoutFor(res, drawn, split, !facts.layoutMode) != STEREO::Layout::NONE;
+  facts.lostSent = m_displayLostSent;
+#ifdef HAVE_DVBRIDGE
+  facts.held = m_modeHold.Holding() != CModeChangeHold::Kind::NONE || m_modeHeldFrom ||
+               m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::NONE;
+#endif
+  facts.outputBusy = NativeDVOutputInUse();
+  if (!STEREO::InPlace(facts))
+    return false;
+
+  // What the output is in, as after a change of mode (what was refused may be tried again once the
+  // eyes are drawn another way)
+  CheckStereoOutput();
+  CLog::Log(LOGINFO,
+            "3D output: the eyes are drawn {} now, in {} as before: nothing of the output changes, "
+            "so the mode is not set again and the display is not lost for it",
+            drawn == RenderStereoMode::SPLIT_HORIZONTAL ? "one above the other"
+            : drawn == RenderStereoMode::SPLIT_VERTICAL ? "side by side"
+            : drawn == RenderStereoMode::INTERLACED     ? "one above the other, to be interlaced"
+            : drawn == RenderStereoMode::OFF            ? "as one picture (2D)"
+                                                        : "another way",
+            res.strMode);
+  return true;
 }
 
 #ifdef HAVE_DVBRIDGE

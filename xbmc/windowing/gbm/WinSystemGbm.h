@@ -422,6 +422,8 @@ public:
   RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted, bool automatic) override;
   bool OffersStereoWholeEyes() const override { return true; }
   bool SetStereoWholeEyes(bool asked) override;
+  //! Hades: where the facts of STEREO::InPlace() say so
+  bool SetStereoModeInPlace(RESOLUTION_INFO& res) override;
   /*!
    * \brief Hades: whether the display is told SDR while an SDR picture goes out in BT.2020
    *        (KODI::UTILS::SDRWIDE)
@@ -1290,6 +1292,14 @@ private:
    * is set for which the driver sends a vendor InfoFrame of its own, or Kodi ends.
    */
   void PrepareStereoInfoFrame(const RESOLUTION_INFO& res);
+  //! Hades: the half layout whose HDMI vendor InfoFrame res takes (the display told of it in that
+  //! 2D mode), with the eyes drawn as drawn; NONE where it takes none
+  //! \param split the eyes are drawn split, and no other way of drawing waits for the next frame
+  //! \param plain the mode that is set has no 3D layout
+  STEREO::Layout InfoFrameLayoutFor(const RESOLUTION_INFO& res,
+                                    RenderStereoMode drawn,
+                                    bool split,
+                                    bool plain) const;
   //! After that commit: whether the driver took it
   void CheckStereoInfoFrame();
   //! When Kodi ends: what the driver has from here is taken away, by a commit of its own
