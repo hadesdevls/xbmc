@@ -114,6 +114,57 @@ inline DisplayIdentity IdentityOfEdid(const std::vector<uint8_t>& edid)
 }
 
 /*!
+ * \brief Whether the display of an EDID can take sound at all
+ *
+ * An audio codec builds the ELD of an output from the short audio descriptors of the CTA-861
+ * extension of the display's EDID: a display whose EDID has none has no ELD, and no sound can be
+ * played to it. A valid EDID is judged without audio when it has no CTA-861 extension, or one with
+ * neither the basic audio flag (byte 3, bit 6) nor an Audio Data Block. Where the EDID cannot be
+ * judged (empty, not valid, a block of another kind such as DisplayID), it may: the answer is "can"
+ * wherever it is not certain that it cannot, for a decision that keeps an output on must not
+ * silence a display that has sound.
+ */
+inline bool EdidCarriesAudio(const std::vector<uint8_t>& edid)
+{
+  constexpr std::size_t BLOCK = 128;
+  constexpr uint8_t HEADER[8] = {0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00};
+  const auto valid = [&edid](std::size_t at)
+  {
+    unsigned int sum = 0;
+    for (std::size_t i = 0; i < BLOCK; ++i)
+      sum += edid[at + i];
+    return sum % 256 == 0;
+  };
+  if (edid.size() < BLOCK || !std::equal(std::begin(HEADER), std::end(HEADER), edid.begin()) ||
+      !valid(0))
+    return true;
+  const std::size_t extensions = std::min<std::size_t>(edid[126], edid.size() / BLOCK - 1);
+  if (extensions < edid[126])
+    return true; // (a truncated EDID: not judged)
+  for (std::size_t n = 1; n <= extensions; ++n)
+  {
+    const std::size_t at = n * BLOCK;
+    const uint8_t tag = edid[at];
+    if (tag == 0xF0) // (a block map)
+      continue;
+    if (tag != 0x02 || !valid(at))
+      return true; // (DisplayID, or a block that does not add up: not judged)
+    if (edid[at + 1] >= 2 && (edid[at + 3] & 0x40))
+      return true;
+    const std::size_t end = std::min<std::size_t>(edid[at + 2], BLOCK);
+    for (std::size_t i = at + 4; i < at + end;)
+    {
+      const unsigned int tagOfBlock = edid[i] >> 5;
+      const std::size_t length = edid[i] & 0x1F;
+      if (tagOfBlock == 1)
+        return true;
+      i += 1 + length;
+    }
+  }
+  return false;
+}
+
+/*!
  * \brief The maker, product and name of the display of an HDMI or DisplayPort output from its ELD
  *        (HDA 1.0a, 7.3.3.34.1: version 2, CEA-861-D; ALSA also passes version 31, partial)
  * \return a DisplayIdentity whose maker is 0 for an ELD that is too short or of another version
