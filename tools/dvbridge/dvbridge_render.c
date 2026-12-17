@@ -650,7 +650,7 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
     return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
 }
 
-static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport);
+static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport, bool plain);
 static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                            struct pl_color_space *source, struct pl_color_space *target,
                            struct pl_color_map_params *params,
@@ -680,15 +680,20 @@ static void gamut_made_here(void *priv, uint64_t signature, const void *data, si
 
 struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log)
 {
-    return create_renderer(gpu, log, true);
+    return create_renderer(gpu, log, true, false);
+}
+
+struct dvbridge_renderer *dvbridge_renderer_create_plain(pl_gpu gpu, pl_log log)
+{
+    return create_renderer(gpu, log, true, true);
 }
 
 struct dvbridge_renderer *dvbridge_renderer_create_hdr10(pl_gpu gpu, pl_log log)
 {
-    return create_renderer(gpu, log, false);
+    return create_renderer(gpu, log, false, false);
 }
 
-static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport)
+static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport, bool plain)
 {
     if (!gpu)
         return NULL;
@@ -721,9 +726,10 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
         dvbridge_renderer_destroy(r);
         return NULL;
     }
-    /* Hades: the packer of the source transport; without it the pictures go out converted */
+    /* Hades: the packer of the source transport; without it the pictures go out converted. plain: its
+     * pass 4 without quad operations (dvbridge_source_packer_create_plain()) */
     if (transport)
-        r->source_packer = dvbridge_source_packer_create();
+        r->source_packer = plain ? dvbridge_source_packer_create_plain() : dvbridge_source_packer_create();
     return r;
 }
 
@@ -3259,7 +3265,8 @@ int dvbridge_render_base_refused(const struct dvbridge_renderer *r)
 
 struct dvbridge_renderer *dvbridge_renderer_create_reference(pl_gpu gpu, pl_log log)
 {
-    struct dvbridge_renderer *r = create_renderer(gpu, log, true);
+    /* (Hades: its source transport without quad operations, which are to give the same bytes) */
+    struct dvbridge_renderer *r = create_renderer(gpu, log, true, true);
     if (r) {
         r->early_off = true;
         r->all_rows = true;
@@ -3615,6 +3622,11 @@ void dvbridge_render_use_compute_rows(struct dvbridge_renderer *r, bool use)
 bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *r)
 {
     return r && dvbridge_source_compute_rows_usable(r->source_packer);
+}
+
+unsigned dvbridge_render_source_quad(const struct dvbridge_renderer *r)
+{
+    return r ? dvbridge_source_quad(r->source_packer) : 0u;
 }
 
 bool dvbridge_render_rows_computed(const struct dvbridge_renderer *r)

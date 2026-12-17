@@ -24,6 +24,12 @@ bool dvbridge_gl_packer_quad(const struct dvbridge_gl_packer *packer);
  * quad operations: what a check of the bytes of the other form packs with (dvbridge_verify.h) */
 #define DVBRIDGE_GL_PACKER_PLAIN 1
 struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, const char *fragment);
+/* Hades: whether the fragment shaders of the current context have the quad operations of
+ * GL_KHR_shader_subgroup (its basic and quad features, a subgroup of 4 to 128 invocations): what the
+ * packers that take the even pixel of a pair from the invocation next to it need (this one, and pass 4
+ * of the source transport: dvbridge_source.h). GL errors of the query are taken. */
+#define DVBRIDGE_GL_FRAGMENT_QUAD 1
+bool dvbridge_gl_fragment_quad(void);
 /* Current GLES3 context; PQ texture and destination must both be 3840x2160.
  * Destination must be linear RGB8/RGBA8, without multisampling.
  * packets: as dvbridge_packets() gives them, count of them (1 to 16). */
