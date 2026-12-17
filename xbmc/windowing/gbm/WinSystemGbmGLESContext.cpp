@@ -2324,7 +2324,6 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
   if (m_dvMenus && colorTransfer == 0)
     return m_guiCompositing;
 #endif
-  m_guiColorTransfer = colorTransfer;
   m_guiCompositing = (colorTransfer != 0);
   // (Hades: told again below where the composite is set up into SDR of BT.2020)
   m_compositeSdrWide = false;
@@ -2335,12 +2334,7 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
     {
       std::string defines;
       m_compositeLimited = false;
-      m_compositeShaderLimited = UseLimitedColor();
-      if (m_compositeShaderLimited
-#ifdef HAVE_DVBRIDGE
-          && !m_outputHandover.HoldsOutput()
-#endif
-      )
+      if (CompositeLimited())
       {
         defines += "#define KODI_LIMITED_RANGE 1\n";
         m_compositeLimited = true;
@@ -2394,6 +2388,15 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
   }
 
   return m_guiCompositing;
+}
+
+bool CWinSystemGbmGLESContext::CompositeLimited()
+{
+  return UseLimitedColor()
+#ifdef HAVE_DVBRIDGE
+         && !m_outputHandover.HoldsOutput()
+#endif
+      ;
 }
 
 std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
@@ -2477,15 +2480,18 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   if (!m_guiCompositing)
     return false;
 
-  // the range is a compile time define, rebuild the shader when it changes
-  if (m_compositeShader && m_compositeShaderLimited != UseLimitedColor())
+  // Hades: the range is a define of the composite shader (KODI_LIMITED_RANGE), set when the shader
+  // is made: made again where who compresses the range changed since (the colour range, once the
+  // kernel has it: CRgbRange; native Dolby Vision that holds the output or gives it back), as
+  // Kodi's b4fd1ce does. A skipped GUI walk would leave the GUI plane in the old range.
+  if (m_compositeShader && m_compositeLimited != CompositeLimited())
   {
     m_compositeShader.reset();
-    if (!SetGuiCompositing(m_guiColorTransfer))
+    if (!SetGuiCompositing(m_compositeTransfer))
       return false;
-    // a skipped GUI walk would leave the GUI plane with the old range
     if (!guiWillRender)
-      CServiceBroker::GetGUI()->GetWindowManager().MarkDirty();
+      if (CGUIComponent* gui = CServiceBroker::GetGUI())
+        gui->GetWindowManager().MarkDirty();
   }
 
   // A change of the GUI white setting applies from this frame. LUTs that cannot be created leave
