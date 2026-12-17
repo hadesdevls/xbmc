@@ -33,8 +33,17 @@ public:
 
   bool Capture(CDRMAtomic& drm);
   bool Stage(CDRMAtomic& drm, bool restore);
-  void Restored() { m_saved.clear(); m_owner = nullptr; }
+  void Restored()
+  {
+    m_saved.clear();
+    m_owner = nullptr;
+    m_transportLive = false;
+  }
   bool Captured() const { return !m_saved.empty(); }
+  //! The transport has been committed once since the capture: the output already has the
+  //! transport properties, so the next transport frames change only the framebuffer.
+  bool TransportLive() const { return m_transportLive; }
+  void SetTransportLive() { m_transportLive = true; }
 
 private:
   struct Property
@@ -48,5 +57,6 @@ private:
   };
   std::vector<Property> m_saved;
   CDRMAtomic* m_owner = nullptr;
+  bool m_transportLive = false;
 };
 }

@@ -38,8 +38,10 @@ public:
   void DestroyDrm() override;
   bool SupportsFencing() override { return true; }
   bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
-  // Blocking commit: rejected properties must not be paired with a new framebuffer.
-  bool FlipPageTransactional(struct gbm_bo* bo);
+  // Blocking commit: rejected properties must not be paired with a new framebuffer. modeset
+  // allows a modeset (also allowed when one is pending); leave it off for commits that change
+  // neither the mode nor anything else that needs one.
+  bool FlipPageTransactional(struct gbm_bo* bo, bool modeset);
 
   // Probe whether any DRM device supports atomic modesetting, with no
   // connector required. Used to decide atomic-vs-legacy before falling back.
