@@ -11,6 +11,7 @@
 #include "ActiveAreaZoom.h"
 #include "DebugInfo.h"
 #include "RenderInfo.h"
+#include "SubtitleBars.h"
 #include "VideoShaders/ShaderFormats.h"
 #include "cores/IPlayer.h"
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
@@ -136,6 +137,19 @@ public:
   //! Hades: the last place computed (ManageRenderArea()) is the zoom to the active area
   bool ActiveAreaZoomed() const { return m_activeAreaOn; }
 
+  //! Hades: subtitles in the black bars (SubtitleBars.h): the setting is on (looked at by the
+  //! renderer that measures the bars), and the bar under the picture that the subtitles may go into
+  //! (render thread)
+  bool SubtitleBarsOn() const { return m_subtitleBarsOn; }
+  const KODI::SUBTITLES::BARS::Bar& SubtitleBars() const { return m_subtitleBars.Now(); }
+  //! Hades: ... the active area of the Dolby Vision picture about to be presented (level 5) leaves
+  //! bottom rows of its height rows under it (0: none, or no area of its own: SetPictureL5Bars(0, 0))
+  void SetPictureL5Bars(int height, int bottom)
+  {
+    if (m_subtitleBarsOn && height > 0)
+      m_subtitleBars.L5(height, bottom);
+  }
+
   // Gets debug info from render buffer
   virtual DEBUG_INFO_VIDEO GetDebugInfo(int idx) { return {}; }
 
@@ -190,6 +204,10 @@ protected:
   AVPixelFormat m_format = AV_PIX_FMT_NONE;
 
   CVideoSettings m_videoSettings;
+
+  //! Hades: subtitles in the black bars (SubtitleBars.h): the setting, and the bar of the video
+  bool m_subtitleBarsOn = false;
+  KODI::SUBTITLES::BARS::CBarsHysteresis m_subtitleBars;
 
 private:
   bool m_alwaysClip = false;

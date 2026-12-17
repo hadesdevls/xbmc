@@ -838,6 +838,13 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+        <!-- Hades: subtitles in the black bars under the picture of a film wider than the screen
+             (xbmc/cores/VideoPlayer/VideoRenderers/SubtitleBars.h): off by default -->
+        <setting id="subtitles.hadesinbars" type="boolean" label="62450" help="62451">
+          <level>1</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="subtitles.fontname" type="string" label="14089" help="36185">
           <level>1</level>
           <default>DEFAULT</default>
