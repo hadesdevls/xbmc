@@ -32,4 +32,7 @@ protected:
   CApplication &m_pApp;
   std::deque<XBMC_Event> m_portEvents;
   CCriticalSection m_portSection;
+  //! Hades: motions of the mouse left for the one that followed them (MouseMotionMerge.h); read
+  //! and reset by CApplication, on the thread of the interface, as HandleEvents()
+  unsigned int m_motionsMerged = 0;
 };
