@@ -419,6 +419,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
+  // Hades: the player information tells what the video says of itself, which SetHDR() took from the
+  // picture made for the output (SDR of BT.709 for an HDR10 or HLG picture mapped to SDR, the peak
+  // told for one adapted to the display): it is told of the picture of the video
+  if (plain)
+    dvWindow->NoteSourceColour(&picture);
   m_plainMap = plain;
   m_plainAdapt = plain && adapt;
   m_plainFailures = 0;
