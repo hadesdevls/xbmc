@@ -4317,6 +4317,11 @@ bool dvbridge_render_ipt_computed(const struct dvbridge_renderer *r)
     return dvbridge_render_ipt(r) && dvbridge_source_ipt_computed(r->source_packer);
 }
 
+bool dvbridge_render_can_ipt(const struct dvbridge_renderer *r)
+{
+    return r && dvbridge_source_can_ipt(r->source_packer);
+}
+
 unsigned dvbridge_render_source_quad(const struct dvbridge_renderer *r)
 {
     return r ? dvbridge_source_quad(r->source_packer) : 0u;
