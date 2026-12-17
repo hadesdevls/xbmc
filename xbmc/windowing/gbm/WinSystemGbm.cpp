@@ -376,17 +376,12 @@ bool CWinSystemGbm::InitWindowSystem()
   if (!settings)
     return false;
 
-  MigrateLimitedRangeSetting();
-  if (auto rangeSetting = settings->GetSetting(SETTING_VIDEOSCREEN_COLORRANGE))
-  {
-    rangeSetting->SetVisible(true);
-    if (auto legacySetting = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE))
-      legacySetting->SetVisible(false);
-  }
-
   auto setting = settings->GetSetting(SETTING_VIDEOSCREEN_LIMITGUISIZE);
   if (setting)
     setting->SetVisible(true);
+
+  // Hades: the colour range of Kodi's b4fd1ce in place of its boolean (CRgbRange)
+  SetUpColourRangeSetting();
 
   SetHDR(nullptr);
 
@@ -536,37 +531,6 @@ void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
   // settings lock held, which applying the mode needs on the main thread to write back
   // videoscreen.screenmode
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_limitGuiSizeCallback);
-}
-
-ColorRange CWinSystemGbm::GetColorRange() const
-{
-  const int value =
-      CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(SETTING_VIDEOSCREEN_COLORRANGE);
-  if (value < static_cast<int>(ColorRange::AUTO) || value > static_cast<int>(ColorRange::LIMITED))
-    return ColorRange::AUTO;
-
-  return static_cast<ColorRange>(value);
-}
-
-void CWinSystemGbm::MigrateLimitedRangeSetting()
-{
-  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-
-  if (!settings->GetBool(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE))
-    return;
-
-  const auto rangeSetting = settings->GetSetting(SETTING_VIDEOSCREEN_COLORRANGE);
-  if (!rangeSetting)
-    return;
-
-  // cleared either way, or choosing Auto later would be undone by the next start
-  if (rangeSetting->IsDefault())
-  {
-    CLog::LogF(LOGINFO, "migrating \"use limited colour range\" to the colour range setting");
-    settings->SetInt(SETTING_VIDEOSCREEN_COLORRANGE, static_cast<int>(ColorRange::LIMITED));
-  }
-
-  settings->SetBool(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE, false);
 }
 
 void CWinSystemGbm::ApplyLimitGuiSize(void* userptr)
@@ -3577,15 +3541,64 @@ bool CWinSystemGbm::UseLimitedColor()
   // has (CRgbRange::Settled()): while a change of the setting waits for a mode set (a video
   // plays), who compresses stays as it was
   const int applied = m_rgbRangeApplied;
-  return CRgbRange::KodiCompresses(applied < 0 ? LimitedRangeSetting() : applied > 0,
+  return CRgbRange::KodiCompresses(applied < 0 ? RangeChoice() : CRgbRange::ChoiceOf(applied),
                                    RgbRangeOf(m_DRM ? m_DRM->GetConnector() : nullptr));
 }
 
-bool CWinSystemGbm::LimitedRangeSetting() const
+CRgbRange::Choice CWinSystemGbm::RangeChoice() const
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  return settings && GetColorRange() == ColorRange::LIMITED;
+  if (!settings)
+    return CRgbRange::Choice::AUTO;
+  if (settings->GetSetting(SETTING_VIDEOSCREEN_COLORRANGE))
+    return CRgbRange::ChoiceOf(settings->GetInt(SETTING_VIDEOSCREEN_COLORRANGE));
+  return settings->GetBool(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE) ? CRgbRange::Choice::LIMITED
+                                                                        : CRgbRange::Choice::AUTO;
+}
+
+namespace
+{
+const char* RangeChoiceName(CRgbRange::Choice choice)
+{
+  switch (choice)
+  {
+    case CRgbRange::Choice::FULL:
+      return "Full";
+    case CRgbRange::Choice::LIMITED:
+      return "Limited";
+    case CRgbRange::Choice::AUTO:
+      break;
+  }
+  return "Auto";
+}
+} // namespace
+
+void CWinSystemGbm::SetUpColourRangeSetting()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings)
+    return;
+  const auto range = settings->GetSetting(SETTING_VIDEOSCREEN_COLORRANGE);
+  if (!range)
+    return;
+  const bool legacy = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE);
+  const CRgbRange::Choice current =
+      CRgbRange::ChoiceOf(settings->GetInt(SETTING_VIDEOSCREEN_COLORRANGE));
+  const CRgbRange::Choice migrated = CRgbRange::Migrated(legacy, range->IsDefault(), current);
+  if (migrated != current)
+  {
+    CLog::Log(LOGINFO, "RGB range: \"Use limited colour range\" was on: the colour range is {}",
+              RangeChoiceName(migrated));
+    settings->SetInt(SETTING_VIDEOSCREEN_COLORRANGE, static_cast<int>(migrated));
+  }
+  // turned off either way, or choosing Auto later would be undone by the next start
+  if (legacy)
+    settings->SetBool(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE, false);
+  range->SetVisible(true);
+  if (const auto legacySetting = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_LIMITEDRANGE))
+    legacySetting->SetVisible(false);
 }
 
 bool CWinSystemGbm::Hide()
@@ -5545,8 +5558,8 @@ void CWinSystemGbm::StageRgbRange()
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector)
     return;
-  const bool setting = LimitedRangeSetting();
-  // (a change of the setting is asked again on an output where the driver refused the other)
+  const CRgbRange::Choice setting = RangeChoice();
+  // (a change of the choice is asked again on an output where the driver refused the other)
   if (m_rgbRangeSetting != setting)
   {
     m_rgbRangeSetting = setting;
@@ -5555,7 +5568,7 @@ void CWinSystemGbm::StageRgbRange()
   const CRgbRange::Connector range = RgbRangeOf(connector);
   // (who compresses follows the setting once the kernel has what it asks for: UseLimitedColor())
   if (CRgbRange::Settled(setting, range, m_rgbRange))
-    m_rgbRangeApplied = setting ? 1 : 0;
+    m_rgbRangeApplied = static_cast<int>(setting);
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const CRgbRange::Step step =
       CRgbRange::Stage(setting, range, m_rgbRange, NativeDVOutputInUse(),
@@ -5569,10 +5582,10 @@ void CWinSystemGbm::StageRgbRange()
   drm->AllowModeset();
   const auto name = connector->GetPropertyEnumName(CRgbRange::PROPERTY, *step.value);
   CLog::Log(LOGINFO,
-            "RGB range: Broadcast RGB \"{}\" goes to {} with a mode set of its own, as \"Use "
-            "limited colour range\" is {}{}",
-            name.value_or("?"), connector->GetName(), setting ? "on" : "off",
-            setting && range.full && *step.value == *range.full
+            "RGB range: Broadcast RGB \"{}\" goes to {} with a mode set of its own, as the "
+            "colour range is {}{}",
+            name.value_or("?"), connector->GetName(), RangeChoiceName(setting),
+            setting == CRgbRange::Choice::LIMITED && range.full && *step.value == *range.full
                 ? " and the driver refused \"Limited 16:235\": Kodi compresses its picture itself"
                 : "");
 }
@@ -5591,10 +5604,10 @@ void CWinSystemGbm::HandBackIntents(COutputHandover& state)
     {
       CRgbRange::Connector range = RgbRangeOf(connector);
       range.kernel = found;
-      if (const auto value = CRgbRange::AtHandBack(LimitedRangeSetting(), range, m_rgbRange))
+      if (const auto value = CRgbRange::AtHandBack(RangeChoice(), range, m_rgbRange))
       {
         intents.emplace_back(CRgbRange::PROPERTY, *value);
-        // (Kodi's own "Full", in place of "Limited 16:235": taken back with the setting off)
+        // (Kodi's own "Full", chosen or in place of "Limited 16:235": taken back with Auto)
         if (range.full && *value == *range.full)
           m_rgbRange.ownFull = true;
       }
@@ -5647,19 +5660,26 @@ void CWinSystemGbm::RgbRangeCommitted()
         value ? connector->GetPropertyEnumName(CRgbRange::PROPERTY, *value) : std::nullopt;
     return text ? "\"" + *text + "\"" : std::string("nothing readable");
   };
-  const bool setting = LimitedRangeSetting();
+  const CRgbRange::Choice setting = RangeChoice();
+  const bool limited = setting == CRgbRange::Choice::LIMITED;
   const auto outcome = CRgbRange::AfterCommit(staged, range.kernel, drm->LastCommitRefused());
   CRgbRange::Count(outcome, staged, range, m_rgbRange);
   if (outcome == CRgbRange::Outcome::REFUSED)
   {
     const bool full = range.full && *staged == *range.full;
-    if (full && m_rgbRange.FullGivenUp())
+    if (full && m_rgbRange.FullGivenUp() && setting == CRgbRange::Choice::FULL)
+      CLog::Log(LOGWARNING,
+                "RGB range: the driver refused Broadcast RGB {} on {} ({} commits): it chooses the "
+                "range itself with Broadcast RGB as the kernel has it ({}), and Kodi draws full "
+                "range",
+                name(staged), connector->GetName(), m_rgbRange.fullRefused, name(range.kernel));
+    else if (full && m_rgbRange.FullGivenUp())
       CLog::Log(LOGWARNING,
                 "RGB range: the driver refused Broadcast RGB {} on {} too ({} commits): Kodi "
                 "compresses its picture to 16-235 itself with Broadcast RGB as the kernel has it "
                 "({}), as before",
                 name(staged), connector->GetName(), m_rgbRange.fullRefused, name(range.kernel));
-    else if (!full && m_rgbRange.GivenUp() && setting && range.full)
+    else if (!full && m_rgbRange.GivenUp() && limited && range.full)
       CLog::Log(LOGWARNING,
                 "RGB range: the driver refused Broadcast RGB {} on {} ({} commits): Kodi "
                 "compresses its picture to 16-235 itself, and asks for \"{}\" in its place with "
@@ -5676,21 +5696,23 @@ void CWinSystemGbm::RgbRangeCommitted()
                 "asked again with the next mode set",
                 name(staged), connector->GetName());
   }
-  // who compresses follows the setting once the kernel has what it asks for (UseLimitedColor())
+  // who compresses follows the choice once the kernel has what it asks for (UseLimitedColor())
   if (CRgbRange::Settled(setting, range, m_rgbRange))
-    m_rgbRangeApplied = setting ? 1 : 0;
+    m_rgbRangeApplied = static_cast<int>(setting);
 
   // Once for each mode and range: what Kodi asks for, the property and its value, and who
   // compresses the range. (Native Dolby Vision says what its transport sends.)
   if (NativeDVOutputInUse())
     return;
   const int applied = m_rgbRangeApplied;
-  const bool kodiCompresses = CRgbRange::KodiCompresses(applied < 0 ? setting : applied > 0, range);
+  const bool kodiCompresses =
+      CRgbRange::KodiCompresses(applied < 0 ? setting : CRgbRange::ChoiceOf(applied), range);
   const auto* mode = m_DRM->GetSelectedMode();
   const std::string told = StringUtils::Format(
       "{}|{}|{}x{}|{}|{}x{}|{}|{}|{}|{}|{}", connector->GetName(), m_rgbRangeDriver,
       mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, mode ? mode->clock : 0,
-      mode ? mode->htotal : 0, mode ? mode->vtotal : 0, range.kernel.value_or(UINT64_MAX), setting,
+      mode ? mode->htotal : 0, mode ? mode->vtotal : 0, range.kernel.value_or(UINT64_MAX),
+      static_cast<int>(setting),
       m_rgbRange.GivenUp(), m_rgbRange.FullGivenUp(), kodiCompresses);
   if (told == m_rgbRangeTold)
     return;
@@ -5699,11 +5721,11 @@ void CWinSystemGbm::RgbRangeCommitted()
                              ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal)
                              : 0;
   const std::string where =
-      StringUtils::Format("RGB range: {} ({}), {}x{} at {:.3f} Hz: \"Use limited colour range\" is {}",
+      StringUtils::Format("RGB range: {} ({}), {}x{} at {:.3f} Hz: the colour range is {}",
                           connector->GetName(),
                           m_rgbRangeDriver.empty() ? "unknown driver" : m_rgbRangeDriver,
                           mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, refresh,
-                          setting ? "on" : "off");
+                          RangeChoiceName(setting));
   const bool automatic = range.automatic && range.kernel && *range.kernel == *range.automatic;
   const char* const automaticRule =
       automatic ? " (at \"Automatic\": Intel's limited range on every TV mode, AMD's on the TV modes "
@@ -5721,7 +5743,7 @@ void CWinSystemGbm::RgbRangeCommitted()
                                       : "as the driver refused to take it back to \"Automatic\"";
   if (!range.kernel || !range.limited || !range.automatic)
   {
-    if (setting)
+    if (limited)
       CLog::Log(LOGINFO,
                 "{}; the driver has no Broadcast RGB on this connector: Kodi compresses its "
                 "picture to 16-235 itself{}",
@@ -5737,27 +5759,40 @@ void CWinSystemGbm::RgbRangeCommitted()
                 where,
                 nvidia && !qs ? " (nvidia-drm: full range, which a display that cannot select "
                                 "the range takes as limited at its TV modes: with crushed "
-                                "shadows, turn the setting on)"
+                                "shadows, choose Limited)"
                               : "");
   }
-  else if (setting && CRgbRange::KernelLimits(range))
+  else if (setting == CRgbRange::Choice::FULL && range.full && *range.kernel == *range.full)
+    CLog::Log(LOGINFO,
+              "{}; Broadcast RGB is \"{}\": the driver sends full range and says so where the "
+              "display can be told, and Kodi draws full range",
+              where, CRgbRange::FULL);
+  else if (setting == CRgbRange::Choice::FULL)
+    CLog::Log(LOGINFO,
+              "{}; Broadcast RGB is {}: {}, and Kodi draws full range{}", where, name(range.kernel),
+              waits ? StringUtils::Format("{} goes to the driver with a commit with a mode set (at "
+                                          "the end of a video at the latest)",
+                                          name(want))
+                    : std::string("the driver refused \"Full\" or has none, and chooses the range"),
+              automaticRule);
+  else if (limited && CRgbRange::KernelLimits(range))
     CLog::Log(LOGINFO,
               "{}, and the driver makes it: Broadcast RGB is \"{}\", so the driver compresses "
               "everything on the output to 16-235 once, and Kodi draws full range",
               where, CRgbRange::LIMITED);
-  else if (setting && CRgbRange::KernelHasOwnFull(range, m_rgbRange))
+  else if (limited && CRgbRange::KernelHasOwnFull(range, m_rgbRange))
     CLog::Log(LOGINFO,
               "{}; Broadcast RGB is \"{}\", in place of \"{}\", which the driver refused: Kodi "
               "compresses its picture to 16-235 itself, and the driver sends it as it is, so that "
               "it is compressed once",
               where, CRgbRange::FULL, CRgbRange::LIMITED);
-  else if (setting && !kodiCompresses)
+  else if (limited && !kodiCompresses)
     CLog::Log(
         LOGINFO,
         "{}; Broadcast RGB is {}: {} goes to the driver with a commit with a mode set (at the "
         "end of the video at the latest), and until then Kodi draws full range, as it did{}",
         where, name(range.kernel), name(want), automaticRule);
-  else if (setting)
+  else if (limited)
     CLog::Log(
         LOGINFO, "{}; Broadcast RGB is {}: Kodi compresses its picture to 16-235 itself{}{}", where,
         name(range.kernel),

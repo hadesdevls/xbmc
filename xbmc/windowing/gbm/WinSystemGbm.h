@@ -69,13 +69,6 @@ class COutputHandover;
 class CDRMAtomic;
 class CDRMDisplayWatch;
 
-enum class ColorRange
-{
-  AUTO = 0, //!< leave it to the graphics driver
-  FULL = 1, //!< output full range (0-255)
-  LIMITED = 2, //!< output limited range (16-235)
-};
-
 class CWinSystemGbm : public CWinSystemBase, public ISettingCallback
 {
 public:
@@ -690,17 +683,21 @@ protected:
   std::optional<uint64_t> m_rgbRangeStaged;
   //! what came of Kodi's requests of the range on this output (refusals, Kodi's own "Full")
   CRgbRange::Requests m_rgbRange;
-  //! the setting that who compresses the range follows (UseLimitedColor()): the one that the
-  //! kernel has (CRgbRange::Settled()); -1 none yet (the setting itself), 0 off, 1 on
+  //! the choice that who compresses the range follows (UseLimitedColor()): the one that the
+  //! kernel has (CRgbRange::Settled()); -1 none yet (the choice itself), else a CRgbRange::Choice
   std::atomic<int> m_rgbRangeApplied{-1};
-  std::optional<bool> m_rgbRangeSetting;
+  std::optional<CRgbRange::Choice> m_rgbRangeSetting;
   std::string m_rgbRangeTold;
   std::string m_rgbRangeDriver;
   void StageRgbRange();
   void RgbRangeCommitted();
   void ReadRgbRangeOutput();
-  //! Kodi's setting "Use limited colour range (16-235)"
-  bool LimitedRangeSetting() const;
+  //! Kodi's "Colour range" (videoscreen.colorrange of Kodi's b4fd1ce; where the settings do not
+  //! have it, its boolean "Use limited colour range (16-235)": Limited or Auto)
+  CRgbRange::Choice RangeChoice() const;
+  //! Kodi's boolean made the colour range once (CRgbRange::Migrated()), and the colour range shown
+  //! in its place (InitWindowSystem())
+  void SetUpColourRangeSetting();
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
@@ -1192,10 +1189,6 @@ private:
   static void ApplyLimitGuiSize(void* userptr);
 
   KODI::MESSAGING::ThreadMessageCallback m_limitGuiSizeCallback{ApplyLimitGuiSize, this};
-
-  ColorRange GetColorRange() const;
-
-  void MigrateLimitedRangeSetting();
 
   CDRMPropertyBlob m_hdrBlob;
   //! The values queued last for the Colorspace and HDR_OUTPUT_METADATA of the connector, if any

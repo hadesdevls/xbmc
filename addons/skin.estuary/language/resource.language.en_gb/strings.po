@@ -5239,3 +5239,27 @@ msgstr ""
 msgctxt "#54309"
 msgid "Off, as set in System > Display"
 msgstr ""
+
+#: system/settings/linux.xml
+#. Hades: label of setting "videoscreen.colorrange" (core #36922)
+msgctxt "#54922"
+msgid "Colour range"
+msgstr ""
+
+#: system/settings/linux.xml
+#. Hades: value of setting "videoscreen.colorrange": full range (core #36923)
+msgctxt "#54923"
+msgid "Full (0-255)"
+msgstr ""
+
+#: system/settings/linux.xml
+#. Hades: value of setting "videoscreen.colorrange": limited range (core #36924)
+msgctxt "#54924"
+msgid "Limited (16-235)"
+msgstr ""
+
+#: system/settings/linux.xml
+#. Hades: help of setting "videoscreen.colorrange", for what Hades does with it (core #36925)
+msgctxt "#54925"
+msgid "The range of the picture sent to the display. Auto (the default): as the graphics driver chooses; a range that Kodi asked for before is given back to it. Full (0-255): the whole range, and the display is told so where it can be told; for a PC monitor, or a TV set to its full range or PC mode. Limited (16-235): for a regular HDMI TV; the graphics driver makes it where it can, so that the picture is compressed only once, and Kodi makes it itself where the driver cannot. Native Dolby Vision always goes out in full range, whatever this says. Applies at once in the menus; while a video plays, when it ends."
+msgstr ""
