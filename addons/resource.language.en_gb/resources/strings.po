@@ -29171,6 +29171,7 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#63717"
 msgid "{} settings of LibreELEC Hades are back to their defaults."
+msgstr ""
 
 #. Hades: label of setting "audiooutput.hadesplacestart"; translated in Estuary (#55460)
 #: system/settings/settings.xml
@@ -29194,6 +29195,7 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#63463"
 msgid "Off (the default): sound that Hades decodes goes out in no more channels of PCM than the display declares, with 'Limit PCM to what the display declares'. On: for the audio output in use now and the display it has, PCM goes out in the channels of 'Number of channels' whatever the display declares, and the system is asked to open the output for them. It is for an adaptor, or a display, that declares stereo in front of a receiver that takes 5.1 or 7.1. It does not apply to another output, nor to another display on this one: turn it off and on again there. Warning: if the display, adaptor or receiver does not take those channels, the sound is silent or mixed wrong. Passthrough, sample rates and bits do not change."
+msgstr ""
 
 #. Hades: notification when native output sends Dolby Vision Low-Latency because the display offers no other
 #. form (a TV input in its game mode); once while Kodi runs (the details are in the log); translated in Estuary
@@ -29201,6 +29203,7 @@ msgid "Off (the default): sound that Hades decodes goes out in no more channels 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#63401"
 msgid "This TV input takes Dolby Vision only as Low-Latency (its game mode), so Hades adapts the picture to the TV. To have the TV adapt it itself, as its own player does, turn off the game settings of that input."
+msgstr ""
 
 #. Hades: label of setting "subtitles.hadesspeechsync" (Player > Subtitles) and of its toggle for one video in the subtitle settings of the player; translated in Estuary (#55600)
 #: system/settings/settings.xml
