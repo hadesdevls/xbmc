@@ -9511,7 +9511,7 @@
 				<onup>Close</onup>
 				<ondown condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + Control.IsVisible(5561)">5561</ondown>
 				<ondown condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + Control.IsVisible(5560)">5560</ondown>
-				<ondown>Close</ondown>
+				<ondown condition="![String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + Control.IsVisible(5561)] + ![String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + Control.IsVisible(5560)]">Close</ondown>
 				<usecontrolcoords>true</usecontrolcoords>
 				<control type="button" id="5556">
 					<width>190</width>
