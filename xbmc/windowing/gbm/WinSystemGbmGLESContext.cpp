@@ -38,6 +38,8 @@
 #include "cores/VideoSettings.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesInput.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesService.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/DVViewGeometry.h"
 #endif
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIMEGLES.h"
@@ -6563,6 +6565,11 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   // (the window: OutputFramebuffer(), as RenderDVConversion())
   if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
     return -1;
+  // Hades: the planes of this picture (mapped), measured by the video analyser while it is
+  // open (its input: HadesScopesInput.h), before its passes are timed; nothing of them changes
+  if (HADES_SCOPES::IsActive() && layer.stereo == 0 &&
+      m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    HADES_SCOPES::TapInput(layer, plain, place.srcX0, place.srcY0, place.srcX1, place.srcY1);
   if (!ConversionBridge(false))
     return -1;
   // Hades: the GPU time of its passes (ConversionPassTimes())
@@ -6813,6 +6820,11 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   // (the window: OutputFramebuffer(), as RenderDVConversion())
   if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
     return -1;
+  // Hades: the planes of this picture (upscaled), measured by the video analyser while it is
+  // open (its input: HadesScopesInput.h), before its passes are timed; nothing of them changes
+  if (HADES_SCOPES::IsActive() && layer.stereo == 0 &&
+      m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    HADES_SCOPES::TapInput(layer, plain, place.srcX0, place.srcY0, place.srcX1, place.srcY1);
   if (!ConversionBridge(false))
     return -1;
   // Hades: the GPU time of its passes (ConversionPassTimes())
@@ -8456,6 +8468,11 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
   view.dst_y = place.dstY;
   view.dst_width = place.dstWidth;
   view.dst_height = place.dstHeight;
+  // Hades: the planes of this picture (HDR10 sent as Dolby Vision), measured by the video analyser while it is
+  // open (its input: HadesScopesInput.h), before its passes are timed; nothing of them changes
+  if (HADES_SCOPES::IsActive() && layer.stereo == 0 &&
+      m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    HADES_SCOPES::TapInput(layer, plain, place.srcX0, place.srcY0, place.srcX1, place.srcY1);
   // Hades: the GPU time of the frame (the timer of native output; the guard reads it,
   // DVGpuTimerCollect())
   DVGpuTimerCollect();

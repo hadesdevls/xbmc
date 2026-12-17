@@ -200,6 +200,16 @@
 						<onclick>PlayerControl(HadesDVOutput)</onclick>
 						<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 					</control>
+					<!-- Hades: the video analyser (PlayerControl(HadesScopes)), where its expert setting is on.
+					     (70057: no other control of Estuary has it) -->
+					<control type="radiobutton" id="70057">
+						<include content="OSDButton">
+							<param name="texture" value="osd/fullscreen/buttons/scopes.png"/>
+						</include>
+						<onclick>Dialog.Close(VideoOSD)</onclick>
+						<onclick>PlayerControl(HadesScopes)</onclick>
+						<visible>System.GetBool(videoplayer.hadesscopes)</visible>
+					</control>
 					<control type="radiobutton" id="70044">
 						<include content="OSDButton">
 							<param name="texture" value="osd/fullscreen/buttons/bookmarks.png"/>

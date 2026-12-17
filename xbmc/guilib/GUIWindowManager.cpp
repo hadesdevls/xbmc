@@ -128,6 +128,9 @@ void DiscardPayload(KODI::MESSAGING::ThreadMessage& msg)
 #include "dialogs/GUIDialogOK.h"
 #include "dialogs/GUIDialogPlayerControls.h"
 #include "dialogs/GUIDialogHadesPlayerInfo.h"
+#ifdef HAVE_DVBRIDGE
+#include "dialogs/GUIDialogHadesScopes.h"
+#endif
 #include "dialogs/GUIDialogPlayerProcessInfo.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "dialogs/GUIDialogSeekBar.h"
@@ -300,6 +303,9 @@ void CGUIWindowManager::CreateWindows()
   Add(new CGUIDialogPlayerControls);
   Add(new CGUIDialogPlayerProcessInfo);
   Add(new CGUIDialogHadesPlayerInfo);
+#ifdef HAVE_DVBRIDGE
+  Add(new CGUIDialogHadesScopes);
+#endif
   Add(new CGUIDialogSlider);
   Add(new CGUIDialogMusicOSD);
   Add(new CGUIDialogVisualisationPresetList);
@@ -446,6 +452,9 @@ bool CGUIWindowManager::DestroyWindows()
     DestroyWindow(WINDOW_DIALOG_PLAYER_CONTROLS);
     DestroyWindow(WINDOW_DIALOG_PLAYER_PROCESS_INFO);
     DestroyWindow(WINDOW_DIALOG_HADES_PLAYER_INFO);
+#ifdef HAVE_DVBRIDGE
+    DestroyWindow(WINDOW_DIALOG_HADES_SCOPES);
+#endif
     DestroyWindow(WINDOW_DIALOG_MUSIC_OSD);
     DestroyWindow(WINDOW_DIALOG_VIS_PRESET_LIST);
     DestroyWindow(WINDOW_DIALOG_SELECT);

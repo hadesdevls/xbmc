@@ -173,6 +173,19 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the video analyser over the video that plays (CGUIDialogHadesScopes,
+           PlayerControl(HadesScopes)): for experts, off by default -->
+      <setting id="videoplayer.hadesscopes" type="boolean" label="60750" help="60751">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       </group>
       <group id="3" label="14231">
         <setting id="videoplayer.rendermethod" type="integer" label="13415" help="36153">

@@ -1,0 +1,104 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+#include "HadesScopes.h"
+
+#include <atomic>
+#include <cstdint>
+#include <string>
+
+class CBaseRenderer;
+
+/*!
+ * \brief The video analyser of Hades in Kodi (videoplayer.hadesscopes, GUIDialogHadesScopes)
+ *
+ * Closed, nothing of it exists: CRenderManager::Render() asks IsActive(), one load of an atomic,
+ * and goes on. Open (the dialog), the render thread measures the video after it is drawn and before
+ * anything is drawn over it (TapOutput(), where the captures of the video are served), and the
+ * picture that the bridge maps, where it maps one (TapInput(), HadesScopesInput.h), when Cadence
+ * says so; a thread of its own, alive only while it is open, makes the numbers and the pictures of
+ * the graphs that the dialog takes (Take()). Nothing here draws into the video or changes how it is
+ * drawn.
+ */
+namespace HADES_SCOPES
+{
+
+//! Open, or closing with something of it still to let go on the render thread
+extern std::atomic<bool> g_active;
+inline bool IsActive()
+{
+  return g_active.load(std::memory_order_relaxed);
+}
+
+//! The sizes of the pictures of the graphs (DialogHadesScopes.xml has places of these sizes, at 1080p)
+constexpr int HISTOGRAM_WIDTH = 480;
+constexpr int HISTOGRAM_HEIGHT = 176;
+constexpr int HISTORY_WIDTH = 480;
+constexpr int HISTORY_HEIGHT = 104;
+constexpr int WAVEFORM_WIDTH = 640;
+constexpr int WAVEFORM_HEIGHT = 288;
+constexpr int CHART_WIDTH = 256;
+constexpr int CHART_HEIGHT = 288;
+
+//! What the dialog shows
+enum class State
+{
+  WAITING, //!< nothing measured yet
+  MEASURED,
+  NO_COMPUTE, //!< this GL cannot (why: Shown::why)
+  OWN_PLANE, //!< the video is on a plane of its own: nothing to read
+  STOPPED //!< measuring would cost frames on this GPU
+};
+
+struct Shown
+{
+  uint64_t generation = 0;
+  State state = State::WAITING;
+  std::string why;
+  Signal output;
+  Signal input;
+  bool hasInput = false;
+  bool displayMaps = false; //!< native Dolby Vision: the display maps the picture sent
+  bool dolbyVisionMapped = false; //!< Hades maps a Dolby Vision picture: its input is not measured here
+  Stats outStats;
+  Stats inStats;
+  double limitNits = 0.0; //!< the display's peak where it is known (PQ)
+  WaveMode mode = WaveMode::LUMA;
+  Image histogram;
+  Image waveform;
+  Image chart;
+  Image history;
+  Image marks;
+  bool anyMarks = false;
+  //! the picture on the screen (pixels of the output, the first row the top)
+  float videoX1 = 0.0f, videoY1 = 0.0f, videoX2 = 0.0f, videoY2 = 0.0f;
+  double gpuMs = -1.0; //!< the last pass's time on the GPU (-1: not known)
+  double cpuMs = 0.0; //!< ... and on the render thread
+  int intervalMs = 250;
+  int density = MAX_DENSITY;
+  int samples = 0;
+  bool profilesOn = false;
+  std::string profile; //!< the picture profile that applies, or empty
+  size_t profileSettings = 0; //!< the settings it sets
+};
+
+//! The dialog opens (GUI thread, the render thread in Kodi)
+void Open(WaveMode mode);
+//! ... and closes
+void Close();
+void SetMode(WaveMode mode);
+WaveMode Mode();
+//! The newest of what is shown, if newer than generation
+bool Take(Shown& shown, uint64_t generation);
+
+//! The render thread, after the video is drawn and nothing over it (CRenderManager::Render())
+void TapOutput(CBaseRenderer& renderer);
+
+} // namespace HADES_SCOPES

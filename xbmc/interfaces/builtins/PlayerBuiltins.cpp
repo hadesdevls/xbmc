@@ -44,6 +44,7 @@
 #include "video/VideoFileItemClassify.h"
 #include "video/VideoUtils.h"
 #ifdef HAVE_DVBRIDGE
+#include "dialogs/GUIDialogHadesScopes.h"
 #include "video/dialogs/GUIDialogVideoSettings.h"
 #endif
 #include "video/guilib/VideoGUIUtils.h"
@@ -297,6 +298,13 @@ static int PlayerControl(const std::vector<std::string>& params)
   else if (paramlow == "hadesrestorepicture")
   {
     CGUIDialogVideoSettings::RestorePictureDefaults();
+  }
+  // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): it opens
+  // with the waveform of the luminance, then shows RGB, the RGB parade, and closes
+  // (dialogs/GUIDialogHadesScopes.h); nothing while the setting is off
+  else if (paramlow == "hadesscopes")
+  {
+    CGUIDialogHadesScopes::Cycle();
   }
 #endif
   else if (StringUtils::StartsWithNoCase(params[0], "partymode"))
