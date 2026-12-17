@@ -697,8 +697,16 @@ void CDisplayInfo::LogInfo() const
               m_dolbyVideo.dmVersion ? std::to_string(m_dolbyVideo.dmVersion) + ".x" : "-",
               m_dolbyVideo.standard
                   ? (m_dolbyVideo.at2160p60 ? "standard" : "standard, 2160p up to 30 Hz")
-              : SupportsLegacyDolbyVisionOnly() ? "older signalling (HDMI 1.4b), not sent"
-                                                : "without the standard mode");
+              // Hades: (sent where its setting is on: SignalOf(), DVDisplaySignal.h)
+              : SupportsLegacyDolbyVisionOnly()
+                  ? (m_dolbyVideo.hdmi14b
+                         ? "older signalling (HDMI 1.4b), sent only where \"Dolby Vision for older "
+                           "TVs (HDMI 1.4b)\" is on (System > Dolby Vision) and the driver can"
+                     : m_dolbyVideo.hdmi14bAsked
+                         ? "older signalling (HDMI 1.4b), not sent (the display does not let the "
+                           "source select the RGB range)"
+                         : "older signalling (HDMI 1.4b), not sent")
+                  : "without the standard mode");
   else if (m_dolbyVision)
     CLog::Log(LOGINFO, "[display-info] dolby vision: not taken (its block is in an EDID block that "
                        "is not valid, or there are several different ones, or one too short)");
