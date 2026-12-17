@@ -468,6 +468,10 @@ protected:
   bool HDR10PlusExpected() const override { return m_dvPlusOn == 1; }
   //! Hades: HdrAsSdr(), for SetHDR()
   bool HdrSentAsSdr(const VideoPicture& picture) const override { return HdrAsSdr(picture); }
+  //! Hades: the target that TakeDVLowLatencyMapping() maps Low-Latency to (DVLowLatencyTarget()) is
+  //! valid (dvbridge_hdr10_mapping_valid()). Decided once a video (the settings read with it) and a
+  //! Dolby Vision block of the display; where it is not, the warning says why, once.
+  bool DVLowLatencyTargetUsable() const override;
 #endif
   //! Hades: ... and what is left of native Dolby Vision (its end that waits for a change of mode,
   //! a move of it into a mode, a hand-over), a change of mode that a video that opens has told
@@ -783,6 +787,16 @@ private:
   double m_dvPlusStartPts = DVD_NOPTS_VALUE;
   //! Hades: the target of Low-Latency was set by hand (TakeDVLowLatencyMapping())
   bool m_dvLowLatencyManual = false;
+  //! Hades: the target of Low-Latency, of the display's Dolby Vision block dv or set by hand (manual,
+  //! videoscreen.hadesdvllmanual), without what the picture adds to the mapping (the gamut of its
+  //! mastering display): the part of TakeDVLowLatencyMapping() that DVLowLatencyTargetUsable() judges
+  dvbridge_hdr10_mapping DVLowLatencyTarget(const UTILS::DolbyVideoBlock& dv, bool& manual) const;
+  //! Hades: DVLowLatencyTargetUsable(), and what it was decided for (the video, and the values of
+  //! the block); any thread
+  mutable std::mutex m_dvLlTargetLock;
+  mutable bool m_dvLlTargetKnown = false;
+  mutable bool m_dvLlTargetUsable = true;
+  mutable std::array<double, 10> m_dvLlTargetKey{};
   unsigned int m_dvPlusStartsWaited = 0, m_dvPlusStartsLate = 0, m_dvPlusStartsNoTime = 0;
   //! Hades: first pictures of a scene that came while the output changed mode (DVPlusMeasure())
   unsigned int m_dvPlusStartsModeChange = 0;
