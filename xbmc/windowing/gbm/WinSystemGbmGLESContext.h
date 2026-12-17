@@ -410,6 +410,15 @@ private:
   int m_dvPlusOn = -1;
   double m_dvPlusMeasuredPts = DVD_NOPTS_VALUE;
   unsigned int m_dvPlusFrames = 0;
+  //! Hades: the first picture of a scene, presented now (DVConversionHDR10Plus()), waits for its own
+  //! measurement where that fits before the next vblank (DVPlusMeasure()); how many did, could not
+  //! by then, or had no time to wait (no vblank to tell it)
+  double m_dvPlusStartPts = DVD_NOPTS_VALUE;
+  unsigned int m_dvPlusStartsWaited = 0, m_dvPlusStartsLate = 0, m_dvPlusStartsNoTime = 0;
+  bool m_dvPlusNoVBlankTold = false;
+  void DVPlusCollect();
+  //! the time of the last vblank of the output (CLOCK_MONOTONIC, ns), 0 where it cannot be had
+  int64_t DVPlusLastVBlankNs() const;
   std::atomic<bool> m_dvPlusRestart{false};
   std::atomic<bool> m_dvPlusSending{false};
   void DVPlusMeasure(const CDVBridgeGLES::Layer& layer, const CDVMetadataBuffer& metadata);
