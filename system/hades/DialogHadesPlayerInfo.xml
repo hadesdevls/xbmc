@@ -3173,6 +3173,21 @@
 					<width>885</width>
 					<height>44</height>
 					<aligny>bottom</aligny>
+					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31928]:[/COLOR] $ADDON[skin.estuary 31929]</label>
+					<font>font14</font>
+					<shadowcolor>FF000000</shadowcolor>
+					<visible>String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)</visible>
+					<align>left</align>
+					<textcolor>FFF0F0F0</textcolor>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll>false</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>44</height>
+					<aligny>bottom</aligny>
 					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31665]:[/COLOR] $VAR[HadesDVDepthVar]</label>
 					<font>font14</font>
 					<shadowcolor>FF000000</shadowcolor>
