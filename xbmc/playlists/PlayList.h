@@ -31,7 +31,9 @@ namespace KODI::PLAYLIST
  *
  * A caller that reads more than one item, or an index it got before, does it with one call:
  * GetItems() for all of them, Get() for one. Both keep the items alive after the playlist changes.
- * The fields of an item are not guarded by this lock.
+ * The fields of an item are not guarded by this lock: the main thread reads and changes them with
+ * the frame move guard of the application held, and another thread reads or changes them with it
+ * held too (CFrameMoveGuardLock), or reads a copy made with it held.
  *
  * A format that loads or saves a playlist (CPlayListM3U...) does it on its own object, which no
  * other thread sees, so it uses the members directly.

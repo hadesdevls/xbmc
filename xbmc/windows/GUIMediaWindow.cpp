@@ -2300,7 +2300,11 @@ bool CGUIMediaWindow::ProcessRenderLoop(bool renderOnly)
 
 bool CGUIMediaWindow::GetDirectoryItems(CURL &url, CFileItemList &items, bool useDir)
 {
-  if (m_backgroundLoad)
+  // Hades: a playlist (playlistmusic://, playlistvideo://) is listed here, on the main thread, as
+  // the first fetch of a window is: its items are the playlist's, which this thread reads and
+  // changes, and the window keeps them as they are. Listed on another thread, they are copies
+  // (CPlaylistDirectory). It is a list in memory: no wait.
+  if (m_backgroundLoad && !url.IsProtocol("playlistmusic") && !url.IsProtocol("playlistvideo"))
   {
     bool ret = true;
     // Hades: for a server, a cancel (Back) does not wait for the listing to end

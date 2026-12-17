@@ -31,6 +31,7 @@ set(HEADERS AppEnvironment.h
             ApplicationVolumeHandling.h
             AppParamParser.h
             AppParams.h
+            FrameMoveGuardLock.h
             GUIStallWatch.h
             MouseMotionMerge.h
             VideoPasses.h)
