@@ -750,7 +750,24 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
       break;
 
     case AE_TOP_RECONFIGURING:
-      if (port == NULL) // timeout
+      // Hades: a device change event is not acted on while the engine drains to reconfigure,
+      // and AE_TOP, the parent of this state, dropped it ("not handled"): the outputs stayed as
+      // listed before the drain. It is kept, each kind once, and sent again once the engine is
+      // configured, or in error (SendKeptDeviceChanges()).
+      if (port == &m_controlPort)
+      {
+        switch (signal)
+        {
+          case CActiveAEControlProtocol::DEVICECHANGE:
+          case CActiveAEControlProtocol::DEFAULTDEVICECHANGE:
+          case CActiveAEControlProtocol::DEVICECOUNTCHANGE:
+            KeepDeviceChangeWhileReconfiguring(signal, msg);
+            return;
+          default:
+            break;
+        }
+      }
+      else if (port == NULL) // timeout
       {
         switch (signal)
         {
@@ -761,6 +778,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             m_state = AE_TOP_ERROR;
             m_extTimeout = 500ms;
             m_extDeferData = false;
+            SendKeptDeviceChanges();
             return;
           }
           // drain
@@ -790,6 +808,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             m_extTimeout = 500ms;
           }
           m_extDeferData = false;
+          SendKeptDeviceChanges();
           return;
         default:
           break;
@@ -4952,6 +4971,49 @@ void CActiveAE::DeviceChangeWakeUp()
   // (on the thread of the timer: a message, as DeviceChange() sends)
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE, &DEVICE_CHANGE_WAKE_UP,
                                sizeof(DEVICE_CHANGE_WAKE_UP));
+}
+
+void CActiveAE::KeepDeviceChangeWhileReconfiguring(int signal, const Message* msg)
+{
+  bool kept = false;
+  const char* what = "a device change event";
+  switch (signal)
+  {
+    case CActiveAEControlProtocol::DEVICECHANGE:
+      kept = m_extReconfigureDeviceChanges.Device();
+      break;
+    case CActiveAEControlProtocol::DEFAULTDEVICECHANGE:
+      kept = m_extReconfigureDeviceChanges.DefaultDevice();
+      what = "a change of the default device";
+      break;
+    case CActiveAEControlProtocol::DEVICECOUNTCHANGE:
+      kept = m_extReconfigureDeviceChanges.CountOf(
+          msg && msg->data ? reinterpret_cast<const char*>(msg->data) : "");
+      what = "a change of the devices of a driver";
+      break;
+    default:
+      return;
+  }
+  if (kept)
+    CLog::Log(LOGINFO,
+              "CActiveAE - {} while the engine reconfigures: kept, and acted on once that is "
+              "done",
+              what);
+}
+
+void CActiveAE::SendKeptDeviceChanges()
+{
+  if (m_extReconfigureDeviceChanges.Empty())
+    return;
+  const auto kept = m_extReconfigureDeviceChanges.Take();
+  CLog::Log(LOGINFO, "CActiveAE - the device change events kept while the engine reconfigured "
+                     "are acted on now");
+  if (kept.device)
+    DeviceChange();
+  if (kept.defaultDevice)
+    DefaultDeviceChange();
+  for (const std::string& driver : kept.drivers)
+    DeviceCountChange(driver);
 }
 
 bool CActiveAE::KeepDeviceChangeForLater(std::chrono::steady_clock::time_point now)

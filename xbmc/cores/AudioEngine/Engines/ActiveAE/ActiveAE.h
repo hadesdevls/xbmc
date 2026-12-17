@@ -406,6 +406,10 @@ protected:
   bool KeepDeviceChangeForLater(std::chrono::steady_clock::time_point now);
   //! Hades: the wake-up of the device change events kept: a device change event of its own
   void DeviceChangeWakeUp();
+  //! Hades: a device change event while the engine drains to reconfigure, kept (CKeptDeviceChanges)
+  void KeepDeviceChangeWhileReconfiguring(int signal, const Message* msg);
+  //! Hades: ... and sent again, once the engine is configured or in error
+  void SendKeptDeviceChanges();
   bool NeedReconfigureBuffers();
   bool NeedReconfigureSink();
   void ApplySettingsToFormat(AEAudioFormat& format,
@@ -524,6 +528,8 @@ protected:
   //! once when the bound allows (ActiveAEDeviceChangePace.h), with the wake-up for them
   INTERNAL::CDeviceChangePace m_extDeviceChangePace;
   CTimer m_extDeviceChangeTimer{[this] { DeviceChangeWakeUp(); }};
+  //! Hades: the device change events that came while the engine drained to reconfigure
+  INTERNAL::CKeptDeviceChanges m_extReconfigureDeviceChanges;
   bool m_extSuspended = false;
   bool m_isWinSysReg = false;
 

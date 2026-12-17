@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -209,4 +210,32 @@ TEST(TestActiveAEDeviceChangePace, TheWaitIsInWholeMillisecondsAndNeverNone)
   EXPECT_EQ(CDeviceChangePace::Wait(T0 + 1s, T0), 1000ms);
   EXPECT_EQ(CDeviceChangePace::Wait(T0, T0), 1ms);
   EXPECT_EQ(CDeviceChangePace::Wait(T0, T0 + 1s), 1ms);
+}
+
+// While the engine drains to reconfigure, each kind of event is kept once, and given back once
+TEST(TestActiveAEDeviceChangePace, EventsWhileReconfiguringAreKeptOnceEach)
+{
+  CKeptDeviceChanges kept;
+  EXPECT_TRUE(kept.Empty());
+  EXPECT_TRUE(kept.Device());
+  EXPECT_FALSE(kept.Device());
+  EXPECT_TRUE(kept.DefaultDevice());
+  EXPECT_FALSE(kept.DefaultDevice());
+  EXPECT_TRUE(kept.CountOf("PIPEWIRE"));
+  EXPECT_TRUE(kept.CountOf("PULSE"));
+  EXPECT_FALSE(kept.CountOf("PIPEWIRE"));
+  EXPECT_FALSE(kept.Empty());
+
+  const CKeptDeviceChanges::Kept taken = kept.Take();
+  EXPECT_TRUE(taken.device);
+  EXPECT_TRUE(taken.defaultDevice);
+  EXPECT_EQ(taken.drivers, (std::vector<std::string>{"PIPEWIRE", "PULSE"}));
+  // nothing is given back twice
+  EXPECT_TRUE(kept.Empty());
+  const CKeptDeviceChanges::Kept again = kept.Take();
+  EXPECT_FALSE(again.device);
+  EXPECT_FALSE(again.defaultDevice);
+  EXPECT_TRUE(again.drivers.empty());
+  // and it keeps again after it
+  EXPECT_TRUE(kept.Device());
 }
