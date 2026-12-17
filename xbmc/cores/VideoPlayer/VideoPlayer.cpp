@@ -2053,6 +2053,8 @@ void CVideoPlayer::Prepare()
   m_timelineSeeded = false; // (Hades)
   m_timelineFoundApart = true; // (Hades)
   OffsetReadAnew(); // (Hades)
+  m_titleShift.Forget(); // (Hades)
+  m_titleShiftTold = 0.0; // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
 
@@ -2441,7 +2443,8 @@ void CVideoPlayer::PlayLoop()
     UpdatePlayState(200);
 
     // make sure we run subtitle process here
-    m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset);
+    m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset,
+                                   m_titleShift.At(m_clock.GetClock())); // (Hades)
     // Hades: the lines a search after the latest seek found
     DeliverFoundSubtitles();
 
@@ -2956,7 +2959,7 @@ void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
 
   // Hades: the speech sync of subtitles hears the same packets (a copy, while it listens)
   if (!drop)
-    m_speechSync->AddAudio(*pPacket);
+    m_speechSync->AddAudio(*pPacket, TitleShiftOf(*pPacket));
 
   m_VideoPlayerAudio->SendMessage(std::make_shared<CDVDMsgDemuxerPacket>(pPacket, drop));
 
@@ -2976,6 +2979,25 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
   }
   if (checkcont && (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CHECK))
     m_CurrentVideo.avsync = CCurrentStream::AV_SYNC_NONE;
+
+  // Hades: on the title's timeline (a Blu-ray), for the lines of a subtitle file; told where it
+  // differs by a frame or more from what was told (from the disc's menus, the clock of the clip).
+  // A picture before the IN time of its play item is not presented (put at the start when played
+  // directly): it tells nothing.
+  if (pPacket->titleShift != DVD_NOPTS_VALUE && pPacket->dts != DVD_NOPTS_VALUE &&
+      !pPacket->decodeOnly)
+  {
+    const double shift = TitleShiftOf(*pPacket);
+    m_titleShift.Note(pPacket->dts, shift, DVD_MSEC_TO_TIME(1));
+    if (std::abs(shift - m_titleShiftTold) >= DVD_MSEC_TO_TIME(40))
+    {
+      m_titleShiftTold = shift;
+      CLog::Log(LOGINFO,
+                "CVideoPlayer - the title's time is {:+.3f} s from the player's clock: the lines of "
+                "a subtitle file are drawn at the title's time",
+                shift / DVD_TIME_BASE);
+    }
+  }
 
   bool drop = false;
   if (CheckPlayerInit(m_CurrentVideo))
@@ -7054,6 +7076,8 @@ void CVideoPlayer::OffsetReadAnew()
 {
   std::unique_lock lock(m_offsetMetadataSection);
   m_offsetRead.Reset(m_offset_pts);
+  // (Hades: and the title's time of what is read from now on is told again)
+  m_titleShift.Anew();
 }
 
 bool CVideoPlayer::SubtitleDepthFromDisc()
