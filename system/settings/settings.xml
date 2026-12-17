@@ -311,6 +311,7 @@
               <option label="62082">4</option> <!-- AiUpscale Fast 2x Photo -->
               <option label="62083">5</option> <!-- AiUpscale Fast 2x LineArt -->
               <option label="60000">6</option> <!-- ArtCNN C4F16: for animation alone -->
+              <option label="63964">7</option> <!-- ACNet f8b8: for animation alone -->
             </options>
           </constraints>
           <control type="spinner" format="string" />

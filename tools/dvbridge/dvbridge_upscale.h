@@ -40,6 +40,14 @@
  *   dB with a box filter (the nearest of all: FSRCNNX 16 +0.3, AiUpscale LineArt +0.0), with the least overshoot
  *   at hard edges of the three (a sixth of AiUpscale LineArt's on animation, half on subtitles and lines), at
  *   about the cost of AiUpscale.
+ * - ACNet f8b8 (TianZerL/ACNetGLSL: a network of Anime4KCPP), added in 2.0 for animation alone (it is made for it):
+ *   drawn as its author publishes it, fragment passes. Measured as ArtCNN, on the same pictures: on animation +1.2
+ *   dB over Lanczos 3 where the picture was made smaller with a bicubic filter, the nearest of all (AiUpscale Photo
+ *   +1.1, ArtCNN +0.6), +0.4 dB with a box filter (ArtCNN +0.5), +4.5 dB on subtitles and lines (FSRCNNX 16 +5.3);
+ *   about three times ArtCNN's overshoot at hard edges on animation, less than AiUpscale's; at about two thirds of
+ *   ArtCNN's cost. The larger models of ACNet and ARNet came no nearer on animation made smaller with a box filter,
+ *   at twice the cost or more; the variants trained on boxes were further than Lanczos 3 on animation, and those
+ *   that remove noise are not faithful.
  * Over the whole picture (2.0): Delta E ITP (ITU-R BT.2124) on average over every pixel, over the tenth of them
  * where the intensity I of the original changes most (the edges) and over the rest, on two sets of pictures made
  * half as large and drawn back. Six film frames with grain and fine detail, made smaller by a bicubic filter as an
@@ -62,7 +70,7 @@
  *
  * The shader files are third-party, kept byte for byte as their authors publish them (ArtCNN: made from the file
  * its author publishes, as above), with their licences (LGPL-3.0-or-later the three of 1.1, GPL-3.0 the two of
- * AiUpscale, MIT ArtCNN), in Kodi's system folder (system/hades/upscalers, SOURCES.md there); this reads them
+ * AiUpscale, MIT ArtCNN and ACNet), in Kodi's system folder (system/hades/upscalers, SOURCES.md there); this reads them
  * from the folder it is given. Nothing here holds GL state; the hooks are of the GPU they are loaded for and freed
  * with dvbridge_upscale_free() before it is destroyed. */
 #include <stdbool.h>
@@ -84,6 +92,7 @@ enum dvbridge_upscale_method {
     DVBRIDGE_UPSCALE_AIUPSCALE = 4, /* AiUpscale Fast 2x Photo */
     DVBRIDGE_UPSCALE_AIUPSCALE_LINEART = 5, /* AiUpscale Fast 2x LineArt */
     DVBRIDGE_UPSCALE_ARTCNN = 6, /* ArtCNN C4F16 (animation) */
+    DVBRIDGE_UPSCALE_ACNET = 7, /* ACNet f8b8 (animation) */
     DVBRIDGE_UPSCALE_COUNT
 };
 
@@ -112,8 +121,8 @@ void dvbridge_upscale_free(struct dvbridge_upscaler *u);
  * than 0.01, nearer at the edges). RAVU lite, FSRCNNX x2 16-0-4-1 and ArtCNN C4F16 met it in all nine; FSRCNNX x2
  * 8-0-4-1 was further on average in all nine (0.32 to 0.64 against 0.17 to 0.44), AiUpscale Photo in all nine and
  * AiUpscale LineArt in eight, as they were with the same pictures drawn as plain HDR10, and with the layers made
- * smaller by Lanczos 3 instead of by averaging. On animation, FSRCNNX x2 16-0-4-1 alone:
- * dvbridge_upscale_for_dolby_vision_animation(). */
+ * smaller by Lanczos 3 instead of by averaging. ACNet f8b8 (2.0), offered for animation alone, was not measured
+ * so and is not taken. On animation, FSRCNNX x2 16-0-4-1 alone: dvbridge_upscale_for_dolby_vision_animation(). */
 static inline bool dvbridge_upscale_for_dolby_vision(int method)
 {
     return method == DVBRIDGE_UPSCALE_RAVU || method == DVBRIDGE_UPSCALE_FSRCNNX16 ||
