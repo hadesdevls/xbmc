@@ -111,7 +111,7 @@ public:
     DWORD m_seekError = 0;
     std::atomic<bool> m_sourcePositionValid{true};
     int64_t m_seekPos = 0;
-    int64_t m_readPos = 0;
+    std::atomic<int64_t> m_readPos{0}; // the reader's; the cache thread reads and sets it too
     int64_t m_writePos = 0;
     unsigned m_chunkSize = 0;
     uint32_t m_writeRate = 0;
