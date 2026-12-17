@@ -3168,8 +3168,8 @@ msgstr "Mostrar el modo de reproducción al empezar un vídeo"
 #: system/settings/settings.xml
 #. Hades, help of setting "videoscreen.hadesplaybackmode"; the core string #41102
 msgctxt "#32503"
-msgid "Shows a short notice a moment after a video starts, with the mode it plays in: for example 'Dolby Vision · FEL · 3840x2160 @ 23.976 Hz', or 'Dolby Vision → HDR10' where a Dolby Vision video is sent as HDR10. It is shown once per video. Off by default. The player information shows every detail."
-msgstr "Muestra un aviso breve un momento después de empezar un vídeo, con el modo en el que se reproduce: por ejemplo 'Dolby Vision · FEL · 3840x2160 @ 23.976 Hz', o 'Dolby Vision → HDR10' si un vídeo Dolby Vision se envía como HDR10. Se muestra una vez por vídeo. Viene desactivado. La información del reproductor muestra todos los detalles."
+msgid "Shows a short notice a moment after a video starts, with the mode it plays in: for example 'Dolby Vision, FEL, 3840x2160 @ 23.976 Hz', or 'Dolby Vision to HDR10' where a Dolby Vision video is sent as HDR10. It is shown once per video. Off by default. The player information shows every detail."
+msgstr "Muestra un aviso breve un momento después de empezar un vídeo, con el modo en el que se reproduce: por ejemplo 'Dolby Vision, FEL, 3840x2160 @ 23.976 Hz', o 'Dolby Vision to HDR10' si un vídeo Dolby Vision se envía como HDR10. Se muestra una vez por vídeo. Viene desactivado. La información del reproductor muestra todos los detalles."
 
 #: system/settings/settings.xml
 #. Hades, heading of the notice of the playback mode; the core string #41103
