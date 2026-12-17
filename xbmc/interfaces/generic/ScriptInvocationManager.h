@@ -153,12 +153,14 @@ private:
 
   LanguageInvokerThread getInvokerThread(int scriptId) const;
 
+  //! The ID of a script that isn't done, the first one if it was executed several times, or -1
+  int getScriptId(const std::string& scriptPath) const;
+
   LanguageInvocationHandlerMap m_invocationHandlers;
   LanguageInvokerThreadMap m_scripts;
   std::shared_ptr<CLanguageInvokerThread> m_lastInvokerThread;
   int m_lastPluginHandle = -1;
 
-  std::map<std::string, int> m_scriptPaths;
   int m_nextId = 0;
   mutable CCriticalSection m_critSection;
 };
