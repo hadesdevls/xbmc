@@ -179,6 +179,13 @@ struct MsgStreamParameter
   } parameter;
 };
 
+struct MsgStreamFlush
+{
+  CActiveAEStream* stream;
+  unsigned int request; //!< Hades: its number (CFlushRequest)
+  bool again; //!< Hades: one that was taken back and is asked again: the pause stays as it is
+};
+
 struct MsgStreamFade
 {
   CActiveAEStream *stream;
@@ -315,7 +322,9 @@ protected:
   float GetCacheTime(CActiveAEStream *stream) { return m_stats.GetCacheTime(stream); }
   float GetCacheTotal() { return m_stats.GetCacheTotal(); }
   float GetMaxDelay() { return m_stats.GetMaxDelay(); }
-  void FlushStream(CActiveAEStream *stream);
+  //! \return Hades: false if the stream was not flushed, and will not be: it has to be asked
+  //! again before anything is added to it
+  bool FlushStream(CActiveAEStream* stream, bool again);
   void PauseStream(CActiveAEStream *stream, bool pause);
   void StopSound(CActiveAESound *sound);
   void SetStreamAmplification(CActiveAEStream *stream, float amplify);
@@ -427,7 +436,19 @@ protected:
   AEAudioFormat GetInputFormat(AEAudioFormat *desiredFmt = NULL);
   CActiveAEStream* CreateStream(MsgStreamNew *streamMsg);
   void DiscardStream(CActiveAEStream *stream);
+  //! \brief a buffer that the stream filled (STREAMSAMPLE)
+  void TakeStreamSample(const MsgStreamSample& msg);
   void SFlushStream(CActiveAEStream *stream);
+  //! Hades: a pause or a resume of a stream, with an output that is configured or without one
+  void PauseWithOutput(CActiveAEStream* stream);
+  void ResumeWithOutput(CActiveAEStream* stream);
+  void PauseWithoutOutput(CActiveAEStream* stream);
+  void ResumeWithoutOutput(CActiveAEStream* stream);
+  //! Hades: the last pause or resume that each stream asked for while the engine drained to
+  //! reconfigure
+  void ApplyKeptPauses();
+  //! Hades: a flush that a stream asks for, in any state (FLUSHSTREAM)
+  void FlushRequested(Message* msg);
   void FlushEngine(bool discardOutput = false);
   //! Hades: pauses a passthrough stream keeping what the sink had not played (PassthroughPause.h);
   //! false when it does not apply, and nothing was done: the engine is flushed as before

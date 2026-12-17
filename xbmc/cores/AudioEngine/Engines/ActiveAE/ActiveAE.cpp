@@ -494,6 +494,59 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           }
           ConfigureLowLatency();
           return;
+
+        // Hades: the orders of a stream, in the states without an output that plays (an error, a
+        // change of the configuration). They were dropped there: a stream whose resume came while
+        // the output could not be opened stayed paused once it could, a flush was answered by
+        // nobody, and a volume or a replay gain was lost for the rest of the stream.
+        case CActiveAEControlProtocol::PAUSESTREAM:
+          PauseWithoutOutput(*reinterpret_cast<CActiveAEStream**>(msg->data));
+          return;
+        case CActiveAEControlProtocol::RESUMESTREAM:
+          ResumeWithoutOutput(*reinterpret_cast<CActiveAEStream**>(msg->data));
+          return;
+        case CActiveAEControlProtocol::FLUSHSTREAM:
+          FlushRequested(msg);
+          return;
+        case CActiveAEControlProtocol::STREAMAMP:
+          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
+          par->stream->m_limiter.SetAmplification(par->parameter.float_par);
+          par->stream->m_amplify = par->parameter.float_par;
+          return;
+        case CActiveAEControlProtocol::STREAMVOLUME:
+          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
+          par->stream->m_volume = par->parameter.float_par;
+          return;
+        case CActiveAEControlProtocol::STREAMRGAIN:
+          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
+          par->stream->m_rgain = par->parameter.float_par;
+          return;
+        case CActiveAEControlProtocol::STREAMRESAMPLERATIO:
+          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
+          if (par->stream->m_processingBuffers)
+          {
+            par->stream->m_processingBuffers->SetRR(par->parameter.double_par,
+                                                    m_settings.atempoThreshold);
+          }
+          return;
+        case CActiveAEControlProtocol::STREAMFFMPEGINFO:
+          MsgStreamFFmpegInfo* info;
+          info = reinterpret_cast<MsgStreamFFmpegInfo*>(msg->data);
+          info->stream->m_profile = info->profile;
+          info->stream->m_matrixEncoding = info->matrix_encoding;
+          info->stream->m_audioServiceType = info->audio_service_type;
+          return;
+        case CActiveAEControlProtocol::STREAMFADE:
+          MsgStreamFade* fade;
+          fade = reinterpret_cast<MsgStreamFade*>(msg->data);
+          fade->stream->m_fadingBase = fade->from;
+          fade->stream->m_fadingTarget = fade->target;
+          fade->stream->m_fadingTime = fade->millis;
+          fade->stream->m_fadingSamples = -1;
+          return;
+        case CActiveAEControlProtocol::STOPSOUND:
+          SStopSound(*reinterpret_cast<CActiveAESound**>(msg->data));
+          return;
         default:
           break;
         }
@@ -529,6 +582,10 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
         case CActiveAEDataProtocol::FREESOUND:
           sound = *(CActiveAESound**)msg->data;
           DiscardSound(sound);
+          return;
+        // Hades: the samples of a stream are taken in every state
+        case CActiveAEDataProtocol::STREAMSAMPLE:
+          TakeStreamSample(*reinterpret_cast<MsgStreamSample*>(msg->data));
           return;
         case CActiveAEDataProtocol::DRAINSTREAM:
           CActiveAEStream *stream;
@@ -766,6 +823,14 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           case CActiveAEControlProtocol::DEVICECOUNTCHANGE:
             KeepDeviceChangeWhileReconfiguring(signal, msg);
             return;
+          // Hades: the drain plays what each stream has, as the configuration it was queued for:
+          // the last pause or resume of a stream is applied once the engine is configured, or in
+          // error (ApplyKeptPauses())
+          case CActiveAEControlProtocol::PAUSESTREAM:
+          case CActiveAEControlProtocol::RESUMESTREAM:
+            (*reinterpret_cast<CActiveAEStream**>(msg->data))->m_pauseKept =
+                signal == CActiveAEControlProtocol::PAUSESTREAM;
+            return;
           default:
             break;
         }
@@ -782,6 +847,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             m_extTimeout = 500ms;
             m_extDeferData = false;
             SendKeptDeviceChanges();
+            ApplyKeptPauses();
             return;
           }
           // drain
@@ -812,6 +878,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           }
           m_extDeferData = false;
           SendKeptDeviceChanges();
+          ApplyKeptPauses();
           return;
         default:
           break;
@@ -939,85 +1006,15 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           return;
         }
         case CActiveAEControlProtocol::PAUSESTREAM:
-          CActiveAEStream *stream;
-          stream = *(CActiveAEStream**)msg->data;
-          if (!stream->m_paused && m_streams.size() == 1)
-          {
-            // (Hades: a passthrough stream keeps what the sink had not played, PassthroughPause.h)
-            if (!HoldRawStream(stream))
-            {
-              // A RAW AudioTrack would otherwise play its queued audio on resume, ahead of the sync
-              // correction. Discarding it makes resume start on an empty sink, as after a seek. As
-              // that lengthens the gap on resume, only where the queued audio disturbs it.
-              const CAEStreamInfo::DataType type{m_sinkFormat.m_streamInfo.m_type};
-              const bool discard =
-                  m_mode == MODE_TRANSCODE ||
-                  (m_mode == MODE_RAW && (type == CAEStreamInfo::STREAM_TYPE_TRUEHD ||
-                                          type == CAEStreamInfo::STREAM_TYPE_DTSHD_MA ||
-                                          type == CAEStreamInfo::STREAM_TYPE_DTSHD));
-              FlushEngine(discard);
-            }
-            streaming = false;
-            m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
-          }
-          stream->m_paused = true;
+          PauseWithOutput(*reinterpret_cast<CActiveAEStream**>(msg->data));
           return;
         case CActiveAEControlProtocol::RESUMESTREAM:
-          stream = *(CActiveAEStream**)msg->data;
-          // (Hades: one held at its pause goes on where it was)
-          if (stream->m_paused && !ResumeRawStream(stream))
-            stream->m_syncState = CAESyncInfo::AESyncState::SYNC_START;
-          stream->m_paused = false;
-          streaming = true;
-          m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
+          ResumeWithOutput(*reinterpret_cast<CActiveAEStream**>(msg->data));
           m_extTimeout = 0ms;
           return;
         case CActiveAEControlProtocol::FLUSHSTREAM:
-          stream = *(CActiveAEStream**)msg->data;
-          SFlushStream(stream);
-          msg->Reply(CActiveAEControlProtocol::ACC);
+          FlushRequested(msg);
           m_extTimeout = 0ms;
-          return;
-        case CActiveAEControlProtocol::STREAMAMP:
-          MsgStreamParameter *par;
-          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
-          par->stream->m_limiter.SetAmplification(par->parameter.float_par);
-          par->stream->m_amplify = par->parameter.float_par;
-          return;
-        case CActiveAEControlProtocol::STREAMVOLUME:
-          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
-          par->stream->m_volume = par->parameter.float_par;
-          return;
-        case CActiveAEControlProtocol::STREAMRGAIN:
-          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
-          par->stream->m_rgain = par->parameter.float_par;
-          return;
-        case CActiveAEControlProtocol::STREAMRESAMPLERATIO:
-          par = reinterpret_cast<MsgStreamParameter*>(msg->data);
-          if (par->stream->m_processingBuffers)
-          {
-            par->stream->m_processingBuffers->SetRR(par->parameter.double_par, m_settings.atempoThreshold);
-          }
-          return;
-        case CActiveAEControlProtocol::STREAMFFMPEGINFO:
-          MsgStreamFFmpegInfo *info;
-          info = reinterpret_cast<MsgStreamFFmpegInfo*>(msg->data);
-          info->stream->m_profile = info->profile;
-          info->stream->m_matrixEncoding = info->matrix_encoding;
-          info->stream->m_audioServiceType = info->audio_service_type;
-          return;
-        case CActiveAEControlProtocol::STREAMFADE:
-          MsgStreamFade *fade;
-          fade = reinterpret_cast<MsgStreamFade*>(msg->data);
-          fade->stream->m_fadingBase = fade->from;
-          fade->stream->m_fadingTarget = fade->target;
-          fade->stream->m_fadingTime = fade->millis;
-          fade->stream->m_fadingSamples = -1;
-          return;
-        case CActiveAEControlProtocol::STOPSOUND:
-          CActiveAESound *sound;
-          sound = *(CActiveAESound**)msg->data;
-          SStopSound(sound);
           return;
         default:
           break;
@@ -1083,17 +1080,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             msg->Reply(CActiveAEDataProtocol::ERR);
           return;
         case CActiveAEDataProtocol::STREAMSAMPLE:
-          MsgStreamSample *msgData;
-          CSampleBuffer *samples;
-          msgData = reinterpret_cast<MsgStreamSample*>(msg->data);
-          samples = msgData->stream->m_processingSamples.front();
-          msgData->stream->m_processingSamples.pop_front();
-          if (samples != msgData->buffer)
-            CLog::Log(LOGERROR, "CActiveAE - inconsistency in stream sample message");
-          if (msgData->buffer->pkt->nb_samples == 0)
-            msgData->buffer->Return();
-          else
-            msgData->stream->m_processingBuffers->m_inputSamples.push_back(msgData->buffer);
+          TakeStreamSample(*reinterpret_cast<MsgStreamSample*>(msg->data));
           m_extTimeout = 0ms;
           m_state = AE_TOP_CONFIGURED_PLAY;
           return;
@@ -1286,9 +1273,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           m_extTimeout = 0ms;
           return;
         case CActiveAEControlProtocol::FLUSHSTREAM:
-          stream = *(CActiveAEStream**)msg->data;
-          SFlushStream(stream);
-          msg->Reply(CActiveAEControlProtocol::ACC);
+          FlushRequested(msg);
           m_state = AE_TOP_CONFIGURED_PLAY;
           m_extTimeout = 0ms;
           return;
@@ -1945,6 +1930,103 @@ void CActiveAE::DiscardStream(CActiveAEStream *stream)
   ClearDiscardedBuffers();
 }
 
+void CActiveAE::TakeStreamSample(const MsgStreamSample& msg)
+{
+  CSampleBuffer* samples = nullptr;
+  if (!msg.stream->m_processingSamples.empty())
+  {
+    samples = msg.stream->m_processingSamples.front();
+    msg.stream->m_processingSamples.pop_front();
+  }
+  if (samples != msg.buffer)
+    CLog::Log(LOGERROR, "CActiveAE - inconsistency in stream sample message");
+  if (msg.buffer->pkt->nb_samples == 0 || !msg.stream->m_processingBuffers)
+    msg.buffer->Return();
+  else
+    msg.stream->m_processingBuffers->m_inputSamples.push_back(msg.buffer);
+}
+
+void CActiveAE::PauseWithOutput(CActiveAEStream* stream)
+{
+  if (!stream->m_paused && m_streams.size() == 1)
+  {
+    // (Hades: a passthrough stream keeps what the sink had not played, PassthroughPause.h)
+    if (!HoldRawStream(stream))
+    {
+      // A RAW AudioTrack would otherwise play its queued audio on resume, ahead of the sync
+      // correction. Discarding it makes resume start on an empty sink, as after a seek. As
+      // that lengthens the gap on resume, only where the queued audio disturbs it.
+      const CAEStreamInfo::DataType type{m_sinkFormat.m_streamInfo.m_type};
+      const bool discard = m_mode == MODE_TRANSCODE ||
+                           (m_mode == MODE_RAW && (type == CAEStreamInfo::STREAM_TYPE_TRUEHD ||
+                                                   type == CAEStreamInfo::STREAM_TYPE_DTSHD_MA ||
+                                                   type == CAEStreamInfo::STREAM_TYPE_DTSHD));
+      FlushEngine(discard);
+    }
+    bool streaming = false;
+    m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
+  }
+  stream->m_paused = true;
+}
+
+void CActiveAE::ResumeWithOutput(CActiveAEStream* stream)
+{
+  ResumeWithoutOutput(stream);
+  bool streaming = true;
+  m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
+}
+
+void CActiveAE::PauseWithoutOutput(CActiveAEStream* stream)
+{
+  // (nothing of it is in the sink. One held at an earlier pause stays held.)
+  stream->m_paused = true;
+}
+
+void CActiveAE::ResumeWithoutOutput(CActiveAEStream* stream)
+{
+  // (Hades: one held at its pause goes on where it was)
+  if (stream->m_paused && !ResumeRawStream(stream))
+    stream->m_syncState = CAESyncInfo::AESyncState::SYNC_START;
+  stream->m_paused = false;
+}
+
+void CActiveAE::ApplyKeptPauses()
+{
+  const bool output = m_state != AE_TOP_ERROR;
+  for (CActiveAEStream* stream : m_streams)
+  {
+    if (!stream->m_pauseKept)
+      continue;
+    const bool pause = *stream->m_pauseKept;
+    stream->m_pauseKept.reset();
+    if (pause)
+      output ? PauseWithOutput(stream) : PauseWithoutOutput(stream);
+    else
+      output ? ResumeWithOutput(stream) : ResumeWithoutOutput(stream);
+  }
+}
+
+void CActiveAE::FlushRequested(Message* msg)
+{
+  const MsgStreamFlush flush = *reinterpret_cast<MsgStreamFlush*>(msg->data);
+  if (!flush.stream->m_flushRequest.Begin(flush.request))
+  {
+    // (the caller took it back)
+    msg->Reply(CActiveAEControlProtocol::ERR);
+    return;
+  }
+
+  // A flush leaves the stream playing. One that is asked again is older than the last pause.
+  const bool paused = flush.stream->m_paused;
+  SFlushStream(flush.stream);
+  if (flush.again)
+    flush.stream->m_paused = paused;
+  else
+    flush.stream->m_pauseKept.reset();
+  flush.stream->m_flushRequest.Finish();
+  msg->Reply(CActiveAEControlProtocol::ACC);
+}
+
 void CActiveAE::SFlushStream(CActiveAEStream *stream)
 {
   DropRawHold(stream, "the stream was flushed (a seek, or another track)"); // (Hades)
@@ -1953,7 +2035,9 @@ void CActiveAE::SFlushStream(CActiveAEStream *stream)
     stream->m_processingSamples.front()->Return();
     stream->m_processingSamples.pop_front();
   }
-  stream->m_processingBuffers->Flush();
+  // (Hades: a stream that was made while the sink could not be opened has none)
+  if (stream->m_processingBuffers)
+    stream->m_processingBuffers->Flush();
   stream->m_streamPort->Purge();
   stream->m_bufferedTime = 0.0;
   stream->m_paused = false;
@@ -5763,19 +5847,41 @@ bool CActiveAE::FreeStream(IAEStream *stream, bool finish)
   return false;
 }
 
-void CActiveAE::FlushStream(CActiveAEStream *stream)
+bool CActiveAE::FlushStream(CActiveAEStream* stream, bool again)
 {
+  MsgStreamFlush msg;
+  msg.stream = stream;
+  msg.request = stream->m_flushRequest.Make();
+  msg.again = again;
+
   Message *reply;
-  if (m_controlPort.SendOutMessageSync(CActiveAEControlProtocol::FLUSHSTREAM, &reply, 1s, &stream,
-                                       sizeof(CActiveAEStream*)))
+  if (m_controlPort.SendOutMessageSync(CActiveAEControlProtocol::FLUSHSTREAM, &reply, 1s, &msg,
+                                       sizeof(MsgStreamFlush)))
   {
-    bool success = reply->signal == CActiveAEControlProtocol::ACC;
+    const bool success = reply->signal == CActiveAEControlProtocol::ACC;
     reply->Release();
     if (!success)
     {
       CLog::Log(LOGERROR, "CActiveAE::FlushStream - failed");
     }
+    return success;
   }
+
+  // Hades: not answered in time (see CFlushRequest)
+  if (stream->m_flushRequest.TakeBack())
+  {
+    if (!again)
+      CLog::Log(LOGINFO,
+                "CActiveAE::FlushStream - the engine is busy (it opens its output, or "
+                "lists the devices): the stream is flushed before anything is added to it");
+    return false;
+  }
+  while (!stream->m_flushRequest.WaitFinished(100ms))
+  {
+    if (m_bStop)
+      return false;
+  }
+  return true;
 }
 
 void CActiveAE::PauseStream(CActiveAEStream *stream, bool pause)
