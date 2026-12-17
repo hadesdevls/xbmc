@@ -8,6 +8,8 @@
 
 #include "DVLayerMerge.h"
 
+#include "StreamGroupStreams.h"
+
 #include "dvbridge_probe.h"
 
 #include <algorithm>
@@ -247,15 +249,16 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     if (!group || group->type != AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
       continue;
     ++groups;
-    if (group->nb_streams != 2 || !group->params.layered_video ||
+    if (KODI::STREAMGROUP::Size(group) != 2 || !group->params.layered_video ||
         group->params.layered_video->el_index > 1)
     {
       refused.reason = "a Dolby Vision group of libavformat that is not a pair of tracks";
       continue;
     }
 
-    AVStream* enhancement = group->streams[group->params.layered_video->el_index];
-    AVStream* base = group->streams[1 - group->params.layered_video->el_index];
+    AVStream* enhancement =
+        KODI::STREAMGROUP::Stream(group, group->params.layered_video->el_index);
+    AVStream* base = KODI::STREAMGROUP::Stream(group, 1 - group->params.layered_video->el_index);
     if (!base || !enhancement || base == enhancement || !base->codecpar ||
         !enhancement->codecpar)
     {
