@@ -333,6 +333,10 @@ inline void CVideoPlayerVideo::SendMessageBack(const std::shared_ptr<CDVDMsg>& p
 inline void CVideoPlayerVideo::FlushMessages()
 {
   m_messageQueue.Flush();
+  // Hades: and a drain asked for at the end of the input (VIDEO_DRAIN): it is for the end of what the
+  // flush throws away. Left in the queue, it drained the decoder at the start of what came after it
+  // (a seek back from the end of a file), and the decoder started again at the next packet.
+  m_messageQueue.Flush(CDVDMsg::VIDEO_DRAIN);
   m_processInfo.SetLevelVQ(m_messageQueue.GetLevel());
 }
 
