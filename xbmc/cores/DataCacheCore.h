@@ -40,6 +40,8 @@ public:
   std::string GetVideoPixelFormat();
   void SetVideoStereoMode(std::string mode);
   std::string GetVideoStereoMode();
+  //! Consume a change once, only if the caller still sees the current input layout.
+  bool ConsumeVideoStereoModeChange(const std::string& mode);
   //! Hades: why the second view of a 3D video of two views (KODI::MULTIVIEW) is not shown, for the
   //! player information: "slow" (the processor did not decode both in time, and the video went
   //! back to its base view), "dvipt" (Dolby Vision whose base layer is no picture by itself: one
@@ -274,6 +276,7 @@ protected:
   {
     std::string decoderName;
     bool isHwDecoder;
+    bool stereoModeChanged;
     std::string deintMethod;
     std::string pixFormat;
     std::string stereoMode;

@@ -86,7 +86,7 @@ private:
   RenderStereoMode GetStereoModeOfPlayingVideo(void) const;
   RenderStereoMode GetPreferredPlaybackMode(void) const;
   std::string GetVideoStereoMode() const;
-  bool IsVideoStereoscopic() const;
+  static RenderStereoMode MovieStereoMode(const std::string& playerMode);
 
   void SetStereoModeByUser(const RenderStereoMode mode);
 

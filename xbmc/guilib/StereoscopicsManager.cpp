@@ -438,8 +438,12 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
 
 RenderStereoMode CStereoscopicsManager::GetStereoModeOfPlayingVideo(void) const
 {
+  return MovieStereoMode(GetVideoStereoMode());
+}
+
+RenderStereoMode CStereoscopicsManager::MovieStereoMode(const std::string& playerMode)
+{
   RenderStereoMode mode = RenderStereoMode::OFF;
-  std::string playerMode = GetVideoStereoMode();
 
   if (!playerMode.empty())
   {
@@ -853,12 +857,6 @@ std::string CStereoscopicsManager::GetVideoStereoMode() const
   return playerMode;
 }
 
-bool CStereoscopicsManager::IsVideoStereoscopic() const
-{
-  std::string mode = GetVideoStereoMode();
-  return !mode.empty() && mode != "mono";
-}
-
 void CStereoscopicsManager::OnStreamChange()
 {
   STEREOSCOPIC_PLAYBACK_MODE playbackMode = static_cast<STEREOSCOPIC_PLAYBACK_MODE>(m_settings->GetInt(CSettings::SETTING_VIDEOPLAYER_STEREOSCOPICPLAYBACKMODE));
@@ -868,7 +866,8 @@ void CStereoscopicsManager::OnStreamChange()
   if (playbackMode == STEREOSCOPIC_PLAYBACK_MODE_IGNORE && mode == RenderStereoMode::OFF)
     return;
 
-  if (!CStereoscopicsManager::IsVideoStereoscopic())
+  const std::string playerMode = GetVideoStereoMode();
+  if (playerMode.empty() || playerMode == "mono")
   {
     // exit stereo mode if started item is not stereoscopic
     // and if user prefers to stop 3D playback when movie is finished
@@ -886,7 +885,7 @@ void CStereoscopicsManager::OnStreamChange()
   }
 
   RenderStereoMode preferred = GetPreferredPlaybackMode();
-  RenderStereoMode playing = GetStereoModeOfPlayingVideo();
+  RenderStereoMode playing = MovieStereoMode(playerMode);
 
   if (mode != RenderStereoMode::OFF)
   {
@@ -906,6 +905,12 @@ void CStereoscopicsManager::OnStreamChange()
   {
   case STEREOSCOPIC_PLAYBACK_MODE_ASK: // Ask
     {
+      // The player also sends AV changes for audio and subtitles. After Back, another
+      // notification for the same layout must not pause the movie and reopen the dialog.
+      // Consume the change before opening so a new layout during the dialog stays pending.
+      if (!CServiceBroker::GetDataCacheCore().ConsumeVideoStereoModeChange(playerMode))
+        return;
+
       CServiceBroker::GetAppMessenger()->SendMsg(TMSG_MEDIA_PAUSE);
 
       CGUIDialogSelect* pDlgSelect = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
