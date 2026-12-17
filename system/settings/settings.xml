@@ -5355,7 +5355,7 @@
         <constraints>
           <minimum>20</minimum>
           <step>1</step>
-          <maximum>500</maximum>
+          <maximum>1500</maximum>
         </constraints>
         <control type="spinner" format="string">
           <formatlabel>59838</formatlabel>
