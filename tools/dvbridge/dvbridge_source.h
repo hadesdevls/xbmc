@@ -139,7 +139,9 @@ void dvbridge_source_forget(struct dvbridge_source_packer *packer);
  * not 2 something was, and the pixel is converted back (see above), the luma of each pixel from
  * its own and the chroma of a pair from its even pixel. packets: the DM metadata packets, count of
  * them (at most 16: dvbridge_packets(), 32 words each, four bytes to a word, the first in the high
- * bits). */
+ * bits). Hades: where decoding is not affine (profile 5), the pixels drawn over are converted back
+ * in a pass of their own before the transport, three conversions for a pair where four were (the
+ * same codes). */
 bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
                           const struct dvbridge_source_params *params, unsigned luma, int width,
                           int height, int x, int y, unsigned layer, const unsigned margins[4],
