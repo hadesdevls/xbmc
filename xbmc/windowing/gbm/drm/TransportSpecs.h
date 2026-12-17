@@ -97,8 +97,8 @@ inline std::vector<Spec> TransportSpecs(const Kind& kind)
       number(CONNECTOR, NVIDIA_LOW_LATENCY, 1, true);
     if (kind.hdmi14b)
       number(CONNECTOR, NVIDIA_HDMI14B, 1, true);
-    // HDMI VRR is left off while the transport is on, where nvidia-drm has the property (Turing and
-    // Ampere: CHdmiVrrOff)
+    // HDMI VRR is left off while the transport is on, where nvidia-drm has the property (every
+    // connector with a TMDS output, nvidia-open-kernel-modules-9074: CHdmiVrrOff)
     number(CONNECTOR, CHdmiVrrOff::PROPERTY, 1, false);
     number(CONNECTOR, "HDR_OUTPUT_METADATA", 0, true);
     number(CONNECTOR, "max bpc", 8, true);

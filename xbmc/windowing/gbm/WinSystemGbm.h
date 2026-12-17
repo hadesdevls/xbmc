@@ -287,6 +287,7 @@ public:
   bool SupportsOutputFormatChoice() const override { return m_outputFormatChoice; }
   bool SupportsHdr10TunnelChoice() const override { return m_hdr10TunnelProperty; }
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
+  bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   bool SupportsHDRDeepColour() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
@@ -481,6 +482,13 @@ protected:
   void ApplyHdrMoreBits();
   bool m_hdmiVrrOffWanted = false;
   std::optional<uint64_t> m_hdmiVrrOffStaged;
+  //! ... and, in every mode set that Kodi makes, while "HDMI variable refresh rate (VRR)" is off
+  //! (videoscreen.hadeshdmivrr): the staged value came from the setting (for the log)
+  bool m_hdmiVrrOffBySetting = false;
+  //! ... the connector has NV_HDMI_VRR_OFF: the setting is shown (ReadOutputFormat())
+  bool m_hdmiVrrChoice = false;
+  //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
+  bool HdmiVrrAllowedBySetting() const;
   void StageHdmiVrrOff();
   void HdmiVrrOffCommitted();
   //! Hades: Kodi's limited range made by the driver where the connector has "Broadcast RGB"
