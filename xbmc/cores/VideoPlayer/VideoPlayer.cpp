@@ -70,6 +70,7 @@
 #include "video/Bookmark.h"
 #include "video/VideoInfoTag.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/VideoModeChange.h"
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
@@ -5365,9 +5366,14 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
                   hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67),
           static_cast<int>(res), hint.bitdepth > 8);
 #endif
-      // CloseFile() blocks the app thread in StopThread(), don't wait for it past that
-      CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false,
-                                                                         &GetStopEvent());
+      {
+        // Hades: the player sets the mode of its video (a window does not take it for its own:
+        // CSettingsWindowResize)
+        const KODI::WINDOWING::CVideoModeChange::CScope playerSetsMode;
+        // CloseFile() blocks the app thread in StopThread(), don't wait for it past that
+        CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false,
+                                                                           &GetStopEvent());
+      }
 #ifdef HAVE_DVBRIDGE
       DVBRIDGE::ModeChangeForVideoDone();
 #endif
@@ -5386,7 +5392,10 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
       auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
       const RESOLUTION res = CResolutionUtils::ChooseDVResolutionWithoutAdjustment(nativeDV);
       if (res != gfx.GetVideoResolution())
+      {
+        const KODI::WINDOWING::CVideoModeChange::CScope playerSetsMode; // (Hades: as above)
         gfx.SetVideoResolution(res, false);
+      }
     }
 #endif
   }
