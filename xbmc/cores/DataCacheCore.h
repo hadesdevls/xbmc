@@ -45,6 +45,16 @@ public:
   int GetVideoHeight();
   void SetVideoFps(float fps);
   float GetVideoFps();
+  //! Hades: the pictures that the video player dropped and that its renderer skipped since the
+  //! video began (the "drop" and "skip" of the debug information of the player), for the player
+  //! information. Written by the video thread each time its information is updated.
+  void SetVideoDropSkip(int dropped, int skipped)
+  {
+    m_videoDropped.store(dropped, std::memory_order_relaxed);
+    m_videoSkipped.store(skipped, std::memory_order_relaxed);
+  }
+  int GetVideoDropped() const { return m_videoDropped.load(std::memory_order_relaxed); }
+  int GetVideoSkipped() const { return m_videoSkipped.load(std::memory_order_relaxed); }
   void SetVideoDAR(float dar);
   float GetVideoDAR();
   void SetVideoLiveBitRate(int bitRate);
@@ -246,6 +256,8 @@ public:
 
 protected:
   std::atomic_bool m_hasAVInfoChanges = false;
+  std::atomic<int> m_videoDropped{0}; //!< see SetVideoDropSkip()
+  std::atomic<int> m_videoSkipped{0};
 
   CCriticalSection m_videoPlayerSection;
   struct SPlayerVideoInfo

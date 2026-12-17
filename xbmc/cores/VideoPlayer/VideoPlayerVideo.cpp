@@ -14,6 +14,7 @@
 #include "DVDCodecs/Video/DVDVideoCodecFFmpeg.h"
 #include "RepeatedField.h"
 #include "ServiceBroker.h"
+#include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "settings/AdvancedSettings.h"
@@ -338,6 +339,7 @@ void CVideoPlayerVideo::Process()
   m_videoStats.Start();
   m_droppingStats.Reset();
   m_iDroppedFrames = 0;
+  CServiceBroker::GetDataCacheCore().SetVideoDropSkip(0, 0);
   m_rewindStalled = false;
   m_outputSate = OUTPUT_NORMAL;
 
@@ -684,6 +686,9 @@ void CVideoPlayerVideo::UpdatePlayerInfo()
   m_processInfo.SetVideoLiveBitRate(GetVideoBitrate());
   m_processInfo.SetVideoQueueLevel(std::min(99, m_messageQueue.GetLevel()));
   m_processInfo.SetVideoQueueDataLevel(std::min(99, m_messageQueue.GetLevel(true)));
+  // (Hades: and the pictures dropped and skipped, for the player information)
+  CServiceBroker::GetDataCacheCore().SetVideoDropSkip(m_iDroppedFrames,
+                                                      m_renderManager.GetSkippedFrames());
 }
 
 bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
