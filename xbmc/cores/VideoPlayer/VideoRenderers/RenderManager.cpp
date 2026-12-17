@@ -724,8 +724,12 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
       // Hades: the GUI pass was left out (CWinSystemGbmGLESContext::GuiPassReusable()): it is the
       // one that updates the renderer's areas (a change of view mode, of the window), so it is
       // done here
-      if (!gui && window->GuiPassSkipped())
-        m_pRenderer->Update();
+      if (!gui)
+      {
+        window->NoteVideoDrawnInRenderEx();
+        if (window->GuiPassSkipped())
+          m_pRenderer->Update();
+      }
     }
 #endif
 #ifdef HAVE_DVBRIDGE

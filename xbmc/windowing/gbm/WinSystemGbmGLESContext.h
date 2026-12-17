@@ -113,6 +113,9 @@ public:
   bool IsHdrComposite() const override { return m_guiCompositing; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
+  //! Hades: the video was drawn by RenderEx() in this frame (CRenderManager::Render()): the GUI
+  //! pass is what draws a disc menu without a picture, and what updates an unconfigured renderer
+  void NoteVideoDrawnInRenderEx() { m_guiVideoNow = true; }
 #ifdef HAVE_DVBRIDGE
   static bool DVBridgeRequested(const VideoPicture* picture);
   //! Whether the configured video renderer draws its pictures natively; set before its output
@@ -455,6 +458,7 @@ private:
   //! Hades: RenderDVBridge() ran in this frame, and in the frame before it
   bool m_guiVideoNow{false};
   bool m_guiVideoLast{false};
+  std::chrono::steady_clock::time_point m_guiHdrLogAt{};
   CDVGuiReuse m_dvGuiReuse;
   CDVGuiReuse::Facts GuiReuseFacts() const;
   void DVGuiReuseTell();
