@@ -10,6 +10,7 @@
 
 #include "utils/log.h"
 
+#include <algorithm>
 #include <string>
 
 // What Report() reads is there on Linux with the GNU C library on x86-64: the place where a thread
@@ -540,8 +541,6 @@ void CGUIStallWatch::Process()
   int64_t hourStart = Now();
   while (!m_bStop)
   {
-    CThread::Sleep(250ms);
-
     const int64_t mark = m_mark.load(std::memory_order_relaxed);
     if (mark != watched)
     {
@@ -549,10 +548,19 @@ void CGUIStallWatch::Process()
       stage = 0;
     }
 
+    // Asleep until the pass of the interface that is waited for is late enough for the next report,
+    // where it was looked at every 250 ms: 4 wakeups a second while the interface ran, now one for
+    // each FIRST_MS (and a report just on time). A pass that comes meanwhile is seen at that wakeup,
+    // which then sleeps until its own time. After the second report of a stall nothing more is
+    // reported until the next pass: looked for every 250 ms, as before.
     const int64_t now = Now();
     const int64_t stalled = now - mark;
     if (!((stage == 0 && stalled >= FIRST_MS) || (stage == 1 && stalled >= SECOND_MS)))
+    {
+      const int64_t due = stage == 0 ? FIRST_MS - stalled : stage == 1 ? SECOND_MS - stalled : 250;
+      CThread::Sleep(std::chrono::milliseconds(std::clamp<int64_t>(due, 1, SECOND_MS)));
       continue;
+    }
 
     stage++;
     if (now - hourStart >= HOUR_MS)
