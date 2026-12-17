@@ -3050,35 +3050,61 @@ void CVideoPlayer::WatchBuffering(bool ends)
     m_buffering.since.reset();
     return;
   }
-  const int64_t bytes = position + static_cast<int64_t>(status.forward);
+  // (what the cache took from the source, where it counts it; else where the input is and what the
+  // cache holds ahead of it, which a seek turns into the length of the jump: SourceRate.h)
+  const bool counted = status.sourceCounted;
+  const int64_t bytes = counted ? static_cast<int64_t>(status.sourceBytes)
+                                : position + static_cast<int64_t>(status.forward);
   const auto now = std::chrono::steady_clock::now();
-  if (!m_buffering.since)
+  if (!m_buffering.since || m_buffering.counted != counted)
   {
+    m_buffering.since.reset();
     if (!ends)
     {
       m_buffering.since = now;
       m_buffering.startBytes = bytes;
+      m_buffering.startWaitMs = static_cast<int64_t>(status.sourceWaitMs);
+      m_buffering.startSeeks = status.sourceSeeks;
+      m_buffering.counted = counted;
     }
     return;
   }
   const int64_t ms =
       std::chrono::duration_cast<std::chrono::milliseconds>(now - *m_buffering.since).count();
   const int64_t sent = bytes - m_buffering.startBytes;
+  const int64_t waited =
+      counted ? static_cast<int64_t>(status.sourceWaitMs) - m_buffering.startWaitMs : -1;
+  const uint32_t seeks = counted ? status.sourceSeeks - m_buffering.startSeeks : 0;
+  const bool limited = SOURCE_RATE::SourceLimited(ms, waited);
   const double needed = SOURCE_RATE::Mbits(status.maxrate, 1000);
   if (ends)
   {
     m_buffering.since.reset();
     m_buffering.startBytes = -1;
+    const double rate = SOURCE_RATE::Mbits(sent, ms);
     if (ms >= 1000 && sent >= 0)
       CLog::Log(LOGINFO,
                 "VideoPlayer: the player buffered for {} ms; its source sent {:.1f} MB meanwhile "
-                "({:.1f} Mbit/s), and this video takes {:.1f} Mbit/s on average{}",
-                ms, static_cast<double>(sent) / 1e6, SOURCE_RATE::Mbits(sent, ms), needed,
-                SOURCE_RATE::Mbits(sent, ms) < needed ? ": the source is slower than the video"
-                                                      : "");
+                "({:.1f} Mbit/s{}){}, and this video takes {:.1f} Mbit/s on average{}",
+                ms, static_cast<double>(sent) / 1e6, rate,
+                counted ? StringUtils::Format(
+                              "; the cache waited for the source {} ms of it, {:.1f} Mbit/s while it "
+                              "did",
+                              waited, SOURCE_RATE::Mbits(sent, waited))
+                        : std::string(),
+                seeks ? StringUtils::Format(
+                            "; the source was sought {} time(s), the demuxer reading other places of "
+                            "the file",
+                            seeks)
+                      : std::string(),
+                needed,
+                rate >= needed ? ""
+                : limited      ? ": the source is slower than the video"
+                               : ": the cache did not wait for the source most of that time, so the "
+                                 "source is not what the player waited for");
     return;
   }
-  if (m_buffering.told || !SOURCE_RATE::Slower(ms, sent, status.maxrate))
+  if (m_buffering.told || !limited || !SOURCE_RATE::Slower(ms, sent, status.maxrate))
     return;
   m_buffering.told = true;
   const double rate = SOURCE_RATE::Mbits(sent, ms);
