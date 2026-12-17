@@ -15,6 +15,7 @@
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 #include "cores/VideoPlayer/VideoRenderers/OverlayRenderer.h"
+#include "cores/VideoPlayer/VideoRenderers/StartSkips.h"
 #include "cores/VideoPlayer/VideoRenderers/StereoDepthMeter.h"
 #include "cores/VideoPlayer/VideoRenderers/VsyncPhase.h"
 #include "cores/VideoSettings.h"
@@ -147,6 +148,8 @@ public:
   bool Supports(ERENDERFEATURE feature) const;
   bool Supports(ESCALINGMETHOD method) const;
 
+  //! the pictures skipped while the video plays (Hades: not those left out before its first one was
+  //! shown, m_startSkips)
   int GetSkippedFrames()  { return m_QueueSkip; }
 
   //! progressive: the stream is progressive (CDVDStreamInfo::progressive) and no picture of it
@@ -316,6 +319,10 @@ protected:
 
   int m_QueueSize = 2;
   int m_QueueSkip = 0;
+  //! Hades: the pictures left out before the first one of the video was shown (StartSkips.h): the
+  //! clock runs from the first picture ready, and the output may show its first frame some
+  //! refreshes later (a change of mode, the renderer set up for it); not counted in m_QueueSkip
+  KODI::RENDERQUEUE::CStartSkips m_startSkips;
 
   struct SPresent
   {
