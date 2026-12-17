@@ -3853,6 +3853,26 @@
             <update type="change" />
           </updates>
         </setting>
+        <!-- Hades: what was put in the device setting without the user (the output of the display
+             that Kodi uses), empty once the user chose: CActiveAE::ChooseOutputsForTheDisplay() -->
+        <setting id="audiooutput.hadesautodevice" type="string">
+          <visible>false</visible>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="audiooutput.hadesautopassthroughdevice" type="string">
+          <visible>false</visible>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
         <setting id="audiooutput.channels" type="integer" label="34100" help="36362">
           <level>0</level>
           <default>1</default> <!-- AE_CH_LAYOUT_2_0 -->

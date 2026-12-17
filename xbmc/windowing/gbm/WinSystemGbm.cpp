@@ -44,6 +44,7 @@
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingsManager.h"
 #include "utils/DRMHelpers.h"
+#include "utils/DisplayIdentity.h"
 #include "utils/DisplayInfo.h"
 #include "utils/HDRUtils.h"
 #include "utils/Map.h"
@@ -262,6 +263,13 @@ bool CWinSystemGbm::InitWindowSystem()
 #endif
     // Hades: ... and what it says of stereoscopic 3D (see m_stereoEdid)
     SetStereoEdid(edid);
+
+    // Hades: who the display is, for the audio engine: the audio output of this display is the
+    // one used while the user has chosen none (ActiveAE::INTERNAL::OutputOfTheDisplay())
+    UTILS::DisplayIdentity driven = UTILS::IdentityOfEdid(edid);
+    driven.model = EdidDisplayName(edid);
+    driven.output = connector->GetName();
+    UTILS::CDrivenDisplay::Set(driven);
   }
 
   if (!m_GBM->CreateDevice(m_DRM->GetFileDescriptor()))
@@ -2789,6 +2797,13 @@ void CWinSystemGbm::AdoptOutput()
 #endif
   }
   m_limitedInputPending = info && info->UhdLimitedToHdmi14();
+  // Hades: ... and who the display is, for the audio engine (as InitWindowSystem() says it)
+  {
+    UTILS::DisplayIdentity driven = UTILS::IdentityOfEdid(edid);
+    driven.model = EdidDisplayName(edid);
+    driven.output = connector->GetName();
+    UTILS::CDrivenDisplay::Set(driven);
+  }
 #ifdef HAVE_DVBRIDGE
   // Another display: as when a video finds the display changed (DVNewVideo()), and a failure of
   // native output on the display before counts no more
