@@ -2195,18 +2195,31 @@ int64_t CWinSystemGbmGLESContext::DVPlusPeriodNs() const
              : 0;
 }
 
+std::string CWinSystemGbmGLESContext::DVPlusValues(const dvbridge_dvplus_stats& stats) const
+{
+  // (Hades: what goes out, for the log: in version 1 the places of 5 and 10 % carry
+  // DistributionY99 and DistributionY100nit, dvbridge_dvplus.h)
+  std::string values = StringUtils::Format("maxRGB average {:.1f} and 99.98 % {:.1f} cd/m2",
+                                           stats.average / 10.0, stats.percentiles[8] / 10.0);
+  if (HDR10PlusOutputVersion() > 0)
+    values += StringUtils::Format(", DistributionY99 {:.1f} cd/m2, DistributionY100nit {} %",
+                                  stats.y99 / 10.0, stats.y100nit);
+  return values;
+}
+
 void CWinSystemGbmGLESContext::DVPlusCollect()
 {
   // the samples that the GPU has finished, into the scenes of their pictures
   dvbridge_dvplus_gl_collect(
       m_dvPlusGl.get(),
-      [](double measured, const uint16_t* codes, size_t count, void* context)
+      [](double measured, const uint16_t* codes, const uint16_t* luminance, size_t count,
+         void* context)
       {
         auto* self = static_cast<CWinSystemGbmGLESContext*>(context);
         dvbridge_dvplus_picture* picture = self->m_dvPlusPicture.get();
         std::memset(picture, 0, sizeof(*picture));
         picture->pts = measured;
-        dvbridge_dvplus_picture_add(self->m_dvPlus.get(), picture, codes, count);
+        dvbridge_dvplus_picture_add(self->m_dvPlus.get(), picture, codes, luminance, count);
         dvbridge_dvplus_measured(self->m_dvPlus.get(), picture);
       },
       this);
@@ -2269,6 +2282,9 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
       if (!why)
       {
         m_dvPlus.reset(dvbridge_dvplus_create(nullptr));
+        // (Hades: in version 1 its places of 5 and 10 % carry DistributionY99 and
+        // DistributionY100nit, whose moves count as those of what is sent: dvbridge_dvplus.h)
+        dvbridge_dvplus_set_version(m_dvPlus.get(), std::max(HDR10PlusOutputVersion(), 0));
         if (!m_dvPlusGl)
           m_dvPlusGl.reset(dvbridge_dvplus_gl_create());
         if (!m_dvPlusPicture)
@@ -2288,9 +2304,12 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
                   "DVBridge: Dolby Vision rebuilt as HDR10 goes out as HDR10+: dynamic metadata "
                   "measured from the rebuilt picture, per scene of its Dolby Vision metadata "
                   "(application version {}, the one the display declares; the luminance "
-                  "parameters, every percentile measured; no tone mapping curve, no targeted "
-                  "display luminance)",
-                  std::max(HDR10PlusOutputVersion(), 0));
+                  "parameters, {}; no tone mapping curve, no targeted display luminance)",
+                  std::max(HDR10PlusOutputVersion(), 0),
+                  HDR10PlusOutputVersion() > 0
+                      ? "the percentiles of maxRGB measured, and in the places of 5 and 10 % "
+                        "DistributionY99 and DistributionY100nit measured in luminance"
+                      : "every percentile of maxRGB measured");
     }
   }
   if (m_dvPlusOn != 1 || pts == DVD_NOPTS_VALUE)
@@ -2367,9 +2386,8 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
   if (!m_dvPlusSending.exchange(true))
   {
     CLog::Log(LOGINFO,
-              "DVBridge: Dolby Vision sent as HDR10+: the first metadata measured go out, maxRGB "
-              "average {:.1f} and 99.98 % {:.1f} cd/m2",
-              stats.average / 10.0, stats.percentiles[8] / 10.0);
+              "DVBridge: Dolby Vision sent as HDR10+: the first metadata measured go out, {}",
+              DVPlusValues(stats));
     PublishDVInfo(true);
   }
   return payload;

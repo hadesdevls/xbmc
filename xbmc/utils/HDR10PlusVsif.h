@@ -117,7 +117,10 @@ inline std::optional<std::array<unsigned int, 9>> DistributionFrom(
  *    in units of 32 cd/m2, rounded (5 bits, 31 from 976 cd/m2 up);
  *  - PB5: average_maxrgb; PB6..PB14: the nine percentiles of the distribution of maxRGB of the
  *    first window, each in units of 16/10000 and at most 255, except the third one of
- *    application version 1, which is given as it is coded (it is no percentile there);
+ *    application version 1, which is given as it is coded (it is no percentile there: the HDR10+
+ *    LLC specification has DistributionY100nit there, a percentage of pixels, and
+ *    DistributionY99, a luminance, in the second place, as quietvoid quoted it in the CoreELEC
+ *    forum, thread 51770, post 369; dvbridge_dvplus.h);
  *    in version 0, a tenth percentile replaces the ninth (see VSIF_PERCENTAGES);
  *  - PB15..PB17: the number of Bezier curve anchors (4 bits, 9 at most), the knee point x and
  *    y (10 bits each, of the 12 of the metadata); PB18..PB26: the anchors (8 of their 10

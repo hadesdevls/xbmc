@@ -50,6 +50,7 @@ struct dvbridge_measured;
 struct dvbridge_dvplus;
 struct dvbridge_dvplus_gl;
 struct dvbridge_dvplus_picture;
+struct dvbridge_dvplus_stats;
 #endif
 
 class CGuiCompositeShaderGLES;
@@ -457,6 +458,8 @@ private:
   CDVPlusClock m_dvPlusClock;
   //! the period of the mode now, ns (0: not known)
   int64_t DVPlusPeriodNs() const;
+  //! Hades: the values that go out, for the log
+  std::string DVPlusValues(const dvbridge_dvplus_stats& stats) const;
   void DVPlusCollect();
   //! the time of the last vblank of the output (CLOCK_MONOTONIC, ns), 0 where it cannot be had
   int64_t DVPlusLastVBlankNs() const;
