@@ -114,6 +114,13 @@ private:
 
   typedef std::list<StreamInfo*> StreamList;
 
+  //! Hades: the loop of Process()
+  void PlayLoop();
+  //! Hades: as the loop ends: false where OpenFile() gave this thread a file meanwhile (the loop
+  //! runs again); otherwise it takes no more, and OpenFile() waits for it to end (m_openSection)
+  bool TakeOpensNoMore();
+  CCriticalSection m_openSection; /* Hades: m_takingOpens, and m_isPlaying as the thread ends */
+  bool m_takingOpens = false; /* Hades: the thread plays a file that OpenFile() gives it */
   std::atomic<unsigned int> m_openId{0}; /* Hades: the open played (CPlayerOptions::openId) */
 
   bool m_signalSpeedChange = false; /* true if OnPlaybackSpeedChange needs to be called */
