@@ -37,6 +37,9 @@ public:
                        const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false);
   unsigned int GetPQTexture() const;
   unsigned int GetPQFramebuffer();
+  //! The prepared frame is in the PQ texture (full-precision path), so it can take overlays;
+  //! a directly packed frame has no PQ picture to draw into.
+  bool Composable() const { return m_prepared && !m_direct; }
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY);
   bool Presented(bool success);
 

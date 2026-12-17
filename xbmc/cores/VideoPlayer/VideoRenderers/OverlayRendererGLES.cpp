@@ -24,6 +24,9 @@
 #include "utils/MathUtils.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
+#ifdef HAVE_DVBRIDGE
+#include "windowing/gbm/WinSystemGbmGLESContext.h"
+#endif
 
 #include <cmath>
 
@@ -181,8 +184,16 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
     //! @todo Move this into the overlay shader once limited-range and
     //! full-range GUI shader variants are kept compiled in parallel and
     //! selectable per draw; then this draw selects the limited variant.
-    if (m_isHDROverlay && CServiceBroker::GetWinSystem()->IsHdrComposite() &&
-        CServiceBroker::GetWinSystem()->UseLimitedColor())
+    bool limitedRange = m_isHDROverlay && CServiceBroker::GetWinSystem()->IsHdrComposite() &&
+                        CServiceBroker::GetWinSystem()->UseLimitedColor();
+#ifdef HAVE_DVBRIDGE
+    // native Dolby Vision output composes in full range (see SetGuiCompositing)
+    if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem());
+        dvWindow && dvWindow->DVBridgeCaptured())
+      limitedRange = false;
+#endif
+    if (limitedRange)
     {
       for (uint32_t& px : rgba)
       {
