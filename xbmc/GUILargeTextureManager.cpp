@@ -17,6 +17,7 @@
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/TimeUtils.h"
+#include "utils/URIUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
@@ -90,19 +91,42 @@ CImageLoader::CImageLoader(const std::string& path,
 
 CImageLoader::~CImageLoader() = default;
 
+std::unique_ptr<CImageLoader> CImageLoader::FetchJob() const
+{
+  // (the size this job was given, or the screen's that it took)
+  auto job = std::make_unique<CImageLoader>(m_path, m_targetWidth, m_targetHeight, m_aspectRatio,
+                                            m_use_cache);
+  job->m_fetch = true;
+  job->m_cachedFailed = m_cachedFailed;
+  job->m_texturePath = m_texturePath;
+  return job;
+}
+
 bool CImageLoader::DoWork()
 {
   bool needsChecking = false;
   std::string loadPath;
 
-  std::string texturePath = CServiceBroker::GetGUI()->GetTextureManager().GetTexturePath(m_path);
+  if (m_texturePath.empty())
+    m_texturePath = CServiceBroker::GetGUI()->GetTextureManager().GetTexturePath(m_path);
+  const std::string& texturePath = m_texturePath;
   if (texturePath.empty())
     return false;
 
-  if (m_use_cache)
+  // Hades: (a fetch of an image whose copy in the cache did not load goes on to fetch it at once, as
+  // this job did before it was split in two)
+  if (m_use_cache && !m_cachedFailed)
     loadPath = CServiceBroker::GetTextureCache()->CheckCachedImage(texturePath, needsChecking);
-  else
+  else if (!m_use_cache)
+  {
+    // Hades: a file that is neither cached nor local is fetched by a job of its own
+    if (!m_fetch && URIUtils::IsRemote(texturePath))
+    {
+      m_needsFetch = true;
+      return false;
+    }
     loadPath = texturePath;
+  }
 
   if (!loadPath.empty())
   {
@@ -133,6 +157,15 @@ bool CImageLoader::DoWork()
 
   if (!m_use_cache)
     return false; // We're done
+
+  // Hades: not in our texture cache, or it failed to load from it: fetched by a job of its own, so
+  // that the cached images after this one do not wait behind the fetch
+  if (!m_fetch)
+  {
+    m_cachedFailed = !loadPath.empty();
+    m_needsFetch = true;
+    return false;
+  }
 
   // not in our texture cache or it failed to load from it, so try and load directly and then cache the result
   CServiceBroker::GetTextureCache()->CacheImage(texturePath, &m_texture, nullptr, m_targetWidth,
@@ -385,6 +418,18 @@ void CGUILargeTextureManager::OnJobComplete(unsigned int jobID, bool success, CJ
     if (it->first == jobID)
     { // found our job
       CImageLoader *loader = static_cast<CImageLoader*>(job);
+      // Hades: not cached: fetched by a job of its own, which stands for this one from now on (a
+      // release cancels it). Only where the job manager has stopped is the image left empty.
+      if (loader->NeedsFetch())
+      {
+        const unsigned int fetchID = CServiceBroker::GetJobManager()->AddJob(
+            loader->FetchJob().release(), this, CJob::PRIORITY_FETCH);
+        if (fetchID)
+        {
+          it->first = fetchID;
+          return;
+        }
+      }
       CLargeTexture *image = it->second;
       image->SetTexture(std::move(loader->m_texture));
       loader->m_texture = NULL; // we want to keep the texture, and jobs are auto-deleted.

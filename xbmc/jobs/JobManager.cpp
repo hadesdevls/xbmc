@@ -586,6 +586,8 @@ unsigned int CJobManager::GetMaxWorkers(CJob::PRIORITY priority)
     return 10000; // A large number..
   if (priority == CJob::PRIORITY_LOW_PAUSABLE)
     return GetMaxPausableWorkers();
+  if (priority == CJob::PRIORITY_FETCH)
+    return GetMaxFetchWorkers();
 
   static const unsigned int max_workers = 5;
   return max_workers - (CJob::PRIORITY_HIGH - priority);
@@ -602,19 +604,33 @@ unsigned int CJobManager::GetMaxPausableWorkers()
   return std::thread::hardware_concurrency() >= 4 ? SOURCE_REQUEST_LIMIT : SMALL_DEVICE_LIMIT;
 }
 
+unsigned int CJobManager::GetMaxFetchWorkers()
+{
+  return GetMaxWorkers(CJob::PRIORITY_NORMAL);
+}
+
 bool CJobManager::CanStart(CJob::PRIORITY priority) const
 {
   // PRIORITY_LOW_PAUSABLE is background work that spends its time waiting on a source rather than
   // on a core. Currently only used for texture cache.
-  const auto running{static_cast<size_t>(
-      std::ranges::count_if(m_processing, [](const CWorkItem& item)
-                            { return item.GetPriority() == CJob::PRIORITY_LOW_PAUSABLE; }))};
-  const size_t pausable{running + m_completing[CJob::PRIORITY_LOW_PAUSABLE]};
+  // Hades: and so is PRIORITY_FETCH, for what is on screen (an image of the GUI that is not cached
+  // yet). Each is counted against its own allowance alone, running or in its callbacks.
+  size_t pausable{m_completing[CJob::PRIORITY_LOW_PAUSABLE]};
+  size_t fetching{m_completing[CJob::PRIORITY_FETCH]};
+  for (const CWorkItem& item : m_processing)
+  {
+    if (item.GetPriority() == CJob::PRIORITY_LOW_PAUSABLE)
+      ++pausable;
+    else if (item.GetPriority() == CJob::PRIORITY_FETCH)
+      ++fetching;
+  }
 
   if (priority == CJob::PRIORITY_LOW_PAUSABLE)
     return pausable < GetMaxWorkers(priority);
+  if (priority == CJob::PRIORITY_FETCH)
+    return fetching < GetMaxWorkers(priority);
 
-  return GetBusyCount() - pausable < GetMaxWorkers(priority);
+  return GetBusyCount() - pausable - fetching < GetMaxWorkers(priority);
 }
 
 size_t CJobManager::GetBusyCount() const

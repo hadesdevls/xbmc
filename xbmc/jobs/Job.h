@@ -41,6 +41,10 @@ public:
   enum PRIORITY
   {
     PRIORITY_LOW_PAUSABLE = 0,
+    // Hades: something on screen fetched from where it is (an image of the GUI that is not cached
+    // yet): work that waits on a source rather than on a core, with an allowance of its own, apart
+    // from every other level, and never paused
+    PRIORITY_FETCH,
     PRIORITY_LOW,
     PRIORITY_NORMAL,
     PRIORITY_HIGH,
