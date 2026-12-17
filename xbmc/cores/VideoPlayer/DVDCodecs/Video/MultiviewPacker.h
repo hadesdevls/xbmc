@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 struct AVBufferPool;
 struct AVCodec;
@@ -103,6 +104,13 @@ public:
    *        the processor is taken not to keep up, the second view is given up (GivenUp(), Slow())
    */
   void Paced(bool late, bool judged);
+  /*!
+   * \brief (Hades) The same, with the work of the decoder since the picture before
+   *        (KODI::MULTIVIEW::Worked()): the processor that cannot keep up is found by it sooner
+   * \param busyMs the time the player spent in the decoder since the picture before
+   * \param fps the pictures a second of the video (0: not known)
+   */
+  void Paced(bool late, bool judged, double busyMs, double fps);
   //! Whether the second view was given up because the processor did not keep up
   bool Slow() const { return m_slow; }
 
@@ -131,6 +139,9 @@ private:
   int m_disparity{0};
   bool m_sizeTold{false}; //!< what the eyes are was said in the log
   KODI::MULTIVIEW::Pace m_pace;
+  KODI::MULTIVIEW::Work m_work;
+  //! (Hades) why the processor was taken not to keep up, where it was by the work of the decoder
+  std::string m_slowText;
   bool m_slow{false};
   AVFrame* m_waiting{nullptr}; //!< the picture that waits for the other view of its access unit
   std::optional<KODI::MULTIVIEW::View> m_waitingView; //!< ... and what it is, when one waits
