@@ -90,6 +90,11 @@ public:
    */
   bool StartCacheImage(const std::string& image);
 
+  /*! rief Give back an image that StartCacheImage() reserved
+   \param image url of the image
+   */
+  void EndCacheImage(const std::string& image);
+
   /*! \brief Cache an image to image cache, optionally return the texture
 
    Caches the given image, returning the texture if the caller wants it.

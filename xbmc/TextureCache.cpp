@@ -169,6 +169,15 @@ bool CTextureCache::StartCacheImage(const std::string& image)
   return false;
 }
 
+void CTextureCache::EndCacheImage(const std::string& image)
+{
+  {
+    std::unique_lock lock(m_processingSection);
+    m_processinglist.erase(image);
+  }
+  m_completeEvent.Set();
+}
+
 std::string CTextureCache::CacheImage(const std::string& image, const std::string& knownHash)
 {
   return CacheImage(image, nullptr, nullptr, 0, 0, CAspectRatio::CENTER, knownHash);
@@ -361,14 +370,13 @@ void CTextureCache::OnCachingComplete(bool success, CTextureCacheJob *job)
   }
 
   if (job->m_holdsProcessingClaim)
-  { // remove from our processing list
-    std::unique_lock lock(m_processingSection);
-    std::set<std::string>::iterator i = m_processinglist.find(job->m_url);
-    if (i != m_processinglist.end())
-      m_processinglist.erase(i);
+  {
+    // remove from our processing list
+    job->m_holdsProcessingClaim = false;
+    EndCacheImage(job->m_url);
   }
-
-  m_completeEvent.Set();
+  else
+    m_completeEvent.Set();
 }
 
 void CTextureCache::OnJobComplete(unsigned int jobID, bool success, CJob *job)
