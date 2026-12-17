@@ -591,7 +591,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31755 + (labelId - 39230));
   // the image based subtitles (Player > Subtitles): the group, labels, help
   if (labelId >= 39220 && labelId <= 39226)
-    return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 39220));
+    return CGUIUtils::GetHadesString(labelId, 32290 + (labelId - 39220));
   // the content mapping v4.0, and Low-Latency where the TV takes Standard with its target set by hand
   // (System > Display): labels, help, values
   if (labelId >= 40960 && labelId <= 40973)
@@ -645,9 +645,12 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the tone mapping method of a reference display (the video settings of the player)
   if (labelId == 39827)
     return CGUIUtils::GetHadesString(39827, 31714);
+  // the question which edition of a Matroska file to play (Player > Videos): label, help
+  if (labelId == 39805 || labelId == 39806)
+    return CGUIUtils::GetHadesString(labelId, 32286 + (labelId - 39805));
   // whole-number multiples of the frame rate in the whitelist (System > Display): label, help
   if (labelId == 39815 || labelId == 39816)
-    return CGUIUtils::GetHadesString(labelId, 32265 + (labelId - 39815));
+    return CGUIUtils::GetHadesString(labelId, 32245 + (labelId - 39815));
   // the output of the Dolby Vision video that plays (the video settings of the player)
   if (labelId >= 39820 && labelId <= 39826)
     return CGUIUtils::GetHadesString(labelId, 31762 + (labelId - 39820));

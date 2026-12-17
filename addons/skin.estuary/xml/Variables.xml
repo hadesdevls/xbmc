@@ -973,7 +973,7 @@
 	</variable>
 	<variable name="HadesAudioObjectsVar">
 		<!-- the beds and the dynamic objects of Dolby Atmos: "bed 7.1.2 + 9 objects" -->
-		<value>$INFO[Player.Process(audiobedlayout),$LOCALIZE[32251] , + ]$INFO[Player.Process(audio.object.count),, $LOCALIZE[32252]]</value>
+		<value>$INFO[Player.Process(audiobedlayout),$LOCALIZE[32242] , + ]$INFO[Player.Process(audio.object.count),, $LOCALIZE[32243]]</value>
 	</variable>
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$LOCALIZE[31822]</value>

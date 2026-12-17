@@ -2785,55 +2785,55 @@ msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #39220)
-msgctxt "#32280"
+msgctxt "#32290"
 msgid "Bitmap subtitle zoom"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Help of the setting "subtitles.bitmapzoom" (core #39221)
-msgctxt "#32281"
+msgctxt "#32291"
 msgid "Resize picture-based subtitles such as PGS (Blu-ray) and VobSub. 100% is the authored size."
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapposition" (core #39222)
-msgctxt "#32282"
+msgctxt "#32292"
 msgid "Apply position to bitmap subtitles"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Help of the setting "subtitles.bitmapposition" (core #39223)
-msgctxt "#32283"
+msgctxt "#32293"
 msgid "Move picture-based subtitles such as PGS (Blu-ray) and VobSub to the position set by \"Position on screen\" and \"Vertical margin\"."
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Group of the settings of image based subtitles (core #39224)
-msgctxt "#32284"
+msgctxt "#32294"
 msgid "Image based subtitles"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.hadesbitmapbrightness" (core #39225)
-msgctxt "#32285"
+msgctxt "#32295"
 msgid "Bitmap subtitle brightness"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: Help of the setting "subtitles.hadesbitmapbrightness" (core #39226)
-msgctxt "#32286"
+msgctxt "#32296"
 msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
 msgstr ""
 
 #: xbmc/filesystem/BlurayJava.cpp
 #. Hades: Notification: the Java runtime is Java 24 or later. {0}: its version, e.g. 25.0.4 (core #39884)
-msgctxt "#32287"
+msgctxt "#32297"
 msgid "Blu-ray Java menus cannot run with Java {0}: from Java 24 on, Java has no security manager, and libbluray does not run the Java code of a disc without one. \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Java 8) can run them."
 msgstr ""
 
 #: xbmc/filesystem/BlurayJava.cpp
 #. Hades: Notification: Java and the jar were found, and the menus did not start. {0}: JAVA_HOME (core #39885)
-msgctxt "#32288"
+msgctxt "#32298"
 msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
 msgstr ""
 
@@ -2979,6 +2979,8 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#32277"
 msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadeshdr10adapt", and the row of the player information (core #40984)
 #: system/settings/settings.xml
 msgctxt "#32280"
@@ -3035,36 +3037,60 @@ msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row on the overview page: the beds and the objects of the Dolby Atmos audio that plays, as its object audio metadata gives them (Player.Process(audio.object.count))
-msgctxt "#32250"
+msgctxt "#32241"
 msgid "Atmos"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Word before the layout of the beds in that row: "bed 7.1.2 + 9 objects"
-msgctxt "#32251"
+msgctxt "#32242"
 msgid "bed"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Word after the number of dynamic objects in that row: "bed 7.1.2 + 9 objects"
-msgctxt "#32252"
+msgctxt "#32243"
 msgid "objects"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row on the overview page: the dialogue level (dialnorm) that the audio stream says it has, as "-27 dB" (Player.Process(audio.dialnorm))
-msgctxt "#32253"
+msgctxt "#32244"
 msgid "Dialnorm"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (core #39815)
-msgctxt "#32265"
+msgctxt "#32245"
 msgid "Allow whole-number multiples of the frame rate (e.g. 24 fps at 120 Hz)"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Setting help of #32265 (core #39816)
-msgctxt "#32266"
+#. Setting help of #32245 (core #39816)
+msgctxt "#32246"
 msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of the setting "videoplayer.hadesmkveditions" (core #39805)
+msgctxt "#32286"
+msgid "Ask which edition when a file has several"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of the setting "videoplayer.hadesmkveditions" (core #39806)
+msgctxt "#32287"
+msgid "Some Matroska files hold several editions of the film, such as the theatrical cut and the extended cut. When a file has two or more that can be played, ask which one when it starts. An edition that leaves parts of the file out skips them with a jump, as an edit list does. Off, or if the question is closed without a choice, the file plays from start to end, as it is stored."
+msgstr ""
+
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+#. Hades: heading of the question which edition of a Matroska file to play (core #39807)
+msgctxt "#32288"
+msgid "Choose the edition"
+msgstr ""
+
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+#. Hades: name of an edition of a Matroska file that has none; {0:d} is its number in the file (core #39808)
+msgctxt "#32289"
+msgid "Edition {0:d}"
 msgstr ""
