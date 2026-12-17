@@ -121,13 +121,19 @@ void CDVDOverlayContainer::SetTitleShift(std::optional<double> shift)
   m_titleShift = shift ? *shift : std::numeric_limits<double>::quiet_NaN();
 }
 
-double CDVDOverlayContainer::TimeFor(const CDVDOverlay& overlay, double pts) const
+double CDVDOverlayContainer::TimeFor(const CDVDOverlay& overlay,
+                                     double pts,
+                                     std::optional<double>* usedTitleShift) const
 {
+  if (usedTitleShift)
+    usedTitleShift->reset();
   if (!overlay.OnFileTime() || pts == DVD_NOPTS_VALUE)
     return pts;
   const double shift{m_titleShift};
-  return KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME::TimeFor(
-      pts, std::isnan(shift) ? std::nullopt : std::optional<double>(shift), overlay.FileOffset());
+  const std::optional<double> titleShift = std::isnan(shift) ? std::nullopt : std::optional<double>(shift);
+  if (usedTitleShift)
+    *usedTitleShift = titleShift;
+  return KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME::TimeFor(pts, titleShift, overlay.FileOffset());
 }
 
 void CDVDOverlayContainer::ClearFileLines()

@@ -42,9 +42,10 @@ void CVideoPlayerSubtitle::Flush()
 
 namespace
 {
-std::shared_ptr<CDVDOverlayGroup> InitialiseNewOverlayGroup(std::shared_ptr<CDVDOverlay>& overlay)
+std::shared_ptr<CDVDOverlayGroup> InitialiseNewOverlayGroup(std::shared_ptr<CDVDOverlay>& overlay,
+                                                           bool externalPgs)
 {
-  auto group{std::make_shared<CDVDOverlayGroup>()};
+  auto group{std::make_shared<CDVDOverlayGroup>(externalPgs)};
   group->iPTSStartTime = overlay->iPTSStartTime;
   group->iPTSStopTime = overlay->iPTSStopTime;
   group->bForced = overlay->bForced;
@@ -317,7 +318,8 @@ void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
       // (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME)
       if (m_fromFile)
         overlay->ToFileTime(pPacket->m_ptsOffset);
-      auto group{InitialiseNewOverlayGroup(overlay)};
+      const bool externalPgs = m_fromFile && m_streaminfo.codec == AV_CODEC_ID_HDMV_PGS_SUBTITLE;
+      auto group{InitialiseNewOverlayGroup(overlay, externalPgs)};
       while ((overlay = m_pOverlayCodec->GetOverlay()) != nullptr)
       {
         overlay->SetSubtitleStream(m_subtitleStream);
@@ -328,7 +330,7 @@ void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
         else
         {
           m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
-          group = InitialiseNewOverlayGroup(overlay);
+          group = InitialiseNewOverlayGroup(overlay, externalPgs);
         }
       }
       m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
