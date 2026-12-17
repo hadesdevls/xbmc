@@ -1481,10 +1481,18 @@ void CRenderManager::PrepareNextRender()
                                 std::chrono::steady_clock::now().time_since_epoch())
                                 .count() +
                             static_cast<int64_t>((pts - frameOnScreen) / DVD_TIME_BASE * 1e9);
-      // (Hades: the audio engine plays the sound of pts when the clock with its adjustment to
-      // the refreshes reaches it, CAudioSinkAE::GetClock(): that much sooner than dueNs)
-      dvWindow->VideoFrameChosen(
-          dueNs, dueNs - static_cast<int64_t>(m_dvdClock.GetVsyncAdjust() / DVD_TIME_BASE * 1e9));
+      // (Hades: the audio engine is to play the sound of pts when the clock with its adjustment to
+      // the refreshes reaches it, CAudioSinkAE::GetClock(): that much sooner than dueNs; it plays
+      // it sooner still by as much as it measured the sound ahead of that clock, which it leaves
+      // there without resampling while it is within the player's limit. Not known: no sound, or
+      // none placed yet, and no time for it)
+      const int64_t clockSoundNs =
+          dueNs - static_cast<int64_t>(m_dvdClock.GetVsyncAdjust() / DVD_TIME_BASE * 1e9);
+      double heard = 0.0;
+      const int64_t soundNs = m_dvdClock.GetAudioSyncError(heard)
+                                  ? clockSoundNs - static_cast<int64_t>(heard / DVD_TIME_BASE * 1e9)
+                                  : 0;
+      dvWindow->VideoFrameChosen(dueNs, soundNs);
     }
   };
 #endif
