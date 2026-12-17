@@ -26565,7 +26565,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadespcmlimit"; translated in Estuary (#52111)
 #: system/settings/settings.xml
 msgctxt "#59881"
-msgid "On (the default): sound that Hades decodes goes out in no more channels of PCM than your display says it takes (read from its EDID), whatever 'Number of channels' says. A TV that declares stereo gets stereo, and one that declares 6 channels gets 5.1. A display that declares PCM of 16 or 20 bits only gets 16 bits. This avoids silence from sound that the display cannot take. Off: decoded sound follows 'Number of channels' alone, in as many bits as the output offers, for a display that takes more than it declares. Passthrough is not affected."
+msgid "On (the default): sound that Hades decodes goes out in no more channels of PCM than your display says it takes (read from its EDID), whatever 'Number of channels' says. A TV that declares stereo gets stereo, and one that declares 6 channels gets 5.1. A display that declares PCM of 16 or 20 bits only gets 16 bits, and PCM goes out at a sample rate that the display declares (a track at another rate is converted to the nearest one). This avoids silence from sound that the display cannot take. Off: decoded sound follows 'Number of channels' alone, in as many bits and at the rates that the output offers, for a display that takes more than it declares. Passthrough is not affected."
 msgstr ""
 
 #. Hades: label of setting "audiooutput.hadessurroundtodolby"; translated in Estuary (#52112)

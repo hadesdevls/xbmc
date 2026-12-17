@@ -2753,6 +2753,24 @@ void CActiveAE::ApplySettingsToFormat(AEAudioFormat& format,
                 format.m_sampleRate);
     }
 
+    // Hades: at a rate that the display declares for LPCM (LimitRatesToDisplay())
+    const unsigned int rate = AE::PCM::PcmRateForDisplay(format.m_sampleRate, settings.pcmRates);
+    if (rate != format.m_sampleRate)
+    {
+      const std::string told =
+          settings.device + '|' + std::to_string(format.m_sampleRate) + '|' + std::to_string(rate);
+      if (told != m_rateLimitTold)
+      {
+        m_rateLimitTold = told;
+        CLog::Log(LOGINFO,
+                  "ActiveAE - the display of '{}' does not declare PCM at {} Hz: PCM goes out at "
+                  "{} Hz, the nearest rate that it declares (\"Limit PCM to what the display "
+                  "declares\")",
+                  settings.device, format.m_sampleRate, rate);
+      }
+      format.m_sampleRate = rate;
+    }
+
     // Hades: 16 bits for a display that takes PCM of fewer than 24 bits (LimitBitsToDisplay()):
     // the sink is asked for them, and does not fall back to more (CAESinkALSA::InitializeHW())
     if (settings.pcmIn16Bits)
@@ -4337,6 +4355,7 @@ void CActiveAE::LoadSettings()
   m_settings.channels = (m_sink.GetDeviceType(m_settings.device) == AE_DEVTYPE_IEC958) ? AE_CH_LAYOUT_2_0 : settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CHANNELS);
   LimitChannelsToDisplay();
   LimitBitsToDisplay();
+  LimitRatesToDisplay();
   m_settings.samplerate = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_SAMPLERATE);
 
   m_settings.stereoupmix = IsSettingVisible(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX) ? settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX) : false;
@@ -4775,6 +4794,25 @@ void CActiveAE::LimitBitsToDisplay()
                        "change of display mode"
                      : "its audio data");
   }
+}
+
+// Hades: PCM goes out at a sample rate that the display declares for LPCM
+// (AE::PCM::PcmRateForDisplay(), applied in ApplySettingsToFormat()). The HDA HDMI codec offers a
+// PCM device the rates of every format that the display declares (a TrueHD descriptor at 96 and
+// 192 kHz), and, for passthrough, those of the link of E-AC-3, TrueHD and DTS-HD (192 kHz, issue
+// #39): a track at a rate that the display does not take in LPCM went out at it as PCM. By the same
+// audio data as the channels (DisplayAudioOf(): kept through a change of display mode), and turned
+// off by the same "Limit PCM to what the display declares" (audiooutput.hadespcmlimit), for a
+// display that takes more than it says. Passthrough is not affected.
+void CActiveAE::LimitRatesToDisplay()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const bool fromDisplay =
+      (!advanced || advanced->m_audioPcmChannelsFromEld) &&
+      (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
+  m_settings.pcmRates = fromDisplay ? DisplayAudioOf(m_settings.device).pcmRates : 0;
 }
 
 AE::PCM::DisplayAudio CActiveAE::DisplayAudioOf(const std::string& device, bool* kept)

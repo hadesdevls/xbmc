@@ -182,6 +182,7 @@ void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info
   info.m_maxAc3Channels = audio.ac3;
   info.m_maxEac3Channels = audio.eac3;
   info.m_maxPcmBits = audio.pcmBits;
+  info.m_maxPcmRates = audio.pcmRates;
 
   const uint8_t *sad = data + 20 + header.monitor_name_length;
   for(uint8_t i = 0; i < header.sad_count; ++i)
