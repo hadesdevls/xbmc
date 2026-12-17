@@ -108,9 +108,17 @@ void CDisplayInfo::Parse()
               // Report the connected display's capability, not the current output mode.
               const auto* dv = di_cta_data_block_get_dolby_video(block);
               m_dolbyVision |= dv != nullptr;
-              // V0/V1 advertise Standard DV; V2 can advertise LLDV only.
+              // Native output is implemented for V2 blocks advertising the Standard
+              // interface only, the one both output backends accept (the i915/xe kernel
+              // patches reject V0/V1). V0/V1 and LLDV-only sinks keep ordinary playback.
               if (dv)
-                m_standardDolbyVision |= dv->v0 || dv->v1 || (dv->v2 && dv->v2->mode_standard);
+                m_standardDolbyVision |= dv->v2 && dv->v2->mode_standard;
+              break;
+            }
+            case DI_CTA_DATA_BLOCK_VIDEO_CAP:
+            {
+              const auto* cap = di_cta_data_block_get_video_cap(block);
+              m_rgbQuantizationSelectable |= cap && cap->selectable_rgb_quantization_range;
               break;
             }
             case DI_CTA_DATA_BLOCK_COLORIMETRY:

@@ -396,15 +396,41 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
 #ifdef HAVE_DVBRIDGE
 bool CWinSystemGbm::SupportsNativeDVOutput() const
 {
-  if (!m_info || !m_info->SupportsStandardDolbyVision() ||
-      !std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
-    return false;
-  const auto* mode = m_DRM->GetSelectedMode();
-  auto* connector = m_DRM->GetConnector();
-  return connector && connector->IsConnected() &&
-         connector->SupportsProperty("DVBRIDGE_DV_STANDARD_LAB") && mode &&
-         mode->hdisplay == 3840 && mode->vdisplay == 2160 &&
-         !(mode->flags & DRM_MODE_FLAG_INTERLACE);
+  const char* reason = nullptr;
+  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  auto backend = CDVBridgeState::Backend::NONE;
+  if (!m_info || !m_info->SupportsStandardDolbyVision())
+    reason = "the display does not advertise Dolby Vision Standard (VSVDB v2)";
+  else if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+    reason = "atomic modesetting is not in use";
+  else if (!connector || !connector->IsConnected())
+    reason = "no connected output";
+  else if ((backend = CDVBridgeState::GetBackend(*connector)) ==
+           CDVBridgeState::Backend::NONE)
+    reason = "the output driver has no Dolby Vision backend";
+  else if (backend == CDVBridgeState::Backend::NVIDIA &&
+           !m_info->SupportsRGBQuantizationSelection())
+    reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
+  else if (!mode || mode->hdisplay != 3840 || mode->vdisplay != 2160 ||
+           (mode->flags & DRM_MODE_FLAG_INTERLACE))
+    reason = "the output mode is not 3840x2160 progressive";
+
+  // Log the verdict once per change, for diagnosing why Dolby Vision is (not) used.
+  const std::string status =
+      reason ? std::string("unavailable: ") + reason
+             : std::string("available with the ") +
+                   (backend == CDVBridgeState::Backend::NVIDIA ? "NVIDIA" : "Intel") +
+                   " backend";
+  {
+    std::unique_lock lock(m_dvOutputStatusLock);
+    if (status != m_dvOutputStatus)
+    {
+      m_dvOutputStatus = status;
+      CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output {}", status);
+    }
+  }
+  return reason == nullptr;
 }
 
 bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)

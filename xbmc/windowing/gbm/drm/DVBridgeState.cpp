@@ -1,8 +1,33 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "DVBridgeState.h"
 #include "DRMAtomic.h"
+#include "DRMConnector.h"
+
+#include <cstdint>
 
 using namespace KODI::WINDOWING::GBM;
+
+namespace
+{
+// Dolby VSIF payload: IEEE OUI 00-D0-46 followed by 24 content bytes with only the Dolby
+// Vision signal bit set (no low latency, backlight, auxiliary or L11 data). These are the
+// bytes the Intel backend's kernel packs (hdmi_dolby_vendor_infoframe_pack); nvidia-drm adds
+// the InfoFrame header (type 0x81, version 1, length 27) and the checksum.
+constexpr uint8_t DOLBY_VSIF_PAYLOAD[27] = {0x46, 0xD0, 0x00, 0x02};
+
+// 1.0 in the S31.32 fixed point of NV_PLANE_DEGAMMA_MULTIPLIER and NV_CRTC_REGAMMA_DIVISOR.
+constexpr uint64_t NV_S31_32_ONE = uint64_t{1} << 32;
+} // namespace
+
+CDVBridgeState::Backend CDVBridgeState::GetBackend(CDRMConnector& connector)
+{
+  if (connector.SupportsProperty("DVBRIDGE_DV_STANDARD_LAB"))
+    return Backend::INTEL;
+  if (connector.GetType() == "HDMI-A" && connector.SupportsProperty("NV_HDMI_VSIF_METADATA") &&
+      connector.SupportsProperty("max bpc") && connector.SupportsProperty("dithering mode"))
+    return Backend::NVIDIA;
+  return Backend::NONE;
+}
 
 bool CDVBridgeState::Capture(CDRMAtomic& drm)
 {
@@ -13,7 +38,13 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
   auto* plane = drm.GetGuiPlane() ? drm.GetGuiPlane() : drm.GetVideoPlane();
   if (!connector || !crtc || !plane || (drm.GetGuiPlane() && drm.GetVideoPlane()))
     return false;
-  if (connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
+  const Backend backend = GetBackend(*connector);
+  if (backend == Backend::NONE)
+    return false;
+  if (backend == Backend::INTEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
+    return false;
+  // Nothing else may already be sending its own HDMI vendor InfoFrame through the property.
+  if (backend == Backend::NVIDIA && connector->GetPropertyValue("NV_HDMI_VSIF_METADATA") != 0)
     return false;
 
   std::vector<Property> saved;
@@ -29,7 +60,7 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
         return false;
       transport = *selected;
     }
-    Property property{object, name, *value, transport, {}};
+    Property property{object, name, *value, transport, {}, {}};
     if (blob && *value)
     {
       auto* original = drmModeGetPropertyBlob(drm.GetFileDescriptor(), *value);
@@ -45,12 +76,47 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
     return true;
   };
 
-  if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
-      !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
-      !save(connector, "max bpc", 8, true, false) ||
-      !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
-      !save(connector, "Colorspace", 0, true, false, "Default") ||
-      !save(crtc, "CTM", 0, false, true) ||
+  if (backend == Backend::INTEL)
+  {
+    if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
+        !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
+        !save(connector, "max bpc", 8, true, false) ||
+        !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
+        !save(connector, "Colorspace", 0, true, false, "Default"))
+      return false;
+  }
+  else
+  {
+    CDRMPropertyBlob vsif(drm.GetFileDescriptor(), DOLBY_VSIF_PAYLOAD, sizeof(DOLBY_VSIF_PAYLOAD));
+    if (!vsif.IsValid() || !save(connector, "NV_HDMI_VSIF_METADATA", vsif.Get(), true, true))
+      return false;
+    saved.back().transportBlob = std::move(vsif);
+
+    // No "Broadcast RGB" on nvidia-drm: RGB output is full range by default, and the AVI
+    // InfoFrame says so when the sink can select the RGB range (checked from the EDID).
+    if (!save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
+        !save(connector, "max bpc", 8, true, false) ||
+        !save(connector, "dithering mode", 0, true, false, "off") ||
+        !save(connector, "Colorspace", 0, true, false, "Default") ||
+        !save(crtc, "NV_CRTC_REGAMMA_TF", 0, false, false, "Default") ||
+        !save(crtc, "NV_CRTC_REGAMMA_LUT", 0, false, true) ||
+        !save(crtc, "NV_CRTC_REGAMMA_DIVISOR", NV_S31_32_ONE, false, false) ||
+        !save(crtc, "NV_CRTC_COLOR_PASSTHROUGH", 0, false, false) ||
+        !save(plane, "NV_INPUT_COLORSPACE", 0, false, false, "None") ||
+        !save(plane, "NV_HDR_STATIC_METADATA", 0, false, true) ||
+        !save(plane, "NV_PLANE_LMS_CTM", 0, false, true) ||
+        !save(plane, "NV_PLANE_LMS_TO_ITP_CTM", 0, false, true) ||
+        !save(plane, "NV_PLANE_ITP_TO_LMS_CTM", 0, false, true) ||
+        !save(plane, "NV_PLANE_BLEND_CTM", 0, false, true) ||
+        !save(plane, "NV_PLANE_DEGAMMA_TF", 0, false, false, "Default") ||
+        !save(plane, "NV_PLANE_DEGAMMA_LUT", 0, false, true) ||
+        !save(plane, "NV_PLANE_DEGAMMA_MULTIPLIER", NV_S31_32_ONE, false, false) ||
+        !save(plane, "NV_PLANE_TMO_LUT", 0, false, true) ||
+        !save(plane, "NV_PLANE_COLOR_PASSTHROUGH", 0, false, false))
+      return false;
+  }
+
+  if (!save(crtc, "CTM", 0, false, true) ||
       !save(crtc, "GAMMA_LUT", 0, false, true) ||
       !save(crtc, "DEGAMMA_LUT", 0, false, true) ||
       !save(crtc, "VRR_ENABLED", 0, false, false) ||
