@@ -453,9 +453,18 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           return;
         case CActiveAEDataProtocol::FREESTREAM:
           MsgStreamFree *msgStreamFree;
+          // The message carries the structure itself, as the handler of the configured states
+          // reads it. Read as a pointer to it, the stream was never found: it stayed in the list
+          // for good, and a leftover passthrough stream makes CreateStream() refuse every other.
           msgStreamFree = reinterpret_cast<MsgStreamFree*>(msg->data);
           DiscardStream(msgStreamFree->stream);
           msg->Reply(CActiveAEDataProtocol::ACC);
+          // the sink may open without the stream: do not wait for the next retry
+          if (m_state == AE_TOP_ERROR)
+          {
+            m_extErrorRetries = 0;
+            m_extTimeout = 0ms;
+          }
           return;
         case CActiveAEDataProtocol::FREESOUND:
           sound = *(CActiveAESound**)msg->data;
@@ -525,6 +534,24 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
             }
             return;
 
+          // see AE_TOP_ERROR
+          case CActiveAEControlProtocol::DISPLAYLOST:
+            msg->Reply(CActiveAEControlProtocol::ACC);
+            return;
+
+          default:
+            break;
+        }
+      }
+      else if (port == &m_dataPort)
+      {
+        switch (signal)
+        {
+          // see AE_TOP_ERROR
+          case CActiveAEDataProtocol::NEWSTREAM:
+            msg->Reply(CActiveAEDataProtocol::ERR);
+            return;
+
           default:
             break;
         }
@@ -549,6 +576,25 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           case CActiveAEControlProtocol::RECONFIGURE:
             m_extErrorRetries = 0;
             m_extTimeout = 0ms;
+            return;
+          // There is no sink to suspend. Without an answer the caller, which is the thread of the
+          // user interface, waits five seconds at every change of the display mode.
+          case CActiveAEControlProtocol::DISPLAYLOST:
+            msg->Reply(CActiveAEControlProtocol::ACC);
+            return;
+          default:
+            break;
+        }
+      }
+      else if (port == &m_dataPort)
+      {
+        switch (signal)
+        {
+          // No stream can be served without a sink. Without an answer the caller waits ten seconds
+          // and fails all the same, even when the sink is back by then, because the request is
+          // dropped here. A caller that wants to wait for the sink asks again.
+          case CActiveAEDataProtocol::NEWSTREAM:
+            msg->Reply(CActiveAEDataProtocol::ERR);
             return;
           default:
             break;
@@ -1133,6 +1179,7 @@ void CActiveAE::Process()
   {
     gotMsg = false;
     timer.Set(m_extTimeout);
+    m_noSink = m_state == AE_TOP_ERROR || m_state == AE_TOP_WAIT_PRECOND;
 
     if (m_bStateMachineSelfTrigger)
     {
