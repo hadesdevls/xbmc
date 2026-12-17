@@ -7268,3 +7268,8 @@ msgstr ""
 msgctxt "#55820"
 msgid "Dolby Vision plays as HDR10 here: the last check of the Dolby Vision output found that this graphics card changes the picture on this output. To check it again: LibreELEC settings > System > Check this setup > Check the Dolby Vision output."
 msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#55841"
+msgid "This Dolby Vision video was stopped: its picture could not be rebuilt on this output, and without that its colours would be wrong. The details are in the log."
+msgstr ""

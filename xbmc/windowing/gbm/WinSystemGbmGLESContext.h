@@ -465,8 +465,11 @@ public:
   void SceneOf(const CDVBridgeGLES::Layer& layer, dvbridge_plain& plain);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
-  //! It failed: not used again in this video (any thread)
+  //! It failed: not used again in this video (any thread). Hades: where the base layer of the stream
+  //! is no picture by itself, it is kept and the video stops (DVBRIDGE::ConversionGivenUpOf())
   void DisableDVConversion(const char* reason);
+  //! Hades: ... that happened in this video (DVBRIDGE::ConversionWithheld())
+  bool DVConversionWithheld() const { return m_dvConvertWithheld; }
   //! Hades: the output did not take HDR10 for a picture rebuilt for it: the pictures that follow are
   //! rebuilt for SDR where that can be done (OpenGL ES 3; the decoder decides it for its stream,
   //! DVBRIDGE::ConversionTargetOf()), and the conversion is given up only where it cannot (any
@@ -977,6 +980,7 @@ private:
   //! where it cannot be (render thread)
   CDVBridgeGLES* ConversionBridge(bool dolbyVision);
   std::atomic<bool> m_dvConvertDisabled{false};
+  std::atomic<bool> m_dvConvertWithheld{false}; //!< see DisableDVConversion()
   std::atomic<bool> m_dvConvertHdr10Refused{false}; //!< see RefuseDVConversionHdr10()
   std::atomic<bool> m_dvConvertDisplay{false}; //!< see SupportsDVConversion()
   std::atomic<bool> m_dvConvertSdr{false}; //!< see SupportsDVConversionToSdr()

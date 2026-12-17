@@ -1382,6 +1382,34 @@ constexpr bool ConversionRepeats(bool sameRun, bool showsBase)
   return sameRun || !showsBase;
 }
 
+/*!
+ * \brief Hades: what follows where the reconstruction of a Dolby Vision stream is given up in a video
+ *        (ConversionFailed(): two seconds of film of pictures that could not be reconstructed, an
+ *        output that did not take what they were rebuilt for)
+ *
+ * Where its base layer is a picture by itself (BaseLayerIsKnownPicture(): HDR10, SDR or HLG), the
+ * video plays as Kodi plays it, from that picture. Where it is not (profile 5, profile 10 and 20
+ * with compatibility 0: IPTPQc2 with reshaping) or that is not known, Kodi's way would show the base
+ * layer in the wrong colours (green and purple) for the rest of the video, the colours that the
+ * choice of output never offers for such a stream (OutputChoiceOffered()): the bridge is kept, the
+ * last picture rebuilt stays where nothing else is, the base layer is never drawn, and the video
+ * stops with a notification, the place kept. Neither a picture in false colours nor a video that
+ * goes on as a still or a black screen.
+ * \param profile the profile of the stream (0 where it is not known)
+ * \param compatibility its base layer signal compatibility
+ */
+enum class ConversionGivenUp
+{
+  AS_KODI_PLAYS_IT, //!< the base layer, a picture by itself, drawn by Kodi's own way
+  STOPPED, //!< the video stops: no picture of it can be shown in its colours
+};
+
+constexpr ConversionGivenUp ConversionGivenUpOf(int profile, int compatibility)
+{
+  return BaseLayerIsKnownPicture(profile, compatibility) ? ConversionGivenUp::AS_KODI_PLAYS_IT
+                                                         : ConversionGivenUp::STOPPED;
+}
+
 //! Hades: what the picture of a Dolby Vision stream that is not sent natively is reconstructed for
 enum class ConversionTarget
 {
@@ -1685,8 +1713,12 @@ bool Stereo3DAsSdrOf(const CDVDStreamInfo& stream);
 //! what it was decoded for (HDR10, or SDR: VideoPicture::doviConvertSdr, and then, Hades, by the
 //! tone mapping method of its video now: SdrConversionHolds()).
 bool WantsConversion(const VideoPicture* picture, int toneMapMethod);
-//! Such pictures could not be shown (the renderer says so): not tried again in this video.
+//! Such pictures could not be shown (the renderer says so): not tried again in this video. Hades:
+//! where the base layer is no picture by itself, the video stops instead (ConversionGivenUpOf()).
 void ConversionFailed(const char* reason);
+//! Hades: ... it was given up in this video where its base layer is no picture by itself: the video
+//! is stopping, and no renderer draws that base layer meanwhile (CLinuxRendererGLES::Render())
+bool ConversionWithheld();
 //! Hades: the output did not take HDR10 for a picture rebuilt for it: rebuilt for SDR from there on
 //! where that can be (CWinSystemGbmGLESContext::RefuseDVConversionHdr10()), else as ConversionFailed()
 void ConversionHdr10Refused(const char* reason);
