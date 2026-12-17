@@ -198,6 +198,38 @@ static bool IsTransientCurlError(CURLcode result)
          result == CURLE_RECV_ERROR || result == CURLE_SEND_ERROR;
 }
 
+// Hades: a request that is not a read (a HEAD, a listing, an upload) runs on the multi handle of its
+// session, as the reads do, not with curl_easy_perform(). That one gives the easy handle a multi
+// handle of its own, which libcurl cleans up when the handle is next added to its session's multi
+// handle for a read (CReadState::Connect()), and that cleanup waits for the name lookups the request
+// left running: with a resolver that never answers IPv6 queries, 10 s per nameserver after the
+// request itself was answered over IPv4, before the read could start. The connection of the request
+// also stays in the session's pool for the read that follows.
+static CURLcode PerformInSession(CURL_HANDLE* easyHandle)
+{
+  CURLM* multiHandle = g_curlInterface.session_multi(easyHandle);
+  if (!multiHandle || g_curlInterface.multi_add_handle(multiHandle, easyHandle) != CURLM_OK)
+    return g_curlInterface.easy_perform(easyHandle);
+
+  CURLcode result = CURLE_FAILED_INIT;
+  int running = 1;
+  while (running)
+  {
+    if (g_curlInterface.multi_perform(multiHandle, &running) != CURLM_OK)
+      break;
+    if (running)
+      g_curlInterface.multi_poll(multiHandle, 1000);
+  }
+  int left = 0;
+  while (const CURLMsg* msg = g_curlInterface.multi_info_read(multiHandle, &left))
+  {
+    if (msg->msg == CURLMSG_DONE && msg->easy_handle == easyHandle)
+      result = msg->data.result;
+  }
+  g_curlInterface.multi_remove_handle(multiHandle, easyHandle);
+  return result;
+}
+
 static CURLcode PerformWithTransientRetries(CURL_HANDLE* easyHandle,
                                             const CURL& url,
                                             const char* functionName)
@@ -208,7 +240,7 @@ static CURLcode PerformWithTransientRetries(CURL_HANDLE* easyHandle,
   CURLcode result = CURLE_OK;
   for (int attempt = 0; attempt <= maxRetries; ++attempt)
   {
-    result = g_curlInterface.easy_perform(easyHandle);
+    result = PerformInSession(easyHandle);
     if (!IsTransientCurlError(result) || attempt == maxRetries)
       break;
 
