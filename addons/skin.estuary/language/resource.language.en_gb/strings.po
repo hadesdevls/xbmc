@@ -2159,7 +2159,7 @@ msgstr ""
 #: xbmc/filesystem/BlurayJava.cpp
 #. Why Blu-ray Java (BD-J) menus cannot run: the system has no BD-J service (core #39866)
 msgctxt "#32119"
-msgid "The Java menus of Blu-ray discs cannot run on this system: the part that runs them is not installed."
+msgid "This system cannot run the Java menus of Blu-ray discs: a disc that has them plays its longest title, usually the film, without its menus."
 msgstr ""
 
 #: xbmc/filesystem/BlurayJava.cpp

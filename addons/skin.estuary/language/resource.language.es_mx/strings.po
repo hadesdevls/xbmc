@@ -2535,8 +2535,8 @@ msgstr "Dolby Vision medido de la imagen HDR10"
 #: xbmc/filesystem/BlurayJava.cpp
 #. Why Blu-ray Java (BD-J) menus cannot run: the system has no BD-J service (core #39866)
 msgctxt "#32119"
-msgid "The Java menus of Blu-ray discs cannot run on this system: the part that runs them is not installed."
-msgstr "Los menús Java de los discos Blu-ray no pueden ejecutarse en este sistema: no está instalada la parte que los ejecuta."
+msgid "This system cannot run the Java menus of Blu-ray discs: a disc that has them plays its longest title, usually the film, without its menus."
+msgstr "Este sistema no puede ejecutar los menús Java de los discos Blu-ray: un disco que los tenga reproduce su título más largo, normalmente la película, sin sus menús."
 
 #: xbmc/filesystem/BlurayJava.cpp
 #. Why Blu-ray Java (BD-J) menus cannot run: the BD-J service is installed and not running (core #39867)
