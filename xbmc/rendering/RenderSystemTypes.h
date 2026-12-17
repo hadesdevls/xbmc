@@ -31,5 +31,9 @@ enum class RenderStereoMode
 
   // Pseudo modes
   AUTO = 100,
+  //! Hades: side by side with each eye whole, in a mode twice as wide as a picture (AR glasses at
+  //! 3840x1080 or 3840x1200, a display that takes 7680x2160): chosen by the user, drawn as
+  //! SPLIT_VERTICAL (KODI::GUILIB::STEREO_OUTPUT::DrawnFor())
+  SPLIT_VERTICAL_FULL = 101,
   UNDEFINED = 999,
 };

@@ -420,6 +420,8 @@ public:
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
   RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted, bool automatic) override;
+  bool OffersStereoWholeEyes() const override { return true; }
+  bool SetStereoWholeEyes(bool asked) override;
   /*!
    * \brief Hades: whether the display is told SDR while an SDR picture goes out in BT.2020
    *        (KODI::UTILS::SDRWIDE)
@@ -1249,6 +1251,18 @@ private:
                        STEREO::Allowed& allowed,
                        const char*& reason,
                        bool drawing) const;
+  //! Hades: the 2D modes of the display, for the outputs of 3D that are 2D modes (interlaced, side by
+  //! side with each eye whole: STEREO::OwnSizeMode(), STEREO::WholeEyesMode()), with what the
+  //! whitelist allows; whatever "Switch the display to 3D (HDMI)" says, which is about the 3D modes
+  //! \param drawing as for GetStereoOffers()
+  bool GetPlainOffers(std::vector<STEREO::Offer>& offers,
+                      STEREO::Allowed& allowed,
+                      bool drawing) const;
+  //! Hades: marks the 2D modes that the whitelist of modes has (STEREO::Offer::whitelisted)
+  static void MarkWhitelisted(std::vector<STEREO::Offer>& offers);
+  //! Hades: the output of interlaced for a resolution: its 2D mode, or one of the display's own size
+  //! (STEREO::OwnSizeMode()); as GetStereoOutputMode()
+  bool InterlacedOutputMode(RESOLUTION res, RESOLUTION_INFO& info);
   //! Hades: why a display that takes 3D gets no 3D mode on this DisplayPort output, by what is
   //! behind it (DV_DUAL_MODE::WhyNoStereo()); nothing where that is not the reason
   const char* StereoAdaptorReason() const;
@@ -1311,6 +1325,8 @@ private:
   //! Hades: the eyes are drawn one above the other only for frame packing, from a side-by-side
   //! source (GetStereoOutputArrangement()); for ArrangementToChoose()
   std::atomic<bool> m_stereoDrawnForFramePacking{false};
+  //! Hades: side by side is asked to go out with each eye whole (SetStereoWholeEyes())
+  std::atomic<bool> m_stereoWholeEyes{false};
   //! Hades: the arrangement that the next 3D layout is chosen for (STEREO::ArrangementToChoose())
   STEREO::Arrangement ArrangementToChoose(RenderStereoMode drawn) const;
   //! What the display says of 3D, under m_infoLock (other threads ask): the modes of its

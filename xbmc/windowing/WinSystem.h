@@ -393,6 +393,23 @@ public:
   }
 
   /*!
+   * \brief Hades: side by side with each eye whole (RenderStereoMode::SPLIT_VERTICAL_FULL) is offered:
+   *        the window system can set a mode twice as wide as a picture for it (GetStereoOutputMode())
+   */
+  virtual bool OffersStereoWholeEyes() const { return false; }
+
+  /*!
+   * \brief Hades: whether side by side is to go out with each eye whole, in a mode twice as wide as a
+   *        picture at the refresh rate of the resolution, where the display has one; else as side by
+   *        side (GetStereoOutputMode()). Set before the mode is applied, and by any change of the
+   *        3D mode made elsewhere (not asked: false).
+   * \return whether side by side goes out with each eye whole for the resolution of the video now:
+   *         its frame is that wide already (asked for or not), or it is asked for and the display has
+   *         such a mode at its refresh rate
+   */
+  virtual bool SetStereoWholeEyes(bool asked) { return false; }
+
+  /*!
    * \brief Hades: whether the display says that it takes stereoscopic 3D
    *
    * What it said when Kodi started on it, as with what it says of HDR; where the window system

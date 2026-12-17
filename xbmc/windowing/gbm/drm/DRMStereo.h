@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "guilib/StereoOutputChoice.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -484,6 +486,62 @@ inline Choice Choose(std::span<const Offer> offers,
   if (!allowed.doubleRate || std::fabs(allowed.pictureRate - own.refresh) >= 0.01)
     return {};
   return DETAIL::ChooseAtRate(offers, own, 2.0 * own.refresh, arrangement, allowed);
+}
+
+/*!
+ * \brief Hades: the 2D mode for side by side with each eye whole, for a mode of the display: twice as
+ * wide, as tall, at its refresh rate and as progressive as it, and a frame that holds two whole
+ * pictures (KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame()): 3840x1080 for 1920x1080, 3840x1200 for
+ * 1920x1200, 7680x2160 for 3840x2160. With a whitelist, only one of it (Offer::whitelisted). -1 where
+ * the display has none (most TVs and projectors: their EDID names no such mode). Nothing tells the
+ * display: such a mode is a 2D mode, whose halves it shows to each eye (AR glasses) or as it does.
+ */
+inline int WholeEyesMode(std::span<const Offer> offers, int base, const Allowed& allowed)
+{
+  const auto own =
+      std::ranges::find_if(offers, [base](const Offer& offer) { return offer.base == base; });
+  if (base < 0 || own == offers.end())
+    return -1;
+  for (const Offer& offer : offers)
+  {
+    if (offer.width == 2 * own->width && offer.height == own->height &&
+        offer.interlaced == own->interlaced && std::fabs(offer.refresh - own->refresh) < 0.01 &&
+        KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(offer.width, offer.height) &&
+        (allowed.otherSize || offer.whitelisted))
+      return offer.base;
+  }
+  return -1;
+}
+
+/*!
+ * \brief Hades: the 2D mode for interlaced, for a mode of the display: of the display's own size (the
+ * size of its preferred mode, which a passive 3D TV gives as that of its screen), at the refresh rate
+ * of the mode and as progressive as it, so that each line of the frame is a line of the screen (a
+ * display that scales the picture puts lines of both eyes into one, and shows no 3D). -1 where the
+ * mode is of that size already, or the display has none of it at that rate (with a whitelist, none of
+ * it: Offer::whitelisted)
+ * \param preferred the index of the display's preferred mode (CDRMUtils::GetPreferredModeIndex())
+ */
+inline int OwnSizeMode(std::span<const Offer> offers,
+                       int base,
+                       int preferred,
+                       const Allowed& allowed)
+{
+  const auto own =
+      std::ranges::find_if(offers, [base](const Offer& offer) { return offer.base == base; });
+  const auto native = std::ranges::find_if(offers, [preferred](const Offer& offer)
+                                           { return offer.base == preferred; });
+  if (base < 0 || preferred < 0 || own == offers.end() || native == offers.end() ||
+      (own->width == native->width && own->height == native->height))
+    return -1;
+  for (const Offer& offer : offers)
+  {
+    if (offer.width == native->width && offer.height == native->height &&
+        offer.interlaced == own->interlaced && std::fabs(offer.refresh - own->refresh) < 0.01 &&
+        (allowed.otherSize || offer.whitelisted))
+      return offer.base;
+  }
+  return -1;
 }
 
 /*!

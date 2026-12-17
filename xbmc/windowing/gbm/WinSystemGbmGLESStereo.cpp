@@ -22,6 +22,8 @@
 #include "windowing/GraphicContext.h"
 
 #include <algorithm>
+#include <memory>
+#include <string>
 
 using namespace KODI::WINDOWING::GBM;
 
@@ -102,6 +104,64 @@ int CWinSystemGbmGLESContext::Stereo3DChoiceSetting()
   return settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADES3DCOLOUR)
              ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADES3DCOLOUR)
              : 0;
+}
+
+bool CWinSystemGbmGLESContext::DrawsInterlacedAsTopAndBottom() const
+{
+  // (before the context is made, for the lists of the settings at start: as with OpenGL ES 3, which
+  // the drivers of the image give; once it is made, as it is)
+  if (!m_bRenderCreated)
+    return true;
+  unsigned int major = 0;
+  unsigned int minor = 0;
+  GetRenderVersion(major, minor);
+  return m_renderableType == EGL_OPENGL_ES3_BIT && major >= 3;
+}
+
+bool CWinSystemGbmGLESContext::SupportsStereo(RenderStereoMode mode) const
+{
+  // Hades: interlaced, for a passive 3D display, where its lines can be interleaved (CStereoRowInterleave)
+  if (mode == RenderStereoMode::INTERLACED)
+    return DrawsInterlacedAsTopAndBottom();
+  return CRenderSystemGLES::SupportsStereo(mode);
+}
+
+void CWinSystemGbmGLESContext::InterleaveStereoRows()
+{
+  if (GetGfxContext().GetStereoMode() != RenderStereoMode::INTERLACED ||
+      !DrawsInterlacedAsTopAndBottom())
+    return;
+  if (!m_stereoRows)
+    m_stereoRows = std::make_unique<CStereoRowInterleave>();
+  std::string why;
+  const bool done = m_stereoRows->Apply(0, m_width, m_height, why);
+  // (said once each way, and for each size)
+  const std::string told =
+      done ? "interleaved " + std::to_string(m_width) + "x" + std::to_string(m_height) : why;
+  if (told == m_stereoRowsTold)
+    return;
+  m_stereoRowsTold = told;
+  if (done)
+    CLog::Log(
+        LOGINFO,
+        "3D interlaced: each frame of {}x{} is drawn top and bottom and its lines interleaved "
+        "as it goes out, the left eye on the first line and every other one, each line copied "
+        "whole",
+        m_width, m_height);
+  else
+    CLog::Log(
+        LOGERROR,
+        "3D interlaced: the lines of the eyes could not be interleaved ({}): the frame goes out "
+        "top and bottom, as it is drawn",
+        why);
+}
+
+void CWinSystemGbmGLESContext::ReleaseStereoRows()
+{
+  if (m_stereoRows)
+    m_stereoRows->Release();
+  m_stereoRows.reset();
+  m_stereoRowsTold.clear();
 }
 
 #ifdef HAVE_DVBRIDGE

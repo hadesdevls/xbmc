@@ -96,6 +96,13 @@ public:
   const std::string& GetRenderVersionString() const { return m_RenderVersion; }
   virtual bool SupportsNPOT(bool dxt) const;
   virtual bool SupportsStereo(RenderStereoMode mode) const;
+  /*!
+   * \brief Hades: whether interlaced (RenderStereoMode::INTERLACED) is drawn as over/under, each eye
+   *        in its half of the frame, and the lines of the two halves are interleaved when the frame
+   *        goes out (GBM with OpenGL ES 3: CStereoRowInterleave). Else Kodi's own way, where the render
+   *        system has one: each eye drawn through a mask of lines.
+   */
+  virtual bool DrawsInterlacedAsTopAndBottom() const { return false; }
   unsigned int GetMaxTextureSize() const { return m_maxTextureSize; }
   unsigned int GetMinDXTPitch() const { return m_minDXTPitch; }
 
