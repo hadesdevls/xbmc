@@ -452,6 +452,13 @@ public:
    */
   virtual bool HasStereoDisplay() { return false; }
 
+  /*!
+   * \brief Hades: whether the display shows two pictures side by side by itself, one to each eye
+   *        (KODI::GUILIB::STEREO_OUTPUT::ShowsTwoPictures(): AR glasses switched to 3D), from the
+   *        modes that the resolutions were last made of. Asked from any thread, as HasStereoDisplay().
+   */
+  virtual bool ShowsTwoPictures() { return false; }
+
   // text input interface
   virtual std::string GetClipboardText(void);
 

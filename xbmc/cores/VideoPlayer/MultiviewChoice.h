@@ -1013,7 +1013,8 @@ constexpr BaseEye EyeOfBaseView(BaseEye container, PictureEye stream)
 
 //! The values of the setting for the two views (videoplayer.hades3dmvc): never,
 inline constexpr int SETTING_OFF = 0;
-//! ... where the display says that it takes stereoscopic 3D,
+//! ... where the display says that it takes stereoscopic 3D, or shows two pictures side by side
+//! (Hades: CWinSystem::ShowsTwoPictures(), AR glasses in 3D),
 inline constexpr int SETTING_AUTOMATIC = 1;
 //! ... on any display
 inline constexpr int SETTING_ALWAYS = 2;

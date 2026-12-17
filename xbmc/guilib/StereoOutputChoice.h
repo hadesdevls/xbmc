@@ -10,6 +10,8 @@
 
 #include "rendering/RenderSystemTypes.h"
 
+#include <span>
+
 namespace KODI::GUILIB::STEREO_OUTPUT
 {
 /*!
@@ -144,6 +146,54 @@ constexpr RenderStereoMode DrawnFor(RenderStereoMode asked)
 constexpr bool WholeEyesFrame(int width, int height)
 {
   return height > 0 && width >= 3 * height;
+}
+
+//! (Hades) The size of a 2D mode of the display (ShowsTwoPictures())
+struct FrameSize
+{
+  int width{0};
+  int height{0};
+};
+
+/*!
+ * \brief (Hades) Whether the display shows two pictures side by side by itself, one to each eye: every
+ * 2D mode that it names is a frame of two whole pictures (WholeEyesFrame()), and it does not say that
+ * it takes stereoscopic 3D
+ *
+ * AR glasses switched to 3D come back as another display, whose EDID names that one frame (3840x1080,
+ * 3840x1200) and no 3D: each half of it goes to one eye. On such a display nothing drawn across the
+ * frame is seen whole: the menus, and a 2D video, are cut in two, one half to each eye. A display that
+ * also shows 2D names modes of an ordinary shape next to such a frame (a 32:9 monitor names 16:9 and
+ * older modes too, a TV that takes 7680x2160 names 3840x2160), and a 3D TV or projector says that it
+ * takes 3D: none of them is taken for one. The second view of a 3D video (the automatic setting of the
+ * two views, KODI::MULTIVIEW::Allowed()) and the interface side by side
+ * (CStereoscopicsManager::SetStereoMode(), OnTwoPictureDisplay()) follow it.
+ * \param modes the sizes of the display's 2D modes
+ * \param takesStereo the display says that it takes stereoscopic 3D (CWinSystem::HasStereoDisplay())
+ */
+constexpr bool ShowsTwoPictures(std::span<const FrameSize> modes, bool takesStereo)
+{
+  if (takesStereo || modes.empty())
+    return false;
+  for (const FrameSize& mode : modes)
+  {
+    if (!WholeEyesFrame(mode.width, mode.height))
+      return false;
+  }
+  return true;
+}
+
+/*!
+ * \brief (Hades) The layout drawn on a display that shows two pictures (ShowsTwoPictures()), where the
+ * setting lets the interface follow it (videoscreen.hadestwopictures): no 3D (off) is drawn side by
+ * side, so that each eye sees the whole interface, and a 2D video whole, each eye whole in its half;
+ * any other mode is drawn as it was asked for (a 3D mode of the user, 2D of one view of a 3D video)
+ * \param drawn the layout that would be drawn
+ * \param twoPictures the display shows two pictures and the setting lets the interface follow it
+ */
+constexpr RenderStereoMode OnTwoPictureDisplay(RenderStereoMode drawn, bool twoPictures)
+{
+  return twoPictures && drawn == RenderStereoMode::OFF ? RenderStereoMode::SPLIT_VERTICAL : drawn;
 }
 
 /*!

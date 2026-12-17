@@ -38,15 +38,17 @@ bool KODI::MULTIVIEW::DiscSecondViewWanted(const char** why)
   CWinSystemBase* const winSystem = CServiceBroker::GetWinSystem();
 
   Player player;
-  player.allowed = Allowed(setting, winSystem && winSystem->HasStereoDisplay());
+  // (Hades: a display that shows two pictures side by side, AR glasses in 3D, shows 3D too)
+  player.allowed = Allowed(setting, winSystem && (winSystem->HasStereoDisplay() ||
+                                                  winSystem->ShowsTwoPictures()));
   player.decoder = avcodec_find_decoder_by_name(DECODER_NAME) != nullptr;
   player.mono = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_STEREOSCOPICPLAYBACKMODE) ==
                 STEREOSCOPIC_PLAYBACK_MODE_MONO;
 
   if (why && !DiscWanted(player))
     *why = !player.allowed && setting == SETTING_AUTOMATIC
-               ? "the setting for the two views is on automatic and the display does not say "
-                 "that it takes 3D"
+               ? "the setting for the two views is on automatic, and the display does not say "
+                 "that it takes 3D nor shows two pictures side by side"
            : !player.allowed ? "the setting for the two views is off"
            : !player.decoder ? "this build has no decoder for the two views"
                              : "stereoscopic videos are set to be played as 2D";
