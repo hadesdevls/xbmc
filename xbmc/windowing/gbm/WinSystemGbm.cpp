@@ -2036,6 +2036,9 @@ void CWinSystemGbm::NotifyLimitedInput()
 
 void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
 {
+  // Hades: what the commits before this one did with a change of the HDR signalling
+  SettleHDR();
+
   if (m_videoLayerBridge && !videoLayer)
   {
     // disable video plane when video layer no longer is active
@@ -2315,6 +2318,8 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   auto connector = drm->GetConnector();
   if (!connector)
     return false;
+  // (Hades: from what the kernel has, where a change before this one is not settled yet)
+  SettleHDR();
 
   // Only enable HDR for PQ (HDR10/HDR10+/DV) or HLG transfer functions
   std::optional<KODI::UTILS::Eotf> want;
@@ -2447,8 +2452,9 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
     }
   } request{*this, *drm, *connector, hdr_metadata, *settings};
 
-  const CHDRSignal::Outcome outcome = CHDRSignal::Request(
-      m_eotf, m_hdrBlob, m_queuedHdrMetadata, want, display, !videoPicture, request);
+  const CHDRSignal::Outcome outcome =
+      CHDRSignal::Request(m_eotf, m_hdrBlob, m_queuedHdrMetadata, want, display, !videoPicture,
+                          request, &m_hdrBefore, drm->RequestGeneration());
   if (CHDRSignal::Tell(want, outcome, m_hdrTold))
     CLog::Log(LOGINFO, "HDR output: no HDR signalling for this {} video: {}",
               eotf == KODI::UTILS::Eotf::HLG ? "HLG" : "PQ", CHDRSignal::Why(outcome.reason));
@@ -2472,11 +2478,51 @@ void CWinSystemGbm::RequeueOutputProperties()
   if (m_queuedColorspace)
     drm->AddProperty(connector, "Colorspace", *m_queuedColorspace);
   if (m_queuedHdrMetadata)
+  {
     drm->AddProperty(connector, "HDR_OUTPUT_METADATA", *m_queuedHdrMetadata);
+    // (Hades: a change of it that waits is carried by this request now)
+    CHDRSignal::Requeued(m_hdrBefore, drm->RequestGeneration());
+  }
   // (Hades: ... and with HDR metadata, what SetHDR() takes away with them)
   if (m_queuedHdrMetadata && *m_queuedHdrMetadata)
     DropEndedStereoInfoFrame();
   drm->AllowModeset();
+}
+
+void CWinSystemGbm::SettleHDR()
+{
+  if (!m_hdrBefore)
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm)
+    return;
+  const auto* connector = drm->GetConnector();
+  const KODI::UTILS::Eotf asked = m_eotf;
+  const auto settled =
+      CHDRSignal::Settle(m_eotf, m_hdrBlob, m_queuedHdrMetadata, m_hdrBefore,
+                         drm->RequestGeneration(),
+                         [connector]
+                         {
+                           return connector ? connector->ReadPropertyValue("HDR_OUTPUT_METADATA")
+                                            : std::optional<uint64_t>{};
+                         });
+  const auto name = [](KODI::UTILS::Eotf eotf)
+  {
+    return eotf == KODI::UTILS::Eotf::PQ    ? "PQ"
+           : eotf == KODI::UTILS::Eotf::HLG ? "HLG"
+                                            : "no HDR";
+  };
+  if (settled == CHDRSignal::Settled::REFUSED)
+    CLog::Log(LOGWARNING,
+              "HDR output: the commit that carried the HDR signalling ({}) did not go out (the "
+              "driver refused it): the output signals what it did before ({}), and so does the "
+              "state of Kodi",
+              name(asked), name(m_eotf));
+  else if (settled == CHDRSignal::Settled::OTHER)
+    CLog::Log(LOGWARNING,
+              "HDR output: the connector has other HDR metadata than Kodi asked for ({}): the state "
+              "of Kodi is what it has ({})",
+              name(asked), name(m_eotf));
 }
 
 std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DisplayInfo() const

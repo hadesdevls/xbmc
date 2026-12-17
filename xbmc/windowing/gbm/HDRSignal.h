@@ -41,8 +41,11 @@ namespace GBM
  *   queued is taken away (where none is, nothing is queued: no modeset that changes nothing);
  * - where not even that can be queued, the state stays as it was, since it is what the kernel
  *   still has, and the blob stays alive while its id may be queued again.
- * Whether a commit that carries the request is then accepted is not decided here (a refused
- * commit falls back to the request before it: CDRMAtomic).
+ * Whether a commit that carries the request is then accepted is not known here: a commit that the
+ * driver refuses, or whose test it refuses (the frame then goes out with the request before it:
+ * CDRMAtomic), leaves the output as it was. So the state before a change is kept (Before), with
+ * its blob, until the request that carries the change is finished; then the state is what the
+ * kernel has (Settle()): the change, or the state before it again.
  *
  * Nothing of DRM is here: a test runs it on the host, with doubles of the request and the blob.
  */
@@ -80,6 +83,30 @@ public:
     bool Sent() const { return reason == Reason::SENT; }
   };
 
+  /*!
+   * \brief The state before changes that are not known to have gone out yet: what GetEotf() said,
+   *        the blob (alive: the kernel may still have its id, and a modeset queues it again), the
+   *        value queued, and the generation of the request that carries the changes
+   *        (CDRMAtomic::RequestGeneration())
+   */
+  template<typename Blob>
+  struct Before
+  {
+    UTILS::Eotf eotf = UTILS::Eotf::TRADITIONAL_SDR;
+    Blob blob;
+    std::optional<uint64_t> queued;
+    uint64_t request = 0;
+  };
+
+  //! What Settle() found
+  enum class Settled
+  {
+    NOTHING, //!< no change waits, or its request is not finished yet
+    TAKEN, //!< the kernel has the change (or could not be asked: taken as made)
+    REFUSED, //!< the kernel has the state before it: the commit did not carry it
+    OTHER, //!< the kernel has neither: the state is what it has
+  };
+
   //! Whether the output can be asked for the HDR of a picture: SENT where it can
   static Reason Admit(const Display& display)
   {
@@ -106,6 +133,8 @@ public:
    *        the driver does not); Queue(value) adds HDR_OUTPUT_METADATA = value to it, false when
    *        it was not; Modeset() makes its commit a modeset; Along() queues what goes with HDR
    *        metadata of a picture.
+   * \param before where the state before a change that is queued is kept until Settle(), and
+   *        request the generation of the request that it goes in (none: the state changes for good)
    */
   template<typename Blob, typename Out>
   static Outcome Request(UTILS::Eotf& eotf,
@@ -114,7 +143,9 @@ public:
                          std::optional<UTILS::Eotf> want,
                          const Display& display,
                          bool always,
-                         Out& out)
+                         Out& out,
+                         std::optional<Before<Blob>>* before = nullptr,
+                         uint64_t request = 0)
   {
     Outcome outcome;
     if (want)
@@ -133,6 +164,7 @@ public:
         {
           out.Along();
           out.Modeset();
+          Remember(eotf, blob, queued, before, request);
           queued = made.Get();
           blob = std::move(made);
           eotf = *want;
@@ -162,11 +194,61 @@ public:
       return outcome;
     }
     out.Modeset();
+    Remember(eotf, blob, queued, before, request);
     queued = 0;
     blob.Reset();
     eotf = UTILS::Eotf::TRADITIONAL_SDR;
     outcome.cleared = signalled;
     return outcome;
+  }
+
+  //! What was queued last is queued again, in another request (a modeset, or after a refused
+  //! commit): a change that waits is carried by that one now
+  template<typename Blob>
+  static void Requeued(std::optional<Before<Blob>>& before, uint64_t request)
+  {
+    if (before)
+      before->request = request;
+  }
+
+  /*!
+   * \brief Once the request that carried a change is finished, the state is what the kernel has
+   * \param request the generation of the request that is being filled now
+   * \param read reads HDR_OUTPUT_METADATA of the connector from the kernel (nothing where it
+   *        cannot be read: the change is taken as made, as before there was this)
+   */
+  template<typename Blob, typename Read>
+  static Settled Settle(UTILS::Eotf& eotf,
+                        Blob& blob,
+                        std::optional<uint64_t>& queued,
+                        std::optional<Before<Blob>>& before,
+                        uint64_t request,
+                        Read read)
+  {
+    if (!before || before->request == request)
+      return Settled::NOTHING;
+    Before<Blob> was = std::move(*before);
+    before.reset();
+    const std::optional<uint64_t> kernel = read();
+    // (the blob before goes with was: the kernel has the new one, or holds its own reference)
+    if (!kernel || *kernel == queued.value_or(0))
+      return Settled::TAKEN;
+    if (*kernel == was.queued.value_or(0))
+    {
+      // the commit did not carry the change: the blob of the change goes, the one before stays
+      eotf = was.eotf;
+      blob = std::move(was.blob);
+      queued = was.queued;
+      return Settled::REFUSED;
+    }
+    // Neither (another request carried something else): what the output signals is what the
+    // kernel has. A blob that is not the kernel's would not be queued again.
+    if (blob.Get() != *kernel)
+      blob.Reset();
+    queued = *kernel;
+    if (*kernel == 0)
+      eotf = UTILS::Eotf::TRADITIONAL_SDR;
+    return Settled::OTHER;
   }
 
   /*!
@@ -189,6 +271,25 @@ public:
     return true;
   }
 
+private:
+  // The state before a change, unless one is kept already (the kernel still has that one); the
+  // change goes in the request of this generation
+  template<typename Blob>
+  static void Remember(UTILS::Eotf& eotf,
+                       Blob& blob,
+                       std::optional<uint64_t>& queued,
+                       std::optional<Before<Blob>>* before,
+                       uint64_t request)
+  {
+    if (!before)
+      return;
+    if (!*before)
+      *before = Before<Blob>{eotf, std::move(blob), queued, request};
+    else
+      (*before)->request = request;
+  }
+
+public:
   //! The reason, for the log
   static const char* Why(Reason reason)
   {
