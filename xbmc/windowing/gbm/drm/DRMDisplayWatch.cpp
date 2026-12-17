@@ -881,9 +881,18 @@ void CDRMDisplayWatch::Watch()
 
       if (offer == OFFER_LATER)
       {
-        // Nothing came of it. With the outputs taken as they were before, the display is new
-        // again at the next look, when it is still there then: only then is it offered again.
-        m_seen = std::move(before);
+        // Nothing came of it. Its display counts as not seen yet: it is new again at the next
+        // look, when it is still there then, and only then is it offered again. So do the
+        // lesser displays that were new with it and have not had their turn. One that was
+        // settled in this look stays seen.
+        const DRMLook looked = m_seen;
+        std::vector<std::string> counted = settled;
+        for (DRMOutput next = better; !next.name.empty();
+             next = BetterNewOutput(before, looked, m_inUse, asked, counted))
+        {
+          m_seen = AsNotSeen(std::move(m_seen), next);
+          counted.emplace_back(QualifiedOutputName(next));
+        }
         pending = true;
         notBefore = std::chrono::steady_clock::now() + askAgain;
         askAgain = std::min<std::chrono::seconds>(askAgain * 2, ASK_AGAIN_MAX_TIME);
