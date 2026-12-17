@@ -12,6 +12,7 @@
 #include "ServiceBroker.h"
 #include "XBDateTime.h"
 #include "filesystem/File.h"
+#include "messaging/ApplicationMessenger.h"
 #include "network/httprequesthandler/HTTPRequestHandlerUtils.h"
 #include "network/httprequesthandler/IHTTPRequestHandler.h"
 #include "settings/Settings.h"
@@ -162,6 +163,8 @@ MHD_RESULT CWebServer::AnswerToConnection(void* cls,
   }
 
   CWebServer* webServer = reinterpret_cast<CWebServer*>(cls);
+  // Stop() may be waiting on the app thread for this request
+  const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(webServer->m_stopRequests);
 
   ConnectionHandler* connectionHandler = reinterpret_cast<ConnectionHandler*>(*con_cls);
   HTTPMethod methodType = GetHTTPMethod(method);
@@ -1264,6 +1267,8 @@ bool CWebServer::Start(uint16_t port, const std::string& username, const std::st
   SetCredentials(username, password);
   if (!m_running)
   {
+    m_stopRequests.Reset();
+
     // use a new logger containing the port in the name
     m_logger = CServiceBroker::GetLogging().GetLogger(StringUtils::Format("CWebserver[{}]", port));
 
@@ -1306,6 +1311,9 @@ bool CWebServer::Stop()
 {
   if (!m_running)
     return true;
+
+  // MHD_stop_daemon() waits for the requests under way
+  m_stopRequests.Set();
 
   if (m_daemon_ip6 != nullptr)
   {

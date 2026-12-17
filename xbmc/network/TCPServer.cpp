@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "interfaces/AnnouncementManager.h"
 #include "interfaces/json-rpc/JSONRPC.h"
+#include "messaging/ApplicationMessenger.h"
 #include "network/Network.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
@@ -157,6 +158,8 @@ void CTCPServer::StopServer(bool bWait)
 {
   if (ServerInstance)
   {
+    if (bWait)
+      ServerInstance->m_stopRequests.Set();
     ServerInstance->StopThread(bWait);
     if (bWait)
     {
@@ -957,6 +960,8 @@ void CTCPServer::CTCPClient::RunWorker(std::shared_ptr<CTCPClient> self,
                                        std::shared_ptr<CTCPServer> host)
 {
   currentWorkerOf = host.get();
+  // StopServer(true) may be waiting on the app thread for this worker
+  const KODI::MESSAGING::CApplicationMessenger::CStopScope stopScope(host->m_stopRequests);
 
   // A bare thread entry point: an escaping exception would call std::terminate. The connection
   // is dropped after one, as m_workerStarted stays set and nothing would serve it again.

@@ -570,6 +570,9 @@ CUPnP::CUPnP()
 +---------------------------------------------------------------------*/
 CUPnP::~CUPnP()
 {
+  // stopping waits for the actions under way
+  if (!m_RendererHolder->m_Device.IsNull())
+    static_cast<CUPnPRenderer*>(m_RendererHolder->m_Device.AsPointer())->StopRequests();
   m_UPnP->Stop();
   StopClient();
   StopController();
@@ -932,6 +935,8 @@ void CUPnP::StopRenderer()
   if (m_RendererHolder->m_Device.IsNull())
     return;
 
+  // removing the device waits for its actions under way
+  static_cast<CUPnPRenderer*>(m_RendererHolder->m_Device.AsPointer())->StopRequests();
   m_UPnP->RemoveDevice(m_RendererHolder->m_Device);
   m_RendererHolder->m_Device = NULL;
 }
