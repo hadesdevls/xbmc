@@ -1330,11 +1330,16 @@ void CRenderManager::PrepareNextRender()
       return;
     if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
             CServiceBroker::GetWinSystem()))
+    {
+      const int64_t dueNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                std::chrono::steady_clock::now().time_since_epoch())
+                                .count() +
+                            static_cast<int64_t>((pts - frameOnScreen) / DVD_TIME_BASE * 1e9);
+      // (Hades: the audio engine plays the sound of pts when the clock with its adjustment to
+      // the refreshes reaches it, CAudioSinkAE::GetClock(): that much sooner than dueNs)
       dvWindow->VideoFrameChosen(
-          std::chrono::duration_cast<std::chrono::nanoseconds>(
-              std::chrono::steady_clock::now().time_since_epoch())
-              .count() +
-          static_cast<int64_t>((pts - frameOnScreen) / DVD_TIME_BASE * 1e9));
+          dueNs, dueNs - static_cast<int64_t>(m_dvdClock.GetVsyncAdjust() / DVD_TIME_BASE * 1e9));
+    }
   };
 #endif
 
