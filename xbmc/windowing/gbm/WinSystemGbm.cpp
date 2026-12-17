@@ -3028,12 +3028,16 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   StageHdmiVrrOff();
   // Hades: ... and Kodi's limited range asked of the driver, in a commit with a mode set (CRgbRange)
   StageRgbRange();
+  // Hades: whether this commit may set a mode, for CCtaVicKept (fail-closed: yes where not known)
+  const auto atomicForCta = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const bool mayModeset = !atomicForCta || atomicForCta->ModesetPending() || m_dispReset;
   m_DRM->FlipPage(bo, rendered, videoLayer, async);
   // Hades: a change of mode that the driver kept refusing was given up (CModesetRetry)
   if (m_DRM->TakeModesetGivenUp())
     AnnounceModesetGivenUp();
   // Hades: whether the driver took the HDR10+ metadata that the request carried
   HDR10PlusCommitted();
+  m_ctaVicKept.Committed(mayModeset, HDR10PlusSent().has_value(), CtaVicMode());
   HdmiVrrOffCommitted();
   RgbRangeCommitted();
   // ... and the commit that a hold of the change of mode released, if any, went out
@@ -3097,6 +3101,8 @@ bool CWinSystemGbm::Hide()
     TellModeHoldEnd();
   AnnounceHeldModeChange(false);
 #endif
+  // Hades: nothing is known of the signalling of the output once it is off (CCtaVicKept)
+  m_ctaVicKept.Lost();
   bool ret = m_DRM->SetActive(false);
   FlipPage(false, false, false);
 #ifdef HAVE_DVBRIDGE
@@ -3151,6 +3157,7 @@ void CWinSystemGbm::OnLostDevice()
   }
   CLog::Log(LOGDEBUG, "{} - notify display change event", __FUNCTION__);
   m_dispReset = true;
+  m_ctaVicKept.Lost(); // (Hades: CCtaVicKept)
 
   std::unique_lock lock(m_resourceSection);
   std::vector<IDispResource*> resources = m_resources;
@@ -3959,7 +3966,7 @@ CDVPlusModeStart::MidVideo CWinSystemGbm::HDR10PlusStartMidVideo(std::string& wh
       StringUtils::Format("{} at {}x{} {:.3f} Hz", driver, mode->hdisplay, mode->vdisplay, refresh);
   const CDVPlusModeStart::MidVideo how = CDVPlusModeStart::ForMidVideo(
       CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh),
-      HDR10PlusChangesAviAfterMode());
+      HDR10PlusChangesAviAfterMode(), m_ctaVicKept.Kept(CtaVicMode()));
   if (how == CDVPlusModeStart::MidVideo::MODE_AGAIN)
   {
     m_hdr10Plus.NewVideo();
@@ -3969,6 +3976,24 @@ CDVPlusModeStart::MidVideo CWinSystemGbm::HDR10PlusStartMidVideo(std::string& wh
     m_hdr10Plus.HeldModeReleased(true);
   }
   return how;
+}
+
+CCtaVicKept::Mode CWinSystemGbm::CtaVicMode() const
+{
+  CCtaVicKept::Mode now;
+  const auto* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  if (!crtc || !mode)
+    return now;
+  now.crtc = crtc->GetCrtcId();
+  now.width = mode->hdisplay;
+  now.height = mode->vdisplay;
+  now.clock = static_cast<int>(mode->clock);
+  now.htotal = mode->htotal;
+  now.vtotal = mode->vtotal;
+  now.flags = mode->flags;
+  now.hotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+  return now;
 }
 
 int CWinSystemGbm::HDR10PlusOutputVersion() const

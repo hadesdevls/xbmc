@@ -148,13 +148,81 @@ public:
     //! (nvidia-open-kernel-modules-9050); a commit that allows a mode set changes nothing more
     //! there (the mode is the same, so DRM sets no mode)
     AVI_CHANGES,
+    //! either of those two, where the AVI InfoFrame names the mode by its CTA VIC already, since
+    //! HDR10+ went out at that mode and no mode was set since (CCtaVicKept): i915, xe and NVKMS
+    //! keep it until the next change of mode, so HDR10+ starts again with a flip, and nothing else
+    //! changes
+    CTA_VIC_KEPT,
   };
 
-  //! \param needed NeededFor() the mode on the screen; \param nvidiaAvi NeededForNvidia() for it
-  static MidVideo ForMidVideo(bool needed, bool nvidiaAvi)
+  //! \param needed NeededFor() the mode on the screen; \param nvidiaAvi NeededForNvidia() for it;
+  //! \param kept CCtaVicKept::Kept() for it
+  static MidVideo ForMidVideo(bool needed, bool nvidiaAvi, bool kept)
   {
+    if ((needed || nvidiaAvi) && kept)
+      return MidVideo::CTA_VIC_KEPT;
     return needed ? MidVideo::MODE_AGAIN : nvidiaAvi ? MidVideo::AVI_CHANGES : MidVideo::FLIP;
   }
+};
+
+/*!
+ * \brief Hades: whether the AVI InfoFrame names the mode on the screen by its CTA VIC since the
+ * last
+ *        mode set, because HDR10+ went out at it (CDVPlusModeStart::MidVideo::CTA_VIC_KEPT)
+ *
+ * i915 and xe (linux-9982) and NVKMS (nvidia-open-kernel-modules-9050) put the CTA VIC of a mode
+ * that DRM or NVKMS name by an HDMI VIC in the AVI InfoFrame where HDR10+ goes out, and keep it in
+ * every commit of the same mode after it, with HDR10+ or without, until the next change of mode.
+ * Taken as kept only after a commit that the kernel took with HDR10+ of Kodi's on the connector,
+ * and only for that CRTC and mode and while no display was plugged or unplugged since; anything
+ * else forgets it, fail-closed (then HDR10+ in the middle of a video sets the mode again, as at the
+ * start of a video): any commit that may have set a mode without HDR10+ in it, another mode or
+ * CRTC, a hot-plug, a lost device or a hidden output (Lost()).
+ */
+class CCtaVicKept
+{
+public:
+  //! the mode on the screen, as this looks at it (crtc 0: none known, never kept)
+  struct Mode
+  {
+    uint32_t crtc = 0;
+    int width = 0;
+    int height = 0;
+    int clock = 0;
+    int htotal = 0;
+    int vtotal = 0;
+    uint32_t flags = 0;
+    unsigned int hotplugs = 0; //!< the count of hot-plugs of the display watch then
+    bool operator==(const Mode&) const = default;
+  };
+
+  /*!
+   * \brief A commit was made (CWinSystemGbm::FlipPage())
+   * \param modeset it may have set a mode (fail-closed: true where that is not known)
+   * \param hdr10Plus HDR10+ of Kodi's is on the connector after it, as the kernel keeps
+   *        HDR10PLUS_VSIF (CHDR10PlusOutput::Sent())
+   * \param mode the mode on the screen after it
+   */
+  void Committed(bool modeset, bool hdr10Plus, const Mode& mode)
+  {
+    if (hdr10Plus && mode.crtc != 0)
+    {
+      m_kept = true;
+      m_mode = mode;
+      return;
+    }
+    if (modeset || !(mode == m_mode))
+      m_kept = false;
+  }
+
+  //! the output was hidden or the device lost: nothing is known of what goes out
+  void Lost() { m_kept = false; }
+
+  bool Kept(const Mode& now) const { return m_kept && now.crtc != 0 && now == m_mode; }
+
+private:
+  bool m_kept = false;
+  Mode m_mode;
 };
 
 } // namespace GBM
