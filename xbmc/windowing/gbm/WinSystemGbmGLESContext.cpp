@@ -11245,7 +11245,7 @@ void CWinSystemGbmGLESContext::DVGuiReuseTell()
     CLog::Log(LOGINFO, "{}", text);
 }
 
-CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
+CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart, bool forSdr)
 {
   CDVMenus::State s;
   s.setting = DVMenusSetting();
@@ -11257,7 +11257,8 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
   s.stereo = GetGfxContext().GetStereoMode() != RenderStereoMode::OFF;
   s.regions = DVMenusPartialRedraws();
   s.sdrVideo = m_dvMenusSdr;
-  s.sdrSetting = DVMenusSdrSetting();
+  s.sdrSetting = DVMenusSdrSetting() ||
+                 (s.sdrVideo && m_sdrSelection.Carries(DVBRIDGE::VideoNumber()));
   // Hades: ... and whether the user did not keep them in the signal that they hold the output in
   // (CDVMenusKeep::Refused())
   if (!forStart)
@@ -11267,8 +11268,10 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart)
   }
   const auto& components = CServiceBroker::GetAppComponents();
   const auto player = components.GetComponent<CApplicationPlayer>();
-  s.video = (player && (player->IsPlayingVideo() || player->IsPlayingGame())) || m_dvRendererNative ||
-            g_modeChangeOutput != 0;
+  // The explicit request is made from this video's SDR renderer. A game,
+  // a native video and a mode change still preclude the menu transport.
+  s.video = (player && ((!forSdr && player->IsPlayingVideo()) || player->IsPlayingGame())) ||
+            m_dvRendererNative || g_modeChangeOutput != 0;
   // (what is left of a video on the output, a change of mode held, an output that a flip that did not come
   // turned off; and the composition of the GUI over HDR, which the renderer of an HDR video has on)
   // (and the output that the Dolby Vision signal set up for a video that has not taken it yet:
@@ -11430,6 +11433,25 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
               "for a moment, the user is asked to keep them in it, and they leave it unless they say yes",
               CDVMenusKeep::SignalName(signal));
   }
+  // A per-video request never initiates a display test. Remember only
+  // a signal already shown and accepted on this connection.
+  if (m_sdrSelection.Seen() &&
+      (!setting || m_dvMenusKeep.Armed() || m_displayAsleep || m_dvMenusHotplugs != DVMenusHotplugs()))
+    m_sdrSelection.Forget();
+  else if (setting && signal && m_dvMenusShown && !m_dvMenusKeep.Armed() && !m_displayAsleep &&
+           DVMenusDisplayLooked() &&
+           m_dvMenusHotplugs == DVMenusHotplugs() && CDVMenusKeep::Kept(DVMenusKeptMask(), signal))
+    m_sdrSelection.Seen(signal, m_dvMenusHotplugs);
+
+  if (const auto video = m_sdrSelection.ReviewDue();
+      video && !g_modeChangeOutput && !m_dvMovePending &&
+      m_modeHold.Holding() == CModeChangeHold::Kind::NONE)
+  {
+    m_sdrSelection.Review(0);
+    if (m_videoOutputUp && CanSelectSdrDV(video) && SupportsNativeDVOutput(true))
+      m_sdrSelection.Offer(video, DVBRIDGE::SdrAction::TO_DV);
+  }
+
   if (!m_dvMenusKeep.Armed())
     return;
 
@@ -11730,6 +11752,8 @@ void CWinSystemGbmGLESContext::DVMenusEnd(const char* why, bool failed)
   const auto nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
                          std::chrono::steady_clock::now().time_since_epoch())
                          .count();
+  if (failed || m_displayAsleep || m_dvMenusHotplugs != DVMenusHotplugs())
+    m_sdrSelection.Forget();
   if (failed)
     m_dvMenusPolicy.Failed(nowMs);
   m_dvMenusPolicy.TellAgain();
@@ -12019,14 +12043,113 @@ void CWinSystemGbmGLESContext::DVMenusHandToVideo()
             m_dvMovePending ? ", and the next frame carries the change of mode" : "");
 }
 
+DVBRIDGE::SdrAction DVBRIDGE::SdrPanelAction(unsigned int video)
+{
+  if (!g_dvStreamSdr || g_dvStreamStereo || !video || video != VideoNumber())
+    return SdrAction::NONE;
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  const auto action = window ? window->SdrPanelAction(video) : SdrAction::NONE;
+  if (action == SdrAction::NONE)
+    return action;
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  return player && player->IsPlayingVideo() ? action : SdrAction::NONE;
+}
+
+bool DVBRIDGE::RequestSdrAction(unsigned int video, SdrAction action)
+{
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && action != SdrAction::NONE && SdrPanelAction(video) == action &&
+         window->RequestSdrAction(video, action);
+}
+
+bool CWinSystemGbmGLESContext::RequestSdrAction(unsigned int video, DVBRIDGE::SdrAction action)
+{
+  if (!m_sdrSelection.Request(video, action))
+    return false;
+  // The same reconfiguration fence as after a display restoration. No new
+  // reads on the frame path. The UI never operates on the output itself.
+  ++m_dvOutputRestores;
+  return true;
+}
+
+bool CWinSystemGbmGLESContext::CanSelectSdrDV(unsigned int video)
+{
+  if (!m_sdrSelection.Seen() || !video || video != DVBRIDGE::VideoNumber() ||
+      !g_dvStreamSdr || g_dvStreamStereo || m_dvMenus || m_hdr10Menus || m_sdrMenus ||
+      m_dvMenusKeep.Armed() || m_dvMenusKeep.Asking() || m_dvMenusPolicy.Failures())
+    return false;
+  const auto signal = NativeDVSignal();
+  const int bit = signal == DV_DISPLAY::Signal::LOW_LATENCY ? CDVMenusKeep::LOW_LATENCY
+                  : signal == DV_DISPLAY::Signal::HDMI14B   ? CDVMenusKeep::HDMI14B
+                                                            : CDVMenusKeep::STANDARD;
+  return m_sdrSelection.SeenHere(bit, DVMenusHotplugs()) &&
+         CDVMenusKeep::Kept(DVMenusKeptMask(), bit) &&
+         CDVMenus::Start(DVMenusState(true, true), false) == CDVMenus::Why::NONE;
+}
+
+void CWinSystemGbmGLESContext::PrepareSdrAction(const VideoPicture& picture)
+{
+  using DVBRIDGE::SdrAction;
+  const auto video = picture.doviVideo;
+  const auto action = m_sdrSelection.Take(video);
+  if (m_sdrSelection.Carrying() &&
+      (!m_sdrSelection.Carries(video) || video != DVBRIDGE::VideoNumber()))
+  {
+    m_sdrSelection.Carry(0);
+    m_dvMenusSdrOpen = m_dvMenus && DVMenusSdrSetting();
+  }
+  if (action == SdrAction::NONE || !video || video != DVBRIDGE::VideoNumber())
+    return;
+  if (action == SdrAction::TO_SDR)
+  {
+    m_sdrSelection.Carry(0);
+    m_dvMenusSdrOpen = false;
+    return;
+  }
+  if (!(picture.iFlags & DVP_FLAG_INTERLACED) && DVMenusSdrPicture(picture) &&
+      CanSelectSdrDV(video) && SupportsNativeDVOutput() &&
+      video == DVBRIDGE::VideoNumber() && DVMenusBegin())
+  {
+    if (m_sdrSelection.SeenHere(DVMenusHeldSignalBit(), DVMenusHotplugs()) &&
+        DVMenusDisplayLooked() && HeldSignalIsNow() && video == DVBRIDGE::VideoNumber())
+    {
+      m_sdrSelection.Carry(video);
+      m_dvMenusSdrOpen = true;
+      return;
+    }
+    DVMenusEnd("the display changed during the SDR output selection", false);
+  }
+  m_sdrSelection.Forget();
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
+                                         CGUIUtils::GetHadesString(64585, 64585));
+}
+
+void CWinSystemGbmGLESContext::OfferSdrAction(const VideoPicture& picture, bool carried)
+{
+  using DVBRIDGE::SdrAction;
+  if (!carried)
+    m_sdrSelection.Carry(0);
+  const auto video = picture.doviVideo;
+  if (!video || !g_dvStreamSdr || video != DVBRIDGE::VideoNumber())
+    return;
+  if (carried)
+    m_sdrSelection.Offer(video, SdrAction::TO_SDR);
+  else if (m_sdrSelection.Seen() && !(picture.iFlags & DVP_FLAG_INTERLACED) && DVMenusSdrPicture(picture))
+    m_sdrSelection.Review(video);
+}
+
 bool CWinSystemGbmGLESContext::SdrInDVMenus(const VideoPicture& picture) const
 {
-  CDVMenus::Sdr v;
-  v.open = m_dvMenusSdrOpen;
   // (the signal for this video: the settings of Low-Latency and of the HDMI 1.4b signalling are read again when a
   // video starts, DVNewVideo(); where they choose another one than the menus hold the output in, the video ends
   // the menus and goes out in SDR)
-  v.signal = HeldSignalIsNow();
+  return m_dvMenusSdrOpen && HeldSignalIsNow() && DVMenusSdrPicture(picture);
+}
+
+bool CWinSystemGbmGLESContext::DVMenusSdrPicture(const VideoPicture& picture) const
+{
+  CDVMenus::Sdr v;
+  v.open = v.signal = true;
   v.sdr = picture.hdrType == StreamHdrType::HDR_TYPE_NONE &&
           picture.color_transfer != AVCOL_TRC_SMPTE2084 &&
           picture.color_transfer != AVCOL_TRC_ARIB_STD_B67 && !DVBridgeRequested(&picture);

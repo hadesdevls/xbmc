@@ -431,6 +431,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     // Hades: an SDR picture that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo): drawn
     // under their GUI (RenderUpdate()) and converted with it; asked before the output transition, which takes it
     // or ends the menus
+    dvWindow->PrepareSdrAction(picture);
     m_sdrInMenus = !native && dvWindow->SdrInDVMenus(picture);
     dvWindow->AskDVMenusSdr(m_sdrInMenus);
     // Hades: ... and how Dolby Vision Low-Latency maps its pictures to the display, where it is that
@@ -531,6 +532,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: ... taken, or not (the menus ended: the ordinary output, as before); in full range, as the GUI is
   // drawn under the composite, which encodes the range of the output (IsGuiComposite())
   m_sdrInMenus = m_sdrInMenus && dvWindow && dvWindow->DVMenusCarrySdr();
+  if (dvWindow)
+    dvWindow->OfferSdrAction(picture, m_sdrInMenus);
   m_fullRange = m_sdrInMenus || m_fullRangeOrdinary;
   m_dvConvert = false;
   m_dvConvertSdr = false;

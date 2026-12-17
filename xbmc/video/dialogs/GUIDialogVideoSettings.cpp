@@ -815,6 +815,12 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
 
 std::string CGUIDialogVideoSettings::DVOutputChoiceName()
 {
+  const auto action = DVBRIDGE::SdrPanelAction(DVBRIDGE::VideoNumber());
+  if (action != DVBRIDGE::SdrAction::NONE)
+  {
+    const int label = action == DVBRIDGE::SdrAction::TO_DV ? 64583 : 64584;
+    return CGUIUtils::GetHadesString(label, label);
+  }
   const auto list = DVOutputChoices();
   if (list.size() < 2)
     return {};
@@ -829,6 +835,15 @@ std::string CGUIDialogVideoSettings::DVOutputChoiceName()
 
 void CGUIDialogVideoSettings::SelectDVOutput()
 {
+  const auto video = DVBRIDGE::VideoNumber();
+  const auto action = DVBRIDGE::SdrPanelAction(video);
+  if (action != DVBRIDGE::SdrAction::NONE)
+  {
+    if (!DVBRIDGE::RequestSdrAction(video, action))
+      CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
+                                             CGUIUtils::GetHadesString(64585, 64585));
+    return;
+  }
   // (Hades: asked for by the button of the player information, OK on its overview or Dolby Vision
   // tab, the video OSD or a key of a keymap: each step says in the log what it did, as nothing
   // shows on the screen where there is nothing to choose)
