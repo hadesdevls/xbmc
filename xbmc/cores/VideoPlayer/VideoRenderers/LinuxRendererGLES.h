@@ -18,6 +18,7 @@
 
 #include "BaseRenderer.h"
 #include "ChromaStepDown.h"
+#include "windowing/gbm/GpuDisjoint.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoSettings.h"
 #include "FrameBufferObject.h"
@@ -382,6 +383,8 @@ protected:
   unsigned int m_chromaTimerIndex{0};
   bool m_chromaTimersMade{false};
   unsigned int m_chromaTimed{0}; //!< pictures timed at this level, for the log
+  //! whether the GPU lost its time since these timers last asked (CGpuDisjoint, of the window system)
+  KODI::WINDOWING::GBM::CGpuDisjoint::Reader m_chromaDisjoint;
   double m_chromaSumMs{0};
   virtual void AfterRenderHook(int idx) {}
 

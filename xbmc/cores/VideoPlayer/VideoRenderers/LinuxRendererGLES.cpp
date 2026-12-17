@@ -4133,6 +4133,11 @@ void CLinuxRendererGLES::ChromaTimerMark(bool begin)
       q.gen(1, &timer.begin);
       q.gen(1, &timer.end);
     }
+#ifdef HAVE_DVBRIDGE
+    if (const auto* window = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem()))
+      window->GpuDisjointJoin(m_chromaDisjoint);
+#endif
   }
   auto& timer = m_chromaTimers[m_chromaTimerIndex];
   if (!timer.begin || !timer.end)
@@ -4158,9 +4163,21 @@ void CLinuxRendererGLES::ChromaTimerCollect()
   const ChromaTimerQueries& q = ChromaQueries();
   if (!q.Usable() || !m_chromaTimersMade)
     return;
-  // (reading the disjoint state clears it; a disjoint period makes the results in flight useless)
-  GLint disjoint = 0;
-  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  // (a disjoint period makes the results in flight useless; the state is read once a frame by the window system for
+  // every reader of GPU times, CGpuDisjoint, so that none takes another's notice; here where the window system is not
+  // GBM's)
+  bool disjoint = false;
+#ifdef HAVE_DVBRIDGE
+  if (auto* window =
+          dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    disjoint = window->GpuDisjointLost(m_chromaDisjoint);
+  else
+#endif
+  {
+    GLint state = 0;
+    glGetIntegerv(GL_GPU_DISJOINT_EXT, &state);
+    disjoint = state != 0;
+  }
   const float fps = CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS();
   const double periodMs = fps > 0 ? 1000.0 / static_cast<double>(fps) : 0;
   for (size_t n = 0; n < m_chromaTimers.size(); ++n)
