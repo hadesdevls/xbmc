@@ -26,6 +26,10 @@ namespace XFILE
  *    ran out) is asked again at the address it came from, which sends to a new one.
  *  - That a file is a disc image, when only the type the server gave it says so (an address
  *    without the extension of an image): Kodi takes an image by its extension everywhere.
+ *  - That an address was reached as it is, without a redirect (a HEAD that asked its type): the
+ *    player's stream factory, which opens an internet address once to find where it leads before
+ *    the reader opens it again, takes that instead of a third request to the server (a live
+ *    channel is a stream the server starts and drops for each request).
  *  - The servers that refused a second connection to a file while one was open: their files are
  *    read over one connection from then on.
  *
@@ -44,15 +48,20 @@ public:
   };
 
   static constexpr std::size_t MAX_REDIRECTS = 64;
+  static constexpr std::size_t MAX_DIRECT = 16;
   static constexpr std::size_t MAX_DISC_IMAGES = 16;
   static constexpr std::size_t MAX_ONE_CONNECTION_HOSTS = 32;
 
   static void RememberRedirect(const std::string& origin,
                                const std::string& target,
                                const std::string& mimeType);
+  //! That this address was reached as it is (no redirect), with the type the server gave it; kept
+  //! apart from the redirects, which FindByTarget() looks through
+  static void RememberDirect(const std::string& url, const std::string& mimeType);
   //! The latest redirect that ended at this address
   static std::optional<Redirect> FindByTarget(const std::string& target);
-  //! The latest redirect of this address, if it is not older than maxAge
+  //! The latest redirect of this address, or that it was reached as it is (its target is then the
+  //! address itself), if that is not older than maxAge
   static std::optional<Redirect> FindByOrigin(const std::string& origin,
                                               std::chrono::steady_clock::duration maxAge);
 
