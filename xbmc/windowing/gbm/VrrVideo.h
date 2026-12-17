@@ -51,7 +51,10 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
  * (Automatic(); AutoForDisplay() leaves VRR to the driver in the mode sets of the menus of such a
  * display). A display with modes at the video's rate keeps its change of mode.
  *
- * Never for Dolby Vision (native output, or a video that says it is Dolby Vision), HDR10+, HLG, 3D,
+ * HDR10+ only where the driver sends its InfoFrame in a slot that the VRR packet does not take
+ * (NV_HDR10PLUS_WITH_VRR of nvidia-drm, nvidia-open-kernel-modules-9082: Ada and Blackwell; on
+ * Turing and Ampere the EMP of HDMI VRR takes the one slot of HDR10+). Never for Dolby Vision (native
+ * output, or a video that says it is Dolby Vision), HDR10+ elsewhere, HLG, 3D,
  * a video not known to be progressive, or a video whose kind is not known: those change the mode as
  * before, and so does anything this cannot do exactly (Decide()). Nothing of Kodi is here: a test
  * runs it on the host.
@@ -62,6 +65,9 @@ constexpr const char* SETTING = "videoscreen.hadesvrrvideo";
 constexpr const char* FLIP_TIME_RAW_NS = "NV_FLIP_TIME_RAW_NS";
 //! nvidia-drm: Media VRR for the mode set of the head, where the GPU has it (same patch)
 constexpr const char* VRR_MEDIA = "NV_VRR_MEDIA";
+//! nvidia-drm, read-only, of the connector: 1 where HDR10+ goes out over HDMI in a slot that the
+//! EMP of HDMI VRR does not take (nvidia-open-kernel-modules-9082)
+constexpr const char* HDR10PLUS_WITH_VRR = "NV_HDR10PLUS_WITH_VRR";
 //! nvidia-drm: the rate of Media VRR that the flips ask for (Hz << 1, bit 0 for 1.001)
 constexpr const char* MEDIA_TARGET = "NV_VRR_MEDIA_TARGET";
 //! nvidia-drm, read-only: whether the last flip of the head went out with VRR active in NVKMS (bit 0),
@@ -191,6 +197,8 @@ struct Query
   bool hdmiVrrOffInMode = false;
   bool flipTime = false; //!< the CRTC has NV_FLIP_TIME_RAW_NS
   bool media = false; //!< the CRTC has NV_VRR_MEDIA_TARGET, and NV_VRR_MEDIA is 1 in its mode
+  //! the connector's NV_HDR10PLUS_WITH_VRR is 1: HDR10+ goes out next to the VRR packet
+  bool hdr10PlusWithVrr = false;
   int vrrMin = 0; //!< the display's VRR range, in Hz (0: not known)
   int vrrMax = 0;
   float guiRefresh = 0.0f; //!< the mode of the menus, which stays
@@ -223,11 +231,14 @@ inline Verdict Decide(const Query& q)
     return v;
   if (q.nativeDV || q.video == WholeMultipleVideo::DOLBY_VISION)
     v.why = "the video is Dolby Vision, which keeps the change of mode it always had";
-  else if (q.video == WholeMultipleVideo::HDR10PLUS)
-    v.why = "the video is HDR10+: only SDR and HDR10 go at their own rate";
+  else if (q.video == WholeMultipleVideo::HDR10PLUS && !q.hdr10PlusWithVrr)
+    v.why = "the video is HDR10+, and the driver has no slot for its InfoFrame next to the VRR "
+            "packet (NV_HDR10PLUS_WITH_VRR is not 1: Turing and Ampere, or another driver)";
   else if (q.video == WholeMultipleVideo::HLG)
-    v.why = "the video is HLG: only SDR and HDR10 go at their own rate";
-  else if (!WholeMultipleVideoTakes(q.video))
+    v.why = "the video is HLG: only SDR, HDR10 and HDR10+ (where the driver says so) go at "
+            "their own rate";
+  else if (!WholeMultipleVideoTakes(q.video) &&
+           !(q.video == WholeMultipleVideo::HDR10PLUS && q.hdr10PlusWithVrr))
     v.why = "what the video is was not told";
   else if (q.is3D)
     v.why = "the video is 3D";

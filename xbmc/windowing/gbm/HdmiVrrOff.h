@@ -101,16 +101,20 @@ public:
    *        the request is the commit of the mode of the video (withMode); the video sends HDR10+
    *        (hdr10Plus: a payload that goes out to the display, or Dolby Vision sent as HDR10+ that
    *        will have one); the display declares HDMI VRR; and the mode is one NVKMS would turn HDMI
-   *        VRR on in (nvGetAllowedDpyVrrType(): vVisible 720 or more, RRx1k 50000 or more)
+   *        VRR on in (nvGetAllowedDpyVrrType(): vVisible 720 or more, RRx1k 50000 or more).
+   *        Not where the driver sends HDR10+ in a slot that the EMP of HDMI VRR does not take
+   *        (withVrrSlot: NV_HDR10PLUS_WITH_VRR, nvidia-open-kernel-modules-9082: Ada, Blackwell),
+   *        where VRR off would gain nothing for HDR10+ and take VRR from the video.
    */
   static bool Wanted(bool property,
                      bool withMode,
                      bool hdr10Plus,
                      bool displayVrr,
                      int vdisplay,
-                     int64_t refreshMilliHz)
+                     int64_t refreshMilliHz,
+                     bool withVrrSlot = false)
   {
-    return property && withMode && hdr10Plus && displayVrr && vdisplay >= 720 &&
+    return property && withMode && hdr10Plus && displayVrr && !withVrrSlot && vdisplay >= 720 &&
            refreshMilliHz >= 50000;
   }
 

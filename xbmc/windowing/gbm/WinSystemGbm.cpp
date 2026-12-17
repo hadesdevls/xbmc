@@ -4353,6 +4353,7 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     q.nvidia = q.flipTime || connector->SupportsProperty(CHdmiVrrOff::PROPERTY);
     q.media = crtc->SupportsProperty(MEDIA_TARGET) && crtc->GetPropertyValue(VRR_MEDIA) == 1u;
     q.hdmiVrrOffInMode = connector->GetPropertyValue(CHdmiVrrOff::PROPERTY) == 1u;
+    q.hdr10PlusWithVrr = connector->GetPropertyValue(HDR10PLUS_WITH_VRR) == 1u;
   }
   q.hdmiVrrAllowed = HdmiVrrAllowedBySetting();
   if (const auto info = DisplayInfo())
@@ -4425,6 +4426,13 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   else if (tell)
     CLog::Log(LOGINFO, "VRR video: {:.3f} fps changes the mode as before: {}", fps,
               v.why ? v.why : "not chosen");
+  if (tell && v.use && video == WholeMultipleVideo::HDR10PLUS)
+    CLog::Log(
+        LOGINFO,
+        "VRR video: HDR10+ goes out next to the VRR packet ({} 1): the kernel log says each "
+        "packet, the VTEM of HDMI VRR in the generic slot and the HDR10+ InfoFrame in its own "
+        "(\"shared generic slot 2\" on Ada, 9 on Blackwell), every frame",
+        HDR10PLUS_WITH_VRR);
   if (v.use)
     gui = menus;
   return v.use;
@@ -5414,8 +5422,8 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
                                          drm->RequestValue(connector, "HDR_OUTPUT_METADATA"));
 
   // Hades: HDMI VRR left off in that commit, where its EMP would take the slot of HDR10+ (Turing
-  // and Ampere; on Ada and Blackwell it changes nothing for HDR10+: CHdmiVrrOff), for a video that
-  // sends HDR10+ to this display
+  // and Ampere; not where the driver says that HDR10+ has a slot next to it, NV_HDR10PLUS_WITH_VRR:
+  // Ada and Blackwell, CHdmiVrrOff::Wanted()), for a video that sends HDR10+ to this display
   if (output.withMode && connector->SupportsProperty(CHdmiVrrOff::PROPERTY))
   {
     const auto* mode = drm->GetSelectedMode();
@@ -5425,11 +5433,10 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
                  : HDR10PlusExpected());
     m_hdmiVrrOffWanted =
         m_hdmiVrrOffWanted ||
-        CHdmiVrrOff::Wanted(true, true, sends, info && info->SupportsHdmiVrr(),
-                            mode ? mode->vdisplay : 0,
-                            mode ? CHdmiVrrOff::RefreshMilliHz(mode->clock, mode->htotal,
-                                                               mode->vtotal)
-                                 : 0);
+        CHdmiVrrOff::Wanted(
+            true, true, sends, info && info->SupportsHdmiVrr(), mode ? mode->vdisplay : 0,
+            mode ? CHdmiVrrOff::RefreshMilliHz(mode->clock, mode->htotal, mode->vtotal) : 0,
+            connector->GetPropertyValue(VRR_VIDEO::HDR10PLUS_WITH_VRR) == 1u);
   }
 
   if (payload && output.pq && output.display && !output.driver &&
