@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "PlayerInfoRefresh.h"
 #include "guilib/GUIDialog.h"
 
 #include <string_view>
@@ -29,10 +30,22 @@ public:
   //! (ahead, in the idle menus: CWindowPreload) and its first open over a video shows them at once
   static void ReadTemperaturesAhead(std::string_view xml);
 
+  //! Hades: whether something of a group, shown, moves by itself (a text that scrolls, a fade label,
+  //! a text box that scrolls its lines, a multi-image), so that the panel is processed in every frame
+  //! while it does (CPlayerInfoRefresh)
+  static bool Moves(const CGUIControlGroup& group);
+
 protected:
   void OnWindowLoaded() override;
+  //! Hades: at most four times a second while nothing is asked of it and nothing of it moves
+  //! (CPlayerInfoRefresh)
+  bool ProcessDue(unsigned int currentTime) override;
+  void DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
+  bool OnMessage(CGUIMessage& message) override;
 
 private:
+  CPlayerInfoRefresh m_refresh;
+  bool m_moves = false;
   //! Hades: the skin's dialog shows the player information of Hades (CGUIDialogHadesPlayerInfo)
   bool m_showsHades = false;
 };

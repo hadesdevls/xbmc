@@ -126,6 +126,10 @@ public:
   void DynamicResourceAlloc(bool bOnOff) override;
   virtual bool IsDialog() const { return false; }
   virtual bool IsDialogRunning() const { return false; }
+  //! Hades: whether the controls of this window are processed in this frame, where it is shown. A
+  //! window that answers false keeps its controls as they were processed last, as one that
+  //! <gui><smartredraw> leaves where nothing is dirty (CGUIProcessPass: shown, not processed)
+  virtual bool ProcessDue(unsigned int currentTime) { return true; }
   virtual bool IsModalDialog() const { return false; }
   virtual bool IsMediaWindow() const { return false; }
   virtual bool HasListItems() const { return false; }
