@@ -1054,7 +1054,7 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
 
     // Hades: a wait that was called off (a flush or the stream closing set m_bAbortOutput) is no
     // timeout: only a real one is a warning (idea of CroqueMr's build; seen after every stop in
-    // the logs of 1.0 RC3 and RC4). What follows is as before.
+    // the logs of 1.0 RC3 and 1.0 RC4). What follows is as before.
     if (m_bAbortOutput)
       CLog::Log(LOGDEBUG, "{} - the wait for a buffer was called off", __FUNCTION__);
     else if (m_speed != DVD_PLAYSPEED_PAUSE)
