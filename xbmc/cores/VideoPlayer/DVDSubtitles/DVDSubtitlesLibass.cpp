@@ -693,6 +693,31 @@ int CDVDSubtitlesLibass::GetNrOfEvents() const
   return m_track->n_events;
 }
 
+std::vector<std::pair<long long, long long>> CDVDSubtitlesLibass::GetEventTimes() const
+{
+  std::unique_lock lock(m_section);
+  std::vector<std::pair<long long, long long>> times;
+  if (!m_track)
+    return times;
+  times.reserve(static_cast<size_t>(m_track->n_events));
+  for (int i = 0; i < m_track->n_events; ++i)
+    times.emplace_back(m_track->events[i].Start, m_track->events[i].Duration);
+  return times;
+}
+
+bool CDVDSubtitlesLibass::SetEventTimes(const std::vector<std::pair<long long, long long>>& times)
+{
+  std::unique_lock lock(m_section);
+  if (!m_track || static_cast<size_t>(m_track->n_events) != times.size())
+    return false;
+  for (int i = 0; i < m_track->n_events; ++i)
+  {
+    m_track->events[i].Start = times[static_cast<size_t>(i)].first;
+    m_track->events[i].Duration = std::max(0LL, times[static_cast<size_t>(i)].second);
+  }
+  return true;
+}
+
 int CDVDSubtitlesLibass::AddEvent(const char* text, double startTime, double stopTime)
 {
   return AddEvent(text, startTime, stopTime, nullptr);

@@ -54,6 +54,9 @@
 #define SETTING_SUBTITLE_BROWSER               "subtitles.browser"
 #define SETTING_SUBTITLE_SEARCH                "subtitles.search"
 #define SETTING_MAKE_DEFAULT                   "audio.makedefault"
+// Hades: the speech sync of subtitles from a file, for this video, and what it does
+#define SETTING_SUBTITLE_SPEECHSYNC "subtitles.hadesspeechsync"
+#define SETTING_SUBTITLE_SPEECHSTATUS "subtitles.hadesspeechstatus"
 
 CGUIDialogSubtitleSettings::CGUIDialogSubtitleSettings()
   : CGUIDialogSettingsManualBase(WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS, "DialogSettings.xml")
@@ -74,6 +77,11 @@ void CGUIDialogSubtitleSettings::FrameMove()
     //   \-> Unless subtitle visibility can change on the fly, while Dialog is up, this code should be removed.
     GetSettingsManager()->SetNumber(SETTING_SUBTITLE_DELAY,
                                     static_cast<double>(videoSettings.m_SubtitleDelay));
+    // Hades: what the speech sync does changes as the video plays
+    bool on = false;
+    std::string status;
+    if (m_speechSyncShown && appPlayer->GetSubtitleSpeechSync(on, status))
+      GetSettingsManager()->SetString(SETTING_SUBTITLE_SPEECHSTATUS, status);
     //! @todo (needs special handling): m_settingsManager->SetInt(SETTING_SUBTITLE_STREAM, g_application.GetAppPlayer().GetSubtitle());
   }
 
@@ -120,6 +128,9 @@ void CGUIDialogSubtitleSettings::OnSettingChanged(const std::shared_ptr<const CS
     m_subtitleStream = std::static_pointer_cast<const CSettingInt>(setting)->GetValue();
     appPlayer->SetSubtitle(m_subtitleStream);
   }
+  else if (settingId == SETTING_SUBTITLE_SPEECHSYNC)
+    appPlayer->SetSubtitleSpeechSync(
+        std::static_pointer_cast<const CSettingBool>(setting)->GetValue());
 }
 
 std::string CGUIDialogSubtitleSettings::BrowseForSubtitle()
@@ -347,6 +358,17 @@ void CGUIDialogSubtitleSettings::InitializeSettings()
         CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_videoSubsDelayRange, 22006,
         usePopup);
     std::static_pointer_cast<CSettingControlSlider>(settingSubtitleDelay->GetControl())->SetFormatter(SettingFormatterDelay);
+  }
+
+  // Hades: subtitles from a file matched to the speech (on or off for this video), and what it does
+  bool speechOn = false;
+  std::string speechStatus;
+  m_speechSyncShown = appPlayer->GetSubtitleSpeechSync(speechOn, speechStatus);
+  if (m_speechSyncShown)
+  {
+    AddToggle(groupSubtitles, SETTING_SUBTITLE_SPEECHSYNC, 63600, SettingLevel::Basic, speechOn);
+    AddInfoLabelButton(groupSubtitles, SETTING_SUBTITLE_SPEECHSTATUS, 63607, SettingLevel::Basic,
+                       speechStatus);
   }
 
   // subtitle stream setting

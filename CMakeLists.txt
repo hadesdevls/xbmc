@@ -284,6 +284,7 @@ set(optional_deps Alsa>=1.0.27
                   CAP
                   CEC>=7.0.0
                   DBus
+                  Fvad
                   Iso9660pp>=2.1.0
                   LCMS2>=2.10
                   LircClient
