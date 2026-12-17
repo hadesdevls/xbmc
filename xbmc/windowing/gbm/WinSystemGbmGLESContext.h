@@ -365,6 +365,10 @@ private:
   //! Hades: ... and one that a change of mode from scratch could not turn on again
   //! (CWinSystemGbm::FlipModeFromScratch())
   void OutputLeftOff() override;
+  //! Hades: how many buffers of the window the GBM implementation lets Kodi hold at once
+  //! (CGBMSurface::MostHeld()), said once for each window once it is known
+  void TellWindowBuffers();
+  const void* m_windowBuffersTold{nullptr};
   bool m_flipOutputOff{false};
   std::chrono::steady_clock::time_point m_flipOutputTry{};
   std::chrono::steady_clock::duration m_flipOutputWait{};
