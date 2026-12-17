@@ -16,6 +16,7 @@
 #include "cores/VideoPlayer/VideoRenderers/DebugInfo.h"
 #include "guilib/DirtyRegion.h"
 #include "guilib/DispResource.h"
+#include "rendering/RenderSystemTypes.h"
 #include "utils/DisplayInfo.h"
 #include "utils/HDRCapabilities.h"
 
@@ -221,6 +222,37 @@ public:
   std::vector<REFRESHRATE> RefreshRates(int width, int height, uint32_t dwFlags);
   REFRESHRATE DefaultRefreshRate(const std::vector<REFRESHRATE>& rates);
   virtual bool HasCalibration(const RESOLUTION_INFO& resInfo) { return true; }
+
+  /*!
+   * \brief Hades: the 3D output of a resolution, for as long as Kodi draws the two eyes of a
+   *        stereoscopic picture one above the other or side by side
+   *
+   * A display that takes 3D over HDMI knows the layout of what it is given from the mode it is
+   * given in. Such a mode is not a resolution of the list: it is how one of them is sent while
+   * the eyes are drawn that way. CGraphicContext asks when it sets a resolution, sets what it
+   * is told here instead, and draws by it (CGraphicContext::GetResInfo() without a
+   * resolution); the resolution that Kodi chose, and everything that chooses resolutions,
+   * stay as they are.
+   *
+   * \param res the resolution that is being set
+   * \param mode how the eyes are drawn: SPLIT_HORIZONTAL or SPLIT_VERTICAL
+   * \param[out] info the mode to set and to draw in: the whole frame, both eyes, with
+   *             iBlanking lines or columns between them and the layout in dwFlags
+   * \return whether there is one; without one the resolution is set as it always was
+   */
+  virtual bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info)
+  {
+    return false;
+  }
+
+  /*!
+   * \brief Hades: how to draw the two eyes when they are asked for side by side
+   * \param wanted SPLIT_VERTICAL
+   * \return SPLIT_HORIZONTAL where the output takes the eyes one above the other in a layout
+   *         that keeps all of each eye (frame packing), which nothing drawn side by side can
+   *         be sent as; else what was asked for
+   */
+  virtual RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) { return wanted; }
 
   // text input interface
   virtual std::string GetClipboardText(void);
