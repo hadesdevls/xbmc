@@ -25367,6 +25367,18 @@ msgstr ""
 
 #empty strings from id 39962 to 39977
 
+#. Hades: label of setting "videoscreen.hadesdvstepdown"; translated in Estuary (#31747)
+#: system/settings/settings.xml
+msgctxt "#39962"
+msgid "Dolby Vision: lower the fidelity only when the graphics cannot keep up"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvstepdown"; translated in Estuary (#31748)
+#: system/settings/settings.xml
+msgctxt "#39963"
+msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture is rebuilt a little less precisely: some of its planes are scaled up with a simpler filter, one step at a time and only as far as the video needs to play smoothly. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16. Graphics that keep up always show the exact picture. What is found is kept for this graphics card and this build. Off: always the exact picture, even if the video stutters. Applies from the next video."
+msgstr ""
+
 #. Hades: help of setting "videoscreen.hades3doutput"; translated in Estuary (#31712)
 #: system/settings/settings.xml
 msgctxt "#39978"

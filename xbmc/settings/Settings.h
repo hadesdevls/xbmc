@@ -416,6 +416,12 @@ public:
   //! Not shown: which way of drawing a Dolby Vision frame is the faster one, as found with each
   //! GPU, driver and build (see CDVPathMemory). Emptied, it is found again.
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATH = "videoscreen.hadesdvpath";
+  //! Native Dolby Vision frames are drawn with less fidelity only where the GPU cannot keep up
+  //! with them (see CDVStepDown); off: always the faithful picture
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEPDOWN = "videoscreen.hadesdvstepdown";
+  //! Not shown: the fidelity step-down levels found for the picture formats with each GPU, driver
+  //! and build (see CDVStepDown::Known()). Emptied, they are found again.
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEP = "videoscreen.hadesdvstep";
   //! Hades: stereoscopic 3D over HDMI. While the eyes are drawn one above the other or side by
   //! side, the display is given the mode that says so, or is told by the vendor InfoFrame
   //! (0: never, 1: where the display and the driver have it). See DRMStereo.h.
