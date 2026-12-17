@@ -13,6 +13,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <vector>
@@ -112,11 +113,14 @@ bool ExpandRange(const CaptureResult& result, const uint8_t* src0, std::vector<u
 
 // Color-managed conversion honoring the capture's tags: PQ/HLG BT.2020 input
 // tonemapped to 8-bit sRGB BT.709, matching what the thumbnail extractor does.
+// (Hades: dstTransfer, the transfer of the result: BT.709 for the thumbnails, the sRGB one for
+// the SDR copy of a screenshot)
 bool ConvertColorManaged(const CaptureResult& result,
                          const uint8_t* src0,
                          unsigned int width,
                          unsigned int height,
-                         uint8_t* buffer)
+                         uint8_t* buffer,
+                         AVColorTransferCharacteristic dstTransfer = AVCOL_TRC_BT709)
 {
   std::vector<uint8_t> expanded;
   const uint8_t* srcData = src0;
@@ -148,8 +152,24 @@ bool ConvertColorManaged(const CaptureResult& result,
       srcFrame->color_primaries = static_cast<AVColorPrimaries>(result.color.primaries);
       srcFrame->color_trc = static_cast<AVColorTransferCharacteristic>(result.color.transfer);
 
-      // the source peak: without it swscale assumes the full PQ range and crushes
-      if (result.hasDisplayMetadata)
+      // the source peak: without it swscale assumes the full PQ range and crushes.
+      // (Hades: swscale reads the peak of the mastering display only, not MaxCLL: the peak of
+      // CaptureSourcePeak() is given to it there, 1000 where none is known)
+      if (result.color.transfer == AVCOL_TRC_SMPTE2084)
+      {
+        AVMasteringDisplayMetadata* mdm = av_mastering_display_metadata_create_side_data(srcFrame);
+        if (mdm)
+        {
+          if (result.hasDisplayMetadata)
+            *mdm = result.displayMetadata;
+          if (!mdm->has_luminance)
+            mdm->min_luminance = AVRational{0, 1};
+          mdm->max_luminance =
+              AVRational{static_cast<int>(std::lround(CaptureSourcePeak(result) * 10000.0)), 10000};
+          mdm->has_luminance = 1;
+        }
+      }
+      else if (result.hasDisplayMetadata)
       {
         AVMasteringDisplayMetadata* mdm = av_mastering_display_metadata_create_side_data(srcFrame);
         if (mdm)
@@ -170,7 +190,7 @@ bool ConvertColorManaged(const CaptureResult& result,
       dstFrame->colorspace = AVCOL_SPC_RGB;
       dstFrame->color_range = AVCOL_RANGE_JPEG;
       dstFrame->color_primaries = AVCOL_PRI_BT709;
-      dstFrame->color_trc = AVCOL_TRC_BT709;
+      dstFrame->color_trc = dstTransfer;
 
       sws->flags = SWS_BILINEAR;
       // stated explicitly: the default intent is relative colorimetric, which clips
@@ -249,6 +269,43 @@ bool CaptureToBGRA(const CaptureResult& result,
     return ConvertColorManaged(result, src0, width, height, buffer);
 
   return RawToBGRA8(result, src0, width, height, buffer);
+}
+
+double CaptureSourcePeak(const CaptureResult& result, bool* assumed)
+{
+  if (assumed)
+    *assumed = false;
+  if (result.color.transfer != AVCOL_TRC_SMPTE2084)
+    return 0.0;
+  const double mastering =
+      result.hasDisplayMetadata && result.displayMetadata.has_luminance &&
+              result.displayMetadata.max_luminance.den > 0
+          ? av_q2d(result.displayMetadata.max_luminance)
+          : 0.0;
+  const double maxCll = result.hasLightMetadata && result.lightMetadata.MaxCLL >= 100
+                            ? static_cast<double>(result.lightMetadata.MaxCLL)
+                            : 0.0;
+  if (maxCll > 0.0 && (mastering <= 0.0 || maxCll < mastering))
+    return std::min(maxCll, 10000.0);
+  if (mastering > 0.0)
+    return std::min(mastering, 10000.0);
+  if (assumed)
+    *assumed = true;
+  return 1000.0;
+}
+
+bool CaptureToSdrCopy(const CaptureResult& result, uint8_t* buffer)
+{
+  if (!result.pixels || result.width == 0 || result.height == 0 ||
+      (result.color.transfer != AVCOL_TRC_SMPTE2084 &&
+       result.color.transfer != AVCOL_TRC_ARIB_STD_B67))
+    return false;
+
+  CScopedCapturePixels lock(*result.pixels);
+  if (!lock.data())
+    return false;
+  return ConvertColorManaged(result, CaptureSrcRow0(lock.data(), result.stride, result.height),
+                             result.width, result.height, buffer, AVCOL_TRC_IEC61966_2_1);
 }
 
 } // namespace CAPTURE
