@@ -7161,3 +7161,33 @@ msgstr "Para expertos, y no es lo más fiel: cambia la imagen. Con Dolby Vision 
 msgctxt "#64206"
 msgid "black lifted"
 msgstr "negro levantado"
+
+#: system/settings/settings.xml
+#. Setting label (core #64107)
+msgctxt "#64207"
+msgid "Brighter than mastered (not the most faithful)"
+msgstr "Más brillante que el máster (no es lo más fiel)"
+
+#: system/settings/settings.xml
+#. Setting help of #64207 (core #64108)
+msgctxt "#64208"
+msgid "For experts, and not the most faithful: it changes the picture. Only where LibreELEC Hades fits Dolby Vision to your TV itself (Low-Latency, and Dolby Vision sent as HDR10 fitted to your TV): a scene whose brightest part is below your TV's peak is taken up towards that peak, instead of being shown as it was mastered. A scene whose brightest part is under 100 cd/m2, such as a night or a dark room, is left as it is; brighter scenes are taken up more and more, and from 400 cd/m2 all the way to the peak. Highlights: only the tones from halfway between the scene's average and its brightest part. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole scene brighter. Black, the darkest tones and scenes brighter than your TV are shown as without it. With Dolby Vision that your TV maps itself (standard, not Low-Latency) this does nothing. Off, the default: as mastered. Takes effect from the next video."
+msgstr "Para expertos, y no es lo más fiel: cambia la imagen. Solo donde LibreELEC Hades ajusta él mismo Dolby Vision a tu tele (Low-Latency, y Dolby Vision enviado como HDR10 ajustado a tu tele): una escena cuya parte más brillante queda por debajo del pico de tu tele se sube hacia ese pico, en lugar de mostrarse como se masterizó. Una escena cuya parte más brillante no llega a 100 cd/m2, como una noche o un cuarto oscuro, queda como está; las más brillantes se suben cada vez más, y desde 400 cd/m2 hasta el pico. Altas luces: solo los tonos desde la mitad entre la media de la escena y su parte más brillante. Altas luces y tonos medios: todos los tonos desde 10 cd/m2, lo que aclara toda la escena. El negro, los tonos más oscuros y las escenas más brillantes que tu tele se ven como sin esta opción. Con Dolby Vision que la tele mapea por su cuenta (estándar, no Low-Latency) no hace nada. Apagado, lo predeterminado: como se masterizó. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Value of #64207 (core #64109)
+msgctxt "#64209"
+msgid "Highlights"
+msgstr "Altas luces"
+
+#: system/settings/settings.xml
+#. Value of #64207 (core #64110)
+msgctxt "#64210"
+msgid "Highlights and mid-tones"
+msgstr "Altas luces y tonos medios"
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvexpand away from Off
+msgctxt "#64211"
+msgid "brighter than mastered"
+msgstr "más brillante que el máster"

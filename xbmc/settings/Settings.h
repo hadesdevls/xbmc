@@ -510,6 +510,7 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLBLACK = "videoscreen.hadesdvllblack";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLBLACKEDID = "videoscreen.hadesdvllblackedid";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLCURVE = "videoscreen.hadesdvllcurve";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVEXPAND = "videoscreen.hadesdvexpand";
   //! Hades: the display that Dolby Vision mapped to SDR is made for (Reference, Bright room,
   //! Projector)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRTARGET = "videoscreen.hadesdvsdrtarget";

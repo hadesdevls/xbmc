@@ -29474,3 +29474,27 @@ msgstr ""
 msgctxt "#64105"
 msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by this many steps of its 12-bit signal at black and below it, by less and less above black, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars are raised too. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns), then lower the TV's brightness until black is black again. 0, the default: the picture as the video has it. Takes effect from the next video."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvexpand"; translated in Estuary (#64207)
+#: system/settings/settings.xml
+msgctxt "#64107"
+msgid "Brighter than mastered (not the most faithful)"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvexpand"; translated in Estuary (#64208)
+#: system/settings/settings.xml
+msgctxt "#64108"
+msgid "For experts, and not the most faithful: it changes the picture. Only where LibreELEC Hades fits Dolby Vision to your TV itself (Low-Latency, and Dolby Vision sent as HDR10 fitted to your TV): a scene whose brightest part is below your TV's peak is taken up towards that peak, instead of being shown as it was mastered. A scene whose brightest part is under 100 cd/m2, such as a night or a dark room, is left as it is; brighter scenes are taken up more and more, and from 400 cd/m2 all the way to the peak. Highlights: only the tones from halfway between the scene's average and its brightest part. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole scene brighter. Black, the darkest tones and scenes brighter than your TV are shown as without it. With Dolby Vision that your TV maps itself (standard, not Low-Latency) this does nothing. Off, the default: as mastered. Takes effect from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvexpand": the highlights; translated in Estuary (#64209)
+#: system/settings/settings.xml
+msgctxt "#64109"
+msgid "Highlights"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvexpand": the mid-tones too; translated in Estuary (#64210)
+#: system/settings/settings.xml
+msgctxt "#64110"
+msgid "Highlights and mid-tones"
+msgstr ""

@@ -2870,6 +2870,9 @@ static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr
         for (unsigned i = 0; i < h->anchors; ++i)
             source->hdr.ootf.anchors[i] = h->anchor[i];
         params->tone_mapping_function = &pl_tone_map_st2094_40;
+        /* (Hades: nor taken up, brighter than mastered: dvbridge_hdr10_mapping::expand is for the curve of the
+         * mapping) */
+        params->inverse_tone_mapping = false;
         /* the table of the curve at 1024 entries instead of 256: a Bezier curve with a knee is not one that 256
          * entries interpolated linearly in PQ follow closely. Measured on the software bridge against the curve
          * of ST 2094-40 computed exactly (a neutral ramp of every 10-bit code, 21 curves and displays): at
