@@ -765,5 +765,12 @@ protected:
   std::shared_ptr<KODI::VIDEO::BLURAY::COffsetMetadataStore> m_offsetMetadata;
   //! Hades: the cuts of the Matroska edition chosen before playback (MatroskaEditionChoice)
   std::vector<EDL::Edit> m_editionCuts;
+  //! Hades: for a file with editions to choose from, the edition that plays as the player state
+  //! saved with resume points and bookmarks (MKV_EDITIONS::StateTag()); empty otherwise
+  std::string m_editionStateTag;
+  //! Hades: the edition of the bookmark whose seek comes next (PLAYER_SET_STATE, then the seek)
+  std::optional<std::string> m_seekStateTag;
+  std::optional<std::chrono::milliseconds> EditionSavedPosition(const std::string& state,
+                                                                std::chrono::milliseconds saved);
   mutable CCriticalSection m_offsetMetadataSection;
 };

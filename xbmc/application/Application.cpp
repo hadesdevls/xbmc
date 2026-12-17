@@ -2401,7 +2401,8 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   // Hades: which edition of a Matroska file, asked here on the application thread before the
   // player opens it (only with "Ask which edition when a file has several" on)
   const std::optional<CFileItem> withEdition{
-      bRestart ? std::nullopt : MKV_EDITIONS::AskBeforePlayback(resolvedItem)};
+      bRestart || stackHelper->IsPlayingRegularStack() ? std::nullopt
+                                                       : MKV_EDITIONS::AskBeforePlayback(resolvedItem)};
   appPlayer->OpenFile(withEdition ? *withEdition : resolvedItem, appPlay.GetPlayerOptions(),
                       m_ServiceManager->GetPlayerCoreFactory(), appPlay.GetResolvedPlayer(), *this);
 
