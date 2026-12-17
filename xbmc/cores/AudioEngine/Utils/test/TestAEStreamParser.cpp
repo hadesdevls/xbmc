@@ -725,3 +725,139 @@ TEST(TestAEStreamParser, ATrueHDMajorSyncThatDoesNotHoldLosesTheStream)
     EXPECT_EQ(expected, out) << (rate ? "rate" : "CRC");
   }
 }
+
+namespace
+{
+//! An E-AC-3 frame of \p bytes, 48 kHz, of \p numblkscod (3: 6 blocks), 3/2 with LFE, bsid 16: of
+//! stream type \p type (0 independent, 1 dependent) and substream \p substream. Its bytes after the
+//! header are \p fill, which holds no syncword.
+std::vector<uint8_t> Eac3Substream(unsigned int type,
+                                   unsigned int substream,
+                                   unsigned int bytes,
+                                   uint8_t fill,
+                                   unsigned int numblkscod = 3)
+{
+  std::vector<uint8_t> frame(bytes, fill);
+  const unsigned int words = bytes / 2 - 1;
+  frame[0] = 0x0B;
+  frame[1] = 0x77;
+  frame[2] = static_cast<uint8_t>((type << 6) | (substream << 3) | ((words >> 8) & 0x7));
+  frame[3] = static_cast<uint8_t>(words & 0xFF);
+  frame[4] = static_cast<uint8_t>((numblkscod << 4) | (7 << 1) | 1);
+  frame[5] = 16 << 3;
+  return frame;
+}
+
+//! \p count access units of E-AC-3: an independent frame and a dependent frame for each of
+//! \p dependents (substreams 0, 1, ...), each of its own bytes
+std::vector<std::vector<uint8_t>> Eac3Units(unsigned int count, unsigned int dependents)
+{
+  std::vector<std::vector<uint8_t>> units;
+  for (unsigned int i = 0; i < count; ++i)
+  {
+    std::vector<uint8_t> unit =
+        Eac3Substream(0, 0, 512, static_cast<uint8_t>(0x10 + (i & 0x0F)));
+    for (unsigned int d = 0; d < dependents; ++d)
+      Append(unit, Eac3Substream(1, d, 256 + 64 * d, static_cast<uint8_t>(0x40 + 0x10 * d)));
+    units.push_back(unit);
+  }
+  return units;
+}
+
+//! The packets that a parser for the family of AC-3 hands out, fed one demuxer packet a call as the
+//! passthrough codec feeds it (what it did not take is kept for the next call); \p split cuts each
+//! of \p units in two packets there (0: whole)
+std::vector<std::vector<uint8_t>> ParseAc3Family(const std::vector<std::vector<uint8_t>>& units,
+                                                 size_t split = 0)
+{
+  std::vector<std::vector<uint8_t>> packets;
+  for (const auto& unit : units)
+  {
+    if (split && split < unit.size())
+    {
+      packets.emplace_back(unit.begin(), unit.begin() + split);
+      packets.emplace_back(unit.begin() + split, unit.end());
+    }
+    else
+      packets.push_back(unit);
+  }
+  CAEStreamParser parser;
+  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_EAC3);
+  std::vector<std::vector<uint8_t>> out;
+  std::vector<uint8_t> backlog;
+  for (const auto& packet : packets)
+  {
+    Append(backlog, packet);
+    uint8_t* buffer = nullptr;
+    unsigned int size = 0;
+    const int used =
+        parser.AddData(backlog.data(), static_cast<unsigned int>(backlog.size()), &buffer, &size);
+    if (size > 0)
+      out.emplace_back(buffer, buffer + size);
+    delete[] buffer;
+    if (used <= 0)
+      break;
+    backlog.erase(backlog.begin(), backlog.begin() + used);
+  }
+  return out;
+}
+} // namespace
+
+//! An independent frame with one dependent frame (7.1) goes on as it did, each unit in the call that
+//! brought its last byte, whole or cut anywhere
+TEST(TestAEStreamParser, AnEac3UnitOfOneDependentGoesOnAsItDid)
+{
+  const auto units = Eac3Units(6, 1);
+  for (const size_t split : {size_t{0}, size_t{100}, size_t{520}, size_t{600}, size_t{767}})
+  {
+    const auto out = ParseAc3Family(units, split);
+    EXPECT_EQ(units, out) << split;
+  }
+}
+
+//! An E-AC-3 unit of more than one dependent frame (more than 7.1 channels) goes on whole: the
+//! second dependent frame went on as a frame of its own, a burst of its own on the receiver
+TEST(TestAEStreamParser, AnEac3UnitGoesOnWithAllItsDependentFrames)
+{
+  for (const unsigned int dependents : {2u, 3u, 8u})
+  {
+    const auto units = Eac3Units(6, dependents);
+    EXPECT_EQ(units, ParseAc3Family(units)) << dependents;
+    // a unit cut in two packets in the header of a dependent frame after the first, or after it:
+    // the rest of the frame whose header is there is waited for
+    const size_t afterHeader = 512 + 256 + 64 + 10;
+    EXPECT_EQ(units, ParseAc3Family(units, afterHeader)) << dependents;
+  }
+}
+
+//! ... after an AC-3 core too
+TEST(TestAEStreamParser, AnAc3CoreGoesOnWithAllItsDependentFrames)
+{
+  std::vector<std::vector<uint8_t>> units;
+  for (unsigned int i = 0; i < 6; ++i)
+  {
+    std::vector<uint8_t> unit = Ac3Frame(0, 20, 384, i);
+    Append(unit, Eac3Substream(1, 0, 256, 0x40));
+    Append(unit, Eac3Substream(1, 1, 320, 0x50));
+    units.push_back(unit);
+  }
+  EXPECT_EQ(units, ParseAc3Family(units));
+}
+
+//! A dependent frame that does not follow the one before (its substream is not after it, or its
+//! blocks are not those of the first one) is not joined: the unit goes on as before
+TEST(TestAEStreamParser, AFrameThatIsNoNextDependentIsNotJoined)
+{
+  for (const bool sameSubstream : {true, false})
+  {
+    std::vector<std::vector<uint8_t>> units = Eac3Units(4, 1);
+    std::vector<uint8_t> odd = sameSubstream ? Eac3Substream(1, 0, 256, 0x60)
+                                             : Eac3Substream(1, 1, 256, 0x60, 2);
+    Append(units[1], odd);
+    const auto out = ParseAc3Family(units);
+    ASSERT_GE(out.size(), 2u);
+    EXPECT_EQ(units[0], out[0]);
+    EXPECT_EQ(std::vector<uint8_t>(units[1].begin(), units[1].end() - odd.size()), out[1])
+        << (sameSubstream ? "the same substream" : "other blocks");
+  }
+}
