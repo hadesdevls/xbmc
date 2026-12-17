@@ -158,11 +158,13 @@ if(TARGET ${APP_NAME_LC}::Bluray)
   list(APPEND SOURCES BlurayCallback.cpp
 		      BlurayDiscCache.cpp
                       BlurayDirectory.cpp
-                      BlurayFile.cpp)
+                      BlurayFile.cpp
+                      BlurayJava.cpp)
   list(APPEND HEADERS BlurayCallback.h
 		      BlurayDiscCache.h
                       BlurayDirectory.h
-                      BlurayFile.h)
+                      BlurayFile.h
+                      BlurayJava.h)
 endif()
 
 if(ENABLE_OPTICAL)
