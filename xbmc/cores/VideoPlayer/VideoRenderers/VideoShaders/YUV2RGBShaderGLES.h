@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../ChromaStepDown.h"
 #include "ConversionMatrix.h"
 #include "ShaderFormats.h"
 #include "cores/VideoSettings.h"
@@ -50,6 +51,17 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                             bool hasLightMetadata,
                             AVContentLightMetadata lightMetadata);
     void SetToneMapParam(float param) { m_toneMappingParam = param; }
+    //! Hades: the size of the chroma textures in texels and where the video places its chroma
+    //! samples, for a shader that takes the chroma its own way (ChromaFilter())
+    void SetChroma(int width, int height, KODI::CHROMA::Shift shift)
+    {
+      m_chromaWidth = width;
+      m_chromaHeight = height;
+      m_chromaShift = shift;
+    }
+    //! Hades: how this shader takes the chroma (KODI: Kodi's own way, for any format other than
+    //! the 4:2:0 ones, or where it was asked for)
+    KODI::CHROMA::Filter ChromaFilter() const { return m_chromaFilter; }
 
     GLint GetVertexLoc() { return m_hVertex; }
     GLint GetYcoordLoc() { return m_hYcoord; }
@@ -64,6 +76,9 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     bool OnEnabled() override;
     void OnDisabled() override;
     void Free();
+    //! Hades: the defines of a chroma filter for a 4:2:0 format (none for any other, or for KODI);
+    //! true where the shader then takes gles_yuv2rgb_chroma.frag, before main()
+    bool AddChromaDefines(KODI::CHROMA::Filter filter);
 
     EShaderFormat m_format;
     int m_width;
@@ -83,6 +98,14 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     //! full range, and the limited range of the output applied after it (KODI_RANGE_AFTER_CONVERSION)
     bool m_conversionAlone{false};
     GLint m_hRangeAfter{-1};
+
+    //! Hades: the chroma (AddChromaDefines(), SetChroma())
+    KODI::CHROMA::Filter m_chromaFilter{KODI::CHROMA::Filter::KODI};
+    int m_chromaWidth{1};
+    int m_chromaHeight{1};
+    KODI::CHROMA::Shift m_chromaShift;
+    GLint m_hChromaSize{-1};
+    GLint m_hChromaShift{-1};
 
     float m_black;
     float m_contrast;
@@ -138,7 +161,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                              AVColorPrimaries srcPrimaries,
                              bool toneMap,
                              ETONEMAPMETHOD toneMapMethod,
-                             bool dither = false);
+                             bool dither = false,
+                             KODI::CHROMA::Filter chroma = KODI::CHROMA::Filter::KODI);
   };
 
   class YUV2RGBBobShader : public BaseYUV2RGBGLSLShader
@@ -167,7 +191,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
                         bool toneMap,
                         ETONEMAPMETHOD toneMapMethod,
                         ESCALINGMETHOD method,
-                        bool dither = false);
+                        bool dither = false,
+                        KODI::CHROMA::Filter chroma = KODI::CHROMA::Filter::KODI);
     ~YUV2RGBFilterShader() override;
 
   protected:
