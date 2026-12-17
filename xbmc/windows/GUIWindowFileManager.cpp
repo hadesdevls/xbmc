@@ -931,12 +931,9 @@ bool CGUIWindowFileManager::GetDirectory(int iList, const std::string &strDirect
 {
   CURL pathToUrl(strDirectory);
 
-  XFILE::CGetDirectoryItems getItems(m_rootDir, pathToUrl, items, false, false);
-  if (!CGUIDialogBusy::Wait(&getItems, 100, true))
-  {
-    return false;
-  }
-  return getItems.GetResult();
+  // Hades: for a server, a cancel (Back) does not wait for the listing to end
+  return m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, false, false) ==
+         XFILE::CVirtualDirectory::ListingResult::LISTED;
 }
 
 bool CGUIWindowFileManager::CanRename(int iList)
