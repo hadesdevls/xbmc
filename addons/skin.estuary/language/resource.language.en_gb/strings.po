@@ -1458,7 +1458,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of #31747
 msgctxt "#31748"
-msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture is rebuilt a little less precisely: some of its planes are scaled up with a simpler filter, one step at a time and only as far as the video needs to play smoothly. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16. Graphics that keep up always show the exact picture. What is found is kept for this graphics card and this build. Off: always the exact picture, even if the video stutters. Applies from the next video."
+msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture is rebuilt a little less precisely: some of its planes are scaled up with a simpler filter, one step at a time and only as far as the video needs to play smoothly. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16 before the last step, which can move a few pixels at edges of strong colour further. Graphics that keep up always show the exact picture. What is found is kept for this graphics card and this build. Off: always the exact picture, even if the video stutters. Applies from the next video."
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
