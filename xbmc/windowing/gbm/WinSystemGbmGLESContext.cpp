@@ -1992,6 +1992,9 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   DVMenusUpdate();
 #endif
   m_guiBackDrawn = false; // (Hades: EndGuiComposite())
+  // (Hades: the pass 7 mask of this frame is asked for by its picture, DVTilesUpdate(): what a
+  // frame before asked says nothing of this one, of HDR over the tunnel or of another video)
+  m_packerTried = false;
   if (!m_guiCompositing)
     return false;
 
