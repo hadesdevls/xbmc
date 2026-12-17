@@ -53,13 +53,19 @@
  * and that "operational details about use and selection of metadata sets are not part of this
  * document"), so a pass is used only for the display it was made for: the block whose target_max_PQ
  * is the display's peak in 12-bit PQ, to within one code (what the rounding of a peak in cd/m2 to a
- * code is). With no such block the picture is mapped as it was before, bit for bit. (The licensed decoder applied a
+ * code is). With no such block the picture is mapped as it was before, bit for bit. Of two level 2 blocks of that one
+ * target, the first in the order of the metadata, as the licensed decoder took them (measured in 2.0 at 100, 1000 and
+ * 1202 cd/m2, in either order: its tables were those of the first block alone, bit for bit; until 2.0 none); of two
+ * either side of the peak, one code each, none (not measured). (The licensed decoder applied a
  * single level 2 block in full while it mapped to 1202 cd/m2 whether the block was for 1202 or for 4000 cd/m2. Of
  * level 8 blocks, measured in 2.0 with blocks for 100, 600, 1000 and 2000 cd/m2, alone and together in several
  * orders, mapped to 100, 1000 and 1202 cd/m2: it took the block for its target whatever the others were; with none
  * for it, a blend of the two nearest either side of its target, linear in 12-bit PQ, with a neutral block at the
  * source's maximum as one of the two where only one side had a block (4000 cd/m2 in those pictures, their level 1
- * maximum too: which of the two, not verified); with every block above its target, the lowest in full; the order of
+ * maximum too; measured again in 2.0 with the two apart, 4000 and 1000 cd/m2 either way: the source_max_PQ of the
+ * metadata, with which their level 6 block moved, and not the level 1 maximum; with the target above the source's
+ * maximum, the nearest block under the target in full, that neutral block one of them, and a block at the source's
+ * maximum before it); with every block above its target, the lowest in full; the order of
  * blocks of different targets changed nothing. That blend of slope, offset and power, with (1') below on the
  * decoder's own black, gave its tone table to within 1.3 codes of 12-bit PQ (rms) at all three targets. With two
  * series of content mapping v4.0 mastered at 1000 cd/m2, whose one level 8 block is for 100 cd/m2, its tone table at
