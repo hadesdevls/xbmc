@@ -47,7 +47,7 @@ namespace DVBRIDGE_LAYERS
 {
 
 //! One layer as the bridge has it: its size, the layout of its planes (dvbridge_gl_layout: NV12, P010,
-//! P012, P016, YUV420P10, YUV444P10, in that order; -1 where it was not imported), the size of its luma and
+//! P012, P016, YUV420P10, YUV444P10, YUV420P, in that order; -1 where it was not imported), the size of its luma and
 //! first chroma textures (0: none), and where its chroma sits
 struct Shape
 {
@@ -96,15 +96,16 @@ inline std::string Format(const char* format, ...)
 
 inline const char* LayoutName(int layout)
 {
-  static const char* const names[] = {"NV12", "P010", "P012", "P016", "YUV420P10", "YUV444P10"};
-  return layout >= 0 && layout < 6 ? names[layout] : nullptr;
+  static const char* const names[] = {"NV12",      "P010",      "P012",   "P016",
+                                      "YUV420P10", "YUV444P10", "YUV420P"};
+  return layout >= 0 && layout < 7 ? names[layout] : nullptr;
 }
 
 //! The bits a sample of a layout holds
 inline int LayoutBits(int layout)
 {
-  static const int bits[] = {8, 10, 12, 16, 10, 10};
-  return layout >= 0 && layout < 6 ? bits[layout] : 0;
+  static const int bits[] = {8, 10, 12, 16, 10, 10, 8};
+  return layout >= 0 && layout < 7 ? bits[layout] : 0;
 }
 
 //! Whether the textures of a layer are of its size: the luma texture of the picture's, and the chroma
