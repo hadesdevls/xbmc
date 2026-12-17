@@ -1,6 +1,7 @@
 set(SOURCES TestActiveAreaZoom.cpp
             TestDVDSubtitlesLibass.cpp
             TestOverlayRendererUtil.cpp
+            TestStereoEyeSize.cpp
             TestVideoCodecPictureFormat.cpp
             TestVideoPlayer.cpp)
 
