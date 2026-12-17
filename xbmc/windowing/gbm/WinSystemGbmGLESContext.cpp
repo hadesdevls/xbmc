@@ -5934,7 +5934,7 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // first picture of another video
   if (layer.stereo != 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
     return RenderStereoParts(
-        layer, source, dest,
+        layer, source, dest, serial,
         [&](const CDVBridgeGLES::Layer& view, const CRect& from, const CRect& to)
         {
           return RenderDVConversion(view, nullptr, metadata, from, to, serial, false, epoch,
@@ -6088,7 +6088,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   // Hades: a picture of a 3D video, a view at a time, as a reconstructed one (RenderDVConversion())
   if (layer.stereo != 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
     return RenderStereoParts(
-        layer, source, dest,
+        layer, source, dest, serial,
         [&](const CDVBridgeGLES::Layer& view, const CRect& from, const CRect& to)
         { return RenderPlainMapping(view, plain, from, to, serial); });
   if (layer.stereo == 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
