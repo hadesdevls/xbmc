@@ -46,6 +46,11 @@ constexpr float BUFFER_LEVEL_INCREMENT = 0.0001f; // increment step for ramp-up
 constexpr double MAX_BUFFER_TIME = 0.1; // max time of a buffer in seconds;
 constexpr double MAX_LATE_START_MS = 500.0; // late start of audio left to the player's clock
 
+// Hades: in the error state, the longest wait for a lost display to be back (DISPLAYRESET) before
+// the sink is tried again all the same. The longest change of mode measured on Hades' hardware took
+// 6.2 s (NVIDIA, leaving native Dolby Vision for a mode on FRL).
+constexpr std::chrono::milliseconds DISPLAY_LOST_RETRY{10000};
+
 //! \brief Retry interval for a sink that will not open, doubling to a ceiling.
 //! A device that returns announces itself, so only a fault that clears by itself needs the
 //! interval to stay short.
@@ -573,7 +578,8 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           case CActiveAEControlProtocol::DEVICECHANGE:
           case CActiveAEControlProtocol::DEFAULTDEVICECHANGE:
           case CActiveAEControlProtocol::DEVICECOUNTCHANGE:
-            if (m_extTimeout != 0ms)
+            // (Hades: not while the display is lost, see DISPLAYLOST)
+            if (m_extTimeout != 0ms && !m_extDisplayLost)
             {
               m_sink.EnumerateSinkList(true, "");
               m_extErrorRetries = 0;
@@ -588,6 +594,20 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           // user interface, waits five seconds at every change of the display mode.
           case CActiveAEControlProtocol::DISPLAYLOST:
             msg->Reply(CActiveAEControlProtocol::ACC);
+            // Hades: and an HDMI device goes away with the display and comes back with it: a retry
+            // in between opens nothing, or a device that is going, and each of the device changes
+            // that the change of mode brings asked for one. The next try is when the display is
+            // back, or after DISPLAY_LOST_RETRY if it never says so.
+            m_extDisplayLost = true;
+            m_extTimeout = DISPLAY_LOST_RETRY;
+            return;
+          // Hades: the display is back (also when it took longer than DISPLAY_LOST_RETRY): the
+          // devices as they are now, and the sink at once rather than at the end of the wait
+          case CActiveAEControlProtocol::DISPLAYRESET:
+            m_extDisplayLost = false;
+            m_sink.EnumerateSinkList(true, "");
+            m_extErrorRetries = 0;
+            m_extTimeout = 0ms;
             return;
           default:
             break;
@@ -612,6 +632,13 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CActiveAEControlProtocol::TIMEOUT:
+          // Hades: a lost display that never said it was back: its device changes were not acted
+          // on, so the devices are enumerated as for one
+          if (m_extDisplayLost)
+          {
+            m_extDisplayLost = false;
+            m_sink.EnumerateSinkList(true, "");
+          }
           m_extError = false;
           LoadSettings();
           Configure();
