@@ -14,6 +14,8 @@
 
 #pragma once
 
+#include "utils/Av1Obu.h"
+
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -215,49 +217,24 @@ inline std::vector<uint8_t> HevcRpuNal(const uint8_t* rpuBuffer, size_t size)
 //! the temporal unit has none
 inline std::vector<uint8_t> Av1DoviT35(const uint8_t* data, size_t size)
 {
-  const auto leb128 = [&](size_t end, size_t& pos, uint64_t& value)
-  {
-    value = 0;
-    for (int i = 0; i < 8; ++i)
-    {
-      if (pos >= end)
-        return false;
-      const uint8_t b = data[pos++];
-      value |= static_cast<uint64_t>(b & 0x7f) << (7 * i);
-      if (!(b & 0x80))
-        return true;
-    }
-    return false;
-  };
-  size_t pos = 0;
-  while (data && pos < size)
-  {
-    const uint8_t header = data[pos++];
-    if (header & 0x80)
-      return {};
-    const int type = (header >> 3) & 0x0f;
-    if (header & 0x04)
-      ++pos; // extension
-    if (pos >= size)
-      return {};
-    uint64_t length = size - pos;
-    if ((header & 0x02) && !leb128(size, pos, length))
-      return {};
-    if (length > size - pos)
-      return {};
-    if (type == 5) // OBU_METADATA
-    {
-      const size_t end = pos + length;
-      size_t p = pos;
-      uint64_t metadataType = 0;
-      if (leb128(end, p, metadataType) && metadataType == 4 /* ITUT_T35 */ && end - p >= 34 &&
-          data[p] == 0xb5 && data[p + 1] == 0x00 && data[p + 2] == 0x3b && data[p + 3] == 0x00 &&
-          data[p + 4] == 0x00 && data[p + 5] == 0x08 && data[p + 6] == 0x00)
-        return std::vector<uint8_t>(data + p, data + end);
-    }
-    pos += length;
-  }
-  return {};
+  std::vector<uint8_t> t35;
+  AV1::ForEachObu(data, size,
+                  [&t35](const AV1::Obu& obu)
+                  {
+                    uint64_t type = 0;
+                    size_t p = 0;
+                    if (!AV1::ReadMetadata(obu, type, p) || type != AV1::METADATA_TYPE_ITUT_T35)
+                      return true;
+                    const uint8_t* d = obu.payload;
+                    const size_t end = obu.size;
+                    if (end - p < 34 || d[p] != 0xb5 || d[p + 1] != 0x00 || d[p + 2] != 0x3b ||
+                        d[p + 3] != 0x00 || d[p + 4] != 0x00 || d[p + 5] != 0x08 ||
+                        d[p + 6] != 0x00)
+                      return true;
+                    t35.assign(d + p, d + end);
+                    return false;
+                  });
+  return t35;
 }
 
 /*!

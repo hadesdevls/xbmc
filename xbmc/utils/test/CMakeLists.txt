@@ -14,6 +14,7 @@ set(SOURCES TestActorProtocol.cpp
             TestCrc32.cpp
             TestDatabaseUtils.cpp
             TestDigest.cpp
+            TestAv1Obu.cpp
             TestDolbyVisionRpu.cpp
             TestEndianSwap.cpp
             TestExecString.cpp
