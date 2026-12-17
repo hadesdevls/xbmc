@@ -51,6 +51,7 @@
 #include <libbluray/bluray-version.h>
 #include <libbluray/bluray.h>
 #include <libbluray/clpi_data.h>
+#include <libbluray/filesystem.h>
 #include <libbluray/log_control.h>
 
 #define LIBBLURAY_BYTESEEK 0
@@ -2424,6 +2425,68 @@ int CDVDInputStreamBluray::GetSubtitleOffsetSequence(unsigned int pid, const cha
 
   why = "the playlist does not list this stream";
   return -1;
+}
+
+// Hades: the formats of video that BlurayAnalysis.h reads as numbers
+static_assert(BLURAY_VIDEO_FORMAT_480I == 1 && BLURAY_VIDEO_FORMAT_576I == 2 &&
+                  BLURAY_VIDEO_FORMAT_480P == 3 && BLURAY_VIDEO_FORMAT_1080I == 4 &&
+                  BLURAY_VIDEO_FORMAT_720P == 5 && BLURAY_VIDEO_FORMAT_1080P == 6 &&
+                  BLURAY_VIDEO_FORMAT_576P == 7 && BLURAY_VIDEO_FORMAT_2160P == 8,
+              "libbluray's video formats are those of KODI::BLURAYANALYSIS::PgPlane()");
+
+int CDVDInputStreamBluray::GetVideoStreamFormat(int pid) const
+{
+  // Hades: (m_clip is what ProcessEvent() changes)
+  std::unique_lock lock(m_eventLock);
+  if (!m_titleInfo || !m_clip)
+    return 0;
+
+  for (int i = 0; i < m_clip->video_stream_count; ++i)
+  {
+    const BLURAY_STREAM_INFO& stream{m_clip->video_streams[i]};
+    if (pid < 0 || stream.pid == static_cast<uint16_t>(pid))
+      return stream.format;
+  }
+  return 0;
+}
+
+std::vector<uint8_t> CDVDInputStreamBluray::ReadClipStart(size_t size)
+{
+  std::string clip;
+  {
+    // Hades: the clip of the play item is taken under the lock, and the disc is read without it
+    std::unique_lock lock(m_eventLock);
+    if (!m_bd || !m_clip)
+      return {};
+    clip = m_clip->clip_id;
+  }
+
+  // (the separator libbluray builds its own stream paths with, as OpenClipStream())
+#ifdef TARGET_WINDOWS
+  const std::string path{"BDMV\\STREAM\\" + clip + ".m2ts"};
+#else
+  const std::string path{"BDMV/STREAM/" + clip + ".m2ts"};
+#endif
+
+  BD_FILE_H* file{bd_open_file_dec(m_bd, path.c_str())};
+  if (!file)
+  {
+    CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - the start of clip {} cannot be opened", path);
+    return {};
+  }
+
+  std::vector<uint8_t> data(size);
+  size_t got = 0;
+  while (got < size)
+  {
+    const int64_t read{file->read(file, data.data() + got, static_cast<int64_t>(size - got))};
+    if (read <= 0)
+      break;
+    got += static_cast<size_t>(read);
+  }
+  file->close(file);
+  data.resize(got);
+  return data;
 }
 
 std::shared_ptr<CDVDInputStreamBlurayFile> CDVDInputStreamBluray::OpenClipStream(

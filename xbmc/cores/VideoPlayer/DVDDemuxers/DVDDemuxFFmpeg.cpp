@@ -8,6 +8,7 @@
 
 #include "DVDDemuxFFmpeg.h"
 
+#include "BlurayAnalysis.h"
 #include "BlurayVc1Rate.h"
 #include "DVDDemuxUtils.h"
 #include "DVDInputStreams/DVDInputStream.h"
@@ -776,6 +777,12 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     /* to speed up dvd switches, only analyse very short */
     if (m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD))
       av_opt_set_int(m_pFormatContext, "analyzeduration", 500000, 0);
+
+#ifdef HAVE_LIBBLURAY
+    // Hades: the size of the PG streams' plane and the rate of the video, from the disc
+    if (isBluray)
+      TellBlurayStreams();
+#endif
 
     CLog::Log(LOGDEBUG, "{} - avformat_find_stream_info starting", __FUNCTION__);
     int iErr = avformat_find_stream_info(m_pFormatContext, NULL);
@@ -2835,6 +2842,75 @@ void CDVDDemuxFFmpeg::ConvertBlurayTimestamps(DemuxPacket* packet, const AVStrea
   };
   packet->pts = toTitle(m_pkt.pkt.pts);
   packet->dts = toTitle(m_pkt.pkt.dts);
+}
+
+void CDVDDemuxFFmpeg::TellBlurayStreams()
+{
+  using namespace KODI::BLURAYANALYSIS;
+
+  const auto bluray = std::static_pointer_cast<CDVDInputStreamBluray>(m_pInput);
+  const Size plane = PgPlane(bluray->GetVideoStreamFormat(-1));
+  std::vector<uint8_t> clip;
+  bool clipRead = false;
+
+  for (unsigned int i = 0; i < m_pFormatContext->nb_streams; ++i)
+  {
+    AVStream* stream = m_pFormatContext->streams[i];
+    AVCodecParameters* parameters = stream->codecpar;
+
+    // a PG stream is analysed once FFmpeg knows its width, which its first display set gives
+    if (parameters->codec_id == AV_CODEC_ID_HDMV_PGS_SUBTITLE && parameters->width == 0 &&
+        plane.width > 0)
+    {
+      parameters->width = plane.width;
+      parameters->height = plane.height;
+      CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg::TellBlurayStreams - stream {} (PG): plane of {}x{}", i,
+                plane.width, plane.height);
+      continue;
+    }
+
+    // a video stream is analysed in 20 pictures, or at once where its rate is known
+    if ((parameters->codec_id != AV_CODEC_ID_H264 && parameters->codec_id != AV_CODEC_ID_HEVC) ||
+        stream->r_frame_rate.num > 0 || stream->avg_frame_rate.num > 0)
+      continue;
+    Rate playlist;
+    if (!bluray->GetVideoStreamRate(stream->id, playlist.num, playlist.den))
+      continue;
+    if (!clipRead)
+    {
+      clip = bluray->ReadClipStart(CLIP_START_BYTES);
+      clipRead = true;
+    }
+    const int format = bluray->GetVideoStreamFormat(stream->id);
+    const Header header = ReadHeader(
+        parameters->codec_id, StartOfStream(clip.data(), clip.size(), stream->id, STREAM_START_BYTES));
+    if (GiveRate(format, playlist, header))
+    {
+      stream->r_frame_rate = stream->avg_frame_rate = AVRational{playlist.num, playlist.den};
+      CLog::Log(LOGINFO,
+                "CDVDDemuxFFmpeg::TellBlurayStreams - stream {}: {}/{}, as the playlist and the "
+                "stream's header declare, given to FFmpeg before its analysis",
+                i, playlist.num, playlist.den);
+    }
+    else
+    {
+      std::string why;
+      if (clip.empty())
+        why = "the start of the clip was not read";
+      else if (!header.rate.Known())
+        why = "no rate read in the stream's header";
+      else if (!SameRate(playlist, header.rate))
+        why = StringUtils::Format("its header declares {}/{}", header.rate.num, header.rate.den);
+      else if (!Progressive(format))
+        why = "interlaced video";
+      else
+        why = "its first picture is not a plain frame";
+      CLog::Log(LOGINFO,
+                "CDVDDemuxFFmpeg::TellBlurayStreams - stream {}: the playlist's {}/{} not given to "
+                "FFmpeg ({}): its analysis measures the rate",
+                i, playlist.num, playlist.den, why);
+    }
+  }
 }
 
 void CDVDDemuxFFmpeg::SetBlurayTitleShift(DemuxPacket* packet, const AVStream* stream)
