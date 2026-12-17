@@ -199,6 +199,12 @@ protected:
   //! what the packets of an unverified pair said: the base stream becomes Dolby Vision, or the
   //! two tracks go on as two streams
   void CheckDVLayers();
+  //! A HEVC stream that no Dolby Vision record declares and whose first packets have an RPU
+  //! (CDVLayerMerge::RecordFromRpu()): the packets that were looked at, by stream index, and the
+  //! records of the streams that became Dolby Vision so.
+  std::map<int, unsigned int> m_dvProbed;
+  std::map<int, AVDOVIDecoderConfigurationRecord> m_dvPromoted;
+  void ProbeDolbyVision(CDemuxStream* stream, int streamIdx, const uint8_t* data, int size);
   //! the stream is Dolby Vision from here on: VideoPlayer opens its codec again
   void PromoteDolbyVision(CDemuxStream* stream, const AVDOVIDecoderConfigurationRecord& record,
                           const AVCodecParameters* enhancement);
