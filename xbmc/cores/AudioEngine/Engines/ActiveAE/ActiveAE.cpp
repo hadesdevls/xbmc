@@ -13,6 +13,7 @@
 #include "ActiveAEKeptOutputs.h"
 #include "ActiveAESettings.h"
 #include "ActiveAESound.h"
+#include "ActiveAESyncLanding.h"
 #include "ActiveAEStream.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/AEResampleFactory.h"
@@ -3357,22 +3358,38 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
            (clockFollowsAudio && syncError < 0 && -syncError <= MAX_LATE_START_MS);
   };
 
+  // Hades: where a correction of a passthrough stream lands (RawLanded(), RawLandingMs()): as close
+  // to the video as its sound can be put: a pause is as long as the error, so ahead it lands within a
+  // millisecond; a packet is left out whole, so behind it lands within half a packet (TrueHD 10 ms,
+  // E-AC-3 16 ms, DTS 5 ms). Up to 1.2.3 it stopped at 30 ms either way, and the stream kept that
+  // offset, different for each start, seek and resume, until the next correction (at 100 ms).
+  const double packet{stream->m_format.m_streamInfo.GetDuration() * scale};
+  const auto landed = [&](double e)
+  {
+    if (m_mode != MODE_RAW)
+      return fabs(e) < 30 * scale;
+    return AE::SYNC::RawLanded(e, packet, scale);
+  };
+
   // Hades: the first average of a passthrough stream that resumed in sync from a pause
-  // (ResumeRawStream()) is said, and held to the 30 ms that a correction lands in rather than to
-  // the threshold: a resume that the reckoning got wrong is put back once, late or ahead (the
-  // player's clock does not follow passthrough sound, see clockFollowsAudio above).
+  // (ResumeRawStream()) is said, and held to where a correction lands (at least 10 ms, the noise of
+  // the average) rather than to the threshold: a resume that the reckoning got wrong is put back
+  // once, late or ahead (the player's clock does not follow passthrough sound, see
+  // clockFollowsAudio above).
   bool resumeOff{false};
   if (newerror && stream->m_rawResumeCheck &&
       stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
   {
     stream->m_rawResumeCheck = false;
-    resumeOff = fabs(error) >= 30 * scale;
+    resumeOff = fabs(error) >= AE::SYNC::RawResumeCheckMs(error, packet, scale) * scale;
     CLog::Log(LOGINFO,
               "ActiveAE::SyncStream - the passthrough stream ({}) that resumed from a pause is "
               "{:.0f} ms {} the video{}",
               CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
               error > 0 ? "ahead of" : "behind",
-              resumeOff ? ", more than the 30 ms a correction lands in" : "");
+              resumeOff ? StringUtils::Format(", more than the {:.0f} ms a correction lands in",
+                                              AE::SYNC::RawResumeCheckMs(error, packet, scale))
+                        : std::string());
   }
 
   if (newerror && (fabs(error) > threshold || resumeOff) &&
@@ -3400,7 +3417,9 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
                 "more than the {:.0f} ms allowed: it is put back with {}, each a cut in the sound",
                 CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), fabs(error) / scale,
                 error > 0 ? "ahead of" : "behind",
-                (fabs(error) > threshold ? threshold : 30 * scale) / scale,
+                (fabs(error) > threshold ? threshold
+                                         : AE::SYNC::RawResumeCheckMs(error, packet, scale) * scale) /
+                    scale,
                 error > 0 ? "pauses" : "packets left out");
     }
   }
@@ -3434,7 +3453,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       // correction is told as above, and when it is in sync
       if (m_mode == MODE_RAW)
       {
-        stream->m_rawAdjusting = fabs(error) >= 30 * scale;
+        stream->m_rawAdjusting = !landed(error);
         stream->m_rawAdjustSince = std::chrono::steady_clock::now();
         stream->m_rawPauseMs = 0;
         stream->m_rawDropped = 0;
@@ -3591,8 +3610,9 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
       }
     }
 
-    // (Hades: 30 ms of real time, scaled as the error is)
-    if (fabs(error) < 30 * scale)
+    // (Hades: 30 ms of real time, scaled as the error is; a passthrough stream as close as its sound
+    // can be put: landed above)
+    if (landed(error))
     {
       // Hades: what the correction of a passthrough stream took
       if (stream->m_rawAdjusting)
