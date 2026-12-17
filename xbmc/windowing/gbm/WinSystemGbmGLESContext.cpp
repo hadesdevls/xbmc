@@ -1446,17 +1446,20 @@ void DVBRIDGE::SetOutputChoice(OutputChoice choice)
   if (before != static_cast<int>(choice))
     CLog::Log(LOGINFO,
               "DVBridge: the user chose for this video: {}; its video stream is opened again",
-              choice == OutputChoice::HDR10  ? "Dolby Vision as HDR10"
-              : choice == OutputChoice::KODI ? "no Dolby Vision (as Kodi plays it)"
-                                             : "as the settings say");
+              choice == OutputChoice::HDR10      ? "Dolby Vision as HDR10"
+              : choice == OutputChoice::KODI     ? "no Dolby Vision (as Kodi plays it)"
+              : choice == OutputChoice::MEASURED ? "Dolby Vision measured from the HDR10 picture, "
+                                                   "in place of its own metadata"
+                                                 : "as the settings say");
 }
 
 DVBRIDGE::OutputChoice DVBRIDGE::GetOutputChoice()
 {
   const int choice = g_dvOutputChoice;
-  return choice == static_cast<int>(OutputChoice::HDR10)  ? OutputChoice::HDR10
-         : choice == static_cast<int>(OutputChoice::KODI) ? OutputChoice::KODI
-                                                          : OutputChoice::AUTOMATIC;
+  return choice == static_cast<int>(OutputChoice::HDR10)      ? OutputChoice::HDR10
+         : choice == static_cast<int>(OutputChoice::KODI)     ? OutputChoice::KODI
+         : choice == static_cast<int>(OutputChoice::MEASURED) ? OutputChoice::MEASURED
+                                                              : OutputChoice::AUTOMATIC;
 }
 
 void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
@@ -1514,6 +1517,10 @@ bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
   // (not as Kodi plays it where that has the wrong colours: OutputChoiceOffered())
   if (!OutputChoiceOffered(choice, g_dvStreamProfile, g_dvStreamCompatibility))
     return false;
+  // Hades: measured in place of the stream's own metadata: where its Dolby Vision is its own (not
+  // made from HDR10+ nor measured already), and native output can be had (what it is sent with)
+  if (choice == OutputChoice::MEASURED)
+    return g_dvStreamOrigin == 0 && NativeOutputAvailable();
   if (choice != OutputChoice::HDR10)
     return true;
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
@@ -3640,7 +3647,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       info["hades.dv.cmsent"] = "v29";
     // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus),
     // or measured from the picture (videoscreen.hadesdvfromhdr10)
-    if (const int origin = g_dvStreamOrigin; origin)
+    // (Hades: ... or measured in place of the stream's own, as the user chose for the video)
+    const int origin = g_dvStreamOrigin ? g_dvStreamOrigin.load()
+                       : DVBRIDGE::MeasuredInPlaceOfOwn(DVBRIDGE::GetOutputChoice(),
+                                                        g_dvStreamProfile,
+                                                        g_dvStreamCompatibility, true)
+                           ? 2
+                           : 0;
+    if (origin)
       info["hades.dv.origin"] = origin == 2 ? "measured" : "hdr10plus";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
