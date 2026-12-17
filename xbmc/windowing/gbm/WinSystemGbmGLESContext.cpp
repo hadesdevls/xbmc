@@ -542,6 +542,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   LookAtModes();
   // Hades: ... and its link, where it came back on a scrambled HDMI link of nvidia-drm
   LookForRelink();
+  // Hades: ... and whether the display locked onto HDR of more than 8 bits that the parameters of
+  // nvidia-modeset made (HdrMoreBits.h)
+  LookForHdrLock();
 
 #ifdef HAVE_DVBRIDGE
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
@@ -1665,6 +1668,10 @@ HOTPLUG_RELINK::ScdcRead ReadScdcOf(std::string device,
                     i2c.Byte(SCDC_ADDRESS, SCDC_STATUS_FLAGS_0, flags);
   read.sink = SinkOf(link, configRead ? std::optional<uint8_t>(config) : std::nullopt,
                      frlRead ? std::optional<uint8_t>(frl) : std::nullopt);
+  if (configRead)
+    read.config = config;
+  if (more)
+    read.flags = flags;
   const auto hex = [](bool ok, uint8_t value)
   {
     return ok ? StringUtils::Format("{:#04x}", static_cast<unsigned int>(value))
@@ -1915,6 +1922,12 @@ void CWinSystemGbmGLESContext::RelinkDecide(HOTPLUG_RELINK::Facts facts,
   if (active())
   {
     CLog::Log(LOGINFO, "Hot-plug: the output of {} is on again, set up from scratch", name);
+    // (Hades: HDR of more than 8 bits that the parameters made is looked at again: HdrMoreBits.h)
+    if (m_hdrOnOutput != HDR_MORE_BITS::Made::NOTHING)
+    {
+      m_hdrLockArmed = true;
+      m_hdrLockAt = std::chrono::steady_clock::now();
+    }
     return;
   }
   // The driver can refuse to turn it on: it is asked again with the frames after it, after 1 s
@@ -1925,6 +1938,157 @@ void CWinSystemGbmGLESContext::RelinkDecide(HOTPLUG_RELINK::Facts facts,
             name);
   drm->AllowModeset();
   OutputLeftOff();
+}
+
+// Hades: what went out of HDR, as the depth question found it (ProbeOutputDepth()): where the
+// parameters of nvidia-modeset made it (a format of more than 8 bits that NVKMS would not have
+// chosen), the display is looked at a moment later (LookForHdrLock())
+void CWinSystemGbmGLESContext::HdrMoreBitsWentOut(std::optional<uint64_t> link, unsigned int bpc)
+{
+  using namespace HDR_MORE_BITS;
+  const auto format = HOTPLUG_RELINK::FormatOf(link);
+  const std::string key = OutputModeKey();
+  m_hdrOnOutput =
+      key == m_hdrMoreBitsKey
+          ? MadeOf(m_hdrMoreBitsAsked,
+                   format ? std::optional<unsigned int>(static_cast<unsigned int>(*format))
+                          : std::nullopt,
+                   bpc)
+          : Made::NOTHING;
+  m_hdrLockKey = key;
+  m_hdrLockLink = HOTPLUG_RELINK::LinkOf(link);
+  m_hdrLockArmed = m_hdrOnOutput != Made::NOTHING;
+  m_hdrLockAt = std::chrono::steady_clock::now();
+}
+
+// Hades: HDR of more than 8 bits that the parameters of nvidia-modeset made, and whether the display
+// locked onto it: its SCDC, read CHECK_AFTER_MS after the commit that put it out (and again after
+// the output was turned off and on for a hot-plug event), through the DDC port of the connector, on
+// a thread of its own, as LookForRelink() reads it. Not locked: one level less for this mode for the
+// rest of the session, written to nvidia-modeset, and the output turned off and on so that NVKMS
+// sets it so now (as for a hot-plug event); the log says it. HdrMoreBits.h.
+void CWinSystemGbmGLESContext::LookForHdrLock()
+{
+  using namespace HDR_MORE_BITS;
+  if (!m_hdrLockArmed && !m_hdrLockRead.valid())
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  Check check;
+  check.made = m_hdrLockArmed ? m_hdrOnOutput : Made::NOTHING;
+  check.sinceMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - m_hdrLockAt)
+                      .count();
+  check.outputOn = connector && drm->IsActive() && drm->GetCrtc() &&
+                   drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0;
+#ifdef HAVE_DVBRIDGE
+  check.outputOn = check.outputOn && !m_outputHandover.HoldsOutput();
+#endif
+  check.readInFlight = m_relinkRead.valid() || m_hdrLockRead.valid();
+  std::string said;
+  if (m_hdrLockRead.valid())
+  {
+    if (m_hdrLockRead.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+      return;
+    const HOTPLUG_RELINK::ScdcRead read = m_hdrLockRead.get();
+    if (check.made == Made::NOTHING)
+      return; // (the output changed while it was read)
+    check.readInFlight = false;
+    check.lock = LockOf(read.flags, read.config,
+                        m_hdrLockLink == HOTPLUG_RELINK::Link::TMDS_SCRAMBLED);
+    said = read.said;
+  }
+  const Step step = Next(check);
+  if (step == Step::WAIT)
+    return;
+  const std::string what = std::string(Name(m_hdrOnOutput));
+  const std::string where = m_hdrLockKey;
+  if (step == Step::DROP)
+  {
+    m_hdrLockArmed = false;
+    return;
+  }
+  if (step == Step::READ)
+  {
+    const int fd = drm->GetFileDescriptor();
+    const auto port = connector->SupportsProperty("NV_DDC_I2C_PORT")
+                          ? connector->ReadPropertyValue("NV_DDC_I2C_PORT")
+                          : std::optional<uint64_t>{};
+    const auto outputs = OutputsOfDevice(fd, false);
+    const auto own = outputs.find(*connector->GetConnectorId());
+    const std::string device = PciDeviceOf(fd);
+    std::string why;
+    if (!port || *port >= HOTPLUG_RELINK::NO_DDC_PORT)
+      why = "nvidia-drm names no DDC port of the connector (NV_DDC_I2C_PORT)";
+    else if (own == outputs.end() || own->second.second.empty() || device.empty())
+      why = "the EDID of the connector or its graphics card could not be read";
+    else
+    {
+      try
+      {
+        m_hdrLockRead = std::async(std::launch::async, ReadScdcOf, device,
+                                   static_cast<unsigned int>(*port), own->second.second,
+                                   m_hdrLockLink);
+        return;
+      }
+      catch (const std::system_error& error)
+      {
+        why = StringUtils::Format("no thread could be started for it ({})", error.what());
+      }
+    }
+    CLog::Log(LOGINFO,
+              "HDR output: whether the display locked onto HDR in {} in {} is not known: its SCDC "
+              "could not be read ({}); it stays so",
+              what, where, why);
+    m_hdrLockArmed = false;
+    return;
+  }
+  if (step == Step::KEEP || step == Step::UNKNOWN)
+  {
+    CLog::Log(LOGINFO, "HDR output: {} in {} ({}){}", what, where, said,
+              step == Step::KEEP ? ": the display locked onto it"
+                                 : ": what the display locked onto cannot be told from it; it "
+                                   "stays so");
+    m_hdrLockArmed = false;
+    return;
+  }
+
+  // Step::STEP_DOWN
+  const Level below = Below(m_hdrOnOutput);
+  m_hdrMoreBitsCap[where] = below;
+  CLog::Log(LOGWARNING,
+            "HDR output: the display did not lock onto HDR in {} in {} ({}): for the rest of the "
+            "session this mode goes out with {}, and the output is turned off and on so that the "
+            "driver sets it so now (HdrMoreBits.h)",
+            what, where, said, Name(below));
+  m_hdrLockArmed = false;
+  m_hdrOnOutput = Made::NOTHING;
+  ApplyHdrMoreBits();
+  // As RelinkDecide() does: the display's answer to it is taken as an echo of it
+  m_relinkDone = true;
+  m_relinkAt = std::chrono::steady_clock::now();
+  const auto active = [&drm]
+  { return drm->GetCrtc() && drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0; };
+  Hide();
+  const bool off = !drm->LastCommitRefused() && !active();
+  Show(true);
+  // (the depth is asked again, and what goes out now looked at again)
+  ResetOutputDepth();
+  if (!off)
+  {
+    CLog::Log(LOGWARNING,
+              "HDR output: turning the output off was refused: {} goes out with the next change of "
+              "mode",
+              Name(below));
+    return;
+  }
+  if (!active())
+  {
+    CLog::Log(LOGERROR, "HDR output: the output could not be turned on again: it is asked to "
+                        "again, after 1 s and then less often");
+    drm->AllowModeset();
+    OutputLeftOff();
+  }
 }
 
 bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
@@ -3524,6 +3688,9 @@ void CWinSystemGbmGLESContext::ResetOutputDepth()
 {
   m_outDepth = DVDepth::UNKNOWN;
   m_outNvidiaBpc = 0;
+  // (Hades: nothing made by the parameters is known on the output until it is asked again)
+  m_hdrOnOutput = HDR_MORE_BITS::Made::NOTHING;
+  m_hdrLockArmed = false;
   std::unique_lock lock(m_outLinkLock);
   m_outLink = {};
 }
@@ -3703,6 +3870,19 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
     m_outDepthWaits = 0;
     m_outNvidiaBpc = static_cast<unsigned int>(*bpc);
     m_outDepth = *bpc >= 10 ? DVDepth::DEEP : DVDepth::EIGHT;
+    // Hades: the format that NVKMS drives it in (NV_OUTPUT_LINK), and whether the parameters of
+    // nvidia-modeset made it, for the look at the display that follows (HdrMoreBits.h)
+    const auto outputLink = connector->SupportsProperty("NV_OUTPUT_LINK")
+                                ? connector->ReadPropertyValue("NV_OUTPUT_LINK")
+                                : std::optional<uint64_t>{};
+    HdrMoreBitsWentOut(outputLink, static_cast<unsigned int>(*bpc));
+    const auto linkFormat = HOTPLUG_RELINK::FormatOf(outputLink);
+    const std::string inFormat =
+        linkFormat == HOTPLUG_RELINK::Format::YCBCR422   ? ", YCbCr 4:2:2,"
+        : linkFormat == HOTPLUG_RELINK::Format::YCBCR444 ? ", YCbCr 4:4:4,"
+        : linkFormat == HOTPLUG_RELINK::Format::YCBCR420 ? ", YCbCr 4:2:0,"
+        : linkFormat == HOTPLUG_RELINK::Format::RGB      ? " in RGB"
+                                                         : "";
     const auto* mode = drm->GetSelectedMode();
     WholeMultipleMeasured(mode, static_cast<unsigned int>(*bpc),
                           "measured with HDR10 on the output (NV_OUTPUT_BPC)");
@@ -3714,8 +3894,8 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
                                        : 0.0)
              : std::string("this mode");
     if (*bpc >= 10)
-      CLog::Log(LOGINFO, "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC)",
-                prefix, what, *bpc, where);
+      CLog::Log(LOGINFO, "{}: {} goes out at {} bits{} in {}, as the driver says (NV_OUTPUT_BPC{})",
+                prefix, what, *bpc, inFormat, where, inFormat.empty() ? "" : ", NV_OUTPUT_LINK");
     else if (m_linkHeldForHdr)
       CLog::Log(LOGINFO,
                 "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC), as the "
