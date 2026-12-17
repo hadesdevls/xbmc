@@ -138,6 +138,32 @@ bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *renderer,
  * BT.2020. Nothing else of a render changes (the step-down levels, the composer, the bars written
  * first). NULL turns it off, the default; a mapping that is not valid, off or not to HDR10 is not
  * taken: it turns it off, and the call returns false. The renderer keeps it through resets. */
+/* Hades: the table of the gamut mapping that libplacebo makes for a picture mapped to a display or to
+ * SDR (dvbridge_render_hdr10_mapping(), dvbridge_render_set_low_latency()): the standard one
+ * (DVBRIDGE_GAMUT_TABLE_STANDARD, the default), or the finer one (DVBRIDGE_GAMUT_TABLE_FINE), which
+ * is closer to the mapping computed exactly and takes eight times the memory of the GPU. A renderer
+ * whose render with the finer one fails, where it does not with the standard one, uses the standard
+ * one from then on: dvbridge_render_gamut_table() says which one the last mapping took, of what size
+ * and in what format (libplacebo-9950: 16-bit unorm, else 32-bit or 16-bit floats; where the GPU
+ * filters none of them, libplacebo maps the gamut by saturation and there is no table). */
+#define DVBRIDGE_RENDER_GAMUT_TABLE 1
+enum dvbridge_gamut_table_size {
+    DVBRIDGE_GAMUT_TABLE_STANDARD = 0,
+    DVBRIDGE_GAMUT_TABLE_FINE = 1,
+};
+void dvbridge_render_set_gamut_table(struct dvbridge_renderer *renderer, int table);
+struct dvbridge_gamut_table {
+    int asked;              /* DVBRIDGE_GAMUT_TABLE_* */
+    int used;               /* the one the mapping took */
+    bool fine_failed;       /* the finer one was asked for and could not be made */
+    int size[3];            /* of intensity, chroma and hue */
+    const char *format;     /* "rgba16", "rgba32f", "rgba16f"; NULL: no table, the saturation mapping */
+    unsigned long long bytes; /* of the table on the GPU */
+};
+/* false before a render of this renderer mapped a picture */
+bool dvbridge_render_gamut_table(const struct dvbridge_renderer *renderer,
+                                 struct dvbridge_gamut_table *table);
+
 #define DVBRIDGE_RENDER_LOW_LATENCY 1
 bool dvbridge_render_set_low_latency(struct dvbridge_renderer *renderer,
                                      const struct dvbridge_hdr10_mapping *mapping);
