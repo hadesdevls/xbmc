@@ -1971,15 +1971,21 @@ void CDVDDemuxFFmpeg::ProbeHlg(CDemuxStream* stream,
       av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
   if (!CDVHdr10Plus::HlgRecord(avStream->codecpar, rate, record))
     return;
+  const AVPixFmtDescriptor* desc =
+      av_pix_fmt_desc_get(static_cast<AVPixelFormat>(avStream->codecpar->format));
+  const bool eightBits = desc && desc->comp[0].depth == 8;
   CLog::Log(
       LOGINFO,
-      "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, 10 bits, limited range; as its decoder takes "
+      "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, {} bits, limited range; as its decoder takes "
       "it, also where only an SEI says HLG): it is Dolby Vision profile 8.1 from here on (HLG "
       "as Dolby Vision, videoscreen.hadeshlgasdv, and the display takes Dolby Vision): its "
       "picture is converted to PQ as the reference display of "
       "BT.2100 shows HLG (1000 cd/m2, system gamma 1.2) and its metadata are measured from that "
-      "picture. This changes the picture on purpose",
-      streamIdx);
+      "picture{}. This changes the picture on purpose",
+      streamIdx, eightBits ? 8 : 10,
+      eightBits ? " (its 8-bit picture given to the conversion as the same picture in 10 bits, "
+                  "each code v as v << 2)"
+                : "");
   m_dvPromoted[streamIdx] = record;
   m_dvMeasured[streamIdx] = true;
   m_dvMeasuredHlg[streamIdx] = true;

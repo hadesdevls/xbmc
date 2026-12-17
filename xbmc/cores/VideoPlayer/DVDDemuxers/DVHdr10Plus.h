@@ -96,7 +96,7 @@ public:
 
   //! Hades: HLG sent as Dolby Vision (videoscreen.hadeshlgasdv): an access unit with a picture and
   //! nothing of Dolby Vision or HDR10+, of a stream that DVBRIDGE::HlgDolbyVisionEligible() takes
-  //! (HLG as BT.2100 says, BT.2020 NCL, 10 bits 4:2:0, limited range, progressive). The probe goes
+  //! (HLG as BT.2100 says, BT.2020 NCL, 10 or 8 bits 4:2:0, limited range, progressive). The probe goes
   //! on
   //! over the next packets: one that has Dolby Vision gives the stream back as it was.
   static bool HlgMeasurable(const AccessUnit& unit, const AVCodecParameters* parameters);

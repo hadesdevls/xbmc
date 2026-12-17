@@ -88,6 +88,10 @@ CRendererVAAPIGLES::~CRendererVAAPIGLES()
   {
     DeleteTexture(i);
   }
+#ifdef HAVE_DVBRIDGE
+  // (Hades: the program of the widening, WidenForBridge())
+  dvbridge_gl_widen_free(&m_dvWiden);
+#endif
   // renderer destruction runs on the render thread with the GL context current
   m_texturePool.ReleaseAll();
 }
@@ -422,6 +426,9 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
     return -1;
   layer.baseTransfer = buffer.doviBaseTransfer;
   layer.video = buffer.doviVideo;
+  // (Hades: an 8-bit picture of HLG sent as Dolby Vision, as the same picture in 10 bits)
+  if (!WidenForBridge(idx, layer))
+    return -1;
   // (Hades: a picture of a 3D video, drawn a view at a time)
   layer.stereo = StereoPacking();
   // A picture without a time has no enhancement picture either (they are paired by it)
@@ -471,8 +478,11 @@ void CRendererVAAPIGLES::MeasureAhead(int idx)
     AfterRenderHook(idx);
     return;
   }
+  // (Hades: or an 8-bit picture of HLG sent as Dolby Vision, measured widened: WidenForBridge())
+  const bool hlg8 =
+      m_vaapiFourcc == VA_FOURCC_NV12 && buffer.doviBaseTransfer == DVBRIDGE::BASE_LAYER_HLG_TO_PQ;
   if (!buffer.doviMeasured || buffer.doviMeasureQueued || !buffer.videoBuffer || !m_isVAAPIBuffer ||
-      m_vaapiFourcc != VA_FOURCC_P010 || m_textureTarget != GL_TEXTURE_2D ||
+      (m_vaapiFourcc != VA_FOURCC_P010 && !hlg8) || m_textureTarget != GL_TEXTURE_2D ||
       buffer.doviPts == DVD_NOPTS_VALUE)
     return;
   buffer.doviMeasureQueued = true;
@@ -481,7 +491,7 @@ void CRendererVAAPIGLES::MeasureAhead(int idx)
   if (!window || !UploadTexture(idx))
     return;
   CDVBridgeGLES::Layer layer{};
-  layer.layout = DVBRIDGE_P010;
+  layer.layout = hlg8 ? DVBRIDGE_NV12 : DVBRIDGE_P010;
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;
@@ -493,6 +503,8 @@ void CRendererVAAPIGLES::MeasureAhead(int idx)
     layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
                       static_cast<int>(plane.texheight)};
   }
+  if (!WidenForBridge(idx, layer))
+    return;
   window->DVMeasurePicture(layer);
   // Hades: the GPU reads its planes for the measurement after this, whether or not the picture
   // is drawn: one let go without being drawn (late) keeps its buffer, and so its surface, until
@@ -535,6 +547,9 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
     layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
                       static_cast<int>(plane.texheight)};
   }
+  // Hades: an 8-bit picture of HLG sent as Dolby Vision, as the same picture in 10 bits
+  if (!WidenForBridge(idx, layer))
+    return DVFrameRejected("hlg-8-bit-widening");
   // Hades: the picture's own HDR10+ metadata, where its Dolby Vision is made from them (Low-Latency)
   DVHdr10Plus(idx, layer.hdr10plus);
   dvbridge_geometry geometry{};
@@ -547,6 +562,46 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   if (prepared && m_dvRejected.Count())
     m_dvRejected.Reset();
   return prepared;
+}
+#endif
+
+#ifdef HAVE_DVBRIDGE
+// Hades: an 8-bit picture of HLG sent as Dolby Vision given to the bridge as the same picture in 10
+// bits (dvbridge_gl_widen.h), once a picture: by the measurement ahead of its drawing, or by its drawing
+bool CRendererVAAPIGLES::WidenForBridge(int idx, CDVBridgeGLES::Layer& layer)
+{
+  if (layer.layout != DVBRIDGE_NV12 ||
+      m_buffers[idx].doviBaseTransfer != DVBRIDGE::BASE_LAYER_HLG_TO_PQ)
+    return true;
+  dvbridge_gl_plane widened[3]{};
+  auto& kept = m_dvWidened[idx];
+  if (m_dvWidenedNow[idx])
+  {
+    // (the picture of this buffer was widened already: by the measurement, ahead of its drawing)
+    for (int p = 0; p < 2; ++p)
+      widened[p] = {kept.textures[p], kept.widths[p], kept.heights[p]};
+  }
+  else if (!dvbridge_gl_widen_nv12(&m_dvWiden, &kept, layer.width, layer.height, layer.planes,
+                                   widened))
+  {
+    if (!m_dvWidenTold)
+      CLog::Log(LOGWARNING,
+                "DVBridge: an 8-bit HLG picture could not be given to the bridge as the "
+                "same picture in 10 bits (the pass that widens it failed): it is not "
+                "drawn as Dolby Vision");
+    m_dvWidenTold = true;
+    return false;
+  }
+  if (!m_dvWidenTold)
+    CLog::Log(LOGINFO, "DVBridge: the 8-bit pictures of this HLG video are given to the bridge as "
+                       "the same pictures in 10 bits (each code v as v << 2): the conversion to PQ "
+                       "and the measurement are those of 10-bit HLG");
+  m_dvWidenTold = true;
+  m_dvWidenedNow[idx] = true;
+  layer.layout = DVBRIDGE_P010;
+  for (int p = 0; p < 3; ++p)
+    layer.planes[p] = widened[p];
+  return true;
 }
 #endif
 
@@ -612,6 +667,10 @@ void CRendererVAAPIGLES::DeleteTexture(int index)
   buf.fields[FIELD_FULL][0].id = 0;
   buf.fields[FIELD_FULL][1].id = 0;
   buf.fields[FIELD_FULL][2].id = 0;
+#ifdef HAVE_DVBRIDGE
+  // (Hades: its widened planes, WidenForBridge())
+  dvbridge_gl_widened_free(&m_dvWidened[index]);
+#endif
 }
 
 bool CRendererVAAPIGLES::UploadTexture(int index)
@@ -730,6 +789,10 @@ void CRendererVAAPIGLES::ReleaseBuffer(int index)
 
   if (m_isVAAPIBuffer)
     m_vaapiTextures[index] = nullptr;
+#ifdef HAVE_DVBRIDGE
+  // (Hades: the next picture of this buffer is widened anew, WidenForBridge())
+  m_dvWidenedNow[index] = false;
+#endif
 
   CLinuxRendererGLES::ReleaseBuffer(index);
 }
