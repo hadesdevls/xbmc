@@ -25,6 +25,7 @@
 #include "interfaces/AnnouncementManager.h"
 #include "interfaces/info/InfoExpression.h"
 #include "messaging/ApplicationMessenger.h"
+#include "music/tags/MusicInfoTag.h"
 #include "playlists/PlayListTypes.h"
 #include "settings/SkinSettings.h"
 #include "utils/ArtUtils.h"
@@ -33,6 +34,7 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
+#include "video/VideoInfoTag.h"
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
@@ -52,6 +54,10 @@ using namespace INFO;
 
 namespace
 {
+//! param1 of TMSG_UPDATE_CURRENT_ITEM that wakes the application's thread to make the queued
+//! changes of the playing item (1 and 2 ask it to set the music or video tag of the item sent)
+constexpr int UPDATE_CURRENT_ITEM_QUEUED = 3;
+
 struct InfoMap
 {
   std::string_view str{};
@@ -11291,7 +11297,7 @@ constexpr std::array<InfoMap, 63> slideshow = {{
 
 } // unnamed namespace
 
-CGUIInfoManager::CGUIInfoManager() : m_currentFile(std::make_unique<CFileItem>())
+CGUIInfoManager::CGUIInfoManager() : m_currentFile(std::make_shared<const CFileItem>())
 {
 }
 
@@ -11301,13 +11307,21 @@ void CGUIInfoManager::Initialize()
 {
   // Hades: what OnApplicationMessage() frees of a message that is never processed (a request
   // given up as its server stops, or a message left in the queue as Kodi stops)
-  CServiceBroker::GetAppMessenger()->RegisterReceiver(
-      this,
-      [](KODI::MESSAGING::ThreadMessage& msg)
-      {
-        if (msg.dwMessage == TMSG_UPDATE_CURRENT_ITEM)
-          delete static_cast<CFileItem*>(msg.lpVoid);
-      });
+  const auto appMessenger = CServiceBroker::GetAppMessenger();
+  appMessenger->RegisterReceiver(this,
+                                 [](KODI::MESSAGING::ThreadMessage& msg)
+                                 {
+                                   if (msg.dwMessage == TMSG_UPDATE_CURRENT_ITEM)
+                                     delete static_cast<CFileItem*>(msg.lpVoid);
+                                 });
+
+  // The thread that processes the application's messages changes the playing item and what the
+  // info providers keep of it; any other thread reads them (add-ons, JSON-RPC, jobs).
+  if (appMessenger->IsProcessThread())
+    CGUIInfoThread::Mark();
+  else
+    CLog::Log(LOGWARNING, "CGUIInfoManager::Initialize: not on the application's thread, the "
+                          "playing item is changed on the thread that asks for it");
 }
 
 /// \brief Translates a string as given by the skin into an int that we use for more
@@ -12309,7 +12323,11 @@ std::string CGUIInfoManager::GetLabel(int info, int contextWindow, std::string* 
   }
 
   std::string strLabel;
-  m_infoProviders.GetLabel(strLabel, m_currentFile.get(), contextWindow, CGUIInfo(info), fallback);
+  m_currentFile.Read(
+      [&](const CFileItem* currentFile)
+      {
+        m_infoProviders.GetLabel(strLabel, currentFile, contextWindow, CGUIInfo(info), fallback);
+      });
   return strLabel;
 }
 
@@ -12334,7 +12352,9 @@ bool CGUIInfoManager::GetInt(int& value,
   }
 
   value = 0;
-  return m_infoProviders.GetInt(value, m_currentFile.get(), contextWindow, CGUIInfo(info));
+  return m_currentFile.Read(
+      [&](const CFileItem* currentFile)
+      { return m_infoProviders.GetInt(value, currentFile, contextWindow, CGUIInfo(info)); });
 }
 
 INFO::InfoPtr CGUIInfoManager::Register(const std::string& expression, int context)
@@ -12394,8 +12414,12 @@ bool CGUIInfoManager::GetBool(int condition1, int contextWindow, const CGUIListI
   {
     bReturn = GetMultiInfoBool(GetMultiInfo(condition), contextWindow, item);
   }
-  else if (!m_infoProviders.GetBool(bReturn, m_currentFile.get(), contextWindow,
-                                    CGUIInfo(condition)))
+  else if (!m_currentFile.Read(
+               [&](const CFileItem* currentFile)
+               {
+                 return m_infoProviders.GetBool(bReturn, currentFile, contextWindow,
+                                                CGUIInfo(condition));
+               }))
   {
     // default: use integer value different from 0 as true
     int val;
@@ -12436,7 +12460,9 @@ bool CGUIInfoManager::GetMultiInfoBool(const CGUIInfo& info,
       bReturn = false;
     }
   }
-  else if (!m_infoProviders.GetBool(bReturn, m_currentFile.get(), contextWindow, info))
+  else if (!m_currentFile.Read(
+               [&](const CFileItem* currentFile)
+               { return m_infoProviders.GetBool(bReturn, currentFile, contextWindow, info); }))
   {
     switch (condition)
     {
@@ -12595,7 +12621,9 @@ bool CGUIInfoManager::GetMultiInfoInt(int& value,
     }
   }
 
-  return m_infoProviders.GetInt(value, m_currentFile.get(), contextWindow, info);
+  return m_currentFile.Read(
+      [&](const CFileItem* currentFile)
+      { return m_infoProviders.GetInt(value, currentFile, contextWindow, info); });
 }
 
 std::string CGUIInfoManager::GetMultiInfoLabel(const CGUIInfo& constinfo,
@@ -12631,7 +12659,9 @@ std::string CGUIInfoManager::GetMultiInfoLabel(const CGUIInfo& constinfo,
   }
 
   std::string strValue;
-  m_infoProviders.GetLabel(strValue, m_currentFile.get(), contextWindow, info, fallback);
+  m_currentFile.Read(
+      [&](const CFileItem* currentFile)
+      { m_infoProviders.GetLabel(strValue, currentFile, contextWindow, info, fallback); });
   return strValue;
 }
 
@@ -12657,36 +12687,134 @@ std::string CGUIInfoManager::GetImage(int info, int contextWindow, std::string* 
   return GetLabel(info, contextWindow, fallback);
 }
 
+/*
+ * Changes of the playing item.
+ *
+ * Other threads read the playing item while it is shown (add-ons, JSON-RPC, jobs), so an item, once
+ * set, is never changed: a change makes a changed copy, lets the info providers complete it, and
+ * then sets it. Only the application's thread makes changes (see CGUIInfoThread); one asked for on
+ * another thread (ID3 tags, RDS, the PVR channel navigator, AirTunes) is queued, and the
+ * application's thread makes the queued ones, in order, when it is woken and before a change of its
+ * own. This keeps the order in which they were asked for: a change asked for on the player's thread
+ * just before playback ends comes before the reset of the end, which is handled on the
+ * application's thread before the application's messages.
+ */
+
 void CGUIInfoManager::ResetCurrentItem()
 {
-  m_currentFile = std::make_unique<CFileItem>();
-  m_infoProviders.InitCurrentItem(nullptr);
+  if (!CGUIInfoThread::MayChange())
+  {
+    QueueChange([this] { ApplyResetCurrentItem(); });
+    return;
+  }
+  ApplyQueuedChanges();
+  ApplyResetCurrentItem();
 }
 
 void CGUIInfoManager::UpdateCurrentItem(const CFileItem& item, bool replaceLabels /* = true */)
 {
-  m_currentFile->UpdateInfo(item, replaceLabels);
+  if (!CGUIInfoThread::MayChange())
+  {
+    QueueChange([this, item, replaceLabels] { ApplyUpdateCurrentItem(item, replaceLabels); });
+    return;
+  }
+  ApplyQueuedChanges();
+  ApplyUpdateCurrentItem(item, replaceLabels);
 }
 
 void CGUIInfoManager::SetCurrentItem(const CFileItem& item)
 {
-  *m_currentFile = item;
-  ART::FillInDefaultIcon(*m_currentFile);
-
-  m_infoProviders.InitCurrentItem(m_currentFile.get());
-
-  CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Info, "OnChanged");
+  if (!CGUIInfoThread::MayChange())
+  {
+    QueueChange([this, item] { ApplySetCurrentItem(item); });
+    return;
+  }
+  ApplyQueuedChanges();
+  ApplySetCurrentItem(item);
 }
 
 void CGUIInfoManager::SetCurrentAlbumThumb(const std::string& thumbFileName)
 {
-  if (CFileUtils::Exists(thumbFileName))
-    m_currentFile->SetArt("thumb", thumbFileName);
+  // looked for on the thread that asks, as before
+  const bool exists = CFileUtils::Exists(thumbFileName);
+
+  if (!CGUIInfoThread::MayChange())
+  {
+    QueueChange([this, thumbFileName, exists]
+                { ApplySetCurrentAlbumThumb(thumbFileName, exists); });
+    return;
+  }
+  ApplyQueuedChanges();
+  ApplySetCurrentAlbumThumb(thumbFileName, exists);
+}
+
+void CGUIInfoManager::QueueChange(std::function<void()> change)
+{
+  bool wake;
+  {
+    std::unique_lock lock(m_queuedChangesSection);
+    wake = m_queuedChanges.empty();
+    m_queuedChanges.emplace_back(std::move(change));
+  }
+
+  // A change queued in a queue that is not empty is made with those before it
+  if (wake)
+  {
+    if (const auto appMessenger = CServiceBroker::GetAppMessenger())
+      appMessenger->PostMsg(TMSG_UPDATE_CURRENT_ITEM, UPDATE_CURRENT_ITEM_QUEUED);
+  }
+}
+
+void CGUIInfoManager::ApplyQueuedChanges()
+{
+  // The changes queued until now; those queued meanwhile wake this thread again. A thread that asks
+  // for changes faster than this one makes them so never holds it here.
+  std::vector<std::function<void()>> changes;
+  {
+    std::unique_lock lock(m_queuedChangesSection);
+    changes.swap(m_queuedChanges);
+  }
+  for (const auto& change : changes)
+    change();
+}
+
+void CGUIInfoManager::ApplyResetCurrentItem()
+{
+  m_currentFile.Set(std::make_shared<const CFileItem>());
+  m_infoProviders.InitCurrentItem(nullptr);
+}
+
+void CGUIInfoManager::ApplyUpdateCurrentItem(const CFileItem& item, bool replaceLabels)
+{
+  std::shared_ptr<const CFileItem> currentFile;
+  auto updated = std::make_shared<CFileItem>(*m_currentFile.Get(currentFile));
+  updated->UpdateInfo(item, replaceLabels);
+  m_currentFile.Set(std::move(updated));
+}
+
+void CGUIInfoManager::ApplySetCurrentItem(const CFileItem& item)
+{
+  auto current = std::make_shared<CFileItem>(item);
+  ART::FillInDefaultIcon(*current);
+
+  m_infoProviders.InitCurrentItem(current.get());
+  m_currentFile.Set(std::move(current));
+
+  CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Info, "OnChanged");
+}
+
+void CGUIInfoManager::ApplySetCurrentAlbumThumb(const std::string& thumbFileName, bool exists)
+{
+  std::shared_ptr<const CFileItem> currentFile;
+  auto updated = std::make_shared<CFileItem>(*m_currentFile.Get(currentFile));
+  if (exists)
+    updated->SetArt("thumb", thumbFileName);
   else
   {
-    m_currentFile->SetArt("thumb", "");
-    ART::FillInDefaultIcon(*m_currentFile);
+    updated->SetArt("thumb", "");
+    ART::FillInDefaultIcon(*updated);
   }
+  m_currentFile.Set(std::move(updated));
 }
 
 void CGUIInfoManager::Clear()
@@ -13015,40 +13143,80 @@ void CGUIInfoManager::ResetCache()
 
 void CGUIInfoManager::SetCurrentVideoTag(const CVideoInfoTag& tag)
 {
-  m_currentFile->SetFromVideoInfoTag(tag);
-  m_currentFile->SetStartOffset(0);
-
-  CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Info, "OnChanged");
+  if (!CGUIInfoThread::MayChange())
+  {
+    // a copy of the tag, made by an item: CFileItem's constructor makes it out of this file (a copy
+    // made here grows this file past what the compiler inlines in it, and its reads slow down)
+    QueueChange([this, tagItem = std::make_shared<const CFileItem>(tag)]
+                { ApplySetCurrentVideoTag(*tagItem->GetVideoInfoTag()); });
+    return;
+  }
+  ApplyQueuedChanges();
+  ApplySetCurrentVideoTag(tag);
 }
 
 void CGUIInfoManager::SetCurrentSongTag(const MUSIC_INFO::CMusicInfoTag& tag)
 {
-  m_currentFile->SetFromMusicInfoTag(tag);
-  m_currentFile->SetStartOffset(0);
+  if (!CGUIInfoThread::MayChange())
+  {
+    // a copy of the tag, made by an item: CFileItem's constructor makes it out of this file (a copy
+    // made here grows this file past what the compiler inlines in it, and its reads slow down)
+    QueueChange([this, tagItem = std::make_shared<const CFileItem>(tag)]
+                { ApplySetCurrentSongTag(*tagItem->GetMusicInfoTag()); });
+    return;
+  }
+  ApplyQueuedChanges();
+  ApplySetCurrentSongTag(tag);
+}
+
+void CGUIInfoManager::ApplySetCurrentVideoTag(const CVideoInfoTag& tag)
+{
+  std::shared_ptr<const CFileItem> currentFile;
+  auto updated = std::make_shared<CFileItem>(*m_currentFile.Get(currentFile));
+  updated->SetFromVideoInfoTag(tag);
+  updated->SetStartOffset(0);
+  m_currentFile.Set(std::move(updated));
 
   CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Info, "OnChanged");
 }
 
-const MUSIC_INFO::CMusicInfoTag* CGUIInfoManager::GetCurrentSongTag() const
+void CGUIInfoManager::ApplySetCurrentSongTag(const MUSIC_INFO::CMusicInfoTag& tag)
 {
-  if (m_currentFile->HasMusicInfoTag())
-    return m_currentFile->GetMusicInfoTag();
+  std::shared_ptr<const CFileItem> currentFile;
+  auto updated = std::make_shared<CFileItem>(*m_currentFile.Get(currentFile));
+  updated->SetFromMusicInfoTag(tag);
+  updated->SetStartOffset(0);
+  m_currentFile.Set(std::move(updated));
+
+  CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Info, "OnChanged");
+}
+
+const MUSIC_INFO::CMusicInfoTag* CGUIInfoManager::GetCurrentSongTag(
+    std::shared_ptr<const CFileItem>& hold) const
+{
+  const CFileItem* currentFile = m_currentFile.Get(hold);
+  if (currentFile->HasMusicInfoTag())
+    return currentFile->GetMusicInfoTag();
 
   return nullptr;
 }
 
-const CVideoInfoTag* CGUIInfoManager::GetCurrentMovieTag() const
+const CVideoInfoTag* CGUIInfoManager::GetCurrentMovieTag(
+    std::shared_ptr<const CFileItem>& hold) const
 {
-  if (m_currentFile->HasVideoInfoTag())
-    return m_currentFile->GetVideoInfoTag();
+  const CFileItem* currentFile = m_currentFile.Get(hold);
+  if (currentFile->HasVideoInfoTag())
+    return currentFile->GetVideoInfoTag();
 
   return nullptr;
 }
 
-const KODI::GAME::CGameInfoTag* CGUIInfoManager::GetCurrentGameTag() const
+const KODI::GAME::CGameInfoTag* CGUIInfoManager::GetCurrentGameTag(
+    std::shared_ptr<const CFileItem>& hold) const
 {
-  if (m_currentFile->HasGameInfoTag())
-    return m_currentFile->GetGameInfoTag();
+  const CFileItem* currentFile = m_currentFile.Get(hold);
+  if (currentFile->HasGameInfoTag())
+    return currentFile->GetGameInfoTag();
 
   return nullptr;
 }
@@ -13142,6 +13310,13 @@ void CGUIInfoManager::OnApplicationMessage(KODI::MESSAGING::ThreadMessage* pMsg)
 
     case TMSG_UPDATE_CURRENT_ITEM:
     {
+      if (pMsg->param1 == UPDATE_CURRENT_ITEM_QUEUED)
+      {
+        if (CGUIInfoThread::MayChange())
+          ApplyQueuedChanges();
+        return;
+      }
+
       auto* item{static_cast<CFileItem*>(pMsg->lpVoid)};
       if (!item)
         return;

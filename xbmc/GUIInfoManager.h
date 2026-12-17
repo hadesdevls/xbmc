@@ -9,11 +9,13 @@
 #pragma once
 
 #include "guilib/guiinfo/GUIInfoProviders.h"
+#include "guilib/guiinfo/GUIInfoValue.h"
 #include "interfaces/info/InfoBool.h"
 #include "interfaces/info/SkinVariable.h"
 #include "messaging/IMessageTarget.h"
 #include "threads/CriticalSection.h"
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -123,6 +125,10 @@ public:
   bool GetItemBool(const CGUIListItem* item, int contextWindow, int condition) const;
 
   /*! \brief Set currently playing file item
+
+   Any thread may change the playing item. The application's thread makes every change: one asked
+   for on another thread is queued, and the application's thread makes it when it processes its
+   messages, or before a change of its own, in the order they were asked for.
    */
   void SetCurrentItem(const CFileItem& item);
   void ResetCurrentItem();
@@ -130,13 +136,22 @@ public:
 
   // Current song stuff
   void SetCurrentAlbumThumb(const std::string& thumbFileName);
-  const MUSIC_INFO::CMusicInfoTag* GetCurrentSongTag() const;
+
+  /*! \brief The tags of the playing item, for any thread.
+
+   \param hold where a thread other than the application's keeps the playing item while it uses
+   the tag: the tag stays valid as long as it is kept there, also when the playing item changes
+   meanwhile. On the application's thread it stays empty, and the tag stays valid until that thread
+   changes the playing item.
+   \return the tag, or nullptr if the playing item has none
+   */
+  const MUSIC_INFO::CMusicInfoTag* GetCurrentSongTag(std::shared_ptr<const CFileItem>& hold) const;
 
   // Current video stuff
-  const CVideoInfoTag* GetCurrentMovieTag() const;
+  const CVideoInfoTag* GetCurrentMovieTag(std::shared_ptr<const CFileItem>& hold) const;
 
   // Current game stuff
-  const KODI::GAME::CGameInfoTag* GetCurrentGameTag() const;
+  const KODI::GAME::CGameInfoTag* GetCurrentGameTag(std::shared_ptr<const CFileItem>& hold) const;
 
   void UpdateAVInfo() const;
 
@@ -246,12 +261,34 @@ private:
   void SetCurrentSongTag(const MUSIC_INFO::CMusicInfoTag& tag);
   void SetCurrentVideoTag(const CVideoInfoTag& tag);
 
+  /*! \brief Queue a change of the playing item asked for on a thread that may not make it, for
+   the application's thread, and wake that thread if the queue was empty.
+   */
+  void QueueChange(std::function<void()> change);
+
+  /*! \brief Make the queued changes of the playing item, in the order they were asked for (on the
+   application's thread).
+   */
+  void ApplyQueuedChanges();
+
+  void ApplySetCurrentItem(const CFileItem& item);
+  void ApplyResetCurrentItem();
+  void ApplyUpdateCurrentItem(const CFileItem& item, bool replaceLabels);
+  void ApplySetCurrentAlbumThumb(const std::string& thumbFileName, bool exists);
+  void ApplySetCurrentSongTag(const MUSIC_INFO::CMusicInfoTag& tag);
+  void ApplySetCurrentVideoTag(const CVideoInfoTag& tag);
+
   // Vector of multiple information mapped to a single integer lookup
   std::vector<KODI::GUILIB::GUIINFO::CGUIInfo> m_multiInfo;
   mutable CCriticalSection m_critMultiInfo;
 
-  // Current playing stuff
-  std::unique_ptr<CFileItem> m_currentFile;
+  // Current playing stuff: never changed once set, a change sets a new item (any thread reads it,
+  // the application's thread changes it)
+  KODI::GUILIB::GUIINFO::CGUIInfoValue<CFileItem> m_currentFile;
+
+  // Changes of the playing item asked for on other threads, for the application's thread to make
+  std::vector<std::function<void()>> m_queuedChanges;
+  CCriticalSection m_queuedChangesSection;
 
   using INFOBOOLTYPE =
       std::set<INFO::InfoPtr, bool (*)(const INFO::InfoPtr&, const INFO::InfoPtr&)>;

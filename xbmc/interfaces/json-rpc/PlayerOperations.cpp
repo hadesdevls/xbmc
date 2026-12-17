@@ -98,8 +98,9 @@ bool IsReachable(const CFileItem& item)
 
 void OverlayCurrentSongTag(CFileItem& item)
 {
+  std::shared_ptr<const CFileItem> playingItem;
   const MUSIC_INFO::CMusicInfoTag* current{
-      CServiceBroker::GetGUI()->GetInfoManager().GetCurrentSongTag()};
+      CServiceBroker::GetGUI()->GetInfoManager().GetCurrentSongTag(playingItem)};
   if (!current)
     return;
 
@@ -242,7 +243,9 @@ JSONRPC_STATUS CPlayerOperations::GetItem(const std::string &method, ITransportL
           //! @todo  remove this once there is no route to playback that updates
           // GUI item without also updating app item e.g. start playback of a
           // non-library item via JSON
-          const CVideoInfoTag *currentVideoTag = CServiceBroker::GetGUI()->GetInfoManager().GetCurrentMovieTag();
+          std::shared_ptr<const CFileItem> playingItem;
+          const CVideoInfoTag* currentVideoTag =
+              CServiceBroker::GetGUI()->GetInfoManager().GetCurrentMovieTag(playingItem);
           if (currentVideoTag != NULL)
           {
             std::string originalLabel = fileItem->GetLabel();
@@ -304,8 +307,9 @@ JSONRPC_STATUS CPlayerOperations::GetItem(const std::string &method, ITransportL
           //! @todo  remove this once there is no route to playback that updates
           // GUI item without also updating app item e.g. start playback of a
           // non-library item via JSON
+          std::shared_ptr<const CFileItem> playingItem;
           const MUSIC_INFO::CMusicInfoTag* currentMusicTag =
-              CServiceBroker::GetGUI()->GetInfoManager().GetCurrentSongTag();
+              CServiceBroker::GetGUI()->GetInfoManager().GetCurrentSongTag(playingItem);
           if (currentMusicTag != NULL)
           {
             std::string originalLabel = fileItem->GetLabel();
