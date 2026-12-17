@@ -99,6 +99,12 @@ extern "C"
 #include "windowing/gbm/HotplugRelink.h"
 #include "windowing/gbm/drm/DRMDisplayWatch.h"
 #include "windowing/gbm/drm/NvidiaDualMode.h"
+// (Hades: FallBackToTmdsMode(), SyncLogsToDisk())
+#include "CompileInfo.h"
+#include "filesystem/SpecialProtocol.h"
+#include "settings/DisplaySettings.h"
+#include "utils/URIUtils.h"
+#include "windowing/gbm/FrlModeChange.h"
 
 #include <algorithm>
 #include <array>
@@ -113,6 +119,7 @@ extern "C"
 #include <mutex>
 #include <optional>
 #include <string>
+#include <thread>
 #include <utility>
 
 #include <dirent.h>
@@ -120,9 +127,11 @@ extern "C"
 #include <fcntl.h>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
+#include <spawn.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <xf86drm.h>
 #include <xf86drmMode.h>
@@ -1362,6 +1371,9 @@ bool CWinSystemGbmGLESContext::FlipStalled()
   // flips: nvidia-drm takes a modeset that it then fails to apply, and says nothing of it.
   const bool reset = m_flipRecovery.Stalled(now);
   const unsigned int seen = m_flipRecovery.Seen();
+  // (Hades: a new failure may go to a TMDS mode again: FallBackToTmdsMode())
+  if (m_flipRecovery.Stalls() == 1)
+    m_frlFellBackHere = false;
   // The first 20, then one in 100, and every one that turns the output off and on: while the
   // display engine does not come back, every frame stalls
   if (seen <= 20 || seen % 100 == 0 || reset)
@@ -1378,6 +1390,14 @@ bool CWinSystemGbmGLESContext::FlipStalled()
                               .count())
                     : std::string("the commit of this frame waits (the driver then completes the "
                                   "flips that have not come)"));
+  // Hades: what is said of it reaches the disk, with the kernel's lines, though the PC may have to
+  // be switched off next
+  if (seen <= 20 || seen % 100 == 0 || reset)
+    SyncLogsToDisk("the flips stall");
+  // Hades: after a change of mode to HDMI FRL, the menus go to a mode over TMDS instead of the
+  // output being turned off and on in the mode that did not come back (FrlModeChange.h)
+  if (reset && FallBackToTmdsMode(now))
+    return true;
   if (reset)
   {
     // The output off first: that commit waits, and the flips that have not come are completed
@@ -1416,6 +1436,133 @@ bool CWinSystemGbmGLESContext::FlipStalled()
       m_dispResetTimer.Set(delay);
   }
   return true;
+}
+
+bool CWinSystemGbmGLESContext::FallBackToTmdsMode(std::chrono::steady_clock::time_point now)
+{
+  namespace FRL = KODI::WINDOWING::GBM::FRL_MODE_CHANGE;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  // (only nvidia-drm says the link: NV_OUTPUT_LINK)
+  if (!connector || !connector->SupportsProperty("NV_OUTPUT_LINK"))
+    return false;
+  const bool overFrl = HOTPLUG_RELINK::LinkOf(connector->ReadPropertyValue("NV_OUTPUT_LINK")) ==
+                       HOTPLUG_RELINK::Link::FRL;
+  auto& gfx = GetGfxContext();
+  const RESOLUTION_INFO current = gfx.GetResInfo(gfx.GetVideoResolution());
+  const auto modeOf = [](const RESOLUTION_INFO& info)
+  {
+    FRL::Mode mode;
+    mode.width = info.iScreenWidth;
+    mode.height = info.iScreenHeight;
+    mode.refresh = info.fRefreshRate;
+    mode.interlaced = (info.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0;
+    mode.stereo = (info.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0;
+    return mode;
+  };
+  // (the clock of the mode of each resolution: its strId is the place of its mode among the
+  // connector's, CDRMUtils::GetConnectorModes())
+  const std::vector<drmModeModeInfo> connectorModes = drm->GetConnectorModes();
+  CDisplaySettings& display = CDisplaySettings::GetInstance();
+  std::vector<FRL::Mode> modes;
+  std::vector<RESOLUTION> ids;
+  for (int i = RES_CUSTOM; i < static_cast<int>(display.ResolutionInfoSize()); ++i)
+  {
+    const RESOLUTION_INFO& info = display.GetResolutionInfo(i);
+    FRL::Mode mode = modeOf(info);
+    char* end = nullptr;
+    const long place = std::strtol(info.strId.c_str(), &end, 10);
+    if (!info.strId.empty() && end && *end == '\0' && place >= 0 &&
+        place < static_cast<long>(connectorModes.size()))
+      mode.clockKHz = connectorModes[static_cast<size_t>(place)].clock;
+    modes.push_back(mode);
+    ids.push_back(static_cast<RESOLUTION>(i));
+  }
+  const auto pick = FRL::PickTmdsMode(modes, modeOf(current));
+  // (the last change of mode that the driver took, whichever way it went out: the end of native
+  // Dolby Vision, the one that hung on 2026-11-18, goes out from SetFullScreen(), not FlipPage())
+  const auto lastModeset = drm->LastModesetAt();
+  const auto since = lastModeset
+                         ? std::optional<std::chrono::steady_clock::duration>(now - *lastModeset)
+                         : std::nullopt;
+  if (FRL::Fallback(overFrl, since, pick.has_value(), m_frlFellBackHere, m_frlFallbacks) !=
+      FRL::Action::TMDS_MODE)
+  {
+    if (overFrl)
+      CLog::Log(LOGINFO,
+                "The flips stall over HDMI FRL: the output is turned off and on again in its mode "
+                "({}; the menus go to a TMDS mode only within {} s of a change of mode, once in "
+                "each failure and {} times while Kodi runs, where one of the same size is there: "
+                "{} s since the last change of mode, {}, {} times so far)",
+                current.strMode,
+                std::chrono::duration_cast<std::chrono::seconds>(FRL::AFTER_MODESET).count(),
+                FRL::MAX_FALLBACKS,
+                since ? std::chrono::duration_cast<std::chrono::seconds>(*since).count() : -1,
+                pick ? "one found" : "none found", m_frlFallbacks);
+    return false;
+  }
+  m_frlFellBackHere = true;
+  ++m_frlFallbacks;
+  const RESOLUTION to = ids[*pick];
+  const RESOLUTION_INFO& toInfo = display.GetResolutionInfo(to);
+  const auto text = [](const RESOLUTION_INFO& info)
+  { return StringUtils::Format("{}x{} @ {:.2f} Hz", info.iScreenWidth, info.iScreenHeight,
+                               info.fRefreshRate); };
+  CLog::Log(LOGWARNING,
+            "The flips have not come back since the change of mode to {} over HDMI FRL {} s ago: "
+            "the menus go to {}, which goes over TMDS, so that the picture comes back ({} of at "
+            "most {} times while Kodi runs). The resolution chosen in Settings stays {}: the next "
+            "video, and the next start, go back to it (FrlModeChange.h)",
+            text(current), since ? std::chrono::duration_cast<std::chrono::seconds>(*since).count() : 0,
+            text(toInfo), m_frlFallbacks, FRL::MAX_FALLBACKS, text(current));
+  SyncLogsToDisk("the menus go to a TMDS mode");
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_SETVIDEORESOLUTION, static_cast<int>(to), 1);
+  std::string notice = CGUIUtils::GetHadesString(62300, 54305);
+  StringUtils::Replace(notice, "{0}", text(current));
+  StringUtils::Replace(notice, "{1}", text(toInfo));
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Warning,
+      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220), notice, 10000);
+  return true;
+}
+
+void CWinSystemGbmGLESContext::SyncLogsToDisk(const char* why)
+{
+  const auto now = std::chrono::steady_clock::now();
+  if (m_logsSyncedAt != std::chrono::steady_clock::time_point{} &&
+      now - m_logsSyncedAt < std::chrono::seconds(5))
+    return;
+  m_logsSyncedAt = now;
+  // (the file that CLog::Initialize() opens: the application's name in lower case, in the log path)
+  std::string app = CCompileInfo::GetAppName();
+  StringUtils::ToLower(app);
+  const std::string file =
+      URIUtils::AddFileToFolder(CSpecialProtocol::TranslatePath("special://logpath"), app + ".log");
+  CLog::Log(LOGINFO,
+            "{} and the journal are written to disk now ({}), so that what follows is kept if the "
+            "PC has to be switched off",
+            file, why);
+  std::thread(
+      [file]()
+      {
+        const int fd = open(file.c_str(), O_RDONLY | O_CLOEXEC);
+        if (fd >= 0)
+        {
+          fsync(fd);
+          close(fd);
+        }
+        // journald writes what it has to the disk and syncs it (its kernel lines with it)
+        char journalctl[] = "journalctl";
+        char sync[] = "--sync";
+        char* argv[] = {journalctl, sync, nullptr};
+        pid_t pid = 0;
+        if (posix_spawnp(&pid, "journalctl", nullptr, nullptr, argv, environ) == 0)
+        {
+          int status = 0;
+          waitpid(pid, &status, 0);
+        }
+      })
+      .detach();
 }
 
 void CWinSystemGbmGLESContext::FlipCame()

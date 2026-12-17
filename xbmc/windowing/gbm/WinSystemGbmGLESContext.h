@@ -570,6 +570,20 @@ private:
   std::chrono::steady_clock::duration m_flipOutputWait{};
   //! Stalls of the flip, and when the output is turned off and on again for them
   CFlipStallRecovery m_flipRecovery;
+  //! Hades: where the flips do not come back after a change of mode to HDMI FRL, the menus go to
+  //! the TMDS mode of the same size (FRL_MODE_CHANGE::Fallback(), FrlModeChange.h); the resolution
+  //! chosen by the user stays. \return whether they go (the commit of this frame then waits)
+  bool FallBackToTmdsMode(std::chrono::steady_clock::time_point now);
+  //! ... whether this failure went to a TMDS mode, and how many times one did since Kodi started
+  //! (when the last change of mode went out: CDRMAtomic::LastModesetAt())
+  bool m_frlFellBackHere{false};
+  unsigned int m_frlFallbacks{0};
+  //! Hades: kodi.log and the journal written to disk (fsync, journalctl --sync) when the flips
+  //! stall, at most every 5 s, off the thread that draws: what follows a hang of the display engine
+  //! reaches the disk although the PC is then switched off (the kodi.log of 2026-11-18 ended in
+  //! zeroes 22 s before the end of the journal)
+  void SyncLogsToDisk(const char* why);
+  std::chrono::steady_clock::time_point m_logsSyncedAt{};
   //! Hades: after a hot-plug event of the device, a display that is there again on an HDMI link
   //! that nvidia-drm scrambles has the output turned off and on again once, so that NVKMS tells it
   //! the scrambling again (HotplugRelink.h); from PresentRender(), before the commit of the frame
