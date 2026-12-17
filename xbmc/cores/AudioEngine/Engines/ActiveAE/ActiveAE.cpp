@@ -5875,6 +5875,19 @@ bool CActiveAE::FreeStream(IAEStream *stream, bool finish)
   msg.stream = static_cast<CActiveAEStream*>(stream);
   msg.finish = finish;
 
+  // Hades: a suspended engine (the display being reset, or the output yielded) reads no message of
+  // its streams until it is back (m_extDeferData), and the caller waited the whole second for an
+  // answer that could not come: the interface, when it closes a video while the display is reset.
+  // The stream is freed when the engine is back, in its order after its packets, as it was after
+  // that second.
+  if (m_stats.IsSuspended())
+  {
+    m_dataPort.SendOutMessage(CActiveAEDataProtocol::FREESTREAM, &msg, sizeof(MsgStreamFree));
+    CLog::Log(LOGINFO, "CActiveAE::FreeStream - the engine is suspended: the stream is freed "
+                       "when it is back");
+    return true;
+  }
+
   Message *reply;
   if (m_dataPort.SendOutMessageSync(CActiveAEDataProtocol::FREESTREAM, &reply, 1s, &msg,
                                     sizeof(MsgStreamFree)))

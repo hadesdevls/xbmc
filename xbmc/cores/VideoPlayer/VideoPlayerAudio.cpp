@@ -393,6 +393,12 @@ void CVideoPlayerAudio::CloseStream(bool bWaitForBuffers)
 
   // send abort message to the audio queue
   m_messageQueue.Abort();
+  // Hades: and stop what the thread is giving the audio engine, when the end is not to be played
+  // out: it waited for room for as long as the delay, its packet and 2 s more, and with the engine
+  // suspended (the display reset as a video closes, the output of Dolby Vision given back) no room
+  // came, while the interface waited for this thread to end (about 4 s with FreeStream())
+  if (!bWait)
+    m_audioSink.AbortForClose();
 
   CLog::Log(LOGINFO, "Waiting for audio thread to exit");
 

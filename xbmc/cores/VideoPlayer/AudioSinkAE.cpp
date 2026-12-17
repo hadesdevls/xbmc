@@ -52,6 +52,7 @@ bool CAudioSinkAE::Create(const DVDAudioFrame &audioframe, AVCodecID codec, bool
 
   // if passthrough isset do something else
   std::unique_lock lock(m_critSection);
+  m_bClosing = false; // (Hades)
   unsigned int options = needresampler && !audioframe.passthrough ? AESTREAM_FORCE_RESAMPLE : 0;
   options |= AESTREAM_PAUSED;
 
@@ -97,6 +98,9 @@ void CAudioSinkAE::Destroy(bool finish)
 
 unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
 {
+  // (Hades: a stream being closed takes nothing more, AbortForClose())
+  if (m_bClosing)
+    return 0;
   m_bAbort = false;
 
   std::unique_lock lock(m_critSection);
@@ -175,7 +179,7 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
     lock.unlock();
     KODI::TIME::Sleep(1ms);
     lock.lock();
-  } while (!m_bAbort);
+  } while (!m_bAbort && !m_bClosing);
 
   m_playingPts = audioframe.pts + audioframe.duration - GetDelay();
   m_timeOfPts = m_pClock->GetAbsoluteClock();
@@ -253,6 +257,12 @@ void CAudioSinkAE::Flush()
 
 void CAudioSinkAE::AbortAddPackets()
 {
+  m_bAbort = true;
+}
+
+void CAudioSinkAE::AbortForClose()
+{
+  m_bClosing = true;
   m_bAbort = true;
 }
 
