@@ -8631,12 +8631,24 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
     info["hades.dv.l255"] = StringUtils::Format("{} / {}", lv.l255Mode, lv.l255Version);
   if (lv.composer)
   {
-    // "10/10/12 bit · poly/MMR/MMR · NLQ": bits of the base layer, the enhancement layer and the
-    // result; how the three components are mapped
+    // Two rows, each value saying its fields: the bits, "BL 10 + EL 10 → 12" (the base layer,
+    // the enhancement layer where its residual is used, and the result); the maps, "Y poly, Cb/Cr
+    // MMR, NLQ" (how each component is mapped, the components mapped alike together, and the NLQ
+    // of the residual)
     static const char* const kinds[] = {"-", "poly", "MMR", "poly+MMR"};
-    info["hades.dv.compose"] = StringUtils::Format(
-        "{}/{}/{} bit \xc2\xb7 {}/{}/{}{}", lv.blBits, lv.elBits, lv.vdrBits, kinds[lv.curve[0] & 3],
-        kinds[lv.curve[1] & 3], kinds[lv.curve[2] & 3], lv.nlq ? " \xc2\xb7 NLQ" : "");
+    info["hades.dv.composebits"] =
+        lv.nlq ? StringUtils::Format("BL {} + EL {} \xe2\x86\x92 {}", lv.blBits, lv.elBits,
+                                     lv.vdrBits)
+               : StringUtils::Format("BL {} \xe2\x86\x92 {}", lv.blBits, lv.vdrBits);
+    const unsigned int y = lv.curve[0] & 3, cb = lv.curve[1] & 3, cr = lv.curve[2] & 3;
+    std::string maps;
+    if (y == cb && cb == cr)
+      maps = StringUtils::Format("Y/Cb/Cr {}", kinds[y]);
+    else if (cb == cr)
+      maps = StringUtils::Format("Y {}, Cb/Cr {}", kinds[y], kinds[cb]);
+    else
+      maps = StringUtils::Format("Y {}, Cb {}, Cr {}", kinds[y], kinds[cb], kinds[cr]);
+    info["hades.dv.composemaps"] = maps + (lv.nlq ? ", NLQ" : "");
   }
   if (lv.count)
   {
@@ -8829,7 +8841,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.lvfile", ""},
       {"hades.dv.lvused", ""},
       {"hades.dv.lvsent", ""},
-      {"hades.dv.compose", ""},
+      {"hades.dv.composebits", ""},
+      {"hades.dv.composemaps", ""},
       {"hades.dv.trims", ""},
       {"hades.dv.origin", ""},
       {"hades.dv.hdr10plus", ""},
@@ -11477,13 +11490,13 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       info["hades.video.size"] =
           StringUtils::Format("{}x{}", cache.GetVideoWidth(), cache.GetVideoHeight());
     if (const int rate = cache.GetAudioSampleRate(); rate > 0)
-      info["hades.audio.srcrate"] = std::to_string(rate);
+      info["hades.audio.srcrate"] = KiloHertz(static_cast<unsigned>(rate));
     if (const int bits = cache.GetAudioBitsPerSample(); bits > 0)
       info["hades.audio.srcbits"] = std::to_string(bits);
     if (const int bitrate = cache.GetAudioLiveBitRate(); bitrate > 0)
-      info["hades.audio.bitrate"] = std::to_string(bitrate / 1024);
+      info["hades.audio.bitrate"] = std::to_string(bitrate / 1000); // kb/s, as Kodi's own
     if (const int bitrate = cache.GetVideoLiveBitRate(); bitrate > 0)
-      info["hades.video.bitrate"] = StringUtils::Format("{:.1f}", bitrate / 1048576.0);
+      info["hades.video.bitrate"] = StringUtils::Format("{:.1f}", bitrate / 1000000.0); // Mb/s
 
     // The use of all processors, as System.CpuUsage gives it on other systems (on Linux it
     // gives each processor); the memory in use and in all, in MB as System.Memory() has them
