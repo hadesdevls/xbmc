@@ -3688,6 +3688,18 @@ msgid "12 bits"
 msgstr ""
 
 #: system/settings/settings.xml
+#. Setting label: videoplayer.hadesfilmfields (core #41190)
+msgctxt "#33190"
+msgid "Rebuild films from interlaced video"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: videoplayer.hadesfilmfields (core #41191)
+msgctxt "#33191"
+msgid "Many DVDs, and films on television, store a film as interlaced video: each picture of the film is split into its two fields, and on an NTSC disc some fields or frames are repeated to fill 30 frames a second; on a PAL disc the film is often just marked as interlaced. Such video was deinterlaced at 59.94 or 50 Hz, which softens fine detail and makes motion uneven. With this on, before a DVD title or an MPEG-2 file plays, LibreELEC Hades decodes a few seconds of it at its start and at three places further on. Where they all show the same film, the fields of each picture are put back together exactly as they were, the repeated ones are left out, and the film plays at its own rate (23.976, 25 or 29.97 Hz, with 'Adjust display refresh rate'). Video that is really interlaced, a title that mixes film and video, and anything Hades is not sure of play as before, and a frame whose fields do not match (a cut) is deinterlaced on its own. Nothing is rebuilt where 'Deinterlace method' is 'Off' for a video. Applies to the next video. Off: as Kodi plays them."
+msgstr ""
+
+#: system/settings/settings.xml
 #. Setting label: videoscreen.hadeshdr10tunnel (core #41400)
 msgctxt "#33000"
 msgid "HDR in 4:2:2 at 12 bits over HDMI 2.0"
