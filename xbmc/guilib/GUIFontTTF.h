@@ -138,6 +138,7 @@ protected:
   {
     unsigned int m_startOffset;
     unsigned int m_endOffset;
+    unsigned int m_face{0}; // 0: the font's own; else the fallback face (from 1)
     hb_buffer_t* m_buffer;
     hb_script_t m_script;
     hb_glyph_info_t* m_glyphInfos;
@@ -233,6 +234,37 @@ protected:
   FT_Stroker m_stroker{nullptr};
 
   hb_font_t* m_hbFont{nullptr};
+
+  // The faces that draw what the font has no glyph for (a script that it does not have), one for each file of the
+  // fallback fonts (CFallbackFonts in GUIFontTTF.cpp), made at the size of this font the first time that a text
+  // needs it. A glyph of one of them is known by its index in that face and the number of the face (from 1) above
+  // FALLBACK_FACE_SHIFT: the glyphs of the font itself keep their index alone.
+  struct FallbackFace
+  {
+    FT_Face m_face{nullptr};
+    hb_font_t* m_hbFont{nullptr};
+    std::vector<uint8_t> m_memory;
+    bool m_tried{false};
+  };
+  static constexpr unsigned int FALLBACK_FACE_SHIFT = 20;
+  std::vector<FallbackFace> m_fallbacks;
+  float m_aspect{1.0f};
+  int m_glyphsBottom{0}; // the lowest row of the texture that a glyph reaches, since the texture was cleared
+  unsigned int FaceOf(wchar_t letter);
+  FallbackFace* GetFallbackFace(unsigned int face);
+  // Shapes the text in runs of one script, and of one face when faces is not empty (the face of each letter),
+  // adding their glyphs; returns whether a letter got no glyph (index 0: a box)
+  bool ShapeRuns(std::span<const character_t> text,
+                 const std::vector<hb_script_t>& scripts,
+                 const std::vector<unsigned int>& faces,
+                 std::vector<Glyph>& glyphs);
+  // The face of each letter of the text (0: the font's own); empty when every letter is drawn by the font's own
+  std::vector<unsigned int> FacesOf(std::span<const character_t> text);
+  // The advance of a shaped glyph: for a glyph of the font itself, the advance of the glyph, as it has always been
+  // drawn; for one of a fallback face, the advance from the shaper, which gives none to a mark that sits on the letter
+  // before it (the fonts of the scripts that need the fallback faces give many of their marks an advance of their
+  // own: 0.7 em for the vowel sign U+0DD4 of Sinhala in Noto Sans Sinhala)
+  static float Advance(const Glyph& glyph, const Character& c);
 
   float m_originX{0.0f};
   float m_originY{0.0f};
