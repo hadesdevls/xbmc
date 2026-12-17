@@ -87,6 +87,11 @@ class CProfileManager;
 class CEventLog;
 class CMediaManager;
 
+namespace PROJECTOR
+{
+class CProjectorControl;
+}
+
 class CServiceManager
 {
 public:
@@ -250,6 +255,8 @@ protected:
   std::unique_ptr<CMediaManager> m_mediaManager;
 #if !defined(TARGET_WINDOWS) && defined(HAS_OPTICAL_DRIVE)
   std::unique_ptr<MEDIA_DETECT::CDetectDVDMedia> m_DetectDVDType;
+  //! Hades: network control of a home-cinema projector (network/ProjectorControl.h)
+  std::unique_ptr<PROJECTOR::CProjectorControl> m_projectorControl;
 #endif
   std::unique_ptr<CSlideShowDelegator> m_slideShowDelegator;
 };

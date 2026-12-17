@@ -50,6 +50,8 @@
 #include "guilib/WindowIDs.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
+#include "network/ProjectorControl.h"
+#include "network/ProjectorFeed.h"
 #include "rendering/MatrixGL.h"
 #include "rendering/gles/GuiCompositeClear.h"
 #include "rendering/gles/GuiCompositeShaderGLES.h"
@@ -9832,6 +9834,17 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       published = value;
     }
   }
+  // Hades: the kind of signal, for the picture mode of a projector (network/ProjectorFeed.h); a
+  // connector without HDR_OUTPUT_METADATA cannot send HDR: it sends SDR (an unreadable blob says
+  // nothing)
+  {
+    const RenderStereoMode stereo = GetGfxContext().GetStereoMode();
+    std::string output = info["hades.out.hdrtype"];
+    if (output.empty() && ReadOutputEotf() == CHDROutputRead::Eotf::NO_PROPERTY)
+      output = "sdr";
+    PROJECTOR::FeedSignal(info["hades.src.hdrtype"], output,
+                          stereo != RenderStereoMode::OFF && stereo != RenderStereoMode::MONO);
+  }
   AnnouncePlaybackMode(info);
 }
 
@@ -12377,6 +12390,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.ratefit", ""},
       {"hades.video.area", ""},
       {"hades.video.zoom", ""},
+      {"hades.video.projector", ""},
       {"hades.video.decoding", ""},
       {"hades.video.api", ""},
       // Hades: the settings that change the picture from the film (settings/PictureDefaults.h): their
@@ -12927,6 +12941,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     }
     // Hades: the zoom to the active area, what it does now or why it does nothing
     info["hades.video.zoom"] = ActiveAreaZoomText();
+    // Hades: the control of a projector over the network, while it is on: what it selected, or what
+    // stands in the way (network/ProjectorControl.h)
+    info["hades.video.projector"] = PROJECTOR::PlayerInfoText();
     // the sound: the speakers that its layout lights (the bed of an object-based stream says what
     // is lit, not the channels of its core) and its badge
     const auto presentation = cache.GetAudioPresentation();

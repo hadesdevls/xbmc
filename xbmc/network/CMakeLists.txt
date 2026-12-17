@@ -6,6 +6,7 @@ set(SOURCES DNSNameCache.cpp
             Network.cpp
             NetworkFileItemClassify.cpp
             NetworkServices.cpp
+            ProjectorControl.cpp
             ProjectorFeed.cpp
             ProjectorLink.cpp
             SocketOptions.cpp
@@ -24,6 +25,7 @@ set(HEADERS DNSNameCache.h
             Network.h
             NetworkFileItemClassify.h
             NetworkServices.h
+            ProjectorControl.h
             ProjectorFeed.h
             ProjectorLink.h
             ProjectorPolicy.h

@@ -1,0 +1,156 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+/*!
+ * \file
+ * \brief Hades: network control of a home-cinema projector (System > Display, "Projector control
+ *        over the network", off by default).
+ *
+ * The user chooses the protocol of the projector (JVC D-ILA, Sony ADCP or SDCP, Epson ESC/VP.net),
+ * writes its IP address and, where it has one, its network password. Hades then:
+ *  - selects the lens memory of the shape of the picture (constant image height: the user maps up to
+ *    three classes of shape to memories), at the start of a video and when the shape changes and
+ *    lasts, and, if the user wants it, the memory of narrower pictures when the video ends;
+ *  - selects the picture mode that the user chose for the kind of signal (SDR, HDR10, HLG, Dolby
+ *    Vision, 3D), when the kind changes.
+ * What to ask of it: ProjectorPolicy.h; the protocols: ProjectorLink.h; what the player tells it:
+ * ProjectorFeed.h.
+ *
+ * Safety: Hades only connects, over TCP, to the address the user wrote (an IP address: no name is
+ * looked up), on the port of the protocol; it never listens. An address outside the home networks
+ * (RFC 1918, link-local, IPv6 unique local) is refused unless the user confirmed it when writing it
+ * (videoscreen.hadesprojectorconfirmed holds the address confirmed). The password is kept as Kodi
+ * keeps the password of its web server (guisettings.xml, shown hidden), and never written to the
+ * log: what is sent of it is said as "(password)".
+ *
+ * Robustness: everything runs on a thread of its own, which the player never waits for. A talk with
+ * the projector has timeouts on every step; one command at a time; after a lens memory, no other one
+ * for LENS_QUIET_SECONDS (a lens takes many seconds to move, and a JVC answers only once it has). A
+ * projector that does not answer, or is off, is asked again after 5 s, then twice as long each time
+ * up to 5 minutes, and the user is told once (only while a video plays), not at every try. A command
+ * that the projector refuses is not repeated: it is said once, and in kodi.log with its answer.
+ * kodi.log has every byte sent and received (the password aside), and the player information a row
+ * while it is on.
+ */
+
+#include "ProjectorLink.h"
+#include "ProjectorPolicy.h"
+#include "settings/lib/ISettingCallback.h"
+#include "settings/lib/SettingDefinitions.h"
+#include "threads/CriticalSection.h"
+#include "threads/Event.h"
+#include "threads/Thread.h"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+class CSetting;
+
+namespace PROJECTOR
+{
+
+class CProjectorControl : public CThread, public ISettingCallback
+{
+public:
+  CProjectorControl();
+  ~CProjectorControl() override;
+
+  // ISettingCallback
+  bool OnSettingChanging(const std::shared_ptr<const CSetting>& setting) override;
+  void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
+  void OnSettingAction(const std::shared_ptr<const CSetting>& setting) override;
+
+  //! the picture modes of the protocol chosen ("hadesprojectormodes")
+  static void ModesFiller(const std::shared_ptr<const CSetting>& setting,
+                          IntegerSettingOptions& list,
+                          int& current);
+  //! its lens memories ("hadesprojectormemories"), and the same with "None" first
+  //! ("hadesprojectormemoriesornone")
+  static void MemoriesFiller(const std::shared_ptr<const CSetting>& setting,
+                             IntegerSettingOptions& list,
+                             int& current);
+  static void MemoriesOrNoneFiller(const std::shared_ptr<const CSetting>& setting,
+                                   IntegerSettingOptions& list,
+                                   int& current);
+
+  //! a lens memory is left alone for this long after one was selected
+  static constexpr double LENS_QUIET_SECONDS = 10.0;
+
+protected:
+  void Process() override;
+
+private:
+  struct Config
+  {
+    Brand brand = Brand::NONE;
+    std::string address;
+    std::string password;
+    std::string confirmed;
+    bool lens = false;
+    LensSettings lensSettings;
+    //! the picture mode of each kind of signal (Signal), -1: leave it
+    int modes[6] = {-1, -1, -1, -1, -1, -1};
+    bool SameLink(const Config& o) const
+    {
+      return brand == o.brand && address == o.address && password == o.password &&
+             confirmed == o.confirmed;
+    }
+  };
+  static Config ReadConfig();
+  void Tick();
+  //! a talk: the test, or what is due; true where something was tried
+  void RunTest(const Config& config);
+  void Send(const Config& config, bool playing, int memory, Signal signal, int mode);
+  std::unique_ptr<CSession> MakeSession(const Config& config);
+  //! a failure of a talk: its retry, its notice (once), its line in the player information
+  void Failed(const Config& config, const Result& result, bool playing, const char* doing);
+  void Notify(const std::string& text);
+  void Publish();
+  double Now() const;
+
+  CEvent m_wake;
+  // (the thread's own state)
+  Config m_config;
+  bool m_configRead = false;
+  CLensFollow m_lens;
+  CSignalFollow m_signal;
+  int m_sentMemory = 0;
+  double m_lensQuietUntil = 0.0;
+  Signal m_modeSignal = Signal::NONE; //!< the kind whose mode is to be sent
+  int m_modeCode = -1;
+  Signal m_sentSignal = Signal::NONE;
+  int m_sentCode = -1;
+  int m_failures = 0;
+  double m_retryAt = 0.0;
+  bool m_blocked = false; //!< the password: nothing more until the settings change
+  bool m_addressSaid = false;
+  bool m_noticeGiven = false;
+  bool m_hashed = false;
+  std::string m_model;
+  // (what the player information shows: PlayerInfoText())
+  Failure m_problem = Failure::NONE;
+  bool m_off = false;
+
+  // the test of the connection, asked by the settings (OnSettingAction)
+  std::atomic<bool> m_testAsked{false};
+  CEvent m_testDone;
+  CCriticalSection m_testLock;
+  std::string m_testText;
+
+  // an address outside the home networks that the user confirmed while writing it
+  CCriticalSection m_confirmLock;
+  std::string m_confirming;
+};
+
+//! The row of the player information: "" while the control is off
+std::string PlayerInfoText();
+
+} // namespace PROJECTOR

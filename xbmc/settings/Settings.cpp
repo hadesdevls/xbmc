@@ -19,6 +19,7 @@
 #include "guilib/GUIFontManager.h"
 #include "guilib/StereoscopicsManager.h"
 #include "input/keyboard/KeyboardLayoutManager.h"
+#include "network/ProjectorControl.h"
 #include "network/WakeOnAccess.h"
 #include "network/upnp/UPnPSettings.h"
 
@@ -581,6 +582,13 @@ void CSettings::InitializeOptionFillers()
       "playerqueuedatasizes", CPlayerSettings::SettingOptionsQueueDataSizesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
       "playerfastforwardspeeds", CPlayerSettings::SettingOptionsFastForwardSpeeds);
+  // Hades: the picture modes and lens memories of the projector chosen (network/ProjectorControl.h)
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadesprojectormodes",
+                                                     PROJECTOR::CProjectorControl::ModesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadesprojectormemories",
+                                                     PROJECTOR::CProjectorControl::MemoriesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller(
+      "hadesprojectormemoriesornone", PROJECTOR::CProjectorControl::MemoriesOrNoneFiller);
 }
 
 void CSettings::UninitializeOptionFillers()
@@ -637,6 +645,9 @@ void CSettings::UninitializeOptionFillers()
   GetSettingsManager()->UnregisterSettingOptionsFiller("playerqueuetimesizes");
   GetSettingsManager()->UnregisterSettingOptionsFiller("playerqueuedatasizes");
   GetSettingsManager()->UnregisterSettingOptionsFiller("playerfastforwardspeeds");
+  GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormodes");
+  GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormemories");
+  GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormemoriesornone");
 }
 
 void CSettings::InitializeConditions()
