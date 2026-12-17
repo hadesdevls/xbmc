@@ -141,6 +141,12 @@ protected:
   //! \brief Once in every presentation pass: Kodi's own buffers that went are destroyed once they
   //! are off the screen
   void OwnScanoutRetire(bool rendered, bool refused);
+  //! \brief Hades: a frame-packed mode of nvidia-drm (issue #33, FramePackedOwn.h): the window's
+  //! buffer asked in a test commit of the mode, and where the driver refuses it, Kodi's own buffers
+  //! of 8 bits made, asked the same and put in place of the window's where the driver takes them.
+  //! Nothing in any other mode or with any other driver.
+  //! \param window the window's buffer, of its first swap
+  void FramePackedOwnStart(struct gbm_bo* window);
 
   //! Kodi's own buffers in use
   std::shared_ptr<COwnScanout> m_ownScanout;
@@ -168,6 +174,11 @@ protected:
   //! The depth of the video that Kodi's own buffers were made for (0: none in use): a window made
   //! anew for another mode during that video has them made again for it (CreateNewWindow())
   int m_ownDepth{0};
+  //! Hades: Kodi's own buffers in use are those of a frame-packed mode (FramePackedOwnStart()), of
+  //! 8 bits: they stay with that mode and go with its window
+  bool m_ownFramePacked{false};
+  //! ... and a refusal of a commit with them was told (once for each time they are made)
+  bool m_ownFramePackedRefused{false};
 
   EGLint m_renderableType{0};
   bool m_highBitDepthReported{false};
