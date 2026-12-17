@@ -25,6 +25,7 @@
 #include "settings/SettingsComponent.h"
 #include "utils/FontUtils.h"
 #include "utils/StringUtils.h"
+#include "windowing/MonitorChoice.h"
 #include "windowing/WinSystem.h"
 
 namespace
@@ -104,9 +105,19 @@ bool HasSystemSdrPeakLuminance(const std::string& /*condition*/,
 
 bool HasMultipleMonitors(const std::string& /*condition*/,
                          const std::string& /*value*/,
-                         const SettingConstPtr& /*setting*/)
+                         const SettingConstPtr& setting)
 {
-  return CServiceBroker::GetWinSystem()->GetPhysicalOutputCount() > 1;
+  CWinSystemBase* const winSystem = CServiceBroker::GetWinSystem();
+  if (!winSystem)
+    return false;
+  const size_t physical = winSystem->GetPhysicalOutputCount();
+  if (physical > 1)
+    return true;
+  // Hades: ... or the setting (videoscreen.monitor, which the condition names) names a monitor that
+  // is not connected: Default can be chosen again (MonitorChoice.h)
+  const auto monitor = std::dynamic_pointer_cast<const CSettingString>(setting);
+  return monitor && KODI::WINDOWING::MonitorChoiceOpen(physical, monitor->GetValue(),
+                                                       winSystem->GetConnectedOutputs());
 }
 
 bool SupportsVideoSuperResolution(const std::string& /*condition*/,
