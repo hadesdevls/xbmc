@@ -203,6 +203,74 @@ public:
     return outcome;
   }
 
+  //! Hades: what is known of the output for the HDR InfoFrame that says SDR (SdrSignal())
+  struct SdrFacts
+  {
+    bool hdrDisplay = false; //!< the settings have an HDR display (Use HDR display capabilities)
+    bool driverTells = false; //!< the driver tells the display SDR itself at the end of HDR (NVKMS)
+  };
+
+  /*!
+   * \brief Hades: the display told SDR by an HDR InfoFrame of the EOTF of SDR while an SDR picture
+   *        goes out in BT.2020, or no longer (CWinSystemGbm::SetSdrSignal() says why)
+   * \param on an SDR picture goes out in BT.2020 now; false: it goes out no more
+   * \param eotf, blob, queued the state, as for Request()
+   * \param id the id of that HDR_OUTPUT_METADATA while it may be queued or kept by the kernel; 0
+   *        once something else has the property for good (SdrSignalSettled())
+   * \param display what the connector and the display take, as Request() reads it, for the EOTF of
+   *        SDR (TRADITIONAL_SDR): its HDR static metadata of type 1 and that EOTF
+   * \param out the request, as for Request(); its Make() makes the blob of that InfoFrame (the
+   *        metadata of type 1, EOTF 0, everything else zero)
+   * \return why it is not sent, where it is asked for and is not; nullptr otherwise
+   *
+   * Sent only where nothing has the property (an HDR picture keeps its own metadata), the settings
+   * have an HDR display and the driver does not tell the display SDR itself; taken away only where
+   * it is the one queued.
+   */
+  template<typename Blob, typename Out>
+  static const char* SdrSignal(bool on,
+                               UTILS::Eotf& eotf,
+                               Blob& blob,
+                               std::optional<uint64_t>& queued,
+                               uint64_t& id,
+                               const SdrFacts& facts,
+                               const Display& display,
+                               Out& out,
+                               std::optional<Before<Blob>>* before = nullptr,
+                               uint64_t request = 0)
+  {
+    if (!on)
+    {
+      if (id != 0 && queued.value_or(0) == id)
+        Request(eotf, blob, queued, std::nullopt, display, true, out, before, request);
+      return nullptr;
+    }
+    if (queued.value_or(0) != 0)
+      return nullptr;
+    if (!facts.hdrDisplay)
+      return "the settings have no HDR display (Use HDR display capabilities is off)";
+    if (facts.driverTells)
+      return "the driver tells the display SDR itself when HDR ends (NVKMS)";
+    const Outcome outcome = Request(eotf, blob, queued, UTILS::Eotf::TRADITIONAL_SDR, display, false,
+                                    out, before, request);
+    if (!outcome.Sent())
+    {
+      if (outcome.reason == Reason::NO_EOTF)
+        return "the display does not declare the EOTF of SDR (traditional gamma)";
+      return Why(outcome.reason);
+    }
+    id = queued.value_or(0);
+    return nullptr;
+  }
+
+  //! Hades: the id of the HDR InfoFrame that says SDR goes once neither the request nor what waits
+  //! for it (waiting: a change not settled yet) holds it
+  static void SdrSignalSettled(uint64_t& id, bool waiting, std::optional<uint64_t> queued)
+  {
+    if (id != 0 && !waiting && queued.value_or(0) != id)
+      id = 0;
+  }
+
   //! What was queued last is queued again, in another request (a modeset, or after a refused
   //! commit): a change that waits is carried by that one now
   template<typename Blob>
