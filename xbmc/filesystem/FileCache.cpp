@@ -446,6 +446,10 @@ void CFileCache::Process()
         // CCurlFile then reports a successful seek followed by no data, and reporting EOF here
         // would end playback. Reopen the source at the write position after a short pause that
         // grows with each attempt; a seek request or StopThread() interrupts the pause.
+        // (StopThread() sets the seek event, and the wait for a seek at the top of this loop can
+        // take it: a cache that is being stopped neither pauses nor reopens.)
+        if (m_bStop)
+          break; // while (!m_bStop)
         const auto pause = FIRST_REOPEN_PAUSE * (1 << m_sourceReopens);
         m_sourceReopens++;
         CLog::Log(LOGWARNING,
@@ -459,6 +463,8 @@ void CFileCache::Process()
             m_seekEvent.Set(); // hack so that later we realize seek is needed
           continue; // while (!m_bStop)
         }
+        if (m_bStop)
+          break; // while (!m_bStop)
         const int64_t reopened = m_source->Seek(m_writePos, SEEK_SET);
         if (reopened != m_writePos)
           CLog::Log(LOGWARNING, "CFileCache::{} - <{}> reopening at {} returned {}", __FUNCTION__,
