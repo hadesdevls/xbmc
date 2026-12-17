@@ -4384,7 +4384,7 @@ msgstr "Los niveles se ven mientras se reproduce un video Dolby Vision."
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row of the Dolby Vision page
 msgctxt "#32816"
-msgid "Composer (bits BL/EL/result, maps Y/Cb/Cr)"
+msgid "Composer (bits BL/EL/out, maps Y/Cb/Cr)"
 msgstr "Compositor (bits BL/EL/res., mapas Y/Cb/Cr)"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
@@ -4565,3 +4565,27 @@ msgstr "Mantener los colores amplios de los videos SDR (BT.2020)"
 msgctxt "#34121"
 msgid "A few SDR videos (some Ultra HD Blu-rays and some streams) are made with the wider colours of BT.2020. Off (the default): they are converted to the ordinary colours of BT.709, as Kodi always does, and colours outside them are clipped. On: they go out as they are, with the menus and subtitles converted to match, on a display that says it takes BT.2020 (in its EDID); elsewhere they play as with this off. Other videos are not affected. kodi.log says how each such video goes out. Applies from the next video."
 msgstr "Algunos videos SDR (algunos Ultra HD Blu-ray y algunos videos en streaming) están hechos con los colores más amplios de BT.2020. Desactivado (por defecto): se convierten a los colores habituales de BT.709, como hace siempre Kodi, y los colores que quedan fuera se recortan. Activado: salen tal como son, con los menús y los subtítulos convertidos para que coincidan, en una pantalla que dice que acepta BT.2020 (en su EDID); en las demás se reproducen como con esto desactivado. Los demás videos no cambian. kodi.log dice cómo sale cada uno de esos videos. Se aplica desde el siguiente video."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, button of the player information that asks for the output of the video that plays, shown as a setting: its name (the output in use is on its right; OK changes it)
+msgctxt "#41880"
+msgid "Output of this video"
+msgstr "Salida de este video"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: what the rows of the table of the metadata levels mean (their dots: 41882, 41883)
+msgctxt "#41881"
+msgid "Used: Hades reads the level's values and acts on them. Sent: what the TV receives."
+msgstr "Que usa: Hades lee los valores del nivel y actúa según ellos. Enviados: lo que recibe la TV."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: what a full dot of the table of the levels says
+msgctxt "#41882"
+msgid "the level is there"
+msgstr "el nivel está"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: what a hollow dot of the table of the levels says
+msgctxt "#41883"
+msgid "it is not"
+msgstr "no está"
