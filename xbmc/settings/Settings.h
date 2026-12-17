@@ -553,7 +553,7 @@ public:
   //! projectors); from the next video (CDVEngineSettings::trims). On, it also keeps the trims out
   //! of the trim pass where Hades maps the picture (SETTING_VIDEOSCREEN_HADESDVTRIMPASS)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNOTRIMS = "videoscreen.hadesdvnotrims";
-  //! Hades: the trim pass (level 2) where Hades maps Dolby Vision to the display itself (HDR10
+  //! Hades: the trim pass (level 2 or 8) where Hades maps Dolby Vision to the display itself (HDR10
   //! adapted to it, SDR, Low-Latency); off by default (tools/dvbridge/dvbridge_trims.h says
   //! why), nothing where SETTING_VIDEOSCREEN_HADESDVNOTRIMS is on; from the next video
   //! (dvbridge_hdr10_mapping_set_trims())
