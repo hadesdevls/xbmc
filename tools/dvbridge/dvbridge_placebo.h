@@ -39,9 +39,9 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
 /* Hades: the picture for output as HDR10 mapped to the display it goes to, for displays that map
  * HDR10 poorly (projectors above all). Off (the default): the picture as it was mastered, which
  * the display maps; nothing of this is used. On: libplacebo's own tone mapping (Hades: for Dolby
- * Vision, the curve of SMPTE ST 2094-10 Annex B.2 by default; the BT.2390 EETF
- * with the knee of the report, or with libplacebo's knee where the user chooses it, or libplacebo's
- * spline) guided scene by scene by the level 1 metadata of the picture (the maximum and the average
+ * Vision, libplacebo's spline by default; the curve of SMPTE ST 2094-10 Annex B.2, the BT.2390 EETF
+ * with the knee of the report, or with libplacebo's knee where the user chooses it:
+ * dvbridge_hdr10_curve_of_setting()) guided scene by scene by the level 1 metadata of the picture (the maximum and the average
  * of the shot, in PQ), and its perceptual gamut mapping, to the peak and the gamut of the display,
  * with nothing above that peak. The black of the source is kept, or taken to the display's where
  * that is set (dvbridge_hdr10_mapping::black). How the tones below the peak change depends on the
@@ -98,28 +98,41 @@ static inline const char *dvbridge_hdr10_curve_name(enum dvbridge_hdr10_curve cu
            : curve == DVBRIDGE_HDR10_CURVE_ST2094_10 ? "SMPTE ST 2094-10 (Annex B.2)"
                                                       : "spline";
 }
-/* Hades: the value of videoscreen.hadesdvhdr10curve that picks the curve by the picture: SMPTE ST 2094-10
- * for Dolby Vision, BT.2390 for HDR10, HDR10+ and HLG (the default) */
+/* Hades: the value of videoscreen.hadesdvhdr10curve that picks the curve by the picture (the default):
+ * libplacebo's spline for Dolby Vision, BT.2390 for HDR10, HDR10+ and HLG */
 #define DVBRIDGE_HDR10_CURVE_SETTING_AUTO 3
+/* Hades: ... and the value that picks SMPTE ST 2094-10 for Dolby Vision (BT.2390 for the others) */
+#define DVBRIDGE_HDR10_CURVE_SETTING_ST2094 4
 /* Hades: the curve of the setting videoscreen.hadesdvhdr10curve for a picture of Dolby Vision
- * (dolby_vision) or not: 3 (DVBRIDGE_HDR10_CURVE_SETTING_AUTO) SMPTE ST 2094-10 for Dolby Vision and
+ * (dolby_vision) or not: 3 (DVBRIDGE_HDR10_CURVE_SETTING_AUTO) libplacebo's spline for Dolby Vision and
+ * BT.2390 for the others, 4 (DVBRIDGE_HDR10_CURVE_SETTING_ST2094) SMPTE ST 2094-10 for Dolby Vision and
  * BT.2390 for the others, 1 BT.2390 (the report's knee), 2 BT.2390 with libplacebo's knee, any other
- * value the spline (as before: anything but 1 was the spline) */
+ * value the spline (as before: anything but 1 was the spline).
+ * Why the spline for Dolby Vision: a Dolby Vision master mapped to 1000 cd/m2 with each curve, with and
+ * without the trim pass, was measured against the studio's own HDR10 grade of the film at 1000 cd/m2
+ * (Delta E ITP, one picture of every shot): the spline came closest, with the trim pass closest of all,
+ * and closer than SMPTE ST 2094-10 in every band of brightness of the master; BT.2390 keeps as mastered,
+ * up to its knee, much of what the grade darkens. */
 static inline enum dvbridge_hdr10_curve dvbridge_hdr10_curve_of_setting(int value, bool dolby_vision)
 {
     return value == DVBRIDGE_HDR10_CURVE_SETTING_AUTO
+               ? (dolby_vision ? DVBRIDGE_HDR10_CURVE_SPLINE : DVBRIDGE_HDR10_CURVE_BT2390)
+           : value == DVBRIDGE_HDR10_CURVE_SETTING_ST2094
                ? (dolby_vision ? DVBRIDGE_HDR10_CURVE_ST2094_10 : DVBRIDGE_HDR10_CURVE_BT2390)
            : value == 1 ? DVBRIDGE_HDR10_CURVE_BT2390
            : value == 2 ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
                         : DVBRIDGE_HDR10_CURVE_SPLINE;
 }
-/* Hades: the curve of the setting videoscreen.hadesdvllcurve (Low-Latency): 1 BT.2390 (the report's knee), 0
- * libplacebo's spline, any other value the curve of SMPTE ST 2094-10 Annex B.2 (3, the default) */
+/* Hades: the default of videoscreen.hadesdvllcurve: libplacebo's spline (0), measured closest to the studio's
+ * grade, as for videoscreen.hadesdvhdr10curve (dvbridge_hdr10_curve_of_setting()) */
+#define DVBRIDGE_LL_CURVE_SETTING_DEFAULT 0
+/* Hades: the curve of the setting videoscreen.hadesdvllcurve (Low-Latency): 1 BT.2390 (the report's knee), 3
+ * the curve of SMPTE ST 2094-10 Annex B.2, any other value libplacebo's spline (0, the default) */
 static inline enum dvbridge_hdr10_curve dvbridge_ll_curve_of_setting(int value)
 {
     return value == 1 ? DVBRIDGE_HDR10_CURVE_BT2390
-           : value == 0 ? DVBRIDGE_HDR10_CURVE_SPLINE
-                        : DVBRIDGE_HDR10_CURVE_ST2094_10;
+           : value == 3 ? DVBRIDGE_HDR10_CURVE_ST2094_10
+                        : DVBRIDGE_HDR10_CURVE_SPLINE;
 }
 #define DVBRIDGE_HDR10_PEAK_MIN 10.0f
 #define DVBRIDGE_HDR10_PEAK_MAX 10000.0f
