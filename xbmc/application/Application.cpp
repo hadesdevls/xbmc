@@ -189,9 +189,11 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <thread>
 #include <utility>
 
 #include <tinyxml.h>
@@ -2135,6 +2137,76 @@ bool CApplication::Cleanup()
   }
 }
 
+namespace
+{
+/*!
+ \brief Says in the log which step of stopping takes long
+
+ Nothing is logged by a stop that goes as it should. A step that takes longer than
+ STEP_LOGGED_AFTER is named then, and again every STEP_LOGGED_EVERY, so that the log of a stop that
+ never ends says where it was.
+ */
+class CStopSteps
+{
+public:
+  CStopSteps() : m_thread([this] { Run(); }) {}
+
+  ~CStopSteps()
+  {
+    {
+      std::unique_lock lock(m_mutex);
+      m_done = true;
+    }
+    m_changed.notify_one();
+    m_thread.join();
+  }
+
+  CStopSteps(const CStopSteps&) = delete;
+  CStopSteps& operator=(const CStopSteps&) = delete;
+
+  void Step(const char* step)
+  {
+    std::unique_lock lock(m_mutex);
+    m_step = step;
+    m_since = std::chrono::steady_clock::now();
+  }
+
+private:
+  static constexpr auto STEP_LOGGED_AFTER = 5s;
+  static constexpr auto STEP_LOGGED_EVERY = 10s;
+
+  void Run()
+  {
+    std::unique_lock lock(m_mutex);
+    const char* logged{nullptr};
+    auto next = STEP_LOGGED_AFTER;
+    while (!m_done)
+    {
+      const char* const step{m_step};
+      const auto since{m_since};
+      if (step != logged)
+        next = STEP_LOGGED_AFTER;
+      if (m_changed.wait_until(lock, since + next, [&] { return m_done || m_step != step; }))
+        continue;
+
+      CLog::Log(
+          LOGWARNING, "Stopping the application: still at '{}', for {} s", step,
+          std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - since)
+              .count());
+      logged = step;
+      next += STEP_LOGGED_EVERY;
+    }
+  }
+
+  std::mutex m_mutex;
+  std::condition_variable m_changed;
+  const char* m_step{"start"};
+  std::chrono::steady_clock::time_point m_since{std::chrono::steady_clock::now()};
+  bool m_done{false};
+  std::thread m_thread;
+};
+} // namespace
+
 bool CApplication::Stop(int exitCode)
 {
   // stopping takes seconds by design (the add-ons are waited for) and makes no pass
@@ -2151,8 +2223,10 @@ bool CApplication::Stop(int exitCode)
   CLog::Log(LOGINFO, "Stopping the application...");
 
   bool success = true;
+  CStopSteps steps;
 
   CLog::Log(LOGINFO, "Stopping player");
+  steps.Step("player");
   const auto appPlayer = GetComponent<CApplicationPlayer>();
   appPlayer->ClosePlayer();
 
@@ -2236,14 +2310,17 @@ bool CApplication::Stop(int exitCode)
 
     // Stop scanning before the job manager is cancelled below
     // otherwise scans underway are not stopped
+    steps.Step("library scans");
     CMusicLibraryQueue::GetInstance().CancelAllJobs();
     CVideoLibraryQueue::GetInstance().CancelAllJobs();
 
     // cancel any jobs from the jobmanager
+    steps.Step("jobs");
     CServiceBroker::GetJobManager()->CancelJobs();
 
     // Hades: the readings of a Matroska file's editions that were left running (cancelled, or past
     // their deadline) stop before the network services and the SMB client below go away
+    steps.Step("readings");
     MKV_EDITIONS::StopReadings();
     // and the searches for the subtitle lines on screen after a seek
     SUBTITLE_SEEK::StopSearches();
@@ -2252,6 +2329,7 @@ bool CApplication::Stop(int exitCode)
 
     CServiceBroker::GetAppMessenger()->Cleanup();
 
+    steps.Step("network services");
     m_ServiceManager->GetNetwork().NetworkMessage(CNetworkBase::SERVICES_DOWN, 0);
 
 #ifdef HAS_ZEROCONF
@@ -2263,6 +2341,7 @@ bool CApplication::Stop(int exitCode)
     }
 #endif
 
+    steps.Step("file systems");
     for (const auto& vfsAddon : CServiceBroker::GetVFSAddonCache().GetAddonInstances())
       vfsAddon->DisconnectAll();
 
@@ -2270,12 +2349,15 @@ bool CApplication::Stop(int exitCode)
     smb.Deinit();
 #endif
 
+    steps.Step("scripts told");
     CScriptInvocationManager::GetInstance().NotifyAllScriptsAborting();
 
     // Stop services before unloading Python
+    steps.Step("service add-ons");
     CServiceBroker::GetServiceAddons().Stop();
 
     // Stop any other python scripts that may be looping waiting for monitor.abortRequested()
+    steps.Step("scripts");
     CScriptInvocationManager::GetInstance().StopRunningScripts();
 
     // unregister action listeners
@@ -2287,6 +2369,7 @@ bool CApplication::Stop(int exitCode)
       gui->GetAudioManager().DeInitialize();
 
     // shutdown the AudioEngine
+    steps.Step("audio");
     CServiceBroker::UnregisterAE();
     m_pActiveAE->Shutdown();
     m_pActiveAE.reset();
