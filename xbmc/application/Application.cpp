@@ -52,6 +52,7 @@
 #include "cores/FFmpeg.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
 #include "cores/VideoPlayer/MatroskaEditionChoice.h"
+#include "cores/VideoPlayer/SubtitleSeekSearch.h"
 #include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogCache.h"
 #include "dialogs/GUIDialogKaiToast.h"
@@ -2200,6 +2201,8 @@ bool CApplication::Stop(int exitCode)
     // Hades: the readings of a Matroska file's editions that were left running (cancelled, or past
     // their deadline) stop before the network services and the SMB client below go away
     MKV_EDITIONS::StopReadings();
+    // and the searches for the subtitle lines on screen after a seek
+    SUBTITLE_SEEK::StopSearches();
 
     CServiceBroker::GetAppMessenger()->Cleanup();
 

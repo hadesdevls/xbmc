@@ -146,6 +146,24 @@ public:
   const MKV_EDITIONS::File& GetMatroskaEditions() const { return m_mkvEditions; }
 
   /*!
+   * \brief Hades: what a search for the subtitle lines stored before where a seek reads again
+   *        (SubtitleSeekSearch.h) needs of a subtitle stream of a Matroska file
+   */
+  struct MatroskaStream
+  {
+    unsigned index = 0; //!< FFmpeg's stream
+    unsigned trackStreams = 0; //!< the streams FFmpeg made of the file's tracks
+    int timeBaseNum = 0;
+    int timeBaseDen = 0;
+    double startTime = 0.0; //!< s, as ConvertTimestamp() takes it off
+  };
+  /*!
+   * \return false if streamId is not a subtitle stream of a Matroska file read as one (not a
+   *         transport stream, no menus of an input stream)
+   */
+  bool GetMatroskaStream(int streamId, MatroskaStream& out);
+
+  /*!
    * \brief Hades: the chapter list becomes that of an edition of the file (MKV_EDITIONS::
    *        EditionChapters(): in file time, its enabled chapters that are not hidden), for the
    *        edition chosen before playback. Not called otherwise: the list is the file's, as always.

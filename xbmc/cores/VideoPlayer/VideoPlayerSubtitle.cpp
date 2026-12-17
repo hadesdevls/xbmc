@@ -73,6 +73,26 @@ bool KeepsLinesForSeek(const CDVDStreamInfo& hints)
       return false;
   }
 }
+
+// Hades: the codecs whose lines a search after a seek may give (SubtitleSeekSearch.h): text decoded
+// from the demuxer's packets. ASS too: its codec keeps its libass track on a flush, but a line stored
+// before where the demuxer reads again after a seek forward was never read. Not image subtitles.
+bool SearchableAfterSeek(const CDVDStreamInfo& hints)
+{
+  switch (hints.codec)
+  {
+    case AV_CODEC_ID_SUBRIP:
+    case AV_CODEC_ID_TEXT:
+    case AV_CODEC_ID_MOV_TEXT:
+    case AV_CODEC_ID_ASS:
+    case AV_CODEC_ID_SSA:
+      return true;
+    case AV_CODEC_ID_WEBVTT:
+      return (hints.flags & FLAG_WEBVTT_DATA_PACKETS) != 0;
+    default:
+      return false;
+  }
+}
 } // namespace
 
 void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority)
@@ -92,6 +112,13 @@ void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priori
         if (m_seekMemory.TakeRecalled(pPacket->pts, pPacket->dts, pPacket->duration,
                                       pPacket->pData, static_cast<size_t>(pPacket->iSize)))
           return;
+      }
+      // found after the seek by a search and given already: read from the file, it is the same line
+      if (m_searchable && m_seen.SeenOrNote(pPacket->pts, pPacket->duration, pPacket->pData,
+                                            static_cast<size_t>(pPacket->iSize)))
+        return;
+      if (m_seekMemoryOn)
+      {
         m_seekMemory.Remember(pPacket->pts, pPacket->dts, pPacket->duration, pPacket->m_ptsOffset,
                               pPacket->pData, static_cast<size_t>(pPacket->iSize));
       }
@@ -144,6 +171,7 @@ void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priori
     // the lines read are kept for RecallAfterSeek(); what the last one gave back is no longer
     // expected from the demuxer
     m_seekMemory.EndRecall();
+    m_seen.Clear();
 
     if (m_pOverlayCodec)
       m_pOverlayCodec->Flush();
@@ -167,6 +195,8 @@ bool CVideoPlayerSubtitle::OpenStream(CDVDStreamInfo &hints, std::string &filena
   ++m_subtitleStream;
   m_seekMemory.Clear();
   m_seekMemoryOn = false;
+  m_seen.Clear();
+  m_searchable = false;
 
   // okey check if this is a filesubtitle
   if (!filename.empty() && filename != "dvd")
@@ -202,6 +232,7 @@ bool CVideoPlayerSubtitle::OpenStream(CDVDStreamInfo &hints, std::string &filena
     CLog::Log(LOGDEBUG, "Created subtitles overlay codec: {}", name);
     m_processInfo.SetSubtitleDecoderName(name);
     m_seekMemoryOn = m_seekMemoryAllowed && KeepsLinesForSeek(hints);
+    m_searchable = SearchableAfterSeek(hints);
     return true;
   }
 
@@ -217,6 +248,8 @@ void CVideoPlayerSubtitle::CloseStream(bool bWaitForBuffers)
   m_pOverlayCodec.reset();
   m_seekMemory.Clear();
   m_seekMemoryOn = false;
+  m_seen.Clear();
+  m_searchable = false;
 
   m_dvdspus.FlushCurrentPacket();
 
@@ -305,6 +338,8 @@ void CVideoPlayerSubtitle::RecallAfterSeek(double pts)
     pkt->pts = packet.pts;
     pkt->dts = packet.dts;
     pkt->duration = packet.duration;
+    if (m_searchable)
+      m_seen.SeenOrNote(pkt->pts, pkt->duration, pkt->pData, static_cast<size_t>(pkt->iSize));
     DecodePacket(pkt);
     CDVDDemuxUtils::FreeDemuxPacket(pkt);
   }
@@ -314,6 +349,28 @@ void CVideoPlayerSubtitle::RecallAfterSeek(double pts)
             "it given back (they start from {:.3f} s to {:.3f} s; {} kept, {} bytes)",
             pts / DVD_TIME_BASE, packets.size(), packets.front().Start() / DVD_TIME_BASE,
             packets.back().Start() / DVD_TIME_BASE, m_seekMemory.Size(), m_seekMemory.Bytes());
+}
+
+bool CVideoPlayerSubtitle::SearchesAfterSeek()
+{
+  std::unique_lock lock(m_section);
+  return m_pOverlayCodec && m_searchable;
+}
+
+bool CVideoPlayerSubtitle::GiveFound(DemuxPacket* pPacket)
+{
+  std::unique_lock lock(m_section);
+
+  if (!m_pOverlayCodec || !m_searchable || !pPacket)
+    return false;
+  const size_t size = static_cast<size_t>(pPacket->iSize);
+  if (m_seen.SeenOrNote(pPacket->pts, pPacket->duration, pPacket->pData, size))
+    return false;
+  if (m_seekMemoryOn)
+    m_seekMemory.Remember(pPacket->pts, pPacket->dts, pPacket->duration, pPacket->m_ptsOffset,
+                          pPacket->pData, size);
+  DecodePacket(pPacket);
+  return true;
 }
 
 bool CVideoPlayerSubtitle::AcceptsData() const
