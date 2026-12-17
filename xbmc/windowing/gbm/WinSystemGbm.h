@@ -959,6 +959,10 @@ protected:
   const drmModeModeInfo* m_modeHeldFrom = nullptr;
   //! ... the change to res as this window system sees it
   CModeChangeHold::Change ModeChangeOf(const RESOLUTION_INFO& res) const;
+  //! Hades: the vendor InfoFrame that the driver has from here has a step to take with the commit of
+  //! the 2D mode of res, the eyes not drawn split (STEREO::InfoFrameStepWithPlainMode()); also where
+  //! the mode of res is not known
+  bool StereoInfoFrameActsWith(const RESOLUTION_INFO& res) const;
   //! Hades: ... as the restoration of native Dolby Vision that state has captured sees it
   //! (DVModeChangeJoins())
   CModeChangeHold::Change DVRestoreChangeOf(const COutputHandover& state,
