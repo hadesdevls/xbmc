@@ -4116,7 +4116,7 @@ msgstr ""
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, kicker of the third column
 msgctxt "#32744"
-msgid "What leaves the box"
+msgid "What leaves the device"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
