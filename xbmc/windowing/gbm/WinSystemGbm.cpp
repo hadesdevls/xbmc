@@ -1438,6 +1438,14 @@ const char* DVDisplayReasonText(std::string_view code)
   if (code == "lloff")
     return "the display offers Dolby Vision Low-Latency only (a TV input in its game mode), which "
            "is turned off in the settings (System > Display)";
+  // Hades: no Dolby Vision block at all (DV_DISPLAY::Reason())
+  if (code == "nodv")
+    return "the display's EDID has no Dolby Vision block: this TV input offers no Dolby Vision (a "
+           "TV may leave it out in an input mode of 4K120 or VRR; see the line on the EDID below)";
+  if (code == "edidpart")
+    return "the display's EDID was not read whole (it counts more blocks than were read, or a "
+           "block repeats block 0) and has no Dolby Vision block in what was read: the block may "
+           "be in the part that is missing (see the line on the EDID below)";
   return "the display does not advertise Dolby Vision Standard";
 }
 } // namespace
@@ -1646,7 +1654,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     // (without debug logging: the next report of "the display does not advertise Dolby Vision
     // Standard" says whether its block is missing, somewhere that is not read, or broken)
     const std::string_view why = code;
-    if (info && (why == "display" || why == "invalid") && info->EdidShape() != m_dvEdidShapeLogged)
+    if (info && DV_DISPLAY::LogsEdidShape(why) && info->EdidShape() != m_dvEdidShapeLogged)
     {
       m_dvEdidShapeLogged = info->EdidShape();
       CLog::Log(LOGINFO, "DVBridge: the display's EDID, as native output reads it: {}",
@@ -1845,16 +1853,9 @@ std::string CWinSystemGbm::NativeDVOutputReason() const
 
 std::string CWinSystemGbm::DisplayDolbyVisionSupport() const
 {
+  // (Hades: DV_DISPLAY::DisplayState(), which a host test asks of many EDIDs)
   const auto info = DVDisplayInfo();
-  if (!info)
-    return "";
-  if (info->SupportsStandardDolbyVision())
-    return "standard";
-  if (info->DolbyVisionBlockInvalid())
-    return "invalid";
-  if (info->SupportsLegacyDolbyVisionOnly())
-    return "legacy";
-  return info->SupportsDolbyVision() ? "lowlatency" : "none";
+  return DV_DISPLAY::DisplayState(info.get());
 }
 
 unsigned int CWinSystemGbm::DisplayDolbyVisionDmVersion() const

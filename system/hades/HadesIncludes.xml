@@ -74,6 +74,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),legacy)">$ADDON[skin.estuary 31683]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),invalid)">$ADDON[skin.estuary 31686]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),lowlatency)">$ADDON[skin.estuary 31669]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),part)">$ADDON[skin.estuary 41172]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),none)">$ADDON[skin.estuary 31670]</value>
 	</variable>
 	<variable name="HadesDVL2Var">
@@ -114,6 +115,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$ADDON[skin.estuary 31654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$ADDON[skin.estuary 31688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$ADDON[skin.estuary 31655]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),nodv)">$ADDON[skin.estuary 41170]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edidpart)">$ADDON[skin.estuary 41171]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lloff)">$ADDON[skin.estuary 31926]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lldriver)">$ADDON[skin.estuary 31927]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hdmi14bdriver)">$ADDON[skin.estuary 31932]</value>

@@ -4191,3 +4191,21 @@ msgstr "Recursos"
 msgctxt "#32820"
 msgid "Cache and queues"
 msgstr "Caché y colas"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
+msgctxt "#41170"
+msgid "this TV input offers no Dolby Vision"
+msgstr "esta entrada de la TV no ofrece Dolby Vision"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input was not read whole and has no Dolby Vision block in what was read (it may be in the part that is missing)
+msgctxt "#41171"
+msgid "the TV's EDID was read only in part"
+msgstr "el EDID de la TV se leyó solo en parte"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, Display row of the Dolby Vision page of the player information: no Dolby Vision block in an EDID that was not read whole, so whether the TV input offers it is not known
+msgctxt "#41172"
+msgid "unknown: EDID read in part"
+msgstr "no se sabe: EDID leído en parte"

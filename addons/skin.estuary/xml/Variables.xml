@@ -802,6 +802,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$LOCALIZE[31688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31655]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),nodv)">$ADDON[skin.estuary 41170]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edidpart)">$ADDON[skin.estuary 41171]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lloff)">$LOCALIZE[31926]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lldriver)">$LOCALIZE[31927]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hdmi14bdriver)">$LOCALIZE[31932]</value>
@@ -871,6 +873,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),legacy)">$LOCALIZE[31683]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),invalid)">$LOCALIZE[31686]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),lowlatency)">$LOCALIZE[31669]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),part)">$ADDON[skin.estuary 41172]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),none)">$LOCALIZE[31670]</value>
 	</variable>
 	<!-- Hades: the overview page of the player information (fed by WinSystemGbmGLESContext) -->
