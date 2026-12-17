@@ -2032,9 +2032,13 @@ void CVideoPlayer::Process()
     if (!pPacket)
     {
       // when paused, demuxer could be be returning empty
+      // Hades: as it does at the end of the input (the last queue's worth of a file), where the
+      // retry spun a core for as long as the pause lasted: wait for the next message (a resume, a
+      // seek, another file to play) or a stop, at most as long as a pause with full queues waits
+      // (above), and then go round as before
       if (m_playSpeed == DVD_PLAYSPEED_PAUSE)
       {
-        CThread::Sleep(10ms);
+        AbortableWait(m_messenger.PrepareMessageWait(), 10ms);
         continue;
       }
 
