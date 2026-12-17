@@ -8429,3 +8429,8 @@ msgstr "Automático (según las condiciones de los perfiles)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Ninguno (cada ajuste como está)"
+
+#. Hades: display settings and playback information
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Prueba interrumpida. Se conserva el resultado anterior."
