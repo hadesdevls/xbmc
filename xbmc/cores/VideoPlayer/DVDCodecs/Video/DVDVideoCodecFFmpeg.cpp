@@ -16,6 +16,7 @@
 #endif
 #include "MultiviewPacker.h"
 #include "ServiceBroker.h"
+#include "cores/DataCacheCore.h"
 #include "cores/FFmpeg.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
@@ -572,16 +573,21 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 
   const AVCodec* pCodec = nullptr;
 
-  // Hades: a stream marked as two views (H.264 MVC, see KODI::MULTIVIEW) is given to the decoder
-  // that outputs both of them, which is not the decoder of every other H.264 stream and is asked
-  // for by name. It is never used for another stream, nor for this one once it could not be had
-  // or was given up: the stream is then opened below as it always was, for its base view.
+  // Hades: a stream marked as two views (H.264 MVC, MV-HEVC: see KODI::MULTIVIEW) is given to the
+  // decoder that outputs both of them: for H.264 one that is not the decoder of every other H.264
+  // stream and is asked for by name, for HEVC FFmpeg's own decoder with the option that asks for
+  // both views (and never a hardware decoder, which would be given the slices of the second view
+  // without the pictures they are predicted from). It is never used so for another stream, nor
+  // for this one once it could not be had or was given up: the stream is then opened below as it
+  // always was, for its base view.
   m_multiview.reset();
   const int stateBefore = m_decoderState;
-  bool multiview = hints.multiview && hints.codec == AV_CODEC_ID_H264 && !m_multiviewFailed;
+  bool multiview = hints.multiview &&
+                   (hints.codec == AV_CODEC_ID_H264 || hints.codec == AV_CODEC_ID_HEVC) &&
+                   !m_multiviewFailed;
   if (multiview)
   {
-    pCodec = avcodec_find_decoder_by_name(KODI::MULTIVIEW::DECODER_NAME);
+    pCodec = KODI::MULTIVIEW::DecoderOfTwoViews(hints.codec);
     if (!pCodec)
     {
       multiview = false;
@@ -589,7 +595,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
       CLog::Log(LOGINFO,
                 "CDVDVideoCodecFFmpeg::Open() the decoder of both views ({}) is not in this "
                 "build: the base view of this stream plays, as before",
-                KODI::MULTIVIEW::DECODER_NAME);
+                MultiviewDecoderName());
     }
   }
 
@@ -677,7 +683,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // (KODI::MULTIVIEW::WithSecondViewSets() says why). Any other decoder, and this one where
   // there is nothing to add, gets the private data as it is.
   std::vector<uint8_t> secondViewSets;
-  if (multiview && hints.extradata)
+  if (multiview && hints.codec == AV_CODEC_ID_H264 && hints.extradata)
     secondViewSets = KODI::MULTIVIEW::WithSecondViewSets(hints.extradata.GetData(),
                                                          hints.extradata.GetSize());
   if (!secondViewSets.empty())
@@ -722,9 +728,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 
   if (multiview)
   {
-    m_multiview = std::make_shared<CMultiviewPacker>(hints.multiviewBaseRight
-                                                         ? KODI::MULTIVIEW::BaseEye::RIGHT
-                                                         : KODI::MULTIVIEW::BaseEye::LEFT);
+    // (an MV-HEVC picture may say its own eye: KODI::MULTIVIEW::EyeOfBaseView())
+    m_multiview = std::make_shared<CMultiviewPacker>(
+        hints.multiviewBaseRight ? KODI::MULTIVIEW::BaseEye::RIGHT : KODI::MULTIVIEW::BaseEye::LEFT,
+        hints.codec == AV_CODEC_ID_HEVC);
     if (!m_multiview->IsValid())
       return OpenWithoutMultiview(hints, options, stateBefore, "there is no memory for it");
     if (av_opt_set(m_pCodecContext, KODI::MULTIVIEW::DECODER_VIEWS_OPTION,
@@ -745,7 +752,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     CLog::Log(LOGINFO,
               "CDVDVideoCodecFFmpeg::Open() both views of this stream are decoded ({}, by the "
               "processor) and go on as one picture, side by side; the base view is the {} eye",
-              KODI::MULTIVIEW::DECODER_NAME, hints.multiviewBaseRight ? "right" : "left");
+              MultiviewDecoderName(), hints.multiviewBaseRight ? "right" : "left");
 
   m_pFrame = av_frame_alloc();
   if (!m_pFrame)
@@ -824,7 +831,7 @@ bool CDVDVideoCodecFFmpeg::OpenWithoutMultiview(CDVDStreamInfo& hints,
   CLog::Log(LOGINFO,
             "CDVDVideoCodecFFmpeg::Open() the decoder of both views ({}) is not used for this "
             "stream ({}): its base view plays, as before",
-            KODI::MULTIVIEW::DECODER_NAME, reason);
+            MultiviewDecoderName(), reason);
   avcodec_free_context(&m_pCodecContext);
   m_multiview.reset();
   m_multiviewFailed = true;
@@ -850,7 +857,15 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
       return result;
 
     if (made == CMultiviewPacker::Result::PICTURE)
+    {
+      // Hades: how the playback keeps up with the pictures of two views: the player asks for
+      // pictures to be dropped when it falls behind (not at another speed, nor before the target
+      // of a seek), which this decoder never does (SetCodecControl())
+      m_multiview->Paced(
+          (m_codecControlFlags & DVD_CODEC_CTRL_DROP_ANY) != 0,
+          !(m_codecControlFlags & (DVD_CODEC_CTRL_NO_POSTPROC | DVD_CODEC_CTRL_DROP)));
       return 0;
+    }
     if (result == AVERROR_EOF)
       return result;
     // no picture could be made: the second view is given up, by the caller
@@ -860,12 +875,21 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
   }
 }
 
+const char* CDVDVideoCodecFFmpeg::MultiviewDecoderName() const
+{
+  return m_hints.codec == AV_CODEC_ID_HEVC ? KODI::MULTIVIEW::HEVC_DECODER_NAME
+                                           : KODI::MULTIVIEW::DECODER_NAME;
+}
+
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
 {
   CLog::Log(LOGINFO,
             "CDVDVideoCodecFFmpeg: the decoder of both views is given up for this stream ({}): "
             "its base view plays, as before",
             m_multiview->Reason());
+  // Hades: ... in 2D; the player information says why where the processor did not keep up
+  if (m_multiview->Slow())
+    CServiceBroker::GetDataCacheCore().SetVideoSecondView("slow");
   av_frame_unref(m_pDecodedFrame);
   m_multiviewFailed = true;
   // The stream is opened again as at first: with the decoder of every other stream, and with

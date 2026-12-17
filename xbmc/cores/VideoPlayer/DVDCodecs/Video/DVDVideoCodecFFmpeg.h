@@ -205,6 +205,8 @@ protected:
                             const char* reason);
   int ReceiveMultiviewFrame(int result);
   CDVDVideoCodec::VCReturn LeaveMultiview();
+  //! Hades: the name of the decoder of both views of the stream, for the log
+  const char* MultiviewDecoderName() const;
   static enum AVPixelFormat GetFormat(struct AVCodecContext * avctx, const AVPixelFormat * fmt);
 
   int  FilterOpen(const std::string& filters, bool scale);
