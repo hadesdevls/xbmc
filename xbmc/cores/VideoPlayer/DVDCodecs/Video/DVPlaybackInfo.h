@@ -7,11 +7,18 @@
 // This is output telemetry, never a source-format or TV certification flag.
 struct CDVPlaybackInfo
 {
-  enum : unsigned { HDMI = 1, FEL = 2, CM4 = 4 };
+  enum : unsigned { HDMI = 1, FEL = 2, CM4 = 4, HDR10 = 8 };
   inline static std::atomic<unsigned> presented{0};
 
   static std::string Detail(std::string source, unsigned output)
   {
+    // Hades: reconstructed and sent as HDR10, to a display without native Dolby Vision output
+    if (output & HDR10)
+    {
+      if ((output & FEL) && source.find("FEL") == std::string::npos)
+        source += " FEL";
+      return source + " · HDR10";
+    }
     if (!(output & HDMI))
       return source;
     if ((output & FEL) && source.find("FEL") == std::string::npos)

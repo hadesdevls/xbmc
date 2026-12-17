@@ -144,6 +144,28 @@ protected:
   //! Native output starts or ends with this picture: the renderer is configured again.
   bool DVBridgeConfigChanged(const VideoPicture& picture) const;
   std::atomic<bool> m_dvRequested{false};
+  /*!
+   * \brief Hades: draw a Dolby Vision picture reconstructed, for output as HDR10
+   * \return 1: this picture; 0: it could not be reconstructed, and the one before it is shown
+   *         in its place; -1: nothing was drawn
+   */
+  virtual int RenderDVConversion(int idx) { return -1; }
+  //! Whether this renderer can draw the picture that way: its surface and orientation. The
+  //! base renderer (pictures in system memory) cannot.
+  virtual bool CanConvertDV(const VideoPicture& picture) const { return false; }
+  //! The picture is not drawn natively, is one that is reconstructed and sent as HDR10, and
+  //! this renderer can draw it so.
+  bool WantsDVConversion(const VideoPicture& picture) const;
+  std::atomic<bool> m_dvConvert{false};
+  //! The picture that the renderer was configured with had Dolby Vision metadata, which
+  //! describes the HDR10 output
+  std::atomic<bool> m_dvConvertDescribed{false};
+  //! pictures in a row that could not be reconstructed, and the last of them (one that is drawn
+  //! again, as while paused, counts once)
+  unsigned int m_dvConvertFailures = 0;
+  unsigned int m_dvConvertFailedSerial = 0;
+  //! counts the pictures that come into the buffers (CPictureBuffer::doviSerial)
+  unsigned int m_dvPictureSerial = 0;
   //! The window system's count of late output restorations when this renderer was configured.
   unsigned int m_dvOutputRestores = 0;
 #endif
@@ -219,6 +241,9 @@ protected:
     std::shared_ptr<AVFrame> doviEnhancement;
 #endif
     double doviPts = DVD_NOPTS_VALUE;
+    //! Hades: tells the picture in this buffer from every other one, also from one of the same
+    //! time (never 0): the same picture is drawn at every refresh, and while paused
+    unsigned int doviSerial = 0;
   };
 
   // YUV decoder textures

@@ -401,6 +401,11 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESGUIWHITE = "videoscreen.hadesguiwhite";
   //! Video of more than 8 bits through a half-float output where there is no 10-bit one (NVIDIA)
   static constexpr auto SETTING_VIDEOSCREEN_HADESFLOATOUTPUT = "videoscreen.hadesfloatoutput";
+  //! Dolby Vision that is not sent natively: reconstructed and sent as HDR10 when its base
+  //! layer is no picture by itself (profile 5) ...
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10 = "videoscreen.hadesdvashdr10";
+  //! ... and also when it has an enhancement layer (profile 7)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10FEL = "videoscreen.hadesdvashdr10fel";
   static constexpr auto SETTING_VIDEOSCREEN_DITHER = "videoscreen.dither";
   static constexpr auto SETTING_VIDEOSCREEN_DITHERDEPTH = "videoscreen.ditherdepth";
   static constexpr auto SETTING_AUDIOOUTPUT_AUDIODEVICE = "audiooutput.audiodevice";

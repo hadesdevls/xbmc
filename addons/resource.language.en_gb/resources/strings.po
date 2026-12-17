@@ -25339,7 +25339,31 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39992
+#empty strings from id 39950 to 39988
+
+#. Hades: label of setting "videoscreen.hadesdvashdr10"; translated in Estuary (#31696)
+#: system/settings/settings.xml
+msgctxt "#39989"
+msgid "Dolby Vision as HDR10 when needed"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvashdr10"; translated in Estuary (#31697)
+#: system/settings/settings.xml
+msgctxt "#39990"
+msgid "When Dolby Vision cannot be sent as such (a display without it, or a TV input in its game mode): a Dolby Vision video whose base picture is not HDR10 (profile 5, as streaming services use it) is rebuilt from its Dolby Vision data and sent as HDR10; without this it plays with wrong colours. Other Dolby Vision videos play their HDR10 picture, as before. Turn it off if such a video shows a black or broken picture. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvashdr10fel"; translated in Estuary (#31698)
+#: system/settings/settings.xml
+msgctxt "#39991"
+msgid "Also with an enhancement layer"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvashdr10fel"; translated in Estuary (#31699)
+#: system/settings/settings.xml
+msgctxt "#39992"
+msgid "When Dolby Vision cannot be sent as such: also rebuild Dolby Vision videos that have an enhancement layer (profile 7, from UHD Blu-ray) and send them as HDR10, instead of playing their HDR10 picture. What is sent is the Dolby Vision master, which the display then adapts as plain HDR10: it is not always better than the HDR10 version of the disc, and it asks more of the graphics card. Applies from the next video."
+msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesfloatoutput"; translated in Estuary (#31694)
 #: system/settings/settings.xml

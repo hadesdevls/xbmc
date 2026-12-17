@@ -30,6 +30,7 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
 #endif
 
@@ -220,9 +221,19 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_dvOutputRestores = dvWindow->DVOutputRestores();
     dvWindow->SetDVBridgeRendererNative(WantsDVBridge(picture));
   }
+  // Hades: a Dolby Vision picture that is not drawn natively and is reconstructed for output as
+  // HDR10. The output is set up for what is sent (PQ in BT.2020, 10 bits, the static metadata of
+  // the picture); from there on it is Kodi's ordinary HDR10 output.
+  VideoPicture hdr10;
+  bool convert = WantsDVConversion(picture);
+  if (convert)
+    m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10);
+  const VideoPicture& output = convert ? hdr10 : picture;
+#else
+  const VideoPicture& output = picture;
 #endif
 
-  if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
+  if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&output))
   {
     CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
 #ifdef HAVE_DVBRIDGE
@@ -238,9 +249,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 #endif
   }
 
-  CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
+  CServiceBroker::GetWinSystem()->SetColorimetry(&output);
 
 #ifdef HAVE_DVBRIDGE
+  m_dvConvert = false;
   m_dvRequested = WantsDVBridge(picture);
   if (m_dvRequested)
   {
@@ -266,12 +278,31 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   }
 #endif
 
-  m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
+  m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&output);
+#ifdef HAVE_DVBRIDGE
+  if (convert && !m_passthroughHDR)
+  {
+    // Fail closed: a reconstructed picture does not go out without HDR signalling. The video
+    // plays as Kodi plays it, through the output of its own picture.
+    DVBRIDGE::ConversionFailed("the output did not take HDR10");
+    convert = false;
+    if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
+      CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
+    CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
+    m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
+  }
+  m_dvConvert = convert;
+  m_dvConvertFailures = 0;
+  m_dvConvertFailedSerial = 0;
+  const int transfer = convert ? hdr10.color_transfer : picture.color_transfer;
+#else
+  const int transfer = picture.color_transfer;
+#endif
   CLog::Log(LOGDEBUG, "LinuxRendererGLES::Configure: HDR passthrough: {}",
             m_passthroughHDR ? "on" : "off");
 
   m_hdrFboActive =
-      m_passthroughHDR && CServiceBroker::GetWinSystem()->SetGuiCompositing(picture.color_transfer);
+      m_passthroughHDR && CServiceBroker::GetWinSystem()->SetGuiCompositing(transfer);
   if (m_passthroughHDR && !m_hdrFboActive)
     CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: HDR passthrough active but GUI "
                           "compositing not supported by windowing system");
@@ -318,9 +349,32 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // had set (HDR signalling, GUI compositing, output depth): it is configured again.
   if (window && window->DVOutputRestores() != m_dvOutputRestores)
     return true;
+  // Hades: output as HDR10 of the reconstructed picture starts or ends with this picture, by
+  // what changes only with the display, the settings, the view or a failure (not with a picture
+  // that comes without metadata, which is only not reconstructed); and once more when the
+  // renderer was configured with a picture without metadata and one with it comes, for the
+  // static metadata of the output.
   if (!m_dvRequested)
-    return WantsDVBridge(picture);
+    return WantsDVBridge(picture) || WantsDVConversion(picture) != m_dvConvert ||
+           (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
   return !window || !window->SupportsNativeDVOutput() || !CanRenderDVBridge(picture);
+}
+
+bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
+{
+  // The picture first: one of a stream that is not reconstructed (any video that is not Dolby
+  // Vision, among others) does not come to the question of native output, which it never came
+  // to before.
+  if (!DVBRIDGE::WantsConversion(&picture) || !CanConvertDV(picture))
+    return false;
+  // Not a picture that is drawn natively, nor one that would be if it had its metadata (the
+  // first pictures of a stream may come without it): in an output mode in which native output
+  // is to be had, nothing is sent as HDR10 on the way to it. (In another mode it is: a video
+  // that starts in a window, or with a GUI that is not 3840x2160, is HDR10 until the mode for
+  // native output comes, as the base layer of any other stream is shown until then.)
+  const auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && !(window->SupportsNativeDVOutput() && CanRenderDVBridge(picture));
 }
 #endif
 
@@ -346,6 +400,11 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
 #endif
   buf.doviPts = picture.doviSourcePts == AV_NOPTS_VALUE ? DVD_NOPTS_VALUE :
                   static_cast<double>(picture.doviSourcePts);
+#ifdef HAVE_DVBRIDGE
+  if (++m_dvPictureSerial == 0)
+    ++m_dvPictureSerial;
+  buf.doviSerial = m_dvPictureSerial;
+#endif
   buf.m_srcPrimaries = picture.color_primaries;
   buf.m_srcColSpace = picture.color_space;
   buf.m_srcColTransfer = picture.color_transfer;
@@ -1181,7 +1240,11 @@ void CLinuxRendererGLES::UnInit()
   }
   if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
           CServiceBroker::GetWinSystem()))
+  {
     window->SetDVBridgeRendererNative(false);
+    window->EndDVConversion();
+  }
+  m_dvConvert = false;
 #endif
 
   // YUV textures
@@ -1291,6 +1354,30 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   }
 
 #ifdef HAVE_DVBRIDGE
+  if (m_dvConvert)
+  {
+    // Hades: reconstructed, for output as HDR10. A picture that cannot be reconstructed shows
+    // the one before it, or no video when there is none or the reconstruction failed halfway;
+    // after two seconds of film of those, this video plays as Kodi plays it (ConfigChanged()
+    // then has the renderer configured for that). The same picture drawn again (paused) is
+    // tried again, and counts once.
+    constexpr unsigned int FAILURES = 48;
+    const int drawn = m_currentField == FIELD_FULL ? RenderDVConversion(index) : -1;
+    const unsigned int serial = m_buffers[index].doviSerial;
+    if (drawn == 1)
+    {
+      m_dvConvertFailures = 0;
+      m_dvConvertFailedSerial = 0;
+    }
+    else if (serial != m_dvConvertFailedSerial)
+    {
+      m_dvConvertFailedSerial = serial;
+      if (++m_dvConvertFailures == FAILURES)
+        DVBRIDGE::ConversionFailed("its pictures could not be reconstructed");
+    }
+    AfterRenderHook(index);
+    return drawn >= 0;
+  }
   if (m_dvRequested)
   {
     const bool rendered = m_currentField == FIELD_FULL && RenderDVBridge(index);
