@@ -13,6 +13,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <libplacebo/colorspace.h>
+#include <libplacebo/shaders/colorspace.h>
 #include "dvbridge_core.h"
 #include "dvbridge_trims.h"
 
@@ -321,4 +322,30 @@ bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbrid
  * out->active
  * whether it changes the picture (a block of all codes 2048 does not). */
 bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out);
+/* Hades: the mapping of a picture to a display (to HDR10, to SDR, or Low-Latency) as libplacebo is asked for it:
+ * what the source says of itself (source), the target colour space and the parameters of the colour mapping, for the
+ * mapping m, with the sizes of its gamut mapping table (size: intensity, chroma, hue) and the level 1 of the picture
+ * (or NULL). The renderer maps by it (dvbridge_render.c), and so does dvbridge_sdr_tone_new(). */
+void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int *size,
+                              struct pl_color_space *source, struct pl_color_space *target,
+                              struct pl_color_map_params *params,
+                              const struct dvbridge_level1 *level1);
+
+/* Hades: the tone mapping of the SDR output (dvbridge_sdr_mapping(): the BT.2390 curve with the knee of ITU-R
+ * BT.2408, to the reference white of 203 cd/m2) on the CPU, for a picture that is not drawn: the SDR copy of an HDR
+ * screenshot, so that it has the tones of the SDR output and not those of another curve. It is the tone mapping step
+ * of libplacebo's colour mapping (pl_shader_color_map_ex()) as it runs there for a picture without dynamic
+ * metadata, peak detection or contrast recovery (the renderer asks for none of them): the same curve from the same
+ * parameters (dvbridge_display_mapping()), applied as the shader applies it, to the cones (LMS) of the picture and,
+ * by the film response, to its brightest channel. The gamut mapping that follows it in the renderer is not done
+ * here. Of a picture coded in PQ with BT.2020 primaries: max_luma the peak of its mastering display (cd/m2), max_cll
+ * and max_fall its content light levels, 0 where they are not known, and source_xy its mastering primaries (red,
+ * green, blue, white; NULL: not known). NULL where it cannot be made. */
+struct dvbridge_sdr_tone;
+struct dvbridge_sdr_tone *dvbridge_sdr_tone_new(float max_luma, float max_cll, float max_fall, const float *source_xy);
+/* Hades: one pixel, its components coded in PQ (0 to 1, BT.2020 primaries), mapped in place: the result is coded the
+ * same way, no brighter than the white of the SDR output (DVBRIDGE_SDR_WHITE). */
+void dvbridge_sdr_tone_pq(const struct dvbridge_sdr_tone *t, float pq[3]);
+void dvbridge_sdr_tone_free(struct dvbridge_sdr_tone *t);
+
 #endif

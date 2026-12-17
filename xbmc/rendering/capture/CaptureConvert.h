@@ -30,7 +30,8 @@ bool CaptureCopyBGRA8(const CaptureResult& result,
                       uint8_t* buffer);
 
 //! \brief Convert a delivered capture to width x height 8-bit BGRA, tonemapping
-//! HDR-tagged or high-depth captures to SDR (bookmark-thumbnail policy).
+//! HDR-tagged or high-depth captures to SDR (bookmark-thumbnail policy). (Hades: an HDR one as
+//! CaptureToSdrCopy() maps it, coded in BT.709.)
 //! Runs on the consumer's thread, never the render thread; the buffer must
 //! hold width * height * 4 bytes.
 bool CaptureToBGRA(const CaptureResult& result,
@@ -48,9 +49,11 @@ bool CaptureToBGRA(const CaptureResult& result,
 double CaptureSourcePeak(const CaptureResult& result, bool* assumed = nullptr);
 
 //! \brief Hades: the SDR copy of an HDR (PQ or HLG) capture: at its own size, 8-bit BGRA, tone
-//! mapped to SDR (perceptual intent, the source peak of CaptureSourcePeak()) with BT.709
-//! primaries and the sRGB transfer, the coding that picture viewers take for a picture without
-//! colour tags, as the SDR screenshots of Kodi are tagged. The buffer must hold
+//! mapped to SDR as the SDR output of Hades maps the picture (with the DV bridge: its BT.2390 curve
+//! with the knee of ITU-R BT.2408, from the source peak of CaptureSourcePeak() to the reference
+//! white of 203 cd/m2, dvbridge_sdr_tone_new(); without it, swscale's perceptual intent), the gamut
+//! mapped perceptually to BT.709, and coded with the sRGB transfer, the coding that picture viewers
+//! take for a picture without colour tags, as the SDR screenshots of Kodi are tagged. The buffer must hold
 //! width * height * 4 bytes. Runs on the consumer's thread, never the render thread.
 bool CaptureToSdrCopy(const CaptureResult& result, uint8_t* buffer);
 
