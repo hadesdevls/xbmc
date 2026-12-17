@@ -11,4 +11,36 @@ void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *packer);
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
                      unsigned framebuffer, int width, int height,
                      const uint32_t packets[512], unsigned count, bool flip_y);
+/* Hades: copies a picture from a float texture (first row at the top) into a framebuffer of the
+ * same size, sample for sample, for output as HDR10. A fixed-point framebuffer gets the nearest
+ * of its levels of every value: the shader picks the level, since a framebuffer may also cut a
+ * value off (a software renderer's copy of one framebuffer to another did). A floating-point one
+ * gets the values as they are. Only the rectangle given (from the top left) is written.
+ * flip_y: the first row of the framebuffer is the bottom one, as in a window. limited: the
+ * values go into the limited range of an RGB signal (64 to 940 of 1023), as those of Kodi's
+ * video do when its output is set to that. The GL state is put back. */
+struct dvbridge_gl_copier;
+struct dvbridge_gl_copier *dvbridge_gl_copier_create(void);
+void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);
+bool dvbridge_gl_copy(struct dvbridge_gl_copier *copier, unsigned texture, unsigned framebuffer,
+                     int width, int height, int x, int y, int w, int h, bool flip_y,
+                     bool limited);
+/* Hades: the GL state that a caller goes on drawing with when a picture is reconstructed in the
+ * middle of its frame, as it is for output as HDR10: Kodi draws its GUI over the video
+ * afterwards, with client-side vertex arrays and the viewport of the window. libplacebo leaves
+ * its own state (dvbridge_render_hdr10(), and the first use of a pl_opengl). Saved before and
+ * restored after; dvbridge_gl_copy() does the same by itself. The 2D texture and the sampler of
+ * the first texture units are among it: libplacebo binds the textures of a pass to the units
+ * from 0 on and leaves them unbound (seven of them for a picture with an enhancement layer). */
+#define DVBRIDGE_GL_STATE_UNITS 16
+struct dvbridge_gl_state {
+    int program, vertex_array, array_buffer, draw_framebuffer, read_framebuffer;
+    int viewport[4], scissor[4], blend[4];
+    int unpack_alignment, active_texture;
+    int texture[DVBRIDGE_GL_STATE_UNITS], sampler[DVBRIDGE_GL_STATE_UNITS]; /* 2D, by unit */
+    unsigned char mask[4];
+    unsigned char enabled[9];
+};
+void dvbridge_gl_state_save(struct dvbridge_gl_state *state);
+void dvbridge_gl_state_restore(const struct dvbridge_gl_state *state);
 #endif

@@ -78,6 +78,203 @@ void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *p)
     free(p);
 }
 
+struct dvbridge_gl_copier {
+    GLuint program, vao, sampler;
+    GLint picture, flip_height, levels, limited;
+};
+
+static const char COPY_VERTEX[] =
+    "#version 300 es\n"
+    "void main()\n"
+    "{\n"
+    "    vec2 position = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);\n"
+    "    gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);\n"
+    "}\n";
+
+/* levels: the highest code of a fixed-point target of up to 12 bits; 0.0 for a floating-point
+ * one, and for more bits than a float keeps apart, which get the values as they are. The level
+ * is written 1/256 of a step above its value. A framebuffer that rounds what it is given makes
+ * that level of it, and so does one that cuts it off, also the one that makes 10 bits by
+ * dropping six of 16, whose steps are a little narrower (a software renderer does that: written
+ * 1/64 of a step above their value, the levels from 1015 on came out one too high there). */
+static const char COPY_FRAGMENT[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "uniform highp sampler2D picture;\n"
+    "uniform int flip_height;\n"
+    "uniform float levels;\n"
+    "uniform int limited;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 p = ivec2(gl_FragCoord.xy);\n"
+    "    if (flip_height > 0)\n"
+    "        p.y = flip_height - 1 - p.y;\n"
+    "    vec3 c = clamp(texelFetch(picture, p, 0).rgb, 0.0, 1.0);\n"
+    "    if (limited != 0)\n"
+    "        c = (c * 876.0 + 64.0) / 1023.0;\n"
+    "    if (levels > 0.0)\n"
+    "        c = (floor(c * levels + 0.5) + 0.00390625) / levels;\n"
+    "    color = vec4(c, 1.0);\n"
+    "}\n";
+
+struct dvbridge_gl_copier *dvbridge_gl_copier_create(void)
+{
+    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, COPY_FRAGMENT);
+    struct dvbridge_gl_copier *c = vs && fs ? calloc(1, sizeof(*c)) : NULL;
+    if (!c) {
+        glDeleteShader(vs);
+        glDeleteShader(fs);
+        return NULL;
+    }
+    c->program = glCreateProgram();
+    glAttachShader(c->program, vs);
+    glAttachShader(c->program, fs);
+    glLinkProgram(c->program);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    GLint linked;
+    glGetProgramiv(c->program, GL_LINK_STATUS, &linked);
+    c->picture = glGetUniformLocation(c->program, "picture");
+    c->flip_height = glGetUniformLocation(c->program, "flip_height");
+    c->levels = glGetUniformLocation(c->program, "levels");
+    c->limited = glGetUniformLocation(c->program, "limited");
+    if (!linked || c->picture < 0 || c->flip_height < 0 || c->levels < 0 || c->limited < 0) {
+        dvbridge_gl_copier_destroy(c);
+        return NULL;
+    }
+    glGenVertexArrays(1, &c->vao);
+    glGenSamplers(1, &c->sampler);
+    glSamplerParameteri(c->sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glSamplerParameteri(c->sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glSamplerParameteri(c->sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glSamplerParameteri(c->sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    return c;
+}
+
+void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *c)
+{
+    if (!c)
+        return;
+    glDeleteVertexArrays(1, &c->vao);
+    glDeleteSamplers(1, &c->sampler);
+    glDeleteProgram(c->program);
+    free(c);
+}
+
+static const GLenum STATE_CAPS[] = {GL_BLEND, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_SCISSOR_TEST,
+    GL_DITHER, GL_CULL_FACE, GL_RASTERIZER_DISCARD, GL_SAMPLE_ALPHA_TO_COVERAGE,
+    GL_SAMPLE_COVERAGE};
+_Static_assert(sizeof(STATE_CAPS) / sizeof(*STATE_CAPS) ==
+                   sizeof(((struct dvbridge_gl_state *)0)->enabled),
+               "one flag for each capability");
+
+void dvbridge_gl_state_save(struct dvbridge_gl_state *s)
+{
+    GLboolean mask[4];
+    glGetIntegerv(GL_CURRENT_PROGRAM, &s->program);
+    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &s->vertex_array);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &s->array_buffer);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &s->draw_framebuffer);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &s->read_framebuffer);
+    glGetIntegerv(GL_VIEWPORT, s->viewport);
+    glGetIntegerv(GL_SCISSOR_BOX, s->scissor);
+    glGetIntegerv(GL_BLEND_SRC_RGB, &s->blend[0]);
+    glGetIntegerv(GL_BLEND_DST_RGB, &s->blend[1]);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &s->blend[2]);
+    glGetIntegerv(GL_BLEND_DST_ALPHA, &s->blend[3]);
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &s->unpack_alignment);
+    glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+    for (int i = 0; i < 4; ++i)
+        s->mask[i] = mask[i];
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &s->active_texture);
+    for (int unit = 0; unit < DVBRIDGE_GL_STATE_UNITS; ++unit) {
+        glActiveTexture(GL_TEXTURE0 + unit);
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &s->texture[unit]);
+        glGetIntegerv(GL_SAMPLER_BINDING, &s->sampler[unit]);
+    }
+    glActiveTexture(s->active_texture);
+    for (unsigned i = 0; i < sizeof(STATE_CAPS) / sizeof(*STATE_CAPS); ++i)
+        s->enabled[i] = glIsEnabled(STATE_CAPS[i]);
+}
+
+void dvbridge_gl_state_restore(const struct dvbridge_gl_state *s)
+{
+    for (unsigned i = 0; i < sizeof(STATE_CAPS) / sizeof(*STATE_CAPS); ++i) {
+        if (s->enabled[i])
+            glEnable(STATE_CAPS[i]);
+        else
+            glDisable(STATE_CAPS[i]);
+    }
+    for (int unit = 0; unit < DVBRIDGE_GL_STATE_UNITS; ++unit) {
+        glActiveTexture(GL_TEXTURE0 + unit);
+        glBindTexture(GL_TEXTURE_2D, s->texture[unit]);
+        glBindSampler(unit, s->sampler[unit]);
+    }
+    glActiveTexture(s->active_texture);
+    glColorMask(s->mask[0], s->mask[1], s->mask[2], s->mask[3]);
+    glBlendFuncSeparate(s->blend[0], s->blend[1], s->blend[2], s->blend[3]);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, s->unpack_alignment);
+    glScissor(s->scissor[0], s->scissor[1], s->scissor[2], s->scissor[3]);
+    glViewport(s->viewport[0], s->viewport[1], s->viewport[2], s->viewport[3]);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, s->draw_framebuffer);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, s->read_framebuffer);
+    glBindVertexArray(s->vertex_array);
+    glBindBuffer(GL_ARRAY_BUFFER, s->array_buffer);
+    glUseProgram(s->program);
+}
+
+bool dvbridge_gl_copy(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
+                     int width, int height, int x, int y, int w, int h, bool flip, bool limited)
+{
+    if (!c || !texture || width < 1 || height < 1 || w < 1 || h < 1 || x < 0 || y < 0 ||
+        x > width - w || y > height - h)
+        return false;
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    struct dvbridge_gl_state state;
+    dvbridge_gl_state_save(&state);
+    for (unsigned i = 0; i < sizeof(STATE_CAPS) / sizeof(*STATE_CAPS); ++i)
+        glDisable(STATE_CAPS[i]);
+    glActiveTexture(GL_TEXTURE0);
+    bool ok = false;
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    /* what the framebuffer holds: fixed-point levels, or floating-point values */
+    const GLenum attachment = framebuffer ? GL_COLOR_ATTACHMENT0 : GL_BACK;
+    GLint red = 0, green = 0, blue = 0, samples = 0, type = 0, encoding = 0;
+    glGetIntegerv(GL_RED_BITS, &red);
+    glGetIntegerv(GL_GREEN_BITS, &green);
+    glGetIntegerv(GL_BLUE_BITS, &blue);
+    glGetIntegerv(GL_SAMPLES, &samples);
+    glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, attachment,
+        GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &type);
+    glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, attachment,
+        GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
+    const bool floating = type == GL_FLOAT;
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE || glGetError() ||
+        (!floating && type != GL_UNSIGNED_NORMALIZED) || red != green || red != blue ||
+        red < 8 || red > 16 || samples > 1 || encoding != GL_LINEAR)
+        goto restore;
+    glViewport(0, 0, width, height);
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(x, flip ? height - y - h : y, w, h);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glUseProgram(c->program);
+    glBindVertexArray(c->vao);
+    glBindSampler(0, c->sampler);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glUniform1i(c->picture, 0);
+    glUniform1i(c->flip_height, flip ? height : 0);
+    glUniform1f(c->levels, floating || red > 12 ? 0.0f : (float)((1u << red) - 1));
+    glUniform1i(c->limited, limited);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    ok = glGetError() == GL_NO_ERROR;
+restore:
+    dvbridge_gl_state_restore(&state);
+    return ok && glGetError() == GL_NO_ERROR;
+}
+
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer,
                      int width, int height, const uint32_t packets[512], unsigned count, bool flip)
 {
