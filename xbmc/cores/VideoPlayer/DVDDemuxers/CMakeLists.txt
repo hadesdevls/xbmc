@@ -23,6 +23,7 @@ set(HEADERS BlurayAnalysis.h
             BlurayOffsetMetadata.h
             BlurayVc1Rate.h
             DemuxMultiSource.h
+            DemuxReadOrder.h
             DemuxReadStall.h
             DVDDemux.h
             DVDDemuxBXA.h
