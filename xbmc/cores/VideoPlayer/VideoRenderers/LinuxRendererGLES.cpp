@@ -250,7 +250,17 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
     m_dvConvertMapped = mapping.enabled;
   }
-  const VideoPicture& output = convert ? hdr10 : picture;
+  // Hades: or an HDR10 or HLG picture that is not reconstructed, on an output that takes no HDR,
+  // where the tone mapping method of the video is that of a reference display: mapped to SDR by
+  // the bridge, as profile 5 is (the output set up the same way: an SDR picture of BT.709). Kodi's
+  // own methods are drawn as they always were.
+  bool plain = !convert && dvWindow && !WantsDVBridge(picture) && WantsPlainMapping(picture);
+  if (plain)
+  {
+    dvWindow->TakeDVConversionMapping(picture, true, true);
+    CDVBridgeGLES::ConversionOutputSdr(picture, hdr10);
+  }
+  const VideoPicture& output = convert || plain ? hdr10 : picture;
 #else
   const VideoPicture& output = picture;
 #endif
@@ -317,6 +327,19 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
+  // Fail closed: an HDR picture mapped to SDR does not go out with HDR signalling either
+  if (plain && m_passthroughHDR)
+  {
+    DVBRIDGE::PlainMappingFailed("the output took HDR signalling for a picture mapped to SDR");
+    plain = false;
+    if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
+      CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
+    CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
+    m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
+  }
+  m_plainMap = plain;
+  m_plainFailures = 0;
+  m_plainFailedSerial = 0;
   m_dvConvert = convert;
   m_dvConvertSdr = convert && sdr;
   m_dvConvertFailures = 0;
@@ -385,8 +408,11 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // static metadata of the output.
   // (Hades: and when what it is reconstructed for, HDR10 or SDR, is not what the renderer was
   // configured for: a stream opened again for another output)
+  // (Hades: and when an HDR picture that is not reconstructed starts or stops being mapped to SDR
+  // by the bridge: the method of the video, the output, or a failure)
   if (!m_dvRequested)
     return WantsDVBridge(picture) || WantsDVConversion(picture) != m_dvConvert ||
+           (!m_dvConvert && WantsPlainMapping(picture) != m_plainMap) ||
            (m_dvConvert && picture.doviConvertSdr != m_dvConvertSdr) ||
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
   // Hades: and when the first picture comes for which the user chose another output for the
@@ -412,6 +438,13 @@ bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
   // (never natively when the user chose another output for the video: VideoPicture::doviNoNative)
   return window && !(window->SupportsNativeDVOutput() && !picture.doviNoNative &&
                      CanRenderDVBridge(picture));
+}
+
+bool CLinuxRendererGLES::WantsPlainMapping(const VideoPicture& picture) const
+{
+  // (not a picture that is reconstructed: WantsDVConversion())
+  return DVBRIDGE::WantsPlainMapping(&picture, m_videoSettings.m_ToneMapMethod) &&
+         CanConvertDV(picture) && !WantsDVConversion(picture);
 }
 
 bool CLinuxRendererGLES::DVConversionShowsBase(int idx) const
@@ -1323,6 +1356,7 @@ void CLinuxRendererGLES::UnInit()
   }
   m_dvConvert = false;
   m_dvConvertSdr = false;
+  m_plainMap = false;
 #endif
 
   // YUV textures
@@ -1463,6 +1497,32 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     {
       AfterRenderHook(index);
       return drawn >= 0;
+    }
+  }
+  if (m_plainMap)
+  {
+    // Hades: mapped to SDR by the bridge. A picture that cannot be mapped shows the last one that
+    // was, or where there is none Kodi's own tone mapping of it below (Hable); after two seconds
+    // of film of those, this video plays as Kodi plays it (ConfigChanged()). One drawn again
+    // (paused) counts once.
+    constexpr unsigned int FAILURES = 48;
+    const int drawn = m_currentField == FIELD_FULL ? RenderPlainMapping(index) : -1;
+    const unsigned int serial = m_buffers[index].doviSerial;
+    if (drawn == 1)
+    {
+      m_plainFailures = 0;
+      m_plainFailedSerial = 0;
+    }
+    else if (serial != m_plainFailedSerial)
+    {
+      m_plainFailedSerial = serial;
+      if (++m_plainFailures == FAILURES)
+        DVBRIDGE::PlainMappingFailed("its pictures could not be mapped");
+    }
+    if (drawn >= 0)
+    {
+      AfterRenderHook(index);
+      return true;
     }
   }
   if (m_dvRequested)

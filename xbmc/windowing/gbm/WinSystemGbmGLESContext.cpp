@@ -20,6 +20,7 @@
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/DataCacheCore.h"
+#include "cores/VideoSettings.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecDRMPRIME.h"
 #include "cores/VideoPlayer/Process/gbm/ProcessInfoGBM.h"
@@ -1496,6 +1497,31 @@ void DVBRIDGE::ConversionFailed(const char* reason)
     window->DisableDVConversion(reason);
 }
 
+bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window || !picture)
+    return false;
+  const bool peak =
+      (picture->hasDisplayMetadata && picture->displayMetadata.has_luminance &&
+       picture->displayMetadata.max_luminance.den &&
+       UsablePeak(av_q2d(picture->displayMetadata.max_luminance))) ||
+      (picture->hasLightMetadata && UsablePeak(picture->lightMetadata.MaxCLL));
+  return PlainMappingEligible(
+      window->SupportsPlainMapping(), toneMapMethod == VS_TONEMAPMETHOD_BT2390,
+      picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !picture->doviBaseIsPicture,
+      picture->color_transfer == AVCOL_TRC_SMPTE2084,
+      picture->color_transfer == AVCOL_TRC_ARIB_STD_B67,
+      picture->color_primaries == AVCOL_PRI_BT2020, picture->color_space == AVCOL_SPC_BT2020_NCL,
+      peak, (picture->iFlags & DVP_FLAG_INTERLACED) != 0, !picture->stereoMode.empty());
+}
+
+void DVBRIDGE::PlainMappingFailed(const char* reason)
+{
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DisablePlainMapping(reason);
+}
+
 void CWinSystemGbmGLESContext::DVConversionNewVideo()
 {
   // The display as Kodi's own HDR output takes it, which is the output the picture goes through:
@@ -1507,6 +1533,7 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   // layer is no picture by itself is mapped to (the same bridge, OpenGL ES 3 too)
   m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
+  m_plainDisabled = false;
   // Hades: the depth of the output is asked again in each video
   ResetOutputDepth();
 }
@@ -1686,6 +1713,15 @@ void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
               reason);
 }
 
+void CWinSystemGbmGLESContext::DisablePlainMapping(const char* reason)
+{
+  if (!m_plainDisabled.exchange(true))
+    CLog::Log(LOGWARNING,
+              "DVBridge: the HDR picture is not mapped to SDR by the bridge in this video ({}); "
+              "Kodi's own tone mapping (Hable) draws it",
+              reason);
+}
+
 void CWinSystemGbmGLESContext::EndDVConversion()
 {
   // Hades: asked again for the next picture drawn that way
@@ -1769,8 +1805,48 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   return reconstructed ? 1 : 0;
 }
 
+int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& layer,
+                                                 const dvbridge_plain& plain,
+                                                 const CRect& source,
+                                                 const CRect& dest,
+                                                 unsigned int serial)
+{
+  // As a reconstructed picture is drawn (RenderDVConversion()): the part of the source that Kodi
+  // shows, at the place Kodi gives it, into the window alone
+  const DVBRIDGE::ConversionPlace place =
+      DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
+                                dest.x2, dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+  if (!place.valid)
+    return -1;
+  dvbridge_view view{};
+  view.src_x0 = place.srcX0;
+  view.src_y0 = place.srcY0;
+  view.src_x1 = place.srcX1;
+  view.src_y1 = place.srcY1;
+  view.dst_x = place.dstX;
+  view.dst_y = place.dstY;
+  view.dst_width = place.dstWidth;
+  view.dst_height = place.dstHeight;
+  GLint target = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+  if (target != 0)
+    return -1;
+  if (!m_dvConvertBridge)
+    m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
+  if (!m_dvConvertBridge->InitializeConversion())
+    return -1;
+  m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  const bool mapped =
+      m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
+  // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)
+  const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
+  if (!m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area))
+    return -1;
+  return mapped ? 1 : 0;
+}
+
 dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
-    const VideoPicture& picture, bool sdr)
+    const VideoPicture& picture, bool sdr, bool plain)
 {
   dvbridge_hdr10_mapping mapping{};
   mapping.enabled = false;
@@ -1851,10 +1927,20 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     return a.peak == b.peak && a.gamut == b.gamut && a.curve == b.curve &&
            a.source_known == b.source_known && a.target == b.target;
   };
-  if (!m_dvConvertMappingSet || !same(mapping, m_dvConvertMapping))
+  if (!m_dvConvertMappingSet || !same(mapping, m_dvConvertMapping) ||
+      plain != m_dvConvertMappingPlain)
   {
     static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
-    if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
+    if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR && plain)
+      CLog::Log(LOGINFO,
+                "DVBridge: an HDR picture (HDR10 or HLG) is mapped to an output that takes no HDR: "
+                "to its SDR signal (BT.709, the BT.1886 EOTF, its white at {} cd/m2 of the "
+                "source), with the BT.2390 curve, guided by the stream's HDR10 metadata; the "
+                "colours of the source within {} (the tone mapping method of a reference display)",
+                mapping.peak,
+                mapping.source_known ? "the gamut of its mastering display"
+                                     : "BT.2020 (its mastering display is not known)");
+    else if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision is rebuilt and mapped to an output that takes no HDR10: to "
                 "its SDR signal (BT.709, the BT.1886 EOTF, its white at {} cd/m2 of the source), "
@@ -1877,6 +1963,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   }
   m_dvConvertMapping = mapping;
   m_dvConvertMappingSet = true;
+  m_dvConvertMappingPlain = plain;
   return mapping;
 }
 
