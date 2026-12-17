@@ -2695,7 +2695,7 @@ msgstr "objetos"
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row on the overview page: the dialogue level (dialnorm) that the audio stream says it has, as "-27 dB" (Player.Process(audio.dialnorm))
 msgctxt "#32244"
-msgid "Dialnorm"
+msgid "Dialogue level"
 msgstr "Nivel de diálogo"
 
 #: system/settings/settings.xml
@@ -2973,3 +2973,15 @@ msgstr "Compresión del rango dinámico (Dolby Digital)"
 msgctxt "#32363"
 msgid "How much of the dynamic range compression that AC-3 and E-AC-3 tracks ask for is applied when Kodi decodes them: 100 % (as Kodi) applies all of it, which brings loud passages down and quiet ones up; 0 % applies none, the full range of the mix. Not for sound that is passed through: there the receiver applies its own. Applies at once. <applydrc> in advancedsettings.xml, where it is set, takes priority."
 msgstr "Cuánto de la compresión del rango dinámico que piden las pistas AC-3 y E-AC-3 se aplica cuando Kodi las decodifica: 100 % (como Kodi) la aplica entera, lo que baja los pasajes fuertes y sube los suaves; 0 % no aplica nada, todo el rango de la mezcla. No es para el sonido que pasa directo: ahí el receptor aplica la suya. Se aplica al momento. <applydrc> en advancedsettings.xml, donde está puesto, tiene prioridad."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades: the player information, name of the row of the dialogue normalisation gain that a DTS stream says
+msgctxt "#32364"
+msgid "Dialogue gain"
+msgstr "Ganancia de diálogo"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades: the player information, after the dialogue normalisation of a stream: what passthrough sends in its place ("-27 dBFS (sent as -31 dBFS)")
+msgctxt "#32365"
+msgid "sent as"
+msgstr "se envía"

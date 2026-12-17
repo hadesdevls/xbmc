@@ -589,7 +589,7 @@
 				<control type="group">
 					<width>590</width>
 					<height>30</height>
-					<visible>!String.IsEmpty(Player.Process(audio.dialnorm))</visible>
+					<visible>!String.IsEmpty(Player.Process(audiodialoguelevel))</visible>
 					<control type="label">
 						<left>0</left>
 						<top>0</top>
@@ -616,7 +616,44 @@
 						<font>font12</font>
 						<textcolor>FFF0F0F0</textcolor>
 						<shadowcolor>FF000000</shadowcolor>
-						<label>$INFO[Player.Process(audio.dialnorm)]</label>
+						<label>$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+				</control>
+				<control type="group">
+					<width>590</width>
+					<height>30</height>
+					<visible>!String.IsEmpty(Player.Process(audiodialnormgain))</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>250</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFA0A0A0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$ADDON[skin.estuary 32364]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>250</left>
+						<top>0</top>
+						<width>340</width>
+						<height>30</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFF0F0F0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
 						<scroll>false</scroll>

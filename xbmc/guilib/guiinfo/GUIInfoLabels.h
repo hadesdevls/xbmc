@@ -836,6 +836,12 @@ constexpr uint32_t PLAYER_PROCESS_AUDIO_BED_CHANNELS = PLAYER_PROCESS_START + 80
 constexpr uint32_t PLAYER_PROCESS_AUDIO_OBJECT_COUNT = PLAYER_PROCESS_START + 81;
 constexpr uint32_t PLAYER_PROCESS_AUDIO_DIALNORM = PLAYER_PROCESS_START + 82;
 constexpr uint32_t PLAYER_PROCESS_AUDIO_BED_LAYOUT = PLAYER_PROCESS_START + 83;
+// Hades: the dialogue normalisation with its name and unit by format: the dialogue level of AC-3 and
+// E-AC-3 (dBFS), the dialogue normalisation gain of DTS (dB), and what passthrough sends in its
+// place (audiooutput.hadesdialnorm)
+constexpr uint32_t PLAYER_PROCESS_AUDIO_DIALOGUE_LEVEL = PLAYER_PROCESS_START + 84;
+constexpr uint32_t PLAYER_PROCESS_AUDIO_DIALNORM_GAIN = PLAYER_PROCESS_START + 85;
+constexpr uint32_t PLAYER_PROCESS_AUDIO_DIALNORM_SENT = PLAYER_PROCESS_START + 86;
 
 constexpr uint32_t ADDON_INFOS_START                 = 1600;
 constexpr uint32_t ADDON_SETTING_STRING              = ADDON_INFOS_START;

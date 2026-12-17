@@ -87,7 +87,10 @@ void PublishPresentation(const KODI::AE::PRESENTATION::Facts& facts)
     presentation.bedName = facts.objects->bed.Name();
     presentation.dynamicObjects = facts.objects->dynamic;
   }
-  presentation.dialnorm = facts.dialnorm;
+  if (facts.dialnorm && facts.dialnorm->kind == KODI::AE::PRESENTATION::Dialnorm::Kind::LEVEL)
+    presentation.dialogueLevel = facts.dialnorm->value;
+  else if (facts.dialnorm)
+    presentation.dialnormGain = facts.dialnorm->value;
   CServiceBroker::GetDataCacheCore().SetAudioPresentation(std::move(presentation));
 }
 } // namespace
