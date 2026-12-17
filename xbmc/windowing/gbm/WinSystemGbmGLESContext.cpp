@@ -1150,6 +1150,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
                               "waiting for their flip again");
     }
     int lagFd = -1; // (Hades: the out-fence of the frame before, to read when it flipped)
+    bool convFlipTold = false; // (Hades: ... given to CDVConvertStep)
     if (rendered)
     {
       // Hades: before the fence of the frame, which stands for all of its GPU work
@@ -1163,7 +1164,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
           // Hades: (EGL takes this fence; a copy of it says when that flip came, CPresentLag; and,
           // for Dolby Vision sent as HDR10+, where the vblanks are: m_dvPlusClock)
-          if (m_videoLagPendingNs > 0 || m_dvPlusOn == 1)
+          if (m_videoLagPendingNs > 0 || m_dvPlusOn == 1 || m_convStep.WantsFlips())
             lagFd = dup(fd);
 #endif
           m_eglFence->CreateKMSFence(fd);
@@ -1198,8 +1199,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           if (lagFd >= 0)
           {
             int64_t flippedNs = 0;
-            if (WaitFence(std::exchange(lagFd, -1), 0, &flippedNs) && flippedNs > 0 &&
-                m_videoLagPendingNs > 0)
+            const bool flipRead = WaitFence(std::exchange(lagFd, -1), 0, &flippedNs);
+            // Hades: and whether the new picture of Dolby Vision rebuilt that it carried missed its refresh
+            // (CDVConvertStep)
+            m_convStep.Flipped(flipRead ? flippedNs : 0, DVRefreshPeriodMs());
+            convFlipTold = true;
+            if (flipRead && flippedNs > 0 && m_videoLagPendingNs > 0)
             {
               m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
               m_videoAv.Add(CPresentLag::Way::ORDINARY, m_videoAvPendingNs, flippedNs);
@@ -1226,6 +1231,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     }
     if (lagFd >= 0)
       close(lagFd);
+#ifdef HAVE_DVBRIDGE
+    // Hades: a pass whose flip before was not read breaks the chain of flips (CDVConvertStep::Flipped())
+    if (!convFlipTold && m_convStep.WantsFlips())
+      m_convStep.Flipped(0, DVRefreshPeriodMs());
+#endif
 
     // Hades: an output that FlipStalled() turned off and could not turn on again
     if (m_flipOutputOff)
@@ -1237,6 +1247,10 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_dvPlusClock.Lost();
 #endif
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
+#ifdef HAVE_DVBRIDGE
+    // Hades: the new picture of Dolby Vision rebuilt that this commit carries, if any (CDVConvertStep)
+    m_convStep.Committed(std::exchange(m_convStepDrawn, CDVConvertStep::Frame()));
+#endif
     // Hades: with Kodi's own buffers, the next frame is drawn into one that Kodi does not hold for
     // the screen, now that it has given back what it gives back (COwnScanout)
     BindOwnBack();
@@ -4661,6 +4675,12 @@ void CWinSystemGbmGLESContext::DisablePlainMapping(const char* reason)
 
 void CWinSystemGbmGLESContext::EndDVConversion()
 {
+  // Hades: the fidelity step-down of the conversion: what was found stays, the windows and the flips begin again
+  // with the next video, and the settings are read again; its timers given back
+  m_convStep.Restart();
+  m_convStepRead = false;
+  m_convStepDrawn = {};
+  ConvTimersFree();
   // Hades: asked again for the next picture drawn that way
   ResetOutputDepth();
   DVPlusEnd();
@@ -5266,6 +5286,15 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
   m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
+  // Hades: at the fidelity step-down level of its format, where the GPU cannot keep up (CDVConvertStep: the level 0,
+  // the faithful picture, where it keeps up); the GPU times of the pictures before it taken first
+  ConvTimerCollect();
+  const bool layerAsked = enhancement != nullptr && !layerNotDecoded;
+  const uint64_t format = m_convLoad.Take(
+      static_cast<int>(layer.width), static_cast<int>(layer.height), -1, -1, -1, -1, layerAsked);
+  const int stepLevel = ConvStepLevel(format, m_dvConvertBridge->StepLevels(layerAsked));
+  m_dvConvertBridge->SetStepLevel(stepLevel);
+  ConvTimerMark(true);
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
       layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded, epoch);
   // ... or the picture before it, when this one could not be reconstructed and that one is
@@ -5282,9 +5311,25 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                              m_dvConvertBridge->ConvertedEpoch() == epoch, showsBase)) ||
       !m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area))
   {
+    ConvTimerMark(false);
     // (Hades: nothing reconstructed in this frame, for the player information)
     m_dvConvertBridge->ConversionNotShown();
     return -1;
+  }
+  // Hades: a new picture, as it turned out to be drawn (with the residual of its layer or not), timed and committed
+  // with this pass; one drawn again (the same serial) is not measured
+  {
+    CDVConvertStep::Frame frame;
+    if (reconstructed)
+    {
+      const bool residual = m_dvConvertBridge->ResidualDrawn();
+      frame.valid = true;
+      frame.format = CDVFrameLoad::Residual(format, residual);
+      frame.level = m_dvConvertBridge->StepLevel();
+      frame.ladder = m_dvConvertBridge->StepLevels(residual);
+    }
+    ConvTimerMark(false, frame);
+    m_convStepDrawn = frame;
   }
   m_dvConvertShown = std::chrono::steady_clock::now();
   // Hades: a picture that the bridge drew, not one shown again (the same serial: the pause, each
@@ -10109,6 +10154,246 @@ void CWinSystemGbmGLESContext::DVGuiStepReport(const CDVGuiStep::Step& step, uin
                 "level {} ({}) from now on, not {} ({}; {}; {})",
                 step.to, step.estimateMs, step.periodMs, step.to, DVStepWhat(step.to, ccm),
                 step.from, which, window, known);
+      break;
+    default:
+      break;
+  }
+}
+
+int CWinSystemGbmGLESContext::ConvStepLevel(uint64_t format, unsigned int ladder)
+{
+  // The settings of native output, read once a video (DVEngineRead(): videoscreen.hadesdvstepmode, and
+  // advancedsettings.xml's <dvstepdown> before it)
+  if (!m_convStepRead)
+  {
+    m_convStepRead = true;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    CDVEngineSettings::Read read;
+    read.step = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE)
+                    ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE)
+                    : 0;
+    CDVEngineSettings::Advanced fromFile;
+    if (advanced)
+      fromFile.stepDown = advanced->m_videoDVStepDown;
+    const CDVEngineSettings engine = CDVEngineSettings::Resolve(read, fromFile);
+    const bool changed =
+        engine.stepForced != m_convStep.Forced() || engine.stepAutomatic != m_convStep.Automatic();
+    m_convStep.Configure(engine.stepForced, engine.stepAutomatic);
+    m_convStep.Restart();
+    if (changed || !m_convStepTold)
+    {
+      m_convStepTold = true;
+      if (engine.stepForced >= 0)
+        CLog::Log(
+            LOGINFO,
+            "DVBridge: the fidelity step-down of Dolby Vision rebuilt for output as HDR10 or SDR "
+            "is "
+            "forced to level {} by {}: {} (a picture for which that level changes nothing is drawn "
+            "at "
+            "the highest level under it that changes it, or exactly)",
+            engine.stepForced,
+            engine.stepByAdvanced ? "advancedsettings.xml (dvstepdown)"
+                                  : "the setting (videoscreen.hadesdvstepmode)",
+            DVStepWhat(engine.stepForced, m_dvConvertBridge && m_dvConvertBridge->CCMComposer()));
+      else if (!engine.stepAutomatic)
+        CLog::Log(LOGINFO,
+                  "DVBridge: the fidelity of Dolby Vision rebuilt for output as HDR10 or SDR is "
+                  "never lowered (the setting says never): level 0 even where the graphics "
+                  "cannot keep up");
+      else
+        CLog::Log(
+            LOGINFO,
+            "DVBridge: Dolby Vision rebuilt for output as HDR10 or SDR is drawn faithfully "
+            "(fidelity "
+            "step-down level 0) unless the graphics are measured not to keep up with its pictures, "
+            "as native output (videoscreen.hadesdvstepmode: automatic); the enhancement layer is "
+            "drawn at every level");
+    }
+  }
+  // the pictures around a seek or a change of stream are left out (as for native output: m_dvStepSeeks)
+  if (const unsigned int seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
+      seeks != m_convSeeksSeen)
+  {
+    m_convSeeksSeen = seeks;
+    m_convStep.Restart();
+  }
+  CDVStepDown::Step step;
+  const int level = m_convStep.Level(format, ladder, &step);
+  ConvStepReport(step, format);
+  return level;
+}
+
+void CWinSystemGbmGLESContext::ConvTimerMark(bool begin, const CDVConvertStep::Frame& frame)
+{
+  if (!m_convStep.Measuring())
+    return;
+  if (!m_convTimersMade)
+  {
+    m_convTimersMade = true;
+    if (IsExtSupported("GL_EXT_disjoint_timer_query"))
+    {
+      if (!m_glGenQueriesEXT)
+        m_glGenQueriesEXT =
+            reinterpret_cast<PFNGLGENQUERIESEXTPROC>(eglGetProcAddress("glGenQueriesEXT"));
+      if (!m_glDeleteQueriesEXT)
+        m_glDeleteQueriesEXT =
+            reinterpret_cast<PFNGLDELETEQUERIESEXTPROC>(eglGetProcAddress("glDeleteQueriesEXT"));
+      if (!m_glQueryCounterEXT)
+        m_glQueryCounterEXT =
+            reinterpret_cast<PFNGLQUERYCOUNTEREXTPROC>(eglGetProcAddress("glQueryCounterEXT"));
+      if (!m_glGetQueryObjectuivEXT)
+        m_glGetQueryObjectuivEXT = reinterpret_cast<PFNGLGETQUERYOBJECTUIVEXTPROC>(
+            eglGetProcAddress("glGetQueryObjectuivEXT"));
+      if (!m_glGetQueryObjectui64vEXT)
+        m_glGetQueryObjectui64vEXT = reinterpret_cast<PFNGLGETQUERYOBJECTUI64VEXTPROC>(
+            eglGetProcAddress("glGetQueryObjectui64vEXT"));
+    }
+    if (m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
+        m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT)
+      for (auto& timer : m_convTimers)
+      {
+        m_glGenQueriesEXT(1, &timer.begin);
+        m_glGenQueriesEXT(1, &timer.end);
+      }
+    else
+      CLog::Log(LOGINFO,
+                "DVBridge: the pictures of Dolby Vision rebuilt for output as HDR10 or SDR are not "
+                "timed (no GL_EXT_disjoint_timer_query): their fidelity is not lowered");
+  }
+  auto& timer = m_convTimers[m_convTimerIndex];
+  if (!timer.begin || !timer.end)
+    return;
+  if (begin)
+  {
+    if (timer.pending)
+      return; // (its result is not back yet: this picture is not timed)
+    m_glQueryCounterEXT(timer.begin, GL_TIMESTAMP_EXT);
+    timer.begun = true;
+  }
+  else if (timer.begun)
+  {
+    timer.begun = false;
+    // (nothing new was drawn: nothing to measure)
+    if (!frame.valid)
+      return;
+    m_glQueryCounterEXT(timer.end, GL_TIMESTAMP_EXT);
+    timer.pending = true;
+    timer.frame = frame;
+    m_convTimerIndex = (m_convTimerIndex + 1) % m_convTimers.size();
+  }
+}
+
+void CWinSystemGbmGLESContext::ConvTimerCollect()
+{
+  if (!m_glGetQueryObjectuivEXT || !m_convTimers[0].begin)
+    return;
+  // (reading the disjoint state clears it; a disjoint period makes the results in flight useless)
+  GLint disjoint = 0;
+  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  const double periodMs = DVRefreshPeriodMs();
+  for (size_t n = 0; n < m_convTimers.size(); ++n)
+  {
+    auto& timer = m_convTimers[(m_convTimerIndex + n) % m_convTimers.size()];
+    if (!timer.pending)
+      continue;
+    GLuint available = 0;
+    m_glGetQueryObjectuivEXT(timer.end, GL_QUERY_RESULT_AVAILABLE_EXT, &available);
+    if (!available)
+      break;
+    timer.pending = false;
+    GLuint64 start = 0, finish = 0;
+    m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
+    m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
+    if (disjoint || finish <= start)
+      continue;
+    ConvStepReport(
+        m_convStep.Timed(timer.frame, static_cast<double>(finish - start) / 1e6, periodMs),
+        timer.frame.format);
+  }
+}
+
+void CWinSystemGbmGLESContext::ConvTimersFree()
+{
+  if (m_glDeleteQueriesEXT)
+    for (auto& timer : m_convTimers)
+      if (timer.begin)
+      {
+        m_glDeleteQueriesEXT(1, &timer.begin);
+        m_glDeleteQueriesEXT(1, &timer.end);
+      }
+  m_convTimers = {};
+  m_convTimerIndex = 0;
+  m_convTimersMade = false;
+}
+
+void CWinSystemGbmGLESContext::ConvStepReport(const CDVStepDown::Step& step, uint64_t format)
+{
+  using Why = CDVStepDown::Why;
+  if (!step.changed && step.why != Why::NOTHING_KEEPS_UP)
+    return;
+  const std::string which =
+      StringUtils::Format("pictures {} the residual of an enhancement layer",
+                          CDVFrameLoad::WithResidual(format) ? "with" : "without");
+  const std::string window =
+      StringUtils::Format("{} of {} pictures took more than the {:.1f} ms that a picture can take "
+                          "of the {:.1f} ms of a refresh ({:.1f} "
+                          "ms of GPU time on average); {} of {} refreshes missed",
+                          step.over, step.frames, step.budgetMs, step.periodMs, step.averageMs,
+                          step.lost, step.presented);
+  std::string known = "what the levels took:";
+  for (int level = 0; level < CDVStepDown::LEVELS; ++level)
+  {
+    if (!CDVStepDown::In(step.ladder, level))
+      continue;
+    const double ms = step.knownMs[static_cast<size_t>(level)];
+    known += ms > 0 ? StringUtils::Format(" {}: {:.1f} ms", level, ms)
+                    : StringUtils::Format(" {}: not measured", level);
+  }
+  const bool ccm = m_dvConvertBridge && m_dvConvertBridge->CCMComposer();
+  switch (step.why)
+  {
+    case Why::BEHIND:
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision rebuilt for output as HDR10 or SDR does not keep up at "
+                "fidelity step-down "
+                "level {}: drawn at level {} from now on ({}; the enhancement layer is still "
+                "drawn) ({}; {}; {})",
+                step.from, step.to, DVStepWhat(step.to, ccm), which, window, known);
+      break;
+    case Why::NO_GAIN:
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision rebuilt for output as HDR10 or SDR does not keep up at any "
+                "fidelity "
+                "step-down level, and none below level {} is measured to save time: drawn at level "
+                "{} ({}) from "
+                "now on ({}; {}; {})",
+                step.to, step.to, DVStepWhat(step.to, ccm), which, window, known);
+      break;
+    case Why::NOTHING_KEEPS_UP:
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision rebuilt for output as HDR10 or SDR does not keep up at any "
+                "fidelity "
+                "step-down level: it stays at level {}, the fastest that was measured ({}; {}; {})",
+                step.to, which, window, known);
+      break;
+    case Why::FITS:
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision rebuilt for output as HDR10 or SDR: level {} would take "
+                "{:.1f} ms now, "
+                "which fits the {:.1f} ms of a refresh with room to spare: drawn at level {} ({}) "
+                "from now on, "
+                "not {} ({}; {}; {})",
+                step.to, step.estimateMs, step.periodMs, step.to, DVStepWhat(step.to, ccm),
+                step.from, which, window, known);
+      break;
+    case Why::LADDER:
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision rebuilt for output as HDR10 or SDR: {} have other levels "
+                "now; drawn at "
+                "level {} ({}), the level found for them, not {}",
+                which, step.to, DVStepWhat(step.to, ccm), step.from);
       break;
     default:
       break;
