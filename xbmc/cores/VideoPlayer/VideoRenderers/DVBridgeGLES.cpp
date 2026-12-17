@@ -360,6 +360,8 @@ void CDVBridgeGLES::UpdateScanout()
   }
   if (!same)
   {
+    // Hades: the renderer no longer takes it for the window (another object may take its address)
+    dvbridge_render_set_window(m_renderer, nullptr);
     pl_tex_destroy(m_gl->gpu, &m_scanout);
     if (usable)
     {
@@ -369,6 +371,9 @@ void CDVBridgeGLES::UpdateScanout()
       output.width = 3840;
       output.height = 2160;
       m_scanout = pl_opengl_wrap(m_gl->gpu, &output);
+      // Hades: the default framebuffer, which the packer of the source transport draws into as
+      // framebuffer 0 (it is not a texture to unwrap)
+      dvbridge_render_set_window(m_renderer, m_scanout);
     }
     CLog::Log(LOGDEBUG, "DVBridge: the window was looked at again: packed_scanout={} rgb_bits={}/{}/{}/{} "
                         "samples={} linear_encoding={}",
@@ -474,6 +479,9 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE &&
       red == 8 && green == 8 && blue == 8 && samples <= 1 && encoding == GL_LINEAR)
     m_scanout = pl_opengl_wrap(m_gl->gpu, &output);
+  // Hades: the default framebuffer, which the packer of the source transport draws into as
+  // framebuffer 0 (it is not a texture to unwrap)
+  dvbridge_render_set_window(m_renderer, m_scanout);
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
   glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
   m_packer = dvbridge_gl_packer_create(DVBRIDGE_VERTEX, DVBRIDGE_FRAGMENT);
