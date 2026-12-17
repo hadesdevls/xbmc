@@ -29,9 +29,12 @@ namespace GBM
  * something else (a commit that it refused, metadata that another request carried). The truth for
  * a skin, an add-on or a person is the blob of the connector's HDR_OUTPUT_METADATA property: its
  * `hdmi_metadata_type1.eotf` (0 traditional gamma SDR, 1 traditional gamma HDR, 2 PQ, 3 HLG,
- * CTA-861-G). It is read once for each id of the blob (an id names a blob that never changes), not
- * for each frame, and the labels that say what the display is sent (Player.Process(
- * videooutputhdrtype, videooutputeotf)) come from that reading.
+ * CTA-861-G). It is read once for each id of the blob, not for each frame, and the labels that say
+ * what the display is sent (Player.Process(videooutputhdrtype, videooutputeotf)) come from that
+ * reading. An id names the same bytes only as long as its blob lives: the kernel gives the id of a
+ * blob that is gone to the next object it makes (idr_alloc() of drm_mode_object.c, the lowest free
+ * one), so the id read last is forgotten when the property is found empty, as it is between two
+ * videos (the next blob of HDR metadata may have that id with other bytes).
  *
  * Nothing of DRM is here: the layout of struct hdr_output_metadata (include/uapi/drm/drm_mode.h,
  * 32 bytes: a u32 metadata_type, then struct hdr_metadata_infoframe, whose first byte is the EOTF)
@@ -133,24 +136,31 @@ public:
 
   /*!
    * \brief The reading of the blob for an id: the blob is read (with \p readBlob, which gives the
-   *        EOTF of the blob of an id) only when the id is not the one read last
+   *        EOTF of the blob of an id) only when the id is not the one read last, and that one is
+   *        forgotten when the property is found empty (or not there): its blob may be gone, and
+   *        its id given to another
    * \param id the value of HDR_OUTPUT_METADATA; none where the connector has no such property
    */
   template<typename ReadBlob>
   Eotf Get(std::optional<uint64_t> id, ReadBlob readBlob)
   {
-    if (!id)
-      return Eotf::NO_PROPERTY;
-    if (*id == 0)
-      return Eotf::NO_BLOB;
     std::lock_guard lock(m_lock);
+    if (!id || *id == 0)
+    {
+      m_id.reset();
+      return id ? Eotf::NO_BLOB : Eotf::NO_PROPERTY;
+    }
     if (!m_id || *m_id != *id)
     {
       const Eotf read = readBlob(*id);
       ++m_reads;
-      // (a blob that could not be read is asked for again: it may be a call that failed)
+      // (a blob that could not be read is asked for again: it may be a call that failed; the id
+      // read before is not on the property any more)
       if (read == Eotf::UNREADABLE)
+      {
+        m_id.reset();
         return read;
+      }
       m_eotf = read;
       m_id = *id;
     }
