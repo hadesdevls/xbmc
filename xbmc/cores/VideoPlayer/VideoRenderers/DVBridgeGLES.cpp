@@ -114,17 +114,22 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   double elPts = std::numeric_limits<double>::quiet_NaN();
   if (enhancement)
   {
-    if (!dvbridge_gl_frame_import(&el, m_gl->gpu, enhancement->layout,
-                                 enhancement->width, enhancement->height, enhancement->planes))
+    if (dvbridge_gl_frame_import(&el, m_gl->gpu, enhancement->layout, enhancement->width,
+                                 enhancement->height, enhancement->planes))
     {
-      dvbridge_gl_frame_release(&bl);
-      return Fail("enhancement-layer-import");
+      bl.frame.enhancement_layer = &el.frame;
+      elPts = enhancement->pts;
     }
-    bl.frame.enhancement_layer = &el.frame;
-    elPts = enhancement->pts;
+    else
+    {
+      // Drawn without the layer (a FEL residual is then omitted and counted) instead of lost.
+      Fail("enhancement-layer-import");
+      enhancement = nullptr;
+    }
   }
   // The fast path produces the exact transport bytes directly. GUI/subtitle
   // frames and non-fullscreen geometry retain the original 32F composition.
+  bool packedFailed = false;
   if (allowPacked && m_directUsable && m_scanout && !geometry.x && !geometry.y &&
       geometry.width == 3840 && geometry.height == 2160)
   {
@@ -132,13 +137,21 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                                      base.pts, elPts, geometry, m_scanout, true);
     if (!m_direct)
     {
-      CLog::Log(LOGDEBUG, "DVBridge: packed render unavailable; retaining full-precision composition path");
-      m_directUsable = false;
+      packedFailed = true;
       dvbridge_renderer_reset(m_renderer);
     }
   }
   m_prepared = m_direct || dvbridge_render_rgb(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                                base.pts, elPts, geometry);
+  // Give the packed path up only when it fails on frames that the full-precision path draws: a
+  // frame that neither path accepts (its metadata) says nothing about the packed path.
+  if (packedFailed && m_prepared && ++m_directFailures >= 3)
+  {
+    CLog::Log(LOGINFO, "DVBridge: packed render unavailable; retaining full-precision composition path");
+    m_directUsable = false;
+  }
+  else if (m_direct)
+    m_directFailures = 0;
   m_pendingInfo = 0;
   if (m_prepared)
   {
@@ -219,9 +232,11 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
   dvbridge_dmabuf imported{};
   if (!dvbridge_dmabuf_import(&imported, enhancement))
   {
+    // Drawn without the layer (a FEL residual is then omitted and counted) instead of lost.
     const std::string stage =
         std::string("enhancement-dmabuf-import ") + dvbridge_dmabuf_last_error();
-    return Fail(stage.c_str());
+    Fail(stage.c_str());
+    return Prepare(base, nullptr, metadata, geometry, allowPacked);
   }
   Layer layer{};
   layer.layout = imported.layout;
