@@ -190,6 +190,8 @@ public:
    * \brief Hades: whether the packets of a Blu-ray playlist played directly go on the timeline of
    *        the playlist (BlurayTitleTime.h), as they do by default. Set before Open(): off for the
    *        base view of a 3D disc, whose dependent view is matched to it on the clip's timeline.
+   *        With the disc's menus, the input keeps the streams at a seamless join only where it is
+   *        on (CDVDInputStreamBluray::SetTimelineReader(), BlurayJoin.h).
    */
   void SetBlurayTitleTime(bool on) { m_blurayTitleTimeWanted = on; }
 #endif
@@ -376,6 +378,8 @@ protected:
   uint64_t m_blurayReadBase{0}; //!< where the input had read to when this demuxer opened
   std::map<int, uint64_t> m_blurayReadPos; //!< the position of each stream's last packet
   bool m_blurayTitleTimeMissed{false};
+  //! with the disc's menus: only the play items kept at a seamless join are on the timeline
+  bool m_blurayNavigation{false};
 #endif
   std::vector<ChapterFFmpeg> m_chapters;
 };

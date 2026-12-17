@@ -20,11 +20,13 @@
 #endif
 
 #include <chrono>
+#include <cstdint>
 #include <list>
 #include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 extern "C"
 {
@@ -160,10 +162,19 @@ public:
    * \brief Hades: the play item that a byte returned by Read() was read from, for the timeline of
    *        a playlist played directly (see BlurayTitleTime.h).
    * \param readPos Where the byte is in what Read() has returned since the disc was opened
-   * \return Its IN time and where it starts in the title; nothing in navigation mode, and for
-   *         bytes read without title information
+   * \return Its IN time and where it starts in the title; nothing for bytes read without title
+   *         information. In navigation mode, only for the play items that a seamless join kept
+   *         on the timeline of the play item the demuxer opened with (BlurayJoin.h): the bytes of
+   *         that play item keep the clock of their clip.
    */
   std::optional<KODI::BLURAYTIMELINE::ClipTime> GetClipTime(uint64_t readPos) const;
+
+  /*!
+   * \brief Hades: whether the demuxer that reads from this input puts its packets on the timeline
+   *        (GetClipTime()). A demuxer says so when it opens; in navigation mode a seamless join
+   *        keeps the streams only where it does (BlurayJoin.h).
+   */
+  void SetTimelineReader(bool on) { m_timelineReader = on; }
 
   /*!
    * \brief Whether the playing title carries a stereoscopic (MVC) sub-path.
@@ -402,6 +413,30 @@ protected:
     void BeginClipSpan(bool restart);
 
     /*!
+     * \brief Hades: navigation mode, libbluray tells the play item in m_event with the read that
+     *        returned \p readBytes. Whether it is the next play item of the playlist joined
+     *        seamlessly with the same streams, which goes on without the player opening its
+     *        streams again (BlurayJoin.h); said for each join with the play item before.
+     */
+    bool KeepStreamsAtJoin(int readBytes);
+
+    /*!
+     * \brief Hades: navigation mode, the play item \p item is the one being read: kept on the
+     *        timeline by KeepStreamsAtJoin(), or else its packets keep the clock of its clip and the
+     *        timeline of later joins is on it.
+     */
+    void NavPlayItem(uint32_t item);
+
+    /*!
+     * \brief Hades: navigation mode, a demuxer opens or a seek was made: nothing read before is
+     *        asked for again, and the play item being played is the one the timeline is on.
+     */
+    void NavRestart();
+
+    //! Hades: navigation mode, the connection conditions of the play items of the playlist
+    void ReadConnections();
+
+    /*!
      * \brief Read the clip information of a play item of the playlist being played.
      * \param playItem The index of the play item, as BD_EVENT_PLAYITEM reports it
      */
@@ -484,6 +519,26 @@ protected:
 
     //! Hades: what Read() has returned since the disc was opened, in bytes
     uint64_t m_readPos{0};
-    //! Hades: where the bytes of each play item begin in that (a playlist played directly)
+    //! Hades: where the bytes of each play item begin in that (a playlist played directly; in
+    //! navigation mode, the play items kept on the timeline at a seamless join and those after them)
     KODI::BLURAYTIMELINE::CClipSpans m_clipSpans;
+    //! Hades: navigation mode, the play item whose clock the timeline is on (the one the demuxer
+    //! opened with, or the one a seek or a still went on into): its IN time and start in the title
+    std::optional<KODI::BLURAYTIMELINE::ClipTime> m_navAnchor;
+    //! Hades: navigation mode, the time of the play item that KeepStreamsAtJoin() kept, for
+    //! NavPlayItem()
+    std::optional<KODI::BLURAYTIMELINE::ClipTime> m_navKept;
+    //! Hades: navigation mode, guards m_clipSpans, m_navAnchor, m_navKept, m_connections and
+    //! m_connectionsPlaylist: the events of the disc are also processed by the thread of the
+    //! application (UserInput())
+    mutable CCriticalSection m_navTimelineLock;
+    //! Hades: navigation mode, what the timeline adds to the clock of the clip being read, 90 kHz:
+    //! for the times of the disc's own graphics (OverlayCallback())
+    std::atomic<int64_t> m_navOverlayOffset{0};
+    //! Hades: whether the demuxer reading puts its packets on the timeline (SetTimelineReader())
+    std::atomic<bool> m_timelineReader{false};
+    //! Hades: navigation mode, the connection condition of each play item of m_connectionsPlaylist
+    //! (-1 where not known)
+    std::vector<int> m_connections;
+    uint32_t m_connectionsPlaylist{UINT32_MAX};
 };
