@@ -622,7 +622,9 @@ private:
  * Cost() takes the measured time of a pass (GPU and render thread): above a tenth of a refresh
  * period the pass gets lighter (fewer samples: the density halves), and when it is as light as it
  * gets, rarer; below 3 % it gets denser again. Late frames that keep following passes at the
- * lightest, rarest passes stop them: Stopped(), and the dialog says why.
+ * lightest, rarest passes stop them: Stopped(), and the dialog says why. Late frames that hold every
+ * pass off for more than a second, one after the other (Late()), the dialog says too: what it shows is
+ * from before them.
  */
 class Cadence
 {
@@ -641,6 +643,7 @@ public:
   static constexpr int64_t MAX_US = 2000000;
   static constexpr int64_t COOL_US = 1000000;
   static constexpr int64_t CLEAN_US = 10000000;
+  static constexpr int64_t LATE_SAID_US = 1000000; //!< passes held off by late frames this long: Late()
   static constexpr int LATE_AFTER_PASS_FRAMES = 3; //!< a late frame this soon after a pass is its
   static constexpr int STOP_AFTER = 3; //!< late frames after the lightest, rarest passes that stop it
 
@@ -672,7 +675,7 @@ public:
     if (m_framesSincePass >= 0)
       m_framesSincePass++;
     if (m_stopped)
-      return Count(Skip::STOPPED);
+      return Count(Skip::STOPPED, now);
     if (m_backedOffAt >= 0 && now - m_backedOffAt >= CLEAN_US)
     {
       m_interval = BASE_US;
@@ -680,14 +683,15 @@ public:
       m_latesAfterPass = 0;
     }
     if (!ready)
-      return Count(Skip::NOT_READY);
+      return Count(Skip::NOT_READY, now);
     if (m_lateAt >= 0 && now - m_lateAt < COOL_US)
-      return Count(Skip::LATE);
+      return Count(Skip::LATE, now);
     const int64_t interval = std::max(m_interval, paused ? PAUSED_US : BASE_US);
     if (m_lastPass >= 0 && now - m_lastPass < interval)
-      return Count(Skip::WAIT);
+      return Count(Skip::WAIT, now);
     if (busy)
-      return Count(Skip::BUSY);
+      return Count(Skip::BUSY, now);
+    m_lateSince = -1;
     m_lastPass = now;
     m_framesSincePass = 0;
     m_passes++;
@@ -717,11 +721,19 @@ public:
   uint64_t Lates() const { return m_lates; }
   uint64_t Costly() const { return m_costly; }
   uint64_t Skipped(Skip why) const { return m_skipped[static_cast<int>(why)]; }
+  //! Whether late frames held off every pass from more than LATE_SAID_US before \p now (the time of
+  //! the last frame asked) to it
+  bool Late(int64_t now) const { return m_lateSince >= 0 && now - m_lateSince > LATE_SAID_US; }
 
 private:
-  Skip Count(Skip why)
+  Skip Count(Skip why, int64_t now)
   {
     m_skipped[static_cast<int>(why)]++;
+    // (the first of the frames held off by late frames, one after the other)
+    if (why != Skip::LATE)
+      m_lateSince = -1;
+    else if (m_lateSince < 0)
+      m_lateSince = now;
     return why;
   }
   void Lighter(int64_t now)
@@ -739,6 +751,7 @@ private:
   int64_t m_lastFrame = -1;
   int64_t m_lastPass = -1;
   int64_t m_lateAt = -1;
+  int64_t m_lateSince = -1;
   int64_t m_backedOffAt = -1;
   int m_framesSincePass = -1;
   int m_latesAfterPass = 0;

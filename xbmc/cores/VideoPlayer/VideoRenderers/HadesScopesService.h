@@ -87,6 +87,9 @@ struct Shown
   bool profilesOn = false;
   std::string profile; //!< the picture profile that applies, or empty
   size_t profileSettings = 0; //!< the settings it sets
+  //! frames late for more than a second held off every pass since (Cadence::Late()): what is shown is
+  //! from before them
+  bool late = false;
 };
 
 //! The dialog opens (GUI thread, the render thread in Kodi)
