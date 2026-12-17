@@ -1028,6 +1028,8 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::SETNOISETYPE, &m_settings.streamNoise, sizeof(bool));
           m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::SETSILENCETIMEOUT,
                                               &m_settings.silenceTimeoutMinutes, sizeof(int));
+          m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::SETWAKERECEIVER,
+                                              &m_settings.wakeReceiver, sizeof(bool)); // (Hades)
           ChangeResamplers();
           if (!NeedReconfigureBuffers() && !NeedReconfigureSink())
             return;
@@ -3272,6 +3274,8 @@ bool CActiveAE::InitSink()
   m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::SETNOISETYPE, &m_settings.streamNoise, sizeof(bool));
   m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::SETSILENCETIMEOUT,
                                       &m_settings.silenceTimeoutMinutes, sizeof(int));
+  m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::SETWAKERECEIVER, &m_settings.wakeReceiver,
+                                      sizeof(bool)); // (Hades)
 
   Message *reply;
   if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::CONFIGURE, &reply, 5s, &config,
@@ -5099,6 +5103,8 @@ void CActiveAE::LoadSettings()
   PublishSoundOutputs();
   // Hades: AC-3, E-AC-3, DTS and TrueHD passed through placed at their start (SyncStream())
   m_settings.placeStart = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART);
+  // Hades: pause bursts, not zeros, before the first frame of passthrough on an output just opened
+  m_settings.wakeReceiver = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESWAKERECEIVER);
 }
 
 // Hades: the outputs whose sound the engine uses, for the windowing system, which keeps on the

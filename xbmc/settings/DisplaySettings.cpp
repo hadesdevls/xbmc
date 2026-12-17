@@ -456,6 +456,7 @@ constexpr std::string_view HADES_RESET[] = {
     "audiooutput.hadesbeyondeld",
     // added by other changes of 1.3: skipped where this build does not have them
     "audiooutput.hadesplacestart",
+    "audiooutput.hadeswakereceiver",
     "subtitles.hadesspeechsync",
 };
 
