@@ -111,6 +111,7 @@ void CDRMLegacy::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
   if (rendered || videoLayer)
   {
     flip_happening = QueueFlip(bo);
+    m_bufferTaken = !rendered || flip_happening; // (Hades: LastBufferTaken())
     WaitingForFlip();
   }
 }
