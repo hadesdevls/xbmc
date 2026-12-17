@@ -104,13 +104,9 @@ bool CBuiltins::IsSystemPowerdownCommand(const std::string& execString)
   const std::string& execute = exec.GetFunction();
 
   // Check if action is resulting in system powerdown.
-  if (execute == "reboot"    ||
-      execute == "reboottowindows" ||
-      execute == "restart"   ||
-      execute == "reset"     ||
-      execute == "powerdown" ||
-      execute == "hibernate" ||
-      execute == "suspend" )
+  if (execute == "reboot" || execute == "reboottowindows" || execute == "restart" ||
+      execute == "reset" || execute == "powerdown" || execute == "hibernate" ||
+      execute == "suspend")
   {
     return true;
   }

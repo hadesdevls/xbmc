@@ -571,8 +571,8 @@ enum class ChoiceSource
  * \param hlg Hades: the stream is coded with the HLG transfer, or its HDR type is HLG (up to 1.0 an
  *        HLG video had no choice: HLG sent as Dolby Vision was the setting's alone)
  */
-constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr10Plus,
-                                      bool hlg = false)
+constexpr ChoiceSource ChoiceSourceOf(
+    int profile, int origin, bool pq, bool hdr10Plus, bool hlg = false)
 {
   return origin == 3   ? ChoiceSource::HLG
          : origin == 1 ? ChoiceSource::HDR10PLUS

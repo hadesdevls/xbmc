@@ -549,7 +549,8 @@ private:
   // Hades: SustainedRuns()
   unsigned int m_sustainOverruns = 0; //!< frames of the run being counted over a period of GPU time
   unsigned int m_sustainHits = 0; //!< the last SUSTAIN_RUNS runs, the newest in the lowest bit
-  std::array<unsigned char, SUSTAIN_RUNS> m_sustainLate{}; //!< ... the frames of each that were late
+  std::array<unsigned char, SUSTAIN_RUNS>
+      m_sustainLate{}; //!< ... the frames of each that were late
   unsigned int m_sustainAt = 0, m_sustainSeen = 0;
   bool m_sustainCalled = false;
   unsigned int m_sustainCalledHits = 0, m_sustainCalledLate = 0;

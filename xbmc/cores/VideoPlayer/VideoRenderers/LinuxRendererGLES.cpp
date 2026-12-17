@@ -542,8 +542,7 @@ AVColorPrimaries CLinuxRendererGLES::DrawnPrimaries() const
 void CLinuxRendererGLES::SdrWideConfigure(const VideoPicture& picture, bool ordinary, bool wasOn)
 {
   m_sdrWide = false;
-  if (ordinary &&
-      KODI::UTILS::SDRWIDE::Candidate(picture.color_primaries, picture.color_transfer))
+  if (ordinary && KODI::UTILS::SDRWIDE::Candidate(picture.color_primaries, picture.color_transfer))
   {
     const std::string why = CServiceBroker::GetWinSystem()->SetSdrWide(&picture);
     m_sdrWide = why.empty();
@@ -1082,8 +1081,8 @@ bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** 
   else if (WantsPlainMapping(picture) || WantsHdr10Adapt(picture))
     no = nullptr; // (mapped by the bridge, which draws it with the upscaler: not this way)
   else if (!KODI::UPSCALER::ShadersRun(UpscaleMethod(picture), static_cast<float>(picture.iWidth),
-                                        static_cast<float>(picture.iHeight), m_upscaleDestWidth,
-                                        m_upscaleDestHeight))
+                                       static_cast<float>(picture.iHeight), m_upscaleDestWidth,
+                                       m_upscaleDestHeight))
     no = KODI::UPSCALER::NOT_LARGE_ENOUGH;
   else if (picture.iFlags & DVP_FLAG_INTERLACED)
     no = "the picture is interlaced";
@@ -1283,8 +1282,8 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
                                           CServiceBroker::GetWinSystem())
                                     : nullptr;
     buf.sceneMeasured = window && window->SceneMappingWanted() &&
-                        picture.color_transfer == AVCOL_TRC_SMPTE2084 && !picture.hdr10PlusDynamic &&
-                        picture.pts != DVD_NOPTS_VALUE;
+                        picture.color_transfer == AVCOL_TRC_SMPTE2084 &&
+                        !picture.hdr10PlusDynamic && picture.pts != DVD_NOPTS_VALUE;
   }
 #endif
   buf.m_srcPrimaries = picture.color_primaries;
@@ -2046,9 +2045,9 @@ void CLinuxRendererGLES::LoadShaders(int field)
               (m_scalingMethod == VS_SCALINGMETHOD_LANCZOS3_FAST ||
                m_scalingMethod == VS_SCALINGMETHOD_SPLINE36_FAST))
           {
-            m_pYUVProgShader = new YUV2RGBFilterShader(
-                shaderFormat, DrawnPrimaries(),
-                m_srcPrimaries, m_toneMap, m_toneMapMethod, m_scalingMethod, m_useDithering);
+            m_pYUVProgShader =
+                new YUV2RGBFilterShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries, m_toneMap,
+                                        m_toneMapMethod, m_scalingMethod, m_useDithering);
             // TODO: GL gates this on !m_cmsOn. Add when CMS is ported to GLES.
             m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
 
@@ -2072,16 +2071,15 @@ void CLinuxRendererGLES::LoadShaders(int field)
           }
 
           // Fall back to regular progressive shader
-          m_pYUVProgShader = new YUV2RGBProgressiveShader(
-              shaderFormat, DrawnPrimaries(),
-              m_srcPrimaries, m_toneMap, m_toneMapMethod, m_useDithering);
+          m_pYUVProgShader =
+              new YUV2RGBProgressiveShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
+                                           m_toneMap, m_toneMapMethod, m_useDithering);
           m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
 
           CLog::Log(LOGINFO, "GLES: Selecting YUV 2 RGB shader");
 
-          m_pYUVBobShader = new YUV2RGBBobShader(
-              shaderFormat, DrawnPrimaries(),
-              m_srcPrimaries, m_toneMap, m_toneMapMethod, m_useDithering);
+          m_pYUVBobShader = new YUV2RGBBobShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
+                                                 m_toneMap, m_toneMapMethod, m_useDithering);
           m_pYUVBobShader->SetConvertFullColorRange(m_fullRange);
 
           if ((m_pYUVProgShader && m_pYUVProgShader->CompileAndLink())

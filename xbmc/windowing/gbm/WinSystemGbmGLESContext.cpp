@@ -62,11 +62,11 @@ extern "C"
 {
 #include <libavutil/pixfmt.h>
 #ifdef HAVE_DVBRIDGE
-#include "dvbridge_measure.h"
-#include "dvbridge_measured.h"
 #include "dvbridge_dvplus.h"
 #include "dvbridge_dvplus_gl.h"
 #include "dvbridge_hdr10plus.h"
+#include "dvbridge_measure.h"
+#include "dvbridge_measured.h"
 #include "dvbridge_scene_map.h"
 #include "dvbridge_upscale.h"
 
@@ -103,7 +103,6 @@ extern "C"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
-#include <mutex>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -2255,7 +2254,8 @@ std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
   if (why != SDRWIDE::Why::NONE)
     return SDRWIDE::Text(why);
   if (!SetGuiCompositing(CGuiCompositeShaderGLES::SDR_BT2020))
-    return "the GUI composite into BT.2020 could not be set up (the line of the log before says why)";
+    return "the GUI composite into BT.2020 could not be set up (the line of the log before says "
+           "why)";
   // the display is told BT.2020 (GetColorimetry(): BT2020_YCC, sent as BT2020_RGB: Kodi scans out
   // RGB), where the driver can tell it (a test may go on without)
   if (f.driver)
@@ -3445,16 +3445,14 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   // (Hades: SDR, the user's choice for the video, maps it to SDR also on an output that takes HDR10,
   // where it can be reconstructed so: DVConversionToSdrChosen())
   const OutputChoice choice = GetOutputChoice();
-  return ConversionTargetOf(window->SupportsDVConversion(),
-                            window->SupportsDVConversionToSdr() ||
-                                (choice == OutputChoice::SDR && window->DVConversionToSdrChosen()),
-                            setting, IsReferenceToneMapMethod(toneMapMethod), choice,
-                            stream.dovi.dv_profile,
-                            stream.dovi.dv_bl_signal_compatibility_id,
-                            stream.dovi.el_present_flag != 0,
-                            (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
-                            !stream.stereo_mode.empty(),
-                            setting != ConversionSetting::EVERY && window->DVPlusPossible());
+  return ConversionTargetOf(
+      window->SupportsDVConversion(),
+      window->SupportsDVConversionToSdr() ||
+          (choice == OutputChoice::SDR && window->DVConversionToSdrChosen()),
+      setting, IsReferenceToneMapMethod(toneMapMethod), choice, stream.dovi.dv_profile,
+      stream.dovi.dv_bl_signal_compatibility_id, stream.dovi.el_present_flag != 0,
+      (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
+      !stream.stereo_mode.empty(), setting != ConversionSetting::EVERY && window->DVPlusPossible());
 }
 
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
@@ -3525,8 +3523,8 @@ bool DVBRIDGE::HlgAsDolbyVision()
       window->IsHDRDisplay() && window->GetDisplayHDRCapabilities().SupportsHLG();
   const auto component = CServiceBroker::GetSettingsComponent();
   const bool allowed = !component || component->GetAdvancedSettings()->m_videoDVFromHdr10WhenNeeded;
-  bool on = HlgAsDolbyVisionFor(mode, choice, window->SupportsNativeDVOutput(true), hlgSendable,
-                                allowed);
+  bool on =
+      HlgAsDolbyVisionFor(mode, choice, window->SupportsNativeDVOutput(true), hlgSendable, allowed);
   // Hades: Automatic makes Dolby Vision of HLG so that it keeps its HDR where it cannot be sent as
   // HLG; where the user chose to play HLG as SDR (videoscreen.hadeshdrassdr, taken for this video by
   // the window system: only where its HDR output is on) it goes out as SDR, as chosen. On is a choice
@@ -4036,7 +4034,8 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   // Hades: and HDR10 mapped by its own scene, as the setting is now (render thread: SceneMeasureReady())
   {
     const auto settings = SettingsNow();
-    m_sceneWanted = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10SCENES) &&
+    m_sceneWanted = settings &&
+                    settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10SCENES) &&
                     settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDR10SCENES);
     m_sceneRestart = true;
   }
@@ -5156,7 +5155,8 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
 }
 
 // Hades: the upscalers (videoplayer.hadesupscaler*, UpscalerChoice.h, dvbridge_upscale.h)
-static_assert(KODI::UPSCALER::OFF == DVBRIDGE_UPSCALE_OFF && KODI::UPSCALER::RAVU == DVBRIDGE_UPSCALE_RAVU &&
+static_assert(KODI::UPSCALER::OFF == DVBRIDGE_UPSCALE_OFF &&
+                  KODI::UPSCALER::RAVU == DVBRIDGE_UPSCALE_RAVU &&
                   KODI::UPSCALER::FSRCNNX8 == DVBRIDGE_UPSCALE_FSRCNNX8 &&
                   KODI::UPSCALER::FSRCNNX16 == DVBRIDGE_UPSCALE_FSRCNNX16,
               "the settings, UpscalerChoice.h and dvbridge_upscale.h number the upscalers alike");
@@ -5177,9 +5177,10 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
                    picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
   std::string line;
   if (!UpscalerUsable())
-    line = StringUtils::Format("Upscaler: {} ({}) is not used for the rest of this video: it failed "
-                               "or was too slow earlier in it",
-                               name ? name : "unknown", KODI::UPSCALER::FromName(from));
+    line =
+        StringUtils::Format("Upscaler: {} ({}) is not used for the rest of this video: it failed "
+                            "or was too slow earlier in it",
+                            name ? name : "unknown", KODI::UPSCALER::FromName(from));
   else if (!name)
     line = StringUtils::Format("Upscaler: the settings ask for upscaler {}, which this build does "
                                "not have ({}): Kodi's scaling",
@@ -5190,16 +5191,17 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
         "upscaler's shaders, the rest of the scaling and its chroma with Lanczos 3, nothing mapped",
         name, picture.iWidth, picture.iHeight, hdr ? "HDR" : "SDR", KODI::UPSCALER::FromName(from));
   else if (mapped)
-    line = StringUtils::Format(
-        "Upscaler: {} draws this {}x{} HDR video ({}) with the mapping that the bridge makes of it, "
-        "where it is drawn larger than it is (its shaders run only then)",
-        name, picture.iWidth, picture.iHeight, KODI::UPSCALER::FromName(from));
+    line =
+        StringUtils::Format("Upscaler: {} draws this {}x{} HDR video ({}) with the mapping that "
+                            "the bridge makes of it, "
+                            "where it is drawn larger than it is (its shaders run only then)",
+                            name, picture.iWidth, picture.iHeight, KODI::UPSCALER::FromName(from));
   else
-    line = StringUtils::Format("Upscaler: {} is chosen for this {}x{} video ({}) and not used: {}; "
-                               "Kodi's scaling",
-                               name, picture.iWidth, picture.iHeight,
-                               KODI::UPSCALER::FromName(from),
-                               why ? why : "the picture is not one it is drawn for");
+    line =
+        StringUtils::Format("Upscaler: {} is chosen for this {}x{} video ({}) and not used: {}; "
+                            "Kodi's scaling",
+                            name, picture.iWidth, picture.iHeight, KODI::UPSCALER::FromName(from),
+                            why ? why : "the picture is not one it is drawn for");
   if (line != m_upscaleTold)
   {
     CLog::Log(LOGINFO, "{}", line);
@@ -5321,15 +5323,15 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(bool end)
     if (m_dvConvertBridge)
       if (const auto times = m_dvConvertBridge->TakePassTimes(CDVPassTimes::LOGGED); !times.empty())
         passes = "; passes: " + CDVPassTimes::Line(times);
-    CLog::Log(LOGINFO,
-              "DVBridge: pictures drawn with the upscaler {}, {}: {} drawn, {} shown again in place "
-              "of one that could not be, {} not drawn; GPU time {} (refresh period {:.1f} ms){}",
-              name ? name : "(none)", end ? "at the end" : "last 10 s", s.mapped, s.kept,
-              s.notMapped,
-              s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
-                                            s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
-                      : std::string("not timed (no GL_EXT_disjoint_timer_query)"),
-              period, passes);
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: pictures drawn with the upscaler {}, {}: {} drawn, {} shown again in place "
+        "of one that could not be, {} not drawn; GPU time {} (refresh period {:.1f} ms){}",
+        name ? name : "(none)", end ? "at the end" : "last 10 s", s.mapped, s.kept, s.notMapped,
+        s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
+                                      s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
+                : std::string("not timed (no GL_EXT_disjoint_timer_query)"),
+        period, passes);
     // an upscaler that does not keep up with the display drops pictures: where its pictures took 85 %
     // of a refresh or more on average, over at least 24 timed, it is turned off for the rest of the
     // video, and the screen says so
@@ -5361,10 +5363,11 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
   if (m_sceneRestart.exchange(false))
   {
     if (m_sceneTold && m_sceneMap.scenes)
-      CLog::Log(LOGINFO,
-                "DVBridge: HDR10 mapped by its own scene, as the video ended: {} scenes, {} pictures "
-                "whose mapping moved within a scene",
-                m_sceneMap.scenes, m_sceneMap.moves);
+      CLog::Log(
+          LOGINFO,
+          "DVBridge: HDR10 mapped by its own scene, as the video ended: {} scenes, {} pictures "
+          "whose mapping moved within a scene",
+          m_sceneMap.scenes, m_sceneMap.moves);
     ++m_sceneEpoch;
     m_sceneSubmitted.clear();
     m_scenePts = DVD_NOPTS_VALUE;
@@ -5460,22 +5463,24 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   if (plain.scene.present && !m_sceneTold)
   {
     m_sceneTold = true;
-    CLog::Log(LOGINFO,
-              "DVBridge: HDR10 mapped by its own scene (videoscreen.hadeshdr10scenes): each scene is "
-              "measured on the GPU as it plays, and the mapping takes its brightest and its average "
-              "(level 1 of ST 2094-10, over the area of the picture) instead of the static metadata "
-              "of the video; within a scene it follows a change only past {} codes, by at most {} "
-              "codes a picture. First scene: brightest {:.0f} cd/m2, average {:.1f} cd/m2",
-              m_sceneMap.p.max_band, m_sceneMap.p.max_rate, PqToNits(max), PqToNits(avg));
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: HDR10 mapped by its own scene (videoscreen.hadeshdr10scenes): each scene is "
+        "measured on the GPU as it plays, and the mapping takes its brightest and its average "
+        "(level 1 of ST 2094-10, over the area of the picture) instead of the static metadata "
+        "of the video; within a scene it follows a change only past {} codes, by at most {} "
+        "codes a picture. First scene: brightest {:.0f} cd/m2, average {:.1f} cd/m2",
+        m_sceneMap.p.max_band, m_sceneMap.p.max_rate, PqToNits(max), PqToNits(avg));
   }
   if (m_sceneFrames % 240 == 0)
   {
-    CLog::Log(LOGINFO,
-              "DVBridge: HDR10 mapped by its own scene: {} of the last 240 pictures not measured in "
-              "time, {} scenes so far, {} pictures whose mapping moved within a scene; mapped now "
-              "from {:.0f} cd/m2 (brightest) and {:.1f} cd/m2 (average){}",
-              m_sceneLate, m_sceneMap.scenes, m_sceneMap.moves, PqToNits(max), PqToNits(avg),
-              plain.scene.present ? "" : " (nothing measured yet: the static metadata)");
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: HDR10 mapped by its own scene: {} of the last 240 pictures not measured in "
+        "time, {} scenes so far, {} pictures whose mapping moved within a scene; mapped now "
+        "from {:.0f} cd/m2 (brightest) and {:.1f} cd/m2 (average){}",
+        m_sceneLate, m_sceneMap.scenes, m_sceneMap.moves, PqToNits(max), PqToNits(avg),
+        plain.scene.present ? "" : " (nothing measured yet: the static metadata)");
     m_sceneLate = 0;
   }
 }
@@ -5589,24 +5594,25 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   {
     static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
     if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR && plain)
-      CLog::Log(LOGINFO,
-                "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to {}: to its SDR signal "
-                "(BT.709, {}, its white at {} cd/m2 of the source), with "
-                "the {} curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
-                "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
-                "that can be used: the lines of its first picture say); the colours of the source "
-                "within {} (the tone mapping method of a reference display)",
-                // (Hades: where the output takes HDR, the picture is mapped only because the user
-                // chose so: HdrAsSdr())
-                m_dvConvertSdr ? "an output that takes no HDR"
-                : picture.hdrAsSdrChosen
-                    ? "SDR on an output that takes HDR, as the user chose for this video (\"As "
-                      "SDR\")"
-                    : "SDR on an output that takes HDR, as the user chose "
-                      "(videoscreen.hadeshdrassdr)",
-                SdrEotfText(mapping), mapping.peak, dvbridge_hdr10_curve_name(mapping.curve),
-                mapping.source_known ? "the gamut of its mastering display"
-                                     : "BT.2020 (its mastering display is not known)");
+      CLog::Log(
+          LOGINFO,
+          "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to {}: to its SDR signal "
+          "(BT.709, {}, its white at {} cd/m2 of the source), with "
+          "the {} curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
+          "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
+          "that can be used: the lines of its first picture say); the colours of the source "
+          "within {} (the tone mapping method of a reference display)",
+          // (Hades: where the output takes HDR, the picture is mapped only because the user
+          // chose so: HdrAsSdr())
+          m_dvConvertSdr ? "an output that takes no HDR"
+          : picture.hdrAsSdrChosen
+              ? "SDR on an output that takes HDR, as the user chose for this video (\"As "
+                "SDR\")"
+              : "SDR on an output that takes HDR, as the user chose "
+                "(videoscreen.hadeshdrassdr)",
+          SdrEotfText(mapping), mapping.peak, dvbridge_hdr10_curve_name(mapping.curve),
+          mapping.source_known ? "the gamut of its mastering display"
+                               : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision is rebuilt and mapped to {}: to "
@@ -5650,8 +5656,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   return mapping;
 }
 
-dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(const UTILS::DolbyVideoBlock& dv,
-                                                                    bool& manual) const
+dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
+    const UTILS::DolbyVideoBlock& dv, bool& manual) const
 {
   dvbridge_hdr10_mapping mapping{};
   manual = false;
@@ -5753,34 +5759,40 @@ bool CWinSystemGbmGLESContext::DVLowLatencyTargetUsable() const
   const char* how = nullptr;
   const dvbridge_ll_gamut way = dvbridge_ll_gamut_of(given, made, &how);
   if (!manual && way == DVBRIDGE_LL_GAMUT_EDGE)
-    CLog::Log(LOGINFO,
-              "DVBridge: the display's Dolby Vision block gives Low-Latency primaries past BT.2020, which the "
-              "signal cannot carry ({:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}): mapped to {:.4f},{:.4f} "
-              "{:.4f},{:.4f} {:.4f},{:.4f}, {} (what measured closest to the display's own gamut within the "
-              "signal: dvbridge_ll_gamut_of())",
-              given[0], given[1], given[2], given[3], given[4], given[5], made[0], made[1], made[2], made[3],
-              made[4], made[5], how ? how : "");
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the display's Dolby Vision block gives Low-Latency primaries past BT.2020, "
+        "which the "
+        "signal cannot carry ({:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}): mapped to {:.4f},{:.4f} "
+        "{:.4f},{:.4f} {:.4f},{:.4f}, {} (what measured closest to the display's own gamut within "
+        "the "
+        "signal: dvbridge_ll_gamut_of())",
+        given[0], given[1], given[2], given[3], given[4], given[5], made[0], made[1], made[2],
+        made[3], made[4], made[5], how ? how : "");
   else if (!manual && way == DVBRIDGE_LL_GAMUT_REFUSED)
     CLog::Log(LOGWARNING,
-              "DVBridge: the display's Dolby Vision block gives Low-Latency primaries that no display can have "
+              "DVBridge: the display's Dolby Vision block gives Low-Latency primaries that no "
+              "display can have "
               "({:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}): {}",
               given[0], given[1], given[2], given[3], given[4], given[5], how ? how : "");
   if (!m_dvLlTargetUsable)
-    CLog::Log(LOGWARNING,
-              "DVBridge: the display's Dolby Vision block gives a Low-Latency target that cannot be "
-              "used (peak {:.0f} cd/m2, primaries {:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}: {}): no "
-              "Low-Latency to this display",
-              mapping.peak, dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY,
-              !(mapping.peak >= DVBRIDGE_HDR10_PEAK_MIN && mapping.peak <= DVBRIDGE_HDR10_PEAK_MAX)
-                  ? "a peak that the mapping does not take"
-                  : way == DVBRIDGE_LL_GAMUT_REFUSED
-                        ? "primaries that no display can have (dvbridge_ll_gamut_of(): the warning before "
-                          "this says why)"
-                        : "primaries that make no triangle with the white (D65) inside it");
+    CLog::Log(
+        LOGWARNING,
+        "DVBridge: the display's Dolby Vision block gives a Low-Latency target that cannot be "
+        "used (peak {:.0f} cd/m2, primaries {:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}: {}): no "
+        "Low-Latency to this display",
+        mapping.peak, dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY,
+        !(mapping.peak >= DVBRIDGE_HDR10_PEAK_MIN && mapping.peak <= DVBRIDGE_HDR10_PEAK_MAX)
+            ? "a peak that the mapping does not take"
+        : way == DVBRIDGE_LL_GAMUT_REFUSED
+            ? "primaries that no display can have (dvbridge_ll_gamut_of(): the warning before "
+              "this says why)"
+            : "primaries that make no triangle with the white (D65) inside it");
   return m_dvLlTargetUsable;
 }
 
-dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const VideoPicture& picture)
+dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(
+    const VideoPicture& picture)
 {
   const UTILS::DolbyVideoBlock dv = DVDolbyVideoBlock();
   bool manual = false;
@@ -5817,32 +5829,33 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
   }
   if (mapping.enabled &&
       (!m_dvLowLatencyMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
-    CLog::Log(LOGINFO,
-              "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
-              "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
-              "{:.4f},{:.4f} {:.4f},{:.4f} {}, with the BT.2390 curve, guided by each scene's level 1 "
-              "metadata; the colours of the source within {}; {}{}",
-              mapping.peak, mapping.target_xy[0], mapping.target_xy[1], mapping.target_xy[2],
-              mapping.target_xy[3], mapping.target_xy[4], mapping.target_xy[5],
-              m_dvLowLatencyManual ? "set in the settings (videoscreen.hadesdvllmanual)"
-                                   : "of its Dolby Vision block",
-              mapping.source_known ? "the gamut of its mastering display"
-                                   : "BT.2020 (its mastering display is not known)",
-              mapping.black > 0.0f && m_dvLowLatencyManual
-                  ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black of the display set "
-                                        "in the settings, with the black level lift of ITU-R BT.2390 "
-                                        "(videoscreen.hadesdvllblack)",
-                                        mapping.black)
-              : mapping.black > 0.0f
-                  ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black that the display's "
-                                        "Dolby Vision block gives for Low-Latency, with the black level "
-                                        "lift of ITU-R BT.2390 (videoscreen.hadesdvllblackedid)",
-                                        mapping.black)
-                  : std::string("its black kept"),
-              NativeDVLowLatencyOverStandard()
-                  ? "; the display takes Dolby Vision Standard too, and Low-Latency is sent as the "
-                    "setting asks (videoscreen.hadesdvllalways)"
-                  : "");
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
+        "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
+        "{:.4f},{:.4f} {:.4f},{:.4f} {}, with the BT.2390 curve, guided by each scene's level 1 "
+        "metadata; the colours of the source within {}; {}{}",
+        mapping.peak, mapping.target_xy[0], mapping.target_xy[1], mapping.target_xy[2],
+        mapping.target_xy[3], mapping.target_xy[4], mapping.target_xy[5],
+        m_dvLowLatencyManual ? "set in the settings (videoscreen.hadesdvllmanual)"
+                             : "of its Dolby Vision block",
+        mapping.source_known ? "the gamut of its mastering display"
+                             : "BT.2020 (its mastering display is not known)",
+        mapping.black > 0.0f && m_dvLowLatencyManual
+            ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black of the display set "
+                                  "in the settings, with the black level lift of ITU-R BT.2390 "
+                                  "(videoscreen.hadesdvllblack)",
+                                  mapping.black)
+        : mapping.black > 0.0f
+            ? StringUtils::Format("its black taken to {:.4f} cd/m2, the black that the display's "
+                                  "Dolby Vision block gives for Low-Latency, with the black level "
+                                  "lift of ITU-R BT.2390 (videoscreen.hadesdvllblackedid)",
+                                  mapping.black)
+            : std::string("its black kept"),
+        NativeDVLowLatencyOverStandard()
+            ? "; the display takes Dolby Vision Standard too, and Low-Latency is sent as the "
+              "setting asks (videoscreen.hadesdvllalways)"
+            : "");
   m_dvLowLatencyMapping = mapping;
   m_dvLowLatencyMappingSet = true;
   return mapping;
@@ -9255,10 +9268,9 @@ void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, 
       selected && selected->htotal && selected->vtotal)
     mode.mode = ModeTextOf(*selected);
   // (how two formats are joined, in the language of the interface: "{0} to {1}")
-  const std::string text =
-      m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing,
-                             m_playbackStarts.load(std::memory_order_relaxed), mode,
-                             CGUIUtils::GetHadesString(62262, 54262));
+  const std::string text = m_modeAnnouncer.Update(CTimeUtils::GetFrameTime(), playing,
+                                                  m_playbackStarts.load(std::memory_order_relaxed),
+                                                  mode, CGUIUtils::GetHadesString(62262, 54262));
   if (text.empty() || !on)
     return;
   CLog::Log(LOGINFO, "Playback mode: {}", text);
@@ -10487,15 +10499,16 @@ void CWinSystemGbmGLESContext::DVAheadWaited(bool late, double periodMs)
               m_dvAhead.QuickMissedBefore(), m_dvAhead.QuickMissedLast(), CDVAhead::QUICK_WINDOW,
               m_dvAhead.Average(), periodMs);
   else if (m_dvAhead.SustainedRuns())
-    CLog::Log(LOGINFO,
-              "DVBridge: frames presented the way that waits missed their refresh all along, each time "
-              "with a frame that took more GPU time than a refresh period ({} of the last {} runs of {} "
-              "frames without GUI elements, {} frames late in them; GPU {:.1f} ms on average, of the "
-              "{:.1f} ms of a refresh): a GPU at the edge of its time (a laptop's power limit, say). "
-              "Presenting them a frame ahead is now called for: a frame has up to two refresh periods, "
-              "and the GUI over the video comes a refresh later (the sound is kept in step)",
-              m_dvAhead.SustainedCalledHits(), CDVAhead::SUSTAIN_RUNS, CDVAhead::MISS_WINDOW,
-              m_dvAhead.SustainedCalledLate(), m_dvAhead.Average(), periodMs);
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: frames presented the way that waits missed their refresh all along, each time "
+        "with a frame that took more GPU time than a refresh period ({} of the last {} runs of {} "
+        "frames without GUI elements, {} frames late in them; GPU {:.1f} ms on average, of the "
+        "{:.1f} ms of a refresh): a GPU at the edge of its time (a laptop's power limit, say). "
+        "Presenting them a frame ahead is now called for: a frame has up to two refresh periods, "
+        "and the GUI over the video comes a refresh later (the sound is kept in step)",
+        m_dvAhead.SustainedCalledHits(), CDVAhead::SUSTAIN_RUNS, CDVAhead::MISS_WINDOW,
+        m_dvAhead.SustainedCalledLate(), m_dvAhead.Average(), periodMs);
   else
     CLog::Log(LOGINFO,
               "DVBridge: frames presented the way that waits missed their refresh again and again "
@@ -11301,11 +11314,11 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
     keys["hades.tv.dv"] = display->SupportsDolbyVision() ? "unread" : "none";
   else
   {
-    keys["hades.tv.dv"] = dv.standard && dv.lowLatency                 ? "stdll"
-                          : dv.standard                                 ? "std"
-                          : dv.lowLatency                               ? "ll"
+    keys["hades.tv.dv"] = dv.standard && dv.lowLatency               ? "stdll"
+                          : dv.standard                              ? "std"
+                          : dv.lowLatency                            ? "ll"
                           : display->SupportsLegacyDolbyVisionOnly() ? "old"
-                                                                        : "unread";
+                                                                     : "unread";
     keys["hades.tv.dvversion"] = std::to_string(dv.version);
   }
   const KODI::UTILS::HdmiForumSink& forum = display->GetHdmiForumSink();
@@ -11562,7 +11575,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
         const auto enabled = crtc ? crtc->GetPropertyValue("VRR_ENABLED") : std::nullopt;
         const auto heldOff = value(KODI::WINDOWING::GBM::CHdmiVrrOff::PROPERTY);
         const auto capable = value("vrr_capable");
-        info["hades.out.vrr"] = enabled && *enabled  ? "on"
+        info["hades.out.vrr"] = enabled && *enabled   ? "on"
                                 : heldOff && *heldOff ? "held"
                                 : capable             ? (*capable ? "offered" : "none")
                                                       : "unknown";
@@ -11690,9 +11703,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
             // max in cd/m2, min in 0.0001 cd/m2; 0 is "not given" (CTA-861.3). Said least / most, as the
             // film's (hades.src.mastering) and the source display of Dolby Vision are
             if (frame.max_display_mastering_luminance)
-              info["hades.out.mastering"] =
-                  StringUtils::Format("{:.4f} / {}", frame.min_display_mastering_luminance / 10000.0,
-                                      frame.max_display_mastering_luminance);
+              info["hades.out.mastering"] = StringUtils::Format(
+                  "{:.4f} / {}", frame.min_display_mastering_luminance / 10000.0,
+                  frame.max_display_mastering_luminance);
             info["hades.out.primaries"] = MasteringPrimaries(frame);
             info["hades.out.cll"] = KODI::UTILS::PLAYERINFO::LightLevelsText(
                 frame.max_cll, frame.max_fall, EstuaryWord(51834, "not given"));
