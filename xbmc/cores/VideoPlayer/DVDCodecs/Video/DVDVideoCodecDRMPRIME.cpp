@@ -139,10 +139,13 @@ void CDVDVideoCodecDRMPRIME::Register()
     return;
   }
 
-  // DRM PRIME isn't supported on x86, so it's only offered there to turn it off
-  const bool visible = CSysInfo::GetBuildTargetCpuFamily() != "x86" ||
-                       settings->GetBool(CSettings::SETTING_VIDEOPLAYER_USEPRIMEDECODER);
-  setting->SetVisible(visible);
+  // DRM PRIME isn't supported on x86, so while it is off there it is only offered at the expert
+  // level, where it can still be turned on again
+  const bool expertOnly = CSysInfo::GetBuildTargetCpuFamily() == "x86" &&
+                          !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_USEPRIMEDECODER);
+  setting->SetVisible(true);
+  if (expertOnly)
+    setting->SetLevel(SettingLevel::Expert);
 
   setting = settings->GetSetting(SETTING_VIDEOPLAYER_USEPRIMEDECODERFORHW);
   if (!setting)
@@ -151,7 +154,9 @@ void CDVDVideoCodecDRMPRIME::Register()
     return;
   }
 
-  setting->SetVisible(visible);
+  setting->SetVisible(true);
+  if (expertOnly)
+    setting->SetLevel(SettingLevel::Expert);
 
   CDVDFactoryCodec::RegisterHWVideoCodec("drm_prime", CDVDVideoCodecDRMPRIME::Create);
 }
