@@ -6786,8 +6786,8 @@ msgstr "HDR"
 
 #. Hades, help of the category "hdr" (core #63703)
 msgctxt "#55703"
-msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display. The settings for an HDR display appear when one is connected, and for any display at the Expert level."
-msgstr "Si se usa el HDR de la pantalla, cómo se convierten los videos HDR a SDR, el brillo de los menús en HDR y lo que la tarjeta gráfica envía a la pantalla. Los ajustes para una pantalla HDR aparecen cuando hay una conectada, y para cualquier pantalla en el nivel Experto."
+msgid "Whether the HDR of the display is used, how HDR10 and HDR10+ are adapted to it, how videos go out as SDR, how bright the menus are in HDR, and what the graphics card sends to the display. The settings for an HDR display appear when one is connected, and for any display at the Expert level."
+msgstr "Si se usa el HDR de la pantalla, cómo se adaptan a ella HDR10 y HDR10+, cómo salen los videos como SDR, el brillo de los menús en HDR y lo que la tarjeta gráfica envía a la pantalla. Los ajustes para una pantalla HDR aparecen cuando hay una conectada, y para cualquier pantalla en el nivel Experto."
 
 #. Hades, label of the category "projector" (System) (core #63704)
 msgctxt "#55704"
@@ -7198,3 +7198,21 @@ msgstr "más brillante que el máster"
 msgctxt "#64550"
 msgid "Turn on \"HDR over HDMI on this Intel graphics\" in System > HDR (Expert level); it takes effect from the next start."
 msgstr "Activa «HDR por HDMI en esta gráfica Intel» en Sistema > HDR (nivel Experto); se aplica desde el siguiente arranque."
+
+#. Hades (2.0): the group of System > HDR with how videos go out as SDR (core #64551)
+#: system/settings/settings.xml
+msgctxt "#64551"
+msgid "SDR output"
+msgstr "Salida SDR"
+
+#. Hades (2.0): the group of System > HDR with the menus and subtitles while the display is in HDR (core #64552)
+#: system/settings/settings.xml
+msgctxt "#64552"
+msgid "Menus and subtitles in HDR"
+msgstr "Menús y subtítulos en HDR"
+
+#. Hades (2.0): the group of System > HDR with HDR10 and HDR10+ adapted to the display by Hades (in Dolby Vision up to 1.3.2) (core #64553)
+#: system/settings/settings.xml
+msgctxt "#64553"
+msgid "HDR10 and HDR10+ for your display"
+msgstr "HDR10 y HDR10+ para tu pantalla"
