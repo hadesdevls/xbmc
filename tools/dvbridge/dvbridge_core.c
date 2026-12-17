@@ -59,6 +59,12 @@ void dvbridge_set_trims(struct dvbridge_context *context, bool send)
         context->state.no_trims = !send;
 }
 
+void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add)
+{
+    if (context)
+        context->state.cm40_default = add;
+}
+
 struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed)
@@ -198,6 +204,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->cm40_why = candidate->state.cm40_why;
     reading->cm40_level = candidate->state.cm40_level;
     reading->cm40_length = candidate->state.cm40_length;
+    reading->cm40_added = r->cm40_added;
     reading->packets = candidate->state.count;
     reading->scene_refresh = candidate->state.size > 1 && candidate->state.payload[1] == 1;
     reading->metadata_id = candidate->state.id;
