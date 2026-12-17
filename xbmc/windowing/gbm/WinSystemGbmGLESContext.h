@@ -1224,14 +1224,17 @@ private:
   {
     GLuint begin = 0, end = 0;
     bool begun = false, pending = false;
+    // A query can belong to both reports. Its result may arrive after a settings change.
+    bool adapted = false, upscaled = false;
   };
   std::array<Hdr10AdaptTimer, 4> m_hdr10AdaptTimers{};
   unsigned int m_hdr10AdaptTimerIndex = 0;
+  unsigned int m_hdr10AdaptTimerRead = 0;
   bool m_hdr10AdaptTimersMade = false;
-  void Hdr10AdaptTimerMark(bool begin);
-  //! (Hades: into the stats given, those of the upscaler included: m_upscaleStats)
-  void Hdr10AdaptTimerCollect(Hdr10AdaptStats& into);
-  void Hdr10AdaptStatsLog(bool end);
+  void Hdr10AdaptTimerMark(bool begin, bool adapted = false, bool upscaled = true);
+  void Hdr10AdaptTimerCollect();
+  void Hdr10AdaptStatsLog(bool end,
+                          std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
   // Hades: the upscalers (TakeUpscaler()): the method of the video that plays (OFF: none), whether it
   // failed or was too slow in it, the last line said of it (once a video), and the cost of the
   // pictures drawn with it as they are (RenderUpscaled(): the timers of HDR10 adapted to the display,
@@ -1299,7 +1302,8 @@ private:
   //! the upscaler of the video on the bridge that draws it (false: it could not be loaded, and it is
   //! turned off for the video)
   bool BridgeUpscaler();
-  void UpscaleStatsLog(bool end);
+  void UpscaleStatsLog(bool end,
+                       std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
   //! Hades: the GPU time by pass of the pictures that the conversion bridge drew (Dolby Vision
   //! converted, HDR10 adapted to the display, the upscaler), the frames sampled by the bridge: a line
   //! of the log every 10 s of them (or what is left at the end), and the passes that took the most for
