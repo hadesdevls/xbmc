@@ -816,8 +816,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sdrbase)">$LOCALIZE[31874]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hlgbase)">$LOCALIZE[31875]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converter)">$LOCALIZE[31890]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converteroff)">$LOCALIZE[32905]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converterunlisted)">$LOCALIZE[32906]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converteroff)">$ADDON[skin.estuary 32905]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converterunlisted)">$ADDON[skin.estuary 32906]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sink)">$LOCALIZE[31891]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),frl)">$LOCALIZE[31892]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),link)">$LOCALIZE[31893]</value>

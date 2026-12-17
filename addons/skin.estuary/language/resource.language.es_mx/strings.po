@@ -3414,6 +3414,7 @@ msgstr "Para una tarjeta gráfica NVIDIA que envía el sonido a la tele o al rec
 msgctxt "#33800"
 msgid "The list of this folder could not be read to its end ({}). Some of its files may be missing, so nothing is shown. This usually means that the disk or its file system is damaged: check the disk."
 msgstr "No se pudo leer la lista de esta carpeta hasta el final ({}). Puede que falten archivos, así que no se muestra nada. Suele significar que el disco o su sistema de archivos está dañado: revisa el disco."
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, player information (key O): begin
 #. Hades, heading of the player information: native Dolby Vision
