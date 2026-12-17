@@ -8683,3 +8683,18 @@ msgstr ""
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr ""

@@ -1682,6 +1682,20 @@ private:
   //! ... turning the setting on is kept only if the user says so (CDVMenusKeep, with one signal)
   CDVMenusKeep m_hdr10MenusKeep;
   std::chrono::steady_clock::time_point m_hdr10MenusKeepAt{};
+  //! SDR menus use the same BT.709 to BT.2020 conversion as the controls over SDR video.
+  bool m_sdrMenus{false};
+  bool m_sdrMenusFirst{false};
+  bool m_sdrMenusCheck{false};
+  std::optional<unsigned int> m_sdrMenusFailed;
+  unsigned int m_sdrMenusHotplugs{0};
+  CDVMenusKeep m_sdrMenusKeep;
+  std::chrono::steady_clock::time_point m_sdrMenusShownAt{};
+  void SdrMenusKeepStep();
+  void SdrMenusAskKeep();
+  void SdrMenusRevert();
+  void SdrMenusTry(unsigned int hotplugs);
+  void SdrMenusEnd(bool failed = false);
+  void SdrMenusCheck();
   void Hdr10MenusUpdate();
   CHdr10Menus::State Hdr10MenusState(bool forStart);
   bool Hdr10MenusDisplay();

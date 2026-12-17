@@ -8442,3 +8442,18 @@ msgstr "Ninguno (cada ajuste como está)"
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Prueba interrumpida. Se conserva el resultado anterior."
+
+#. Hades: display settings and playback information
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "Menús SDR en BT.2020"
+
+#. Hades: display settings and playback information
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Actívalo si la pantalla espera SDR en BT.2020. Hades convierte los colores del menú si la pantalla y el controlador admiten BT.2020 RGB. Desactiva primero Dolby Vision y HDR10 para los menús. El vídeo y sus controles mantienen sus propios ajustes."
+
+#. Hades: display settings and playback information
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "¿Se ven bien los colores del menú? ¿Mantener los menús SDR en BT.2020? Si no eliges Sí, los menús volverán a BT.709 en {0} segundos."
