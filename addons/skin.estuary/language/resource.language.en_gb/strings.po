@@ -3184,7 +3184,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: setting help: with Dolby Vision and HDR10+ in one video (core #40995)
 msgctxt "#32421"
-msgid "For a video that carries both Dolby Vision and HDR10+ data, on a display that takes both. Dolby Vision (the default): plays it as Dolby Vision. HDR10+: sends its HDR10 picture with its HDR10+ data, picture by picture, and leaves its Dolby Vision aside, including the enhancement layer of a profile 7 video. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1). On a display that does not take both, nothing changes. For one video, 'Dolby Vision output (this video)' in its video settings can choose either. Takes effect from the next video."
+msgid "For a video that carries both Dolby Vision and HDR10+ data, on a display that takes both. Dolby Vision (the default): plays it as Dolby Vision. HDR10+: sends its HDR10 picture with its HDR10+ data, picture by picture, and leaves its Dolby Vision aside, including the enhancement layer of a profile 7 video. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1); on a display that does not take both, nothing changes. A file that carries the picture twice, as a Dolby Vision video stream and an HDR10+ one, plays the stream this chooses, and on a display that takes only one of the two, that one. For one video, 'Dolby Vision output (this video)', or the video stream chosen in its video settings, can choose either. Takes effect from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
