@@ -1503,6 +1503,9 @@ bool CWinSystemGbmGLESContext::FallBackToTmdsMode(std::chrono::steady_clock::tim
   }
   m_frlFellBackHere = true;
   ++m_frlFallbacks;
+  // (Hades: the mode set of the TMDS mode does not ask to keep FRL, FrlKeep.h: until the output is
+  // over TMDS, Kodi asks for nothing to be kept)
+  m_frlKeepBlocked = true;
   const RESOLUTION to = ids[*pick];
   const RESOLUTION_INFO& toInfo = display.GetResolutionInfo(to);
   const auto text = [](const RESOLUTION_INFO& info)
