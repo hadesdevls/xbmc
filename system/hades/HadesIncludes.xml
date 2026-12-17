@@ -981,6 +981,7 @@
 		<param name="inner">75</param>
 		<param name="size">54</param>
 		<param name="font">font10</param>
+		<param name="room">120</param>
 		<definition>
 			<control type="group">
 				<left>$PARAM[x]</left>
@@ -999,7 +1000,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -1027,7 +1028,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -1055,7 +1056,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
@@ -1083,7 +1084,7 @@
 					<control type="label">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
-						<width>$PARAM[size]</width>
+						<width>$PARAM[room]</width>
 						<height>$PARAM[size]</height>
 						<align>center</align>
 						<aligny>center</aligny>
