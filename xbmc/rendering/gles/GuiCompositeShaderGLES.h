@@ -26,6 +26,11 @@ public:
   //! failure the previous ones stay.
   bool CreateLUTs(int colorTransfer, int referenceWhite = 100);
   int GetReferenceWhite() const { return m_referenceWhite; }
+  //! Hades: the GUI white of the exact conversion to PQ (u_pqPeak, units of 10000 cd/m2), and whether
+  //! the composite is to PQ (not HLG): for the packer of native Dolby Vision output, which composites
+  //! the GUI itself with the same arithmetic (dvbridge_render_set_gui_in_place())
+  float GetPQPeak() const { return m_pqPeak; }
+  bool IsPQ() const { return m_ootfGamma <= 0.0f; }
 
   GLint GetPosLoc() { return m_hPos; }
   GLint GetTexLoc() { return m_hTex; }

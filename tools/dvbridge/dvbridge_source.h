@@ -198,6 +198,20 @@ bool dvbridge_source_complete(struct dvbridge_source_packer *packer,
                               const struct dvbridge_source_params *params, unsigned luma, int width,
                               int height, int x, int y, const unsigned margins[4],
                               unsigned framebuffer);
+/* Hades: Kodi's GUI read in place by the packer (PACK_GUI, dvbridge_source.c). For the next
+ * dvbridge_source_picture() that takes a GUI of dvbridge_source_drawn(), of a picture whose decoding is
+ * affine (profiles 7 and 8 in YCbCr), without the GUI cache: peak, the GUI white of Kodi's composite in
+ * units of 10000 cd/m2 (its u_pqPeak; 0: not asked). Pass 3 is then not drawn and the caller does not
+ * composite the GUI over the picture (dvbridge_source_gui_in_placed()): dvbridge_source_pack(), given a
+ * layer, composites it at each pixel from the GUI texture, with the arithmetic of Kodi's composite where
+ * fragment shaders have highp, into PQ, not in limited range, with Kodi's blend factors.
+ * dvbridge_source_complete() draws the picture whole and gives the composite back to the caller;
+ * dvbridge_source_cover() cannot measure such a picture (false). The same bytes wherever the GUI covers
+ * no pixel (the alpha of its sample is 0); under it, the same expressions as the composite and the
+ * blend unit. can: the program was made, and no pack so failed. */
+void dvbridge_source_gui_in_place(struct dvbridge_source_packer *packer, float peak);
+bool dvbridge_source_can_gui_in_place(const struct dvbridge_source_packer *packer);
+bool dvbridge_source_gui_in_placed(const struct dvbridge_source_packer *packer);
 /* Hades: no picture of dvbridge_source_picture() is taken from now on (another render) */
 void dvbridge_source_forget(struct dvbridge_source_packer *packer);
 

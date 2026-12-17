@@ -136,6 +136,9 @@ struct dvbridge_renderer {
     unsigned drawn_gui;
     int drawn_w, drawn_h;
     uint64_t drawn_key;
+    /* Hades: the GUI white for the GUI read in place by the packer, for the next frame
+     * (dvbridge_render_set_gui_in_place()); 0: not asked */
+    float inplace_peak;
     /* Hades: Dolby Vision Low-Latency (dvbridge_render_set_low_latency()): the picture mapped to
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
@@ -1092,8 +1095,13 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         /* Hades: in the tiles that what will be drawn over it may reach, where the caller said what
          * that is (dvbridge_render_set_drawn()) */
         dvbridge_source_drawn(r->source_packer, r->drawn_gui, r->drawn_w, r->drawn_h);
+        /* Hades: the GUI read in place by the packer where it is asked (then without the GUI
+         * cache, which reads the picture with the GUI composited over it) */
+        const float inplace = r->drawn_gui ? r->inplace_peak : 0.0f;
+        dvbridge_source_gui_in_place(r->source_packer, inplace);
         /* (Hades: and the key of its composite, for the GUI cache) */
-        dvbridge_source_drawn_key(r->source_packer, r->drawn_gui ? r->drawn_key : 0);
+        dvbridge_source_drawn_key(r->source_packer,
+                                  r->drawn_gui && inplace <= 0.0f ? r->drawn_key : 0);
         if (fbo)
             timer_begin(r, TIMER_PICTURE);
         ok = fbo && dvbridge_source_picture(r->source_packer, transport_params(r), r->pack_luma,
@@ -1356,8 +1364,10 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
     }
     restore_gl_state(&state);
     /* Hades: what was to be drawn over this frame (dvbridge_render_set_drawn()) is this frame's */
-    if (r)
+    if (r) {
         r->drawn_gui = 0;
+        r->inplace_peak = 0.0f;
+    }
     return ok;
 }
 
@@ -1370,6 +1380,7 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
         /* (Hades: nothing is drawn over a frame drawn directly; a frame that is composed after
          * this one was refused is told again) */
         r->drawn_gui = 0;
+        r->inplace_peak = 0.0f;
     }
     /* (Hades: the converted transport's direct way also needs quad operations and a picture that
      * fills the raster, which render() checks: the source transport packs a picture drawn at its own
@@ -2437,6 +2448,22 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *r, unsigned gui, int wi
     r->drawn_gui = gui;
     r->drawn_w = width;
     r->drawn_h = height;
+}
+
+void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *r, float peak)
+{
+    if (r)
+        r->inplace_peak = peak;
+}
+
+bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *r)
+{
+    return r && r->ready && r->source && dvbridge_source_gui_in_placed(r->source_packer);
+}
+
+bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *r)
+{
+    return r && dvbridge_source_can_gui_in_place(r->source_packer);
 }
 
 void dvbridge_render_use_gui_cache(struct dvbridge_renderer *r, bool use)
