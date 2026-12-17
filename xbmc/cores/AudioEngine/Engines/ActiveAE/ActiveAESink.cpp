@@ -10,12 +10,12 @@
 
 #include "ActiveAE.h"
 #include "ActiveAEFollowDisplay.h"
+#include "ServiceBroker.h"
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Sinks/AESinkNULL.h"
 #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
-#include "ServiceBroker.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/EndianSwap.h"
@@ -55,7 +55,8 @@ void CActiveAESink::Start()
 {
   if (!IsRunning())
   {
-    // a lock of the clocks that a crash of Kodi left lets go here, whatever the setting says; with no
+    // a lock of the clocks that a crash of Kodi left lets go here, whatever the setting says; with
+    // no
     // marker (the usual case) this reads one file that is not there
     if (const auto said = AE::GPUHOLD::RecoverStale(GPU_HOLD_MARKER))
       CLog::Log(LOGINFO, "GPU clock hold: {}", *said);
@@ -1373,19 +1374,19 @@ void CActiveAESink::UpdateGpuHold(bool passthrough)
   request.setting = setting;
   request.passthrough = passthrough && !m_extReserved;
   const auto type = m_requestedFormat.m_streamInfo.m_type;
-  request.hdFormat = type == CAEStreamInfo::STREAM_TYPE_TRUEHD ||
-                     type == CAEStreamInfo::STREAM_TYPE_DTSHD ||
-                     type == CAEStreamInfo::STREAM_TYPE_DTSHD_MA ||
-                     type == CAEStreamInfo::STREAM_TYPE_EAC3;
+  request.hdFormat =
+      type == CAEStreamInfo::STREAM_TYPE_TRUEHD || type == CAEStreamInfo::STREAM_TYPE_DTSHD ||
+      type == CAEStreamInfo::STREAM_TYPE_DTSHD_MA || type == CAEStreamInfo::STREAM_TYPE_EAC3;
   std::optional<std::string> gpu;
   if (request.setting && request.passthrough && request.hdFormat)
   {
     gpu = AE::GPUHOLD::NvidiaGpuOfAudio(std::string(), m_device);
     if (!gpu)
-      CLog::Log(LOGINFO,
-                "GPU clock hold: the sound of {} is not on an NVIDIA graphics card that runs with the "
-                "NVIDIA driver: no clocks are kept",
-                m_device);
+      CLog::Log(
+          LOGINFO,
+          "GPU clock hold: the sound of {} is not on an NVIDIA graphics card that runs with the "
+          "NVIDIA driver: no clocks are kept",
+          m_device);
   }
   request.nvidiaGpu = gpu.has_value();
 

@@ -67,9 +67,12 @@ public:
   //!        (SupportsHdmi14b()): the kernel makes it for the mode of each commit; for nvidia-drm it
   //!        is made here, and again by Stage() for the mode of a commit that changes it. Never with
   //!        lowLatency.
-  //! \param hdr10Tunnel Hades: the tunnel carries HDR (HDR10, HLG, HDR10+) as YCbCr 4:2:2 at 12 bits
-  //!        (SupportsHdr10Tunnel()): no Dolby VSIF, and the HDR metadata of the stream is the output's,
-  //!        as Kodi sets it: it is not captured, and not set to 0. Never with lowLatency or hdmi14b.
+  //! \param hdr10Tunnel Hades: the tunnel carries HDR (HDR10, HLG, HDR10+) as YCbCr 4:2:2 at 12
+  //! bits
+  //!        (SupportsHdr10Tunnel()): no Dolby VSIF, and the HDR metadata of the stream is the
+  //!        output's,
+  //!        as Kodi sets it: it is not captured, and not set to 0. Never with lowLatency or
+  //!        hdmi14b.
   bool Capture(CDRMAtomic& drm,
                uint64_t ownVsif = 0,
                bool lowLatency = false,
@@ -101,7 +104,8 @@ public:
   Backend CapturedBackend() const { return m_backend; }
   //! Hades: the captured output sends Dolby Vision Low-Latency
   bool CapturedLowLatency() const { return Captured() && m_lowLatency; }
-  //! Hades: the captured output sends HDR over the tunnel (Capture(): hdr10Tunnel), not Dolby Vision
+  //! Hades: the captured output sends HDR over the tunnel (Capture(): hdr10Tunnel), not Dolby
+  //! Vision
   bool CapturedHdr10Tunnel() const { return Captured() && m_hdr10Tunnel; }
   //! Hades: the captured output signals Dolby Vision with the HDMI 1.4b vendor InfoFrame
   bool CapturedHdmi14b() const { return Captured() && m_hdmi14b; }

@@ -17,17 +17,27 @@ namespace KODI::WINDOWING::GBM::HDR10_TUNNEL
 /*!
  * \brief Hades: whether HDR over the tunnel keeps up with its display, by what its frames cost
  *
- * The tunnel draws each picture with libplacebo into a 3840x2160 picture in 32-bit floats, composites the
- * GUI over it and packs it, which costs what native Dolby Vision costs: on a small graphics processor at
- * 3840x2160 and 50 or 60 Hz that may be more than the ordinary output, which is cheap. Where it does not
- * keep up, the video must go back to the ordinary output, and not come back for that mode in this session.
+ * The tunnel draws each picture with libplacebo into a 3840x2160 picture in 32-bit floats,
+ * composites the
+ * GUI over it and packs it, which costs what native Dolby Vision costs: on a small graphics
+ * processor at
+ * 3840x2160 and 50 or 60 Hz that may be more than the ordinary output, which is cheap. Where it
+ * does not
+ * keep up, the video must go back to the ordinary output, and not come back for that mode in this
+ * session.
  *
- * Every frame gives the GPU time of its work (the timer queries of GL_EXT_disjoint_timer_query) and the
- * period of the refresh. A frame is late when it takes more than BUDGET of the period (it must also leave
- * room for the other work of the GPU and the flip). The first WARMUP frames are not counted (the programs
- * are compiled, the first pictures are made); after them, a sliding window of the last WINDOW frames
- * decides: with TRIP of them late, or with an average above the whole period, the tunnel does not keep up.
- * A frame that could not be shown counts as late, with the period as its time. A verdict, once given, stays
+ * Every frame gives the GPU time of its work (the timer queries of GL_EXT_disjoint_timer_query) and
+ * the
+ * period of the refresh. A frame is late when it takes more than BUDGET of the period (it must also
+ * leave
+ * room for the other work of the GPU and the flip). The first WARMUP frames are not counted (the
+ * programs
+ * are compiled, the first pictures are made); after them, a sliding window of the last WINDOW
+ * frames
+ * decides: with TRIP of them late, or with an average above the whole period, the tunnel does not
+ * keep up.
+ * A frame that could not be shown counts as late, with the period as its time. A verdict, once
+ * given, stays
  * until Reset(). No GL here, so that a test runs it on the host with timings that it makes up.
  */
 class CHdr10TunnelGuard
@@ -49,7 +59,8 @@ public:
 
   void Reset() { *this = CHdr10TunnelGuard(); }
 
-  //! A frame of the tunnel that took gpuMs, in a refresh of periodMs. True from the frame that the window
+  //! A frame of the tunnel that took gpuMs, in a refresh of periodMs. True from the frame that the
+  //! window
   //! says cannot keep up on (a period that is not known, 0 or less, never says it).
   bool Frame(double gpuMs, double periodMs)
   {

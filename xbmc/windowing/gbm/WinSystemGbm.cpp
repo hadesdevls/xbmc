@@ -29,9 +29,9 @@
 #include "drm/DVBridgeLink.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
+#include "OutputFormat.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
-#include "OutputFormat.h"
 #include "drm/DVBridgeState.h"
 #include "drm/DVConverter.h"
 #endif
@@ -1707,7 +1707,7 @@ void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
             "DVBridge: {} can carry Dolby Vision through the DisplayPort to HDMI converter of the "
             "board (DVBRIDGE_DV_CONVERTER is {}): {}",
             connector.GetName(), *verdict < 4 ? names[*verdict] : "unknown",
-            *verdict == 0 ? "no such converter is behind the port now"
+            *verdict == 0   ? "no such converter is behind the port now"
             : *verdict == 2 ? "the board is on the list of those where it was seen working: "
                               "offered by default"
             : *verdict == 3 ? "the kernel takes every converter as verified (dv_pcon=1): offered "
@@ -1721,7 +1721,8 @@ int CWinSystemGbm::DVConverterUse() const
   int use = m_dvConverterUse;
   if (use < 0)
   {
-    // not read yet (no video has started): as the setting says now (automatic where it is not there)
+    // not read yet (no video has started): as the setting says now (automatic where it is not
+    // there)
     const auto component = CServiceBroker::GetSettingsComponent();
     const auto settings = component ? component->GetSettings() : nullptr;
     use = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTER)
@@ -1899,15 +1900,16 @@ void CWinSystemGbm::DisableHdr10Tunnel(const char* reason, const char* code)
   const std::vector<std::string> refused = drm ? drm->DVRefused() : std::vector<std::string>{};
   if (m_hdr10TunnelDisabled.exchange(true))
     return;
-  CLog::Log(LOGERROR,
-            "DVBridge: HDR over the tunnel is turned off: {}{}{}; the video continues on the ordinary "
-            "output, and it is not tried again until the display changes (Dolby Vision is not "
-            "affected)",
-            reason,
-            refused.empty() ? std::string()
-                            : " (the driver refused it for: " + DVBRIDGE::REFUSED::Join(refused) +
-                                  "; the kernel log says what it found)",
-            code ? std::string(" [") + code + "]" : std::string());
+  CLog::Log(
+      LOGERROR,
+      "DVBridge: HDR over the tunnel is turned off: {}{}{}; the video continues on the ordinary "
+      "output, and it is not tried again until the display changes (Dolby Vision is not "
+      "affected)",
+      reason,
+      refused.empty() ? std::string()
+                      : " (the driver refused it for: " + DVBRIDGE::REFUSED::Join(refused) +
+                            "; the kernel log says what it found)",
+      code ? std::string(" [") + code + "]" : std::string());
 }
 
 void CWinSystemGbm::DisableNativeDVOutput(const char* reason, const char* code)
@@ -1969,9 +1971,10 @@ bool CWinSystemGbm::DVNewVideo()
     m_dvConverterUse = -1;
     const int now = DVConverterUse();
     if (before >= 0 && now != before)
-      CLog::Log(LOGINFO,
-                "DVBridge: Dolby Vision through a display converter is {} in the settings",
-                now == 1 ? "on" : now == 2 ? "off" : "automatic (boards where it was seen working)");
+      CLog::Log(LOGINFO, "DVBridge: Dolby Vision through a display converter is {} in the settings",
+                now == 1   ? "on"
+                : now == 2 ? "off"
+                           : "automatic (boards where it was seen working)");
   }
   // Hades: and Dolby Vision Low-Latency
   {
@@ -3892,9 +3895,9 @@ void CWinSystemGbm::StageHdmiVrrOff()
     m_hdmiVrrOffWanted = false;
     return;
   }
-  const auto value = CHdmiVrrOff::Stage(drm->ModesetPending(), m_hdmiVrrOffWanted,
-                                        connector->GetPropertyValue(CHdmiVrrOff::PROPERTY),
-                                        NativeDVOutputInUse());
+  const auto value =
+      CHdmiVrrOff::Stage(drm->ModesetPending(), m_hdmiVrrOffWanted,
+                         connector->GetPropertyValue(CHdmiVrrOff::PROPERTY), NativeDVOutputInUse());
   if (value && drm->AddProperty(connector, CHdmiVrrOff::PROPERTY, *value))
     m_hdmiVrrOffStaged = value;
 }
@@ -4655,19 +4658,20 @@ void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
   m_maxBitsChoice = limits && limits->second >= 8 && !m_hdrDepthChoice;
   if (m_outputFormatChoice || m_maxBitsChoice)
   {
-    const auto format = m_outputFormatChoice ? connector.ReadPropertyValue(m_formatProperty)
-                                             : std::nullopt;
-    const auto name = format ? connector.GetPropertyEnumName(m_formatProperty, *format)
-                             : std::nullopt;
-    CLog::Log(LOGINFO,
-              "Output format: {}: the choice of the colour format is {}{}; the choice of the depth of "
-              "the link is {} (\"max bpc\" {} to {}); \"Automatic\" adds nothing to any request",
-              connector.GetName(),
-              m_outputFormatChoice ? (std::string("there (") + m_formatProperty + ")")
-                                   : std::string("not there (no \"color format\")"),
-              name ? std::string(", the connector has \"") + *name + "\"" : std::string(),
-              m_maxBitsChoice ? "there" : "not there", limits ? limits->first : 0,
-              limits ? limits->second : 0);
+    const auto format =
+        m_outputFormatChoice ? connector.ReadPropertyValue(m_formatProperty) : std::nullopt;
+    const auto name =
+        format ? connector.GetPropertyEnumName(m_formatProperty, *format) : std::nullopt;
+    CLog::Log(
+        LOGINFO,
+        "Output format: {}: the choice of the colour format is {}{}; the choice of the depth of "
+        "the link is {} (\"max bpc\" {} to {}); \"Automatic\" adds nothing to any request",
+        connector.GetName(),
+        m_outputFormatChoice ? (std::string("there (") + m_formatProperty + ")")
+                             : std::string("not there (no \"color format\")"),
+        name ? std::string(", the connector has \"") + *name + "\"" : std::string(),
+        m_maxBitsChoice ? "there" : "not there", limits ? limits->first : 0,
+        limits ? limits->second : 0);
   }
 }
 
@@ -4694,7 +4698,8 @@ void CWinSystemGbm::AddHdr422(CDRMAtomic& drm, CDRMConnector& connector)
     return;
   OUTPUT_FORMAT::Hdr422Input in;
   in.setting = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRMOREBITS);
-  in.hdrHeldAt8 = m_hdrDepthChoice && settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH) == 8;
+  in.hdrHeldAt8 =
+      m_hdrDepthChoice && settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH) == 8;
   in.property = true;
   in.hdmi = connector.GetType() == "HDMI-A";
   in.hdrSent = true;
@@ -4734,36 +4739,40 @@ void CWinSystemGbm::StageOutputFormat()
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!connector || !settings)
     return;
-  // (a request that carries it already, as HDR as YCbCr 4:2:2 does (AddHdr422()), is not changed here)
+  // (a request that carries it already, as HDR as YCbCr 4:2:2 does (AddHdr422()), is not changed
+  // here)
   if (drm->RequestValue(connector, m_formatProperty.c_str()))
     return;
   const auto format = OUTPUT_FORMAT::FormatOfSetting(
       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT));
   const std::string valueName = FormatValueName(format);
-  const auto chosen = valueName.empty() ? std::nullopt
-                                        : connector->GetPropertyEnumValue(m_formatProperty, valueName);
+  const auto chosen = valueName.empty()
+                          ? std::nullopt
+                          : connector->GetPropertyEnumValue(m_formatProperty, valueName);
   if (!chosen && format != OUTPUT_FORMAT::Format::AUTO)
   {
     const std::string told = std::string(OUTPUT_FORMAT::LogName(format));
     if (m_formatNoValueTold != told)
     {
       m_formatNoValueTold = told;
-      CLog::Log(LOGWARNING,
-                "Output format: the driver of {} has no {} for \"{}\" ({}): the output goes as with "
-                "\"Automatic\"",
-                connector->GetName(), m_formatProperty, told,
-                m_formatNvidia ? "NVIDIA's property has RGB, YCbCr 4:4:4 and 4:2:2 only; the driver "
-                                 "chooses 4:2:0 itself where a mode needs it"
-                               : "not among its values");
+      CLog::Log(
+          LOGWARNING,
+          "Output format: the driver of {} has no {} for \"{}\" ({}): the output goes as with "
+          "\"Automatic\"",
+          connector->GetName(), m_formatProperty, told,
+          m_formatNvidia ? "NVIDIA's property has RGB, YCbCr 4:4:4 and 4:2:2 only; the driver "
+                           "chooses 4:2:0 itself where a mode needs it"
+                         : "not among its values");
     }
   }
   const std::string key = OutputModeKey() + ":" + std::to_string(static_cast<int>(format));
-  const auto value =
-      OUTPUT_FORMAT::Stage(drm->ModesetPending(), NativeDVOutputInUse(), true, chosen,
-                           connector->GetPropertyValue(m_formatProperty),
-                           m_formatRefusedKey == key);
-  const auto autoValue = connector->GetPropertyEnumValue(m_formatProperty, m_formatNvidia ? "auto" : "AUTO");
-  if (value && autoValue && drm->AddSoftProperty(connector, m_formatProperty.c_str(), *value, *autoValue))
+  const auto value = OUTPUT_FORMAT::Stage(drm->ModesetPending(), NativeDVOutputInUse(), true,
+                                          chosen, connector->GetPropertyValue(m_formatProperty),
+                                          m_formatRefusedKey == key);
+  const auto autoValue =
+      connector->GetPropertyEnumValue(m_formatProperty, m_formatNvidia ? "auto" : "AUTO");
+  if (value && autoValue &&
+      drm->AddSoftProperty(connector, m_formatProperty.c_str(), *value, *autoValue))
   {
     m_formatStaged = value;
     m_formatStagedKey = key;
@@ -4896,18 +4905,19 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
   }
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
-  // Hades: the depth of the link that the user chose (OutputFormat.h): theirs, in the request that sets
+  // Hades: the depth of the link that the user chose (OutputFormat.h): theirs, in the request that
+  // sets
   // the head, instead of what is decided below
   if (connector && m_maxBitsChoice)
   {
     const auto component = CServiceBroker::GetSettingsComponent();
     const auto settings = component ? component->GetSettings() : nullptr;
     const auto limits = connector->GetRangePropertyLimits("max bpc");
-    const uint64_t wanted =
-        settings && limits
-            ? OUTPUT_FORMAT::BitsWanted(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMAXBPC),
-                                        limits->first, limits->second)
-            : 0;
+    const uint64_t wanted = settings && limits
+                                ? OUTPUT_FORMAT::BitsWanted(
+                                      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMAXBPC),
+                                      limits->first, limits->second)
+                                : 0;
     if (wanted)
     {
       if (NativeDVOutputInUse() && !transportEnds)
@@ -4917,16 +4927,17 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
           drm->RequestValue(connector, "max bpc")
               .value_or(connector->GetPropertyValue("max bpc").value_or(m_linkDepth.maximum));
       const std::string key = OutputModeKey() + ":" + std::to_string(wanted);
-      const auto step = OUTPUT_FORMAT::BitsFor(wanted, current, setsHead || firstCommit,
-                                               m_bitsRefusedKey == key);
+      const auto step =
+          OUTPUT_FORMAT::BitsFor(wanted, current, setsHead || firstCommit, m_bitsRefusedKey == key);
       if (step.maxBpc && drm->AddSoftProperty(connector, "max bpc", *step.maxBpc, current))
       {
         m_linkBpc = *step.maxBpc;
         m_bitsStagedKey = key;
-        CLog::Log(LOGINFO,
-                  "Output depth: \"max bpc\" {} on {} by the setting (it had {}) {}; the kernel log "
-                  "says how the link goes",
-                  *step.maxBpc, connector->GetName(), current, with);
+        CLog::Log(
+            LOGINFO,
+            "Output depth: \"max bpc\" {} on {} by the setting (it had {}) {}; the kernel log "
+            "says how the link goes",
+            *step.maxBpc, connector->GetName(), current, with);
       }
       return;
     }
@@ -4989,12 +5000,13 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
     if (step.raises)
       drm->AllowModeset();
     if (step.restores)
-      CLog::Log(LOGWARNING,
-                "Output depth: \"max bpc\" was {} on {} when Kodi took the output (the driver gives "
-                "{}: a program that had the output before Kodi, such as a Wayland session, left it "
-                "lower, which holds HDR at RGB of 8 bits): it is put back to {} with the first mode "
-                "set",
-                current, connector->GetName(), m_linkDepth.maximum, *step.maxBpc);
+      CLog::Log(
+          LOGWARNING,
+          "Output depth: \"max bpc\" was {} on {} when Kodi took the output (the driver gives "
+          "{}: a program that had the output before Kodi, such as a Wayland session, left it "
+          "lower, which holds HDR at RGB of 8 bits): it is put back to {} with the first mode "
+          "set",
+          current, connector->GetName(), m_linkDepth.maximum, *step.maxBpc);
     else if (content == LinkContent::HDR && hdrSetting == 8)
       CLog::Log(LOGINFO, "HDR output: the link is held at 8 bits for HDR, as the setting \"HDR "
                          "output depth\" asks");
@@ -5063,18 +5075,16 @@ CHDROutputRead::Eotf CWinSystemGbm::ReadOutputEotf()
 CHDROutputRead::Eotf CWinSystemGbm::ReadOutputEotfOf(std::optional<uint64_t> id)
 {
   const int fd = m_DRM ? m_DRM->GetFileDescriptor() : -1;
-  return m_outputEotf.Get(id,
-                          [fd](uint64_t blobId)
-                          {
-                            std::unique_ptr<drmModePropertyBlobRes,
-                                            decltype(&drmModeFreePropertyBlob)>
-                                blob(fd >= 0 ? drmModeGetPropertyBlob(fd, static_cast<uint32_t>(blobId))
-                                             : nullptr,
-                                     &drmModeFreePropertyBlob);
-                            return blob ? CHDROutputRead::Parse(
-                                              static_cast<const uint8_t*>(blob->data), blob->length)
-                                        : CHDROutputRead::Eotf::UNREADABLE;
-                          });
+  return m_outputEotf.Get(
+      id,
+      [fd](uint64_t blobId)
+      {
+        std::unique_ptr<drmModePropertyBlobRes, decltype(&drmModeFreePropertyBlob)> blob(
+            fd >= 0 ? drmModeGetPropertyBlob(fd, static_cast<uint32_t>(blobId)) : nullptr,
+            &drmModeFreePropertyBlob);
+        return blob ? CHDROutputRead::Parse(static_cast<const uint8_t*>(blob->data), blob->length)
+                    : CHDROutputRead::Eotf::UNREADABLE;
+      });
 }
 
 void CWinSystemGbm::SettleHDR()
@@ -5098,20 +5108,18 @@ void CWinSystemGbm::SettleHDR()
   const KODI::UTILS::Eotf asked = m_eotf;
   // (Hades: what the request asked for, for CHDRSignal::EndRetry)
   const std::optional<uint64_t> askedValue = m_queuedHdrMetadata;
-  const auto settled =
-      CHDRSignal::Settle(m_eotf, m_hdrBlob, m_queuedHdrMetadata, m_hdrBefore,
-                         drm->RequestGeneration(),
-                         [this, connector]
-                         {
-                           const auto id = connector
-                                               ? connector->ReadPropertyValue("HDR_OUTPUT_METADATA")
-                                               : std::optional<uint64_t>{};
-                           // (Hades: where the kernel is asked, its blob is read too, once for
-                           // each id: what the labels of the output say, ReadOutputEotf())
-                           if (id)
-                             ReadOutputEotfOf(id);
-                           return id;
-                         });
+  const auto settled = CHDRSignal::Settle(
+      m_eotf, m_hdrBlob, m_queuedHdrMetadata, m_hdrBefore, drm->RequestGeneration(),
+      [this, connector]
+      {
+        const auto id = connector ? connector->ReadPropertyValue("HDR_OUTPUT_METADATA")
+                                  : std::optional<uint64_t>{};
+        // (Hades: where the kernel is asked, its blob is read too, once for
+        // each id: what the labels of the output say, ReadOutputEotf())
+        if (id)
+          ReadOutputEotfOf(id);
+        return id;
+      });
   const auto name = [](KODI::UTILS::Eotf eotf)
   {
     return eotf == KODI::UTILS::Eotf::PQ    ? "PQ"

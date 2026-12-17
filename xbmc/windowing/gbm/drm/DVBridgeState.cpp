@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "DVBridgeState.h"
 
+#include "DRMAtomic.h"
+#include "DRMConnector.h"
 #include "NvidiaDualMode.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
 #include "windowing/gbm/HdmiVrrOff.h"
 #include "windowing/gbm/OutputFormat.h"
-#include "DRMAtomic.h"
-#include "DRMConnector.h"
 
 #include <atomic>
 #include <cstdint>
@@ -152,7 +152,8 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
     drm.AddProperty(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 0);
   if (kernel && connector->SupportsProperty("DVBRIDGE_DV_HDMI14B_LAB"))
     drm.AddProperty(connector, "DVBRIDGE_DV_HDMI14B_LAB", 0);
-  // (Hades: ... and HDR over the tunnel, whose own HDR metadata is Kodi's, not left by the transport)
+  // (Hades: ... and HDR over the tunnel, whose own HDR metadata is Kodi's, not left by the
+  // transport)
   if (kernel && connector->SupportsProperty("DVBRIDGE_HDR10_TUNNEL_LAB"))
     drm.AddProperty(connector, "DVBRIDGE_HDR10_TUNNEL_LAB", 0);
   if (nvidia)
@@ -213,7 +214,8 @@ bool CDVBridgeState::Capture(
   // the two together)
   if (hdmi14b && lowLatency)
     return fail("Low-Latency and the HDMI 1.4b signalling are asked for together");
-  // Hades: HDR over the tunnel is none of the Dolby Vision signals, and only the kernel's backends have it
+  // Hades: HDR over the tunnel is none of the Dolby Vision signals, and only the kernel's backends
+  // have it
   if (hdr10Tunnel && (lowLatency || hdmi14b))
     return fail("HDR over the tunnel is asked for together with a Dolby Vision signal");
   if (hdr10Tunnel && !SupportsHdr10Tunnel(*connector))
@@ -284,8 +286,10 @@ bool CDVBridgeState::Capture(
         // Hades: ... or is signalled with the HDMI 1.4b vendor InfoFrame, which the kernel makes
         // for the mode of each commit
         (hdmi14b && !save(connector, "DVBRIDGE_DV_HDMI14B_LAB", 1, true, false)) ||
-        // Hades: ... or carries HDR: the kernel then requires the HDR metadata that Kodi sets for the
-        // stream (HDR_OUTPUT_METADATA, which is not captured: the transport's 0 would be refused), and
+        // Hades: ... or carries HDR: the kernel then requires the HDR metadata that Kodi sets for
+        // the
+        // stream (HDR_OUTPUT_METADATA, which is not captured: the transport's 0 would be refused),
+        // and
         // sends no Dolby VSIF
         (hdr10Tunnel && !save(connector, "DVBRIDGE_HDR10_TUNNEL_LAB", 1, true, false)) ||
         (!hdr10Tunnel && !save(connector, "HDR_OUTPUT_METADATA", 0, false, true)) ||
@@ -347,12 +351,14 @@ bool CDVBridgeState::Capture(
     if ((lowLatency && !save(connector, "NV_HDMI_DV_LOW_LATENCY", 1, true, false)) ||
         (hdmi14b && !save(connector, "NV_HDMI_DV_HDMI14B", 1, true, false)) ||
         // Hades: HDMI VRR left off while the transport is on, where nvidia-drm has the property
-        // (Turing and Ampere: CHdmiVrrOff); not required, and put back with the end of the transport
+        // (Turing and Ampere: CHdmiVrrOff); not required, and put back with the end of the
+        // transport
         !save(connector, CHdmiVrrOff::PROPERTY, 1, false, false) ||
         !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "dithering mode", 0, true, false, "off") ||
-        // Hades: the tunnel is RGB: NVIDIA's colour format (driver 620) is "auto" with it, and what the
+        // Hades: the tunnel is RGB: NVIDIA's colour format (driver 620) is "auto" with it, and what
+        // the
         // user chose, or another program left, is put back with its end
         !save(connector, OUTPUT_FORMAT::PROPERTY_NVIDIA, 0, false, false, "auto") ||
         !save(connector, "Colorspace", 0, true, false, "Default") ||

@@ -19,20 +19,25 @@
  * fragment outside the scissor rectangle is discarded; the rasterisation of a primitive, section
  * 3.5, does not depend on it, so the window coordinates and the varyings of each fragment are those
  * of the draw without it). The bytes inside
- * the rectangles are the whole quad's, and outside them the whole quad writes nothing (it discards).
+ * the rectangles are the whole quad's, and outside them the whole quad writes nothing (it
+ * discards).
  * Rectangles of tiles are disjoint, so no fragment is drawn twice (it would blend twice). */
 #ifndef DVBRIDGE_TILES_H
 #define DVBRIDGE_TILES_H
 #include <stdint.h>
 
 #define DVBRIDGE_TILE_RECTS_MAX 24
-/* the tiles of the raster of the source transport: DVBRIDGE_SOURCE_TILE x DVBRIDGE_SOURCE_TILE pixels, in
- * DVBRIDGE_SOURCE_TILE_COLUMNS columns and DVBRIDGE_SOURCE_TILE_ROWS rows (dvbridge_source.c checks them) */
+/* the tiles of the raster of the source transport: DVBRIDGE_SOURCE_TILE x DVBRIDGE_SOURCE_TILE
+   pixels, in
+ * DVBRIDGE_SOURCE_TILE_COLUMNS columns and DVBRIDGE_SOURCE_TILE_ROWS rows (dvbridge_source.c checks
+ * them) */
 #define DVBRIDGE_SOURCE_TILE 16
 #define DVBRIDGE_SOURCE_TILE_COLUMNS 240
 #define DVBRIDGE_SOURCE_TILE_ROWS 135
-/* the tiles of the raster of the source transport: DVBRIDGE_SOURCE_TILE x DVBRIDGE_SOURCE_TILE pixels, in
- * DVBRIDGE_SOURCE_TILE_COLUMNS columns and DVBRIDGE_SOURCE_TILE_ROWS rows (dvbridge_source.c checks them) */
+/* the tiles of the raster of the source transport: DVBRIDGE_SOURCE_TILE x DVBRIDGE_SOURCE_TILE
+   pixels, in
+ * DVBRIDGE_SOURCE_TILE_COLUMNS columns and DVBRIDGE_SOURCE_TILE_ROWS rows (dvbridge_source.c checks
+ * them) */
 #define DVBRIDGE_SOURCE_TILE 16
 #define DVBRIDGE_SOURCE_TILE_COLUMNS 240
 #define DVBRIDGE_SOURCE_TILE_ROWS 135

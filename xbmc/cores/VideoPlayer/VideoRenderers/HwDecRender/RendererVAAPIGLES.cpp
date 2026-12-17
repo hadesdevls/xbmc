@@ -235,7 +235,8 @@ bool CRendererVAAPIGLES::CanConvertDV(const VideoPicture& picture) const
   const auto* pic = dynamic_cast<const CVaapiRenderPicture*>(picture.videoBuffer);
   if (!pic || pic->procPic.videoSurface == VA_INVALID_ID || m_textureTarget != GL_TEXTURE_2D ||
       m_renderOrientation != 0 || picture.iWidth < 1 || picture.iHeight < 1 ||
-      !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight)))
+      !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
+                                  static_cast<int>(picture.iHeight)))
     return false;
   switch (pic->procPic.fourcc)
   {
@@ -297,23 +298,33 @@ int CRendererVAAPIGLES::RenderPlainMapping(int idx)
 
 int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)
 {
-  // Hades: an HDR picture of a VAAPI surface drawn as it is into the tunnel: its planes and its colour as
+  // Hades: an HDR picture of a VAAPI surface drawn as it is into the tunnel: its planes and its
+  // colour as
   // RenderPlainMapping() takes them, the place that Kodi gives it as for a picture mapped to SDR
   if (!m_isVAAPIBuffer || m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
     return -1;
-  auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-      CServiceBroker::GetWinSystem());
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   if (!window)
     return -1;
   const auto& buffer = m_buffers[idx];
   CDVBridgeGLES::Layer layer{};
   switch (m_vaapiFourcc)
   {
-    case VA_FOURCC_NV12: layer.layout = DVBRIDGE_NV12; break;
-    case VA_FOURCC_P010: layer.layout = DVBRIDGE_P010; break;
-    case VA_FOURCC_P012: layer.layout = DVBRIDGE_P012; break;
-    case VA_FOURCC_P016: layer.layout = DVBRIDGE_P016; break;
-    default: return -1;
+    case VA_FOURCC_NV12:
+      layer.layout = DVBRIDGE_NV12;
+      break;
+    case VA_FOURCC_P010:
+      layer.layout = DVBRIDGE_P010;
+      break;
+    case VA_FOURCC_P012:
+      layer.layout = DVBRIDGE_P012;
+      break;
+    case VA_FOURCC_P016:
+      layer.layout = DVBRIDGE_P016;
+      break;
+    default:
+      return -1;
   }
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
@@ -322,7 +333,7 @@ int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)
   {
     const auto& plane = buffer.fields[FIELD_FULL][p];
     layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
-                      static_cast<int>(plane.texheight)};
+                       static_cast<int>(plane.texheight)};
   }
   dvbridge_plain plain{};
   plain.hlg = buffer.m_srcColTransfer == AVCOL_TRC_ARIB_STD_B67;

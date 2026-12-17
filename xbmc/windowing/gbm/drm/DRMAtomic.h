@@ -67,7 +67,8 @@ public:
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
   FloatRefusal RefusedForBuffer(struct gbm_bo* bo) override;
   /*!
-   * \brief Hades: a property of the user's choice (the colour format, the depth of the link): added to
+   * \brief Hades: a property of the user's choice (the colour format, the depth of the link): added
+   * to
    *        the request, and where the driver refuses the request, tested again with \p instead
    *        for it (a mode that the driver cannot carry in that format must not stop the change of
    *        mode of a video). Cleared with each request: asked again with the next one.

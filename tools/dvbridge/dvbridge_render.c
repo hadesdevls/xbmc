@@ -76,9 +76,12 @@ struct dvbridge_renderer {
     bool hdr10_codes;
     /* Hades: its mapping to the display (dvbridge_render_hdr10_mapping()); off when calloc'd */
     struct dvbridge_hdr10_mapping hdr10_mapping;
-    /* Hades: HDR over the tunnel (dvbridge_render_set_tunnel()): the pictures of dvbridge_render_hdr10() and
-     * dvbridge_render_plain() are drawn into the 3840x2160 picture of the transport (rgb), as they are (or as
-     * mapped), and packed with no metadata; tunnel_frame: the last of them was drawn whole and is that frame */
+    /* Hades: HDR over the tunnel (dvbridge_render_set_tunnel()): the pictures of
+       dvbridge_render_hdr10() and
+     * dvbridge_render_plain() are drawn into the 3840x2160 picture of the transport (rgb), as they
+     * are (or as
+     * mapped), and packed with no metadata; tunnel_frame: the last of them was drawn whole and is
+     * that frame */
     bool tunnel, tunnel_frame;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
@@ -164,7 +167,8 @@ struct dvbridge_renderer {
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
     struct dvbridge_hdr10_mapping ll_mapping;
-    /* Hades: the trim pass (dvbridge_trims.h): the render in hand has one (trim_tried); one could not be drawn on
+    /* Hades: the trim pass (dvbridge_trims.h): the render in hand has one (trim_tried); one could
+       not be drawn on
      * this GPU, and pictures are mapped without it from here on (trim_failed; trim_retry()) */
     bool trim_tried, trim_failed;
     /* Hades: the table of the gamut mapping (dvbridge_render_set_gamut_table()): asked for, whether the
@@ -185,7 +189,8 @@ struct dvbridge_renderer {
  * take the colour; what captures read of it is clamped to 1. */
 #define PICTURE_ALPHA "2.0"
 
-/* Hades: the trim pass of a picture mapped to a display (dvbridge_trims.h): what the shader of the pass takes. */
+/* Hades: the trim pass of a picture mapped to a display (dvbridge_trims.h): what the shader of the
+   pass takes. */
 struct trim_pass {
     bool on, called;
     struct dvbridge_trim trim;
@@ -1346,10 +1351,14 @@ static const char WHY_DIRECT_TARGET[] = "the direct way has no picture or target
                                         "3840x2160 one of four 8-bit components, or the picture has overlays";
 static const char WHY_DIRECT_GL[] = "OpenGL raised an error while the picture was drawn directly into the transport";
 
-/* Hades: HLG sent as Dolby Vision (DVBRIDGE_BASE_HLG_TO_PQ): the picture is the planes of an HLG video
- * (BT.2020, the matrix for non-constant luminance, limited range: the stream is made so only where it is)
- * and libplacebo draws it to BT.2020 in ST 2084 as the display of DVBRIDGE_HLG_NOMINAL_PEAK shows it: the
- * same peak on both sides, so that nothing is tone mapped, and the primaries are the same. Its RPU (profile
+/* Hades: HLG sent as Dolby Vision (DVBRIDGE_BASE_HLG_TO_PQ): the picture is the planes of an HLG
+   video
+ * (BT.2020, the matrix for non-constant luminance, limited range: the stream is made so only where
+ * it is)
+ * and libplacebo draws it to BT.2020 in ST 2084 as the display of DVBRIDGE_HLG_NOMINAL_PEAK shows
+ * it: the
+ * same peak on both sides, so that nothing is tone mapped, and the primaries are the same. Its RPU
+ * (profile
  * 8.1) describes the picture that comes out, which is in ST 2084. */
 static void hlg_to_pq(struct pl_frame *image, struct pl_frame *target)
 {
@@ -1413,7 +1422,8 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
             }
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
-    /* Hades: HLG sent as Dolby Vision is a single layer: one with an enhancement layer is not drawn */
+    /* Hades: HLG sent as Dolby Vision is a single layer: one with an enhancement layer is not drawn
+        */
     if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ && el) {
         r->not_drawn = "a picture of HLG sent as Dolby Vision came with an enhancement layer";
         return false;
@@ -1517,11 +1527,16 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     struct trim_pass trim = {0};
     if (r->low_latency) {
         struct dvbridge_level1 level1;
-        /* Hades: an HLG picture (HLG sent as Dolby Vision) is mapped by the same path, from HLG: libplacebo
-         * shows it as BT.2100 says an HLG picture is shown on a display of the peak of the target (the system
-         * gamma of the OOTF follows that peak, libplacebo's pl_color_space_infer_map()), so nothing is
-         * tone mapped and the display's peak is where HLG signal 1.0 lands. The level 1 of the metadata,
-         * measured for the display of 1000 cd/m2, is not used to guide a mapping that has nothing to map. */
+        /* Hades: an HLG picture (HLG sent as Dolby Vision) is mapped by the same path, from HLG:
+           libplacebo
+         * shows it as BT.2100 says an HLG picture is shown on a display of the peak of the target
+         * (the system
+         * gamma of the OOTF follows that peak, libplacebo's pl_color_space_infer_map()), so nothing
+         * is
+         * tone mapped and the display's peak is where HLG signal 1.0 lands. The level 1 of the
+         * metadata,
+         * measured for the display of 1000 cd/m2, is not used to guide a mapping that has nothing
+         * to map. */
         map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color,
                        r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ
                            ? NULL
@@ -1563,8 +1578,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         .signature = packed            ? (mask.early_mask ? 0x4456425246555302ULL : 0x4456425246555301ULL)
                      : mask.low_latency ? (mask.early_mask ? 0x445642524c4c0002ULL : 0x445642524c4c0001ULL)
                                        : (mask.early_mask ? 0x445642524c350002ULL : 0x445642524c350001ULL)};
-    /* Hades: a Low-Latency render's trim pass (dvbridge_trims.h) is a hook of its own before the one above, which
-     * then blanks the bars, writes the test pattern, lifts the black and holds the peak over it (the pass is
+    /* Hades: a Low-Latency render's trim pass (dvbridge_trims.h) is a hook of its own before the
+       one above, which
+     * then blanks the bars, writes the test pattern, lifts the black and holds the peak over it
+     * (the pass is
      * neither over the bars nor under the pattern). The same hook as the HDR10 render's. */
     const struct pl_hook trim_hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &trim, .hook = trim_hook_run,
@@ -1807,7 +1824,8 @@ static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_para
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
 
-/* Hades: the trim pass (dvbridge_trims.h) of a picture mapped to a display, as a hook of its own on the output of
+/* Hades: the trim pass (dvbridge_trims.h) of a picture mapped to a display, as a hook of its own on
+   the output of
  * the render, before the clamp to the display's peak. */
 static struct pl_hook_res trim_hook_run(void *priv, const struct pl_hook_params *p)
 {
@@ -1997,9 +2015,12 @@ static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hd
     params->lut3d_size[2] = size[2];
 }
 
-/* Hades: the trim pass of the metadata of a picture mapped to a display (dvbridge_hdr10_mapping::trims): the pass
- * to draw, or false: none (the picture is mapped as before, bit for bit). The log notes (once each in a stream):
- * a pass drawn; a block of the display's target that changes nothing; level 2 blocks and none for the peak. */
+/* Hades: the trim pass of the metadata of a picture mapped to a display
+   (dvbridge_hdr10_mapping::trims): the pass
+ * to draw, or false: none (the picture is mapped as before, bit for bit). The log notes (once each
+ * in a stream):
+ * a pass drawn; a block of the display's target that changes nothing; level 2 blocks and none for
+ * the peak. */
 static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                          const void *metadata, size_t bytes, struct trim_pass *t)
 {
@@ -2021,7 +2042,8 @@ static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr1
         }
         return false;
     }
-    /* The container is BT.2020 for an HDR10 output and BT.709 for an SDR one; the display's own primaries are
+    /* The container is BT.2020 for an HDR10 output and BT.709 for an SDR one; the display's own
+       primaries are
      * inside it (what the gamut mapping wrote). Where they cannot be had, no pass. */
     const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
     float display[8], container[8];
@@ -2080,9 +2102,12 @@ static void gamut_table_kept(struct dvbridge_renderer *r, bool ok)
         r->gamut_fine_failed = false;
 }
 
-/* Hades: after a render with a trim pass that failed: whether to make it again without the pass (the pass is noted
- * as failed, for the rest of the stream, and the errors that libplacebo keeps reset). The caller makes it again;
- * if that fails as well, the pass was not why (trim_kept()). A picture is never lost to a pass that this GPU
+/* Hades: after a render with a trim pass that failed: whether to make it again without the pass
+   (the pass is noted
+ * as failed, for the rest of the stream, and the errors that libplacebo keeps reset). The caller
+ * makes it again;
+ * if that fails as well, the pass was not why (trim_kept()). A picture is never lost to a pass that
+ * this GPU
  * cannot draw. */
 static bool trim_retry(struct dvbridge_renderer *r, bool ok)
 {
@@ -2363,7 +2388,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* Hades: HDR over the tunnel: the area outside the place of the picture is black (the codes of
      * PQ 0, which the packer makes the black of the limited range of), as for a picture of Dolby
      * Vision that does not fill the raster; written when what is outside is not known to be black
-     * (a new texture, another place, something drawn over it) and not for a picture that fills it */
+     * (a new texture, another place, something drawn over it) and not for a picture that fills it
+     *  */
     struct dvbridge_geometry place = {.x = view.dst_x, .y = view.dst_y, .width = view.dst_width,
                                       .height = view.dst_height};
     const bool fills = view.dst_x == 0 && view.dst_y == 0 && view.dst_width == 3840 &&
@@ -2406,7 +2432,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
                   : ccm_composed ? DVBRIDGE_COMPOSED_CCM
                                  : DVBRIDGE_COMPOSED_RESHAPING;
     if (tunnel) {
-        /* (a frame that is drawn whole, or that failed, leaves what is outside a place not known) */
+        /* (a frame that is drawn whole, or that failed, leaves what is outside a place not known)
+            */
         if (fills || !ok)
             r->rgb_clean = false;
         r->ready = ok;
@@ -3175,7 +3202,8 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
 {
     if (r)
         r->gui_drawn = 0; /* (Hades: until a pack in the source transport says otherwise) */
-    /* Hades: HDR over the tunnel: the picture alone, in the layout of the converted transport, with no
+    /* Hades: HDR over the tunnel: the picture alone, in the layout of the converted transport, with
+       no
      * metadata in the chroma LSBs (the picture is HDR as the display takes it) */
     if (r && r->tunnel_frame) {
         if (!r->ready || r->packed || !r->rgb)
@@ -3288,7 +3316,8 @@ bool dvbridge_render_set_tunnel(struct dvbridge_renderer *r, bool tunnel)
         r->tunnel = tunnel;
         r->tunnel_frame = false;
         r->ready = false;
-        /* (what is outside a place is not known: the other kind of frame drew into the same texture) */
+        /* (what is outside a place is not known: the other kind of frame drew into the same
+           texture) */
         r->rgb_clean = false;
     }
     return true;

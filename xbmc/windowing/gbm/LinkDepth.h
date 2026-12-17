@@ -127,7 +127,8 @@ struct LinkDepthStep
  * \param setsHead the request sets the head again whatever its depth (see above)
  * \param firstCommit the first commit of Kodi on this output (it sets the head, so setsHead too):
  *        what it finds of "max bpc" is what the program before it left, which is put back to the
- *        kernel's own value where that is the top of the range (LinkDepthOutput::defaultsToMaximum),
+ *        kernel's own value where that is the top of the range
+ *        (LinkDepthOutput::defaultsToMaximum),
  *        in whatever way the link is held, so that a depth below the one of the driver's choice
  *        (10 where 12 goes) or one of 8 does not stay where Kodi asks for a picture that has more
  */

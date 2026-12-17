@@ -44,7 +44,8 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
  * not known). How the tones below the peak change depends on the curve; and libplacebo lowers a
  * whole shot a little when its brightest is above the peak (to a virtual target between the two),
  * more when its average is bright too. The creative trims of the metadata: level 2 is applied as
- * SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the target that a level 2 block is
+ * SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the target that a level 2 block
+ * is
  * for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); level 8 is not: no public document defines
  * what it does. */
 enum dvbridge_hdr10_gamut {
@@ -77,11 +78,16 @@ enum dvbridge_hdr10_target {
  * white of ITU-R BT.2408, which an SDR picture's white stands for in its conversions (libplacebo's
  * PL_COLOR_SDR_WHITE). A scene that is no brighter goes out as mastered. */
 #define DVBRIDGE_SDR_WHITE 203.0f
-/* Hades: the display that an SDR output is made for (videoscreen.hadesdvsdrtarget), as the white that it
- * shows in cd/m2 and the gamma of its EOTF. REFERENCE is the output as it always was (DVBRIDGE_SDR_WHITE,
- * the pure 2.4 power of BT.1886 with no black). BRIGHT_ROOM is a display that shows white at 300 cd/m2 with
- * gamma 2.2: the picture keeps the luminance that it was made for on a brighter display, so its codes are
- * lower. PROJECTOR is one that shows white at 100 cd/m2: the codes are higher and the highlights above its
+/* Hades: the display that an SDR output is made for (videoscreen.hadesdvsdrtarget), as the white
+   that it
+ * shows in cd/m2 and the gamma of its EOTF. REFERENCE is the output as it always was
+ * (DVBRIDGE_SDR_WHITE,
+ * the pure 2.4 power of BT.1886 with no black). BRIGHT_ROOM is a display that shows white at 300
+ * cd/m2 with
+ * gamma 2.2: the picture keeps the luminance that it was made for on a brighter display, so its
+ * codes are
+ * lower. PROJECTOR is one that shows white at 100 cd/m2: the codes are higher and the highlights
+ * above its
  * white are compressed (the BT.2390 curve maps the scene to that peak). */
 enum dvbridge_sdr_target {
     DVBRIDGE_SDR_TARGET_REFERENCE = 0,
@@ -111,11 +117,14 @@ struct dvbridge_hdr10_mapping {
      * source kept, as before, bit for bit. At most DVBRIDGE_HDR10_BLACK_MAX. A mapping of a picture for output
      * as HDR10 (dvbridge_render_hdr10_mapping()) does not apply it. */
     float black;
-    /* Hades: an SDR target with the pure 2.2 power as its EOTF, not BT.1886's 2.4 (dvbridge_sdr_mapping_for()).
+    /* Hades: an SDR target with the pure 2.2 power as its EOTF, not BT.1886's 2.4
+       (dvbridge_sdr_mapping_for()).
      * Of an SDR target only. false where nothing sets it: as before, bit for bit. */
     bool gamma22;
-    /* Hades: the trim pass (level 2) of a picture's metadata is applied where one is for this display's peak
-     * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for bit. */
+    /* Hades: the trim pass (level 2) of a picture's metadata is applied where one is for this
+       display's peak
+     * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for
+     * bit. */
     bool trims;
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
@@ -167,8 +176,10 @@ const char *dvbridge_map_color_refused(const void *metadata, size_t bytes);
 #define DVBRIDGE_LEVEL1_EFFECTIVE 1
 bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbridge_level1 *out);
 /* Hades: the trim pass of the metadata of a picture for a display whose peak is `peak` cd/m2
- * (dvbridge_trims.h says which block and why). false: the metadata do not read. true: out->found says
- * whether a block of that target was found (out->blocks: how many level 2 blocks there are), out->active
+ * (dvbridge_trims.h says which block and why). false: the metadata do not read. true: out->found
+ * says
+ * whether a block of that target was found (out->blocks: how many level 2 blocks there are),
+ * out->active
  * whether it changes the picture (a block of all codes 2048 does not). */
 bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out);
 #endif
