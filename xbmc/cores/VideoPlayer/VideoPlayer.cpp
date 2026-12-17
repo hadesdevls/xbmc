@@ -6041,8 +6041,11 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
       if (res != gfx.GetVideoResolution())
       {
         const KODI::WINDOWING::CVideoModeChange::CScope playerSetsMode; // (Hades: as above)
-        gfx.SetVideoResolution(res, false);
+        // (Hades: and, as above, not waited for once CloseFile() waits for this thread)
+        gfx.SetVideoResolution(res, false, &GetStopEvent());
       }
+      if (m_bStop)
+        return false;
     }
 #endif
   }

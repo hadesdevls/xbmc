@@ -409,8 +409,13 @@ void CGraphicContext::SetVideoResolution(RESOLUTION res, bool forceUpdate, CEven
   }
   else if (abortEvent)
   {
-    CServiceBroker::GetAppMessenger()->SendMsgAbortable(TMSG_SETVIDEORESOLUTION, res,
-                                                        forceUpdate ? 1 : 0, nullptr, *abortEvent);
+    // (Hades: said, for the logs of a test: a stop that came before the switch was made)
+    if (!CServiceBroker::GetAppMessenger()->SendMsgAbortable(
+            TMSG_SETVIDEORESOLUTION, res, forceUpdate ? 1 : 0, nullptr, *abortEvent))
+      CLog::Log(LOGINFO,
+                "CGraphicContext::SetVideoResolution: the change to resolution {} was not made: "
+                "the thread that asked for it is stopping",
+                static_cast<int>(res));
   }
   else
   {
