@@ -280,6 +280,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     // again
     const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture, sdr);
     m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
+    // Hades: its gamut mapping table made ahead, while the first picture is decoded
+    dvWindow->DVConversionAhead(true);
     m_dvConvertMapped = mapping.enabled;
     // Hades: ... and to SDR, whether the bridge can map its base layer there, for a picture that
     // cannot be reconstructed
@@ -295,6 +297,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     dvWindow->TakeDVConversionMapping(picture, true, true);
     CDVBridgeGLES::ConversionOutputSdr(picture, hdr10);
+    dvWindow->DVConversionAhead(false);
   }
   // Hades: or an HDR10 or HDR10+ picture adapted to the display (videoscreen.hadeshdr10adapt),
   // drawn the same way to its peak, on an output that takes HDR10: set up for HDR10 told that peak
@@ -303,6 +306,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     const dvbridge_hdr10_mapping mapping = dvWindow->TakeHdr10AdaptMapping(picture);
     adapt = CDVBridgeGLES::ConversionOutputAdapted(picture, hdr10, mapping);
+    if (adapt)
+      dvWindow->DVConversionAhead(false);
     if (!adapt)
       DVBRIDGE::PlainMappingFailed("no mapping to the display could be made of it");
   }

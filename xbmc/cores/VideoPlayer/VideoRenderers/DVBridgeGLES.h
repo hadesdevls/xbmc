@@ -598,6 +598,12 @@ private:
   //! Hades: which gamut mapping table the last mapping took, when that is new (once for a table
   //! and its format)
   void LogGamutTable();
+  //! Hades: whether the gamut mapping table of a mapping to the display is made ahead, as
+  //! advancedsettings.xml says (dvgamutahead; with a renderer that has just been made)
+  void UseGamutAheadSetting();
+  //! Hades: how the gamut mapping table that libplacebo took was made (ahead, on a thread of its
+  //! own, or while a picture waited for it), once for each table it takes
+  void LogGamutMade();
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
   void TakeStaleGLErrors(const char* before);
@@ -626,6 +632,8 @@ private:
   bool m_ccmComposer = true; //!< Hades: see UseComposer()
   bool m_fineGamut = false; //!< Hades: see UseGamutTable()
   bool m_gamutLogged = false; //!< Hades: see LogGamutTable()
+  bool m_gamutAhead = true; //!< Hades: see UseGamutAheadSetting()
+  unsigned int m_gamutMadeLogged = 0; //!< Hades: see LogGamutMade()
   dvbridge_gamut_table m_gamutLast{};
   DVBRIDGE::DiagnosticFailures m_failures;
   unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some

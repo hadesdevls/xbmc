@@ -230,6 +230,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVFromHdr10WhenNeeded = true;
   m_videoDVMeasuredNoAvgFloor = false;
   m_videoDVWarmup = true;
+  m_videoDVGamutAhead = true;
   m_videoDVHdr10PlusFill = true;
   m_videoSmoothPercentToTimeSeeking = true;
   m_videoTimeSeekForward = 30;
@@ -765,6 +766,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvfromhdr10whenneeded", m_videoDVFromHdr10WhenNeeded);
     XMLUtils::GetBoolean(pElement, "dvmeasurednoavgfloor", m_videoDVMeasuredNoAvgFloor);
     XMLUtils::GetBoolean(pElement, "dvwarmup", m_videoDVWarmup);
+    XMLUtils::GetBoolean(pElement, "dvgamutahead", m_videoDVGamutAhead);
     XMLUtils::GetBoolean(pElement, "dvhdr10plusfill", m_videoDVHdr10PlusFill);
     XMLUtils::GetBoolean(pElement, "smoothpercenttotimeseeking", m_videoSmoothPercentToTimeSeeking);
     XMLUtils::GetInt(pElement, "timeseekforward", m_videoTimeSeekForward, 0, 6000);
