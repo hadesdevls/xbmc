@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "DVBridgeState.h"
+
+#include "NvidiaDualMode.h"
 #include "DRMAtomic.h"
 #include "DRMConnector.h"
 
@@ -24,7 +26,14 @@ CDVBridgeState::Backend CDVBridgeState::GetBackend(CDRMConnector& connector)
 {
   if (connector.SupportsProperty("DVBRIDGE_DV_STANDARD_LAB"))
     return Backend::KERNEL;
-  if (connector.GetType() == "HDMI-A" && connector.SupportsProperty("NV_HDMI_VSIF_METADATA") &&
+  // Hades: an HDMI connector, or a dual-mode DisplayPort one that the card drives as HDMI now
+  // (NvidiaDualMode.h): its value is read from the kernel, which sets it on detection
+  const std::string type = connector.GetType();
+  const auto dualMode = type == "DP" && connector.SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY)
+                            ? connector.ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
+                            : std::nullopt;
+  if (NVIDIA_DUAL_MODE::DrivenAsHdmi(type, dualMode) &&
+      connector.SupportsProperty("NV_HDMI_VSIF_METADATA") &&
       connector.SupportsProperty("max bpc") && connector.SupportsProperty("dithering mode"))
     return Backend::NVIDIA;
   return Backend::NONE;
