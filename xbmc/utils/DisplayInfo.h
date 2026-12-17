@@ -107,6 +107,11 @@ public:
   bool SupportsEOTF(Eotf eotf) const;
 
   bool SupportsDolbyVision() const { return m_dolbyVision; }
+  //! Hades: HDR10+, by its vendor-specific video data block (IEEE OUI 90-84-8B) of application
+  //! version 1 or later, what the sources that send its InfoFrame require
+  bool SupportsHDR10Plus() const { return m_hdr10PlusVersion >= 1; }
+  //! ... the application version of that block, -1 without one
+  int HDR10PlusVersion() const { return m_hdr10PlusVersion; }
   //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the kernel
   //! backends (amdgpu, and i915/xe since linux-9965: the same one): exactly one Dolby VSVDB in
   //! valid EDID blocks, of version 2 with the Standard interface, or of version 1 in its 12-byte
@@ -186,6 +191,7 @@ private:
   const di_cta_colorimetry_block* m_colorimetry = nullptr;
   const di_cta_hdr_static_metadata_block* m_hdr_static_metadata = nullptr;
   bool m_dolbyVision = false;
+  int m_hdr10PlusVersion{-1}; //!< Hades: see HDR10PlusVersion()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
   bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
   bool m_rgbQuantizationSelectable = false;

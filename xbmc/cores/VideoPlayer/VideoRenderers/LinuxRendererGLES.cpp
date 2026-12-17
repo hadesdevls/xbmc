@@ -465,6 +465,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.hasDisplayMetadata = picture.hasDisplayMetadata;
   buf.displayMetadata = picture.displayMetadata;
   buf.lightMetadata = picture.lightMetadata;
+  buf.hdr10PlusVsif = picture.hdr10PlusVsif;
   if (picture.hasLightMetadata && picture.lightMetadata.MaxCLL)
   {
     buf.hasLightMetadata = picture.hasLightMetadata;
@@ -787,6 +788,19 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
   if (!m_bConfigured)
   {
     return;
+  }
+
+  // Hades: the HDR10+ metadata of this picture goes out with this frame where its HDR is passed
+  // through as it is: not for a picture rebuilt from Dolby Vision, nor for native Dolby Vision
+  {
+    std::optional<std::array<uint8_t, 27>> hdr10Plus;
+    if (m_passthroughHDR && index >= 0 && index < NUM_BUFFERS)
+      hdr10Plus = m_buffers[index].hdr10PlusVsif;
+#ifdef HAVE_DVBRIDGE
+    if (m_dvConvert)
+      hdr10Plus.reset();
+#endif
+    CServiceBroker::GetWinSystem()->SetHDR10Plus(hdr10Plus);
   }
 
   // if its first pass, just init textures and return
