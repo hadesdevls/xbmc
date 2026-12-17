@@ -11,9 +11,21 @@
 #include "ServiceBroker.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "settings/AdvancedSettings.h"
+#include "settings/SettingsComponent.h"
+#include "threads/Event.h"
 #include "threads/IRunnable.h"
 #include "threads/Thread.h"
 #include "utils/log.h"
+
+#include <algorithm>
+#include <chrono>
+#include <condition_variable>
+#include <memory>
+#include <mutex>
+#include <system_error>
+#include <thread>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -105,6 +117,117 @@ bool CGUIDialogBusy::WaitOnEvent(CEvent &event, unsigned int displaytime /* = 10
     }
   }
   return !cancelled;
+}
+
+namespace
+{
+//! Hades: the work of one WaitDetached(), shared by its thread and the waiting thread, and freed by
+//! the last of them
+struct DetachedWork
+{
+  std::function<void(const std::atomic<bool>&)> work;
+  std::atomic<bool> stop{false};
+  CEvent done{true}; // manual reset
+};
+
+//! Hades: how many threads of WaitDetached() have not ended. Never freed, so that a thread that
+//! outlives FinishDetached() does not touch a freed object when it ends.
+struct DetachedThreads
+{
+  std::mutex lock;
+  std::condition_variable ended;
+  int running = 0;
+};
+
+DetachedThreads& Detached()
+{
+  static auto* threads = new DetachedThreads;
+  return *threads;
+}
+} // namespace
+
+bool CGUIDialogBusy::WaitDetached(std::function<void(const std::atomic<bool>& stop)> work,
+                                  unsigned int displaytime,
+                                  bool allowCancel)
+{
+  auto state = std::make_shared<DetachedWork>();
+  state->work = std::move(work);
+  DetachedThreads& threads = Detached();
+  {
+    std::lock_guard lock(threads.lock);
+    threads.running++;
+  }
+  try
+  {
+    std::thread(
+        [state]
+        {
+          state->work(state->stop);
+          // what the work holds is freed before it counts as ended: on this thread, for a work
+          // that the waiting thread left
+          state->work = nullptr;
+          state->done.Set();
+          DetachedThreads& ending = Detached();
+          {
+            std::lock_guard lock(ending.lock);
+            ending.running--;
+          }
+          ending.ended.notify_all();
+        })
+        .detach();
+  }
+  catch (const std::system_error& error)
+  {
+    {
+      std::lock_guard lock(threads.lock);
+      threads.running--;
+    }
+    CLog::Log(LOGWARNING, "CGUIDialogBusy::{} - no thread for the work ({}): it runs here",
+              __FUNCTION__, error.what());
+    state->work(state->stop);
+    return true;
+  }
+
+  if (!WaitOnEvent(state->done, displaytime, allowCancel))
+  {
+    state->stop = true;
+    return false;
+  }
+  // without the busy dialog (no interface), WaitOnEvent() returns after displaytime
+  state->done.Wait();
+  return true;
+}
+
+void CGUIDialogBusy::FinishDetached()
+{
+  DetachedThreads& threads = Detached();
+  std::unique_lock lock(threads.lock);
+  if (threads.running == 0)
+    return;
+
+  // a call to a server that does not answer returns at the timeout of its client (SMB, NFS)
+  int64_t timeout = 30;
+  if (const auto component = CServiceBroker::GetSettingsComponent(); component)
+  {
+    const auto advanced = component->GetAdvancedSettings();
+    if (advanced)
+      timeout = std::max<int64_t>(advanced->m_sambaclienttimeout,
+                                  static_cast<int64_t>(advanced->m_nfsTimeout));
+  }
+  const std::chrono::seconds limit(timeout + 2);
+  CLog::Log(LOGINFO,
+            "CGUIDialogBusy::{} - {} work(s) of a cancelled wait still running: waited for (at "
+            "most {} s)",
+            __FUNCTION__, threads.running, limit.count());
+  const auto start = std::chrono::steady_clock::now();
+  if (threads.ended.wait_for(lock, limit, [&threads] { return threads.running == 0; }))
+    CLog::Log(LOGINFO, "CGUIDialogBusy::{} - ended in {} ms", __FUNCTION__,
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - start)
+                  .count());
+  else
+    CLog::Log(LOGWARNING, "CGUIDialogBusy::{} - {} work(s) did not end within {} s: left",
+              __FUNCTION__, threads.running, limit.count());
 }
 
 CGUIDialogBusy::CGUIDialogBusy(void)

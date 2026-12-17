@@ -8,14 +8,17 @@
 
 #include "ApplicationStackHelper.h"
 
+#include "ApplicationPlay.h"
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "cores/IPlayer.h"
 #include "cores/VideoPlayer/DVDFileInfo.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "filesystem/Directory.h"
 #include "filesystem/StackDirectory.h"
+#include "messaging/ApplicationMessenger.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/MediaSettings.h"
 #include "settings/SettingsComponent.h"
@@ -26,8 +29,11 @@
 #include "video/VideoUtils.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <map>
+#include <memory>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <utility>
@@ -56,11 +62,118 @@ void CApplicationStackHelper::OnPlayBackStarted()
   m_seekingParts = false;
 }
 
-bool CApplicationStackHelper::InitializeStack(const CFileItem& item)
+namespace
 {
+/*!
+ * \brief Hades: the durations of the parts of a stack on a server, read with the thread of the
+ * interface going on
+ *
+ * A stack whose times are not in the database takes them from its parts: each part is opened and
+ * its header read (CDVDFileInfo::GetFileDuration()). For parts on a server that is a request to
+ * the server per part, which takes as long as the server takes to answer, up to the timeout of its
+ * client, and longer while another read holds that client (SMB and NFS have one lock for their
+ * whole client): read on the thread of the interface, the interface was frozen for all that time.
+ *
+ * On the thread of the interface, for a regular stack on a server
+ * (CApplicationPlay::AsksAServer()) whose times are not in the database, the parts are read here,
+ * on a thread of their own, while the thread of the interface waits with the busy dialog, drawing
+ * and taking input (CGUIDialogBusy::WaitDetached()). That is before anything of the helper
+ * changes: what the loops of the busy dialog run (another playback, for one) finds the helper as it
+ * was. The wait can be cancelled (Back): the reading stops at its next read, or when its server
+ * answers. The durations are the same, read from the same paths by the same function:
+ * InitializeStack() takes them instead of reading the parts again.
+ *
+ * \return the duration read of each part (0 where none could be read); empty where nothing is read
+ * here (any other stack, or on any other thread: InitializeStack() reads as it did); nothing if
+ * the user cancelled
+ */
+std::optional<std::map<std::string, std::chrono::milliseconds>> ReadPartTimesKeepingGuiAlive(
+    const CFileItem& item)
+{
+  const std::map<std::string, std::chrono::milliseconds> none;
+  const std::string stackPath{item.GetDynPath()};
+  if (!CApplicationPlay::AsksAServer(stackPath) ||
+      !CServiceBroker::GetAppMessenger()->IsProcessThread())
+    return none;
+
+  CStackDirectory dir;
+  CFileItemList parts;
+  if (!dir.GetDirectory(CURL{stackPath}, parts) || parts.IsEmpty())
+    return none;
+  std::vector<std::string> paths;
+  for (const auto& part : parts)
+  {
+    const std::string& path{part->GetDynPath()};
+    // a disc stack (CApplicationStackHelper::HasDiscParts()), or a part read as a folder
+    if (URIUtils::IsDiscImage(path) || URIUtils::IsDVDFile(path) || URIUtils::IsBDFile(path) ||
+        URIUtils::IsBlurayPath(path))
+      return none;
+    paths.emplace_back(path);
+  }
+  {
+    CVideoDatabase db;
+    if (std::vector<std::chrono::milliseconds> times;
+        db.Open() && db.GetStackTimes(stackPath, times))
+      return none;
+  }
+
+  struct Read
+  {
+    std::vector<std::string> paths;
+    std::map<std::string, std::chrono::milliseconds> times;
+  };
+  const auto read = std::make_shared<Read>();
+  read->paths = std::move(paths);
+  const auto start = std::chrono::steady_clock::now();
+  const bool ended = CGUIDialogBusy::WaitDetached(
+      [read](const std::atomic<bool>& stop)
+      {
+        for (const std::string& path : read->paths)
+        {
+          if (stop)
+            return;
+          int duration{0};
+          read->times[path] = CDVDFileInfo::GetFileDuration(path, duration, &stop)
+                                  ? std::chrono::milliseconds{duration}
+                                  : 0ms;
+        }
+      },
+      100, true);
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count();
+  if (!ended)
+  {
+    CLog::Log(LOGINFO,
+              "CApplicationStackHelper: {} is not played: the reading of its parts was cancelled "
+              "after {} ms",
+              CURL::GetRedacted(stackPath), ms);
+    return std::nullopt;
+  }
+  CLog::Log(LOGINFO,
+            "CApplicationStackHelper: the durations of the {} part(s) of {} read in {} ms, the "
+            "interface going on meanwhile",
+            read->paths.size(), CURL::GetRedacted(stackPath), ms);
+  return std::move(read->times);
+}
+} // namespace
+
+bool CApplicationStackHelper::InitializeStack(const CFileItem& item,
+                                              bool* cancelled /* = nullptr */)
+{
+  // Hades: the parts on a server are read first, before anything here changes
+  const auto readTimes{ReadPartTimesKeepingGuiAlive(item)};
+
   std::unique_lock stackLock(m_critSection);
 
   Clear();
+
+  if (!readTimes)
+  {
+    if (cancelled)
+      *cancelled = true;
+    return false;
+  }
 
   // Get a FileItem for each part of the stack
   // (note this just populates m_strPath of the FileItem)
@@ -116,6 +229,8 @@ bool CApplicationStackHelper::InitializeStack(const CFileItem& item)
             parts[0]->HasVideoInfoTag())
           partTime = std::chrono::seconds{parts[0]->GetVideoInfoTag()->GetDuration()};
       }
+      else if (const auto known{readTimes->find(partPath)}; known != readTimes->end())
+        partTime = known->second; // (Hades: read above)
       else if (int duration{0}; CDVDFileInfo::GetFileDuration(partPath, duration))
         partTime = std::chrono::milliseconds{duration};
 

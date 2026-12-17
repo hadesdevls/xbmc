@@ -31,6 +31,7 @@ public:
     RESULT_SUCCESS, // all details gathered
     RESULT_ERROR, // not all details gathered
     RESULT_NO_PLAYLIST_SELECTED, // playlist required, but none selected
+    RESULT_CANCELLED, // (Hades) the user cancelled the wait for the server of the item
   };
 
   /*!
@@ -65,6 +66,14 @@ public:
    */
   const CPlayerOptions& GetPlayerOptions() const { return m_options; }
 
+  /*!
+   * \brief Hades: whether finding out what a path is asks a server: a file of a network file
+   * system (SMB, NFS, UPnP, FTP, HTTP, SFTP), or a file in an archive or a disc image on one.
+   * \param path the path
+   * \return true if it does
+   */
+  static bool AsksAServer(const std::string& path);
+
 private:
   /*!
    * \brief Resolves m_item's vfs dynpath to an actual file path.
@@ -91,6 +100,8 @@ private:
   void DetermineFullScreen();
 
   CApplicationStackHelper& m_stackHelper;
+  //! Hades: the user cancelled a wait for the server of the item (ResolvePath())
+  bool m_cancelled{false};
   CFileItem m_item;
   std::string m_player;
   CPlayerOptions m_options;
