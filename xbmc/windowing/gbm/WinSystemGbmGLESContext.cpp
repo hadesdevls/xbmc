@@ -599,8 +599,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   LookForWake();
   // Hades: the modes of the display, where a hot-plug event of the device came (nothing otherwise)
   LookAtModes();
-  // Hades: ... and its link, where the kernel marks it Bad (link-status; nothing otherwise)
-  LookAtLinkStatus();
+  // Hades: ... and its link, where the kernel marks it Bad (link-status; nothing otherwise); where
+  // the driver refused to set up native output again, the ordinary output now, as for frames whose
+  // flips do not come (DVPresentStalled())
+  if (LookAtLinkStatus() && m_outputHandover.HoldsOutput())
+    EndDVBridge();
   // Hades: ... and a frame for a commit that is due, where this pass draws none (a change of mode
   // that the driver refused, the outputs that Kodi does not use turned off)
   AskFrameForCommit(rendered || videoLayer);
