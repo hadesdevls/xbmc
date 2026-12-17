@@ -1664,6 +1664,109 @@ void CApplication::ResetCurrentItem()
     m_pGUI->GetInfoManager().ResetCurrentItem();
 }
 
+namespace
+{
+// Time without a frame that is felt as a frozen GUI. It is logged at most once a second, so that a
+// test on real hardware shows where the GUI waits (a blocking directory listing, the load of a
+// window, a change of the display mode, the audio engine, the storage).
+// (300 ms: Kodi itself waits 100 to 220 ms for a job before it shows the busy dialog)
+constexpr auto SLOW_PASS = std::chrono::milliseconds(300);
+
+long long PassMs(std::chrono::steady_clock::duration d)
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(d).count();
+}
+
+// the active window and, when there is one, the modal dialog on top of it
+std::string PassWindows()
+{
+  const auto gui = CServiceBroker::GetGUI();
+  if (!gui)
+    return "none";
+
+  const int window = gui->GetWindowManager().GetActiveWindow();
+  const int top = gui->GetWindowManager().GetActiveWindowOrDialog();
+  if (top == window)
+    return std::to_string(window);
+
+  return std::to_string(window) + " under dialog " + std::to_string(top);
+}
+} // unnamed namespace
+
+bool CApplication::SlowPassReportDue(std::chrono::steady_clock::time_point now,
+                                     std::chrono::steady_clock::duration waited)
+{
+  // at most one line a second, except for a wait of a second or more
+  if (waited < std::chrono::seconds(1) && now - m_passLogged < std::chrono::seconds(1))
+  {
+    m_passesUnreported++;
+    return false;
+  }
+  m_passLogged = now;
+  return true;
+}
+
+void CApplication::ReportFrameGap(std::chrono::steady_clock::time_point now,
+                                  std::chrono::steady_clock::duration gap,
+                                  const char* where)
+{
+  if (gap < SLOW_PASS || !SlowPassReportDue(now, gap))
+    return;
+
+  CLog::Log(LOGINFO, "GUI: {} ms without a frame {}; window {}; {} more since the last report",
+            PassMs(gap), where, PassWindows(), m_passesUnreported);
+  m_passesUnreported = 0;
+}
+
+std::chrono::steady_clock::time_point CApplication::BeginPass(bool nested, bool render)
+{
+  const auto now = std::chrono::steady_clock::now();
+  // A nested loop runs inside a pass of the loop that holds it. What that pass did since the last
+  // frame (the load of a dialog before its first frame, blocking work between two ticks of a
+  // progress dialog) is not part of any pass of the nested loop: it is measured here.
+  // (only inside a pass: a nested loop that runs before the main loop has no frame before it)
+  if (nested && render && m_passDepth > 0)
+    ReportFrameGap(now, now - m_passMark, "before a pass of a nested loop");
+  m_passDepth++;
+  m_passMark = now;
+  return now;
+}
+
+void CApplication::EndPass(std::chrono::steady_clock::time_point start,
+                           std::chrono::steady_clock::time_point processed,
+                           std::chrono::steady_clock::time_point moved,
+                           bool nested,
+                           bool render)
+{
+  const auto now = std::chrono::steady_clock::now();
+  const auto mark = m_passMark;
+  m_passMark = now;
+  if (m_passDepth > 0)
+    m_passDepth--;
+
+  if (!render)
+    return;
+
+  // A nested loop ran inside this pass, which lasted for as long as that one (a dialog was open):
+  // only what it did after the last frame of the nested loop counts (the load of the next window
+  // after a close animation, the filling of a list after a busy wait).
+  if (mark != start)
+  {
+    ReportFrameGap(now, now - mark, "after a nested loop");
+    return;
+  }
+
+  if (now - start < SLOW_PASS || !SlowPassReportDue(now, now - start))
+    return;
+
+  CLog::Log(LOGINFO,
+            "GUI: a pass of the {} loop took {} ms (process {}, frame move {}, render {}); window "
+            "{}; {} more since the last report",
+            nested ? "nested" : "main", PassMs(now - start), PassMs(processed - start),
+            PassMs(moved - processed), PassMs(now - moved), PassWindows(), m_passesUnreported);
+  m_passesUnreported = 0;
+}
+
 int CApplication::Run()
 {
   CLog::Log(LOGINFO, "Running the application...");
@@ -1685,14 +1788,16 @@ int CApplication::Run()
   {
     // Animate and render a frame
 
-    lastFrameTime = std::chrono::steady_clock::now();
+    lastFrameTime = BeginPass(false, true);
     Process();
+    const auto processed = std::chrono::steady_clock::now();
 
     bool renderGUI = GetComponent<CApplicationPowerHandling>()->GetRenderGUI();
     if (!m_bStop)
     {
       FrameMove(true, renderGUI);
     }
+    const auto moved = std::chrono::steady_clock::now();
 
     if (renderGUI && !m_bStop)
     {
@@ -1705,6 +1810,7 @@ int CApplication::Run()
       if (frameTime.count() < noRenderFrameTime)
         KODI::TIME::Sleep(std::chrono::milliseconds(noRenderFrameTime - frameTime.count()));
     }
+    EndPass(lastFrameTime, processed, moved, false, renderGUI && !m_bStop);
   }
 
   Cleanup();

@@ -105,6 +105,23 @@ public:
   void FrameMove(bool processEvents, bool processGUI = true) override;
   void Render() override;
 
+  /*!
+   * \brief Hades diagnostics: the start and the end of a pass (process, frame move, render) of
+   * the main loop, or of a nested loop (CGUIWindowManager::ProcessRenderLoop(): a modal dialog,
+   * a busy wait, the close animation of a window). Time without a frame is logged when it is
+   * long: a whole pass with its parts, or what the loop that holds a nested one did before,
+   * between and after the passes of that one.
+   * \param nested a pass of a nested loop
+   * \param render whether the pass renders (not while the display saves power)
+   * \return the start of the pass, for EndPass()
+   */
+  std::chrono::steady_clock::time_point BeginPass(bool nested, bool render);
+  void EndPass(std::chrono::steady_clock::time_point start,
+               std::chrono::steady_clock::time_point processed,
+               std::chrono::steady_clock::time_point moved,
+               bool nested,
+               bool render);
+
   bool IsInitialized() const { return !m_bInitializing; }
   void DoneInitializing() { m_bInitializing = false; }
   bool IsStopping() const { return m_bStop; }
@@ -232,6 +249,17 @@ protected:
 
   std::chrono::time_point<std::chrono::steady_clock> m_lastRenderTime;
   bool m_skipGuiRender = false;
+
+  // see BeginPass(); used by the thread of the main loop only
+  bool SlowPassReportDue(std::chrono::steady_clock::time_point now,
+                         std::chrono::steady_clock::duration waited);
+  void ReportFrameGap(std::chrono::steady_clock::time_point now,
+                      std::chrono::steady_clock::duration gap,
+                      const char* where);
+  std::chrono::steady_clock::time_point m_passMark; //!< the last start or end of a pass
+  unsigned int m_passDepth = 0; //!< passes that are open (a nested loop runs inside one)
+  std::chrono::steady_clock::time_point m_passLogged;
+  unsigned int m_passesUnreported = 0;
 
   std::unique_ptr<MUSIC_INFO::CMusicInfoScanner> m_musicInfoScanner;
 
