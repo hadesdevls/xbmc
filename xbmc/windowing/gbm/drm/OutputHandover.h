@@ -149,6 +149,15 @@ public:
   //! Why the last Capture() did not capture the output (what the output lacks, or what stands in
   //! the way), for the log; empty after one that did
   const std::string& TakeOverFailure() const { return m_takeOverFailure; }
+  //! Hades: the AVI InfoFrame of the Standard tunnel says BT.2020 colorimetry, as licensed players
+  //! send it (videoscreen.hadesdvavibt2020), from the next TakeOver(): the kernel's
+  //! DVBRIDGE_DV_AVI_BT2020_LAB where the driver has it, "Colorspace" BT2020_RGB on nvidia-drm
+  //! (NVKMS drives the head the same for BT2020_RGB as for RGB: nvkms-evo3.c, the procamp, OCSC1
+  //! and clamp of NVT_COLORIMETRY_BT2020RGB are those of NVT_COLORIMETRY_RGB). Not with
+  //! Low-Latency, the HDMI 1.4b signalling or HDR over the tunnel, which have their own.
+  void SetAviBt2020(bool on) { m_aviBt2020 = on; }
+  //! ... and whether the last TakeOver() asked the driver for it
+  bool AviBt2020Taken() const { return m_aviBt2020Taken; }
   //! The driver of the captured output (NONE when nothing is captured).
   Driver HeldDriver() const { return m_driver; }
   //! The captured output sends Dolby Vision Low-Latency
@@ -189,6 +198,8 @@ private:
   Driver m_driver = Driver::NONE;
   bool m_refusalNoticeDue = true;
   std::string m_takeOverFailure;
+  bool m_aviBt2020{false}; //!< Hades: see SetAviBt2020()
+  bool m_aviBt2020Taken{false};
   bool m_lowLatency = false;
   bool m_hdr10Tunnel = false;
   //! the blob of the Dolby vendor InfoFrame (not with the HDMI 1.4b signalling)
