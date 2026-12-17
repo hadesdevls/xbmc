@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "guilib/guiinfo/GUIInfoValue.h"
+
 #include <memory>
 #include <string>
 
@@ -35,6 +37,11 @@ public:
    */
   inline bool Get(int contextWindow, const CGUIListItem* item = nullptr)
   {
+    // Hades: the value kept here is the application's thread's, refreshed once a frame
+    // (CGUIInfoManager::ResetCache()); another thread (a job, an add-on, JSON-RPC) wrote it at the
+    // same time, so it evaluates the condition without it (Evaluate())
+    if (!KODI::GUILIB::GUIINFO::CGUIInfoThread::MayChange()) [[unlikely]]
+      return Evaluate(contextWindow, item);
     if (item && m_listItemDependent)
       Update(contextWindow, item);
     else if (m_refreshCounter != m_parentRefreshCounter || m_refreshCounter == 0)
@@ -65,6 +72,12 @@ public:
    This is called if and only if the info bool is dirty, allowing it to update it's current value
    */
   virtual void Update(int contextWindow, const CGUIListItem* item) {}
+
+  /*! \brief Hades: the value of the condition now, worked out without changing anything that this
+   object keeps (its value, the order of an expression's parts): what Get() gives a thread other
+   than the application's (CGUIInfoThread)
+   */
+  virtual bool Evaluate(int contextWindow, const CGUIListItem* item) const { return m_value; }
 
   const std::string &GetExpression() const { return m_expression; }
   bool ListItemDependent() const { return m_listItemDependent; }

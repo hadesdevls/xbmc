@@ -31,6 +31,7 @@ public:
   void Initialize(CGUIInfoManager* infoMgr) override;
 
   void Update(int contextWindow, const CGUIListItem* item) override;
+  bool Evaluate(int contextWindow, const CGUIListItem* item) const override;
 
 private:
   int m_condition;             ///< actual condition this represents
@@ -50,6 +51,7 @@ public:
   void Initialize(CGUIInfoManager* infoMgr) override;
 
   void Update(int contextWindow, const CGUIListItem* item) override;
+  bool Evaluate(int contextWindow, const CGUIListItem* item) const override;
 
 private:
   typedef enum
@@ -75,6 +77,10 @@ private:
   public:
     virtual ~InfoSubexpression(void) = default; // so we can destruct derived classes using a pointer to their base class
     virtual bool Evaluate(int contextWindow, const CGUIListItem* item) = 0;
+    //! Hades: the value in the order of the parse, changing nothing (for another thread)
+    virtual bool EvaluateAsParsed(int contextWindow, const CGUIListItem* item) const = 0;
+    //! Hades: called once the expression is parsed, before another thread can see it
+    virtual void Seal() {}
     virtual node_type_t Type() const=0;
   };
 
@@ -86,6 +92,7 @@ private:
   public:
     InfoLeaf(InfoPtr info, bool invert) : m_info(std::move(info)), m_invert(invert) {}
     bool Evaluate(int contextWindow, const CGUIListItem* item) override;
+    bool EvaluateAsParsed(int contextWindow, const CGUIListItem* item) const override;
     node_type_t Type() const override { return NODE_LEAF; }
 
   private:
@@ -101,11 +108,16 @@ private:
     void AddChild(const InfoSubexpressionPtr &child);
     void Merge(const std::shared_ptr<InfoAssociativeGroup>& other);
     bool Evaluate(int contextWindow, const CGUIListItem* item) override;
+    bool EvaluateAsParsed(int contextWindow, const CGUIListItem* item) const override;
+    void Seal() override;
     node_type_t Type() const override { return m_type; }
 
   private:
     node_type_t m_type;
+    //! in the order the application's thread evaluates them, which it changes (Evaluate())
     std::list<InfoSubexpressionPtr> m_children;
+    //! Hades: the same, in the order of the parse, never changed once sealed (EvaluateAsParsed())
+    std::vector<InfoSubexpressionPtr> m_parsed;
   };
 
   static operator_t GetOperator(char ch);
