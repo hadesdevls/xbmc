@@ -49,9 +49,12 @@ namespace GBM
  * (TestFailed()) for the log to say so: the driver says why in the kernel log (the Hades patches
  * of NVIDIA: "Hades: HDR10+ refused on head N: ...").
  *
- * A payload is never queued in a request that changes the HDR signalling or the mode (Output::alone),
- * and a test that fails with one is made again without it (Without()), so that a refusal takes
- * nothing else of the request with it.
+ * A payload is not queued in a request that changes the HDR signalling or the mode (Output::alone),
+ * but in the one that sets the mode and the HDR signalling of the video together, with its first
+ * frame (Output::withMode: the commit that ends the hold of the change of mode, CModeChangeHold).
+ * i915 sends HDR10+ at 2160p24, 25 and 30 only where the commit of the mode carries it: it signals
+ * the mode with its CTA VIC then (linux-9982). A test that fails with a payload is made again
+ * without it (Without()), so that a refusal takes nothing else of the request with it.
  *
  * Only what is decided is here, with nothing of DRM in it, so that a test can run it.
  */
@@ -81,6 +84,10 @@ public:
     //! is never queued with one: a driver that refuses it would take the HDR10 or the mode of the
     //! video with it (CDRMAtomic falls back to the request before). The next frame sends it.
     bool alone = true;
+    //! the request is the one that a hold of the change of mode of the video releases, with the
+    //! mode, the HDR signalling and this frame (WithMode()): the payload goes with them (a test that
+    //! fails with it is made again without it, Without())
+    bool withMode = false;
   };
 
   //! What to queue for a frame (payload: its HDR10+ metadata, nothing without)
@@ -88,7 +95,7 @@ public:
   {
     const bool on = output.pq && output.display && output.driver && !m_refused;
     if (on && payload)
-      return m_queued == payload || !output.alone ? Step::NOTHING : Step::SEND;
+      return m_queued == payload || !(output.alone || output.withMode) ? Step::NOTHING : Step::SEND;
     return m_queued ? Step::CLEAR : Step::NOTHING;
   }
 
@@ -162,6 +169,26 @@ public:
 
   bool Refused() const { return m_refused; }
 
+  //! A hold of a change of mode ended (CModeChangeHold, CWinSystemGbm::TellModeHoldEnd()):
+  //! released is true when it was the hold of the mode of a video that opens and its output came
+  //! (End::CONFIGURED), so the next commit carries the mode, the HDR signalling and the first frame
+  void HeldModeReleased(bool released) { m_heldMode = released; }
+
+  //! A commit was made (CWinSystemGbm::FlipPage()): the one a hold released went out with it
+  void HeldModeCommitted() { m_heldMode = false; }
+
+  /*!
+   * \brief Output::withMode of a frame: the request is the one the hold released (HeldModeReleased()),
+   *        with the modeset still pending and the HDR metadata of the video in it (hdrMetadata: the
+   *        value of HDR_OUTPUT_METADATA in the request). Not any other commit with a modeset that
+   *        turns HDR on: where the change of mode was not held, the payload comes a commit later,
+   *        alone, as before.
+   */
+  bool WithMode(bool modesetPending, std::optional<uint64_t> hdrMetadata) const
+  {
+    return m_heldMode && modesetPending && hdrMetadata.value_or(0) != 0;
+  }
+
   /*!
    * \brief A value of HDR10PLUS_VSIF that a previous session left on the connector (Kodi killed
    *        or crashed while it sent HDR10+) is staged as 0 for the first commit of this one: the
@@ -186,6 +213,7 @@ private:
   unsigned int m_unseen = 0;
   bool m_refused = false;
   int m_testError = 0;
+  bool m_heldMode = false;
 };
 
 } // namespace GBM
