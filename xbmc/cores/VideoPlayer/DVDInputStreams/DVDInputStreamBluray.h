@@ -182,9 +182,21 @@ public:
    * \param inTime filled with where in the clip the play item starts
    * \return true if a dependent view clip was found
    */
+  /*
+   * Hades: of the sub play items of the extension data only those of the sub-path of the
+   * stereoscopic video count, and of a sub play item with a clip for each angle, the clip of the
+   * angle that plays. Asked by the thread that demuxes for every picture, while the events of
+   * the disc may be processed by another: what is known of the playlist is read under a lock.
+   * \param playItem filled with the play item that plays, also where it has no second view
+   * \param baseViewIsRightEye filled with the eye of the base view, by the same playlist
+   * \param why where there is none: the reason, for the log
+   */
   bool GetStereoscopicClip(unsigned int& clip,
                            std::string& codec,
-                           std::chrono::milliseconds& inTime) const;
+                           std::chrono::milliseconds& inTime,
+                           unsigned int& playItem,
+                           bool& baseViewIsRightEye,
+                           const char*& why) const;
 
   /*!
    * \brief Whether the base view is the right eye rather than the left.
@@ -335,7 +347,15 @@ protected:
 
     /*! Index of the current play item, tracked so the matching stereoscopic sub-play item
         can be found. */
-    uint32_t m_playItem{0};
+    std::atomic<uint32_t> m_playItem{0};
+
+    /*! Hades: the angle that plays, counted from 0, for a disc whose second view is read. */
+    std::atomic<uint32_t> m_playingAngle{0};
+
+    /*! Hades: guards m_playlistInfo and m_playlistInfoValid. The events of the disc are
+        processed by the thread that demuxes and, for what the user does in a menu, by the one
+        of the application; GetStereoscopicClip() is asked by the one that demuxes. */
+    mutable CCriticalSection m_playlistInfoLock;
 
     /*! Bluray state serializer handler */
     CBlurayStateSerializer m_blurayStateSerializer;
