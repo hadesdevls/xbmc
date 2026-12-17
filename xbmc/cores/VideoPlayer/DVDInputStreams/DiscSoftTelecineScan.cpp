@@ -11,8 +11,10 @@
 #include "DVDInputStreamFile.h"
 #include "DiscSoftTelecine.h"
 #include "DllDvdNav.h"
+#include "cores/VideoPlayer/DVDDemuxers/FieldCadenceProbe.h"
 #include "filesystem/IFileTypes.h"
 #include "filesystem/SpecialProtocol.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
 
 #include <algorithm>
@@ -150,10 +152,14 @@ struct Nav
 };
 } // namespace
 
-CDiscSoftTelecineScan::CDiscSoftTelecineScan(const CFileItem& item, std::string path, bool image)
+CDiscSoftTelecineScan::CDiscSoftTelecineScan(const CFileItem& item,
+                                             std::string path,
+                                             bool image,
+                                             bool fields)
   : m_item(item),
     m_path(std::move(path)),
     m_image(image),
+    m_fields(fields),
     m_results(std::make_shared<KODI::DISC::CScanResults>())
 {
 }
@@ -168,9 +174,10 @@ void CDiscSoftTelecineScan::Start()
   if (m_started)
     return;
   m_started = true;
-  if (!KODI::DISC::RunDetached(
-          m_results, [item = m_item, path = m_path, image = m_image](CScanResults& results)
-          { Run(item, path, image, results); }))
+  if (!KODI::DISC::RunDetached(m_results,
+                               [item = m_item, path = m_path, image = m_image,
+                                fields = m_fields](CScanResults& results)
+                               { Run(item, path, image, fields, results); }))
     m_results->Finish(); // (Kodi closes: nothing is read, nor waited for)
 }
 
@@ -199,6 +206,7 @@ void CDiscSoftTelecineScan::StopAll()
 void CDiscSoftTelecineScan::Run(const CFileItem& item,
                                 const std::string& path,
                                 bool isImage,
+                                bool withFields,
                                 CScanResults& results)
 {
   using clock = std::chrono::steady_clock;
@@ -293,12 +301,25 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
 
   Nav reader{dll, nav, {}};
   size_t films = 0;
+  size_t inFields = 0;
+  // (Hades: a stretch of the video of a title, decoded for the cadence of its fields)
+  const auto fields = [&results](const std::vector<uint8_t>& video)
+  {
+    KODI::DISC::FilmFields found;
+    if (results.Stopped())
+      return found;
+    KODI::FIELDCADENCE::CProbe probe;
+    probe.AddStretch(video);
+    found.cadence = probe.Finish();
+    probe.CodedRate(found.codedRate, found.codedScale);
+    return found;
+  };
   for (const auto& title : titles)
   {
     if (results.Stopped())
       break;
-    const KODI::DISC::TitleResult r =
-        KODI::DISC::ScanTitle(reader, title.second, [&results] { return results.Stopped(); });
+    const KODI::DISC::TitleResult r = KODI::DISC::ScanTitle(
+        reader, title.second, [&results] { return results.Stopped(); }, fields, withFields);
     CScanResults::State state = CScanResults::State::UNKNOWN;
     if (r.verdict == CSoftTelecineDetector::Verdict::FILM)
       state = CScanResults::State::FILM;
@@ -323,14 +344,30 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
               : r.start == CSoftTelecineDetector::Verdict::NOT_FILM ? "not film"
                                                                     : "not told",
               r.pictures, points, r.videoBytes, r.outOfBudget ? " (a limit was reached)" : "");
-    results.Set(title.second, state);
+    if (withFields && state != CScanResults::State::FILM)
+    {
+      std::string at;
+      for (const auto point : r.fieldsPoints)
+        at += std::string(" ") + KODI::FIELDCADENCE::NameOf(point) + ";";
+      CLog::Log(LOGDEBUG,
+                "CDiscSoftTelecineScan: title {}, its fields: {} (its start: {}; points further "
+                "on:{} coded at {}/{})",
+                title.second, KODI::FIELDCADENCE::NameOf(r.fields.cadence),
+                KODI::FIELDCADENCE::NameOf(r.fieldsStart), at, r.fields.codedRate,
+                r.fields.codedScale);
+      inFields += r.fields.cadence != KODI::FIELDCADENCE::Cadence::UNKNOWN;
+    }
+    results.Set(title.second, state, r.fields);
   }
   if (!results.Stopped())
     CLog::Log(LOGINFO,
               "CDiscSoftTelecineScan: {} of the {} titles of two minutes or more read in {} ms: {} "
-              "with soft telecine",
+              "with soft telecine{}",
               results.Count(), titles.size(),
               std::chrono::duration_cast<std::chrono::milliseconds>(clock::now() - begin).count(),
-              films);
+              films,
+              withFields ? StringUtils::Format(", {} films in the fields of interlaced video",
+                                               inFields)
+                         : std::string());
   finish();
 }

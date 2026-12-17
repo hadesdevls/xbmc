@@ -33,6 +33,10 @@ extern "C" {
 
 class CDVDDemuxFFmpeg;
 class CDVDInputStream;
+namespace KODI::FIELDCADENCE
+{
+class CProbe;
+}
 class CDVDInputStreamBluray;
 class CURL;
 struct ChapterFFmpeg;
@@ -311,6 +315,16 @@ protected:
   //! Hades: a DVD title that was read before it was played (CDiscSoftTelecineScan): what the stream
   //! says of itself changes as the title does
   void ApplyDiscSoftTelecine(CDemuxStream* stream);
+  //! Hades: a film in the fields of interlaced video, decoded before playback (FieldCadence.h)
+  void PrefetchForFieldCadence(CDemuxStreamVideo& video,
+                               int index,
+                               KODI::FIELDCADENCE::CProbe* fields,
+                               bool rateOfFields);
+  static bool FilmCadenceWanted();
+  static bool ApplyFilmCadence(CDemuxStreamVideo& video,
+                               KODI::FIELDCADENCE::Cadence cadence,
+                               int codedRate,
+                               int codedScale);
   unsigned int m_discSoftTelecineGeneration = 0xFFFFFFFFu;
   struct
   {
