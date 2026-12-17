@@ -369,7 +369,9 @@ protected:
   std::atomic<bool> m_upscaleAsked{false};
   std::atomic<bool> m_upscaleMappedAsked{false};
   std::atomic<int> m_upscaleMethodAsked{0};
-  //! The size the picture is drawn at (ManageRenderArea(), render thread), for ShadersRun()
+  //! The size the picture is drawn at (ManageRenderArea(), render thread), for ShadersRun(): the largest of those
+  //! drawn lately (2.0, KODI::UPSCALER::CDrawnSize)
+  KODI::UPSCALER::CDrawnSize m_upscaleDrawn;
   std::atomic<float> m_upscaleDestWidth{0.0f};
   std::atomic<float> m_upscaleDestHeight{0.0f};
   //! Hades: the frame rate that Configure() was given (UpscaleMethod())
