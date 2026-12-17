@@ -156,11 +156,11 @@ namespace XBMCAddon
         {
           XBMCAddonUtils::InvertSingleLockGuard unlock(lock);
 
-          // make sure the object is not deallocating
-
-          // we need to grab the object lock to see if the object of the call
-          //  is deallocating. holding this lock should prevent it from
-          //  deallocating during the execution of this call.
+          // Retain the AddonClass for the call. Its Python handler has checked the
+          // thread state and registration while holding the interpreter lock.
+          // Python keeps the method's self alive once the call starts. Do not
+          // hold the object mutex across that call: it can wait for the frame
+          // guard, which the application holds while retiring a window.
 #ifdef ENABLE_XBMC_TRACE_API
           CLog::Log(LOGDEBUG, "{}NEWADDON executing callback 0x{:x}", _tg.getSpaces(),
                     (long)(p->cb.get()));
@@ -168,8 +168,9 @@ namespace XBMCAddon
           AddonClass* obj = (p->cb->getObject());
           AddonClass::Ref<AddonClass> ref(obj);
           std::unique_lock lock2(*obj);
-          if (!p->cb->getObject()->isDeallocating())
+          if (!obj->isDeallocating())
           {
+            lock2.unlock();
             try
             {
               // need to make the call
