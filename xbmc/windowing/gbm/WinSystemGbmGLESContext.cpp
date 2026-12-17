@@ -1722,7 +1722,8 @@ HOTPLUG_RELINK::ScdcRead ReadScdcOf(std::string device,
   const bool more = i2c.Byte(SCDC_ADDRESS, SCDC_SCRAMBLER_STATUS, status) &&
                     i2c.Byte(SCDC_ADDRESS, SCDC_STATUS_FLAGS_0, flags);
   read.sink = SinkOf(link, configRead ? std::optional<uint8_t>(config) : std::nullopt,
-                     frlRead ? std::optional<uint8_t>(frl) : std::nullopt);
+                     frlRead ? std::optional<uint8_t>(frl) : std::nullopt,
+                     more ? std::optional<uint8_t>(flags) : std::nullopt);
   if (configRead)
     read.config = config;
   if (more)
@@ -1739,7 +1740,9 @@ HOTPLUG_RELINK::ScdcRead ReadScdcOf(std::string device,
       hex(more, flags),
       read.sink == Sink::KEPT   ? "has the setup of the link"
       : read.sink == Sink::LOST ? "lost the setup of the link"
-                                : "says nothing that can be read for this link");
+      : read.sink == Sink::NOT_LOCKED
+          ? "has the setup of the link, but not its clock or a channel locked: it does not read it"
+          : "says nothing that can be read for this link");
   if (read.sink == Sink::UNKNOWN)
     read.said += StringUtils::Format(" ({}, {})", std::strerror(i2c.Error()), unknown);
   return read;
