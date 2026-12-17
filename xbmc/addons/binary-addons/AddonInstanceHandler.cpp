@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "addons/AddonVersion.h"
 #include "addons/binary-addons/AddonDll.h"
+#include "addons/binary-addons/BinaryAddonBase.h"
 #include "addons/binary-addons/BinaryAddonManager.h"
 #include "addons/interfaces/AddonBase.h"
 #include "addons/kodi-dev-kit/include/kodi/AddonBase.h"
@@ -66,6 +67,12 @@ IAddonInstanceHandler::IAddonInstanceHandler(
 IAddonInstanceHandler::~IAddonInstanceHandler()
 {
   CServiceBroker::GetBinaryAddonManager().ReleaseAddonBase(m_addonBase, this);
+}
+
+void IAddonInstanceHandler::ObserveInstalls(const std::shared_ptr<IAddonInstanceHandler>& handler)
+{
+  if (handler && handler->m_addonBase)
+    handler->m_addonBase->ObserveInstalls(handler);
 }
 
 std::string IAddonInstanceHandler::ID() const

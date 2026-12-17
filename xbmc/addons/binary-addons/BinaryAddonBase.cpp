@@ -14,6 +14,7 @@
 #include "utils/log.h"
 
 #include <mutex>
+#include <vector>
 
 using namespace ADDON;
 
@@ -77,47 +78,61 @@ std::shared_ptr<CAddonDll> CBinaryAddonBase::GetActiveAddon()
   return m_activeAddon;
 }
 
-namespace
+void CBinaryAddonBase::ObserveInstalls(const std::shared_ptr<IAddonInstanceHandler>& handler)
 {
-// The instances to tell of an install or uninstall, copied under the lock: instances of the add-on are
-// made and destroyed on other threads meanwhile. They are told without the lock, as a PVR client
-// stops its instance then.
-std::unordered_set<IAddonInstanceHandler*> CopyHandlers(
-    CCriticalSection& section, const std::unordered_set<IAddonInstanceHandler*>& handlers)
-{
-  std::unique_lock lock(section);
-  return handlers;
+  std::unique_lock lock(m_critSection);
+
+  std::erase_if(m_installObservers,
+                [&handler](const std::weak_ptr<IAddonInstanceHandler>& observer)
+                {
+                  return observer.expired() ||
+                         (!observer.owner_before(handler) && !handler.owner_before(observer));
+                });
+  m_installObservers.emplace_back(handler);
 }
-} // namespace
+
+// The instances to tell of an install or uninstall, copied under the lock: instances of the add-on
+// are made and destroyed on other threads meanwhile. Each one is told without the lock, as a PVR
+// client stops its instance then, and through a reference of its owner taken for the call: an
+// instance whose owner let it go is not told, and one being told is not destroyed meanwhile.
+std::vector<std::weak_ptr<IAddonInstanceHandler>> CBinaryAddonBase::InstallObservers() const
+{
+  std::unique_lock lock(m_critSection);
+  return m_installObservers;
+}
 
 void CBinaryAddonBase::OnPreInstall() const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
-      CopyHandlers(m_critSection, m_activeAddonHandlers);
-  for (const auto& instance : activeAddonHandlers)
-    instance->OnPreInstall();
+  for (const auto& observer : InstallObservers())
+  {
+    if (const std::shared_ptr<IAddonInstanceHandler> instance = observer.lock())
+      instance->OnPreInstall();
+  }
 }
 
 void CBinaryAddonBase::OnPostInstall(bool update, bool modal) const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
-      CopyHandlers(m_critSection, m_activeAddonHandlers);
-  for (const auto& instance : activeAddonHandlers)
-    instance->OnPostInstall(update, modal);
+  for (const auto& observer : InstallObservers())
+  {
+    if (const std::shared_ptr<IAddonInstanceHandler> instance = observer.lock())
+      instance->OnPostInstall(update, modal);
+  }
 }
 
 void CBinaryAddonBase::OnPreUnInstall() const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
-      CopyHandlers(m_critSection, m_activeAddonHandlers);
-  for (const auto& instance : activeAddonHandlers)
-    instance->OnPreUnInstall();
+  for (const auto& observer : InstallObservers())
+  {
+    if (const std::shared_ptr<IAddonInstanceHandler> instance = observer.lock())
+      instance->OnPreUnInstall();
+  }
 }
 
 void CBinaryAddonBase::OnPostUnInstall() const
 {
-  const std::unordered_set<IAddonInstanceHandler*> activeAddonHandlers =
-      CopyHandlers(m_critSection, m_activeAddonHandlers);
-  for (const auto& instance : activeAddonHandlers)
-    instance->OnPostUnInstall();
+  for (const auto& observer : InstallObservers())
+  {
+    if (const std::shared_ptr<IAddonInstanceHandler> instance = observer.lock())
+      instance->OnPostUnInstall();
+  }
 }
