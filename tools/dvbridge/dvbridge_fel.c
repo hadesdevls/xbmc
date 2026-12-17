@@ -5,6 +5,7 @@
 #include <libavcodec/bsf.h>
 #include <libavutil/dict.h>
 #include <libavutil/hwcontext.h>
+#include <libavutil/hwcontext_vaapi.h>
 #include <libavutil/mathematics.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -1088,14 +1089,33 @@ static bool open_decoder(struct dvbridge_fel *f, AVBufferRef *device)
     return f->decoder->hw_device_ctx && avcodec_open2(f->decoder, codec, NULL) >= 0;
 }
 
+/* Hades: whether two device contexts are of the same VAAPI display. Kodi makes a device context for every
+ * VAAPI decoder it opens (VAAPI.cpp, CDecoder::Open()), and opens one each time the base decoder asks for a
+ * format again (a new sequence of other parameters), always on the one display of its window system. The
+ * enhancement decoder has its own surfaces on its own device context, which it keeps: on the same display
+ * they are what they were, and the layer goes on. Another display is another device: the layer starts there
+ * again, as before. */
+static bool same_display(const AVBufferRef *a, const AVBufferRef *b)
+{
+    if (a->data == b->data)
+        return true;
+    const AVHWDeviceContext *x = (const AVHWDeviceContext *)a->data;
+    const AVHWDeviceContext *y = (const AVHWDeviceContext *)b->data;
+    if (x->type != AV_HWDEVICE_TYPE_VAAPI || y->type != AV_HWDEVICE_TYPE_VAAPI || !x->hwctx || !y->hwctx)
+        return false;
+    const AVVAAPIDeviceContext *u = x->hwctx, *v = y->hwctx;
+    return u->display && u->display == v->display;
+}
+
 bool dvbridge_fel_device(struct dvbridge_fel *f, AVBufferRef *device, bool picture)
 {
     if (!f || !device || ((AVHWDeviceContext *)device->data)->type != AV_HWDEVICE_TYPE_VAAPI)
         return false;
-    if (f->opened && f->decoder->hw_device_ctx && f->decoder->hw_device_ctx->data == device->data)
+    if (f->opened && f->decoder->hw_device_ctx && same_display(f->decoder->hw_device_ctx, device))
         return pump(f);
-    /* First use, or the base layer's decoder was set up again on another device (a new
-     * sequence): the enhancement decoder follows it, from the next common random-access point. */
+    /* First use, or the base layer's decoder was set up again on another device (Hades: on another
+     * display): the enhancement decoder follows it, from the next random-access point it can start
+     * at. */
     if (f->open_wait) {
         if (picture)
             --f->open_wait;
