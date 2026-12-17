@@ -228,14 +228,17 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
       {
         param = log10(100) / log10(m_lightMetadata.MaxCLL);
       }
-      else if (m_hasDisplayMetadata && m_displayMetadata.has_luminance)
+      // Hades: (a luminance of no denominator, which a container may give, is none: the
+      // division by it stopped the process)
+      else if (m_hasDisplayMetadata && m_displayMetadata.has_luminance &&
+               m_displayMetadata.max_luminance.den > 0)
       {
         param = log10(100) /
                 log10(m_displayMetadata.max_luminance.num / m_displayMetadata.max_luminance.den);
       }
 
-      // Sanity check
-      if (param < 0.1f || param > 5.0f)
+      // Sanity check (Hades: also of a value that is no number)
+      if (!(param >= 0.1f && param <= 5.0f))
       {
         param = 0.7f;
       }
