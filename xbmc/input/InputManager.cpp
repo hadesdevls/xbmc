@@ -14,11 +14,13 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPowerHandling.h"
 #include "guilib/GUIAudioManager.h"
+#include "guilib/GUIBaseContainer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIControl.h"
 #include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
+#include "input/HeldActionSound.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "input/cec/ICecInputProvider.h"
@@ -47,6 +49,8 @@
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
+#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
 
 #include <algorithm>
 #include <atomic>
@@ -774,6 +778,32 @@ bool CInputManager::AlwaysProcess(const CAction& action)
   return false;
 }
 
+namespace
+{
+// Hades: what a held key can change that one sees (KODI::INPUT::GuiFocusState)
+KODI::INPUT::GuiFocusState GuiFocus(CGUIComponent& gui)
+{
+  KODI::INPUT::GuiFocusState state;
+  CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
+  if (!winSystem)
+    return state;
+  std::unique_lock<CCriticalSection> lock(winSystem->GetGfxContext());
+  const CGUIWindowManager& windows = gui.GetWindowManager();
+  state.window = windows.GetActiveWindowOrDialog();
+  const CGUIWindow* window = windows.GetWindow(state.window);
+  const CGUIControl* control = window ? window->GetFocusedControl() : nullptr;
+  if (!control)
+    return state;
+  state.control = control;
+  state.controlId = control->GetID();
+  if (const auto* list = dynamic_cast<const CGUIBaseContainer*>(control))
+    state.item = list->GetSelectedItem();
+  else
+    state.text = control->GetDescription();
+  return state;
+}
+} // namespace
+
 bool CInputManager::ExecuteInputAction(const CAction& action)
 {
   bool bResult = false;
@@ -781,10 +811,14 @@ bool CInputManager::ExecuteInputAction(const CAction& action)
 
   // play sound before the action unless the button is held,
   // where we execute after the action as held actions aren't fired every time.
+  // Hades: and a repeat of a held key plays it only when it changed what one sees
+  // (KODI::INPUT::HeldActionPlaysSound())
   if (action.GetHoldTime())
   {
+    const KODI::INPUT::GuiFocusState before =
+        gui ? GuiFocus(*gui) : KODI::INPUT::GuiFocusState{};
     bResult = g_application.OnAction(action);
-    if (bResult && gui)
+    if (gui && KODI::INPUT::HeldActionPlaysSound(bResult, before, GuiFocus(*gui)))
       gui->GetAudioManager().PlayActionSound(action);
   }
   else
