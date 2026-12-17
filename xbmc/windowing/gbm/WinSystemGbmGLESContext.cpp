@@ -1456,39 +1456,45 @@ bool ConversionComposerCCM()
 }
 } // namespace
 
-DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& stream)
+DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& stream,
+                                                        int toneMapMethod)
 {
   // As HDR10 only where the picture can be sent as HDR10; on an output that does not take it,
-  // mapped to SDR where the base layer is no picture by itself, and otherwise the stream goes to
-  // the decoder it went to before, which decodes it as before.
+  // mapped to SDR where the base layer is no picture by itself (Hades: or is HDR10, with the tone
+  // mapping method of a reference display), and otherwise the stream goes to the decoder it went
+  // to before, which decodes it as before.
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   if (!window)
     return ConversionTarget::NONE;
   return ConversionTargetOf(window->SupportsDVConversion(), window->SupportsDVConversionToSdr(),
-                            ConversionSettingNow(), GetOutputChoice(), stream.dovi.dv_profile,
+                            ConversionSettingNow(), toneMapMethod == VS_TONEMAPMETHOD_BT2390,
+                            GetOutputChoice(), stream.dovi.dv_profile,
                             stream.dovi.dv_bl_signal_compatibility_id,
                             stream.dovi.el_present_flag != 0,
                             (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
                             !stream.stereo_mode.empty());
 }
 
-bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream)
+bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
 {
-  return ConversionTargetOf(stream) != ConversionTarget::NONE;
+  return ConversionTargetOf(stream, toneMapMethod) != ConversionTarget::NONE;
 }
 
-bool DVBRIDGE::WantsConversion(const VideoPicture* picture)
+bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
 {
   // Not by whether this picture has its metadata: one without it is only not reconstructed, and
   // the decoder moves a stream whose metadata stays missing to the ordinary output by changing
   // its hdrType. (Hades: and only for what it was decoded for, HDR10 or SDR, while the output
-  // still takes that)
+  // still takes that; to SDR, by the tone mapping method of the video now: SdrConversionHolds())
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   return window && picture && picture->doviConvert &&
          picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION &&
          !(picture->iFlags & DVP_FLAG_INTERLACED) && picture->stereoMode.empty() &&
-         (picture->doviConvertSdr ? window->SupportsDVConversionToSdr()
-                                  : window->SupportsDVConversion());
+         (picture->doviConvertSdr
+              ? window->SupportsDVConversionToSdr() &&
+                    SdrConversionHolds(picture->doviBaseIsPicture,
+                                       toneMapMethod == VS_TONEMAPMETHOD_BT2390)
+              : window->SupportsDVConversion());
 }
 
 void DVBRIDGE::ConversionFailed(const char* reason)
@@ -1530,7 +1536,8 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_dvConvertDisplay = m_renderableType == EGL_OPENGL_ES3_BIT && IsHDRDisplaySettingEnabled() &&
                        GetDisplayHDRCapabilities().SupportsHDR10();
   // Hades: ... and where that output is no HDR10 one, it is an SDR one, which a picture whose base
-  // layer is no picture by itself is mapped to (the same bridge, OpenGL ES 3 too)
+  // layer is no picture by itself is mapped to (and one whose base layer is HDR10, with the tone
+  // mapping method of a reference display; the same bridge, OpenGL ES 3 too)
   m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
   m_plainDisabled = false;

@@ -171,8 +171,12 @@ protected:
   //! Hades: the reconstruction is mapped to the display (TakeDVConversionMapping() when the
   //! renderer was configured)
   bool m_dvConvertMapped = false;
-  //! Hades: the picture in that buffer is shown from its base layer by Kodi's own way when
-  //! nothing reconstructed can be shown for it (DVBRIDGE::ConversionShowsBase())
+  //! Hades: ... to SDR, and the bridge can map the base layer of the stream there as a picture
+  //! that is not reconstructed (DVBRIDGE::WantsPlainMapping(): profiles 7 and 8.1, never 5)
+  bool m_dvConvertBaseMapped = false;
+  //! Hades: the picture in that buffer is shown from its base layer by Kodi's own way (or, mapped
+  //! to SDR, by the bridge: m_dvConvertBaseMapped, RenderPlainMapping()) when nothing
+  //! reconstructed can be shown for it (DVBRIDGE::ConversionShowsBase())
   bool DVConversionShowsBase(int idx) const;
   //! pictures in a row that could not be reconstructed, and the last of them (one that is drawn
   //! again, as while paused, counts once)

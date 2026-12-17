@@ -286,6 +286,19 @@ constexpr bool BaseLayerIsNoPicture(int profile, int compatibility)
 }
 
 /*!
+ * \brief Hades: whether the base layer of a Dolby Vision stream is the HDR10 version of its film:
+ *        profile 7 (whose base layer compatibility is 6, the HDR10 of a Blu-ray disc) and 8.1
+ *
+ * A picture by itself, made for displays without Dolby Vision, in PQ and BT.2020. The
+ * reconstruction (the RPU and, in profile 7 with a full enhancement layer, its residual) is the
+ * picture as it was graded, with the metadata of each picture.
+ */
+constexpr bool BaseLayerIsHdr10(int profile, int compatibility)
+{
+  return (profile == 7 && compatibility == 6) || (profile == 8 && compatibility == 1);
+}
+
+/*!
  * \brief Hades: whether a choice of output (OutputChoice) is offered for a stream of this profile
  *        and base layer compatibility
  *
@@ -343,15 +356,19 @@ constexpr bool BaseLayerIsKnownPicture(int profile, int compatibility)
  * the picture that the output is set up for: a picture by itself (BaseLayerIsKnownPicture()) coded
  * with the PQ transfer in BT.2020, sent as it is to the HDR10 output that the reconstruction set
  * up; and not where the reconstruction is mapped to the display (projectors), whose base layer
- * would go out unmapped. Never profile 5, whose base layer would show wrong colours.
+ * would go out unmapped. Never profile 5, whose base layer would show wrong colours. (Hades: where
+ * the reconstruction is mapped to SDR, the base layer is shown mapped there by the bridge, as a
+ * picture that is not reconstructed is (PlainMappingEligible()), where the bridge can map it.)
  * \param baseIsPicture BaseLayerIsKnownPicture() of the stream (VideoPicture::doviBaseIsPicture)
  * \param pq the picture is coded with the PQ transfer
  * \param bt2020 ... in BT.2020 primaries
  * \param mapped the reconstruction is mapped to the display (dvbridge_hdr10_mapping::enabled)
+ * \param baseMapped Hades: it is mapped to SDR, and the bridge can map the base layer there
  */
-constexpr bool ConversionShowsBase(bool baseIsPicture, bool pq, bool bt2020, bool mapped)
+constexpr bool ConversionShowsBase(
+    bool baseIsPicture, bool pq, bool bt2020, bool mapped, bool baseMapped = false)
 {
-  return baseIsPicture && pq && bt2020 && !mapped;
+  return baseIsPicture && pq && bt2020 && (!mapped || baseMapped);
 }
 
 /*!
@@ -387,26 +404,50 @@ enum class ConversionTarget
  *        takes no HDR10 (an SDR display, the panel of a laptop, a TV without HDR, or HDR turned
  *        off in the settings)
  *
- * Only one whose base layer is no picture by itself (BaseLayerIsNoPicture(): profile 5): played as
+ * One whose base layer is no picture by itself (BaseLayerIsNoPicture(): profile 5): played as
  * Kodi plays it, its colours are wrong (green and purple), and the reconstruction is the only
- * picture there is. It is then mapped to that output (BT.709, the BT.1886 EOTF, with the curve and
- * the gamut mapping of the mapping to a display; DVBRIDGE_HDR10_TARGET_SDR). Every other stream
- * plays as before: its base layer is the version made for displays without Dolby Vision (the
- * HDR10 one of profiles 7 and 8.1), which Kodi takes to SDR as it takes any HDR10 picture. There is
- * no setting for it: the base layer as Kodi shows it is no picture to choose. Not where the user
- * chose Kodi's own output for the video (OutputChoice::KODI, which is not offered for such a
- * stream), and never what is kept from the Dolby Vision renderer anyway: software decoding,
- * interlaced or stereoscopic video.
+ * picture there is. And, where the tone mapping method of the video is that of a reference
+ * display (VS_TONEMAPMETHOD_BT2390), one whose base layer is the HDR10 version of the film
+ * (BaseLayerIsHdr10(): profile 7, with a full or a minimal enhancement layer, and 8.1): that
+ * method maps the base layer with the static metadata of the stream, which is another grade than
+ * the reconstruction and its metadata of each picture. Mapped the same way, the reconstruction is
+ * the closer to the picture as it was graded (measured with the software bridge on the pictures
+ * of a FEL test stream, against the reconstruction in double precision, with and without its
+ * residual). With Kodi's own methods such a stream plays as before, its base layer tone mapped by
+ * Kodi. It is mapped to that output (BT.709, the BT.1886 EOTF, with the curve and the gamut
+ * mapping of the mapping to a display; DVBRIDGE_HDR10_TARGET_SDR). Every other stream plays as
+ * before. There is no setting for it beyond the method. Not where the user chose Kodi's own output
+ * for the video (OutputChoice::KODI, which is not offered for profile 5), and never what is kept
+ * from the Dolby Vision renderer anyway: software decoding, interlaced or stereoscopic video.
+ * \param reference the tone mapping method of the video is that of a reference display
  */
 constexpr bool SdrConversionEligible(OutputChoice choice,
                                      int profile,
                                      int compatibility,
+                                     bool reference,
                                      bool softwareProbe,
                                      bool interlaced,
                                      bool stereo)
 {
   return choice != OutputChoice::KODI && !softwareProbe && !interlaced && !stereo &&
-         BaseLayerIsNoPicture(profile, compatibility);
+         (BaseLayerIsNoPicture(profile, compatibility) ||
+          (reference && BaseLayerIsHdr10(profile, compatibility)));
+}
+
+/*!
+ * \brief Hades: whether a picture of a stream that was decoded to be reconstructed and mapped to
+ *        SDR is reconstructed by the tone mapping method of its video now
+ *
+ * Always where its base layer is no picture by itself; one whose base layer is a picture by
+ * itself, only with the method of a reference display. The method can be changed while the video
+ * plays: with one of Kodi's own methods its base layer is tone mapped by Kodi, as
+ * SdrConversionEligible() leaves such a stream with those methods.
+ * \param baseIsPicture VideoPicture::doviBaseIsPicture
+ * \param reference the tone mapping method of the video is that of a reference display
+ */
+constexpr bool SdrConversionHolds(bool baseIsPicture, bool reference)
+{
+  return !baseIsPicture || reference;
 }
 
 /*!
@@ -415,10 +456,13 @@ constexpr bool SdrConversionEligible(OutputChoice choice,
  *        PQ), and the reconstruction has not failed in this video
  * \param sdrOutput the output takes no HDR10, and the reconstruction has not failed in this video
  * \param settings what the settings say of the conversion (ConversionSettingOf()), for HDR10 only
+ * \param reference the tone mapping method of the video is that of a reference display, for SDR
+ *        only (SdrConversionEligible())
  */
 constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
                                               bool sdrOutput,
                                               ConversionSetting settings,
+                                              bool reference,
                                               OutputChoice choice,
                                               int profile,
                                               int compatibility,
@@ -432,8 +476,8 @@ constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
                               enhancementLayer, softwareProbe, interlaced, stereo)
                ? ConversionTarget::HDR10
                : ConversionTarget::NONE;
-  return sdrOutput && SdrConversionEligible(choice, profile, compatibility, softwareProbe,
-                                            interlaced, stereo)
+  return sdrOutput && SdrConversionEligible(choice, profile, compatibility, reference,
+                                            softwareProbe, interlaced, stereo)
              ? ConversionTarget::SDR
              : ConversionTarget::NONE;
 }
@@ -551,15 +595,19 @@ inline ConversionPlace PlaceConversion(float srcX1, float srcY1, float srcX2, fl
 }
 
 //! By the stream, the settings, and whether the display takes HDR10 at all (where it does not,
-//! only a stream whose base layer is no picture by itself is reconstructed, and mapped to SDR:
-//! ConversionTargetOf(); every other one is decoded and played as before). The decoder then keeps
-//! the Dolby Vision metadata of the pictures and the enhancement layer also without native
-//! output, and marks the pictures (VideoPicture::doviConvert, doviConvertSdr).
-ConversionTarget ConversionTargetOf(const CDVDStreamInfo& stream);
-bool ConversionEligible(const CDVDStreamInfo& stream);
+//! only a stream whose base layer is no picture by itself is reconstructed, and, Hades, one whose
+//! base layer is HDR10 where the tone mapping method of the video is that of a reference display;
+//! both mapped to SDR: ConversionTargetOf(); every other one is decoded and played as before). The
+//! decoder then keeps the Dolby Vision metadata of the pictures and the enhancement layer also
+//! without native output, and marks the pictures (VideoPicture::doviConvert, doviConvertSdr).
+//! \param toneMapMethod Hades: the method of the video (ETONEMAPMETHOD: the video settings of the
+//!        player, CProcessInfo::GetVideoSettings())
+ConversionTarget ConversionTargetOf(const CDVDStreamInfo& stream, int toneMapMethod);
+bool ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod);
 //! The renderer's question for a picture: it is one of such a stream, and the output still takes
-//! what it was decoded for (HDR10, or SDR: VideoPicture::doviConvertSdr).
-bool WantsConversion(const VideoPicture* picture);
+//! what it was decoded for (HDR10, or SDR: VideoPicture::doviConvertSdr, and then, Hades, by the
+//! tone mapping method of its video now: SdrConversionHolds()).
+bool WantsConversion(const VideoPicture* picture, int toneMapMethod);
 //! Such pictures could not be shown (the renderer says so): not tried again in this video.
 void ConversionFailed(const char* reason);
 //! Hades: the renderer's question for a picture that is not reconstructed (PlainMappingEligible()),

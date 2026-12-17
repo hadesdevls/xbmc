@@ -234,12 +234,14 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: a Dolby Vision picture that is not drawn natively and is reconstructed for output as
   // HDR10. The output is set up for what is sent (PQ in BT.2020, 10 bits, the static metadata of
   // the picture); from there on it is Kodi's ordinary HDR10 output. Or, on an output that takes no
-  // HDR10, one whose base layer is no picture by itself, mapped to SDR: the output is set up for
+  // HDR10, one whose base layer is no picture by itself (Hades: or is HDR10, profiles 7 and 8.1,
+  // with the tone mapping method of a reference display), mapped to SDR: the output is set up for
   // an SDR picture of BT.709 (at the depth of the stream, as Kodi sets it up for its base layer),
   // and from there on it is Kodi's ordinary SDR output.
   VideoPicture hdr10;
   bool convert = WantsDVConversion(picture);
   m_dvConvertMapped = false;
+  m_dvConvertBaseMapped = false;
   const bool sdr = convert && picture.doviConvertSdr;
   if (convert)
   {
@@ -249,6 +251,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture, sdr);
     m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
     m_dvConvertMapped = mapping.enabled;
+    // Hades: ... and to SDR, whether the bridge can map its base layer there, for a picture that
+    // cannot be reconstructed
+    m_dvConvertBaseMapped =
+        sdr && DVBRIDGE::WantsPlainMapping(&picture, m_videoSettings.m_ToneMapMethod);
   }
   // Hades: or an HDR10 or HLG picture that is not reconstructed, on an output that takes no HDR,
   // where the tone mapping method of the video is that of a reference display: mapped to SDR by
@@ -426,7 +432,8 @@ bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
   // The picture first: one of a stream that is not reconstructed (any video that is not Dolby
   // Vision, among others) does not come to the question of native output, which it never came
   // to before.
-  if (!DVBRIDGE::WantsConversion(&picture) || !CanConvertDV(picture))
+  if (!DVBRIDGE::WantsConversion(&picture, m_videoSettings.m_ToneMapMethod) ||
+      !CanConvertDV(picture))
     return false;
   // Not a picture that is drawn natively, nor one that would be if it had its metadata (the
   // first pictures of a stream may come without it): in an output mode in which native output
@@ -452,7 +459,8 @@ bool CLinuxRendererGLES::DVConversionShowsBase(int idx) const
   const CPictureBuffer& buf = m_buffers[idx];
   return DVBRIDGE::ConversionShowsBase(buf.doviBaseIsPicture,
                                        buf.m_srcColTransfer == AVCOL_TRC_SMPTE2084,
-                                       buf.m_srcPrimaries == AVCOL_PRI_BT2020, m_dvConvertMapped);
+                                       buf.m_srcPrimaries == AVCOL_PRI_BT2020, m_dvConvertMapped,
+                                       m_dvConvertBaseMapped);
 }
 #endif
 
@@ -1475,7 +1483,10 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // reconstructed shows the last one that was, whole, in the same run of the stream
     // (DVBRIDGE::ConversionRepeats()); where none can stand in for it, its base layer by Kodi's
     // own way below, where that is the picture that the output is set up for
-    // (DVConversionShowsBase(): not profile 5, so never a picture mapped to SDR), else no video.
+    // (DVConversionShowsBase(): not profile 5), else no video. (Hades: mapped to SDR, its base
+    // layer mapped there by the bridge, as a picture of the stream is when it is not
+    // reconstructed: m_dvConvertBaseMapped, profiles 7 and 8.1; where that cannot be drawn either,
+    // Kodi's own way.)
     // After two seconds of film of those, this video plays as Kodi plays it
     // (ConfigChanged() then has the renderer configured for that). The same picture drawn again
     // (paused) is tried again, and counts once.
@@ -1497,6 +1508,11 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     {
       AfterRenderHook(index);
       return drawn >= 0;
+    }
+    if (m_dvConvertSdr && m_currentField == FIELD_FULL && RenderPlainMapping(index) >= 0)
+    {
+      AfterRenderHook(index);
+      return true;
     }
   }
   if (m_plainMap)
