@@ -2796,6 +2796,19 @@
 					<label>$ADDON[skin.estuary 51853]</label>
 					<visible>String.IsEmpty(Window(Home).Property(hades.audio.spk))</visible>
 				</control>
+				<!-- where the player has not said which speakers the sound has, the plane shows the usual layout of
+				     the stream's number of channels (hades.audio.spkfrom "count"), and says that it is that -->
+				<control type="label">
+					<left>1186</left>
+					<top>664</top>
+					<width>530</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FF8C93A1</textcolor>
+					<label>$ADDON[skin.estuary 52819]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spk)) + String.IsEqual(Window(Home).Property(hades.audio.spkfrom),count)</visible>
+				</control>
 			</control>
 
 			<!-- ================= system ================= -->
