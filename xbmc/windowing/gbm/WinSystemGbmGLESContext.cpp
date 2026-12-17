@@ -2957,6 +2957,10 @@ void DualDisplay(bool& nativeDV, bool& hdr10Plus)
   nativeDV = window && window->SupportsNativeDVOutput(true);
   hdr10Plus = window && window->HDR10PlusSendable();
 }
+
+// (defined further down)
+bool ConversionMappedBySettings();
+DVBRIDGE::ConversionSetting ConversionSettingNow();
 } // namespace
 
 unsigned int DVBRIDGE::VideoNumber()
@@ -3093,8 +3097,23 @@ DVBRIDGE::DualVerdict DVBRIDGE::DualHdr10PlusFound(int profile, int compatibilit
   const int setting = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDUALHDR)
                           ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDUALHDR)
                           : static_cast<int>(DualHdr::DOLBY_VISION);
-  const DualVerdict verdict =
-      DualVerdictOf(setting, GetOutputChoice(), profile, compatibility, nativeDV, hdr10Plus);
+  // Hades: where native output is not had, whether the settings rebuild such a video for output as HDR10
+  // (as ConversionTargetOf() does with a stream of this profile and no enhancement layer, the output
+  // chosen as the settings say), and whether they map it to the display
+  bool rebuilt = false;
+  const bool mapped = ConversionMappedBySettings();
+  if (const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+      window && !nativeDV)
+  {
+    const ConversionSetting conversion = ConversionSettingNow();
+    rebuilt = ConversionTargetOf(window->SupportsDVConversion(), false, conversion, false,
+                                 OutputChoice::AUTOMATIC, profile, compatibility, false, false,
+                                 false, false,
+                                 conversion != ConversionSetting::EVERY &&
+                                     window->DVPlusPossible()) == ConversionTarget::HDR10;
+  }
+  const DualVerdict verdict = DualVerdictOf(setting, GetOutputChoice(), profile, compatibility,
+                                            nativeDV, hdr10Plus, rebuilt, mapped);
   CLog::Log(LOGINFO, "DV: this video has Dolby Vision (profile {}) and HDR10+ metadata of its own: {}",
             profile, DualVerdictText(verdict, profile, compatibility, nativeDV, hdr10Plus));
   return verdict;

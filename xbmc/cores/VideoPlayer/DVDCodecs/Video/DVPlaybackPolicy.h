@@ -811,6 +811,16 @@ enum class DualVerdict
   DISPLAY, //!< as before: the display does not take both
   BASE_LAYER, //!< as before: its base layer is not HDR10, so there is no HDR10+ picture to send
   OTHER_CHOICE, //!< as the user chose for the video: another output, which stands
+  //! HDR10+, on a display that takes HDR10+ and not native Dolby Vision: a video of profile 8.1 that
+  //! the settings would rebuild for output as HDR10 (with HDR10+ measured from the picture, "Send it as
+  //! HDR10+ where the display takes it"), whose own HDR10+ metadata describe its base layer as graded
+  HDR10PLUS_DISPLAY,
+  //! as before, on such a display: a video of profile 8.1 that is not rebuilt, whose base layer goes to
+  //! the ordinary output with its own HDR10+ metadata already
+  BASE_LAYER_HDR10PLUS,
+  //! as before, on such a display: Dolby Vision rebuilt as HDR10 is mapped to the display
+  //! (videoscreen.hadesdvhdr10map), and HDR10+ describes a picture as it was mastered
+  MAPPED,
 };
 
 /*!
@@ -821,20 +831,48 @@ enum class DualVerdict
  * \param nativeDV the display takes native Dolby Vision in a mode that carries it
  * \param hdr10Plus HDR10+ metadata can be sent to the display (its block, and the connector's
  *        HDR10PLUS_VSIF: CWinSystemGbm::HDR10PlusOutputVersion())
+ * \param rebuilt where native output is not had, the settings rebuild a video of this profile for
+ *        output as HDR10 (ConversionTargetOf(), with the output chosen as the settings say)
+ * \param mapped the settings map Dolby Vision rebuilt as HDR10 to the display
+ *        (videoscreen.hadesdvhdr10map)
  *
  * HDR10+ only where its base layer is HDR10 (BaseLayerIsHdr10(): profile 7 of a Blu-ray disc, 8.1), whose
  * HDR10+ metadata describe that picture; only where the display takes both; with the output chosen for the
  * video as the settings say (AUTOMATIC) or as HDR10+. Everything else is sent as before.
+ *
+ * Hades: on a display that takes HDR10+ and not native Dolby Vision, a video of profile 8.1 is sent as
+ * the HDR10+ it also is where the settings would rebuild it ("Send it as HDR10+ where the display takes
+ * it": HDR10+ measured from the rebuilt picture): its own HDR10+ metadata, made for its HDR10 base layer,
+ * describe it as it was graded. Where it is not rebuilt (the default), its base layer goes out with them
+ * already. Not where the picture is mapped to the display, which HDR10+ cannot describe, nor where the
+ * user chose its Dolby Vision or another output for the video; a video of profile 7 keeps its enhancement
+ * layer, as before (no Dolby Vision is given up).
  */
-constexpr DualVerdict DualVerdictOf(
-    int setting, OutputChoice choice, int profile, int compatibility, bool nativeDV, bool hdr10Plus)
+constexpr DualVerdict DualVerdictOf(int setting,
+                                    OutputChoice choice,
+                                    int profile,
+                                    int compatibility,
+                                    bool nativeDV,
+                                    bool hdr10Plus,
+                                    bool rebuilt = false,
+                                    bool mapped = false)
 {
   if (!BaseLayerIsHdr10(profile, compatibility))
     return DualVerdict::BASE_LAYER;
   if (choice != OutputChoice::AUTOMATIC && choice != OutputChoice::DOLBY_VISION &&
       choice != OutputChoice::HDR10PLUS)
     return DualVerdict::OTHER_CHOICE;
-  if (!nativeDV || !hdr10Plus)
+  if (!nativeDV)
+  {
+    if (!hdr10Plus || profile != 8 || choice == OutputChoice::DOLBY_VISION)
+      return DualVerdict::DISPLAY;
+    if (mapped)
+      return DualVerdict::MAPPED;
+    if (choice == OutputChoice::HDR10PLUS)
+      return DualVerdict::HDR10PLUS_CHOSEN;
+    return rebuilt ? DualVerdict::HDR10PLUS_DISPLAY : DualVerdict::BASE_LAYER_HDR10PLUS;
+  }
+  if (!hdr10Plus)
     return DualVerdict::DISPLAY;
   if (choice == OutputChoice::HDR10PLUS)
     return DualVerdict::HDR10PLUS_CHOSEN;
@@ -911,7 +949,8 @@ inline const char* TwoStreamsText(TwoStreams verdict)
 //! Hades: the video is sent as the HDR10+ it also is (CDVDStreamInfo::doviHdr10PlusWins)
 constexpr bool Hdr10PlusWins(DualVerdict verdict)
 {
-  return verdict == DualVerdict::HDR10PLUS || verdict == DualVerdict::HDR10PLUS_CHOSEN;
+  return verdict == DualVerdict::HDR10PLUS || verdict == DualVerdict::HDR10PLUS_CHOSEN ||
+         verdict == DualVerdict::HDR10PLUS_DISPLAY;
 }
 
 //! Hades: the verdict for the log
@@ -941,6 +980,19 @@ inline std::string DualVerdictText(
              std::to_string(compatibility) + "): it plays as before, as Dolby Vision";
     case DualVerdict::OTHER_CHOICE:
       return "another output was chosen for this video, which stands; " + setting + " does not apply";
+    case DualVerdict::HDR10PLUS_DISPLAY:
+      return "the display takes HDR10+ and not native Dolby Vision: sent as HDR10+, " +
+             asHdr10Plus +
+             ", rather than rebuilt with HDR10+ measured from the picture (\"Send it as HDR10+ "
+             "where the display takes it\"): its own HDR10+ metadata describe its base layer as "
+             "it was graded";
+    case DualVerdict::BASE_LAYER_HDR10PLUS:
+      return "the display takes HDR10+ and not native Dolby Vision: it plays as before, its base "
+             "layer, the HDR10 picture, with its own HDR10+ metadata (it is not rebuilt)";
+    case DualVerdict::MAPPED:
+      return "the display takes HDR10+ and not native Dolby Vision, and Dolby Vision rebuilt as "
+             "HDR10 is mapped to the display (videoscreen.hadesdvhdr10map), which HDR10+ metadata "
+             "cannot describe: it plays as before, rebuilt and mapped";
   }
   return "";
 }
