@@ -1157,24 +1157,47 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
                               format, {DRM_FORMAT_MOD_LINEAR}, true, true, failed);
 
   // Each buffer as nvidia-drm asks a frame-packed one to be, and taken in a test of the mode
-  FP_OWN::Asked ownAsked = FP_OWN::Asked::NOT_ASKED;
-  std::string ownWhy;
-  if (own)
+  const auto ask =
+      [this](std::shared_ptr<COwnScanout>& buffers, std::string& wrongOnes, std::string& refusal)
   {
-    ownAsked = FP_OWN::Asked::TAKEN;
-    for (unsigned int i = 0; i < COwnScanout::BUFFERS && ownAsked == FP_OWN::Asked::TAKEN; ++i)
+    FP_OWN::Asked taken = FP_OWN::Asked::NOT_ASKED;
+    if (!buffers)
+      return taken;
+    taken = FP_OWN::Asked::TAKEN;
+    for (unsigned int i = 0; i < COwnScanout::BUFFERS && taken == FP_OWN::Asked::TAKEN; ++i)
     {
       std::string wrong;
-      if (!m_DRM->FramePackedBufferUsable(own->BufferAt(i), wrong))
+      if (!m_DRM->FramePackedBufferUsable(buffers->BufferAt(i), wrong))
       {
-        failed =
-            "a buffer that GBM made is not one that the driver takes for frame packing: " + wrong;
-        own.reset();
-        ownAsked = FP_OWN::Asked::NOT_ASKED;
-        break;
+        wrongOnes =
+            "a buffer that Kodi made is not one that the driver takes for frame packing: " + wrong;
+        buffers.reset();
+        return FP_OWN::Asked::NOT_ASKED;
       }
-      ownAsked = FP_OWN::AskedOf(m_DRM->TestFramePacked(own->BufferAt(i), ownWhy));
+      taken = FP_OWN::AskedOf(m_DRM->TestFramePacked(buffers->BufferAt(i), refusal));
     }
+    return taken;
+  };
+  std::string ownWhy;
+  FP_OWN::Asked ownAsked = ask(own, failed, ownWhy);
+
+  // Hades: where GBM's own buffers could not be made (NVIDIA's GBM refuses a linear buffer for
+  // scanout and rendering) or were refused, the driver's dumb buffers, which nvidia-drm makes in
+  // video memory, pitch linear, for scanout (FramePackedOwn.h, TryDumb(); OwnScanout.h)
+  std::string gbmWhat;
+  if (plane && m_GBM && FP_OWN::HoldsFrame(mode, width, height) &&
+      FP_OWN::TryDumb(own != nullptr, ownAsked))
+  {
+    gbmWhat = !failed.empty() ? "GBM's could not be made: " + failed
+                              : "the driver refused GBM's too (" + ownWhy + ")";
+    // (GBM's, of video memory where they were made, given back before the others are made)
+    own.reset();
+    failed.clear();
+    ownWhy.clear();
+    own = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width, height,
+                              format, {DRM_FORMAT_MOD_LINEAR}, true, true, failed,
+                              COwnScanout::Memory::DUMB, m_DRM->GetFileDescriptor());
+    ownAsked = ask(own, failed, ownWhy);
   }
 
   const FP_OWN::Verdict verdict = FP_OWN::Decide(asked, own != nullptr, ownAsked);
@@ -1187,6 +1210,8 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
       what = "the driver refused Kodi's own buffer too (" + ownWhy + ")";
     else
       what = "Kodi's own buffers could not be asked in a test commit";
+    if (!gbmWhat.empty())
+      what = "of Kodi's own buffers, " + gbmWhat + "; of the driver's dumb buffers, " + what;
     CLog::LogF(LOGWARNING,
                "3D output: the driver refused the window's buffer in a test commit of the "
                "frame-packed mode ({}); {}: {}. The frame goes out in the window's buffer; where "
@@ -1209,16 +1234,28 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
   if (!OwnScanoutOn())
     return;
   const auto rows = FP_OWN::RowsOf(mode);
+  const bool dumb = own->MemoryKind() == COwnScanout::Memory::DUMB;
+  const std::string made =
+      dumb ? "that the driver allocates as dumb buffers (video memory, for scanout; of Kodi's own "
+             "buffers, " +
+                 gbmWhat + ")"
+           : std::string("that Kodi allocates itself for scanout");
+  const std::string how =
+      own->CopiesOnCpu()
+          ? "drawn upright, read back and copied from top to bottom by the processor into the "
+            "buffer when each frame is swapped (the EGL of the driver cannot draw into them: " +
+                own->CopyReason() + ")"
+          : std::string("drawn upright and flipped from top to bottom by the GPU when each frame "
+                        "is swapped");
   CLog::LogF(LOGINFO,
              "3D output: the driver refused the window's buffer in a test commit of the "
              "frame-packed mode ({}) and takes Kodi's own: {}. The frame goes out in {} buffers "
-             "that Kodi allocates itself for scanout and draws into, each {}; drawn upright and "
-             "flipped from top to bottom by the GPU when each frame is swapped (the plane of a "
-             "frame-packed mode takes no rotation): the left eye in lines {}-{}, black in {}-{}, "
-             "the right eye in {}-{}; checked before use (8-bit values written and read back, a "
-             "frame flipped by the GPU and read back, a test commit of the mode with each buffer)",
-             why, FP_OWN::CauseText(verdict.cause), COwnScanout::BUFFERS,
-             m_DRM->DescribeFramePackedBuffer(own->FirstBuffer()), rows ? rows->leftFirst : 0,
+             "{}, each {}; {} (the plane of a frame-packed mode takes no rotation): the left eye "
+             "in lines {}-{}, black in {}-{}, the right eye in {}-{}; checked before use (8-bit "
+             "values written and read back, a frame flipped or copied and read back, a test commit "
+             "of the mode with each buffer)",
+             why, FP_OWN::CauseText(verdict.cause), COwnScanout::BUFFERS, made,
+             m_DRM->DescribeFramePackedBuffer(own->FirstBuffer()), how, rows ? rows->leftFirst : 0,
              rows ? rows->leftEnd - 1 : 0, rows ? rows->gapFirst : 0, rows ? rows->gapEnd - 1 : 0,
              rows ? rows->rightFirst : 0, rows ? rows->rightEnd - 1 : 0);
 #endif

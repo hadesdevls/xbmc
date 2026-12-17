@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -175,6 +176,16 @@ struct OwnDmaBuf
  * The same, of 8 bits, for an HDMI 3D frame-packed mode of nvidia-drm where the driver refuses the
  * window's buffer (FramePackedOwn.h): buffers of the format of the window, with their lines one
  * after another (linear), flipped by the GPU (the plane of such a mode takes no rotation).
+ *
+ * Where GBM cannot make those (NVIDIA's GBM refuses a linear buffer for scanout and rendering), they
+ * are the driver's own dumb buffers (Memory::DUMB): nvidia-drm makes a dumb buffer pitch linear, for
+ * scanout, in video memory on a card that has it (nvidia-drm-gem-nvkms-memory.c,
+ * nv_drm_dumb_create()), which its display engine scans out. Each is made on Kodi's DRM file, given
+ * a dma-buf, its handle closed at once (the dma-buf holds the memory), and imported into GBM, whose
+ * buffer then holds the only handle of it: gbm_bo_destroy() closes nothing else. Where the EGL of
+ * the driver cannot draw into such a buffer, the frame drawn into the framebuffer object of the
+ * frame is read back and copied by the processor into the buffer, flipped, in each frame
+ * (CopiesOnCpu(): checked before use like the rest).
  */
 class COwnScanout : public IOwnBuffers
 {
@@ -182,6 +193,13 @@ public:
   //! Buffers, as many as Kodi holds of the window on nvidia-drm: one on the screen, one whose flip
   //! comes next, and one drawn into
   static constexpr unsigned int BUFFERS = 3;
+
+  //! (Hades) What the buffers are made of
+  enum class Memory
+  {
+    GBM, //!< gbm_bo_create*(), for scanout and rendering
+    DUMB, //!< dumb buffers of the DRM driver, imported into GBM by their dma-buf (8 bits only)
+  };
 
   ~COwnScanout() override;
 
@@ -195,6 +213,8 @@ public:
    * them without modifiers it is told so (GBM_BO_USE_LINEAR); modifiers then holds
    * DRM_FORMAT_MOD_LINEAR alone
    * \param[out] failed which step failed, in plain words
+   * \param memory (Hades) what the buffers are made of; Memory::DUMB needs \p drmFd, the DRM file
+   * of \p device, flipOnGpu and a format of 8 bits, and is linear whatever \p linear says
    * \return nullptr when a step failed; nothing is left of what was made
    */
   static std::shared_ptr<COwnScanout> Create(gbm_device* device,
@@ -205,7 +225,26 @@ public:
                                              const std::vector<uint64_t>& modifiers,
                                              bool flipOnGpu,
                                              bool linear,
-                                             std::string& failed);
+                                             std::string& failed,
+                                             Memory memory = Memory::GBM,
+                                             int drmFd = -1);
+
+  //! (Hades) Whether the bytes of a pixel of the format lie in memory as B, G, R, A (ARGB8888,
+  //! XRGB8888: true) or as R, G, B, A (ABGR8888, XBGR8888: false); nothing for any other format
+  static std::optional<bool> MemoryIsBgra(uint32_t format);
+  /*!
+   * \brief (Hades) The rows that glReadPixels() gives of a frame (its bottom row first, 4 bytes a
+   * pixel, R, G, B, A or, where \p rowsBgra, B, G, R, A) written into a buffer of \p format (8 bits,
+   * MemoryIsBgra()), its top row first, each row at \p pitch bytes from the one before
+   * \return false where the format is not one of 8 bits or the pitch is too small (nothing written)
+   */
+  static bool CopyRowsFlipped(const uint8_t* rows,
+                              int width,
+                              int height,
+                              bool rowsBgra,
+                              uint32_t format,
+                              uint8_t* target,
+                              uint32_t pitch);
 
   //! The format is one these buffers can be made of (8-bit, 10-bit or half-float RGB)
   static bool Supported(uint32_t format);
@@ -255,6 +294,12 @@ public:
   static void UnbindAll();
   //! The frames are flipped by the GPU (Create(): flipOnGpu)
   bool FlipsOnGpu() const { return m_frameFramebuffer != 0; }
+  //! (Hades) What the buffers are made of
+  Memory MemoryKind() const { return m_memory; }
+  //! (Hades) The frames are copied into the buffers by the processor, not drawn into them by the
+  //! GPU (dumb buffers that the EGL of the driver cannot draw into); CopyReason() says why
+  bool CopiesOnCpu() const { return m_copy; }
+  const std::string& CopyReason() const { return m_copyReason; }
 
   //! The first buffer, for the driver's test before anything is shown through these
   gbm_bo* FirstBuffer() const { return m_buffers.empty() ? nullptr : m_buffers.front().bo; }
@@ -280,7 +325,26 @@ private:
     EGLImageKHR image{EGL_NO_IMAGE_KHR};
     unsigned int renderbuffer{0};
     unsigned int framebuffer{0};
+    //! (Hades) Memory::DUMB: its pitch and, where the frames are copied, its mapping
+    uint32_t pitch{0};
+    uint8_t* map{nullptr};
+    size_t mapSize{0};
   };
+  //! (Hades) The EGL images and framebuffers of the buffers, given back (the buffers stay)
+  void ReleaseTargets();
+  //! (Hades) The frame read back from its framebuffer object and copied into the buffer at index
+  bool CopyOut(unsigned int index, std::string& failed);
+  //! (Hades) The copy checked: four pixels of the bottom row of the frame come back from the top
+  //! row of the first buffer, and its bottom row stays black; the buffer is black after
+  bool CopyProbe(std::string& failed);
+  Memory m_memory{Memory::GBM};
+  bool m_copy{false};
+  bool m_readBgra{false};
+  std::string m_copyReason;
+  std::vector<uint8_t> m_rows;
+  uint64_t m_copies{0};
+  double m_copyMs{0.0};
+  double m_copyMaxMs{0.0};
   EGLDisplay m_display{EGL_NO_DISPLAY};
   int m_width{0};
   int m_height{0};
