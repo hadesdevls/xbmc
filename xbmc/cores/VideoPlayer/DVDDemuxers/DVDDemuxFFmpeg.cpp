@@ -10,6 +10,7 @@
 
 #include "DVDDemuxUtils.h"
 #include "Mpeg2SoftTelecine.h"
+#include "DVDInputStreams/DVDInputStreamNavigator.h"
 #include "DVDInputStreams/DVDInputStream.h"
 #ifdef HAVE_LIBBLURAY
 #include "DVDInputStreams/DVDInputStreamBluray.h"
@@ -873,6 +874,8 @@ void CDVDDemuxFFmpeg::Dispose()
   m_pkt.result = -1;
   av_packet_unref(&m_pkt.pkt);
   ClearPrefetched();
+  m_discSoftTelecineGeneration = 0xFFFFFFFFu;
+  m_discStream = {};
 #ifdef HAVE_DVBRIDGE
   ReportDVLayers();
   m_dvMerge.Restart();
@@ -1947,6 +1950,56 @@ void CDVDDemuxFFmpeg::TellDVOffset()
 }
 #endif
 
+// Hades: the player's navigator knows, when a title starts, whether it was read as soft telecined film
+// (CDiscSoftTelecineScan). Told here, at the first picture of the title, before the player has
+// opened its video: the stream says 23.976, not interlaced, and the mode is chosen for it once.
+void CDVDDemuxFFmpeg::ApplyDiscSoftTelecine(CDemuxStream* stream)
+{
+  auto* video = dynamic_cast<CDemuxStreamVideo*>(stream);
+  if (!video || !m_pInput || !m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD))
+    return;
+  const auto navigator = std::dynamic_pointer_cast<CDVDInputStreamNavigator>(m_pInput);
+  if (!navigator)
+    return;
+  unsigned int generation = 0;
+  int film = navigator->GetSoftTelecine(generation, std::chrono::milliseconds(0));
+  if (generation == m_discSoftTelecineGeneration)
+    return;
+  if (film < 0)
+  {
+    // not read yet: wait a little, once for this title (the reading goes on in the background)
+    film = navigator->GetSoftTelecine(generation, std::chrono::milliseconds(1500));
+  }
+  m_discSoftTelecineGeneration = generation;
+  const bool wanted = film == 1;
+  if (wanted == video->softTelecine)
+    return;
+  if (wanted)
+  {
+    m_discStream = {true, video->iFpsRate, video->iFpsScale, video->interlaced};
+    video->iFpsRate = 24000;
+    video->iFpsScale = 1001;
+    video->interlaced = false;
+    video->softTelecine = true;
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: this DVD title is MPEG-2 video with soft telecine (the pictures of a "
+              "film at 23.976 that carry the flags to be shown at 29.97, as read before it started): "
+              "each is shown once, at the pace of the film");
+  }
+  else
+  {
+    if (m_discStream.saved)
+    {
+      video->iFpsRate = m_discStream.fpsRate;
+      video->iFpsScale = m_discStream.fpsScale;
+      video->interlaced = m_discStream.interlaced;
+    }
+    video->softTelecine = false;
+    CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg: this title is shown as the stream says");
+  }
+  ++video->changes;
+}
+
 void CDVDDemuxFFmpeg::ClearPrefetched()
 {
   for (AVPacket* packet : m_prefetched)
@@ -2018,7 +2071,8 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
       break;
   }
   m_timeout.SetInfinite();
-  const CSoftTelecineDetector::Verdict verdict = detector.Finish();
+  // (only the groups of pictures that are complete: the last one is cut where the reading stopped)
+  const CSoftTelecineDetector::Verdict verdict = detector.GetVerdict();
 
   if (verdict == CSoftTelecineDetector::Verdict::FILM)
   {
@@ -2388,6 +2442,8 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
       if (stream && stream->codec == AV_CODEC_ID_H264)
         pPacket->recoveryPoint = m_seekToKeyFrame;
       m_seekToKeyFrame = false;
+      if (stream && stream->codec == AV_CODEC_ID_MPEG2VIDEO)
+        ApplyDiscSoftTelecine(stream);
 #ifdef HAVE_DVBRIDGE
       ProbeDolbyVision(stream, pPacket->iStreamId, pPacket->pData, pPacket->iSize);
 #endif
