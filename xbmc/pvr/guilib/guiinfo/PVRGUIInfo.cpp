@@ -133,7 +133,15 @@ void CPVRGUIInfo::ClearDescrambleInfo(CPVRDescrambleInfo& descrambleInfo) const
 
 void CPVRGUIInfo::Start()
 {
-  Stop();
+  std::lock_guard lock(m_lifecycleMutex);
+  m_runRequested = true;
+  if (IsAwake())
+    StartThread();
+}
+
+void CPVRGUIInfo::StartThread()
+{
+  StopThread();
   ResetProperties();
   Create();
   SetPriority(ThreadPriority::BELOW_NORMAL);
@@ -141,19 +149,29 @@ void CPVRGUIInfo::Start()
 
 void CPVRGUIInfo::Stop()
 {
+  std::lock_guard lock(m_lifecycleMutex);
+  m_runRequested = false;
   StopThread();
 }
 
 void CPVRGUIInfo::OnSleep()
 {
+  std::lock_guard lock(m_lifecycleMutex);
   CPowerState::OnSleep();
-  Stop();
+  StopThread();
 }
 
 void CPVRGUIInfo::OnWake()
 {
+  std::lock_guard lock(m_lifecycleMutex);
+  if (IsAwake())
+    return;
+
   CPowerState::OnWake();
-  Start();
+  // A wake notification also reaches managers without a TV client.
+  // Only the manager can request a worker and guarantee it will join it.
+  if (m_runRequested)
+    StartThread();
 }
 
 void CPVRGUIInfo::Process()

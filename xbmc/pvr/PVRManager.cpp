@@ -629,6 +629,14 @@ bool CPVRManager::SetWakeupCommand() const
   return false;
 }
 
+std::shared_ptr<CPVRGUIInfo> CPVRManager::GUIInfo() const
+{
+  // A client restart can replace the worker. Take a reference here,
+  // then release the manager lock before waiting for the worker.
+  std::unique_lock lock(m_critSection);
+  return m_guiInfo;
+}
+
 void CPVRManager::OnSleep()
 {
   PublishEvent(PVREvent::SystemSleep);
@@ -643,18 +651,22 @@ void CPVRManager::OnSleep()
   if (IsRunning() && !m_sleepConfirmedEvent.Wait(5s))
     CLog::LogFC(LOGWARNING, LOGPVR, "Timeout waiting for sleep confirmed event");
 
-  m_guiInfo->OnSleep();
+  if (const auto info = GUIInfo())
+    info->OnSleep();
   m_epgContainer->OnSleep();
-  m_timers->OnSleep();
+  if (const auto timers = Timers())
+    timers->OnSleep();
   m_addons->OnSleep();
 }
 
 void CPVRManager::OnWake()
 {
   m_addons->OnWake();
-  m_timers->OnWake();
+  if (const auto timers = Timers())
+    timers->OnWake();
   m_epgContainer->OnWake();
-  m_guiInfo->OnWake();
+  if (const auto info = GUIInfo())
+    info->OnWake();
 
   CPowerState::OnWake();
   m_wakeEvent.Set(); // wake the worker thread

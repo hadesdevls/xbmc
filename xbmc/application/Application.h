@@ -307,7 +307,7 @@ protected:
       m_incompatibleAddons; /*!< Result of addon migration (incompatible addon infos) */
 
 public:
-  bool m_bStop{false};
+  std::atomic<bool> m_bStop{false};
   bool m_AppFocused{true};
 
 private:

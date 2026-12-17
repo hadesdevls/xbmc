@@ -22,6 +22,7 @@
 #include <atomic>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -81,6 +82,7 @@ public:
                const KODI::GUILIB::GUIINFO::CGUIInfo& info) const override;
 
 private:
+  void StartThread();
   void ResetProperties();
   void ClearQualityInfo(CPVRSignalStatus& qualityInfo) const;
   void ClearDescrambleInfo(CPVRDescrambleInfo& descrambleInfo) const;
@@ -220,6 +222,11 @@ private:
   };
 
   mutable std::map<PlayableCacheKey, PlayableCacheEntry> m_playableCache;
+
+  // Only the manager and the power callbacks take this lock. The
+  // worker must be able to finish without it while a caller joins it.
+  std::mutex m_lifecycleMutex;
+  bool m_runRequested{false};
 
   mutable CCriticalSection m_critSection;
 
