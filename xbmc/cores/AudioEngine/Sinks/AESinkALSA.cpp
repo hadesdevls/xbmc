@@ -1655,13 +1655,19 @@ bool CAESinkALSA::GetELD(snd_hctl_t *hctl, int device, CAEDeviceInfo& info, bool
   /* if there is no ELD data, then its a bad HDMI device, either nothing attached OR an invalid nVidia HDMI device
    * OR the driver doesn't properly support ELD (notably ATI/AMD, 2012-05) */
   if (!dataLength)
+  {
     badHDMI = true;
+    info.m_display = CAEDeviceInfo::Display::ABSENT;
+  }
   else
+  {
     CAEELDParser::Parse(
       (const uint8_t*)snd_ctl_elem_value_get_bytes(control),
       dataLength,
       info
     );
+    info.m_display = CAEDeviceInfo::Display::PRESENT;
+  }
 
   info.m_deviceType = AE_DEVTYPE_HDMI;
   return true;

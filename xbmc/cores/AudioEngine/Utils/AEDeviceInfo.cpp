@@ -19,6 +19,8 @@ CAEDeviceInfo::operator std::string()
   ss << "m_displayName     : " << m_displayName << '\n';
   ss << "m_displayNameExtra: " << m_displayNameExtra << '\n';
   ss << "m_deviceType      : " << DeviceTypeToString(m_deviceType) + '\n';
+  if (m_display != Display::UNKNOWN)
+    ss << "m_display         : " << (m_display == Display::PRESENT ? "attached" : "none") << '\n';
   ss << "m_channels        : " << (std::string)m_channels << '\n';
 
   ss << "m_sampleRates     : ";
