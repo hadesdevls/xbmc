@@ -1513,6 +1513,58 @@ KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyOwnDevice() const
   return device;
 }
 
+bool CDRMUtils::RefreshOtherOutputs()
+{
+  const auto readOf = [](CDRMConnector& connector)
+  {
+    KEEP_OUTPUTS::OutputRead read;
+    read.name = connector.GetName();
+    read.connected = connector.IsConnected();
+    if (read.connected)
+      read.edid = connector.GetEDID();
+    return read;
+  };
+  std::vector<KEEP_OUTPUTS::OutputRead> before;
+  std::vector<KEEP_OUTPUTS::OutputRead> now;
+  for (const auto& connector : m_connectors)
+  {
+    // (Kodi's own output is probed by whoever asks after the event: CWinSystemGbm::RefreshModes())
+    if (connector.get() == m_connector)
+      continue;
+    before.push_back(readOf(*connector));
+    // (a read that fails leaves the connector as it was; the reads before it go once no other
+    // thread can still be reading them: CDRMConnector::ForgetBefore())
+    connector->Refresh();
+    connector->ForgetBefore({});
+    now.push_back(readOf(*connector));
+  }
+
+  const std::vector<std::string> changed = KEEP_OUTPUTS::OutputsChangedSince(before, now);
+  for (const std::string& name : changed)
+  {
+    const auto read =
+        std::ranges::find_if(now, [&name](const auto& r) { return r.name == name; });
+    if (read->connected)
+    {
+      m_hotplugConnected.insert(name);
+      CLog::LogF(LOGINFO,
+                 "{}: after a hot-plug event {} has {} connected now (read again with a probe, as "
+                 "every output of the device is after such an event): it is offered, and kept on "
+                 "for its sound where that is in use",
+                 m_node, name, IdentityOf(read->edid, name).Describe());
+    }
+    else
+    {
+      m_hotplugConnected.erase(name);
+      CLog::LogF(LOGINFO, "{}: after a hot-plug event nothing is connected to {} any more", m_node,
+                 name);
+    }
+  }
+  if (!changed.empty())
+    m_ownOutputsChanged = true;
+  return !changed.empty();
+}
+
 std::vector<uint8_t> CDRMUtils::EdidOfSoundDisplay(const KODI::UTILS::DisplayIdentity& identity) const
 {
   if (!identity.Known())
@@ -1550,6 +1602,7 @@ void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevic
   const std::vector<KODI::UTILS::SoundOutput> sound =
       KODI::UTILS::CSoundOutputsInUse::Get(generation);
   m_soundGeneration = generation;
+  m_ownOutputsChanged = false;
 
   std::vector<KEEP_OUTPUTS::GraphicsDevice> devices{SurveyOwnDevice()};
   devices.insert(devices.end(), others.begin(), others.end());
@@ -1606,7 +1659,11 @@ bool CDRMUtils::SoundOutputsChanged() const
 {
   // (a change of "Keep the display of the audio output on" moves the generation too:
   // CSoundOutputsInUse::Touch(), so that the setting is not read at each commit)
-  return m_otherOutputsDone && KODI::UTILS::CSoundOutputsInUse::Generation() != m_soundGeneration;
+  // (Hades, issue #43: and an output of this device whose display came, went or changed since:
+  // RefreshOtherOutputs())
+  return KEEP_OUTPUTS::DecideSoundAgain(m_otherOutputsDone,
+                                        KODI::UTILS::CSoundOutputsInUse::Generation(),
+                                        m_soundGeneration, m_ownOutputsChanged);
 }
 
 bool CDRMUtils::SoundWaitOver() const
@@ -1724,7 +1781,9 @@ void CDRMUtils::ReconsiderSoundOutputs()
                    node, output);
         continue;
       }
-      QueueSoundBringBack(*connector->get(), "it was turned off when Kodi came up");
+      QueueSoundBringBack(*connector->get(), m_hotplugConnected.contains(output)
+                                                 ? "its display was plugged in while Kodi ran"
+                                                 : "it was turned off when Kodi came up");
       continue;
     }
     // (only where Kodi holds the device, and the output drives nothing now)

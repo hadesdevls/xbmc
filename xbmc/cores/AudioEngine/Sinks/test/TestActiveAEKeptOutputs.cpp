@@ -329,3 +329,65 @@ TEST(TestActiveAEKeptOutputs, TheDeviceOfAnOutputTheUserChoseStaysLit)
   EXPECT_FALSE(KEEP::OutputsForSound({other}, true, devices, picture, false)
                    .Keeps("/dev/dri/card0", "DP-1"));
 }
+
+// Hades (issue #43, reports of 2026-12-04): an RX 7800 XT (0000:2d:00.0) with the XGIMI projector on
+// HDMI-A-1, which has the picture, and the Marantz SR6008 plugged into HDMI-A-2 while Kodi ran, with
+// the audio output chosen with the Marantz. The makers by their PNP IDs, as the EDIDs of the reports
+// have them: XGIMI ("XGM"), Marantz ("MJI").
+TEST(TestActiveAEKeptOutputs, AReceiverPluggedInWhileKodiRunsIsDecidedAgain)
+{
+  constexpr uint16_t XGM = (24 << 10) | (7 << 5) | 13;
+  constexpr uint16_t MJI = (13 << 10) | (10 << 5) | 9;
+  const KEEP::OutputRead projector{"HDMI-A-1", true, Edid(XGM, 0x8030)};
+  const KEEP::OutputRead nothing{"HDMI-A-2", false, {}};
+  const KEEP::OutputRead receiver{"HDMI-A-2", true, Edid(MJI, 0x002C)};
+  const std::vector<std::string> second{"HDMI-A-2"};
+
+  // the read of the start and the one of the probe after the hot-plug event: the receiver came
+  EXPECT_EQ(second, KEEP::OutputsChangedSince({projector, nothing}, {projector, receiver}));
+  // a probe that finds what was read already: nothing is decided again
+  EXPECT_TRUE(KEEP::OutputsChangedSince({projector, receiver}, {projector, receiver}).empty());
+  EXPECT_TRUE(KEEP::OutputsChangedSince({nothing}, {nothing}).empty());
+  // unplugged, and another display in the same socket
+  EXPECT_EQ(second, KEEP::OutputsChangedSince({receiver}, {nothing}));
+  const KEEP::OutputRead tv{"HDMI-A-2", true, Edid(GSM, 0xC0A0)};
+  EXPECT_EQ(second, KEEP::OutputsChangedSince({receiver}, {tv}));
+  // an output that is not in both reads is not compared
+  EXPECT_TRUE(KEEP::OutputsChangedSince({projector}, {receiver}).empty());
+
+  // decided again at the next commit, once the outputs were decided at all
+  EXPECT_TRUE(KEEP::DecideSoundAgain(true, 7, 7, true));
+  EXPECT_FALSE(KEEP::DecideSoundAgain(true, 7, 7, false));
+  EXPECT_TRUE(KEEP::DecideSoundAgain(true, 8, 7, false));
+  EXPECT_FALSE(KEEP::DecideSoundAgain(false, 8, 7, true));
+
+  // What deciding again gives: the receiver's output is kept lit for the sound chosen with it once
+  // it is read as connected, and not while the read of the start says that nothing is there
+  KEEP::GraphicsDevice amdgpu;
+  amdgpu.node = "/dev/dri/card0";
+  amdgpu.pci = "0000:2d:00.0";
+  KEEP::GraphicsOutput hdmi1;
+  hdmi1.name = "HDMI-A-1";
+  hdmi1.sound = true;
+  hdmi1.connected = true;
+  hdmi1.identity = Display(XGM, 0x8030);
+  hdmi1.audio = true;
+  KEEP::GraphicsOutput hdmi2;
+  hdmi2.name = "HDMI-A-2";
+  hdmi2.sound = true;
+  amdgpu.outputs = {hdmi1, hdmi2};
+  const KEEP::OutputKey picture{"/dev/dri/card0", "HDMI-A-1"};
+  SoundOutput chosen;
+  chosen.device = "ALSA:hdmi:CARD=HDMI,DEV=1";
+  chosen.kind = SoundOutput::Kind::DISPLAY;
+  chosen.identity = Display(MJI, 0x002C);
+  chosen.card = "0000:2d:00.1";
+  chosen.keepLit = true;
+  EXPECT_FALSE(KEEP::OutputsForSound({chosen}, true, {amdgpu}, picture, true)
+                   .Keeps("/dev/dri/card0", "HDMI-A-2"));
+  amdgpu.outputs[1].connected = true;
+  amdgpu.outputs[1].identity = Display(MJI, 0x002C);
+  amdgpu.outputs[1].audio = true;
+  EXPECT_TRUE(KEEP::OutputsForSound({chosen}, true, {amdgpu}, picture, true)
+                  .Keeps("/dev/dri/card0", "HDMI-A-2"));
+}
