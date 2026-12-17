@@ -372,6 +372,10 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     if (m->target != DVBRIDGE_HDR10_TARGET_HDR10 &&
         (m->target != DVBRIDGE_HDR10_TARGET_SDR || dvbridge_sdr_primaries(m) == PL_COLOR_PRIM_UNKNOWN))
         return false;
+    /* Hades: a trade of a plain PQ picture's mapping, one that there is (map_trades() in dvbridge_render.c) */
+    if (m->brightness < DVBRIDGE_HDR10_BRIGHTNESS_MASTERED || m->brightness > DVBRIDGE_HDR10_BRIGHTNESS_STOP ||
+        !(m->highlight_detail >= 0.0f && m->highlight_detail <= DVBRIDGE_HDR10_DETAIL_MAX))
+        return false;
     if (m->source_known) {
         for (int i = 0; i < 8; ++i)
             if (!(m->source_xy[i] > 0.0f && m->source_xy[i] < 1.0f))

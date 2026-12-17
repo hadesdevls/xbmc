@@ -7439,3 +7439,110 @@ msgstr ""
 msgctxt "#64563"
 msgid "Changed from its default: %s"
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10brightness" (core #64850)
+msgctxt "#56850"
+msgid "HDR10 mapped: brightness"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdr10brightness" (core #64851)
+msgctxt "#56851"
+msgid "For experts. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), a trade that some prefer on a dim display. None of these choices is the most faithful: the most faithful is \"As mastered\", the default. \"Highlights first\": in scenes nearly as bright as the display or brighter, the whole picture is lowered a little so that the highlights keep more of their detail (needs \"HDR10 mapped scene by scene\", or HDR10+). \"Brighter\": the whole picture is raised by a third of a stop, two thirds or a whole stop, with less room left for the highlights; nothing goes above the display's peak and black stays black. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": as mastered (core #64852)
+msgctxt "#56852"
+msgid "As mastered (most faithful)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": the dynamic target (core #64853)
+msgctxt "#56853"
+msgid "Highlights first"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": a third of a stop brighter (core #64854)
+msgctxt "#56854"
+msgid "Brighter: +1/3 stop"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": two thirds of a stop brighter (core #64855)
+msgctxt "#56855"
+msgid "Brighter: +2/3 stop"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10brightness": a stop brighter (core #64856)
+msgctxt "#56856"
+msgid "Brighter: +1 stop"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdr10highlights" (core #64857)
+msgctxt "#56857"
+msgid "HDR10 mapped: highlight detail"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdr10highlights" (core #64858)
+msgctxt "#56858"
+msgid "For experts. Where Hades maps an HDR10 video itself and has to compress its highlights into the display's peak, it gives back some of the fine detail that the compression flattens (libplacebo's contrast recovery). Not the most faithful: it sharpens what the master does not, and can leave halos around bright edges. Off by default, the most faithful. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": off (core #64859)
+msgctxt "#56859"
+msgid "Off (most faithful)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": low (core #64860)
+msgctxt "#56860"
+msgid "Low"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": medium (core #64861)
+msgctxt "#56861"
+msgid "Medium"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadeshdr10highlights": high (core #64862)
+msgctxt "#56862"
+msgid "High"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdr10specks" (core #64863)
+msgctxt "#56863"
+msgid "HDR10 scenes: leave out tiny specks"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdr10specks" (core #64864)
+msgctxt "#56864"
+msgid "For experts, with \"HDR10 mapped scene by scene\". The brightest light of a scene is measured over the whole picture, so a single tiny bright speck (a star, a reflection) decides how the whole scene is mapped. On: the few brightest specks of each picture are left out of the measurement, so the rest of the scene is squeezed less; those specks are then clipped at the display's peak. Not the most faithful. Off by default. Applies from the next video."
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10brightness set to anything but as mastered
+msgctxt "#56880"
+msgid "brightness changed"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10highlights on
+msgctxt "#56881"
+msgid "highlight detail added"
+msgstr ""
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10specks on
+msgctxt "#56882"
+msgid "specks left out"
+msgstr ""

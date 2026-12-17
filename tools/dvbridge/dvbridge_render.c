@@ -2923,6 +2923,34 @@ static void map_scene(struct pl_color_space *source, const struct dvbridge_plain
     source->hdr.avg_pq_y = knee * p->scene.max_pq;
 }
 
+/* Hades: the trades of a plain PQ picture's mapping that the user asked for (dvbridge_hdr10_mapping::brightness and
+ * highlight_detail), none of them the most faithful; where nothing sets them, nothing is changed (as before, bit for
+ * bit):
+ * - DVBRIDGE_HDR10_BRIGHTNESS_HIGHLIGHTS: libplacebo's dynamic target (libplacebo-9943), which lowers the whole of a
+ *   scene whose average comes near the display's peak, for room for its highlights, by the average of the scene:
+ *   that of HDR10+ (map_hdr10plus()), or that of the scene measured (dvbridge_plain::scene). A picture with neither
+ *   is mapped as without it (libplacebo would take the CIE Y average of map_scene(), which is a knee, not an
+ *   average);
+ * - the brighter ones: the whole picture raised by a gain of a third, two thirds or a whole stop, the curve into
+ *   the display's peak divided by it (libplacebo-9100), nothing above that peak and the black kept;
+ * - highlight_detail: libplacebo's contrast recovery at that strength, which it applies only where the curve
+ *   compresses the picture. */
+static void map_trades(const struct dvbridge_hdr10_mapping *m, const struct dvbridge_plain *p,
+                       struct pl_color_space *source, struct pl_color_map_params *params)
+{
+    static const float gains[] = {1.0f, 1.0f, 1.2599210f, 1.5874011f, 2.0f};
+    if (m->brightness == DVBRIDGE_HDR10_BRIGHTNESS_HIGHLIGHTS) {
+        if (!(source->hdr.scene_avg > 0.0f) && p->scene.present && value_within(p->scene.avg_pq, 0.0f, 1.0f) &&
+            p->scene.avg_pq > 0.0f)
+            source->hdr.scene_avg = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, p->scene.avg_pq);
+        params->dynamic_target = source->hdr.scene_avg > 0.0f;
+    } else if (m->brightness > DVBRIDGE_HDR10_BRIGHTNESS_HIGHLIGHTS && m->brightness <= DVBRIDGE_HDR10_BRIGHTNESS_STOP) {
+        params->target_gain = gains[m->brightness];
+    }
+    if (m->highlight_detail > 0.0f && m->highlight_detail <= DVBRIDGE_HDR10_DETAIL_MAX)
+        params->contrast_recovery = m->highlight_detail;
+}
+
 void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbridge_upscaler *u)
 {
     if (!r)
@@ -3592,6 +3620,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
          * picture is by its level 1 */
         if (plain && !plain->hlg && !plain->hdr10plus.present)
             map_scene(&image.color, plain, &mapping);
+        /* Hades: ... and with the trades of its mapping that the user asked for (map_trades()) */
+        if (plain && !plain->hlg)
+            map_trades(&r->hdr10_mapping, plain, &image.color, &mapping);
         params.color_map_params = &mapping;
         if (!plain)
             trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
