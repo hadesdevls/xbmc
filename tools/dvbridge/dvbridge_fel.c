@@ -236,7 +236,9 @@ struct dvbridge_fel {
     bool packet_residual[QUEUE_MAX];
     struct { int64_t pts, carrier; struct dvbridge_fel_rpu rpu; } own[OWN_MAX];
     unsigned num_own;
-    struct { int64_t pts; uint64_t seq; } recent[BASE_TIMES_MAX];
+    /* (Hades: rpu, whether the packet brought an RPU that the module read as far as its NLQ:
+     * dvbridge_fel_base_picture_rpu()) */
+    struct { int64_t pts; uint64_t seq; bool rpu; } recent[BASE_TIMES_MAX];
     uint64_t submitted;
     int64_t last_base;
     unsigned own_given; /* base pictures that went out without their enhancement picture, with its RPU */
@@ -282,6 +284,11 @@ struct dvbridge_fel {
      * and whether the first one queued waits now (pump()) */
     unsigned surface_limit, surface_waits;
     bool surface_waiting;
+    /* Hades: the RPU of a paired enhancement picture (own_metadata()): pictures whose decoder did not attach the RPU of
+     * their access unit and that took the base decoder's reading of it, those that could not, and those whose RPU the
+     * two decoders read differently; and the RPUs that the base decoder could not read and this module did
+     * (dvbridge_fel_base_picture_rpu()) */
+    unsigned layer_rpu_base, layer_rpu_none, layer_rpu_differ, rpu_lost;
     char reason_text[320]; /* a reason made for this failure (surface_reason()) */
 };
 
@@ -1350,6 +1357,7 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
     ++f->submitted;
     f->recent[f->submitted % BASE_TIMES_MAX].pts = packet->pts;
     f->recent[f->submitted % BASE_TIMES_MAX].seq = f->submitted;
+    f->recent[f->submitted % BASE_TIMES_MAX].rpu = rpu == DVBRIDGE_RPU_NO_RESIDUAL || rpu == DVBRIDGE_RPU_RESIDUAL;
     if (f->failed || f->draining)
         return false;
     /* By picture order every base packet needs its time, which an enhancement picture takes.
@@ -1755,6 +1763,99 @@ static int without_layer(struct dvbridge_fel *f, int64_t pts, int64_t slack, boo
     return 4;
 }
 
+/* Hades: an enhancement picture's own RPU is the one of its access unit, which its decoder reads. FFmpeg's decoder gives
+ * a picture without the coded RPU when it could not read it, or when it did not see the earlier RPU whose mapping it
+ * uses (the layer's decoder starts again after a seek or a failure, and does not see the access units it is not
+ * given): it attaches the last mapping it read again, without the coded RPU, and the picture would keep the RPU
+ * carried with its base picture, which is another picture's where the layers are coded in different picture order.
+ * The base decoder reads every RPU of the stream, in order (dvbridge_fel_base_metadata()): such a picture waits for
+ * the base picture that brought its RPU, if that is still to come, ... */
+static bool own_rpu_pending(const struct dvbridge_fel *f, const AVFrame *picture, int own)
+{
+    const struct dvbridge_fel_rpu *rpu = &f->own[own].rpu;
+    return rpu->size && !av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER) && !ring_find(f, rpu) &&
+           f->own[own].carrier != AV_NOPTS_VALUE && f->last_base != AV_NOPTS_VALUE &&
+           f->own[own].carrier > f->last_base;
+}
+
+/* ... and takes the base decoder's reading of it, as a picture whose access unit was not decoded does. A picture that
+ * has its own coded RPU keeps its decoder's reading, which is compared with the base decoder's, for the log (the two
+ * differ only where an RPU uses what an earlier one sent, which the layer's decoder may not have seen). */
+static void own_metadata(struct dvbridge_fel *f, AVFrame *picture, int own)
+{
+    const struct dvbridge_fel_rpu *rpu = &f->own[own].rpu;
+    if (!rpu->size)
+        return; /* (an access unit without an RPU of its own: its picture keeps the one before) */
+    const AVBufferRef *parsed = ring_find(f, rpu);
+    const AVFrameSideData *coded = av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+    const AVFrameSideData *read = av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_METADATA);
+    if (coded && read) {
+        f->layer_rpu_differ +=
+            parsed && (parsed->size != read->size || memcmp(parsed->data, read->data, read->size) != 0);
+        return;
+    }
+    if (!parsed) {
+        ++f->layer_rpu_none;
+        return;
+    }
+    AVBufferRef *metadata = av_buffer_ref(parsed);
+    av_frame_remove_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+    av_frame_remove_side_data(picture, AV_FRAME_DATA_DOVI_METADATA);
+    AVFrameSideData *made = metadata ? av_frame_new_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER, rpu->size)
+                                     : NULL;
+    if (!made || !av_frame_new_side_data_from_buf(picture, AV_FRAME_DATA_DOVI_METADATA, metadata)) {
+        av_buffer_unref(&metadata);
+        av_frame_remove_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+        ++f->layer_rpu_none;
+        return;
+    }
+    memcpy(made->data, rpu->data, rpu->size);
+    ++f->layer_rpu_base;
+}
+
+void dvbridge_fel_base_picture_rpu(struct dvbridge_fel *f, int64_t pts, bool coded)
+{
+    dvbridge_fel_base_picture(f, pts);
+    if (!f || coded || pts == AV_NOPTS_VALUE)
+        return;
+    /* Hades: the packet of this picture brought an RPU that the module read as far as its NLQ, and the base decoder
+     * gave the picture without it: FFmpeg could not read the rest of it (ff_dovi_rpu_parse() fails after the NLQ on
+     * the metadata, its extension blocks, the CRC or the terminator) and forgot every mapping it had
+     * (ff_dovi_ctx_unref()). So does the module's reader. The RPUs it read after this one, in decoding order, may
+     * have used a mapping that FFmpeg no longer has: the layer is decoded for good in this stream (more decoding,
+     * never less: dvbridge_mel.h). */
+    const int64_t slack = f->timed ? f->tolerance : 0;
+    for (unsigned i = 0; i < BASE_TIMES_MAX; ++i) {
+        if (!f->recent[i].rpu || f->recent[i].pts == AV_NOPTS_VALUE || !same_time(f->recent[i].pts, pts, slack))
+            continue;
+        f->recent[i].rpu = false;
+        dvbridge_rpu_nlq_forget(&f->rpu);
+        ++f->rpu_lost;
+        if (!f->need.kept) {
+            f->need.kept = true;
+            f->need.kept_why = "the base decoder could not read an RPU that this module read as far as its NLQ, "
+                               "and forgot the mappings that later RPUs may use";
+        }
+        return;
+    }
+}
+
+void dvbridge_fel_rpu_counts(const struct dvbridge_fel *f, struct dvbridge_fel_rpus *out)
+{
+    if (!out)
+        return;
+    *out = (struct dvbridge_fel_rpus){0};
+    if (!f)
+        return;
+    out->read = f->rpu.read;
+    out->use_prev = f->rpu.use_prev;
+    out->compressed = f->rpu.compressed;
+    out->layer_from_base = f->layer_rpu_base;
+    out->layer_none = f->layer_rpu_none;
+    out->layer_differ = f->layer_rpu_differ;
+    out->lost = f->rpu_lost;
+}
+
 int dvbridge_fel_layer_rpu(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
 {
     if (!f || !frame || *frame || pts == AV_NOPTS_VALUE)
@@ -1837,16 +1938,21 @@ int dvbridge_fel_take(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
             ++i;
             continue;
         }
+        const bool pair = !ambiguous && (candidate->pts >= pts || pts - candidate->pts <= slack);
+        /* Hades: (its RPU comes with its enhancement picture: own_metadata()) */
+        const int own = pair ? own_find(f, pts, slack) : -1;
+        if (own >= 0 && own_rpu_pending(f, candidate, own))
+            return 0;
         --f->num_frames;
         memmove(f->frames + i, f->frames + i + 1,
                 (f->num_frames - i) * sizeof(*f->frames));
-        if (!ambiguous && (candidate->pts >= pts || pts - candidate->pts <= slack)) {
+        if (pair) {
             candidate->pts = pts;
-            *frame = candidate;
-            /* Hades: (its RPU comes with its enhancement picture) */
-            const int own = own_find(f, pts, slack);
-            if (own >= 0)
+            if (own >= 0) {
+                own_metadata(f, candidate, own);
                 own_remove(f, (unsigned)own);
+            }
+            *frame = candidate;
             return 1;
         }
         av_frame_free(&candidate);
