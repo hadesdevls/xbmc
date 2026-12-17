@@ -71,10 +71,16 @@ struct CDVEngineSettings
   //! videoscreen.hadesdvtransport: how the signal is sent (ETSI GS CCM 001 V1.1.1, clause 6)
   enum class Transport
   {
-    LICENSED = 0, //!< the composer's picture, in IPT-PQ-c2 for profiles 7 and 8, as licensed players
-                  //!< are reported to send it (dvbridge_render_use_ipt())
+    LICENSED = 0, //!< an expert choice: the composer's picture in IPT-PQ-c2 for profiles 7 and 8,
+                  //!< as licensed players are reported to send it (dvbridge_render_use_ipt()).
+                  //!< Measured in delta E ITP over I, P and T of every pixel, on pictures of films
+                  //!< it is no closer to the picture than COMPOSED however a display fills in the
+                  //!< right pixel of a 4:2:2 pair, and further where the light changes sharply
+                  //!< inside a saturated colour: that pixel gets P and T worked out with the left
+                  //!< pixel's luma
     BT2020 = 1, //!< reconstructed in RGB and converted to BT.2020 YCbCr
-    COMPOSED = 2, //!< the composer's picture as it is, in the representation of its RPU
+    COMPOSED = 2, //!< the default: the composer's picture as it is, in the representation of its
+                  //!< RPU (its own codes, bit for bit)
   };
 
   static constexpr int STEP_LEVELS = 4; //!< CDVStepDown::LEVELS, DVBRIDGE_STEP_LEVELS
@@ -86,7 +92,7 @@ struct CDVEngineSettings
     int ahead = 0;
     int step = 0;
     int composer = 0;
-    int transport = 0;
+    int transport = static_cast<int>(Transport::COMPOSED);
     bool keepRepeats = true;
     //! videoscreen.hadesdvnotrims, the other way round
     bool trims = true;
@@ -155,7 +161,8 @@ struct CDVEngineSettings
     s.ccmComposer = read.composer != static_cast<int>(Composer::LIBPLACEBO) && advanced.ccmComposer;
     s.composerByAdvanced = !advanced.ccmComposer;
     s.sourceTransport = read.transport != static_cast<int>(Transport::BT2020);
-    s.ipt = s.sourceTransport && read.transport != static_cast<int>(Transport::COMPOSED);
+    // (IPT-PQ-c2 only when it is chosen: a value that is none of the options is the default)
+    s.ipt = read.transport == static_cast<int>(Transport::LICENSED);
     s.keepRepeats = read.keepRepeats && advanced.keepRepeats;
     s.keepRepeatsByAdvanced = !advanced.keepRepeats;
     s.trims = read.trims;
