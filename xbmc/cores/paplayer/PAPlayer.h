@@ -114,6 +114,8 @@ private:
 
   typedef std::list<StreamInfo*> StreamList;
 
+  std::atomic<unsigned int> m_openId{0}; /* Hades: the open played (CPlayerOptions::openId) */
+
   bool m_signalSpeedChange = false; /* true if OnPlaybackSpeedChange needs to be called */
   bool m_signalStarted = true;
   std::atomic_int m_playbackSpeed;           /* the playback speed (1 = normal) */

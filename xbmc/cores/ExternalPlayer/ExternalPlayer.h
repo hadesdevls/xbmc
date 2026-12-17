@@ -86,4 +86,6 @@ private:
   int m_playCountMinTime;
   std::vector<std::string> m_filenameReplacers;
   CFileItem m_file;
+  //! Hades: the open the thread plays (CPlayerOptions::openId), set before it starts
+  unsigned int m_openId{0};
 };
