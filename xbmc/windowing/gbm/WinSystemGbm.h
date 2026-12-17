@@ -341,6 +341,7 @@ public:
     return m_hdr10TunnelProperty && m_DRM && m_DRM->DriverName() == "amdgpu";
   }
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
+  bool SupportsPassiveDeepChoice() const override { return m_linkAmdgpuDualMode; }
   bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
   bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }
   bool SupportsContentTypeChoice() const override { return m_contentTypeChoice; }
@@ -1197,6 +1198,9 @@ protected:
   bool m_linkNewOutput{true};
   //! ... a lower depth waits for a request that sets the head again, and the log said so
   bool m_linkWaitTold{false};
+  //! ... (2.0) a picture of more than 8 bits stays at 8 bits through a passive dual-mode adaptor of
+  //! amdgpu (LinkDepthOutput::deepAt8), and the log said so
+  bool m_linkPassiveDeepTold{false};
   //! ... where native Dolby Vision ends with a change of mode, what that mode will carry (the
   //! video that opens in it: SetFullScreen() of the GLES context)
   std::optional<LinkContent> m_linkNextContent;
