@@ -1216,6 +1216,11 @@ void CRenderManager::PrepareNextRender()
 
 void CRenderManager::DiscardBuffer()
 {
+#ifdef HAVE_DVBRIDGE
+  if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    dvWindow->DVBridgeDiscarded();
+#endif
   std::unique_lock lock2(m_presentlock);
 
   while(!m_queued.empty())
