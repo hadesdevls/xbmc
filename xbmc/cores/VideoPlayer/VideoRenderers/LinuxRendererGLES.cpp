@@ -1149,7 +1149,11 @@ void CLinuxRendererGLES::ManageRenderArea()
 {
   CBaseRenderer::ManageRenderArea();
   dvbridge_geometry geometry{};
-  m_dvGeometryUsable = DVGeometry(geometry);
+  // Hades: never while the window is split between the eyes (KODI::UTILS::STEREO3D::NativeOutputTakes()):
+  // native Dolby Vision and HDR over the tunnel end, and start again when it is not (DVBridgeConfigChanged())
+  const bool split = !KODI::UTILS::STEREO3D::NativeOutputTakes(
+      CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode());
+  m_dvGeometryUsable = !split && DVGeometry(geometry);
   // Hades: for the upscalers (WantsUpscale(), on the player thread): the size the picture is drawn at
   m_upscaleDestWidth = m_destRect.Width();
   m_upscaleDestHeight = m_destRect.Height();
@@ -1164,6 +1168,8 @@ void CLinuxRendererGLES::ManageRenderArea()
     const bool changed = view.GetZoomAmount() != 1.0f || view.GetVerticalShift() != 0.0f ||
                          view.GetPixelRatio() != 1.0f || view.IsNonLinearStretched();
     window->SetDVBridgeViewKeepsOrdinary(m_dvAsked && !m_dvGeometryUsable && changed);
+    // (Hades: ... and when it is the window split between the eyes)
+    window->SetDVBridgeSplitKeepsOrdinary(m_dvAsked && split);
   }
 }
 
@@ -2933,7 +2939,10 @@ void CLinuxRendererGLES::UnInit()
   m_dvAsked = false;
   if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
           CServiceBroker::GetWinSystem()))
+  {
     window->SetDVBridgeViewKeepsOrdinary(false);
+    window->SetDVBridgeSplitKeepsOrdinary(false);
+  }
   if (m_dvRequested)
   {
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
