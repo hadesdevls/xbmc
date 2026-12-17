@@ -1380,7 +1380,8 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help of #31711
 msgctxt "#31712"
-msgid "With a 3D TV or projector. While Kodi shows a video in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Kodi then draws over/under, whatever was asked for); else the half format that is drawn. The refresh rate is the one the video gets anyway. Off: the two halves go out as an ordinary 2D picture and the display is switched to 3D by hand, as before. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies from the next change of the 3D mode."
+msgid "For a 3D TV or projector. While Kodi draws in a split 3D mode (over/under or side by side), the display is told so over HDMI and switches to 3D by itself. Frame packing, which keeps both eyes at full resolution, is used where the display and the graphics driver have it (Kodi then draws over/under, also for a side-by-side video); else the half format that is drawn. The refresh rate is the one the video gets anyway: for a film in frame packing, turn on the adjustment of the display's refresh rate to the video, because HDMI has frame packing for 1080p at 24 Hz only. The display has to be on when Kodi starts. Expect one more change of display mode when a 3D video starts and when it stops. Off: the two halves go out as an ordinary 2D picture and the display is switched to 3D by hand. Turn it off if a 3D video shows a black or broken picture. Without a 3D display nothing changes. Applies the next time the display mode is set."
+msgstr ""
 
 #: system/settings/settings.xml
 #. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
