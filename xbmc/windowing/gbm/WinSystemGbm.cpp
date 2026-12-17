@@ -397,26 +397,48 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
 bool CWinSystemGbm::SupportsNativeDVOutput() const
 {
   const char* reason = nullptr;
+  const char* code = ""; // short form of the reason, for the player information
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
   auto backend = CDVBridgeState::Backend::NONE;
   if (m_dvDisabled)
+  {
+    code = "failed";
     reason = "disabled until Kodi restarts, after it failed (see the DVBridge errors above)";
+  }
   else if (!m_info || !m_info->SupportsStandardDolbyVision())
+  {
+    code = "display";
     reason = "the display does not advertise Dolby Vision Standard (VSVDB v2)";
+  }
   else if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+  {
+    code = "output";
     reason = "atomic modesetting is not in use";
+  }
   else if (!connector || !connector->IsConnected())
+  {
+    code = "output";
     reason = "no connected output";
+  }
   else if ((backend = CDVBridgeState::GetBackend(*connector)) ==
            CDVBridgeState::Backend::NONE)
+  {
+    code = "output";
     reason = "the output driver has no Dolby Vision backend";
+  }
   else if (backend == CDVBridgeState::Backend::NVIDIA &&
            !m_info->SupportsRGBQuantizationSelection())
+  {
+    code = "range";
     reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
+  }
   else if (!mode || mode->hdisplay != 3840 || mode->vdisplay != 2160 ||
            (mode->flags & DRM_MODE_FLAG_INTERLACE))
+  {
+    code = "mode";
     reason = "the output mode is not 3840x2160 progressive";
+  }
 
   // Log the verdict once per change, for diagnosing why Dolby Vision is (not) used.
   const std::string status =
@@ -426,6 +448,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
                    " backend";
   {
     std::unique_lock lock(m_dvOutputStatusLock);
+    m_dvOutputReason = code;
     if (status != m_dvOutputStatus)
     {
       m_dvOutputStatus = status;
@@ -433,6 +456,23 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
     }
   }
   return reason == nullptr;
+}
+
+std::string CWinSystemGbm::NativeDVOutputReason() const
+{
+  if (m_dvDisabled)
+    return "failed";
+  std::unique_lock lock(m_dvOutputStatusLock);
+  return m_dvOutputReason;
+}
+
+std::string CWinSystemGbm::DisplayDolbyVisionSupport() const
+{
+  if (!m_info)
+    return "";
+  if (m_info->SupportsStandardDolbyVision())
+    return "standard";
+  return m_info->SupportsDolbyVision() ? "lowlatency" : "none";
 }
 
 void CWinSystemGbm::DisableNativeDVOutput(const char* reason)

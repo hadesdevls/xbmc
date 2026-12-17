@@ -69,6 +69,12 @@ public:
   //! Stop using native Dolby Vision output for the rest of this Kodi session.
   void DisableNativeDVOutput(const char* reason);
   bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }
+  //! Short code of the reason why native Dolby Vision output is unavailable, from the last
+  //! SupportsNativeDVOutput() verdict: failed, display, output, range or mode; empty if available.
+  std::string NativeDVOutputReason() const;
+  //! The Dolby Vision support the display advertises: standard, lowlatency (DV without the
+  //! Standard interface), none, or empty without display information.
+  std::string DisplayDolbyVisionSupport() const;
 #endif
 
   bool CanDoWindowed() override { return false; }
@@ -121,6 +127,7 @@ protected:
 #ifdef HAVE_DVBRIDGE
   mutable std::mutex m_dvOutputStatusLock;
   mutable std::string m_dvOutputStatus;
+  mutable std::string m_dvOutputReason;
   std::atomic<bool> m_dvDisabled{false};
 #endif
   XbmcThreads::EndTime<> m_dispResetTimer;
