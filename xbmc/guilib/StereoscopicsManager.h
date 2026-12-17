@@ -90,6 +90,9 @@ private:
   //! Hades: the name of a mode applied as it goes to the display (frame packing, side by side with
   //! each eye whole), for the notification
   std::string LabelOfOutput(RenderStereoMode mode) const;
+  //! Hades: the automatic mode named for what goes out (STEREO_OUTPUT::NameOfAutomatic()): the words after
+  //! "Same as movie", for a video of the layout movie, with the mode in use mode
+  std::string LabelOfAutomatic(RenderStereoMode movie, bool inUse, RenderStereoMode mode) const;
   void OnPlaybackStopped(void);
   //! Hades: the display shows two pictures side by side (CWinSystem::ShowsTwoPictures(): AR glasses
   //! in 3D), and the setting lets the interface follow it (videoscreen.hadestwopictures)

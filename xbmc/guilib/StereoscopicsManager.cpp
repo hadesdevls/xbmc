@@ -406,7 +406,7 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
       {
         // (Hades: ... and where the driver refused frame packing, that it did, and that this entry
         // tries it again: CWinSystem::RetryRefusedStereoOutput())
-        label += " (" + LabelOfOutput(mode) +
+        label += " (" + LabelOfAutomatic(GetStereoModeOfPlayingVideo(), true, mode) +
                  (CServiceBroker::GetWinSystem()->StereoFramePackingRefused()
                       ? "; " + CGUIUtils::GetHadesString(62991, 54991)
                       : std::string()) +
@@ -414,7 +414,14 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
         pDlgSelect->SetSelected(pDlgSelect->Add(label));
       }
       else
+      {
+        // (Hades: and for a side-by-side video, that it may go out as frame packing, issue #33)
+        const RenderStereoMode movie = GetStereoModeOfPlayingVideo();
+        if (KODI::GUILIB::STEREO_OUTPUT::NameOfAutomatic(movie, false, false) ==
+            KODI::GUILIB::STEREO_OUTPUT::AutomaticName::MOVIE_FRAME_PACKING_IF_TAKEN)
+          label += " (" + LabelOfAutomatic(movie, false, mode) + ")";
         pDlgSelect->Add(label);
+      }
     }
   }
 
@@ -815,6 +822,25 @@ std::string CStereoscopicsManager::LabelOfOutput(RenderStereoMode mode) const
   return GetLabelForStereoMode(mode);
 }
 
+std::string CStereoscopicsManager::LabelOfAutomatic(RenderStereoMode movie,
+                                                    bool inUse,
+                                                    RenderStereoMode mode) const
+{
+  using KODI::GUILIB::STEREO_OUTPUT::AutomaticName;
+  switch (KODI::GUILIB::STEREO_OUTPUT::NameOfAutomatic(movie, inUse, m_drawnForFramePacking))
+  {
+    case AutomaticName::SENT_AS_FRAME_PACKING:
+      return CGUIUtils::GetHadesString(63846, 55846);
+    case AutomaticName::OUTPUT:
+      return LabelOfOutput(mode);
+    case AutomaticName::MOVIE_FRAME_PACKING_IF_TAKEN:
+      return GetLabelForStereoMode(movie) + "; " + CGUIUtils::GetHadesString(63847, 55847);
+    case AutomaticName::MOVIE:
+    default:
+      return GetLabelForStereoMode(movie);
+  }
+}
+
 std::string CStereoscopicsManager::GetVideoStereoMode() const
 {
   std::string playerMode;
@@ -890,9 +916,16 @@ void CStereoscopicsManager::OnStreamChange()
       int idx_playing   = -1;
 
       // add choices
+      // (Hades: the automatic mode, preferred or offered, says what goes out for a side-by-side video:
+      // STEREO_OUTPUT::NameOfAutomatic(), issue #33)
+      std::string preferredLabel = GetLabelForStereoMode(preferred);
+      if (preferred == RenderStereoMode::AUTO &&
+          KODI::GUILIB::STEREO_OUTPUT::NameOfAutomatic(playing, false, false) ==
+              KODI::GUILIB::STEREO_OUTPUT::AutomaticName::MOVIE_FRAME_PACKING_IF_TAKEN)
+        preferredLabel += "; " + CGUIUtils::GetHadesString(63847, 55847);
       int idx_preferred = pDlgSelect->Add(
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36524) // preferred
-          + " (" + GetLabelForStereoMode(preferred) + ")");
+          + " (" + preferredLabel + ")");
 
       int idx_mono = pDlgSelect->Add(GetLabelForStereoMode(RenderStereoMode::MONO)); // mono / 2d
 
@@ -901,7 +934,7 @@ void CStereoscopicsManager::OnStreamChange()
           CServiceBroker::GetRenderSystem()->SupportsStereo(playing)) // same as movie
         idx_playing = pDlgSelect->Add(
             CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36532) + " (" +
-            GetLabelForStereoMode(playing) + ")");
+            LabelOfAutomatic(playing, false, mode) + ")");
 
       int idx_select =
           pDlgSelect->Add(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(

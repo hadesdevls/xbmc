@@ -7295,3 +7295,15 @@ msgstr ""
 msgctxt "#55845"
 msgid "For the black adjustment of Dolby Vision: PLUGE, black clipping and near-black steps, with metadata mastered for 4000 cd/m² so that your TV maps them and applies the adjustment. Black should be black, the bar below it should not show, and the first steps above it should."
 msgstr ""
+
+#: xbmc/guilib/StereoscopicsManager.cpp
+#. Hades, the list of 3D modes: the automatic mode in use where it goes out as frame packing; the core string #63846
+msgctxt "#55846"
+msgid "sent to the display as frame packing"
+msgstr ""
+
+#: xbmc/guilib/StereoscopicsManager.cpp
+#. Hades, the choices of a 3D mode: the automatic mode for a side-by-side video; the core string #63847
+msgctxt "#55847"
+msgid "sent as frame packing if the display takes it"
+msgstr ""
