@@ -1257,6 +1257,45 @@ constexpr bool TakeAwayHeldInfoFrame(bool layoutMode, uint64_t held, uint64_t ow
 }
 
 /*!
+ * \brief Hades: the properties of a connector of nvidia-drm that carry a vendor InfoFrame from its
+ *        user: Kodi's HDMI vendor InfoFrame (NV_HDMI_VSIF_METADATA, the first) and that of HDR10+
+ *        (HDR10PLUS_VSIF)
+ *
+ * nvidia-drm refuses a mode with a 3D layout while either is set on the connector
+ * (nv_drm_crtc_atomic_check_frame_packed(), nvidia-open-kernel-modules-9084): its InfoFrame would
+ * take the place of the one that the driver tells the display of the layout with.
+ */
+inline constexpr std::array<const char*, 2> NVIDIA_VENDOR_INFOFRAMES{"NV_HDMI_VSIF_METADATA",
+                                                                     "HDR10PLUS_VSIF"};
+
+//! Hades: the driver refuses a mode with a 3D layout while a vendor InfoFrame from its user is set
+//! (NVIDIA_VENDOR_INFOFRAMES): nvidia-drm (its connectors have NV_HDMI_VSIF_METADATA)
+constexpr bool RefusesVendorInfoFrames(bool layoutMode, bool nvidiaDrm)
+{
+  return layoutMode && nvidiaDrm;
+}
+
+/*!
+ * \brief Hades: whether one of NVIDIA_VENDOR_INFOFRAMES is emptied with the commit of a mode, and in
+ *        every test of that commit: one decision for both (CDRMAtomic::AddLayoutModeInfoFramesOff())
+ *
+ * Issue #33 (Khazar321, 1.3, a DENON AVR to a projector): asked apart, the test of a frame-packed
+ * mode (CDRMAtomic::AskFramePacked(), made with the window of the mode, before its commit) carried
+ * the InfoFrame that says "no 3D", which Kodi leaves after a frame packing that ended and which the
+ * commit of the mode empties (CWinSystemGbm::PrepareStereoInfoFrame()). The driver refused every
+ * buffer in that test, the frame went out in the window's buffer, which it does not scan out, and
+ * frame packing was not used for any video after the first one.
+ * \param layoutMode the mode has a 3D layout
+ * \param nvidiaDrm the connector is one of nvidia-drm
+ * \param value what the commit would carry in the property: the value in its request, else the one
+ *        that the kernel keeps (0: none)
+ */
+constexpr bool EmptiedWithMode(bool layoutMode, bool nvidiaDrm, uint64_t value)
+{
+  return RefusesVendorInfoFrames(layoutMode, nvidiaDrm) && value != 0;
+}
+
+/*!
  * \brief Hades: the arrangement that the next 3D layout is chosen for (Choose())
  *
  * A side-by-side source (an MVC film too) is drawn one above the other only while frame packing
