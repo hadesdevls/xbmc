@@ -1303,19 +1303,275 @@ bool CDRMUtils::RestoreOriginalMode()
   return true;
 }
 
-bool CDRMUtils::KeepsAnyOutputOn()
+bool CDRMUtils::KeepsAnyOutputOn() const
 {
-  return KeptOutputs().Any();
+  return KeptOutputs().Any() || !m_soundKept.empty();
 }
 
-bool CDRMUtils::KeepsOutputOn(const std::string& node, const std::string& connector)
+bool CDRMUtils::KeepsOutputOn(const std::string& node, const std::string& connector) const
 {
-  return KeptOutputs().Keeps(node, connector);
+  return KeptOutputs().Keeps(node, connector) || m_soundKept.contains({node, connector});
+}
+
+std::string CDRMUtils::KeptBy(const std::string& node,
+                              const std::vector<std::string>& connectors) const
+{
+  bool byFile = false;
+  bool bySound = false;
+  for (const std::string& connector : connectors)
+  {
+    byFile = byFile || KeptOutputs().Keeps(node, connector);
+    bySound = bySound || m_soundKept.contains({node, connector});
+  }
+  if (byFile && bySound)
+    return "hades-keep-outputs; the sound in use";
+  return bySound ? "the sound in use" : "hades-keep-outputs";
+}
+
+namespace
+{
+// Hades: "0000:01:00.0" for a device on PCI; empty for one that is not
+std::string PciOf(int fd)
+{
+  drmDevicePtr device = nullptr;
+  if (drmGetDevice2(fd, 0, &device) != 0 || !device)
+    return {};
+  std::string pci;
+  if (device->bustype == DRM_BUS_PCI && device->businfo.pci)
+    pci =
+        fmt::format("{:04x}:{:02x}:{:02x}.{:x}", device->businfo.pci->domain,
+                    device->businfo.pci->bus, device->businfo.pci->dev, device->businfo.pci->func);
+  drmFreeDevice(&device);
+  return pci;
+}
+
+// Hades: the EDID of a connector, from its property EDID (a blob that the driver keeps while a
+// display is connected); empty when it has none
+std::vector<uint8_t> EdidOf(int fd, const drmModeConnector& connector)
+{
+  std::vector<uint8_t> edid;
+  for (int i = 0; i < connector.count_props && edid.empty(); i++)
+  {
+    drmModePropertyPtr property = drmModeGetProperty(fd, connector.props[i]);
+    if (property && strcmp(property->name, "EDID") == 0 && connector.prop_values[i] != 0)
+    {
+      if (drmModePropertyBlobPtr blob =
+              drmModeGetPropertyBlob(fd, static_cast<uint32_t>(connector.prop_values[i])))
+      {
+        const auto* data = static_cast<const uint8_t*>(blob->data);
+        edid.assign(data, data + blob->length);
+        drmModeFreePropertyBlob(blob);
+      }
+    }
+    drmModeFreeProperty(property);
+  }
+  return edid;
+}
+
+KODI::UTILS::DisplayIdentity IdentityOf(const std::vector<uint8_t>& edid, const std::string& name)
+{
+  KODI::UTILS::DisplayIdentity identity = KODI::UTILS::IdentityOfEdid(edid);
+  identity.model = EdidDisplayName(edid);
+  identity.output = name;
+  return identity;
+}
+} // unnamed namespace
+
+KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyDevice(int fd, const std::string& node)
+{
+  KEEP_OUTPUTS::GraphicsDevice device;
+  device.node = node;
+  device.pci = PciOf(fd);
+  drmModeResPtr resources = drmModeGetResources(fd);
+  if (!resources)
+    return device;
+  // (the CRTC of an output, as TurnOffOtherDevice() finds it: asking for atomic modesetting
+  // changes nothing else of this handle)
+  const bool atomic = drmSetClientCap(fd, DRM_CLIENT_CAP_ATOMIC, 1) == 0;
+  for (int i = 0; i < resources->count_connectors; i++)
+  {
+    drmModeConnectorPtr connector = drmModeGetConnectorCurrent(fd, resources->connectors[i]);
+    if (!connector)
+      continue;
+    const char* type = drmModeGetConnectorTypeName(connector->connector_type);
+    KEEP_OUTPUTS::GraphicsOutput output;
+    output.name =
+        std::string(type ? type : "unknown") + "-" + std::to_string(connector->connector_type_id);
+    output.sound = type && KEEP_OUTPUTS::CarriesSound(type);
+    output.connected = connector->connection == DRM_MODE_CONNECTED;
+    if (output.connected)
+      output.identity = IdentityOf(EdidOf(fd, *connector), output.name);
+    const std::optional<uint64_t> atomicCrtc =
+        atomic ? AtomicCrtcOf(fd, connector->connector_id) : std::nullopt;
+    uint32_t encoderCrtc = 0;
+    if (!atomicCrtc && connector->encoder_id != 0)
+    {
+      if (drmModeEncoderPtr encoder = drmModeGetEncoder(fd, connector->encoder_id))
+      {
+        encoderCrtc = encoder->crtc_id;
+        drmModeFreeEncoder(encoder);
+      }
+    }
+    output.lit = KEEP_OUTPUTS::CrtcOfOutput(atomicCrtc, encoderCrtc) != 0;
+    device.outputs.push_back(std::move(output));
+    drmModeFreeConnector(connector);
+  }
+  drmModeFreeResources(resources);
+  return device;
+}
+
+KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyOwnDevice() const
+{
+  KEEP_OUTPUTS::GraphicsDevice device;
+  device.node = m_node;
+  device.pci = PciOf(m_fd);
+  for (const auto& connector : m_connectors)
+  {
+    KEEP_OUTPUTS::GraphicsOutput output;
+    output.name = connector->GetName();
+    output.sound = KEEP_OUTPUTS::CarriesSound(connector->GetType());
+    output.connected = connector->IsConnected();
+    if (output.connected)
+      output.identity = IdentityOf(connector->GetEDID(), output.name);
+    output.lit = connector->GetPropertyValue("CRTC_ID").value_or(0) != 0;
+    device.outputs.push_back(std::move(output));
+  }
+  return device;
+}
+
+void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevice>& others)
+{
+  uint64_t generation = 0;
+  const std::vector<KODI::UTILS::SoundOutput> sound =
+      KODI::UTILS::CSoundOutputsInUse::Get(generation);
+  m_soundGeneration = generation;
+
+  std::vector<KEEP_OUTPUTS::GraphicsDevice> devices{SurveyOwnDevice()};
+  devices.insert(devices.end(), others.begin(), others.end());
+  const KEEP_OUTPUTS::SoundDecision decision =
+      KEEP_OUTPUTS::OutputsForSound(sound, generation != 0, devices);
+
+  for (const KEEP_OUTPUTS::SoundKeep& keep : decision.keep)
+  {
+    // (the output that Kodi draws on is on anyway: said only when nothing else is)
+    if (keep.node == m_node && m_connector && keep.output == m_connector->GetName())
+      continue;
+    if (!m_soundKept.insert({keep.node, keep.output}).second)
+      continue;
+    CLog::LogF(LOGINFO, "{}: {} ({}) stays on for {}", keep.node, keep.output,
+               keep.display.Known() ? keep.display.Describe() : "no display known",
+               StringUtils::Join(keep.why, "; "));
+  }
+  if (decision.notes != m_soundNotesTold)
+  {
+    for (const std::string& note : decision.notes)
+      CLog::LogF(LOGINFO, "{}", note);
+    m_soundNotesTold = decision.notes;
+  }
+  if (m_soundKept.empty() && decision.notes.empty() && !sound.empty())
+    CLog::LogF(LOGINFO,
+               "the sound in use is on the output that Kodi draws on ({}): no other "
+               "output is kept on for it",
+               m_connector ? m_connector->GetName() : "none");
+}
+
+bool CDRMUtils::SoundOutputsChanged() const
+{
+  return m_otherOutputsDone && KODI::UTILS::CSoundOutputsInUse::Generation() != m_soundGeneration;
+}
+
+bool CDRMUtils::WaitsForSoundOutputs()
+{
+  // (30 s at most: then every output that can carry sound and has a display stays on, which is
+  // what KEEP_OUTPUTS::OutputsForSound() keeps while the engine has said nothing)
+  constexpr int waits = 6;
+  if (m_otherOutputsDone || KODI::UTILS::CSoundOutputsInUse::Generation() != 0 ||
+      m_soundWaits >= waits)
+    return false;
+  if (m_soundWaits++ == 0)
+    CLog::LogF(LOGINFO, "the audio engine has not said yet which audio output it uses: the outputs "
+                        "that Kodi does not use are turned off once it has (30 s at most)");
+  return true;
+}
+
+void CDRMUtils::ReconsiderSoundOutputs()
+{
+  // The other devices as they are now where Kodi holds them (it turned outputs off there), else
+  // as they were found: one that Kodi does not hold is not opened again, because closing it gives
+  // it back to the console (DisableOtherDevices()), and nothing was turned off on it.
+  for (auto& survey : m_otherSurveys)
+  {
+    const auto held = std::ranges::find(m_otherDeviceFdNodes, survey.node);
+    if (held != m_otherDeviceFdNodes.end())
+      survey = SurveyDevice(m_otherDeviceFds[held - m_otherDeviceFdNodes.begin()], survey.node);
+  }
+  const std::set<std::pair<std::string, std::string>> before = m_soundKept;
+  DecideSoundOutputs(m_otherSurveys);
+
+  std::set<std::string> giveBack;
+  for (const auto& [node, output] : m_soundKept)
+  {
+    if (before.contains({node, output}))
+      continue;
+    if (node == m_node)
+    {
+      // An output of this device that Kodi turned off has no mode and nothing on it any more.
+      // Lighting it again is a mode set of another CRTC in the commit of Kodi's frame, which can
+      // change the mode of Kodi's own output too (where the two share a clock or the bandwidth of
+      // the device), and on amdgpu needs a picture on it that Kodi does not have: that is not done
+      // under a video. It is on again when Kodi starts again (the console lights it when Kodi
+      // ends, and its sound is in use then).
+      const auto connector = std::ranges::find_if(m_connectors, [&output](const auto& c)
+                                                  { return c->GetName() == output; });
+      if (connector != m_connectors.end() &&
+          (*connector)->GetPropertyValue("CRTC_ID").value_or(0) == 0)
+        CLog::LogF(LOGWARNING,
+                   "{}: {} carries the sound in use now, but it was turned off when Kodi came up "
+                   "and is not lit again under Kodi's picture: it is on again, and kept on, once "
+                   "Kodi starts again",
+                   node, output);
+      continue;
+    }
+    // (only where Kodi holds the device, and the output drives nothing now)
+    const auto survey =
+        std::ranges::find_if(m_otherSurveys, [&node](const auto& s) { return s.node == node; });
+    if (std::ranges::find(m_otherDeviceFdNodes, node) == m_otherDeviceFdNodes.end() ||
+        survey == m_otherSurveys.end())
+      continue;
+    const auto it = std::ranges::find_if(survey->outputs,
+                                         [&output](const auto& o) { return o.name == output; });
+    if (it != survey->outputs.end() && !it->lit)
+      giveBack.insert(node);
+  }
+
+  // (an output of another device that may have been turned off: that device is given back to the
+  // console, which lights its outputs as it does when Kodi ends, and the ones that are not kept on
+  // are turned off again)
+  for (const std::string& node : giveBack)
+  {
+    const auto held = std::ranges::find(m_otherDeviceFdNodes, node);
+    const std::size_t at = held - m_otherDeviceFdNodes.begin();
+    close(m_otherDeviceFds[at]);
+    m_otherDeviceFds.erase(m_otherDeviceFds.begin() + at);
+    m_otherDeviceFdNodes.erase(held);
+    const int fd = open(node.c_str(), O_RDWR | O_CLOEXEC);
+    if (fd < 0)
+    {
+      CLog::LogF(LOGWARNING, "{}: {}: its outputs stay as the console has them", node,
+                 strerror(errno));
+      continue;
+    }
+    CLog::LogF(LOGINFO,
+               "{}: an output of it carries the sound in use now: the console has the device "
+               "back, and its outputs that are not kept on are turned off again",
+               node);
+    TurnOffOtherDevice(node, fd);
+  }
 }
 
 void CDRMUtils::ReportKeptOutputs()
 {
-  if (m_keepReported || !KeepsAnyOutputOn())
+  if (m_keepReported || !KeptOutputs().Any())
     return;
   m_keepReported = true;
 
@@ -1326,7 +1582,7 @@ void CDRMUtils::ReportKeptOutputs()
   {
     const std::string name = connector->GetName();
     seen.emplace_back(m_node, name);
-    if (connector.get() != m_connector && KeepsOutputOn(m_node, name) &&
+    if (connector.get() != m_connector && KeptOutputs().Keeps(m_node, name) &&
         connector->GetPropertyValue("CRTC_ID").value_or(0) == 0)
       CLog::LogF(LOGINFO, "{}: {} (hades-keep-outputs) drives nothing now ({}): nothing to keep on",
                  m_node, name, connector->IsConnected() ? "connected" : "nothing connected");
@@ -1348,6 +1604,19 @@ void CDRMUtils::ReportKeptOutputs()
 
 void CDRMUtils::DisableOtherDevices()
 {
+  // Hades: a later turning off (after a change of mode) has the decision of the first, unless the
+  // audio engine has said other outputs since (ReconsiderSoundOutputs())
+  if (m_otherOutputsDone)
+  {
+    if (SoundOutputsChanged())
+      ReconsiderSoundOutputs();
+    return;
+  }
+
+  // Each device is opened, and asked what it drives, before anything is turned off: the outputs
+  // that carry the sound in use are decided with all of them (DecideSoundOutputs()).
+  std::vector<std::pair<std::string, int>> opened;
+  m_otherSurveys.clear();
   for (const std::string& node : m_otherDeviceNodes)
   {
     // Nothing else has that device open (Kodi runs without a display server), so this is its
@@ -1358,125 +1627,136 @@ void CDRMUtils::DisableOtherDevices()
       CLog::LogF(LOGWARNING, "{}: {}", node, strerror(errno));
       continue;
     }
-
-    int off = 0;
-    int kept = 0;
-    int byUser = 0; // Hades: outputs left on because the user keeps them on (hades-keep-outputs)
-    std::string keptOn; // (Hades: their names, for the log)
-    int refused = 0; // why the driver refused, the last time it did
-    if (drmModeResPtr resources = drmModeGetResources(fd))
-    {
-      // Hades: the CRTCs that drive an output the user keeps on. Only asked when the user keeps
-      // any, so that nothing is read from the device otherwise: the question is of the state
-      // that the driver already has (drmModeGetConnectorCurrent() does not probe the display).
-      // (Hades: the CRTC of such an output is the one that its atomic state names, as the driver
-      // tells it to a client that asks for atomic modesetting, which takes nothing else of this
-      // handle: the outputs are turned off below with the legacy call as before. Where the
-      // driver has no atomic modesetting, the CRTC of the encoder of the output, which a driver
-      // may leave unnamed: the output is then said not to be kept, KEEP_OUTPUTS::CrtcOfOutput().)
-      std::set<uint32_t> keep;
-      std::map<uint32_t, std::string> keptNames;
-      if (KeepsAnyOutputOn())
-      {
-        const bool atomic = drmSetClientCap(fd, DRM_CLIENT_CAP_ATOMIC, 1) == 0;
-        for (int i = 0; i < resources->count_connectors; i++)
-        {
-          drmModeConnectorPtr connector = drmModeGetConnectorCurrent(fd, resources->connectors[i]);
-          if (!connector)
-            continue;
-          const char* type = drmModeGetConnectorTypeName(connector->connector_type);
-          const std::string name =
-              std::string(type ? type : "unknown") + "-" + std::to_string(connector->connector_type_id);
-          m_keepSeen.emplace_back(node, name);
-          if (KeepsOutputOn(node, name))
-          {
-            const std::optional<uint64_t> atomicCrtc =
-                atomic ? AtomicCrtcOf(fd, connector->connector_id) : std::nullopt;
-            uint32_t encoderCrtc = 0;
-            if (!atomicCrtc && connector->encoder_id != 0)
-            {
-              if (drmModeEncoderPtr encoder = drmModeGetEncoder(fd, connector->encoder_id))
-              {
-                encoderCrtc = encoder->crtc_id;
-                drmModeFreeEncoder(encoder);
-              }
-            }
-            const uint32_t crtc = KEEP_OUTPUTS::CrtcOfOutput(atomicCrtc, encoderCrtc);
-            if (crtc != 0)
-            {
-              keep.insert(crtc);
-              keptNames[crtc] += (keptNames[crtc].empty() ? "" : ", ") + name;
-            }
-            else
-              CLog::LogF(LOGINFO,
-                         "{}: {} (hades-keep-outputs) drives nothing now ({}, {}): nothing to "
-                         "keep on",
-                         node, name,
-                         connector->connection == DRM_MODE_CONNECTED ? "connected"
-                                                                     : "nothing connected",
-                         atomicCrtc ? "no CRTC in its atomic state"
-                                    : (atomic ? "the driver does not tell its CRTC"
-                                              : "no CRTC through its encoder"));
-          }
-          drmModeFreeConnector(connector);
-        }
-      }
-
-      for (int i = 0; i < resources->count_crtcs; i++)
-      {
-        drmModeCrtcPtr crtc = drmModeGetCrtc(fd, resources->crtcs[i]);
-        const bool on = crtc && crtc->mode_valid;
-        drmModeFreeCrtc(crtc);
-        if (!on)
-          continue;
-
-        // Hades: left as it is, lit, for the sound of its display
-        if (keep.count(resources->crtcs[i]) != 0)
-        {
-          ++byUser;
-          keptOn += (keptOn.empty() ? "" : ", ") + keptNames[resources->crtcs[i]];
-          continue;
-        }
-
-        // (a CRTC with no framebuffer and no mode drives nothing: its display goes to standby)
-        if (drmModeSetCrtc(fd, resources->crtcs[i], 0, 0, 0, nullptr, 0, nullptr) == 0)
-        {
-          ++off;
-        }
-        else
-        {
-          refused = errno;
-          ++kept;
-        }
-      }
-      drmModeFreeResources(resources);
-    }
-
-    if (byUser > 0)
-      CLog::LogF(LOGINFO, "{}: {} stay(s) on as it was, for its sound (hades-keep-outputs)", node,
-                 keptOn);
-
-    if (off > 0 || byUser > 0)
-    {
-      // Held open: when the last one to have a device open closes it, the kernel puts its
-      // console back on it, and the display with it. That is what happens when Kodi ends.
-      // (Hades: also with outputs that stay on, so that the device is in the state it was left.)
-      if (off > 0)
-        CLog::LogF(LOGINFO, "{}: turned off {} output(s) that Kodi does not use{}", node, off,
-                   kept > 0 ? "; another stays on, the driver refused" : "");
-      m_otherDeviceFds.emplace_back(fd);
-    }
-    else
-    {
-      if (kept > 0)
-        CLog::LogF(LOGWARNING, "{}: its outputs stay on, the driver refused: {}", node,
-                   strerror(refused));
-      close(fd);
-    }
+    opened.emplace_back(node, fd);
+    m_otherSurveys.push_back(SurveyDevice(fd, node));
   }
+  DecideSoundOutputs(m_otherSurveys);
+  m_otherOutputsDone = true;
+
+  for (const auto& [node, fd] : opened)
+    TurnOffOtherDevice(node, fd);
 
   m_otherDeviceNodes.clear();
   m_otherDevicesPending = false;
+}
+
+void CDRMUtils::TurnOffOtherDevice(const std::string& node, int fd)
+{
+  int off = 0;
+  int kept = 0;
+  int byUser = 0; // Hades: outputs left on for their sound (hades-keep-outputs, the sound in use)
+  std::string keptOn; // (Hades: their names, for the log)
+  std::vector<std::string> keptNamesAll; // (Hades: ... one by one, for KeptBy())
+  int refused = 0; // why the driver refused, the last time it did
+  if (drmModeResPtr resources = drmModeGetResources(fd))
+  {
+    // Hades: the CRTCs that drive an output kept on for its sound. Only asked when any output is
+    // kept on, so that nothing is read from the device otherwise: the question is of the state
+    // that the driver already has (drmModeGetConnectorCurrent() does not probe the display).
+    // (Hades: the CRTC of such an output is the one that its atomic state names, as the driver
+    // tells it to a client that asks for atomic modesetting, which takes nothing else of this
+    // handle: the outputs are turned off below with the legacy call as before. Where the
+    // driver has no atomic modesetting, the CRTC of the encoder of the output, which a driver
+    // may leave unnamed: the output is then said not to be kept, KEEP_OUTPUTS::CrtcOfOutput().)
+    std::set<uint32_t> keep;
+    std::map<uint32_t, std::string> keptNames;
+    if (KeepsAnyOutputOn())
+    {
+      const bool atomic = drmSetClientCap(fd, DRM_CLIENT_CAP_ATOMIC, 1) == 0;
+      for (int i = 0; i < resources->count_connectors; i++)
+      {
+        drmModeConnectorPtr connector = drmModeGetConnectorCurrent(fd, resources->connectors[i]);
+        if (!connector)
+          continue;
+        const char* type = drmModeGetConnectorTypeName(connector->connector_type);
+        const std::string name = std::string(type ? type : "unknown") + "-" +
+                                 std::to_string(connector->connector_type_id);
+        m_keepSeen.emplace_back(node, name);
+        if (KeepsOutputOn(node, name))
+        {
+          const std::optional<uint64_t> atomicCrtc =
+              atomic ? AtomicCrtcOf(fd, connector->connector_id) : std::nullopt;
+          uint32_t encoderCrtc = 0;
+          if (!atomicCrtc && connector->encoder_id != 0)
+          {
+            if (drmModeEncoderPtr encoder = drmModeGetEncoder(fd, connector->encoder_id))
+            {
+              encoderCrtc = encoder->crtc_id;
+              drmModeFreeEncoder(encoder);
+            }
+          }
+          const uint32_t crtc = KEEP_OUTPUTS::CrtcOfOutput(atomicCrtc, encoderCrtc);
+          if (crtc != 0)
+          {
+            keep.insert(crtc);
+            keptNames[crtc] += (keptNames[crtc].empty() ? "" : ", ") + name;
+            keptNamesAll.push_back(name);
+          }
+          else
+            CLog::LogF(LOGINFO, "{}: {} ({}) drives nothing now ({}, {}): nothing to keep on", node,
+                       name, KeptBy(node, {name}),
+                       connector->connection == DRM_MODE_CONNECTED ? "connected"
+                                                                   : "nothing connected",
+                       atomicCrtc ? "no CRTC in its atomic state"
+                                  : (atomic ? "the driver does not tell its CRTC"
+                                            : "no CRTC through its encoder"));
+        }
+        drmModeFreeConnector(connector);
+      }
+    }
+
+    for (int i = 0; i < resources->count_crtcs; i++)
+    {
+      drmModeCrtcPtr crtc = drmModeGetCrtc(fd, resources->crtcs[i]);
+      const bool on = crtc && crtc->mode_valid;
+      drmModeFreeCrtc(crtc);
+      if (!on)
+        continue;
+
+      // Hades: left as it is, lit, for the sound of its display
+      if (keep.count(resources->crtcs[i]) != 0)
+      {
+        ++byUser;
+        keptOn += (keptOn.empty() ? "" : ", ") + keptNames[resources->crtcs[i]];
+        continue;
+      }
+
+      // (a CRTC with no framebuffer and no mode drives nothing: its display goes to standby)
+      if (drmModeSetCrtc(fd, resources->crtcs[i], 0, 0, 0, nullptr, 0, nullptr) == 0)
+      {
+        ++off;
+      }
+      else
+      {
+        refused = errno;
+        ++kept;
+      }
+    }
+    drmModeFreeResources(resources);
+  }
+
+  if (byUser > 0)
+    CLog::LogF(LOGINFO, "{}: {} stay(s) on as it was, for its sound ({})", node, keptOn,
+               KeptBy(node, keptNamesAll));
+
+  if (off > 0 || byUser > 0)
+  {
+    // Held open: when the last one to have a device open closes it, the kernel puts its
+    // console back on it, and the display with it. That is what happens when Kodi ends.
+    // (Hades: also with outputs that stay on, so that the device is in the state it was left.)
+    if (off > 0)
+      CLog::LogF(LOGINFO, "{}: turned off {} output(s) that Kodi does not use{}", node, off,
+                 kept > 0 ? "; another stays on, the driver refused" : "");
+    m_otherDeviceFds.emplace_back(fd);
+    m_otherDeviceFdNodes.emplace_back(node);
+  }
+  else
+  {
+    if (kept > 0)
+      CLog::LogF(LOGWARNING, "{}: its outputs stay on, the driver refused: {}", node,
+                 strerror(refused));
+    close(fd);
+  }
 }
 
 void CDRMUtils::DestroyDrm()
@@ -1485,6 +1765,7 @@ void CDRMUtils::DestroyDrm()
   for (const int fd : m_otherDeviceFds)
     close(fd);
   m_otherDeviceFds.clear();
+  m_otherDeviceFdNodes.clear();
   m_otherDeviceNodes.clear();
   m_otherDevicesPending = false;
 
