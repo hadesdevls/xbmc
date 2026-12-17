@@ -3030,7 +3030,11 @@ void CActiveAE::LoadSettings()
   if (!m_sink.HasPassthroughDevice())
     m_settings.passthrough = false;
   m_settings.ac3passthrough = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH);
-  m_settings.ac3transcode = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_AC3TRANSCODE);
+  // Hades: only where the user's own "Number of channels" is 2.0, as in Kodi (see
+  // AE::PCM::KodiTranscodeCounts()); above, "Surround as Dolby when the display takes only stereo
+  // PCM" decides
+  m_settings.ac3transcode = AE::PCM::KodiTranscodeCounts(
+      m_channelsSetting, settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_AC3TRANSCODE));
   m_settings.eac3passthrough = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH);
   m_settings.truehdpassthrough = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_TRUEHDPASSTHROUGH);
   m_settings.dtspassthrough = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSPASSTHROUGH);
