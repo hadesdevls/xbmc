@@ -811,38 +811,6 @@ msgctxt "#31615"
 msgid "Subtitle language"
 msgstr ""
 
-#~ msgctxt "#31025"
-#~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
-#~ msgstr "No se han encontrado favoritos. Puedes agregar cualquier elemento en las vistas de medios a esta lista mediante el menú contextual."
-
-#~ msgctxt "#31149"
-#~ msgid "Select genre fanart pack"
-#~ msgstr "Seleccionar paquete de fanart para géneros"
-
-#~ msgctxt "#31112"
-#~ msgid "Toggle audio stream"
-#~ msgstr "Alternar secuencia de audio"
-
-#~ msgctxt "#31115"
-#~ msgid "Toggle subtitle"
-#~ msgstr "Cambiar subtítulo"
-
-#~ msgctxt "#31612"
-#~ msgid "Add version"
-#~ msgstr "Agregar versión"
-
-#~ msgctxt "#31613"
-#~ msgid "Add extras"
-#~ msgstr "Agregar extras"
-
-#~ msgctxt "#31614"
-#~ msgid "Set default"
-#~ msgstr "Establecer predeterminado"
-
-#~ msgctxt "#31615"
-#~ msgid "Extras"
-#~ msgstr "Extras"
-
 #~ msgctxt "#31059"
 #~ msgid "Select + X"
 #~ msgstr "Select + X"
@@ -850,14 +818,6 @@ msgstr ""
 #~ msgctxt "#31060"
 #~ msgid "Select + Start"
 #~ msgstr "Select + Start"
-
-#~ msgctxt "#31137"
-#~ msgid "PVR info"
-#~ msgstr "Información del PVR"
-
-#~ msgctxt "#31138"
-#~ msgid "Player process info"
-#~ msgstr "Información del proceso del reproductor"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Label of the Dolby Vision page of the player information
