@@ -4843,3 +4843,15 @@ msgstr "Información del reproductor original de Kodi"
 msgctxt "#34201"
 msgid "Shows the player information (the O key on a keyboard, Info on a remote) as Kodi shows it: one short panel with the decoders, the picture, the sound and the system. The pages of LibreELEC Hades then open with a second press. Off: the pages of LibreELEC Hades open first."
 msgstr "Muestra la información del reproductor (la tecla O de un teclado, Info en un mando) como la muestra Kodi: un panel corto con los decodificadores, la imagen, el sonido y el sistema. Las páginas de LibreELEC Hades se abren entonces con una segunda pulsación. Desactivado: primero se abren las páginas de LibreELEC Hades."
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoplayer.hadesactiveareazoom" (core #42260)
+msgctxt "#34260"
+msgid "Zoom to the active area of Dolby Vision videos"
+msgstr "Ampliar al área activa de los vídeos Dolby Vision"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoplayer.hadesactiveareazoom" (core #42261)
+msgctxt "#34261"
+msgid "For experts, and for a 2.35:1 or 2.39:1 screen or films that change shape from scene to scene (IMAX scenes). Off (the default): Dolby Vision videos are shown as always. On, with the view mode Normal: each scene of a Dolby Vision video is enlarged so that its picture, without the black bars that its Dolby Vision data mark (level 5), fills as much of the screen as it can, and follows the film when its shape changes. Nothing of the picture is cut off: a scene taller than the screen fills its height, with bars at the sides. The screen is the area set in Settings > System > Display > Video calibration: for a 2.35:1 or 2.39:1 screen, move its top and bottom edges there. Videos without that data, and any other view mode you choose, are shown as before. Subtitles stay on the screen. Applies at once."
+msgstr "Para expertos, y para una pantalla 2,35:1 o 2,39:1 o películas que cambian de formato de una escena a otra (escenas IMAX). Desactivado (por defecto): los vídeos Dolby Vision se ven como siempre. Activado, con el modo de vista Normal: cada escena de un vídeo Dolby Vision se amplía para que su imagen, sin las barras negras que marcan sus datos Dolby Vision (nivel 5), ocupe tanta pantalla como pueda, y sigue a la película cuando cambia de formato. No se recorta nada de la imagen: una escena más alta que la pantalla ocupa toda su altura, con barras a los lados. La pantalla es el área que se ajusta en Ajustes > Sistema > Pantalla > Calibración de vídeo: para una pantalla 2,35:1 o 2,39:1, mueve allí sus bordes de arriba y de abajo. Los vídeos sin esos datos, y cualquier otro modo de vista que elijas, se ven como antes. Los subtítulos se quedan en la pantalla. Se aplica al momento."
