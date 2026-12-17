@@ -47,7 +47,7 @@ IAddonInstanceHandler::IAddonInstanceHandler(
   m_info.type = m_type;
   m_info.kodi = this;
   m_info.parent = m_parentInstance;
-  m_info.first_instance = m_addon && !m_addon->Initialized();
+  m_info.first_instance = false; // known when the instance is created (CreateInstance())
   m_info.functions = &m_callbacks;
   m_info.functions->get_instance_user_path = get_instance_user_path;
   m_info.functions->is_instance_setting_using_default = is_instance_setting_using_default;
@@ -115,6 +115,10 @@ ADDON_STATUS IAddonInstanceHandler::CreateInstance()
 
   std::unique_lock lock(m_cdSec);
 
+  // The add-on is created with its first instance. Decided here, under the lock that creating and
+  // destroying instances hold: since this handler was made, the last other instance may have gone
+  // (and the add-on with it), or another handler made at the same time may have created it.
+  m_info.first_instance = !m_addon->Initialized();
   ADDON_STATUS status = m_addon->CreateInstance(&m_ifc);
   if (status != ADDON_STATUS_OK)
   {
