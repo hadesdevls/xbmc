@@ -469,26 +469,15 @@ static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned frameb
      * checks below see only what the pack raised. */
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
-    GLint program, vao, draw, read, viewport[4], active, binding, sampler;
-    GLboolean mask[4];
-    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
-    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
-    glGetIntegerv(GL_VIEWPORT, viewport);
-    glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
-    glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+    /* Hades: the state that the pack changes, kept and put back as the copier and the source
+     * transport keep it (dvbridge_gl_state_save()). It kept its own part of it, the same part:
+     * program, vertex array, framebuffers, viewport, colour mask, the texture and sampler of unit
+     * 0, the active unit and the capabilities. */
+    struct dvbridge_gl_state state;
+    dvbridge_gl_state_save(&state);
+    for (unsigned i = 0; i < sizeof(STATE_CAPS) / sizeof(*STATE_CAPS); ++i)
+        glDisable(STATE_CAPS[i]);
     glActiveTexture(GL_TEXTURE0);
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, &binding);
-    glGetIntegerv(GL_SAMPLER_BINDING, &sampler);
-    const GLenum caps[] = {GL_BLEND, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_SCISSOR_TEST,
-        GL_DITHER, GL_CULL_FACE, GL_RASTERIZER_DISCARD, GL_SAMPLE_ALPHA_TO_COVERAGE,
-        GL_SAMPLE_COVERAGE};
-    GLboolean enabled[sizeof(caps) / sizeof(*caps)];
-    for (unsigned i = 0; i < sizeof(caps) / sizeof(*caps); ++i) {
-        enabled[i] = glIsEnabled(caps[i]);
-        glDisable(caps[i]);
-    }
     bool ok = false;
     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
     GLint red, green, blue, samples, encoding;
@@ -518,16 +507,6 @@ static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned frameb
     glDrawArrays(GL_TRIANGLES, 0, 3);
     ok = glGetError() == GL_NO_ERROR;
 restore:
-    glBindTexture(GL_TEXTURE_2D, binding);
-    glBindSampler(0, sampler);
-    glActiveTexture(active);
-    glBindVertexArray(vao);
-    glUseProgram(program);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
-    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-    glColorMask(mask[0], mask[1], mask[2], mask[3]);
-    for (unsigned i = 0; i < sizeof(caps) / sizeof(*caps); ++i)
-        if (enabled[i]) glEnable(caps[i]);
+    dvbridge_gl_state_restore(&state);
     return ok && glGetError() == GL_NO_ERROR;
 }
