@@ -41,7 +41,8 @@ namespace GBM
  * (subtitles, the debug information of the player: they are not left to the dirty regions alone),
  * a frame with the GUI that was not seen yet by the picture's pass (what it was over was not
  * known), a frame before without a Dolby Vision picture (graphics of a disc menu without a picture
- * are drawn by the GUI pass). A capture marks the window manager dirty itself (CApplication::FrameMove()).
+ * are drawn by the GUI pass). A capture marks the window manager dirty itself
+ * (CApplication::FrameMove()).
  */
 class CDVGuiReuse
 {
@@ -150,7 +151,8 @@ public:
   struct Counts
   {
     unsigned int gui = 0; //!< frames composed because GUI elements were over the picture
-    unsigned int guiReused = 0; //!< ... of those, whose GUI pass was left out (the FBO of the frame before)
+    //! ... of those, whose GUI pass was left out (the FBO of the frame before)
+    unsigned int guiReused = 0;
     unsigned int overlays = 0; //!< ... because of subtitles or debug information alone
     unsigned int capture = 0; //!< ... because a capture waited for the frame
     unsigned int passesSkipped = 0; //!< GUI passes left out (drawn directly or not)
@@ -203,9 +205,9 @@ public:
     {
       s = "; frames composed: " + std::to_string(c.gui) + " with GUI elements (" +
           std::to_string(c.guiReused) + " of them from the FBO of the frame before, the GUI pass " +
-          "left out), " + std::to_string(c.overlays) + " with subtitles or debug information only, " +
-          std::to_string(c.capture) + " for a capture (the window on top: " +
-          std::to_string(c.window) + ")";
+          "left out), " + std::to_string(c.overlays) +
+          " with subtitles or debug information only, " + std::to_string(c.capture) +
+          " for a capture (the window on top: " + std::to_string(c.window) + ")";
     }
     else if (c.passesSkipped)
       s = "; " + std::to_string(c.passesSkipped) + " GUI passes left out";
