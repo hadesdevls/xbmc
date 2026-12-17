@@ -16,6 +16,7 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "application/FrameMoveGuardLock.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 #ifdef HAVE_DVBRIDGE
@@ -49,6 +50,7 @@
 #include "video/VideoThumbLoader.h"
 
 #include <math.h>
+#include <memory>
 
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
@@ -819,8 +821,18 @@ bool CVideoGUIInfo::GetPlaylistInfo(std::string& value, const CGUIInfo& info) co
     index = CServiceBroker::GetPlaylistPlayer().GetNextItemIdx(index);
   }
 
-  // in one step: another thread can change the playlist after its size is read
-  const CFileItemPtr playlistItem = playlist.Get(index);
+  // Hades: the item is the playlist's, which the main thread reads and changes. On another thread
+  // (xbmc.getInfoLabel() of a Python add-on) the label comes from a copy, made with the frame move
+  // guard held, and what is loaded for it (art, tag) stays in the copy: it was written into the
+  // item while the main thread read it.
+  CFileItemPtr playlistItem;
+  {
+    const CFrameMoveGuardLock guard;
+    // in one step: another thread can change the playlist after its size is read
+    playlistItem = playlist.Get(index);
+    if (playlistItem && guard.Held())
+      playlistItem = std::make_shared<CFileItem>(*playlistItem);
+  }
   if (!playlistItem)
     return false;
   // try to set a thumbnail
