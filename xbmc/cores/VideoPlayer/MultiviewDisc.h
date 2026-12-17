@@ -26,5 +26,15 @@ namespace MULTIVIEW
  */
 bool DiscSecondViewWanted(const char** why = nullptr);
 
+//! The setting "Simulate a 3D display" (Player > Discs, Blu-ray), off by default
+constexpr const char* SIMULATE_3D_SETTING = "bluray.hadessimulate3d";
+
+/*!
+ * \brief Whether "Simulate a 3D display" is on (KODI::MULTIVIEW::Persona3D())
+ *
+ * False where Kodi does not run (a test of a part of it).
+ */
+bool DiscSimulate3DDisplay();
+
 } // namespace MULTIVIEW
 } // namespace KODI

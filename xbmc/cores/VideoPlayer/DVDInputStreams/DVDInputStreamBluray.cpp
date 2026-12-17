@@ -265,6 +265,8 @@ bool CDVDInputStreamBluray::Open()
   // disc is told of the player, for the reading of its playlists and for its demuxer.
   const char* notWanted = nullptr;
   m_secondViewWanted = KODI::MULTIVIEW::DiscSecondViewWanted(&notWanted);
+  const bool simulate3D = KODI::MULTIVIEW::DiscSimulate3DDisplay();
+  m_persona3D = KODI::MULTIVIEW::Persona3D(m_secondViewWanted, simulate3D);
 
   SetupPlayerSettings();
 
@@ -328,7 +330,7 @@ bool CDVDInputStreamBluray::Open()
   // now to every disc that declares no 3D content. Nothing of the disc has played yet, and
   // libbluray read the profile register in between only for a disc that declares 3D content:
   // any other disc has the registers that it always had.
-  if (KODI::MULTIVIEW::ProfileAfterOpen(m_secondViewWanted, m_stereoscopicDisc))
+  if (KODI::MULTIVIEW::ProfileAfterOpen(m_persona3D, m_stereoscopicDisc))
     bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_6_v3_1);
 #endif
 
@@ -336,6 +338,11 @@ bool CDVDInputStreamBluray::Open()
     CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - the disc declares 3D content: it was left "
                        "to choose the profile of a 3D player, and the second view of what it "
                        "plays is read where a playlist names one");
+  else if (m_stereoscopicDisc && m_persona3D)
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - the disc declares 3D content and \"Simulate "
+                       "a 3D display\" is on: it was told of a player and a display of 3D; its "
+                       "second view is not read ({}), so it plays in 2D (its base view)",
+              notWanted ? notWanted : "it is not wanted");
   else if (m_stereoscopicDisc)
     CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - the disc declares 3D content, and its "
                        "second view is not read ({}): it plays as before, as on a player "
@@ -1913,10 +1920,11 @@ void CDVDInputStreamBluray::SetupPlayerSettings()
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_6_v3_1);
 #else
   // Hades: ... unless the second view of a 3D disc is not wanted here (the setting, the
-  // display, this build: KODI::MULTIVIEW::DiscWanted()). The profile is then announced as it
-  // always was, and every disc finds the player that it found until now. Where it is wanted,
-  // a disc that turns out to declare no 3D content has it announced once it is open (Open()).
-  if (KODI::MULTIVIEW::ProfileBeforeOpen(m_secondViewWanted))
+  // display, this build: KODI::MULTIVIEW::DiscWanted()) and "Simulate a 3D display" is off
+  // (KODI::MULTIVIEW::Persona3D()). The profile is then announced as it always was, and every
+  // disc finds the player that it found until now. Otherwise a disc that turns out to declare
+  // no 3D content has it announced once it is open (Open()).
+  if (KODI::MULTIVIEW::ProfileBeforeOpen(m_persona3D))
     bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PLAYER_PROFILE, BLURAY_PLAYER_PROFILE_6_v3_1);
 #endif
 

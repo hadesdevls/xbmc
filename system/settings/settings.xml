@@ -531,6 +531,11 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <setting id="bluray.hadessimulate3d" type="boolean" label="39892" help="39893">
+          <level>2</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="3" label="620">
         <setting id="audiocds.autoaction" type="integer" label="14097" help="36441">
