@@ -584,6 +584,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31900 + (labelId - 39964));
   if (labelId == 39950)
     return CGUIUtils::GetHadesString(39950, 31914);
+  // the help of the Monitor setting (System > Display), in place of Kodi's #40803
+  if (labelId == 39853)
+    return CGUIUtils::GetHadesString(39853, 31724);
 #ifdef HAVE_DVBRIDGE
   // Kodi's help of its decoders, with what they mean for Dolby Vision here after it (Kodi's own
   // text, in the language of its own translations, first)

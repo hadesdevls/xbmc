@@ -76,6 +76,20 @@ bool CDRMConnector::CheckConnector()
   return m_connector->connection == DRM_MODE_CONNECTED;
 }
 
+bool CDRMConnector::Refresh()
+{
+  std::unique_ptr<drmModeConnector, DrmModeConnectorDeleter> now(
+      drmModeGetConnector(m_fd, m_connector->connector_id));
+  if (!now)
+    return false;
+
+  // (the one read before is kept: m_connector is never empty for another thread that reads it)
+  m_connector.swap(now);
+  m_before.emplace_back(std::move(now));
+  RefreshPropertyValues();
+  return true;
+}
+
 std::string CDRMConnector::GetType()
 {
   auto typeName = connectorTypeNames.find(m_connector->connector_type);

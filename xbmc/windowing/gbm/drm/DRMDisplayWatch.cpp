@@ -432,6 +432,14 @@ std::string CDRMDisplayWatch::Asked() const
   return m_asked;
 }
 
+void CDRMDisplayWatch::SetInUse(const DRMOutput& inUse)
+{
+  std::unique_lock lock(m_section);
+  m_movedTo = inUse;
+  // (what the display in use had when a video started is of the output before)
+  m_inUseDolbyVision.store(-1, std::memory_order_relaxed);
+}
+
 int CDRMDisplayWatch::CallApp(std::function<int()> work, std::chrono::seconds toStart)
 {
   const auto messenger = CServiceBroker::GetAppMessenger();
@@ -716,6 +724,24 @@ void CDRMDisplayWatch::Watch()
             m_hotplugs.fetch_add(1, std::memory_order_relaxed);
         }
         udev_device_unref(device);
+      }
+    }
+
+    // Hades: Kodi moved to another output of its device while it runs (SetInUse()): that one is
+    // in use now, named as the looks name it, and an offer that was being made starts anew. The
+    // displays seen stay as they were: the one Kodi left is no new one.
+    {
+      DRMOutput moved;
+      {
+        std::unique_lock lock(m_section);
+        moved = std::exchange(m_movedTo, DRMOutput());
+      }
+      if (!moved.name.empty())
+      {
+        m_inUse = known ? LabelInUse(m_seen, m_node, moved) : moved;
+        forgetOffer();
+        notice.clear();
+        CLog::LogF(LOGINFO, "Kodi shows itself on {} now", QualifiedOutputName(m_inUse));
       }
     }
 

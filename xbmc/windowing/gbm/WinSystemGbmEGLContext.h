@@ -53,6 +53,9 @@ public:
       ++m_displayChanges;
     ++m_videosStarted;
   }
+  //! Hades: Kodi moved to another output (CWinSystemGbm::ChangeScreen()): as a display that has
+  //! changed, what failed before counts no more
+  void OnOutputMoved() override { ++m_displayChanges; }
 
   bool BindTextureUploadContext() override;
   bool UnbindTextureUploadContext() override;

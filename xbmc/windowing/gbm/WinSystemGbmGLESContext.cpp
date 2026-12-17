@@ -2796,6 +2796,12 @@ void DVBRIDGE::ModeChangeForVideoDone()
   g_modeChangeResolution = -1;
 }
 
+bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
+{
+  return CWinSystemGbm::OutputMoveBlocked() || m_dvEndDeferred || m_dvMovePending ||
+         m_dvHandOver || g_modeChangeOutput != 0 || m_guiCompositing || m_flipOutputOff;
+}
+
 bool CWinSystemGbmGLESContext::HoldsModeForVideo(const RESOLUTION_INFO& res)
 {
   const int output = g_modeChangeOutput;
@@ -4458,6 +4464,11 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
   m_dvBridge.reset();
   EndDVConversion();
   return CWinSystemGbmEGLContext::DestroyWindowSystem();
+}
+#else
+bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
+{
+  return CWinSystemGbm::OutputMoveBlocked() || m_guiCompositing || m_flipOutputOff;
 }
 #endif
 
