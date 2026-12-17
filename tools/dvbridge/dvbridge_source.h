@@ -101,11 +101,32 @@ bool dvbridge_source_rows(struct dvbridge_source_packer *packer,
 
 /* The picture that Kodi draws over, into a 3840x2160 RGBA32F framebuffer: the transport decoded
  * with the chain of its DM header, PQ BT.2020 RGB within [0, 1] (the chroma of an odd pixel halfway
- * between its pair's and the next pair's), 0 outside the active picture, alpha 2. */
+ * between its pair's and the next pair's), 0 outside the active picture, alpha 2.
+ * Hades: where dvbridge_source_drawn() said what will be drawn over it, only in the tiles of the
+ * raster that that may reach; the rest of the framebuffer is not written, and the calls below that
+ * take that picture read it in those tiles only (nothing is drawn over it elsewhere), until
+ * dvbridge_source_complete() or dvbridge_source_forget(). */
 bool dvbridge_source_picture(struct dvbridge_source_packer *packer,
                              const struct dvbridge_source_params *params, unsigned luma, int width,
                              int height, int x, int y, const unsigned margins[4],
                              unsigned framebuffer);
+/* Hades: what will be drawn over the next picture of dvbridge_source_picture(), and nothing else:
+ * the texture gui, of width x height, composited over the whole raster as Kodi's CompositeGui()
+ * composites its GUI (its last row on the first row of the raster, sampled with its bilinear filter
+ * clamped to its edges) with blend factors that leave a pixel as it is where the alpha of the sample
+ * is 0. 0: not known (the whole picture is made). For that picture only. */
+#define DVBRIDGE_SOURCE_DRAWN 1
+void dvbridge_source_drawn(struct dvbridge_source_packer *packer, unsigned gui, int width,
+                           int height);
+/* Hades: the rest of the last picture of dvbridge_source_picture() (outside its tiles), so that
+ * anything may be drawn over it; the calls that take it then read it whole. Nothing to do where it
+ * is whole already. The arguments are those of that picture. */
+bool dvbridge_source_complete(struct dvbridge_source_packer *packer,
+                              const struct dvbridge_source_params *params, unsigned luma, int width,
+                              int height, int x, int y, const unsigned margins[4],
+                              unsigned framebuffer);
+/* Hades: no picture of dvbridge_source_picture() is taken from now on (another render) */
+void dvbridge_source_forget(struct dvbridge_source_packer *packer);
 
 /* Packs the transport into a 3840x2160 framebuffer (linear RGBA8/RGB8, no multisampling). layer:
  * 0, or the picture of dvbridge_source_picture() with what was drawn over it: where its alpha is
