@@ -14,6 +14,8 @@
 
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
 class CSetting;
 
@@ -32,6 +34,30 @@ constexpr const char* SETTING_ON = "videoscreen.hadesprofiles";
 constexpr const char* SETTING_EDIT = "videoscreen.hadesprofilesedit";
 //! The profiles, as their text (hidden; Parse())
 constexpr const char* SETTING_TEXT = "videoscreen.hadesprofilestext";
+
+/*!
+ * \brief A file opens (VideoPlayer, before its streams): the profile chosen for it by hand before, if any,
+ *        is chosen for it again (CChosenMemory)
+ * \param path what the file is kept by: its path, or what it is for a film that keeps its settings by
+ *        what it is (the same as the output chosen for it, DVBRIDGE::FileOpened())
+ */
+void FileOpened(const std::string& path);
+
+/*!
+ * \brief The profile chosen by hand for the file that plays (none: by the conditions of the profiles)
+ */
+std::optional<Chosen> ChosenForFile();
+
+/*!
+ * \brief Chooses by hand for the file that plays (nothing: by the conditions of the profiles), keeps it
+ *        for the file, and decides the video that plays again with it: what the window system reads for
+ *        each picture takes it from the next one (DVBRIDGE::PictureProfileChanged() for what native
+ *        Dolby Vision output reads when it starts)
+ */
+void ChooseForFile(const std::optional<Chosen>& chosen);
+
+//! The names of the profiles kept, where they are used (the switch on); none otherwise
+std::vector<std::string> NamesInUse();
 
 /*!
  * \brief Decides the profile of a video and says it in kodi.log (the video thread, with the first picture

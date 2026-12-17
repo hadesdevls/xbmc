@@ -387,6 +387,10 @@ void NewVideo();
 //! Hades: the count of NewVideo() (any thread): the number of the video of now. A picture takes it with
 //! its stream (VideoPicture::doviVideo)
 unsigned int VideoNumber();
+//! Hades: a picture profile was chosen by hand for the video of now (settings/HadesProfilesKodi.h): what
+//! native Dolby Vision output read of it when it started (the trims sent, the black lifted, the
+//! content mapping v4.0) is read again with its next frame (any thread)
+void PictureProfileChanged();
 //! The video opened (its input and demuxer): after a failure, it counts towards trying native
 //! output again.
 void VideoOpened();

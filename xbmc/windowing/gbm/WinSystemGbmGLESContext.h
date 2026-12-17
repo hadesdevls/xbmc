@@ -1560,6 +1560,19 @@ private:
   //! ends (EndDVBridge(), after its restoration; restored: the ordinary output came back): also where the output
   //! goes from the menus to a video, and from a video back to the menus, without the transport ending
   void DVNativeOutputBegins();
+  //! Hades: the content mapping v4.0 of native output, with the peak of the display (when it starts,
+  //! and when a picture profile is chosen by hand for the video of now)
+  void DVContentMappingRead();
+
+public:
+  //! Hades: a picture profile was chosen by hand for the video of now (DVBRIDGE::PictureProfileChanged(),
+  //! any thread): what native output read of it when it started is read again with its next frame
+  void DVProfileChanged();
+
+private:
+  //! Hades: ... that reading, on the render thread (BeginDVBridge())
+  void DVProfileReread();
+  std::atomic<bool> m_dvProfileChanged{false};
   void DVNativeOutputEnds(bool restored);
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change
