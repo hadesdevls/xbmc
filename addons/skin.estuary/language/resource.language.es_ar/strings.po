@@ -2175,8 +2175,8 @@ msgstr "El Dolby Vision tiene dos formas. Standard: la tele adapta ella misma la
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the output driver can send it; one sentence, the details are in the log (core #59872)
 msgctxt "#51922"
-msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Display to use Low-Latency."
-msgstr "La pantalla admite Dolby Vision solo como Low-Latency, como una entrada de TV en su modo juego. Desactivá los ajustes de juego de esa entrada para tener Dolby Vision como lo muestra el reproductor de la propia TV, o activá «Dolby Vision para teles en modo juego (Low-Latency)» en Sistema > Pantalla para usar Low-Latency."
+msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Dolby Vision to use Low-Latency."
+msgstr "La pantalla admite Dolby Vision solo como Low-Latency, como una entrada de TV en su modo juego. Desactivá los ajustes de juego de esa entrada para tener Dolby Vision como lo muestra el reproductor de la propia TV, o activá «Dolby Vision para teles en modo juego (Low-Latency)» en Sistema > Dolby Vision para usar Low-Latency."
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Hades: notification when native output sends Dolby Vision Low-Latency because the display offers no other form (a TV input in its game mode); once while Kodi runs, the details are in the log (core #63401)
@@ -5950,8 +5950,8 @@ msgstr "{0} rechazó la contraseña. Comprobá la contraseña de red aquí y en 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: {0} the protocol (core #62755)
 msgctxt "#54755"
-msgid "{0} asks for a password. Write its network password in System > Display, Projector control over the network."
-msgstr "{0} pide una contraseña. Escribí su contraseña de red en Sistema > Pantalla, Control del proyector por la red."
+msgid "{0} asks for a password. Write its network password in System > Projector, Projector control over the network."
+msgstr "{0} pide una contraseña. Escribí su contraseña de red en Sistema > Proyector, Control del proyector por la red."
 
 #: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: {0} the protocol (core #62756)
