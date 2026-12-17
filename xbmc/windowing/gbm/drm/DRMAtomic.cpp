@@ -289,12 +289,14 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // the request is tested again without it (CHDR10PlusOutput::Without())
   if (ret < 0 && !strict && m_connector)
   {
+    const int error = errno;
     const auto without =
         CHDR10PlusOutput::Without(m_req->Value(m_connector, CHDR10PlusOutput::PROPERTY));
     if (without && m_req->AddProperty(m_connector, CHDR10PlusOutput::PROPERTY, *without))
     {
+      m_hdr10PlusTestError = error;
       CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without {}",
-                 strerror(errno), CHDR10PlusOutput::PROPERTY);
+                 strerror(error), CHDR10PlusOutput::PROPERTY);
       ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
     }
   }

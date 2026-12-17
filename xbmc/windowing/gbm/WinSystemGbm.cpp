@@ -2877,9 +2877,24 @@ void CWinSystemGbm::HDR10PlusCommitted()
   CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   if (!connector || !connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
     return;
-  if (m_hdr10Plus.Committed(connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY)))
-    CLog::Log(LOGWARNING, "HDR10+: the driver did not take the dynamic metadata in {} commits: the "
-                          "video goes on as HDR10",
+  // Hades: a test that the driver refused with the metadata in it (CDRMAtomic tested it again
+  // without), so that the log says it was the driver's refusal, and its error
+  if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+  {
+    if (const auto error = drm->TakeHDR10PlusTestError())
+      m_hdr10Plus.TestFailed(*error);
+  }
+  if (!m_hdr10Plus.Committed(connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY)))
+    return;
+  if (m_hdr10Plus.TestError() != 0)
+    CLog::Log(LOGWARNING,
+              "HDR10+: the driver refused the dynamic metadata in the test of {} commits ({}; "
+              "its reason, where it gives one, is in the kernel log): the video goes on as HDR10",
+              CHDR10PlusOutput::REFUSED_AFTER, strerror(m_hdr10Plus.TestError()));
+  else
+    CLog::Log(LOGWARNING,
+              "HDR10+: the driver took {} commits without keeping the dynamic metadata of any: the "
+              "video goes on as HDR10",
               CHDR10PlusOutput::REFUSED_AFTER);
 }
 
