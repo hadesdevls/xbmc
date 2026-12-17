@@ -49,8 +49,9 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
  * whole shot whose brightest is above the peak (a virtual target between the two) is not asked for
  * (pl_color_map_params::dynamic_target, libplacebo-9943). The creative trims of the metadata:
  * level 2 is applied as SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the
- * target that a level 2 block is for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); level 8
- * is not: no public document defines what it does. */
+ * target that a level 2 block is for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); Hades: where no
+ * level 2 block is for the display, the five trims of a level 8 block for it, read as those of level 2 (no
+ * public document defines level 8: dvbridge_trims.h says what is and is not applied). */
 enum dvbridge_hdr10_gamut {
     DVBRIDGE_HDR10_GAMUT_BT2020 = 0,
     DVBRIDGE_HDR10_GAMUT_P3_D65 = 1,
@@ -337,7 +338,8 @@ bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbrid
 /* Hades: the trim pass of the metadata of a picture for a display whose peak is `peak` cd/m2
  * (dvbridge_trims.h says which block and why). false: the metadata do not read. true: out->found
  * says
- * whether a block of that target was found (out->blocks: how many level 2 blocks there are),
+ * whether a block of that target was found (out->blocks: how many level 2 blocks there are, Hades: and level 8
+ * ones whose target is known; out->level: the level of the block found),
  * out->active
  * whether it changes the picture (a block of all codes 2048 does not). */
 bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out);

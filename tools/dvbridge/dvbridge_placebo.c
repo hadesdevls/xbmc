@@ -634,14 +634,66 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
             tie = true; /* two blocks of one target, or of the codes either side of it: no pass */
         }
     }
-    if (best < 0 || tie)
-        return true;
-    const AVDOVIDmData *e = av_dovi_get_ext(m, best);
-    const unsigned code[5] = {e->l2.trim_slope, e->l2.trim_offset, e->l2.trim_power,
-                              e->l2.trim_chroma_weight, e->l2.trim_saturation_gain};
+    /* Hades: where no level 2 block is for the display, a level 8 one (content mapping v4.0), its target from the
+     * level 10 block of its index or from the predefined targets that are published (dvbridge_trims.h); the same
+     * rule of one code and of a tie. A level 2 block for the display goes first. */
+    int best8 = -1;
+    unsigned best8_target = 0;
+    bool tie8 = false;
+    best_distance = 2;
+    for (int i = 0; i < m->num_ext_blocks; ++i) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
+        if (e->level != 8)
+            continue;
+        unsigned target = 0;
+        for (int j = 0; j < m->num_ext_blocks && !target; ++j) {
+            const AVDOVIDmData *t = av_dovi_get_ext(m, j);
+            if (t->level == 10 && t->l10.target_display_index == e->l8.target_display_index &&
+                t->l10.target_max_pq > t->l10.target_min_pq && t->l10.target_max_pq <= 4095)
+                target = t->l10.target_max_pq;
+        }
+        const double preset = dvbridge_trim_l8_preset_nits(e->l8.target_display_index);
+        if (!target && preset > 0.0)
+            target = dvbridge_trim_pq12(preset);
+        if (!target)
+            continue; /* a target that neither the metadata nor a published preset gives */
+        if (out->blocks < 8)
+            out->targets[out->blocks] = target;
+        ++out->blocks;
+        if (best >= 0 && !tie)
+            continue; /* listed only: a level 2 block is for the display */
+        const unsigned distance = target > want ? target - want : want - target;
+        if (distance > 1)
+            continue;
+        if (best8 < 0 || distance < best_distance) {
+            best8 = i;
+            best8_target = target;
+            best_distance = distance;
+            tie8 = false;
+        } else if (distance == best_distance) {
+            tie8 = true;
+        }
+    }
     const struct dvbridge_trim listed = *out;
-    if (!dvbridge_trim_decode(out, e->l2.target_max_pq, code))
-        *out = (struct dvbridge_trim){0};
+    if (best >= 0 && !tie) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, best);
+        const unsigned code[5] = {e->l2.trim_slope, e->l2.trim_offset, e->l2.trim_power,
+                                  e->l2.trim_chroma_weight, e->l2.trim_saturation_gain};
+        if (dvbridge_trim_decode(out, e->l2.target_max_pq, code))
+            out->level = 2;
+        else
+            *out = (struct dvbridge_trim){0};
+    } else if (best8 >= 0 && !tie8) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, best8);
+        const unsigned code[5] = {e->l8.trim_slope, e->l8.trim_offset, e->l8.trim_power,
+                                  e->l8.trim_chroma_weight, e->l8.trim_saturation_gain};
+        if (dvbridge_trim_decode(out, best8_target, code))
+            out->level = 8;
+        else
+            *out = (struct dvbridge_trim){0};
+    } else {
+        return true;
+    }
     out->blocks = listed.blocks;
     for (int i = 0; i < 8; ++i)
         out->targets[i] = listed.targets[i];
