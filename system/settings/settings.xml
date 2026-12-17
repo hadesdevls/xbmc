@@ -5158,7 +5158,8 @@
       </setting>
       <!-- Hades: HDR10 mapped by its own scene, measured (dvbridge_scene_map.h): where Hades maps an HDR10
            video itself (to SDR, or adapted to the display), by the brightest of each scene, never above the peak
-           of the static metadata of the film, instead of by that peak; on by default (nearer to the master) -->
+           of the static metadata of the film, instead of by that peak; off by default: measuring each picture adds
+           work for the GPU, and nothing turns it off where the GPU does not keep up -->
       <setting id="videoscreen.hadeshdr10scenes" type="boolean" label="62074" help="62075">
         <requirement>
           <and>
@@ -5167,7 +5168,7 @@
           </and>
         </requirement>
         <level>3</level>
-        <default>true</default>
+        <default>false</default>
         <control type="toggle" />
       </setting>
       <!-- Hades: trades of the mapping of HDR10 by Hades that the user can ask for, none of them the most
