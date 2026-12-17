@@ -175,6 +175,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! saves. -1, when it is not there: Kodi chooses, only where the GPU cannot keep up
     //! (CDVStepDown, videoscreen.hadesdvstepdown)
     int m_videoDVStepDown;
+    //! Hades: a native Dolby Vision picture that is on the screen and would be drawn again the
+    //! same way (paused, or a film at a higher refresh rate) is kept there instead
+    //! (video/dvkeeprepeats). Off to have every refresh drawn, as before
+    bool m_videoDVKeepRepeats;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;
