@@ -13,6 +13,7 @@
 #include "utils/EndianSwap.h"
 
 #include <algorithm>
+#include <cctype>
 #include <functional>
 #include <stdio.h>
 #include <string.h>
@@ -75,6 +76,13 @@ typedef struct
 
 void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info)
 {
+  // Hades: nothing is read past the length of the ELD (the size that the ALSA control gives). Its
+  // fixed part is 20 bytes, then the monitor name, then the short audio descriptors: an ELD shorter
+  // than the fixed part is not read at all, and a name or descriptors that do not fit in it are
+  // left out, as the other readers of the ELD do (IdentityOfEld(), AE::PCM::SadsOfEld())
+  if (!data || length < 20)
+    return;
+
   ELDHeader header;
   header.eld_ver = (data[0 ] & 0xF8) >> 3;
   if (header.eld_ver != ELD_VER_CEA_816D && header.eld_ver != ELD_VER_PARTIAL)
@@ -113,11 +121,12 @@ void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info
   }
 
   info.m_displayNameExtra = header.mfg_name;
-  if (header.monitor_name_length <= 16)
+  if (header.monitor_name_length <= 16 && size_t{20} + header.monitor_name_length <= length)
   {
     header.monitor_name.assign((const char *)(data + 20), header.monitor_name_length);
+    // (std::isspace() takes the value of an unsigned char: a byte above 127 of the name is no space)
     header.monitor_name.erase(std::find_if(header.monitor_name.rbegin(), header.monitor_name.rend(),
-                                           [](char c) { return !std::isspace(c); })
+                                           [](unsigned char c) { return !std::isspace(c); })
                                   .base(),
                               header.monitor_name.end());
     if (!header.monitor_name.empty())
@@ -184,10 +193,12 @@ void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info
   info.m_maxPcmBits = audio.pcmBits;
   info.m_maxPcmRates = audio.pcmRates;
 
-  const uint8_t *sad = data + 20 + header.monitor_name_length;
-  for(uint8_t i = 0; i < header.sad_count; ++i)
+  // Hades: the descriptors only where all of them fit in the ELD, after a name of 16 bytes at most
+  size_t sadCount = 0;
+  const uint8_t* sad = AE::PCM::SadsOfEld(data, length, sadCount);
+  for (size_t i = 0; sad && i < sadCount; ++i)
   {
-    uint8_t offset = i * 3;
+    const size_t offset = i * 3;
     uint8_t formatCode   = (sad[offset + 0] >> 3) & 0xF;
     //uint8_t channelCount = (sad[offset + 0] & 0x7) + 1;
     //uint8_t sampleRates  =  sad[offset + 1];
