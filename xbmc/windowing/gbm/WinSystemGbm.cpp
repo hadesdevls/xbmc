@@ -3541,6 +3541,18 @@ void CWinSystemGbm::HdmiVrrOffCommitted()
               CHdmiVrrOff::PROPERTY);
 }
 
+bool CWinSystemGbm::HDR10PlusChangesAviAfterMode() const
+{
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  const auto info = DisplayInfo();
+  return connector && mode && info &&
+         CDVPlusModeStart::NeededForNvidia(
+             connector->SupportsProperty(CDVPlusModeStart::NVIDIA_PROPERTY),
+             info->GetHdmiVicSink(), mode->hdisplay, mode->vdisplay,
+             KODI::UTILS::RRx1kOf(mode->clock, mode->htotal, mode->vtotal));
+}
+
 bool CWinSystemGbm::HDR10PlusWithModeNow() const
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
