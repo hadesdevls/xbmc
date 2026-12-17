@@ -259,8 +259,9 @@ struct Allowed
   bool framePacking{true};
   bool halfModes{true}; //!< the modes of top-and-bottom and of side-by-side (half)
   bool infoFrame{true}; //!< those layouts told by the InfoFrame alone
-  //! A mode of another size than the one Kodi chose, at the same refresh rate: where Kodi
-  //! may change the mode for a video at all (the adjustment of the refresh rate is on)
+  //! A mode of another size than the one Kodi chose, at the same refresh rate: where the user
+  //! has no whitelist of modes. (The 3D mode of a mode of the whitelist is that mode, sent
+  //! another way; a mode of another size is another mode, which the whitelist may not have.)
   bool otherSize{true};
 };
 
@@ -298,6 +299,11 @@ struct Choice
  *   the InfoFrame.
  * - Else nothing: the 2D mode, in which the display shows the two halves as they are and is
  *   switched to 3D by hand, as it always was.
+ *
+ * A timing of another size is never one of fewer lines than a 3D film has (1080), unless the
+ * mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
+ * lines from a picture that is shown at 1080p or 2160p, where sending the two halves as they
+ * are takes none. (What the picture itself has is not known here.)
  */
 inline Choice Choose(std::span<const Offer> offers,
                      int base,
@@ -313,6 +319,11 @@ inline Choice Choose(std::span<const Offer> offers,
   const auto sameRate = [&own](const Offer& offer)
   { return offer.interlaced == own.interlaced && std::fabs(offer.refresh - own.refresh) < 0.01; };
   const auto area = [](const Offer& offer) { return offer.width * offer.height; };
+  const auto enoughLines = [&own](const Offer& offer)
+  {
+    constexpr int FILM_LINES = 1080;
+    return offer.height >= (own.height < FILM_LINES ? own.height : FILM_LINES);
+  };
 
   if (arrangement == Arrangement::TOP_AND_BOTTOM && allowed.framePacking && !own.interlaced)
   {
@@ -324,7 +335,8 @@ inline Choice Choose(std::span<const Offer> offers,
       const Offer* best = nullptr;
       for (const Offer& offer : offers)
       {
-        if (offer.framePacking >= 0 && sameRate(offer) && (!best || area(offer) > area(*best)))
+        if (offer.framePacking >= 0 && sameRate(offer) && enoughLines(offer) &&
+            (!best || area(offer) > area(*best)))
           best = &offer;
       }
       if (best)
@@ -356,8 +368,8 @@ inline Choice Choose(std::span<const Offer> offers,
     const Offer* best = nullptr;
     for (const Offer& offer : offers)
     {
-      if (sameRate(offer) && area(offer) <= area(own) && half(offer).layout != Layout::NONE &&
-          (!best || area(offer) > area(*best)))
+      if (sameRate(offer) && area(offer) <= area(own) && enoughLines(offer) &&
+          half(offer).layout != Layout::NONE && (!best || area(offer) > area(*best)))
         best = &offer;
     }
     if (best)
@@ -377,6 +389,49 @@ inline bool PrefersTopAndBottom(std::span<const Offer> offers, int base, const A
 {
   return Choose(offers, base, Arrangement::TOP_AND_BOTTOM, allowed).layout ==
          Layout::FRAME_PACKING;
+}
+
+/*!
+ * \brief Frame packing where the driver makes a surface for each eye out of the one buffer
+ *
+ * nvidia-drm takes a frame-packed frame as the other drivers do, in one buffer of
+ * ScanoutHeight() lines, and gives NVKMS, whose hardware does the packing, the lines of each
+ * eye as a surface of its own. The second eye begins at line vtotal of the buffer, pitch x
+ * vtotal bytes into it, and NVKMS takes a surface only at an offset that is a multiple of
+ * 1024 bytes. With 4 bytes for a pixel, a buffer 1280 pixels wide has such an offset at line
+ * 750 (720p); one 1920 pixels wide has none at line 1125 (1080p), and one 2048 wide does.
+ * The buffer of such a mode is made that wide, and the 1920 columns of the mode are shown.
+ * The lines also have to lie one after another in memory, not in blocks: the buffer is made
+ * with DRM_FORMAT_MOD_LINEAR, and its framebuffer says so.
+ */
+inline constexpr uint32_t NVKMS_SURFACE_OFFSET_ALIGNMENT = 1024;
+
+//! \brief Whether the second eye of a frame-packed frame, in a buffer of this pitch, begins at
+//! an offset that is a multiple of alignment
+constexpr bool SecondEyeAligned(uint32_t pitch, const Mode& mode, uint32_t alignment)
+{
+  return pitch != 0 && alignment != 0 &&
+         (static_cast<uint64_t>(pitch) * mode.vtotal) % alignment == 0;
+}
+
+/*!
+ * \brief The width to make the buffer of a frame-packed mode with, for SecondEyeAligned()
+ * \param bytesPerPixel of its format: the pitch is taken to be the width times this, which is
+ *        then asked of the buffer that was made
+ * \return the smallest such width that is not less than that of the mode; 0 without one
+ */
+constexpr int FramePackedBufferWidth(const Mode& mode, uint32_t bytesPerPixel, uint32_t alignment)
+{
+  if (mode.hdisplay == 0 || bytesPerPixel == 0 || alignment == 0)
+    return 0;
+
+  // (one of any 'alignment' widths in a row is a multiple of it)
+  for (uint32_t width = mode.hdisplay; width < mode.hdisplay + alignment; ++width)
+  {
+    if (SecondEyeAligned(width * bytesPerPixel, mode, alignment))
+      return static_cast<int>(width);
+  }
+  return 0;
 }
 
 /*!

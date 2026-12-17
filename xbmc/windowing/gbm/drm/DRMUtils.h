@@ -152,6 +152,13 @@ public:
   //! GetModes() leaves out
   //! \return whether there is such a mode
   bool GetModeInfo(int index, RESOLUTION_INFO& info);
+  //! \brief The 3D layout of the mode of the connector that a resolution information names
+  //! (its strId); none where it names no mode
+  STEREO::Layout GetModeLayout(const RESOLUTION_INFO& res) const;
+  //! \brief The flags of the mode that the output is in now, as the kernel tells them: what
+  //! the last commit of a mode left there, whether the driver took that commit or not
+  //! \return whether the output has a mode
+  bool GetOutputModeFlags(uint32_t& flags) const;
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
   int TakeOutFenceFd()
