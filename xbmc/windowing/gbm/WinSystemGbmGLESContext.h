@@ -97,6 +97,10 @@ protected:
 #endif
 
 private:
+  //! Tell the display resources (VideoPlayer, audio engine) that the display is back after a
+  //! mode switch, once the configured delay has passed.
+  void SendDisplayReset();
+
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
   int m_guiFboWidth{0};
