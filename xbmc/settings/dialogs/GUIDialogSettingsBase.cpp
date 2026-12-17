@@ -575,6 +575,8 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the transport of native Dolby Vision (System > Display, "Dolby Vision engine"): label, help, values
   if (labelId >= 39894 && labelId <= 39897)
     return CGUIUtils::GetHadesString(labelId, 32000 + (labelId - 39894));
+  if (labelId == 39898)
+    return CGUIUtils::GetHadesString(39898, 32006);
   if (labelId == 39960 || labelId == 39961)
     return CGUIUtils::GetHadesString(labelId, 31721 + (labelId - 39960));
   if (labelId == 39978 || labelId == 39979)

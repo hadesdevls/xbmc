@@ -71,8 +71,10 @@ struct CDVEngineSettings
   //! videoscreen.hadesdvtransport: how the signal is sent (ETSI GS CCM 001 V1.1.1, clause 6)
   enum class Transport
   {
-    CERTIFIED = 0, //!< as certified source devices send it: the composer's picture as it is
+    LICENSED = 0, //!< the composer's picture, in IPT-PQ-c2 for profiles 7 and 8, as licensed players
+                  //!< are reported to send it (dvbridge_render_use_ipt())
     BT2020 = 1, //!< reconstructed in RGB and converted to BT.2020 YCbCr
+    COMPOSED = 2, //!< the composer's picture as it is, in the representation of its RPU
   };
 
   static constexpr int STEP_LEVELS = 4; //!< CDVStepDown::LEVELS, DVBRIDGE_STEP_LEVELS
@@ -109,6 +111,8 @@ struct CDVEngineSettings
   bool ccmComposer = true;
   //! the pictures that the source transport covers go out so (else all converted)
   bool sourceTransport = true;
+  //! ... and those in YCbCr with the RGBtoLMS of BT.2020 (profiles 7 and 8) in IPT-PQ-c2
+  bool ipt = true;
   bool keepRepeats = true;
   //! the display is sent the trims of the metadata (levels 2 and 8, and 10, the targets of level
   //! 8): a setting of the Dolby Vision group (videoscreen.hadesdvnotrims), not of the engine, that
@@ -151,6 +155,7 @@ struct CDVEngineSettings
     s.ccmComposer = read.composer != static_cast<int>(Composer::LIBPLACEBO) && advanced.ccmComposer;
     s.composerByAdvanced = !advanced.ccmComposer;
     s.sourceTransport = read.transport != static_cast<int>(Transport::BT2020);
+    s.ipt = s.sourceTransport && read.transport != static_cast<int>(Transport::COMPOSED);
     s.keepRepeats = read.keepRepeats && advanced.keepRepeats;
     s.keepRepeatsByAdvanced = !advanced.keepRepeats;
     s.trims = read.trims;
@@ -169,7 +174,7 @@ struct CDVEngineSettings
   //! are of a way that the automatic choice might not take), with libplacebo's composition, or with
   //! the pictures converted to BT.2020 (the work of a frame is another than that of the transport
   //! that it finds levels for). What CDVPathChoice measures is of converted frames either way (a
-  //! frame that goes out as certified players send it is not one of the ways it compares).
+  //! frame that goes out in the source transport is not one of the ways it compares).
   bool StepKept() const { return path == Path::AUTOMATIC && ccmComposer && sourceTransport; }
 
   //! For the log
@@ -196,7 +201,9 @@ struct CDVEngineSettings
     if (composerByAdvanced)
       text += " (advancedsettings.xml: dvccmcomposer)";
     text += "; transport ";
-    text += sourceTransport ? "as composed" : "converted to BT.2020";
+    text += !sourceTransport ? "converted to BT.2020"
+            : ipt            ? "in IPT-PQ-c2 as licensed players send it (profiles 7 and 8)"
+                             : "as composed";
     text += "; repeated pictures ";
     text += keepRepeats ? "kept on the screen" : "drawn again";
     if (keepRepeatsByAdvanced)
