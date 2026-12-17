@@ -72,11 +72,16 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
     mask->called = true;
     struct pl_shader_var variable = {
         .var = pl_var_vec4("dvbridge_active"), .data = mask->rect, .dynamic = true};
+    /* Hades: the picture is stored within [0, 1], the range the transport packs. libplacebo
+     * clamped what it wrote into this floating-point texture; from its commit 99e80abd00 on it
+     * only clamps fixed-point targets. Nothing changes the picture between this hook and that
+     * clamp (one plane, no dithering), so the texture holds the same values with either. */
     struct pl_custom_shader shader = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
         .body = "if(gl_FragCoord.x < dvbridge_active.x || gl_FragCoord.x >= dvbridge_active.z || "
                 "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w) "
-                "color = vec4(0.0, 0.0, 0.0, 1.0);",
+                "color = vec4(0.0, 0.0, 0.0, 1.0);\n"
+                "color = clamp(color, 0.0, 1.0);",
         .variables = &variable, .num_variables = 1,
         .description = "DV active picture blanking before target overlays"};
     mask->failed = p->stage != PL_HOOK_OUTPUT || !pl_shader_custom(p->sh, &shader);
