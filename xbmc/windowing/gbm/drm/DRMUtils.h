@@ -326,6 +326,21 @@ public:
   {
     return std::nullopt;
   }
+  /*!
+   * \brief Hades: whether the driver takes this buffer in this frame-packed mode of the connector,
+   *        whatever mode is set now and whatever the driver, asked in a test commit that sets it
+   *        with the plane covering its whole frame (STEREO::ScanoutHeight()); nothing changes on
+   *        the output (the card "3D: frame packing" of Check this setup, FramePackingCheck.h)
+   * \return nothing where it cannot be asked, as TestFramePacked()
+   */
+  virtual std::optional<bool> TestFramePackedMode(const drmModeModeInfo& mode,
+                                                  struct gbm_bo* bo,
+                                                  std::string& why)
+  {
+    return std::nullopt;
+  }
+  //! \brief Hades: the modes of the connector with HDMI 3D frame packing, as the driver lists them
+  std::vector<drmModeModeInfo> FramePackedModes() const;
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
   //! Hades: the out-fence of the last commit, still Kodi's (TakeOutFenceFd() takes it); -1: none

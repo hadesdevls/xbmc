@@ -16,7 +16,8 @@ set(HEADERS OptionalsReg.h
             GBMUtils.h
             WinSystemGbmEGLContext.h
             GBMDPMSSupport.h
-            FramePackedOwn.h)
+            FramePackedOwn.h
+            FramePackingCheck.h)
 
 if(TARGET ${APP_NAME_LC}::OpenGl)
   list(APPEND SOURCES WinSystemGbmGLContext.cpp)

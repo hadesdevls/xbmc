@@ -59,6 +59,9 @@ public:
   bool FlipPageTransactional(struct gbm_bo* bo, bool modeset, bool* ahead = nullptr);
   bool TestFramebuffer(struct gbm_bo* bo) override;
   std::optional<bool> TestFramePacked(struct gbm_bo* bo, std::string& why) override;
+  std::optional<bool> TestFramePackedMode(const drmModeModeInfo& mode,
+                                          struct gbm_bo* bo,
+                                          std::string& why) override;
   //! Hades: a frame alone, in a request of its own: this buffer on the output plane, as every
   //! frame sets it, and nothing else. What is queued, and a modeset that is pending, stay for the
   //! next commit. The commit waits for its flip. False when it cannot be made, or the driver
@@ -205,6 +208,13 @@ public:
 private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,
                        bool strict = false);
+  //! Hades: TestFramePacked() and TestFramePackedMode(): a test commit of the frame-packed mode
+  //! \p asked with \p bo on the output plane, its source \p srcWidth x \p srcHeight
+  std::optional<bool> AskFramePacked(const drmModeModeInfo& asked,
+                                     uint32_t srcWidth,
+                                     uint32_t srcHeight,
+                                     struct gbm_bo* bo,
+                                     std::string& why);
   //! Hades: the output turned off in a commit of its own, before the change of mode from TMDS to
   //! HDMI FRL that the request carries (FRL_MODE_CHANGE::OffFirst(), FrlModeChange.h); a refusal
   //! leaves the change of mode in one commit, as before
