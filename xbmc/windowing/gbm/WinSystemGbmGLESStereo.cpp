@@ -23,6 +23,7 @@
 #include "windowing/GraphicContext.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -224,6 +225,31 @@ void CWinSystemGbmGLESContext::StereoPartsLetGo()
   dvbridge_gl_part_free(&m_stereoParts[0]);
   dvbridge_gl_part_free(&m_stereoParts[1]);
   m_stereoPartsHeld = false;
+}
+
+bool CWinSystemGbmGLESContext::PlainPictureEye(CRect& source, CRect& dest, int& shiftX, int& shiftY)
+{
+  shiftX = 0;
+  shiftY = 0;
+  auto& gfx = GetGfxContext();
+  // the eye that Kodi draws now: its size, and where it lies in the window, as for the views of a
+  // 3D picture (RenderStereoParts())
+  const RESOLUTION_INFO eye = gfx.GetResInfo();
+  const CPoint origin = gfx.StereoCorrection(CPoint(0.0f, 0.0f));
+  S::Rect from{source.x1, source.y1, source.x2, source.y2};
+  S::Rect to{dest.x1, dest.y1, dest.x2, dest.y2};
+  float x = 0.0f;
+  float y = 0.0f;
+  if (!S::PlainEyePlace(gfx.GetStereoMode(), gfx.GetStereoView(), from, to,
+                        static_cast<float>(eye.iWidth), static_cast<float>(eye.iHeight), origin.x,
+                        origin.y, x, y))
+    return false;
+  source = CRect(from.x1, from.y1, from.x2, from.y2);
+  dest = CRect(to.x1, to.y1, to.x2, to.y2);
+  // (whole pixels: the width or height of an eye and the gap between the eyes)
+  shiftX = static_cast<int>(std::lround(x));
+  shiftY = static_cast<int>(std::lround(y));
+  return true;
 }
 
 int CWinSystemGbmGLESContext::RenderStereoParts(
