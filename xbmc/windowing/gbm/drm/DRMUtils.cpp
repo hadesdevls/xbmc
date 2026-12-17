@@ -26,7 +26,9 @@
 #include "PlatformDefs.h"
 #include "filesystem/SpecialProtocol.h"
 
+#include <cstring>
 #include <fstream>
+#include <map>
 #include <set>
 #include <stdexcept>
 
@@ -54,6 +56,26 @@ const KEEP_OUTPUTS::CKeepOutputs& KeptOutputs()
     return list;
   }();
   return kept;
+}
+
+// Hades: the CRTC that the atomic state of a connector names (its property CRTC_ID), on a handle
+// that asked for atomic modesetting; none where the driver does not have that property
+std::optional<uint64_t> AtomicCrtcOf(int fd, uint32_t connectorId)
+{
+  drmModeObjectPropertiesPtr properties =
+      drmModeObjectGetProperties(fd, connectorId, DRM_MODE_OBJECT_CONNECTOR);
+  if (!properties)
+    return std::nullopt;
+  std::optional<uint64_t> crtc;
+  for (uint32_t i = 0; i < properties->count_props && !crtc; i++)
+  {
+    drmModePropertyPtr property = drmModeGetProperty(fd, properties->props[i]);
+    if (property && strcmp(property->name, "CRTC_ID") == 0)
+      crtc = properties->prop_values[i];
+    drmModeFreeProperty(property);
+  }
+  drmModeFreeObjectProperties(properties);
+  return crtc;
 }
 
 // DRMStereo.h has the values of drm_mode.h without including it
@@ -1291,6 +1313,39 @@ bool CDRMUtils::KeepsOutputOn(const std::string& node, const std::string& connec
   return KeptOutputs().Keeps(node, connector);
 }
 
+void CDRMUtils::ReportKeptOutputs()
+{
+  if (m_keepReported || !KeepsAnyOutputOn())
+    return;
+  m_keepReported = true;
+
+  // (the outputs of this device, and those of the other ones that DisableOtherDevices() looked at)
+  std::vector<std::pair<std::string, std::string>> seen = std::move(m_keepSeen);
+  m_keepSeen.clear();
+  for (const auto& connector : m_connectors)
+  {
+    const std::string name = connector->GetName();
+    seen.emplace_back(m_node, name);
+    if (connector.get() != m_connector && KeepsOutputOn(m_node, name) &&
+        connector->GetPropertyValue("CRTC_ID").value_or(0) == 0)
+      CLog::LogF(LOGINFO, "{}: {} (hades-keep-outputs) drives nothing now ({}): nothing to keep on",
+                 m_node, name, connector->IsConnected() ? "connected" : "nothing connected");
+  }
+
+  const std::vector<std::string> unmatched = KeptOutputs().Unmatched(seen);
+  if (unmatched.empty())
+    return;
+  std::string outputs;
+  for (const auto& [node, name] : seen)
+    outputs +=
+        (outputs.empty() ? "" : ", ") + KEEP_OUTPUTS::CKeepOutputs::CardOfNode(node) + "-" + name;
+  for (const std::string& entry : unmatched)
+    CLog::LogF(LOGWARNING,
+               "hades-keep-outputs: \"{}\" names none of the outputs of the graphics devices that "
+               "drive a display ({}): nothing is kept on for it",
+               entry, outputs.empty() ? "none" : outputs);
+}
+
 void CDRMUtils::DisableOtherDevices()
 {
   for (const std::string& node : m_otherDeviceNodes)
@@ -1307,15 +1362,23 @@ void CDRMUtils::DisableOtherDevices()
     int off = 0;
     int kept = 0;
     int byUser = 0; // Hades: outputs left on because the user keeps them on (hades-keep-outputs)
+    std::string keptOn; // (Hades: their names, for the log)
     int refused = 0; // why the driver refused, the last time it did
     if (drmModeResPtr resources = drmModeGetResources(fd))
     {
       // Hades: the CRTCs that drive an output the user keeps on. Only asked when the user keeps
       // any, so that nothing is read from the device otherwise: the question is of the state
       // that the driver already has (drmModeGetConnectorCurrent() does not probe the display).
+      // (Hades: the CRTC of such an output is the one that its atomic state names, as the driver
+      // tells it to a client that asks for atomic modesetting, which takes nothing else of this
+      // handle: the outputs are turned off below with the legacy call as before. Where the
+      // driver has no atomic modesetting, the CRTC of the encoder of the output, which a driver
+      // may leave unnamed: the output is then said not to be kept, KEEP_OUTPUTS::CrtcOfOutput().)
       std::set<uint32_t> keep;
+      std::map<uint32_t, std::string> keptNames;
       if (KeepsAnyOutputOn())
       {
+        const bool atomic = drmSetClientCap(fd, DRM_CLIENT_CAP_ATOMIC, 1) == 0;
         for (int i = 0; i < resources->count_connectors; i++)
         {
           drmModeConnectorPtr connector = drmModeGetConnectorCurrent(fd, resources->connectors[i]);
@@ -1324,14 +1387,36 @@ void CDRMUtils::DisableOtherDevices()
           const char* type = drmModeGetConnectorTypeName(connector->connector_type);
           const std::string name =
               std::string(type ? type : "unknown") + "-" + std::to_string(connector->connector_type_id);
-          if (connector->encoder_id != 0 && KeepsOutputOn(node, name))
+          m_keepSeen.emplace_back(node, name);
+          if (KeepsOutputOn(node, name))
           {
-            if (drmModeEncoderPtr encoder = drmModeGetEncoder(fd, connector->encoder_id))
+            const std::optional<uint64_t> atomicCrtc =
+                atomic ? AtomicCrtcOf(fd, connector->connector_id) : std::nullopt;
+            uint32_t encoderCrtc = 0;
+            if (!atomicCrtc && connector->encoder_id != 0)
             {
-              if (encoder->crtc_id != 0)
-                keep.insert(encoder->crtc_id);
-              drmModeFreeEncoder(encoder);
+              if (drmModeEncoderPtr encoder = drmModeGetEncoder(fd, connector->encoder_id))
+              {
+                encoderCrtc = encoder->crtc_id;
+                drmModeFreeEncoder(encoder);
+              }
             }
+            const uint32_t crtc = KEEP_OUTPUTS::CrtcOfOutput(atomicCrtc, encoderCrtc);
+            if (crtc != 0)
+            {
+              keep.insert(crtc);
+              keptNames[crtc] += (keptNames[crtc].empty() ? "" : ", ") + name;
+            }
+            else
+              CLog::LogF(LOGINFO,
+                         "{}: {} (hades-keep-outputs) drives nothing now ({}, {}): nothing to "
+                         "keep on",
+                         node, name,
+                         connector->connection == DRM_MODE_CONNECTED ? "connected"
+                                                                     : "nothing connected",
+                         atomicCrtc ? "no CRTC in its atomic state"
+                                    : (atomic ? "the driver does not tell its CRTC"
+                                              : "no CRTC through its encoder"));
           }
           drmModeFreeConnector(connector);
         }
@@ -1349,6 +1434,7 @@ void CDRMUtils::DisableOtherDevices()
         if (keep.count(resources->crtcs[i]) != 0)
         {
           ++byUser;
+          keptOn += (keptOn.empty() ? "" : ", ") + keptNames[resources->crtcs[i]];
           continue;
         }
 
@@ -1367,8 +1453,8 @@ void CDRMUtils::DisableOtherDevices()
     }
 
     if (byUser > 0)
-      CLog::LogF(LOGINFO, "{}: {} output(s) stay on for their sound (hades-keep-outputs)", node,
-                 byUser);
+      CLog::LogF(LOGINFO, "{}: {} stay(s) on as it was, for its sound (hades-keep-outputs)", node,
+                 keptOn);
 
     if (off > 0 || byUser > 0)
     {
