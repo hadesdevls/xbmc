@@ -949,6 +949,7 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvHdrBefore.clear();
   m_dvMeasured.clear();
   m_dvMeasuredHlg.clear();
+  m_hlgIneligibleTold.clear();
   m_dvWithoutStatistics.clear(); // (Hades: as the other maps of ProbeHdr10Plus())
   m_dvNotJoined.clear();
 #endif
@@ -1827,6 +1828,22 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   if (m_dvMeasuredHlg.count(streamIdx) ||
       CDVHdr10Plus::Hlg(avStream->codecpar, unit.alternativeTransfer))
   {
+    // Hades: an HLG stream that "HLG as Dolby Vision" would send as Dolby Vision but whose coding
+    // the conversion is not written for stays HLG: kodi.log says why, once a stream
+    if (!m_dvMeasuredHlg.count(streamIdx) && !m_hlgIneligibleTold.count(streamIdx))
+    {
+      if (const char* why = CDVHdr10Plus::HlgIneligibility(avStream->codecpar))
+      {
+        m_hlgIneligibleTold[streamIdx] = true;
+        if (DVBRIDGE::HlgAsDolbyVision())
+          CLog::Log(LOGINFO,
+                    "CDVDDemuxFFmpeg: stream {} is HLG and stays HLG, not sent as Dolby Vision "
+                    "(videoscreen.hadeshlgasdv): {}; HLG is sent as Dolby Vision from 10-bit "
+                    "4:2:0 in the BT.2020 matrix for non-constant luminance, limited range and "
+                    "progressive only",
+                    streamIdx, why);
+      }
+    }
     ProbeHlg(stream, streamIdx, CDVHdr10Plus::HlgMeasurable(unit, avStream->codecpar),
              unit.dolbyVision);
     return;
