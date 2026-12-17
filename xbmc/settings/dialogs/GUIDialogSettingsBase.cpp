@@ -596,6 +596,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // (System > Display): labels, help, values
   if (labelId >= 40960 && labelId <= 40973)
     return CGUIUtils::GetHadesString(labelId, 32250 + (labelId - 40960));
+  // HDR10 and HDR10+ adapted to the display (System > Display): label, help
+  if (labelId == 40984 || labelId == 40985)
+    return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 40984));
   // the luminance told to the display by the HDR10 InfoFrame, limited (System > Display): labels, help
   if (labelId >= 40974 && labelId <= 40977)
     return CGUIUtils::GetHadesString(labelId, 32264 + (labelId - 40974));

@@ -1923,6 +1923,228 @@ bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
       peak, (picture->iFlags & DVP_FLAG_INTERLACED) != 0, !picture->stereoMode.empty());
 }
 
+bool DVBRIDGE::WantsHdr10Adapt(const VideoPicture* picture)
+{
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && picture && window->Hdr10AdaptWanted(*picture);
+}
+
+bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
+{
+  // (a picture of Dolby Vision is never asked this: it goes its own way, native or reconstructed)
+  if (picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return false;
+  if (!m_hdr10AdaptDecided.exchange(true))
+  {
+    namespace A = HDR10_ADAPT;
+    const auto settings = SettingsNow();
+    const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
+                         ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
+                         : 0;
+    m_hdr10AdaptMode = mode == 1 ? A::Mode::ALWAYS : mode == 2 ? A::Mode::AUTOMATIC : A::Mode::OFF;
+    A::Picture p;
+    p.pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
+    p.bt2020 = picture.color_primaries == AVCOL_PRI_BT2020;
+    p.ncl = picture.color_space == AVCOL_SPC_BT2020_NCL;
+    p.interlaced = (picture.iFlags & DVP_FLAG_INTERLACED) != 0;
+    p.stereo = !picture.stereoMode.empty();
+    p.mdl = picture.hasDisplayMetadata && picture.displayMetadata.has_luminance &&
+                    picture.displayMetadata.max_luminance.den
+                ? av_q2d(picture.displayMetadata.max_luminance)
+                : 0.0;
+    p.maxCll = picture.hasLightMetadata ? picture.lightMetadata.MaxCLL : 0.0;
+    A::Display d;
+    d.hdr10Output = m_dvConvertDisplay && m_renderableType == EGL_OPENGL_ES3_BIT;
+    // (the peak set for the mapping to the display where that is on, else the EDID's)
+    const bool mapSet = settings &&
+                        settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
+                        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
+                        settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK);
+    d.peakSet = mapSet;
+    d.peak = mapSet ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK)
+                    : DisplayHdrPeak();
+    m_hdr10Adapt = A::Decide(m_hdr10AdaptMode, p, d);
+    m_hdr10AdaptStats = {};
+    m_hdr10AdaptStats.start = std::chrono::steady_clock::now();
+    // (told where there is something to say: not with the setting off, nor for a video that is not
+    // HDR10)
+    if (m_hdr10Adapt.verdict != A::Verdict::OFF && m_hdr10Adapt.verdict != A::Verdict::NOT_HDR10)
+      CLog::Log(LOGINFO,
+                "DVBridge: HDR10 adapted to the display ({}, videoscreen.hadeshdr10adapt): {}; the "
+                "video's peak {} ({}), the display's {} ({}){}",
+                m_hdr10AdaptMode == A::Mode::ALWAYS ? "always" : "automatic",
+                A::Why(m_hdr10Adapt.verdict),
+                m_hdr10Adapt.sourcePeak > 0
+                    ? StringUtils::Format("{:.0f} cd/m2", m_hdr10Adapt.sourcePeak)
+                    : std::string("not given"),
+                m_hdr10Adapt.fromMaxCll ? "its MaxCLL" : "its mastering display",
+                A::Usable(m_hdr10Adapt.displayPeak)
+                    ? StringUtils::Format("{:.0f} cd/m2", m_hdr10Adapt.displayPeak)
+                    : std::string("not given"),
+                d.peakSet ? "set for the mapping to the display" : "of its EDID",
+                picture.hdr10PlusVsif && m_hdr10Adapt.verdict == A::Verdict::ADAPTED
+                    ? "; its HDR10+ metadata are not sent with the mapped picture"
+                    : "");
+  }
+  return m_hdr10Adapt.verdict == HDR10_ADAPT::Verdict::ADAPTED && !m_plainDisabled &&
+         m_dvConvertDisplay;
+}
+
+dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const VideoPicture& picture)
+{
+  dvbridge_hdr10_mapping mapping{};
+  mapping.enabled = true;
+  mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
+  mapping.peak = static_cast<float>(m_hdr10Adapt.displayPeak);
+  mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT2020;
+  mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390;
+  // (the gamut and the curve of the mapping to the display where that is on: the same display)
+  const auto settings = SettingsNow();
+  if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
+      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0)
+  {
+    if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT))
+      switch (settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT))
+      {
+        case 0: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT2020; break;
+        case 2: mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT709; break;
+        default: mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65; break;
+      }
+    if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) &&
+        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10CURVE) != 1)
+      mapping.curve = DVBRIDGE_HDR10_CURVE_SPLINE;
+  }
+  if (picture.hasDisplayMetadata && picture.displayMetadata.has_primaries)
+  {
+    const auto& d = picture.displayMetadata;
+    const AVRational xy[8] = {d.display_primaries[0][0], d.display_primaries[0][1],
+                              d.display_primaries[1][0], d.display_primaries[1][1],
+                              d.display_primaries[2][0], d.display_primaries[2][1],
+                              d.white_point[0],          d.white_point[1]};
+    mapping.source_known = true;
+    for (int i = 0; i < 8; ++i)
+      mapping.source_xy[i] = xy[i].den ? static_cast<float>(av_q2d(xy[i])) : 0.0f;
+    if (!dvbridge_hdr10_mapping_valid(&mapping))
+    {
+      mapping.source_known = false;
+      std::fill(std::begin(mapping.source_xy), std::end(mapping.source_xy), 0.0f);
+    }
+  }
+  if (!dvbridge_hdr10_mapping_valid(&mapping))
+    mapping = dvbridge_hdr10_mapping{};
+  static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
+  if (mapping.enabled)
+    CLog::Log(LOGINFO,
+              "DVBridge: an HDR10 picture is adapted to the display: to {:.0f} cd/m2 and {}, with the "
+              "{} curve, guided by the stream's HDR10 metadata; the colours of the source within {}",
+              mapping.peak, gamuts[mapping.gamut],
+              mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
+              mapping.source_known ? "the gamut of its mastering display"
+                                   : "BT.2020 (its mastering display is not known)");
+  m_dvConvertMapping = mapping;
+  m_dvConvertMappingSet = true;
+  m_dvConvertMappingPlain = true;
+  return mapping;
+}
+
+void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin)
+{
+  if (!m_hdr10AdaptTimersMade)
+  {
+    m_hdr10AdaptTimersMade = true;
+    if (IsExtSupported("GL_EXT_disjoint_timer_query"))
+    {
+      if (!m_glGenQueriesEXT)
+        m_glGenQueriesEXT =
+            reinterpret_cast<PFNGLGENQUERIESEXTPROC>(eglGetProcAddress("glGenQueriesEXT"));
+      if (!m_glDeleteQueriesEXT)
+        m_glDeleteQueriesEXT =
+            reinterpret_cast<PFNGLDELETEQUERIESEXTPROC>(eglGetProcAddress("glDeleteQueriesEXT"));
+      if (!m_glQueryCounterEXT)
+        m_glQueryCounterEXT =
+            reinterpret_cast<PFNGLQUERYCOUNTEREXTPROC>(eglGetProcAddress("glQueryCounterEXT"));
+      if (!m_glGetQueryObjectuivEXT)
+        m_glGetQueryObjectuivEXT = reinterpret_cast<PFNGLGETQUERYOBJECTUIVEXTPROC>(
+            eglGetProcAddress("glGetQueryObjectuivEXT"));
+      if (!m_glGetQueryObjectui64vEXT)
+        m_glGetQueryObjectui64vEXT = reinterpret_cast<PFNGLGETQUERYOBJECTUI64VEXTPROC>(
+            eglGetProcAddress("glGetQueryObjectui64vEXT"));
+    }
+    if (m_glGenQueriesEXT && m_glDeleteQueriesEXT && m_glQueryCounterEXT &&
+        m_glGetQueryObjectuivEXT && m_glGetQueryObjectui64vEXT)
+      for (auto& timer : m_hdr10AdaptTimers)
+      {
+        m_glGenQueriesEXT(1, &timer.begin);
+        m_glGenQueriesEXT(1, &timer.end);
+      }
+  }
+  auto& timer = m_hdr10AdaptTimers[m_hdr10AdaptTimerIndex];
+  if (!timer.begin || !timer.end)
+    return;
+  if (begin)
+  {
+    if (timer.pending)
+      return; // (its result is not back yet: this picture is not timed)
+    m_glQueryCounterEXT(timer.begin, GL_TIMESTAMP_EXT);
+    timer.begun = true;
+  }
+  else if (timer.begun)
+  {
+    m_glQueryCounterEXT(timer.end, GL_TIMESTAMP_EXT);
+    timer.begun = false;
+    timer.pending = true;
+    m_hdr10AdaptTimerIndex = (m_hdr10AdaptTimerIndex + 1) % m_hdr10AdaptTimers.size();
+  }
+}
+
+void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
+{
+  if (!m_glGetQueryObjectuivEXT || !m_hdr10AdaptTimers[0].begin)
+    return;
+  // (reading the disjoint state clears it; a disjoint period makes the results in flight useless)
+  GLint disjoint = 0;
+  glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
+  for (size_t n = 0; n < m_hdr10AdaptTimers.size(); ++n)
+  {
+    auto& timer = m_hdr10AdaptTimers[(m_hdr10AdaptTimerIndex + n) % m_hdr10AdaptTimers.size()];
+    if (!timer.pending)
+      continue;
+    GLuint available = 0;
+    m_glGetQueryObjectuivEXT(timer.end, GL_QUERY_RESULT_AVAILABLE_EXT, &available);
+    if (!available)
+      break;
+    timer.pending = false;
+    GLuint64 start = 0, finish = 0;
+    m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
+    m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
+    if (disjoint || finish <= start)
+      continue;
+    const double ms = static_cast<double>(finish - start) / 1e6;
+    m_hdr10AdaptStats.timed++;
+    m_hdr10AdaptStats.gpuSumMs += ms;
+    m_hdr10AdaptStats.gpuMaxMs = std::max(m_hdr10AdaptStats.gpuMaxMs, ms);
+  }
+}
+
+void CWinSystemGbmGLESContext::Hdr10AdaptStatsLog(bool end)
+{
+  const auto now = std::chrono::steady_clock::now();
+  auto& s = m_hdr10AdaptStats;
+  if (!end && now - s.start < std::chrono::seconds(10))
+    return;
+  if (s.mapped || s.kept || s.notMapped)
+    CLog::Log(LOGINFO,
+              "DVBridge: HDR10 adapted to the display, {}: {} pictures mapped, {} shown again in place "
+              "of one that could not be, {} not drawn; GPU time {} (refresh period {:.1f} ms)",
+              end ? "at the end" : "last 10 s", s.mapped, s.kept, s.notMapped,
+              s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
+                                            s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
+                      : std::string("not timed (no GL_EXT_disjoint_timer_query)"),
+              DVRefreshPeriodMs());
+  s = {};
+  s.start = now;
+}
+
 void DVBRIDGE::PlainMappingFailed(const char* reason)
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
@@ -1945,6 +2167,8 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
   m_plainDisabled = false;
+  // Hades: HDR10 adapted to the display is decided again for each video
+  m_hdr10AdaptDecided = false;
   // Hades: the depth of the output is asked again in each video
   ResetOutputDepth();
   // Hades: and Dolby Vision sent as HDR10+ starts again (render thread: DVConversionHDR10Plus())
@@ -2135,9 +2359,9 @@ void CWinSystemGbmGLESContext::DisablePlainMapping(const char* reason)
 {
   if (!m_plainDisabled.exchange(true))
     CLog::Log(LOGWARNING,
-              "DVBridge: the HDR picture is not mapped to SDR by the bridge in this video ({}); "
-              "Kodi's own tone mapping (Hable) draws it",
-              reason);
+              "DVBridge: the HDR picture is not mapped by the bridge in this video ({}); {}", reason,
+              m_dvConvertDisplay ? "it goes out as HDR10 as the video is, and the display maps it"
+                                 : "Kodi's own tone mapping (Hable) draws it");
 }
 
 void CWinSystemGbmGLESContext::EndDVConversion()
@@ -2145,6 +2369,19 @@ void CWinSystemGbmGLESContext::EndDVConversion()
   // Hades: asked again for the next picture drawn that way
   ResetOutputDepth();
   DVPlusEnd();
+  // Hades: HDR10 adapted to the display: what was left of the line of every 10 s, and its timers
+  // given back (made again by the next picture drawn so)
+  Hdr10AdaptStatsLog(true);
+  if (m_glDeleteQueriesEXT)
+    for (auto& timer : m_hdr10AdaptTimers)
+      if (timer.begin)
+      {
+        m_glDeleteQueriesEXT(1, &timer.begin);
+        m_glDeleteQueriesEXT(1, &timer.end);
+      }
+  m_hdr10AdaptTimers = {};
+  m_hdr10AdaptTimerIndex = 0;
+  m_hdr10AdaptTimersMade = false;
   if (!m_dvConvertBridge)
     return;
   m_dvConvertBridge->LogConversion();
@@ -2729,11 +2966,30 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
     return -1;
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   m_dvConvertBridge->SetConversionTarget(0, UseLimitedColor());
+  // Hades: adapted to the display (an HDR10 target): what it costs, in the line of every 10 s
+  const bool adapted = m_dvConvertMapping.enabled &&
+                       m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_HDR10;
+  if (adapted)
+  {
+    Hdr10AdaptTimerCollect();
+    Hdr10AdaptTimerMark(true);
+  }
   const bool mapped =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)
   const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
-  if (!m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area))
+  const bool copied =
+      m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area);
+  if (adapted)
+  {
+    Hdr10AdaptTimerMark(false);
+    ++(!copied ? m_hdr10AdaptStats.notMapped : mapped ? m_hdr10AdaptStats.mapped
+                                                      : m_hdr10AdaptStats.kept);
+    if (copied)
+      m_hdr10AdaptShown = std::chrono::steady_clock::now();
+    Hdr10AdaptStatsLog(false);
+  }
+  if (!copied)
     return -1;
   return mapped ? 1 : 0;
 }
@@ -7188,6 +7444,22 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
         }
       }
     }
+  }
+  // Hades: HDR10 adapted to the display (videoscreen.hadeshdr10adapt): whether it is, and why not
+  // where that says something; "no" also where it was decided and no picture was drawn so in the
+  // last second (a renderer that cannot, or a failure: kodi.log says which)
+  info["hades.out.adapt"] = "";
+  info["hades.out.adaptpeaks"] = "";
+  if (m_hdr10AdaptDecided)
+  {
+    const char* code = HDR10_ADAPT::Code(m_hdr10Adapt.verdict, m_hdr10AdaptMode);
+    if (m_hdr10Adapt.verdict == HDR10_ADAPT::Verdict::ADAPTED &&
+        now - m_hdr10AdaptShown > std::chrono::seconds(1))
+      code = "no";
+    info["hades.out.adapt"] = code;
+    if (*code && m_hdr10Adapt.sourcePeak > 0 && HDR10_ADAPT::Usable(m_hdr10Adapt.displayPeak))
+      info["hades.out.adaptpeaks"] = StringUtils::Format(
+          "{:.0f} > {:.0f}", m_hdr10Adapt.sourcePeak, m_hdr10Adapt.displayPeak);
   }
   for (const auto& [key, value] : info)
   {

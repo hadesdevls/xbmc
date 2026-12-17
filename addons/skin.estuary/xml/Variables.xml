@@ -876,6 +876,13 @@
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[DefaultHdrMap, VideoPlayer.HdrType]</value>
 		<value>SDR</value>
 	</variable>
+	<!-- (Hades: HDR10 adapted to the display, hades.out.adapt, and the two peaks, hades.out.adaptpeaks) -->
+	<variable name="HadesOutAdaptVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),brighter)">$LOCALIZE[32282]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),always)">$LOCALIZE[32283]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),notbrighter)">$LOCALIZE[32284]</value>
+		<value>$LOCALIZE[32285]</value>
+	</variable>
 	<variable name="HadesOutSignalVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[31652]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">HDR10+ (PQ)</value>

@@ -26957,4 +26957,14 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#40981"
 msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+#. Hades: label of setting "videoscreen.hadeshdr10adapt"; translated in Estuary (#32280)
+#: system/settings/settings.xml
+msgctxt "#40984"
+msgid "HDR10 and HDR10+ adapted to the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10adapt"; translated in Estuary (#32281)
+#: system/settings/settings.xml
+msgctxt "#40985"
+msgid "Maps an HDR10 or HDR10+ video to the peak luminance of the display in the player, with the BT.2390 curve guided by its HDR10 metadata and the perceptual gamut mapping, and sends it as HDR10 told that peak: for a projector, or a display that maps less well than the player does. Never: the video as it was mastered, and the display maps it (the default). Always: every HDR10 and HDR10+ video that gives its peak. Automatic: only a video whose MaxCLL (where it gives none, the peak of its mastering display) is above the peak of the display, decided once per video. The peak of the display is the one set for the mapping of Dolby Vision to the display where that is on (with its gamut and its curve), else the one its EDID gives. The dynamic metadata of HDR10+ are not sent with a mapped picture. It costs GPU time: kodi.log gives it every 10 seconds. Applies from the next video."
 msgstr ""
