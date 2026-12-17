@@ -424,38 +424,50 @@ void ResetHadesSettings()
 {
   const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
   const std::string heading = CGUIUtils::GetHadesString(63711, 55711);
+  // the boot options go last: each asks whether to restart, and a restart must find the others reset
+  // and saved
   std::vector<std::shared_ptr<CSetting>> changed;
-  bool atStart = false;
+  std::vector<std::shared_ptr<CSetting>> changedAtStart;
   for (const std::string_view id : HADES_RESET)
   {
     const std::shared_ptr<CSetting> setting = settings->GetSetting(std::string(id));
     if (!setting || setting->IsDefault())
       continue;
-    changed.push_back(setting);
-    atStart |= std::ranges::find(HADES_RESET_AT_START, id) != std::end(HADES_RESET_AT_START);
+    if (std::ranges::find(HADES_RESET_AT_START, id) != std::end(HADES_RESET_AT_START))
+      changedAtStart.push_back(setting);
+    else
+      changed.push_back(setting);
   }
-  if (changed.empty())
+  const size_t count = changed.size() + changedAtStart.size();
+  if (count == 0)
   {
     HELPERS::ShowOKDialogText(CVariant{heading}, CVariant{CGUIUtils::GetHadesString(63715, 55715)});
     return;
   }
-  std::string text = StringUtils::Format(CGUIUtils::GetHadesString(63714, 55714), changed.size());
-  if (atStart)
+  std::string text = StringUtils::Format(CGUIUtils::GetHadesString(63714, 55714), count);
+  if (!changedAtStart.empty())
     text += " " + CGUIUtils::GetHadesString(63716, 55716);
   if (HELPERS::ShowYesNoDialogText(CVariant{heading}, CVariant{text}) != DialogResponse::CHOICE_YES)
     return;
   size_t reset = 0;
-  for (const auto& setting : changed)
+  const auto apply = [&reset](const std::shared_ptr<CSetting>& setting)
   {
     setting->Reset();
     if (setting->IsDefault())
       reset++;
     else
       CLog::Log(LOGWARNING, "Hades: the reset left {} away from its default", setting->GetId());
-  }
+  };
+  for (const auto& setting : changed)
+    apply(setting);
   settings->Save();
+  for (const auto& setting : changedAtStart)
+  {
+    apply(setting);
+    settings->Save();
+  }
   CLog::Log(LOGINFO, "Hades: {} of {} settings of LibreELEC Hades reset to their defaults", reset,
-            changed.size());
+            count);
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Info, heading,
       StringUtils::Format(CGUIUtils::GetHadesString(63717, 55717), reset));

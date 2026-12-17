@@ -6790,8 +6790,8 @@ msgstr "Devuelve a sus valores por defecto las opciones que añade LibreELEC Had
 
 #. Hades, the question of "videoscreen.hadesreset": how many settings go back ({} is the number) (core #63714)
 msgctxt "#55714"
-msgid "{} settings of LibreELEC Hades will go back to their defaults. The connection to a projector, the files of the 3D LUTs, Kodi's own settings and the settings of LibreELEC do not change."
-msgstr "{} ajustes de LibreELEC Hades volverán a su valor por defecto. No cambian la conexión con un proyector, los archivos de las 3D LUT, los ajustes propios de Kodi ni los de LibreELEC."
+msgid "{} settings of LibreELEC Hades will go back to their defaults. Kodi's and LibreELEC's own settings, the connection to a projector and the 3D LUT files stay as they are."
+msgstr "{} ajustes de LibreELEC Hades volverán a su valor por defecto. No cambian los ajustes de Kodi ni los de LibreELEC, la conexión con un proyector ni los archivos de las 3D LUT."
 
 #. Hades, what "videoscreen.hadesreset" says when nothing would change (core #63715)
 msgctxt "#55715"
@@ -6800,8 +6800,8 @@ msgstr "Todos los ajustes de LibreELEC Hades están en su valor por defecto."
 
 #. Hades, added to the question of "videoscreen.hadesreset" where a boot option changes (core #63716)
 msgctxt "#55716"
-msgid "Some of them apply from the next start: LibreELEC Hades asks whether to restart."
-msgstr "Algunos se aplican desde el próximo inicio: LibreELEC Hades pregunta si reiniciar."
+msgid "Some apply from the next start, and ask whether to restart."
+msgstr "Algunos se aplican desde el próximo inicio y preguntan si reiniciar."
 
 #. Hades, the notification after "videoscreen.hadesreset" ({} is the number) (core #63717)
 msgctxt "#55717"
