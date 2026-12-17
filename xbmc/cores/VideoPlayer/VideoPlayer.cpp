@@ -858,12 +858,18 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
     params.m_options = options;
     params.m_item.SetMimeTypeForInternetFile();
     m_messenger.Put(std::make_shared<CDVDMsgOpenFile>(params), 1);
+    // Hades: the thread may be held by the file it has (opening it, or a read that waits for its
+    // drive or its source): that file's reads end, so the new one does not wait for them
+    SupersedeHeldFile();
 
     return true;
   }
 
   m_item = file;
   m_playerOptions = options;
+  m_supersede = false;
+  m_preparing = false;
+  m_packetReadSince = 0;
 
   m_processInfo->SetPlayTimes(0,0,0,0);
   m_bAbortRequest = false;
@@ -933,6 +939,67 @@ bool CVideoPlayer::IsPlaying() const
   return !m_bStop;
 }
 
+bool CVideoPlayer::OpenFilePending()
+{
+  return m_messenger.GetPacketCount(CDVDMsg::PLAYER_OPENFILE) > 0;
+}
+
+void CVideoPlayer::SupersedeHeldFile()
+{
+  // Hades: from the thread that asks for another file (OpenFile()), right after it queued it. The
+  // thread of the player takes the request between reads; while it opens a file, or while a read
+  // of a packet waits (for its drive: the read retries of a local file; for its source: a stall),
+  // it could take seconds, or minutes, and a request queued while an open failed was lost with the
+  // thread (issue #21). When the request is still queued (the thread has not taken it, so what it
+  // does now is for another file) and the thread is held so, that file's reads and its open end
+  // (its input's Abort(), the cancel check of its demuxer), and the loop takes the request.
+  // Between reads, the request is taken as before.
+  std::unique_lock lock(m_inputAbortSection);
+  if (!OpenFilePending())
+    return;
+  const int64_t since = m_packetReadSince;
+  const bool preparing = m_preparing;
+  const bool reading =
+      since != 0 &&
+      std::chrono::steady_clock::now().time_since_epoch().count() - since >=
+          std::chrono::duration_cast<std::chrono::steady_clock::duration>(HELD_READ).count();
+  if (!preparing && !reading)
+    return;
+  m_supersede = true;
+  if (m_inputForAbort)
+    m_inputForAbort->Abort();
+  CLog::Log(LOGINFO,
+            "VideoPlayer: another file is asked for while this one {}: its reads end, and the "
+            "other one opens",
+            preparing ? "opens" : "waits in a read");
+}
+
+void CVideoPlayer::SetInputForAbort(CDVDInputStream* input)
+{
+  // Hades: the input that SupersedeHeldFile() may abort from another thread; set on this thread
+  // once the input exists, cleared before it goes. An input made after a supersede is aborted at
+  // once: it is for a file that another one replaces.
+  std::unique_lock lock(m_inputAbortSection);
+  m_inputForAbort = input;
+  if (input && m_supersede)
+    input->Abort();
+}
+
+void CVideoPlayer::PrepareFailed()
+{
+  // Hades: a file that could not be opened while another one is asked for (its open was ended for
+  // that one, or failed by itself): the loop opens the other one, and this one reports no error.
+  // Before, the thread ended with the error and the request queued meanwhile was lost (issue #21).
+  if (OpenFilePending())
+  {
+    CLog::Log(LOGINFO, "VideoPlayer: {} was not opened; the file asked for since is opened",
+              CURL::GetRedacted(m_item.GetPath()));
+    return;
+  }
+  m_bAbortRequest = true;
+  m_error = true;
+}
+
 void CVideoPlayer::OnStartup()
 {
   m_syncStartPtsWait.reset();
@@ -948,6 +1015,7 @@ void CVideoPlayer::OnStartup()
 
 bool CVideoPlayer::OpenInputStream()
 {
+  SetInputForAbort(nullptr);
   if (m_pInputStream.use_count() > 1)
     throw std::runtime_error("m_pInputStream reference count is greater than 1");
   m_pInputStream.reset();
@@ -967,6 +1035,7 @@ bool CVideoPlayer::OpenInputStream()
               CURL::GetRedacted(m_item.GetPath()));
     return false;
   }
+  SetInputForAbort(m_pInputStream.get());
 
   if (!m_pInputStream->Open())
   {
@@ -1087,7 +1156,10 @@ bool CVideoPlayer::OpenDemuxStream()
   int attempts = 10;
   while (!m_bStop && attempts-- > 0)
   {
-    m_pDemuxer.reset(CDVDFactoryDemuxer::CreateDemuxer(m_pInputStream));
+    // Hades: its open and its reads end when another file is asked for while they hold the thread
+    // (SupersedeHeldFile())
+    m_pDemuxer.reset(CDVDFactoryDemuxer::CreateDemuxer(m_pInputStream, false,
+                                                       [this] { return m_supersede.load(); }));
     if(!m_pDemuxer && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_PVRMANAGER))
     {
       continue;
@@ -1492,7 +1564,10 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
     // have done while the players run dry (CFileCache, IOControl::READ_WAIT)
     if (m_pInputStream)
       m_pInputStream->SetReadWait(&m_inputWaitFn);
+    // (and since when the read lasts: SupersedeHeldFile())
+    m_packetReadSince = std::chrono::steady_clock::now().time_since_epoch().count();
     packet = m_pDemuxer->Read();
+    m_packetReadSince = 0;
     if (m_pInputStream)
       m_pInputStream->SetReadWait(nullptr);
     InputWaitEnded();
@@ -1710,6 +1785,14 @@ void CVideoPlayer::TellDiscDefaultStreams()
 
 void CVideoPlayer::Prepare()
 {
+  // Hades: while the file opens, another one asked for ends its open (SupersedeHeldFile())
+  m_preparing = true;
+  struct PreparingEnds
+  {
+    std::atomic<bool>& preparing;
+    ~PreparingEnds() { preparing = false; }
+  } preparingEnds{m_preparing};
+
   // a new file: whether its video is progressive, and its display mode, are chosen again
   m_renderManager.NewFile();
   // and its audio output is tried from scratch
@@ -1751,6 +1834,16 @@ void CVideoPlayer::Prepare()
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
 
+  // Hades: another file asked for already: the loop opens that one, and this one is not opened at
+  // all (its state is clear: no position of it is saved when it is replaced)
+  if (OpenFilePending())
+  {
+    CLog::Log(LOGINFO,
+              "VideoPlayer: another file was asked for before {} opened: that one is opened",
+              CURL::GetRedacted(m_item.GetPath()));
+    return;
+  }
+
   IPlayerCallback *cb = &m_callback;
   CFileItem fileItem = m_item;
   m_outboundEvents->Submit([=]() {
@@ -1759,8 +1852,7 @@ void CVideoPlayer::Prepare()
 
   if (!OpenInputStream())
   {
-    m_bAbortRequest = true;
-    m_error = true;
+    PrepareFailed();
     return;
   }
 
@@ -1793,8 +1885,7 @@ void CVideoPlayer::Prepare()
                        "opened when it starts one");
   else if (!OpenDemuxStream())
   {
-    m_bAbortRequest = true;
-    m_error = true;
+    PrepareFailed();
     return;
   }
 
@@ -2201,6 +2292,12 @@ void CVideoPlayer::Process()
         CThread::Sleep(100ms);
         continue;
       }
+
+      // Hades: another file is asked for (the reads of this one ended for it, or it ended
+      // meanwhile): the loop opens that one; before, the thread ended here and the request was
+      // lost (issue #21)
+      if (OpenFilePending())
+        continue;
 
       // Hades: the input did not end, its source was given up on before the end of the file (no
       // data for minutes, or a server that refuses the file): playback ends with an error, which
@@ -2627,6 +2724,16 @@ void CVideoPlayer::OnInputWait(std::chrono::milliseconds waited)
     return;
   m_inputWait.active = true;
   m_inputWait.waited = waited;
+
+  // another file is asked for: this read is not waited for, the loop opens that one
+  if (OpenFilePending())
+  {
+    if (!m_supersede.exchange(true))
+      CLog::Log(LOGINFO, "VideoPlayer: another file is asked for while a read waits for its "
+                         "source: the read ends, and the other one opens");
+    m_pInputStream->Abort();
+    return;
+  }
 
   const bool tolerateStall =
       IsInMenuInternal() || (m_CurrentVideo.hint.flags & StreamFlags::FLAG_STILL_IMAGES);
@@ -3730,6 +3837,7 @@ void CVideoPlayer::OnExit()
   m_pSubtitleDemuxer.reset();
   m_subtitleDemuxerMap.clear();
   m_pCCDemuxer.reset();
+  SetInputForAbort(nullptr);
   if (m_pInputStream.use_count() > 1)
     throw std::runtime_error("m_pInputStream reference count is greater than 1");
   m_pInputStream.reset();
@@ -3774,6 +3882,14 @@ void CVideoPlayer::HandleMessages()
         m_messenger.GetPacketCount(CDVDMsg::PLAYER_OPENFILE) == 0)
     {
       CDVDMsgOpenFile& msg(*std::static_pointer_cast<CDVDMsgOpenFile>(pMsg));
+
+      // Hades: the file asked for is opened now: what ended the reads of the one it replaces
+      // (SupersedeHeldFile()) does not reach it, and that one is not aborted from now on
+      {
+        std::unique_lock lock(m_inputAbortSection);
+        m_supersede = false;
+        m_inputForAbort = nullptr;
+      }
 
       IPlayerCallback *cb = &m_callback;
       CFileItem fileItem(m_item);
