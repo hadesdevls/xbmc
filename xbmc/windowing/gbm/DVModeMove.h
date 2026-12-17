@@ -1,0 +1,86 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+namespace KODI
+{
+namespace WINDOWING
+{
+namespace GBM
+{
+
+/*!
+ * \brief Hades: native Dolby Vision output that goes on from one video to the next, instead of
+ *        ending and starting again around the change of mode between them
+ *
+ * A file opened while another plays (the next one of a list, "next", another file), or the next
+ * one of a list after the one before ended, that both go out natively and want another mode, made
+ * three changes of the display, or two: the ordinary output restored in the mode of the first
+ * (with nvidia-drm, turned off and on), the mode of the second, and the start of its native output;
+ * with the restoration joined to that mode, two. The transport is the same for both videos, and
+ * its properties stay on the connector through a change of mode: the next frame of the transport
+ * can carry the mode (a modeset allowed, its MODE_ID), in one commit.
+ *
+ * Moves(): a change of mode while native output has the output moves into it, without a
+ * restoration: the output carries the transport (TransportLive()); the change is one that the
+ * restoration could be joined to (CModeChangeHold::DVRestoreJoins(): atomic, on, same window, not
+ * 3D, another mode); the new mode is a mode of the transport at a rate that the display takes for
+ * native output; and a video takes it: the renderer that draws natively now, or, while the end
+ * of the video before waits for a change of mode (EndDVBridgeAfterVideo()), the video that opens,
+ * which VideoPlayer said goes out natively. Its first transport frame carries the change of mode,
+ * told before it (CHeldModeAnnouncement::Held()).
+ *
+ * HandsOver(): the renderer of the next video is configured while native output still has the
+ * output, waiting for the change of mode after the video before, or kept for the next video by a
+ * move: the output is not restored when that renderer draws natively and keeps the output
+ * surface (the 8-bit buffers of the transport). Its frames go on in the transport.
+ *
+ * Anything else ends native output as before. A frame that carries the mode and that the driver
+ * refuses counts as any refused frame: the ordinary output comes back after them, in the new
+ * mode, in one commit with it.
+ *
+ * This class only decides.
+ */
+class CDVModeMove
+{
+public:
+  struct State
+  {
+    bool captured = false; //!< native output has the output
+    bool transportLive = false; //!< ... and carries the transport
+    bool disabled = false; //!< native output is disabled after a failure
+    bool joins = false; //!< DVModeChangeJoins(): another mode of the window, on, not 3D
+    bool transportMode = false; //!< the new mode carries the transport, at a rate taken
+    bool rendererNative = false; //!< a renderer draws natively now
+    bool endWaits = false; //!< the end of the video before waits for a change of mode
+    bool nativeOpens = false; //!< VideoPlayer told of this change for a native video that opens
+  };
+
+  static bool Moves(const State& s)
+  {
+    return s.captured && s.transportLive && !s.disabled && s.joins && s.transportMode &&
+           ((s.rendererNative && !s.endWaits) || (s.endWaits && s.nativeOpens));
+  }
+
+  //! \param waiting the end of the video before waits for a change of mode, or a move keeps the
+  //!        output for the next video
+  static bool HandsOver(bool captured, bool picture, bool rendererNative, bool keepsSurface,
+                        bool waiting)
+  {
+    return captured && picture && rendererNative && keepsSurface && waiting;
+  }
+
+  //! How long a move keeps the output for a video whose renderer is not configured yet (its first
+  //! picture, decoded): as long as a START hold waits for it (CModeChangeHold::START_MS)
+  static constexpr int WAIT_MS = 3000;
+};
+
+} // namespace GBM
+} // namespace WINDOWING
+} // namespace KODI
