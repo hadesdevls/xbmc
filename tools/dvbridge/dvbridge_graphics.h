@@ -70,6 +70,10 @@ AVDOVIMetadata *dvbridge_graphics_metadata(double white_nits, bool scene_refresh
 bool dvbridge_graphics_range_expanded(double white_nits, bool midtones, unsigned peak_pq,
                                       struct dvbridge_graphics_range *range, const char **why);
 
+/* Hades: the 12-bit PQ code of a luminance (cd/m2, within 0 to 10000), as the codes of a range are made: the peak of
+ * the display that an SDR video under the GUI is expanded to in Dolby Vision Low-Latency (the peak of its target) */
+unsigned dvbridge_graphics_pq_code(double nits);
+
 /* ... the metadata of a range of dvbridge_graphics_range_of() or dvbridge_graphics_range_expanded() for that white
  * (dvbridge_graphics_metadata() is this with the range of dvbridge_graphics_range_of()) */
 AVDOVIMetadata *dvbridge_graphics_metadata_of(const struct dvbridge_graphics_range *range, double white_nits,
